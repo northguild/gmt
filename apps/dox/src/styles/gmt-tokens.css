@@ -383,7 +383,7 @@
 
   /* The three small sizes of a panel's text on the stage. `sm` is the floor for text the room
      reads (1.25cqi, about 2 m on a 60-inch TV); `fine` is for fine print only, marked
-     `data-fine-print` where it is rendered. The text-floor gate holds both numbers. */
+     `data-fine-print` where it is rendered. */
   --gmt-deck-text-sm: max(0.75rem, 1.25cqi);
   --gmt-deck-text-fine: max(0.75rem, 1cqi);
   --gmt-deck-text-md: max(0.75rem, 1.3cqi);
@@ -408,8 +408,8 @@
      text column gets the empty margin back. A full slide's end side mirrors it. */
   --gmt-deck-pad-start: 3.5cqi;
 
-  /* What a TV may crop (EBU R95): the guide draws these two insets, and the text-floor gate holds
-     the text to the title-safe one (5% of each dimension). */
+  /* What a TV may crop (EBU R95): the guide draws these two insets, and text stays
+     inside the title-safe one (5% of each dimension). */
   --gmt-deck-safe-action: 3.5%;
   --gmt-deck-safe-title: 5%;
 

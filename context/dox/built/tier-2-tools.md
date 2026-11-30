@@ -70,7 +70,6 @@ Lists no single test covers (`docs-site.md` § Purpose-built widgets has the ful
 - Tests never assert a 2026e offset as runtime-computed. Only `deploy-smoke.mjs` checks 2026e, against the deployed Worker.
 - The Worker reads form fields with `typeof value === "string"`, answers 400, 413 or 429, and caps stored input with `capStoredInput`.
 - Map data comes from `scripts/prepare-region-boundaries.py --region <name>`, cut back to Natural Earth land. Spend size on `tolerance` and `min_area`, never the 400 KB limit. `isZoneFeature` filters the `{"land":"other"}` feature.
-- The mounts' ready signal and `waitForState` are in `scripts/lib/clock-check-harness.mjs`.
 - `sunshine-protection-act-wording.test.ts` scans the wording. No law or body is named in the data.
 
 ## Rail and IoT tools (GTFS, PTP)

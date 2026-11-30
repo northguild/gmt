@@ -134,7 +134,7 @@ describe("selectPages", () => {
     for (const file of [
       "apps/dox/scripts/gates/select.mjs",
       "apps/dox/scripts/lib/a11y-sweep.mjs",
-      "apps/dox/scripts/lib/grow-frames.mjs",
+      "apps/dox/scripts/lib/widget-pages.mjs",
     ]) {
       expect(select([file]).gatesOnSample, file).toEqual(["*"]);
     }

@@ -1,6 +1,6 @@
 /**
  * The space stage's camera: where the Earth sits in the stage (`framing`), the flight to a place
- * (`createFlight`), the state it publishes for the deck's gate (`publishView`), and the canvases it
+ * (`createFlight`), the state it publishes (`publishView`), and the canvases it
  * keeps out of the accessibility tree.
  */
 import type { GlobeEngine, GlobeFraming } from "~/lib/globe/types";

@@ -135,7 +135,7 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
 - While a page moves, its backdrop blur is off (`[data-motion]`): blur behind a moving mask drops
   frames.
 - `.gmt-theme-dark` is listed last in the token block's selector list; `zone-map.fixture.ts` finds
-  it by that literal. The contrast gate hides the sky star layer.
+  it by that literal.
 
 ## Hand-written pages
 

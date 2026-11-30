@@ -13,7 +13,7 @@
  * A copy keeps only the parts of the dial that reach its cell (`leafBoxes`), in a box that is its
  * cell's box, not the dial's (`shardBox`). Twenty whole copies were 6,000 elements, styled on the
  * break's first frame and again on the next, when the wall's state changes on the layer above:
- * 30 ms each at 1280x720, over `frame-budget`.
+ * 30 ms each at 1280x720, over the frame budget.
  *
  * The copies go in a few a frame (`COPIES_PER_FRAME`), over the dial while it still shows, so no
  * one frame of the camera's flight clones and styles them all: twenty in one task were 40 ms of

@@ -23,7 +23,7 @@ interface StageSpin {
   /** Whether the slide on show turns the Earth: not in the overview, not while steered. */
   wanted(): boolean;
   /**
-   * Keeps the engine's spin in step with the slide and publishes `data-spin` for the deck's gate.
+   * Keeps the engine's spin in step with the slide and publishes `data-spin`.
    * Called on every frame and from every change of slide.
    */
   sync(): void;

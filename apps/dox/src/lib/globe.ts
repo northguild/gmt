@@ -574,7 +574,7 @@ export async function initGlobe(
       boundaries = prepared;
       rawBoundaries = raw;
       engine.setRegions(buildRegions());
-      /* A click on a zone's land selects it from now on; the browser gates wait for this, as the
+      /* A click on a zone's land selects it from now on, and `data-regions` says so, as the
          outlines come after the dawn and their time differs from run to run. */
       host.dataset["regions"] = "ready";
     } catch {

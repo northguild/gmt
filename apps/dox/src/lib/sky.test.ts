@@ -483,7 +483,7 @@ describe("the Sun and the Moon", () => {
     sky.view(offSun(8), { ...CENTRE, radius: 300 }, T0, 3);
     const [sunX2, sunY2] = bodies().map(Number);
     expect(Math.abs(sunX1! - CENTRE.x)).toBeGreaterThan(50);
-    /* The gate rounds each place to 0.1 px, so a threefold scale-up can be a few tenths off. */
+    /* The listing rounds each place to 0.1 px, so a threefold scale-up can be a few tenths off. */
     expect(sunX2! - CENTRE.x).toBeCloseTo(3 * (sunX1! - CENTRE.x), 0);
     expect(sunY2! - CENTRE.y).toBeCloseTo(3 * (sunY1! - CENTRE.y), 0);
   });
@@ -600,7 +600,7 @@ describe("mountSky", () => {
   it("says which camera it drew: the Earth's centre and radius it was given", () => {
     const sky = mount();
     sky.view([0, 0], { x: 612.34, y: 401.26, radius: 287.72 }, T0);
-    // oxlint-disable-next-line dox-test/no-implementation-assert -- the gate reads this attribute to check the sky used the globe's camera
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- this attribute is the only sign that the sky used the globe's camera
     expect(stars.dataset["skyCamera"]).toBe("612.3 401.3 287.7");
   });
 
@@ -735,7 +735,7 @@ describe("mountSky", () => {
     const sky = mount();
     sky.view([40, 10], { ...CENTRE, radius: 90 }, T0);
     expect(draws()).toBe(2);
-    // oxlint-disable-next-line dox-test/no-implementation-assert -- the question forces a style and layout pass inside the globe's frame, on every frame of a flight (`frame-budget`)
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- the question forces a style and layout pass inside the globe's frame, on every frame of a flight
     expect(asked).not.toHaveBeenCalled();
   });
 

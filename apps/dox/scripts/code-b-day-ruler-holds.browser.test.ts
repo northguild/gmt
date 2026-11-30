@@ -86,7 +86,7 @@ const MEASURE = `(names) => {
     const r = el.getBoundingClientRect();
     out.push({ key: (i++) + ":" + hit.join("+"), width: r.width, height: r.height });
   }
-  // The comparison line is a status region with no gate of its own.
+  // The comparison line is a status region with no hook of its own.
   const line = root.querySelector("[role='status']");
   if (line !== null) {
     const r = line.getBoundingClientRect();

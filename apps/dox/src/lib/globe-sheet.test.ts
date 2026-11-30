@@ -27,7 +27,7 @@ let viewport: FakeViewport;
 let ctl: AbortController;
 let frames: (() => void)[];
 const sheet = document.createElement("div");
-// oxlint-disable-next-line dox-test/no-implementation-assert -- the custom property is this module's whole output; the browser gates see its effect
+// oxlint-disable-next-line dox-test/no-implementation-assert -- the custom property is this module's whole output
 const written = () => getComputedStyle(sheet).getPropertyValue(SHEET_BOTTOM);
 /** Runs the frames asked for so far, as the browser's next frame does. */
 const flush = () => {

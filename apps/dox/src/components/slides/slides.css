@@ -979,7 +979,7 @@ html[data-deck="stage"] .gmt-deck[data-blank] .gmt-deck-space {
  * them stay live, drawn under the groups, so they never fade, ghost or move. A captured root and
  * space layer were nine full-screen surfaces, and the compositor drew them on every frame of the
  * camera's flight, which starts as the change is ready (`afterSwap`): 20 ms a frame at 1280x720,
- * over `frame-budget`. The bar gets a name and no animation: groups stack over the page, and the
+ * over the frame budget. The bar gets a name and no animation: groups stack over the page, and the
  * arriving slide would otherwise cover it.
  */
 html[data-deck-vt] {

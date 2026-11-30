@@ -48,7 +48,6 @@ Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.m
 - Gates find a widget by `[data-widget]`, never a `.gmt-*` class. A finding's `target` is the identity key from `scripts/lib/element-identity.mjs` (never id, class or `nth-*`); `recordFinding` throws without one.
 - Controls are found by `getByRole(role, { name, exact: true })` through `scripts/lib/locate.mjs`. A part with no role or name carries a `data-gate` hook (`gate("part")`, written by `gateAttr()`). `--resolve-only` checks that locators resolve.
 - Gate hooks (about 35) and their readers: `frame`, `hero`, `drawn`, `moving`, `notam`, `track`, `rider`, `hold`, `grid`, `codeframe`, `instant`, `live`, `live-face`, `grow` feed the tools' browser tests and `<gmt-grow>`; `credited-frame` feeds `data-credits-check`. Read the hook list from the code, not here.
-- Gate diagnostics: `emulation-not-applied`, `layout-moved-during-measure` (0.5 px), `focus-obscured`, and load-jump naming.
 - A region the mount rewrites sits in `<gmt-grow>` or a `hold`. Weekly Firefox and WebKit findings are fixed in the product, never waived.
 
 ## Playground

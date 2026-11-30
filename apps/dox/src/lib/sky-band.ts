@@ -22,7 +22,7 @@ const ray: Vec3 = [0, 0, 0];
  * Looks each band pixel up in the Milky Way map: the camera's ray through the pixel's centre,
  * turned into the sky, gives a right ascension and declination, and the map is read there
  * between its four nearest cells. Pixels on the solid Earth's disc or the Moon's are left clear.
- * The loop runs on every frame of a flight (`frame-budget`), so each row turns one ray into the
+ * The loop runs on every frame of a flight, so each row turns one ray into the
  * sky, at its left edge, and steps along the row from there. `glow` is the canvas's pixels from the last draw, written again (undefined at first and after a
  * resize); returns them for the next draw.
  */

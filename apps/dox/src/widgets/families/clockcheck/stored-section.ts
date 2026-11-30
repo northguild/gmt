@@ -9,7 +9,7 @@
  * The ids a mount reaches by `findWidget(...).part()` are `stored-lines`, `stored-zone-row`,
  * `stored-zone`, `stored-check`, `stored-example`, `stored-status`, `stored-summary`,
  * `stored-show-all`, `stored-show-moved`, `stored-stale`, `stored-truncated`, `stored-results`
- * and `stored-none`. The gates find the section, steps, head, toggle, form and table by
+ * and `stored-none`. A browser test finds the section, steps, head, toggle, form and table by
  * `data-gate`.
  */
 import {

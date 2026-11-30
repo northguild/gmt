@@ -35,7 +35,7 @@ export function createClockPins(d: ClockPinsDeps): ClockPins {
   const labels = new Map<string, string>();
   let timer = 0;
 
-  /** Publishes how many clock pins are lit, for the deck's gate. */
+  /** Publishes how many clock pins are lit. */
   const publish = (): void => {
     if (d.host) d.host.dataset["clocks"] = String(on.size);
   };

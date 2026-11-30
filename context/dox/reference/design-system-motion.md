@@ -56,9 +56,6 @@ has a dawn instead.
   `backwards`, so hover and focus styles apply when it ends. A button's stagger comes from the
   `--ng-i` custom property in its markup, not `nth-*`. The card animates the individual `scale`
   property; the globe canvas has no CSS animation.
-- **Gate:** `hero-space` > entrance checks the order, one animation per element, the properties
-  animated, full copy opacity from the first frame, the largest paint before `run`, the card last,
-  the resting state and the header on a transition arrival.
 
 ## `/dox` and the header
 

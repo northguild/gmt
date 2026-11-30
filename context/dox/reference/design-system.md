@@ -76,7 +76,7 @@ Values live in `gmt-tokens.css`; these are the rules around them.
 2. **No colour literals in rules.** One-off gradient stops are the only exception.
 3. **Widgets compose primitives** and never touch a Starlight-override sheet.
 4. **Respect the layer order.** The layer a rule sits in decides what it beats. Moving a rule to
-   another layer can change the winner: verify with the visual gate below.
+   another layer can change the winner: see "Verifying a change is visually safe".
 5. **The layer order is fixed in `gmt.css`:** `starlight, theme, base, components, utilities, vendor,
    gmt.tokens, gmt.base, gmt.shell, gmt.content, gmt.controls, gmt.tools, gmt.chat, gmt.thirdparty,
    gmt.a11y`. Unlayered rules beat every layer, so CSS Modules and Astro component styles win over

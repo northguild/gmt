@@ -87,7 +87,7 @@ interface InfoCardOptions {
   lines: readonly string[];
   /** More markup after the lines (a dated line, a link). */
   after?: SafeHtml;
-  /** The part name a browser gate finds the card by. */
+  /** The part name a gate or browser test finds the card by. */
   gate?: string;
 }
 
