@@ -47,6 +47,3 @@ audit:
     # `pnpm audit` passes without it, or once picomatch publishes a fixed version: `pnpm audit`
     # then names the override to add.
     - GHSA-fc5q-39xc-vjpf
-minimumReleaseAgeExclude:
-  - temporal-polyfill@1.0.9
-  - temporal-utils@1.0.5
