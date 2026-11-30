@@ -27,6 +27,7 @@ import {
   SUN_IMAGERY,
   TBB_TAG,
   TZ_BOUNDARIES,
+  watchDataCredits,
 } from "./data-credits";
 import { LICENCE_LEAD, LICENCE_LINK_TEXT, LICENCE_URL } from "./licence";
 
@@ -323,5 +324,38 @@ describe("the close approaches credit", () => {
       Object.keys(orbitsData.passes).length > 0,
     );
     expect(orbits.passSource.publisher).toBe("NASA JPL Solar System Dynamics");
+  });
+});
+
+describe("the side a row stack's popup opens on", () => {
+  /** The popup is about to open, as the browser announces it. */
+  const opening = (panel: HTMLElement) => {
+    // oxlint-disable-next-line dox-test/no-dispatch-event -- jsdom has no popover, so no click opens one; this is the event it would send
+    const event = new Event("beforetoggle");
+    Object.assign(event, { newState: "open", oldState: "closed" });
+    // oxlint-disable-next-line dox-test/no-dispatch-event -- same as above
+    panel.dispatchEvent(event);
+  };
+
+  it("is set in a row and dropped when the stack becomes a column", () => {
+    watchDataCredits();
+    const { host } = renderHtml(
+      raw(
+        renderDataCreditsHtml([TZ_BOUNDARIES], {
+          id: "side",
+          placement: "stack",
+        }),
+      ),
+    );
+    // oxlint-disable-next-line testing-library/no-node-access -- the popup is closed, so it has no role to query, and the side is only a hook for the CSS
+    const panel = document.getElementById("side") as HTMLElement;
+    host.setAttribute("aria-orientation", "horizontal");
+    opening(panel);
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- the side is a hook the CSS reads; no role shows it
+    expect(panel.dataset.side).toBe("below");
+    host.setAttribute("aria-orientation", "vertical");
+    opening(panel);
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- same as above
+    expect(panel).not.toHaveAttribute("data-side");
   });
 });

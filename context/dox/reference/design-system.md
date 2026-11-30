@@ -76,7 +76,7 @@ Values live in `gmt-tokens.css`; these are the rules around them.
 2. **No colour literals in rules.** One-off gradient stops are the only exception.
 3. **Widgets compose primitives** and never touch a Starlight-override sheet.
 4. **Respect the layer order.** The layer a rule sits in decides what it beats. Moving a rule to
-   another layer can change the winner: verify with the visual gate below.
+   another layer can change the winner: see "Verifying a change is visually safe".
 5. **The layer order is fixed in `gmt.css`:** `starlight, theme, base, components, utilities, vendor,
    gmt.tokens, gmt.base, gmt.shell, gmt.content, gmt.controls, gmt.tools, gmt.chat, gmt.thirdparty,
    gmt.a11y`. Unlayered rules beat every layer, so CSS Modules and Astro component styles win over
@@ -97,35 +97,9 @@ Values live in `gmt-tokens.css`; these are the rules around them.
 
 ## Verifying a change is visually safe
 
-From `apps/dox`:
+No script compares pages before and after. After any CSS or widget-markup change, look at the landing page, a dense reference page, the tool pages and one page per teaching widget, in both themes at 1440x900 and 390x844, and run an overlap and sideways-scroll sweep at 390 and 1440. Mask live clock text and the globe canvas when comparing screenshots, and emulate `prefers-reduced-motion` to stop the globe's spin. `a11y-axe` covers the colour contrast axe can measure.
 
-```sh
-pnpm build && pnpm visual:before   # baseline, on a clean tree
-# ... make the change ...
-pnpm build && pnpm visual:after
-pnpm visual:diff                   # exits non-zero over threshold
-```
-
-- The harness captures the landing page, a dense reference page, the tool pages and one page per
-  teaching widget, plus the search modal and mobile menu, in both themes at 1440x900 and 390x844.
-- The diff is perceptual (pixelmatch), not a hash, because GPU blur re-encodes differently on every
-  capture. `MAX_DIFF_PIXEL_RATIO` is 0.2%. Never loosen it. A diff over threshold is a regression
-  unless it is the deliberate change; then re-baseline and say so.
-- Masked: live clock text and the globe canvas. `prefers-reduced-motion` emulation stops the globe's spin.
-- A page whose height changed reports `ERROR (size mismatch)`. Judge those by eye, and run an
-  overlap and sideways-scroll sweep at 390 and 1440, which the pixel gate cannot see.
-- The `/dox` mobile captures can cross the threshold from the header clock text alone, in a
-  different theme each run. Confirm with html-diff and a repeat capture before calling it a regression.
-- **`scripts/html-diff.mjs`** is the structural gate for widget markup the pixel diff cannot see (a
-  dropped `selected`, a missing `data-role`): `capture <dir>`, then `compare <dir>`. It separates
-  "the widget changed" from "only the page around it changed".
-- **Measure text contrast against the worst pixel behind the glyphs.** `pnpm run contrast:measure`
-  (`scripts/contrast-measure.mjs`, against a served build) checks every element whose colour is
-  `--gmt-ice-dim`, in both themes, and fails under 7:1. It screenshots twice, as the page is and
-  with every glyph transparent (`-webkit-text-fill-color`). The pixels that differ are the glyphs;
-  the text colour is composed over the transparent-glyph pixel at each glyph pixel and one around
-  it. That covers gradients, hatches and glows a flat swatch misses.
+- **Measure text contrast against the worst pixel behind the glyphs.** For every element whose colour is `--gmt-ice-dim`, in both themes, the floor is 7:1, and a disabled field's border is 3:1. Screenshot twice, as the page is and with every glyph transparent (`-webkit-text-fill-color`). The pixels that differ are the glyphs; compose the text colour over the transparent-glyph pixel at each glyph pixel and one around it. That covers gradients, hatches and glows a flat swatch misses.
   - Measure a text node from its first to its last visible character, whole pixels only.
-  - Skip text in a closed `<details>` (it keeps geometry but is not painted) and text inside a 1px
-    visually hidden box (a text range reports its full glyph rect even when an ancestor clips it).
+  - Skip text in a closed `<details>` (it keeps geometry but is not painted) and text inside a 1px visually hidden box (a text range reports its full glyph rect even when an ancestor clips it).
   - Hide fixed and sticky chrome first, because it lands in clip screenshots.

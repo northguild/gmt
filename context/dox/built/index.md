@@ -26,6 +26,7 @@ What `apps/dox` ships, tier by tier: the rules that bind future changes, the tra
 - **A tool page registers a tool, and its tool calls the facts function its mount calls.** Each page under `src/content/docs/tools/` has one WebMCP tool in `src/lib/webmcp/tools/<slug>.ts`, offered from the widget component's `<script>`. The tool module imports no mount and no CSS, so a missing facts function is extracted into the page's pure module first, and the mount then calls it too ([tier-2-webmcp.md](tier-2-webmcp.md)).
 - **Code splitting is set only on `vite.environments.client`, never on `vite.build`.** Astro spreads `vite.build` into the ssr and prerender builds too, and a merge there breaks static route generation ([tier-0-1-site.md](tier-0-1-site.md)).
 - **Reuse, never reinvent.** See [Reuse, never reinvent](#reuse-never-reinvent). The owner treats a breach as a defect, not as style.
+- **The gate set is closed.** Dox has three gates and no story adds one. See [The gate set is closed](tier-2-gates.md#the-gate-set-is-closed).
 - **Helpers follow the zero-bug house rules.** No catch-all helper: split by kind with narrow unions and return one shape. No constant that ages: no fixed year window, century pivot, era count or "current era". A preset's dates carry their year, and the eras to draw come from the library at the reader's today.
 
 ## Reuse, never reinvent
@@ -78,7 +79,7 @@ change.
 | [tier-2-platform.md](tier-2-platform.md) | Component kit, global sheets, widget tests, test isolation, element identity, playground, Escape |
 | [tier-2-tools.md](tier-2-tools.md) | Rules for every tool, registering a tool, industry tags, permalinks, traps |
 | [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker and offer, shared facts, schemas, links, the gate, the origin-trial token |
-| [tier-2-gates.md](tier-2-gates.md) | Gates |
+| [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract, the three gates |
 | [tier-2-runner-and-ci.md](tier-2-runner-and-ci.md) | The gate runner, sharding, CI jobs for Dox |
 | [slides.md](slides.md) | Slide decks: the stage, `.gmt-stage-fit`, presenter previews, text floor, title-safe edges and guide, wake lock, venue runbook |
 | [tier-3-chrome.md](tier-3-chrome.md) | HUD chrome, header, landing entrance, cross-site transition |
@@ -93,5 +94,5 @@ change.
 | [tier-6-chat-tools.md](tier-6-chat-tools.md) | Dox chat: widget tools the brain calls, their registry and validation |
 | [tier-6-brains.md](tier-6-brains.md) | Brains, budget, failover, traps |
 | [tier-6-evals.md](tier-6-evals.md) | Chat evals: cases, floors, graders, the live run and its budget |
-| [tier-6-runbooks.md](tier-6-runbooks.md) | Dev server traps, a11y gates, run the gates, Firefox route, gate baseline |
+| [tier-6-runbooks.md](tier-6-runbooks.md) | Dev server traps, the axe gate, run the gates, Firefox route |
 | [tier-6-ops.md](tier-6-ops.md) | Weekly gate sweep, local chat, deploy checks, owed verification, Not doing |

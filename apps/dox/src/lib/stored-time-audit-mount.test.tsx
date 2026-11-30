@@ -7,7 +7,7 @@
  * on the lanes are literal values read from a run of the built library (the
  * rows of `classifyStoredZoned.test.ts`), with no host-specific branch, so a
  * drift in the library or the widget fails here under every CI Node. Where a
- * mark sits on a lane is for the browser gates, not for these tests.
+ * mark sits on a lane is paint, which jsdom cannot see.
  */
 import { screen, within } from "@testing-library/dom";
 import {

@@ -97,7 +97,7 @@ describe("the events kit", () => {
 });
 
 const TITLE = { name: "Coming up in the sky", hidden: true } as const;
-/* jsdom hides a closed popover and cannot open one, so the queries look at hidden elements too; the browser gate sees the real one. */
+/* jsdom hides a closed popover and cannot open one, so the queries look at hidden elements too. */
 const rows = () => screen.getAllByRole("listitem", { hidden: true });
 
 describe("the popover's list", () => {

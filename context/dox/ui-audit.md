@@ -36,7 +36,7 @@ Also worth a typed helper: every mount module's `loadModules()` casts gmt functi
 ## Verifying any phase
 
 From `apps/dox`: `pnpm build` (a deleted export that is still imported fails here), `pnpm
-test`, `pnpm check`, `node scripts/html-diff.mjs compare <dir>`.
+test`, and `pnpm check`.
 
 - **P1–P3:** diff the island's emitted CSS — removing files Tailwind scans via `@source`
   shrinks the utility sheet, and nothing live may lose a class. Visual-snapshot `/dox` before

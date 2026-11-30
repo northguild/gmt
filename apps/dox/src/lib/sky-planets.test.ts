@@ -113,7 +113,7 @@ const BEFORE_TABLE = 1_870_473_600_000;
 const BEHIND = { t: 1870804800000, rotation: [0, 0] as const };
 
 /**
- * Draws the layer at an instant: the listing the gate reads, and how many dots each canvas took.
+ * Draws the layer at an instant: the listing on the canvas, and how many dots each canvas took.
  * A pass's chunk loads on the first draw inside its window and asks for another: `loaded` waits for
  * that (when it is to come) and draws again, as the sky does.
  */

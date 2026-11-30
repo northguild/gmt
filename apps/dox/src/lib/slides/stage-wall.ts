@@ -82,7 +82,7 @@ export function createStageWall(d: StageWallDeps): StageWall {
     root.dispatchEvent(new CustomEvent("gmt-stage-idle"));
   }
 
-  /** Where each pane's centre is and how wide a pane is, for the gate's pixel check. */
+  /** Where each pane's centre is and how wide a pane is. */
   function publishPanes(live: IceWall, layer: HTMLElement): void {
     const centres = live
       .paneCentres()

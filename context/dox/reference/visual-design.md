@@ -1,6 +1,6 @@
 # Visual design language
 
-> Implementation rules (sheet order, tokens, the visual gate) are in
+> Implementation rules (sheet order, tokens, the visual check) are in
 > [design-system.md](design-system.md).
 
 **Nothing may look like a default HTML control.** No stock `border-radius` buttons, no
@@ -161,7 +161,7 @@ Only these things move. Anything not listed stays still.
     text never waits for the sky. Buttons and the header freeze into place; the Earth dawns from
     black, then spins; the location card pops last on a spring that overshoots a little.
   - Only opacity, a mask sweep, colour, border colour, the card's scale and the glint's translate
-    animate: no blur, filter or shadow. Timings and order are in the stylesheet and its gate
+    animate: no blur, filter or shadow. Timings and order are in the stylesheet
     ([design-system-motion.md](design-system-motion.md)).
   - **Reduced motion** shows the copy still and fades the rest in the same order; the Earth is lit
     at once. **Forced colours** keep the sweep and drop the frost colour.

@@ -26,6 +26,18 @@ const lines = () =>
     .split("\n")
     .map((l) => JSON.parse(l));
 
+/** A finding with every field set, under a rule axe really reports. */
+const FULL_FINDING = {
+  gate: "a11y-axe",
+  rule: "color-contrast",
+  page: "/tools/dwell-ledger/",
+  target: 'widget:dwell-ledger › status "Total"',
+  selector: ".gmt-dwell-total",
+  browser: "chromium",
+  width: 390,
+  message: "contrast 3.1:1",
+};
+
 describe("recordFinding and recordMeasured", () => {
   it("do nothing without GATE_REPORT", () => {
     delete process.env.GATE_REPORT;
@@ -36,41 +48,21 @@ describe("recordFinding and recordMeasured", () => {
 
   it("append one NDJSON line per call, every finding with all nine fields", () => {
     process.env.GATE_REPORT = file;
+    recordFinding(FULL_FINDING);
     recordFinding({
-      gate: "readout-still",
-      rule: "readout-moved",
-      page: "/tools/dwell-ledger/",
-      target: 'widget:dwell-ledger › status "Total"',
-      selector: ".gmt-dwell-total",
-      browser: "chromium",
-      width: 390,
-      message: "moved 4px",
-    });
-    recordFinding({
-      gate: "readout-still",
-      rule: "control-missing",
+      gate: "a11y-axe",
+      rule: "rail-not-opened",
       target: "page",
     });
-    recordMeasured("readout-still", 24);
+    recordMeasured("a11y-axe", 24);
     const [first, second, measured] = lines();
     expect(Object.keys(first)).toEqual(["kind", ...FINDING_FIELDS]);
-    expect(first).toEqual({
-      kind: "finding",
-      gate: "readout-still",
-      rule: "readout-moved",
-      page: "/tools/dwell-ledger/",
-      target: 'widget:dwell-ledger › status "Total"',
-      selector: ".gmt-dwell-total",
-      browser: "chromium",
-      width: 390,
-      theme: null,
-      message: "moved 4px",
-    });
+    expect(first).toEqual({ kind: "finding", ...FULL_FINDING, theme: null });
     expect(Object.keys(second)).toEqual(Object.keys(first));
     expect(second.page).toBeNull();
     expect(measured).toEqual({
       kind: "measured",
-      gate: "readout-still",
+      gate: "a11y-axe",
       n: 24,
     });
   });
@@ -99,13 +91,13 @@ describe("recordFinding and recordMeasured", () => {
   it("reads the cell out of a '<browser> <width>px <theme>: text' message", () => {
     process.env.GATE_REPORT = file;
     recordLabelled({
-      gate: "canada-layout-check",
+      gate: "data-credits-check",
       page: "/check/canada-2026-clock-change/",
       target: 'widget:canada-clock-change › table "Stored"',
       message: "webkit 300px dark: the page scrolls sideways",
     });
     recordLabelled({
-      gate: "canada-clock-still",
+      gate: "data-credits-check",
       page: "/p/",
       message: "no cell here",
     });
@@ -136,7 +128,7 @@ describe("recordFinding and recordMeasured", () => {
       "chromium 375px: Berlin card moved 3px",
       "chromium 375px: Berlin readout moved 3px",
     ])
-      recordLabelled({ gate: "canada-clock-still", page, message });
+      recordLabelled({ gate: "data-credits-check", page, message });
     const lines_ = lines();
     expect(lines_.map((l) => l.rule)).toEqual([
       "check-failed",

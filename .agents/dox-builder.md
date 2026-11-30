@@ -179,9 +179,9 @@ These bind every change.
   `pnpm install --frozen-lockfile --no-runtime`, and the workflow-level
   `pnpm_config_verify_deps_before_run: "false"`, so the job runs the Node it names and not the
   `devEngines.runtime` pin. `pnpm run validate` is the build.
-- A new gate script follows the page contract (`--list-pages`, `--pages`, `--base`, findings
-  under `GATE_REPORT`) and is registered in `apps/dox/scripts/gates/registry.mjs`; see the runner
-  and page-contract bullets in [built/tier-2-gates.md](../context/dox/built/tier-2-gates.md).
+- **The gate set is closed.** Never add a gate, gate rule, measuring script, gate tier or CI leg
+  ([rule](../context/dox/built/tier-2-gates.md#the-gate-set-is-closed)); a check goes in the
+  feature's own test.
 - Formatting is `oxfmt` (`.oxfmtrc.json`); linting is `oxlint`. Note both use
   allow-list-shaped config — a new top-level directory is invisible to them until it is
   explicitly added.

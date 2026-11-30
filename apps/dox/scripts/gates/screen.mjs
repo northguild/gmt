@@ -7,8 +7,8 @@
  *
  *   gates: FAIL  1 of 8 failed  (against origin/main @ 0a59823, 4 pages, chromium,webkit, dark,light)  4m12s
  *     PASS   build                 1m48s
- *     FAIL   readout-still         1 page · chromium,webkit           52s
- *            readout-moved  /tools/dwell-ledger/  chromium 390  dwell total moved 4px
+ *     FAIL   a11y-axe              1 page · chromium,webkit           52s
+ *            color-contrast  /tools/dwell-ledger/  chromium 390  text is below 7:1
  *   logs: /abs/path/apps/dox/.gates/   summary: .gates/summary.json
  *
  * A status is `PASS`, `FAIL`, `FLAKY` or `SKIP`. `MAX_FINDINGS` findings show under a FAIL, then

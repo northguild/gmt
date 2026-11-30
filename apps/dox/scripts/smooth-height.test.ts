@@ -165,7 +165,7 @@ describe("budgetScale", () => {
     expect(budgetScale(-160, 40)).toBeCloseTo(0.25);
   });
 
-  it("keeps the budget under the 48 px page gate with room to spare", () => {
+  it("keeps the budget under the 48 px page limit with room to spare", () => {
     expect(STEP_BUDGET_PX).toBeLessThan(48);
     expect(48 - STEP_BUDGET_PX).toBeGreaterThanOrEqual(EXPLAIN_TOLERANCE_PX);
   });

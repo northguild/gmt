@@ -9,7 +9,7 @@
  * own `readArgs`, so a drift in the library or the widget fails here.
  *
  * The ribbons' geometry (where each segment, chip and bracket sits) is not a
- * thing jsdom can see; the Chromium gates own it. The ribbons' order and kinds
+ * thing jsdom can see. The ribbons' order and kinds
  * are read from the accessible names of the two `img` tracks.
  */
 import { screen, within } from "@testing-library/dom";

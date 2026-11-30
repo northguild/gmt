@@ -13,9 +13,9 @@ import { serveStatic } from "./lib/static-server.mjs";
 
 /**
  * The SWIFT Value Date Reader keeps its boxes still. The tool has typed input and no drag handle:
- * `readout-still` types values into it, and this reads the built page in a browser. At 300 px and
- * at desktop width it steps every read preset, every write preset and every value `readout-still`
- * types, then empties both boxes. Each hold, the plates strips, the band table and the call frames
+ * this reads the built page in a browser. At 300 px and
+ * at desktop width it steps every read preset, every write preset and every value of
+ * `READ_VALUES`, then empties both boxes. Each hold, the plates strips, the band table and the call frames
  * keep their width and height to within 0.5 px of the first state, the two plates in each
  * strip keep their left and right edges, and every paragraph keeps its height (a note that wraps
  * to a second line only for some values pulls everything below it up). 1440 px is where the two
@@ -33,7 +33,7 @@ const ENGINES: [string, BrowserType][] = [
 /** The boxes the reader must never see change: holds (call frames sit in them), strips, the band table. */
 const GATES = ["hold", "plates", "write-plates", "grid", "chip"];
 
-/** The values `readout-still` types into each box. */
+/** The values typed into each box. */
 const READ_VALUES = [
   "990615",
   "240615",

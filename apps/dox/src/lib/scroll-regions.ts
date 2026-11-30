@@ -245,7 +245,7 @@ export function mountScrollRegions(root: ParentNode = document): void {
     toggled.add(root);
     root.addEventListener(
       "toggle",
-      (event) => {
+      function readOpenedBoxes(event) {
         if (!(event.target instanceof Element)) return;
         read(boxesIn(event.target).filter(isWired));
       },

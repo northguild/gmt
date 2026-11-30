@@ -11,7 +11,7 @@ import type { GlobeTheme, RendererChoice, Rgba } from "./types";
 /**
  * `?globe=webgpu` or `?globe=canvas2d` pins the backend.
  *
- * Only for verification — `scripts/globe-smoke.mjs` uses it to render the same
+ * Only for verification, to render the same
  * frame through both and compare. Anything else, including no parameter at all,
  * leaves the engine to choose.
  */

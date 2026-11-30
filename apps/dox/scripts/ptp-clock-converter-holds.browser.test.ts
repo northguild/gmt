@@ -14,9 +14,9 @@ import { serveStatic } from "./lib/static-server.mjs";
 
 /**
  * The PTP Clock Converter keeps its boxes still. The tool has typed input and no drag handle:
- * `readout-still` types values into it, and this reads the built page in a browser. At 300 px and
- * at desktop width it steps every read preset, every write preset and every value `readout-still`
- * types, then empties both boxes. Each hold, the plates strips and the call frames
+ * this reads the built page in a browser. At 300 px and
+ * at desktop width it steps every read preset, every write preset and every value of
+ * `READ_VALUES`, then empties both boxes. Each hold, the plates strips and the call frames
  * keep their width and height to within 0.5 px of the first state, the two plates in each
  * strip keep their left and right edges, and every paragraph keeps its height (a note that wraps
  * to a second line only for some values pulls everything below it up). 1440 px is where the two
@@ -47,7 +47,7 @@ const GATES = [
   "now-plates",
 ];
 
-/** The values `readout-still` types into each box. */
+/** The values typed into each box. */
 const SECONDS_VALUES = [
   "1704067237",
   "0",
@@ -548,7 +548,7 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
         for (const v of values) {
           expect(v.tabindex).toBe(v.sideways || v.upDown ? "0" : null);
         }
-        // A value wraps anywhere in its plate (`plate-fit`), so none scrolls sideways.
+        // A value wraps anywhere in its plate, so none scrolls sideways.
         expect(values.some((v) => v.sideways)).toBe(false);
       } finally {
         await page.close();

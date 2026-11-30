@@ -22,7 +22,7 @@ Part of [built/index.md](index.md). Chat surface: [tier-6-chat.md](tier-6-chat.m
 
 ## Traps
 
-- A `white-space: nowrap` rule over `<wbr>` passes Chromium-only PR CI and fails the weekly sweep, because Chromium breaks at `<wbr>` inside nowrap. Run layout gates with `--browsers webkit` too.
+- A `white-space: nowrap` rule over `<wbr>` looks right in Chromium alone, because Chromium breaks at `<wbr>` inside nowrap. Look at it in WebKit too.
 - `/gmt/api/brains` stays `private, no-store`.
 - `DoxChat.ssr.test.tsx` catches `window` use during SSR.
 - Dates in chat render after mount only (#418).

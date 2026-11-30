@@ -16,8 +16,7 @@
  * rather than chosen. A widget's markup is the string `renderTemplate()`
  * returns (lib/*-mount.ts), shared with the /dox rail, which has no page prose
  * to put there; nothing authored in MDX can be slotted inside it. Staying
- * outside also leaves that markup byte-identical, so `scripts/html-diff.mjs`
- * reads the page as changed and the widget as untouched.
+ * outside also leaves that markup byte-identical.
  *
  * The two grids line up because the widget takes the whole row: `.gmt-widget`
  * is exactly as wide as this grid, and both use the same gap and the same

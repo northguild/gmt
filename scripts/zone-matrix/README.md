@@ -119,8 +119,7 @@ fnm exec --using=26 -- node agent-answer.mjs
 
 The slides show each answer's run on Node 26 at `Europe/Helsinki` and its number of distinct
 values: `agent-answer` the quoted one, `agents` every one. An answer is current only while its
-record's hash matches the code and the call; otherwise its panel or row is marked and
-`slides-check` fails naming the answer, the file and the command.
+record's hash matches the code and the call; otherwise its panel or row is marked stale.
 
 `familiar.test.mjs` runs each Moment, date-fns and Day.js shape in `familiar.json` against the
 pinned versions, so no shape on the "Names you already know" slide is one the library rejects.
@@ -140,7 +139,7 @@ fnm exec --using=26 -- node date-kinds.mjs
 
 Exit 2 when the file has no code or no kinds, or a kind's id is malformed or repeated, or it has no
 call. A kind is current only while its record's hash matches the code and its call; otherwise the
-slide marks the grid and `slides-check` fails naming the file and the command.
+slide marks the grid stale.
 
 ## The record's shape
 

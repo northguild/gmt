@@ -19,7 +19,7 @@
  *   a held key does not flicker between a transition and a cut.
  * - `afterSwap` holds work that moves something (the camera's flight) until the new picture is up.
  *   The frames that capture and first paint the arriving slide are the slowest of a change, and a
- *   flight started with them stutters at its start (`frame-budget` in `slides-check`). A cut has
+ *   flight started with them stutters at its start. A cut has
  *   one such frame, the one that first paints what it shows: a build coming in restyles all of
  *   its content, which no longer hides.
  */

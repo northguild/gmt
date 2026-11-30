@@ -293,7 +293,7 @@ export function watchDataCredits(): void {
   watching = true;
   document.addEventListener(
     "toggle",
-    (event) => {
+    function syncCreditsExpanded(event) {
       const panel = event.target;
       if (
         !(panel instanceof HTMLElement) ||
@@ -305,6 +305,33 @@ export function watchDataCredits(): void {
         `[popovertarget="${CSS.escape(panel.id)}"]`,
       ))
         button.setAttribute("aria-expanded", String(open));
+    },
+    true,
+  );
+  // A row stack's popup opens on the side with the more room. CSS can pick that side too
+  // (`position-try-order: most-height`), but WebKit changes its pick while the popup opens, so
+  // the side is chosen here, once, as the popup opens, and `data-side` fixes it for the CSS.
+  document.addEventListener(
+    "beforetoggle",
+    function pickCreditsSide(event) {
+      const panel = event.target;
+      if (
+        !(panel instanceof HTMLElement) ||
+        !panel.hasAttribute("data-credits-panel") ||
+        (event as ToggleEvent).newState !== "open"
+      )
+        return;
+      const button = document.querySelector(
+        `[popovertarget="${CSS.escape(panel.id)}"]`,
+      );
+      // The stack turns to a column at a narrow window, so a side chosen in a row is dropped.
+      if (!button?.closest('[aria-orientation="horizontal"]')) {
+        delete panel.dataset.side;
+        return;
+      }
+      const room = button.getBoundingClientRect();
+      panel.dataset.side =
+        innerHeight - room.bottom > room.top ? "below" : "above";
     },
     true,
   );

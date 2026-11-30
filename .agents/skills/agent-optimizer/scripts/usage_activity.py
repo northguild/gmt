@@ -10,9 +10,8 @@ BROWSER_TOOLS = (
     "mcp__remote-devices__Claude_Browser__",
 )
 BROWSER_CMD = re.compile(
-    r"playwright|chromium|webkit|firefox|grow-measure|readout-still|contrast-measure|visual-snapshot"
-    r"|html-diff|globe-smoke|data-credits-check|canada-|a11y-|deploy-smoke"
-    r"|grow:measure|readout:still|contrast:measure|visual:|globe:smoke|canada:still|\bgates\b"
+    r"playwright|chromium|webkit|firefox|data-credits-check|rendered-links|a11y-|deploy-smoke"
+    r"|\bgates\b"
 )
 TESTS_CMD = re.compile(
     r"vitest|pytest|\btsc\b|oxlint|astro check|validate|typecheck|verdict"

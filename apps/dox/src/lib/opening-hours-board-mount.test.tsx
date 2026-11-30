@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  *
  * The Opening Hours Board end to end against the real `@northguild/gmt`, through roles and
- * accessible names the way a person meets the page. jsdom has no layout, so the still bounding
- * boxes are the `readout-still` gate's; each test destroys its mount in `afterEach`.
+ * accessible names the way a person meets the page. jsdom has no layout, so bounding
+ * boxes are not checked here; each test destroys its mount in `afterEach`.
  */
 import { screen, within } from "@testing-library/dom";
 import type { LoadedWidget } from "~/components/ask/widget-registry";

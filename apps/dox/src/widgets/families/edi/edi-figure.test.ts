@@ -116,7 +116,7 @@ describe("a field with no run", () => {
     );
     // Adjacent fields of one group share a bracket, so each label is drawn once per run of its
     // group, not once per field. Splitting runs on a `run` key no field has would draw "date"
-    // twice. (`html-diff` against a baseline holds the built EDI pages byte-identical.)
+    // twice.
     const drawn: Record<string, number> = { date: 1, time: 2, zone: 1, day: 1 };
     for (const [label, count] of Object.entries(drawn)) {
       expect(within(host).getAllByText(label)).toHaveLength(count);

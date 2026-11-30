@@ -6,7 +6,6 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { deckRoutes } from "./slides-check-helpers.mjs";
 
 /** `apps/dox/src/slides`. */
 export const DECKS_DIR = path.join(
@@ -16,6 +15,12 @@ export const DECKS_DIR = path.join(
   "src",
   "slides",
 );
+
+/** The site path of each deck, from the folder names under the built `slides/` (each deck's
+ * presenter view sits inside its own folder). */
+export function deckRoutes(folders) {
+  return [...folders].sort().map((name) => `/slides/${name}/`);
+}
 
 /** Every deck's slug, in folder order. */
 function deckSlugs(decksDir = DECKS_DIR) {

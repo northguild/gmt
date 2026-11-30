@@ -1,18 +1,18 @@
 # Runbooks: weekly sweep, local chat, deploy, Not doing
 
-Part of [built/index.md](index.md). Dev server, gates, baseline, Firefox: [tier-6-runbooks.md](tier-6-runbooks.md).
+Part of [built/index.md](index.md). Dev server, gates, Firefox: [tier-6-runbooks.md](tier-6-runbooks.md).
 
 ## The weekly gate sweep
 
 `.github/workflows/dox-gates-weekly.yml` runs every page, three browsers, both themes, and files `dox-gate` issues.
 
 - Triggers: a Sunday cron (`41 4 * * 0`) and `workflow_dispatch` with `force_finding` (also files one `[dry run]` issue). It always runs; there is no skip rule. The workflow stays disabled until the owner says to enable it. Claude never enables it and dispatches a run only when asked.
-- Locally, `/dox-full-sweep` runs `pnpm --filter dox gates --all --tier weekly --browsers chromium,firefox,webkit --themes dark,light` on request. It warns first that it takes 2 to 3 hours on a laptop, prints a findings summary and files no issues. It runs weekly-tier gates only: `globe-smoke`, `html-diff` and `visual-diff` are tier `local` (the diff gates also need `--baseline`). A gate with `fullBrowsers` gets every page in those browsers and the sample pages in the others; a gate whose `browsers` leave out an engine is dropped for it.
+- Locally, `/dox-full-sweep` runs `pnpm --filter dox gates --all --browsers chromium,firefox,webkit --themes dark,light` on request. It prints a findings summary and files no issues. A gate with `fullBrowsers` gets every page in those browsers and the sample pages in the others; a gate whose `browsers` leave out an engine is dropped for it.
 - On every Dox story, `dox-tester` runs the same command without `--all` on the pages the branch changes, in three browsers, and quotes the result. The PR job checks those pages in Chromium only.
-- Legs: `pnpm --filter dox gates --all --tier weekly --browsers <b> --themes dark,light --retries 1 --shard i/n --deadline 80`, `timeout-minutes: 90`, `fail-fast: false`. `--shard` splits each gate's pages, so every leg of a browser runs every gate on its share: round-robin by name, and `readout-still` by its measured minutes, so its heavy tools never share a leg. `--deadline 80` leaves 10 minutes for the summary and the upload, so a leg that runs long files `out-of-time` instead of being killed with nothing. The upload carries the gate logs (`*.log`) beside `summary.json` and the findings.
-  - Under `--all`, Chromium gets every page of every gate. WebKit and Firefox get every page of `grow-measure`, `readout-still`, `data-credits-check` and `canada-layout-check`, plus the six-page sample of the three a11y gates (`fullBrowsers`). `contrast-measure` is Chromium-only. The two clock-still gates have one page each (shard 1 only).
-  - Layout: chromium 8 legs, firefox 5, webkit 5 (18). `--shard` deals each gate's pages with an offset of the gate's place in the registry, so the one-page gates (`slides-check`, `data-credits-check`, `canada-layout-check`, the clock-still gates) land on different legs and no leg carries them all; a plan of `--shard 1/8` to `8/8` shows `slides-check` on leg 2 and `canada-layout-check` on legs 1 and 8. In WebKit, `readout-still` alone is 119 local minutes over 29 tools, from under 1 to 16; dealt over 5 legs each carries about 24, and the other gates add about 20, so about 45 local per leg and about 65 on a runner at 1.45 times. Chromium's 8 legs carry about 30 local minutes each by the same arithmetic. Firefox is dealt the same way and runs faster. `plate-fit` (all 56 tool pages, 81 widths) is under 1 local minute a leg. A retry starts only when the time left exceeds the first attempt's duration (tier 2, The runner). Record the slowest real leg here after the first runs.
-- Report: job `report` (`issues: write`) downloads the newest `dox-gates-<leg>-<run id>` artifact of each leg (`summary.json`, `*.ndjson`) and runs `apps/dox/scripts/gates/file-issues.mjs --legs <all eighteen>` (`ci-legs.test.ts` checks the list against the matrix).
+- Legs: `pnpm --filter dox gates --all --browsers <b> --themes dark,light --retries 1 --shard i/n --deadline 40`, `timeout-minutes: 50`, `fail-fast: false`. `--shard` splits each gate's pages, so every leg of a browser runs every gate on its share, round-robin by name from the gate's place in the registry. `--deadline 40` leaves 10 minutes for the summary and the upload, so a leg that runs long files `out-of-time` instead of being killed with nothing. The upload carries the gate logs (`*.log`) beside `summary.json` and the findings.
+  - Under `--all`, Chromium gets every page of every gate. WebKit and Firefox get every page of `data-credits-check` and the six-page sample of `a11y-axe` (`fullBrowsers`); `rendered-links` is Chromium-only.
+  - Layout: chromium 4 legs, firefox 1, webkit 1 (6). Firefox and WebKit each run the whole of `data-credits-check` in one leg (shard `1/1`), so the one-page-per-gate offset matters only for the Chromium legs. A retry starts only when the time left exceeds the first attempt's duration (tier 2, The runner).
+- Report: job `report` (`issues: write`) downloads the newest `dox-gates-<leg>-<run id>` artifact of each leg (`summary.json`, `*.ndjson`) and runs `apps/dox/scripts/gates/file-issues.mjs --legs <all six>` (`ci-legs.test.ts` checks the list against the matrix).
   - Only `FAIL` rows file; `FLAKY` is listed in the step summary.
   - The key is `<gate>:<rule>:<page>:<target>`. The target is the element's identity key (tier 2, "Element identity"), never a class or an `nth` position. Browsers, widths and themes are not in the key, so one issue tables every place a finding was seen.
   - A leg with no readable `summary.json` is sorted by its job (`gh api .../runs/<id>/jobs`, read only then). If its `Check the summary was written` step passed, the upload or download lost the file and the leg joins the one `dox-gate:not-uploaded:all:` issue. Otherwise it files `dox-gate:could-not-run:<leg>` with how the job ended and the first step that did not succeed. A job list that cannot be read files could-not-run with the cause unknown.
@@ -46,12 +46,10 @@ Part of [built/index.md](index.md). Dev server, gates, baseline, Firefox: [tier-
 
 ## Owed verification
 
-- The Firefox and WebKit legs of `grow-measure`, `readout-still`, `data-credits-check`, `canada-clock-still`, `canada-stored-still`, `canada-layout-check`, `plate-fit`, `a11y-axe`, `a11y-tab-walk` and `a11y-media`, on a machine where Firefox launches.
-- The runner's `--baseline` path for `html-diff` and `visual-diff` end to end on a real base tree.
-- `html-diff` and `visual:diff` after the interval visualizer's `data-role="axis"` attribute, against a baseline from the commit before it.
+- The Firefox and WebKit legs of `data-credits-check` and `a11y-axe`, on a machine where Firefox launches.
 - The tier 3 keyboard-only, reduced-preference and Firefox/Safari pass.
-- The Dox PR jobs (`ci.yml`): `dox-site` uploads `dox-site`; each of the five `dox-gates` legs passes inside its limit with its build row `SKIP --no-build` (the `readout-still` leg needs a run that selects the Timetable Reader); the four `dox-table-fit` shards add up to the whole table-page list; a PR touching nothing under `apps/dox/` or `pnpm-lock.yaml` shows the jobs skipped.
-- The weekly sweep, once the file is on `main`: a `force_finding` dispatch finishes every leg, Firefox included, and files one `[dry run]` issue with the marker on line 1; a second dispatch comments on it; every leg finishes inside its 80-minute deadline, with no `out-of-time` issue.
+- The Dox PR jobs (`ci.yml`): `dox-site` uploads `dox-site`; the `dox-gates` job passes inside its limit with its build row `SKIP --no-build`; a PR touching nothing under `apps/dox/` or `pnpm-lock.yaml` shows the jobs skipped.
+- The weekly sweep, once the file is on `main`: a `force_finding` dispatch finishes every leg, Firefox included, and files one `[dry run]` issue with the marker on line 1; a second dispatch comments on it; every leg finishes inside its 40-minute deadline, with no `out-of-time` issue.
 
 ## Not doing
 

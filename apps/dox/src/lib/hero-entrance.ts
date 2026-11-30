@@ -35,7 +35,7 @@ const DEFAULT_DEADLINE_MS = 800;
 /** After `run`, the last animation (the location card, 2.65 s) has ended; the page is at rest. */
 export const ENTRANCE_MS = 3000;
 
-/** The performance mark that stamps `t0`, for the gates and the tests. */
+/** The performance mark that stamps `t0`, for the tests. */
 export const ENTRANCE_MARK = "gmt-entrance-t0";
 
 /** Waits for a promise and treats a rejection as done. */

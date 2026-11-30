@@ -32,8 +32,8 @@ import type {
  * Everything that changes frame to frame.
  *
  * Handed in rather than read from the renderer's own state, so two backends
- * given the same frame draw the same picture — which is what makes the
- * side-by-side pixel comparison in `scripts/globe-smoke.mjs` meaningful.
+ * given the same frame draw the same picture — which is what makes a
+ * side-by-side pixel comparison meaningful.
  */
 export interface FrameState {
   /** Rotation, radius and centre for this frame. */
