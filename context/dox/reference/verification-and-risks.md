@@ -15,27 +15,21 @@
   function is added without re-extraction.
 - **Search:** `addBusinessDays` in the deployed Pagefind index lands on its page (Pagefind does
   not run in dev).
-- **Keyboard:** the `a11y-tab-walk` gate (every control reachable, focus visible and not
-  obscured, no trap, arrow keys move every handle), plus a human pass for a new interaction
-  pattern.
-- **Contrast** measured on real rendered pages, widget surfaces included: body text ≥ 7:1.
-  `pnpm run contrast:measure` (against a served build) gates every `--gmt-ice-dim` text use at
-  7:1 and every disabled field's border at 3:1. The gate runner runs it in both themes.
-- **a11y and media:** `a11y-axe` (WCAG 2.2 AA tags; exclusions for false positives only) and
-  `a11y-media` (reduced motion, reduced transparency, more contrast, forced colours).
-- **Tables fit:** `table-fit` (`scripts/table-fit.mjs`) fails when a table on any built page
-  scrolls sideways at 1440 px, or holds a cell whose content spills out of it at 1440 or 390 px. It is a weekly gate in three browsers. In CI it is the `dox-tables` check,
-  run in Chromium as four `dox-table-fit` shards on the `dox-site` artifact, on every Dox change and
-  every `packages/gmt/src` change, and always over every table page.
-- **Plates fit:** `plate-fit` (`scripts/plate-fit.mjs`) fails when text in a readout plate, or the
-  widest reading a plate reserves room for, runs past the plate's edge at any width from 320 to
-  1920 px on any built tool page. A weekly gate in three browsers and both themes. A tool's column
-  count and breakpoints are sized to its widest reading across its whole input range, and a value
-  that may be wider than its plate wraps instead of scrolling.
-- **Visual gates** after any CSS or widget-markup change: `visual:diff` and
-  `scripts/html-diff.mjs`, through `pnpm --filter dox gates --baseline <base apps/dox>` (see
+- **Keyboard:** every control is reachable, focus is visible and not obscured, there is no trap,
+  and arrow keys move every handle. The widget tests cover each element's keyboard model; a human
+  pass covers a new interaction pattern.
+- **Contrast** on real rendered pages, widget surfaces included: body text is at least 7:1, every
+  `--gmt-ice-dim` text use is at least 7:1 and every disabled field's border at least 3:1.
+  `a11y-axe` measures what axe can; a new surface gets a hand pass in both themes.
+- **a11y and media:** `a11y-axe` (WCAG 2.2 AA tags; exclusions for false positives only). Reduced
+  motion, reduced transparency, more contrast and forced colours are checked by hand.
+- **Tables and plates fit:** no table scrolls sideways at 1440 px, and no cell or readout plate
+  spills out of its box at any width from 320 to 1920 px. A tool's column count and breakpoints are
+  sized to its widest reading across its whole input range, and a value that may be wider than its
+  plate wraps instead of scrolling. A table or plate feature's own browser test holds this.
+- **Visual changes** after any CSS or widget-markup change: look at the pages by hand (see
   [design-system.md](design-system.md)).
-- **Where they run:** a Dox PR runs the `pr` tier on its changed pages in Chromium (the
+- **Where they run:** a Dox PR runs the three gates on its changed pages in Chromium (the
   `dox-gates` job), and `dox-gates-weekly.yml` sweeps every page in three browsers. See
   [CI jobs for Dox](../built/tier-2-runner-and-ci.md#ci-jobs-for-dox) and
   [The weekly gate sweep](../built/tier-6-ops.md#the-weekly-gate-sweep).

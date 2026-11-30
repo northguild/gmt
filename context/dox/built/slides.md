@@ -2,7 +2,7 @@
 
 What `/slides/` ships: the decks, their stage, the presenter view, the room-scale rules and the
 venue runbook. Deck 0, "Give Me Temporal", is the first deck. The rules that bind every change are
-in [index.md](index.md); the gates that hold these rules are in [tier-2-gates.md](tier-2-gates.md).
+in [index.md](index.md).
 
 ## Shape
 
@@ -73,8 +73,8 @@ and the Starlight header stays.
 
 All stage text is in container units of the stage. Text the room reads is at least **1.25cqi**
 (`--gmt-deck-text-sm`); fine print is at least **1.0cqi** (`--gmt-deck-text-fine`) and the
-component that renders it sets `data-fine-print`. The two numbers are written in the tokens and the
-`text-floor` gate and nowhere else. A 1920 stage on a 60-inch TV makes 1.25cqi about 17 mm; the
+component that renders it sets `data-fine-print`. The two numbers are written in the tokens and
+nowhere else. A 1920 stage on a 60-inch TV makes 1.25cqi about 17 mm; the
 floor stops the worst cases and the back-of-room monitor serves the far rows.
 
 **Every live site tool on a slide mounts through the one `DeckDox` frame.** The frame is laid out at
@@ -93,7 +93,7 @@ slide's end side mirrors it, so the text gets that margin back (DOX-G15). `--gmt
 one is in the shared padding (`--gmt-deck-pad-block`, `--gmt-deck-pad-inline`, `--gmt-deck-pad-start`) or the slide's own
 layout, never a per-slide offset in shared code. The title-safe band holds text and controls (a
 button, a link, a named picture); a decorative border, such as the `DeckDox` frame's, may run into
-the action-safe band (3.5%) and the gate does not hold it.
+the action-safe band (3.5%).
 
 `G` toggles the guide (`deck-guide.ts`, the `.gmt-deck-guide` layer in `Deck.astro`): two outlines
 at the two insets, marks at the stage's corners and one plate with the window's size
@@ -112,17 +112,6 @@ nothing and shows nothing.
 
 The venue's AV mirrors the one deck output to the back-of-room monitor. The deck has no window
 count, no second-window warning and no screen-size readiness row.
-
-## Gates
-
-The `slides-check` families, each of which opens its own context and closes it in `finally`:
-
-- `presenter`: the preview's text sits where it sits on the deck's stage (within 0.005), lies
-  inside its frame, Next's label matches what Next shows, the view fits both laptop sizes with no
-  scroll, and every readout, frame and the nav row hold still while the readouts change.
-- `text-floor`: the floor and fine print at 1920x1080 and 3840x2160, the same share at both
-  (a `px` or `rem` somewhere shows as a mismatch), the safe edges at 1920x1080, and the guide on the
-  first slide (rectangles at 3.5% and 5%, the slide's box unchanged by showing or hiding it).
 
 ## Venue runbook
 
@@ -145,20 +134,19 @@ Before the talk, at the venue:
 - Never add `[data-slide-stage]` to the presenter's hidden source.
 - A slide that is not shown has `content-visibility: hidden` (screen only, after its fade). The stage
   renders every slide, and without it each view transition restyled the whole stage, about 40 ms a
-  slide change, which broke `frame-budget`. Code that measures inside a hidden slide forces its
+  slide change, over the frame budget. Code that measures inside a hidden slide forces its
   layout, so measure the shown slide.
 - Nothing that moves or lays out may start on a slide change's first frames. Capturing and first
   painting the arriving slide are the slowest frames of a change. The camera therefore starts only
   once the view transition's new picture is up (`afterSwap` in `deck-transition.ts`). A Dox chat
   on the slide just left remounts only once the camera rests (`whenStageRests` in `deck-state.ts`).
-  Started any earlier, either one broke `frame-budget` at 1280x720.
+  Started any earlier, either one dropped frames at 1280x720.
 - No glass blur inside the `DeckDox` frame. The frame is opaque, so a blur there shows nothing, but
-  it is redrawn on every frame of a flight past it: the composer's broke `frame-budget` at 1280x720.
+  it is redrawn on every frame of a flight past it: the composer's dropped frames at 1280x720.
   `deck-dox.module.css` sets the `--gmt-glass-blur*` tokens to `none`, as reduced transparency does.
 - A clock shard (`clock-shatter.ts`) keeps only the dial parts that reach its cell. Twenty whole
   copies of the dial were 6,000 elements, styled twice as the clock broke, 30 ms a frame at
-  1280x720, over `frame-budget`. The pruned copies style in about 11 ms. A copy is wider than its
+  1280x720, over the frame budget. The pruned copies style in about 11 ms. A copy is wider than its
   shard, so `earth-clock.css` lifts the site's `max-inline-size` on it; without that the copies
   shrink to their shards and the dial vanishes at the break.
-- Headless Chromium may refuse fullscreen and the Wake Lock API. Tests stub both; the gate checks
-  the guide on a windowed stage.
+- Headless Chromium may refuse fullscreen and the Wake Lock API. Tests stub both.

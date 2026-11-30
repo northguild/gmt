@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Files the weekly gate sweep's findings as `dox-gate` issues. A thin shell around the pure decision
+ * Files the weekly gate sweep's findings as one rolling `dox-gate` issue. A thin shell around the pure decision
  * in `./issue-plan.mjs`, shaped like `scripts/canary-report.mjs`: it reads the `summary.json` each
- * sweep leg wrote, asks the planner what to do against the open `dox-gate` issues and runs that
- * through the GitHub CLI.
+ * sweep leg wrote, asks the planner what to do against the open `dox-gate` issues (open, edit or
+ * comment on the rolling issue, close it when clean, close the old per-finding issues) and runs
+ * that through the GitHub CLI.
  *
  *   node apps/dox/scripts/gates/file-issues.mjs [--print] [--offline] [--dry-run-finding]
  *        [--legs <leg,...>] <summary.json ...>
@@ -18,7 +19,7 @@
  * action, then a count); with `$GITHUB_STEP_SUMMARY` set it also appends the plan there.
  * `--offline` plans with no `gh` call at all: no open issue is assumed and no job list is read, so
  * it runs anywhere and implies `--print`. Every action line shows its body's length; no body or
- * comment may pass `BODY_LIMIT`, checked before the first write. `--dry-run-finding` adds one synthetic `[dry run]` finding under the `dox-gate-dry-run` label.
+ * comment may pass `BODY_LIMIT`, checked before the first write. `--dry-run-finding` adds one synthetic `[dry run]` finding in its own rolling issue under the `dox-gate-dry-run` label.
  *
  * Exit 0 when the actions were carried out (findings do not change it; the sweep legs already
  * fail), 1 when a `gh` call failed, 2 for usage (including a summary path with no leg or no
@@ -130,7 +131,7 @@ export function listOpenGateIssues(gh) {
       "--limit",
       "1000",
       "--json",
-      "number,body,labels",
+      "number,title,body,labels",
     ]),
   );
 }
@@ -151,6 +152,25 @@ export function runActions(gh, actions) {
           ["issue", "comment", String(action.issue), "--body-file", "-"],
           action.body,
         );
+        return { action, ok: true };
+      }
+      if (action.kind === "edit") {
+        gh(
+          [
+            "issue",
+            "edit",
+            String(action.issue),
+            "--title",
+            action.title,
+            "--body-file",
+            "-",
+          ],
+          action.body,
+        );
+        return { action, ok: true };
+      }
+      if (action.kind === "close") {
+        gh(["issue", "close", String(action.issue), "--comment", action.body]);
         return { action, ok: true };
       }
       gh(
@@ -260,8 +280,10 @@ export function readLegs(files, legs) {
 
 const actionLine = (a) =>
   a.kind === "open"
-    ? `open  ${a.key}  ${a.title}${a.groups === undefined ? "" : `  ${a.groups} groups`}  body ${a.body.length} chars`
-    : `comment #${a.issue}  ${a.key}  body ${a.body.length} chars`;
+    ? `open  ${a.group}  ${a.title}  body ${a.body.length} chars`
+    : a.kind === "edit"
+      ? `edit #${a.issue}  ${a.group}  ${a.title}  body ${a.body.length} chars`
+      : `${a.kind} #${a.issue}  ${a.group}  body ${a.body.length} chars`;
 
 /** The actions whose body is longer than GitHub accepts, as error lines. */
 const oversize = (actions) =>
@@ -269,7 +291,7 @@ const oversize = (actions) =>
     .filter((a) => a.body.length > BODY_LIMIT)
     .map(
       (a) =>
-        `file-issues: the ${a.kind === "open" ? "issue" : "comment"} for ${a.key} is ${a.body.length} characters, over GitHub's ${BODY_LIMIT}`,
+        `file-issues: the ${a.kind} for ${a.group} is ${a.body.length} characters, over GitHub's ${BODY_LIMIT}`,
     );
 
 /**

@@ -1,11 +1,10 @@
 /**
  * What can be checked about the imagery texture without a GPU (#293).
  *
- * Whether it loads, uploads and draws is `scripts/globe-smoke.mjs`'s question.
+ * Whether it loads, uploads and draws needs a GPU.
  * What is checkable here is the sampler and format the shader's seam and pole
  * handling relies on, the mip chain's length, the reveal curve, and the rules
- * for sharing one texture between globes — which the smoke never exercises,
- * since it never puts two globes on one device.
+ * for sharing one texture between globes.
  */
 
 import {

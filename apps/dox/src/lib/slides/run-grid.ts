@@ -5,7 +5,7 @@
  * slide), the values a run record per call written by `scripts/zone-matrix/date-kinds.mjs`, the
  * same shape and hash as the agent's answer (`agent-quote.ts`). A grid is ready only while every
  * call's record is current and ran in every zone the slide shows; otherwise it says why, and the
- * slide marks it and `slides-check` fails.
+ * slide marks it and `live-data.test.ts` fails.
  */
 import { cityOf } from "~/lib/zone-map-labels";
 import {

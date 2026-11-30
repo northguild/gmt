@@ -19,7 +19,7 @@
  * stars canvas and clears it on each draw, hiding it while nothing is on it. The Earth hides any body whose ray from the camera
  * meets its sphere first (`earthCover`).
  *
- * What the gate reads: `data-sky-planets` on the stars canvas, one `id x y magnitude` per body on
+ * What it drew is listed in `data-sky-planets` on the stars canvas, one `id x y magnitude` per body on
  * screen, `id earth magnitude` for one behind the Earth, or `id behind magnitude` for one behind
  * the image plane, joined by `;`, `none` for no body. The held body, when too faint to draw, is
  * ringed instead of drawn, as `id ring x y magnitude`; no other faint body is drawn or listed.

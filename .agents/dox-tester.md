@@ -1,6 +1,6 @@
 ---
 name: dox-tester
-description: Verifies completed Dox (apps/dox) work against its definition of done — runs each line literally and reports pass/fail, plus the epic-wide gates (monorepo green, gmt matrix unperturbed, generator spot-check, keyboard-only pass, contrast, visual gates, chat grounding and citation integrity). Reports gaps; does not fix them. Not for auditing packages/gmt Vitest coverage — that is `tester`.
+description: Verifies completed Dox (apps/dox) work against its definition of done — runs each line literally and reports pass/fail, plus the epic-wide gates (monorepo green, gmt matrix unperturbed, generator spot-check, chat grounding and citation integrity). Reports gaps; does not fix them. Not for auditing packages/gmt Vitest coverage — that is `tester`.
 model: sonnet
 disallowedTools: Agent
 ---
@@ -57,15 +57,14 @@ Full list: `context/dox/reference/verification-and-risks.md`.
   example; `weekOfYear.ts`'s two pages; route manifest equals the page set; the count test
   fails when a function is added without re-extraction (verify by adding one, then revert).
 - **Measured:** on every Dox story, run `pnpm --filter dox gates --browsers chromium,firefox,webkit --themes dark,light`
-  on the branch (it selects the pages the branch changes): the Tab walk, axe, the media
-  preferences, contrast, growth and readouts. PR CI checks changed pages in Chromium only, so
-  this is the only three-browser check before merge. Quote the screen. A browser that will not
-  launch is "not verified", never a pass. Open a gate's log only for a
-  FAIL it names. A FLAKY line is rerun once with `--only <gate>` before it is reported.
-  `visual:diff` and `html-diff` run through `gates --baseline <base apps/dox>`, built as the
-  `context/dox/built/tier-6-runbooks.md`, "A gate baseline", describes.
+  on the branch (it selects the pages the branch changes) and quote the screen. PR CI checks
+  changed pages in Chromium only, so this is the only three-browser check before merge. A browser
+  that will not launch is "not verified", never a pass. Open a gate's log only for a FAIL it
+  names. A FLAKY line is rerun once with `--only <gate>` before it is reported. The gate set is
+  closed ([rule](../context/dox/built/tier-2-gates.md#the-gate-set-is-closed)): the tester never
+  asks for or writes a new gate.
 - **Judged:** read one long changed page top to bottom in both themes ("maximal chrome,
-  disciplined content surface"). For a new interaction pattern that no gate knows (a new kind
+  disciplined content surface"). For a new interaction pattern (a new kind
   of handle, a dialog), do one keyboard pass by hand and say what you pressed.
 - **Widget UI:**
   - `pnpm lint` is clean, with Stylelint and both local oxlint plugins (`dox-src`, `dox-test`)
@@ -84,8 +83,8 @@ Full list: `context/dox/reference/verification-and-risks.md`.
   `::before` stripes, and confirm on screenshots. An accent edge must be a bottom border or part
   of a full border.
 - **Readouts during a drag:** readout cards beside a handle must not move or resize during a
-  drag, to the pixel. `readout-still` measures every tool in its `TOOLS` list; check bounding
-  boxes by hand only for a tool missing from that list, and report the missing entry as a gap.
+  drag, to the pixel. each tool's `*-holds` browser test checks it where one
+  exists; otherwise check bounding boxes by hand and report the missing test as a gap.
 - **Chat:**
   - The offline evals pass: `pnpm --filter @gmt/dox exec vitest run evals/`. A changed floor in
     `evals/baseline.json` is explained in the PR, and a lowered floor is a finding.

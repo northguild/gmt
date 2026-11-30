@@ -64,7 +64,7 @@ export function dayLabelParts(date: string): { date: string; weekday: string } {
 export const NO_RESULT = "no result";
 
 export interface PlateSpec {
-  /** The plate's `data-role`, which the stillness gate and the tests read. */
+  /** The plate's `data-role`, which the tests read. */
   role: string;
   caption: string;
   /** The library's answer in words, or `null` for no result. */

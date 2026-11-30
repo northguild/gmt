@@ -1,14 +1,8 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
-import {
-  chromium,
-  webkit,
-  type Browser,
-  type ElementHandle,
-  type BrowserType,
-  type Page,
-} from "@playwright/test";
+import { type Browser, type ElementHandle, type Page } from "@playwright/test";
+import { testEngines } from "./lib/browser-launch.mjs";
 import type { ExpectStatic } from "vitest";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
@@ -31,10 +25,7 @@ const dist = distDirOrSkip();
 const EPSILON = 0.5;
 const WIDTHS = [300, 390, 1280, 1440];
 const THEMES = ["light", "dark"] as const;
-const ENGINES: [string, BrowserType][] = [
-  ["chromium", chromium],
-  ["webkit", webkit],
-];
+const ENGINES = testEngines();
 const GATES = ["hold", "hero", "drawn"];
 const PRESETS = ["after-leap-day", "day-366", "century"];
 
@@ -86,7 +77,7 @@ const MEASURE = `(names) => {
     const r = el.getBoundingClientRect();
     out.push({ key: (i++) + ":" + hit.join("+"), width: r.width, height: r.height });
   }
-  // The comparison line is a status region with no gate of its own.
+  // The comparison line is a status region with no hook of its own.
   const line = root.querySelector("[role='status']");
   if (line !== null) {
     const r = line.getBoundingClientRect();

@@ -4,8 +4,7 @@
  * `gmt-content.css` draws a dash before each item of a list on a content page.
  * A list a component builds carries a class (diff cards, a chart key, a row of
  * verdicts) and a widget is marked `not-content`, so the three rules (the `ul`,
- * its `li` and the `li::before`) skip both. The `frame-check` gate checks the
- * same thing on the built pages, and that each dash sits on its first line.
+ * its `li` and the `li::before`) skip both.
  */
 
 import { readFileSync } from "node:fs";

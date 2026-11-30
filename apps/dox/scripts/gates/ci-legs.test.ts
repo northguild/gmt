@@ -1,21 +1,18 @@
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { GATES, inTier } from "./registry.mjs";
 
-type Leg = {
-  leg: string;
-  slug: string;
-  select: string;
-  "step-limit": number;
-  deadline: number;
-};
 type Workflow = {
   jobs: Record<
     string,
     {
       "timeout-minutes"?: number;
-      strategy?: { matrix?: { include?: Leg[] } };
-      steps?: { name?: string; run?: string; env?: Record<string, string> }[];
+      strategy?: { matrix?: { include?: unknown[] } };
+      steps?: {
+        name?: string;
+        run?: string;
+        "timeout-minutes"?: number;
+        env?: Record<string, string>;
+      }[];
     }
   >;
 };
@@ -29,68 +26,47 @@ const read = (file: string) =>
   ) as Workflow;
 const workflow = read("ci.yml");
 const weekly = read("dox-gates-weekly.yml");
-const legs = workflow.jobs["dox-gates"]?.strategy?.matrix?.include ?? [];
-const prGates = GATES.filter((g) => inTier(g, "pr")).map((g) => g.id);
+const prJob = workflow.jobs["dox-gates"];
 
-/** The gates one leg's `select` runs, as the runner reads `--only` and `--skip`. */
-function gatesOf(select: string): string[] {
-  const [flag, list = ""] = select.trim().split(/\s+/);
-  const names = list.split(",").filter(Boolean);
-  if (flag === "--only") return names;
-  if (flag === "--skip") return prGates.filter((id) => !names.includes(id));
-  throw new Error(`leg select "${select}" is neither --only nor --skip`);
-}
+describe("the Dox gates job in ci.yml", () => {
+  const step = prJob?.steps?.find((s) => s.run?.includes("gates --browsers"));
 
-describe("the Dox gates legs in ci.yml", () => {
-  it("has legs with distinct slugs", () => {
-    expect(legs.length).toBeGreaterThan(0);
-    expect(new Set(legs.map((l) => l.slug)).size).toBe(legs.length);
-  });
-
-  it("runs every pr-tier gate in exactly one leg", () => {
-    const runs = new Map<string, string[]>(prGates.map((id) => [id, []]));
-    for (const leg of legs) {
-      for (const id of gatesOf(leg.select)) {
-        if (!runs.has(id)) {
-          throw new Error(`leg "${leg.slug}" names "${id}", not a pr gate`);
-        }
-        runs.get(id)!.push(leg.slug);
-      }
-    }
-    for (const [id, where] of runs) expect(where, id).toHaveLength(1);
-  });
-
-  it("stops each leg's runner before its gate step's limit", () => {
-    const step = workflow.jobs["dox-gates"]?.steps?.find((s) =>
-      s.run?.includes("--deadline ${{ matrix.deadline }}"),
-    );
+  it("is one leg that runs every gate", () => {
+    expect(prJob?.strategy).toBeUndefined();
     expect(step).toBeDefined();
-    for (const leg of legs) {
-      expect(leg.deadline, leg.slug).toBeLessThan(leg["step-limit"]);
-    }
+    expect(step?.run).not.toMatch(/--(only|skip)\b/);
+  });
+
+  it("stops the runner 2 minutes inside the step's limit, and the step inside the job's", () => {
+    const deadline = Number(/--deadline (\d+)/.exec(step?.run ?? "")?.[1]);
+    expect(deadline).toBeGreaterThan(0);
+    expect(deadline).toBeLessThanOrEqual((step?.["timeout-minutes"] ?? 0) - 2);
+    expect(step?.["timeout-minutes"] ?? 0).toBeLessThan(
+      prJob?.["timeout-minutes"] ?? 0,
+    );
   });
 });
 
 describe("the weekly sweep legs", () => {
-  // Measured minutes per engine (tier-6-ops, "The weekly gate sweep") divided by these counts leave
-  // about 20 minutes of headroom under the 80-minute deadline.
-  it("run 8 Chromium, 5 Firefox and 5 WebKit legs", () => {
+  it("run one leg per browser", () => {
     const matrix = (weekly.jobs.sweep?.strategy?.matrix?.include ??
       []) as unknown as { browser: string }[];
     const count = (browser: string) =>
       matrix.filter((m) => m.browser === browser).length;
     expect([count("chromium"), count("firefox"), count("webkit")]).toEqual([
-      8, 5, 5,
+      1, 1, 1,
     ]);
-    expect(matrix).toHaveLength(18);
+    expect(matrix).toHaveLength(3);
   });
 
-  it("stop their runner at least 5 minutes inside the job's timeout", () => {
+  it("stop their runner at least 10 minutes inside the job's timeout", () => {
     const sweep = weekly.jobs.sweep;
     const run = sweep?.steps?.find((s) => s.run?.includes("gates --all"))?.run;
     const deadline = Number(/--deadline (\d+)/.exec(run ?? "")?.[1]);
     expect(deadline).toBeGreaterThan(0);
-    expect(deadline).toBeLessThanOrEqual((sweep?.["timeout-minutes"] ?? 0) - 5);
+    expect(deadline).toBeLessThanOrEqual(
+      (sweep?.["timeout-minutes"] ?? 0) - 10,
+    );
   });
 
   // The report names every leg so one that crashed without uploading is still filed, and each

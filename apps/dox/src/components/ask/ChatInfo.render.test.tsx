@@ -10,6 +10,10 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { gmtStats } from "~/data/gmt-stats";
 import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "~/lib/accessibility-statement";
+import {
   LICENCE_LEAD,
   LICENCE_LINK_TEXT,
   LICENCE_SUMMARY,
@@ -19,7 +23,7 @@ import { expectNoAxeViolations } from "~/test/render-widget";
 import { ChatInfo, LicenceDisclosure } from "./ChatInfo";
 
 // The panel is `display: none` until opened, so its name is empty to the tree.
-const BUTTON = "About Dox's answers and licences";
+const BUTTON = "About Dox's answers, licences and accessibility";
 
 describe("the composer's info button", () => {
   it("is a named button that opens its own popup", async () => {
@@ -46,6 +50,18 @@ describe("the composer's info button", () => {
         hidden: true,
       }),
     ).toHaveAttribute("href", LICENCE_URL);
+    await expectNoAxeViolations(container);
+  });
+
+  it("links the accessibility statement from the popup", async () => {
+    const { container } = render(<ChatInfo />);
+    const panel = screen.getByRole("region", { hidden: true });
+    expect(
+      within(panel).getByRole("link", {
+        name: ACCESSIBILITY_LINK_TEXT,
+        hidden: true,
+      }),
+    ).toHaveAttribute("href", ACCESSIBILITY_URL);
     await expectNoAxeViolations(container);
   });
 

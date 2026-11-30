@@ -222,7 +222,7 @@ export function mountSky(options: SkyOptions): Sky {
         options.milkyWay,
         glow,
       );
-    /* What the gate reads: the view drawn, how many draws, and how long the last one took (ms). */
+    /* The view drawn, how many draws, and how long the last one took (ms). */
     starsCanvas.dataset["skyView"] =
       `${view.ra.toFixed(3)} ${view.dec.toFixed(3)} ${latest.instantMs}`;
     starsCanvas.dataset["skyCamera"] =

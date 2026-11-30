@@ -130,12 +130,11 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
   holds the stacked grid and the first screen; the pane look lives in `gmt-home-panes.css`, which
   both layouts share. A jump to a pane clears the header (`scroll-margin-block-start`).
 - Below 50rem the header bar shows only Settings, and its title wrapper never clips; the wordmark and site name keep the 12px floor at 320. The landing's hero row shows "Start" and "Dox" only, with no Prompt button, no GitHub or Discord link and no `@northguild/gmt` eyebrow; the h1 stays the page's heading.
-- The licence note is the last row of the Earth's data-credits popover on `/`; every other footer
-  is a closed `<details class="gmt-licence">`.
+- The licence note is the last row of the Earth's data-credits popover on `/`, after an "Accessibility" row; every other footer is a closed `<details class="gmt-licence">` after an always-visible "Accessibility" link, both in a `.gmt-licence-row` that the slide decks and the presenter hide. The link's text and URL live only in `lib/accessibility-statement.ts`.
 - While a page moves, its backdrop blur is off (`[data-motion]`): blur behind a moving mask drops
   frames.
 - `.gmt-theme-dark` is listed last in the token block's selector list; `zone-map.fixture.ts` finds
-  it by that literal. The contrast gate hides the sky star layer.
+  it by that literal.
 
 ## Hand-written pages
 
@@ -178,7 +177,7 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
   "probe". The label is "Kept on purpose" ("Guarded" means the `gmtGuard` join).
 - Filing badges are derived from the filing's own fields (`src/lib/upstream-badges.ts`), never
   hand-kept. Icons are inline Octicons (`src/lib/octicons.ts`), no icon font or CDN.
-  `frame-check` measures card heads: an icon more than 2 px off the title's first line fails.
+  An icon sits on the title's first line, within 2 px.
 - `/pulse/` lists every scheduled check from `scripts/lib/pulse.mjs`. `pnpm pulse:check` (CI Story
   consistency) fails on a scheduled workflow with no entry, a missing `Pulse check:` line, an
   unclaimed workaround or a stale `context/canary/overview.md` table (`pnpm pulse:sync` writes it).

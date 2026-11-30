@@ -67,7 +67,7 @@ const TARGETS = [
     name: "About this sky",
     order: [...ZOOM_STACK, "Find a zone", LOCATE, "Look at", "About this sky"],
     // The landing alone carries the night sky, so alone it credits the star catalogue, and alone
-    // it holds the licence note instead of the page footer.
+    // it holds the accessibility link and the licence note instead of the page footer.
     labels: [
       "Time zone boundaries",
       "Earth imagery",
@@ -79,6 +79,7 @@ const TARGETS = [
       "Vesta",
       "Pluto",
       "Close approaches",
+      "Accessibility",
       "Licence",
     ],
   },
@@ -295,6 +296,7 @@ function geometry({ id, stack, zoom }) {
     controls: controls.map((c) => c.getBoundingClientRect().toJSON()),
     w: innerWidth,
     h: innerHeight,
+    scrollY: Math.round(scrollY),
     groupLabel: group?.getAttribute("aria-label") ?? null,
     groupRole: group?.getAttribute("role") ?? null,
     row: group?.getAttribute("aria-orientation") === "horizontal",
@@ -336,6 +338,30 @@ function paintedUnder({ id, drawn }) {
   return [...hits];
 }
 
+/** A context and page for `target`: off-site hosts blocked and, for a worker-backed target, its API stubbed. */
+async function openTarget(browser, contextOptions, target) {
+  const context = await browser.newContext(contextOptions);
+  await blockOffSite(context, base);
+  const page = await context.newPage();
+  if (target.stubWorker) {
+    await page.route(
+      target.apiPath ?? `**/api/${target.api ?? "canada"}-clock-change`,
+      (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "cache-control": "no-store" },
+          body: JSON.stringify(target.stub ?? STUB),
+        }),
+    );
+  }
+  return { context, page };
+}
+
+/** One control that never settles is a finding, not a crash that hides the other checks. */
+const failCrashed = (label, error) =>
+  fail(`${label}: ${String(error?.message ?? error).split("\n")[0]}`);
+
 const intersects = (a, b) =>
   a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
@@ -344,24 +370,11 @@ if (args.includes("--resolve-only")) {
   const browser = await chromium.launch();
   let missed = 0;
   for (const target of SELECTED) {
-    const context = await browser.newContext({
-      viewport: VIEWPORTS[0],
-      timezoneId: ZONE,
-    });
-    await blockOffSite(context, base);
-    const page = await context.newPage();
-    if (target.stubWorker) {
-      await page.route(
-        target.apiPath ?? `**/api/${target.api ?? "canada"}-clock-change`,
-        (route) =>
-          route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            headers: { "cache-control": "no-store" },
-            body: JSON.stringify(target.stub ?? STUB),
-          }),
-      );
-    }
+    const { context, page } = await openTarget(
+      browser,
+      { viewport: VIEWPORTS[0], timezoneId: ZONE },
+      target,
+    );
     const res = await page.goto(base + target.path, { waitUntil: "load" });
     const miss = [];
     if (!res || res.status() !== 200) {
@@ -409,237 +422,262 @@ for (const name of browsers) {
   for (const viewport of VIEWPORTS) {
     for (const target of SELECTED) {
       const label = `${name} ${viewport.width}px ${target.path}`;
-      const context = await browser.newContext({ viewport, timezoneId: ZONE });
-      await blockOffSite(context, base);
-      const page = await context.newPage();
-      if (target.stubWorker) {
-        await page.route(
-          target.apiPath ?? `**/api/${target.api ?? "canada"}-clock-change`,
-          (route) =>
-            route.fulfill({
-              status: 200,
-              contentType: "application/json",
-              headers: { "cache-control": "no-store" },
-              body: JSON.stringify(target.stub ?? STUB),
-            }),
-        );
-      }
-      const res = await page.goto(base + target.path, { waitUntil: "load" });
-      if (!res || res.status() !== 200) {
-        fail(`${label}: HTTP ${res?.status()}`);
-        await context.close();
-        continue;
-      }
-      const button = page.locator(`[popovertarget="${target.id}"]`);
-      if (target.stubWorker) {
-        // The map is drawn lazily, when it nears the viewport.
-        const section = gate(target.section ?? "map-section");
-        await page.locator(section).first().scrollIntoViewIfNeeded();
-        // Wait for the drawing's button itself, not a fixed time: a busy machine draws it late.
-        await button
-          .first()
-          .waitFor({ state: "attached", timeout: 15_000 })
-          .catch(() => {});
-      }
-      if ((await button.count()) !== 1) {
-        fail(
-          `${label}: expected one data-credits button, found ${await button.count()}`,
-        );
-        await context.close();
-        continue;
-      }
-      await page.waitForTimeout(1500); // let the globe / map mount
-      const frame = page.locator(target.frame).first();
-
-      // Collision, at scroll top, middle and bottom.
-      const max = await page.evaluate(
-        () => document.documentElement.scrollHeight - innerHeight,
+      const { context, page } = await openTarget(
+        browser,
+        { viewport, timezoneId: ZONE },
+        target,
       );
-      for (const [where, y] of [
-        ["top", 0],
-        ["middle", max / 2],
-        ["bottom", max],
-      ]) {
-        await page.evaluate((top) => scrollTo(0, top), y);
-        await page.waitForTimeout(150);
-        const r = await page.evaluate(overlaps, target.id);
-        for (const hit of r.found ?? [])
-          fail(`${label} @${where}: button overlaps ${hit}`);
-      }
+      try {
+        const res = await page.goto(base + target.path, { waitUntil: "load" });
+        if (!res || res.status() !== 200) {
+          fail(`${label}: HTTP ${res?.status()}`);
+          continue;
+        }
+        await installDescribe(page);
+        const button = page.locator(`[popovertarget="${target.id}"]`);
+        if (target.stubWorker) {
+          // The map is drawn lazily, when it nears the viewport.
+          const section = gate(target.section ?? "map-section");
+          await page.locator(section).first().scrollIntoViewIfNeeded();
+          // Wait for the drawing's button itself, not a fixed time: a busy machine draws it late.
+          await button
+            .first()
+            .waitFor({ state: "attached", timeout: 15_000 })
+            .catch(() => {});
+        }
+        if ((await button.count()) !== 1) {
+          fail(
+            `${label}: expected one data-credits button, found ${await button.count()}`,
+          );
+          continue;
+        }
+        await page.waitForTimeout(1500); // let the globe / map mount
+        const frame = page.locator(target.frame).first();
 
-      // The drawing's own paint (land, shapes, dots) must not lie under the button.
-      if (target.drawn) {
+        // Collision, at scroll top, middle and bottom.
+        const max = await page.evaluate(
+          () => document.documentElement.scrollHeight - innerHeight,
+        );
+        for (const [where, y] of [
+          ["top", 0],
+          ["middle", max / 2],
+          ["bottom", max],
+        ]) {
+          await page.evaluate((top) => scrollTo(0, top), y);
+          await page.waitForTimeout(150);
+          const r = await page.evaluate(overlaps, target.id);
+          for (const hit of r.found ?? [])
+            fail(`${label} @${where}: button overlaps ${hit}`);
+        }
+
+        // The drawing's own paint (land, shapes, dots) must not lie under the button.
+        if (target.drawn) {
+          await button.scrollIntoViewIfNeeded();
+          const under = await page.evaluate(paintedUnder, target);
+          if (under.length)
+            fail(
+              `${label}: the button covers the drawing at ${under.join(", ")}`,
+            );
+        }
+
+        // Keyboard path.
         await button.scrollIntoViewIfNeeded();
-        const under = await page.evaluate(paintedUnder, target);
-        if (under.length)
-          fail(
-            `${label}: the button covers the drawing at ${under.join(", ")}`,
-          );
-      }
-
-      // Keyboard path.
-      await button.scrollIntoViewIfNeeded();
-      if (target.stack) {
-        // The control stack is one toolbar: one Tab from Zoom in leaves it, and ArrowUp from
-        // Zoom in wraps round to the button, the stack's last.
-        const zoomIn = page.locator('[data-globe-zoom="in"]').first();
-        await zoomIn.focus();
-        await page.keyboard.press(tabKey(name));
-        const left = await page.evaluate(
-          (zoom) => !document.activeElement?.closest(zoom),
-          gate("globe-zoom"),
-        );
-        if (!left) fail(`${label}: one Tab from Zoom in stays in the stack`);
-        await zoomIn.focus();
-        await page.keyboard.press("ArrowUp");
-        const reached = await page.evaluate(
-          (id) => document.activeElement?.getAttribute("popovertarget") === id,
-          target.id,
-        );
-        if (!reached)
-          fail(
-            `${label}: ArrowUp from Zoom in does not wrap round to the button`,
-          );
-      } else {
-        // Tab reachability: tab forward until the button is focused (bounded).
-        await page.evaluate(() => document.activeElement?.blur());
-        let reached = false;
-        for (let i = 0; i < 600 && !reached; i += 1) {
+        if (target.stack) {
+          // The control stack is one toolbar: one Tab from Zoom in leaves it, and ArrowUp from
+          // Zoom in wraps round to the button, the stack's last. Where the stack is the page's last
+          // Tab stop (the landing), Tab leaves the document and Firefox keeps Zoom in as the active
+          // element. Staying on Zoom in is right only then, so it is checked: any tabbable element
+          // after the toolbar means Tab was held in place, which is a trap.
+          const zoomIn = page.locator('[data-globe-zoom="in"]').first();
+          await zoomIn.focus();
           await page.keyboard.press(tabKey(name));
-          reached = await page.evaluate(
+          const stayed = await page.evaluate((zoom) => {
+            const e = document.activeElement;
+            if (!e?.closest(zoom)) return null;
+            if (!e.matches('[data-globe-zoom="in"]'))
+              return `${window.describeElement(e)}, still in the stack`;
+            const toolbar = e.closest(zoom);
+            const after = [
+              ...document.querySelectorAll(
+                'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]',
+              ),
+            ].find(
+              (el) =>
+                !toolbar.contains(el) &&
+                toolbar.compareDocumentPosition(el) &
+                  Node.DOCUMENT_POSITION_FOLLOWING &&
+                el.tabIndex >= 0 &&
+                !el.disabled &&
+                !el.closest("[inert]") &&
+                el.checkVisibility({ visibilityProperty: true }),
+            );
+            return after
+              ? `Zoom in, though ${window.describeElement(after)} follows the toolbar in Tab order (a keyboard trap)`
+              : null;
+          }, gate("globe-zoom"));
+          if (stayed) fail(`${label}: one Tab from Zoom in lands on ${stayed}`);
+          await zoomIn.focus();
+          await page.keyboard.press("ArrowUp");
+          const reached = await page.evaluate(
             (id) =>
               document.activeElement?.getAttribute("popovertarget") === id,
             target.id,
           );
+          if (!reached)
+            fail(
+              `${label}: ArrowUp from Zoom in does not wrap round to the button`,
+            );
+        } else {
+          // Tab reachability: tab forward until the button is focused (bounded).
+          await page.evaluate(() => document.activeElement?.blur());
+          let reached = false;
+          for (let i = 0; i < 600 && !reached; i += 1) {
+            await page.keyboard.press(tabKey(name));
+            reached = await page.evaluate(
+              (id) =>
+                document.activeElement?.getAttribute("popovertarget") === id,
+              target.id,
+            );
+          }
+          if (!reached) fail(`${label}: Tab never reaches the button`);
         }
-        if (!reached) fail(`${label}: Tab never reaches the button`);
-      }
-      await page.keyboard.press("Enter");
-      // A native `popovertarget` button exposes its expanded state in the accessibility tree
-      // (HTML-AAM), not as a DOM attribute, so read it there.
-      const { snapshot, expanded } = await accessibleExpanded(
-        page,
-        button,
-        name,
-        target.name ?? "Data credits",
-      );
-      const shown = await page.evaluate(
-        (id) => document.getElementById(id)?.matches(":popover-open"),
-        target.id,
-      );
-      if (!shown) fail(`${label}: Enter did not open the panel`);
-      if (target.labels) {
-        const listed = await page.evaluate(
-          (id) =>
-            [...document.querySelectorAll(`#${id} dt`)].map(
-              (n) => n.textContent,
-            ),
+        await page.keyboard.press("Enter");
+        // A native `popovertarget` button exposes its expanded state in the accessibility tree
+        // (HTML-AAM), not as a DOM attribute, so read it there.
+        const { snapshot, expanded } = await accessibleExpanded(
+          page,
+          button,
+          name,
+          target.name ?? "Data credits",
+        );
+        const shown = await page.evaluate(
+          (id) => document.getElementById(id)?.matches(":popover-open"),
           target.id,
         );
-        if (listed.join("|") !== target.labels.join("|"))
-          fail(
-            `${label}: the credits list ${listed.join(", ")}, not ${target.labels.join(", ")}`,
+        if (!shown) fail(`${label}: Enter did not open the panel`);
+        if (target.labels) {
+          const listed = await page.evaluate(
+            (id) =>
+              [...document.querySelectorAll(`#${id} dt`)].map(
+                (n) => n.textContent,
+              ),
+            target.id,
           );
-      }
-      if (!expanded)
-        fail(
-          `${label}: the accessibility tree does not show the button as expanded: ${snapshot}`,
-        );
+          if (listed.join("|") !== target.labels.join("|"))
+            fail(
+              `${label}: the credits list ${listed.join(", ")}, not ${target.labels.join(", ")}`,
+            );
+        }
+        if (!expanded)
+          fail(
+            `${label}: the accessibility tree does not show the button as expanded: ${snapshot}`,
+          );
 
-      await page.waitForTimeout(500); // the stack's fade-in and the panel's own transition settle
-      const g = await page.evaluate(geometry, {
-        ...target,
-        zoom: gate("globe-zoom"),
-      });
-      if (target.stack) {
-        if (g.groupLabel !== "Globe controls" || g.groupRole !== "toolbar")
+        // The panel's entry fade and the stack's fold are transitions, which are animations: wait
+        // for every one on the panel and its ancestors to finish, never a fixed delay.
+        const { animating, faded } = await page.evaluate(
+          panelMotion,
+          target.id,
+        );
+        if (animating)
           fail(
-            `${label}: the control stack is not a toolbar named "Globe controls" (${g.groupRole}, ${g.groupLabel})`,
+            `${label}: the open panel is still animating after 3 s: ${animating.name}`,
           );
-        if (g.order.join("|") !== target.order.join("|"))
-          fail(`${label}: the stack's order is ${g.order.join(", ")}`);
-        // Beside a column stack. A row leaves no room beside its last button, so the panel goes
-        // above it, or below it when the page is scrolled and there is more room there.
-        const below = g.row && g.h - g.button.bottom > g.button.top;
-        const side = g.row ? (below ? "below" : "above") : "beside";
+        const g = await page.evaluate(geometry, {
+          ...target,
+          zoom: gate("globe-zoom"),
+        });
+        if (target.stack) {
+          if (g.groupLabel !== "Globe controls" || g.groupRole !== "toolbar")
+            fail(
+              `${label}: the control stack is not a toolbar named "Globe controls" (${g.groupRole}, ${g.groupLabel})`,
+            );
+          if (g.order.join("|") !== target.order.join("|"))
+            fail(`${label}: the stack's order is ${g.order.join(", ")}`);
+          // Beside a column stack. A row leaves no room beside its last button, so the panel goes
+          // above it, or below it when the page is scrolled and there is more room there.
+          const below = g.row && g.h - g.button.bottom > g.button.top;
+          const side = g.row ? (below ? "below" : "above") : "beside";
+          if (
+            g.row
+              ? below
+                ? g.panel.top < g.button.bottom - 0.5
+                : g.panel.bottom > g.button.top + 0.5
+              : g.panel.right > g.button.left + 0.5
+          )
+            fail(
+              `${label}: the open panel is not ${side} the stack ${JSON.stringify(g.panel)}, button ${JSON.stringify(g.button)}, scrollY ${g.scrollY}`,
+            );
+        } else if (
+          g.panel.bottom > g.button.top + 1 &&
+          g.panel.top < g.button.bottom - 1
+        ) {
+          fail(`${label}: the open panel covers the button`);
+        }
         if (
-          g.row
-            ? below
-              ? g.panel.top < g.button.bottom - 0.5
-              : g.panel.bottom > g.button.top + 0.5
-            : g.panel.right > g.button.left + 0.5
+          g.panel.left < 0 ||
+          g.panel.right > g.w ||
+          g.panel.top < 0 ||
+          g.panel.bottom > g.h
         )
           fail(
-            `${label}: the open panel is not ${side} the stack ${JSON.stringify(g.panel)}`,
+            `${label}: the open panel leaves the viewport ${JSON.stringify(g.panel)}`,
           );
-      } else if (
-        g.panel.bottom > g.button.top + 1 &&
-        g.panel.top < g.button.bottom - 1
-      ) {
-        fail(`${label}: the open panel covers the button`);
-      }
-      if (
-        g.panel.left < 0 ||
-        g.panel.right > g.w ||
-        g.panel.top < 0 ||
-        g.panel.bottom > g.h
-      )
-        fail(
-          `${label}: the open panel leaves the viewport ${JSON.stringify(g.panel)}`,
-        );
-      for (const c of g.controls)
-        if (intersects(g.panel, c))
+        for (const c of g.controls)
+          if (intersects(g.panel, c))
+            fail(
+              `${label}: the open panel covers a control button ${JSON.stringify(c)}`,
+            );
+        if (faded)
           fail(
-            `${label}: the open panel covers a control button ${JSON.stringify(c)}`,
+            `${label}: the open panel is faded: ${faded.name} at opacity ${faded.opacity}`,
           );
-      const faded = await page.evaluate((id) => {
-        for (let e = document.getElementById(id); e; e = e.parentElement)
-          if (Number(getComputedStyle(e).opacity) < 0.99) return true;
-        return false;
-      }, target.id);
-      if (faded) fail(`${label}: the open panel is faded by an ancestor`);
 
-      const shoot = async (suffix) => {
-        if (!shots) return;
-        await frame.evaluate((el) => el.scrollIntoView({ block: "center" }));
-        await page.waitForTimeout(250);
-        const box = await frame.boundingBox();
-        if (box) {
-          const pad = 8;
-          await page
-            .screenshot({
-              path: `${shots}/${target.slug}-${viewport.width}-${suffix}.png`,
-              clip: {
-                x: Math.max(0, box.x - pad),
-                y: Math.max(0, box.y - pad),
-                width: Math.min(viewport.width, box.width + 2 * pad),
-                height: box.height + 2 * pad,
-              },
-            })
-            .catch(() => {});
-        }
-      };
-      await shoot("open");
+        const shoot = async (suffix) => {
+          if (!shots) return;
+          await frame.evaluate((el) => el.scrollIntoView({ block: "center" }));
+          await page.waitForTimeout(250);
+          const box = await frame.boundingBox();
+          if (box) {
+            const pad = 8;
+            await page
+              .screenshot({
+                path: `${shots}/${target.slug}-${viewport.width}-${suffix}.png`,
+                clip: {
+                  x: Math.max(0, box.x - pad),
+                  y: Math.max(0, box.y - pad),
+                  width: Math.min(viewport.width, box.width + 2 * pad),
+                  height: box.height + 2 * pad,
+                },
+              })
+              .catch(() => {});
+          }
+        };
+        await shoot("open");
 
-      await page.keyboard.press("Escape");
-      const closed = await page.evaluate(
-        (id) => ({
-          shown: document.getElementById(id)?.matches(":popover-open"),
-          back: document.activeElement?.getAttribute("popovertarget"),
-        }),
-        target.id,
-      );
-      if (closed.shown) fail(`${label}: Escape did not close the panel`);
-      if (closed.back !== target.id)
-        fail(`${label}: focus did not return to the button`);
-      // Forced: on `/` the globe's hit area lies over the stage and takes the pointer, which is
-      // where a reader's pointer is when the drawing is in use.
-      await frame.hover({ force: true });
-      await page.waitForTimeout(400);
-      await shoot("closed");
-      measured += 1;
-      console.log(`checked ${label}`);
-      await context.close();
+        await page.keyboard.press("Escape");
+        const closed = await page.evaluate(
+          (id) => ({
+            shown: document.getElementById(id)?.matches(":popover-open"),
+            back: document.activeElement?.getAttribute("popovertarget"),
+          }),
+          target.id,
+        );
+        if (closed.shown) fail(`${label}: Escape did not close the panel`);
+        if (closed.back !== target.id)
+          fail(`${label}: focus did not return to the button`);
+        // Forced: on `/` the globe's hit area lies over the stage and takes the pointer, which is
+        // where a reader's pointer is when the drawing is in use.
+        await frame.hover({ force: true });
+        await page.waitForTimeout(400);
+        await shoot("closed");
+        measured += 1;
+        console.log(`checked ${label}`);
+      } catch (error) {
+        failCrashed(label, error);
+      } finally {
+        await context.close();
+      }
     }
   }
   await browser.close();
@@ -673,6 +711,71 @@ const EVENT_PINS = [
   },
 ];
 
+/**
+ * Runs in the page: an element as the tag plus its `id`, `data-gate` or first class. Installed as
+ * `window.describeElement` (`installDescribe`) so every in-page reader names elements one way.
+ */
+function describeElement(e) {
+  const hook = e.getAttribute("data-gate");
+  const first = e.classList[0];
+  return (
+    e.localName +
+    (e.id
+      ? `#${e.id}`
+      : hook
+        ? `[data-gate=${hook}]`
+        : first
+          ? `.${first}`
+          : "")
+  );
+}
+function installDescribe(page) {
+  return page.evaluate(`window.describeElement = ${describeElement}`);
+}
+
+/**
+ * Runs in the page. Waits, for at most 3 s, until nothing on the panel or its ancestors animates
+ * (a transition starts a frame after the style change, so the chain must stay quiet over two
+ * frames), then reads them. Returns `{ animating, faded }`: the first element still animating at
+ * the bound and the first element from the panel up to `<html>` under 0.99 opacity, each as
+ * `{ name, opacity }` or null.
+ */
+async function panelMotion(id) {
+  const chain = [];
+  for (let e = document.getElementById(id); e; e = e.parentElement)
+    chain.push(e);
+  const describe = (e) => ({
+    name: window.describeElement(e),
+    opacity: Number(Number(getComputedStyle(e).opacity).toFixed(2)),
+  });
+  const running = () =>
+    chain.find((e) =>
+      e.getAnimations().some((a) => a.playState === "running" || a.pending),
+    );
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  const end = performance.now() + 3000;
+  let animating = null;
+  for (;;) {
+    const busy = running();
+    if (!busy) {
+      await frame();
+      await frame();
+      if (!running()) break;
+      continue;
+    }
+    if (performance.now() >= end) {
+      animating = describe(busy);
+      break;
+    }
+    await Promise.race([
+      Promise.all(busy.getAnimations().map((a) => a.finished.catch(() => {}))),
+      frame(),
+    ]);
+  }
+  const fadedEl = chain.find((e) => Number(getComputedStyle(e).opacity) < 0.99);
+  return { animating, faded: fadedEl ? describe(fadedEl) : null };
+}
+
 async function checkEvents(browser, name, viewport) {
   for (const pin of EVENT_PINS) {
     const label = `${name} ${viewport.width}px / @${pin.rule}`;
@@ -681,50 +784,56 @@ async function checkEvents(browser, name, viewport) {
       timezoneId: EVENTS_ZONE,
       locale: "en-GB",
     });
-    await blockOffSite(context, base);
-    await context.clock.setFixedTime(pin.at);
-    const page = await context.newPage();
-    await page.goto(`${base}/`, { waitUntil: "load" });
-    await page.waitForTimeout(1500);
-    const button = page.getByRole("button", { name: "About this sky" });
-    if ((await button.count()) !== 1) {
-      fail(`${label}: the button named About this sky is not there`);
+    try {
+      await blockOffSite(context, base);
+      await context.clock.setFixedTime(pin.at);
+      const page = await context.newPage();
+      await page.goto(`${base}/`, { waitUntil: "load" });
+      await page.waitForTimeout(1500);
+      const button = page.getByRole("button", { name: "About this sky" });
+      if ((await button.count()) !== 1) {
+        fail(`${label}: the button named About this sky is not there`);
+        continue;
+      }
+      await button.scrollIntoViewIfNeeded();
+      await button.click();
+      const heading = page.getByRole("heading", {
+        name: "Coming up in the sky",
+      });
+      await heading
+        .waitFor({ state: "visible", timeout: 15_000 })
+        .catch(() => {});
+      const read = await page.evaluate(() => {
+        const list = document.querySelector("[data-sky-events]");
+        return {
+          rows: [...(list?.querySelectorAll("li") ?? [])].map((li) => ({
+            text: li.textContent,
+            clips: li.scrollWidth > li.clientWidth + 1,
+          })),
+          note: list?.querySelector("p")?.textContent ?? null,
+          panel: document
+            .querySelector("#globe-data-credits")
+            ?.getBoundingClientRect(),
+          width: innerWidth,
+        };
+      });
+      if (read.rows.map((r) => r.text).join("|") !== pin.rows.join("|"))
+        fail(
+          `${label}: the rows read ${read.rows.map((r) => `"${r.text}"`).join(", ")}`,
+        );
+      if (read.note !== EVENTS_NOTE)
+        fail(`${label}: the note reads "${read.note}"`);
+      if (read.rows.some((r) => r.clips))
+        fail(`${label}: a row overflows the popover`);
+      if (read.panel && (read.panel.left < 0 || read.panel.right > read.width))
+        fail(`${label}: the popover leaves the window`);
+      measured += 1;
+      console.log(`checked ${label}`);
+    } catch (error) {
+      failCrashed(label, error);
+    } finally {
       await context.close();
-      continue;
     }
-    await button.scrollIntoViewIfNeeded();
-    await button.click();
-    const heading = page.getByRole("heading", { name: "Coming up in the sky" });
-    await heading
-      .waitFor({ state: "visible", timeout: 15_000 })
-      .catch(() => {});
-    const read = await page.evaluate(() => {
-      const list = document.querySelector("[data-sky-events]");
-      return {
-        rows: [...(list?.querySelectorAll("li") ?? [])].map((li) => ({
-          text: li.textContent,
-          clips: li.scrollWidth > li.clientWidth + 1,
-        })),
-        note: list?.querySelector("p")?.textContent ?? null,
-        panel: document
-          .querySelector("#globe-data-credits")
-          ?.getBoundingClientRect(),
-        width: innerWidth,
-      };
-    });
-    if (read.rows.map((r) => r.text).join("|") !== pin.rows.join("|"))
-      fail(
-        `${label}: the rows read ${read.rows.map((r) => `"${r.text}"`).join(", ")}`,
-      );
-    if (read.note !== EVENTS_NOTE)
-      fail(`${label}: the note reads "${read.note}"`);
-    if (read.rows.some((r) => r.clips))
-      fail(`${label}: a row overflows the popover`);
-    if (read.panel && (read.panel.left < 0 || read.panel.right > read.width))
-      fail(`${label}: the popover leaves the window`);
-    measured += 1;
-    console.log(`checked ${label}`);
-    await context.close();
   }
 }
 

@@ -1,8 +1,8 @@
 /**
  * @vitest-environment jsdom
  *
- * What a reader sees (hidden until scrolled to, the stagger) is paint, which the browser gates
- * check on the built pages. This test covers the observer wiring.
+ * What a reader sees (hidden until scrolled to, the stagger) is paint, which jsdom cannot
+ * see. This test covers the observer wiring.
  */
 
 import { initScrollReveal } from "./scroll-reveal";

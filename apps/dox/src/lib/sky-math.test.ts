@@ -28,7 +28,7 @@ const BETELGEUSE = { ra: 5.919529 * 15, dec: 7.407063 };
 const RIGEL = { ra: 5.242298 * 15, dec: -8.20164 };
 const SIRIUS = { ra: 6.752481 * 15, dec: -16.716116 };
 
-/** The hero of the gate: 1440 x 900, the Earth's centre mid-window, radius 409 px. */
+/** The hero at a desktop size: 1440 x 900, the Earth's centre mid-window, radius 409 px. */
 const W = 1440;
 const H = 900;
 const LENS = skyLens(W, H, { x: 720, y: 450, radius: 409 });
@@ -225,7 +225,7 @@ describe("skyToScreen", () => {
 
   it("keeps Betelgeuse, Rigel and Sirius on screen when Orion is behind the Earth", () => {
     const rotation: [number, number] = [siderealDeg(MEEUS_12A) + 180 - 85, -3];
-    /* Orion spans 25 degrees: at the gate's 409 px Earth the far stars are past the corner, so a smaller Earth shows all three. */
+    /* Orion spans 25 degrees: at the hero's 409 px Earth the far stars are past the corner, so a smaller Earth shows all three. */
     const small = skyLens(W, H, { x: 720, y: 450, radius: 200 });
     for (const star of [BETELGEUSE, RIGEL, SIRIUS]) {
       const at = starAt(star, rotation, MEEUS_12A, small)!;

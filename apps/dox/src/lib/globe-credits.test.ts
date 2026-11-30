@@ -8,6 +8,10 @@
 import { screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "~/widgets/test-fixture";
+import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "./accessibility-statement";
 import { renderGlobeTemplate } from "./globe-mount";
 
 function draw(options?: Parameters<typeof renderGlobeTemplate>[0]) {
@@ -110,5 +114,19 @@ describe("the globe's template", () => {
       screen.getByRole("combobox", { name: "Find a zone" }),
     ).toBeInTheDocument();
     await expectNoAxeViolations(r.host);
+  });
+
+  it("links the accessibility statement from the landing's credits, and not from an embedded globe's", () => {
+    const name = `${ACCESSIBILITY_LINK_TEXT} statement`;
+    draw({ space: true });
+    expect(screen.getByRole("link", { name, hidden: true })).toHaveAttribute(
+      "href",
+      ACCESSIBILITY_URL,
+    );
+    document.body.replaceChildren();
+    draw();
+    expect(
+      screen.queryByRole("link", { name, hidden: true }),
+    ).not.toBeInTheDocument();
   });
 });

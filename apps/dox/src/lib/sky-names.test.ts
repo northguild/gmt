@@ -18,8 +18,8 @@ import {
 let kit: EventsKit | null = null;
 vi.mock("./sky-events-kit", () => ({ eventsKit: () => kit }));
 
-/* Where the label sits, and that it hangs below a body near the window's top, are the browser
-   gate's (`hero-space-check.mjs`, "sky names"): jsdom lays nothing out. */
+/* Where the label sits, and that it hangs below a body near the window's top, need a browser:
+   jsdom lays nothing out. */
 
 const START = Temporal.Instant.from("2027-04-20T06:30:00Z").epochMilliseconds;
 const FOCAL = 374 * Math.sqrt(6.6107 ** 2 - 1);

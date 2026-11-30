@@ -260,7 +260,7 @@ const noImplementationAssert = {
   },
   create(context) {
     const message =
-      "Do not assert classes, styles, ids or data-* attributes. Assert role, accessible name, state, visible text, focus or keyboard behaviour; layout and colour belong to the browser gates.";
+      "Do not assert classes, styles, ids or data-* attributes. Assert role, accessible name, state, visible text, focus or keyboard behaviour; layout and colour belong to the browser tests.";
     return {
       CallExpression(node) {
         const name = calleeName(node.callee);

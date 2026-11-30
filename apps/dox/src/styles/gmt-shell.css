@@ -315,13 +315,29 @@ mobile-starlight-toc nav {
 }
 
 /* The licence line under a page and at the foot of the chat: one quiet closed line that opens
-   to the full note. xs size and the muted text tier, which hold 7:1 on the page surface. The
+   to the full note, with the accessibility link always visible before it. xs size and the muted
+   text tier, which hold 7:1 on the page surface. The link comes first and the disclosure takes
+   the rest of the row, so opening the note never moves the link; the row wraps on a phone. The
    summary is a native control, so Enter and Space open it and the ring shows on focus. */
-.gmt-licence {
+.gmt-licence-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 var(--gmt-space-4);
   margin-block-start: 1.5rem;
   font-size: var(--gmt-text-xs);
   line-height: 1.4;
   color: var(--gmt-ice-dim);
+}
+
+.gmt-licence-row > a {
+  flex: 0 0 auto;
+  min-block-size: 1.5rem;
+  line-height: 1.5rem;
+}
+
+.gmt-licence {
+  flex: 1 1 11rem;
 }
 
 .gmt-licence > summary {
@@ -340,7 +356,7 @@ mobile-starlight-toc nav {
   margin: var(--gmt-space-1) 0 0;
 }
 
-.gmt-licence a {
+.gmt-licence-row a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 0.15em;

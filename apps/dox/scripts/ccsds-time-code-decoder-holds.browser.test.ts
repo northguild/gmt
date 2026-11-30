@@ -1,19 +1,14 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
-import {
-  chromium,
-  webkit,
-  type Browser,
-  type BrowserType,
-  type Page,
-} from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
+import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 
 /**
  * The CCSDS Time Code Decoder keeps its boxes still. The tool has typed input, digit chips and no drag handle:
- * `readout-still` types values into it, and this reads the built page in a browser. For every
+ * this reads the built page in a browser. For every
  * preset of each section, at 300 px and at desktop width, each hold and plate row keeps its width
  * and height to within 0.5 px of what it was on the first preset. A second case reads the first
  * load: every hold the server draws keeps its size when the mount fills it. Firefox is left to CI.
@@ -22,12 +17,9 @@ import { serveStatic } from "./lib/static-server.mjs";
 const dist = distDirOrSkip();
 const EPSILON = 0.5;
 const WIDTHS = [300, 1280];
-/** The widths `grow-measure` loads the page at. */
+/** The widths the page is loaded at. */
 const LOAD_WIDTHS = [390, 1440];
-const ENGINES: [string, BrowserType][] = [
-  ["chromium", chromium],
-  ["webkit", webkit],
-];
+const ENGINES = testEngines();
 /**
  * The boxes whose size the reader must never see change. A hold's live content (the code frame
  * inside the calls hold) may be shorter than the hold, so only the hold itself is measured.

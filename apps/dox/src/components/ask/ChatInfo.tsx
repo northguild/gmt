@@ -12,6 +12,10 @@ import { useId } from "react";
 import { InfoIcon } from "lucide-react";
 import { gmtStats } from "~/data/gmt-stats";
 import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "~/lib/accessibility-statement";
+import {
   LICENCE_LEAD,
   LICENCE_LINK_TEXT,
   LICENCE_SUMMARY,
@@ -53,6 +57,11 @@ export function LicenceDisclosure({ className }: { className?: string }) {
   );
 }
 
+/** The accessibility statement's link: beside the licence line in the shell, in the popup on a phone. */
+export function AccessibilityLink() {
+  return <Link href={ACCESSIBILITY_URL}>{ACCESSIBILITY_LINK_TEXT}</Link>;
+}
+
 export function ChatInfo() {
   const panelId = useId();
   return (
@@ -62,7 +71,7 @@ export function ChatInfo() {
         className="gmt-hive-info gmt-sonar-focus"
         popoverTarget={panelId}
         data-cue=""
-        aria-label="About Dox's answers and licences"
+        aria-label="About Dox's answers, licences and accessibility"
       >
         <InfoIcon aria-hidden="true" />
       </button>
@@ -74,6 +83,9 @@ export function ChatInfo() {
       >
         <AccuracyNote />
         <LicenceNote />
+        <p>
+          <AccessibilityLink />
+        </p>
       </section>
     </>
   );

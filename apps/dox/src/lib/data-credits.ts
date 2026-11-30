@@ -10,6 +10,10 @@
  * The time-zone shapes are timezone-boundary-builder's, derived from OpenStreetMap, offered under the
  * ODbL 1.0 (§4.2–4.3: notice; §4.4: share-alike). The wording follows its README § Licenses at the pinned release.
  */
+import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "./accessibility-statement";
 import { LICENCE_LEAD, LICENCE_LINK_TEXT, LICENCE_URL } from "./licence";
 import {
   dataCredits,
@@ -266,6 +270,18 @@ export const LICENCE_CREDIT: DataCredit = {
   ],
 };
 
+/** The accessibility statement, as the row before the licence row on the landing's popover. */
+export const ACCESSIBILITY_CREDIT: DataCredit = {
+  label: ACCESSIBILITY_LINK_TEXT,
+  parts: [
+    {
+      text: `${ACCESSIBILITY_LINK_TEXT} statement`,
+      href: ACCESSIBILITY_URL,
+    },
+    ", and how to report a barrier.",
+  ],
+};
+
 /**
  * The info button and its popover, as one string. `""` for an empty list, so a drawing with
  * nothing to credit gets no button. `id` must be unique in the document: two mounts of one drawing
@@ -293,7 +309,7 @@ export function watchDataCredits(): void {
   watching = true;
   document.addEventListener(
     "toggle",
-    (event) => {
+    function syncCreditsExpanded(event) {
       const panel = event.target;
       if (
         !(panel instanceof HTMLElement) ||
@@ -305,6 +321,33 @@ export function watchDataCredits(): void {
         `[popovertarget="${CSS.escape(panel.id)}"]`,
       ))
         button.setAttribute("aria-expanded", String(open));
+    },
+    true,
+  );
+  // A row stack's popup opens on the side with the more room. CSS can pick that side too
+  // (`position-try-order: most-height`), but WebKit changes its pick while the popup opens, so
+  // the side is chosen here, once, as the popup opens, and `data-side` fixes it for the CSS.
+  document.addEventListener(
+    "beforetoggle",
+    function pickCreditsSide(event) {
+      const panel = event.target;
+      if (
+        !(panel instanceof HTMLElement) ||
+        !panel.hasAttribute("data-credits-panel") ||
+        (event as ToggleEvent).newState !== "open"
+      )
+        return;
+      const button = document.querySelector(
+        `[popovertarget="${CSS.escape(panel.id)}"]`,
+      );
+      // The stack turns to a column at a narrow window, so a side chosen in a row is dropped.
+      if (!button?.closest('[aria-orientation="horizontal"]')) {
+        delete panel.dataset.side;
+        return;
+      }
+      const room = button.getBoundingClientRect();
+      panel.dataset.side =
+        innerHeight - room.bottom > room.top ? "below" : "above";
     },
     true,
   );

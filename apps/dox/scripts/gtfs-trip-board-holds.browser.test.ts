@@ -1,19 +1,14 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
-import {
-  chromium,
-  webkit,
-  type Browser,
-  type BrowserType,
-  type Page,
-} from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
+import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 
 /**
  * The GTFS Trip Board keeps its plates still. The tool has typed input and no drag handle, so this
- * steps every preset and the typed edits the readout-still gate makes, and compares each state with
+ * steps every preset and the typed edits a reader makes, and compares each state with
  * the first. Both plates keep their x, width and height, and so does the value inside them (a
  * plate's value is a hold with ghosts). The table and the calls grow with the trip by design, so
  * the table is only held when an edit keeps the row count. At 1280 and 1440 px the left plate meets
@@ -24,10 +19,7 @@ import { serveStatic } from "./lib/static-server.mjs";
 const dist = distDirOrSkip();
 const EPSILON = 0.5;
 const WIDTHS = [300, 390, 1280, 1440];
-const ENGINES: [string, BrowserType][] = [
-  ["chromium", chromium],
-  ["webkit", webkit],
-];
+const ENGINES = testEngines();
 
 /** The widest zone name the IANA database holds: its readings are the widest a box ever shows. */
 const WIDEST_ZONE = "America/Argentina/Buenos_Aires";

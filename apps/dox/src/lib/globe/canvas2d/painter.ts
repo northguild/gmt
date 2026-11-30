@@ -12,7 +12,7 @@
  *
  * It keeps d3's `geoPath` rather than `../geometry.ts`: the drawn paths must not move by a
  * fraction of a pixel against the WebGPU renderer, which this is compared against for
- * parity and which the site's visual gate has baselines for. Its projection is the pinhole's
+ * parity. Its projection is the pinhole's
  * raw form fed to d3 (`./pinhole-raw.ts`), so both renderers draw through `../pinhole.ts`.
  * The engine uses the shared camera for hit-testing and tooltip placement on both paths.
  */

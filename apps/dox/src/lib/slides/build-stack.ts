@@ -11,7 +11,7 @@
  * and again for every stack whenever a column or a slide changes size (a window resize, a late
  * font). Reading a stack forces style and layout inside the key press that started the change, so
  * a state for a slide without one reads nothing: on a CI runner, those forced reads put the first
- * frame of the camera's flight over `frame-budget`.
+ * frame of the camera's flight over the frame budget.
  */
 import { drawnScale } from "~/lib/drawn-scale";
 import { onDeckState } from "./deck-state";

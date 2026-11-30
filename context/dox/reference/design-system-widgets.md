@@ -94,8 +94,7 @@ chip or a label row. Their dimensions are tokens in `gmt-tokens.css` (`--gmt-ran
 ## Smooth growth
 
 `.gmt-grow` eases the height of a result region. `lib/smooth-height.ts` does the work and
-`Head.astro` attaches it to every page. Gate: `pnpm run grow:measure`
-(`scripts/grow-measure.mjs`).
+`Head.astro` attaches it to every page. A growing region is checked by hand.
 
 - **`smoothHeight(outer, signal?)`** watches the outer's one child with a shared `ResizeObserver`.
   On a height change it pins the outer at the height the reader last saw and sets `data-growing`
@@ -108,7 +107,7 @@ chip or a label row. Their dimensions are tokens in `gmt-tokens.css` (`--gmt-ran
 - **`data-grow="off"`** on a section leaves it unwrapped. **`data-grow="slot"`** wraps that one
   element, in any section. Never put it on a control or a popover host.
 - **One step budget.** Each frame a box covers `1 - exp(-dt / 50 ms)` of what is left, and the boxes
-  that move the page together never move more than `STEP_BUDGET_PX` (32 px, under the 48 px gate)
+  that move the page together never move more than `STEP_BUDGET_PX` (32 px)
   in a frame. A tall grow or a slow frame lasts longer instead of jumping. A box inside a moving
   box does not move the page and takes the same scale as its parent.
 - **Heights are read live, deepest box first,** so a section whose slot is easing sees only the

@@ -9,6 +9,11 @@
 import { within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { gmtStats } from "~/data/gmt-stats";
+import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "~/lib/accessibility-statement";
+import { LICENCE_SUMMARY } from "~/lib/licence";
 import { DoxChat } from "./DoxChat";
 import DoxPage from "./DoxPage";
 import type { BrainsInfo } from "./use-brains";
@@ -125,5 +130,20 @@ describe("DoxChat server-rendered page", () => {
       within(spent).getByText(/questions for today\./),
     ).not.toHaveTextContent("Back ");
     await expectNoAxeViolations(spent);
+  });
+});
+
+describe("the chat page's footer", () => {
+  it("links the accessibility statement outside the closed licence line", () => {
+    const page = serverPage(<DoxPage />);
+    const summary = within(page).getByText(LICENCE_SUMMARY);
+    const licence = within(page)
+      .getAllByRole("group")
+      .find((group) => group.contains(summary))!;
+    const link = within(page)
+      .getAllByRole("link", { name: ACCESSIBILITY_LINK_TEXT })
+      .find((candidate) => candidate.compareDocumentPosition(licence) === 4)!;
+    expect(link).toHaveAttribute("href", ACCESSIBILITY_URL);
+    expect(licence).not.toContainElement(link);
   });
 });

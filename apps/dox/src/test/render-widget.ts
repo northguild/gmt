@@ -281,7 +281,7 @@ export function scrolled(target: Element): void {
 /**
  * Fails with every violation's rule id, node role and name, and help text.
  * `color-contrast` and `target-size` are off: jsdom has no layout, and the Chromium
- * `a11y-axe` and `contrast-measure` gates own those two rules.
+ * `a11y-axe` gate owns those two rules.
  */
 export async function expectNoAxeViolations(
   container: HTMLElement,

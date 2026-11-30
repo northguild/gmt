@@ -1,6 +1,5 @@
 /**
- * The shared frame of the three a11y gates (`a11y-axe.mjs`, `a11y-tab-walk.mjs`,
- * `a11y-media.mjs`): flags, the page list from `dist`, and one browser context per page, width and
+ * The shared frame of the page-sweep gates (`a11y-axe.mjs`, `rendered-links.mjs`): flags, the page list from `dist`, and one browser context per page, width and
  * theme, run a few at a time.
  *
  * A gate supplies `check({ page, path, width, browserName })`, which returns findings as

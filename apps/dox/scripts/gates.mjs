@@ -5,13 +5,12 @@
  *
  *     pnpm --filter dox gates [--all] [--against <ref>] [--only <gate,...>] [--skip <gate,...>] [--pages <path,...>]
  *                             [--browsers chromium,webkit] [--themes dark,light]
- *                             [--tier pr|weekly|local] [--retries 1] [--shard <i>/<n>] [--deadline <minutes>]
- *                             [--baseline <path to base apps/dox>] [--no-build] [--plan] [--json]
+ *                             [--retries 1] [--shard <i>/<n>] [--deadline <minutes>]
+ *                             [--no-build] [--plan] [--json]
  *
  * In order: lock (`.gates/lock`), early exit when no file the site depends on changed, build
  * (`packages/gmt` only when its `dist` is missing, the site with a private Vite cache), serve
- * `dist` on a free port, select, run the selected gates one after another (the clock-still gates
- * flake under load), retry a failed gate on its failing pages, report. Exit 0 when nothing FAILed,
+ * `dist` on a free port, select, run the selected gates one after another, retry a failed gate on its failing pages, report. Exit 0 when nothing FAILed,
  * 1 when a gate failed or measured nothing, 2 for usage, a live lock, a failed build or a gate that
  * exited 2.
  *
@@ -20,7 +19,7 @@
  * after it are not run, and each of those rows is a FAIL with `outOfTime`.
  *
  * Every gate script speaks the page contract (`gates/contract.mjs`, `gates/findings.mjs`); the
- * gates and their tiers are data in `gates/registry.mjs`, the selection is `gates/select.mjs`.
+ * gates are data in `gates/registry.mjs`, the selection is `gates/select.mjs`.
  * Time is measured with `performance.now()` because the date-ban scans this folder.
  */
 import { spawnSync } from "node:child_process";
@@ -38,14 +37,7 @@ import { fileURLToPath } from "node:url";
 import { shardOf, stdoutDrained } from "./gates/contract.mjs";
 import { buildPages } from "./gates/graph.mjs";
 import { allDeckRoutes } from "./lib/deck-folders.mjs";
-import {
-  GATES,
-  inTier,
-  SAMPLE,
-  inputIndex,
-  scriptIndex,
-  TIERS,
-} from "./gates/registry.mjs";
+import { GATES, SAMPLE, inputIndex, scriptIndex } from "./gates/registry.mjs";
 import { formatGatesScreen } from "./gates/screen.mjs";
 import {
   afterRetry,
@@ -77,8 +69,8 @@ function usage(message) {
   if (message) console.error(`gates: ${message}`);
   console.error(
     "usage: pnpm --filter dox gates [--all] [--against <ref>] [--only <gate,...>] [--skip <gate,...>] [--pages <path,...>]\n" +
-      "                               [--browsers chromium,webkit] [--themes dark,light] [--tier pr|weekly|local]\n" +
-      "                               [--retries 1] [--shard <i>/<n>] [--deadline <minutes>] [--baseline <path>] [--no-build]\n" +
+      "                               [--browsers chromium,webkit] [--themes dark,light]\n" +
+      "                               [--retries 1] [--shard <i>/<n>] [--deadline <minutes>] [--no-build]\n" +
       "                               [--plan] [--json]",
   );
   process.exit(2);
@@ -93,11 +85,9 @@ function parseArgs(argv) {
     pages: null,
     browsers: ["chromium", "webkit"],
     themes: ["dark", "light"],
-    tier: "local",
     retries: 1,
     shard: null,
     deadline: null,
-    baseline: null,
     noBuild: false,
     plan: false,
     json: false,
@@ -117,7 +107,6 @@ function parseArgs(argv) {
     else if (a === "--pages") o.pages = list();
     else if (a === "--browsers") o.browsers = list();
     else if (a === "--themes") o.themes = list();
-    else if (a === "--tier") o.tier = next();
     else if (a === "--retries") o.retries = Number(next());
     else if (a === "--shard") {
       const m = /^(\d+)\/(\d+)$/.exec(next());
@@ -129,13 +118,11 @@ function parseArgs(argv) {
       o.deadline = Number(next());
       if (!Number.isInteger(o.deadline) || o.deadline < 1)
         usage("--deadline needs a whole number of minutes, at least 1");
-    } else if (a === "--baseline") o.baseline = path.resolve(next());
-    else if (a === "--no-build") o.noBuild = true;
+    } else if (a === "--no-build") o.noBuild = true;
     else if (a === "--plan") o.plan = true;
     else if (a === "--json") o.json = true;
     else usage(`unknown argument ${a}`);
   }
-  if (!TIERS.includes(o.tier)) usage(`--tier is one of ${TIERS.join(", ")}`);
   if (!Number.isInteger(o.retries) || o.retries < 0)
     usage("--retries needs a whole number");
   if (
@@ -153,11 +140,6 @@ function parseArgs(argv) {
   const ids = GATES.map((g) => g.id);
   for (const id of [...(o.only ?? []), ...(o.skip ?? [])])
     if (!ids.includes(id)) usage(`unknown gate "${id}" (${ids.join(", ")})`);
-  if (o.baseline && !existsSync(path.join(o.baseline, "dist/gmt/index.html"))) {
-    usage(
-      `--baseline ${o.baseline} has no built dist/gmt/index.html (build the base tree first)`,
-    );
-  }
   return o;
 }
 
@@ -223,28 +205,10 @@ function listPages(gate) {
   return pages;
 }
 
-/** A costed gate's minutes per page, from its own `--list-page-costs`; undefined for the others. */
-function pageCosts(gate) {
-  if (!gate.costs) return undefined;
-  const r = spawnSync(
-    process.execPath,
-    [path.join(SCRIPTS, gate.script), "--list-page-costs"],
-    { cwd: DOX, encoding: "utf8" },
-  );
-  if (r.status !== 0) {
-    console.error(
-      `gates: ${gate.script} --list-page-costs failed\n${r.stderr}`,
-    );
-    process.exit(2);
-  }
-  return JSON.parse(r.stdout);
-}
-
 // --- lock, cleanup ---------------------------------------------------------------------------
 
 let locked = false;
 let server = null;
-let baselineServer = null;
 let child = null;
 
 function acquireLock() {
@@ -276,7 +240,6 @@ function cleanup() {
     child?.kill("SIGTERM");
   } catch {}
   server?.close();
-  baselineServer?.close();
   if (locked) rmSync(LOCK, { force: true });
   locked = false;
 }
@@ -316,10 +279,7 @@ function changedFiles() {
 }
 
 const requestedGates = GATES.filter(
-  (g) =>
-    inTier(g, opts.tier) &&
-    (!opts.only || opts.only.includes(g.id)) &&
-    !opts.skip?.includes(g.id),
+  (g) => (!opts.only || opts.only.includes(g.id)) && !opts.skip?.includes(g.id),
 );
 
 const early = !opts.all && !opts.pages;
@@ -424,7 +384,7 @@ function capKept(plan) {
 // --- selection ------------------------------------------------------------------------------
 
 // The deck routes are dynamic (`[slug]`): the graph is told the paths they render, so a change to
-// a deck selects its page and `slides-check` runs on it.
+// a deck selects its page.
 const decks = allDeckRoutes();
 const allPages = buildPages(ROOT, {
   "apps/dox/src/pages/slides/[slug]/index.astro": decks,
@@ -483,9 +443,8 @@ function groupsFor(gate) {
     gate.browsers.length === 0
       ? []
       : opts.browsers.filter((b) => gate.browsers.includes(b));
-  const costs = opts.shard ? pageCosts(gate) : undefined;
   const offset = GATES.indexOf(gate);
-  const keep = (list) => shardOf(list, opts.shard, costs, offset);
+  const keep = (list) => shardOf(list, opts.shard, offset);
   if (gate.browsers.length > 0 && browsers.length === 0)
     return { groups: [], dropped, reason: "browser" };
   if (opts.all && gate.fullBrowsers) {
@@ -533,11 +492,9 @@ const browsersUsed = [
 if (opts.plan) {
   const planned = todo.map((e) => ({
     gate: e.gate.id,
-    tier: e.gate.tier,
     selected: e.groups.length > 0,
     detail: e.groups.length > 0 ? detailOf(e) : "not selected",
     groups: e.groups,
-    needs: e.gate.needs,
   }));
   if (opts.json) {
     console.log(
@@ -563,10 +520,7 @@ if (opts.plan) {
     }
     console.log("gates:");
     for (const g of planned) {
-      const note = g.needs && g.selected ? `  [needs ${g.needs}]` : "";
-      console.log(
-        `  ${g.gate.padEnd(22)} ${g.tier.padEnd(8)} ${g.detail}${note}`,
-      );
+      console.log(`  ${g.gate.padEnd(22)} ${g.detail}`);
     }
   }
   await stdoutDrained();
@@ -593,38 +547,20 @@ const BASE_URL = `http://127.0.0.1:${server.address().port}/gmt`;
 
 // --- running --------------------------------------------------------------------------------
 
-/** The commands for one (group, theme) of a gate; the first non-zero exit ends the invocation. */
-function stepsFor(gate, group, theme, pages) {
+/** The arguments for one (group, theme) of a gate. */
+function argsFor(gate, group, theme, pages) {
   const script = path.join(SCRIPTS, gate.script);
-  const fixed = (gate.args ?? []).map((a) => a.replace("{gates}", GATES_DIR));
   const common = [
-    ...(gate.base === false ? [] : ["--base", BASE_URL]),
-    ...(gate.browserArg === false || group.browsers.length === 0
+    "--base",
+    BASE_URL,
+    ...(group.browsers.length === 0
       ? []
       : ["--browsers", group.browsers.join(",")]),
     "--pages",
     pages.join(","),
     ...(theme ? ["--theme", theme] : []),
-    ...fixed,
   ];
-  if (gate.id === "html-diff") {
-    const dir = path.join(GATES_DIR, "html-base");
-    return [
-      {
-        cwd: opts.baseline,
-        args: [script, "capture", dir, "--pages", pages.join(",")],
-      },
-      { cwd: DOX, args: [script, "compare", dir, "--pages", pages.join(",")] },
-    ];
-  }
-  if (gate.id === "visual-diff") {
-    return [
-      { cwd: DOX, args: [script, "before", ...common], base: "baseline" },
-      { cwd: DOX, args: [script, "after", ...common] },
-      { cwd: DOX, args: [script, "diff", "--pages", pages.join(",")] },
-    ];
-  }
-  return [{ cwd: DOX, args: [script, ...common] }];
+  return [script, ...common];
 }
 
 async function invoke(gate, group, theme, pages, tag, attempt) {
@@ -633,29 +569,19 @@ async function invoke(gate, group, theme, pages, tag, attempt) {
   rmSync(report, { force: true });
   if (attempt === 0) rmSync(log, { force: true });
   writeFileSync(log, `\n--- attempt ${attempt + 1} ---\n`, { flag: "a" });
-  let code = 0;
   // At the limit the gate is sent SIGTERM and may run on for a moment, recording every page it
   // never checked as a crash. Only what the report held at that moment counts.
   let upTo;
   const attemptStart = performance.now();
-  for (const step of stepsFor(gate, group, theme, pages)) {
-    const args = [...step.args];
-    if (step.base === "baseline") {
-      baselineServer ??= await serveStatic(path.join(opts.baseline, "dist"), 0);
-      args[args.indexOf("--base") + 1] =
-        `http://127.0.0.1:${baselineServer.address().port}/gmt`;
-    }
-    code = await run(process.execPath, args, {
-      cwd: step.cwd,
-      env: { GATE_REPORT: report },
-      log,
-      limitMs: Math.min(GATE_TIMEOUT_MS, Math.max(0, timeLeft())),
-      onLimit: () => {
-        upTo = existsSync(report) ? statSync(report).size : 0;
-      },
-    });
-    if (code !== 0) break;
-  }
+  const code = await run(process.execPath, argsFor(gate, group, theme, pages), {
+    cwd: DOX,
+    env: { GATE_REPORT: report },
+    log,
+    limitMs: Math.min(GATE_TIMEOUT_MS, Math.max(0, timeLeft())),
+    onLimit: () => {
+      upTo = existsSync(report) ? statSync(report).size : 0;
+    },
+  });
   const { findings, measured } = readReport(report, { upTo });
   let status = "PASS";
   if (code === 2) status = "ERROR";
@@ -699,19 +625,6 @@ for (const entry of todo) {
     });
     continue;
   }
-  if (gate.needs === "gpu" && process.env.CI) {
-    rows.push({ id: gate.id, status: "SKIP", detail: "needs a GPU" });
-    continue;
-  }
-  if (gate.needs === "baseline" && !opts.baseline) {
-    rows.push({
-      id: gate.id,
-      status: "SKIP",
-      detail: "needs --baseline (built/tier-6-runbooks.md: gate baseline)",
-    });
-    continue;
-  }
-
   if (timeLeft() <= 0) {
     rows.push({
       id: gate.id,

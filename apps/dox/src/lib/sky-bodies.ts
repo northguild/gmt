@@ -79,7 +79,7 @@ export type BodyPainters = {
 /**
  * A layer drawn on the stars canvas between the stars and the bodies, inside the Earth's clip (the
  * planets): into `ctx` for the camera `lens`, `m` and `rotation` at `instantMs`, `tint` the sky's.
- * It writes what the gate reads on the canvas itself.
+ * It lists what it drew on the canvas itself.
  */
 export type SkyLayer = (
   ctx: CanvasRenderingContext2D,
@@ -106,7 +106,7 @@ function erase(ctx: CanvasRenderingContext2D, { x, y, r }: Disc): void {
 /**
  * Draws the Sun and then the Moon in front of it, on a canvas of `width` by `height` CSS pixels,
  * for the camera at `rotation`, `instantMs`, with the solid Earth's disc of `earth` CSS pixels
- * (0 with none) left clear and no glare when `plain`. Returns what the gate reads, their places
+ * (0 with none) left clear and no glare when `plain`. Returns their places
  * and the Moon's lit part, and the Moon's disc, which the Milky Way leaves clear.
  */
 export function drawBodies(

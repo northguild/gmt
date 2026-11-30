@@ -5,11 +5,11 @@
  * `recordMeasured` one line for the count of things the run really measured. Without it both do
  * nothing, so a gate run by hand prints exactly what it printed before.
  *
- *   {"kind":"finding","gate":"readout-still","rule":"readout-moved","page":"/tools/dwell-ledger/",
+ *   {"kind":"finding","gate":"a11y-axe","rule":"color-contrast","page":"/tools/dwell-ledger/",
  *    "target":"widget:dwell-ledger › status \"Total\"","selector":"section > output","browser":"chromium","width":390,"theme":null,"message":"…"}
- *   {"kind":"measured","gate":"readout-still","n":24}
+ *   {"kind":"measured","gate":"a11y-axe","n":24}
  *
- * `rule` is a short stable id (`readout-moved`, `grew`, `contrast-below-7`), never prose: the runner
+ * `rule` is a short stable id (`credits-check`, `overlap`, `http-status`), never prose: the runner
  * groups and the weekly issue dedupes on it. `n` counts the pages x browsers x widths measured; a
  * gate that exits 0 without it, or with 0, is a failed run.
  */

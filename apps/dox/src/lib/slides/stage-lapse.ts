@@ -80,7 +80,7 @@ export function createLapse(d: LapseDeps): StageLapse {
   const defOf = (name: string | null): LapseDef | null =>
     name !== null && Object.hasOwn(d.defs, name) ? d.defs[name]! : null;
 
-  /** Publishes the lapse for the deck's gate and for the slides' own visuals. */
+  /** Publishes the lapse for the slides' own visuals. */
   function publish(name: string | null, frame: LapseFrame | null): void {
     if (host) {
       if (name) host.dataset["lapse"] = name;

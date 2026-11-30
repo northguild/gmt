@@ -1,7 +1,7 @@
 # Dox style guide
 
 Where a CSS rule goes in `apps/dox`, and how to name it. Read this before writing or reviewing
-any component style. The stylesheet stack, its load order, tokens and the visual gate are
+any component style. The stylesheet stack, its load order, tokens and the visual check are
 owned by [design-system.md](design-system.md) — this file does not repeat them.
 
 ## Where a rule goes
@@ -54,5 +54,5 @@ From the repo root, with the `fnm` prefix described in `dox-builder.md`:
 pnpm dox:lint && pnpm dox:test && pnpm dox:check && pnpm dox:build
 ```
 
-The homepage (`index.mdx`) and `/why-gmt` are the visual regression targets; run the visual
-gate in design-system.md for any change that could move pixels.
+The homepage (`index.mdx`) and `/why-gmt` are the visual regression targets; do the visual
+check in design-system.md for any change that could move pixels.

@@ -1,10 +1,8 @@
 import {
   BODY_BUDGET,
+  BROWSER_TESTS_ROW,
   BODY_LIMIT,
   DOWNLOAD_STEP,
-  DRY_RUN_KEY,
-  FLOOD_KEY,
-  NOT_UPLOADED_KEY,
   SUMMARY_STEP,
   TABLE_ROWS,
   UPLOAD_STEP,
@@ -12,8 +10,7 @@ import {
   fitBody,
   flakyRows,
   keyOf,
-  marker,
-  matches,
+  rollingMarker,
   planIssueActions,
 } from "./issue-plan.mjs";
 
@@ -58,94 +55,253 @@ const ranJob = job("failure", [
   [UPLOAD_STEP, "success"],
 ]);
 const context = { runUrl: "https://example.test/run/1", sha: "abc1234" };
-const issue = (number: number, body: string, labels = ["dox-gate"]) => ({
+const issue = (
+  number: number,
+  body: string,
+  labels = ["dox-gate"],
+  title = "",
+) => ({
   number,
+  title,
   body,
   labels: labels.map((name) => ({ name })),
 });
 
+const failing = [leg("chromium-1", [failRow([finding()])])];
+const weeklyMarker = rollingMarker("weekly");
+const dryMarker = rollingMarker("dry-run");
+const legacyKey = `<!-- dox-gate key="a11y-axe:color-contrast:/tools/foo/:x" -->`;
+/** The body of the one open or edit action a failing run plans. */
+const bodyOf = (actions: any[]) =>
+  actions.find((a) => a.kind === "open" || a.kind === "edit").body as string;
+
 describe("planIssueActions", () => {
-  it("opens an issue when no open issue carries the marker", () => {
-    const actions = planIssueActions(
-      [leg("chromium-1", [failRow([finding()])])],
-      [],
-      context,
-    );
+  it("opens one rolling issue when none is open, with the findings in sections", () => {
+    const actions = planIssueActions(failing, [], context) as any[];
     expect(actions).toHaveLength(1);
-    const [a] = actions as any[];
+    const [a] = actions;
     expect(a.kind).toBe("open");
-    expect(a.title).toBe("Dox gate: color-contrast on /tools/foo/ (a11y-axe)");
+    expect(a.title).toBe("Dox gates: 1 failure in 1 group");
     expect(a.labels).toEqual(["dox-gate"]);
     expect(a.labels).not.toContain("bug");
-    expect(a.body.split("\n")[0]).toBe(
-      marker(`a11y-axe:color-contrast:/tools/foo/:${TARGET}`),
+    expect(a.body.split("\n")[0]).toBe(weeklyMarker);
+    expect(a.body).toContain("One issue holds every finding");
+    expect(a.body).toContain("Commit: abc1234");
+    expect(a.body).toContain("Run: https://example.test/run/1");
+    expect(a.body).toContain(
+      "### Dox gate: color-contrast on /tools/foo/ (a11y-axe)",
     );
     expect(a.body).toContain(
       "pnpm --filter dox gates --only a11y-axe --pages /tools/foo/ --browsers chromium",
     );
-    expect(a.body).toContain("https://example.test/run/1");
-    expect(a.body).toContain("abc1234");
   });
 
-  it("comments on the lowest-numbered open issue that matches", () => {
-    const key = `a11y-axe:color-contrast:/tools/foo/:${TARGET}`;
-    const open = [
-      issue(40, `${marker(key)}\nbody`),
-      issue(12, `${marker(key)}\nbody`),
+  it("titles the issue with the failures and the groups they fall in", () => {
+    const rows = [
+      finding({ page: "/a/", target: "t1" }),
+      finding({ page: "/a/", target: "t2" }),
+      finding({ page: "/b/" }),
     ];
     const [a] = planIssueActions(
-      [leg("chromium-1", [failRow([finding()])])],
-      open,
+      [leg("chromium-1", [failRow(rows)])],
+      [],
       context,
     ) as any[];
-    expect(a).toMatchObject({ kind: "comment", issue: 12, key });
-    expect(a.body).toContain(
-      "Still failing at abc1234: https://example.test/run/1",
+    expect(a.title).toBe("Dox gates: 3 failures in 2 groups");
+  });
+
+  it("edits the lowest-numbered open rolling issue and comments with the counts", () => {
+    const open = [
+      issue(
+        40,
+        `${weeklyMarker}\nold`,
+        ["dox-gate"],
+        "Dox gates: 9 failures in 2 groups",
+      ),
+      issue(
+        12,
+        `${weeklyMarker}\nold`,
+        ["dox-gate"],
+        "Dox gates: 4 failures in 1 group",
+      ),
+    ];
+    const actions = planIssueActions(failing, open, context) as any[];
+    expect(actions).toHaveLength(2);
+    expect(actions[0]).toMatchObject({
+      kind: "edit",
+      issue: 12,
+      title: "Dox gates: 1 failure in 1 group",
+    });
+    expect(actions[0].body.split("\n")[0]).toBe(weeklyMarker);
+    expect(actions[1]).toMatchObject({ kind: "comment", issue: 12 });
+    expect(actions[1].body).toBe(
+      "Still failing at abc1234: https://example.test/run/1 (1 failure now, 4 before)",
+    );
+  });
+
+  it("comments without a previous count when the title holds none", () => {
+    const [, c] = planIssueActions(
+      failing,
+      [issue(3, `${weeklyMarker}\nold`, ["dox-gate"], "renamed by hand")],
+      context,
+    ) as any[];
+    expect(c.body).toBe(
+      "Still failing at abc1234: https://example.test/run/1 (1 failure now)",
     );
   });
 
   it("does not match a marker on line 2, or an issue without the dox-gate label", () => {
-    const key = `a11y-axe:color-contrast:/tools/foo/:${TARGET}`;
-    expect(matches(issue(1, `intro\n${marker(key)}`), key)).toBe(false);
-    expect(matches(issue(1, marker(key), ["bug"]), key)).toBe(false);
-    expect(matches(issue(1, `${marker(key)}\nx`), key)).toBe(true);
-    const [a] = planIssueActions(
-      [leg("chromium-1", [failRow([finding()])])],
-      [issue(1, `intro\n${marker(key)}`)],
+    const lineTwo = issue(1, `intro\n${weeklyMarker}`);
+    const noLabel = issue(2, weeklyMarker, ["bug"]);
+    const [a] = planIssueActions(failing, [lineTwo, noLabel], context);
+    expect(a.kind).toBe("open");
+  });
+
+  it("closes the open weekly issue on a clean run", () => {
+    const actions = planIssueActions(
+      [leg("chromium-1", [])],
+      [issue(7, `${weeklyMarker}\nold`)],
       context,
     );
-    expect(a.kind).toBe("open");
+    expect(actions).toEqual([
+      {
+        kind: "close",
+        group: "weekly",
+        issue: 7,
+        body: "Clean at abc1234: https://example.test/run/1",
+      },
+    ]);
+  });
+
+  it("plans nothing on a clean run with nothing open", () => {
+    expect(planIssueActions([leg("chromium-1", [])], [], context)).toEqual([]);
+  });
+
+  it("closes a per-finding issue as folded into the rolling issue that is open", () => {
+    const actions = planIssueActions(
+      failing,
+      [issue(5, `${weeklyMarker}\nold`), issue(593, `${legacyKey}\nold`)],
+      context,
+    ) as any[];
+    expect(actions.at(-1)).toEqual({
+      kind: "close",
+      group: "legacy",
+      issue: 593,
+      body: "Folded into #5",
+    });
+  });
+
+  it("closes a per-finding issue as folded into the rolling issue being opened", () => {
+    const actions = planIssueActions(
+      failing,
+      [issue(593, `${legacyKey}\nold`)],
+      context,
+    ) as any[];
+    expect(actions.map((a) => a.kind)).toEqual(["open", "close"]);
+    expect(actions[1].body).toBe("Folded into the rolling weekly issue");
+  });
+
+  it("closes a per-finding issue as clean on a clean run", () => {
+    const actions = planIssueActions(
+      [leg("chromium-1", [])],
+      [issue(593, `${legacyKey}\nold`)],
+      context,
+    );
+    expect(actions).toEqual([
+      {
+        kind: "close",
+        group: "legacy",
+        issue: 593,
+        body: "Clean at abc1234: https://example.test/run/1",
+      },
+    ]);
+  });
+
+  it("leaves a dry-run per-finding issue alone", () => {
+    const old = issue(8, `${legacyKey}\nold`, ["dox-gate-dry-run", "dox-gate"]);
+    expect(
+      planIssueActions(failing, [old], context).map((a) => a.kind),
+    ).toEqual(["open"]);
+  });
+
+  describe("a dry run", () => {
+    const dry = { ...context, dryRun: true };
+
+    it("opens its own rolling issue under its own labels", () => {
+      const [a] = planIssueActions([leg("chromium-1", [])], [], dry) as any[];
+      expect(a.kind).toBe("open");
+      expect(a.title).toBe("[dry run] Dox gates: 1 failure in 1 group");
+      expect(a.labels).toEqual(["dox-gate-dry-run", "dox-gate"]);
+      expect(a.body.split("\n")[0]).toBe(dryMarker);
+      expect(a.body).toContain("**Dry run.**");
+    });
+
+    it("never touches the weekly issue, and edits its own the second time", () => {
+      const actions = planIssueActions(
+        [leg("chromium-1", [])],
+        [issue(9, `${dryMarker}\nold`, ["dox-gate-dry-run", "dox-gate"])],
+        dry,
+      ) as any[];
+      expect(actions.map((a) => [a.kind, a.issue])).toEqual([
+        ["edit", 9],
+        ["comment", 9],
+      ]);
+    });
+
+    it("does not edit a dry-run issue for a real finding, or the weekly one for the dry run", () => {
+      const open = [
+        issue(5, `${weeklyMarker}\nold`),
+        issue(9, `${dryMarker}\nold`, ["dox-gate-dry-run", "dox-gate"]),
+      ];
+      const actions = planIssueActions(failing, open, dry) as any[];
+      expect(actions.map((a) => [a.kind, a.group, a.issue])).toEqual([
+        ["edit", "weekly", 5],
+        ["comment", "weekly", 5],
+        ["edit", "dry-run", 9],
+        ["comment", "dry-run", 9],
+      ]);
+      expect(actions[0].body).not.toContain("Dry run");
+    });
+
+    it("is never closed by a run, clean or not", () => {
+      const open = [
+        issue(9, `${dryMarker}\nold`, ["dox-gate-dry-run", "dox-gate"]),
+      ];
+      expect(planIssueActions([leg("chromium-1", [])], open, context)).toEqual(
+        [],
+      );
+    });
   });
 
   it("does not file a FLAKY gate, and lists it", () => {
     const legs = [
       leg("webkit-1", [
-        { id: "readout-still", status: "FLAKY", detail: "failed once" },
+        { id: "data-credits-check", status: "FLAKY", detail: "failed once" },
       ]),
     ];
     expect(planIssueActions(legs, [], context)).toEqual([]);
     expect(flakyRows(legs)).toEqual([
-      { leg: "webkit-1", gate: "readout-still", detail: "failed once" },
+      { leg: "webkit-1", gate: "data-credits-check", detail: "failed once" },
     ]);
   });
 
-  it("files one issue for a key seen in two browsers, themes and widths", () => {
-    const actions = planIssueActions(
-      [
-        leg("chromium-1", [
-          failRow([finding(), finding({ width: 1440, theme: "light" })]),
-        ]),
-        leg("webkit-1", [failRow([finding({ browser: "webkit" })])]),
-      ],
-      [],
-      context,
-    ) as any[];
-    expect(actions).toHaveLength(1);
-    expect(actions[0].body).toContain("| chromium-1 | chromium | 390 | dark |");
-    expect(actions[0].body).toContain(
-      "| chromium-1 | chromium | 1440 | light |",
+  it("holds a key seen in two browsers, themes and widths in one section", () => {
+    const body = bodyOf(
+      planIssueActions(
+        [
+          leg("chromium-1", [
+            failRow([finding(), finding({ width: 1440, theme: "light" })]),
+          ]),
+          leg("webkit-1", [failRow([finding({ browser: "webkit" })])]),
+        ],
+        [],
+        context,
+      ) as any[],
     );
-    expect(actions[0].body).toContain("| webkit-1 | webkit | 390 | dark |");
+    expect(body.match(/^### /gm)).toHaveLength(1);
+    expect(body).toContain("| chromium-1 | chromium | 390 | dark |");
+    expect(body).toContain("| chromium-1 | chromium | 1440 | light |");
+    expect(body).toContain("| webkit-1 | webkit | 390 | dark |");
   });
 
   it("keys on the target and ignores the selector", () => {
@@ -173,52 +329,43 @@ describe("planIssueActions", () => {
     ).toHaveLength(2);
   });
 
-  it("escapes quotes and dashes of a selector in the marker so line 1 stays one comment", () => {
-    const line = marker('a:r:/:widget:x › button "Go"[2] > b -- c');
-    expect(line.startsWith('<!-- dox-gate key="')).toBe(true);
-    expect(line.endsWith('" -->')).toBe(true);
-    expect(line.slice(4, -3)).not.toContain("-->");
-    expect(line.slice(4, -3)).not.toContain("--");
-  });
-
-  it("files a leg with no summary as could-not-run", () => {
-    const [a] = planIssueActions(
-      [{ leg: "firefox-2", summary: null }],
-      [],
-      context,
-    ) as any[];
-    expect(a.title).toBe("Dox weekly could not run the firefox-2 leg");
-    expect(a.body.split("\n")[0]).toBe(
-      marker("dox-gate:could-not-run:firefox-2"),
+  it("has a section for a leg with no summary, as could-not-run", () => {
+    const body = bodyOf(
+      planIssueActions(
+        [{ leg: "firefox-2", summary: null }],
+        [],
+        context,
+      ) as any[],
     );
-    expect(a.labels).toEqual(["dox-gate"]);
-    expect(a.body).toContain("did not say how the leg ended");
-    expect(a.body).toContain("lost its upload");
+    expect(body).toContain("### Dox weekly could not run the firefox-2 leg");
+    expect(body).toContain("did not say how the leg ended");
+    expect(body).toContain("lost its upload");
   });
 
-  it("files every leg that wrote a summary the report never got as one not-uploaded issue", () => {
-    const actions = planIssueActions(
-      [
-        { leg: "chromium-1", summary: null, job: ranJob },
-        { leg: "webkit-2", summary: null, job: ranJob },
-      ],
-      [],
-      context,
-    ) as any[];
-    expect(actions).toHaveLength(1);
-    const [a] = actions;
-    expect(a.kind).toBe("open");
-    expect(a.title).toBe("Dox weekly: leg findings did not reach the report");
-    expect(a.body.split("\n")[0]).toBe(marker(NOT_UPLOADED_KEY));
-    expect(a.body).toContain(`\`${UPLOAD_STEP}\``);
-    expect(a.body).toContain(`\`${DOWNLOAD_STEP}\``);
-    expect(a.body).toContain("| chromium-1 | chromium |");
-    expect(a.body).toContain("| webkit-2 | webkit |");
-    expect(a.body).not.toContain("Reproduce");
-    expect(a.body).not.toContain("could not run");
+  it("has one not-uploaded section for every leg that wrote a summary the report never got", () => {
+    const body = bodyOf(
+      planIssueActions(
+        [
+          { leg: "chromium-1", summary: null, job: ranJob },
+          { leg: "webkit-2", summary: null, job: ranJob },
+        ],
+        [],
+        context,
+      ) as any[],
+    );
+    expect(body.match(/^### /gm)).toHaveLength(1);
+    expect(body).toContain(
+      "### Dox weekly: leg findings did not reach the report",
+    );
+    expect(body).toContain(`\`${UPLOAD_STEP}\``);
+    expect(body).toContain(`\`${DOWNLOAD_STEP}\``);
+    expect(body).toContain("| chromium-1 | chromium |");
+    expect(body).toContain("| webkit-2 | webkit |");
+    expect(body).not.toContain("Reproduce");
+    expect(body).not.toContain("could not run");
   });
 
-  it("does not flood when all twelve legs lost their upload", () => {
+  it("stays one action when all twelve legs lost their upload", () => {
     const legs = ["chromium", "webkit", "firefox"].flatMap((b) =>
       [1, 2, 3, 4].map((i) => ({
         leg: `${b}-${i}`,
@@ -226,11 +373,10 @@ describe("planIssueActions", () => {
         job: ranJob,
       })),
     );
-    const actions = planIssueActions(legs, [], context) as any[];
-    expect(actions.map((a) => a.key)).toEqual([NOT_UPLOADED_KEY]);
+    expect(planIssueActions(legs, [], context)).toHaveLength(1);
   });
 
-  it("files a leg whose runner wrote no summary as could-not-run, naming the first step that did not succeed", () => {
+  it("names the first step that did not succeed in a could-not-run section", () => {
     const crashed = job("failure", [
       ["Install chromium", "success"],
       [GATES, "failure"],
@@ -238,19 +384,18 @@ describe("planIssueActions", () => {
       [UPLOAD_STEP, "success"],
       ["Post Run actions/checkout@v7", "skipped"],
     ]);
-    const [a] = planIssueActions(
-      [{ leg: "chromium-1", summary: null, job: crashed }],
-      [],
-      context,
-    ) as any[];
-    expect(a.body.split("\n")[0]).toBe(
-      marker("dox-gate:could-not-run:chromium-1"),
+    const body = bodyOf(
+      planIssueActions(
+        [{ leg: "chromium-1", summary: null, job: crashed }],
+        [],
+        context,
+      ) as any[],
     );
-    expect(a.title).toBe("Dox weekly could not run the chromium-1 leg");
-    expect(a.body).toContain("wrote no summary.json");
-    expect(a.body).toContain("Its job ended `failure`");
-    expect(a.body).toContain(`\`${GATES}\` (\`failure\`)`);
-    expect(a.body).not.toContain("lost its upload");
+    expect(body).toContain("### Dox weekly could not run the chromium-1 leg");
+    expect(body).toContain("wrote no summary.json");
+    expect(body).toContain("Its job ended `failure`");
+    expect(body).toContain(`\`${GATES}\` (\`failure\`)`);
+    expect(body).not.toContain("lost its upload");
   });
 
   it("names a cancelled gates step and an install that failed before the gates", () => {
@@ -263,32 +408,34 @@ describe("planIssueActions", () => {
       [GATES, "skipped"],
       [SUMMARY_STEP, "failure"],
     ]);
-    const actions = planIssueActions(
-      [
-        { leg: "firefox-1", summary: null, job: cancelled },
-        { leg: "webkit-1", summary: null, job: install },
-      ],
-      [],
-      context,
-    ) as any[];
-    const body = (leg: string) =>
-      actions.find((a) => a.key === `dox-gate:could-not-run:${leg}`).body;
-    expect(body("firefox-1")).toContain(
+    const body = bodyOf(
+      planIssueActions(
+        [
+          { leg: "firefox-1", summary: null, job: cancelled },
+          { leg: "webkit-1", summary: null, job: install },
+        ],
+        [],
+        context,
+      ) as any[],
+    );
+    expect(body).toContain(
       `Its job ended \`cancelled\`; the first step that did not succeed is \`${GATES}\` (\`cancelled\`)`,
     );
-    expect(body("webkit-1")).toContain(
+    expect(body).toContain(
       "the first step that did not succeed is `Install webkit` (`failure`)",
     );
   });
 
-  it("files a job that never started a step as could-not-run", () => {
-    const [a] = planIssueActions(
-      [{ leg: "webkit-3", summary: null, job: job("cancelled", []) }],
-      [],
-      context,
-    ) as any[];
-    expect(a.key).toBe("dox-gate:could-not-run:webkit-3");
-    expect(a.body).toContain("Its job ended `cancelled`.");
+  it("has a could-not-run section for a job that never started a step", () => {
+    const body = bodyOf(
+      planIssueActions(
+        [{ leg: "webkit-3", summary: null, job: job("cancelled", []) }],
+        [],
+        context,
+      ) as any[],
+    );
+    expect(body).toContain("### Dox weekly could not run the webkit-3 leg");
+    expect(body).toContain("Its job ended `cancelled`.");
   });
 
   it("ignores the job of a leg that has a summary", () => {
@@ -302,27 +449,43 @@ describe("planIssueActions", () => {
     ).toEqual([]);
   });
 
-  it("files a FAIL with no structured findings as unstructured, quoting the log tail", () => {
+  it("has an unstructured section for a FAIL with no findings, quoting the log tail", () => {
     const row = {
-      id: "readout-still",
+      id: "data-credits-check",
       status: "FAIL",
       detail: "timed out after 90m",
       findings: [],
       logTail: ["boom", "at x"],
     };
-    const [a] = planIssueActions(
-      [leg("chromium-2", [row])],
-      [],
-      context,
-    ) as any[];
-    expect(a.body.split("\n")[0]).toBe(
-      marker("readout-still:unstructured:all:"),
+    const body = bodyOf(
+      planIssueActions([leg("chromium-2", [row])], [], context) as any[],
     );
-    expect(a.body).toContain("timed out after 90m");
-    expect(a.body).toContain("boom\nat x");
-    expect(a.body).toContain(
-      "pnpm --filter dox gates --only readout-still --browsers chromium",
+    expect(body).toContain(
+      "### Dox gate: unstructured on all (data-credits-check)",
     );
+    expect(body).toContain("timed out after 90m");
+    expect(body).toContain("boom\nat x");
+    expect(body).toContain(
+      "pnpm --filter dox gates --only data-credits-check --browsers chromium",
+    );
+  });
+
+  it("titles a failing browser-tests row and reproduces it with the browser config", () => {
+    const row = {
+      id: BROWSER_TESTS_ROW,
+      status: "FAIL",
+      detail: "*.browser.test.ts in WebKit",
+      logTail: ["FAIL  x.browser.test.ts > a thing"],
+    };
+    const body = bodyOf(
+      planIssueActions([leg("webkit-1", [row])], [], context) as any[],
+    );
+    expect(body).toContain("### Browser tests fail in WebKit");
+    expect(body).toContain("FAIL  x.browser.test.ts > a thing");
+    expect(body).toContain(
+      "DOX_BROWSERS=webkit pnpm --filter dox exec vitest run --config vitest.browser.config.ts",
+    );
+    expect(body).not.toContain("gates --only browser-tests");
   });
 
   describe("a leg that reached its deadline", () => {
@@ -333,9 +496,9 @@ describe("planIssueActions", () => {
         deadlineMinutes: 80,
         rows: [
           { id: "build", status: "PASS", detail: "", durationMs: 120_000 },
-          { id: "readout-still", status: "PASS", durationMs: 3_600_000 },
+          { id: "data-credits-check", status: "PASS", durationMs: 3_600_000 },
           {
-            id: "table-fit",
+            id: "rendered-links",
             status: "FAIL",
             outOfTime: true,
             detail: "stopped at the 80m deadline",
@@ -353,103 +516,40 @@ describe("planIssueActions", () => {
       } as any,
     });
 
-    it("files one out-of-time issue that tables every gate's minutes", () => {
-      const actions = planIssueActions([outOfTime()], [], context) as any[];
-      expect(actions).toHaveLength(1);
-      const [a] = actions;
-      expect(a.title).toBe("Dox weekly: the webkit-2 leg ran out of time");
-      expect(a.body.split("\n")[0]).toBe(
-        marker("dox-gate:out-of-time:webkit-2"),
+    it("has one out-of-time section that tables every gate's minutes", () => {
+      const body = bodyOf(
+        planIssueActions([outOfTime()], [], context) as any[],
       );
-      expect(a.body).toContain("its 80-minute deadline");
-      expect(a.body).toContain("| readout-still | PASS | 60 |  |");
-      expect(a.body).toContain(
-        "| table-fit | FAIL | 6 | stopped at the 80m deadline |",
+      expect(body.match(/^### /gm)).toHaveLength(1);
+      expect(body).toContain(
+        "### Dox weekly: the webkit-2 leg ran out of time",
       );
-      expect(a.body).toContain(
+      expect(body).toContain("its 80-minute deadline");
+      expect(body).toContain("| data-credits-check | PASS | 60 |  |");
+      expect(body).toContain(
+        "| rendered-links | FAIL | 6 | stopped at the 80m deadline |",
+      );
+      expect(body).toContain(
         "| a11y-axe | FAIL | - | not run: the 80m deadline had passed |",
       );
-      expect(a.body).not.toContain("Reproduce:");
+      expect(body).not.toContain("Reproduce:");
     });
 
-    it("still files the structured findings the stopped gate reached", () => {
-      const f = finding({ gate: "table-fit", rule: "overflow" });
-      const keys = (
-        planIssueActions([outOfTime([f])], [], context) as any[]
-      ).map((a) => a.key);
-      expect(keys).toEqual(["dox-gate:out-of-time:webkit-2", keyOf(f)]);
+    it("still has the structured findings the stopped gate reached", () => {
+      const f = finding({ gate: "rendered-links", rule: "missing-link" });
+      const body = bodyOf(
+        planIssueActions([outOfTime([f])], [], context) as any[],
+      );
+      expect(body).toContain(
+        "### Dox weekly: the webkit-2 leg ran out of time",
+      );
+      expect(body).toContain(
+        "### Dox gate: missing-link on /tools/foo/ (rendered-links)",
+      );
     });
   });
 
-  it("opens ten new issues and floods at eleven", () => {
-    const many = (n: number) =>
-      leg("chromium-1", [
-        failRow(
-          Array.from({ length: n }, (_, i) => finding({ page: `/p${i}/` })),
-        ),
-      ]);
-    expect(
-      planIssueActions([many(10)], [], context).every((a) => a.kind === "open"),
-    ).toBe(true);
-    expect(planIssueActions([many(10)], [], context)).toHaveLength(10);
-
-    const flood = planIssueActions([many(11)], [], context) as any[];
-    expect(flood).toHaveLength(1);
-    expect(flood[0].kind).toBe("open");
-    expect(flood[0].body.split("\n")[0]).toBe(marker(FLOOD_KEY));
-    expect(flood[0].body).toContain("a11y-axe:color-contrast:/p10/");
-    expect(flood[0].body).toContain("/p0/");
-  });
-
-  it("comments on the existing flood issue and still comments on matched findings", () => {
-    const rows = Array.from({ length: 12 }, (_, i) =>
-      finding({ page: `/p${i}/` }),
-    );
-    const known = `a11y-axe:color-contrast:/p0/:${TARGET}`;
-    const actions = planIssueActions(
-      [leg("chromium-1", [failRow(rows)])],
-      [issue(3, marker(FLOOD_KEY)), issue(4, marker(known))],
-      context,
-    ) as any[];
-    expect(actions.map((a) => [a.kind, a.issue])).toEqual(
-      expect.arrayContaining([
-        ["comment", 3],
-        ["comment", 4],
-      ]),
-    );
-    expect(actions.filter((a) => a.kind === "open")).toHaveLength(0);
-  });
-
-  it("adds one synthetic dry-run finding under its own label", () => {
-    const [a] = planIssueActions([], [], { ...context, dryRun: true }) as any[];
-    expect(a.kind).toBe("open");
-    expect(a.title.startsWith("[dry run] ")).toBe(true);
-    expect(a.labels).toEqual(["dox-gate-dry-run", "dox-gate"]);
-    expect(a.labels).not.toContain("bug");
-    expect(a.body.split("\n")[0]).toBe(marker(DRY_RUN_KEY));
-  });
-
-  it("comments on the dry-run issue the second time", () => {
-    const [a] = planIssueActions([], [issue(9, marker(DRY_RUN_KEY))], {
-      ...context,
-      dryRun: true,
-    }) as any[];
-    expect(a).toMatchObject({ kind: "comment", issue: 9 });
-  });
-
-  it("does not count the dry-run finding towards the flood guard", () => {
-    const rows = Array.from({ length: 10 }, (_, i) =>
-      finding({ page: `/p${i}/` }),
-    );
-    const actions = planIssueActions([leg("chromium-1", [failRow(rows)])], [], {
-      ...context,
-      dryRun: true,
-    });
-    expect(actions).toHaveLength(11);
-    expect(actions.every((a) => a.kind === "open")).toBe(true);
-  });
-
-  describe("the flood issue", () => {
+  describe("a sweep-wide failure", () => {
     /** 2,000 findings over 40 pages, 10 rules x 5 targets each, seen in three browsers. */
     const synthetic = () => {
       const rows: unknown[] = [];
@@ -475,26 +575,26 @@ describe("planIssueActions", () => {
       );
     };
 
-    it("is one action whose body and comment stay under the limit", () => {
+    it("stays one issue and one comment, each under the limit", () => {
       const legs = synthetic();
       const ctx = { ...context, runId: "999" };
-      const [a] = planIssueActions(legs, [], ctx) as any[];
-      expect(planIssueActions(legs, [], ctx)).toHaveLength(1);
-      expect(a.body.split("\n")[0]).toBe(marker(FLOOD_KEY));
-      expect(a.body.length).toBeLessThan(BODY_LIMIT);
-      const [c] = planIssueActions(
+      const actions = planIssueActions(legs, [], ctx) as any[];
+      expect(actions).toHaveLength(1);
+      expect(actions[0].body.split("\n")[0]).toBe(weeklyMarker);
+      expect(actions[0].body.length).toBeLessThan(BODY_LIMIT);
+      const again = planIssueActions(
         legs,
-        [issue(5, marker(FLOOD_KEY))],
+        [issue(5, weeklyMarker)],
         ctx,
       ) as any[];
-      expect(c.kind).toBe("comment");
-      expect(c.body.length).toBeLessThan(BODY_LIMIT);
+      expect(again.map((a) => a.kind)).toEqual(["edit", "comment"]);
+      for (const a of again) expect(a.body.length).toBeLessThan(BODY_LIMIT);
+      expect(again[0].title).toBe("Dox gates: 2000 failures in 400 groups");
     });
 
     it("groups by gate, rule and page with counts, browsers, widths and three targets", () => {
-      const [a] = planIssueActions(synthetic(), [], context) as any[];
-      expect(a.groups).toBe(400);
-      const row = a.body
+      const body = bodyOf(planIssueActions(synthetic(), [], context) as any[]);
+      const row = body
         .split("\n")
         .find((l: string) => l.includes("a11y-axe:rule-0:/tools/p0/"));
       expect(row).toBeDefined();
@@ -502,50 +602,59 @@ describe("planIssueActions", () => {
       expect(row).toContain("| 5 |");
       expect(row).toContain("chromium, firefox, webkit");
       expect(row).toContain("300, 301, 302");
-      expect(row.match(/target 0 \d+/g)).toHaveLength(3);
+      expect(row!.match(/target 0 \d+/g)).toHaveLength(3);
     });
 
-    it("sorts rows by count, largest first, and names the run's artifacts", () => {
-      const rows = [
-        ...Array.from({ length: 3 }, (_, i) =>
-          finding({ page: "/small/", target: `t${i}` }),
-        ),
-        ...Array.from({ length: 9 }, (_, i) =>
-          finding({ page: "/big/", target: `t${i}` }),
-        ),
-      ];
-      const [a] = planIssueActions(
+    it("keeps the table whole and cuts the sections", () => {
+      const body = bodyOf(planIssueActions(synthetic(), [], context) as any[]);
+      const rows = body
+        .split("\n")
+        .filter((l: string) => l.startsWith("| `a11y-axe:rule-"));
+      expect(rows).toHaveLength(TABLE_ROWS);
+      expect(body).toContain("360 more groups");
+      expect(body).toMatch(
+        /\n… \d+ more lines; full list in the run's artifacts\.$/,
+      );
+    });
+  });
+
+  it("sorts the table by count, largest first, and names the run's artifacts", () => {
+    const rows = [
+      ...Array.from({ length: 3 }, (_, i) =>
+        finding({ page: "/small/", target: `t${i}` }),
+      ),
+      ...Array.from({ length: 9 }, (_, i) =>
+        finding({ page: "/big/", target: `t${i}` }),
+      ),
+    ];
+    const body = bodyOf(
+      planIssueActions(
         [leg("chromium-1", [failRow(rows)]), leg("webkit-2", [])],
         [],
         { ...context, runId: "4242" },
-      ) as any[];
-      expect(a.body.indexOf("/big/")).toBeLessThan(a.body.indexOf("/small/"));
-      expect(a.body).toContain("dox-gates-chromium-1-4242");
-      expect(a.body).toContain("dox-gates-webkit-2-4242");
-      expect(a.body).toContain("14 days");
-      expect(a.body).toContain(context.runUrl);
-      expect(a.body).toContain(
-        "Each run comments here until ten or fewer remain",
-      );
-      expect(a.body).not.toContain("the next run files whichever still fail");
-    });
+      ) as any[],
+    );
+    expect(body.indexOf("/big/")).toBeLessThan(body.indexOf("/small/"));
+    expect(body).toContain("dox-gates-chromium-1-4242");
+    expect(body).toContain("dox-gates-webkit-2-4242");
+    expect(body).toContain("14 days");
+  });
 
-    it("shows TABLE_ROWS rows and counts the groups it left out", () => {
-      const rows = Array.from({ length: 45 }, (_, i) =>
-        finding({ page: `/g${i}/` }),
-      );
-      const [a] = planIssueActions(
-        [leg("chromium-1", [failRow(rows)])],
-        [],
-        context,
-      ) as any[];
-      expect(a.groups).toBe(45);
-      const shown = a.body
-        .split("\n")
-        .filter((l: string) => l.includes("a11y-axe:color-contrast:/g"));
-      expect(shown).toHaveLength(TABLE_ROWS);
-      expect(a.body).toContain("5 more groups");
-    });
+  it("shows TABLE_ROWS rows and counts the groups it left out", () => {
+    const rows = Array.from({ length: 45 }, (_, i) =>
+      finding({ page: `/g${i}/` }),
+    );
+    const [a] = planIssueActions(
+      [leg("chromium-1", [failRow(rows)])],
+      [],
+      context,
+    ) as any[];
+    expect(a.title).toBe("Dox gates: 45 failures in 45 groups");
+    const shown = a.body
+      .split("\n")
+      .filter((l: string) => l.startsWith("| `a11y-axe:color-contrast:/g"));
+    expect(shown).toHaveLength(TABLE_ROWS);
+    expect(a.body).toContain("5 more groups");
   });
 });
 

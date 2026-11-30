@@ -30,7 +30,7 @@
  */
 
 /** The most the boxes in motion move, in total, in one frame. The page-level
- *  gate is 48 px; the rest is room for a reflow that is not eased. */
+ *  limit is 48 px; the rest is room for a reflow that is not eased. */
 export const STEP_BUDGET_PX = 32;
 /** Time constant of the ease: each frame covers `1 - exp(-dt / tau)` of what is left. */
 export const FOLLOW_TAU_MS = 50;

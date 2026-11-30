@@ -64,7 +64,7 @@ Readouts never move or resize their neighbours while the reader drags.
     nothing each time its content appears.
 - GNSS tools reserve space the same way: every region is as big as the tallest thing it can show,
   and the server HTML hides the fields the initial state hides.
-- **Gate:** `pnpm --filter @gmt/dox run readout:still` (`scripts/readout-still.mjs`) drags every
-  handle by keyboard and pointer in Chromium and WebKit at 1440, 390, 360 and 300 and fails if a
-  plate, the frame, the dragged control or anything above it moves or resizes. For tools with
-  `scope: "widget"` it measures every element; only the drawing itself may change.
+- **Check:** drag every handle by keyboard and pointer at 1440, 390, 360 and 300. No plate, the
+  frame, the dragged control or anything above it moves or resizes; only the drawing itself may
+  change. A tool's `*-holds` browser test does this where one exists, otherwise measure bounding
+  boxes by hand.

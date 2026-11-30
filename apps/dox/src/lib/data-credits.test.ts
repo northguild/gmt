@@ -9,6 +9,7 @@ import orbitsData from "../assets/sky-orbits.json";
 import orbits from "../assets/sky-orbits.source.json";
 import sun from "../assets/sky-sun.json";
 import {
+  ACCESSIBILITY_CREDIT,
   COASTLINES,
   EARTH_IMAGERY,
   HYG_COMMIT,
@@ -27,7 +28,12 @@ import {
   SUN_IMAGERY,
   TBB_TAG,
   TZ_BOUNDARIES,
+  watchDataCredits,
 } from "./data-credits";
+import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "./accessibility-statement";
 import { LICENCE_LEAD, LICENCE_LINK_TEXT, LICENCE_URL } from "./licence";
 
 function show(
@@ -246,6 +252,24 @@ describe("the licence credit", () => {
   });
 });
 
+describe("the accessibility credit", () => {
+  it("sits beside the licence row and links the statement", () => {
+    show([LICENCE_CREDIT, ACCESSIBILITY_CREDIT], {
+      id: "c",
+      placement: "stack",
+    });
+    expect(text(ACCESSIBILITY_LINK_TEXT)).toHaveTextContent(
+      `${ACCESSIBILITY_LINK_TEXT} statement, and how to report a barrier.`,
+    );
+    expect(
+      screen.getByRole("link", {
+        name: `${ACCESSIBILITY_LINK_TEXT} statement`,
+        hidden: true,
+      }),
+    ).toHaveAttribute("href", ACCESSIBILITY_URL);
+  });
+});
+
 describe("renderDataCreditsHtml", () => {
   it("renders one button wired to one popover, with every label and credit", () => {
     show([TZ_BOUNDARIES, EARTH_IMAGERY], { id: "globe", placement: "stack" });
@@ -323,5 +347,38 @@ describe("the close approaches credit", () => {
       Object.keys(orbitsData.passes).length > 0,
     );
     expect(orbits.passSource.publisher).toBe("NASA JPL Solar System Dynamics");
+  });
+});
+
+describe("the side a row stack's popup opens on", () => {
+  /** The popup is about to open, as the browser announces it. */
+  const opening = (panel: HTMLElement) => {
+    // oxlint-disable-next-line dox-test/no-dispatch-event -- jsdom has no popover, so no click opens one; this is the event it would send
+    const event = new Event("beforetoggle");
+    Object.assign(event, { newState: "open", oldState: "closed" });
+    // oxlint-disable-next-line dox-test/no-dispatch-event -- same as above
+    panel.dispatchEvent(event);
+  };
+
+  it("is set in a row and dropped when the stack becomes a column", () => {
+    watchDataCredits();
+    const { host } = renderHtml(
+      raw(
+        renderDataCreditsHtml([TZ_BOUNDARIES], {
+          id: "side",
+          placement: "stack",
+        }),
+      ),
+    );
+    // oxlint-disable-next-line testing-library/no-node-access -- the popup is closed, so it has no role to query, and the side is only a hook for the CSS
+    const panel = document.getElementById("side") as HTMLElement;
+    host.setAttribute("aria-orientation", "horizontal");
+    opening(panel);
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- the side is a hook the CSS reads; no role shows it
+    expect(panel.dataset.side).toBe("below");
+    host.setAttribute("aria-orientation", "vertical");
+    opening(panel);
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- same as above
+    expect(panel).not.toHaveAttribute("data-side");
   });
 });

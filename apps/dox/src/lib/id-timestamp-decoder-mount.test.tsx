@@ -173,8 +173,7 @@ describe("the template", () => {
 });
 
 describe("the held calls", () => {
-  // The template holds DEFAULT_CALLS before the library loads; the browser gates measure the
-  // space. Here: that space is what the default preset's calls really fill.
+  // The template holds DEFAULT_CALLS before the library loads. Here: that space is what the default preset's calls really fill.
   it("holds the lines and the width the default preset's calls fill", async () => {
     await open();
     const lines = (within(calls()).getByRole("code").textContent ?? "").split(

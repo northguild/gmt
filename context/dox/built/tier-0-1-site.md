@@ -153,8 +153,7 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
   if the config writes the entries out again. Group order: Start here, Guides, API Reference,
   Industries, Tools, Scenarios, Mistakes, Migrate, Checks, Changelog.
 - A code frame that opens a tab panel has a square start-start corner; the rule must win by
-  position (same specificity as the terminal rule), never `!important`. The `frame-check` gate
-  clicks each tab.
+  position (same specificity as the terminal rule), never `!important`.
 - `/why-gmt/` is a normal doc page with plain `##` headings; only the landing uses `splash`.
 - `/bundle-size` shows GMT on each of the two polyfills, from `src/generated/bundle-size.json`
   (`scripts/bundle-size.mjs report`). Its `polyfills[]` holds one set per package, found by the

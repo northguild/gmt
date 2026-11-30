@@ -51,20 +51,21 @@ builds it.
 | 35    | DOX-G16                                     | —          | #578         | Done   |
 | 36    | DOX-G17                                     | —          | #559         | Done   |
 | 37    | DOX-G18                                     | —          | #583         | Done   |
+| 38    | DOX-G19                                     | —          | #593         | Done   |
+| 39    | DOX-G20                                     | —          | #592         | Done   |
 
 Owed verification, not work:
 
 ¹ A keyboard-only pass, `prefers-reduced-*` emulation and a real Firefox/Safari check.
 
-² Re-run `html-diff` and `visual:diff` against a baseline from a clean worktree of the commit
-before the interval visualizer's `data-role="axis"` attribute (the baseline runbook in
-[tier-6-runbooks.md](built/tier-6-runbooks.md)).
+² A before-and-after look at the interval visualizer's pages, from a clean worktree of the commit
+before its `data-role="axis"` attribute.
 
 ³ A real Safari and Firefox pass of the GPU globe: WGSL that compiles under one implementation can
 fail under another. The first-frame error scope falls back to canvas-2D.
 
 ⁴ The same Safari and Firefox pass for the Earth imagery, and the `/dox` rail with the imagery in a
-live chat, which `pnpm globe:smoke` cannot drive.
+live chat.
 
 ⁵ A real Firefox pass of the reference tables.
 

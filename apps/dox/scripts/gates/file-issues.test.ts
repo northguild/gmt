@@ -18,10 +18,9 @@ import {
 } from "./file-issues.mjs";
 import {
   DOWNLOAD_STEP,
-  NOT_UPLOADED_KEY,
   SUMMARY_STEP,
   UPLOAD_STEP,
-  marker,
+  rollingMarker,
 } from "./issue-plan.mjs";
 
 type Call = { args: string[]; input?: string };
@@ -53,6 +52,13 @@ function summaryFile(leg: string, summary: unknown) {
   );
   return file;
 }
+
+/** The body of every issue a run created, as one text. */
+const created = (calls: Call[]) =>
+  calls
+    .filter((c) => c.args[0] === "issue" && c.args[1] === "create")
+    .map((c) => c.input)
+    .join("\n");
 
 const failing = {
   status: "FAIL",
@@ -153,7 +159,7 @@ describe("the gh argument lists", () => {
       "--limit",
       "1000",
       "--json",
-      "number,body,labels",
+      "number,title,body,labels",
     ]);
   });
 
@@ -162,12 +168,12 @@ describe("the gh argument lists", () => {
     const results = runActions(gh, [
       {
         kind: "open",
-        key: "k",
+        group: "weekly",
         title: "T",
         labels: ["dox-gate"],
         body: "B",
       },
-      { kind: "comment", key: "k", issue: 12, body: "C" },
+      { kind: "comment", group: "weekly", issue: 12, body: "C" },
     ]);
     expect(results.every((r) => r.ok)).toBe(true);
     expect(calls).toEqual([
@@ -188,6 +194,25 @@ describe("the gh argument lists", () => {
     ]);
   });
 
+  it("edits the title and body on stdin, and closes with the comment as an argument", () => {
+    const { gh, calls } = fakeGh();
+    const results = runActions(gh, [
+      { kind: "edit", group: "weekly", issue: 12, title: "T2", body: "B2" },
+      { kind: "close", group: "legacy", issue: 593, body: "Folded into #12" },
+    ]);
+    expect(results.every((r) => r.ok)).toBe(true);
+    expect(calls).toEqual([
+      {
+        args: ["issue", "edit", "12", "--title", "T2", "--body-file", "-"],
+        input: "B2",
+      },
+      {
+        args: ["issue", "close", "593", "--comment", "Folded into #12"],
+        input: undefined,
+      },
+    ]);
+  });
+
   it("records a failed call and runs the next action", () => {
     let n = 0;
     const { gh } = fakeGh(() => {
@@ -195,8 +220,8 @@ describe("the gh argument lists", () => {
       return "";
     });
     const results = runActions(gh, [
-      { kind: "comment", key: "a", issue: 1, body: "x" },
-      { kind: "comment", key: "b", issue: 2, body: "y" },
+      { kind: "comment", group: "weekly", issue: 1, body: "x" },
+      { kind: "comment", group: "weekly", issue: 2, body: "y" },
     ]);
     expect(results.map((r) => r.ok)).toEqual([false, true]);
   });
@@ -288,8 +313,12 @@ describe("main", () => {
     expect(calls.map((c) => c.args[0] + " " + c.args[1])).toEqual([
       "issue list",
     ]);
-    expect(out.join("")).toContain("open  a11y-axe:color-contrast:/x/:page");
-    expect(out.join("")).toContain("open  dry-run:synthetic:/:body  [dry run]");
+    expect(out.join("")).toContain(
+      "open  weekly  Dox gates: 1 failure in 1 group  body",
+    );
+    expect(out.join("")).toContain(
+      "open  dry-run  [dry run] Dox gates: 1 failure in 1 group  body",
+    );
     expect(out.join("")).toContain("2 actions planned (not run)");
   });
 
@@ -304,7 +333,9 @@ describe("main", () => {
       main(["--offline", "--legs", "chromium-1,firefox-1", file, missing], i),
     ).toBe(0);
     expect(calls).toHaveLength(0);
-    expect(out.join("")).toContain("open  a11y-axe:color-contrast:/x/:page");
+    expect(out.join("")).toContain(
+      "open  weekly  Dox gates: 2 failures in 2 groups",
+    );
     expect(out.join("")).toContain("planned (not run)");
   });
 
@@ -322,26 +353,42 @@ describe("main", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("--print shows each body's length and a flood's group count", () => {
+  it("--print shows each action's kind, issue and body length", () => {
     const rows = Array.from({ length: 12 }, (_, i) => ({
       ...failing.rows[0].findings![0],
       page: `/p${i}/`,
     }));
-    const flooding = {
+    const many = {
       status: "FAIL",
       rows: [{ ...failing.rows[0], findings: rows }],
     };
-    const { gh } = fakeGh(() => "[]");
+    const open = [
+      {
+        number: 4,
+        title: "Dox gates: 3 failures in 1 group",
+        body: `${rollingMarker("weekly")}\nold`,
+        labels: [{ name: "dox-gate" }],
+      },
+      {
+        number: 5,
+        title: "old",
+        body: '<!-- dox-gate key="x" -->\nold',
+        labels: [{ name: "dox-gate" }],
+      },
+    ];
+    const { gh } = fakeGh(() => JSON.stringify(open));
     const { out, io: i } = io(gh);
-    expect(main(["--print", summaryFile("chromium-1", flooding)], i)).toBe(0);
+    expect(main(["--print", summaryFile("chromium-1", many)], i)).toBe(0);
     expect(out.join("")).toMatch(
-      /open  dox-gate:flood .* 12 groups {2}body \d+ chars/,
+      /edit #4 {2}weekly {2}Dox gates: 12 failures in 12 groups {2}body \d+ chars/,
     );
+    expect(out.join("")).toMatch(/comment #4 {2}weekly {2}body \d+ chars/);
+    expect(out.join("")).toMatch(/close #5 {2}legacy {2}body \d+ chars/);
   });
 
-  it("exits 1 before any gh call when a body is over the limit", () => {
+  it("cuts an oversize finding to fit, so the body is within the limit and filing goes on", () => {
     const { gh, calls } = fakeGh(() => "[]");
-    const { err, io: i } = io(gh);
+    const { io: i } = io(gh);
     const huge = {
       status: "FAIL",
       rows: [
@@ -356,11 +403,10 @@ describe("main", () => {
         },
       ],
     };
-    expect(main([summaryFile("chromium-1", huge)], i)).toBe(1);
-    expect(calls).toHaveLength(0);
-    expect(err.join("")).toMatch(
-      /a11y-axe:color-contrast:\/p+.* is \d+ characters/,
-    );
+    expect(main([summaryFile("chromium-1", huge)], i)).toBe(0);
+    const body = created(calls);
+    expect(body.length).toBeGreaterThan(0);
+    expect(body.length).toBeLessThan(65_536);
   });
 
   it("files the findings: labels, then the issue, exit 0", () => {
@@ -374,9 +420,7 @@ describe("main", () => {
       "label create",
       "issue create",
     ]);
-    expect(calls.at(-1)!.input!.split("\n")[0]).toBe(
-      marker("a11y-axe:color-contrast:/x/:page"),
-    );
+    expect(calls.at(-1)!.input!.split("\n")[0]).toBe(rollingMarker("weekly"));
   });
 
   it("makes no write call when nothing failed", () => {
@@ -389,22 +433,14 @@ describe("main", () => {
     expect(out.join("")).toContain("0 actions");
   });
 
+  const okFile = () => summaryFile("chromium-1", { status: "PASS", rows: [] });
+
   it("files a leg named in --legs that has no summary as could-not-run", () => {
-    const { gh } = fakeGh(() => "[]");
-    const { out, io: i } = io(gh);
-    expect(
-      main(
-        [
-          "--print",
-          "--legs",
-          "chromium-1,webkit-2",
-          summaryFile("chromium-1", { status: "PASS", rows: [] }),
-        ],
-        i,
-      ),
-    ).toBe(0);
-    expect(out.join("")).toContain("dox-gate:could-not-run:webkit-2");
-    expect(out.join("")).not.toContain("could-not-run:chromium-1");
+    const { gh, calls } = fakeGh(() => "[]");
+    const { io: i } = io(gh);
+    expect(main(["--legs", "chromium-1,webkit-2", okFile()], i)).toBe(0);
+    expect(created(calls)).toContain("could not run the webkit-2 leg");
+    expect(created(calls)).not.toContain("the chromium-1 leg");
   });
 
   it("files a leg that wrote a summary the report never got as not-uploaded", () => {
@@ -416,32 +452,22 @@ describe("main", () => {
           ])
         : "[]",
     );
-    const { out, err, io: i } = io(gh);
-    expect(
-      main(
-        [
-          "--print",
-          "--legs",
-          "chromium-1,webkit-2",
-          summaryFile("chromium-1", { status: "PASS", rows: [] }),
-        ],
-        i,
-      ),
-    ).toBe(0);
-    expect(calls.map((c) => c.args[0])).toEqual(["api", "issue"]);
-    expect(out.join("")).toContain(`open  ${NOT_UPLOADED_KEY}`);
-    expect(out.join("")).not.toContain("could-not-run");
+    const { err, io: i } = io(gh);
+    expect(main(["--legs", "chromium-1,webkit-2", okFile()], i)).toBe(0);
+    expect(calls[0].args[0]).toBe("api");
+    expect(created(calls)).toContain("leg findings did not reach the report");
+    expect(created(calls)).not.toContain("could not run");
     expect(err).toHaveLength(0);
   });
 
   it("still files could-not-run when the job list cannot be read, and says so", () => {
-    const { gh } = fakeGh((args) => {
+    const { gh, calls } = fakeGh((args) => {
       if (args[0] === "api") throw new Error("HTTP 403");
       return "[]";
     });
-    const { out, err, io: i } = io(gh);
-    expect(main(["--print", "--legs", "webkit-2"], i)).toBe(0);
-    expect(out.join("")).toContain("open  dox-gate:could-not-run:webkit-2");
+    const { err, io: i } = io(gh);
+    expect(main(["--legs", "webkit-2"], i)).toBe(0);
+    expect(created(calls)).toContain("could not run the webkit-2 leg");
     expect(err.join("")).toContain("cannot read the run's jobs: HTTP 403");
   });
 
@@ -455,17 +481,14 @@ describe("main", () => {
       stderr: () => {},
     });
     expect(calls.map((c) => c.args[0])).toEqual(["issue"]);
-    expect(out.join("")).toContain("open  dox-gate:could-not-run:webkit-2");
+    expect(out.join("")).toContain("open  weekly  Dox gates: 1 failure");
   });
 
   it("treats an unreadable summary of a named leg as could-not-run", () => {
-    const { gh } = fakeGh(() => "[]");
-    const { out, io: i } = io(gh);
-    main(
-      ["--print", "--legs", "firefox-1", summaryFile("firefox-1", "not json")],
-      i,
-    );
-    expect(out.join("")).toContain("dox-gate:could-not-run:firefox-1");
+    const { gh, calls } = fakeGh(() => "[]");
+    const { io: i } = io(gh);
+    main(["--legs", "firefox-1", summaryFile("firefox-1", "not json")], i);
+    expect(created(calls)).toContain("could not run the firefox-1 leg");
   });
 
   it("exits 2 with zero gh calls for a mistyped path without --legs", () => {
@@ -479,46 +502,35 @@ describe("main", () => {
   });
 
   it("files could-not-run for the one leg that is missing", () => {
-    const { gh } = fakeGh(() => "[]");
-    const { out, io: i } = io(gh);
-    const ok = summaryFile("chromium-1", { status: "PASS", rows: [] });
+    const { gh, calls } = fakeGh(() => "[]");
+    const { io: i } = io(gh);
     expect(
       main(
         [
-          "--print",
           "--legs",
           "chromium-1,chromium-2",
-          ok,
+          okFile(),
           "/gone/chromium-2/summary.json",
         ],
         i,
       ),
     ).toBe(0);
-    expect(out.join("")).toContain("open  dox-gate:could-not-run:chromium-2");
-    expect(out.join("")).not.toContain("could-not-run:chromium-1");
+    expect(created(calls)).toContain("could not run the chromium-2 leg");
+    expect(created(calls)).not.toContain("the chromium-1 leg");
   });
 
-  it("files one per leg when every leg is missing, with the glob unexpanded or empty", () => {
+  it("files one section per leg when every leg is missing, with the glob unexpanded or empty", () => {
     for (const files of [["artifacts/*/summary.json"], []]) {
-      const { gh } = fakeGh(() => "[]");
-      const { out, err, io: i } = io(gh);
-      expect(main(["--print", "--legs", "a-1,b-2,c-3", ...files], i)).toBe(0);
-      const text = out.join("");
+      const { gh, calls } = fakeGh(() => "[]");
+      const { err, io: i } = io(gh);
+      expect(main(["--legs", "a-1,b-2,c-3", ...files], i)).toBe(0);
+      const text = created(calls);
       for (const leg of ["a-1", "b-2", "c-3"])
-        expect(text).toContain(`open  dox-gate:could-not-run:${leg}`);
-      expect(text).toContain("3 actions planned");
+        expect(text).toContain(`### Dox weekly could not run the ${leg} leg`);
+      expect(
+        calls.filter((c) => c.args[0] === "issue" && c.args[1] === "create"),
+      ).toHaveLength(1);
       expect(err).toHaveLength(0);
-    }
-  });
-
-  it("never plans a key that ends in a colon from a leg-less path", () => {
-    const { gh } = fakeGh(() => "[]");
-    const { out, io: i } = io(gh);
-    main(["--print", "--legs", "a-1", "/nonexistent.json"], i);
-    expect(main(["--print", "/nonexistent.json"], i)).toBe(2);
-    for (const line of out.join("").split("\n")) {
-      const key = /^open {2}(\S+)/.exec(line)?.[1];
-      if (key) expect(key.endsWith(":")).toBe(false);
     }
   });
 

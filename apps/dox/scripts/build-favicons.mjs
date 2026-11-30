@@ -9,8 +9,7 @@
  * are rendered at the exact sizes the browser asks for, so a fallback never
  * has to downscale something larger and blur it.
  *
- * Why Playwright: it is already a devDependency (the visual-snapshot harness
- * uses it), so this needs no rasterizer package — `sharp`, `resvg` and
+ * Why Playwright: it is already a devDependency, so this needs no rasterizer package — `sharp`, `resvg` and
  * `satori` are all absent from this repo and stay absent.
  *
  * Deliberately NOT part of `pnpm run generate`: launching a browser on every
