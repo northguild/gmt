@@ -7,7 +7,7 @@ check, and Dox `/bundle-size` compares the two polyfills. Adds no function. Trac
 ## Gap
 
 The polyfill is the floor of every GMT bundle: importing one function ships all of it.
-`@js-temporal/polyfill` 0.5.1 is 44.2 kB gzipped on its own, and `temporal-polyfill` 1.0.8 is
+`@js-temporal/polyfill` 0.5.1 is 44.2 kB gzipped on its own, and `temporal-polyfill` 1.0.9 is
 23.3 kB (#460 has the full table). Most of `internal/temporalCompat/` exists for
 `@js-temporal/polyfill` defects.
 
@@ -60,3 +60,6 @@ Out of scope: native Node 26 `normalizeDuration` (#440), which is native Tempora
 
 1. Work starts on `temporal-polyfill` 1.0.8 although Firefox and WebKit each fail the one D9 row.
    The range check in Scope 1 fixes it in GMT, and Verification still needs all four legs green.
+2. GMT ships on `temporal-polyfill` 1.0.9, the first release with the Persian leap-year fix
+   (fullcalendar/temporal-polyfill#127) and the `Duration.compare` fix (#130), so D35 is gone.
+   Chinese and Dangi stay on the host's `Intl` by the maintainer's choice (#128), so D33 stays.

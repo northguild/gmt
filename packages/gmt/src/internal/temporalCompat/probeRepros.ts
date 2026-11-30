@@ -3,7 +3,7 @@ import { Temporal } from "../temporal";
 /*
  * Upstream repros for each `temporal-polyfill` / engine defect GMT still works around, with the
  * spec-correct answer. This file holds the repros the shipped capability probes read (D16, D17,
- * D19, D22 and D35); `repros.ts` adds the canary-only D9 timing repro. It imports ONLY the polyfill,
+ * D19 and D22); `repros.ts` adds the canary-only D9 timing repro. It imports ONLY the polyfill,
  * through `../temporal` (no other GMT module), so a canary script can load its compiled copy
  * straight from `dist`.
  *
@@ -13,7 +13,7 @@ import { Temporal } from "../temporal";
  */
 
 /** Defect ids from the temporalCompat README's workaround table. */
-export type DefectId = "D16" | "D17" | "D19" | "D22" | "D35";
+export type DefectId = "D16" | "D17" | "D19" | "D22";
 
 export interface ProbeRepro {
   defect: DefectId;
@@ -141,7 +141,7 @@ const d19Repros: readonly ProbeRepro[] = [
  * (#3141). A polyfill that turns the wall clock back into an exact time with `"compatible"` takes the
  * earlier pass, and backs up a day when the end falls in the later pass at a lower wall clock. New
  * York repeats 01:00-02:00 on 2024-11-03, so from 01:30-05:00 the next day is 24 hours away and from
- * 01:30-04:00 it is 25. Expected values: Chromium 153 native Temporal. `temporal-polyfill` 1.0.8
+ * 01:30-04:00 it is 25. Expected values: Chromium 153 native Temporal. `temporal-polyfill` 1.0.9
  * passes the origin repros (`roundWeekWithoutStartDays` included) and fails two of the last three,
  * `totalsWithNoValue` and `noDayCorrection`, for the second reason only.
  *
@@ -149,9 +149,9 @@ const d19Repros: readonly ProbeRepro[] = [
  * sentinel. They keep the probe failing until a release reports no value for all of them, because
  * removing the workaround before then would turn a sentinel back into a number.
  * - `totalsWithNoValue`, `NudgeToCalendarUnit` (tc39/proposal-temporal#3336) and
- *   `CombineDateAndTimeDuration` (#3311): Chromium 153 throws and 1.0.8 extrapolates.
- * - `noDayCorrection`, `DifferenceZonedDateTime` (#3311): Chromium 153 and 1.0.8 both answer `PT45M`.
- * - `emptyDaySpan`, `NudgeToZonedTime` (#3310): 1.0.8 passes and Chromium 153 answers `-P1DT12H`.
+ *   `CombineDateAndTimeDuration` (#3311): Chromium 153 throws and 1.0.9 extrapolates.
+ * - `noDayCorrection`, `DifferenceZonedDateTime` (#3311): Chromium 153 and 1.0.9 both answer `PT45M`.
+ * - `emptyDaySpan`, `NudgeToZonedTime` (#3310): 1.0.9 passes and Chromium 153 answers `-P1DT12H`.
  */
 const LATER_PASS = "2024-11-03T01:30:00-05:00[America/New_York]";
 const EARLIER_PASS = "2024-11-03T01:30:00-04:00[America/New_York]";
@@ -285,52 +285,12 @@ const d22Repros: readonly ProbeRepro[] = [
   },
 ];
 
-/**
- * D35 (`internal/zonedDifference/plainCompare.ts`): fullcalendar/temporal-polyfill#130. TC39
- * `Temporal.Duration.compare` adds only the years, months and weeks to a plain `relativeTo`
- * (`DateDurationDays`), and checks the days and time only against `maxTimeDuration`
- * (`Add24HourDaysToTimeDuration`). A runtime that adds the whole duration to the date throws for a
- * day or time amount whose date is past the range. One repro passes the last date, the other the
- * first. Expected values: Chromium 153 native Temporal.
- */
-const d35Repros: readonly ProbeRepro[] = [
-  {
-    defect: "D35",
-    calendar: "iso8601",
-    name: "hoursPastTheLastDate",
-    expected: "1",
-    run: () =>
-      String(
-        Temporal.Duration.compare(
-          { hours: 3_000_000_000 },
-          { years: 1 },
-          { relativeTo: "2000-01-01" },
-        ),
-      ),
-  },
-  {
-    defect: "D35",
-    calendar: "iso8601",
-    name: "dayBeforeTheFirstDate",
-    expected: "-1",
-    run: () =>
-      String(
-        Temporal.Duration.compare(
-          { days: -1 },
-          { weeks: 1 },
-          { relativeTo: "-271821-04-19" },
-        ),
-      ),
-  },
-];
-
 /** The shipped-probe groups, each in the order the full table places it. */
 export const probeReproGroups = {
   d16: d16Repros,
   d17: d17Repros,
   d19: d19Repros,
   d22: d22Repros,
-  d35: d35Repros,
 } as const satisfies Record<string, readonly ProbeRepro[]>;
 
 /** Every repro a shipped capability probe reads. */

@@ -351,7 +351,7 @@ export const localDstEdgeBattleCases = battleTestTimeZones.map((timeZone) => ({
  * Chromium 153 native Temporal (tzdata `asia` Zone Asia/Manila and `australasia` Pacific/Guam,
  * Kosrae, Palau; Saipan links to Guam) — never the polyfill: `@js-temporal/polyfill` 0.5.1's transition search started at
  * 1847-01-01 and missed them (js-temporal/temporal-polyfill#372, tc39/proposal-temporal#3330);
- * `temporal-polyfill` 1.0.8 finds them.
+ * `temporal-polyfill` 1.0.9 finds them.
  *
  * Kept out of `MustTestDstTimeZones`: every fixture derived from that table is 2024-shaped.
  */

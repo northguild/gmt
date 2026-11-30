@@ -52,7 +52,7 @@ Run `/update-readme`: it syncs the generated figures in `README.md` and `package
 `.changeset/<name>.md`, `@northguild/gmt`: **minor** (house policy: no 2.0.0; breaking changes ship
 in the current line). Plain text, written with `/changelog` once the diff is final:
 
-- GMT now runs on `temporal-polyfill` 1.0.8 instead of `@js-temporal/polyfill` 0.5.1. Every function
+- GMT now runs on `temporal-polyfill` 1.0.9 instead of `@js-temporal/polyfill` 0.5.1. Every function
   returns the same values.
 - Bundle sizes: the floor and each measured entry, before → after, from `bundle-size.mjs --compare`.
 - **Types:** the `Temporal` and `Intl` re-exports now carry `temporal-spec`'s types. List the public

@@ -12,7 +12,7 @@ import { hasZonedDateTimeShape } from "./isoStringBody";
  * ---------------------------------------------------------------------------------------------
  * TC39 wall-clock abstract operations, kept for the zoned-difference port
  * ---------------------------------------------------------------------------------------------
- * `temporal-polyfill` 1.0.8 resolves every wall clock and start of day correctly, at the range
+ * `temporal-polyfill` 1.0.9 resolves every wall clock and start of day correctly, at the range
  * limits and before 1847, and matches an offset written with seconds exactly; `zonedDateTimeFrom`
  * is `Temporal.ZonedDateTime.from`. What remains here is the part `./zonedDifference/` and
  * `./zonedDifference/nudgeOrigin.ts` (D22) mirror from the specification:

@@ -72,7 +72,7 @@ export interface Repro extends Omit<ProbeRepro, "defect"> {
  * far under that, and the second call would cost ten times as much. Otherwise it passes when
  * `t2 < 3 × t1 + 10` ms (a ratio is independent of engine speed). Any result other than a
  * RangeError from either call fails it. GMT's `assertMonthsInRange` (`monthRange.ts`) throws first.
- * Cost on 1.0.8, the runtime GMT ships, measured on Node: the first call takes about 15 ms and
+ * Cost on 1.0.9, the runtime GMT ships, measured on Node: the first call takes about 15 ms and
  * the second about 100 ms, so both pass the ceiling and the ratio fails the repro (linear work).
  * Polyfill 0.5.1 stops adding at the range limit, and its first call alone takes about 12 s to
  * 30 s, so the ceiling fails the repro at once.
@@ -499,7 +499,6 @@ export const repros: readonly Repro[] = [
   ...probeReproGroups.d17,
   ...probeReproGroups.d19,
   ...probeReproGroups.d22,
-  ...probeReproGroups.d35,
 ];
 
 /** The repro with this defect, calendar and name, if any. */

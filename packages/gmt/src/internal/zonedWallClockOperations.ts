@@ -8,7 +8,7 @@ import type { DATE_TIME_FIELDS, SetFields } from "./readSetFields";
 
 /*
  * Thin wrappers over the `ZonedDateTime` operations that resolve a wall clock or a start of day.
- * `temporal-polyfill` 1.0.8 answers each correctly across the whole representable range and in
+ * `temporal-polyfill` 1.0.9 answers each correctly across the whole representable range and in
  * every calendar GMT supports, so they call it directly. What stays is what Temporal has no option
  * for: an intermediate wall clock resolved with a caller-chosen `disambiguation`
  * (`addToZonedDisambiguated`), and the month-range guard (`assertMonthsInRange`, D9), which runs

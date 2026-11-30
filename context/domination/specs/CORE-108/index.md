@@ -14,7 +14,7 @@ Story: [`issues/CORE-108.md`](../../issues/CORE-108.md) (#460). Evidence:
 (design notes). Prior art: [CORE-92](../CORE-92/index.md) (the swap job this story turns into an
 upgrade check).
 
-`@northguild/gmt` depends on `temporal-polyfill` 1.0.8 (exact pin) instead of
+`@northguild/gmt` depends on `temporal-polyfill` 1.0.9 (exact pin) instead of
 `@js-temporal/polyfill` 0.5.1. No public function is added or removed. Public **types** change:
 every `Temporal.*` type GMT re-exports or names in a signature now comes from `temporal-spec`
 (slice 2). `apps/dox` moves in the same change, so Dox never mixes objects from two polyfills.

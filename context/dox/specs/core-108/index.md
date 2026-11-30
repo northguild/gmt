@@ -35,7 +35,7 @@ From the slice-6 JSON. Every figure on the page is computed from these; nothing 
 
 | Field | Used for |
 | ----- | -------- |
-| `polyfills[i].package`, `.version`, `.import` | Legend, axis, table header, prose names (`temporal-polyfill 1.0.8`) |
+| `polyfills[i].package`, `.version`, `.import` | Legend, axis, table header, prose names (`temporal-polyfill 1.0.9`) |
 | `polyfills[i].shipped` | Which set is green (shipped: true) and which is grey. Always found by the flag, never by index |
 | `polyfills[i].gmt`, `.from` | The method sentence: "the published `@northguild/gmt@1.21.0` from npm" |
 | `polyfills[i].entries[report.floor]` | The floor of that set |

@@ -1,8 +1,8 @@
 /*
  * D9, out-of-range half: a month amount past Temporal's date range throws before any arithmetic.
  *
- * `temporal-polyfill` 1.0.8 throws RangeError for such an amount only after work linear in the
- * amount (`{ months: 4294967295 }` in hebrew: about 5 s). TC39 Temporal throws RangeError for it
+ * `temporal-polyfill` 1.0.9 throws RangeError for such an amount only after work linear in the
+ * amount (`{ months: 4294967295 }` in hebrew: about 3.5 s). TC39 Temporal throws RangeError for it
  * too (`CalendarDateAdd` ends with `ISODateWithinLimits`; a ZonedDateTime result is checked by
  * `IsValidEpochNanoseconds`), so throwing first changes no result. The guard is always on, not
  * probe-gated: a probe would cost what the guard saves, and it fires only where the spec throws.

@@ -24,10 +24,10 @@ import { epochNanosecondsFor, isValidEpoch } from "../zonedWallClock";
  * The TC39 abstract operations the zoned-difference workarounds share
  * ---------------------------------------------------------------------------------------------
  * Mirrors of `DifferenceZonedDateTime`, `NudgeToCalendarUnit`, `NudgeToZonedTime`,
- * `ComputeNudgeWindow`, `RoundRelativeDuration`, `BubbleRelativeDuration`, `DateDurationDays`,
- * `Add24HourDaysToTimeDuration` and `CombineDateAndTimeDuration`, each under its TC39 name, so a
- * workaround in this folder can compute the spec's answer where `temporal-polyfill` does not (D22,
- * `./nudgeOrigin.ts`; D35, `./plainCompare.ts`). It goes with the last of those groups.
+ * `ComputeNudgeWindow`, `RoundRelativeDuration`, `BubbleRelativeDuration` and
+ * `CombineDateAndTimeDuration`, each under its TC39 name, so the D22 workaround
+ * (`./nudgeOrigin.ts`) can compute the spec's answer where `temporal-polyfill` does not. It goes
+ * with D22.
  *
  * The throws in `differenceZonedDateTime`, `combineDateAndTimeDuration`, `nudgeToCalendarUnit`
  * and `nudgeToZonedTime` are this port's own Asserts. Their decision is in the header of
@@ -59,7 +59,6 @@ const UNITS: readonly Unit[] = [
 ];
 
 const NANOSECONDS_PER_HOUR = 3_600_000_000_000n;
-export const NANOSECONDS_PER_DAY = 24n * NANOSECONDS_PER_HOUR;
 
 /** TC39 Table "Temporal units by descending magnitude", "Length in Nanoseconds" column. */
 export const NANOSECONDS_PER_TIME_UNIT: Record<TimeUnit, bigint> = {
@@ -176,7 +175,7 @@ export function largerUnit(one: Unit, two: Unit): Unit {
   return UNITS.indexOf(one) <= UNITS.indexOf(two) ? one : two;
 }
 
-export function bigintSign(value: bigint): -1 | 0 | 1 {
+function bigintSign(value: bigint): -1 | 0 | 1 {
   if (value < 0n) return -1;
   return value > 0n ? 1 : 0;
 }
@@ -214,9 +213,7 @@ function adjustDateDuration(
 }
 
 /** TC39 `ToInternalDurationRecord`. */
-export function toInternalDuration(
-  duration: Temporal.Duration,
-): InternalDuration {
+function toInternalDuration(duration: Temporal.Duration): InternalDuration {
   const { years, months, weeks, days } = duration;
   return {
     date: { years, months, weeks, days },
@@ -924,31 +921,6 @@ function nudgeRelativeDuration(
     smallestUnit as TimeUnit,
     roundingMode,
   );
-}
-
-/** TC39 `DateDurationDays`. */
-export function dateDurationDays(
-  date: DateDuration,
-  plain: Temporal.PlainDate,
-): number {
-  const yearsMonthsWeeks = adjustDateDuration(date, 0);
-  if (dateDurationSign(yearsMonthsWeeks) === 0) return date.days;
-
-  const isoDate = plain.withCalendar("iso8601");
-  const later = calendarDateAdd(plain.calendarId, isoDate, yearsMonthsWeeks);
-  return date.days + isoDate.until(later, { largestUnit: "day" }).days;
-}
-
-/** TC39 `Add24HourDaysToTimeDuration`. */
-export function add24HourDaysToTimeDuration(
-  time: bigint,
-  days: number,
-): bigint {
-  const result = time + BigInt(days) * NANOSECONDS_PER_DAY;
-  if (bigintAbs(result) > MAX_TIME_DURATION) {
-    throw new RangeError("The time duration is out of range");
-  }
-  return result;
 }
 
 // ---------------------------------------------------------------------------------------------

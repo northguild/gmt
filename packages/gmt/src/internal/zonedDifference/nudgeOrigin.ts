@@ -19,13 +19,13 @@ import type {
  * D22 — a length from an origin in a repeated hour
  * ---------------------------------------------------------------------------------------------
  * **A length from an origin in a repeated hour can be mismeasured, or have no spec value** (D22).
- *    `temporal-polyfill` 1.0.8 measures both passes right and fails only where there is no spec
+ *    `temporal-polyfill` 1.0.9 measures both passes right and fails only where there is no spec
  *    value (the last bullet below). A zoned `relativeTo`
  *    or start can name either pass of a repeated hour. TC39 `ComputeNudgeWindow` takes the window's
  *    start from the origin's own exact time when no date unit has been added (tc39/ecma262#3759,
  *    commit `1f4e6717ef23`), and `DifferenceZonedDateTime` subtracts the exact times when both fall
  *    on one local date. A polyfill that does neither turns the wall clock back into an exact time with `"compatible"`,
- *    which takes the earlier pass (`temporal-polyfill` 1.0.8 does not: its repros for both passes
+ *    which takes the earlier pass (`temporal-polyfill` 1.0.9 does not: its repros for both passes
  *    pass). That error goes wrong its own way in each pass:
  *    - From the later pass the answer is measured from an hour before the instant the caller named.
  *      `PT0S` from `2024-11-03T01:30:00-05:00[America/New_York]` totals 0.04 days where TC39 and
@@ -36,7 +36,7 @@ import type {
  *      `2024-11-03T01:30:00-04:00[America/New_York]` totals 0.0208 days where they give 0.02, rounds
  *      to `-P2D` in days where they give `PT0S`, and `until` the same end throws where they give
  *      `PT30M`.
- *    - Some lengths have no spec value at all, and `temporal-polyfill` 1.0.8 answers one where TC39 Asserts.
+ *    - Some lengths have no spec value at all, and `temporal-polyfill` 1.0.9 answers one where TC39 Asserts.
  *      Each Assert in `./operations.ts` names the tc39/proposal-temporal issue that asks what
  *      should happen. **GMT's decision: where the Assert fails, the operations in `./operations.ts` throw, so the public
  *      function returns its sentinel: `null` for a number, `""` for a string. It never
@@ -69,7 +69,7 @@ import type {
  *    - Retired by: a temporal-polyfill release on which every D22 repro passes, `P7D` with
  *      `largestUnit: "week"` giving `P1W` among them, and which gives no value for every read in
  *      `totalsWithNoValue`, `noDayCorrection` and `emptyDaySpan` (tc39/proposal-temporal#3336,
- *      #3311, #3310). On 1.0.8 `totalsWithNoValue` and `noDayCorrection` answer a value, so this
+ *      #3311, #3310). On 1.0.9 `totalsWithNoValue` and `noDayCorrection` answer a value, so this
  *      stays. The repros are samples, not proof: `test/noSpecValue.test.ts` must also pass on the
  *      release. Removing it earlier would turn the sentinels back into numbers.
  *    - Removal: delete this file and its three calls in `../zonedWallClockDifference.ts` (the

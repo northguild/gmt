@@ -4,10 +4,10 @@
 
 GMT runs on `temporal-polyfill` in place of `@js-temporal/polyfill`. Every import is smaller, month arithmetic takes bounded time for any amount, and `Temporal`, `Intl` and `toTemporalInstant` are re-exported from `temporal-polyfill`. Two results and some type names change, and **Breaking changes** covers each.
 
-| Measured with esbuild, minified ES modules | `@js-temporal/polyfill` 0.5.1 | `temporal-polyfill` 1.0.8 |
+| Measured with esbuild, minified ES modules | `@js-temporal/polyfill` 0.5.1 | `temporal-polyfill` 1.0.9 |
 | --- | --- | --- |
 | The polyfill alone, the floor of every import | 152.5 kB minified, 44.2 kB gzipped | 65.4 kB minified, 23.3 kB gzipped |
-| The whole package (`import * from "@northguild/gmt"`) | 567.8 kB minified, 154.9 kB gzipped | 438.8 kB minified, 121.9 kB gzipped |
+| The whole package (`import * from "@northguild/gmt"`) | 567.8 kB minified, 154.9 kB gzipped | 528.2 kB minified, 151.9 kB gzipped |
 
 ### Breaking changes
 

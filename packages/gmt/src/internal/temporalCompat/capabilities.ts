@@ -66,7 +66,7 @@ export function isDefectPresent(defect: DefectId, calendar: string): boolean {
 
 /**
  * True when this runtime mismeasures from either pass of a repeated hour, or answers a length there
- * that has no spec value (defect D22). `temporal-polyfill` 1.0.8 does only the second.
+ * that has no spec value (defect D22). `temporal-polyfill` 1.0.9 does only the second.
  *
  * TC39 `ComputeNudgeWindow` takes the window's start from the origin's own exact time when no unit
  * has been added, and `DifferenceZonedDateTime` subtracts the exact times when both fall on one local
@@ -79,20 +79,6 @@ export function isDefectPresent(defect: DefectId, calendar: string): boolean {
  */
 export function isNudgeOriginCompatNeeded(): boolean {
   return isDefectPresent("D22", "iso8601");
-}
-
-/**
- * True when this runtime's `Duration.compare` adds a duration's days and time to a plain
- * `relativeTo`, so a day or time amount whose date would be past the range throws (defect D35,
- * fullcalendar/temporal-polyfill#130).
- *
- * TC39 `Temporal.Duration.compare` adds only the years, months and weeks to a plain `relativeTo`
- * (`DateDurationDays`), and checks the days and time only against `maxTimeDuration`
- * (`Add24HourDaysToTimeDuration`). The defect is in the shared compare path, not in a calendar, so
- * one ISO probe answers for every calendar.
- */
-export function isDurationCompareCompatNeeded(): boolean {
-  return isDefectPresent("D35", "iso8601");
 }
 
 const rangeZoneNameCache = new Map<string, boolean>();

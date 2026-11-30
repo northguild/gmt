@@ -31,7 +31,7 @@ evaluated once and exported from `bundle-size-figures.ts`). Every value is a rea
 
 | Key | Example (live JSON, illustration only) |
 | --- | ------------------------------------- |
-| `shippedVersion`, `previousVersion` | `1.0.8`, `0.5.1` |
+| `shippedVersion`, `previousVersion` | `1.0.9`, `0.5.1` |
 | `previousGmt` | `1.21.0` |
 | `floorGzipped`, `floorMinified` | shipped floor |
 | `previousFloorGzipped`, `previousFloorMinified` | previous floor |
