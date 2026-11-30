@@ -4,8 +4,8 @@ import { BROWSER_TEST_GLOB } from "./src/test/isolation.ts";
 
 /**
  * The tests that launch a real browser (`*.browser.test.ts`). The default run leaves them out: the
- * Tests job installs no browser. The `dox-tables` check runs them in Chromium and WebKit, against
- * the built site.
+ * Tests job installs no browser. The `dox-tables` check runs them in Chromium, against the built
+ * site; `DOX_BROWSERS` (`scripts/lib/browser-launch.mjs`) names other engines.
  */
 export default defineConfig({
   resolve: {

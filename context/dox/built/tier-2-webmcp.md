@@ -20,7 +20,7 @@ Every tool page registers one tool that an agent in the reader's browser can lis
 
 ## The gate
 
-- `coverage.test.ts` (names, descriptions, swaps, one module per page), the `parity-<group>.test.ts` files (the tool against the mounted page through `~/test/webmcp-parity`), `origin-trial.test.ts` (the parse, and the constant read from the variable), `head.dist.test.ts` (the built head: one marker per tool page, and the same origin-trial metas on every tool page and none elsewhere, with or without a token) and `scripts/webmcp.browser.test.ts` (every page in Chromium and WebKit, with a fake model context and with none).
+- `coverage.test.ts` (names, descriptions, swaps, one module per page), the `parity-<group>.test.ts` files (the tool against the mounted page through `~/test/webmcp-parity`), `origin-trial.test.ts` (the parse, and the constant read from the variable), `head.dist.test.ts` (the built head: one marker per tool page, and the same origin-trial metas on every tool page and none elsewhere, with or without a token) and `scripts/webmcp.browser.test.ts` (every page in Chromium on a PR and in WebKit weekly, with a fake model context and with none).
 - **The stylesheet guard judges the tool import only.** `head.dist.test.ts` walks a page's dynamic imports (through a hop) to the chunk that names the page and checks that import's own preload list against the sheets the page links. A mount's list is walked past: those sheets are the widget's business. It fails when it finds no tool import, so it cannot pass vacuously.
 
 ## Rules a new or edited page tool must still obey

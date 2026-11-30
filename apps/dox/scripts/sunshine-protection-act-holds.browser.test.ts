@@ -5,7 +5,7 @@ import { type Browser, type Page } from "@playwright/test";
 import { STATES as STATES_DATA } from "../src/data/sunshine-protection-act-proposals";
 import stateNames from "../src/lib/us-state-names.json";
 import { computeSunshineActZones } from "../worker/sunshine-protection-act";
-import { launchBrowser } from "./lib/browser-launch.mjs";
+import { launchBrowser, testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 
@@ -24,8 +24,7 @@ import { serveStatic } from "./lib/static-server.mjs";
 const dist = distDirOrSkip();
 const EPSILON = 0.5;
 const WIDTHS = [375, 1024, 1440];
-/** The engines the CI browser job installs; Firefox runs in the weekly sweep, not here. */
-const ENGINES: ["chromium" | "webkit"][] = [["chromium"], ["webkit"]];
+const ENGINES = testEngines();
 /** What must hold: the section, the map's frame, the list card, the pin panel and its cells, the legend. */
 const HELD =
   "[data-gate~='us-section'], [data-gate~='map-frame'], [data-gate~='pickcard'], [data-gate~='us-pin'], [data-gate~='us-pin-cell'], ul[aria-label='Map classes']";
@@ -699,6 +698,8 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
           await settle(page);
         }
         await drawn(page);
+        // The drawing fades in on arrival: press its frames at rest, where they are measured.
+        await page.waitForFunction(() => document.getAnimations().length === 0);
         const frames = await page.evaluate(() => {
           const root = document.querySelector(
             "[data-widget='sunshine-protection-act']",
