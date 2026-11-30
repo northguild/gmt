@@ -53,8 +53,8 @@ export function testEngines(env = process.env) {
 }
 
 /**
- * Whether `DOX_BROWSERS` runs `name`, for a file only one engine can run: it skips on a leg that
- * leaves that engine out, which has not installed it.
+ * Whether `DOX_BROWSERS` runs `name`. `vitest.browser.config.ts` leaves the Chromium-only files
+ * out of a run that does not, which has not installed Chromium.
  *
  * @param {"chromium" | "firefox" | "webkit"} name
  * @param {NodeJS.ProcessEnv} [env]
