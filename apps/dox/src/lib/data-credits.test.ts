@@ -9,6 +9,7 @@ import orbitsData from "../assets/sky-orbits.json";
 import orbits from "../assets/sky-orbits.source.json";
 import sun from "../assets/sky-sun.json";
 import {
+  ACCESSIBILITY_CREDIT,
   COASTLINES,
   EARTH_IMAGERY,
   HYG_COMMIT,
@@ -29,6 +30,10 @@ import {
   TZ_BOUNDARIES,
   watchDataCredits,
 } from "./data-credits";
+import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "./accessibility-statement";
 import { LICENCE_LEAD, LICENCE_LINK_TEXT, LICENCE_URL } from "./licence";
 
 function show(
@@ -244,6 +249,24 @@ describe("the licence credit", () => {
     expect(
       screen.getByRole("link", { name: LICENCE_LINK_TEXT, hidden: true }),
     ).toHaveAttribute("href", LICENCE_URL);
+  });
+});
+
+describe("the accessibility credit", () => {
+  it("sits beside the licence row and links the statement", () => {
+    show([LICENCE_CREDIT, ACCESSIBILITY_CREDIT], {
+      id: "c",
+      placement: "stack",
+    });
+    expect(text(ACCESSIBILITY_LINK_TEXT)).toHaveTextContent(
+      `${ACCESSIBILITY_LINK_TEXT} statement, and how to report a barrier.`,
+    );
+    expect(
+      screen.getByRole("link", {
+        name: `${ACCESSIBILITY_LINK_TEXT} statement`,
+        hidden: true,
+      }),
+    ).toHaveAttribute("href", ACCESSIBILITY_URL);
   });
 });
 

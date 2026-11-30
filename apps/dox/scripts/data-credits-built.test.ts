@@ -26,6 +26,7 @@ const EXPECTED: Record<string, { id: string; labels: string[] }[]> = {
         "Vesta",
         "Pluto",
         "Close approaches",
+        "Accessibility",
         "Licence",
       ],
     },

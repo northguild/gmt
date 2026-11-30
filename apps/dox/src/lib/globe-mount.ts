@@ -48,6 +48,7 @@ import { loadClock } from "./space-sky";
 import { mountSkyNames, type SkyNames } from "./sky-names";
 import { mountSkyView, renderSkyView, type SkyView } from "./sky-view";
 import {
+  ACCESSIBILITY_CREDIT,
   EARTH_IMAGERY,
   LICENCE_CREDIT,
   SKY_CREDITS,
@@ -157,7 +158,13 @@ export function renderGlobeTemplate({
     ${space ? renderSkyView(id("sky-view")) : ""}
     ${dataCredits({
       credits: space
-        ? [TZ_BOUNDARIES, EARTH_IMAGERY, ...SKY_CREDITS, LICENCE_CREDIT]
+        ? [
+            TZ_BOUNDARIES,
+            EARTH_IMAGERY,
+            ...SKY_CREDITS,
+            ACCESSIBILITY_CREDIT,
+            LICENCE_CREDIT,
+          ]
         : [TZ_BOUNDARIES, EARTH_IMAGERY],
       id: id("data-credits"),
       placement: "stack",

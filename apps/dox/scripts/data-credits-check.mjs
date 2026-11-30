@@ -67,7 +67,7 @@ const TARGETS = [
     name: "About this sky",
     order: [...ZOOM_STACK, "Find a zone", LOCATE, "Look at", "About this sky"],
     // The landing alone carries the night sky, so alone it credits the star catalogue, and alone
-    // it holds the licence note instead of the page footer.
+    // it holds the accessibility link and the licence note instead of the page footer.
     labels: [
       "Time zone boundaries",
       "Earth imagery",
@@ -79,6 +79,7 @@ const TARGETS = [
       "Vesta",
       "Pluto",
       "Close approaches",
+      "Accessibility",
       "Licence",
     ],
   },

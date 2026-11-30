@@ -1,6 +1,7 @@
 ---
 // Override of Starlight's Footer that appends the site's licence line and an empty end-of-page
-// marker. The line is a closed disclosure that opens to the note in apps/LICENSE. The
+// marker. The line is a closed disclosure that opens to the note in apps/LICENSE, with the
+// accessibility link always visible beside it (first, so opening the note never moves it). The
 // `<link rel="expect" href="#gmt-page-end" blocking="render">` in astro.config
 // holds the first paint of each page until the parser reaches this element.
 // Without it, Chrome paints a reference page (~200 KB, most of it sidebar) in
@@ -9,6 +10,10 @@
 import Link from "~/components/Link.astro";
 import Default from '@astrojs/starlight/components/Footer.astro';
 import { displayFaceInlineSource } from '~/lib/display-face';
+import {
+	ACCESSIBILITY_LINK_TEXT,
+	ACCESSIBILITY_URL,
+} from '~/lib/accessibility-statement';
 import {
 	LICENCE_LEAD,
 	LICENCE_LINK_TEXT,
@@ -26,13 +31,16 @@ const onLanding = Astro.locals.starlightRoute.id === '';
 
 <Default />
 {!inChatShell && !onLanding && (
-	<details class="gmt-licence">
-		<summary>{LICENCE_SUMMARY}</summary>
-		<p>
-			{LICENCE_LEAD}{" "}
-			<Link href={LICENCE_URL}>{LICENCE_LINK_TEXT}</Link>.
-		</p>
-	</details>
+	<div class="gmt-licence-row">
+		<Link href={ACCESSIBILITY_URL}>{ACCESSIBILITY_LINK_TEXT}</Link>
+		<details class="gmt-licence">
+			<summary>{LICENCE_SUMMARY}</summary>
+			<p>
+				{LICENCE_LEAD}{" "}
+				<Link href={LICENCE_URL}>{LICENCE_LINK_TEXT}</Link>.
+			</p>
+		</details>
+	</div>
 )}
 {/* Loads the display font from the stylesheet's bytes before the held first paint. See src/lib/display-face.ts. */}
 <script is:inline set:html={displayFaceInlineSource()} />

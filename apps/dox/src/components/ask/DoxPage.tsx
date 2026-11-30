@@ -22,7 +22,7 @@ import { cue } from "~/lib/sound/cue";
 import { starterWidgetCall, type CHAT_STARTERS } from "~/lib/chat-constants";
 import { DoxChat, type DoxChatHandle } from "./DoxChat";
 import { ExamplesBar } from "./ExamplesBar";
-import { LicenceDisclosure } from "./ChatInfo";
+import { AccessibilityLink, LicenceDisclosure } from "./ChatInfo";
 import { HeaderClock } from "./HeaderClock";
 import { useBrains } from "./use-brains";
 import { useEscLayer } from "./use-esc-layer";
@@ -261,11 +261,14 @@ export default function DoxPage() {
           />
         </ChatErrorBoundary>
       </div>
-      {/* The site's licence note. Starlight's footer is not rendered on this route (see
+      {/* The site's licence note and its accessibility link. Starlight's footer is not rendered on this route (see
           `Footer.astro`), so the note sits here, in view and in the tab order. On a phone it is
           hidden and the composer's info button opens it (ChatInfo.tsx). */}
       <footer className="gmt-hive-licence">
-        <LicenceDisclosure />
+        <div className="gmt-licence-row not-content">
+          <AccessibilityLink />
+          <LicenceDisclosure />
+        </div>
       </footer>
     </div>
   );

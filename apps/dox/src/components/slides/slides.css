@@ -159,9 +159,9 @@ html[data-presenter] main {
 
 /* The footer and the licence line sit under the deck, out of the stage's way. */
 html[data-deck] footer,
-html[data-deck] .gmt-licence,
+html[data-deck] .gmt-licence-row,
 html[data-presenter] footer,
-html[data-presenter] .gmt-licence {
+html[data-presenter] .gmt-licence-row {
   display: none;
 }
 
