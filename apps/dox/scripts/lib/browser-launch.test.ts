@@ -3,6 +3,7 @@ import {
   launchBrowser,
   tabKey,
   testEngines,
+  testsRunIn,
 } from "./browser-launch.mjs";
 
 const LOOPBACK = "<loopback>";
@@ -159,6 +160,16 @@ describe("testEngines", () => {
   it("throws on an unknown engine, naming the three", () => {
     expect(() => testEngines({ DOX_BROWSERS: "safari" })).toThrow(
       'DOX_BROWSERS names "safari": chromium, firefox and webkit run here.',
+    );
+  });
+});
+
+describe("testsRunIn", () => {
+  it("is true for Chromium when DOX_BROWSERS is unset, and false once it names WebKit alone", () => {
+    expect(testsRunIn("chromium", {})).toBe(true);
+    expect(testsRunIn("chromium", { DOX_BROWSERS: "webkit" })).toBe(false);
+    expect(testsRunIn("webkit", { DOX_BROWSERS: "chromium,webkit" })).toBe(
+      true,
     );
   });
 });

@@ -52,6 +52,16 @@ export function testEngines(env = process.env) {
   });
 }
 
+/**
+ * Whether `DOX_BROWSERS` runs `name`, for a file only one engine can run: it skips on a leg that
+ * leaves that engine out, which has not installed it.
+ *
+ * @param {"chromium" | "firefox" | "webkit"} name
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+export const testsRunIn = (name, env = process.env) =>
+  testEngines(env).some(([engine]) => engine === name);
+
 /** Playwright's `exposeNetwork` keyword for localhost, `*.localhost`, 127.0.0.1 and [::1]. */
 const LOOPBACK = "<loopback>";
 

@@ -448,7 +448,8 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.os }}-${{ steps.pw.outputs.version }}-chromium
 
-      # Chromium only: WebKit runs these tests once a week (dox-gates-weekly.yml, `browser-webkit`).
+      # Chromium only: WebKit runs these tests once a week (dox-gates-weekly.yml, the webkit-1 leg's
+      # step Browser tests, in WebKit).
       - name: Install Chromium
         if: contains(fromJSON(env.CHECKS), 'dox-tables')
         run: pnpm --filter @gmt/dox exec playwright install --with-deps chromium
