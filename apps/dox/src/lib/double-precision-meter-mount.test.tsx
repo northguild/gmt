@@ -167,8 +167,7 @@ describe("the year slider", () => {
   });
 
   it("reaches both ends of the range and reads there", async () => {
-    // A native range's keys belong to the browser, which jsdom does not drive; the
-    // readout-still gate sweeps them in a real one. Here the ends are set directly.
+    // A native range's keys belong to the browser, which jsdom does not drive. Here the ends are set directly.
     const w = await open();
     setRange(slider(), SLIDER_MIN);
     expect((valueBox() as HTMLInputElement).value.slice(0, 4)).toBe(

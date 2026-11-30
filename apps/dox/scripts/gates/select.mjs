@@ -16,7 +16,7 @@
  *   component the chrome imports, a generator of the `/reference/` pages, a file in `public/`.
  * - Over `CAP` pages, only the sample and `CAP_REST` evenly picked others are kept, plus one
  *   reached page for each gate (`gatePages`) that would otherwise be left with none: a gate with
- *   few pages, such as `slides-check` and its decks, is never skipped because the cap fell on
+ *   few pages, such as `data-credits-check`, is never skipped because the cap fell on
  *   other pages.
  */
 

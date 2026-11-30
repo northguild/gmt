@@ -127,7 +127,7 @@ function arrivedFromSite(): boolean {
 
 /**
  * Arm the sound for this page. Returns the teardown (listeners, timers, the context and the
- * engine), which tests and the `sound-check` gate use; the page never calls it.
+ * engine), which tests use; the page never calls it.
  */
 export function startCue(): () => void {
   let ctx: AudioContext | null = null;

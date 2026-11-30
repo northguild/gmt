@@ -86,10 +86,8 @@ export function createFlight(d: FlightDeps): (hop: boolean) => void {
 /**
  * Writes the camera's state on the space layer, on a change only: `data-flight` is `moving` or
  * `rest`, and `data-rotation` is the settled `lng lat` in degrees (`data-target`, set when a
- * flight starts, is the `lng lat` it is bound for; `moving` covers the clock's reveal too). The
- * deck's gate reads them
- * (`scripts/slides-check.mjs`) to see that a flight lands on its slide's place and stops asking
- * for frames.
+ * flight starts, is the `lng lat` it is bound for; `moving` covers the clock's reveal too). A
+ * test reads them to see that a flight lands on its slide's place and stops asking for frames.
  */
 export function publishView(
   host: HTMLElement,

@@ -32,7 +32,7 @@
  * JPL Horizons: 0.010 degrees (0.4 px) within 360 days, 0.035 degrees (1.5 px) at 720, 0.1 to 0.5
  * degrees from 3 to 5 years). Elements age, so the file is pinned by year (`MPC_PINS`) and the
  * yearly refresh is `--small`: it reads the new year's file, replaces only the small bodies and
- * leaves the planets' series as they were. The weekly gate `sky-orbits-fresh` says when to. H and G
+ * leaves the planets' series as they were. Rerun it by hand when the orbit data is refreshed. H and G
  * come per body from JPL's SBDB (`jpl-sbdb.ts`), since the MPC file's G is a default. Pluto's row
  * is the MPC distant file's (`readDistant`); a pass's table is a day wider each side, element sets
  * place it outside the table (`lib/pass-sets.ts`).

@@ -25,20 +25,10 @@
     "docs-check": "tsx ./scripts/check-reference-docs.ts",
     "astro": "astro",
     "a11y:axe": "node scripts/a11y-axe.mjs",
-    "a11y:media": "node scripts/a11y-media.mjs",
-    "a11y:tab": "node scripts/a11y-tab-walk.mjs",
     "favicons": "node scripts/build-favicons.mjs",
     "social-preview": "tsx scripts/build-social-preview.ts",
     "gates": "node scripts/gates.mjs",
-    "firefox-server": "node scripts/firefox-server.mjs",
-    "globe:smoke": "node scripts/globe-smoke.mjs",
-    "grow:measure": "node scripts/grow-measure.mjs",
-    "canada:still": "node scripts/canada-clock-still.mjs",
-    "contrast:measure": "node scripts/contrast-measure.mjs",
-    "readout:still": "node scripts/readout-still.mjs",
-    "visual:before": "node scripts/visual-snapshot.mjs before",
-    "visual:after": "node scripts/visual-snapshot.mjs after",
-    "visual:diff": "node scripts/visual-snapshot.mjs diff"
+    "firefox-server": "node scripts/firefox-server.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.66",

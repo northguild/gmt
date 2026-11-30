@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * The ice wall's state over a fake renderer and a manual frame clock. What a person sees is the
- * pixels, which the browser gate checks (`scripts/slides-check.mjs`); here the contract is the
+ * pixels, which need a browser; here the contract is the
  * sequence of states, the frames asked for, the pins that land and the clean-up.
  */
 /* oxlint-disable dox-test/no-markup-read, dox-test/no-implementation-assert, dox-test/no-class-query, testing-library/no-node-access */

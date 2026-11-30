@@ -29,7 +29,7 @@ Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.m
 ## Widget tests
 
 - `src/test/render-widget.ts` is the only place that touches the DOM by hand.
-- Every component test runs `expectNoAxeViolations` (guard: `src/widgets/axe-guard.test.ts`). `color-contrast` and `target-size` are off in jsdom; the `a11y-axe` and `contrast-measure` gates measure them.
+- Every component test runs `expectNoAxeViolations` (guard: `src/widgets/axe-guard.test.ts`). `color-contrast` and `target-size` are off in jsdom; the `a11y-axe` gate measures `color-contrast` and `target-size`, and the rest is checked by hand.
 - Lint plugins `dox-test` and `dox-src` ban `dispatchEvent`, class queries, `data-role`, hand-typed markup, `nth-*` selectors, module-level instance counters and import-time element registration. Stylelint bans `!important`, id selectors and colour literals in modules.
 - Legacy lists (`lint/legacy-test-files.mjs`, `lint/legacy-src-files.mjs`, `LEGACY_FILES` in `stylelint.config.mjs`) only shrink. A migrated file never returns.
 - `Date.parse` is banned in tests too (`date-ban.test.ts`, oxlint). Use `Temporal.Instant.from(...).epochMilliseconds`.
@@ -47,7 +47,7 @@ Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.m
 
 - Gates find a widget by `[data-widget]`, never a `.gmt-*` class. A finding's `target` is the identity key from `scripts/lib/element-identity.mjs` (never id, class or `nth-*`); `recordFinding` throws without one.
 - Controls are found by `getByRole(role, { name, exact: true })` through `scripts/lib/locate.mjs`. A part with no role or name carries a `data-gate` hook (`gate("part")`, written by `gateAttr()`). `--resolve-only` checks that locators resolve.
-- Gate hooks (about 35) and their readers: `frame`, `hero`, `drawn`, `moving`, `notam`, `track`, `rider`, `hold`, `grid`, `codeframe`, `instant`, `live`, `live-face`, `grow` feed `readout-still`, `visual-snapshot` and `grow-measure`; `globe-*` feeds `globe-smoke`; `hero-*` feeds `hero-space`; `credited-frame` feeds `data-credits-check`; the Canada, Morocco and US checker hooks feed `canada-layout-check`, `canada-stored-still`, `canada-clock-still` and `contrast-measure`. Read the hook list from the code, not here.
+- Gate hooks (about 35) and their readers: `frame`, `hero`, `drawn`, `moving`, `notam`, `track`, `rider`, `hold`, `grid`, `codeframe`, `instant`, `live`, `live-face`, `grow` feed the tools' browser tests and `<gmt-grow>`; `credited-frame` feeds `data-credits-check`. Read the hook list from the code, not here.
 - Gate diagnostics: `emulation-not-applied`, `layout-moved-during-measure` (0.5 px), `focus-obscured`, and load-jump naming.
 - A region the mount rewrites sits in `<gmt-grow>` or a `hold`. Weekly Firefox and WebKit findings are fixed in the product, never waived.
 
@@ -61,7 +61,7 @@ Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.m
 
 ## Escape: one order for the whole site
 
-- `lib/esc-layers.ts` (`registerEscLayer`) is the one helper and the one `keydown` listener (bubble phase). A layer registers `{ el, isOpen, close, opener }` and never listens for Escape itself: a layer that does breaks the cascade. Tests: `esc-layers.test.ts`, `esc-native.test.ts`; gate: `esc-cascade.mjs`.
+- `lib/esc-layers.ts` (`registerEscLayer`) is the one helper and the one `keydown` listener (bubble phase). A layer registers `{ el, isOpen, close, opener }` and never listens for Escape itself: a layer that does breaks the cascade. Tests: `esc-layers.test.ts`, `esc-native.test.ts`.
 - One press closes one layer and consumes the press (`preventDefault`, `stopImmediatePropagation`).
 - Order (`pickLayer`): a `focusOnly` layer counts only while focus is in it; an outer layer gives way to an inner one; a layer named as another's `over` gives way to it; layers that hold focus go next; then the last opened. A layer whose state lives in a closure or React calls `changed()`.
 - Focus returns to the opener (APG), never `<body>`; if the opener is `inert` or gone, focus stays. A layer with `returnsFocus` (the chat rail widget) does it itself.

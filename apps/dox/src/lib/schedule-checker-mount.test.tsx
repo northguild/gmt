@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  *
  * The Operating Schedule Checker end to end against the real `@northguild/gmt`, through roles
- * and accessible names the way a person meets the page. jsdom has no layout, so the still
- * bounding boxes are the `readout-still` gate's; the leak guard checks the abort.
+ * and accessible names the way a person meets the page. jsdom has no layout, so bounding boxes
+ * are not checked here; the leak guard checks the abort.
  */
 import { screen, within } from "@testing-library/dom";
 import type { LoadedWidget } from "~/components/ask/widget-registry";

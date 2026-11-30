@@ -51,7 +51,7 @@ describe("splitTestFiles", () => {
   it("leaves the browser tests out of both groups", () => {
     const { isolated, shared } = splitTestFiles(appDir);
     const browser = globSync(BROWSER_TEST_GLOB, { cwd: appDir });
-    expect(browser).toContain("scripts/lib/cell-overflow.browser.test.ts");
+    expect(browser).toContain("scripts/industry-tags-popover.browser.test.ts");
     expect(browser.filter((f) => [...isolated, ...shared].includes(f))).toEqual(
       [],
     );

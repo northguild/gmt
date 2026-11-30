@@ -120,12 +120,12 @@ describe("planIssueActions", () => {
   it("does not file a FLAKY gate, and lists it", () => {
     const legs = [
       leg("webkit-1", [
-        { id: "readout-still", status: "FLAKY", detail: "failed once" },
+        { id: "data-credits-check", status: "FLAKY", detail: "failed once" },
       ]),
     ];
     expect(planIssueActions(legs, [], context)).toEqual([]);
     expect(flakyRows(legs)).toEqual([
-      { leg: "webkit-1", gate: "readout-still", detail: "failed once" },
+      { leg: "webkit-1", gate: "data-credits-check", detail: "failed once" },
     ]);
   });
 
@@ -304,7 +304,7 @@ describe("planIssueActions", () => {
 
   it("files a FAIL with no structured findings as unstructured, quoting the log tail", () => {
     const row = {
-      id: "readout-still",
+      id: "data-credits-check",
       status: "FAIL",
       detail: "timed out after 90m",
       findings: [],
@@ -316,12 +316,12 @@ describe("planIssueActions", () => {
       context,
     ) as any[];
     expect(a.body.split("\n")[0]).toBe(
-      marker("readout-still:unstructured:all:"),
+      marker("data-credits-check:unstructured:all:"),
     );
     expect(a.body).toContain("timed out after 90m");
     expect(a.body).toContain("boom\nat x");
     expect(a.body).toContain(
-      "pnpm --filter dox gates --only readout-still --browsers chromium",
+      "pnpm --filter dox gates --only data-credits-check --browsers chromium",
     );
   });
 
@@ -333,9 +333,9 @@ describe("planIssueActions", () => {
         deadlineMinutes: 80,
         rows: [
           { id: "build", status: "PASS", detail: "", durationMs: 120_000 },
-          { id: "readout-still", status: "PASS", durationMs: 3_600_000 },
+          { id: "data-credits-check", status: "PASS", durationMs: 3_600_000 },
           {
-            id: "table-fit",
+            id: "rendered-links",
             status: "FAIL",
             outOfTime: true,
             detail: "stopped at the 80m deadline",
@@ -362,9 +362,9 @@ describe("planIssueActions", () => {
         marker("dox-gate:out-of-time:webkit-2"),
       );
       expect(a.body).toContain("its 80-minute deadline");
-      expect(a.body).toContain("| readout-still | PASS | 60 |  |");
+      expect(a.body).toContain("| data-credits-check | PASS | 60 |  |");
       expect(a.body).toContain(
-        "| table-fit | FAIL | 6 | stopped at the 80m deadline |",
+        "| rendered-links | FAIL | 6 | stopped at the 80m deadline |",
       );
       expect(a.body).toContain(
         "| a11y-axe | FAIL | - | not run: the 80m deadline had passed |",
@@ -373,7 +373,7 @@ describe("planIssueActions", () => {
     });
 
     it("still files the structured findings the stopped gate reached", () => {
-      const f = finding({ gate: "table-fit", rule: "overflow" });
+      const f = finding({ gate: "rendered-links", rule: "missing-link" });
       const keys = (
         planIssueActions([outOfTime([f])], [], context) as any[]
       ).map((a) => a.key);

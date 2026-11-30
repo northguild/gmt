@@ -59,7 +59,7 @@ const REST_WAIT_MS = 6000;
 /**
  * Runs `fn` once the deck's space stage is at rest (`data-flight="rest"`, `stage-camera.ts`), so
  * work that lays out (a chat remounting on a slide just left) never lands on a flight's frames
- * (`frame-budget` in `slides-check`). The stage writes its state on its next frame, so this looks
+ * (a flight's frames are the slowest of a change). The stage writes its state on its next frame, so this looks
  * after two. A deck without the stage, or a camera still moving after `REST_WAIT_MS`, runs `fn`
  * anyway. Aborting `signal` drops it.
  */

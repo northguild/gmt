@@ -25,8 +25,7 @@ import { renderTimetableReaderTemplate } from "../lib/timetable-reader-mount";
  * in two places only: its own `/tools/` page, which opts in, and the `/dox`
  * rail, which mounts the template without this shell. No `reference/**` page
  * embeds it. The marker goes on a wrapper here rather than inside `renderTemplate()`
- * so the mount's markup stays byte-identical and `scripts/html-diff.mjs` sees
- * the widget itself as unchanged.
+ * so the mount's markup stays byte-identical.
  */
 interface Props {
   fullbleed?: boolean;

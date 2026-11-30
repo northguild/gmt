@@ -68,8 +68,8 @@
   /* Muted text. Overwhelmingly a TEXT colour: captions, hints, table headers,
      the sidebar's idle links, Starlight's `--sl-color-gray-2`, Pagefind's
      `--pagefind-ui-text` and shadcn's `--muted-foreground` all resolve through
-     this one token. Every use measures 7:1 or more by the worst-pixel method
-     (`pnpm run contrast:measure`). The lowest dark surface it sits on is the
+     this one token. Every use measures 7:1 or more by the worst-pixel method.
+     The lowest dark surface it sits on is the
      timetable chart's wash (`#06242e`, 7.27:1) and the Free Time Ledger's event
      cell (`#112129`, 7.42:1); it is 8.25:1 on the widget card and 7.96:1 on
      `--gmt-surface-2`. Still clearly quieter than `--gmt-ice`: 20 lightness

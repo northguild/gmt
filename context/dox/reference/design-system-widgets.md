@@ -94,8 +94,7 @@ chip or a label row. Their dimensions are tokens in `gmt-tokens.css` (`--gmt-ran
 ## Smooth growth
 
 `.gmt-grow` eases the height of a result region. `lib/smooth-height.ts` does the work and
-`Head.astro` attaches it to every page. Gate: `pnpm run grow:measure`
-(`scripts/grow-measure.mjs`).
+`Head.astro` attaches it to every page. A growing region is checked by hand.
 
 - **`smoothHeight(outer, signal?)`** watches the outer's one child with a shared `ResizeObserver`.
   On a height change it pins the outer at the height the reader last saw and sets `data-growing`

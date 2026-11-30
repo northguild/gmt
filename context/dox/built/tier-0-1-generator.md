@@ -178,7 +178,7 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
   "probe". The label is "Kept on purpose" ("Guarded" means the `gmtGuard` join).
 - Filing badges are derived from the filing's own fields (`src/lib/upstream-badges.ts`), never
   hand-kept. Icons are inline Octicons (`src/lib/octicons.ts`), no icon font or CDN.
-  `frame-check` measures card heads: an icon more than 2 px off the title's first line fails.
+  An icon sits on the title's first line, within 2 px.
 - `/pulse/` lists every scheduled check from `scripts/lib/pulse.mjs`. `pnpm pulse:check` (CI Story
   consistency) fails on a scheduled workflow with no entry, a missing `Pulse check:` line, an
   unclaimed workaround or a stale `context/canary/overview.md` table (`pnpm pulse:sync` writes it).

@@ -162,6 +162,20 @@
     overflow-y: auto;
     position-try-order: most-height;
   }
+
+  /* A row stack's side is chosen by `watchDataCredits` (lib/data-credits.ts) as the popup opens,
+     so it never changes in the middle of the opening. Below mirrors the area, the insets and the
+     alignment above. */
+  .panel[popover][data-placement="stack"]:where([data-side]) {
+    position-try-fallbacks: none;
+  }
+
+  .panel[popover][data-placement="stack"]:where([data-side="below"]) {
+    /* stylelint-disable-next-line plugin/use-baseline -- position-area is not Baseline 2024; the block is inside the position-area @supports, and a browser without it keeps the pinned bottom-edge rule below */
+    position-area: block-end span-all;
+    inset-block: var(--credits-gap-block, 0) 12px;
+    align-self: start;
+  }
 }
 
 /* No anchor positioning: pin to the viewport's bottom edge. */

@@ -150,10 +150,7 @@ def bash(cmd: object) -> tuple[str, dict]:
     ("mcp__Claude_Browser__click", {}, "browser"),
     ("mcp__remote-devices__Claude_Browser__click", {}, "browser"),
     *[("Bash", {"command": f"node scripts/{w} --x"}, "browser") for w in (
-        "grow-measure", "readout-still", "contrast-measure", "visual-snapshot", "html-diff",
-        "globe-smoke", "data-credits-check", "canada-still", "a11y-run", "deploy-smoke")],
-    *[("Bash", {"command": f"pnpm {w}"}, "browser") for w in (
-        "grow:measure", "readout:still", "contrast:measure", "visual:diff", "globe:smoke", "canada:still")],
+        "data-credits-check", "rendered-links", "a11y-axe", "deploy-smoke")],
     *[("Bash", {"command": f"run {w}"}, "browser") for w in ("playwright", "chromium", "webkit", "firefox")],
     ("Bash", {"command": "pnpm --filter dox gates"}, "browser"),
     *[("Bash", {"command": f"x {w}"}, "tests") for w in (

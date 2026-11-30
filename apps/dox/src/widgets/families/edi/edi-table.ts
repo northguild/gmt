@@ -44,8 +44,7 @@ export function memberTable(o: {
   rows: readonly MemberRowSpec[];
   /**
    * True when a value can run to a second line in a narrow column: the table takes a fixed layout
-   * with a 34% name column, and each value cell keeps both lines and is a drawn part for
-   * readout-still. Without it the table is laid out as before.
+   * with a 34% name column, and each value cell keeps both lines. Without it the table is laid out as before.
    */
   wraps?: boolean;
 }): SafeHtml {

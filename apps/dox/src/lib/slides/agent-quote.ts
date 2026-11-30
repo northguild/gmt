@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
  * `scripts/zone-matrix/agent-answer.mjs`, one record per answer id). An answer is `ready` only when
  * every transcript field is set, its run record exists, the hash matches the code and the call, and
  * it holds the run the slide shows. Anything less is a marked panel that says what is missing, so
- * the dev server and the build keep working and `slides-check` can fail with the file and the
+ * the dev server and the build keep working and `live-data.test.ts` can fail with the file and the
  * command. No answer is invented.
  */
 export interface AgentQuoteRecord {
@@ -91,7 +91,7 @@ export type AgentQuote =
       why: "transcript" | "run";
       /** The question, when the owner has set it, so the panel can still show what was asked. */
       question: string;
-      /** What `slides-check` prints: the file and the command. */
+      /** What a failing test prints: the file and the command. */
       problem: string;
     }
   | ({
@@ -259,7 +259,7 @@ export function zoneSpread({
 export const valueLabel = (value: RunValue): string =>
   typeof value === "string" ? value : `Threw ${value.threw}`;
 
-/** A transcript that cannot name its answers: the panel and the problem `slides-check` prints. */
+/** A transcript that cannot name its answers: the panel and the problem a failing test prints. */
 function unreadable(
   question: string,
   why: string,

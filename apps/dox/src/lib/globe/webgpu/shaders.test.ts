@@ -1,8 +1,7 @@
 /**
  * What can be checked about the shaders without a GPU.
  *
- * Whether they *compile* is a browser question, answered by
- * `scripts/globe-smoke.mjs`. What is checkable here is everything that would
+ * Whether they *compile* is a browser question. What is checkable here is everything that would
  * otherwise drift silently: that the sun-elevation constants in the WGSL are the
  * same numbers the TypeScript shading module is tested against, that the uniform
  * block the shader declares matches the one the renderer writes, and that the
@@ -141,7 +140,7 @@ describe("imagery", () => {
   /**
    * The Earth imagery (#293) is drawn by the surface pass alone, and every rule
    * about it that can be read off the source is checked here. Whether it looks
-   * right is `scripts/globe-smoke.mjs`'s question.
+   * right needs a GPU.
    */
   const source = surfaceShader();
   const code = stripComments(source);

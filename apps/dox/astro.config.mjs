@@ -95,7 +95,7 @@ export default defineConfig({
     plugins: [tailwindcss(), recordClientChunks()],
     css: {
       // Component kit (src/widgets): one CSS Module per component. Names are
-      // readable and stable (`gmt-range__thumb`), so html-diff stays legible and
+      // readable and stable (`gmt-range__thumb`), so the built HTML stays legible and
       // never churns on a content edit. `camelCaseOnly` gives `styles.thumb`.
       modules: {
         localsConvention: "camelCaseOnly",

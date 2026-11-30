@@ -67,11 +67,6 @@ apps/dox/.wrangler/
 apps/dox/public/llms.txt
 apps/dox/public/llms-full.txt
 
-# Visual regression snapshots (scripts/visual-snapshot.mjs) — local-only, never committed
-apps/dox/.visual/
-# Globe GPU gate captures (scripts/globe-smoke.mjs) — local-only, never committed
-apps/dox/.globe-smoke/
-
 # Playwright mcp
 .playwright-mcp/
 # Agent scratch space. Transient validate/build logs land here; nothing in it belongs in a commit.

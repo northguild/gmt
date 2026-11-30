@@ -51,6 +51,8 @@ work is scoped against what is already built.
 - **The exports map is a hard constraint.** Module barrels only
   (`@northguild/gmt/plain/calculate`); a namespace barrel loads every module of its namespace
   (`regex`, which has no module subpaths, is the one exception).
+- **The gate set is closed.** No spec adds a gate, gate rule, measuring script, gate tier or CI leg
+  ([rule](../context/dox/built/tier-2-gates.md#the-gate-set-is-closed)).
 - **Counts drift.** Derive them from source; never trust a number in the docs.
 - **React stays inside `/dox` and the deck's Dox frame** (`DeckDox`, on the Give Me Temporal slides). Every other page is Astro plus plain-DOM modules.
 - **Maximal chrome, disciplined content surface.** Judge UI by reading a long page, never by a

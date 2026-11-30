@@ -12,8 +12,8 @@
 const UNLOCK_PHRASE = "@northguild/gmt";
 
 /**
- * The local-storage entry, and its value, that mark the slides unlocked. The deck gates set them
- * before a page loads (`unlockDecks` in `scripts/lib/slides-check-helpers.mjs`).
+ * The local-storage entry, and its value, that mark the slides unlocked. A test sets them
+ * before a page loads.
  */
 export const UNLOCK_STORAGE_KEY = "gmt-slides-unlocked";
 export const UNLOCK_STORAGE_VALUE = "yes";

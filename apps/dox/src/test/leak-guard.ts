@@ -37,15 +37,25 @@ const captureOf = (
 ) => (typeof o === "boolean" ? o : (o?.capture ?? false));
 
 /**
- * Listeners the product installs once for the life of a page, and by design never removes:
- * `watchDataCredits` puts one capturing `toggle` listener on the document. It is guarded by a
- * module flag, so in a shared worker it stays installed and stays correct.
+ * Listeners the product installs once for the life of a page, and by design never removes, each
+ * behind a module flag so that in a shared worker they stay installed and stay correct:
+ * `watchDataCredits` puts one capturing `toggle` and one capturing `beforetoggle` listener on the
+ * document, and `mountScrollRegions` one capturing `toggle` listener on each root it wires.
+ * They are matched by type and function name, so any other capturing `toggle` or `beforetoggle`
+ * listener on the document (the Escape layers add both) is still tracked.
  */
+const PAGE_LIFETIME = new Set([
+  "toggle syncCreditsExpanded",
+  "beforetoggle pickCreditsSide",
+  "toggle readOpenedBoxes",
+]);
+
 function isPageLifetime(record: ListenerRecord): boolean {
   return (
     record.target === globalThis.document &&
-    record.type === "toggle" &&
-    record.capture
+    record.capture &&
+    typeof record.listener === "function" &&
+    PAGE_LIFETIME.has(`${record.type} ${record.listener.name}`)
   );
 }
 

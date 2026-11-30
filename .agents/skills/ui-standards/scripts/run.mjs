@@ -32,8 +32,7 @@ const git = (...a) =>
 const BASE = git("merge-base", option("--base", "origin/main"), "HEAD").trim();
 
 const DOX = "apps/dox/";
-const SKIP =
-  /^apps\/dox\/(src\/generated|public|dist|node_modules|\.astro|\.globe-smoke)\//;
+const SKIP = /^apps\/dox\/(src\/generated|public|dist|node_modules|\.astro)\//;
 const CODE = /\.(ts|tsx|mts|mjs|js|astro|css)$/;
 const TEST = /\.test\.(ts|tsx|mjs)$|\/src\/test\//;
 const SHARED = /^apps\/dox\/src\/(lib|components|widgets|styles|pages)\//;

@@ -108,11 +108,11 @@ describe("selectPages", () => {
   });
 
   it("runs a changed gate script on the sample and names the gate", () => {
-    const plan = select(["apps/dox/scripts/readout-still.mjs"], {
-      gateScripts: { "readout-still.mjs": "readout-still" },
+    const plan = select(["apps/dox/scripts/data-credits-check.mjs"], {
+      gateScripts: { "data-credits-check.mjs": "data-credits-check" },
     });
     expect(plan.pages).toEqual([]);
-    expect(plan.gatesOnSample).toEqual(["readout-still"]);
+    expect(plan.gatesOnSample).toEqual(["data-credits-check"]);
   });
 
   it("runs the axe gate on the sample when its exclusion list changes", () => {
@@ -189,12 +189,12 @@ describe("selectPages", () => {
       changed: [HELPER],
       pages: universe,
       sample: SAMPLE,
-      gatePages: { "slides-check": ["/slides/deck/", "/slides/other/"] },
+      gatePages: { "rendered-links": ["/slides/deck/", "/slides/other/"] },
     });
     expect(plan.capped?.from).toBe(34);
     expect(plan.pages).toContain("/slides/deck/");
     expect(plan.reasons["/slides/deck/"]).toContain(
-      "cap: kept for slides-check",
+      "cap: kept for rendered-links",
     );
   });
 
@@ -206,7 +206,7 @@ describe("selectPages", () => {
       changed: [HELPER],
       pages: [...pages.slice(0, 3), ...many, page("/slides/deck/")],
       sample: SAMPLE,
-      gatePages: { "slides-check": ["/slides/deck/"] },
+      gatePages: { "rendered-links": ["/slides/deck/"] },
     });
     expect(plan.pages).not.toContain("/slides/deck/");
     expect(plan.pages).toHaveLength(SAMPLE.length + CAP_REST);
@@ -354,19 +354,19 @@ describe("emptyRunOutcome", () => {
 
   it("fails and names the gate when the browsers asked for run none of the gates", () => {
     const outcome = emptyRunOutcome(
-      [entry("contrast-measure", "browser")],
+      [entry("rendered-links", "browser")],
       ["firefox"],
     );
     expect(outcome.code).toBe(2);
     expect(outcome.line).toBe(
-      "gates: nothing was run: none of firefox runs contrast-measure (it runs in chromium)",
+      "gates: nothing was run: none of firefox runs rendered-links (it runs in chromium)",
     );
   });
 
   it("fails when a browser-dropped gate sits among gates with no page", () => {
     expect(
       emptyRunOutcome(
-        [entry("a"), entry("contrast-measure", "browser")],
+        [entry("a"), entry("rendered-links", "browser")],
         ["webkit"],
       ).code,
     ).toBe(2);

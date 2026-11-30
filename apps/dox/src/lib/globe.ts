@@ -10,8 +10,7 @@
  *
  * Rendering is WebGPU, with the canvas-2D renderer as the fallback where WebGPU
  * is missing or fails; `globe/engine.ts` chooses and can swap between them.
- * `?globe=webgpu` or `?globe=canvas2d` forces one, which is how
- * `scripts/globe-smoke.mjs` compares the two.
+ * `?globe=webgpu` or `?globe=canvas2d` forces one, so a person can compare the two.
  *
  * Entry point: `initGlobe(host, clockPanel)`, unchanged, so `globe-mount.ts`,
  * the `showGlobe` chat tool and the widget registry need no adjustment.

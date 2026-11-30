@@ -54,10 +54,7 @@ nothing when forgotten:
 
 - the mount in `MOUNTS` in `lib/widget-load-error.test.tsx`;
 - its heavy modules in the `heavy` list in `components/ask/widget-graph.test.ts`;
-- the tool page in `PAGES` in `scripts/html-diff.mjs`, `scripts/visual-snapshot.mjs` and
-  `scripts/grow-measure.mjs`;
-- its forced-colours rules in `styles/gmt-a11y.css`;
-- for a tool with a draggable handle, its entry in `TOOLS` in `scripts/readout-still.mjs`.
+- its forced-colours rules in `styles/gmt-a11y.css`.
 
 One more fails only after a build: the component's name in the dropped-components list in
 `lib/mdx-jsx.ts`, which `scripts/llms.test.ts` checks. Every preset shows the function's real
@@ -85,8 +82,7 @@ output, asserted in the mount test.
 - **Justify with specs only**, the same rule as the specs: TC39 Temporal, ISO 8601, RFC 9557 and
   the realm's own primary source. No peer library is named.
 - **MDX only unless the story ships a widget.** With no widget, there are no markup or CSS
-  changes, so no `html-diff` or `visual:diff` run is owed. With one, both are owed. React stays
-  inside `/dox`.
+  changes. React stays inside `/dox`.
 
 ## Checks
 

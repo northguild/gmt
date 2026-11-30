@@ -1,6 +1,6 @@
 # Tier 4: globe engine and landing hero
 
-Part of [built/index.md](index.md). Zone clocks, filters, scrubber, boundary data and credits: [tier-4-zones.md](tier-4-zones.md). Verify any globe change with `pnpm globe:smoke` (needs a GPU; CI has none and a software adapter, `GLOBE_SMOKE_SOFTWARE=1`, cannot gate).
+Part of [built/index.md](index.md). Zone clocks, filters, scrubber, boundary data and credits: [tier-4-zones.md](tier-4-zones.md). Check any globe change by hand on a machine with a GPU; CI has none.
 
 ## Engine (`src/lib/globe/`)
 
@@ -32,7 +32,7 @@ Part of [built/index.md](index.md). Zone clocks, filters, scrubber, boundary dat
 - Look at (landing only), the aim, the hold, names and events: [tier-4-sky-views.md](tier-4-sky-views.md).
 - `data-credits-check` pins the browser zone so Locate shows, and checks that one Tab leaves the toolbar from Zoom in and that ArrowUp from Zoom in wraps to the info button, its last.
 - Hero copy: `HeroCopy` takes an optional `eyebrow` (`HeroGlobe` passes `@northguild/gmt`; Starlight's hero schema has none, so keep it out of front matter). The `Prompt` button's accessible name is `Copy prompt` until `Copied!` or `Copy failed` shows.
-- The hero is a dark island (`.gmt-herostage` carries `.gmt-theme-dark`). Keeping it true takes four things: every light token has a dark counterpart; each `gmt-a11y.css` block that restates a token for `:root` names the island too; a light-only rule that can reach inside excludes it with `:not(:where(.gmt-theme-dark *))`; a dark-only rule the hero needs names the island beside `[data-theme="dark"]`. No unit test reads these; `pnpm globe:smoke` compares computed colours across themes.
+- The hero is a dark island (`.gmt-herostage` carries `.gmt-theme-dark`). Keeping it true takes four things: every light token has a dark counterpart; each `gmt-a11y.css` block that restates a token for `:root` names the island too; a light-only rule that can reach inside excludes it with `:not(:where(.gmt-theme-dark *))`; a dark-only rule the hero needs names the island beside `[data-theme="dark"]`. No unit test reads these, so check computed colours across themes by hand.
 
 - Stacked (`globe-phone.module.css`), the drawer is a bottom sheet; `followViewport` (`lib/globe-sheet.ts`) keeps it above the iOS keyboard, opening it never scrolls the page, the zoom stack is a row along the stage's bottom edge for any pointer, and coarse-pointer targets are 44px. The zone card keeps between the stage's top and the open sheet (`cardBand`).
 
@@ -40,7 +40,7 @@ Part of [built/index.md](index.md). Zone clocks, filters, scrubber, boundary dat
 
 - Stars, the Milky Way, the Sun and Moon maps, planets, small bodies, close passes and the load order: [tier-4-sky.md](tier-4-sky.md) and [tier-4-sky-bodies.md](tier-4-sky-bodies.md).
 - Entrance: `lib/arrival.ts` is the inline head script (`arrivalInlineSource`): it writes `data-entrance="wait"` before first paint (`static` after `ARRIVAL_FAILSAFE_MS`, 2.5 s) and `data-arrival` on `pagereveal`. `startHeroEntrance` / `runHeroEntrance` set `t0` when the sky has drawn and `dawnReady` settled (or 800 ms after navigation start), write `run`, call `startDawn`, and write `done` after `ENTRANCE_MS` (3 s). With `entrance: "dawn"` the engine draws no frame until `startDawn`. The zoom stack stays hidden until `data-ready`, except while it holds focus or an open credits panel (`.zoom:is(:focus-within, :has(:popover-open))`).
-- Entrance CSS is `gmt-entrance-freeze.css` (`gmt.controls`). The hero copy is never held: it paints at first paint and its freeze sweeps over text already there, so the largest paint is not delayed. Gates: `hero-space` entrance; `globe-smoke` waits for `data-dawn="done"`.
+- Entrance CSS is `gmt-entrance-freeze.css` (`gmt.controls`). The hero copy is never held: it paints at first paint and its freeze sweeps over text already there, so the largest paint is not delayed. The entrance ends when `data-dawn="done"`.
 - The meteor (`lib/space-fx.ts`): one about every minute, never over the copy, an open drawer or the Earth, and none while the tab is hidden, the hero is off screen or reduced motion is set.
 - Media: `forced-colors: active` hides the whole layer. `prefers-contrast: more` and `prefers-reduced-transparency: reduce` hide the Milky Way and the Sun's glare. Reduced motion removes the meteor and ambient spin; stars still follow the reader's drag.
 - `hero-space` checks credits, `sky-sun-face` (the Sun's centre is 8/255 brighter than 0.85 radii out), no draw before ready, one draw at the start view, the page's clock to 5 s, no redraw in 4 s at rest, drag and star motion, reduced motion, Sun and Moon placement with Playwright's clock pinned in Nairobi (from Helsinki or Berlin the start camera never sees them), and `sky-one-camera`.

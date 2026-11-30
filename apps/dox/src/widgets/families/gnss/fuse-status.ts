@@ -7,8 +7,6 @@
  * height. `verdictBadge` says what the receiver reports in words, with an icon and a pattern
  * that differ for right, early and late, so colour is never the only signal.
  *
- * The badge's text is the `verdict` part the readout-still gate reads as a text box.
- *
  * Neither is amber: the signal-lost state is not theirs to draw.
  */
 import { gateAttr } from "../../builders/gate";

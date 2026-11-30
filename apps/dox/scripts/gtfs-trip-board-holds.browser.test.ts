@@ -13,7 +13,7 @@ import { serveStatic } from "./lib/static-server.mjs";
 
 /**
  * The GTFS Trip Board keeps its plates still. The tool has typed input and no drag handle, so this
- * steps every preset and the typed edits the readout-still gate makes, and compares each state with
+ * steps every preset and the typed edits a reader makes, and compares each state with
  * the first. Both plates keep their x, width and height, and so does the value inside them (a
  * plate's value is a hold with ghosts). The table and the calls grow with the trip by design, so
  * the table is only held when an edit keeps the row count. At 1280 and 1440 px the left plate meets

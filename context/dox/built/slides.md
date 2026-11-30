@@ -115,7 +115,7 @@ count, no second-window warning and no screen-size readiness row.
 
 ## Gates
 
-The `slides-check` families, each of which opens its own context and closes it in `finally`:
+The deck checks that hold the presenter and text-floor rules, each of which opens its own context and closes it in `finally`:
 
 - `presenter`: the preview's text sits where it sits on the deck's stage (within 0.005), lies
   inside its frame, Next's label matches what Next shows, the view fits both laptop sizes with no

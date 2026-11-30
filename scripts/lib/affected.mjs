@@ -95,11 +95,10 @@ export const CHECKS = [
     needs: ["build:dox"],
   },
   {
-    // No table on a built page scrolls sideways at 1440 px (apps/dox/scripts/table-fit.mjs). The
-    // browser tests run first: they test the cell check table-fit uses, and need its Chromium.
-    // In CI the `dox-browser` job runs both, on the site the `dox-site` job built.
+    // The tests that launch a browser (`*.browser.test.ts`) and need its Chromium and WebKit.
+    // In CI the `dox-browser` job runs them, on the site the `dox-site` job built.
     id: "dox-tables",
-    run: "pnpm --filter @gmt/dox exec vitest run --config vitest.browser.config.ts && pnpm --filter @gmt/dox exec node scripts/table-fit.mjs",
+    run: "pnpm --filter @gmt/dox exec vitest run --config vitest.browser.config.ts",
     needs: ["build:dox"],
   },
   {
