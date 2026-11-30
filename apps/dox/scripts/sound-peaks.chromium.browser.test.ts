@@ -1,7 +1,6 @@
 import { resolve } from "node:path";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { build } from "esbuild";
-import { testsRunIn } from "./lib/browser-launch.mjs";
 
 /**
  * Hearing safety for the press, zoom and arrival cues (DOX-G11). Each voice renders offline in
@@ -50,11 +49,7 @@ const CASE_TIMEOUT_MS = 30_000;
 let browser: Browser;
 let page: Page;
 
-/** Chromium renders these; a leg that runs only another engine skips them. */
-const inChromium = testsRunIn("chromium");
-
 beforeAll(async () => {
-  if (!inChromium) return;
   const { outputFiles } = await build({
     stdin: {
       contents: `
@@ -95,25 +90,22 @@ afterAll(async () => {
   await browser?.close();
 });
 
-describe.skipIf(!inChromium)(
-  "the ported cues play no louder than their audition sounds",
-  () => {
-    it.each(CASES)(
-      "$cue at $rank, $sound, peaks at $peak or under",
-      async ({ cue, rank, peak }) => {
-        const loudest = await page.evaluate(
-          ([name, at, seeds]) =>
-            (
-              window as unknown as {
-                peakOf: (n: string, r: number, s: number) => Promise<number>;
-              }
-            ).peakOf(name, at, seeds),
-          [cue, rank, SEEDS] as const,
-        );
-        expect(loudest).toBeGreaterThan(0);
-        expect(loudest).toBeLessThanOrEqual(peak);
-      },
-      CASE_TIMEOUT_MS,
-    );
-  },
-);
+describe("the ported cues play no louder than their audition sounds", () => {
+  it.each(CASES)(
+    "$cue at $rank, $sound, peaks at $peak or under",
+    async ({ cue, rank, peak }) => {
+      const loudest = await page.evaluate(
+        ([name, at, seeds]) =>
+          (
+            window as unknown as {
+              peakOf: (n: string, r: number, s: number) => Promise<number>;
+            }
+          ).peakOf(name, at, seeds),
+        [cue, rank, SEEDS] as const,
+      );
+      expect(loudest).toBeGreaterThan(0);
+      expect(loudest).toBeLessThanOrEqual(peak);
+    },
+    CASE_TIMEOUT_MS,
+  );
+});

@@ -5,7 +5,7 @@ import { type Browser, type Page } from "@playwright/test";
 import { handleCanadaClockChange } from "../worker/canada-clock-change";
 import { handleMoroccoClockChange } from "../worker/morocco-clock-change";
 import { handleSunshineProtectionAct } from "../worker/sunshine-protection-act";
-import { launchBrowser, testsRunIn } from "./lib/browser-launch.mjs";
+import { launchBrowser } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 
@@ -18,7 +18,6 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const inChromium = testsRunIn("chromium");
 
 type Mark =
   | "solid"
@@ -55,7 +54,7 @@ let server: Server | undefined;
 let browser: Browser | undefined;
 
 beforeAll(async () => {
-  if (dist === null || !inChromium) return;
+  if (dist === null) return;
   server = (await serveStatic(resolve(dist), 0)) as Server;
   browser = (await launchBrowser("chromium")) as Browser;
 });
@@ -286,63 +285,59 @@ function expectSwatch(swatch: Swatch) {
   }
 }
 
-describe.skipIf(!inChromium).each(SCHEMES)(
-  "Clock-change maps in forced colours, %s",
-  (scheme) => {
-    it.each(PAGES)(
-      "%s: each shape wears its swatch's mark, in system colours only",
-      async (_name, path, view) => {
-        if (browser === undefined || server === undefined) return;
-        const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-        const page = await browser.newPage({
-          viewport: { width: 1440, height: 900 },
-          forcedColors: "active",
-          colorScheme: scheme,
-        });
-        try {
-          await answerChecks(page);
-          await page.goto(`${base}${path}`);
+describe.each(SCHEMES)("Clock-change maps in forced colours, %s", (scheme) => {
+  it.each(PAGES)(
+    "%s: each shape wears its swatch's mark, in system colours only",
+    async (_name, path, view) => {
+      if (browser === undefined || server === undefined) return;
+      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
+      const page = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+        forcedColors: "active",
+        colorScheme: scheme,
+      });
+      try {
+        await answerChecks(page);
+        await page.goto(`${base}${path}`);
+        await drawn(page);
+        if (view !== null) {
+          await page.getByRole("radio", { name: view }).check();
           await drawn(page);
-          if (view !== null) {
-            await page.getByRole("radio", { name: view }).check();
-            await drawn(page);
-            await page.waitForFunction(
-              (selector) =>
-                [...document.querySelectorAll(selector)].some(
-                  (el) =>
-                    el.closest("[hidden]") === null &&
-                    (el as SVGElement).dataset["kind"] ===
-                      "daylight-if-allowed",
-                ),
-              SHAPE,
-            );
-          }
-          const { shapes, others, swatches } = await read(page);
-          expect(shapes.length).toBeGreaterThan(0);
-          expect(swatches.length).toBeGreaterThan(0);
-          for (const shape of shapes) expectShape(shape);
-          for (const mark of others) {
-            expect(
-              isSystem(mark.fill, mark.system),
-              `${mark.name} fill ${mark.fill}`,
-            ).toBe(true);
-            expect(
-              isSystem(mark.stroke, mark.system),
-              `${mark.name} stroke ${mark.stroke}`,
-            ).toBe(true);
-          }
-          // Every class drawn on the map has a swatch, and each swatch matches its class.
-          const kinds = new Set(shapes.map((shape) => shape.kind));
-          for (const swatch of swatches) {
-            kinds.delete(swatch.kind);
-            expectSwatch(swatch);
-          }
-          expect([...kinds], "classes on the map with no swatch").toEqual([]);
-        } finally {
-          await page.close();
+          await page.waitForFunction(
+            (selector) =>
+              [...document.querySelectorAll(selector)].some(
+                (el) =>
+                  el.closest("[hidden]") === null &&
+                  (el as SVGElement).dataset["kind"] === "daylight-if-allowed",
+              ),
+            SHAPE,
+          );
         }
-      },
-      60_000,
-    );
-  },
-);
+        const { shapes, others, swatches } = await read(page);
+        expect(shapes.length).toBeGreaterThan(0);
+        expect(swatches.length).toBeGreaterThan(0);
+        for (const shape of shapes) expectShape(shape);
+        for (const mark of others) {
+          expect(
+            isSystem(mark.fill, mark.system),
+            `${mark.name} fill ${mark.fill}`,
+          ).toBe(true);
+          expect(
+            isSystem(mark.stroke, mark.system),
+            `${mark.name} stroke ${mark.stroke}`,
+          ).toBe(true);
+        }
+        // Every class drawn on the map has a swatch, and each swatch matches its class.
+        const kinds = new Set(shapes.map((shape) => shape.kind));
+        for (const swatch of swatches) {
+          kinds.delete(swatch.kind);
+          expectSwatch(swatch);
+        }
+        expect([...kinds], "classes on the map with no swatch").toEqual([]);
+      } finally {
+        await page.close();
+      }
+    },
+    60_000,
+  );
+});

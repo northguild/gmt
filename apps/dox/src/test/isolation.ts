@@ -36,6 +36,12 @@ export const TEST_GLOBS = [
  */
 export const BROWSER_TEST_GLOB = "**/*.browser.test.ts";
 
+/**
+ * A browser test only Chromium can run (offline audio, forced-colours emulation). A run whose
+ * `DOX_BROWSERS` leaves Chromium out leaves these files out, since it installed no Chromium.
+ */
+export const CHROMIUM_ONLY_GLOB = "**/*.chromium.browser.test.ts";
+
 /** The directories `TEST_GLOBS` search. */
 const TEST_DIRS = ["evals", "lint", "scripts", "src", "worker"];
 

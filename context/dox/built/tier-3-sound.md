@@ -65,7 +65,7 @@ Every non-manual `[popover]` (Settings, Data credits, the hive's info panel) com
 
 ## Tests
 
-- `sound-peaks.browser.test.ts` renders the new voices in Chromium's `OfflineAudioContext` (20 seeded runs) and fails a voice louder than the audition sound the owner chose.
+- `sound-peaks.chromium.browser.test.ts` renders the new voices in Chromium's `OfflineAudioContext` (20 seeded runs) and fails a voice louder than the audition sound the owner chose.
 
 ## Traps
 
