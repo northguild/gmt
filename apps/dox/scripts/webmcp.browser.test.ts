@@ -2,14 +2,8 @@ import { readdirSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
-import {
-  chromium,
-  webkit,
-  type Browser,
-  type BrowserContext,
-  type BrowserType,
-  type Page,
-} from "@playwright/test";
+import { type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 import type { PageToolDef } from "../src/lib/webmcp/page-tool";
@@ -28,10 +22,7 @@ import type { PageToolDef } from "../src/lib/webmcp/page-tool";
  */
 
 const dist = distDirOrSkip();
-const ENGINES: [string, BrowserType][] = [
-  ["chromium", chromium],
-  ["webkit", webkit],
-];
+const ENGINES = testEngines();
 
 /** The folders of `dist/gmt/tools`, minus none: the index page is a folder too and is skipped. */
 const SLUGS =

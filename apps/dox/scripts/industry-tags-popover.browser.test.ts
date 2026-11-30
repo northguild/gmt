@@ -1,13 +1,8 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
-import {
-  chromium,
-  webkit,
-  type Browser,
-  type BrowserType,
-  type Page,
-} from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
+import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 
@@ -21,10 +16,7 @@ const dist = distDirOrSkip();
 const GUTTER = 16;
 const NARROW = 375;
 const WIDE = [1280, 1440, 1910];
-const ENGINES: [string, BrowserType][] = [
-  ["chromium", chromium],
-  ["webkit", webkit],
-];
+const ENGINES = testEngines();
 
 let server: Server | undefined;
 

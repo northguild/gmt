@@ -26,6 +26,32 @@ const ENGINES = { chromium, firefox, webkit };
  */
 export const tabKey = (name) => (name === "webkit" ? "Alt+Tab" : "Tab");
 
+/**
+ * The engines a `*.browser.test.ts` file runs in, from `DOX_BROWSERS` (comma-separated), or
+ * Chromium alone when it is unset or empty. Every PR runs Chromium (`ci.yml`); WebKit runs once a
+ * week (`dox-gates-weekly.yml`).
+ *
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {["chromium" | "firefox" | "webkit", import("@playwright/test").BrowserType][]}
+ */
+export function testEngines(env = process.env) {
+  const names = (env.DOX_BROWSERS?.trim() || "chromium")
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
+  return names.map((name) => {
+    if (!Object.hasOwn(ENGINES, name)) {
+      throw new Error(
+        `DOX_BROWSERS names "${name}": chromium, firefox and webkit run here.`,
+      );
+    }
+    return [
+      /** @type {"chromium" | "firefox" | "webkit"} */ (name),
+      ENGINES[/** @type {keyof typeof ENGINES} */ (name)],
+    ];
+  });
+}
+
 /** Playwright's `exposeNetwork` keyword for localhost, `*.localhost`, 127.0.0.1 and [::1]. */
 const LOOPBACK = "<loopback>";
 

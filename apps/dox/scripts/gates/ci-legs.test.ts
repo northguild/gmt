@@ -48,15 +48,15 @@ describe("the Dox gates job in ci.yml", () => {
 });
 
 describe("the weekly sweep legs", () => {
-  it("run 4 Chromium legs, one Firefox leg and one WebKit leg", () => {
+  it("run one leg per browser", () => {
     const matrix = (weekly.jobs.sweep?.strategy?.matrix?.include ??
       []) as unknown as { browser: string }[];
     const count = (browser: string) =>
       matrix.filter((m) => m.browser === browser).length;
     expect([count("chromium"), count("firefox"), count("webkit")]).toEqual([
-      4, 1, 1,
+      1, 1, 1,
     ]);
-    expect(matrix).toHaveLength(6);
+    expect(matrix).toHaveLength(3);
   });
 
   it("stop their runner at least 10 minutes inside the job's timeout", () => {

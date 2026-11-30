@@ -3,16 +3,16 @@ name: Dox gates weekly
 # Pulse check: dox-gates
 #
 # The PR job (ci.yml, `dox-gates`) checks the changed pages in Chromium. This sweep checks every page
-# in three browsers and both themes, once a week, and files what fails as a `dox-gate` issue, one
-# open issue per finding (apps/dox/scripts/gates/issue-plan.mjs). A failing gate fails its leg; the
-# report job still runs and files. `force_finding` on a manual dispatch also files one [dry run]
-# issue for a synthetic finding, to prove the filing path without a real failure.
+# in three browsers and both themes, once a week, and files what fails in one rolling `dox-gate`
+# issue (apps/dox/scripts/gates/issue-plan.mjs): each failing run rewrites it, a clean run closes it.
+# A failing gate fails its leg; the report job still runs and files. `force_finding` on a manual
+# dispatch also files one [dry run] rolling issue for a synthetic finding, to prove the filing path.
 #
-# Legs: --shard i/n splits each gate's page list so the legs of one browser share the work: by name,
-# round-robin starting at the gate's registry index (so the one-page gates spread over the legs).
-# 4 Chromium legs, one Firefox and one WebKit leg leave about 10 minutes of headroom under the
-# 40-minute deadline. Adding or removing a leg means changing the matrix and the LEGS list of the
-# report job, which names every leg so one that crashed without uploading is still filed.
+# Legs: one per browser. Chromium runs every page of `a11y-axe` in both themes, about 100 minutes;
+# nobody waits on a weekly run, so it is one long leg rather than shards. --shard i/n can split a
+# browser's pages over more legs again: by name, round-robin from the gate's registry index. Adding
+# or removing a leg means changing the matrix and the LEGS list of the report job, which names every
+# leg so one that crashed without uploading is still filed.
 #
 # A leg whose summary never reaches the report is sorted by its job (apps/dox/scripts/gates/
 # issue-plan.mjs, `missingSummary`): if its "Check the summary was written" step passed, the runner
@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       force_finding:
-        description: "Dry run: file one [dry run] issue for a synthetic finding"
+        description: "Dry run: also file one rolling [dry run] issue for a synthetic finding"
         type: boolean
         required: false
         default: false
@@ -46,15 +46,12 @@ jobs:
   sweep:
     name: Sweep (${{ matrix.leg }})
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { leg: chromium-1, browser: chromium, shard: "1/4" }
-          - { leg: chromium-2, browser: chromium, shard: "2/4" }
-          - { leg: chromium-3, browser: chromium, shard: "3/4" }
-          - { leg: chromium-4, browser: chromium, shard: "4/4" }
+          - { leg: chromium-1, browser: chromium, shard: "1/1" }
           - { leg: firefox-1, browser: firefox, shard: "1/1" }
           - { leg: webkit-1, browser: webkit, shard: "1/1" }
     steps:
@@ -98,7 +95,38 @@ jobs:
       - name: Gates, every page (shard ${{ matrix.shard }})
         run: >
           pnpm --filter dox gates --all --browsers ${{ matrix.browser }}
-          --themes dark,light --retries 1 --shard ${{ matrix.shard }} --deadline 40
+          --themes dark,light --retries 1 --shard ${{ matrix.shard }} --deadline 140
+
+      # WebKit runs the browser tests here, once a week; every PR runs them in Chromium (ci.yml,
+      # `dox-browser`). This leg already has WebKit and the site the gates built. The result joins
+      # the leg's summary as a `browser-tests` row, so a failure lands in the rolling issue with the
+      # failing tests' lines.
+      - name: Browser tests, in WebKit
+        if: ${{ !cancelled() && matrix.browser == 'webkit' }}
+        env:
+          DOX_BROWSERS: webkit
+          DOX_DIST_REQUIRED: "1"
+        run: |
+          set +e
+          pnpm --filter dox exec vitest run --config vitest.browser.config.ts 2>&1 | tee "$RUNNER_TEMP/browser-tests.log"
+          code=${PIPESTATUS[0]}
+          node -e '
+            const fs = require("node:fs");
+            const [code, log] = process.argv.slice(1);
+            const file = "apps/dox/.gates/summary.json";
+            if (!fs.existsSync(file)) process.exit(0);
+            const summary = JSON.parse(fs.readFileSync(file, "utf8"));
+            const lines = fs.readFileSync(log, "utf8").replace(/\x1b\[[0-9;]*m/g, "").split("\n");
+            const failing = lines.filter((l) => / FAIL |Error/.test(l));
+            summary.rows.push({
+              id: "browser-tests",
+              status: code === "0" ? "PASS" : "FAIL",
+              detail: "*.browser.test.ts in WebKit",
+              logTail: (failing.length > 0 ? failing : lines).slice(-10),
+            });
+            fs.writeFileSync(file, JSON.stringify(summary, null, 2));
+          ' "$code" "$RUNNER_TEMP/browser-tests.log"
+          exit "$code"
 
       # Passes only when the runner left a summary the report can read. The report reads this
       # step's result from the jobs API to tell a leg that lost its upload from one that never
@@ -177,7 +205,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           FORCE_FINDING: ${{ inputs.force_finding }}
           # Every leg of the sweep job's matrix.
-          LEGS: chromium-1,chromium-2,chromium-3,chromium-4,firefox-1,webkit-1
+          LEGS: chromium-1,firefox-1,webkit-1
         run: |
           args=(--legs "$LEGS")
           if [ "$FORCE_FINDING" = "true" ]; then args+=(--dry-run-finding); fi

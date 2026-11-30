@@ -5,7 +5,8 @@
  * The key is `scope › role "name"`, plus `[n]` only on repeats. It reads what a reader or a
  * screen reader reads (the widget, the role, the accessible name), never an id, a class, an
  * `nth-*` position or a tag name outside the role table. So a sibling insert, a React `useId`
- * change or a class rename does not move it, and the weekly sweep keeps one issue per finding.
+ * change or a class rename does not move it, and the weekly sweep's rolling issue keeps one
+ * section per finding.
  *
  * The name is an author-written one (`aria-label`, a label, a fieldset's legend, a table's
  * caption, a figure's figcaption, `alt`, `title`), or the text of a role that ARIA names from

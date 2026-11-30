@@ -1,12 +1,8 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
-import {
-  chromium,
-  webkit,
-  type Browser,
-  type BrowserType,
-} from "@playwright/test";
+import { type Browser } from "@playwright/test";
+import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { serveStatic } from "./lib/static-server.mjs";
 
@@ -18,10 +14,7 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const ENGINES: [string, BrowserType][] = [
-  ["chromium", chromium],
-  ["webkit", webkit],
-];
+const ENGINES = testEngines();
 
 let server: Server | undefined;
 

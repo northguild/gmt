@@ -1,34 +1,38 @@
 /**
- * The pure decision behind the weekly gate issues. The summaries the sweep legs wrote and the
- * open `dox-gate` issues go in; a list of `open` / `comment` actions comes out. Nothing here reads
- * a file, the network, the process or the clock, so the whole rule set is tested offline
- * (`issue-plan.test.ts`). It is modelled on `scripts/lib/canary-issues.mjs`; the `gh` shell is
- * `file-issues.mjs`.
+ * The pure decision behind the weekly gate issue. The summaries the sweep legs wrote and the
+ * open `dox-gate` issues go in; a list of `open` / `edit` / `comment` / `close` actions comes out.
+ * Nothing here reads a file, the network, the process or the clock, so the whole rule set is
+ * tested offline (`issue-plan.test.ts`). It follows `scripts/lib/canary-issues.mjs`; the `gh`
+ * shell is `file-issues.mjs`.
  *
- * One open issue per finding key. The key is `<gate>:<rule>:<page>:<target>`, the target being the
- * element's identity key (`lib/element-identity.mjs`: scope, role and accessible name); browsers, widths and themes are not in it, so one issue
- * lists every place the finding was seen. Only `FAIL` rows file: `FLAKY` is listed in the step
- * summary (`flakyRows`) and never filed. A leg with no readable `summary.json` is sorted by its
- * sweep job (`missingSummary`): one whose `SUMMARY_STEP` passed wrote the file and lost it on the
- * way, and joins the one `dox-gate:not-uploaded:all:` issue; any other files
- * `dox-gate:could-not-run:<leg>`. A leg whose runner stopped at its `--deadline` (rows marked
- * `outOfTime`) files `dox-gate:out-of-time:<leg>` with every gate's minutes; the structured
- * findings it reached before the deadline still file. Any other `FAIL` row with no structured finding files
- * `<gate>:unstructured:all:` with its log tail. A run that would open more than `FLOOD_LIMIT` new
- * issues opens none and files one `dox-gate:flood` issue listing them, because that many at
- * once is one systemic cause for a person to triage.
+ * One scheduled run files one issue. Each group keeps at most one open "rolling" issue, which
+ * carries the label `dox-gate` and, as its body's first line, a hidden marker naming the group:
+ * `weekly` for real findings, `dry-run` for the one synthetic finding of a forced dry run, so a
+ * dry run never touches the real issue. A failing run rewrites that issue (title and body) with
+ * every finding of the run, one section each, and adds a comment saying the run still fails and
+ * how many findings it held now and before. With no such issue open, the run opens it. A clean
+ * run closes the weekly one; the dry-run one is closed by a person. An open issue from the
+ * earlier one-issue-per-finding shape (marker `key="..."`: per-finding and flood issues) is
+ * closed as folded in, or as clean. Dry-run legacy issues are left alone.
+ *
+ * A finding is `<gate>:<rule>:<page>:<target>`, the target being the element's identity key
+ * (`lib/element-identity.mjs`: scope, role and accessible name); browsers, widths and themes are
+ * not in it, so one section lists every place the finding was seen. Only `FAIL` rows count:
+ * `FLAKY` is listed in the step summary (`flakyRows`) and never filed. A leg with no readable
+ * `summary.json` is sorted by its sweep job (`missingSummary`): one whose `SUMMARY_STEP` passed
+ * wrote the file and lost it on the way, and joins the one `not-uploaded` section; any other
+ * gets a `could-not-run` section. A leg whose runner stopped at its `--deadline` (rows marked
+ * `outOfTime`) gets an `out-of-time` section with every gate's minutes; the structured findings
+ * it reached before the deadline still count. Any other `FAIL` row with no structured finding
+ * gets an `unstructured` section with its log tail.
  */
 
 /** The one label every gate issue carries, and the one the open-issue query filters on. */
 export const GATE_LABEL = "dox-gate";
-/** Label of the issue a dry run files, in place of `dox-gate`. */
+/** Label of the issue a dry run files, besides `dox-gate`. */
 export const DRY_RUN_LABEL = "dox-gate-dry-run";
-/** More new issues than this in one run become the single flood issue. */
-export const FLOOD_LIMIT = 10;
-/** The key of the flood issue. */
-export const FLOOD_KEY = "dox-gate:flood";
-/** The synthetic finding a dry run files. */
-export const DRY_RUN_KEY = "dry-run:synthetic:/:body";
+/** The summary row the WebKit leg adds for the `*.browser.test.ts` files; it has no structured findings. */
+export const BROWSER_TESTS_ROW = "browser-tests";
 
 /**
  * Names in `.github/workflows/dox-gates-weekly.yml` that the report reads or points at. A test
@@ -49,7 +53,7 @@ export const BODY_LIMIT = 65_536;
 export const BODY_BUDGET = 60_000;
 /** Rows a body or comment tables, so a sweep-wide failure cannot push a body past GitHub's limit. */
 export const TABLE_ROWS = 40;
-/** Example targets a flood row names. */
+/** Example targets a group row names. */
 const EXAMPLES = 3;
 const EXAMPLE_CHARS = 100;
 /** Days the workflow keeps a leg's uploaded findings. */
@@ -72,12 +76,13 @@ const LOG_LINES = 10;
  * @typedef {{ leg: string, summary: Summary | null, job?: Job | null }} LegSummary
  *   `summary` null: no readable `summary.json` reached the report. `job` is the leg's sweep job
  *   from the run's job list; absent or null when that list could not be read or lacks the leg.
- * @typedef {{ number: number, body: string, labels: { name: string }[] }} OpenIssue
+ * @typedef {{ number: number, title?: string, body: string, labels: { name: string }[] }} OpenIssue
  * @typedef {{ runUrl: string, sha: string, runId?: string, dryRun?: boolean }} Context
- * @typedef {{ kind: "open", key: string, title: string, labels: string[], body: string }
- *   | { kind: "comment", key: string, issue: number, body: string }} Action
- * @typedef {{ key: string, title: string, labels: string[], body: string, comment: string,
- *   entry?: ReturnType<typeof collect>[number], groups?: number }} Planned
+ * @typedef {{ kind: "open", group: string, title: string, labels: string[], body: string }
+ *   | { kind: "edit", group: string, issue: number, title: string, body: string }
+ *   | { kind: "comment", group: string, issue: number, body: string }
+ *   | { kind: "close", group: string, issue: number, body: string }} Action
+ * @typedef {{ title: string, section: string }} Planned
  */
 
 /** Collapses every run of whitespace to one space and trims. */
@@ -95,21 +100,13 @@ export function keyOf(f) {
   return `${f.gate}:${f.rule}:${f.page}:${f.target}`;
 }
 
-/**
- * The hidden first line of a gate issue body. A key can hold `"`, `>` and `--` (an identity key
- * does), none of which may sit in an HTML comment attribute unescaped, so each is written as an
- * entity. The same function builds the line and the line it is matched against, so the escape never
- * needs undoing.
- * @param {string} key
- */
-export function marker(key) {
-  const safe = key
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/>/g, "&gt;")
-    .replace(/--/g, "-&#45;");
-  return `<!-- dox-gate key="${safe}" -->`;
+/** The first line a rolling issue's body starts with; `group` is `weekly` or `dry-run`. */
+export function rollingMarker(group) {
+  return `<!-- dox-gate rolling="${group}" -->`;
 }
+
+/** Start of the first line of an issue from the one-issue-per-finding shape. */
+const LEGACY_PREFIX = '<!-- dox-gate key="';
 
 /** GFM table cell: `|` escaped, line breaks turned into a space. */
 function cell(value) {
@@ -324,6 +321,9 @@ export function flakyRows(legs) {
 
 /** The command that reproduces a finding on one machine. */
 function reproduce(entry) {
+  if (entry.gate === BROWSER_TESTS_ROW) {
+    return "DOX_BROWSERS=webkit pnpm --filter dox exec vitest run --config vitest.browser.config.ts";
+  }
   const browser = entry.places[0]?.browser ?? "chromium";
   const pages = entry.page === "all" ? "" : ` --pages ${entry.page}`;
   return `pnpm --filter dox gates --only ${entry.gate}${pages} --browsers ${browser}`;
@@ -343,10 +343,9 @@ function placesTable(entry) {
 
 /**
  * @param {ReturnType<typeof collect>[number]} entry
- * @param {Context} context
  * @returns {Planned}
  */
-function planned(entry, context) {
+function planned(entry) {
   const ofLegs = entry.gate === "dox-gate";
   const title =
     entry.rule === "could-not-run"
@@ -355,7 +354,9 @@ function planned(entry, context) {
         ? "Dox weekly: leg findings did not reach the report"
         : entry.rule === "out-of-time"
           ? `Dox weekly: the ${entry.page} leg ran out of time`
-          : `Dox gate: ${entry.rule} on ${entry.page} (${entry.gate})`;
+          : entry.gate === BROWSER_TESTS_ROW && entry.rule === "unstructured"
+            ? "Browser tests fail in WebKit"
+            : `Dox gate: ${entry.rule} on ${entry.page} (${entry.gate})`;
   const tail =
     entry.tail.length > 0
       ? `\n\nLog tail:\n\n\`\`\`text\n${entry.tail
@@ -366,24 +367,19 @@ function planned(entry, context) {
   const selector = `${entry.target ? `\n\nTarget: ${codeCell(entry.target)}` : ""}${
     entry.selector ? `\n\nSelector: ${codeCell(entry.selector)}` : ""
   }`;
-  const run = `Commit: ${context.sha}\nRun: ${context.runUrl}`;
   const repro = ofLegs
     ? ""
     : `\n\nReproduce:\n\n\`\`\`bash\n${reproduce(entry)}\n\`\`\``;
   return {
-    key: entry.key,
-    entry,
     title,
-    labels: [GATE_LABEL],
-    body: `${entry.message}${selector}${tail}\n\n${placesTable(entry)}\n\n${run}${repro}`,
-    comment: `Still failing at ${context.sha}: ${context.runUrl}\n\n${placesTable(entry)}`,
+    section: `### ${title}\n\n${entry.message}${selector}${tail}\n\n${placesTable(entry)}${repro}`,
   };
 }
 
-/** The synthetic finding of a dry run, in its own key namespace and under its own label. */
-function dryRunFinding(context) {
-  const entry = {
-    key: DRY_RUN_KEY,
+/** The synthetic finding of a dry run. */
+function dryRunEntry() {
+  return {
+    key: "dry-run:synthetic:/:body",
     gate: "dry-run",
     rule: "synthetic",
     page: "/",
@@ -396,30 +392,13 @@ function dryRunFinding(context) {
       { leg: "dry-run", browser: "chromium", width: "1440", theme: "dark" },
     ],
   };
-  const real = planned(entry, context);
-  return {
-    ...real,
-    title: `[dry run] ${real.title}`,
-    labels: [DRY_RUN_LABEL, GATE_LABEL],
-  };
 }
 
 /**
- * Whether `issue` is an open gate issue for `key`: it carries the `dox-gate` label and its body's
- * first line, trimmed, is the marker. A marker on line 2 does not match.
- * @param {OpenIssue} issue
- * @param {string} key
+ * The findings grouped by gate, rule and page, largest group first.
+ * @param {ReturnType<typeof collect>} entries
  */
-export function matches(issue, key) {
-  if (!issue.labels?.some((l) => l.name === GATE_LABEL)) return false;
-  return (issue.body ?? "").split("\n", 1)[0].trim() === marker(key);
-}
-
-/**
- * The failures a flood holds back, one group per gate, rule and page, largest first.
- * @param {NonNullable<Planned["entry"]>[]} entries
- */
-function floodGroups(entries) {
+function groupsOf(entries) {
   /** @type {Map<string, { key: string, count: number, browsers: Set<string>, widths: Set<string>, targets: string[] }>} */
   const byGroup = new Map();
   for (const e of entries) {
@@ -448,8 +427,8 @@ function floodGroups(entries) {
 const sorted = (set) =>
   [...set].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
-/** The flood's table: `TABLE_ROWS` groups, then a count of the rest. */
-function floodTable(groups) {
+/** The groups table: `TABLE_ROWS` groups, then a count of the rest. */
+function groupsTable(groups) {
   const rows = groups
     .slice(0, TABLE_ROWS)
     .map(
@@ -478,6 +457,75 @@ function artifactLine(legs, context) {
   return `Full findings: the run's artifacts ${names} (kept ${ARTIFACT_DAYS} days).`;
 }
 
+/** Where the rolling issues of each group differ. */
+const GROUPS = {
+  weekly: { labels: [GATE_LABEL], titlePrefix: "" },
+  "dry-run": { labels: [DRY_RUN_LABEL, GATE_LABEL], titlePrefix: "[dry run] " },
+};
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** The failure count a rolling issue's title holds, or null when the title has none. */
+function countOf(title) {
+  const m = /Dox gates: (\d+) failures?\b/.exec(title ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+const hasLabel = (issue, name) => issue.labels?.some((l) => l.name === name);
+const firstLine = (issue) => (issue.body ?? "").split("\n", 1)[0].trim();
+
+/**
+ * The open rolling issues of `group`, lowest number first: they carry the `dox-gate` label and the
+ * group's marker alone on the body's first line. A marker on line 2 does not count.
+ * @param {OpenIssue[]} openIssues
+ * @param {string} group
+ */
+function rollingIssues(openIssues, group) {
+  return openIssues
+    .filter(
+      (i) => hasLabel(i, GATE_LABEL) && firstLine(i) === rollingMarker(group),
+    )
+    .sort((a, b) => a.number - b.number);
+}
+
+/** Open issues of the one-issue-per-finding shape; dry-run ones are left to a person. */
+function legacyIssues(openIssues) {
+  return openIssues
+    .filter(
+      (i) =>
+        hasLabel(i, GATE_LABEL) &&
+        !hasLabel(i, DRY_RUN_LABEL) &&
+        firstLine(i).startsWith(LEGACY_PREFIX),
+    )
+    .sort((a, b) => a.number - b.number);
+}
+
+/**
+ * The rolling issue's title and body for one run's findings. The table comes before the sections,
+ * so `fitBody` cuts sections first.
+ * @param {string} group
+ * @param {ReturnType<typeof collect>} entries
+ * @param {LegSummary[]} legs
+ * @param {Context} context
+ */
+function rollingText(group, entries, legs, context) {
+  const groups = groupsOf(entries);
+  const title = `${GROUPS[group].titlePrefix}Dox gates: ${plural(entries.length, "failure")} in ${plural(groups.length, "group")}`;
+  const text = [
+    "One issue holds every finding of the latest failing run. A failing run rewrites it and a clean run closes it.",
+    "",
+    `Commit: ${context.sha}`,
+    `Run: ${context.runUrl}`,
+    artifactLine(legs, context),
+    "",
+    "Findings by gate, rule and page:",
+    "",
+    groupsTable(groups),
+    ...entries.flatMap((e) => ["", planned(e).section]),
+  ].join("\n");
+  return { title, body: `${rollingMarker(group)}\n${fitBody(text)}` };
+}
+
 /**
  * @param {LegSummary[]} legs
  * @param {OpenIssue[]} openIssues
@@ -485,62 +533,62 @@ function artifactLine(legs, context) {
  * @returns {Action[]}
  */
 export function planIssueActions(legs, openIssues, context) {
-  /** @type {Planned[]} */
-  let findings = collect(legs).map((e) => planned(e, context));
-  const lowest = (key) =>
-    openIssues
-      .filter((issue) => matches(issue, key))
-      .sort((a, b) => a.number - b.number)[0];
-
   /** @type {Action[]} */
   const actions = [];
-  const fresh = findings.filter((f) => !lowest(f.key));
-  const flood = fresh.length > FLOOD_LIMIT;
-  if (flood) {
-    const groups = floodGroups(fresh.map((f) => f.entry));
-    const list = floodTable(groups);
-    const lines = [
-      `This run found ${fresh.length} new gate failures in ${groups.length} groups, more than ${FLOOD_LIMIT} failures. Many at once is usually one systemic cause (a shared stylesheet, a broken build, a runner problem), so none was filed on its own. Triage the cause first. Each run comments here until ten or fewer remain; then each is filed on its own.`,
-      "",
-      "Held back, by gate, rule and page:",
-      "",
-      list,
-      "",
-      `Commit: ${context.sha}`,
-      `Run: ${context.runUrl}`,
-      artifactLine(legs, context),
-    ];
-    findings = findings.filter((f) => !fresh.includes(f));
-    findings.push({
-      key: FLOOD_KEY,
-      title: `Dox gate: ${fresh.length} new failures in one run`,
-      labels: [GATE_LABEL],
-      groups: groups.length,
-      body: lines.join("\n"),
-      comment: `Still flooding at ${context.sha}: ${context.runUrl}\n\n${fresh.length} new failures in ${groups.length} groups:\n\n${list}\n\n${artifactLine(legs, context)}`,
-    });
-  }
-  if (context.dryRun) findings.push(dryRunFinding(context));
-
-  for (const finding of findings) {
-    const found = lowest(finding.key);
+  const clean = `Clean at ${context.sha}: ${context.runUrl}`;
+  /**
+   * Opens the group's rolling issue, or edits the lowest-numbered open one and comments.
+   * Returns that issue's number, or null when it opened one.
+   */
+  const fail = (group, entries) => {
+    const { title, body } = rollingText(group, entries, legs, context);
+    const [found] = rollingIssues(openIssues, group);
+    if (!found) {
+      actions.push({
+        kind: "open",
+        group,
+        title,
+        labels: GROUPS[group].labels,
+        body,
+      });
+      return null;
+    }
+    const before = countOf(found.title);
     actions.push(
-      found
-        ? {
-            kind: "comment",
-            key: finding.key,
-            issue: found.number,
-            body: fitBody(finding.comment),
-          }
-        : {
-            kind: "open",
-            key: finding.key,
-            title: finding.title,
-            labels: finding.labels,
-            body: `${marker(finding.key)}\n${fitBody(finding.body)}`,
-            ...(finding.groups === undefined ? {} : { groups: finding.groups }),
-          },
+      { kind: "edit", group, issue: found.number, title, body },
+      {
+        kind: "comment",
+        group,
+        issue: found.number,
+        body: `Still failing at ${context.sha}: ${context.runUrl} (${plural(entries.length, "failure")} now${before === null ? "" : `, ${before} before`})`,
+      },
     );
+    return found.number;
+  };
+
+  const entries = collect(legs);
+  let folded = null;
+  if (entries.length > 0) {
+    const n = fail("weekly", entries);
+    folded = n === null ? "the rolling weekly issue" : `#${n}`;
+  } else {
+    for (const found of rollingIssues(openIssues, "weekly")) {
+      actions.push({
+        kind: "close",
+        group: "weekly",
+        issue: found.number,
+        body: clean,
+      });
+    }
+  }
+  if (context.dryRun) fail("dry-run", [dryRunEntry()]);
+  for (const old of legacyIssues(openIssues)) {
+    actions.push({
+      kind: "close",
+      group: "legacy",
+      issue: old.number,
+      body: folded === null ? clean : `Folded into ${folded}`,
+    });
   }
   return actions;
 }

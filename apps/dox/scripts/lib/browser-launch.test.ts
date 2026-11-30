@@ -1,4 +1,9 @@
-import { firefoxEndpoint, launchBrowser, tabKey } from "./browser-launch.mjs";
+import {
+  firefoxEndpoint,
+  launchBrowser,
+  tabKey,
+  testEngines,
+} from "./browser-launch.mjs";
 
 const LOOPBACK = "<loopback>";
 
@@ -132,5 +137,28 @@ describe("tabKey", () => {
     expect(tabKey("webkit")).toBe("Alt+Tab");
     expect(tabKey("chromium")).toBe("Tab");
     expect(tabKey("firefox")).toBe("Tab");
+  });
+});
+
+describe("testEngines", () => {
+  it("runs Chromium alone when DOX_BROWSERS is unset or empty", () => {
+    expect(testEngines({}).map(([name]) => name)).toEqual(["chromium"]);
+    expect(testEngines({ DOX_BROWSERS: " " }).map(([name]) => name)).toEqual([
+      "chromium",
+    ]);
+  });
+
+  it("runs the engines DOX_BROWSERS names, in its order", () => {
+    const engines = testEngines({ DOX_BROWSERS: " webkit , chromium " });
+    expect(engines.map(([name]) => name)).toEqual(["webkit", "chromium"]);
+    expect(engines.every(([, type]) => typeof type.launch === "function")).toBe(
+      true,
+    );
+  });
+
+  it("throws on an unknown engine, naming the three", () => {
+    expect(() => testEngines({ DOX_BROWSERS: "safari" })).toThrow(
+      'DOX_BROWSERS names "safari": chromium, firefox and webkit run here.',
+    );
   });
 });
