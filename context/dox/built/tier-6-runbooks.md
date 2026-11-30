@@ -25,7 +25,7 @@ Part of [built/index.md](index.md). The weekly sweep, deploy checks and Not doin
   - Dwell-ledger handles are 24px wide and lean 8px outward.
   - The light hero has its own `background-color`, because axe cannot read a `border-image` band.
   - The `/dox/` licence note lives inside the chat shell (`.gmt-hive-licence`); the Starlight footer omits it there.
-- `a11y-axe` `color-contrast` (4.5:1) covers all text; the 7:1 house floor is a token rule (`--gmt-ice-dim` and the text tokens), kept by the token tests.
+- `a11y-axe` `color-contrast` (4.5:1) covers all text; the 7:1 house floor is a token rule. The token tests hold `--gmt-ice`, `--gmt-cyan-ink` and the syntax roles at 7:1 (`text-contrast.test.ts`, `code-themes.test.ts`) and the globe inks (`globe-contrast.test.ts`). No test holds `--gmt-ice-dim` at 7:1 on every surface.
 
 ## Run the gates
 

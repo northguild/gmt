@@ -17,6 +17,11 @@ const allBut = (...skip: string[]) =>
 describe("affected: which checks a change runs", () => {
   it.each([
     {
+      name: "the root policy documents run nothing",
+      changes: ["ACCESSIBILITY.md", "SECURITY.md"],
+      checks: [],
+    },
+    {
       name: "notes in context/ run nothing",
       changes: ["context/dox/built/index.md", "context/skills.md"],
       checks: [],

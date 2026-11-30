@@ -1,0 +1,48 @@
+name: Accessibility barrier
+description: Something on the documentation site stops you from doing what you came to do, or makes it harder.
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You do not need to tell us about a disability, or send a screenshot or a recording.
+        This issue is public, so leave out anything you want to keep private.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page, or its name.
+      placeholder: "https://northguild.dev/gmt/tools/dst-inspector/"
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: Task
+      description: What you were trying to do.
+      placeholder: "Choose a time zone from the list"
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What got in the way.
+      placeholder: "I could not reach the list with the keyboard."
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Optional. The browser, with its version if you know it.
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: Optional. Such as Windows, macOS, iOS, Android or Linux.
+  - type: input
+    id: assistive
+    attributes:
+      label: Assistive technology
+      description: Optional. Any software, device or browser setting you use, such as a screen reader, screen magnifier, voice control or larger text.

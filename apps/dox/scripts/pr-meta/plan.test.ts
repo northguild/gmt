@@ -110,6 +110,7 @@ describe("planMeta labels", () => {
     [".github/PULL_REQUEST_TEMPLATE.md", "gmt monorepo"],
     [".changeset/config.json", "gmt monorepo"],
     ["docs/dst-disambiguation.md", "documentation"],
+    ["ACCESSIBILITY.md", "documentation"],
     ["LICENSE", "documentation"],
     ["apps/LICENSE", "documentation"],
   ])("labels %s alone %s", (path, label) => {
