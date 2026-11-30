@@ -10,6 +10,10 @@
  * The time-zone shapes are timezone-boundary-builder's, derived from OpenStreetMap, offered under the
  * ODbL 1.0 (§4.2–4.3: notice; §4.4: share-alike). The wording follows its README § Licenses at the pinned release.
  */
+import {
+  ACCESSIBILITY_LINK_TEXT,
+  ACCESSIBILITY_URL,
+} from "./accessibility-statement";
 import { LICENCE_LEAD, LICENCE_LINK_TEXT, LICENCE_URL } from "./licence";
 import {
   dataCredits,
@@ -263,6 +267,18 @@ export const LICENCE_CREDIT: DataCredit = {
     `${LICENCE_LEAD} `,
     { text: LICENCE_LINK_TEXT, href: LICENCE_URL },
     ".",
+  ],
+};
+
+/** The accessibility statement, as the row before the licence row on the landing's popover. */
+export const ACCESSIBILITY_CREDIT: DataCredit = {
+  label: ACCESSIBILITY_LINK_TEXT,
+  parts: [
+    {
+      text: `${ACCESSIBILITY_LINK_TEXT} statement`,
+      href: ACCESSIBILITY_URL,
+    },
+    ", and how to report a barrier.",
   ],
 };
 

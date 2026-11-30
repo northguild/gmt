@@ -3,6 +3,7 @@
 We want everyone to be able to use the GMT documentation site, including people who use a
 keyboard, a screen reader, magnification or their own colours. If something gets in your way,
 [report a barrier](https://github.com/northguild/gmt/issues/new?template=accessibility.yml).
+The form needs a GitHub account. Without one, email <accessibility@northguild.dev>.
 
 ## Scope
 
@@ -89,16 +90,22 @@ agents alike:
 It adds the `accessibility` label. Tell us the page, what you were trying to do and what happened.
 The browser, the operating system and any assistive technology help us, if you want to share them.
 
+The form needs a GitHub account. Without one, email
+[accessibility@northguild.dev](mailto:accessibility@northguild.dev). We may open an issue about
+the barrier, and it will not name you or show your address.
+
 You never need to tell us about a disability, or send a screenshot or a recording. Issues are
 public, so leave out anything you want to keep private.
 
 ## What happens next
 
-1. We reply in the issue to say we have read it.
+1. We reply in the issue, or to your email, to say we have read it.
 2. We try to reproduce the barrier, and ask in the issue when we need more.
 3. We say what we will do, or why we cannot fix it.
 4. When a fix is on the site, we say so in the issue. You can check it. If the barrier is still
    there, tell us and we reopen the issue.
+
+If you wrote by email, steps 2 to 4 reach you by email too.
 
 We do not promise a date for a reply or a fix.
 
@@ -106,4 +113,4 @@ We do not promise a date for a reply or a fix.
 
 The NorthGuild maintainers own this statement. They update it in the same pull request as any
 change to what we test or support. To suggest a change to it,
-[open an issue](https://github.com/northguild/gmt/issues/new/choose).
+[open an issue](https://github.com/northguild/gmt/issues/new/choose) or email the address above.
