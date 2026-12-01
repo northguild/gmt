@@ -58,8 +58,8 @@ rows, the throws and the repros change together.
 larger unit the smallest unit comes out as 0 and any rounding mode that can round up (`ceil`, `expand`, the five `half`
 modes) adds one `smallestUnit`. It shows with `smallestUnit` `months` or `weeks` (and `days` from a zoned origin) in
 `until`, `since` and `Duration#round`, in every calendar. Fixed in boa-dev/temporal#723 (`d47580805556`, first in
-`temporal_rs` 0.2.4); Node 26.12.1, 26.13.0 and 26.13.1 have the bug, Chromium 153 and WebKit 26.6 do not. The polyfill is
-right.
+`temporal_rs` 0.2.4); Node 26.12.1, 26.13.0 and 26.13.1 have the bug. Node 26.14.0 carries `temporal_rs` 0.2.4 and does
+not; nor do Chromium 153 and WebKit 26.6. The polyfill is right.
 
 ```js
 // start = PlainDate 2000-01-01; a difference of exactly one whole year rounds up under ceil to months
@@ -67,11 +67,11 @@ right.
 ```
 
 **GMT.** No effect on the polyfill. GMT on Node 26's own `Temporal` returns the engine's answer when the origin is not in a
-repeated hour. The native-suite runner tags the two `laterPassOrigin.test.ts` rows (UTC and New York noon origins) to
-this section on the Node leg; the tags go stale when a Node release carries `temporal_rs` with #723.
+repeated hour. The two `laterPassOrigin.test.ts` rows (UTC and New York noon origins) show it on Node 26.12.1 to 26.13.1
+and pass from 26.14.0, so no row is tagged to this section.
 
 **Upstream.** [nodejs/node#67457](https://github.com/nodejs/node/issues/67457) asks v26.x to move to `temporal_rs` 0.2.4 or
-later, or to take boa-dev/temporal#723 alone.
+later, or to take boa-dev/temporal#723 alone. Node 26.14.0 does; the issue is still open.
 
 ## AE. ICU4C 75+ counts every Persian year before year 0 as a leap year (WebKit, engine)
 

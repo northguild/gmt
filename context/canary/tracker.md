@@ -40,3 +40,6 @@ Canary issues fixed with no story of their own:
   time zone data; Chromium's missing locales lg, luy, sg and ksb grouped; groups made stale by
   the CORE-114 host-wording tests removed; two tests take the host's wording or GMT's corrected
   Islamic year.
+- The WebKit rows that failed after GMT moved to `temporal-polyfill` 1.0.9: workarounds that hid WebKit's
+  own defects on the native run left with the old polyfill; tagged to D4, AH, AI and AJ. The two AD tags
+  went when Node 26.14.0 fixed the defect.

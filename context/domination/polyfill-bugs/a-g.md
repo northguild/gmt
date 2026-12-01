@@ -81,7 +81,10 @@ another value (`P1Y`, `meiji|5`).
 **D4 (ICU note).** ICU4C `hebrwcal.cpp` mis-applies the Kislev-length and dechiyah rules for years 0 and earlier, so
 Node reads `-271821-11-05` as `-268057 M05 27` where Chromium (ICU4X) and the Dershowitz and Reingold arithmetic give
 day 28. ICU `5267bb5778` (2026-07-13) fixes it; no ICU4C release has it (the latest is `release-78.3`, and Node
-bundles 78.3). Nothing to file with the polyfill.
+bundles 78.3). Nothing to file with the polyfill. WebKit 26.6 reads the Hebrew calendar from ICU4C too, on Linux and
+macOS, so its own `Temporal` has the defect: Hebrew year 0 begins on -003761-08-21 (expected -003761-08-20), and year −1
+has 354 days (expected 353). Years 1 and later agree. Node 26 and Chromium 153 read it from ICU4X and are right. The
+native-suite runner tags 30 rows to this section on both WebKit legs.
 
 **Workarounds.** D1 to D8 in `internal/temporalCompat/` (the README's D-table lists each file and range guard). GMT
 computes `coptic` and `ethiopic` through `ethioaa` and its own fields to ISO is a bisection
