@@ -99,8 +99,8 @@ and `D19`.
 | tc39/ecma402 | [#1116](https://github.com/tc39/ecma402/issues/1116) | AG | open |
 | fc | [#119](https://github.com/fullcalendar/temporal-polyfill/issues/119), [#120](https://github.com/fullcalendar/temporal-polyfill/issues/120), [#121](https://github.com/fullcalendar/temporal-polyfill/issues/121), [#125](https://github.com/fullcalendar/temporal-polyfill/issues/125) | swap check | closed, fixed in 1.0.7 and 1.0.8 |
 | fc | [#126](https://github.com/fullcalendar/temporal-polyfill/issues/126) | E | closed, fixed in 1.0.8 |
-| fc | [#127](https://github.com/fullcalendar/temporal-polyfill/issues/127), PR [#131](https://github.com/fullcalendar/temporal-polyfill/pull/131) | swap check (Persian) | open |
-| fc | [#128](https://github.com/fullcalendar/temporal-polyfill/issues/128), PR [#132](https://github.com/fullcalendar/temporal-polyfill/pull/132) | swap check (Chinese, Dangi) | open |
+| fc | [#127](https://github.com/fullcalendar/temporal-polyfill/issues/127), PR [#131](https://github.com/fullcalendar/temporal-polyfill/pull/131) | swap check (Persian) | closed, fixed in 1.0.9 |
+| fc | [#128](https://github.com/fullcalendar/temporal-polyfill/issues/128), PR [#132](https://github.com/fullcalendar/temporal-polyfill/pull/132) | swap check (Chinese, Dangi; D33) | closed as working as intended; #132's `until` and `since` fix released in 1.0.9 |
 | nodejs/node | [#67076](https://github.com/nodejs/node/issues/67076) | AF (D23) | open |
 | nodejs/node | [#67457](https://github.com/nodejs/node/issues/67457) | AD | open |
 | nodejs/node | [#67484](https://github.com/nodejs/node/issues/67484) | X, Z | open |
