@@ -24,7 +24,7 @@ sources:
 metadata:
   type: core
   library: '@northguild/gmt'
-  library_version: '1.23.1'
+  library_version: '1.24.0'
 ---
 
 # GMT Intermodal
