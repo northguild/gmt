@@ -236,6 +236,38 @@ jobs:
         with:
           publish-plan-artifact-id: ${{ needs.mode.outputs.publish-plan }}
 
+      # The publish step downloads the packed tarballs by artifact ID, once, with
+      # no retry, and the action has no input to read them from disk instead.
+      # 1.24.0's run failed twice with "No artifacts found for ID": both times the
+      # download came 0.3 s after GitHub confirmed the upload (run 46648792047).
+      # The same gap had worked up to 1.23.1. Nothing reached npm either time.
+      # Wait until the run's artifact list shows the pack, then 30 s more. The
+      # public API this reads is not the one the download uses, so the 30 s is
+      # what does the work. After a minute unlisted it lets the publish try
+      # anyway: that fails before anything is published.
+      - name: Wait for the pack artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::The pack step returned no usable artifact ID: '$ARTIFACT_ID'."
+            exit 1
+          fi
+          for CHECK in $(seq 1 12); do
+            LISTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+              --jq ".artifacts[] | select(.id == $ARTIFACT_ID) | .id" 2> /dev/null || true)
+            if [ "$LISTED" = "$ARTIFACT_ID" ]; then
+              echo "Artifact $ARTIFACT_ID is listed (check $CHECK). Waiting 30 s before publishing."
+              sleep 30
+              exit 0
+            fi
+            echo "Artifact $ARTIFACT_ID is not listed yet (check $CHECK of 12)."
+            sleep 5
+          done
+          echo "::warning::Artifact $ARTIFACT_ID was still not listed after a minute. Publishing anyway; if the download fails, nothing was published."
+
       # GitHub Releases are cut in the next step, not here. The action posts the
       # whole CHANGELOG section as the body, and GitHub rejects one over 125,000
       # characters. That error fails this step after npm has published, which
