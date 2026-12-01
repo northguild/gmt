@@ -38,9 +38,14 @@ const AE_ANCHOR =
 const ICU_23609 = "https://unicode-org.atlassian.net/browse/ICU-23609";
 const WEBKIT_331725 = "https://bugs.webkit.org/show_bug.cgi?id=331725";
 const WEBKIT_331726 = "https://bugs.webkit.org/show_bug.cgi?id=331726";
-const AD_ANCHOR =
-  "ad-node-26-adds-one-smallestunit-when-it-rounds-a-whole-number-of-years-months-or-weeks-node-only-engine";
-const NODE_67457 = "https://github.com/nodejs/node/issues/67457";
+const D4_ANCHOR = "c-non-iso-calendars-port-and-release-request";
+const ICU_23007 = "https://unicode-org.atlassian.net/browse/ICU-23007";
+const AH_ANCHOR =
+  "ah-webkit-throws-comparing-durations-when-the-days-go-past-the-date-range-webkit-only-engine";
+const AI_ANCHOR =
+  "ai-webkit-throws-rounding-from-a-zoned-origin-behind-utc-near-the-first-instant-webkit-only-engine";
+const AJ_ANCHOR =
+  "aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine";
 
 /**
  * One test that fails natively and passes on the polyfill, for a known defect. `file` is
@@ -50,20 +55,22 @@ const NODE_67457 = "https://github.com/nodejs/node/issues/67457";
  * `null` until one is filed.
  *
  * The 3 tests that fail on Node 26 and Chromium 153 (V8 on `temporal_rs`) and pass on the
- * polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). Two more fail
- * on Node 26 alone and are AD: its `temporal_rs` 0.2.3 does
- * not yet carry boa-dev/temporal#723, so it rounds `P7D` to weeks from a zoned origin as `P1W1D`
- * (nodejs/node#67457); Chromium 153 has the fix. The 14 tests that fail on Firefox 155 (SpiderMonkey) and pass on the
+ * polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
+ * that fail on Firefox 155 (SpiderMonkey) and pass on the
  * polyfill are P: SpiderMonkey accepts a zoned string whose local date is -271821-04-19, where the
- * spec refuses it (Bugzilla 1998020). The 7 tests that fail on WebKit 26.6 (JavaScriptCore) and pass on
- * the polyfill are S (six: JavaScriptCore adds a year to Dhu al-Hijjah 30 of a year before the Hijra as
+ * spec refuses it (Bugzilla 1998020). 65 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
+ * the polyfill; 62 of them fail on its Mac build too. They are S (six: JavaScriptCore adds a year to Dhu al-Hijjah 30 of a year before the Hijra as
  * 13 months) and T (one: it throws adding a year to the last day of Chaitra in a far-past Indian year);
  * both fail on Playwright's Linux build and on the Mac build, so the rows name both WebKit legs. S is filed
  * as WebKit 331725 and T as WebKit 331726; the ICU causes behind them are ICU-23626 and ICU-23627.
- * Two more are AE, on both WebKit legs: ICU4C 75 or later (Apple's libicucore, and Ubuntu 26.04's ICU 78.2
+ * Two are AE, on both WebKit legs: ICU4C 75 or later (Apple's libicucore, and Ubuntu 26.04's ICU 78.2
  * under the Linux build) counts every Persian year before year 0 as a leap year, so adding a month to day 30
  * of Bahman, or subtracting one from day 30 of Farvardin, in a year before year 0 throws. Both are filed as
- * ICU-23609.
+ * ICU-23609. Thirty are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
+ * the Hebrew calendar from ICU4C (ICU-23007). Eight are AH (`Duration.compare` throws when the days go past the
+ * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and six
+ * are AJ (it counts Hebrew and Islamic months one at a time, so a long difference is too slow; the three Islamic
+ * ones time out on the Linux build alone). AH, AI and AJ are not filed yet.
  * Evidence: the records.
  * Goose Bay day rounding is not here: it was a GMT defect and is fixed (temporalCompat D14).
  *
@@ -248,24 +255,402 @@ export const KNOWN_NATIVE_FAILURES = [
   },
   {
     file: "src/plain/calculate/subtractDate.test.ts",
-    test: "subtractDate returns '-271820-04-09[u-ca=persian]' for -271820-05-09[u-ca=persian] - { months: 1 } (D1-A persian (xscan min[386]))",
+    test: "subtractDate returns '-271820-04-09[u-ca=persian]' for -271820-05-09[u-ca=persian] - { months: 1 } (range limit persian (xscan min[386]))",
     legs: ["webkit", "webkit-macos"],
     defect: AE_ANCHOR,
     upstream: ICU_23609,
   },
   {
-    file: "src/test/laterPassOrigin.test.ts",
-    test: "normalizeDuration from a repeated hour P7D with { largestUnit: 'week', …(1) } from 2024-11-01T00:00:00+00:00[UTC] is P1W",
-    legs: ["node"],
-    defect: AD_ANCHOR,
-    upstream: NODE_67457,
+    file: "src/duration/calculate/totalDuration.test.ts",
+    test: "totalDuration with a non-ISO calendar relativeTo (CORE-6) returns 355 for P1Y in days relative to -100000-01-01[u-ca=hebrew] (hebrew year <= 0: a 355-day year from M…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
   },
   {
-    file: "src/test/laterPassOrigin.test.ts",
-    test: "normalizeDuration from a repeated hour P7D with { largestUnit: 'week', …(1) } from 2024-06-01T12:00:00-04:00[America/New_Y… is P1W",
-    legs: ["node"],
-    defect: AD_ANCHOR,
-    upstream: NODE_67457,
+    file: "src/internal/holidayRules.test.ts",
+    test: "holidayEpochDays at calendar year edges hebrew M06 1 in ISO year -271821 is [ -99999768 ]",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271821-04-19[u-ca=hebrew] as '-271820-05-06[u-ca=hebrew]' (xscan hebrew min[0])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271821-04-20[u-ca=hebrew] as '-271820-05-07[u-ca=hebrew]' (xscan hebrew min[1])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271821-05-19[u-ca=hebrew] as '-271820-06-05[u-ca=hebrew]' (xscan hebrew min[30])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271821-11-05[u-ca=hebrew] as '-271820-11-24[u-ca=hebrew]' (xscan hebrew min[200])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271820-05-31[u-ca=hebrew] as '-271819-05-21[u-ca=hebrew]' (xscan hebrew min[408])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { months: 1 } to -271820-06-01[u-ca=hebrew] as '-271820-06-30[u-ca=hebrew]' (xscan hebrew min[409])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271820-06-01[u-ca=hebrew] as '-271819-05-22[u-ca=hebrew]' (xscan hebrew min[409])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.edges.test.ts",
+    test: "addDate next to the range limits (CORE-6 §4.4) adds { years: 1 } to -271820-06-12[u-ca=hebrew] as '-271819-06-02[u-ca=hebrew]' (xscan hebrew min[420])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.test.ts",
+    test: "addDate returns -271818-02-11[u-ca=hebrew] for -271818-01-13[u-ca=hebrew] + { months: 1 } (stride hebrew k=0: Nisan 30 constrains …)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.test.ts",
+    test: "addDate returns -271817-02-02[u-ca=hebrew] for -271818-01-13[u-ca=hebrew] + { years: 1 } (stride hebrew k=0: Nisan is ordinal 8 i…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.test.ts",
+    test: "addDate returns -271820-06-15[u-ca=hebrew] for -271821-05-29[u-ca=hebrew] + { years: 1 } (xscan hebrew min[40]: Adar into leap -2…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/addDate.test.ts",
+    test: "addDate returns -003759-09-09[u-ca=hebrew] for -003761-09-01[u-ca=hebrew] + { years: 2 } (from the corrected range into year 2: T…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P6M24D in months from -271821-04-19[u-ca=hebrew] to -271821-11-05[u-ca=hebrew] (xscan hebrew min[200])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P1Y7M8D in years from -271821-11-05[u-ca=hebrew] to -271819-06-27[u-ca=hebrew] (xscan hebrew min[200], 800 d inside)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P13M25D in months from -271821-04-19[u-ca=hebrew] to -271820-05-31[u-ca=hebrew] (xscan hebrew min[408])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P1Y1M7D in years from -271820-05-31[u-ca=hebrew] to -271819-06-27[u-ca=hebrew] (xscan hebrew min[408], 800 d inside)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P13M26D in months from -271821-04-19[u-ca=hebrew] to -271820-06-01[u-ca=hebrew] (xscan hebrew min[409])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P14M7D in months from -271821-04-19[u-ca=hebrew] to -271820-06-12[u-ca=hebrew] (xscan hebrew min[420])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
+    test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P1Y25D in years from -271820-06-12[u-ca=hebrew] to -271819-06-27[u-ca=hebrew] (xscan hebrew min[420], 800 d inside)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.test.ts",
+    test: "diffDateAsDuration returns P1Y15D for years from -271818-01-13[u-ca=hebrew] to -271817-02-17[u-ca=hebrew] (negative year hebrew (stride k=0, +400 …)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.test.ts",
+    test: "diffDateAsDuration returns P1Y1M17D for years from -003801-01-03[u-ca=hebrew] to -003800-02-07[u-ca=hebrew] (negative year hebrew (stride k=979, +40…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/diffDateAsDuration.test.ts",
+    test: "diffDateAsDuration returns P13M17D for months from -271821-04-19[u-ca=hebrew] to -271820-05-23[u-ca=hebrew] (negative year hebrew from the minimum (…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/subtractDate.edges.test.ts",
+    test: "subtractDate next to the range limits (CORE-6 §4.4) subtracts { years: 1 } from -271820-05-31[u-ca=hebrew] as '-271821-05-14[u-ca=hebrew]' (xscan hebrew min[408])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/subtractDate.edges.test.ts",
+    test: "subtractDate next to the range limits (CORE-6 §4.4) subtracts { months: 1 } from -271820-06-01[u-ca=hebrew] as '-271820-05-02[u-ca=hebrew]' (xscan hebrew min[409])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/subtractDate.edges.test.ts",
+    test: "subtractDate next to the range limits (CORE-6 §4.4) subtracts { years: 1 } from -271820-06-01[u-ca=hebrew] as '-271821-05-15[u-ca=hebrew]' (xscan hebrew min[409])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/subtractDate.edges.test.ts",
+    test: "subtractDate next to the range limits (CORE-6 §4.4) subtracts { years: 1 } from -271820-06-12[u-ca=hebrew] as '-271821-05-26[u-ca=hebrew]' (xscan hebrew min[420])",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/subtractDate.test.ts",
+    test: "subtractDate returns '-271821-05-06[u-ca=hebrew]' for -271820-05-23[u-ca=hebrew] - { years: 1 } (negative year hebrew: Adar of leap -268…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/calculate/subtractDate.test.ts",
+    test: "subtractDate returns '-003761-09-01[u-ca=hebrew]' for -003759-09-09[u-ca=hebrew] - { years: 2 } (from year 2 into the corrected range (s…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P104249991374D with P1Y relative to 2000-01-01 as 1 (the most whole days a duration holds)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P1Y104249991008D with P1D relative to 2000-01-01 as 1 (366 days of P1Y bring the days to the m…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19 as -1 (the day before the first date is never …)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19[u-ca=gregory] as -1 (a calendar-annotated first date)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19T00:00[u-ca=gregory] as -1 (a calendar-annotated first date-time dr…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19[u-ca=iso8601] as -1 (an iso8601-annotated first date)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P1M with P400D relative to +275760-08-13 as -1 (P1M ends on the last date)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/compare/compareDurations.test.ts",
+    test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1W with P1D relative to +275760-09-13 as -1 (the day after the last date is never re…)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AH_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/calculate/totalDuration.test.ts",
+    test: "totalDuration relative to the first days of the range totals -PT49H as -2.0416666666666665 days relative to -271821-04-22T19:03:58-04:56[America/Ne…",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/duration/calculate/totalDuration.test.ts",
+    test: "totalDuration relative to the first days of the range totals -PT49H as -2.0416666666666665 days relative to -271821-04-22T13:28:34-10:31[Pacific/Ho…",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/zonedWallClockDifference.test.ts",
+    test: "durationTotal at the range limits totals -PT49H in day relative to -8639999740800000000000n in America/New_York as -2.0416666666666665 (polyfill throws)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/unix/format/formatRelativeUnix.test.ts",
+    test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in America/New_York with floor as last month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/unix/format/formatRelativeUnix.test.ts",
+    test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in America/New_York with ceil as this month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/unix/format/formatRelativeUnix.test.ts",
+    test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in Pacific/Honolulu with floor as last month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/utc/format/formatRelativeUtc.test.ts",
+    test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T00:56:02Z against -271821-05-20T00:56:02Z in America/New_York with floor as last month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/utc/format/formatRelativeUtc.test.ts",
+    test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T00:56:02Z against -271821-05-20T00:56:02Z in America/New_York with ceil as this month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/utc/format/formatRelativeUtc.test.ts",
+    test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T06:31:26Z against -271821-05-20T06:31:26Z in Pacific/Honolulu with floor as last month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/zoned/format/formatRelativeZoned.test.ts",
+    test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-04:56[America/Ne… against -271821-05-19T20:00:00-04:56[America/Ne… with floor as last month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/zoned/format/formatRelativeZoned.test.ts",
+    test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-04:56[America/Ne… against -271821-05-19T20:00:00-04:56[America/Ne… with ceil as this month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/zoned/format/formatRelativeZoned.test.ts",
+    test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-10:31[Pacific/Ho… against -271821-05-19T20:00:00-10:31[Pacific/Ho… with floor as last month",
+    legs: ["webkit", "webkit-macos"],
+    defect: AI_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/temporalCompat/largeMonthArithmetic.test.ts",
+    test: 'D9 large non-ISO month arithmetic — differences, Duration relativeTo, zoned gmt.diffDate("2024-01-15[u-ca=hebrew]",… → 3_000_000 (hebrew: inverse of the addDate row)',
+    legs: ["webkit", "webkit-macos"],
+    defect: AJ_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/temporalCompat/monthRange.test.ts",
+    test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is fewer months than the bound",
+    legs: ["webkit", "webkit-macos"],
+    defect: AJ_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/temporalCompat/monthRange.test.ts",
+    test: "MAX_MONTHS_IN_RANGE covers every calendar islamic-civil: the whole date range is fewer months than the bound",
+    legs: ["webkit"],
+    defect: AJ_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/temporalCompat/monthRange.test.ts",
+    test: "MAX_MONTHS_IN_RANGE covers every calendar islamic-tbla: the whole date range is fewer months than the bound",
+    legs: ["webkit"],
+    defect: AJ_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/temporalCompat/monthRange.test.ts",
+    test: "MAX_MONTHS_IN_RANGE covers every calendar islamic-umalqura: the whole date range is fewer months than the bound",
+    legs: ["webkit"],
+    defect: AJ_ANCHOR,
+    upstream: null,
+  },
+  {
+    file: "src/internal/temporalCompat/monthRange.test.ts",
+    test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is 6,772,637 months (the largest of any calendar)",
+    legs: ["webkit", "webkit-macos"],
+    defect: AJ_ANCHOR,
+    upstream: null,
   },
 ];
 /**

@@ -14,7 +14,7 @@ one release after the rebase catches up (js #373). `js` is js-temporal/temporal-
 tc39/proposal-temporal, `fc` is fullcalendar/temporal-polyfill.
 
 Native-suite divergence rows (`apps/dox/scripts/canary/native-suite.test.ts`) point at these headings by their
-GitHub slug (the test reads every file under `polyfill-bugs/`), and `scripts/lib/native-suite-tags.mjs` hard-codes the slugs of M, P, S, T, AD and AE. Renaming a
+GitHub slug (the test reads every file under `polyfill-bugs/`), and `scripts/lib/native-suite-tags.mjs` hard-codes the slugs of C, M, P, S, T, AE, AH, AI and AJ. Renaming a
 heading breaks them.
 
 ## Where each section lives
@@ -57,3 +57,6 @@ comment that cites `js-temporal-polyfill-bugs.md § C` finds the section here.
 - [AE. ICU4C 75+ counts every Persian year before year 0 as a leap year (WebKit, engine)](polyfill-bugs/ac-ae.md#ae-icu4c-75-counts-every-persian-year-before-year-0-as-a-leap-year-webkit-engine)
 - [AF. Some languages' date patterns print the week-of-year year: the wrong year everywhere, and a V8 crash in `formatToParts` (engine and CLDR)](polyfill-bugs/af-ag.md#af-some-languages-date-patterns-print-the-week-of-year-year-the-wrong-year-everywhere-and-a-v8-crash-in-formattoparts-engine-and-cldr)
 - [AG. Other wrong years in formatted text, ranges that drop a field, and islamic calendar names (engine, ICU and CLDR)](polyfill-bugs/af-ag.md#ag-other-wrong-years-in-formatted-text-ranges-that-drop-a-field-and-islamic-calendar-names-engine-icu-and-cldr)
+- [AH. WebKit throws comparing durations when the days go past the date range (WebKit only, engine)](polyfill-bugs/ah-aj.md#ah-webkit-throws-comparing-durations-when-the-days-go-past-the-date-range-webkit-only-engine)
+- [AI. WebKit throws rounding from a zoned origin behind UTC near the first instant (WebKit only, engine)](polyfill-bugs/ah-aj.md#ai-webkit-throws-rounding-from-a-zoned-origin-behind-utc-near-the-first-instant-webkit-only-engine)
+- [AJ. WebKit counts Hebrew and Islamic months one at a time (WebKit only, engine)](polyfill-bugs/ah-aj.md#aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine)
