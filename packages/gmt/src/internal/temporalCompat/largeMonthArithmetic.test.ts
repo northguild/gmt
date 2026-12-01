@@ -136,7 +136,8 @@ describe(
  * months: about 5 s; Firefox and WebKit 3–4× slower), so GMT throws first. Every row is a call
  * that the specification answers with its sentinel, and must come back inside MAX_CALL_MS. Rows are
  * hebrew where the function takes a non-ISO calendar; the date-time and year-month functions
- * accept only ISO 8601 (their guards stay by Decision 2 of CORE-108, and their rows are ISO).
+ * accept only ISO 8601 (they keep the guard so every family states the same limit, and their rows
+ * are ISO).
  * `7365462` is the guard's bound: it and the next amount give the same sentinel either side of it.
  */
 describe(

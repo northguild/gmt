@@ -15,8 +15,8 @@
  * Call sites (helper → public functions that reach it). The guard sits at the narrowest shared
  * helper. Paths that accept only iso8601 (the date-time functions, `getDateTimeIn/Ago`, the UTC
  * functions, the year-month functions) do ISO arithmetic, which is O(1) in every polyfill, so
- * their guard is not needed for speed; the date-time and year-month ones keep it by Decision 2 of
- * CORE-108 (the guard covers year-months, and a date-time call states the same limit).
+ * their guard is not needed for speed; the date-time and year-month ones keep it so every
+ * family states the same month limit.
  *
  * | Helper | Public functions |
  * | ------ | ---------------- |

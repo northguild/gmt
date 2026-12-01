@@ -7,10 +7,10 @@ where the runtime is right, and is deleted once upstream ships the fix. The upst
 defects, and their status, are tracked on the docs site at `/upstream/` (data:
 `apps/dox/src/data/upstream-filings.json`).
 
-Decisions: `context/domination/specs/CORE-108/workarounds.md`. The defects earlier GMT versions
-worked around on the previous polyfill (calendar arithmetic near the range limits, the Hebrew,
-Indian, Buddhist, Japanese and Islamic reads, the nudge window, the transition search, `Temporal.Now`
-before 1970 and the rest) are gone: every repro for them passes on `temporal-polyfill` 1.0.9.
+The defects earlier GMT versions worked around on the previous polyfill (calendar arithmetic near
+the range limits, the Hebrew, Indian, Buddhist, Japanese and Islamic reads, the nudge window, the
+transition search, `Temporal.Now` before 1970 and the rest) are gone: every repro for them passes on
+`temporal-polyfill` 1.0.9.
 
 Sources for expected values, in order: the TC39 Temporal specification, the Intl era/monthCode
 proposal and ECMA-402, test262, the native engine (Chromium), then an independent arithmetic oracle
@@ -24,8 +24,7 @@ Only the owner changes them, in plain words naming that file.
 
 1. **Import surface.** `index.ts` is the only import surface. Call sites use `calendarDateAdd`,
    `calendarDateUntil`, `calendarDateFromMonthCode`, `longestDayOfMonthCode`, `calendarFieldsOf`,
-   `assertMonthsInRange`, `MAX_MONTHS_IN_RANGE`, `isDurationCompareCompatNeeded`,
-   `isNudgeOriginCompatNeeded`,
+   `assertMonthsInRange`, `MAX_MONTHS_IN_RANGE`, `isNudgeOriginCompatNeeded`,
    `isRangeZoneNameCompatNeeded`, `isRangeDayPeriodCompatNeeded`, `isTimeZoneEqualsCompatNeeded`,
    `timeZoneEquals` and `timeZoneEqualsByHost`, never the files behind them.
 2. **Dormant unless needed.** Each defect has a repro in `probeRepros.ts` (or, for the canary-only
