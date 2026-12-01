@@ -7,16 +7,16 @@ GMT runs on `temporal-polyfill` in place of `@js-temporal/polyfill`. Every impor
 | Measured with esbuild, minified ES modules | `@js-temporal/polyfill` 0.5.1 | `temporal-polyfill` 1.0.9 |
 | --- | --- | --- |
 | The polyfill alone, the floor of every import | 152.5 kB minified, 44.2 kB gzipped | 65.4 kB minified, 23.3 kB gzipped |
-| The whole package (`import * from "@northguild/gmt"`) | 567.8 kB minified, 154.9 kB gzipped | 528.2 kB minified, 151.9 kB gzipped |
+| The whole package (`import * from "@northguild/gmt"`) | 656.9 kB minified, 185.1 kB gzipped | 528.2 kB minified, 151.9 kB gzipped |
 
 ### Breaking changes
 
-**1. `compareDurations` returns `0` for two durations with the same fields, even when adding them to `relativeTo` would go past Temporal's date range.** Temporal's `Duration.compare` answers `0` for these before any arithmetic. 1.21 returned `null` when `relativeTo` was in a calendar other than ISO 8601. Equal durations that stay in range gave `0` before and still do:
+**1. `compareDurations` returns `0` for two durations with the same fields, even when adding them to `relativeTo` would go past Temporal's date range.** Temporal's `Duration.compare` answers `0` for these before any arithmetic. 1.23 returned `null` when `relativeTo` was in a calendar other than ISO 8601. Equal durations that stay in range gave `0` before and still do:
 
 ```typescript
 import { compareDurations } from "@northguild/gmt";
 
-compareDurations("P4294967295M", "P4294967295M", { relativeTo: "2024-01-15[u-ca=hebrew]" }); // 1.21: null. Now: 0
+compareDurations("P4294967295M", "P4294967295M", { relativeTo: "2024-01-15[u-ca=hebrew]" }); // 1.23: null. Now: 0
 compareDurations("P1Y", "P1Y"); // 0 in both
 ```
 
@@ -37,7 +37,7 @@ parseDuration("PT1M30.5S", { smallestUnit: "second", roundingMode: "trunc" }); /
 
 **3. Some `Temporal.*` type names change.** `Temporal` is re-exported from `temporal-polyfill`, whose types follow `temporal-spec`. GMT's own types (`DateTimeDurationUnit`, `RoundingOptions`, `Overflow`, `Disambiguation`, `Offset`, `NowUnit`, `UtcNowUnit` and the rest) keep their names and accept the same values. Code that names a `Temporal.*` type through `@northguild/gmt` changes as follows:
 
-| 1.21 name | Now |
+| 1.23 name | Now |
 | --- | --- |
 | `Temporal.DurationLike` (the fields object) | `Temporal.DurationLikeObject`. `Temporal.DurationLike` still exists but means `Duration \| DurationLikeObject \| string`, so `keyof Temporal.DurationLike` is no longer the unit names. |
 | `Temporal.PlainDateLike`, `Temporal.PlainDateTimeLike`, `Temporal.PlainTimeLike`, `Temporal.ZonedDateTimeLike` (the fields objects) | `Temporal.DateLikeObject`, `Temporal.DateTimeLikeObject`, `Temporal.TimeLikeObject`, `Temporal.ZonedDateTimeLikeObject`. The old names still exist but now also take a Temporal object or a string. |

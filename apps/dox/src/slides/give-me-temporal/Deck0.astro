@@ -62,7 +62,7 @@ import StandIns from "./components/StandIns.astro";
 import WallFigures from "./components/WallFigures.astro";
 import { dateFaults } from "~/data/date-faults";
 import { BUNDLE_COLUMNS, bundleCells, bundleRows } from "~/lib/bundle-size";
-import { polyfillSets } from "~/lib/bundle-size-figures";
+import { polyfillFigures, polyfillSets } from "~/lib/bundle-size-figures";
 import bundleReport from "~/generated/bundle-size.json";
 import familiar from "~/slides/give-me-temporal/familiar.json";
 import { gmtStats } from "~/data/gmt-stats";
@@ -577,7 +577,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <p><Link href={pageHref("/bundle-size/")}>Every size, and how it was measured</Link></p>
     <Notes>
       <p><strong>On screen:</strong> bundle sizes. This slide is only for questions.</p>
-      <p><strong>Say:</strong> "One function costs a few kilobytes. The last row is the whole package." Press → to go back to questions.</p>
+      <p><strong>Say:</strong> "Every import carries the polyfill once, {polyfillFigures.floorGzipped} gzipped. The functions we measure add {polyfillFigures.smallestCodeGzipped} to {polyfillFigures.largestCodeGzipped} on top. The whole package is {polyfillFigures.rootGzipped}. Up to {polyfillFigures.previousGmt}, on {polyfillSets().previous.package}, it was {polyfillFigures.previousRootGzipped}." Press → to go back to questions.</p>
     </Notes>
   </Slide>
 </Deck>

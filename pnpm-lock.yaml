@@ -198,8 +198,8 @@ importers:
         specifier: ^3.35.0
         version: 3.35.0
       gmt-js-temporal-release:
-        specifier: npm:@northguild/gmt@1.21.0
-        version: '@northguild/gmt@1.21.0'
+        specifier: npm:@northguild/gmt@1.23.1
+        version: '@northguild/gmt@1.23.1'
       node:
         specifier: runtime:^26.12.1
         version: runtime:26.12.1
@@ -2032,8 +2032,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@northguild/gmt@1.21.0':
-    resolution: {integrity: sha512-9oO60y1BKDkKCqyegF+ie7LZJjLtW7jSVT28/HxWONit0M4tP+Nq2hCkDjrWD6taikeekeyv5erKVWXtjhCAvA==}
+  '@northguild/gmt@1.23.1':
+    resolution: {integrity: sha512-Ne9btdIZY6mHf4PmUL7Dbw32zzK/CEC3Q2mFNnAHH8sZPWreKRAPBcjQ3BlHdCU9HQlVm1PfDnv+/oktU3jvkQ==}
     engines: {node: '>=22.16.0'}
 
   '@oslojs/encoding@1.1.0':
@@ -9822,7 +9822,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@northguild/gmt@1.21.0':
+  '@northguild/gmt@1.23.1':
     dependencies:
       '@js-temporal/polyfill': 0.5.1
 

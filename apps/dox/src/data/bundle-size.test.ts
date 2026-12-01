@@ -88,7 +88,7 @@ describe("the first GMT release on the shipped polyfill", () => {
   // it, the changelog must hold it.
   const root = resolve(import.meta.dirname, "..", "..", "..", "..");
   const gmtDir = resolve(root, "packages", "gmt");
-  const { previous } = polyfillSets();
+  const { shipped, previous } = polyfillSets();
   const current = (
     JSON.parse(readFileSync(resolve(gmtDir, "package.json"), "utf8")) as {
       version: string;
@@ -100,7 +100,7 @@ describe("the first GMT release on the shipped polyfill", () => {
     expect(polyfillFigures.firstShippedGmt).toBe(`${major}.${minor + 1}.0`);
   });
 
-  it("is the release the pending changesets make, or one the changelog holds", () => {
+  it("is the release the pending changesets make, or the changelog entry that made the move", () => {
     if (current === previous.gmt) {
       const changesets = resolve(root, ".changeset");
       const bumps = readdirSync(changesets)
@@ -116,13 +116,15 @@ describe("the first GMT release on the shipped polyfill", () => {
       expect(bumps).toContain("minor");
       expect(bumps).not.toContain("major");
     } else {
+      // A heading alone is not enough: a pin left behind by a later release on the previous
+      // polyfill names a release the changelog holds too. Its entry has to be the move itself.
       const changelog = readFileSync(resolve(gmtDir, "CHANGELOG.md"), "utf8");
-      expect(changelog).toMatch(
-        new RegExp(
-          `^## ${polyfillFigures.firstShippedGmt.replaceAll(".", "\\.")}$`,
-          "m",
-        ),
-      );
+      const entry = changelog
+        .split(/^(?=## )/m)
+        .find((section) =>
+          section.startsWith(`## ${polyfillFigures.firstShippedGmt}\n`),
+        );
+      expect(entry).toContain(`runs on \`${shipped.package}\``);
     }
   });
 });
