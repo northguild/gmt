@@ -123,6 +123,11 @@ and Dox PRs carry an empty one.
 **The publish run failed.** Fix the cause and re-run the failed job from the
 Actions UI. A re-run is safe — already-published versions are skipped.
 
+**`No artifacts found for ID` from the publish step.** GitHub had not yet made
+the packed tarballs visible to the download, so nothing was published. The
+workflow waits for them before publishing; if it still happens, re-run the
+failed job.
+
 **Never run `npm publish` locally to unblock it.** It skips the provenance
 attestation and ships whatever is in your working tree.
 
