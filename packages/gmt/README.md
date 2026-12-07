@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@northguild/gmt)](https://www.npmjs.com/package/@northguild/gmt) [![License: MIT](https://img.shields.io/npm/l/@northguild/gmt)](https://github.com/northguild/gmt/blob/main/LICENSE) [![CI](https://github.com/northguild/gmt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/northguild/gmt/actions/workflows/ci.yml) [![Node](https://img.shields.io/node/v/@northguild/gmt)](https://www.npmjs.com/package/@northguild/gmt)
 
-**The most tested date and time library for JavaScript and TypeScript.** `@northguild/gmt` handles time zones, DST and business days in one library, in place of Luxon, date-fns, Moment.js, Day.js, Spacetime and `@internationalized/date`. It is built on the TC39 Temporal standard and never touches `Date`.
+**A date and time library for JavaScript and TypeScript, built on TC39 Temporal.** `@northguild/gmt` handles time zones, DST and business days in one library, in place of Luxon, date-fns, Moment.js, Day.js, Spacetime and `@internationalized/date`. It never touches `Date`.
 
 [Docs](https://northguild.dev/gmt/) · [API reference](https://northguild.dev/gmt/reference/) · [Tools](https://northguild.dev/gmt/tools/) · [Discord](https://discord.gg/TdvQdP3t5a)
 

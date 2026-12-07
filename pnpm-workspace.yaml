@@ -31,12 +31,26 @@ overrides:
   # own once miniflare moves. Delete it once `pnpm why undici` shows nothing asking for a 7.x
   # below 7.30.1.
   'undici@>=7.0.0 <7.30.1': 7.30.1
-  # GHSA-g3hv-75wg-m249 (denial of service through globparts amplification) is fixed in
-  # minimatch 11.0.1. `@typescript-eslint/typescript-estree`, `@eslint/eslintrc` and others still ask
-  # for 3.x or 10.x. The selector matches only versions below the fix, so the override goes dormant
+  # Four minimatch advisories, the last fixed in 11.0.10: GHSA-g3hv-75wg-m249 (denial of service
+  # through globparts amplification, fixed in 11.0.1), GHSA-cf2h-pxjq-68xw (quadratic compile time
+  # for long wildcard patterns, 11.0.7), GHSA-c859-jr93-m5j4 (`minimatch.escape()` output that does
+  # not match the literal input, 11.0.8) and GHSA-3924-r96c-gp9w (a proto key that bypasses the
+  # shared matcher cache's weighting, 11.0.10). `@typescript-eslint/typescript-estree`,
+  # `@eslint/eslintrc` and others still ask for 3.x or 10.x. The selector matches only versions below the fix, so the override goes dormant
   # on its own once upstream moves. Delete it once `pnpm why minimatch` shows nothing asking for a
-  # version below 11.0.1.
-  'minimatch@<11.0.1': 11.0.1
+  # version below 11.0.10.
+  'minimatch@<11.0.10': 11.0.10
+  # GHSA-37g9-w4hg-h9qr (memory exhaustion through unbounded automatic pong responses) is fixed in
+  # ws 8.23.0. `miniflare`, through `wrangler`, and `@vitest/browser` resolve an 8.x below it. The
+  # selector matches only versions below the fix, so the override goes dormant on its own once
+  # upstream moves. Delete it once `pnpm why ws` shows nothing resolving an 8.x below 8.23.0.
+  'ws@>=8.0.0 <8.23.0': 8.23.0
+  # GHSA-qm7q-q8h9-jg8q and GHSA-hrxw-jjj6-2g2j (`SAFE_FOR_TEMPLATES` bypasses through nested
+  # `<form>` elements) are fixed in dompurify 3.5.0. `mermaid`, through `@streamdown/mermaid`,
+  # resolves a 3.4.x below it. The selector matches only versions below the fix, so the override
+  # goes dormant on its own once upstream moves. Delete it once `pnpm why dompurify` shows nothing
+  # resolving a version below 3.5.0.
+  'dompurify@<3.5.0': 3.5.0
 audit:
   ignore:
     # GHSA-fc5q-39xc-vjpf: picomatch through 4.0.7 can hang on a glob with a repeated
