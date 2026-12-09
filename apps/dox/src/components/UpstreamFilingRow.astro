@@ -14,6 +14,7 @@ import { inlineCodeHtml } from "../lib/inline-code-html";
 import { octicon } from "../lib/octicons";
 import {
   chip,
+  fixNote,
   gmtBadge,
   reviewBadge,
   roleBadge,
@@ -40,6 +41,7 @@ const secondary = [reviewBadge(filing), workBadge(filing.work), roleBadge(filing
   (b) => b !== null,
 );
 const inGmt = gmtBadge(filing);
+const fixed = fixNote(filing);
 const note = stateNote(filing);
 
 /** The `Polyfill: ` prefix is noise in a table whose rows are already grouped by repository. */
@@ -59,6 +61,7 @@ const gmtNote = filing.gmtGuard ? null : filing.gmtNote;
   </td>
   <td class="gmt-upstream-body">
     {filing.summary && <p class="gmt-upstream-summary" set:html={inlineCodeHtml(filing.summary)} />}
+    {fixed && <p class="gmt-upstream-muted" set:html={inlineCodeHtml(fixed)} />}
     {note && <p class="gmt-upstream-muted" set:html={inlineCodeHtml(note)} />}
     {filing.outcome && <p class="gmt-upstream-muted" set:html={inlineCodeHtml(filing.outcome)} />}
     <div class="gmt-upstream-chips">

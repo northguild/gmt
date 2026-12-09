@@ -137,8 +137,10 @@ with the existing `transitionBetween`, and uses GMT's own `GetStartOfDay`. Pinne
 `zonedWallClock.test.ts` (no zone changes offset before 1844-01-01; exactly these five change between 1844 and 1847).
 
 **Upstream.** js PR [#372](https://github.com/js-temporal/temporal-polyfill/pull/372), tc39
-[#3330](https://github.com/tc39/proposal-temporal/issues/3330), fc [#126](https://github.com/fullcalendar/temporal-polyfill/issues/126)
-(fixed in 1.0.8). **Retires** on a js-temporal release that contains #372.
+[#3330](https://github.com/tc39/proposal-temporal/issues/3330), fc [#126](https://github.com/fullcalendar/temporal-polyfill/issues/126).
+**Retires** on a js-temporal release that contains #372.
+
+**Fixed.** temporal-polyfill 1.0.8, released 2026-11-04.
 
 ## F. `calendarToIsoDate` overshoot assertion from tc39 #3292 is reachable (tc39 only)
 

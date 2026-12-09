@@ -50,15 +50,16 @@ tags twelve rows to this section on both WebKit legs.
 and does the same for the Islamic calendars, whose years always have 12 months. The answers are right, but the time grows
 with the number of months: on WebKit 26.6 (macOS, Apple silicon) 50,000 Hebrew months take 351 ms and 50,000
 Islamic months about 30 ms, against less than 1 ms in `persian`, `coptic`, `indian` and `gregory`. Over the whole date range
-(6,772,637 Hebrew months) it runs for longer than the test's time limit.
+(6,772,637 Hebrew months) it is the Hebrew count that runs for longer than the test's time limit.
 
 ```js
 const start = Temporal.PlainDate.from("2024-01-15[u-ca=hebrew]");
 start.until(start.add({ months: 50_000 }), { largestUnit: "months" }); // right, P50000M, after about 350 ms
 ```
 
-**GMT.** No effect on the polyfill. The native-suite runner tags six rows to this section: the two Hebrew rows of
-`monthRange.test.ts` and one `largeMonthArithmetic.test.ts` row on both WebKit legs, and the three Islamic rows of
-`monthRange.test.ts` on the Linux leg alone, where they go over the time limit.
+**GMT.** No effect on the polyfill. The native-suite runner tags three rows to this section, all on both WebKit legs: the two
+Hebrew rows of `monthRange.test.ts` and one `largeMonthArithmetic.test.ts` row. The Islamic whole-range rows take about 10 s
+on the CI runners, so they run with a 40 s limit and pass; the Hebrew rows, about twelve times slower, fail at any limit a
+test can afford.
 
 **Upstream.** Not filed.

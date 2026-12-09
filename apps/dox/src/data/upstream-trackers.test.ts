@@ -1,6 +1,7 @@
 import * as gmt from "@northguild/gmt";
 import {
   bugzillaBugUrl,
+  COMMON_FIELDS,
   bugzillaCommentsUrl,
   bugzillaHistoryUrl,
   chromiumIssueUrl,
@@ -23,6 +24,12 @@ import {
 // JSON, Bugzilla's REST API) and never calls out.
 const days = makeDays(gmt);
 const OURS = "712020:edbd7a30-b6e5-42d7-b938-06b19b5d87a9";
+
+describe("COMMON_FIELDS", () => {
+  it("has fixedIn, so every tracker's filing must carry it", () => {
+    expect(COMMON_FIELDS).toContain("fixedIn");
+  });
+});
 
 describe("makeDays", () => {
   it("reads a time in the reporter's offset as the UTC day", () => {

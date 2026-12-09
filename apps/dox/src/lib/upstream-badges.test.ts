@@ -1,5 +1,6 @@
 import {
   defectBadge,
+  fixNote,
   gmtBadge,
   reviewBadge,
   roleBadge,
@@ -59,6 +60,25 @@ describe("a listing that is an issue", () => {
   });
 });
 
+describe("fixNote", () => {
+  it("names the release, its package and its date", () => {
+    const f = {
+      fixedIn: {
+        package: "temporal-polyfill",
+        version: "1.0.9",
+        date: "2026-11-29",
+      },
+    } as UpstreamFiling;
+    expect(fixNote(f)).toBe(
+      "Fixed in temporal-polyfill 1.0.9, released 2026-11-29",
+    );
+  });
+
+  it("has nothing to say when no release ships the fix", () => {
+    expect(fixNote({ fixedIn: null } as UpstreamFiling)).toBeNull();
+  });
+});
+
 describe("stateNote", () => {
   it("keeps what 'Merged' alone loses", () => {
     const github = (mergedAt: string | null) =>
@@ -67,6 +87,19 @@ describe("stateNote", () => {
       "Merged, not yet in a published release",
     );
     expect(stateNote(github(null))).toBeNull();
+  });
+
+  it("says nothing of a merge once a release ships the fix", () => {
+    const shipped = {
+      tracker: "github",
+      mergedAt: "2026-11-26",
+      fixedIn: {
+        package: "temporal-polyfill",
+        version: "1.0.9",
+        date: "2026-11-29",
+      },
+    } as UpstreamFiling;
+    expect(stateNote(shipped)).toBeNull();
   });
 
   it("gives a Jira or Bugzilla filing the tracker's own words", () => {

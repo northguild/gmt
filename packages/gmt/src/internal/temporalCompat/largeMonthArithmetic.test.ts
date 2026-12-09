@@ -32,6 +32,14 @@ const BLOCK_CHILD_MS = 60_000;
 /** `runInBoundedChild` refuses a test whose timeout is under the child's bound plus its start margin. */
 const BLOCK_TEST_TIMEOUT_MS = BLOCK_CHILD_MS + BOUNDED_CHILD_TEST_TIMEOUT_MS;
 
+/**
+ * The differences block holds the Hebrew whole-range difference, which JavaScriptCore counts month
+ * by month (record AJ in `context/domination/polyfill-bugs/ah-aj.md`): up to 48 s on a CI runner.
+ * About 3 times the slowest observed, so the untagged rows after it are not killed with the child.
+ * The row stays in this block: a describe of its own would rename its native-suite tag.
+ */
+const DIFFERENCES_CHILD_MS = 150_000;
+
 /*
  * One child per describe block, not per row: a child costs 0.3 s to start and several seconds when
  * the machine is busy (a full-suite run put four rows past the 5 s test timeout), while the calls
@@ -40,7 +48,7 @@ const BLOCK_TEST_TIMEOUT_MS = BLOCK_CHILD_MS + BOUNDED_CHILD_TEST_TIMEOUT_MS;
  * its own call. A crash or timeout still fails the rows from the failing call on; each call is
  * still timed inside the child against MAX_CALL_MS.
  */
-function rowsOf(each: typeof it.each) {
+function rowsOf(each: typeof it.each, childMs = BLOCK_CHILD_MS) {
   const expressions: string[] = [];
   let run: ReturnType<typeof runInBoundedChild> | undefined;
   const table = ((strings: TemplateStringsArray, ...values: unknown[]) => {
@@ -51,7 +59,7 @@ function rowsOf(each: typeof it.each) {
     return each(strings, ...values);
   }) as typeof each;
   async function expectBoundedValue(expression: string, expected: unknown) {
-    run ??= runInBoundedChild(expressions, { timeoutMs: BLOCK_CHILD_MS });
+    run ??= runInBoundedChild(expressions, { timeoutMs: childMs });
     const result = await run;
     expect(
       { timedOut: result.timedOut, crashed: result.crashed },
@@ -101,9 +109,12 @@ describe(
 
 describe(
   "D9 large non-ISO month arithmetic — differences, Duration relativeTo, zoned",
-  { timeout: BLOCK_TEST_TIMEOUT_MS },
+  { timeout: DIFFERENCES_CHILD_MS + BOUNDED_CHILD_TEST_TIMEOUT_MS },
   () => {
-    const { table, expectBoundedValue } = rowsOf(it.each.bind(it));
+    const { table, expectBoundedValue } = rowsOf(
+      it.each.bind(it),
+      DIFFERENCES_CHILD_MS,
+    );
     table`
       expression                                                                                                                                      | expected                                                     | why                                                                               | label
       ${'gmt.diffDate("2024-01-15[u-ca=persian]", "+252023-12-27[u-ca=persian]", "months")'}                                                          | ${3_000_000}                                                 | ${"persian 250,000 years of months"}                                              | ${"3_000_000"}

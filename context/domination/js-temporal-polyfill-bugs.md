@@ -4,7 +4,8 @@
 
 One section per defect GMT needs fixed upstream (in `js-temporal/temporal-polyfill`, `tc39/proposal-temporal`, or an
 engine or ICU/CLDR where noted). Each section keeps the defect, a minimal repro, GMT's workaround, the upstream
-links, and what retires the workaround. Code comments link to these section letters (`§ C`), so the letters and
+links, and what retires the workaround. Once a published release ships a fix, the section gets a `**Fixed.**` line after
+**Upstream.** naming that release and its date (`upstream-filings.json` holds the same fact as `fixedIn`). Code comments link to these section letters (`§ C`), so the letters and
 headings stay as they are. Workaround detail (the D-id table, range guards and probes) lives in
 [`packages/gmt/src/internal/temporalCompat/README.md`](../../packages/gmt/src/internal/temporalCompat/README.md).
 

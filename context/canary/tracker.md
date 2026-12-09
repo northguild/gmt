@@ -17,6 +17,7 @@ also changes the package.
 | 3     | CORE-92  | Weekly check for a `temporal-polyfill` release GMT can swap to                  | —          | #386         | Done   |
 | 4     | CORE-110 | The weekly upgrade check compares each calendar's years with native `Temporal`  | —          | #468         | Done   |
 | 5     | CNRY-1   | Safari's ICU and time zone data in the native suite, and an engine page | —          | #483         | Done   |
+| 6     | CNRY-2   | Timed native-suite rows stop flapping, and each filing records the release that fixed it | —          | #604         | Done |
 
 Canary issues fixed with no story of their own:
 

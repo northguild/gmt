@@ -144,6 +144,30 @@ describe("classify", () => {
     expect(r.staleTags).toEqual([]);
   });
 
+  it("native pass, divergence row with a filing: the stale tag carries the filing URL", () => {
+    const r = classify(
+      report(suite(FILE, [["round > day", "passed"]])),
+      report(suite(FILE, [["round > day", "passed"]])),
+      "node",
+      [
+        row({
+          defect: "d14",
+          upstream: "https://example.test/filing/1",
+        }),
+      ],
+      [],
+    );
+    expect(r.staleTags).toEqual([
+      {
+        kind: "divergence",
+        file: FILE,
+        test: "round > day",
+        defect: "d14",
+        upstream: "https://example.test/filing/1",
+      },
+    ]);
+  });
+
   it("native pass, divergence row for this leg: stale divergence tag", () => {
     const r = classify(
       report(suite(FILE, [["round > day", "passed"]])),
@@ -153,7 +177,13 @@ describe("classify", () => {
       [],
     );
     expect(r.staleTags).toEqual([
-      { kind: "divergence", file: FILE, test: "round > day", defect: "d14" },
+      {
+        kind: "divergence",
+        file: FILE,
+        test: "round > day",
+        defect: "d14",
+        upstream: null,
+      },
     ]);
     expect(r.counts).toMatchObject({
       untagged: 0,
@@ -270,7 +300,13 @@ describe("classify", () => {
     expect(r.untagged).toEqual([]);
     expect(r.hostUntagged).toHaveLength(1);
     expect(r.staleTags).toEqual([
-      { kind: "divergence", file: FILE, test: "round > day", defect: "d14" },
+      {
+        kind: "divergence",
+        file: FILE,
+        test: "round > day",
+        defect: "d14",
+        upstream: null,
+      },
     ]);
   });
 
@@ -1983,7 +2019,13 @@ describe("native-suite command", () => {
         { file: FILE, test: "round > day", defect: "d14" },
       ]);
       expect(v.staleTags).toEqual([
-        { kind: "divergence", file: FILE, test: "gone > test", defect: "d15" },
+        {
+          kind: "divergence",
+          file: FILE,
+          test: "gone > test",
+          defect: "d15",
+          upstream: null,
+        },
       ]);
     } finally {
       s.done();
