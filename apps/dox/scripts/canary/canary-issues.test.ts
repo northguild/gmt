@@ -4,6 +4,9 @@ import {
   DRY_RUN_LABEL,
   NATIVE_LEGS as DERIVED_NATIVE_LEGS,
   SWAP_LEGS as DERIVED_SWAP_LEGS,
+  STALE_STEP_FILED,
+  STALE_STEP_NOT_FILED,
+  STALE_STEP_NO_RELEASE,
   SWAP_SOURCES,
   WORKFLOW_SOURCES,
   applyForce,
@@ -1569,6 +1572,7 @@ describe("native suite findings", () => {
               file: "src/a.test.ts",
               test: "a > b",
               defect: "d14-day-rounding",
+              upstream: null,
             },
           ],
         }),
@@ -1579,11 +1583,11 @@ describe("native suite findings", () => {
     expect(finding.title).toBe("Native suite: known failures no longer fail");
     expect(finding.labels).toEqual(["canary"]);
     expect(finding.body).toContain(
-      "### Divergence rows\n\n| leg | file | test | defect |\n| --- | --- | --- | --- |\n| node | `src/a.test.ts` | `a > b` | d14-day-rounding |",
+      "### Divergence rows\n\n| leg | file | test | defect | upstream |\n| --- | --- | --- | --- | --- |\n| node | `src/a.test.ts` | `a > b` | d14-day-rounding | not filed |",
     );
-    expect(finding.body).toContain(
-      "Remove each row from KNOWN_NATIVE_FAILURES and update its record in context/domination/js-temporal-polyfill-bugs.md.",
-    );
+    expect(finding.body).toContain(STALE_STEP_NOT_FILED);
+    expect(finding.body).toContain(STALE_STEP_NO_RELEASE);
+    expect(finding.body).not.toContain(STALE_STEP_FILED);
     expect(finding.body).not.toContain("### Host groups");
   });
 
@@ -1597,6 +1601,7 @@ describe("native suite findings", () => {
               file: "src/a.test.ts",
               test: "a > b",
               defect: "d1",
+              upstream: null,
             },
           ],
         }),
@@ -1620,6 +1625,88 @@ describe("native suite findings", () => {
     expect(finding.body).toContain(
       "Remove the group from KNOWN_HOST_FAILURES, or narrow its legs.",
     );
+  });
+
+  it("a stale divergence row with a filing: the upstream column holds the URL; steps 1 and 3, not step 2", () => {
+    const [finding] = findings(
+      withLegs({
+        node: native("node", {
+          staleTags: [
+            {
+              kind: "divergence",
+              file: "src/a.test.ts",
+              test: "a > b",
+              defect: "d14-day-rounding",
+              upstream: "https://github.com/tc39/proposal-temporal/issues/3456",
+            },
+          ],
+        }),
+      }),
+      ORACLE_CONTEXT,
+    );
+    expect(finding.body).toContain(
+      "| leg | file | test | defect | upstream |\n| --- | --- | --- | --- | --- |\n| node | `src/a.test.ts` | `a > b` | d14-day-rounding | https://github.com/tc39/proposal-temporal/issues/3456 |",
+    );
+    expect(finding.body).toContain(STALE_STEP_FILED);
+    expect(finding.body).toContain(STALE_STEP_NO_RELEASE);
+    expect(finding.body).not.toContain(STALE_STEP_NOT_FILED);
+    expect(finding.body).not.toContain("not filed");
+  });
+
+  it("one filed and one unfiled stale row, and a stale host group: steps 1, 2, 3, then the host step", () => {
+    const [finding] = findings(
+      withLegs({
+        node: native("node", {
+          staleTags: [
+            {
+              kind: "divergence",
+              file: "src/a.test.ts",
+              test: "a > b",
+              defect: "d1",
+              upstream: "https://github.com/tc39/proposal-temporal/issues/1",
+            },
+            {
+              kind: "divergence",
+              file: "src/a.test.ts",
+              test: "a > c",
+              defect: "d2",
+              upstream: null,
+            },
+            { kind: "host", group: "g", reason: "r" },
+          ],
+        }),
+      }),
+      ORACLE_CONTEXT,
+    );
+    const host =
+      "Remove the group from KNOWN_HOST_FAILURES, or narrow its legs.";
+    const at = [
+      STALE_STEP_FILED,
+      STALE_STEP_NOT_FILED,
+      STALE_STEP_NO_RELEASE,
+      host,
+    ].map((step) => finding.body.indexOf(step));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+
+  it("the step texts name the filing, the polyfill-bugs folder and no index page", () => {
+    expect(STALE_STEP_FILED).toBe(
+      "For each row with an upstream filing: record the release that fixed it (package, version and date) as `fixedIn` on the filing in apps/dox/src/data/upstream-filings.json, and as the **Fixed.** line of its defect record under context/domination/polyfill-bugs/ (the defect column is the record's heading anchor). Then remove the row from KNOWN_NATIVE_FAILURES.",
+    );
+    expect(STALE_STEP_NOT_FILED).toBe(
+      "For each row marked not filed: record the release that fixed it as the **Fixed.** line of its defect record under context/domination/polyfill-bugs/. Then remove the row from KNOWN_NATIVE_FAILURES.",
+    );
+    expect(STALE_STEP_NO_RELEASE).toBe(
+      "If no release can be named, the row did not pass because of a fix. Find out why it passed before changing the tag.",
+    );
+    for (const step of [
+      STALE_STEP_FILED,
+      STALE_STEP_NOT_FILED,
+      STALE_STEP_NO_RELEASE,
+    ]) {
+      expect(step).not.toContain("js-temporal-polyfill-bugs.md");
+    }
   });
 
   it("Chromium with 3 host-untagged rows and none untagged: one host finding, labels canary, no divergence finding", () => {
@@ -1805,6 +1892,7 @@ describe("native suite findings", () => {
           file: `src/${leg}/${"d".repeat(120)}${i}.test.ts`,
           test: `${i} ${"t".repeat(360)}`,
           defect: "d14-day-rounding",
+          upstream: "https://github.com/tc39/proposal-temporal/issues/3456",
         })),
       });
     const [finding] = only(
@@ -1817,9 +1905,8 @@ describe("native suite findings", () => {
     );
     expect(finding.body.length).toBeLessThan(65_536);
     expect(finding.body).toMatch(/### Divergence rows \(first \d+ of 600\)/);
-    expect(finding.body).toContain(
-      "Remove each row from KNOWN_NATIVE_FAILURES",
-    );
+    expect(finding.body).toContain(STALE_STEP_FILED);
+    expect(finding.body).toContain(STALE_STEP_NO_RELEASE);
   });
 
   it("a test name with a mention and an issue reference renders as code, not as a link", () => {
@@ -1845,6 +1932,7 @@ describe("native suite findings", () => {
           file: "src/a.test.ts",
           test: "see @example #35",
           defect: "d1",
+          upstream: null,
         },
       ],
     });

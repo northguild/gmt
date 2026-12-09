@@ -224,7 +224,7 @@ const FORCED_ROW = {
  *   hostTagged: { group: string, count: number, reason: string }[],
  *   hostUntagged: NativeFailure[], hostUntaggedTruncated: boolean,
  *   controlOnly: NativeFailure[], controlOnlyTruncated: boolean,
- *   staleTags: ({ kind: "divergence", file: string, test: string, defect: string }
+ *   staleTags: ({ kind: "divergence", file: string, test: string, defect: string, upstream: string | null }
  *     | { kind: "host", group: string, reason: string })[],
  *   forced?: { nativeFailure: true },
  * }} NativeSuiteVerdict
@@ -909,6 +909,18 @@ function nativeControlOnlyFinding(ranLegs, runUrl) {
   };
 }
 
+/** Step for stale divergence rows whose defect has an upstream filing. */
+export const STALE_STEP_FILED =
+  "For each row with an upstream filing: record the release that fixed it (package, version and date) as `fixedIn` on the filing in apps/dox/src/data/upstream-filings.json, and as the **Fixed.** line of its defect record under context/domination/polyfill-bugs/ (the defect column is the record's heading anchor). Then remove the row from KNOWN_NATIVE_FAILURES.";
+
+/** Step for stale divergence rows whose defect has no upstream filing. */
+export const STALE_STEP_NOT_FILED =
+  "For each row marked not filed: record the release that fixed it as the **Fixed.** line of its defect record under context/domination/polyfill-bugs/. Then remove the row from KNOWN_NATIVE_FAILURES.";
+
+/** Step for every stale divergence row: a pass with no fix release needs explaining. */
+export const STALE_STEP_NO_RELEASE =
+  "If no release can be named, the row did not pass because of a fix. Find out why it passed before changing the tag.";
+
 /**
  * Known-failure tags that no longer apply.
  * @param {NativeSuiteVerdict[]} ranLegs
@@ -916,7 +928,7 @@ function nativeControlOnlyFinding(ranLegs, runUrl) {
  * @returns {Finding}
  */
 function nativeStaleTagFinding(ranLegs, runUrl) {
-  /** @type {{ leg: string, file: string, test: string, defect: string }[]} */
+  /** @type {{ leg: string, file: string, test: string, defect: string, upstream: string | null }[]} */
   const divergence = [];
   /** @type {{ leg: string, group: string, reason: string }[]} */
   const host = [];
@@ -928,11 +940,11 @@ function nativeStaleTagFinding(ranLegs, runUrl) {
   }
   /** @type {string[]} */
   const steps = [];
-  if (divergence.length > 0) {
-    steps.push(
-      "Remove each row from KNOWN_NATIVE_FAILURES and update its record in context/domination/js-temporal-polyfill-bugs.md.",
-    );
+  if (divergence.some((t) => t.upstream != null)) steps.push(STALE_STEP_FILED);
+  if (divergence.some((t) => t.upstream == null)) {
+    steps.push(STALE_STEP_NOT_FILED);
   }
+  if (divergence.length > 0) steps.push(STALE_STEP_NO_RELEASE);
   if (host.length > 0) {
     steps.push(
       "Remove the group from KNOWN_HOST_FAILURES, or narrow its legs.",
@@ -948,7 +960,7 @@ function nativeStaleTagFinding(ranLegs, runUrl) {
       ...(divergence.length > 0
         ? [
             `${heading("Divergence rows", Math.min(k, divergence.length), divergence.length)}\n\n${table(
-              ["leg", "file", "test", "defect"],
+              ["leg", "file", "test", "defect", "upstream"],
               divergence
                 .slice(0, k)
                 .map((t) => [
@@ -956,6 +968,7 @@ function nativeStaleTagFinding(ranLegs, runUrl) {
                   codeCell(clip(t.file, FILE_CELL_CHARS)),
                   codeCell(clip(t.test, TEST_CELL_CHARS)),
                   cell(t.defect),
+                  cell(t.upstream ?? "not filed"),
                 ]),
             )}`,
           ]

@@ -58,8 +58,8 @@ const AJ_ANCHOR =
  * polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
  * that fail on Firefox 155 (SpiderMonkey) and pass on the
  * polyfill are P: SpiderMonkey accepts a zoned string whose local date is -271821-04-19, where the
- * spec refuses it (Bugzilla 1998020). 65 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
- * the polyfill; 62 of them fail on its Mac build too. They are S (six: JavaScriptCore adds a year to Dhu al-Hijjah 30 of a year before the Hijra as
+ * spec refuses it (Bugzilla 1998020). 62 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
+ * the polyfill, on both WebKit legs. They are S (six: JavaScriptCore adds a year to Dhu al-Hijjah 30 of a year before the Hijra as
  * 13 months) and T (one: it throws adding a year to the last day of Chaitra in a far-past Indian year);
  * both fail on Playwright's Linux build and on the Mac build, so the rows name both WebKit legs. S is filed
  * as WebKit 331725 and T as WebKit 331726; the ICU causes behind them are ICU-23626 and ICU-23627.
@@ -68,9 +68,8 @@ const AJ_ANCHOR =
  * of Bahman, or subtracting one from day 30 of Farvardin, in a year before year 0 throws. Both are filed as
  * ICU-23609. Thirty are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
  * the Hebrew calendar from ICU4C (ICU-23007). Eight are AH (`Duration.compare` throws when the days go past the
- * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and six
- * are AJ (it counts Hebrew and Islamic months one at a time, so a long difference is too slow; the three Islamic
- * ones time out on the Linux build alone). AH, AI and AJ are not filed yet.
+ * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and three
+ * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH, AI and AJ are not filed yet.
  * Evidence: the records.
  * Goose Bay day rounding is not here: it was a GMT defect and is fixed (temporalCompat D14).
  *
@@ -626,27 +625,6 @@ export const KNOWN_NATIVE_FAILURES = [
   },
   {
     file: "src/internal/temporalCompat/monthRange.test.ts",
-    test: "MAX_MONTHS_IN_RANGE covers every calendar islamic-civil: the whole date range is fewer months than the bound",
-    legs: ["webkit"],
-    defect: AJ_ANCHOR,
-    upstream: null,
-  },
-  {
-    file: "src/internal/temporalCompat/monthRange.test.ts",
-    test: "MAX_MONTHS_IN_RANGE covers every calendar islamic-tbla: the whole date range is fewer months than the bound",
-    legs: ["webkit"],
-    defect: AJ_ANCHOR,
-    upstream: null,
-  },
-  {
-    file: "src/internal/temporalCompat/monthRange.test.ts",
-    test: "MAX_MONTHS_IN_RANGE covers every calendar islamic-umalqura: the whole date range is fewer months than the bound",
-    legs: ["webkit"],
-    defect: AJ_ANCHOR,
-    upstream: null,
-  },
-  {
-    file: "src/internal/temporalCompat/monthRange.test.ts",
     test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is 6,772,637 months (the largest of any calendar)",
     legs: ["webkit", "webkit-macos"],
     defect: AJ_ANCHOR,
@@ -985,7 +963,7 @@ const FILE_FAILED_MESSAGE =
 /**
  * @typedef {{ file: string, test: string, message: string }} Failure
  * @typedef {{ file: string, test: string, defect: string }} TaggedFailure
- * @typedef {{ kind: "divergence", file: string, test: string, defect: string }
+ * @typedef {{ kind: "divergence", file: string, test: string, defect: string, upstream: string | null }
  *   | { kind: "host", group: string, reason: string }} StaleTag
  * @typedef {{
  *   counts: { files: number, tests: number, passed: number, skipped: number, tagged: number, untagged: number,
@@ -1214,6 +1192,7 @@ function staleTagsOf(rows, usedRows, groups, hostCounts) {
         file: r.file,
         test: r.test,
         defect: r.defect,
+        upstream: r.upstream,
       })),
     ...groups
       .filter((g) => !hostCounts.has(g.id))

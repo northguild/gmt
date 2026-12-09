@@ -73,6 +73,85 @@ describe("upstream filings", () => {
     }
   });
 
+  it("gives every filing a fixedIn that is null or a release", () => {
+    for (const f of filings) {
+      expect(f, filingKey(f)).toHaveProperty("fixedIn");
+      if (f.fixedIn === null) continue;
+      expect(Object.keys(f.fixedIn).sort(), filingKey(f)).toEqual([
+        "date",
+        "package",
+        "version",
+      ]);
+      expect(f.fixedIn.date, filingKey(f)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it.each`
+    key                                     | pkg                    | version    | date
+    ${"fullcalendar/temporal-polyfill#119"} | ${"temporal-polyfill"} | ${"1.0.7"} | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#120"} | ${"temporal-polyfill"} | ${"1.0.7"} | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#121"} | ${"temporal-polyfill"} | ${"1.0.7"} | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#125"} | ${"temporal-polyfill"} | ${"1.0.8"} | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#126"} | ${"temporal-polyfill"} | ${"1.0.8"} | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#127"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#129"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#130"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#131"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#132"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#134"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+  `(
+    "records the release that fixed $key as $pkg $version on $date",
+    ({ key, pkg, version, date }) => {
+      const f = filings.find((x) => filingKey(x) === key);
+      expect(f?.fixedIn).toEqual({ package: pkg, version, date });
+    },
+  );
+
+  it.each`
+    key
+    ${"js-temporal/temporal-polyfill#361"}
+    ${"js-temporal/temporal-polyfill#367"}
+    ${"tc39/proposal-temporal#3331"}
+    ${"fullcalendar/temporal-polyfill#128"}
+    ${"bugs.webkit.org#221878"}
+  `("records no fix release for $key", ({ key }) => {
+    const f = filings.find((x) => filingKey(x) === key);
+    expect(f, key).toBeDefined();
+    expect(f?.fixedIn).toBeNull();
+  });
+
+  it("sets fixedIn on exactly the eleven back-filled filings and no other", () => {
+    expect(
+      filings
+        .filter((f) => f.fixedIn !== null)
+        .map(filingKey)
+        .sort(),
+    ).toEqual(
+      [119, 120, 121, 125, 126, 127, 129, 130, 131, 132, 134]
+        .map((n) => `fullcalendar/temporal-polyfill#${n}`)
+        .sort(),
+    );
+  });
+
+  it("words the outcome of #127 as closed by the merged fix, not by a release", () => {
+    const f = filings.find(
+      (x) => filingKey(x) === "fullcalendar/temporal-polyfill#127",
+    );
+    expect(f?.outcome).toBe(
+      "Closed as fixed by fullcalendar/temporal-polyfill#131, merged on 2026-11-26.",
+    );
+  });
+
+  it("keeps a release out of every outcome: fixedIn is the one place for it", () => {
+    for (const f of filings) {
+      expect(f.outcome ?? "", filingKey(f)).not.toMatch(/released in/);
+    }
+  });
+
+  it("gives no listing a fixedIn", () => {
+    for (const l of listings) expect(l, l.url).not.toHaveProperty("fixedIn");
+  });
+
   it("names a known tracker on every filing", () => {
     for (const f of filings)
       expect(TRACKERS, filingKey(f)).toContain(f.tracker);
@@ -310,6 +389,7 @@ describe("overlayLive", () => {
     dependsOn: [],
     gmtGuard: "D22",
     gmtNote: null,
+    fixedIn: null,
     state: "open",
     draft: false,
     reviewDecision: null,
@@ -404,6 +484,19 @@ describe("overlayLive", () => {
     expect(result.filings[0]).not.toHaveProperty("new");
   });
 
+  it("keeps the committed fixedIn over a live row that has none", () => {
+    const release = {
+      package: "temporal-polyfill",
+      version: "1.0.9",
+      date: "2026-11-29",
+    };
+    const result = overlayLive(
+      { checked: committedAt, filings: [filing(3335, { fixedIn: release })] },
+      { checked: liveAt, filings: [filing(3335, { comments: 4 })] },
+    );
+    expect(result.filings[0]).toMatchObject({ comments: 4, fixedIn: release });
+  });
+
   it("ignores a live file checked before the committed one", () => {
     const committed = {
       checked: committedAt,
@@ -455,6 +548,7 @@ describe("overlayLive", () => {
       dependsOn: [],
       gmtGuard: null,
       gmtNote: null,
+      fixedIn: null,
       state: "open",
       draft: false,
       reviewDecision: null,
@@ -505,6 +599,7 @@ describe("overlayLive", () => {
       dependsOn: [],
       gmtGuard: "D25",
       gmtNote: null,
+      fixedIn: null,
       state: "open",
       status: "New",
       resolution: null,
@@ -527,6 +622,7 @@ describe("overlayLive", () => {
       dependsOn: [],
       gmtGuard: "D30",
       gmtNote: null,
+      fixedIn: null,
       state: "open",
       comments: null,
       maintainerComments: null,
@@ -548,6 +644,7 @@ describe("overlayLive", () => {
       dependsOn: [],
       gmtGuard: "D23",
       gmtNote: null,
+      fixedIn: null,
       state: "open",
       draft: false,
       reviewDecision: null,
@@ -904,5 +1001,77 @@ describe("scripts/upstream.mjs check", () => {
     const result = run(withFilings(bad));
     expect(result.ok).toBe(false);
     expect(result.output).toContain("resolved as");
+  });
+
+  describe("fixedIn", () => {
+    const release = {
+      package: "temporal-polyfill",
+      version: "1.0.9",
+      date: "2026-11-29",
+    };
+    const merged = () =>
+      entry("github", { repo: "fullcalendar/temporal-polyfill", number: 131 });
+    const closedByUs = () =>
+      entry("github", { repo: "fullcalendar/temporal-polyfill", number: 132 });
+    const openIssue = () =>
+      entry("github", { repo: "tc39/proposal-temporal", number: 3335 });
+
+    it("accepts a merged pull request with a release", () => {
+      expect(run(withFilings({ ...merged(), fixedIn: release })).ok).toBe(true);
+    });
+
+    it("accepts a closed unmerged pull request with an outcome and a release", () => {
+      expect(run(withFilings({ ...closedByUs(), fixedIn: release })).ok).toBe(
+        true,
+      );
+    });
+
+    it.each`
+      label                               | fixedIn                               | message
+      ${"a missing member"}               | ${{ package: "p", version: "1.0.9" }} | ${"fixedIn"}
+      ${"an extra member"}                | ${{ ...release, tag: "v1.0.9" }}      | ${"fixedIn"}
+      ${"an empty package"}               | ${{ ...release, package: "" }}        | ${"fixedIn"}
+      ${"a version that is not a string"} | ${{ ...release, version: 1 }}         | ${"fixedIn"}
+      ${"an invalid date"}                | ${{ ...release, date: "2026-02-30" }} | ${"fixedIn date"}
+      ${"a date before the filing"}       | ${{ ...release, date: "2026-01-01" }} | ${"before the filing was created"}
+    `("fails on a fixedIn with $label", ({ fixedIn, message }) => {
+      const result = run(withFilings({ ...merged(), fixedIn }));
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain(message);
+    });
+
+    it("fails on a fixedIn that is not an object or null", () => {
+      const result = run(withFilings({ ...merged(), fixedIn: "1.0.9" }));
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain("fixedIn");
+    });
+
+    it("fails on a filing without fixedIn", () => {
+      const { fixedIn: _fixedIn, ...bad } = merged();
+      const result = run(withFilings(bad));
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain("fixedIn");
+    });
+
+    it("fails on a closed unmerged pull request with a release and no outcome, through the outcome rule", () => {
+      const result = run(
+        withFilings({ ...closedByUs(), fixedIn: release, outcome: null }),
+      );
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain("needs an outcome saying why");
+    });
+
+    it("fails on an open filing with a release", () => {
+      const result = run(withFilings({ ...openIssue(), fixedIn: release }));
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain("open filing");
+    });
+
+    it("fails on a listing that carries fixedIn", () => {
+      const bad = { ...committed.listings[0], fixedIn: release };
+      const result = run(withListings([bad]));
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain('"fixedIn" belongs to a filing');
+    });
   });
 });

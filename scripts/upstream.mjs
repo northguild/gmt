@@ -164,6 +164,8 @@ const HAND_WRITTEN_FIELDS = [
   "outcome",
   // The IANA zone the filing's own report names (its repro or its title), for the deck's map.
   "zone",
+  // The published release that first shipped the fix, or null until one has.
+  "fixedIn",
 ];
 /** Fields the owner sets by hand on a listing. */
 const LISTING_HAND_WRITTEN_FIELDS = ["summary"];
@@ -176,6 +178,7 @@ const FILING_ONLY_FIELDS = [
   "outcome",
   "role",
   "zone",
+  "fixedIn",
 ];
 const EMPTY_HAND_WRITTEN = {
   summary: "",
@@ -190,6 +193,7 @@ const EMPTY_HAND_WRITTEN = {
   contributionUrl: null,
   outcome: null,
   zone: null,
+  fixedIn: null,
 };
 
 // ---------------------------------------------------------------- gh arguments and parsing
@@ -312,6 +316,7 @@ function buildFiling(ref, hw, synced) {
     ...(hw.gmtUnguarded ? { gmtUnguarded: true } : {}),
     ...(hw.outcome ? { outcome: hw.outcome } : {}),
     ...(hw.zone ? { zone: hw.zone } : {}),
+    fixedIn: hw.fixedIn ?? null,
     state: synced.state,
     ...Object.fromEntries(
       SYNCED_FIELDS[ref.tracker].map((k) => [k, synced[k]]),
@@ -1076,6 +1081,53 @@ function checkRole(f, label, report) {
   applyRules(ROLE_RULES, f, label, report);
 }
 
+const FIX_RELEASE_KEYS = ["package", "version", "date"];
+
+/**
+ * A filing's `fixedIn` is `null` or the published release that shipped the fix.
+ *
+ * `null` is a statement, not a gap, so the member is never absent. A release cannot predate the
+ * filing it fixes, and a filing whose fix has shipped is not still open: the state is synced, so
+ * that combination is a close somebody missed.
+ */
+function checkFixedIn(f, label, report, gmt) {
+  const problem = (text) => report.problems.push(`${label} — fixedIn ${text}`);
+  if (!Object.hasOwn(f, "fixedIn"))
+    return problem("is missing (null when no release ships the fix)");
+  const release = f.fixedIn;
+  if (release === null) return;
+  if (typeof release !== "object" || Array.isArray(release)) {
+    return problem("is neither null nor a release object");
+  }
+  for (const key of FIX_RELEASE_KEYS) {
+    if (typeof release[key] !== "string" || release[key] === "") {
+      problem(`needs a non-empty string "${key}"`);
+    }
+  }
+  for (const key of Object.keys(release)) {
+    if (!FIX_RELEASE_KEYS.includes(key))
+      problem(`has an unknown member "${key}"`);
+  }
+  if (typeof release.date === "string" && release.date !== "") {
+    if (!gmt.isValidDate(release.date)) {
+      problem(`date "${release.date}" is not a valid date`);
+    } else if (
+      typeof f.createdAt === "string" &&
+      gmt.isValidDate(f.createdAt) &&
+      gmt.isBeforeDate(release.date, f.createdAt)
+    ) {
+      problem(
+        `date ${release.date} is before the filing was created (${f.createdAt})`,
+      );
+    }
+  }
+  if (f.state === "open") {
+    problem(
+      "is set on an open filing: a shipped fix closes it, so the state is out of date",
+    );
+  }
+}
+
 function checkDates(f, label, report, gmt) {
   for (const field of DATE_FIELDS) {
     const value = f[field];
@@ -1102,6 +1154,7 @@ function checkFiling(f, { guards, seen, report, gmt }) {
   checkRole(f, label, report);
   checkUnguarded(f, label, report);
   checkOutcome(f, label, report);
+  checkFixedIn(f, label, report, gmt);
   checkDates(f, label, report, gmt);
   if (f.summary === "") report.warnings.push(`${label} — empty summary`);
 }

@@ -44,6 +44,7 @@ export const COMMON_FIELDS = [
   "dependsOn",
   "gmtGuard",
   "gmtNote",
+  "fixedIn",
   "state",
 ];
 

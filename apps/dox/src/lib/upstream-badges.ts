@@ -61,6 +61,13 @@ export function stateBadge(f: StateFields): BadgeSpec & { icon: OcticonName } {
   return { text: "Open", tone: "spring", icon: "git-pull-request" };
 }
 
+/** The release that shipped the fix, when one has: the fact a user needs to pick up the fix. */
+export function fixNote(f: Pick<UpstreamFiling, "fixedIn">): string | null {
+  return f.fixedIn
+    ? `Fixed in ${f.fixedIn.package} ${f.fixedIn.version}, released ${f.fixedIn.date}`
+    : null;
+}
+
 /**
  * The part of a filing's state that GitHub's one word loses. A merged pull request is not yet
  * in a published polyfill release, which is the fact that decides whether a user has the fix.
@@ -68,7 +75,9 @@ export function stateBadge(f: StateFields): BadgeSpec & { icon: OcticonName } {
 export function stateNote(f: UpstreamFiling): string | null {
   switch (f.tracker) {
     case "github":
-      return f.mergedAt ? "Merged, not yet in a published release" : null;
+      return f.mergedAt && !f.fixedIn
+        ? "Merged, not yet in a published release"
+        : null;
     case "jira":
     case "bugzilla": {
       const resolution = f.resolution ? `, resolution ${f.resolution}` : "";

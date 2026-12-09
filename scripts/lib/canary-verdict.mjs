@@ -170,7 +170,7 @@ const MESSAGE_CHARS_IN_VERDICT = 300;
 
 /**
  * @typedef {{ file: string, test: string, message: string }} NativeFailure
- * @typedef {{ kind: "divergence", file: string, test: string, defect: string }
+ * @typedef {{ kind: "divergence", file: string, test: string, defect: string, upstream: string | null }
  *   | { kind: "host", group: string, reason: string }} NativeStaleTag
  */
 

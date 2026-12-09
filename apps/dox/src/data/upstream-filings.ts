@@ -84,6 +84,14 @@ interface FilingBase {
    * names none: the filing still counts, it just has no pin on the deck's map.
    */
   zone?: string;
+  /**
+   * The published release that first shipped the fix, or `null` until one has.
+   *
+   * `null` also covers a filing no release will fix (refused, working as intended). A merge on a
+   * branch is not a fix release: only a published version counts, whoever wrote the fix.
+   */
+  fixedIn: FixRelease | null;
+  /** A closed filing stays in the file for good: it is the record of what was reported and fixed. */
   state: "open" | "closed";
   createdAt: string;
   updatedAt: string;
@@ -91,6 +99,16 @@ interface FilingBase {
   /** Live file only: discovery found this filing but the committed file doesn't have it
    * yet, so its hand-written fields (`summary`, `gmtGuard`, ...) are still empty. */
   new?: boolean;
+}
+
+/** A published release of a project's package. */
+interface FixRelease {
+  /** Registry name of the package released, e.g. `temporal-polyfill`, `@js-temporal/polyfill`. */
+  package: string;
+  /** The release's version as the registry prints it, e.g. `1.0.9`. */
+  version: string;
+  /** Publish date of that version, `YYYY-MM-DD` (UTC), from the registry. */
+  date: string;
 }
 
 /** A GitHub issue or pull request. */
@@ -205,6 +223,7 @@ export const HAND_WRITTEN_FIELDS = [
   "contributionUrl",
   "outcome",
   "zone",
+  "fixedIn",
 ] as const;
 
 /** The fields a person writes on a listing; the same list as `LISTING_HAND_WRITTEN_FIELDS` in
