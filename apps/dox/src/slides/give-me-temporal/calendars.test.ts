@@ -127,32 +127,17 @@ describe("experiment 5, calendars", () => {
     expect(row("js-temporal").cells[2]!.value).toBe("201 wrong");
   });
 
-  it("passes GMT on the calendars it supports and marks the one it refuses", () => {
+  it("passes GMT on every calendar", () => {
     expect(row("gmt").cells.map((c) => c.value)).toEqual([
       "✓ Pass",
       "✓ Pass",
-      "Not supported",
+      "✓ Pass",
       "✓ Pass",
     ]);
-    expect(row("gmt").cells.map((c) => c.mark)).toEqual([
-      undefined,
-      undefined,
-      "¹",
-      undefined,
-    ]);
-    expect(row("internationalized-date").cells[2]!.mark).toBeUndefined();
   });
 
-  it("says why once per mark in the footnote", () => {
-    expect(view.footnote.match(/¹/g)).toHaveLength(1);
-    expect(view.footnote).toMatch(/^¹ GMT refuses Chinese/);
-    expect(view.footnote).toContain(
-      "(3 wrong above; fullcalendar/temporal-polyfill#128)",
-    );
-  });
-
-  it("ends the footnote with the calendars GMT adds next", () => {
-    expect(view.footnote.endsWith(nextCalendars)).toBe(true);
+  it("makes the footnote the calendars GMT adds next", () => {
+    expect(view.footnote).toBe(nextCalendars);
     expect(nextCalendars).toBe(
       "Coming to GMT: calendars Temporal does not cover, such as Julian, Vietnamese, Hindu, Tibetan, Mongolian, Burmese, Armenian, Baháʼí and Maya.",
     );

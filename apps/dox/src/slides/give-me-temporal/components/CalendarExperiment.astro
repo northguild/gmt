@@ -3,9 +3,8 @@
  * Experiment 5, "Calendars": does a date in another calendar match the Temporal specification?
  * One `DeckTable` row per library that supports a calendar, and one shared row for those that
  * support none, read through `calendarExperiment()` (`calendars.ts`, the one reader of
- * `intl-date-calendars.json`). A cell says ✓ Pass, how many came back wrong, or not supported;
- * GMT's unsupported cells carry the mark of the footnote that says why. The shared frame lays out
- * the rest. The default slot takes the slide's notes.
+ * `intl-date-calendars.json`). A cell says ✓ Pass, how many came back wrong, or not supported.
+ * The shared frame lays out the rest. The default slot takes the slide's notes.
  */
 import DeckTable from "~/components/slides/DeckTable.astro";
 import { calendarExperiment } from "../calendars";
@@ -42,7 +41,6 @@ const view = calendarExperiment();
           {row.cells.map((cell) => (
             <td class="gmt-exp-cal" colspan={cell.span > 1 ? cell.span : undefined} data-verdict={cell.verdict}>
               {cell.value}
-              {cell.mark && <sup class="gmt-exp-cal-mark">{cell.mark}</sup>}
             </td>
           ))}
         </tr>

@@ -1,9 +1,9 @@
 {
   "command": "cd scripts/zone-matrix && fnm exec --using=26 -- node intl-date-calendars.mjs",
-  "node": "v26.12.1",
+  "node": "v26.13.1",
   "icu": "78.3",
   "reference": "native Temporal",
-  "sourceSha256": "0280b21e510cc31a6f30383d98e86665fd13ed6e08e0e81f4f223962802040bf",
+  "sourceSha256": "cb1900ec53aadbd619872692b9201e879e101ea04cd803860fe63c46c2dd2648",
   "sweeps": {
     "persian": {
       "from": "1",
@@ -53,12 +53,12 @@
           "last": null
         },
         "chinese": {
-          "supported": false,
-          "reason": "rejects",
-          "call": "convertDateToCalendar(date, \"chinese\")",
-          "asked": "chinese 2024-02-10",
-          "got": "buildCalendarDateFromYear returned \"\" for \"chinese\"",
-          "expected": "built 2024-02-10, read 2024-01-01"
+          "supported": true,
+          "samples": 201,
+          "differ": 0,
+          "throws": 0,
+          "first": null,
+          "last": null
         },
         "indian": {
           "supported": true,

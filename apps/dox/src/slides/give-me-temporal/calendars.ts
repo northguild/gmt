@@ -7,7 +7,6 @@
  * come back as values; formatted text does not count. The verdict is the probe's, never typed here. `assertCalendarRecord` fails the
  * build when the record and the zone probe disagree.
  */
-import { filingKey, filings } from "~/data/upstream-filings";
 import { zoneProbe, type ProbeRecord } from "~/data/zone-probe";
 import snapshot from "./intl-date-calendars.json";
 
@@ -126,7 +125,6 @@ export function calendarCells(id: string): Record<Calendar, CalendarCell> {
 const count = (n: number): string => n.toLocaleString("en");
 const sentence = (text: string): string =>
   text.replace(/^./, (c) => c.toUpperCase());
-const MARKS = ["¹", "²", "³", "⁴"] as const;
 
 /**
  * The calendars GMT adds next, in story order (CORE-118 to CORE-125): Temporal has no id for any
@@ -148,57 +146,28 @@ const NEXT_CALENDARS = [
 /** The calendars GMT adds next, said to the audience. */
 export const nextCalendars = `Coming to GMT: calendars Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(NEXT_CALENDARS)}.`;
 
-/** The upstream filing that explains GMT's Chinese refusal: the polyfill reads Chinese dates from
- * the host's `Intl` on purpose (closed as intended), so they follow the machine, not the spec. */
-const CHINESE_FILING = "fullcalendar/temporal-polyfill#128";
-
-/**
- * Why GMT does not support a calendar, said to the audience; `calendarExperiment()` fails the build
- * when GMT is unsupported for a calendar with no line here. The Chinese line quotes the polyfill
- * row's own count.
- */
-function gmtWhy(calendar: Calendar, reason: Reason): string {
-  if (reason === "rejects" && calendar === "chinese") {
-    const polyfill = calendarCells("temporal-polyfill").chinese;
-    const filing = filings.find((f) => filingKey(f) === CHINESE_FILING);
-    if (!filing) throw new Error(`calendars: no filing ${CHINESE_FILING}`);
-    if (!polyfill.supported || polyfill.differ === 0)
-      throw new Error(
-        "calendars: temporal-polyfill now gets Chinese right; GMT's reason is stale",
-      );
-    return `GMT refuses Chinese: its polyfill reads Chinese dates from the machine, which can disagree with Temporal (${count(polyfill.differ)} wrong above; ${CHINESE_FILING}).`;
-  }
-  throw new Error(
-    `calendars: GMT is "${reason}" for ${calendar} with no reason given`,
-  );
-}
-
 /** One table cell, spanning `span` calendars: a pass, a count wrong, or not supported. */
 interface CalendarViewCell {
   calendar: Calendar;
   span: number;
   verdict: "right" | "wrong" | "none";
   value: string;
-  /** The footnote mark of GMT's reason, on a calendar GMT does not support. */
-  mark?: string;
 }
 
 /**
  * The experiment, read from the record: the question, the fed line, the columns with each sweep's
  * size, a row per library with a supported calendar and one for GMT (in the zone probe's order), one shared row
  * for the libraries with none, the first wrong cell as the example (row, then column), and the
- * footnote saying why GMT does not support a calendar.
+ * footnote naming the calendars GMT adds next. The build fails if GMT does not support a calendar
+ * on the slide.
  */
 export function calendarExperiment() {
   const { libraries, sweeps, node } = calendarRecord;
   const ids = zoneProbe.libraries.map((l) => l.id);
   const any = (id: string) =>
     CALENDARS.some((c) => calendarCells(id)[c].supported);
-  // GMT keeps its own row whatever it supports: its footnotes say why a cell is empty.
   const supporting = ids.filter((id) => id === "gmt" || any(id));
   const none = ids.filter((id) => !supporting.includes(id));
-  /** GMT's footnotes in order: each line once, however many cells carry its mark. */
-  const why = new Map<string, string>();
   const rows = supporting.map((id) => ({
     id,
     name: libraries[id]!.name,
@@ -213,18 +182,11 @@ export function calendarExperiment() {
               verdict: "wrong",
               value: `${count(cell.differ)} wrong`,
             };
-      if (id !== "gmt")
-        return { calendar, span: 1, verdict: "none", value: "Not supported" };
-      const line = gmtWhy(calendar, cell.reason);
-      if (!why.has(line)) why.set(line, MARKS[why.size]!);
-      const mark = why.get(line)!;
-      return {
-        calendar,
-        span: 1,
-        verdict: "none",
-        value: "Not supported",
-        mark,
-      };
+      if (id === "gmt")
+        throw new Error(
+          `calendars: GMT is "${cell.reason}" for ${calendar}; the slide shows GMT passing every calendar`,
+        );
+      return { calendar, span: 1, verdict: "none", value: "Not supported" };
     }),
   }));
   if (none.length > 0)
@@ -279,9 +241,6 @@ export function calendarExperiment() {
     ],
     rows,
     example,
-    footnote: [
-      ...[...why].map(([line, mark]) => `${mark} ${line}`),
-      nextCalendars,
-    ].join(" "),
+    footnote: nextCalendars,
   };
 }

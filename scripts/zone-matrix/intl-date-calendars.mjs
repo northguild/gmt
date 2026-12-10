@@ -328,8 +328,8 @@ const temporalAdapter = (Temporal) => ({
 /**
  * GMT's strings are ISO digits with a `[u-ca=<id>]` annotation (RFC 9557). It builds one from a
  * calendar's year (or era and era year), month code and day, and reads those back, giving `""` for
- * a calendar it refuses, which the probe asks as a `RangeError`. Every probe calendar has twelve
- * months and no leap month, so month n is month code `Mnn`.
+ * a calendar it refuses, which the probe asks as a `RangeError`. No month the probe asks follows a
+ * leap month (Chinese is asked only on New Year's Day), so month n is month code `Mnn`.
  */
 const gmtAdapter = (gmt) => {
   const refused = (fn, calendar) => {

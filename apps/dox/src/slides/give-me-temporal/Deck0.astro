@@ -128,8 +128,8 @@ const manilaAfter = manilaJump.pages.at(-1)!.date;
 const manilaSkipped = manilaJump.pages.filter((p) => p.gap).map((p) => p.date);
 // The new moon the day-off notes read out: its time in Shanghai and how close it is to midnight.
 const moon = newMoonFacts();
-/** The day GMT gives for Spring Festival 2027, read from the step's `want`: "6 February". */
-const springFestival = formatDate(GMT_CALLS.dayOff[0].want[0], "en-GB", { day: "numeric", month: "long" });
+/** The day GMT gives for Spring Festival 2027, read from the step's second call (`holidayDates`): "6 February". */
+const springFestival = formatDate(GMT_CALLS.dayOff[1].want[0], "en-GB", { day: "numeric", month: "long" });
 // The thanks slide's title: one word per language, each with its tag.
 const THANKS = [
   { text: "Thanks", lang: "en" },
@@ -341,7 +341,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
   <CalendarExperiment place="Europe/Helsinki" minutes={0.5} plainClock>
     <Notes>
       <p><strong>On screen:</strong> a fifth question, about calendars: every library builds a date from its calendar fields and reads the fields back, through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
-      <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every Persian, Japanese and Indian date right. It refuses Chinese on purpose, because its polyfill reads Chinese dates from the machine and gets some wrong. The numbers are what we measured."</p>
+      <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every date right, Chinese included: it works out the Chinese calendar itself instead of asking the machine. The numbers are what we measured."</p>
       <p><strong>Say:</strong> "{nextCalendars}"</p>
     </Notes>
   </CalendarExperiment>
@@ -448,7 +448,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
           calls={GMT_CALLS.dayOff}
         >
           <p class="gmt-run-note" data-after>
-            GMT works out the Chinese calendar itself, so this call gives {springFestival} on every machine.
+            GMT works out the Chinese calendar itself, so its Spring Festival call gives {springFestival} on every machine.
           </p>
         </GmtStep>
       </Build>
@@ -459,7 +459,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       <p><strong>Press →:</strong> Shanghai, February 2027. Chinese New Year, 6 February, is circled. The polyfill's answer, 7 February, is circled in red.</p>
       <p><strong>Press →:</strong> the camera moves to the Moon, and time runs up to the new moon over Shanghai.</p>
       <p><strong>Say:</strong> "A Chinese month starts on the day of the new moon, on Shanghai's clock. This new moon is at {moon.localTime} in Shanghai: {moon.minutesToMidnight} minutes before midnight. A calculation five minutes late puts it on the next day, and New Year moves by a day."</p>
-      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT works out the Chinese calendar itself, so this call gives {springFestival} on every machine, whatever the browser's own calendar data says."</p>
+      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT works out the Chinese calendar itself, so its Spring Festival call gives {springFestival} on every machine, whatever the browser's own calendar data says."</p>
     </Notes>
   </Slide>
 

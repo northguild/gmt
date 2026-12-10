@@ -194,6 +194,11 @@ describe("what each GMT step expects", () => {
     );
   });
 
+  it("asks the Spring Festival second on the day-off step, where the slide's note reads it", () => {
+    expect(GMT_CALLS.dayOff[1].name).toBe("holidayDates");
+    expect(GMT_CALLS.dayOff[1].want).toEqual(["2027-02-06"]);
+  });
+
   it("gets every expected value", async () => {
     const outcomes = Object.fromEntries(
       await Promise.all(
@@ -206,7 +211,7 @@ describe("what each GMT step expects", () => {
     expect(outcomes).toEqual({
       abort: ["right", "right"],
       years: ["right", "right"],
-      dayOff: ["right"],
+      dayOff: ["right", "right"],
       manila: ["right", "right", "right"],
       engines: ["right"],
       kinds: ["right"],

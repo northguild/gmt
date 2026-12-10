@@ -158,9 +158,3 @@
   font-weight: 400;
   color: var(--gmt-ice-dim);
 }
-
-/* The footnote mark on GMT's unsupported cells, in the ink of the text so the eye finds it. */
-.gmt-exp-cal-mark {
-  margin-inline-start: 0.15ch;
-  color: var(--gmt-ice);
-}
