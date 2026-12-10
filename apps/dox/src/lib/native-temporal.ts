@@ -6,21 +6,37 @@
  * This is the one place in the site that reads `globalThis.Temporal`.
  */
 
+/** What a comparison says where the host has no `Temporal`, and where its call throws. */
+export const NO_NATIVE_TEXT = "This browser has no built-in Temporal";
+export const NATIVE_REFUSED_TEXT = "refused";
+
+/** What a native `PlainDate` in a calendar says, as far as the comparisons read it. */
+interface NativeCalendarDate {
+  toString(): string;
+  year?: number;
+  monthCode?: string;
+  day?: number;
+  /** `undefined` for a calendar with no eras. */
+  era?: string | undefined;
+  eraYear?: number | undefined;
+}
+
 /** The part of a native `Temporal.PlainDate` the comparison calls. */
 interface NativePlainDate {
-  withCalendar(calendar: string): { toString(): string };
+  withCalendar(calendar: string): NativeCalendarDate;
+}
+
+/** The field bag `PlainDate.from` reads. */
+export interface NativeFields {
+  calendar: string;
+  year: number;
+  monthCode: string;
+  day: number;
 }
 
 /** The part of a native `Temporal` the comparison calls. */
 export interface NativeTemporal {
-  PlainDate: {
-    from(fields: {
-      calendar: string;
-      year: number;
-      monthCode: string;
-      day: number;
-    }): NativePlainDate;
-  };
+  PlainDate: { from(item: NativeFields | string): NativePlainDate };
 }
 
 export function nativeTemporal(

@@ -19,14 +19,15 @@ import {
   type RenderedWidget,
 } from "~/test/render-widget";
 import type { CalendarLib } from "./calendar-lib";
-import type { NativeTemporal } from "./native-temporal";
+import type { NativeFields, NativeTemporal } from "./native-temporal";
 
 const world = vi.hoisted(() => ({
   native: null as unknown,
 }));
 const recorded: { name: string; args: unknown[] }[] = [];
 
-vi.mock("./native-temporal", () => ({
+vi.mock("./native-temporal", async (original) => ({
+  ...(await original<typeof import("./native-temporal")>()),
   nativeTemporal: () => world.native,
 }));
 vi.mock("./calendar-lib", () => ({
@@ -42,8 +43,8 @@ vi.mock("./calendar-lib", () => ({
   },
 }));
 
-const { LUNAR_PRESETS, SLOT_COUNT, NO_NATIVE_TEXT } =
-  await import("./lunar-new-year-finder");
+const { LUNAR_PRESETS, SLOT_COUNT } = await import("./lunar-new-year-finder");
+const { NO_NATIVE_TEXT } = await import("./native-temporal");
 const { scanRangeOf } = await import("./lunar-new-year-finder-scan");
 
 installJsdomShims();
@@ -54,7 +55,8 @@ const entry = WIDGET_REGISTRY["showLunarNewYearFinder"] as AnyWidgetEntry;
 function browser(offYear?: number): NativeTemporal {
   return {
     PlainDate: {
-      from: ({ calendar, year }) => {
+      from: (item) => {
+        const { calendar, year } = item as NativeFields;
         const first = calendarLib.buildCalendarDateFromYear(
           year,
           "M01",

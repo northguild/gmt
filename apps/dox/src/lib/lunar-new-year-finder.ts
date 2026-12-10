@@ -15,22 +15,20 @@
  */
 import type { CalendarLib } from "./calendar-lib";
 import { literal } from "./literal";
-import type { NativeTemporal } from "./native-temporal";
+import { NATIVE_REFUSED_TEXT, type NativeTemporal } from "./native-temporal";
 import {
   LOCALE_OF,
   LUNAR_PRESETS,
   type LunarPreset,
   type StripCalendar,
 } from "./lunar-new-year-finder-presets";
+import { WIDEST_DATE } from "./widest-date";
 import { integerText, readersYear, yearNumber } from "./year-input";
 
 export {
   LUNAR_PRESETS,
   type StripCalendar,
 } from "./lunar-new-year-finder-presets";
-
-/** The library's year range for a PlainDate, which no date here can leave. */
-export const WIDEST_DATE = "+275760-09-13";
 
 /** The rows the month strip always draws: the most months a lunisolar year has. */
 export const SLOT_COUNT = 13;
@@ -45,9 +43,7 @@ export const CALENDAR_NAMES: Record<StripCalendar, string> = {
   dangi: "Seollal",
 };
 
-export const NO_NATIVE_TEXT = "This browser has no built-in Temporal";
 export const NO_YEAR_TEXT = "Type a whole year";
-export const REFUSED_TEXT = "refused";
 
 const WEEKDAY_OPTIONS = { weekday: "long" } as const;
 
@@ -287,7 +283,7 @@ function nativeRowOf(
   if (!Number.isInteger(year)) return { kind: "idle", iso: null };
   const iso = nativeIso(native, year, calendar);
   calls.push(
-    `${NATIVE_CALL(calendar, year)}; // ${literal(iso ?? REFUSED_TEXT)}`,
+    `${NATIVE_CALL(calendar, year)}; // ${literal(iso ?? NATIVE_REFUSED_TEXT)}`,
   );
   if (iso === null) return { kind: "refused", iso: null };
   return { kind: iso === gmtIso ? "same" : "differs", iso };

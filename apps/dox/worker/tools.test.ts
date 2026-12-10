@@ -15,6 +15,7 @@ import {
   showCronInAZoneInput,
   showLeapDayBirthdayInput,
   showLunarNewYearFinderInput,
+  showCalendarConverterInput,
 } from "../src/lib/dox-tools";
 import { buildWorkerTools, chatDocFor } from "./tools";
 
@@ -268,6 +269,23 @@ describe("worker tool execute", () => {
       for (const bad of [{ year: 2030.5 }, { calendar: "hebrew" }]) {
         expect(showLunarNewYearFinderInput.safeParse(bad).success).toBe(false);
       }
+    });
+  });
+
+  describe("showCalendarConverter refusals", () => {
+    it("accepts a date no calendar reads, because that is the widget's NO SIGNAL", async () => {
+      expect(
+        await run("showCalendarConverter", { date: "2024-02-30" }),
+      ).toMatchObject({ ok: true, widget: "calendar-converter" });
+    });
+
+    it("refuses a calendar outside the library's list", () => {
+      expect(
+        showCalendarConverterInput.safeParse({ calendar: "klingon" }).success,
+      ).toBe(false);
+      expect(
+        showCalendarConverterInput.safeParse({ calendar: "dangi" }).success,
+      ).toBe(true);
     });
   });
 

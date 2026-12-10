@@ -335,6 +335,10 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "When is Chinese New Year in 2030, and does my browser agree with GMT?",
     "On what date is Seollal in 2017, and was there a leap month that year?",
   ],
+  showCalendarConverter: [
+    "What is 10 July 2024 in the Chinese calendar?",
+    "Which Hebrew calendar date is 10 February 2024, and what is its month code?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

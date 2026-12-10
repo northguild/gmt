@@ -1,5 +1,5 @@
 import { calendarLib as lib } from "~/test/calendar-lib";
-import type { NativeTemporal } from "./native-temporal";
+import type { NativeFields, NativeTemporal } from "./native-temporal";
 import {
   CALENDARS,
   SLOT_COUNT,
@@ -31,7 +31,8 @@ function agreeing(offByOne?: {
 }): NativeTemporal {
   return {
     PlainDate: {
-      from: ({ calendar, year }) => {
+      from: (item) => {
+        const { calendar, year } = item as NativeFields;
         const first = lib.buildCalendarDateFromYear(
           year,
           "M01",

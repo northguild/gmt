@@ -55,6 +55,7 @@ import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/holiday-rule-builder.module.css";
+import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import { MAX_RULES, formatPolicyText, parsePolicyText } from "./holiday-codec";
 import { loadHolidayLib, type HolidayLib } from "./holiday-lib";
 import {
@@ -137,22 +138,6 @@ const RESULT_SIZERS = [
 const YEAR_NOTE_SIZERS = [YEAR_NOTE_NULL, YEAR_NOTE_INVALID];
 const HINT_SIZERS = [HANDOFF_NO_CALENDAR, HANDOFF_TOO_LONG, HANDOFF_NO_YEAR];
 
-const CALENDARS = [
-  "islamic-umalqura",
-  "islamic-civil",
-  "islamic-tbla",
-  "hebrew",
-  "persian",
-  "indian",
-  "buddhist",
-  "japanese",
-  "roc",
-  "ethiopic",
-  "ethioaa",
-  "coptic",
-  "gregory",
-  "iso8601",
-] as const;
 const WEEKDAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
 const ORDINALS = ["1", "2", "3", "4", "5", "last"] as const;
 const WEEKEND_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -239,7 +224,7 @@ function kindFields(row: RowState, rowId: string): SafeHtml {
             id,
             value: row.calendar === "" ? "islamic-umalqura" : row.calendar,
             options: optionsOf(
-              CALENDARS,
+              CALENDAR_SYSTEMS,
               (v) => v,
               row.calendar === "" ? "islamic-umalqura" : row.calendar,
             ),

@@ -12,11 +12,8 @@ import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
 import {
   CALENDAR_NAMES,
   CALENDARS,
-  NO_NATIVE_TEXT,
   NO_YEAR_TEXT,
-  REFUSED_TEXT,
   SLOT_COUNT,
-  WIDEST_DATE,
   type LunarModel,
   type MonthRow,
   type NativeRow,
@@ -33,6 +30,8 @@ import {
   type Direction,
   type ScanResult,
 } from "./lunar-new-year-finder-scan";
+import { NATIVE_REFUSED_TEXT, NO_NATIVE_TEXT } from "./native-temporal";
+import { WIDEST_DATE } from "./widest-date";
 
 /** The longest weekday words of the two locales, so a plate's line holds its height. */
 const WEEKDAY_SAMPLES = ["星期六", "토요일"];
@@ -135,7 +134,7 @@ const NATIVE_COLUMNS = [
 const NATIVE_SAMPLES = [
   WIDEST_DATE,
   NO_NATIVE_TEXT,
-  REFUSED_TEXT,
+  NATIVE_REFUSED_TEXT,
   NO_YEAR_TEXT,
 ];
 
@@ -146,9 +145,9 @@ function nativeCellText(row: NativeRow): string {
     case "idle":
       return NO_YEAR_TEXT;
     case "refused":
-      return REFUSED_TEXT;
+      return NATIVE_REFUSED_TEXT;
     default:
-      return row.iso ?? REFUSED_TEXT;
+      return row.iso ?? NATIVE_REFUSED_TEXT;
   }
 }
 

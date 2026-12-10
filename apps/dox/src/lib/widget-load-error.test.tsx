@@ -236,6 +236,10 @@ import {
   renderLunarNewYearFinderTemplate,
 } from "./lunar-new-year-finder-mount";
 import {
+  mountCalendarConverter,
+  renderCalendarConverterTemplate,
+} from "./calendar-converter-mount";
+import {
   mountExpiryCalculator,
   renderExpiryCalculatorTemplate,
 } from "./expiry-calculator-mount";
@@ -536,6 +540,11 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "lunar new year finder",
     () => renderLunarNewYearFinderTemplate("test"),
     mountLunarNewYearFinder as MountFn<never>,
+  ],
+  [
+    "calendar converter",
+    () => renderCalendarConverterTemplate("test"),
+    mountCalendarConverter as MountFn<never>,
   ],
   [
     "expiry calculator",

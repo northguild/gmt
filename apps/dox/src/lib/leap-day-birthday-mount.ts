@@ -46,7 +46,7 @@ import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/leap-day-birthday.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
-import { CONVERTER_LOCALES } from "./curated-timezones";
+import { localeList } from "./curated-timezones";
 import {
   CUSTOM_PRESET_ID,
   LEAP_PRESETS,
@@ -67,6 +67,7 @@ import {
   type YearRow,
 } from "./leap-day-birthday";
 import { loadMonthDayLib, type MonthDayLib } from "./month-day-lib";
+import { WIDEST_DATE } from "./widest-date";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
 
 export type { LeapDayArgs } from "./leap-day-birthday";
@@ -76,8 +77,6 @@ export const NO_SIGNAL_SHORT = "⟨ NO SIGNAL ⟩";
 
 /** The longest English month-day, the Reads-as plate's width until a locale is read. */
 const FALLBACK_READS = "September 28";
-/** The widest date a plate or a cell can show. */
-const WIDEST_DATE = "+275760-09-13";
 const WIDGET_NAME = "leap-day-birthday";
 
 // ---------------------------------------------------------------------------
@@ -219,12 +218,7 @@ function reasonState(model: LeapModel): HeldState {
 }
 
 function localeOptions(locale: string): { value: string; label: string }[] {
-  const list: readonly string[] = (
-    CONVERTER_LOCALES as readonly string[]
-  ).includes(locale)
-    ? CONVERTER_LOCALES
-    : [...CONVERTER_LOCALES, locale];
-  return list.map((l) => ({ value: l, label: l }));
+  return localeList(locale).map((l) => ({ value: l, label: l }));
 }
 
 const SIZER_LINES = callsSizerText().split("\n").length;

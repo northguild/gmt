@@ -14,7 +14,6 @@
  * in place and nothing changes size: the strip always has 13 rows, and each date and word
  * reserves its widest text.
  */
-import { defineElements } from "~/widgets/define";
 import {
   button,
   card,
@@ -40,13 +39,16 @@ import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/lunar-new-year-finder.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
+import type { CalendarLib } from "./calendar-lib";
+import {
+  calendarToolMount,
+  type CalendarToolController,
+} from "./calendar-tool-mount";
 import {
   CALENDAR_NAMES,
   CALENDARS,
   CUSTOM_PRESET_ID,
   LUNAR_PRESETS,
-  NO_NATIVE_TEXT,
   buildModel,
   callsSizerText,
   isSeeded,
@@ -68,8 +70,12 @@ import {
   scanRangeOf,
   type ScanResult,
 } from "./lunar-new-year-finder-scan";
-import { nativeTemporal, type NativeTemporal } from "./native-temporal";
-import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import {
+  NO_NATIVE_TEXT,
+  nativeTemporal,
+  type NativeTemporal,
+} from "./native-temporal";
+import type { MountFn } from "./widget-mount";
 
 export type { LunarNewYearArgs } from "./lunar-new-year-finder";
 
@@ -211,11 +217,6 @@ export function renderLunarNewYearFinderTemplate(
 // Wiring
 // ---------------------------------------------------------------------------
 
-interface Controller {
-  readState(): LunarState;
-  apply(state: LunarState): void;
-}
-
 function sentenceOf(model: LunarModel, state: LunarState): string {
   const c = model.years.chinese;
   const d = model.years.dangi;
@@ -235,9 +236,9 @@ function sentenceOf(model: LunarModel, state: LunarState): string {
 function setupWidget(
   root: HTMLElement,
   lib: CalendarLib,
-  native: NativeTemporal | null,
   signal: AbortSignal,
-): Controller {
+): CalendarToolController<LunarState> {
+  const native = nativeTemporal();
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
   const chipsEl = widgetEl.querySelector<GmtChips>("gmt-chips")!;
@@ -357,26 +358,10 @@ function setupWidget(
   return { readState: () => state, apply };
 }
 
-export const mountLunarNewYearFinder: MountFn<LunarNewYearArgs> = async (
-  root,
-  args,
-  signal,
-) => {
-  defineElements();
-  let lib: CalendarLib;
-  try {
-    lib = await loadCalendarLib();
-  } catch (cause) {
-    // Loud, not inert: the host decides what to show (see `WidgetLoadError`).
-    throw cause instanceof WidgetLoadError ? cause : new WidgetLoadError(cause);
-  }
-  if (signal.aborted) return onceDestroy(() => {});
-
-  const controller = setupWidget(root, lib, nativeTemporal(), signal);
-  if (isSeeded(args)) controller.apply(readArgs(args));
-
-  return onceDestroy(
-    () => {},
-    () => permalinkOf(controller.readState()),
-  );
-};
+export const mountLunarNewYearFinder: MountFn<LunarNewYearArgs> =
+  calendarToolMount({
+    isSeeded,
+    readArgs,
+    permalinkOf,
+    setup: setupWidget,
+  });

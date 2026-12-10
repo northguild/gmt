@@ -20,13 +20,11 @@
 import type { MonthDayLib } from "./month-day-lib";
 import { NO_SIGNAL_TEXT } from "./holiday-rule-builder";
 import { literal } from "./literal";
+import { WIDEST_DATE } from "./widest-date";
 import { integerText, readersYear, yearNumber } from "./year-input";
 
 /** How many consecutive years the table draws, starting at the chosen one. */
 export const ROW_COUNT = 8;
-
-/** The library's year range for a PlainDate, which no row can leave. */
-export const WIDEST_DATE = "+275760-09-13";
 
 /** The locale the tool opens with. */
 export const DEFAULT_LOCALE = "en";

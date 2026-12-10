@@ -88,6 +88,7 @@ import type { DatabaseTimestampReaderArgs } from "~/lib/database-timestamp-reade
 import type { ExpiryArgs } from "~/lib/expiry-calculator-mount";
 import type { LeapDayArgs } from "~/lib/leap-day-birthday-mount";
 import type { LunarNewYearArgs } from "~/lib/lunar-new-year-finder-mount";
+import type { CalendarConverterArgs } from "~/lib/calendar-converter-mount";
 import type { StoredTimeAuditArgs } from "~/lib/stored-time-audit-mount";
 import type { Tai64nLogReaderArgs } from "~/lib/tai64n-log-reader-mount";
 import type { FixTimestampReaderArgs } from "~/lib/fix-timestamp-reader-mount";
@@ -159,6 +160,7 @@ import {
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
   showLunarNewYearFinderInput,
+  showCalendarConverterInput,
   showUsSunshineProtectionActInput,
   showTerrestrialTimeStackInput,
   showDwellLedgerInput,
@@ -231,6 +233,21 @@ export interface WidgetEntry<Args> {
  */
 function defineWidget<Args>(entry: WidgetEntry<Args>): AnyWidgetEntry {
   return entry as unknown as AnyWidgetEntry;
+}
+
+/** The `parse` of an entry whose arguments are one schema: its data, or the one refusal. */
+function parseWith<Args>(schema: {
+  safeParse(input: unknown): { success: true; data: Args } | { success: false };
+}): WidgetEntry<Args>["parse"] {
+  return (input) => {
+    const result = schema.safeParse(input);
+    return result.success
+      ? { ok: true, args: result.data }
+      : {
+          ok: false,
+          reason: "The widget was asked for with arguments that don't fit.",
+        };
+  };
 }
 
 async function checkZones(zones: readonly string[]): Promise<string | null> {
@@ -1711,15 +1728,7 @@ const leapDayEntry = defineWidget<LeapDayArgs>({
 const lunarNewYearEntry = defineWidget<LunarNewYearArgs>({
   title: "Lunar New Year Finder",
   kind: "lunar-new-year",
-  parse: (input) => {
-    const result = showLunarNewYearFinderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showLunarNewYearFinderInput),
   /* Every argument is a control value; a year the library places nowhere is the widget's own
      NO SIGNAL, so there is nothing to refuse here. */
   load: () =>
@@ -1727,6 +1736,20 @@ const lunarNewYearEntry = defineWidget<LunarNewYearArgs>({
       renderTemplate: (idPrefix, args) =>
         m.renderLunarNewYearFinderTemplate(idPrefix, args),
       mount: m.mountLunarNewYearFinder,
+    })),
+});
+
+const calendarConverterEntry = defineWidget<CalendarConverterArgs>({
+  title: "Calendar Converter",
+  kind: "calendar-converter",
+  parse: parseWith(showCalendarConverterInput),
+  /* Every argument is a control value; a date the library reads nowhere is the widget's own
+     NO SIGNAL, so there is nothing to refuse here. */
+  load: () =>
+    import("~/lib/calendar-converter-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCalendarConverterTemplate(idPrefix, args),
+      mount: m.mountCalendarConverter,
     })),
 });
 
@@ -1884,6 +1907,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showScheduleChecker: scheduleCheckerEntry,
   showOpeningHoursBoard: openingHoursBoardEntry,
   showLunarNewYearFinder: lunarNewYearEntry,
+  showCalendarConverter: calendarConverterEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

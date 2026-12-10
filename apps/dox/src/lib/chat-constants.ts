@@ -1013,6 +1013,12 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { year: 2030 },
   },
+  {
+    text: "What is 10 July 2024 in the Chinese calendar?",
+    widget: "showCalendarConverter",
+    area: "core",
+    args: { date: "2024-07-10", calendar: "chinese" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

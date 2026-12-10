@@ -1,0 +1,53 @@
+---
+title: Calendar Converter
+description: Pick an ISO date, a calendar and a locale and see the string GMT writes, the year, month code, day and era in that calendar, the date as text, and the date built back from its fields, checked against your browser's own Temporal.
+industries: [core]
+---
+
+import CalendarConverter from "../../../components/CalendarConverter.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="A date in another calendar">
+
+<Fragment slot="keypoint">
+
+The converted string keeps the ISO digits and names the calendar in its annotation, as RFC 9557 section 3.3 writes it, such as `2024-07-10[u-ca=chinese]`. GMT computes the Chinese and Korean calendars itself, so those dates are the same on every machine.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A date in a non-Gregorian calendar has a year, a month and a day of its own. GMT reads them from the converted string with its parse functions: the year, the month code (`M06`, or `M05L` for a leap month), the day, and the era for the calendars that have one.
+
+Pick a date, a calendar and a locale, or press a preset. The plates show the string GMT writes and the three fields. Section 2 shows the date as text in the locale, and builds it back from its fields. Section 3 shows what this browser's own Temporal says for each field. Section 4 prints every call made. Every string on the page is a library result, or the browser's own.
+
+</Fragment>
+
+<CalendarConverter fullbleed />
+
+<Fragment slot="after">
+
+**Written as.** [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/) turns `2024-07-10` and `chinese` into `2024-07-10[u-ca=chinese]`. The digits stay the ISO date and the annotation names the calendar. It returns an empty string for a date it does not read, and the plates then read NO SIGNAL. The `iso8601` calendar writes no annotation.
+
+**Fields.** [`parseYearFromCalendarDate`](/reference/plain/parse/parseYearFromCalendarDate/), [`parseMonthCodeFromCalendarDate`](/reference/plain/parse/parseMonthCodeFromCalendarDate/) and [`parseDayFromCalendarDate`](/reference/plain/parse/parseDayFromCalendarDate/) read the year, month code and day in the annotated calendar. For `2024-07-10` in the Chinese calendar they return `2024`, `M06` and `5`. A month code ending in `L` is a leap month.
+
+**Era.** [`parseEraFromCalendarDate`](/reference/plain/parse/parseEraFromCalendarDate/) and [`parseEraYearFromCalendarDate`](/reference/plain/parse/parseEraYearFromCalendarDate/) read the era, such as `reiwa` and its year `1` for 1 May 2019 in the Japanese calendar. The Chinese and Korean calendars have no era, so the era reads empty and the page says so.
+
+**As text.** [`formatDate`](/reference/plain/format/formatDate/) writes the date in the locale and calendar you choose, and [`formatDateToParts`](/reference/plain/format/formatDateToParts/) gives the month part on its own. A locale with its own month names writes them: `2024-07-10` in the Chinese calendar reads `2024甲辰年六月初五` in `zh`.
+
+**Built back.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) takes the year, month code and day and returns the string again. [`buildCalendarDateFromEra`](/reference/plain/convert/buildCalendarDateFromEra/) does the same from an era, and the page calls it only for a date that has one. Each result is compared with the written string, and a result that differs is marked with a word, a hatch and a bottom edge.
+
+**This browser.** The page reads the browser's own `Temporal`, never GMT's polyfill, converts the same date with `withCalendar` and reads the same fields. A browser with no built-in Temporal says so and shows nothing else. The calendar data behind the browser's fields is the engine's own, and the [Intl Era and Month Code proposal](https://tc39.es/proposal-intl-era-monthcode/) is the specification of what a calendar's eras and month codes are. See also the [calendar systems guide](/guides/core-date-operations/calendar-systems/) and the [Lunar New Year Finder](/tools/lunar-new-year-finder/), which lists the months of a Chinese or Korean year.
+
+**Worth trying:**
+
+- [10 July 2024, Chinese](/tools/calendar-converter/?w=calendar-converter&wa=%7B%22preset%22%3A%22chinese-control%22%7D) — an ordinary date in the Chinese calendar.
+- [23 March 1917, Chinese](/tools/calendar-converter/?w=calendar-converter&wa=%7B%22preset%22%3A%22chinese-leap%22%7D) — the first day of a leap month, written in Chinese.
+- [26 February 2017, Korean](/tools/calendar-converter/?w=calendar-converter&wa=%7B%22preset%22%3A%22dangi-month%22%7D) — a Korean calendar date, written in Korean.
+- [10 February 2024, Hebrew](/tools/calendar-converter/?w=calendar-converter&wa=%7B%22preset%22%3A%22hebrew-leap%22%7D) — Adar I, a leap month.
+- [21 March 2025, Persian](/tools/calendar-converter/?w=calendar-converter&wa=%7B%22preset%22%3A%22persian-new-year%22%7D) — Nowruz, the first day of the Persian year.
+- [1 May 2019, Japanese](/tools/calendar-converter/?w=calendar-converter&wa=%7B%22preset%22%3A%22japanese-era%22%7D) — the first day of the Reiwa era.
+
+</Fragment>
+
+</ToolLayout>

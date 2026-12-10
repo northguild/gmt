@@ -13,6 +13,7 @@
  */
 import type { IsoWeekday } from "@northguild/gmt";
 import { z } from "zod";
+import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import { DB_FORMS, formOf } from "./database-timestamp-forms";
 import {
   GNSS_DECODER_MODES,
@@ -1597,7 +1598,8 @@ export type DoxToolName =
   | "showPtpClockConverter"
   | "showScheduleChecker"
   | "showOpeningHoursBoard"
-  | "showLunarNewYearFinder";
+  | "showLunarNewYearFinder"
+  | "showCalendarConverter";
 
 /**
  * Lunar New Year Finder: an optional year, an optional strip calendar and an optional preset
@@ -1619,6 +1621,41 @@ export const showLunarNewYearFinderInput = z.object({
     .optional()
     .describe(
       "The calendar whose months the strip lists: chinese, or dangi for the Korean calendar. Send it only when the reader named one.",
+    ),
+  preset: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+/**
+ * Calendar Converter: an optional date, calendar and locale, and an optional preset id. Every
+ * key is the permalink key. The date is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showCalendarConverterInput = z.object({
+  date: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "The ISO date to convert, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  calendar: z
+    .enum(CALENDAR_SYSTEMS)
+    .optional()
+    .describe(
+      "The calendar to show the date in. Send it only when the reader named one; never choose one for them.",
+    ),
+  locale: z
+    .string()
+    .min(1)
+    .max(35)
+    .optional()
+    .describe(
+      "A BCP 47 locale for the written date, such as zh, ko or he. Send it only when the reader named a language.",
     ),
   preset: z
     .string()
@@ -2069,6 +2106,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks when Chinese New Year, Lunar New Year, Spring Festival or Seollal falls in a year, which year has a leap month, whether a browser's Temporal agrees with GMT on a lunar date, or names the chinese or dangi calendar",
     args: "year (a whole year, as given), calendar (chinese or dangi, as given) or preset. Never default a year the reader did not name.",
   },
+  {
+    name: "showCalendarConverter",
+    purpose:
+      "Converts an ISO date to another calendar and shows the string GMT writes, the year, month code, day and era in that calendar, the date as text in a locale, and the date built back from its fields, beside the browser's own Temporal.",
+    when: "the reader asks what a date is in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese or Korean calendar, or asks for a date's month code or era",
+    args: "date (an ISO date, as given), calendar (one calendar id, as given), locale or preset. Never supply a calendar the reader did not name.",
+  },
 ];
 
 /**
@@ -2152,6 +2196,7 @@ export const ENABLED_TOOL_NAMES = [
   "showScheduleChecker",
   "showOpeningHoursBoard",
   "showLunarNewYearFinder",
+  "showCalendarConverter",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

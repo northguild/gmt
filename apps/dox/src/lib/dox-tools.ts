@@ -69,6 +69,7 @@ import {
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
   showLunarNewYearFinderInput,
+  showCalendarConverterInput,
   showPunctualityBoardInput,
   showReportTimeResolverInput,
   showSatelliteClockConverterInput,
@@ -338,6 +339,10 @@ export const DOX_TOOLS = {
   showLunarNewYearFinder: tool({
     description: DOX_TOOL_DOCS[61].purpose,
     inputSchema: showLunarNewYearFinderInput,
+  }),
+  showCalendarConverter: tool({
+    description: DOX_TOOL_DOCS[62].purpose,
+    inputSchema: showCalendarConverterInput,
   }),
 } as const;
 
