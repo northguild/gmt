@@ -160,7 +160,7 @@ export function pinnedPose(
 }
 
 /** Where and when a shard lands on the clock: a seeded spot near its centre, and a seeded moment. */
-export interface SinkLanding {
+interface SinkLanding {
   /** The spot, as shares of the clock's radius from its centre: right, down. */
   spot: Point;
   arriveMs: number;

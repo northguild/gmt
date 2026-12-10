@@ -32,8 +32,6 @@ interface StageWallDeps {
   reduced(): boolean;
   clocks: ClockPins;
   context(): PlaceContext;
-  /** The viewer's zone, whose clock pin every planet view carries; `null` when there is none. */
-  viewerZone(): string | null;
   /** Whether the opening clock stands in the Earth's place, or is breaking away. */
   clockUp(): boolean;
   draw(): void;
@@ -116,8 +114,6 @@ export function createStageWall(d: StageWallDeps): StageWall {
         wall.hide();
         for (const zone of getPlanetZones()) clocks.light(zone);
       }
-      const viewer = d.viewerZone();
-      if (viewer) clocks.light(viewer);
     } else {
       wall.hide();
       clocks.clear();
@@ -174,7 +170,6 @@ export function createStageWall(d: StageWallDeps): StageWall {
           if (!shards.has(zone)) clocks.light(zone);
       },
     });
-    clocks.refresh();
     arrange(targetOf(s).kind);
   }
 

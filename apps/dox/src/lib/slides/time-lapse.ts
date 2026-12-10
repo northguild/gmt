@@ -210,13 +210,6 @@ export function frameAt(
   };
 }
 
-/** `Tehran 2026-11-19 00:12`: the city, the local date and the local time. */
-export function lapseLabel(city: string, stamp: string): string {
-  return /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(stamp)
-    ? `${city} ${stamp.slice(0, 10)} ${stamp.slice(11)}`
-    : city;
-}
-
 /** The local date of a stamp, `YYYY-MM-DD`, or `""`. */
 export const dateOf = (stamp: string): string =>
   /^\d{4}-\d\d-\d\d/.test(stamp) ? stamp.slice(0, 10) : "";

@@ -212,11 +212,16 @@ describe("the globe", () => {
     h.mount();
     const fake = await h.ready();
     h.stage.goTo("Asia/Tokyo", { hop: true, at: { slide: 1, build: 0 } });
-    expect(
-      fake.setMarkers.mock.calls
-        .at(-1)![0]
-        .filter((m: { label?: string }) => m.label),
-    ).toHaveLength(1);
+    // The zone the slide is bound for is read by the card, so its pin is ringed and carries no name.
+    const tokyo = fake.setMarkers.mock.calls
+      .at(-1)![0]
+      .find((m: { id: string }) => m.id === "pin-Asia/Tokyo");
+    expect(tokyo).toMatchObject({ ring: expect.any(Object) });
+    expect(tokyo).not.toHaveProperty("label");
+    fake.frame();
+    const card = h.root.querySelector("[data-stage-tag]")!;
+    expect(card).toHaveTextContent("Asia/Tokyo");
+    expect(card).toHaveAttribute("data-shown");
     expect(fake.setArcs.mock.calls.at(-1)![0]).toHaveLength(1);
     h.stage.overview(true);
     expect(
@@ -225,6 +230,8 @@ describe("the globe", () => {
         .filter((m: { label?: string }) => m.label),
     ).toHaveLength(3);
     expect(fake.setArcs.mock.calls.at(-1)![0]).toHaveLength(2);
+    fake.frame();
+    expect(card).not.toHaveAttribute("data-shown");
     const calls = fake.flyTo.mock.calls.length;
     h.stage.overview(false);
     expect(fake.flyTo.mock.calls).toHaveLength(calls + 1);
@@ -390,24 +397,31 @@ describe("the ice wall", () => {
     expect(new Set(zones).size).toBe(zones.length);
   });
 
-  it("lights the viewer's clock at once, one as each shard lands, and the rest at the break", async () => {
+  it("lights one clock as each shard lands and the rest at the break, and the card reads one of them", async () => {
     const { fake, wall } = await setUpWall();
     h.stage.goTo("wall", { hop: true, at: { slide: 1, build: 0 } });
     h.stage.goTo("planet", { hop: true, at: { slide: 2, build: 0 } });
-    // The fixture's viewer is in Tokyo; its pin is up before any shard lands.
-    expect(clockIds(fake)).toEqual(["clock-Asia/Tokyo"]);
+    expect(clockIds(fake)).toEqual([]);
     const zones = wall.flyThrough.mock.calls[0]![0] as string[];
     wall.options["onBreak"]!();
     const rest = getPlanetZones().filter((z) => !zones.includes(z));
     expect(new Set(clockIds(fake))).toEqual(
-      new Set([...rest, "Asia/Tokyo"].map((z) => `clock-${z}`)),
+      new Set(rest.map((z) => `clock-${z}`)),
     );
     wall.options["onPin"]!(zones[0]);
     expect(clockIds(fake)).toContain(`clock-${zones[0]}`);
-    const label = fake.setMarkers.mock.calls
-      .at(-1)![0]
-      .find((m: { id: string }) => m.id === `clock-${zones[0]}`).label;
-    expect(label).toMatch(/ 23:30$/);
+    const markers = fake.setMarkers.mock.calls.at(-1)![0] as {
+      id: string;
+      label?: string;
+      ring?: object;
+    }[];
+    // No pin names itself: the one card reads one ringed pin at a time.
+    expect(markers.filter((m) => m.label)).toEqual([]);
+    const ringed = markers.filter((m) => m.ring).map((m) => m.id);
+    expect(ringed).toHaveLength(1);
+    const card = h.root.querySelector("[data-stage-tag]")!;
+    expect(card).toHaveTextContent(ringed[0]!.slice("clock-".length));
+    expect(card).toHaveTextContent("23:30");
   });
 
   it("lights every clock at once on a deep link to the planet", async () => {
@@ -420,14 +434,16 @@ describe("the ice wall", () => {
     expect(clockIds(fake)).toHaveLength(getPlanetZones().length);
   });
 
-  it("labels the venue on the planet while the deck is locked, though it is no planet zone", async () => {
+  it("shows the planet zones alone on the planet, not the venue's, while the deck is locked", async () => {
     const [first] = h.root.querySelectorAll("[data-slide]");
     first!.setAttribute("data-place", "planet");
     first!.setAttribute("data-reveal", "Europe/London");
     h.root.setAttribute("data-locked", "");
     const { fake } = await setUpWall();
     h.stage.goTo("planet", { hop: false, at: { slide: 1, build: 0 } });
-    expect(clockIds(fake)).toContain("clock-Europe/London");
+    expect(new Set(clockIds(fake))).toEqual(
+      new Set(getPlanetZones().map((z) => `clock-${z}`)),
+    );
   });
 
   it("brings the wall back whole when the talk steps back from the planet", async () => {

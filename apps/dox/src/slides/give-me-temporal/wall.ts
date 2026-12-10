@@ -30,7 +30,7 @@ const SHORT_NAMES: Readonly<Record<string, string>> = {
 };
 
 /** One row of a pane: where the library was asked, and what it got wrong there. */
-export interface WallScoreRow {
+interface WallScoreRow {
   label: string;
   value: string;
   /** Whether the value counts wrong answers, so it takes the danger colour. */

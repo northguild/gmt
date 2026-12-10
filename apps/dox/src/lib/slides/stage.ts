@@ -35,6 +35,7 @@
  * right third, so the text fades in while they fly.
  */
 import { prefersReducedMotion } from "~/lib/reduced-motion";
+import { stampClock, zoneClock } from "./clocks";
 import { zonePoint, type PlacePoint } from "./places";
 import { createClockPins } from "./stage-clocks";
 import { builtAttribute } from "./stage-builds";
@@ -49,6 +50,7 @@ import { legsOf, lngLat, pinsOf, readStops } from "./stage-route";
 import { createSpin } from "./stage-spin";
 import { applyStageData, type DeckStageData } from "./stage-data";
 import { newStageState, targetOf, type StageAt } from "./stage-state";
+import { createStageTag, tagZones, type StageTag } from "./stage-tag";
 import { createStageWall } from "./stage-wall";
 
 export interface SpaceStage {
@@ -99,8 +101,18 @@ export function mountSpaceStage(
   const framing = framingOf(stageEl);
   const draw = (): void => {
     if (!s.engine || !s.theme || !s.colours) return;
+    const target = targetOf(s);
+    const lapse = { zones: sun.zones(), playing: sun.active() !== null };
+    tag?.sync(
+      tagZones({
+        target,
+        dated: lapse.zones,
+        playing: lapse.playing,
+        lit: clocks.on,
+      }),
+    );
     const { markers, arcs } = drawRoute({
-      target: targetOf(s),
+      target,
       homeAt: s.homeAt,
       stops,
       legs,
@@ -108,11 +120,8 @@ export function mountSpaceStage(
       theme: s.theme,
       colours: s.colours,
       clocks,
-      lapse: {
-        zones: sun.zones(),
-        stamps: sun.stamps(),
-        playing: sun.active() !== null,
-      },
+      lapse,
+      featured: tag?.zone() ?? null,
       filings: filings.counts(),
     });
     s.engine.setMarkers(markers);
@@ -157,11 +166,11 @@ export function mountSpaceStage(
   const filings = createFilings({ root, host, win, draw });
   const clocks = createClockPins({
     host,
-    win,
     zonedNow: () => s.zonedNow,
-    lapsePlaying: () => sun.active() !== null,
     draw,
   });
+  /** The card over a pin; made once the space layer is known to be there. */
+  let tag: StageTag | null = null;
   /** The opening clock stands in the Earth's place, or is breaking away. */
   const clockUp = (): boolean => reveal.shown() || reveal.running();
   const wall = createStageWall({
@@ -173,7 +182,6 @@ export function mountSpaceStage(
     reduced,
     clocks,
     context,
-    viewerZone,
     clockUp,
     draw,
   });
@@ -235,6 +243,18 @@ export function mountSpaceStage(
   if (!host || signal.aborted) return handle;
 
   root.setAttribute("data-space", "");
+  tag = createStageTag({
+    host,
+    win,
+    reduced,
+    covered: () => clockUp() || root.hasAttribute("data-stage-busy"),
+    clockOf: (zone) => {
+      const stamp = sun.stamps()[zone];
+      if (stamp) return stampClock(stamp);
+      return s.zonedNow ? zoneClock(zone, s.zonedNow) : null;
+    },
+    draw,
+  });
   reveal.mount();
   void bootStage({
     state: s,
@@ -253,6 +273,7 @@ export function mountSpaceStage(
       spin.sync();
       publishView(host, globe, reveal.running());
       wall.follow(globe);
+      tag?.follow(globe);
     },
   });
 
@@ -264,6 +285,7 @@ export function mountSpaceStage(
       reveal.cancel();
       root.removeAttribute("data-stage-busy");
       clocks.clear();
+      tag?.destroy();
       wall.destroy();
       s.engine?.destroy();
       s.engine = null;

@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
-import { zoneTooltip } from "./zone-tooltip";
+import { zoneTag, zoneTooltip } from "./zone-tooltip";
 
 const CLOCK = {
   time: "12:04:25",
@@ -91,5 +91,24 @@ describe("zoneTooltip", () => {
   it("escapes a zone name that carries markup", () => {
     renderHtml(zoneTooltip({ zone: "a<b>c", clock: CLOCK }));
     expect(screen.getByText("a<b>c")).toBeInTheDocument();
+  });
+});
+
+describe("zoneTag", () => {
+  it("shows the zone, the time, and the date with the offset after it", async () => {
+    const r = renderHtml(
+      zoneTag("Asia/Kathmandu", "02:20", "2026-12-11", "+05:45"),
+    );
+    expect(screen.getByText("Asia/Kathmandu")).toBeInTheDocument();
+    expect(screen.getByText("02:20")).toBeInTheDocument();
+    expect(screen.getByText(/2026-12-11/)).toBeInTheDocument();
+    expect(screen.getByText("UTC+05:45")).toBeInTheDocument();
+    await expectNoAxeViolations(r.host);
+  });
+
+  it("shows the date alone when there is no offset", () => {
+    const r = renderHtml(zoneTag("Asia/Manila", "23:59", "1844-12-30", null));
+    expect(screen.getByText("1844-12-30")).toBeInTheDocument();
+    expect(r.host).not.toHaveTextContent("UTC");
   });
 });

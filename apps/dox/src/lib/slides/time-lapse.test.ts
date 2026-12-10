@@ -9,7 +9,6 @@ import {
   isDayLong,
   lapseToolsFrom,
   lapseEndMs,
-  lapseLabel,
   planLapse,
   rateAt,
   runLapse,
@@ -183,11 +182,7 @@ describe("a lapse's frames", () => {
     expect(Object.keys(frame.stamps)).toEqual(["Asia/Tehran"]);
   });
 
-  it("labels a pin with the city, the local date and the local time", () => {
-    expect(lapseLabel("Tehran", "2026-11-19T00:12")).toBe(
-      "Tehran 2026-11-19 00:12",
-    );
-    expect(lapseLabel("Tehran", "")).toBe("Tehran");
+  it("reads the local date of a stamp", () => {
     expect(dateOf("2026-11-19T00:12")).toBe("2026-11-19");
     expect(dateOf("")).toBe("");
   });
