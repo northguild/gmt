@@ -1,5 +1,5 @@
 /**
- * The Lunar New Year Finder (CORE-117), mountable on its tool page and in the chat rail.
+ * The Lunar New Year Finder, mountable on its tool page and in the chat rail.
  *
  * The reader picks a year (typed, or dragged on a slider over a century) and the strip's
  * calendar. Three plates read GMT's Chinese New Year, its Seollal and the year's leap month,

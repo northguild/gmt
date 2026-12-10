@@ -1,5 +1,5 @@
 /**
- * The Calendar Converter's plates and result tables (CORE-117). Each is drawn from the model with
+ * The Calendar Converter's plates and result tables. Each is drawn from the model with
  * every row present, and each text slot reserves the widest text the library can put there
  * (`Samples`, measured at mount), so a new date, calendar or locale redraws nothing's size.
  */

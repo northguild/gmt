@@ -1,5 +1,5 @@
 /**
- * The Lunar New Year Finder's result tables and held texts (CORE-117): the strip of months, the
+ * The Lunar New Year Finder's result tables and held texts: the strip of months, the
  * browser-against-GMT table and the scan's table, progress and differences. Each is drawn from
  * a model with every row present, so a redraw never changes the widget's size.
  */

@@ -1,5 +1,5 @@
 /**
- * The Lunar New Year Finder's whole-slider scan and the words it prints (CORE-117): every year
+ * The Lunar New Year Finder's whole-slider scan and the words it prints: every year
  * of the slider, both calendars, both directions, GMT's date against the browser's. No DOM.
  */
 import type { CalendarLib } from "./calendar-lib";

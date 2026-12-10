@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the Lunar Birthday (CORE-117).
+ * Pure helpers for the Lunar Birthday.
  *
  * The reader gives an ISO birth date, the lunisolar calendar the birthday is kept in, a first
  * year and a locale. The tool reads the birth date's month and day in that calendar, then, for

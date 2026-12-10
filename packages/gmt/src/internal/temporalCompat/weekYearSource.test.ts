@@ -51,7 +51,7 @@ describe("week-year source rule", () => {
         "src/internal/temporalCompat/repros.ts",
         // The engine's own formatter for the range parts of a stand-in carrier (D17 branch only).
         "src/zoned/format/formatZonedRange.ts",
-        // The host's own reading of a date's chinese or dangi fields (CORE-117).
+        // The host's own reading of a date's chinese or dangi fields.
         "src/internal/lunisolarText.ts",
       ]),
     ).toEqual([]);
@@ -69,7 +69,7 @@ describe("week-year source rule", () => {
         // D32: the same, for the islamic epoch-day stand-in.
         "src/internal/islamicEpochEra.ts",
         "src/zoned/format/formatZonedRange.ts",
-        // CORE-117: the chinese and dangi stand-in prints a range from its twin's parts.
+        // the chinese and dangi stand-in prints a range from its twin's parts.
         "src/internal/lunisolarText.ts",
       ]),
     ).toEqual([]);
@@ -98,7 +98,7 @@ describe("week-year source rule", () => {
         "src/internal/copticEra.ts",
         // D32: the same, from the moved pair.
         "src/internal/islamicEpochEra.ts",
-        // CORE-117: the chinese and dangi stand-in's fast path, through the installed `checked`.
+        // the chinese and dangi stand-in's fast path, through the installed `checked`.
         "src/internal/lunisolarText.ts",
       ]),
     ).toEqual([]);

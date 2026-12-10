@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the Lunar New Year Finder (CORE-117).
+ * Pure helpers for the Lunar New Year Finder.
  *
  * The reader gives a year. The tool reads the day Chinese New Year and Seollal fall on, the
  * strip calendar's leap month, and that calendar's months for the year, and sets GMT's dates

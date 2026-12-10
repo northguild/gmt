@@ -1,5 +1,5 @@
 /**
- * The Lunar Birthday's plates and year table (CORE-117). Each is drawn from a model with every
+ * The Lunar Birthday's plates and year table. Each is drawn from a model with every
  * row present, so a redraw never changes the widget's size.
  */
 import { type SafeHtml } from "~/widgets/builders";

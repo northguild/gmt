@@ -1,5 +1,5 @@
 /**
- * The Calendar Converter (CORE-117), mountable on its tool page and in the chat rail.
+ * The Calendar Converter, mountable on its tool page and in the chat rail.
  *
  * The reader picks an ISO date, a calendar and a locale. Four plates read the RFC 9557 string
  * GMT writes and the date's year, month code and day in that calendar; a card reads the date as

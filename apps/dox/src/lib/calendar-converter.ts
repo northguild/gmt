@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the Calendar Converter (CORE-117).
+ * Pure helpers for the Calendar Converter.
  *
  * The reader gives an ISO date, a calendar and a locale. The tool reads the date's fields in
  * that calendar, the RFC 9557 string GMT writes, the date's text in the locale, and the date

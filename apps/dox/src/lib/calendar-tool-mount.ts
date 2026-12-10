@@ -1,5 +1,5 @@
 /**
- * The mount every calendar tool shares (CORE-117). Kept apart from `calendar-lib` because it
+ * The mount every calendar tool shares. Kept apart from `calendar-lib` because it
  * pulls in the widget elements, which the WebMCP tools (they import `calendar-lib`) must not.
  */
 import { defineElements } from "~/widgets/define";

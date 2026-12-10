@@ -1,5 +1,5 @@
 /**
- * The Lunar Birthday's presets (CORE-117): an ISO birth date, the calendar that birthday is kept
+ * The Lunar Birthday's presets: an ISO birth date, the calendar that birthday is kept
  * in, the year the rows start at (`null` is the reader's year, so a preset never ages) and a
  * regionless locale. A description names no host, engine or ICU version.
  */

@@ -1,5 +1,5 @@
 /**
- * What each Calendar Converter slot reserves (CORE-117): the widest text the library can put
+ * What each Calendar Converter slot reserves: the widest text the library can put
  * in each plate and card, measured by asking it, and the printed calls at their widest.
  *
  * No DOM. The site types no string width; every sample comes from `buildModel` over the library.

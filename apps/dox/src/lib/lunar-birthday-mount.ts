@@ -1,5 +1,5 @@
 /**
- * The Lunar Birthday (CORE-117), mountable on its tool page and in the chat rail.
+ * The Lunar Birthday, mountable on its tool page and in the chat rail.
  *
  * The reader gives an ISO birth date, the calendar the birthday is kept in (Chinese or dangi), a
  * first year and a locale. Three plates read the birth date as GMT writes it, its month and the

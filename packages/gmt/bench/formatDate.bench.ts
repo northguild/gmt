@@ -53,7 +53,7 @@ describe("formatDate, week-year guard", () => {
   );
 });
 
-// CORE-117: chinese text from the host's own words. The agreeing date takes the fast path (the
+// chinese text from the host's own words. The agreeing date takes the fast path (the
 // host's text, one reading per call); a differing date prints through a whole twin, cold on the
 // first call (a host scan, memoised) and warm after; a date with no whole twin prints from three
 // host dates. Each loop is bounded: the whole-twin scan is at most 425 days; a leap month is

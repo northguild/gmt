@@ -160,7 +160,7 @@ function construct(
         ),
         builtOptions,
       );
-      // CORE-117: a chinese or dangi date prints GMT's fields, in the host's words, outermost.
+      // a chinese or dangi date prints GMT's fields, in the host's words, outermost.
       return lunisolarText
         ? repairLunisolarDates(repaired, builtOptions, () =>
             cachedFormatter(
