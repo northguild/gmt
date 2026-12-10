@@ -64,9 +64,9 @@ describe("isDefectPresent", () => {
 });
 
 describe("repro split", () => {
-  // DefectId (D16, D17, D19, D22) is the type the shipped probes can ask about; the
+  // DefectId (D16, D17, D19, D22, D36) is the type the shipped probes can ask about; the
   // canary-only groups are BoundedWorkDefectId (D9) and CanaryDefectId (D23 to D34).
-  const probeDefects = new Set(["D16", "D17", "D19", "D22"]);
+  const probeDefects = new Set(["D16", "D17", "D19", "D22", "D36"]);
 
   it("holds every probe-defect repro of the full table in probeRepros", () => {
     const expected = repros.filter((repro) => probeDefects.has(repro.defect));
@@ -353,5 +353,35 @@ describe("D33 lunisolar text probe", () => {
     expect(isLunisolarTextCompatNeeded("dangi")).toBe(
       isLunisolarTextCompatNeeded("dangi"),
     );
+  });
+});
+
+// D36: Intl era/monthCode §4.1.2 CanonicalizeEraInCalendar matches a Table 2 code or alias by exact
+// equality, so an era in capitals or with a space throws RangeError. The probe passes on a runtime
+// that throws it and fails on one that builds a date.
+describe("D36 era code probe", () => {
+  it.each`
+    name                     | expected
+    ${"eraInCapitals"}       | ${"RangeError"}
+    ${"eraWithLeadingSpace"} | ${"RangeError"}
+    ${"eraAsOneLetter"}      | ${"RangeError"}
+  `(
+    "expects the D36 japanese repro $name to throw RangeError",
+    ({ name, expected }: { name: string; expected: string }) => {
+      expect(findRepro("D36", "japanese", name)?.expected).toBe(expected);
+    },
+  );
+
+  it("fails the probe for a runtime that builds a date from the era", () => {
+    expect(
+      reproPasses(
+        findRepro("D36", "japanese", "eraInCapitals")!,
+        "built a date",
+      ),
+    ).toBe(false);
+  });
+
+  it("reports no D36 defect for a calendar that has no D36 repro", () => {
+    expect(isDefectPresent("D36", "hebrew")).toBe(false);
   });
 });

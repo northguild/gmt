@@ -54,7 +54,7 @@ const AJ_ANCHOR =
  * `context/domination/polyfill-bugs/`; `upstream` is the filed report's URL, or
  * `null` until one is filed.
  *
- * The 3 tests that fail on Node 26 and Chromium 153 (V8 on `temporal_rs`) and pass on the
+ * The 8 tests that fail on Node 26 and Chromium 153 (V8 on `temporal_rs`) and pass on the
  * polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
  * that fail on Firefox 155 (SpiderMonkey) and pass on the
  * polyfill are P: SpiderMonkey accepts a zoned string whose local date is -271821-04-19, where the
@@ -93,6 +93,41 @@ export const KNOWN_NATIVE_FAILURES = [
   {
     file: "src/plain/validate/isValidCalendarDate.test.ts",
     test: "isValidCalendarDate returns false for the unsupported calendar id in 2024-10-03[u-ca=islamic] (not in the proposal's calendar table)",
+    legs: ["node", "chromium"],
+    defect: M_ANCHOR,
+    upstream: BOA_529,
+  },
+  {
+    file: "src/plain/parse/parseDayFromCalendarDate.test.ts",
+    test: "parseDayFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
+    legs: ["node", "chromium"],
+    defect: M_ANCHOR,
+    upstream: BOA_529,
+  },
+  {
+    file: "src/plain/parse/parseEraFromCalendarDate.test.ts",
+    test: "parseEraFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
+    legs: ["node", "chromium"],
+    defect: M_ANCHOR,
+    upstream: BOA_529,
+  },
+  {
+    file: "src/plain/parse/parseEraYearFromCalendarDate.test.ts",
+    test: "parseEraYearFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
+    legs: ["node", "chromium"],
+    defect: M_ANCHOR,
+    upstream: BOA_529,
+  },
+  {
+    file: "src/plain/parse/parseMonthCodeFromCalendarDate.test.ts",
+    test: "parseMonthCodeFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
+    legs: ["node", "chromium"],
+    defect: M_ANCHOR,
+    upstream: BOA_529,
+  },
+  {
+    file: "src/plain/parse/parseYearFromCalendarDate.test.ts",
+    test: "parseYearFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
     legs: ["node", "chromium"],
     defect: M_ANCHOR,
     upstream: BOA_529,

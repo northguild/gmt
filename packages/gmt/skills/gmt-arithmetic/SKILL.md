@@ -197,8 +197,19 @@ operations.
       `islamic-tabular` return the sentinel; aliases Temporal accepts
       (`ethiopic-amete-alem`) are canonicalized. `iso8601` writes no annotation.
     - Never put calendar fields (a Hebrew year, a Japanese era) in the string,
-      and never slice them out of it: read them from Temporal
-      (`Temporal.PlainDate.from(s).eraYear`). `;era=` is rejected.
+      and never slice them out of it. `;era=` is rejected. Read a field with
+      `parseEraFromCalendarDate`, `parseEraYearFromCalendarDate`,
+      `parseYearFromCalendarDate`, `parseMonthCodeFromCalendarDate` or
+      `parseDayFromCalendarDate`; each returns one field as text, `""` for
+      invalid input (`parseEraFromCalendarDate("2024-03-20[u-ca=japanese]")`
+      is `"reiwa"`, `parseEraYearFromCalendarDate` of it is `"6"`).
+      Build a date from fields with `buildCalendarDateFromYear(year,
+      monthCode, day, calendar)` or `buildCalendarDateFromEra(era, eraYear,
+      monthCode, day, calendar)`; the result is the annotated ISO date, and
+      a date that does not exist (`M05L` in a non-leap Hebrew year) is `""`,
+      never moved. Era codes are lowercase and matched exactly; `iso8601` has
+      no era, so the era readers return `""`. Month codes are `M01`-`M12`,
+      `M13` and `M05L`, not month numbers. `chinese` and `dangi` return `""`.
     - A string written before 1.16.0 (`"5785-01-01[u-ca=hebrew]"`) reads as ISO
       year 5785 with no error: regenerate stored values from their ISO dates.
     - Values naming different calendars: differences (`diffDate*`,

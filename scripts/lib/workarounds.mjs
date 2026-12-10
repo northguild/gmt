@@ -242,6 +242,18 @@ export const WORKAROUNDS = [
     ],
   },
   {
+    defects: ["D36"],
+    title:
+      "D36 — the polyfill folds case, strips characters and accepts one-letter aliases in an era before matching it (temporalCompat/eraCode.ts throws first)",
+    trigger:
+      'a temporal-polyfill release throws RangeError for PlainDate.from({ calendar: "japanese", era: "REIWA", eraYear: 6, monthCode: "M03", day: 20 }) for era: " reiwa" and for era: "a", as Intl era/monthCode §4.1.2 requires',
+    steps: [
+      "Delete eraCode.ts and eraCode.test.ts, its export in index.ts, isEraCodeCompatNeeded in capabilities.ts and its export in index.ts, the D36 repros in probeRepros.ts (and D36 in DefectId), the assertEraCode call and its gate in calendarDateFromEra.ts, WHAT_BREAKS.D36 in apps/dox/src/data/temporal-compat.ts and the D36 row in apps/dox/src/data/temporal-compat.json, and this entry.",
+      "Keep every D36 row of buildCalendarDateFromEra.test.ts and calendarDateFromEra.test.ts: they are spec values and hold either way.",
+      `Full wording: ${COMPAT_README} § Removal steps 36.`,
+    ],
+  },
+  {
     defects: ["D9"],
     title:
       "D9 — an out-of-range non-ISO month amount throws only after work linear in the amount (temporalCompat/monthRange.ts throws first)",

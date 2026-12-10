@@ -11,6 +11,13 @@ import { formatDateTimeRange } from "../plain/format/formatDateTimeRange";
 import { formatDateTimeToParts } from "../plain/format/formatDateTimeToParts";
 import { formatDateToParts } from "../plain/format/formatDateToParts";
 import { formatTime } from "../plain/format/formatTime";
+import { buildCalendarDateFromEra } from "../plain/convert/buildCalendarDateFromEra";
+import { buildCalendarDateFromYear } from "../plain/convert/buildCalendarDateFromYear";
+import { parseDayFromCalendarDate } from "../plain/parse/parseDayFromCalendarDate";
+import { parseEraFromCalendarDate } from "../plain/parse/parseEraFromCalendarDate";
+import { parseEraYearFromCalendarDate } from "../plain/parse/parseEraYearFromCalendarDate";
+import { parseMonthCodeFromCalendarDate } from "../plain/parse/parseMonthCodeFromCalendarDate";
+import { parseYearFromCalendarDate } from "../plain/parse/parseYearFromCalendarDate";
 import { isValidCalendarDate } from "../plain/validate/isValidCalendarDate";
 import { formatCalendarUnix } from "../unix/format/formatCalendarUnix";
 import { formatUnix } from "../unix/format/formatUnix";
@@ -430,13 +437,27 @@ describe("D33 allowed formats", () => {
 
 describe("D33 sentinels that CalendarSystem already gave", () => {
   it.each`
-    label                                     | actual                                                                                                   | expected
-    ${"convertDateToCalendar chinese"}        | ${convertDateToCalendar("2027-02-06", "chinese" as never)}                                               | ${""}
-    ${"convertDateToCalendar dangi"}          | ${convertDateToCalendar("2027-02-06", "dangi" as never)}                                                 | ${""}
-    ${"isValidCalendarDate chinese"}          | ${isValidCalendarDate("2027-02-06[u-ca=chinese]")}                                                       | ${false}
-    ${"isValidCalendarDate dangi"}            | ${isValidCalendarDate("2027-02-06[u-ca=dangi]")}                                                         | ${false}
-    ${"holidayDates chinese Spring Festival"} | ${holidayDates({ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 } as never, 2027)} | ${[]}
-    ${"isValidHolidayRule chinese"}           | ${isValidHolidayRule({ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 })}          | ${false}
+    label                                       | actual                                                                                                   | expected
+    ${"convertDateToCalendar chinese"}          | ${convertDateToCalendar("2027-02-06", "chinese" as never)}                                               | ${""}
+    ${"convertDateToCalendar dangi"}            | ${convertDateToCalendar("2027-02-06", "dangi" as never)}                                                 | ${""}
+    ${"isValidCalendarDate chinese"}            | ${isValidCalendarDate("2027-02-06[u-ca=chinese]")}                                                       | ${false}
+    ${"isValidCalendarDate dangi"}              | ${isValidCalendarDate("2027-02-06[u-ca=dangi]")}                                                         | ${false}
+    ${"holidayDates chinese Spring Festival"}   | ${holidayDates({ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 } as never, 2027)} | ${[]}
+    ${"isValidHolidayRule chinese"}             | ${isValidHolidayRule({ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 })}          | ${false}
+    ${"parseEraFromCalendarDate chinese"}       | ${parseEraFromCalendarDate("2027-02-06[u-ca=chinese]")}                                                  | ${""}
+    ${"parseEraFromCalendarDate dangi"}         | ${parseEraFromCalendarDate("2027-02-06[u-ca=dangi]")}                                                    | ${""}
+    ${"parseEraYearFromCalendarDate chinese"}   | ${parseEraYearFromCalendarDate("2027-02-06[u-ca=chinese]")}                                              | ${""}
+    ${"parseEraYearFromCalendarDate dangi"}     | ${parseEraYearFromCalendarDate("2027-02-06[u-ca=dangi]")}                                                | ${""}
+    ${"parseYearFromCalendarDate chinese"}      | ${parseYearFromCalendarDate("2027-02-06[u-ca=chinese]")}                                                 | ${""}
+    ${"parseYearFromCalendarDate dangi"}        | ${parseYearFromCalendarDate("2027-02-06[u-ca=dangi]")}                                                   | ${""}
+    ${"parseMonthCodeFromCalendarDate chinese"} | ${parseMonthCodeFromCalendarDate("2027-02-06[u-ca=chinese]")}                                            | ${""}
+    ${"parseMonthCodeFromCalendarDate dangi"}   | ${parseMonthCodeFromCalendarDate("2027-02-06[u-ca=dangi]")}                                              | ${""}
+    ${"parseDayFromCalendarDate chinese"}       | ${parseDayFromCalendarDate("2027-02-06[u-ca=chinese]")}                                                  | ${""}
+    ${"parseDayFromCalendarDate dangi"}         | ${parseDayFromCalendarDate("2027-02-06[u-ca=dangi]")}                                                    | ${""}
+    ${"buildCalendarDateFromYear chinese"}      | ${buildCalendarDateFromYear(2027, "M01", 1, "chinese" as never)}                                         | ${""}
+    ${"buildCalendarDateFromYear dangi"}        | ${buildCalendarDateFromYear(2027, "M01", 1, "dangi" as never)}                                           | ${""}
+    ${"buildCalendarDateFromEra chinese"}       | ${buildCalendarDateFromEra("ce", 2027, "M01", 1, "chinese" as never)}                                    | ${""}
+    ${"buildCalendarDateFromEra dangi"}         | ${buildCalendarDateFromEra("ce", 2027, "M01", 1, "dangi" as never)}                                      | ${""}
   `(
     "$label",
     ({ actual, expected }: { actual: unknown; expected: unknown }) => {
