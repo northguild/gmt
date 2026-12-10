@@ -1,6 +1,22 @@
 import { monthGrid } from "~/lib/slides/calendar-figures";
 import { codeText, gmtSteps } from "~/lib/slides/gmt-call";
-import { GMT_CALLS, SOURCES, VISUALS, newMoonFacts } from "./content";
+import { formatDate } from "@northguild/gmt/plain/format";
+import {
+  convertUtcToUnix,
+  convertUtcToZoned,
+} from "@northguild/gmt/utc/convert";
+import { convertUnixToUtc } from "@northguild/gmt/unix/convert";
+import { experimentViews, zoneProbe } from "~/data/zone-probe";
+import {
+  DATE_ROWS,
+  EXPERIMENT_LABELS,
+  SOURCES,
+  VISUALS,
+  newMoonFacts,
+  reproScript,
+} from "./content";
+import { findFiling } from "~/lib/slides/filing";
+import { GMT_CALLS } from "./gmt-calls";
 import { REPORTS } from "./reports";
 import { KINDS } from "./kinds";
 
@@ -36,7 +52,7 @@ describe("what the bug slides draw", () => {
       `${tehran.expected.value}, as ${tehran.expected.label}`,
     );
     expect(REPORTS.years[1].observed).toContain(
-      `${tehran.observed.value} in ${tehran.observed.label}`,
+      `${tehran.observed.label} gave ${tehran.observed.value}`,
     );
     expect(tehran.input).toBe(REPORTS.years[1].repro.code);
   });
@@ -85,7 +101,9 @@ describe("what each GMT step says the filed bug gives", () => {
     expect(date.bug.gives).toBe(`"${REPORTS.abort[1].repro.output[0]}"`);
     expect(parts.bug.gives).toBe(REPORTS.abort[0].observed);
     expect(GMT_CALLS.years[1].bug.gives).toBe(REPORTS.years[3].observed);
-    expect(GMT_CALLS.dayOff[0].bug.gives).toBe(REPORTS.dayOff[1].observed);
+    const [kolkata, shanghai] = GMT_CALLS.dayOff;
+    expect(kolkata.bug.gives).toBe(REPORTS.dayOff[0].repro.output[0]);
+    expect(shanghai.bug.gives).toBe(REPORTS.dayOff[1].repro.output[0]);
     expect(GMT_CALLS.engines[0].bug.gives).toBe(
       REPORTS.engines[0].repro.output[0],
     );
@@ -95,13 +113,48 @@ describe("what each GMT step says the filed bug gives", () => {
     const [persian] = GMT_CALLS.years;
     const { code } = REPORTS.years[1].repro;
     expect(code).toContain("year: 1503");
-    expect(persian.bug.gives).toBe(
-      `${persian.want} is ${REPORTS.years[1].observed.split(" ")[0]}.`,
-    );
+    expect(persian.bug.gives).toBe("2124-03-21");
+    expect(REPORTS.years[1].observed).toContain(persian.bug.gives);
     const skipped = GMT_CALLS.manila[1];
-    expect(REPORTS.manila[0].observed).toContain("before 1847 miss");
-    expect(REPORTS.manila[0].observed).toContain(skipped.args[0].slice(0, 10));
-    expect(skipped.bug.gives).toContain("before 1847 miss");
+    expect(REPORTS.manila[0].repro.code).toContain(
+      skipped.args[0].slice(0, 10),
+    );
+    expect(skipped.bug.gives).toBe(REPORTS.manila[0].repro.output[0]);
+  });
+
+  it("shows each bug's own code, the report's reproduction", () => {
+    for (const [slide, reports] of [
+      ["abort", REPORTS.abort],
+      ["years", REPORTS.years],
+      ["dayOff", REPORTS.dayOff],
+      ["manila", REPORTS.manila],
+      ["engines", REPORTS.engines],
+    ] as const) {
+      const shown = GMT_CALLS[slide].flatMap((call) =>
+        "bug" in call && call.bug ? [call.bug.code] : [],
+      );
+      const repros = reports.flatMap((r) =>
+        "repro" in r && r.repro ? [r.repro.code] : [],
+      );
+      for (const code of shown) {
+        expect(
+          repros.some((r) => r === code || reproScript(r) === code),
+          `${slide}: ${code}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("builds the Persian bug's source from its fix release", () => {
+    const { fixedIn } = findFiling("fullcalendar/temporal-polyfill#127");
+    expect(GMT_CALLS.years[0].bug.by).toBe(
+      `${fixedIn!.package} before ${fixedIn!.version}`,
+    );
+  });
+
+  it("derives the Kolkata wanted date from the report's, in the Indian calendar", () => {
+    const want = JSON.parse(REPORTS.dayOff[0].repro.want) as string;
+    expect(GMT_CALLS.dayOff[0].want).toBe(`${want}[u-ca=indian]`);
   });
 });
 
@@ -130,7 +183,7 @@ describe("what each GMT step expects", () => {
 
   it("expects Chinese New Year 2027 on the day the report gives", () => {
     const { shanghai } = VISUALS.calendars;
-    expect(GMT_CALLS.dayOff[0].want).toEqual([
+    expect(GMT_CALLS.dayOff[1].want).toEqual([
       `${shanghai.month}-${String(shanghai.expected.day).padStart(2, "0")}`,
     ]);
   });
@@ -155,7 +208,7 @@ describe("what each GMT step expects", () => {
       years: ["right", "right"],
       // GMT's calendar functions do not take the Chinese calendar, so `holidayDates` returns its
       // empty value on every host: no date, not a wrong one. The day-off step's note says so.
-      dayOff: ["lost"],
+      dayOff: ["right", "lost"],
       manila: ["right", "right", "right"],
       engines: ["right"],
       kinds: ["right"],
@@ -233,5 +286,84 @@ describe("the new moon over Shanghai", () => {
   it("makes no claim about what the timing causes", () => {
     const text = JSON.stringify(newMoonFacts());
     expect(text).not.toMatch(/caus|because|bug/i);
+  });
+});
+
+describe("the date slide's own rows", () => {
+  const instant = "2027-03-27T00:00:00Z";
+  const day = (zone: string) =>
+    String(Number(convertUtcToZoned(instant, zone).slice(8, 10)));
+
+  it("gives the day in each zone as gmt reads it", () => {
+    expect(DATE_ROWS[1]!.output).toBe(
+      `${day("Europe/Helsinki")} in Helsinki, ${day("America/Sao_Paulo")} in São Paulo`,
+    );
+    expect(day("Europe/Helsinki")).not.toBe(day("America/Sao_Paulo"));
+  });
+
+  it("names the Unix time in seconds and the January 1970 date that Date reads from it", () => {
+    const seconds = convertUtcToUnix(instant, { epochUnit: "seconds" })!;
+    expect(DATE_ROWS[2]!.input).toContain(String(seconds));
+    const misread = convertUnixToUtc(seconds).slice(0, 10);
+    expect(misread.startsWith("1970-01")).toBe(true);
+    expect(DATE_ROWS[2]!.output).toBe(
+      formatDate(misread, "en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+    );
+  });
+});
+
+describe("what the experiment slides say", () => {
+  const views = experimentViews();
+
+  it("labels each experiment in the record, and the calendars", () => {
+    expect(Object.keys(EXPERIMENT_LABELS).sort()).toEqual(
+      [...zoneProbe.experiments.map((e) => e.id), "calendars"].sort(),
+    );
+  });
+
+  it("names the clock change on experiments 1 and 2 only", () => {
+    expect(EXPERIMENT_LABELS.gaps.season).toBe("spring");
+    expect(EXPERIMENT_LABELS.overlaps.season).toBe("fall");
+    expect(EXPERIMENT_LABELS.host.season).toBeUndefined();
+    expect(EXPERIMENT_LABELS.odd.season).toBeUndefined();
+  });
+
+  it("names, in the plain line of experiment 4, only places that experiment feeds", () => {
+    const fed = views.find((v) => v.id === "odd")!.fed;
+    for (const place of ["Apia", "Lord Howe", "Kathmandu", "Chatham"]) {
+      expect(EXPERIMENT_LABELS.odd.plain).toContain(place);
+      expect(fed).toContain(place);
+    }
+    expect(fed).toContain("skipped 30 Dec 2011");
+    expect(EXPERIMENT_LABELS.odd.plain).toContain("skipped 30 December 2011");
+    expect(EXPERIMENT_LABELS.odd.plain).toContain("UTC+05:45");
+    expect(EXPERIMENT_LABELS.odd.plain).toContain("UTC+12:45");
+    expect(fed).toContain("+05:45");
+    expect(fed).toContain("+12:45");
+  });
+
+  it("says what the Apia step crosses only for the input the record gives, and it is true", () => {
+    const { crosses } = EXPERIMENT_LABELS.odd;
+    expect(crosses?.input).toBe(
+      views.find((v) => v.id === "odd")!.example?.input,
+    );
+    expect(convertUtcToZoned("2010-09-25T23:00:00Z", "Pacific/Apia")).toMatch(
+      /-11:00/,
+    );
+    expect(convertUtcToZoned("2010-09-26T12:00:00Z", "Pacific/Apia")).toMatch(
+      /-10:00/,
+    );
+    expect(crosses?.text).toContain("26 September 2010");
+  });
+
+  it("asks experiment 3 about a machine's zone, and the record has the zones that broke", () => {
+    expect(EXPERIMENT_LABELS.host.machine).toBe(true);
+    expect(views.find((v) => v.id === "host")!.example?.zones).toBeInstanceOf(
+      Array,
+    );
   });
 });

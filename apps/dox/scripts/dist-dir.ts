@@ -1,5 +1,8 @@
 import { existsSync } from "node:fs";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
+import { serveStatic } from "./lib/static-server.mjs";
 
 /**
  * The built site (`apps/dox/dist`), or a reason to stop.
@@ -29,4 +32,28 @@ export function distDirOrSkip(): string | null {
     );
   }
   return null;
+}
+
+/**
+ * Serves the built site for one test file and closes it after the last test. Call it at the top
+ * level of the file; the returned reader gives the site's base URL (`http://127.0.0.1:<port>/gmt`),
+ * or `undefined` when there is no build to serve.
+ */
+export function useDistServer(dist: string | null): () => string | undefined {
+  let server: Server | undefined;
+  beforeAll(async () => {
+    if (dist === null) return;
+    // Dox is served under /gmt: the pages sit in dist/gmt.
+    server = (await serveStatic(resolve(dist), 0)) as Server;
+  });
+  afterAll(async () => {
+    const open = server;
+    server = undefined;
+    if (open) await new Promise((done) => open.close(done));
+  });
+  return () => {
+    if (!server) return undefined;
+    const { port } = server.address() as AddressInfo;
+    return `http://127.0.0.1:${port}/gmt`;
+  };
 }

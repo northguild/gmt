@@ -1,8 +1,10 @@
 /**
  * The filing slides' reports. A report's observed and expected lines are written from that
  * filing's own summary and its linked report; the reproduction appears only where the filing
- * carries one. Nothing runs on stage, and no bug is described beyond what its filing says.
+ * carries one. Nothing runs on stage, and no bug is described beyond what its filing says. A line
+ * about a bug a release fixed names that release from the filing's `fixedIn` and speaks in the past.
  */
+import { fixedBefore } from "~/lib/slides/filing";
 
 export interface Report {
   /** A `filingKey`. */
@@ -51,7 +53,7 @@ export const REPORTS = {
   calendar: "persian", year: 1503, monthCode: "M01", day: 1
 })`,
       },
-      observed: "2124-03-21 in the polyfill.",
+      observed: `${fixedBefore("fullcalendar/temporal-polyfill#127")} gave 2124-03-21.`,
       expected: "2124-03-20, as native Temporal gives.",
     },
     {
@@ -71,12 +73,28 @@ export const REPORTS = {
   dayOff: [
     {
       filing: "ICU-23627",
+      // The filing's own example, its numbers as an engine on ICU4C 78.3 gives them: the first day of
+      // Saka -4791 starts one day late.
+      repro: {
+        code: `Temporal.PlainDate.from({
+  calendar: "indian", year: -4791, monthCode: "M01", day: 1
+}).toString()`,
+        output: ['"-004713-03-23"'],
+        want: '"-004713-03-22"',
+      },
       observed:
         "Every Indian-calendar month before Julian Day 0 starts one day late.",
       expected: "Months that start on the right day.",
     },
     {
       filing: "fullcalendar/temporal-polyfill#128",
+      repro: {
+        code: `Temporal.PlainDate.from({
+  calendar: "chinese", year: 2027, monthCode: "M01", day: 1
+}).toString()`,
+        output: ['"2027-02-07[u-ca=chinese]"'],
+        want: '"2027-02-06[u-ca=chinese]"',
+      },
       observed: "Chinese New Year 2027 on 7 February.",
       expected: "6 February, as native Temporal gives.",
     },
@@ -84,6 +102,14 @@ export const REPORTS = {
   manila: [
     {
       filing: "tc39/proposal-temporal#3330",
+      // The third row of the filing's table: the day Manila skipped, as a zoned time.
+      repro: {
+        code: `Temporal.PlainDate.from("1844-12-31")
+  .toZonedDateTime("Asia/Manila")
+  .toString()`,
+        output: ['"1899-09-06T12:00:00+08:00[Asia/Manila]"'],
+        want: '"1845-01-01T00:00:00+08:04[Asia/Manila]"',
+      },
       observed:
         "Time zone lookups before 1847 miss the transition on 1844-12-31 in Asia/Manila and four Pacific zones.",
       expected: "The 1844-12-31 transition is found.",

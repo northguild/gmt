@@ -95,3 +95,9 @@
 :is(html[data-deck], [data-slide-stage]) .gmt-agent-table {
   font-size: var(--gmt-deck-text-sm);
 }
+
+/* The line under the table says what its last column counted; it is fine print, never under the 12px floor. */
+:is(html[data-deck], [data-slide-stage]) .gmt-agent-fine {
+  margin: var(--gmt-deck-space-sm) 0 0;
+  font-size: max(0.75rem, 1cqi);
+}

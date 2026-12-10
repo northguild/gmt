@@ -111,11 +111,14 @@ export interface Flight {
  * moving.
  *
  * `rate` is how fast `[λ, φ]` is changing right now, in degrees per millisecond.
+ * `pace` stretches the flight's time (`flightMs`) by that factor, for a room that
+ * needs it slower.
  */
 export function planFlight(
   from: readonly [number, number],
   rate: readonly [number, number],
   goalIn: readonly [number, number],
+  pace = 1,
 ): Flight | null {
   const goal: [number, number] = [wrapLng(goalIn[0]), clampLat(goalIn[1])];
   const p0 = toVec(from[0], from[1]);
@@ -142,7 +145,7 @@ export function planFlight(
   else e1 = east;
   const e2 = cross(p0, e1);
 
-  const durationMs = flightMs(distance);
+  const durationMs = flightMs(distance) * pace;
 
   // Start speed along and across the arc, in radians over the whole flight. The
   // carry term never overshoots on its own; the cap only keeps a hard flick

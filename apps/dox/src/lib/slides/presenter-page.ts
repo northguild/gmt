@@ -8,6 +8,7 @@
 import { mountBuildStacks } from "./build-stack";
 import { createDeck, type Deck } from "./deck";
 import { deckSlides, type DeckPart } from "./deck-parts";
+import { reachSteps } from "./deck-steps";
 import type { PresenterElements } from "./presenter-elements";
 
 /** The room's stage, where no `rem` floor binds: every preview is laid out at this size. */
@@ -62,6 +63,7 @@ function reachBuilds(copy: HTMLElement, part: DeckPart, build: number): void {
     el.dataset["reached"] = String(reached);
     el.inert = !reached;
   });
+  reachSteps(copy, build);
 }
 
 /**

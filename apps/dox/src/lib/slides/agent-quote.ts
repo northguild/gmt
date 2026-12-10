@@ -241,7 +241,8 @@ export function agentQuote(
 
 /**
  * How much the answer moved with the machine's time zone, short enough for a table cell under
- * "Machine time zones": "Same answer in all 11", or "11 different answers in 11".
+ * "Machine time zones": "Same answer in all 11 time zones", or "11 different answers in 11 time
+ * zones". The noun is part of the string, so no reader has to guess what 11 counts.
  */
 export function zoneSpread({
   distinct,
@@ -251,8 +252,19 @@ export function zoneSpread({
   zones: number;
 }): string {
   return distinct === 1
-    ? `Same answer in all ${zones}`
-    : `${distinct} different answers in ${zones}`;
+    ? `Same answer in all ${zones} time zones`
+    : `${distinct} different answers in ${zones} time zones`;
+}
+
+/**
+ * The fine print under the answers' table: which Node majors ran each answer, and how many machine
+ * time zones it ran in, from the first zone to the last as the run record lists them.
+ */
+export function runCoverage(
+  run: Pick<AgentRunRecord, "nodes" | "zones">,
+): string {
+  const majors = run.nodes.map((n) => n.node).join(", ");
+  return `Each answer ran on Node ${majors}, on machines set to ${run.zones.length} time zones, ${run.zones[0]} to ${run.zones.at(-1)}.`;
 }
 
 /** The text of a run's value: the value itself, or what it threw. */

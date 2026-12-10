@@ -303,6 +303,16 @@ describe("fly-to", () => {
     expect(c.needsFrame()).toBe(false);
   });
 
+  it("stretches the flight by its pace", () => {
+    const c = make();
+    c.flyTo([-139, -35], 0, undefined, 2);
+    animate(c, 0, LONGEST);
+    expect(c.needsFrame()).toBe(true);
+    animate(c, LONGEST, LONGEST);
+    expect(c.rotation[0]).toBeCloseTo(-139, 6);
+    expect(c.needsFrame()).toBe(false);
+  });
+
   it("snaps straight there under reduced motion", () => {
     const c = make({ reducedMotion: () => true });
     c.flyTo([100, 20], 0);
@@ -534,6 +544,33 @@ describe("zoom easing", () => {
     expect(make({ initialZoom: 9 }).zoom).toBe(5);
     expect(make({ initialZoom: 0.1 }).zoom).toBe(1);
     expect(make().zoom).toBe(1);
+  });
+
+  it("glides over a set time on an ease in and out, and a same goal again runs on", () => {
+    const c = make();
+    c.setZoom(3, 0, 2000);
+    let now = animate(c, 0, 160);
+    // A slow start: a tenth of the time covers well under a tenth of the way.
+    expect(c.zoom - 1).toBeLessThan(0.02 * 2);
+    c.setZoom(3, now, 2000);
+    now = animate(c, now, 840);
+    expect(c.zoom).toBeCloseTo(2, 1);
+    now = animate(c, now, 1000);
+    expect(c.zoom).toBe(3);
+    expect(c.needsFrame()).toBe(false);
+  });
+
+  it("hands a glide to a wheel or a new goal, and snaps it under reduced motion", () => {
+    const c = make();
+    c.setZoom(3, 0, 2000);
+    const now = animate(c, 0, 400);
+    c.setZoom(1.5, now);
+    animate(c, now, 1000);
+    expect(c.zoom).toBeCloseTo(1.5, 6);
+    const snap = make({ reducedMotion: () => true });
+    snap.setZoom(3, 0, 2000);
+    snap.step(16);
+    expect(snap.zoom).toBe(3);
   });
 
   it("clamps to the configured range", () => {

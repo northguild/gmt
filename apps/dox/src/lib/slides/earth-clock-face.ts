@@ -1,15 +1,17 @@
 /**
  * The Earth clock's face: the 24-hour dial drawn once as SVG (enamel, chapter ring, indices,
- * numerals, the city and offset legend, the calendar window, the hands and the bezel), and what
- * writes into it: `drawEarthDial` turns the hands and rewrites the date, from times gmt read.
- * Nothing here knows the stage or the clock's phases; `earth-clock.ts` places and times the dial.
+ * numerals, the city and offset legend, the calendar window, the hands and the bezel), and the
+ * words and angles read from gmt's times. `earth-clock-writer.ts` writes them into the face, and
+ * `earth-clock.ts` places and times the dial; nothing here knows the stage or the clock's phases.
  *
- * The first time shown sets the hands and writes the date, and marks the face `data-timed`, which
- * the stylesheet (`slides.css`) fades the hands, the date and the offset in on.
+ * The first turn of the hands marks the face `data-timed`, and the first date written marks it
+ * `data-dated`. The hands show from the start, at 00; until a date is written the stylesheet
+ * (`earth-clock.css`) hides the date and the offset.
  */
 import type { formatZonedToParts as FormatZonedToParts } from "@northguild/gmt/zoned/format";
-import { html, setHtml, type SafeHtml } from "~/widgets/builders";
+import { html, raw, type SafeHtml } from "~/widgets/builders";
 import { CALENDAR_PAGE, calendarPage, coord } from "./calendar-page";
+import type { HandAngles } from "./hand-sweep";
 
 /** The dial's rim radius in the face's 100-unit box: the Earth's rim. */
 export const RIM = 40;
@@ -167,22 +169,44 @@ function legend(city: string): SafeHtml {
 }
 
 /** Where the calendar window's page sits on the dial: centred, under the hub. */
-const CAL_AT = { x: 50 - CALENDAR_PAGE.w / 2, y: 54.2 };
+export const CAL_AT = { x: 50 - CALENDAR_PAGE.w / 2, y: 54.2 };
 
-/** The calendar window: the zone's month, day and weekday, written in on each new day. */
+/** The date window's three fields, top to bottom. */
+export const FIELDS = ["month", "day", "weekday"] as const;
+export type Field = (typeof FIELDS)[number];
+
+/**
+ * One field of the date: its text inside a roll group, clipped to its band of the page. The wheel
+ * turns by moving the group up; the clip stays where the band is. The clip ids are fixed, like the
+ * face's gradients: a shard's copy drops its `<defs>`, and uses these.
+ */
+function dateField(name: Field, line: ReturnType<typeof calendarPage>[Field]) {
+  const id = `earth-clock-cal-${name}`;
+  return html`<clipPath id="${id}">
+      <rect x="0" y="${line.top}" width="100" height="${line.height}" />
+    </clipPath>
+    <g clip-path="url(#${id})">
+      <g data-roll="${name}">
+        <text x="${line.x}" y="${line.y}" font-size="${line.size}" ${raw(`data-calendar-${name}`)}></text>
+      </g>
+    </g>`;
+}
+
+/**
+ * The calendar window: the zone's month, day and weekday, rolled in on each new day like a date
+ * wheel.
+ */
 function calendar(): SafeHtml {
-  const { page, strip, month, day, weekday } = calendarPage(CAL_AT.x, CAL_AT.y);
+  const leaf = calendarPage(CAL_AT.x, CAL_AT.y);
   return html`<g data-calendar>
-    <polygon points="${page}" data-calendar-page />
-    <polygon points="${strip}" data-calendar-strip />
-    <text x="${month.x}" y="${month.y}" font-size="${month.size}" data-calendar-month></text>
-    <text x="${day.x}" y="${day.y}" font-size="${day.size}" data-calendar-day></text>
-    <text x="${weekday.x}" y="${weekday.y}" font-size="${weekday.size}" data-calendar-weekday></text>
+    <polygon points="${leaf.page}" data-calendar-page />
+    <polygon points="${leaf.strip}" data-calendar-strip />
+    ${FIELDS.map((name) => dateField(name, leaf[name]))}
   </g>`;
 }
 
 /** What the dial writes for a zone's date and offset, read from gmt's zoned string. */
-interface DialDate {
+export interface DialDate {
   month: string;
   day: string;
   weekday: string;
@@ -216,7 +240,7 @@ export function dialDate(
   return { ...date, offset: `UTC${offset}` };
 }
 
-/** The hands, drawn pointing at 00 and turned by `transform`; hidden until the face is timed. */
+/** The hands, drawn pointing at 00 and turned by `transform`; standing at 00 until the face is timed. */
 function hands(): SafeHtml {
   return html`<g data-hands filter="url(#earth-clock-shadow)">
     <g data-hand="hour">
@@ -248,7 +272,7 @@ function bezel(): SafeHtml {
 }
 
 /** The face for a city, drawn once; each tick only turns the hands. */
-function face(city: string): SafeHtml {
+export function face(city: string): SafeHtml {
   return html`<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
     ${defs()}${dial()}${chapter()}${indices()}${numerals()}${legend(city)}${calendar()}${hands()}${bezel()}
   </svg>`;
@@ -262,50 +286,10 @@ interface DialTime {
 }
 
 /** Each hand's angle, degrees clockwise from 00, on a dial the hour hand goes round once a day. */
-export function handAngles(t: DialTime): DialTime {
+export function handAngles(t: DialTime): HandAngles {
   return {
     hour: (t.hour * 60 + t.minute + t.second / 60) / 4,
     minute: (t.minute + t.second / 60) * 6,
     second: t.second * 6,
-  };
-}
-
-/** A drawn dial: `show` turns the hands to a time and writes its date, when there is one. */
-interface EarthDial {
-  show(t: DialTime, date: DialDate | null): void;
-}
-
-/**
- * Draws the dial for `city` into `el`, with no time: the hands hidden and the date blank. The face
- * is drawn once: `show` only turns the hands and rewrites the date when it changes.
- */
-export function drawEarthDial(el: HTMLElement, city: string): EarthDial {
-  setHtml(el, face(city));
-  let written = "";
-  const writeDate = (date: DialDate): void => {
-    const key = `${date.weekday} ${date.day} ${date.month} ${date.offset}`;
-    if (key === written) return;
-    written = key;
-    const text = (hook: string, value: string): void => {
-      const node = el.querySelector(`[${hook}]`);
-      if (node) node.textContent = value;
-    };
-    text("data-calendar-month", date.month);
-    text("data-calendar-day", date.day);
-    text("data-calendar-weekday", date.weekday);
-    text("data-legend-offset", date.offset);
-  };
-  return {
-    show(t, date) {
-      if (date !== null) writeDate(date);
-      const angles = handAngles(t);
-      for (const name of ["hour", "minute", "second"] as const) {
-        el.querySelector(`[data-hand="${name}"]`)?.setAttribute(
-          "transform",
-          `rotate(${coord(angles[name])} 50 50)`,
-        );
-      }
-      el.setAttribute("data-timed", "");
-    },
   };
 }

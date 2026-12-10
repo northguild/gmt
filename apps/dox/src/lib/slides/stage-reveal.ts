@@ -19,7 +19,8 @@
  * A slide may ask for the clock again (`data-clock`, the close), and a build may hold it at an
  * instant (`data-clock-at`, a skipped hour). While the deck is locked (`data-locked` on the deck
  * root) the clock stands at the talk's start (`data-deck-preview-at`), the preview for adverts;
- * unlocking sets it ticking the time now.
+ * unlocking sets it ticking the time now. Locking and unlocking sweep the hands from where they
+ * stand; a build's instant is jumped to and from (`earth-clock.ts`).
  */
 import type { GlobeEngine, GlobeFraming } from "~/lib/globe/types";
 import { prefersReducedMotion } from "~/lib/reduced-motion";
@@ -154,7 +155,9 @@ export function createReveal(d: RevealDeps): StageReveal {
     clock?.plain(
       d.slideEls[d.homeSlide()]?.dataset["plainClock"] !== undefined,
     );
-    clock?.hold(heldAt() ?? previewAt());
+    // Held before the phase is set, so a clock that comes up with a slide change is already set.
+    const built = heldAt();
+    clock?.hold(built ?? previewAt(), { snap: built !== null });
     clock?.set(shown() ? "on" : "off");
     fit();
     d.syncSpin();

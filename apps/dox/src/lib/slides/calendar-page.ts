@@ -15,11 +15,17 @@ export const CALENDAR_PAGE = {
   strip: 3.6,
 } as const;
 
-/** A line of the page's text: where its centre sits and how tall it is. */
+/**
+ * A line of the page's text: where its centre sits and how tall it is, and its band of the page
+ * (`top`, `height`). The three bands tile the page; the clock's date wheel clips each line to its
+ * own band as it rolls.
+ */
 interface PageText {
   x: string;
   y: string;
   size: string;
+  top: string;
+  height: string;
 }
 
 interface CalendarPageShape {
@@ -31,6 +37,9 @@ interface CalendarPageShape {
   day: PageText;
   weekday: PageText;
 }
+
+/** The weekday's band at the page's foot: its text is centred 1.6 units above the edge. */
+const WEEKDAY_BAND = 3.2;
 
 export const coord = (n: number): string => String(Number(n.toFixed(3)));
 const points = (list: readonly (readonly [number, number])[]): string =>
@@ -61,8 +70,26 @@ export function calendarPage(x: number, y: number): CalendarPageShape {
       [x, y + strip],
       [x, y + cut],
     ]),
-    month: { x: mid, y: coord(y + strip / 2), size: "1.7" },
-    day: { x: mid, y: coord(y + strip + 4.4), size: "5.6" },
-    weekday: { x: mid, y: coord(b - 1.6), size: "1.45" },
+    month: {
+      x: mid,
+      y: coord(y + strip / 2),
+      size: "1.7",
+      top: coord(y),
+      height: coord(strip),
+    },
+    day: {
+      x: mid,
+      y: coord(y + strip + 4.4),
+      size: "5.6",
+      top: coord(y + strip),
+      height: coord(h - strip - WEEKDAY_BAND),
+    },
+    weekday: {
+      x: mid,
+      y: coord(b - 1.6),
+      size: "1.45",
+      top: coord(b - WEEKDAY_BAND),
+      height: coord(WEEKDAY_BAND),
+    },
   };
 }

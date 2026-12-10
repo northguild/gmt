@@ -18,7 +18,7 @@
     "moment": "2.31.0",
     "moment-timezone": "0.6.6",
     "spacetime": "7.17.1",
-    "temporal-polyfill": "1.0.8",
+    "temporal-polyfill": "1.0.9",
     "yaml": "2.9.1"
   },
   "engines": {

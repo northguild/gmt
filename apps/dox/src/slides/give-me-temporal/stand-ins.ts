@@ -2,11 +2,10 @@
  * The `stand-ins` slide: the three libraries that stand in for Temporal until it is everywhere, one
  * column each. Every number is derived, never typed:
  *
- * - `@internationalized/date`'s calendar faults are our own probe's record
- *   (`intl-date-calendars.json`, written by `scripts/zone-matrix/intl-date-calendars.mjs` on Node 26
- *   against native Temporal). A fault the record no longer shows fails the build, so the slide never
- *   says a bug is there after it is fixed.
- * - the two polyfills' counts are read from `data/upstream-filings.json`: a report is an issue we
+ * - the calendar lines are our own probe's record, read through `calendars.ts` (the one reader of
+ *   `intl-date-calendars.json`, written on Node 26 against native Temporal). A fault the record no
+ *   longer shows fails the build, so the slide never says a bug is there after it is fixed.
+ * - the two polyfills' filing counts are read from `data/upstream-filings.json`: a report is an issue we
  *   opened for a new defect, and a fix sent is a pull request we opened. A maintainer's pull request
  *   we only added evidence to is not ours, so it is not counted (`role` is not `contributor`).
  *
@@ -18,7 +17,7 @@ import {
   type UpstreamFiling,
 } from "~/data/upstream-filings";
 import { libraryTotals, zoneProbe } from "~/data/zone-probe";
-import record from "./intl-date-calendars.json";
+import { calendarCells, type CalendarCell } from "./calendars";
 
 interface LinePart {
   text: string;
@@ -47,6 +46,32 @@ const github = (repo: string) =>
     (f): f is GitHubFiling => f.tracker === "github" && f.repo === repo,
   );
 
+/** One derived line per differing calendar cell: "Chinese: 3 of 201 years differ". */
+function calendarLines(id: string): LinePart[][] {
+  const cells = calendarCells(id);
+  return Object.entries(cells).flatMap(([calendar, cell]) => {
+    if (!cell.supported || cell.differ === 0) return [];
+    const unit = calendarUnit(calendar);
+    const verb = cell.throws === cell.differ ? "throw" : "differ";
+    return [
+      [
+        { text: `${sentence(calendar)}: ` },
+        {
+          text: `${count(cell.differ)} of ${count(cell.samples)} ${unit} ${verb}`,
+          wrong: true,
+        },
+        { text: "." },
+      ],
+    ];
+  });
+}
+
+const count = (n: number): string => n.toLocaleString("en");
+const calendarUnit = (calendar: string): string =>
+  ({ persian: "years", japanese: "days", chinese: "years", indian: "months" })[
+    calendar
+  ] ?? "samples";
+
 function fullcalendar(): StandIn {
   const repo = github("fullcalendar/temporal-polyfill");
   const reports = repo.filter(
@@ -62,6 +87,7 @@ function fullcalendar(): StandIn {
         { text: `${plural(reports, "bug")} reported`, wrong: true },
         { text: `, ${plural(fixes, "fix", "fixes")} sent.` },
       ],
+      ...calendarLines("temporal-polyfill"),
     ],
   };
 }
@@ -75,26 +101,37 @@ function jsTemporal(): StandIn {
     id: "js-temporal",
     name: "@js-temporal/polyfill",
     kind: "The standard's API.",
-    lines: [[{ text: `${plural(fixes, "fix", "fixes")} sent.` }]],
+    lines: [
+      [{ text: `${plural(fixes, "fix", "fixes")} sent.` }],
+      ...calendarLines("js-temporal"),
+    ],
   };
 }
 
 function internationalized(): StandIn {
-  const { persian, japanese, chinese } = record;
-  const { first, last } = japanese;
-  if (persian.differ === 0 || !persian.first)
+  const { persian, japanese, chinese } = calendarCells(
+    "internationalized-date",
+  );
+  if (!persian.supported || persian.differ === 0 || !persian.first)
     throw new Error(
       "stand-ins: the probe finds no Persian fault; the slide's line is stale",
     );
-  if (!first || !last || first.gives.era === first.expected.era)
+  const era = (text: string) => text.split(" ")[0]!;
+  if (
+    !japanese.supported ||
+    !japanese.first ||
+    !japanese.last ||
+    era(japanese.first.gives) === era(japanese.first.expected)
+  )
     throw new Error(
       "stand-ins: the probe finds no Japanese era fault; the slide's line is stale",
     );
-  if (chinese.gotIdentifier !== "gregory")
+  if (chinese.supported || chinese.reason !== "gregorian")
     throw new Error(
-      `stand-ins: Chinese now gives "${chinese.gotIdentifier}"; the slide's line is stale`,
+      "stand-ins: Chinese is no longer quietly Gregorian; the slide's line is stale",
     );
-  const years = `${first.date.slice(0, 4)}–${last.date.slice(0, 4)}`;
+  const { first, last } = japanese;
+  const years = `${first.sample.slice(0, 4)}–${last.sample.slice(0, 4)}`;
   return {
     id: "internationalized-date",
     name: "@internationalized/date",
@@ -107,8 +144,8 @@ function internationalized(): StandIn {
       ],
       [
         { text: "Japanese: " },
-        { text: `${years} in ${sentence(first.gives.era)}`, wrong: true },
-        { text: `, where the standard says ${first.expected.era}.` },
+        { text: `${years} in ${sentence(era(first.gives))}`, wrong: true },
+        { text: `, where the standard says ${era(first.expected)}.` },
       ],
       [
         { text: "Chinese: " },
@@ -146,7 +183,20 @@ function closing(columns: readonly StandIn[]): string {
   const n = zoneProbe.experiments.length;
   const word = NUMBER_WORDS[n];
   if (!word) throw new Error(`stand-ins: no word for ${n} experiments`);
-  return `All three pass the ${word} zone experiments. Calendars are where they break.`;
+  const breaks = columns.filter(({ id }) =>
+    Object.values(calendarCells(id)).some(
+      (cell: CalendarCell) => !cell.supported || cell.differ > 0,
+    ),
+  );
+  if (breaks.length === 0)
+    throw new Error(
+      "stand-ins: no stand-in breaks in experiment 5; the closing is stale",
+    );
+  const names =
+    breaks.length === columns.length
+      ? "all three"
+      : breaks.map((c) => c.name).join(" and ");
+  return `All three pass the ${word} zone experiments. Experiment ${n + 1} shows where ${names} break.`;
 }
 
 const columns = [internationalized(), fullcalendar(), jsTemporal()];

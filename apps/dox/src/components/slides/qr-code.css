@@ -36,8 +36,17 @@
 }
 
 .gmt-qr-eyes,
-.gmt-qr-logo[data-logo="linkedin"] path {
+.gmt-qr-logo:is([data-logo="linkedin"], [data-logo="github"]) path {
   fill: var(--gmt-cyan-ink);
+}
+
+/* The cathedral is a line drawing, as on the portfolio site's skyline. */
+.gmt-qr-logo[data-logo="cathedral"] path {
+  fill: none;
+  stroke: var(--gmt-cyan-ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The NorthGuild shield: the header mark's shape, drawn bolder at this size. */
@@ -95,8 +104,12 @@
 
   .gmt-qr-modules,
   .gmt-qr-eyes,
-  .gmt-qr-logo[data-logo="linkedin"] path {
+  .gmt-qr-logo:is([data-logo="linkedin"], [data-logo="github"]) path {
     fill: CanvasText;
+  }
+
+  .gmt-qr-logo[data-logo="cathedral"] path {
+    stroke: CanvasText;
   }
 
   .gmt-qr-logo :is(.ng-mark-pane, .ng-mark-sheen) {

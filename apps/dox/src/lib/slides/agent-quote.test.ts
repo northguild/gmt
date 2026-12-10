@@ -3,6 +3,7 @@ import {
   agentQuote,
   excerptOf,
   quotedAnswer,
+  runCoverage,
   hashOf,
   TRANSCRIPT_FIELDS,
   valueLabel,
@@ -278,13 +279,27 @@ describe("valueLabel", () => {
 describe("how the machine's time zone changes an answer", () => {
   it("says so when every zone gave the same answer", () => {
     expect(zoneSpread({ distinct: 1, zones: 11 })).toBe(
-      "Same answer in all 11",
+      "Same answer in all 11 time zones",
+    );
+  });
+
+  it("says what a run covered: the Node majors and the span of zones", () => {
+    expect(
+      runCoverage({
+        nodes: [
+          { node: "22", version: "v22.1.0", tzdata: "2026e" },
+          { node: "26", version: "v26.1.0", tzdata: "2026e" },
+        ],
+        zones: ["Pacific/Niue", "UTC", "Europe/Helsinki"],
+      }),
+    ).toBe(
+      "Each answer ran on Node 22, 26, on machines set to 3 time zones, Pacific/Niue to Europe/Helsinki.",
     );
   });
 
   it("counts the answers when the zones disagree", () => {
     expect(zoneSpread({ distinct: 11, zones: 11 })).toBe(
-      "11 different answers in 11",
+      "11 different answers in 11 time zones",
     );
   });
 });

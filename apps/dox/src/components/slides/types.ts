@@ -23,9 +23,13 @@ export interface RunStep {
   bug?: Bug;
 }
 
-/** What a filed bug gives for a call's input: who gives it, and the value or the words its filing uses. */
+/**
+ * What a filed bug gives for a call's input: who gives it, the code that gives it (the report's own
+ * reproduction) and the value or the words its filing uses.
+ */
 export interface Bug {
   by: string;
+  code: string;
   gives: string;
 }
 

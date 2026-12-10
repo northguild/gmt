@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { Temporal } from "@northguild/gmt";
 import { libraryTotals } from "~/data/zone-probe";
-import { WALL_PAGES } from "./wall";
+import { WALL_IMAGE, WALL_PAGES } from "./wall";
 
 const publicDir = resolve(import.meta.dirname, "../../../public");
 
@@ -48,5 +48,28 @@ describe("the wall's captures", () => {
 
   it("are not stand-ins", () => {
     expect(WALL_PAGES.filter((p) => p.placeholder)).toEqual([]);
+  });
+});
+
+describe("the wall's clock marks", () => {
+  it("lie inside their image", () => {
+    for (const { mark } of WALL_PAGES) {
+      if (mark === null) continue;
+      expect(mark.x).toBeGreaterThanOrEqual(0);
+      expect(mark.y).toBeGreaterThanOrEqual(0);
+      expect(mark.x + mark.width).toBeLessThanOrEqual(WALL_IMAGE.width);
+      expect(mark.y + mark.height).toBeLessThanOrEqual(WALL_IMAGE.height);
+    }
+  });
+
+  it("are at least 160 capture pixels on the short side", () => {
+    for (const { mark } of WALL_PAGES)
+      if (mark !== null)
+        expect(Math.min(mark.width, mark.height)).toBeGreaterThanOrEqual(160);
+  });
+
+  it("exist exactly where the page shows a clock", () => {
+    for (const page of WALL_PAGES)
+      expect(page.mark === null, page.id).toBe(!page.clock);
   });
 });

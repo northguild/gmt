@@ -1,7 +1,7 @@
 /**
  * "Every filing" as pins. Each upstream filing lights up in the order it was filed while a count
  * runs up; a filing whose own data names a zone (`zone` in `upstream-filings.json`) lights a pin
- * there, and one without still adds to the count and is listed in the slide's legend.
+ * there, and one without still adds to the count.
  *
  * `planFilingPins` is pure. The slide carries the plan as data (`data-filing-steps`) so the stage
  * can read it without importing the data file, and `runCount` plays it.
@@ -24,8 +24,6 @@ export interface FilingStep {
 
 interface FilingPinPlan {
   total: number;
-  pinned: number;
-  unpinned: number;
   /** In filing order, oldest first; a tie keeps the key order. */
   steps: readonly FilingStep[];
 }
@@ -37,13 +35,7 @@ export function planFilingPins(list: readonly FilingInput[]): FilingPinPlan {
         a.createdAt.localeCompare(b.createdAt) || a.key.localeCompare(b.key),
     )
     .map((f): FilingStep => ({ key: f.key, zone: f.zone ?? null }));
-  const pinned = steps.filter((s) => s.zone !== null).length;
-  return {
-    total: steps.length,
-    pinned,
-    unpinned: steps.length - pinned,
-    steps,
-  };
+  return { total: steps.length, steps };
 }
 
 /** How many filings sit at each zone once `n` steps have played. */

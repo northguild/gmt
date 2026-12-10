@@ -26,7 +26,7 @@ import {
   FIXTURE_STAGE as STAGE,
 } from "~/test/deck-stage-fixture";
 import { setLook } from "~/lib/look";
-import { getPlanetZones } from "./places";
+import { getPlanetZones, NEAR_ZOOM } from "./places";
 import { mountSpaceStage } from "./stage";
 import { legsOf, readStops } from "./stage-route";
 
@@ -103,16 +103,37 @@ describe("the globe", () => {
     expect(canvas).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("flies a hop to a new place, and a plain ease with no hop asked for", async () => {
+  it("flies a hop to a new place, slower than the globe's own, and a plain ease with no hop asked for", async () => {
     h.mount();
     const fake = await h.ready();
     h.stage.goTo("Asia/Tokyo", { hop: true, at: { slide: 1, build: 0 } });
     const [rotation, flight] = fake.flyTo.mock.calls.at(-1)!;
     expect(rotation[0]).toBeCloseTo(-139.74, 1);
-    expect(flight.hop.durationMs).toBeGreaterThanOrEqual(2000);
-    expect(flight.hop.durationMs).toBeLessThanOrEqual(4000);
+    expect(flight.hop.durationMs).toBeGreaterThanOrEqual(3500);
+    expect(flight.hop.durationMs).toBeLessThanOrEqual(7000);
+    // The lift is a share of the nearer zoom, never more than a quarter.
+    expect(flight.hop.dipZoom).toBeGreaterThanOrEqual(0.8 * 0.75);
+    expect(flight.hop.dipZoom).toBeLessThan(0.8);
     h.stage.goTo("Asia/Manila", { at: { slide: 1, build: 1 } });
-    expect(fake.flyTo.mock.calls.at(-1)).toHaveLength(1);
+    expect(fake.flyTo.mock.calls.at(-1)![1]).toEqual({ pace: 1.75 });
+  });
+
+  it("glides a big change of zoom over a timed ease, even off a turning Earth", async () => {
+    h.mount();
+    const fake = await h.ready();
+    h.stage.goTo("planet", { hop: true, at: { slide: 1, build: 0 } });
+    const [here] = fake.flyTo.mock.calls.at(-1)!;
+    fake.getView.mockReturnValue({ rotation: here, zoom: 0.8, moving: false });
+    h.stage.goTo("near", { hop: true, at: { slide: 1, build: 1 } });
+    expect(fake.setZoom).toHaveBeenLastCalledWith(NEAR_ZOOM, {
+      durationMs: 3500,
+    });
+    expect(fake.flyTo.mock.calls.at(-1)).toEqual([here, { pace: 1.75 }]);
+    fake.getZoom.mockReturnValue(NEAR_ZOOM);
+    fake.spinActive = true;
+    h.stage.goTo("planet", { hop: true, at: { slide: 1, build: 0 } });
+    expect(fake.setZoom).toHaveBeenLastCalledWith(0.8, { durationMs: 3500 });
+    expect(fake.flyTo.mock.calls.at(-1)![1]).toEqual({ pace: 1.75 });
   });
 
   it("does nothing when asked for the place it already holds", async () => {
@@ -233,7 +254,7 @@ describe("the globe", () => {
       h.mount();
       const fake = await h.ready();
       h.stage.goTo("Asia/Tokyo", { hop: true, at: { slide: 1, build: 0 } });
-      expect(fake.flyTo.mock.calls.at(-1)).toHaveLength(1);
+      expect(fake.flyTo.mock.calls.at(-1)![1]?.hop).toBeUndefined();
     } finally {
       undo();
     }
@@ -369,13 +390,18 @@ describe("the ice wall", () => {
     expect(new Set(zones).size).toBe(zones.length);
   });
 
-  it("lights a clock with the local time as each shard lands, and the rest at the break", async () => {
+  it("lights the viewer's clock at once, one as each shard lands, and the rest at the break", async () => {
     const { fake, wall } = await setUpWall();
     h.stage.goTo("wall", { hop: true, at: { slide: 1, build: 0 } });
     h.stage.goTo("planet", { hop: true, at: { slide: 2, build: 0 } });
+    // The fixture's viewer is in Tokyo; its pin is up before any shard lands.
+    expect(clockIds(fake)).toEqual(["clock-Asia/Tokyo"]);
     const zones = wall.flyThrough.mock.calls[0]![0] as string[];
     wall.options["onBreak"]!();
-    expect(clockIds(fake)).toHaveLength(getPlanetZones().length - zones.length);
+    const rest = getPlanetZones().filter((z) => !zones.includes(z));
+    expect(new Set(clockIds(fake))).toEqual(
+      new Set([...rest, "Asia/Tokyo"].map((z) => `clock-${z}`)),
+    );
     wall.options["onPin"]!(zones[0]);
     expect(clockIds(fake)).toContain(`clock-${zones[0]}`);
     const label = fake.setMarkers.mock.calls
@@ -392,6 +418,16 @@ describe("the ice wall", () => {
     h.stage.goTo("planet", { hop: false, at: { slide: 0, build: 0 } });
     expect(wall.hide).toHaveBeenCalled();
     expect(clockIds(fake)).toHaveLength(getPlanetZones().length);
+  });
+
+  it("labels the venue on the planet while the deck is locked, though it is no planet zone", async () => {
+    const [first] = h.root.querySelectorAll("[data-slide]");
+    first!.setAttribute("data-place", "planet");
+    first!.setAttribute("data-reveal", "Europe/London");
+    h.root.setAttribute("data-locked", "");
+    const { fake } = await setUpWall();
+    h.stage.goTo("planet", { hop: false, at: { slide: 1, build: 0 } });
+    expect(clockIds(fake)).toContain("clock-Europe/London");
   });
 
   it("brings the wall back whole when the talk steps back from the planet", async () => {
@@ -485,7 +521,7 @@ describe("the Earth's spin", () => {
     expect(fake.setSpin).toHaveBeenLastCalledWith(false);
     // At once, and with no hop: the controller carries the spin's speed into the flight.
     expect(fake.flyTo.mock.calls.length).toBe(flights + 1);
-    expect(fake.flyTo.mock.calls.at(-1)).toHaveLength(1);
+    expect(fake.flyTo.mock.calls.at(-1)![1]?.hop).toBeUndefined();
     fake.frame();
     expect(spinSpace()).not.toHaveAttribute("data-spin");
   });

@@ -3,8 +3,11 @@
  * A run's lines, laid out like a test runner's: each step's code, then one row with its result (the
  * lines it printed) and, beside a result that is not right, the value expected, each labelled by
  * `RunLabel`. A right result needs no Expected: it would repeat the result. `by` names who gave the
- * results ("GMT"), and a step's `bug` adds what the filed bug gives for the same input, in red. The
- * row's values share a line while they fit and wrap when they do not.
+ * results ("GMT"). A step's `bug` is the filed bug's code and, under it in red, what it gives for the
+ * same input. When any step has one, the run stands in two columns: the bugs on the left (with the
+ * `evidence` slot, the filings, under them) and GMT's calls and results on the right (with the `note`
+ * slot under them). The row's values
+ * share a line while they fit and wrap when they do not.
  *
  * A shell command (`$`) is a terminal: inside a `run` visual (`lib/slides/bug-visuals.ts`) it types
  * out after its prompt, the typed copy hidden from screen readers with the whole command beside it.
@@ -25,49 +28,73 @@ interface Props {
 }
 const { prompt, steps, by } = Astro.props;
 const expects = (s: RunStep) => s.want !== undefined && s.outcome !== "right";
+// Two columns when any step carries a filed bug; else one, GMT's (or the report's) own.
+const columns = steps.some((s) => s.bug) ? ["bug", "gmt"] : ["gmt"];
+const Columns = columns.length > 1 ? "div" : Fragment;
+const Column = columns.length > 1 ? "div" : Fragment;
 ---
 
-{
-  steps.map((s, i) => (
-    <>
-      {prompt === "$" ? (
-        <p class="gmt-run-line" data-after={i > 0 ? "" : undefined}>
-          <span class="gmt-run-prompt" aria-hidden="true">{prompt}</span>
-          <code aria-hidden="true" data-type data-text={s.code}>{s.code}</code>
-          <span class="gmt-run-cursor" aria-hidden="true" />
-          <span class="gmt-sr-only">{s.code}</span>
-        </p>
-      ) : (
-        <div class="gmt-run-code" data-after={i > 0 ? "" : undefined}>
-          <DeckCode>
-            <Code code={s.code} lang="js" wrap />
-          </DeckCode>
-        </div>
-      )}
-      {(s.out.length > 0 || expects(s) || s.bug) && (
-        <div class="gmt-run-outcome">
-          {s.out.length > 0 && (
-            <p class="gmt-run-result" data-outcome={s.outcome} data-after>
-              <RunLabel outcome={s.outcome} word={by} />
-              <span class="gmt-run-value">
-                {s.out.map((line) => <span>{line}</span>)}
-              </span>
-            </p>
-          )}
-          {expects(s) && (
-            <p class="gmt-run-result" data-outcome="expected" data-after>
-              <RunLabel outcome="expected" />
-              <span class="gmt-run-value">{s.want}</span>
-            </p>
-          )}
-          {s.bug && (
-            <p class="gmt-run-result" data-outcome="wrong" data-after>
-              <RunLabel outcome="wrong" word={s.bug.by} />
-              <span class="gmt-run-value">{s.bug.gives}</span>
-            </p>
-          )}
-        </div>
-      )}
-    </>
-  ))
-}
+<Columns {...(columns.length > 1 ? { class: "gmt-run-cols" } : {})}>
+  {
+    columns.map((column) => (
+      <Column {...(columns.length > 1 ? { class: "gmt-run-col" } : {})}>
+        {steps.map((s, i) =>
+          column === "bug" ? (
+            s.bug && (
+              <>
+                <div class="gmt-run-code" data-after={i > 0 ? "" : undefined}>
+                  <DeckCode>
+                    <Code code={s.bug.code} lang="js" wrap />
+                  </DeckCode>
+                </div>
+                <div class="gmt-run-outcome">
+                  <p class="gmt-run-result" data-outcome="wrong" data-after>
+                    <RunLabel outcome="wrong" word={s.bug.by} />
+                    <span class="gmt-run-value">{s.bug.gives}</span>
+                  </p>
+                </div>
+              </>
+            )
+          ) : (
+            <>
+              {prompt === "$" ? (
+                <p class="gmt-run-line" data-after={i > 0 ? "" : undefined}>
+                  <span class="gmt-run-prompt" aria-hidden="true">{prompt}</span>
+                  <code aria-hidden="true" data-type data-text={s.code}>{s.code}</code>
+                  <span class="gmt-run-cursor" aria-hidden="true" />
+                  <span class="gmt-sr-only">{s.code}</span>
+                </p>
+              ) : (
+                <div class="gmt-run-code" data-after={i > 0 || s.bug ? "" : undefined}>
+                  <DeckCode>
+                    <Code code={s.code} lang="js" wrap />
+                  </DeckCode>
+                </div>
+              )}
+              {(s.out.length > 0 || expects(s)) && (
+                <div class="gmt-run-outcome">
+                  {s.out.length > 0 && (
+                    <p class="gmt-run-result" data-outcome={s.outcome} data-after>
+                      <RunLabel outcome={s.outcome} word={by} />
+                      <span class="gmt-run-value">
+                        {s.out.map((line) => <span>{line}</span>)}
+                      </span>
+                    </p>
+                  )}
+                  {expects(s) && (
+                    <p class="gmt-run-result" data-outcome="expected" data-after>
+                      <RunLabel outcome="expected" />
+                      <span class="gmt-run-value">{s.want}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
+          ),
+        )}
+        {column === "bug" && <slot name="evidence" />}
+        {column === columns[columns.length - 1] && <slot name="note" />}
+      </Column>
+    ))
+  }
+</Columns>

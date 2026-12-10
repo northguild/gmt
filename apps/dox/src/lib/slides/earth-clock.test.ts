@@ -10,11 +10,13 @@
  * phase it publishes on the layer for the stylesheet, so those hooks are what is asserted.
  */
 /* oxlint-disable dox-test/no-markup-read, dox-test/no-implementation-assert, dox-test/no-class-query, testing-library/no-node-access */
-import { installJsdomShims } from "~/test/jsdom-shims";
+import { heldFrames } from "~/test/held-frames";
+import { installJsdomShims, stubReducedMotion } from "~/test/jsdom-shims";
 import { formatZonedToParts } from "@northguild/gmt/zoned/format";
 import { dialDate, handAngles } from "./earth-clock-face";
 import { mountEarthClock } from "./earth-clock";
 import { SHARD_COUNT } from "./clock-shatter";
+import { HAND_MS, SWEEP_MS } from "./hand-sweep";
 
 installJsdomShims();
 
@@ -27,6 +29,7 @@ type WallTime = {
 
 const venue = vi.hoisted(() => ({
   zones: [] as string[],
+  aheads: [] as (number | undefined)[],
   time: null as WallTime | null,
   held: {} as Record<string, WallTime>,
 }));
@@ -34,7 +37,10 @@ vi.mock("./title-clock", () => ({
   loadClock: async (zone: string) => {
     venue.zones.push(zone);
     return {
-      read: () => venue.time,
+      read: (ahead?: number) => {
+        venue.aheads.push(ahead);
+        return venue.time;
+      },
       at: (utc: string) => venue.held[utc] ?? null,
       untilNextSecond: () => 1000,
     };
@@ -43,9 +49,12 @@ vi.mock("./title-clock", () => ({
 
 let abort: AbortController;
 let host: HTMLElement;
+/** Undoes what a test stubbed, in `afterEach`. */
+const undo: (() => void)[] = [];
 
 beforeEach(() => {
   venue.zones.length = 0;
+  venue.aheads.length = 0;
   venue.time = {
     hour: 18,
     minute: 43,
@@ -60,6 +69,7 @@ beforeEach(() => {
 afterEach(() => {
   abort.abort();
   host.remove();
+  undo.splice(0).forEach((fn) => fn());
 });
 
 const mount = () =>
@@ -86,17 +96,20 @@ describe("the Earth's clock", () => {
   });
 
   describe("the first time", () => {
-    it("shows no hands and no date until gmt has the time", () => {
+    it("stands the hands at 00 with no date until gmt has the time", () => {
       mount();
-      // The stylesheet hides the hands, the date and the offset on a face that is not timed.
+      // The hands show at 00 from the start; the stylesheet hides the date and the offset until dated.
       expect(face()).not.toHaveAttribute("data-timed");
+      expect(face()).not.toHaveAttribute("data-dated");
       expect(hand("hour")).not.toHaveAttribute("transform");
       expect(host.querySelector("[data-calendar-day]")).toHaveTextContent("");
     });
 
-    it("marks the face timed with the hands already in place and the date written, so they fade in there", async () => {
+    it("sets the hands, the date and the offset at once when the clock is not standing", async () => {
+      const frames = vi.spyOn(window, "requestAnimationFrame");
       mount();
-      await vi.waitFor(() => expect(face()).toHaveAttribute("data-timed"));
+      await vi.waitFor(() => expect(face()).toHaveAttribute("data-dated"));
+      expect(face()).toHaveAttribute("data-timed");
       expect(hand("hour")).toHaveAttribute(
         "transform",
         "rotate(280.833 50 50)",
@@ -104,9 +117,10 @@ describe("the Earth's clock", () => {
       expect(hand("minute")).toHaveAttribute("transform", "rotate(260 50 50)");
       expect(hand("second")).toHaveAttribute("transform", "rotate(120 50 50)");
       expect(face()).toHaveTextContent("UTC+02:00");
+      expect(frames).not.toHaveBeenCalled();
     });
 
-    it("fades in at a held instant when the hold comes first", async () => {
+    it("sets the hands at once at a held instant when the hold comes first", async () => {
       venue.held["2027-03-28T01:00:00Z"] = {
         hour: 4,
         minute: 0,
@@ -119,7 +133,211 @@ describe("the Earth's clock", () => {
     });
   });
 
-  it("leaves the dial without hands for a zone gmt has no time for", async () => {
+  describe("the sweep", () => {
+    /** The roll groups that carry a transform, by field. */
+    const turning = (): string[] =>
+      [...host.querySelectorAll("[data-roll]")]
+        .filter((g) => g.hasAttribute("transform"))
+        .map((g) => g.getAttribute("data-roll")!);
+    const hidden = (): number =>
+      host.querySelectorAll("[data-legend-offset] tspan[visibility]").length;
+    const text = (hook: string) => host.querySelector(`[${hook}]`);
+
+    /** Mounts a standing clock with the frame loop held, once its first read has begun. */
+    async function standing() {
+      const run = heldFrames();
+      const clock = mount();
+      clock.set("on");
+      await vi.waitFor(() => expect(face()).toHaveAttribute("data-timed"));
+      return { run, clock };
+    }
+
+    it("turns the hands from 00 to a time aimed at its landing", async () => {
+      const { run } = await standing();
+      expect(hand("hour")).toHaveAttribute("transform", "rotate(0 50 50)");
+      expect(hand("second")).toHaveAttribute("transform", "rotate(0 50 50)");
+      expect(venue.aheads).toContain(SWEEP_MS);
+      run(SWEEP_MS + 48);
+      expect(hand("hour")).toHaveAttribute(
+        "transform",
+        "rotate(280.833 50 50)",
+      );
+      expect(hand("minute")).toHaveAttribute("transform", "rotate(260 50 50)");
+      expect(hand("second")).toHaveAttribute("transform", "rotate(120 50 50)");
+    });
+
+    it("rolls the date in as the hour hand lands, and leaves it written", async () => {
+      const { run } = await standing();
+      run(HAND_MS - 100);
+      expect(face()).not.toHaveAttribute("data-dated");
+      expect(text("data-calendar-day")).toHaveTextContent("");
+      run(240);
+      // Mid-roll the changed fields are carried between their old place and the next.
+      expect(turning().sort()).toEqual(["day", "month", "weekday"]);
+      const lift = host
+        .querySelector('[data-roll="day"]')!
+        .getAttribute("transform")!;
+      expect(Number(/-?[\d.]+\)$/.exec(lift)![0].slice(0, -1))).toBeLessThan(0);
+      run(SWEEP_MS + 48);
+      expect(turning()).toEqual([]);
+      expect(text("data-calendar-day")).toHaveTextContent("15");
+      expect(text("data-calendar-month")).toHaveTextContent("DEC");
+      expect(text("data-calendar-weekday")).toHaveTextContent("TUE");
+    });
+
+    it("types the offset in, a character at a time, and shows it whole at the end", async () => {
+      const { run } = await standing();
+      run(HAND_MS + 150);
+      expect(hidden()).toBeGreaterThan(0);
+      expect(hidden()).toBeLessThan(9);
+      // The ones still to come are the last ones.
+      const spans = [...host.querySelectorAll("[data-legend-offset] tspan")];
+      const flags = spans.map((t) => t.hasAttribute("visibility"));
+      expect(flags).toEqual([...flags].sort());
+      run(SWEEP_MS + 48);
+      expect(hidden()).toBe(0);
+      expect(face()).toHaveTextContent("UTC+02:00");
+    });
+
+    /** Steps the frames a few at a time to the end, listing the roll groups seen turning. */
+    const watch = (run: (ms: number) => void) => {
+      const seen = new Set<string>();
+      let typed = 0;
+      for (let k = 0; k < 120; k++) {
+        run(16);
+        turning().forEach((name) => seen.add(name));
+        typed = Math.max(typed, hidden());
+      }
+      return { seen: [...seen].sort(), typed };
+    };
+
+    it("sweeps again on unlock, rolling only the fields that changed", async () => {
+      const { run, clock } = await standing();
+      run(SWEEP_MS + 48);
+      venue.held["2026-12-15T16:00:00Z"] = {
+        hour: 18,
+        minute: 0,
+        second: 0,
+        zoned: "2026-12-15T18:00:00+02:00[Europe/Helsinki]",
+      };
+      venue.held["2026-12-16T16:00:00Z"] = {
+        hour: 18,
+        minute: 0,
+        second: 0,
+        zoned: "2026-12-16T18:00:00+02:00[Europe/Helsinki]",
+      };
+      // The same day and offset: only the hands move.
+      clock.hold("2026-12-15T16:00:00Z");
+      expect(watch(run)).toEqual({ seen: [], typed: 0 });
+      expect(hand("hour")).toHaveAttribute("transform", "rotate(270 50 50)");
+      // The next day: the day and the weekday roll, and the month does not.
+      clock.hold("2026-12-16T16:00:00Z");
+      expect(watch(run)).toEqual({ seen: ["day", "weekday"], typed: 0 });
+      expect(text("data-calendar-day")).toHaveTextContent("16");
+      expect(text("data-calendar-weekday")).toHaveTextContent("WED");
+    });
+
+    it("retypes the offset only when it changed", async () => {
+      const { run, clock } = await standing();
+      run(SWEEP_MS + 48);
+      venue.held["2027-03-28T01:00:00Z"] = {
+        hour: 4,
+        minute: 0,
+        second: 0,
+        zoned: "2027-03-28T04:00:00+03:00[Europe/Helsinki]",
+      };
+      clock.hold("2027-03-28T01:00:00Z");
+      expect(watch(run).typed).toBeGreaterThan(0);
+      expect(face()).toHaveTextContent("UTC+03:00");
+    });
+
+    it.each([
+      ["a build's instant", "snap"],
+      ["a clock that is not standing", "off"],
+      ["reduced motion", "reduced"],
+    ])("sets everything at once for %s", async (_, kind) => {
+      const frames = vi.spyOn(window, "requestAnimationFrame");
+      if (kind === "reduced") undo.push(stubReducedMotion(true));
+      venue.held["2027-03-28T01:00:00Z"] = {
+        hour: 4,
+        minute: 0,
+        second: 0,
+        zoned: "2027-03-28T04:00:00+03:00[Europe/Helsinki]",
+      };
+      const clock = mount();
+      if (kind !== "off") clock.set("on");
+      clock.hold("2027-03-28T01:00:00Z", { snap: kind === "snap" });
+      await vi.waitFor(() => expect(face()).toHaveAttribute("data-dated"));
+      expect(hand("hour")).toHaveAttribute("transform", "rotate(60 50 50)");
+      expect(face()).toHaveTextContent("UTC+03:00");
+      expect(text("data-calendar-day")).toHaveTextContent("28");
+      expect(turning()).toEqual([]);
+      expect(hidden()).toBe(0);
+      expect(frames).not.toHaveBeenCalled();
+    });
+
+    it("jumps from a build's instant as well as to it", async () => {
+      const { run, clock } = await standing();
+      run(SWEEP_MS + 48);
+      venue.held["2027-03-28T00:59:00Z"] = {
+        hour: 2,
+        minute: 59,
+        second: 0,
+        zoned: "2027-03-28T02:59:00+02:00[Europe/Helsinki]",
+      };
+      clock.hold("2027-03-28T00:59:00Z", { snap: true });
+      expect(hand("hour")).toHaveAttribute("transform", "rotate(44.75 50 50)");
+      clock.hold(null, { snap: false });
+      expect(hand("hour")).toHaveAttribute(
+        "transform",
+        "rotate(280.833 50 50)",
+      );
+    });
+
+    it("draws nothing on a tick while it sweeps, and keeps the chain", async () => {
+      const timers: (() => void)[] = [];
+      vi.spyOn(globalThis, "setTimeout").mockImplementation(((cb: () => void) =>
+        timers.push(cb)) as unknown as typeof setTimeout);
+      const { run } = await standing();
+      run(HAND_MS / 2);
+      const before = hand("hour")!.getAttribute("transform");
+      const scheduled = timers.length;
+      timers.at(-1)!();
+      expect(hand("hour")).toHaveAttribute("transform", before!);
+      expect(timers.length).toBe(scheduled + 1);
+    });
+
+    it("settles the dial to a fresh read when it shatters mid-sweep, so every shard copies it at rest", async () => {
+      const { run, clock } = await standing();
+      run(HAND_MS + 100);
+      clock.set("shatter");
+      run(200);
+      const shards = [...host.querySelectorAll("[data-shard]")];
+      expect(shards).toHaveLength(SHARD_COUNT);
+      for (const shard of shards) {
+        expect(shard.querySelector('[data-hand="hour"]')).toHaveAttribute(
+          "transform",
+          "rotate(280.833 50 50)",
+        );
+        expect(shard.querySelector("[data-calendar-day]")).toHaveTextContent(
+          "15",
+        );
+        expect(shard.querySelector("[data-roll-in]")).toBeNull();
+      }
+    });
+
+    it("draws nothing more once aborted", async () => {
+      const { run } = await standing();
+      run(HAND_MS / 2);
+      const orphan = hand("hour")!;
+      const before = orphan.getAttribute("transform");
+      abort.abort();
+      run(SWEEP_MS);
+      expect(orphan).toHaveAttribute("transform", before!);
+    });
+  });
+
+  it("leaves the hands at 00 for a zone gmt has no time for", async () => {
     venue.time = null;
     mount();
     await vi.waitFor(() => expect(venue.zones).toHaveLength(1));

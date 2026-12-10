@@ -25,6 +25,7 @@ import { defineElements } from "~/widgets/define";
 import { createDeck } from "./deck";
 import { mountDeckDialogs } from "./deck-dialogs";
 import { deckSlides, readDeckParts } from "./deck-parts";
+import { drawSteps } from "./deck-steps";
 import { mountKeys } from "./keys";
 import { mountPresenterClock } from "./presenter-clock";
 import { findPresenterElements } from "./presenter-elements";
@@ -64,6 +65,7 @@ export function mountPresenter(
   const doc = root.ownerDocument;
   const els = findPresenterElements(root);
   const parts = els ? readDeckParts(els.source) : [];
+  parts.forEach(drawSteps);
   if (!doc.defaultView || !els || parts.length < 2 || o.signal.aborted)
     return null;
 

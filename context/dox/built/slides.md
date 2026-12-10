@@ -1,8 +1,9 @@
 # Slide decks
 
 What `/slides/` ships: the decks, their stage, the presenter view, the room-scale rules and the
-venue runbook. Deck 0, "Give Me Temporal", is the first deck. The rules that bind every change are
-in [index.md](index.md).
+venue runbook. Deck 0, "Give Me Temporal", is the first deck; its outline, Earth clock sweep and
+camera are in [slides-deck0.md](slides-deck0.md). The rules that bind every change are in
+[index.md](index.md).
 
 ## Shape
 
@@ -112,6 +113,40 @@ nothing and shows nothing.
 
 The venue's AV mirrors the one deck output to the back-of-room monitor. The deck has no window
 count, no second-window warning and no screen-size readiness row.
+
+## Index, pips and bug flow
+
+- **The `/slides/` index is a grid of bevelled cards**
+  (`repeat(auto-fill, minmax(min(100%, 22rem), 1fr))`). A card is a full bevelled panel
+  (`deck-panel.css`) with an accent on the bottom edge: label, title link, event and date, doors,
+  venue link, minutes. The title is the one link; the venue link stays its own. The splash
+  template's heading and paragraph bars are reset inside `.gmt-deck-card` only. A past talk keeps
+  its card, and its date line states the date. `scripts/slides-index.browser.test.ts` checks the
+  layout.
+- **Step pips** (`lib/slides/deck-steps.ts`: `drawSteps`, `reachSteps`, `clearSteps`) put a row at
+  the start of a slide's title: one pip for the slide as first shown and one per build. The count is
+  the slide's `buildCount` from `readDeckParts`, never a second count of `[data-build]`. The row is
+  `aria-hidden` spans with no text and a fixed width, so it never moves the title or the body while
+  steps advance; the live region names the step, and print leaves the row out. The deck window and
+  the presenter share it.
+- **Every bug slide shares one order** through `BugFlow.astro`: the bug in code, the evidence with
+  the filing's live state, then the GMT fix as the last `GmtStep` build. A filing's state and the
+  release that fixed it are read from `upstream-filings.json` (`filingFacts` gains `fix`, from
+  `fixNote`); no slide or content string types a state or a fix release. A closed filing with
+  `fixedIn: null` says "Closed" with upstream's reason, even beside a still-wrong result.
+  `why-not-temporal` shows code, from `why-not.ts`.
+
+## Fullscreen and the site header
+
+`deck-fullscreen.ts` sets `data-deck-fullscreen` on `<html>` while the deck is fullscreen, and
+`slides.css` hides the site header by it. A slide change's view transition draws the whole
+document, header included, so a header left in place flashes in every change.
+
+## Browser tests
+
+A deck's browser test lives with its feature (`src/slides/give-me-temporal/deck0.browser.test.ts`)
+and shares `scripts/lib/deck-browser.ts`; the index test is `scripts/slides-index.browser.test.ts`.
+`oxlint.config.mts` turns the kit test rules off for `src/**/*.browser.test.ts`.
 
 ## Venue runbook
 

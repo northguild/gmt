@@ -1,7 +1,7 @@
 ---
 /**
- * Deck 0, "Give Me Temporal": the 29 slides of the HelsinkiJS talk and its spare, in the outline's order
- * (`context/dox/built/slides.md`). Every bug on a slide is a filing read from
+ * Deck 0, "Give Me Temporal": the 33 slides of the HelsinkiJS talk and its spare, in the outline's order
+ * (`context/dox/built/slides-deck0.md`). Every bug on a slide is a filing read from
  * `upstream-filings.json`, every gmt result is computed by gmt at build time, and every count is
  * derived; the filing slides' wording lives in `content.ts`. Places are IANA zones or the stage's
  * keywords (`lib/slides/places.ts`); the venue's clock stands in the Earth's place until the talk
@@ -34,15 +34,17 @@ import AgentTable from "./components/AgentTable.astro";
 import { Code } from "@astrojs/starlight/components";
 import DeckCode from "~/components/slides/DeckCode.astro";
 import RunGrid from "~/components/slides/RunGrid.astro";
+import { ENGINES_CALLS, enginesRun, movedRun, MOVED_CALLS, THROW_CALLS, throwRun } from "./why-not";
+import BugFlow from "~/components/slides/BugFlow.astro";
 import Build from "~/components/slides/Build.astro";
 import Deck from "~/components/slides/Deck.astro";
+import CalendarExperiment from "./components/CalendarExperiment.astro";
 import ExperimentOpener from "./components/ExperimentOpener.astro";
 import ExperimentSlide from "./components/ExperimentSlide.astro";
 import CodeRun from "~/components/slides/CodeRun.astro";
 import FamiliarPair from "~/components/slides/FamiliarPair.astro";
 import GmtStep from "~/components/slides/GmtStep.astro";
 import DeckLive from "~/components/slides/DeckLive.astro";
-import Icon from "~/components/Icon.astro";
 import QrCode from "~/components/slides/QrCode.astro";
 import FlapBoard from "~/components/slides/FlapBoard.astro";
 import MonthPage from "~/components/slides/MonthPage.astro";
@@ -54,7 +56,6 @@ import Notes from "~/components/slides/Notes.astro";
 import Slide from "~/components/slides/Slide.astro";
 import Stack from "~/components/slides/Stack.astro";
 import Swap from "~/components/slides/Swap.astro";
-import Visual from "~/components/slides/Visual.astro";
 import DeckTable from "~/components/slides/DeckTable.astro";
 import TalkSchedule from "~/components/slides/TalkSchedule.astro";
 import MomentSlide from "./components/MomentSlide.astro";
@@ -76,7 +77,9 @@ import { zoneJump } from "~/lib/slides/zone-jump";
 import { pageHref } from "~/lib/site";
 import { DECKS } from "~/slides/decks";
 import { wallCredit } from "~/slides/give-me-temporal/credits";
-import { AGENTS_FAULT, GMT_CALLS, VISUALS, newMoonFacts } from "~/slides/give-me-temporal/content";
+import { AGENTS_FAULT, DATE_ROWS, VISUALS, newMoonFacts } from "~/slides/give-me-temporal/content";
+import { GMT_CALLS } from "~/slides/give-me-temporal/gmt-calls";
+import { NEXT_DAY, OPENING } from "~/slides/give-me-temporal/opening";
 import { REPORTS } from "~/slides/give-me-temporal/reports";
 import { KINDS } from "~/slides/give-me-temporal/kinds";
 import NewMoonPanel from "./components/NewMoonPanel.astro";
@@ -102,17 +105,19 @@ if (deck.zone !== "Europe/Helsinki")
 const gapBefore = resolveLocal("2027-03-28T02:59:00", deck.zone, { disambiguation: "reject" });
 const gapAfter = addUtc(gapBefore, { minutes: 1 });
 const NEW_DATE = "new Date()"; // date-ban: the lint slide's notes name the call the rules ban
-// The agents' row, then the home page's rows no other slide shows: the kinds slide runs a bare
-// date on machines in five zones, and the agents' row is the skipped hour. A row the home page
-// drops fails the build.
+// The agents' row, the deck's own rows, then the home page's rows no other slide shows: the kinds
+// slide runs a bare date on machines in five zones, and the agents' row is the skipped hour. A row
+// the home page drops fails the build.
 const dateRows = [
   AGENTS_FAULT,
+  ...DATE_ROWS,
   ...["new Date(2025, 3, 1)", "d.setDate(d.getDate() + 1)"].map((input) => { // date-ban: rows picked by their code text
     const row = dateFaults.find((f) => f.input === input);
     if (!row) throw new Error(`The date slide shows "${input}", which date-faults.ts no longer lists`);
     return row;
   }),
 ];
+const { audience, shout, catchAll } = OPENING;
 const kinds = KINDS.grid;
 const siblings = findFiling("tc39/proposal-temporal#3330").pairsWith;
 const manilaJump = zoneJump("Asia/Manila", [1844, 1845])!;
@@ -128,11 +133,12 @@ const THANKS = [
   { text: "Takk", lang: "nb" },
   { text: "谢谢", lang: "zh-Hans" },
 ];
-// The thanks slide's three links, in one place.
+// The thanks slide's four links, in one place.
 const LINKS = {
   linkedin: "https://www.linkedin.com/in/craigocurtis/",
   northguild: "https://northguild.dev/",
-  githubUser: "craig-o-curtis",
+  github: "https://github.com/craig-o-curtis",
+  portfolio: "https://craig-o-curtis.github.io/",
 };
 const sizeRows = bundleRows()
   .filter((r) => ["polyfill", "isValidDate", "formatDate", "root"].includes(r.name))
@@ -152,6 +158,73 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <Notes>
       <p><strong>On screen:</strong> the title, and a card with the date, 18:00, when the doors open and where we are. The 24-hour clock on the right shows the time in Helsinki now, read with GMT. It stays until the "Give me Temporal" slide.</p>
       <p><strong>Say:</strong> Say hello. Then: "Most date code asks for one local time, in one place. The planet has many local times at once. This talk is about that gap."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="audience" title={audience.title} minutes={0.25} place="Europe/Helsinki" plainClock>
+    <Swap>
+      <div>
+        <p class="gmt-lead">{audience.asks[0]!.prompt}</p>
+        <ul class="gmt-lead">{audience.asks[0]!.answers.map((a) => <li>{a}</li>)}</ul>
+      </div>
+      <Build n={1}>
+        <p class="gmt-lead">{audience.asks[1]!.prompt}</p>
+        <ul class="gmt-lead">{audience.asks[1]!.answers.map((a) => <li>{a}</li>)}</ul>
+      </Build>
+    </Swap>
+    <Notes>
+      <p><strong>On screen:</strong> a question for the room. A show of hands: the slide has no counts and takes no input.</p>
+      <p><strong>Say:</strong> Ask "Do you write code?" and look at the room. Press →, then ask "What do you do?" and read the roles out one at a time, a show of hands for each: Frontend, Backend, Design, QA, DBA, DevOps, "All for the price of 1", Other.</p>
+      <p><strong>Adapt:</strong> If most of the room does not write code, skip the signatures on "One call, many ways to be wrong": press → as soon as the slide appears, to go straight to the code.</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="shout" title={shout.title} minutes={0.25} place="Europe/Helsinki" plainClock>
+    <p class="gmt-lead">{shout.prompt}</p>
+    <ul class="gmt-lead">{shout.answers.map((a) => <li>{a}</li>)}</ul>
+    <Notes>
+      <p><strong>On screen:</strong> a yes or no question.</p>
+      <p><strong>Say:</strong> Ask for a show of hands, then ask a few people what bit them. Answer each one by pointing ahead:</p>
+      <ul>{shout.expected.map((e) => <li>{e.shout}: the <code>{e.slide}</code> slide.</li>)}</ul>
+      <p><strong>Adapt:</strong> If few hands go up, say that the next slides show why.</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="catch-all" title={catchAll.title} minutes={0.75} place="Europe/Helsinki" plainClock>
+    <Swap>
+      <DeckTable caption="One parameter, three kinds of value" columns={["Library", "Type", "Takes"]}>
+        {catchAll.helpers.map((h) => (
+          <tr>
+            <th scope="row">{h.library} {h.version}</th>
+            <td><code>{h.type}</code></td>
+            <td>{h.accepts.join(", ")}</td>
+          </tr>
+        ))}
+      </DeckTable>
+      <Build n={1}>
+        <DeckCode>
+          <Code code={NEXT_DAY} lang="js" />
+        </DeckCode>
+        <DeckTable caption="What each call can silently do" columns={["Call", "What it can silently do"]}>
+          {catchAll.lines.map((l) => (
+            <tr>
+              <th scope="row"><code>{l.label}</code></th>
+              <td>{l.says}</td>
+            </tr>
+          ))}
+        </DeckTable>
+      </Build>
+      <Build n={2}>
+        <p class="gmt-lead">Every call on the object is another place to be wrong.</p>
+        <p class="gmt-lead">{catchAll.calls} calls in these four lines.</p>
+      </Build>
+    </Swap>
+    <Notes>
+      <p><strong>On screen:</strong> what popular date helpers accept, quoted from their published type definitions: a Date, a number or a string, all in one parameter.</p>
+      <p><strong>Say:</strong> "One parameter takes three kinds of value, and each kind means something different. A function cannot tell you which one you meant."</p>
+      <p><strong>Press →:</strong> a small function, <code>nextDay</code>. Walk the calls: the constructor guesses the kind (a date alone is UTC, a date with a time is local), <code>getDate</code> reads the machine's zone, <code>setDate</code> changes the object in place, <code>toISOString</code> prints UTC so the day can move back.</p>
+      <p><strong>Press →:</strong> "Every call on the object is another place to be wrong." The kinds slide later runs this function and shows the proof.</p>
+      <p><strong>Adapt:</strong> With a room of mostly non-coders, skip the signature table: press → as soon as the slide appears, and go straight to the calls.</p>
     </Notes>
   </Slide>
 
@@ -175,7 +248,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="moment" title="Agents learned from Moment" minutes={0.75} place="Europe/Helsinki" layout="moment" plainClock>
+  <Slide id="moment" title="Agents learned from Moment" minutes={0.5} place="Europe/Helsinki" layout="moment" plainClock>
     <MomentSlide />
     <Notes>
       <p><strong>On screen:</strong> what Moment.js's own maintainers say about it, and its yearly npm downloads.</p>
@@ -195,9 +268,10 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       ))}
     </DeckTable>
     <Notes>
-      <p><strong>On screen:</strong> three lines of code using Date, what each returns, and why.</p>
+      <p><strong>On screen:</strong> six lines of code using Date, what each returns, and why.</p>
       <p><strong>Say:</strong> "Date is JavaScript's built-in answer. It knows one clock: the machine's. The first row is the agents' question. You cannot tell Date to use Helsinki, so it reads 03:30 on the machine's clock. On a Helsinki machine that time never happens, so Date quietly changes it to 04:30. That is why the agents got it wrong."</p>
-      <p><strong>Say:</strong> "The next two rows are from our home page. Months count from 0. And adding a day changes the Date itself. The next slide runs Date on real machines."</p>
+      <p><strong>Say:</strong> "No argument at all reads the machine's now. A UTC string is read in UTC, but the getters answer in the machine's zone, so the 27th is the 26th in São Paulo. And Date counts milliseconds: a Unix time in seconds lands in January 1970, with no error."</p>
+      <p><strong>Say:</strong> "The last two rows are from our home page. Months count from 0. And adding a day changes the Date itself. The next slide runs Date on real machines."</p>
     </Notes>
   </Slide>
 
@@ -260,11 +334,18 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </ExperimentSlide>
 
-  <Slide id="one-clock" title="The web shows one clock" minutes={0.25} place="wall" layout="wall" plainClock>
+  <CalendarExperiment place="Europe/Helsinki" minutes={0.5} plainClock>
+    <Notes>
+      <p><strong>On screen:</strong> a fifth question, about calendars: every library through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
+      <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT is not perfect either: it has no Japanese era reader, and it refuses Chinese, because its polyfill reads Chinese dates from the machine and gets some wrong. The numbers are what we measured."</p>
+    </Notes>
+  </CalendarExperiment>
+
+  <Slide id="one-clock" title="The Problem is the Clock" minutes={0.25} place="wall" layout="wall" plainClock>
     <WallFigures images />
     <Notes>
-      <p><strong>On screen:</strong> a wall of five library websites, each showing one clock. Under each one is that library's total of wrong answers from the tests you just saw.</p>
-      <p><strong>Say:</strong> "Each of these sites shows one clock. That is how most date code sees time, and how the agents saw it: one place, one local time. The numbers are what we measured, nothing more."</p>
+      <p><strong>On screen:</strong> a wall of five library websites. Under it, the clock from four of the libraries' marks, each above its library's name and its total of wrong answers from the tests you just saw. Spacetime's mark is not a clock, so it is left out of the row.</p>
+      <p><strong>Say:</strong> "Look at the marks: each of these libraries shows a clock. That one clock is how it treats time. It is how most date code sees time, and how the agents saw it: one place, one local time. The numbers are what we measured, nothing more."</p>
       <p><strong>Press →:</strong> the next slide. The wall breaks, then the clock on the right shatters and the Earth appears.</p>
     </Notes>
   </Slide>
@@ -277,28 +358,28 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="stand-ins" title="Until Temporal is everywhere" minutes={0.75} place="planet" spin>
+  <Slide id="stand-ins" title="Until Temporal is everywhere" minutes={0.5} place="planet" spin>
     <StandIns />
     <Notes>
       <p><strong>On screen:</strong> three libraries that fill in for Temporal until every browser and runtime has it.</p>
       <p><strong>Say:</strong> "@internationalized/date has its own classes, shaped like Temporal's. The other two are polyfills: they copy Temporal's own API."</p>
-      <p><strong>Say:</strong> "We measured @internationalized/date ourselves, on Node 26, against built-in Temporal. We checked Persian New Year over 3,000 years and every day of the Japanese calendar's first years. It also quietly swaps the Chinese calendar for the Gregorian one. The run is saved in our repository, so anyone can check every number."</p>
-      <p><strong>Say:</strong> "The two polyfill numbers are bugs we filed, counted from our Upstream page. All three pass the time zone tests. Calendars are where they break."</p>
+      <p><strong>Say:</strong> "We measured @internationalized/date ourselves, on Node 26, against built-in Temporal. We checked Persian New Year over 3,000 years and every day of the Japanese calendar's first years. It also quietly swaps the Chinese calendar for the Gregorian one. The two polyfills were measured the same way. The run is saved in our repository, so anyone can check every number."</p>
+      <p><strong>Say:</strong> "The two polyfill numbers are bugs we filed, counted from our Upstream page. All three pass the time zone tests. The calendar experiment before this slide is where all three break."</p>
       <p>You may say out loud that @internationalized/date reinvents the wheel. The slide does not use those words.</p>
     </Notes>
   </Slide>
 
   <Slide id="abort" title="A date pattern aborts Node" minutes={1.25} place="planet" lapse="abort">
     <Swap>
-      <Visual receipts={[REPORTS.abort[0].filing]}>
-        <CodeRun {...VISUALS.runs.crash}>
+      <BugFlow filings={[REPORTS.abort[0].filing]}>
+        <CodeRun slot="bug" {...VISUALS.runs.crash}>
           <p class="gmt-run-note" data-after><code>gd</code> is the language tag for Scottish Gaelic.</p>
         </CodeRun>
-      </Visual>
+      </BugFlow>
       <Build n={1}>
-        <Visual receipts={[REPORTS.abort[1].filing]}>
-          <CodeRun {...VISUALS.runs.weekYear} />
-        </Visual>
+        <BugFlow filings={[REPORTS.abort[1].filing]}>
+          <CodeRun slot="bug" {...VISUALS.runs.weekYear} />
+        </BugFlow>
       </Build>
       <Build n={2}>
         <GmtStep
@@ -317,13 +398,13 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="years" title="Wrong years" minutes={1.25} place="planet" lapse="tehran">
     <Swap>
-      <Visual receipts={[REPORTS.years[1].filing, REPORTS.years[0].filing]}>
-        <FlapBoard {...VISUALS.counters.tehran} />
-      </Visual>
+      <BugFlow filings={[REPORTS.years[1].filing, REPORTS.years[0].filing]}>
+        <FlapBoard slot="bug" {...VISUALS.counters.tehran} />
+      </BugFlow>
       <Build n={1} lapse="tokyo">
-        <Visual receipts={[REPORTS.years[3].filing, REPORTS.years[2].filing]}>
-          <FlapBoard {...VISUALS.counters.tokyo} />
-        </Visual>
+        <BugFlow filings={[REPORTS.years[3].filing, REPORTS.years[2].filing]}>
+          <FlapBoard slot="bug" {...VISUALS.counters.tokyo} />
+        </BugFlow>
       </Build>
       <Build n={2}>
         <GmtStep
@@ -342,13 +423,16 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="day-off" title="A day off" minutes={1.25} place="planet" lapse="kolkata">
     <Swap>
-      <Visual receipts={[REPORTS.dayOff[0].filing]}>
-        <MonthShift {...VISUALS.calendars.kolkata} />
-      </Visual>
+      <BugFlow filings={[REPORTS.dayOff[0].filing]}>
+        <CodeRun slot="bug" {...VISUALS.runs.kolkata}>
+          <MonthShift {...VISUALS.calendars.kolkata} />
+        </CodeRun>
+      </BugFlow>
       <Build n={1} lapse="shanghai">
-        <Visual receipts={[REPORTS.dayOff[1].filing]}>
-          <MonthPage {...VISUALS.calendars.shanghai} />
-        </Visual>
+        <BugFlow filings={[REPORTS.dayOff[1].filing]}>
+          <CodeRun slot="bug" {...VISUALS.runs.shanghai} />
+          <MonthPage slot="figure" {...VISUALS.calendars.shanghai} />
+        </BugFlow>
       </Build>
       <Build n={2} place="moon" lapse="newmoon">
         <NewMoonPanel />
@@ -359,8 +443,8 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
           calls={GMT_CALLS.dayOff}
         >
           <p class="gmt-run-note" data-after>
-            GMT gives no date here, on purpose. Its calendar functions do not support the Chinese
-            calendar, so this call returns nothing on every machine. No date is better than a wrong one.
+            GMT gives no date for the Spring Festival, on purpose. Its calendar functions do not support the
+            Chinese calendar, so that call returns nothing on every machine. No date is better than a wrong one.
           </p>
         </GmtStep>
       </Build>
@@ -371,19 +455,21 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       <p><strong>Press →:</strong> Shanghai, February 2027. Chinese New Year, 6 February, is circled. The polyfill's answer, 7 February, is circled in red.</p>
       <p><strong>Press →:</strong> the camera moves to the Moon, and time runs up to the new moon over Shanghai.</p>
       <p><strong>Say:</strong> "A Chinese month starts on the day of the new moon, on Shanghai's clock. This new moon is at {moon.localTime} in Shanghai: {moon.minutesToMidnight} minutes before midnight. A calculation five minutes late puts it on the next day, and New Year moves by a day."</p>
-      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT gives no date here, on purpose. Its calendar functions do not support the Chinese calendar, so this call returns nothing on every machine. No answer is better than a wrong one. GMT's format functions print a Chinese date only on a runtime that agrees with the Purple Mountain Observatory. Anywhere else they return an empty string."</p>
+      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT gives no date for the Spring Festival, on purpose. Its calendar functions do not support the Chinese calendar, so that call returns nothing on every machine. No answer is better than a wrong one. GMT's format functions print a Chinese date only on a runtime that agrees with the Purple Mountain Observatory. Anywhere else they return an empty string."</p>
     </Notes>
   </Slide>
 
   <Slide id="manila" title="Manila skips a day" minutes={1.25} place="planet" lapse="manila">
     <Swap>
-      <Visual receipts={[REPORTS.manila[0].filing, ...siblings]}>
-        <JumpPages zone="Asia/Manila" years={[1844, 1845]} />
-        <p class="gmt-visual-note">
-          Manila's clocks go from {manilaBefore} to {manilaAfter}; {manilaSkipped.join(", ")} never happened there.{" "}
-          {REPORTS.manila[0].observed}
-        </p>
-      </Visual>
+      <BugFlow filings={[REPORTS.manila[0].filing, ...siblings]}>
+        <CodeRun slot="bug" {...VISUALS.runs.manila}>
+          <JumpPages zone="Asia/Manila" years={[1844, 1845]} />
+          <p class="gmt-run-note">
+            Manila's clocks go from {manilaBefore} to {manilaAfter}; {manilaSkipped.join(", ")} never happened there.{" "}
+            {REPORTS.manila[0].observed}
+          </p>
+        </CodeRun>
+      </BugFlow>
       <Build n={1}>
         <GmtStep
           filings={["tc39/proposal-temporal#3330"]}
@@ -400,9 +486,9 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="engines" title="Engines disagree" minutes={1} place="planet" lapse="sun">
     <Swap>
-      <Visual receipts={[REPORTS.engines[0].filing]}>
-        <CodeRun {...VISUALS.runs.engines} />
-      </Visual>
+      <BugFlow filings={[REPORTS.engines[0].filing]}>
+        <CodeRun slot="bug" {...VISUALS.runs.engines} />
+      </BugFlow>
       <Build n={1}>
         <GmtStep
           filings={["nodejs/node#67457"]}
@@ -417,7 +503,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="scoreboard" title="Every filing" minutes={0.5} place="overview" pins="filings">
+  <Slide id="scoreboard" title="Every filing" minutes={0.25} place="overview" pins="filings">
     <FilingLegend />
     <Notes>
       <p><strong>On screen:</strong> every bug we filed, as pins on the map. They light up in the order we filed them, at the time zone each report is about.</p>
@@ -425,21 +511,34 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="why-not-temporal" title="Why not just Temporal?" minutes={0.75} place="greenwich">
+  <Slide id="why-not-temporal" title="Why not just Temporal?" minutes={0.75} place="planet">
     <p class="gmt-lead">Temporal is the right engine. Three things it leaves to you:</p>
-    <ol class="gmt-why">
-      <li><strong>Bad input throws.</strong> Every call needs a try/catch. GMT returns an empty string you check once.</li>
-      <li>
-        <strong>A time that never happened is moved, not refused.</strong> 03:30 in Helsinki on 28 March 2027 quietly
-        becomes 04:30. GMT can say it does not exist.
-      </li>
-      <li>
-        <strong>Engines and polyfills disagree.</strong> GMT works around the bugs that are still open, tests each
-        workaround in {gmtStats.timezones} time zones, and removes it when the fix ships.
-      </li>
-    </ol>
+    <Swap>
+      <div class="gmt-deck-panel gmt-why">
+        <p><strong>Bad input throws.</strong> Every call needs a try/catch. GMT returns an empty value you check once.</p>
+        <CodeRun {...throwRun()} />
+        <GmtRun calls={THROW_CALLS} />
+      </div>
+      <Build n={1}>
+        <div class="gmt-deck-panel gmt-why">
+          <p><strong>A time that never happened is moved, not refused.</strong> GMT can say it does not exist.</p>
+          <CodeRun {...movedRun()} />
+          <GmtRun calls={MOVED_CALLS} />
+        </div>
+      </Build>
+      <Build n={2}>
+        <div class="gmt-deck-panel gmt-why">
+          <p>
+            <strong>Engines and polyfills disagree.</strong> GMT works around the bugs that are still open, tests each
+            workaround in {gmtStats.timezones} time zones, and removes it when the fix ships.
+          </p>
+          <CodeRun {...enginesRun()} />
+          <GmtRun calls={ENGINES_CALLS} />
+        </div>
+      </Build>
+    </Swap>
     <Notes>
-      <p><strong>On screen:</strong> three things Temporal leaves to you.</p>
+      <p><strong>On screen:</strong> the first of three things Temporal leaves to you: Temporal's run and GMT's side by side. Each press → replaces it with the next.</p>
       <p><strong>Say:</strong> "Temporal is the right engine, but it is strict in the wrong places. A bad string throws a RangeError, so every call needs a try/catch. And a time that never happened is quietly moved forward: that is the default, <code>disambiguation: "compatible"</code>. Those two are design choices. The third is bugs: engines and polyfills give different answers. The next slide answers the Helsinki question."</p>
       <p>
         Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>, <Link href={pageHref("/pulse/")}>the weekly
@@ -448,7 +547,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="gmt" title="GMT" minutes={1} place="greenwich">
+  <Slide id="gmt" title="GMT" minutes={0.75} place="planet">
     <p class="gmt-lead">GMT has {gmtStats.functions} functions with familiar names. GMT worked out every result below.</p>
     <GmtRun
       calls={[
@@ -470,7 +569,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="familiar" title="Names you already know" minutes={1} place="greenwich" layout="familiar">
+  <Slide id="familiar" title="Names you already know" minutes={0.75} place="near" layout="familiar" spin>
     <div class="gmt-filing-grid">
       {familiar.map((pair) => <FamiliarPair pair={pair} />)}
     </div>
@@ -480,7 +579,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="guards" title="Workarounds, checked every week" minutes={0.5} place="greenwich">
+  <Slide id="guards" title="Workarounds, checked every week" minutes={0.5} place="near" spin>
     <p>
       We know of {compatGroups.length} bugs. {groupsStillNeeded} still need a
       workaround. {probeTotals.probes} small tests watch
@@ -497,7 +596,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="lint" title="Lint that bans Date" minutes={0.5} place="greenwich">
+  <Slide id="lint" title="Lint that bans Date" minutes={0.5} place="near" spin>
     <LintRules />
     <Notes>
       <p><strong>On screen:</strong> GMT's lint rules.</p>
@@ -505,7 +604,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="ask-dox" title="Ask Dox" minutes={1.5} place="Europe/Helsinki" layout="full">
+  <Slide id="ask-dox" title="Ask Dox" minutes={1.25} place="near" layout="full" spin>
     <DeckLive mode="answer" slide="ask-dox" {...live} />
     <Notes>
       <p><strong>On screen:</strong> Dox, the chat on our docs site, live.</p>
@@ -513,7 +612,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="page-tools" title="Tools on the page" minutes={1.25} place="Europe/Helsinki" layout="full">
+  <Slide id="page-tools" title="Tools on the page" minutes={1} place="near" layout="full" spin>
     <DeckLive mode="tools" slide="page-tools" {...live} />
     <Notes>
       <p>
@@ -529,7 +628,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="qa" title="Q&D: Questions and Dox" minutes={deck.qa} place="Europe/Helsinki" layout="full">
+  <Slide id="qa" title="Q&D: Questions and Dox" minutes={deck.qa} place="near" layout="full" spin>
     <DeckLive mode="audience" slide="qa" {...live} />
     <Notes>
       <p><strong>On screen:</strong> questions, for {deck.qa} minutes. People can ask in the Dox chat or out loud.</p>
@@ -544,21 +643,16 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <div class="gmt-qr-row">
       <QrCode url={LINKS.linkedin} label="LinkedIn" logo="linkedin" />
       <QrCode url={LINKS.northguild} label="NorthGuild" logo="northguild" />
+      <QrCode url={LINKS.github} label="GitHub" logo="github" />
+      <QrCode url={LINKS.portfolio} label="Portfolio" logo="cathedral" />
     </div>
-    <p class="gmt-qr-github">
-      <Link href={`https://github.com/${LINKS.githubUser}`}>
-        <Icon name="github" />
-        <span><span class="gmt-sr-only">GitHub: </span>{LINKS.githubUser}</span>
-      </Link>
-    </p>
-    <p class="gmt-qr-hire">Open to my next role. If your team could use this kind of work, let's talk.</p>
     <Notes>
-      <p><strong>On screen:</strong> QR codes for LinkedIn and NorthGuild, and the GitHub name. This is the last slide; → does nothing here.</p>
-      <p><strong>Say:</strong> "Thank you. I'm open to my next role. If your team could use this kind of work, let's talk. The LinkedIn code is the quickest way to reach me."</p>
+      <p><strong>On screen:</strong> QR codes for LinkedIn, NorthGuild, GitHub and my portfolio. This is the last slide; → does nothing here.</p>
+      <p><strong>Say:</strong> "Thank you. The LinkedIn code is the quickest way to reach me."</p>
     </Notes>
   </Slide>
 
-  <Slide id="spare-size" title="How big is it?" spare place="greenwich">
+  <Slide id="spare-size" title="How big is it?" spare place="planet">
     <DeckTable
       caption={`Measured ${measuredOn} with Node ${bundleReport.node.replace(/^v/, "")} and esbuild ${bundleReport.esbuild}`}
       columns={["Name", ...BUNDLE_COLUMNS.slice(1, 3)]}

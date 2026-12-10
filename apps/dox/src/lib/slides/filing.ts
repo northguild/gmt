@@ -10,6 +10,7 @@ import {
   filings,
   type UpstreamFiling,
 } from "~/data/upstream-filings";
+import { fixNote, stateBadge, stateNote } from "~/lib/upstream-badges";
 
 export function findFiling(
   key: string,
@@ -31,8 +32,12 @@ interface FilingFacts {
   group: string;
   title: string;
   state: UpstreamFiling["state"];
-  /** The state in words: `Open`, `Closed`, or `Merged` for a merged pull request. */
+  /** The state's word, the one the /upstream/ card's badge prints: `Open`, `Closed` or `Merged`. */
   stateLabel: string;
+  /** What the word loses, as the /upstream/ card says it (`stateNote`): a tracker's status, or a merge not yet released. */
+  stateNote: string | null;
+  /** The release that shipped the fix (`fixNote`), when one has; `null` for a filing not fixed. */
+  fix: string | null;
   url: string;
 }
 
@@ -41,14 +46,29 @@ export function filingFacts(
   list: readonly UpstreamFiling[] = filings,
 ): FilingFacts {
   const f = findFiling(key, list);
-  const merged = f.tracker === "github" && f.mergedAt !== null;
   return {
     key,
     ref: filingRef(f),
     group: filingGroup(f).name,
     title: f.title,
     state: f.state,
-    stateLabel: merged ? "Merged" : f.state === "open" ? "Open" : "Closed",
+    stateLabel: stateBadge(f).text,
+    stateNote: stateNote(f),
+    fix: fixNote(f),
     url: f.url,
   };
+}
+
+/**
+ * The affected release of a filing a release fixed, as a report words it: `temporal-polyfill before
+ * 1.0.9`, read from the filing's `fixedIn`. Throws for a filing no release has fixed, so a slide
+ * cannot name a release the data does not know.
+ */
+export function fixedBefore(
+  key: string,
+  list: readonly UpstreamFiling[] = filings,
+): string {
+  const { fixedIn } = findFiling(key, list);
+  if (!fixedIn) throw new Error(`Slide filing "${key}" has no fixedIn release`);
+  return `${fixedIn.package} before ${fixedIn.version}`;
 }

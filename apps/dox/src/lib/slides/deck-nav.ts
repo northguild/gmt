@@ -16,6 +16,7 @@ import {
 } from "~/widgets/builders/carousel";
 import { formatHash, parseHash, type Deck, type DeckSlide } from "./deck";
 import type { DeckPart } from "./deck-parts";
+import { clearSteps, reachSteps } from "./deck-steps";
 import { createDeckTransition } from "./deck-transition";
 
 interface DeckNav {
@@ -39,8 +40,8 @@ export function mountDeckNav(o: {
   next: HTMLButtonElement;
   dots: HTMLElement;
   live: HTMLElement;
-  /** "Slide 3 of 21: title". */
-  textFor: (index: number) => string;
+  /** "Slide 3 of 21: title. Step 2 of 3." */
+  textFor: (index: number, build: number) => string;
   /** Tells the stage and the presenter where the deck is, after a change. */
   follow: () => void;
   /** True while a dialog covers the stage: no transition then. */
@@ -57,6 +58,7 @@ export function mountDeckNav(o: {
         b.el.dataset.reached = String(reached);
         b.el.inert = !reached;
       }
+      reachSteps(p.el, i < slide ? p.buildCount : i === slide ? build : 0);
     });
   };
   const writeHash = (): void => {
@@ -115,7 +117,7 @@ export function mountDeckNav(o: {
         return changed;
       },
     },
-    announce: (_label, i) => o.textFor(i),
+    announce: (_label, i) => o.textFor(i, deck.state.build),
     // The deck's state moves at once; the page follows inside the transition.
     transition: (commit, { from, to, by }) => {
       if (by !== "api") deck.goTo(to, to < from ? "all" : 0);
@@ -167,11 +169,13 @@ export function mountDeckNav(o: {
   signal.addEventListener(
     "abort",
     () => {
-      for (const p of parts)
+      for (const p of parts) {
         for (const b of p.builds) {
           delete b.el.dataset.reached;
           b.el.inert = false;
         }
+        clearSteps(p.el);
+      }
     },
     { once: true },
   );

@@ -81,7 +81,8 @@ change.
 | [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker and offer, shared facts, schemas, links, the gate, the origin-trial token |
 | [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract, the three gates |
 | [tier-2-runner-and-ci.md](tier-2-runner-and-ci.md) | The gate runner, sharding, CI jobs for Dox |
-| [slides.md](slides.md) | Slide decks: the stage, `.gmt-stage-fit`, presenter previews, text floor, title-safe edges and guide, wake lock, venue runbook |
+| [slides.md](slides.md) | Slide decks: the stage, `.gmt-stage-fit`, presenter previews, text floor, title-safe edges and guide, wake lock, index, pips, bug flow, fullscreen, browser tests, venue runbook |
+| [slides-deck0.md](slides-deck0.md) | Deck 0, "Give Me Temporal": the outline, the experiments, the Earth clock sweep and the camera at a place |
 | [tier-3-chrome.md](tier-3-chrome.md) | HUD chrome, header, landing entrance, cross-site transition |
 | [tier-3-sound.md](tier-3-sound.md) | Sound engine and cues, the settings control, native panel motion |
 | [tier-4-globe.md](tier-4-globe.md) | Globe engine, controls, zone drawer, Earth imagery, landing hero |

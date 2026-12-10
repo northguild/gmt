@@ -62,14 +62,22 @@ export function readDeckFrame(root: HTMLElement): {
     : null;
 }
 
-/** "Slide 3 of 21: title" for a main slide, "Spare 1 of 2: title" for a spare. */
+/**
+ * "Slide 3 of 21: title" for a main slide, "Spare 1 of 2: title" for a spare. A slide with builds
+ * adds the step ("Step 2 of 3") when the caller gives the build shown.
+ */
 export function slideTextFor(
   parts: readonly DeckPart[],
-): (index: number) => string {
+): (index: number, build?: number) => string {
   const main = parts.filter((p) => !p.spare).length;
   const spares = parts.length - main;
-  return (i) =>
-    parts[i].spare
-      ? `Spare ${i + 1 - main} of ${spares}: ${parts[i].title}`
-      : `Slide ${i + 1} of ${main}: ${parts[i].title}`;
+  return (i, build) => {
+    const { spare, title, buildCount } = parts[i];
+    const where = spare
+      ? `Spare ${i + 1 - main} of ${spares}: ${title}`
+      : `Slide ${i + 1} of ${main}: ${title}`;
+    return build === undefined || buildCount < 1
+      ? where
+      : `${where}. Step ${build + 1} of ${buildCount + 1}.`;
+  };
 }

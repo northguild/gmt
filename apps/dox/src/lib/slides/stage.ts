@@ -35,7 +35,7 @@
  * right third, so the text fades in while they fly.
  */
 import { prefersReducedMotion } from "~/lib/reduced-motion";
-import type { PlacePoint } from "./places";
+import { zonePoint, type PlacePoint } from "./places";
 import { createClockPins } from "./stage-clocks";
 import { builtAttribute } from "./stage-builds";
 import { bootStage } from "./stage-boot";
@@ -118,6 +118,21 @@ export function mountSpaceStage(
     s.engine.setMarkers(markers);
     s.engine.setArcs(arcs);
   };
+  /** The zone of the slide where the Earth first shows: the venue's. */
+  const venueZone = slideEls.find((el) => el.dataset["reveal"])?.dataset[
+    "reveal"
+  ];
+  /**
+   * The viewer's zone, which the `planet` camera faces and labels as the home page's globe does: the
+   * venue's while the deck is locked (the talk), the viewer's own once unlocked when the globe can
+   * place it, else the venue's.
+   */
+  const viewerZone = (): string | null =>
+    !root.hasAttribute("data-locked") && zonePoint(s.systemZone)
+      ? s.systemZone
+      : zonePoint(venueZone)
+        ? (venueZone ?? null)
+        : null;
   /** What the camera needs to place a place: the lapse's Moon, the pins to centre on, the clocks. */
   const context = () => ({
     instantMs: sun.moonInstant(
@@ -127,6 +142,7 @@ export function mountSpaceStage(
     ),
     pins: [...pinPoints, ...filings.points],
     wallMinutes: clocks.wallMinutes,
+    viewer: zonePoint(viewerZone()),
   });
 
   const sun = createLapse({
@@ -155,6 +171,7 @@ export function mountSpaceStage(
     reduced,
     clocks,
     context,
+    viewerZone,
     draw,
   });
   const spin = createSpin({

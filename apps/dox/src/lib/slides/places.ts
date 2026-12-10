@@ -6,7 +6,8 @@
  *
  * - an IANA zone name (it holds a `/`, or is `UTC`), looked up in `TZ_COORDINATES`;
  * - a point with no zone of its own, set by the deck (`setPoints`) with its coordinates and a cited source;
- * - the keywords `moon`, `overview`, `wall` and `planet`;
+ * - the keywords `moon`, `overview`, `wall` and `planet`, and `near`: the planet seen closer, as near
+ *   as the Earth imagery still shows in full (`NEAR_ZOOM`);
  * - `pole:<zone>`, the North Pole seen from straight above, turned so the zone lies under the hour
  *   hand of a 24-hour clock showing the zone's wall time (`poleLng`).
  *
@@ -18,6 +19,7 @@ import { COORDINATES_BY_ID } from "~/lib/globe-zones";
 import { toUnit } from "~/lib/sky-math";
 import { subBodyPoint } from "~/lib/sky-aim";
 import { RIM } from "~/lib/globe/pinhole";
+import { IMAGERY_FADE_START_ZOOM } from "~/lib/globe/shading";
 
 /** Half the angle the Earth fills from the camera, degrees: `asin(RIM)`. */
 export const EARTH_HALF_ANGLE_DEG = (Math.asin(RIM) * 180) / Math.PI;
@@ -36,7 +38,7 @@ export type Place =
   | { kind: "moon" }
   | { kind: "overview" }
   | { kind: "wall" }
-  | { kind: "planet" }
+  | { kind: "planet"; near?: true }
   | { kind: "pole"; zone: string; lng: number; lat: number };
 
 /** A place with no time zone of its own. The source sits beside the coordinates. */
@@ -59,6 +61,12 @@ export function setPoints(next: Readonly<Record<string, PointEntry>>): void {
 }
 
 const KEYWORDS = ["moon", "overview", "wall", "planet"] as const;
+
+/** The planet seen closer: `planet`'s camera at `NEAR_ZOOM`. */
+const NEAR = "near";
+
+/** The zoom of `near`: as close as it goes with the Earth imagery still in full, labels included. */
+export const NEAR_ZOOM = IMAGERY_FADE_START_ZOOM * 0.9;
 
 /** The prefix of a pole place: `pole:Europe/Helsinki`. */
 const POLE = "pole:";
@@ -84,6 +92,7 @@ export function resolvePlace(place: string): Place {
   }
   const point = Object.hasOwn(points, name) ? points[name] : undefined;
   if (point) return { kind: "point", ...point };
+  if (name === NEAR) return { kind: "planet", near: true };
   if ((KEYWORDS as readonly string[]).includes(name))
     return { kind: name as (typeof KEYWORDS)[number] };
   if (isZoneName(name)) {
@@ -94,6 +103,7 @@ export function resolvePlace(place: string): Place {
     `Unknown slide place "${name}": use an IANA zone name, ${POLE}<zone>, or one of ${[
       ...Object.keys(points),
       ...KEYWORDS,
+      NEAR,
     ].join(", ")}`,
   );
 }
@@ -128,6 +138,12 @@ export function setPlanetZones(zones: readonly string[]): void {
 }
 
 export const getPlanetZones = (): readonly string[] => planetZones;
+
+/** A zone's point as `[lng, lat]`, or `null` for no zone or one not in the coordinate table. */
+export function zonePoint(zone: string | null | undefined): PlacePoint | null {
+  const at = zone ? COORDINATES_BY_ID.get(zone) : undefined;
+  return at ? [at.lng, at.lat] : null;
+}
 
 /** The pins of the planet zones, as `[lng, lat]`. */
 function planetPins(): PlacePoint[] {
@@ -207,6 +223,8 @@ export interface PlaceContext {
   pins: readonly PlacePoint[];
   /** A zone's wall time now, as minutes since its midnight, or `null` while it is not known. */
   wallMinutes?: (zone: string) => number | null;
+  /** The viewer's place, which the `planet` camera faces; without one it centres on the planet zones. */
+  viewer?: PlacePoint | null;
 }
 
 /** Wraps a longitude into -180 up to 180. */
@@ -239,6 +257,7 @@ export function pointFor(place: Place, ctx: PlaceContext): PlacePoint {
     case "wall":
       return meanPoint(ctx.pins);
     case "planet": {
+      if (ctx.viewer) return ctx.viewer;
       const pins = planetPins();
       return meanPoint(pins.length > 0 ? pins : ctx.pins);
     }
@@ -258,9 +277,10 @@ export function zoomFor(place: Place): number {
   switch (place.kind) {
     case "moon":
       return 0.7;
+    case "planet":
+      return place.near ? NEAR_ZOOM : 0.8;
     case "overview":
     case "wall":
-    case "planet":
       return 0.8;
     default:
       return 1;

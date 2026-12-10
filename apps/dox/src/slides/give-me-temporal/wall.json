@@ -6,7 +6,13 @@
     "url": "https://momentjs.com/",
     "capturedAt": "2026-11-18T09:37:22.281642265Z",
     "image": "slides/give-me-temporal/wall/moment.webp",
-    "clock": true
+    "clock": true,
+    "mark": {
+      "x": 432,
+      "y": 112,
+      "width": 160,
+      "height": 160
+    }
   },
   {
     "id": "luxon",
@@ -15,7 +21,13 @@
     "url": "https://moment.github.io/luxon/",
     "capturedAt": "2026-11-18T09:37:22.281642265Z",
     "image": "slides/give-me-temporal/wall/luxon.webp",
-    "clock": true
+    "clock": true,
+    "mark": {
+      "x": 432,
+      "y": 110,
+      "width": 160,
+      "height": 160
+    }
   },
   {
     "id": "date-fns",
@@ -24,7 +36,13 @@
     "url": "https://date-fns.org/",
     "capturedAt": "2026-11-18T09:37:22.281642265Z",
     "image": "slides/give-me-temporal/wall/date-fns.webp",
-    "clock": true
+    "clock": true,
+    "mark": {
+      "x": 432,
+      "y": 72,
+      "width": 160,
+      "height": 160
+    }
   },
   {
     "id": "dayjs",
@@ -33,7 +51,13 @@
     "url": "https://day.js.org/",
     "capturedAt": "2026-11-18T09:37:22.281642265Z",
     "image": "slides/give-me-temporal/wall/dayjs.webp",
-    "clock": true
+    "clock": true,
+    "mark": {
+      "x": 78,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    }
   },
   {
     "id": "spacetime",
@@ -42,6 +66,7 @@
     "url": "https://spacetime.how/",
     "capturedAt": "2026-11-18T09:37:22.281642265Z",
     "image": "slides/give-me-temporal/wall/spacetime.webp",
-    "clock": false
+    "clock": false,
+    "mark": null
   }
 ]

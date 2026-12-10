@@ -73,6 +73,7 @@ async function createEngine(
     s.now = time.getUnixNow;
     if (gmt) {
       s.zonedNow ??= gmt.zonedGet.getZonedNow;
+      s.systemZone ??= gmt.zonedGet.getSystemTimeZone();
       // The camera's first aim may be the Moon at a lapse's end, so the tools are in before it.
       d.sun.setTools(lapseToolsFrom(gmt));
     }

@@ -47,6 +47,81 @@
   font-weight: 700;
 }
 
+/* ---- The clock marks: each library's mark, cropped from its capture, above its name and count ---- */
+
+.gmt-wall-marks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--gmt-space-4);
+  margin-block-start: var(--gmt-space-4);
+}
+
+.gmt-wall-mark {
+  display: grid;
+  justify-items: center;
+  gap: var(--gmt-space-1);
+  margin: 0;
+  text-align: center;
+}
+
+/* The frame crops the capture to the mark's box: the image is scaled so the box fills the frame. */
+.gmt-wall-mark-frame {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 8rem;
+  aspect-ratio: var(--gmt-mark-ratio);
+  overflow: hidden;
+  border: 1px solid var(--gmt-border);
+  border-radius: var(--gmt-bevel-md);
+  corner-shape: bevel;
+  box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-cyan);
+}
+
+.gmt-wall-mark-frame img {
+  position: absolute;
+  inset-inline-start: var(--gmt-mark-x);
+  inset-block-start: var(--gmt-mark-y);
+  inline-size: var(--gmt-mark-zoom);
+  max-inline-size: none;
+  block-size: auto;
+}
+
+.gmt-wall-mark-caption {
+  display: grid;
+  gap: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-sm);
+}
+
+/* The count takes its own line and the rest of the line may wrap, so a narrow column never overlaps its neighbour. */
+.gmt-wall-mark-caption .gmt-wall-caption-wrong {
+  white-space: normal;
+}
+
+.gmt-wall-mark-caption .gmt-wall-caption-wrong-count {
+  display: block;
+}
+
+/* In the stage the row sits under the panes, in the two thirds the clock leaves clear. */
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-marks {
+  margin-block-start: 0;
+  margin-inline-end: calc(
+    var(--gmt-deck-clock-room) - var(--gmt-deck-pad-inline)
+  );
+  gap: var(--gmt-deck-space-lg);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-mark-frame {
+  max-inline-size: 6cqi;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-mark-caption {
+  font-size: var(--gmt-deck-text-sm);
+  line-height: 1.2;
+}
+
 /*
  * On the stage the canvas shows the page, so the image stays for assistive technology only. The
  * figures are a grid of three columns, filled row by row (five panes make two rows), in the left two thirds, each box exactly where
@@ -176,15 +251,31 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   margin: 0;
 }
 
-/* `why-not-temporal`: three numbered points under a lead line, set a step under the body so
-   the three fit above the controls with room to spare. */
+/* `why-not-temporal`: three points under a lead line, one per build (a `Swap`). The globe takes the
+   right 40% of the slide, so each panel (full bevelled border, accent on the bottom) is the point
+   over Temporal's run and GMT's side by side. */
 :is(html[data-deck], [data-slide-stage]) .gmt-why {
-  margin-block: var(--gmt-deck-space-lg) 0;
-  padding-inline-start: 1.4em;
-  font-size: max(0.8rem, 1.55cqi);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gmt-deck-space-md);
+  margin-block: var(--gmt-deck-space-md) 0;
+  padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+  font-size: max(0.8rem, 1.3cqi);
 
-  & li + li {
-    margin-block-start: var(--gmt-deck-space-md);
+  & > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* Two runs share a row, so each gives up some of its side padding. */
+  & .gmt-run {
+    padding-inline: var(--gmt-deck-space-md);
+  }
+
+  /* A result reads label over value, so an ISO string stays on one line. */
+  & .gmt-run-result {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -268,38 +359,14 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   grid-template-columns: max-content minmax(0, auto);
 }
 
+/* Four codes, two by two: each caption's address is wider than its code, so a row of four would collide. */
 .gmt-qr-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gmt-deck-space-2xl);
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--gmt-deck-space-lg) var(--gmt-deck-space-2xl);
   align-items: start;
-  margin-block-end: var(--gmt-deck-space-2xl);
 }
 
-.gmt-qr-row > .gmt-qr {
-  min-inline-size: 0;
-  max-inline-size: 48%;
-}
-
-/* The GitHub name, a line of its own under the codes: the mark and the name, the captions' size. */
-:is(html[data-deck], [data-slide-stage]) .gmt-qr-github {
-  font-size: var(--gmt-deck-text-sm);
-
-  & a {
-    display: inline-flex;
-    gap: 0.5em;
-    align-items: center;
-  }
-
-  & svg {
-    inline-size: 1.25em;
-    block-size: 1.25em;
-    fill: currentcolor;
-  }
-}
-
-/* The closing line under the GitHub name: the captions' size, in the dim ice of the deck's quiet text. */
-:is(html[data-deck], [data-slide-stage]) .gmt-qr-hire {
-  font-size: var(--gmt-deck-text-sm);
-  color: var(--gmt-ice-dim);
+.gmt-qr-row .gmt-qr-code {
+  inline-size: 25cqb;
 }

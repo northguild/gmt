@@ -11,6 +11,7 @@
 /* oxlint-disable dox-test/no-markup-read, dox-test/no-implementation-assert, dox-test/no-class-query, testing-library/no-node-access */
 import { Temporal } from "@northguild/gmt";
 import { pick, recordLapses, textOf } from "~/test/deck-events";
+import { heldFrames } from "~/test/held-frames";
 import { installJsdomShims, stubReducedMotion } from "~/test/jsdom-shims";
 import { NOW, stageHarness } from "~/test/stage-fixture";
 import { FIXTURE_STAGE as STAGE } from "~/test/deck-stage-fixture";
@@ -42,26 +43,6 @@ vi.mock("~/lib/space-sky", async () =>
 const h = stageHarness((root, signal) =>
   mountSpaceStage(root, { signal, data: STAGE }),
 );
-
-/**
- * Takes the frame loop over: the returned `play(forMs)` runs the queued frames, 16 ms apart, for
- * that long.
- */
-function heldFrames(): (forMs: number) => void {
-  const frames: ((stamp: number) => void)[] = [];
-  vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
-    frames.push(cb);
-    return frames.length;
-  });
-  let stamp = 0;
-  return (forMs) => {
-    const until = stamp + forMs;
-    while (frames.length > 0 && stamp < until) {
-      stamp += 16;
-      frames.splice(0).forEach((cb) => cb(stamp));
-    }
-  };
-}
 
 /**
  * Mounts the stage with the frame loop held and starts the named lapse: `play` runs the frames,

@@ -8,6 +8,7 @@
  */
 import {
   agentAnswers,
+  runCoverage,
   valueLabel,
   zoneSpread,
   type AgentRunFile,
@@ -18,11 +19,13 @@ import runRecord from "../quotes/agent-run.json";
 import { LIVE } from "../live-data";
 
 const { shown } = LIVE.agentRun;
+const runs = runRecord as AgentRunFile;
 const rows = agentAnswers(
   answer as AgentTranscript,
-  runRecord as AgentRunFile,
+  runs,
   LIVE.agentRun,
 );
+const coverageOf = rows.find((r) => r.quote.ready)?.id;
 const libraryList = (libraries: Record<string, string>) => {
   const names = Object.entries(libraries).map(([name, version]) => `${name} ${version}`);
   return names.length === 0 ? "no imports" : names.join(", ");
@@ -69,3 +72,4 @@ const libraryList = (libraries: Record<string, string>) => {
     }
   </tbody>
 </table>
+{coverageOf && <p class="gmt-agent-fine">{runCoverage(runs[coverageOf]!)}</p>}

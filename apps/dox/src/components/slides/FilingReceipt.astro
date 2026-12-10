@@ -1,8 +1,9 @@
 ---
 /**
  * A filing as a receipt: its reference as a link and, by `show`, either the tracker and its state
- * in words or what GMT does about it (`gmtBadge`). It sits in the corner of a slide whose visual
- * shows the bug. Read from `upstream-filings.json`, so an unknown key fails the build.
+ * in words (with what the word loses, and the release that fixed it, when one did) or what GMT does
+ * about it (`gmtBadge`). It sits in the evidence of a bug slide (`BugFlow`). Read from
+ * `upstream-filings.json`, so an unknown key fails the build.
  */
 import Link from "~/components/Link.astro";
 import { filingFacts, findFiling } from "~/lib/slides/filing";
@@ -27,4 +28,6 @@ const says =
 <p class="gmt-receipt" data-state={facts.state}>
   <Link class="gmt-filing-ref" href={facts.url}>{facts.ref}</Link>
   <span>{says}</span>
+  {show === "tracker" && facts.stateNote && <span class="gmt-receipt-note">{facts.stateNote}</span>}
+  {show === "tracker" && facts.fix && <span class="gmt-receipt-fix">{facts.fix}</span>}
 </p>

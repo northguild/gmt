@@ -200,17 +200,24 @@ export interface Controller {
   wheel(deltaY: number, now: number): boolean;
   /** Returns true when the key was one the globe uses. */
   key(key: string, now: number): boolean;
-  setZoom(zoom: number, now: number): void;
+  /**
+   * Aim the zoom at `zoom`. With `durationMs` it glides there on a cubic ease-in-out over that
+   * time, as a slide change wants, instead of the quick front-loaded ease a wheel step wants. Any
+   * other aim at the zoom (a wheel, a pinch, a hop) takes over from the glide; reduced motion snaps.
+   */
+  setZoom(zoom: number, now: number, durationMs?: number): void;
   zoomBy(factor: number, now: number): void;
   /**
    * Rotate to `[λ, φ]`, eased unless reduced motion is on. With `hop` the flight is timed: a
    * cubic ease-in-out on rotation, and a zoom that dips to `hop.dipZoom` at the midpoint and
-   * returns to the zoom the controller is heading for. Under reduced motion both snap.
+   * returns to the zoom the controller is heading for. Without it, `pace` stretches the eased
+   * flight's time by that factor. Under reduced motion both snap.
    */
   flyTo(
     rotation: readonly [number, number],
     now: number,
     hop?: HopOptions,
+    pace?: number,
   ): void;
   /**
    * Hold a continuous rate until the next `steer` with all zeros. Stepped on the controller's
@@ -296,6 +303,13 @@ export function createController(options: ControllerOptions): Controller {
   /** Rate of `[λ, φ]` at the last flight step, in deg/ms, so a retarget carries it on. */
   const flightRate: [number, number] = [0, 0];
   let hop: HopState | null = null;
+  /** A timed zoom from `setZoom(…, durationMs)`, while it runs and nothing else aims the zoom. */
+  let zoomGlide: {
+    from: number;
+    to: number;
+    startAt: number;
+    durationMs: number;
+  } | null = null;
   const steerRate: SteerVector = { lng: 0, lat: 0, zoom: 0 };
 
   let lastStep = 0;
@@ -482,6 +496,7 @@ export function createController(options: ControllerOptions): Controller {
       }
 
       if (hop) {
+        zoomGlide = null;
         // A hop owns zoom and rotation until it lands, on the real elapsed time so it ends at
         // exactly its duration whatever the frame step.
         const t = snap ? 1 : Math.min((now - hop.startAt) / hop.durationMs, 1);
@@ -498,7 +513,18 @@ export function createController(options: ControllerOptions): Controller {
           targetZoom = hop.goalZoom;
           hop = null;
         }
+      } else if (zoomGlide && zoomGlide.to === targetZoom) {
+        const t = snap
+          ? 1
+          : Math.min((now - zoomGlide.startAt) / zoomGlide.durationMs, 1);
+        zoom =
+          zoomGlide.from + (zoomGlide.to - zoomGlide.from) * easeInOutCubic(t);
+        if (t >= 1) {
+          zoom = targetZoom;
+          zoomGlide = null;
+        }
       } else if (Math.abs(targetZoom - zoom) > 0.001) {
+        zoomGlide = null;
         zoom += (targetZoom - zoom) * (snap ? 1 : easeOver(ZOOM_EASE, dt));
       } else {
         zoom = targetZoom;
@@ -712,7 +738,15 @@ export function createController(options: ControllerOptions): Controller {
       return true;
     },
 
-    setZoom(value, now): void {
+    setZoom(value, now, durationMs): void {
+      const goal = clampZoom(value);
+      // The same goal again leaves a glide that is under way to run on.
+      if (!(zoomGlide && zoomGlide.to === goal)) {
+        zoomGlide =
+          durationMs && durationMs > 0 && !hop && Math.abs(goal - zoom) > 0.001
+            ? { from: zoom, to: goal, startAt: now, durationMs }
+            : null;
+      }
       aimZoom(value);
       markInteraction(now);
     },
@@ -722,7 +756,7 @@ export function createController(options: ControllerOptions): Controller {
       markInteraction(now);
     },
 
-    flyTo(goal, now, hopOptions): void {
+    flyTo(goal, now, hopOptions, pace): void {
       cancelSteer();
       cancelHop();
       if (hopOptions) {
@@ -736,7 +770,7 @@ export function createController(options: ControllerOptions): Controller {
         if (flight) rate = [flightRate[0], flightRate[1]];
         else if (inertiaActive) rate = [omega[0], omega[1]];
         else if (ambientActive) rate = [ambientRate(ambientElapsed), 0];
-        flight = planFlight(rotation, rate, goal);
+        flight = planFlight(rotation, rate, goal, pace);
         flightStart = now;
         flightRate[0] = rate[0];
         flightRate[1] = rate[1];

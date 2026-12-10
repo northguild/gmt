@@ -1,11 +1,15 @@
 ---
 /**
  * The section opener ahead of the experiment slides: what the experiments are, in one line, with
- * the number of cases, libraries and zones read from `data/zone-probe.json`. The default slot takes
- * the slide's notes.
+ * the number of cases, libraries and zones read from `data/zone-probe.json`, then the questions as
+ * rows: each one's number, its title and one sample input (the worst library's recorded example).
+ * Experiment 5, the calendars, comes from `calendarExperiment()`. The default slot takes the
+ * slide's notes.
  */
-import { zoneProbe } from "~/data/zone-probe";
+import DeckTable from "~/components/slides/DeckTable.astro";
+import { experimentViews, zoneProbe } from "~/data/zone-probe";
 import Slide from "~/components/slides/Slide.astro";
+import { calendarExperiment } from "../calendars";
 import "./experiment-slide.css";
 
 interface Props {
@@ -18,14 +22,30 @@ interface Props {
 const { id = "experiments", minutes, place, plainClock } = Astro.props;
 const cases = zoneProbe.experiments.reduce((sum, e) => sum + e.cases, 0);
 const libraries = zoneProbe.libraries.length;
+const calendars = calendarExperiment();
+const questions = [
+  ...experimentViews().map((v) => ({ number: v.number, title: v.title, sample: v.example?.input })),
+  { number: calendars.number, title: calendars.title, sample: calendars.example?.input },
+];
 ---
 
-<Slide id={id} title="Experiments: we fed every library the same inputs" minutes={minutes} place={place} plainClock={plainClock}>
+<Slide id={id} title="Experiments: we fed every library the same inputs" minutes={minutes} place={place} plainClock={plainClock} layout="experiment">
   <p class="gmt-exp-fed">
     {zoneProbe.experiments.length} questions, {cases.toLocaleString("en")} inputs, {libraries} libraries,
     each run on a machine set to {zoneProbe.zones.length} different time zones. The right answers
     come from the Temporal specification and the tz database, never from a library.
   </p>
+  <DeckTable caption="The experiments" columns={["#", "Question", "Sample input"]}>
+    {
+      questions.map((q) => (
+        <tr>
+          <th scope="row">{q.number}</th>
+          <td>{q.title}</td>
+          <td><code>{q.sample}</code></td>
+        </tr>
+      ))
+    }
+  </DeckTable>
   <p class="gmt-exp-foot" data-fine-print>{`Run ${zoneProbe.runDate}.`}</p>
   <slot />
 </Slide>

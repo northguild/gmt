@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Captures the landing pages that hang in a deck's ice wall (slice 2b of DOX-G12). The deck lists
- * them in `src/slides/<slug>/wall-pages.json`: `{ id, label, url, clock, clip? }` each.
+ * them in `src/slides/<slug>/wall-pages.json`: `{ id, label, url, clock, mark, clip? }` each.
  *
  * Run it from `apps/dox`:  `pnpm exec tsx scripts/capture-wall.ts --deck <slug>`
  * Re-run with `--placeholder` to write labelled stand-in panes (no network), which is what ships
@@ -60,6 +60,8 @@ interface Page {
   label: string;
   url: string;
   clock: boolean;
+  /** The clock mark's box in the written 1024 x 640 image; `null` where `clock` is false. */
+  mark: { x: number; y: number; width: number; height: number } | null;
   /**
    * A rectangle of the 1280 x 800 window to keep, so a site's clock emblem sits inside the frame.
    * The owner sets it after looking at the capture; without one the top of the page is kept.
@@ -160,6 +162,7 @@ async function main(): Promise<void> {
         capturedAt,
         image: `slides/${slug}/wall/${page.id}.webp`,
         clock: page.clock,
+        mark: page.mark,
         ...(placeholder ? { placeholder: true } : {}),
       });
       console.log(

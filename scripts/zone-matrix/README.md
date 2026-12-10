@@ -160,8 +160,24 @@ The cache key holds a hash of the cases, so a changed question runs the cells ag
 `node-runner.mjs` holds what the three runners share: the flags, `fnm exec`, the Node info and the
 work pool.
 
+## The calendar runner
+
+`intl-date-calendars.mjs` runs on Node 26 and writes
+`apps/dox/src/slides/give-me-temporal/intl-date-calendars.json`: every library of the zone probe,
+GMT included, asked through its own calendar option for the Persian, Japanese, Chinese and Indian
+calendars, against native Temporal. A library supports a calendar when a date built from the
+calendar's fields and the fields read from a date come back as values; formatted text does not
+count. The adapters are the zone probe's (`probe/adapters/`), except that the polyfills are
+imported from their `implementation` entry points, so Node 26's native Temporal is never measured
+in their name.
+
+```sh
+cd scripts/zone-matrix
+fnm exec --using=26 -- node intl-date-calendars.mjs
+```
+
 ## Tests
 
 ```sh
-pnpm test    # node --test: parsers, pins, tags, causes, cells, the cache key, the record shape, the probe, the matrix reader, the agent-answer and date-kinds runners and the familiar shapes
+pnpm test    # node --test: parsers, pins, tags, causes, cells, the cache key, the record shape, the probe, the matrix reader, the agent-answer, date-kinds and calendar runners and the familiar shapes
 ```

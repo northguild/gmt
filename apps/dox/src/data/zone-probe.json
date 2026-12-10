@@ -1,8 +1,8 @@
 {
-  "runDate": "2026-11-18",
+  "runDate": "2026-12-09",
   "answeredBy": {
     "polyfill": "0.5.1",
-    "native": "v26.13.1",
+    "native": "v26.12.1",
     "tzdata": "2026e"
   },
   "nodes": [
@@ -38,7 +38,7 @@
     {
       "id": "gmt",
       "name": "GMT",
-      "version": "1.21.0"
+      "version": "1.24.0"
     },
     {
       "id": "moment",
@@ -73,7 +73,7 @@
     {
       "id": "temporal-polyfill",
       "name": "temporal-polyfill",
-      "version": "1.0.8"
+      "version": "1.0.9"
     },
     {
       "id": "js-temporal",
@@ -734,5 +734,5 @@
     }
   ],
   "dropped": 0,
-  "seconds": 39.2
+  "seconds": 24.4
 }

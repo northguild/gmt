@@ -105,7 +105,15 @@ async function start(
   return session;
 }
 
+/** The step pips on a slide: aria-hidden decoration, so no role, label or text reaches them. */
+function pips(slideId: string): HTMLElement[] {
+  const query = `#${slideId} > h2 > span[aria-hidden] > span`;
+  // oxlint-disable-next-line testing-library/no-node-access
+  return Array.from(document.querySelectorAll<HTMLElement>(query));
+}
+
 /** Whether the text is in a build the deck has revealed. */
+
 function revealed(text: string): boolean {
   // A build not yet reached is inert: jsdom keeps `inert` as a property, a browser as the attribute too.
   // oxlint-disable-next-line testing-library/no-node-access, dox-test/no-class-query
@@ -160,7 +168,7 @@ describe("mountDeck", () => {
   it("steps builds before slides and announces only slide changes", async () => {
     const { user } = await start();
     await user.keyboard("{ArrowRight}");
-    expect(live()).toBe("Slide 2 of 3: Second");
+    expect(live()).toBe("Slide 2 of 3: Second. Step 1 of 3.");
     expect(
       screen.getByRole("button", { name: "Next build" }),
     ).toBeInTheDocument();
@@ -169,10 +177,26 @@ describe("mountDeck", () => {
     expect(revealed("Build two")).toBe(false);
     await user.keyboard("{ArrowRight}");
     expect(revealed("Build two")).toBe(true);
-    expect(live()).toBe("Slide 2 of 3: Second");
+    expect(live()).toBe("Slide 2 of 3: Second. Step 1 of 3.");
     await user.keyboard("{ArrowRight}");
-    expect(live()).toBe("Slide 3 of 3: Third");
+    expect(live()).toBe("Slide 3 of 3: Third. Step 1 of 2.");
     expect(window.location.hash).toBe("#third");
+  });
+
+  it("moves the current step pip with the build, forward and back", async () => {
+    const { user } = await start();
+    await user.keyboard("{ArrowRight}");
+    const current = () =>
+      pips("second").findIndex((li) => li.dataset["current"] === "true");
+    expect(pips("second")).toHaveLength(3);
+    expect(pips("first")).toHaveLength(0);
+    expect(current()).toBe(0);
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(current()).toBe(2);
+    await user.keyboard("{ArrowLeft}");
+    expect(current()).toBe(1);
+    session?.destroy();
+    expect(pips("second")).toHaveLength(0);
   });
 
   it("steps back onto the previous slide with every build shown", async () => {
@@ -352,16 +376,18 @@ describe("mountDeck", () => {
       expect(
         screen.getByRole("tab", { name: "Third", selected: true }),
       ).toBeInTheDocument();
-      expect(live()).toBe("Slide 3 of 3: Third");
+      expect(live()).toBe("Slide 3 of 3: Third. Step 1 of 2.");
       await user.keyboard("{ArrowRight}");
-      expect(live()).toBe("Slide 3 of 3: Third");
+      expect(live()).toBe("Slide 3 of 3: Third. Step 1 of 2.");
       await user.click(screen.getByRole("tab", { name: /Extra A/ }));
       expect(live()).toBe("Spare 1 of 2: Extra A");
       await user.click(screen.getByRole("tab", { name: /Extra B/ }));
       expect(live()).toBe("Spare 2 of 2: Extra B");
       await user.click(screen.getByRole("article"));
       await user.keyboard("{PageDown}");
-      await vi.waitFor(() => expect(live()).toBe("Slide 2 of 3: Second"));
+      await vi.waitFor(() =>
+        expect(live()).toBe("Slide 2 of 3: Second. Step 3 of 3."),
+      );
     });
 
     it("lists the spares under their own heading in the overview", async () => {
@@ -484,9 +510,9 @@ describe("mountDeck", () => {
       await user.keyboard("{ArrowRight}");
       expect(types).toEqual([["forward"]]);
       // The browser has not run the update: the page still shows the old slide.
-      expect(live()).not.toBe("Slide 2 of 3: Second");
+      expect(live()).not.toBe("Slide 2 of 3: Second. Step 1 of 3.");
       updates[0]();
-      expect(live()).toBe("Slide 2 of 3: Second");
+      expect(live()).toBe("Slide 2 of 3: Second. Step 1 of 3.");
       expect(window.location.hash).toBe("#second");
       // The camera waits for the new picture, so the flight never starts on the swap's slow frames.
       expect(space.goTo).not.toHaveBeenCalledWith(
@@ -527,7 +553,7 @@ describe("mountDeck", () => {
       expect(document.startViewTransition).toHaveBeenCalledTimes(1);
       updates[0]();
       // Slide two, then its two builds: nothing was lost.
-      expect(live()).toBe("Slide 2 of 3: Second");
+      expect(live()).toBe("Slide 2 of 3: Second. Step 3 of 3.");
       expect(revealed("Build one")).toBe(true);
       expect(revealed("Build two")).toBe(true);
     });
@@ -538,7 +564,7 @@ describe("mountDeck", () => {
         const { user } = await start();
         await user.keyboard("{ArrowRight}");
         expect(document.startViewTransition).not.toHaveBeenCalled();
-        expect(live()).toBe("Slide 2 of 3: Second");
+        expect(live()).toBe("Slide 2 of 3: Second. Step 1 of 3.");
       } finally {
         undo();
       }
@@ -672,7 +698,7 @@ describe("mountDeck", () => {
       await vi.waitFor(() =>
         expect(p.last()).toMatchObject({ slide: 1, build: 0 }),
       );
-      expect(live()).toBe("Slide 2 of 3: Second");
+      expect(live()).toBe("Slide 2 of 3: Second. Step 1 of 3.");
       p.channel.postMessage({ type: "step", action: "goTo", n: 3 });
       await vi.waitFor(() => expect(p.last()).toMatchObject({ slide: 2 }));
       p.channel.postMessage({ type: "step", action: "blank" });

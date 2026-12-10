@@ -12,7 +12,7 @@
  * is the "this one is selected" signal, so its name must stay), then every other
  * marker in the order the caller gave. Each label is tried on the right of its dot,
  * then on the left, and is hidden when both would overlap a label already kept or
- * any dot. Nothing depends on the previous frame, so the same view always gives the
+ * any dot, or run past the edge of the canvas. Nothing depends on the previous frame, so the same view always gives the
  * same labels, and a label never flickers between two answers while the globe turns.
  */
 
@@ -89,6 +89,21 @@ function dotBox(spot: LabelSpot): Box {
   };
 }
 
+/** The canvas a label must stay inside, in CSS pixels from its top-left corner. */
+interface LabelBounds {
+  width: number;
+  height: number;
+}
+
+function inside(box: Box, bounds: LabelBounds): boolean {
+  return (
+    box.left >= 0 &&
+    box.top >= 0 &&
+    box.right <= bounds.width &&
+    box.bottom <= bounds.height
+  );
+}
+
 function overlaps(a: Box, b: Box): boolean {
   const pad = LABEL_CLEARANCE;
   return !(
@@ -105,7 +120,10 @@ function overlaps(a: Box, b: Box): boolean {
  * `spots` holds every marker that is on screen, labelled or not, because an
  * unlabelled dot still has to stay uncovered. The result lines up with `spots`.
  */
-export function placeLabels(spots: readonly LabelSpot[]): (LabelSide | null)[] {
+export function placeLabels(
+  spots: readonly LabelSpot[],
+  bounds: LabelBounds,
+): (LabelSide | null)[] {
   const result: (LabelSide | null)[] = spots.map(() => null);
   const dots = spots.map(dotBox);
 
@@ -122,6 +140,7 @@ export function placeLabels(spots: readonly LabelSpot[]): (LabelSide | null)[] {
     const spot = spots[index];
     for (const side of ["right", "left"] as const) {
       const box = labelBox(spot, side);
+      if (!inside(box, bounds)) continue;
       if (kept.some((other) => overlaps(box, other))) continue;
       if (dots.some((dot, i) => i !== index && overlaps(box, dot))) continue;
       kept.push(box);
@@ -136,12 +155,13 @@ export function placeLabels(spots: readonly LabelSpot[]): (LabelSide | null)[] {
  * Sides for a whole marker list under one camera; the result lines up with
  * `markers`. A marker on the far side of the globe, or without a label, gets `null`
  * and takes no part in the layout. `measure` returns a label's text width the way the
- * calling renderer will draw it.
+ * calling renderer will draw it; `bounds` is the canvas the labels are drawn on.
  */
 export function layoutMarkerLabels(
   markers: readonly GlobeMarker[],
   camera: Camera,
   measure: (label: string) => number,
+  bounds: LabelBounds,
 ): (LabelSide | null)[] {
   const indexes: number[] = [];
   const spots: LabelSpot[] = [];
@@ -159,7 +179,7 @@ export function layoutMarkerLabels(
       ringed: marker.ring !== undefined,
     });
   });
-  const placed = placeLabels(spots);
+  const placed = placeLabels(spots, bounds);
   const out: (LabelSide | null)[] = markers.map(() => null);
   indexes.forEach((markerIndex, i) => {
     out[markerIndex] = placed[i];

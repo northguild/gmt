@@ -23,5 +23,6 @@ const { node, icu } = process.versions;
 ---
 
 <CodeRun runtime={`GMT ${gmtVersion} on Node ${node}, ICU ${icu}`} prompt=">" steps={steps} by="GMT">
+  <slot name="evidence" slot="evidence" />
   <slot />
 </CodeRun>
