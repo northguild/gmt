@@ -72,6 +72,7 @@ const harnessHash = (id) =>
   sha(
     ...[
       "child.mjs",
+      "pin-clock.mjs",
       `adapters/${id}.mjs`,
       "adapter-util.mjs",
       "temporal-ops.mjs",
@@ -115,6 +116,11 @@ async function main() {
     if (!(error instanceof StepError)) throw error;
     stop(1, error.message);
   }
+  const gmt = await loadGmt();
+  const runDate = gmt.getToday();
+  // Every child's clock reads noon UTC on the run date: a library that reads the clock (Spacetime)
+  // then gives the same answers on every rerun that day. The instant is part of the cache key.
+  const now = `${runDate}T12:00:00Z`;
   const runs = Object.fromEntries(nodes.map((n) => [n, {}]));
   let fromCache = 0;
   let ran = 0;
@@ -132,6 +138,7 @@ async function main() {
             nodeVersion: info[node].version,
             tzdata: info[node].tzdata,
             zone,
+            now,
             command: casesHash,
             install: "probe",
             probe: harnessHash(id),
@@ -142,7 +149,7 @@ async function main() {
           else {
             const r = await onNode(node, "node", ["child.mjs", id], {
               cwd: HERE,
-              env: { TZ: zone },
+              env: { TZ: zone, PROBE_NOW: now },
             });
             let result;
             try {
@@ -176,9 +183,8 @@ async function main() {
     return { id, name: NAMES[id], version: r.version };
   });
   const experiments = summarise({ cases, libraries, runs, nodes, zones });
-  const gmt = await loadGmt();
   const record = {
-    runDate: gmt.getToday(),
+    runDate,
     answeredBy: cases.answeredBy,
     nodes: nodes.map((n) => ({ major: n, ...info[n] })),
     zones,

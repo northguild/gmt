@@ -335,14 +335,15 @@ test("the facts the years and day-off slides state hold through the same adapter
     );
   }));
 
-test("GMT refuses Chinese, and builds and reads the other calendars' fields", async (t) =>
+test("GMT builds and reads each calendar's fields, Chinese included", async (t) =>
   native(t, async () => {
     const { gmt } = await calendarAdapters();
-    assert.throws(
-      () => gmt.build("chinese", { year: 4721, month: 1, day: 1 }),
-      RangeError,
-    );
-    assert.throws(() => gmt.read("chinese", "2024-02-10"), RangeError);
+    // Temporal numbers Chinese years by the ISO year the year starts in: New Year 2024 fell on 2024-02-10.
+    const newYear = { year: 2024, month: 1, day: 1 };
+    assert.equal(gmt.build("chinese", newYear), "2024-02-10");
+    const read = gmt.read("chinese", "2024-02-10");
+    for (const [key, value] of Object.entries(newYear))
+      assert.equal(read[key], value, `chinese ${key}`);
     const cases = [
       ["persian", { year: 1403, month: 1, day: 1 }],
       ["japanese", { era: "reiwa", eraYear: 6, month: 3, day: 20 }],

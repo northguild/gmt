@@ -33,7 +33,7 @@
   "libraries": {
     "gmt": {
       "name": "GMT",
-      "version": "1.24.0",
+      "version": "1.25.0",
       "option": "convertDateToCalendar(date, id)",
       "calendars": {
         "persian": {

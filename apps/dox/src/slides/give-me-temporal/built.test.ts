@@ -89,8 +89,7 @@ describe("Deck 0 in the built site", () => {
       const { wrong, total } = totals.get(page.id)!;
       expect(figures[i]![0]).toContain(`data-wall-pane="${page.id}"`);
       // A word break opportunity adds no text; every other tag stands for a space.
-      const text = figures[i]![0]
-        .replace(/<wbr\b[^>]*>/g, "")
+      const text = figures[i]![0].replace(/<wbr\b[^>]*>/g, "")
         .replace(/<[^>]*>/g, " ")
         .replace(/\s+/g, " ");
       expect(text).toContain(page.name);

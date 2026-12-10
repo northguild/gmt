@@ -4,7 +4,8 @@
  * - the cases, built fresh: both Temporals give the answer for every case, and nothing was dropped;
  * - `summarise`: how wrong, everywhere, some-zones, unsupported and Node agreement are counted;
  * - a sample of adapters, run under the machine zone of this process;
- * - the cache key: it changes each time a dirty `packages/gmt` file is edited again.
+ * - the cache key: it changes each time a dirty `packages/gmt` file is edited again;
+ * - the pinned clock: a child reads `PROBE_NOW` as now, and dates it is given stay as given.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -169,4 +170,25 @@ test("fingerprint changes every time a dirty packages/gmt file is edited", () =>
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("pin-clock: now reads PROBE_NOW, a given date is untouched, and Date.prototype stays the real one", () => {
+  const script = `await import("./pin-clock.mjs");
+    class Sub extends Date { constructor() { super(); } } // date-ban: the test checks the pinned clock itself
+    console.log(JSON.stringify([new Date().toISOString(), Date.now(), new Date(0).toISOString(), new Date() instanceof Date, Object.getOwnPropertyNames(Date.prototype).includes("getHours"), new Sub().toISOString()])); // date-ban: the test checks the pinned clock itself
+`;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    cwd: import.meta.dirname,
+    env: { ...process.env, PROBE_NOW: "2026-12-10T12:00:00Z" },
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), [
+    "2026-12-10T12:00:00.000Z",
+    1_796_904_000_000, // 2026-12-10T12:00:00Z in milliseconds
+    "1970-01-01T00:00:00.000Z",
+    true,
+    true, // @date-fns/tz wraps the methods it finds here
+    "2026-12-10T12:00:00.000Z",
+  ]);
 });

@@ -1,8 +1,8 @@
 {
-  "runDate": "2026-12-09",
+  "runDate": "2026-12-10",
   "answeredBy": {
     "polyfill": "0.5.1",
-    "native": "v26.12.1",
+    "native": "v26.13.1",
     "tzdata": "2026e"
   },
   "nodes": [
@@ -38,7 +38,7 @@
     {
       "id": "gmt",
       "name": "GMT",
-      "version": "1.24.0"
+      "version": "1.25.0"
     },
     {
       "id": "moment",
@@ -338,8 +338,8 @@
         {
           "library": "spacetime",
           "total": 648,
-          "wrong": 423,
-          "wrongEverywhere": 423,
+          "wrong": 431,
+          "wrongEverywhere": 431,
           "wrongSomeZones": 0,
           "unsupported": 0,
           "example": {
@@ -349,9 +349,9 @@
             "zones": "every"
           },
           "nodeCounts": {
-            "22": 423,
-            "24": 423,
-            "26": 423
+            "22": 431,
+            "24": 431,
+            "26": 431
           },
           "nodesAgree": true
         },
@@ -734,5 +734,5 @@
     }
   ],
   "dropped": 0,
-  "seconds": 24.4
+  "seconds": 20.6
 }
