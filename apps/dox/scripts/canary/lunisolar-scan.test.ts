@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import {
   annotatedDate,
@@ -11,8 +12,20 @@ import {
   scanBody,
 } from "../../../../scripts/temporal-compat/scan-body.js";
 
-/** Node's own native `Temporal`, which the weekly scan reads in a browser. */
-const { Temporal } = globalThis as unknown as { Temporal: object };
+/**
+ * The engine the scan reads: Node's own native `Temporal` where the runtime has one (Node 26), and
+ * the polyfill standing in for an engine where it does not (Node 22 and 24), as the weekly scan
+ * reads whichever `Temporal` its browser page has. The scans below read only years on which every
+ * engine agrees: the host data behind the polyfill puts the Chinese New Year of 2027 and 2030 a day
+ * off, so a scan that reached them would test the host, not the scan.
+ */
+const Temporal: object =
+  (globalThis as { Temporal?: object }).Temporal ??
+  (
+    createRequire(
+      join(import.meta.dirname, "../../../../packages/gmt/package.json"),
+    )("temporal-polyfill/full/implementation") as { Temporal: object }
+  ).Temporal;
 /** What `lunisolarScan` returns, as these rows read it (the script is plain JS, so it types as `{}`). */
 interface Scan {
   rows: Record<string, Record<string, string[][]>>;
@@ -23,10 +36,10 @@ const scanOf = (options: object): Scan =>
   lunisolarScan(Temporal, options) as unknown as Scan;
 /**
  * The weekly native oracle's `chinese` and `dangi` scan: the part that runs in Chromium
- * (`lunisolarScan`, here on Node's own native Temporal) and the twin that replays its rows through
+ * (`lunisolarScan`, here on the engine above) and the twin that replays its rows through
  * GMT's public functions (`compareLunisolarScan`). Expected values are calendar facts: Chinese New
- * Year fell on 2024-02-10, 2025-01-29, 2026-02-17 and 2027-02-06; 2024 has twelve months and 2025
- * has thirteen (the leap month M06L).
+ * Year fell on 2020-01-25, 2021-02-12, 2022-02-01 and 2023-01-22, and on 2024-02-10, 2025-01-29,
+ * 2026-02-17 and 2027-02-06; 2020 and 2025 have thirteen months (the leap months M04L and M06L).
  */
 const REPO = join(import.meta.dirname, "../../../..");
 const window = (start: string, end: string, step = 1) => ({
@@ -39,7 +52,7 @@ const window = (start: string, end: string, step = 1) => ({
 describe("lunisolarScan", () => {
   const scan = scanOf({
     windows: [window("2024-02-09", "2024-02-11")],
-    newYears: [2024, 2024],
+    newYears: [2020, 2020],
   });
 
   it.each`
@@ -72,14 +85,14 @@ describe("lunisolarScan", () => {
   it("a New Year row holds the next three New Years, the one-month, one-year and 13-month additions, and the differences", () => {
     expect(scan.newYears.chinese).toEqual([
       [
-        "2024-02-10",
-        "2025-01-29",
-        "2026-02-17",
-        "2027-02-06",
-        "2024-03-10",
-        "2025-01-29",
-        "2025-02-28",
-        "P12M",
+        "2020-01-25",
+        "2021-02-12",
+        "2022-02-01",
+        "2023-01-22",
+        "2020-02-23",
+        "2021-02-12",
+        "2021-02-12",
+        "P13M",
         "P25M",
         "P37M",
         "P1Y",
