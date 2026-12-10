@@ -36,7 +36,7 @@ sources:
 metadata:
   type: composition
   library: "@northguild/gmt"
-  library_version: "1.24.0"
+  library_version: "1.25.0"
 ---
 
 # GMT Integration
