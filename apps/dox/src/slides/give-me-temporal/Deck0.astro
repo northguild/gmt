@@ -39,6 +39,7 @@ import BugFlow from "~/components/slides/BugFlow.astro";
 import Build from "~/components/slides/Build.astro";
 import Deck from "~/components/slides/Deck.astro";
 import CalendarExperiment from "./components/CalendarExperiment.astro";
+import { nextCalendars } from "./calendars";
 import ExperimentOpener from "./components/ExperimentOpener.astro";
 import ExperimentSlide from "./components/ExperimentSlide.astro";
 import CodeRun from "~/components/slides/CodeRun.astro";
@@ -338,6 +339,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <Notes>
       <p><strong>On screen:</strong> a fifth question, about calendars: every library builds a date from its calendar fields and reads the fields back, through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
       <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every Persian, Japanese and Indian date right. It refuses Chinese on purpose, because its polyfill reads Chinese dates from the machine and gets some wrong. The numbers are what we measured."</p>
+      <p><strong>Say:</strong> "{nextCalendars}"</p>
     </Notes>
   </CalendarExperiment>
 

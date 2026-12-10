@@ -7,6 +7,7 @@ import {
   assertCalendarRecord,
   calendarExperiment,
   calendarRecord,
+  nextCalendars,
   type CalendarRecord,
 } from "./calendars";
 
@@ -147,6 +148,13 @@ describe("experiment 5, calendars", () => {
     expect(view.footnote).toMatch(/^¹ GMT refuses Chinese/);
     expect(view.footnote).toContain(
       "(3 wrong above; fullcalendar/temporal-polyfill#128)",
+    );
+  });
+
+  it("ends the footnote with the calendars GMT adds next", () => {
+    expect(view.footnote.endsWith(nextCalendars)).toBe(true);
+    expect(nextCalendars).toBe(
+      "Coming to GMT: calendars Temporal does not cover, such as Julian, Vietnamese, Hindu, Tibetan, Mongolian, Burmese, Armenian, Baháʼí and Maya.",
     );
   });
 

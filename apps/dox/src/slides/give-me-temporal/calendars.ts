@@ -128,6 +128,26 @@ const sentence = (text: string): string =>
   text.replace(/^./, (c) => c.toUpperCase());
 const MARKS = ["¹", "²", "³", "⁴"] as const;
 
+/**
+ * The calendars GMT adds next, in story order (CORE-118 to CORE-125): Temporal has no id for any
+ * of them, so no library on the slide can be asked about them. A calendar leaves the list when it
+ * ships. The footnote and the speaker note both read this line.
+ */
+const NEXT_CALENDARS = [
+  "Julian",
+  "Vietnamese",
+  "Hindu",
+  "Tibetan",
+  "Mongolian",
+  "Burmese",
+  "Armenian",
+  "Baháʼí",
+  "Maya",
+] as const;
+
+/** The calendars GMT adds next, said to the audience. */
+export const nextCalendars = `Coming to GMT: calendars Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(NEXT_CALENDARS)}.`;
+
 /** The upstream filing that explains GMT's Chinese refusal: the polyfill reads Chinese dates from
  * the host's `Intl` on purpose (closed as intended), so they follow the machine, not the spec. */
 const CHINESE_FILING = "fullcalendar/temporal-polyfill#128";
@@ -259,6 +279,9 @@ export function calendarExperiment() {
     ],
     rows,
     example,
-    footnote: [...why].map(([line, mark]) => `${mark} ${line}`).join(" "),
+    footnote: [
+      ...[...why].map(([line, mark]) => `${mark} ${line}`),
+      nextCalendars,
+    ].join(" "),
   };
 }

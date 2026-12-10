@@ -31,7 +31,8 @@ The opening's questions and rows are `opening.json`; deck content never lives in
   (`buildCalendarDateFrom{Year,Era}` and the `parse*FromCalendarDate` readers). A calendar GMT
   refuses (Chinese) is "Not supported" with a footnote mark, and `gmtWhy()` gives the reason: the
   build fails if GMT is unsupported with no reason, or if the Chinese reason's filing or polyfill
-  count goes stale.
+  count goes stale. The footnote ends with `nextCalendars`, the calendars GMT adds next
+  (`NEXT_CALENDARS`, which Temporal has no id for); the speaker note reads the same line.
 - **`thanks`** shows four QR codes in a 2x2 grid: LinkedIn, NorthGuild, GitHub (the GitHub mark) and
   Portfolio (a cathedral line mark drawn by `qr.ts`).
 
