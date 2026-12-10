@@ -1,9 +1,9 @@
 {
   "command": "cd scripts/zone-matrix && fnm exec --using=26 -- node intl-date-calendars.mjs",
-  "node": "v26.13.1",
+  "node": "v26.12.1",
   "icu": "78.3",
   "reference": "native Temporal",
-  "sourceSha256": "e1bf7482df0b3a1c345d1322f7b4e3463e5830f17446b0e2f15875954c33ec9d",
+  "sourceSha256": "0280b21e510cc31a6f30383d98e86665fd13ed6e08e0e81f4f223962802040bf",
   "sweeps": {
     "persian": {
       "from": "1",
@@ -45,20 +45,20 @@
           "last": null
         },
         "japanese": {
-          "supported": false,
-          "reason": "no-fields",
-          "call": "convertDateToCalendar(date, \"japanese\")",
-          "asked": "japanese 2024-03-20",
-          "got": "2024-03-20[u-ca=japanese]",
-          "expected": "reiwa 6"
+          "supported": true,
+          "samples": 2192,
+          "differ": 0,
+          "throws": 0,
+          "first": null,
+          "last": null
         },
         "chinese": {
           "supported": false,
           "reason": "rejects",
           "call": "convertDateToCalendar(date, \"chinese\")",
-          "asked": "chinese 2024-01-01",
-          "got": "convertDateToCalendar returned \"\" for \"chinese\"",
-          "expected": "2024-02-10"
+          "asked": "chinese 2024-02-10",
+          "got": "buildCalendarDateFromYear returned \"\" for \"chinese\"",
+          "expected": "built 2024-02-10, read 2024-01-01"
         },
         "indian": {
           "supported": true,
@@ -79,33 +79,33 @@
           "supported": false,
           "reason": "no-option",
           "call": "moment(date)",
-          "asked": "persian 1403-01-01",
-          "got": "1403-01-01",
-          "expected": "2024-03-20"
+          "asked": "persian 2024-03-20",
+          "got": "built 1403-01-01, read 2024-03-20",
+          "expected": "built 2024-03-20, read 1403-01-01"
         },
         "japanese": {
           "supported": false,
           "reason": "no-option",
           "call": "moment(date)",
           "asked": "japanese 2024-03-20",
-          "got": "2024",
-          "expected": "reiwa 6"
+          "got": "built 0006-03-20, read 2024-03-20",
+          "expected": "built 2024-03-20, read reiwa 6-03-20"
         },
         "chinese": {
           "supported": false,
           "reason": "no-option",
           "call": "moment(date)",
-          "asked": "chinese 2024-01-01",
-          "got": "2024-01-01",
-          "expected": "2024-02-10"
+          "asked": "chinese 2024-02-10",
+          "got": "built 2024-01-01, read 2024-02-10",
+          "expected": "built 2024-02-10, read 2024-01-01"
         },
         "indian": {
           "supported": false,
           "reason": "no-option",
           "call": "moment(date)",
-          "asked": "indian 1946-01-01",
-          "got": "1946-01-01",
-          "expected": "2024-03-21"
+          "asked": "indian 2024-03-21",
+          "got": "built 1946-01-01, read 2024-03-21",
+          "expected": "built 2024-03-21, read 1946-01-01"
         }
       }
     },
@@ -118,33 +118,33 @@
           "supported": false,
           "reason": "gregorian",
           "call": "{ outputCalendar: \"persian\" }",
-          "asked": "persian 1403-01-01",
-          "got": "1403-01-01",
-          "expected": "2024-03-20"
+          "asked": "persian 2024-03-20",
+          "got": "built 1403-01-01, read 2024-03-20",
+          "expected": "built 2024-03-20, read 1403-01-01"
         },
         "japanese": {
           "supported": false,
           "reason": "gregorian",
           "call": "{ outputCalendar: \"japanese\" }",
           "asked": "japanese 2024-03-20",
-          "got": "2024",
-          "expected": "reiwa 6"
+          "got": "built 0006-03-20, read 2024-03-20",
+          "expected": "built 2024-03-20, read reiwa 6-03-20"
         },
         "chinese": {
           "supported": false,
           "reason": "gregorian",
           "call": "{ outputCalendar: \"chinese\" }",
-          "asked": "chinese 2024-01-01",
-          "got": "2024-01-01",
-          "expected": "2024-02-10"
+          "asked": "chinese 2024-02-10",
+          "got": "built 2024-01-01, read 2024-02-10",
+          "expected": "built 2024-02-10, read 2024-01-01"
         },
         "indian": {
           "supported": false,
           "reason": "gregorian",
           "call": "{ outputCalendar: \"indian\" }",
-          "asked": "indian 1946-01-01",
-          "got": "1946-01-01",
-          "expected": "2024-03-21"
+          "asked": "indian 2024-03-21",
+          "got": "built 1946-01-01, read 2024-03-21",
+          "expected": "built 2024-03-21, read 1946-01-01"
         }
       }
     },
@@ -157,33 +157,33 @@
           "supported": false,
           "reason": "no-option",
           "call": "dayjs(date)",
-          "asked": "persian 1403-01-01",
-          "got": "1403-01-01",
-          "expected": "2024-03-20"
+          "asked": "persian 2024-03-20",
+          "got": "built 1403-01-01, read 2024-03-20",
+          "expected": "built 2024-03-20, read 1403-01-01"
         },
         "japanese": {
           "supported": false,
           "reason": "no-option",
           "call": "dayjs(date)",
           "asked": "japanese 2024-03-20",
-          "got": "2024",
-          "expected": "reiwa 6"
+          "got": "built 1906-03-20, read 2024-03-20",
+          "expected": "built 2024-03-20, read reiwa 6-03-20"
         },
         "chinese": {
           "supported": false,
           "reason": "no-option",
           "call": "dayjs(date)",
-          "asked": "chinese 2024-01-01",
-          "got": "2024-01-01",
-          "expected": "2024-02-10"
+          "asked": "chinese 2024-02-10",
+          "got": "built 2024-01-01, read 2024-02-10",
+          "expected": "built 2024-02-10, read 2024-01-01"
         },
         "indian": {
           "supported": false,
           "reason": "no-option",
           "call": "dayjs(date)",
-          "asked": "indian 1946-01-01",
-          "got": "1946-01-01",
-          "expected": "2024-03-21"
+          "asked": "indian 2024-03-21",
+          "got": "built 1946-01-01, read 2024-03-21",
+          "expected": "built 2024-03-21, read 1946-01-01"
         }
       }
     },
@@ -196,33 +196,33 @@
           "supported": false,
           "reason": "no-option",
           "call": "parseISO(date)",
-          "asked": "persian 1403-01-01",
-          "got": "1403-01-01",
-          "expected": "2024-03-20"
+          "asked": "persian 2024-03-20",
+          "got": "built 1403-01-01, read 2024-03-20",
+          "expected": "built 2024-03-20, read 1403-01-01"
         },
         "japanese": {
           "supported": false,
           "reason": "no-option",
           "call": "parseISO(date)",
           "asked": "japanese 2024-03-20",
-          "got": "2024",
-          "expected": "reiwa 6"
+          "got": "built 0006-03-20, read 2024-03-20",
+          "expected": "built 2024-03-20, read reiwa 6-03-20"
         },
         "chinese": {
           "supported": false,
           "reason": "no-option",
           "call": "parseISO(date)",
-          "asked": "chinese 2024-01-01",
-          "got": "2024-01-01",
-          "expected": "2024-02-10"
+          "asked": "chinese 2024-02-10",
+          "got": "built 2024-01-01, read 2024-02-10",
+          "expected": "built 2024-02-10, read 2024-01-01"
         },
         "indian": {
           "supported": false,
           "reason": "no-option",
           "call": "parseISO(date)",
-          "asked": "indian 1946-01-01",
-          "got": "1946-01-01",
-          "expected": "2024-03-21"
+          "asked": "indian 2024-03-21",
+          "got": "built 1946-01-01, read 2024-03-21",
+          "expected": "built 2024-03-21, read 1946-01-01"
         }
       }
     },
@@ -235,33 +235,33 @@
           "supported": false,
           "reason": "no-option",
           "call": "spacetime(date)",
-          "asked": "persian 1403-01-01",
-          "got": "1403-01-01",
-          "expected": "2024-03-20"
+          "asked": "persian 2024-03-20",
+          "got": "built 1403-01-01, read 2024-03-20",
+          "expected": "built 2024-03-20, read 1403-01-01"
         },
         "japanese": {
           "supported": false,
           "reason": "no-option",
           "call": "spacetime(date)",
           "asked": "japanese 2024-03-20",
-          "got": "2024",
-          "expected": "reiwa 6"
+          "got": "built 0006-03-20, read 2024-03-20",
+          "expected": "built 2024-03-20, read reiwa 6-03-20"
         },
         "chinese": {
           "supported": false,
           "reason": "no-option",
           "call": "spacetime(date)",
-          "asked": "chinese 2024-01-01",
-          "got": "2024-01-01",
-          "expected": "2024-02-10"
+          "asked": "chinese 2024-02-10",
+          "got": "built 2024-01-01, read 2024-02-10",
+          "expected": "built 2024-02-10, read 2024-01-01"
         },
         "indian": {
           "supported": false,
           "reason": "no-option",
           "call": "spacetime(date)",
-          "asked": "indian 1946-01-01",
-          "got": "1946-01-01",
-          "expected": "2024-03-21"
+          "asked": "indian 2024-03-21",
+          "got": "built 1946-01-01, read 2024-03-21",
+          "expected": "built 2024-03-21, read 1946-01-01"
         }
       }
     },
@@ -276,39 +276,71 @@
           "differ": 78,
           "throws": 0,
           "first": {
-            "sample": "1503-01-01",
-            "gives": "2124-03-21",
-            "expected": "2124-03-20"
+            "sample": "2124-03-20",
+            "fields": "1503-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "2124-03-21",
+              "expected": "2124-03-20"
+            },
+            "read": {
+              "gives": "1502-12-30",
+              "expected": "1503-01-01"
+            }
           },
           "last": {
-            "sample": "2988-01-01",
-            "gives": "3609-03-21",
-            "expected": "3609-03-20"
+            "sample": "3609-03-20",
+            "fields": "2988-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "3609-03-21",
+              "expected": "3609-03-20"
+            },
+            "read": {
+              "gives": "2987-12-30",
+              "expected": "2988-01-01"
+            }
           }
         },
         "japanese": {
           "supported": true,
           "samples": 2192,
           "differ": 1827,
-          "throws": 0,
+          "throws": 1827,
           "first": {
             "sample": "1868-01-01",
-            "gives": "meiji 1",
-            "expected": "ce 1868"
+            "fields": "ce 1868-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "throws TypeError: Cannot read properties of undefined (reading '0')",
+              "expected": "1868-01-01"
+            },
+            "read": {
+              "gives": "meiji 1-09-08",
+              "expected": "ce 1868-01-01"
+            }
           },
           "last": {
             "sample": "1872-12-31",
-            "gives": "meiji 5",
-            "expected": "ce 1872"
+            "fields": "ce 1872-12-31",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "throws TypeError: Cannot read properties of undefined (reading '0')",
+              "expected": "1872-12-31"
+            },
+            "read": {
+              "gives": "meiji 5-12-31",
+              "expected": "ce 1872-12-31"
+            }
           }
         },
         "chinese": {
           "supported": false,
           "reason": "gregorian",
           "call": "createCalendar(\"chinese\")",
-          "asked": "chinese 2024-01-01",
-          "got": "2024-01-01",
-          "expected": "2024-02-10",
+          "asked": "chinese 2024-02-10",
+          "got": "built 2024-01-01, read 2024-02-10",
+          "expected": "built 2024-02-10, read 2024-01-01",
           "gotCalendar": "gregory"
         },
         "indian": {
@@ -348,14 +380,30 @@
           "differ": 3,
           "throws": 0,
           "first": {
-            "sample": "1954-01-01",
-            "gives": "1954-02-04",
-            "expected": "1954-02-03"
+            "sample": "1954-02-03",
+            "fields": "1954-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "1954-02-04",
+              "expected": "1954-02-03"
+            },
+            "read": {
+              "gives": "1953-12-30",
+              "expected": "1954-01-01"
+            }
           },
           "last": {
-            "sample": "2030-01-01",
-            "gives": "2030-02-02",
-            "expected": "2030-02-03"
+            "sample": "2030-02-03",
+            "fields": "2030-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "2030-02-02",
+              "expected": "2030-02-03"
+            },
+            "read": {
+              "gives": "2030-01-02",
+              "expected": "2030-01-01"
+            }
           }
         },
         "indian": {
@@ -388,13 +436,21 @@
           "throws": 0,
           "first": {
             "sample": "1868-01-01",
-            "gives": "japanese 1868",
-            "expected": "ce 1868"
+            "fields": "ce 1868-01-01",
+            "failed": ["read"],
+            "read": {
+              "gives": "japanese 1868-01-01",
+              "expected": "ce 1868-01-01"
+            }
           },
           "last": {
             "sample": "1872-12-31",
-            "gives": "meiji 5",
-            "expected": "ce 1872"
+            "fields": "ce 1872-12-31",
+            "failed": ["read"],
+            "read": {
+              "gives": "meiji 5-12-31",
+              "expected": "ce 1872-12-31"
+            }
           }
         },
         "chinese": {
@@ -403,14 +459,30 @@
           "differ": 201,
           "throws": 201,
           "first": {
-            "sample": "1900-01-01",
-            "gives": "throws TypeError: Cannot set properties of undefined (setting 'daysInMonth')",
-            "expected": "1900-01-31"
+            "sample": "1900-01-31",
+            "fields": "1900-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "throws TypeError: Cannot set properties of undefined (setting 'daysInMonth')",
+              "expected": "1900-01-31"
+            },
+            "read": {
+              "gives": "throws RangeError: Unexpected leap month suffix: Mo1",
+              "expected": "1900-01-01"
+            }
           },
           "last": {
-            "sample": "2100-01-01",
-            "gives": "throws TypeError: Cannot set properties of undefined (setting 'daysInMonth')",
-            "expected": "2100-02-09"
+            "sample": "2100-02-09",
+            "fields": "2100-01-01",
+            "failed": ["build", "read"],
+            "build": {
+              "gives": "throws TypeError: Cannot set properties of undefined (setting 'daysInMonth')",
+              "expected": "2100-02-09"
+            },
+            "read": {
+              "gives": "throws RangeError: Unexpected leap month suffix: Mo1",
+              "expected": "2100-01-01"
+            }
           }
         },
         "indian": {

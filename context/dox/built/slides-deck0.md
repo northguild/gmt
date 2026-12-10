@@ -18,14 +18,20 @@ The opening's questions and rows are `opening.json`; deck content never lives in
 - **`one-clock`** is "Every mark is one clock": each library's clock mark cropped from the wall
   captures, with its measured wrong count from the zone probe (Spacetime is left out).
 - **`experiment-calendars`** runs every zone-probe library, GMT included, through one calendar
-  runner against native Temporal. A library is "supported" for a calendar when a date built from
-  the calendar's fields reads back as them; formatting alone does not count. The verdict is the
+  runner against native Temporal. Every sample is an ISO date, and each library answers two ways
+  through its own public API: build a date from the reference fields (native Temporal's: era,
+  era year, month, day for Japanese, whose era changes inside its sweep; year, month, day for the
+  rest) and read the fields of the date. A library is "supported" for a calendar when both come
+  back as values; formatting alone does not count. A sample is wrong when either way differs or
+  throws. The verdict is the
   probe's measurement, `intl-date-calendars.json` (`calendars.ts` reads it), never typed. A cell
   says "✓ Pass" (green), "N wrong" (danger ink) or "Not supported"; each header carries its
   sweep size as a `DeckTable` `[label, note]` column. Libraries with no calendar share one row.
-  GMT's unsupported cells carry a footnote mark, and `gmtWhy()` gives the reason: the build fails
-  if GMT refuses a calendar with no reason, or if the Chinese reason's filing or polyfill count
-  goes stale.
+  GMT keeps its own row, measured like the others through its calendar field functions
+  (`buildCalendarDateFrom{Year,Era}` and the `parse*FromCalendarDate` readers). A calendar GMT
+  refuses (Chinese) is "Not supported" with a footnote mark, and `gmtWhy()` gives the reason: the
+  build fails if GMT is unsupported with no reason, or if the Chinese reason's filing or polyfill
+  count goes stale.
 - **`thanks`** shows four QR codes in a 2x2 grid: LinkedIn, NorthGuild, GitHub (the GitHub mark) and
   Portfolio (a cathedral line mark drawn by `qr.ts`).
 

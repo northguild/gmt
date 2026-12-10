@@ -12,24 +12,32 @@
  * reference is the host's `Temporal` (Node 26 and later). Names and versions are the zone probe's:
  * they are read from `probe/adapters/<id>.mjs`, so the two records cannot disagree.
  *
- * A library is **supported** for a calendar when a date built from the calendar's year, month and
- * day, and the calendar's fields read from a date, come back as values. Formatted text does not
- * count: it is the host's `Intl` speaking, and Temporal's calendars are fields. Four calendars,
- * each asked through the library's own calendar option (`option` in the record):
+ * Every calendar is asked the same two questions of every sample, through the library's own
+ * public API and its own calendar option (`option` in the record). A sample is an ISO date; the
+ * reference fields F of that date come from native Temporal. They are `{ era, eraYear, month, day }`
+ * for Japanese, the only one of the four calendars whose era changes inside its sweep, and
+ * `{ year, month, day }` for the others.
  *
- * - Persian: Nowruz (1 Farvardin) of years 1 to 3000, fields to ISO date.
- * - Japanese: every day from 1868-01-01 to 1873-12-31, ISO date to era and era year.
- * - Chinese: New Year (month 1, day 1) of years 1900 to 2100, fields to ISO date, the span of
- *   ICU4X's year tables, so tables are compared, not approximations.
- * - Indian: the first day of every month of saka years 1 to 2000, fields to ISO date.
+ * - **build**: the library builds a date from F, and its ISO date must equal the sample.
+ * - **read**: the library reads the sample in the calendar, and the keys of F must equal F.
  *
- * One canary per library and calendar comes first (fields unlike their ISO date), and its answer
- * decides the cell. `no-option`: the library has no calendar option, and the answer is the
- * Gregorian reading of the asked fields (the probe throws if it is not). `gregorian`: it has an
- * option and still answers Gregorian. `rejects`: it throws a `RangeError`, as Temporal does for an
- * unknown calendar. `no-fields`: its API takes or returns no calendar fields (GMT's strings are
- * ISO digits with a `[u-ca=]` annotation). Anything else runs the sweep, and a sample that throws
- * is a difference.
+ * A library is **supported** for a calendar when both come back as values. A sample is wrong when
+ * either direction differs or throws; the record says which. Formatted text does not count: it is
+ * the host's `Intl` speaking, and Temporal's calendars are fields. Four calendars, whose
+ * field-defined sweeps are turned into ISO dates by the reference:
+ *
+ * - Persian: Nowruz (1 Farvardin) of years 1 to 3000.
+ * - Japanese: every day from 1868-01-01 to 1873-12-31.
+ * - Chinese: New Year (month 1, day 1) of years 1900 to 2100, the span of ICU4X's year tables, so
+ *   tables are compared, not approximations.
+ * - Indian: the first day of every month of saka years 1 to 2000.
+ *
+ * One canary per calendar comes first (an ISO date whose fields are unlike it), both questions
+ * asked of it, and its answers decide the cell. `rejects`: both directions throw a `RangeError`,
+ * as Temporal does for an unknown calendar.
+ * `no-option`: the library has no calendar option, and both answers are the Gregorian reading (the
+ * probe throws if they are not). `gregorian`: it has an option and both answers are still the
+ * Gregorian reading. Anything else runs the sweep, and a sample that throws is a difference.
  *
  * The record holds the SHA-256 of this file, so the Dox tests fail once the probe changes and the
  * record does not.
@@ -63,13 +71,13 @@ export const SWEEPS = {
   indian: { from: "1", to: "2000", unit: "months" },
 };
 
-/** The fields each calendar's canary asks, unlike the ISO date they name. */
+/** The ISO date each calendar's canary asks: its fields are unlike the date's own digits. */
 const CANARIES = {
-  persian: { year: 1403, month: 1, day: 1 },
-  chinese: { year: 2024, month: 1, day: 1 },
-  indian: { year: 1946, month: 1, day: 1 },
+  persian: "2024-03-20",
+  japanese: "2024-03-20",
+  chinese: "2024-02-10",
+  indian: "2024-03-21",
 };
-const JAPANESE_CANARY = "2024-03-20";
 
 /** SHA-256 of this file, which the record keeps to show it was written by this probe. */
 export const sourceHash = () =>
@@ -77,25 +85,53 @@ export const sourceHash = () =>
     .update(readFileSync(fileURLToPath(import.meta.url)))
     .digest("hex");
 
-/** An adapter throws this when its API takes or returns no calendar fields; the message is what it gave. */
-export class NoFields extends Error {}
-
 const pad = (n) => String(n).padStart(2, "0");
-const fieldsText = ({ year, month, day }) =>
-  `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`;
 const errorText = (error) =>
   `throws ${error?.name ?? "Error"}: ${String(error?.message ?? error)}`;
-const eraText = ({ era, eraYear }) => `${era ?? ""} ${eraYear}`.trim();
 
-/** The ISO date of calendar fields, and the era of an ISO date, as a `Temporal` says them. */
-const referenceBuild = (Temporal, calendar, { year, month, day }) =>
-  Temporal.PlainDate.from({ calendar, year, month, day })
+/** The keys of F: Japanese's era changes inside its sweep, so it is the one asked in eras. */
+const keysOf = (calendar) =>
+  calendar === "japanese"
+    ? ["era", "eraYear", "month", "day"]
+    : ["year", "month", "day"];
+const pick = (calendar, from) =>
+  Object.fromEntries(keysOf(calendar).map((key) => [key, from[key]]));
+
+/** Fields as text: `1403-01-01`, or `reiwa 6-03-20` with an era. */
+const fieldsText = ({ era, eraYear, year, month, day }) =>
+  era === undefined
+    ? `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`
+    : `${era ? `${era} ` : ""}${eraYear}-${pad(month)}-${pad(day)}`;
+
+/** The Gregorian reading of fields: their year, month and day as an ISO date. */
+const gregorianBuild = ({ year, eraYear, month, day }) =>
+  fieldsText({ year: year ?? eraYear, month, day });
+
+/**
+ * Whether an answer is the Gregorian reading of the fields. A date parser reads a year below 100
+ * as a year of the 1900s or 2000s (an era year such as Reiwa 6), which is its own parsing and no
+ * calendar's, so for those only the month and day are compared.
+ */
+const isGregorianBuild = (fields, gives) => {
+  const reading = gregorianBuild(fields);
+  return (fields.year ?? fields.eraYear) < 100
+    ? gives.slice(4) === reading.slice(4)
+    : gives === reading;
+};
+
+/** The Gregorian reading of an ISO date: its own digits, in no era. */
+const gregorianRead = (calendar, iso) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return pick(calendar, { era: null, year, eraYear: year, month, day });
+};
+
+/** The ISO date of calendar fields, and the fields of an ISO date, as a `Temporal` says them. */
+const referenceBuild = (Temporal, calendar, fields) =>
+  Temporal.PlainDate.from({ calendar, ...fields })
     .withCalendar("iso8601")
     .toString();
-const referenceRead = (Temporal, calendar, date) => {
-  const read = Temporal.PlainDate.from(date).withCalendar(calendar);
-  return { era: read.era, eraYear: read.eraYear };
-};
+const referenceRead = (Temporal, calendar, iso) =>
+  pick(calendar, Temporal.PlainDate.from(iso).withCalendar(calendar));
 
 function* fieldSamples(calendar) {
   const [from, to] = [SWEEPS[calendar].from, SWEEPS[calendar].to].map(Number);
@@ -115,34 +151,48 @@ function* isoDays(Temporal, { from, to }) {
     yield day.toString();
 }
 
+/** Every sample of a sweep as an ISO date; the reference turns field-defined sweeps into dates. */
+function* isoSamples(Temporal, calendar) {
+  if (calendar === "japanese") yield* isoDays(Temporal, SWEEPS.japanese);
+  else
+    for (const fields of fieldSamples(calendar))
+      yield referenceBuild(Temporal, calendar, fields);
+}
+
 /**
- * What one calendar asks: a canary and the sweep. Each sample gives the library's answer and
- * Temporal's as text, and `gregorian` says whether an answer is the Gregorian reading of the
- * sample (the fields as an ISO date; for Japanese, an era year equal to the ISO year).
+ * Asks both questions of one ISO date. Each direction gives the library's answer as text (or what
+ * it threw), Temporal's, whether it is wrong, and the error when it threw.
  */
-function taskOf(adapter, Temporal, calendar) {
-  if (calendar === "japanese")
-    return {
-      canary: JAPANESE_CANARY,
-      samples: () => isoDays(Temporal, SWEEPS.japanese),
-      label: (iso) => iso,
-      gives: (iso) => eraText(adapter.read(calendar, iso)),
-      expected: (iso) => eraText(referenceRead(Temporal, calendar, iso)),
-      gregorian: (iso, text) =>
-        text.split(" ").at(-1) === String(Number(iso.slice(0, 4))),
-    };
+function ask(adapter, Temporal, calendar, iso) {
+  const fields = referenceRead(Temporal, calendar, iso);
+  const attempt = (fn) => {
+    try {
+      return { value: fn() };
+    } catch (error) {
+      return { error };
+    }
+  };
+  const direction = (result, show, expected) => {
+    const gives = result.error ? errorText(result.error) : show(result.value);
+    return { ...result, gives, expected, wrong: gives !== expected };
+  };
   return {
-    canary: CANARIES[calendar],
-    samples: () => fieldSamples(calendar),
-    label: fieldsText,
-    gives: (fields) => adapter.build(calendar, fields),
-    expected: (fields) => referenceBuild(Temporal, calendar, fields),
-    gregorian: (fields, text) => text === fieldsText(fields),
+    fields,
+    build: direction(
+      attempt(() => adapter.build(calendar, fields)),
+      String,
+      iso,
+    ),
+    read: direction(
+      attempt(() => pick(calendar, adapter.read(calendar, iso))),
+      fieldsText,
+      fieldsText(fields),
+    ),
   };
 }
 
-/** Counts a sweep: each sample's answer against Temporal's, a throw being a difference. */
-function sweep(task) {
+/** Counts a sweep: each sample's two answers against Temporal's, a throw being a difference. */
+function sweep(adapter, Temporal, calendar) {
   const cell = {
     supported: true,
     samples: 0,
@@ -151,19 +201,24 @@ function sweep(task) {
     first: null,
     last: null,
   };
-  for (const sample of task.samples()) {
+  for (const iso of isoSamples(Temporal, calendar)) {
     cell.samples++;
-    const expected = task.expected(sample);
-    let gives;
-    try {
-      gives = task.gives(sample);
-    } catch (error) {
-      cell.throws++;
-      gives = errorText(error);
-    }
-    if (gives === expected) continue;
+    const asked = ask(adapter, Temporal, calendar, iso);
+    const failed = ["build", "read"].filter((way) => asked[way].wrong);
+    if (failed.length === 0) continue;
     cell.differ++;
-    cell.last = { sample: task.label(sample), gives, expected };
+    if (failed.some((way) => asked[way].error)) cell.throws++;
+    cell.last = {
+      sample: iso,
+      fields: fieldsText(asked.fields),
+      failed,
+      ...Object.fromEntries(
+        failed.map((way) => [
+          way,
+          { gives: asked[way].gives, expected: asked[way].expected },
+        ]),
+      ),
+    };
     cell.first ??= cell.last;
   }
   return cell;
@@ -174,39 +229,46 @@ function sweep(task) {
  * Gregorian reading runs the sweep.
  */
 function probeCalendar(adapter, Temporal, calendar) {
-  const task = taskOf(adapter, Temporal, calendar);
-  const asked = `${calendar} ${task.label(task.canary)}`;
-  const expected = task.expected(task.canary);
+  const iso = CANARIES[calendar];
+  const asked = ask(adapter, Temporal, calendar, iso);
   const call = adapter.option
     ? adapter.option.replace("id", JSON.stringify(calendar))
     : adapter.plain;
+  const expected = `built ${asked.build.expected}, read ${asked.read.expected}`;
   const refuse = (reason, got, extra = {}) => ({
     supported: false,
     reason,
     call,
-    asked,
+    asked: `${calendar} ${iso}`,
     got,
     expected,
     ...extra,
   });
-  let got = null;
-  try {
-    got = task.gives(task.canary);
-  } catch (error) {
-    if (error instanceof NoFields) return refuse("no-fields", error.message);
-    if (error instanceof RangeError) return refuse("rejects", error.message);
-  }
-  const gregorian = got !== null && task.gregorian(task.canary, got);
+  const errors = [asked.build.error, asked.read.error];
+  if (errors.every((error) => error instanceof RangeError))
+    return refuse("rejects", errors[0].message);
+  const gregorian =
+    !asked.build.error &&
+    !asked.read.error &&
+    isGregorianBuild(asked.fields, asked.build.gives) &&
+    asked.read.gives === fieldsText(gregorianRead(calendar, iso));
   if (adapter.option === null) {
     if (!gregorian)
       throw new Error(
-        `a library with no calendar option answered ${got} for ${asked}, not its Gregorian reading`,
+        `a library with no calendar option answered built ${asked.build.gives}, read ${asked.read.gives} for ${calendar} ${iso}, not its Gregorian reading`,
       );
-    return refuse("no-option", got);
+    return refuse(
+      "no-option",
+      `built ${asked.build.gives}, read ${asked.read.gives}`,
+    );
   }
-  if (!gregorian) return sweep(task);
+  if (!gregorian) return sweep(adapter, Temporal, calendar);
   const gotCalendar = adapter.calendarName?.(calendar);
-  return refuse("gregorian", got, gotCalendar ? { gotCalendar } : {});
+  return refuse(
+    "gregorian",
+    `built ${asked.build.gives}, read ${asked.read.gives}`,
+    gotCalendar ? { gotCalendar } : {},
+  );
 }
 
 /**
@@ -214,10 +276,10 @@ function probeCalendar(adapter, Temporal, calendar) {
  *
  * @param adapter `option`: the calendar argument as written, `id` standing for the calendar, or
  *   `null`; `plain`: the plain-date call a library with no option answers with; `build(calendar,
- *   {year, month, day})` giving an ISO date; `read(calendar, isoDate)` giving `{ era, eraYear }`;
- *   and optionally `calendarName(calendar)`, the calendar the library says it answered with.
- *   `build` and `read` throw `NoFields` when the library has none, and `RangeError` for a calendar
- *   it rejects.
+ *   F)` giving an ISO date; `read(calendar, isoDate)` giving the calendar's fields (`era`,
+ *   `eraYear`, `year`, `month`, `day`, as many as it has); and optionally `calendarName(calendar)`,
+ *   the calendar the library says it answered with. `build` and `read` throw a `RangeError` for a
+ *   calendar the library rejects.
  * @param Temporal the reference
  */
 export const probeLibrary = (adapter, Temporal) =>
@@ -236,61 +298,77 @@ export function sweepRecord(Temporal) {
       calendar,
       {
         ...SWEEPS[calendar],
-        samples: count(
-          calendar === "japanese"
-            ? isoDays(Temporal, SWEEPS.japanese)
-            : fieldSamples(calendar),
-        ),
+        samples: count(isoSamples(Temporal, calendar)),
       },
     ]),
   );
 }
 
+/** The date's own year, month and day, which is all a library with no calendar fields has. */
+const gregorianFields = (iso) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return { era: null, year, eraYear: year, month, day };
+};
+
 /** A library with no calendar option: its plain-date call, which only reads the date's own digits. */
 const plainAdapter = (plain, plainDate) => ({
   option: null,
   plain,
-  build: (_calendar, fields) => plainDate(fieldsText(fields)),
-  read: (_calendar, iso) => ({
-    era: null,
-    eraYear: Number(plainDate(iso).slice(0, 4)),
-  }),
+  build: (_calendar, fields) => plainDate(gregorianBuild(fields)),
+  read: (_calendar, iso) => gregorianFields(plainDate(iso)),
 });
 
 /** A library that is the Temporal API itself. */
 const temporalAdapter = (Temporal) => ({
   option: "{ calendar: id }",
   build: (calendar, fields) => referenceBuild(Temporal, calendar, fields),
-  read: (calendar, iso) => referenceRead(Temporal, calendar, iso),
+  read: (calendar, iso) => Temporal.PlainDate.from(iso).withCalendar(calendar),
 });
 
 /**
- * GMT's strings are ISO digits with a `[u-ca=<id>]` annotation (RFC 9557) and never carry a
- * calendar year, month or era, so it builds a calendar date by calendar arithmetic from a known
- * date of the calendar (its own `addDate`), and reads no era.
+ * GMT's strings are ISO digits with a `[u-ca=<id>]` annotation (RFC 9557). It builds one from a
+ * calendar's year (or era and era year), month code and day, and reads those back, giving `""` for
+ * a calendar it refuses, which the probe asks as a `RangeError`. Every probe calendar has twelve
+ * months and no leap month, so month n is month code `Mnn`.
  */
 const gmtAdapter = (gmt) => {
-  const anchors = {
-    persian: { date: "2024-03-20", year: 1403 },
-    indian: { date: "2024-03-21", year: 1946 },
+  const refused = (fn, calendar) => {
+    throw new RangeError(`${fn} returned "" for ${JSON.stringify(calendar)}`);
   };
-  const strip = (text) => text.replace(/\[.*$/, "");
   return {
     option: "convertDateToCalendar(date, id)",
-    build(calendar, { year, month, day }) {
-      const anchor = anchors[calendar] ?? { date: "2024-03-20", year: 2024 };
-      const start = gmt.convertDateToCalendar(anchor.date, calendar);
-      if (start === "")
-        throw new RangeError(
-          `convertDateToCalendar returned "" for ${JSON.stringify(calendar)}`,
-        );
-      const months = (year - anchor.year) * 12 + (month - 1);
-      const moved = gmt.addDate(start, { months, days: day - 1 });
-      if (moved === "") throw new Error("addDate returned an empty string");
-      return strip(moved);
+    build: (calendar, { era, eraYear, year, month, day }) => {
+      const monthCode = `M${pad(month)}`;
+      const [fn, built] =
+        era === undefined
+          ? [
+              "buildCalendarDateFromYear",
+              gmt.buildCalendarDateFromYear(year, monthCode, day, calendar),
+            ]
+          : [
+              "buildCalendarDateFromEra",
+              gmt.buildCalendarDateFromEra(
+                era,
+                eraYear,
+                monthCode,
+                day,
+                calendar,
+              ),
+            ];
+      // The ISO digits before the annotation are the ISO date.
+      return built === "" ? refused(fn, calendar) : built.split("[")[0];
     },
     read: (calendar, iso) => {
-      throw new NoFields(gmt.convertDateToCalendar(iso, calendar));
+      const date = gmt.convertDateToCalendar(iso, calendar);
+      if (date === "") return refused("convertDateToCalendar", calendar);
+      const eraOf = gmt.parseEraFromCalendarDate(date);
+      return {
+        era: eraOf === "" ? null : eraOf,
+        eraYear: Number(gmt.parseEraYearFromCalendarDate(date)),
+        year: Number(gmt.parseYearFromCalendarDate(date)),
+        month: Number(gmt.parseMonthCodeFromCalendarDate(date).slice(1, 3)),
+        day: Number(gmt.parseDayFromCalendarDate(date)),
+      };
     },
   };
 };
@@ -329,15 +407,15 @@ export async function calendarAdapters() {
     // Docs: https://moment.github.io/luxon/#/calendars (`outputCalendar`).
     luxon: {
       option: "{ outputCalendar: id }",
-      build: (calendar, { year, month, day }) =>
+      build: (calendar, { year, eraYear, month, day }) =>
         DateTime.fromObject(
-          { year, month, day },
+          { year: year ?? eraYear, month, day },
           luxonOf(calendar),
         ).toISODate(),
-      read: (calendar, iso) => ({
-        era: null,
-        eraYear: DateTime.fromISO(iso, luxonOf(calendar)).year,
-      }),
+      read: (calendar, iso) => {
+        const { year, month, day } = DateTime.fromISO(iso, luxonOf(calendar));
+        return { era: null, year, eraYear: year, month, day };
+      },
     },
     // Docs: https://day.js.org/docs/en/parse/string (no calendar option).
     dayjs: plainAdapter("dayjs(date)", (date) =>
@@ -354,15 +432,24 @@ export async function calendarAdapters() {
     // Docs: https://react-spectrum.adobe.com/internationalized/date/Calendar.html (`createCalendar`).
     "internationalized-date": {
       option: "createCalendar(id)",
-      build: (calendar, { year, month, day }) =>
+      // Its Japanese dates take an era; the others a year.
+      build: (calendar, { era, eraYear, year, month, day }) =>
         intl
           .toCalendar(
-            new intl.CalendarDate(
-              intl.createCalendar(calendar),
-              year,
-              month,
-              day,
-            ),
+            era === undefined
+              ? new intl.CalendarDate(
+                  intl.createCalendar(calendar),
+                  year,
+                  month,
+                  day,
+                )
+              : new intl.CalendarDate(
+                  intl.createCalendar(calendar),
+                  era,
+                  eraYear,
+                  month,
+                  day,
+                ),
             new intl.GregorianCalendar(),
           )
           .toString(),
@@ -371,7 +458,13 @@ export async function calendarAdapters() {
           intl.parseDate(iso),
           intl.createCalendar(calendar),
         );
-        return { era: read.era, eraYear: read.year };
+        return {
+          era: read.era,
+          eraYear: read.year,
+          year: read.year,
+          month: read.month,
+          day: read.day,
+        };
       },
       calendarName: (calendar) => intl.createCalendar(calendar).identifier,
     },
@@ -414,7 +507,7 @@ async function main() {
   }
   const record = await recordCalendars();
   writeFileSync(RECORD_FILE, formatJson(record));
-  for (const [id, library] of Object.entries(record.libraries))
+  for (const library of Object.values(record.libraries))
     console.error(
       `${library.name.padEnd(24)} ${CALENDARS.map((c) => {
         const cell = library.calendars[c];

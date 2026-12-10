@@ -126,14 +126,25 @@ describe("experiment 5, calendars", () => {
     expect(row("js-temporal").cells[2]!.value).toBe("201 wrong");
   });
 
-  it("marks GMT's unsupported calendars and says why in the footnote", () => {
-    expect(row("gmt").cells[1]).toMatchObject({
-      value: "Not supported",
-      mark: "¹",
-    });
-    expect(row("gmt").cells[2]!.mark).toBe("²");
+  it("passes GMT on the calendars it supports and marks the one it refuses", () => {
+    expect(row("gmt").cells.map((c) => c.value)).toEqual([
+      "✓ Pass",
+      "✓ Pass",
+      "Not supported",
+      "✓ Pass",
+    ]);
+    expect(row("gmt").cells.map((c) => c.mark)).toEqual([
+      undefined,
+      undefined,
+      "¹",
+      undefined,
+    ]);
     expect(row("internationalized-date").cells[2]!.mark).toBeUndefined();
-    expect(view.footnote).toContain("¹ GMT keeps dates as ISO strings");
+  });
+
+  it("says why once per mark in the footnote", () => {
+    expect(view.footnote.match(/¹/g)).toHaveLength(1);
+    expect(view.footnote).toMatch(/^¹ GMT refuses Chinese/);
     expect(view.footnote).toContain(
       "(3 wrong above; fullcalendar/temporal-polyfill#128)",
     );
@@ -160,6 +171,7 @@ describe("experiment 5, calendars", () => {
 
   it("says how many libraries ran, against what and on which Node", () => {
     expect(view.fed).toContain(`${ids.length} libraries`);
+    expect(view.fed).toContain("built from its calendar fields and read back");
     expect(view.fed).toContain("native Temporal on Node 26.");
   });
 });

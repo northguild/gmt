@@ -2,9 +2,9 @@
  * Experiment 5, "Calendars", and the calendar facts of the `stand-ins` slide: this file is the one
  * reader of `intl-date-calendars.json`, which `scripts/zone-matrix/intl-date-calendars.mjs` writes
  * on Node 26 against native Temporal. Every library of the zone probe is in it, GMT included, each
- * asked through its own calendar option. A library is supported for a calendar when a date built
- * from the calendar's fields and the fields read from a date come back as values; formatted text
- * does not count. The verdict is the probe's, never typed here. `assertCalendarRecord` fails the
+ * asked through its own calendar option, on every sample, two ways: build a date from the
+ * calendar's fields, and read the fields of a date. A library is supported for a calendar when both
+ * come back as values; formatted text does not count. The verdict is the probe's, never typed here. `assertCalendarRecord` fails the
  * build when the record and the zone probe disagree.
  */
 import { filingKey, filings } from "~/data/upstream-filings";
@@ -14,10 +14,19 @@ import snapshot from "./intl-date-calendars.json";
 export const CALENDARS = ["persian", "japanese", "chinese", "indian"] as const;
 export type Calendar = (typeof CALENDARS)[number];
 
-interface Sample {
-  sample: string;
+/** What a library gave for one direction of a wrong sample, and what native Temporal gave. */
+interface Answer {
   gives: string;
   expected: string;
+}
+
+/** A wrong sample: its ISO date, the reference fields, and the answer of each direction that failed. */
+export interface Sample {
+  sample: string;
+  fields: string;
+  failed: ("build" | "read")[];
+  build?: Answer;
+  read?: Answer;
 }
 
 interface SupportedCell {
@@ -29,7 +38,7 @@ interface SupportedCell {
   last: Sample | null;
 }
 
-type Reason = "no-option" | "gregorian" | "rejects" | "no-fields";
+type Reason = "no-option" | "gregorian" | "rejects";
 
 interface UnsupportedCell {
   supported: false;
@@ -125,12 +134,11 @@ const CHINESE_FILING = "fullcalendar/temporal-polyfill#128";
 
 /**
  * Why GMT does not support a calendar, said to the audience; `calendarExperiment()` fails the build
- * when GMT refuses a calendar with no line here. The Chinese line quotes the polyfill row's own count.
+ * when GMT is unsupported for a calendar with no line here. The Chinese line quotes the polyfill
+ * row's own count.
  */
-function gmtWhy(calendar: Calendar): string {
-  if (calendar === "japanese")
-    return "GMT keeps dates as ISO strings and has no function that reads a Japanese era.";
-  if (calendar === "chinese") {
+function gmtWhy(calendar: Calendar, reason: Reason): string {
+  if (reason === "rejects" && calendar === "chinese") {
     const polyfill = calendarCells("temporal-polyfill").chinese;
     const filing = filings.find((f) => filingKey(f) === CHINESE_FILING);
     if (!filing) throw new Error(`calendars: no filing ${CHINESE_FILING}`);
@@ -140,7 +148,9 @@ function gmtWhy(calendar: Calendar): string {
       );
     return `GMT refuses Chinese: its polyfill reads Chinese dates from the machine, which can disagree with Temporal (${count(polyfill.differ)} wrong above; ${CHINESE_FILING}).`;
   }
-  throw new Error(`calendars: GMT refuses ${calendar} with no reason given`);
+  throw new Error(
+    `calendars: GMT is "${reason}" for ${calendar} with no reason given`,
+  );
 }
 
 /** One table cell, spanning `span` calendars: a pass, a count wrong, or not supported. */
@@ -155,7 +165,7 @@ interface CalendarViewCell {
 
 /**
  * The experiment, read from the record: the question, the fed line, the columns with each sweep's
- * size, a row per library with a supported calendar (in the zone probe's order) and one shared row
+ * size, a row per library with a supported calendar and one for GMT (in the zone probe's order), one shared row
  * for the libraries with none, the first wrong cell as the example (row, then column), and the
  * footnote saying why GMT does not support a calendar.
  */
@@ -164,9 +174,11 @@ export function calendarExperiment() {
   const ids = zoneProbe.libraries.map((l) => l.id);
   const any = (id: string) =>
     CALENDARS.some((c) => calendarCells(id)[c].supported);
-  const supporting = ids.filter(any);
-  const none = ids.filter((id) => !any(id));
-  const why: string[] = [];
+  // GMT keeps its own row whatever it supports: its footnotes say why a cell is empty.
+  const supporting = ids.filter((id) => id === "gmt" || any(id));
+  const none = ids.filter((id) => !supporting.includes(id));
+  /** GMT's footnotes in order: each line once, however many cells carry its mark. */
+  const why = new Map<string, string>();
   const rows = supporting.map((id) => ({
     id,
     name: libraries[id]!.name,
@@ -183,8 +195,9 @@ export function calendarExperiment() {
             };
       if (id !== "gmt")
         return { calendar, span: 1, verdict: "none", value: "Not supported" };
-      const mark = MARKS[why.length]!;
-      why.push(`${mark} ${gmtWhy(calendar)}`);
+      const line = gmtWhy(calendar, cell.reason);
+      if (!why.has(line)) why.set(line, MARKS[why.size]!);
+      const mark = why.get(line)!;
       return {
         calendar,
         span: 1,
@@ -217,11 +230,14 @@ export function calendarExperiment() {
     for (const calendar of CALENDARS) {
       const cell = calendarCells(id)[calendar];
       if (example || !cell.supported || !cell.first) continue;
+      // A date built from fields is named by its fields; one read is named by its ISO date.
+      const way = cell.first.build ?? cell.first.read;
+      if (!way) continue;
       example = {
-        input: `${sentence(calendar)} ${cell.first.sample}`,
+        input: `${sentence(calendar)} ${cell.first.build ? cell.first.fields : cell.first.sample}`,
         name: libraries[id]!.name,
-        answer: cell.first.gives,
-        expected: cell.first.expected,
+        answer: way.gives,
+        expected: way.expected,
       };
     }
   }
@@ -230,7 +246,7 @@ export function calendarExperiment() {
     title: "Calendars",
     question:
       "Does a date in another calendar match the Temporal specification?",
-    fed: `${ids.length} libraries, each through its own calendar option, against native Temporal on Node ${node.replace(/^v/, "")}.`,
+    fed: `${ids.length} libraries, each date built from its calendar fields and read back, both ways, against native Temporal on Node ${node.replace(/^v/, "")}.`,
     columns: [
       "Library",
       ...CALENDARS.map(
@@ -243,6 +259,6 @@ export function calendarExperiment() {
     ],
     rows,
     example,
-    footnote: why.join(" "),
+    footnote: [...why].map(([line, mark]) => `${mark} ${line}`).join(" "),
   };
 }

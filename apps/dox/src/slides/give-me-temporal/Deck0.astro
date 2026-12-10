@@ -336,8 +336,8 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <CalendarExperiment place="Europe/Helsinki" minutes={0.5} plainClock>
     <Notes>
-      <p><strong>On screen:</strong> a fifth question, about calendars: every library through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
-      <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT is not perfect either: it has no Japanese era reader, and it refuses Chinese, because its polyfill reads Chinese dates from the machine and gets some wrong. The numbers are what we measured."</p>
+      <p><strong>On screen:</strong> a fifth question, about calendars: every library builds a date from its calendar fields and reads the fields back, through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
+      <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every Persian, Japanese and Indian date right. It refuses Chinese on purpose, because its polyfill reads Chinese dates from the machine and gets some wrong. The numbers are what we measured."</p>
     </Notes>
   </CalendarExperiment>
 
@@ -363,7 +363,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <Notes>
       <p><strong>On screen:</strong> three libraries that fill in for Temporal until every browser and runtime has it.</p>
       <p><strong>Say:</strong> "@internationalized/date has its own classes, shaped like Temporal's. The other two are polyfills: they copy Temporal's own API."</p>
-      <p><strong>Say:</strong> "We measured @internationalized/date ourselves, on Node 26, against built-in Temporal. We checked Persian New Year over 3,000 years and every day of the Japanese calendar's first years. It also quietly swaps the Chinese calendar for the Gregorian one. The two polyfills were measured the same way. The run is saved in our repository, so anyone can check every number."</p>
+      <p><strong>Say:</strong> "We measured @internationalized/date ourselves, on Node 26, against built-in Temporal. We checked Persian New Year over 3,000 years and every day of the Japanese calendar's first years, building each date from its fields and reading the fields back. It also quietly swaps the Chinese calendar for the Gregorian one. The two polyfills were measured the same way. The run is saved in our repository, so anyone can check every number."</p>
       <p><strong>Say:</strong> "The two polyfill numbers are bugs we filed, counted from our Upstream page. All three pass the time zone tests. The calendar experiment before this slide is where all three break."</p>
       <p>You may say out loud that @internationalized/date reinvents the wheel. The slide does not use those words.</p>
     </Notes>

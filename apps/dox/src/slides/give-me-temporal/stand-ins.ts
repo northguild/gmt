@@ -117,11 +117,13 @@ function internationalized(): StandIn {
       "stand-ins: the probe finds no Persian fault; the slide's line is stale",
     );
   const era = (text: string) => text.split(" ")[0]!;
+  const read = japanese.supported ? japanese.first?.read : undefined;
   if (
     !japanese.supported ||
     !japanese.first ||
     !japanese.last ||
-    era(japanese.first.gives) === era(japanese.first.expected)
+    !read ||
+    era(read.gives) === era(read.expected)
   )
     throw new Error(
       "stand-ins: the probe finds no Japanese era fault; the slide's line is stale",
@@ -144,8 +146,8 @@ function internationalized(): StandIn {
       ],
       [
         { text: "Japanese: " },
-        { text: `${years} in ${sentence(era(first.gives))}`, wrong: true },
-        { text: `, where the standard says ${era(first.expected)}.` },
+        { text: `${years} in ${sentence(era(read.gives))}`, wrong: true },
+        { text: `, where the standard says ${era(read.expected)}.` },
       ],
       [
         { text: "Chinese: " },

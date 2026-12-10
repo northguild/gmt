@@ -165,9 +165,9 @@ work pool.
 `intl-date-calendars.mjs` runs on Node 26 and writes
 `apps/dox/src/slides/give-me-temporal/intl-date-calendars.json`: every library of the zone probe,
 GMT included, asked through its own calendar option for the Persian, Japanese, Chinese and Indian
-calendars, against native Temporal. A library supports a calendar when a date built from the
-calendar's fields and the fields read from a date come back as values; formatted text does not
-count. The adapters are the zone probe's (`probe/adapters/`), except that the polyfills are
+calendars, against native Temporal. Every sample is an ISO date, asked two ways: build a date from
+the calendar's fields, and read the fields of the date. A library supports a calendar when both
+come back as values; formatted text does not count. The adapters are the zone probe's (`probe/adapters/`), except that the polyfills are
 imported from their `implementation` entry points, so Node 26's native Temporal is never measured
 in their name.
 

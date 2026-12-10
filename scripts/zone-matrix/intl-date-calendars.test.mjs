@@ -11,7 +11,6 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   calendarAdapters,
-  NoFields,
   probeLibrary,
   RECORD_FILE,
   recordCalendars,
@@ -23,38 +22,49 @@ import { ADAPTERS } from "./probe/run.mjs";
 const pad = (n) => String(n).padStart(2, "0");
 const SAMPLES = { persian: 3000, japanese: 2192, chinese: 201, indian: 24000 };
 
-/** A reference whose calendars are all unlike the Gregorian reading: fields give `year + 1000`, day + 10. */
+/**
+ * A reference whose calendars are all unlike the Gregorian reading: a calendar year is the ISO year
+ * less 1000 (a Japanese era year, less 2018 and in Reiwa), month and day alike.
+ */
 const reference = {
   PlainDate: {
     from(arg) {
       if (typeof arg === "string") return fakeDay(arg);
-      const { year, month, day } = arg;
-      const iso = `${String(year + 1000).padStart(4, "0")}-${pad(month)}-${pad(day + 10)}`;
+      const { year, eraYear, month, day } = arg;
+      const iso = isoOf(
+        year === undefined ? eraYear + 2018 : year + 1000,
+        month,
+        day,
+      );
       return { withCalendar: () => ({ toString: () => iso }) };
     },
     compare: (a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0),
   },
 };
+const isoOf = (year, month, day) =>
+  `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`;
+const partsOf = (iso) => iso.split("-").map(Number);
+/** The fields the fake calendars give an ISO date. */
+const fieldsOf = (iso) => {
+  const [year, month, day] = partsOf(iso);
+  return { era: "reiwa", eraYear: year - 2018, year: year - 1000, month, day };
+};
 function fakeDay(iso) {
-  const [year] = iso.split("-").map(Number);
   return {
     iso,
     toString: () => iso,
     add: () =>
       fakeDay(Temporal.PlainDate.from(iso).add({ days: 1 }).toString()),
-    withCalendar: () => ({ era: "reiwa", eraYear: year - 2018 }),
+    withCalendar: () => fieldsOf(iso),
   };
 }
 
 /** A calendar API that agrees with `reference` everywhere, with a hook for each way to differ. */
 const agreeing = (changes = {}) => ({
   option: "{ calendar: id }",
-  build: (_calendar, { year, month, day }) =>
-    `${String(year + 1000).padStart(4, "0")}-${pad(month)}-${pad(day + 10)}`,
-  read: (_calendar, iso) => ({
-    era: "reiwa",
-    eraYear: Number(iso.slice(0, 4)) - 2018,
-  }),
+  build: (_calendar, { year, eraYear, month, day }) =>
+    isoOf(year === undefined ? eraYear + 2018 : year + 1000, month, day),
+  read: (_calendar, iso) => fieldsOf(iso),
   ...changes,
 });
 
@@ -62,9 +72,12 @@ const agreeing = (changes = {}) => ({
 const gregorianReading = (changes = {}) => ({
   option: null,
   plain: "plainDate(date)",
-  build: (_calendar, { year, month, day }) =>
-    `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`,
-  read: (_calendar, iso) => ({ era: null, eraYear: Number(iso.slice(0, 4)) }),
+  build: (_calendar, { year, eraYear, month, day }) =>
+    isoOf(year ?? eraYear, month, day),
+  read: (_calendar, iso) => {
+    const [year, month, day] = partsOf(iso);
+    return { era: null, year, eraYear: year, month, day };
+  },
   ...changes,
 });
 
@@ -85,60 +98,105 @@ test("a calendar API that agrees records no difference, over every sample of eac
     );
 });
 
-test("counts the years Nowruz is a day late, and names the first and the last", () => {
+test("counts the years Nowruz is a day late when built, and names the first and the last", () => {
   const adapter = agreeing({
     build: (calendar, fields) => {
       const text = agreeing().build(calendar, fields);
       return calendar === "persian" && [5, 9].includes(fields.year)
-        ? text.replace("-11", "-12")
+        ? text.replace("-01-01", "-01-02")
         : text;
     },
   });
   const { persian } = probeLibrary(adapter, reference);
   assert.equal(persian.differ, 2);
   assert.deepEqual(persian.first, {
-    sample: "0005-01-01",
-    gives: "1005-01-12",
-    expected: "1005-01-11",
+    sample: "1005-01-01",
+    fields: "0005-01-01",
+    failed: ["build"],
+    build: { gives: "1005-01-02", expected: "1005-01-01" },
   });
-  assert.equal(persian.last.sample, "0009-01-01");
+  assert.equal(persian.last.sample, "1009-01-01");
 });
 
-test("counts every day whose era or era year differs, early Meiji", () => {
+test("counts a sample once when only the read is wrong, and names the direction", () => {
+  const adapter = agreeing({
+    read: (calendar, iso) => {
+      const fields = agreeing().read(calendar, iso);
+      return calendar === "indian" && iso.startsWith("1003-02")
+        ? { ...fields, day: fields.day + 1 }
+        : fields;
+    },
+  });
+  const { indian } = probeLibrary(adapter, reference);
+  assert.equal(indian.differ, 1);
+  assert.deepEqual(indian.first, {
+    sample: "1003-02-01",
+    fields: "0003-02-01",
+    failed: ["read"],
+    read: { gives: "0003-02-02", expected: "0003-02-01" },
+  });
+});
+
+test("a sample wrong both ways records both answers", () => {
+  const adapter = agreeing({
+    build: () => "1999-09-09",
+    read: () => ({ year: 1, month: 1, day: 1 }),
+  });
+  const { chinese } = probeLibrary(adapter, reference);
+  assert.equal(chinese.differ, SAMPLES.chinese);
+  assert.deepEqual(chinese.first.failed, ["build", "read"]);
+  assert.equal(chinese.first.build.gives, "1999-09-09");
+  assert.equal(chinese.first.read.gives, "0001-01-01");
+});
+
+test("counts every day whose era or era year differs when read, early Meiji", () => {
   const adapter = agreeing({
     read: (_calendar, iso) =>
       iso >= "1870"
-        ? { era: "meiji", eraYear: Number(iso.slice(0, 4)) - 1867 }
-        : agreeing().read(_calendar, iso),
+        ? {
+            ...fieldsOf(iso),
+            era: "meiji",
+            eraYear: Number(iso.slice(0, 4)) - 1867,
+          }
+        : fieldsOf(iso),
   });
   const { japanese } = probeLibrary(adapter, reference);
   assert.equal(japanese.differ, 1461);
   assert.deepEqual(japanese.first, {
     sample: "1870-01-01",
-    gives: "meiji 3",
-    expected: "reiwa -148",
+    fields: "reiwa -148-01-01",
+    failed: ["read"],
+    read: { gives: "meiji 3-01-01", expected: "reiwa -148-01-01" },
   });
   assert.equal(japanese.last.sample, "1873-12-31");
 });
 
-test("no option: the Gregorian reading of the asked fields is the answer, kept", () => {
+test("no option: the Gregorian reading of both answers is kept", () => {
   const { persian, japanese } = probeLibrary(gregorianReading(), reference);
   assert.deepEqual(persian, {
     supported: false,
     reason: "no-option",
     call: "plainDate(date)",
-    asked: "persian 1403-01-01",
-    got: "1403-01-01",
-    expected: "2403-01-11",
+    asked: "persian 2024-03-20",
+    got: "built 1024-03-20, read 2024-03-20",
+    expected: "built 2024-03-20, read 1024-03-20",
   });
   assert.equal(japanese.reason, "no-option");
-  assert.equal(japanese.got, "2024");
+  assert.equal(japanese.got, "built 0006-03-20, read 2024-03-20");
 });
 
 test("no option and an answer that is not the Gregorian reading throws", () => {
   assert.throws(
     () =>
       probeLibrary(gregorianReading({ build: () => "1999-09-09" }), reference),
+    /no calendar option/,
+  );
+  assert.throws(
+    () =>
+      probeLibrary(
+        gregorianReading({ read: () => ({ year: 1, month: 1, day: 1 }) }),
+        reference,
+      ),
     /no calendar option/,
   );
 });
@@ -156,12 +214,15 @@ test("an option that answers Gregorian is `gregorian`, with the calendar it name
   assert.equal(named.persian.gotCalendar, "gregory");
 });
 
-test("a RangeError on the canary is `rejects`, and the message is kept", () => {
+test("a RangeError in both directions on the canary is `rejects`, and the message is kept", () => {
+  const refuse = () => {
+    throw new RangeError("unknown calendar");
+  };
   const adapter = agreeing({
-    build: (calendar, fields) => {
-      if (calendar === "chinese") throw new RangeError("unknown calendar");
-      return agreeing().build(calendar, fields);
-    },
+    build: (calendar, fields) =>
+      calendar === "chinese" ? refuse() : agreeing().build(calendar, fields),
+    read: (calendar, iso) =>
+      calendar === "chinese" ? refuse() : agreeing().read(calendar, iso),
   });
   const { chinese, persian } = probeLibrary(adapter, reference);
   assert.equal(chinese.reason, "rejects");
@@ -170,15 +231,17 @@ test("a RangeError on the canary is `rejects`, and the message is kept", () => {
   assert.equal(persian.supported, true);
 });
 
-test("an API with no calendar fields is `no-fields`, and says what it gave", () => {
+test("a RangeError in one direction only is a sweep, every sample a throw", () => {
   const adapter = agreeing({
     read: (calendar, iso) => {
-      throw new NoFields(`${iso}[u-ca=${calendar}]`);
+      if (calendar === "chinese") throw new RangeError("leap month");
+      return agreeing().read(calendar, iso);
     },
   });
-  const { japanese } = probeLibrary(adapter, reference);
-  assert.equal(japanese.reason, "no-fields");
-  assert.equal(japanese.got, "2024-03-20[u-ca=japanese]");
+  const { chinese } = probeLibrary(adapter, reference);
+  assert.equal(chinese.supported, true);
+  assert.equal(chinese.throws, SAMPLES.chinese);
+  assert.deepEqual(chinese.first.failed, ["read"]);
 });
 
 test("samples that throw are differences, and are counted as throws", () => {
@@ -192,7 +255,7 @@ test("samples that throw are differences, and are counted as throws", () => {
   assert.equal(chinese.supported, true);
   assert.equal(chinese.differ, SAMPLES.chinese);
   assert.equal(chinese.throws, SAMPLES.chinese);
-  assert.equal(chinese.first.gives, "throws TypeError: no table");
+  assert.equal(chinese.first.build.gives, "throws TypeError: no table");
 });
 
 test("the sweeps are the ones the record states", () => {
@@ -256,10 +319,8 @@ test("the facts the years and day-off slides state hold through the same adapter
       adapters["js-temporal"].build("persian", nowruz),
     );
     // js-temporal/temporal-polyfill#368: 1870-03-01 as Meiji 3, where native Temporal says CE.
-    assert.deepEqual(adapters["js-temporal"].read("japanese", "1870-03-01"), {
-      era: "meiji",
-      eraYear: 3,
-    });
+    const meiji = adapters["js-temporal"].read("japanese", "1870-03-01");
+    assert.deepEqual([meiji.era, meiji.eraYear], ["meiji", 3]);
     // fullcalendar/temporal-polyfill#128: Chinese New Year 2027, native Temporal 2027-02-06.
     const year2027 = { year: 2027, month: 1, day: 1 };
     assert.equal(
@@ -272,6 +333,27 @@ test("the facts the years and day-off slides state hold through the same adapter
         .toString(),
       "2027-02-06",
     );
+  }));
+
+test("GMT refuses Chinese, and builds and reads the other calendars' fields", async (t) =>
+  native(t, async () => {
+    const { gmt } = await calendarAdapters();
+    assert.throws(
+      () => gmt.build("chinese", { year: 4721, month: 1, day: 1 }),
+      RangeError,
+    );
+    assert.throws(() => gmt.read("chinese", "2024-02-10"), RangeError);
+    const cases = [
+      ["persian", { year: 1403, month: 1, day: 1 }],
+      ["japanese", { era: "reiwa", eraYear: 6, month: 3, day: 20 }],
+      ["indian", { year: 1945, month: 12, day: 30 }],
+    ];
+    for (const [calendar, fields] of cases) {
+      assert.equal(gmt.build(calendar, fields), "2024-03-20", calendar);
+      const read = gmt.read(calendar, "2024-03-20");
+      for (const [key, value] of Object.entries(fields))
+        assert.equal(read[key], value, `${calendar} ${key}`);
+    }
   }));
 
 test("the committed record is this probe's output, on the installed libraries", async (t) =>
