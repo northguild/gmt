@@ -34,6 +34,8 @@ interface StageWallDeps {
   context(): PlaceContext;
   /** The viewer's zone, whose clock pin every planet view carries; `null` when there is none. */
   viewerZone(): string | null;
+  /** Whether the opening clock stands in the Earth's place, or is breaking away. */
+  clockUp(): boolean;
   draw(): void;
 }
 
@@ -155,6 +157,7 @@ export function createStageWall(d: StageWallDeps): StageWall {
         const at = globe.project(lngLat(place));
         return [at.x, at.y];
       },
+      sink: () => (d.clockUp() ? globe.getCentre() : null),
       onPin: clocks.light,
       onState: (state) => {
         wallState = state;

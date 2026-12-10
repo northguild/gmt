@@ -21,7 +21,9 @@ The opening's questions and rows are `opening.json`; deck content never lives in
   the zone probe and the calendar record. On the stage the caption sits under its pane, never over
   it, and the address and date are for screen readers only. Each capture is a 16:10 `clip` of the
   page in `wall-pages.json`, around the site's mark, so the mark fills the pane. The wall watches
-  each card and its parent, so a pane follows a card that only moves when a caption grows.
+  each card and its parent, so a pane follows a card that only moves when a caption grows. Stepping
+  on breaks the wall in front of the clock: no shard fades, every one is pulled into the clock on a
+  clockwise spiral (`sinkPose` in `shards.ts`), and the clock cracks as they land (`SINK_MS`).
 - **`experiment-calendars`** runs every zone-probe library, GMT included, through one calendar
   runner against native Temporal. Every sample is an ISO date, and each library answers two ways
   through its own public API: build a date from the reference fields (native Temporal's: era,

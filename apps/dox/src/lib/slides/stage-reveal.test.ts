@@ -24,7 +24,7 @@ import {
 import { FIXTURE_STAGE as STAGE } from "~/test/deck-stage-fixture";
 import { pointFor, resolvePlace, rotationFor, zonePoint } from "./places";
 import { mountSpaceStage } from "./stage";
-import { CLEAR_MS } from "./ice-wall/wall-run";
+import { SINK_MS } from "./ice-wall/wall-run";
 import { SWEEP_MS } from "./hand-sweep";
 import { REVEAL_MS } from "./stage-reveal";
 
@@ -388,7 +388,7 @@ describe("the clock that becomes the Earth", () => {
     expect(space()).toHaveAttribute("data-earth-clock", "shatter");
   });
 
-  it("breaks the wall first on the step past it, then shatters the clock once the wall's shards have faded", async () => {
+  it("breaks the wall first on the step past it, its shards falling into the clock, which shatters as they land", async () => {
     const { wall } = await setUp();
     toWall();
     holdTimeouts();
@@ -399,13 +399,17 @@ describe("the clock that becomes the Earth", () => {
     expect(wall.flyThrough).toHaveBeenCalledTimes(1);
     // The clock stands whole while the wall in front of it breaks.
     expect(space()).toHaveAttribute("data-earth-clock", "on");
-    const waiting = timeouts.find(([, ms]) => ms === CLEAR_MS);
+    // The shards fall into the clock, which stands over the Earth's disc.
+    expect(wall.options["sink"]!()).toEqual({ x: 500, y: 300, radius: 160 });
+    const waiting = timeouts.find(([, ms]) => ms === SINK_MS);
     expect(waiting).toBeDefined();
     expect(timeouts.some(([, ms]) => ms === REVEAL_MS)).toBe(false);
     waiting![0]();
     expect(space()).toHaveAttribute("data-earth-clock", "shatter");
     runReveal();
     expect(space()).not.toHaveAttribute("data-earth-clock");
+    // With the clock gone, a later break pins its shards to their zones.
+    expect(wall.options["sink"]!()).toBeNull();
   });
 
   it("brings the clock back when the talk steps back before the reveal", async () => {

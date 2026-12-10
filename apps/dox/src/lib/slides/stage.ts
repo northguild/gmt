@@ -162,6 +162,8 @@ export function mountSpaceStage(
     lapsePlaying: () => sun.active() !== null,
     draw,
   });
+  /** The opening clock stands in the Earth's place, or is breaking away. */
+  const clockUp = (): boolean => reveal.shown() || reveal.running();
   const wall = createStageWall({
     state: s,
     root,
@@ -172,6 +174,7 @@ export function mountSpaceStage(
     clocks,
     context,
     viewerZone,
+    clockUp,
     draw,
   });
   const spin = createSpin({
@@ -179,7 +182,7 @@ export function mountSpaceStage(
     host,
     slideEls,
     reduced,
-    clockUp: () => reveal.shown() || reveal.running(),
+    clockUp,
     wallKind: wall.kind,
     wallState: wall.state,
   });

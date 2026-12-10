@@ -4,7 +4,8 @@
  * Pure. `buildFrame` takes the lens (`GlobeEngine.getView`), the wall's depth, each pane's time
  * since its impact and the cells, and returns what both renderers draw (`draw-canvas2d.ts`,
  * `draw-webgpu.ts`), so the two look the same. A pane with no impact is one quad; a broken pane is
- * its shards, in flight or pinned to a zone.
+ * its shards, in flight, pinned to a zone or, while the clock stands in the Earth's place, every one
+ * falling into the clock.
  *
  * Coordinates. The wall hangs in camera space, a grid of 16:10 panes perpendicular to the view
  * axis. A point on a pane is `(X, Y)` pixels from the wall's centre, as it would measure at depth
@@ -19,6 +20,8 @@ import {
   crackPose,
   pinnedPose,
   shardPose,
+  sinkLanding,
+  sinkPose,
   type ShardPose,
 } from "./shards";
 import type { Cell, Point } from "./voronoi";
@@ -115,6 +118,15 @@ interface FrameInput {
   reduced: boolean;
   /** Where a zone's point is on screen now, or `null` when the globe cannot say. */
   target(zone: string): Point | null;
+  /** The clock the shards fall into, on screen now, or `null`: the shards fly and pin instead. */
+  sink?: Sink | null;
+}
+
+/** A clock on screen: its centre and radius, CSS pixels. */
+export interface Sink {
+  x: number;
+  y: number;
+  radius: number;
 }
 
 export interface FrameOutput {
@@ -183,6 +195,25 @@ function shardPoints(
 
 const flat = (poly: readonly Point[]): number[] =>
   poly.flatMap((p) => [p[0], p[1]]);
+
+/** `pts` turned by `angle` and scaled by `scale` about `from`, then moved to `to`. */
+function carry(
+  pts: readonly number[],
+  from: Point,
+  to: Point,
+  angle: number,
+  scale: number,
+): number[] {
+  const c = Math.cos(angle) * scale;
+  const s = Math.sin(angle) * scale;
+  const out: number[] = [];
+  for (let i = 0; i < pts.length; i += 2) {
+    const x = pts[i]! - from[0];
+    const y = pts[i + 1]! - from[1];
+    out.push(to[0] + x * c - y * s, to[1] + x * s + y * c);
+  }
+  return out;
+}
 
 const centroidOf = (pts: readonly number[]): Point => {
   let x = 0;
@@ -259,6 +290,31 @@ export function buildFrame(input: FrameInput): FrameOutput {
       return;
     }
     const impact = impacts[index] ?? [0.5, 0.5];
+    const { sink } = input;
+    if (sink) {
+      pane.cells.forEach((cell, c) => {
+        const landing = sinkLanding(cell, pane.seed);
+        if (t >= landing.arriveMs) return;
+        moving = true;
+        const pose = shardPose(cell, pane.seed, t, impact);
+        const base = shardPoints(cell, rect, pose, lens, z);
+        if (!base) return;
+        const from = centroidOf(base);
+        const spot: Point = [
+          sink.x + landing.spot[0] * sink.radius,
+          sink.y + landing.spot[1] * sink.radius,
+        ];
+        const at = sinkPose(from, spot, t, landing.arriveMs, landing.swirl);
+        drawables.push({
+          pane: index,
+          cell: c,
+          pts: carry(base, from, [at.x, at.y], at.angle, at.scale),
+          uvs: flat(cell.poly),
+          alpha: 1,
+        });
+      });
+      return;
+    }
     const pinOf = new Map(pane.pins.map((p) => [p.cell, p]));
     pane.cells.forEach((cell, c) => {
       const pin = pinOf.get(c);
@@ -303,15 +359,10 @@ export function buildFrame(input: FrameInput): FrameOutput {
         return;
       }
       moving = true;
-      const pts = base.map((value, i) =>
-        i % 2 === 0
-          ? at.x + (value - from[0]) * at.scale
-          : at.y + (value - from[1]) * at.scale,
-      );
       drawables.push({
         pane: index,
         cell: c,
-        pts,
+        pts: carry(base, from, [at.x, at.y], 0, at.scale),
         uvs: flat(cell.poly),
         alpha: at.opacity,
       });

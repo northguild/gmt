@@ -8,8 +8,8 @@
  * slide's own zoom so the clock takes the Earth's size. Stepping onto the reveal breaks the clock
  * away over `REVEAL_MS` (`clock-shatter.ts`): behind it the camera has already turned to the
  * slide's place, and the Earth comes up there from behind the shards, at the clock's centre and
- * size. Leaving the wall onto the reveal breaks the wall in front of it first, and the clock
- * shatters once the wall's shards have cleared (`afterMs`).
+ * size. Leaving the wall onto the reveal breaks the wall in front of it first: every shard falls
+ * into the clock, and the clock shatters as they land (`afterMs`).
  * Under reduced motion, on a deep link past it, or with no globe, the clock is simply gone.
  * The overview always shows the Earth.
  *

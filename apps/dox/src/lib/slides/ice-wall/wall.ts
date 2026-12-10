@@ -13,7 +13,7 @@
  * at rest, whole or gone, asks for no frames.
  */
 import type { GlobeEngine, Rgba } from "~/lib/globe/types";
-import { buildFrame, type FrameOutput, type Lens } from "./frame";
+import { buildFrame, type FrameOutput, type Lens, type Sink } from "./frame";
 import { createWallRun } from "./wall-run";
 import { createWallPanes, type WallSource } from "./wall-panes";
 import { createWallSurface } from "./wall-surface";
@@ -33,6 +33,11 @@ interface WallOptions {
   reduced: () => boolean;
   /** Where a zone's point is on screen now, or `null` when the globe cannot say. */
   target: (zone: string) => Point | null;
+  /**
+   * The clock standing in the Earth's place, on screen now, or `null` when none stands. A break
+   * that starts while it stands sends every shard into it, and pins no zone until the last lands.
+   */
+  sink?: () => Sink | null;
   /** A shard has become a pin. */
   onPin?: (zone: string) => void;
   /** The panes broke. */
@@ -75,6 +80,8 @@ export function mountIceWall(o: WallOptions): IceWall {
   const { models } = geometry;
 
   let state: WallState = "hidden";
+  /** The clock this break falls into, as last seen; `null` when the shards pin to zones. */
+  let sink: Sink | null = null;
 
   const setState = (next: WallState): void => {
     state = next;
@@ -133,6 +140,7 @@ export function mountIceWall(o: WallOptions): IceWall {
       impacts: geometry.impacts,
       reduced: run.reducedBreak,
       target: o.target,
+      sink: sink && state === "breaking" ? (sink = o.sink?.() ?? sink) : null,
     });
     surface.draw(out.drawables);
     if (state === "whole") o.onDrawn?.();
@@ -148,7 +156,8 @@ export function mountIceWall(o: WallOptions): IceWall {
     clear: () => surface.draw([]),
     prepareBreak: (zones) => {
       geometry.computeImpacts();
-      geometry.assignPins(zones);
+      sink = o.reduced() ? null : (o.sink?.() ?? null);
+      geometry.assignPins(sink ? [] : zones);
     },
     onPin: o.onPin,
     onBreak: o.onBreak,

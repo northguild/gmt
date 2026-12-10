@@ -9,6 +9,11 @@
  * with the velocity decaying as `e^(-t / 600)`, so the position is `v * 600 * (1 - e^(-t / 600))`.
  * It fades out by `FADE_END_MS`. A pinned shard flies the same way until `PIN_START_MS`, then
  * takes a curve to its zone's point, shrinks into a dot and ends there (`pinnedPose`).
+ *
+ * When the wall breaks in front of the clock, no shard fades: every one falls into the clock
+ * (`sinkPose`). It still bursts out on its flight, while the clock's pull draws it in, slowly at
+ * first and faster as it nears, round a clockwise spiral, shrinking as it falls. The shards land
+ * between `SINK_FIRST_MS` and `SINK_LAST_MS`, which is when the clock cracks.
  */
 import { mulberry32, type Cell, type Point } from "./voronoi";
 
@@ -23,6 +28,13 @@ export const PIN_FIRST_MS = 900;
 /** The reduced-motion break: cracks over the whole pane, then the pane fades. */
 export const CRACK_MS = 150;
 export const CRACK_FADE_MS = 200;
+/** When the wall breaks in front of the clock, the first shard lands on it at this moment. */
+export const SINK_FIRST_MS = 950;
+/** How long the shards take to land, the first to the last: the clock's cracks grow meanwhile. */
+export const SINK_SPREAD_MS = 140;
+export const SINK_LAST_MS = SINK_FIRST_MS + SINK_SPREAD_MS;
+/** The share of the clock's radius the shards land within, round its centre. */
+const SINK_REACH = 0.35;
 
 export interface ShardPose {
   /** Displacement of the cell's centre, in pane widths: right, down, towards the camera. */
@@ -143,6 +155,68 @@ export function pinnedPose(
     y: a * from[1] + b * cy + c * to[1],
     scale: 1 + (DOT_SCALE - 1) * e,
     opacity: u >= 1 ? 0 : 1,
+    arrived: u >= 1,
+  };
+}
+
+/** Where and when a shard lands on the clock: a seeded spot near its centre, and a seeded moment. */
+export interface SinkLanding {
+  /** The spot, as shares of the clock's radius from its centre: right, down. */
+  spot: Point;
+  arriveMs: number;
+  /** How far the shard turns round the clock as it falls, radians, clockwise. */
+  swirl: number;
+}
+
+/** A shard's landing on the clock: the same for a given pane seed and cell. */
+export function sinkLanding(cell: Cell, seed: number): SinkLanding {
+  const random = randoms(cell, seed ^ 0x5157);
+  const turn = random() * 2 * Math.PI;
+  const reach = SINK_REACH * Math.sqrt(random());
+  return {
+    spot: [Math.cos(turn) * reach, Math.sin(turn) * reach],
+    arriveMs: SINK_FIRST_MS + random() * SINK_SPREAD_MS,
+    swirl: 0.5 + random() * 0.6,
+  };
+}
+
+interface SinkPose {
+  x: number;
+  y: number;
+  /** The turn round the clock so far, radians: the shard turns with it. */
+  angle: number;
+  /** 1 at the break, down to a dot as it lands. */
+  scale: number;
+  /** Whether the shard has landed on the clock. */
+  arrived: boolean;
+}
+
+/**
+ * A shard falling into the clock: `from` is where its own flight has it now (screen pixels), `to`
+ * the spot it lands on. The pull grows as the square of the time, so the shard keeps its burst at
+ * first and is drawn in ever faster, turning round `to` as the distance closes. At `arriveMs` it is
+ * on `to`, a dot.
+ */
+export function sinkPose(
+  from: Point,
+  to: Point,
+  t: number,
+  arriveMs: number,
+  swirl: number,
+): SinkPose {
+  const u = clamp01(t / Math.max(1, arriveMs));
+  const pull = u * u;
+  const angle = swirl * pull;
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const ox = from[0] - to[0];
+  const oy = from[1] - to[1];
+  const left = 1 - pull;
+  return {
+    x: to[0] + (ox * c - oy * s) * left,
+    y: to[1] + (ox * s + oy * c) * left,
+    angle,
+    scale: 1 + (DOT_SCALE - 1) * pull,
     arrived: u >= 1,
   };
 }

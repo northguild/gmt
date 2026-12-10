@@ -21,13 +21,16 @@
  * when the last copy is in (`broken`), and the shards fly what is left of the crack's hold later.
  */
 import { afterFrames, type Frames } from "./frames";
-import { FADE_END_MS, shardPose } from "./ice-wall/shards";
+import { FADE_END_MS, SINK_SPREAD_MS, shardPose } from "./ice-wall/shards";
 import { cells, hashSeed, type Cell } from "./ice-wall/voronoi";
 
 /** The pieces the dial breaks into. */
 export const SHARD_COUNT = 20;
-/** The cracks show this long, the dial still whole, before the shards fly. */
-export const CRACK_HOLD_MS = 140;
+/**
+ * The cracks show this long, the dial still whole, before the shards fly: as long as the wall's
+ * shards take to land on it, when it breaks behind the wall.
+ */
+export const CRACK_HOLD_MS = SINK_SPREAD_MS;
 /** From the first crack until the last shard has faded. */
 export const SHATTER_MS = CRACK_HOLD_MS + FADE_END_MS;
 /** Keyframes sampled along each shard's flight; linear between them. */
