@@ -84,17 +84,24 @@
 }
 
 /* The value's ghosts are set in the live size in either state, so the cell is as wide as the
-   widest live value and a plate going from a date to the sentinel does not change its width. They
+   widest live value and a plate going from a date to the sentinel does not change its width. The
+   14ch floor sits on the ghosts for the same reason: `ch` follows the font size of the element it
+   is written on, and the sentinel's value is set smaller, so a floor on the value itself made a
+   plate narrower in the sentinel state and let it share a row it could not share with a date. The ghosts
    are clipped, so that width asks for room (the plate sizes itself by it) but is never scrollable
    overflow: where the plate is narrower than its widest ghost, the value would scroll sideways, or
    with classic scrollbars (WebKit) draw a bar over the text, though the text shown fits. */
 .value .ghost {
+  min-inline-size: 14ch;
   font-size: var(--value-live);
   overflow: clip;
+
+  @container (max-width: 30rem) {
+    min-inline-size: 0;
+  }
 }
 
 .value {
-  min-inline-size: 14ch;
   color: var(--gmt-ice);
   font-size: var(--value-live);
   font-variant-numeric: tabular-nums;
@@ -114,10 +121,6 @@
     min-block-size: calc(1.15 * var(--value-live));
     color: var(--gmt-signal-ink);
     font-size: var(--value-signal);
-  }
-
-  @container (max-width: 30rem) {
-    min-inline-size: 0;
   }
 }
 
