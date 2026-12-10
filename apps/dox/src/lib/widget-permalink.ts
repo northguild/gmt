@@ -79,6 +79,7 @@ export type WidgetKind =
   | "leapday"
   | "lunar-new-year"
   | "calendar-converter"
+  | "lunar-birthday"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -163,6 +164,7 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   leapday: "/tools/leap-day-birthday/",
   "lunar-new-year": "/tools/lunar-new-year-finder/",
   "calendar-converter": "/tools/calendar-converter/",
+  "lunar-birthday": "/tools/lunar-birthday/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",
@@ -284,8 +286,8 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   iddecode: new Set(["id"]),
   // A reader may clear the field, and an empty value is the NO SIGNAL state.
   leapday: new Set(["value"]),
-  // A cleared date is the NO SIGNAL state, and the link must open on it.
   "calendar-converter": new Set(["date"]),
+  "lunar-birthday": new Set(["birth"]),
   // A cleared amount or start is the `no result` state, not a missing value.
   expiry: new Set(["amount", "start"]),
   // A cleared field or zone is a state of its own: the form reads it, not the default.

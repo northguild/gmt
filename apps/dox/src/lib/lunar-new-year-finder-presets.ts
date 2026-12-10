@@ -3,10 +3,10 @@
  * reader's year, so a preset never ages) and the calendar the month strip walks. The weekday
  * names use the regionless locale of that calendar's language. A description names no host, engine or ICU version.
  */
-export type StripCalendar = "chinese" | "dangi";
+import type { LunisolarCalendar } from "./calendar-systems";
 
 /** The regionless locale of the language each calendar is written in. */
-export const LOCALE_OF: Record<StripCalendar, string> = {
+export const LOCALE_OF: Record<LunisolarCalendar, string> = {
   chinese: "zh",
   dangi: "ko",
 };
@@ -17,7 +17,7 @@ export interface LunarPreset {
   description: string;
   /** `null` is the reader's year. */
   year: number | null;
-  calendar: StripCalendar;
+  calendar: LunisolarCalendar;
 }
 
 export const LUNAR_PRESETS: readonly LunarPreset[] = [

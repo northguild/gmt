@@ -3,13 +3,11 @@
  * of the slider, both calendars, both directions, GMT's date against the browser's. No DOM.
  */
 import type { CalendarLib } from "./calendar-lib";
+import { CALENDAR_NAMES, firstOf, nativeIso } from "./lunar-new-year-finder";
 import {
-  CALENDAR_NAMES,
-  CALENDARS,
-  firstOf,
-  nativeIso,
-} from "./lunar-new-year-finder";
-import type { StripCalendar } from "./lunar-new-year-finder-presets";
+  LUNISOLAR_CALENDARS,
+  type LunisolarCalendar,
+} from "./calendar-systems";
 import type { NativeTemporal } from "./native-temporal";
 import { readersYear, sliderRange } from "./year-input";
 import { createSlicer } from "./yield-to-main";
@@ -22,11 +20,14 @@ export type Outcome = "match" | "differs" | "refused" | "no date";
 
 interface YearScan {
   /** GMT's fields to ISO against the browser's. */
-  forward: Record<StripCalendar, Outcome>;
+  forward: Record<LunisolarCalendar, Outcome>;
   /** The browser's ISO date back to GMT's fields: `M01`, day 1. */
-  back: Record<StripCalendar, Outcome>;
+  back: Record<LunisolarCalendar, Outcome>;
   /** For a differing year: GMT's ISO date and the browser's. */
-  detail: Record<StripCalendar, { gmt: string | null; native: string | null }>;
+  detail: Record<
+    LunisolarCalendar,
+    { gmt: string | null; native: string | null }
+  >;
 }
 
 /** One year, both calendars, both directions. */
@@ -35,10 +36,10 @@ export function scanYear(
   native: NativeTemporal,
   year: number,
 ): YearScan {
-  const forward = {} as Record<StripCalendar, Outcome>;
-  const back = {} as Record<StripCalendar, Outcome>;
+  const forward = {} as Record<LunisolarCalendar, Outcome>;
+  const back = {} as Record<LunisolarCalendar, Outcome>;
   const detail = {} as YearScan["detail"];
-  for (const calendar of CALENDARS) {
+  for (const calendar of LUNISOLAR_CALENDARS) {
     const first = firstOf(lib, year, calendar);
     const gmt = first === "" ? "" : lib.convertDateToCalendar(first, "iso8601");
     const theirs = nativeIso(native, year, calendar);
@@ -69,7 +70,7 @@ export type Direction = "forward" | "back";
 
 export interface Difference {
   year: number;
-  calendar: StripCalendar;
+  calendar: LunisolarCalendar;
   direction: Direction;
   outcome: Exclude<Outcome, "match">;
 }
@@ -80,7 +81,7 @@ export interface ScanResult {
   /** The years scanned so far. */
   checked: number;
   /** Years that matched, by calendar and direction, counted from the scan. */
-  matches: Record<StripCalendar, Record<Direction, number>>;
+  matches: Record<LunisolarCalendar, Record<Direction, number>>;
   differences: Difference[];
   /** The scan stopped before the end of the range. */
   stopped: boolean;
@@ -125,7 +126,7 @@ export async function scanRange(
       return result;
     }
     const scanned = scanYear(lib, native, year);
-    for (const calendar of CALENDARS) {
+    for (const calendar of LUNISOLAR_CALENDARS) {
       for (const direction of ["forward", "back"] as const) {
         const outcome = scanned[direction][calendar];
         if (outcome === "match") result.matches[calendar][direction] += 1;

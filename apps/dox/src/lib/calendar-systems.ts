@@ -26,6 +26,13 @@ export const CALENDAR_SYSTEMS = [
   "dangi",
 ] as const satisfies readonly CalendarSystem[];
 
+/** The two lunisolar calendars GMT computes itself, which the lunar tools read. */
+export const LUNISOLAR_CALENDARS = [
+  "chinese",
+  "dangi",
+] as const satisfies readonly (typeof CALENDAR_SYSTEMS)[number][];
+export type LunisolarCalendar = (typeof LUNISOLAR_CALENDARS)[number];
+
 /** An id the library has and the list lacks: `astro check` fails on a new one. */
 type Missing = Exclude<CalendarSystem, (typeof CALENDAR_SYSTEMS)[number]>;
 type CalendarListIsComplete = [Missing] extends [never] ? true : Missing;

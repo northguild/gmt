@@ -22,9 +22,7 @@ import { NO_SIGNAL_TEXT } from "./holiday-rule-builder";
 import { literal } from "./literal";
 import { WIDEST_DATE } from "./widest-date";
 import { integerText, readersYear, yearNumber } from "./year-input";
-
-/** How many consecutive years the table draws, starting at the chosen one. */
-export const ROW_COUNT = 8;
+import { ROW_COUNT, yearSpan } from "./year-rows";
 
 /** The locale the tool opens with. */
 export const DEFAULT_LOCALE = "en";
@@ -405,8 +403,8 @@ export function buildModel(lib: MonthDayLib, state: LeapState): LeapModel {
   }
 
   const start = yearNumber(state.year);
-  const rows = Array.from({ length: ROW_COUNT }, (_, i) =>
-    yearRow(lib, monthDay, Number.isInteger(start) ? start + i : Number.NaN),
+  const rows = yearSpan(start, ROW_COUNT, (year) =>
+    yearRow(lib, monthDay, year),
   );
   calls.push(...rows[0]!.calls);
 

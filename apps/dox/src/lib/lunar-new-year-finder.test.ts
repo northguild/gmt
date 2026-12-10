@@ -1,7 +1,6 @@
 import { calendarLib as lib } from "~/test/calendar-lib";
 import type { NativeFields, NativeTemporal } from "./native-temporal";
 import {
-  CALENDARS,
   SLOT_COUNT,
   buildModel,
   callsSizerText,
@@ -13,8 +12,11 @@ import {
   readArgs,
   walkYear,
   LUNAR_PRESETS,
-  type StripCalendar,
 } from "./lunar-new-year-finder";
+import {
+  LUNISOLAR_CALENDARS,
+  type LunisolarCalendar,
+} from "./calendar-systems";
 import {
   DIFFERENCES_SHOWN,
   differencesText,
@@ -27,7 +29,7 @@ import {
 /** A native Temporal that answers from the library itself, so it agrees in every year. */
 function agreeing(offByOne?: {
   year: number;
-  calendar: StripCalendar;
+  calendar: LunisolarCalendar;
 }): NativeTemporal {
   return {
     PlainDate: {
@@ -37,7 +39,7 @@ function agreeing(offByOne?: {
           year,
           "M01",
           1,
-          calendar as StripCalendar,
+          calendar as LunisolarCalendar,
         );
         const iso = lib.convertDateToCalendar(first, "iso8601");
         const shown =
@@ -69,7 +71,7 @@ describe("walkYear", () => {
   it("never gives more than the 13 slots, for any year of the slider and both calendars", () => {
     const { min, max } = scanRangeOf(THIS_YEAR);
     for (let year = min; year <= max; year += 1) {
-      for (const calendar of CALENDARS) {
+      for (const calendar of LUNISOLAR_CALENDARS) {
         const months = walkYear(lib, year, calendar, []);
         expect(months.length).toBeLessThanOrEqual(SLOT_COUNT);
         expect(months.length).toBeGreaterThanOrEqual(12);
@@ -150,7 +152,7 @@ describe("buildModel", () => {
   it("sizes the printed calls at the most the model can print", () => {
     const sizer = callsSizerText().split("\n").length;
     for (const year of ["2023", "2024"]) {
-      for (const calendar of CALENDARS) {
+      for (const calendar of LUNISOLAR_CALENDARS) {
         const model = buildModel(lib, agreeing(), { year, calendar });
         expect(model.calls.length).toBeLessThanOrEqual(sizer);
       }
@@ -203,7 +205,7 @@ describe("presets and args", () => {
 describe("scanYear and scanRange", () => {
   it("matches in both directions where the native agrees", () => {
     const scanned = scanYear(lib, agreeing(), 2030);
-    for (const calendar of CALENDARS) {
+    for (const calendar of LUNISOLAR_CALENDARS) {
       expect(scanned.forward[calendar]).toBe("match");
       expect(scanned.back[calendar]).toBe("match");
     }
@@ -217,7 +219,7 @@ describe("scanYear and scanRange", () => {
     expect(result.total).toBe(41);
     expect(result.checked).toBe(41);
     expect(result.differences).toEqual([]);
-    for (const calendar of CALENDARS) {
+    for (const calendar of LUNISOLAR_CALENDARS) {
       expect(result.matches[calendar]).toEqual({ forward: 41, back: 41 });
     }
   });

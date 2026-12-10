@@ -240,6 +240,10 @@ import {
   renderCalendarConverterTemplate,
 } from "./calendar-converter-mount";
 import {
+  mountLunarBirthday,
+  renderLunarBirthdayTemplate,
+} from "./lunar-birthday-mount";
+import {
   mountExpiryCalculator,
   renderExpiryCalculatorTemplate,
 } from "./expiry-calculator-mount";
@@ -545,6 +549,11 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "calendar converter",
     () => renderCalendarConverterTemplate("test"),
     mountCalendarConverter as MountFn<never>,
+  ],
+  [
+    "lunar birthday",
+    () => renderLunarBirthdayTemplate("test"),
+    mountLunarBirthday as MountFn<never>,
   ],
   [
     "expiry calculator",

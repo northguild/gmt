@@ -1,0 +1,42 @@
+/*
+ * Lunar Birthday: what only this tool needs. The sections, fields, preset, chips, year control,
+ * table, disclosure and code frame are the kit's; the plates and the reserved date and word
+ * slots are the holiday and yearly families'. This sheet lays the controls out and sets the
+ * table's width.
+ *
+ * Amber is the sentinel's alone: a plate or a cell with no result reads a bracketed NO SIGNAL,
+ * never a blank. A date the library does not have is the word "no date", which is an answer.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset and the calendar chips. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* The plates are read through the sentence below them, so they are hidden from a reader. */
+.plates {
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.rows {
+  min-inline-size: 0;
+
+  /* The table lays its columns out once, as shares of its width. The year column is a tenth of it
+     and the other cells need about 7rem; at 44rem all five fit, and below that the table scrolls
+     in its region instead of cutting or spilling a cell. */
+  & table {
+    min-inline-size: 44rem;
+  }
+}

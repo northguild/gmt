@@ -336,8 +336,12 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "On what date is Seollal in 2017, and was there a leap month that year?",
   ],
   showCalendarConverter: [
-    "What is 10 July 2024 in the Chinese calendar?",
+    "Which Chinese calendar date does 10 July 2024 fall on?",
     "Which Hebrew calendar date is 10 February 2024, and what is its month code?",
+  ],
+  showLunarBirthday: [
+    "My birthday is in the leap fourth month of the Chinese calendar. Which day is it in 2033?",
+    "I was born on 5 July 2024 and my Chinese birthday is the thirtieth. What happens in a year whose month has only 29 days?",
   ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",

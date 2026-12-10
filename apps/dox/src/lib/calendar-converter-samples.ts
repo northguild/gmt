@@ -9,7 +9,7 @@ import { CONVERTER_PRESETS } from "./calendar-converter-presets";
 import { buildModel, eraText } from "./calendar-converter";
 import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import type { NativeTemporal } from "./native-temporal";
-import { WIDEST_DATE } from "./widest-date";
+import { WIDEST_DATE, widestWritten } from "./widest-date";
 
 /** The widest text each slot can show: measured over the library's own answers. */
 export interface Samples {
@@ -38,7 +38,7 @@ const EMPTY_SAMPLES: Samples = {
  */
 export function placeholderSamples(): Samples {
   const longest = [...CALENDAR_SYSTEMS].sort((a, b) => b.length - a.length)[0]!;
-  return { ...EMPTY_SAMPLES, written: [`${WIDEST_DATE}[u-ca=${longest}]`] };
+  return { ...EMPTY_SAMPLES, written: [widestWritten(longest)] };
 }
 
 /**
@@ -88,7 +88,7 @@ export function measureSamples(lib: CalendarLib): Samples {
  * It is the calls frame's hidden twin, so the frame holds one height whatever the reader picks.
  */
 export function callsSizerText(): string {
-  const written = `${WIDEST_DATE}[u-ca=islamic-umalqura]`;
+  const written = widestWritten("islamic-umalqura");
   const wide = {
     convertDateToCalendar: () => written,
     isValidCalendarDate: () => true,

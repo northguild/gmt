@@ -14,21 +14,21 @@
  * code the walk found that ends in `L`, compared as a string.
  */
 import type { CalendarLib } from "./calendar-lib";
+import {
+  LUNISOLAR_CALENDARS,
+  type LunisolarCalendar,
+} from "./calendar-systems";
 import { literal } from "./literal";
 import { NATIVE_REFUSED_TEXT, type NativeTemporal } from "./native-temporal";
 import {
   LOCALE_OF,
   LUNAR_PRESETS,
   type LunarPreset,
-  type StripCalendar,
 } from "./lunar-new-year-finder-presets";
 import { WIDEST_DATE } from "./widest-date";
 import { integerText, readersYear, yearNumber } from "./year-input";
 
-export {
-  LUNAR_PRESETS,
-  type StripCalendar,
-} from "./lunar-new-year-finder-presets";
+export { LUNAR_PRESETS } from "./lunar-new-year-finder-presets";
 
 /** The rows the month strip always draws: the most months a lunisolar year has. */
 export const SLOT_COUNT = 13;
@@ -36,9 +36,7 @@ export const SLOT_COUNT = 13;
 /** The walk stops here even if a year kept going, so a bad library cannot loop it. */
 const WALK_LIMIT = 24;
 
-export const CALENDARS: readonly StripCalendar[] = ["chinese", "dangi"];
-
-export const CALENDAR_NAMES: Record<StripCalendar, string> = {
+export const CALENDAR_NAMES: Record<LunisolarCalendar, string> = {
   chinese: "Chinese New Year",
   dangi: "Seollal",
 };
@@ -57,7 +55,7 @@ export interface LunarState {
   /** The text typed: any integer is passed to the library, which judges it. */
   year: string;
   /** The calendar the month strip walks. */
-  calendar: StripCalendar;
+  calendar: LunisolarCalendar;
 }
 
 export function presetState(
@@ -79,8 +77,8 @@ export function isSeeded(args: LunarNewYearArgs): boolean {
   return Object.values(args).some((v) => v !== undefined && v !== "");
 }
 
-function isStripCalendar(value: unknown): value is StripCalendar {
-  return CALENDARS.some((c) => c === value);
+function isStripCalendar(value: unknown): value is LunisolarCalendar {
+  return LUNISOLAR_CALENDARS.some((c) => c === value);
 }
 
 /**
@@ -156,12 +154,12 @@ export interface NativeRow {
 }
 
 export interface LunarModel {
-  years: Record<StripCalendar, NewYear>;
+  years: Record<LunisolarCalendar, NewYear>;
   /** The strip calendar's months, in order; empty when no year was placed. */
   months: MonthRow[];
   /** The code of the strip calendar's leap month, or `null` when it has none. */
   leap: string | null;
-  native: Record<StripCalendar, NativeRow>;
+  native: Record<LunisolarCalendar, NativeRow>;
   /** The calls to print, in the order they ran. */
   calls: string[];
 }
@@ -170,19 +168,19 @@ export interface LunarModel {
 export function firstOf(
   lib: CalendarLib,
   year: number,
-  calendar: StripCalendar,
+  calendar: LunisolarCalendar,
 ): string {
   return lib.buildCalendarDateFromYear(year, "M01", 1, calendar);
 }
 
-const NATIVE_CALL = (calendar: StripCalendar, year: number): string =>
+const NATIVE_CALL = (calendar: LunisolarCalendar, year: number): string =>
   `Temporal.PlainDate.from({ calendar: ${literal(calendar)}, year: ${year}, monthCode: "M01", day: 1 }).withCalendar("iso8601").toString()`;
 
 /** The browser's ISO date for a year's New Year, or `null` where its `from` throws. */
 export function nativeIso(
   native: NativeTemporal,
   year: number,
-  calendar: StripCalendar,
+  calendar: LunisolarCalendar,
 ): string | null {
   try {
     return native.PlainDate.from({
@@ -201,7 +199,7 @@ export function nativeIso(
 function newYearOf(
   lib: CalendarLib,
   year: number,
-  calendar: StripCalendar,
+  calendar: LunisolarCalendar,
   calls: string[],
 ): NewYear {
   const first = firstOf(lib, year, calendar);
@@ -229,7 +227,7 @@ function newYearOf(
 export function walkYear(
   lib: CalendarLib,
   year: number,
-  calendar: StripCalendar,
+  calendar: LunisolarCalendar,
   calls: string[],
 ): MonthRow[] {
   const rows: MonthRow[] = [];
@@ -275,7 +273,7 @@ export function leapOf(months: readonly MonthRow[]): string | null {
 function nativeRowOf(
   native: NativeTemporal | null,
   year: number,
-  calendar: StripCalendar,
+  calendar: LunisolarCalendar,
   gmtIso: string | null,
   calls: string[],
 ): NativeRow {

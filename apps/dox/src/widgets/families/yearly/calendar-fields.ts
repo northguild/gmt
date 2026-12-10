@@ -1,0 +1,80 @@
+/**
+ * The control blocks every calendar tool opens with: a preset in a full-width cell and a locale
+ * select. The tool's own module gives the cell class, so the grid stays the tool's.
+ */
+import {
+  field,
+  html,
+  select,
+  selectOptions,
+  setHtml,
+  type SafeHtml,
+} from "~/widgets/builders";
+import { preset } from "~/widgets/primitives/preset/preset";
+
+interface PresetLike {
+  id: string;
+  label: string;
+  description: string;
+}
+
+/** The preset options: a Custom entry first, then each preset. */
+export function presetChoices(
+  customId: string,
+  presets: readonly PresetLike[],
+) {
+  return [
+    { value: customId, label: "Custom", description: "" },
+    ...presets.map(({ id: value, label, description }) => ({
+      value,
+      label,
+      description,
+    })),
+  ];
+}
+
+/** The Preset control inside the tool's own full-width cell. */
+export function presetCell(opts: {
+  id: (name: string) => string;
+  cellClass: string;
+  value: string;
+  options: ReturnType<typeof presetChoices>;
+}): SafeHtml {
+  return html`<div class="${opts.cellClass}">${preset({
+    id: opts.id("preset"),
+    label: "Preset",
+    value: opts.value,
+    options: opts.options,
+  })}</div>`;
+}
+
+/** Locale ids as select options. */
+export function localeChoices(
+  locales: readonly string[],
+): { value: string; label: string }[] {
+  return locales.map((l) => ({ value: l, label: l }));
+}
+
+/** The Locale control. */
+export function localeField(opts: {
+  id: (name: string) => string;
+  value: string;
+  options: ReturnType<typeof localeChoices>;
+}): SafeHtml {
+  return field({
+    id: opts.id("locale"),
+    label: "Locale",
+    control: ({ id: cid }) =>
+      select({ id: cid, value: opts.value, options: opts.options }),
+  });
+}
+
+/** Redraw a live locale select with the locales on offer, keeping `value` selected. */
+export function syncLocale(
+  el: HTMLSelectElement,
+  locales: readonly string[],
+  value: string,
+): void {
+  setHtml(el, selectOptions(localeChoices(locales), value));
+  el.value = value;
+}

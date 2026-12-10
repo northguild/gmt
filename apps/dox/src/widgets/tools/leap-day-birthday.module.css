@@ -21,12 +21,6 @@
   min-inline-size: 0;
 }
 
-.stack {
-  display: grid;
-  gap: var(--gmt-space-3);
-  min-inline-size: 0;
-}
-
 /* The plates are read through the sentence below them, so they are hidden from a reader. */
 .plates {
   min-inline-size: 0;
@@ -45,17 +39,6 @@
   & table {
     min-inline-size: 40rem;
   }
-}
-
-.word {
-  display: block;
-  font-size: var(--gmt-text-xs);
-  white-space: nowrap;
-}
-
-.policy {
-  display: grid;
-  gap: var(--gmt-space-1);
 }
 
 .calls {

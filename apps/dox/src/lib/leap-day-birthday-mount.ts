@@ -25,14 +25,12 @@ import {
   select,
   setHtml,
   srOnly,
-  table,
   textInput,
   widget,
   type SafeHtml,
 } from "~/widgets/builders";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
-import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
   wireYearControl,
   yearControl,
@@ -45,13 +43,19 @@ import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/leap-day-birthday.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
+import {
+  blankRows,
+  heldDate,
+  heldPair,
+  heldWord,
+  verdictCell,
+  yearTable,
+} from "~/widgets/families/yearly/year-rows";
 import { localeList } from "./curated-timezones";
 import {
   CUSTOM_PRESET_ID,
   LEAP_PRESETS,
   REASONS,
-  ROW_COUNT,
   VERDICT_WORDS,
   buildModel,
   callsSizerText,
@@ -68,12 +72,10 @@ import {
 } from "./leap-day-birthday";
 import { loadMonthDayLib, type MonthDayLib } from "./month-day-lib";
 import { WIDEST_DATE } from "./widest-date";
+import { ROW_COUNT } from "./year-rows";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
 
 export type { LeapDayArgs } from "./leap-day-birthday";
-
-/** What a cell or a plate reads when the library gave nothing. */
-export const NO_SIGNAL_SHORT = "⟨ NO SIGNAL ⟩";
 
 /** The longest English month-day, the Reads-as plate's width until a locale is read. */
 const FALLBACK_READS = "September 28";
@@ -115,40 +117,18 @@ function platesOf(
   return signalPlates(list);
 }
 
-/** A date cell: the library's date, or NO SIGNAL (amber, bracketed). */
-function dateOf(value: string | null): SafeHtml {
-  return html`<span class="${verdictStyles.date}"
-    >${reservedText({
-      text: value ?? NO_SIGNAL_SHORT,
-      state: value === null ? "signal" : "live",
-      samples: [WIDEST_DATE, NO_SIGNAL_SHORT],
-    })}</span
-  >`;
-}
-
-/** A verdict word in a slot sized by the longest word, hidden when it is blank. */
-function wordOf(word: string | null): SafeHtml {
-  return html`<span class="${styles.word}"
-    >${reservedText({
-      text: word ?? "",
-      state: word === null ? "off" : "live",
-      samples: VERDICT_WORDS,
-    })}</span
-  >`;
-}
+const dateOf = (value: string | null): SafeHtml =>
+  heldDate(value, [WIDEST_DATE]);
+const wordOf = (word: string | null): SafeHtml => heldWord(word, VERDICT_WORDS);
 
 function rowOf(row: YearRow): Record<ColumnKey, SafeHtml | string> {
   const moved = row.verdict.startsWith("moved");
   return {
     year: row.year === null ? "-" : String(row.year),
     gmt: dateOf(row.gmt),
-    verdict: html`<span class="${moved ? `${verdictStyles.verdict} ${verdictStyles.moved}` : verdictStyles.verdict}"
-      >${wordOf(row.verdict)}</span
-    >`,
+    verdict: verdictCell(row.verdict, VERDICT_WORDS, moved),
     pasted: dateOf(row.pasted),
-    policy: html`<span class="${styles.policy}"
-      >${dateOf(row.policy)}${wordOf(row.policyVerdict)}</span
-    >`,
+    policy: heldPair(dateOf(row.policy), wordOf(row.policyVerdict)),
   };
 }
 
@@ -173,29 +153,25 @@ const COLUMNS = [
 ] as const;
 
 function tableOf(rows: readonly YearRow[]): SafeHtml {
-  return table<ColumnKey>({
+  return yearTable<ColumnKey>({
     caption: "The date in eight consecutive years",
     columns: COLUMNS,
     rows: rows.map(rowOf),
     rowHeader: "year",
-    layout: "fixed",
     widths: ["10%"],
-    gate: "grid",
   });
 }
 
 /** Eight rows with no result, so the table is laid out before the library loads. */
-function blankRows(): YearRow[] {
-  return Array.from({ length: ROW_COUNT }, () => ({
-    year: null,
-    gmt: null,
-    verdict: "no date" as const,
-    pasted: null,
-    policy: null,
-    policyVerdict: null,
-    calls: [],
-  }));
-}
+const BLANK_ROW: YearRow = {
+  year: null,
+  gmt: null,
+  verdict: "no date",
+  pasted: null,
+  policy: null,
+  policyVerdict: null,
+  calls: [],
+};
 
 const REASON_SAMPLES = Object.values(REASONS);
 
@@ -242,7 +218,7 @@ export function renderLeapDayBirthdayTemplate(
   const blank: LeapModel = {
     stored: null,
     reads: null,
-    rows: blankRows(),
+    rows: blankRows(ROW_COUNT, BLANK_ROW),
     calls: [],
     reason: "input",
   };

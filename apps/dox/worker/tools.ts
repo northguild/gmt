@@ -93,6 +93,7 @@ import {
   showOpeningHoursBoardInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
+  showLunarBirthdayInput,
   showUsSunshineProtectionActInput,
   showTerrestrialTimeStackInput,
   showStoredTimeAuditInput,
@@ -802,6 +803,11 @@ export function buildWorkerTools(
       description: docFor("showCalendarConverter"),
       inputSchema: showCalendarConverterInput,
       execute: () => accept("calendar-converter"),
+    }),
+    showLunarBirthday: tool({
+      description: docFor("showLunarBirthday"),
+      inputSchema: showLunarBirthdayInput,
+      execute: () => accept("lunar-birthday"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

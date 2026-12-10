@@ -89,6 +89,7 @@ import type { ExpiryArgs } from "~/lib/expiry-calculator-mount";
 import type { LeapDayArgs } from "~/lib/leap-day-birthday-mount";
 import type { LunarNewYearArgs } from "~/lib/lunar-new-year-finder-mount";
 import type { CalendarConverterArgs } from "~/lib/calendar-converter-mount";
+import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
 import type { StoredTimeAuditArgs } from "~/lib/stored-time-audit-mount";
 import type { Tai64nLogReaderArgs } from "~/lib/tai64n-log-reader-mount";
 import type { FixTimestampReaderArgs } from "~/lib/fix-timestamp-reader-mount";
@@ -159,6 +160,7 @@ import {
   showPtpClockConverterInput,
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
+  showLunarBirthdayInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
   showUsSunshineProtectionActInput,
@@ -262,15 +264,7 @@ async function checkZones(zones: readonly string[]): Promise<string | null> {
 const globeEntry = defineWidget<GlobeArgs>({
   title: "Zoned Earth",
   kind: "globe",
-  parse: (input) => {
-    const result = showGlobeInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showGlobeInput),
   // The globe seeds after mount instead: `focusZone` animates there, which
   // reads better than snapping to the zone on the first frame.
   load: () =>
@@ -295,15 +289,7 @@ const globeEntry = defineWidget<GlobeArgs>({
 const converterEntry = defineWidget<ConverterArgs>({
   title: "Converter + format bench",
   kind: "converter",
-  parse: (input) => {
-    const result = showConverterBenchInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showConverterBenchInput),
   load: () =>
     import("~/lib/converter-bench-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -319,15 +305,7 @@ const converterEntry = defineWidget<ConverterArgs>({
 const intervalEntry = defineWidget<IntervalArgs>({
   title: "Interval algebra visualizer",
   kind: "interval",
-  parse: (input) => {
-    const result = showIntervalVisualizerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showIntervalVisualizerInput),
   // Seeds after mount rather than in the template: `applyPreset()` runs at the
   // end of setup and would overwrite anything painted here.
   load: () =>
@@ -344,15 +322,7 @@ const intervalEntry = defineWidget<IntervalArgs>({
 const dstEntry = defineWidget<DstArgs>({
   title: "DST transition inspector",
   kind: "dst",
-  parse: (input) => {
-    const result = showDstInspectorInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDstInspectorInput),
   /* Seeded in the template rather than after mount: every argument here is a
      control value, and `setupWidget` reads those controls on its first render.
      Writing them afterwards would be a second source of truth for one state. */
@@ -367,15 +337,7 @@ const dstEntry = defineWidget<DstArgs>({
 const dwellEntry = defineWidget<DwellLedgerArgs>({
   title: "Dwell ledger",
   kind: "dwell",
-  parse: (input) => {
-    const result = showDwellLedgerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDwellLedgerInput),
   /* Seeded in the template, like the DST inspector: every argument is a control
      value. The mount then reads a zoneless wall time in `zone`. */
   load: () =>
@@ -391,15 +353,7 @@ const dwellEntry = defineWidget<DwellLedgerArgs>({
 const freeTimeEntry = defineWidget<FreeTimeLedgerArgs>({
   title: "Free time ledger",
   kind: "freetime",
-  parse: (input) => {
-    const result = showFreeTimeLedgerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showFreeTimeLedgerInput),
   /* Seeded in the template, like the Dwell Ledger: every argument is a control
      value. The mount then reads a zoneless wall time in `zone`. */
   load: () =>
@@ -414,15 +368,7 @@ const freeTimeEntry = defineWidget<FreeTimeLedgerArgs>({
 const billingEntry = defineWidget<BillingDeadlinesArgs>({
   title: "Billing deadlines",
   kind: "billing",
-  parse: (input) => {
-    const result = showBillingDeadlinesInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showBillingDeadlinesInput),
   /* Seeded in the template, like the Free Time Ledger: every argument is a
      control value. No zones to check, so no `validate`. */
   load: () =>
@@ -436,15 +382,7 @@ const billingEntry = defineWidget<BillingDeadlinesArgs>({
 const deliveryEntry = defineWidget<DeliverySchedulerArgs>({
   title: "Delivery scheduler",
   kind: "delivery",
-  parse: (input) => {
-    const result = showDeliverySchedulerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDeliverySchedulerInput),
   /* Seeded in the template, like the Free Time Ledger: every argument is a
      control value. The mount then reads each leg's own departure. */
   load: () =>
@@ -463,15 +401,7 @@ const deliveryEntry = defineWidget<DeliverySchedulerArgs>({
 const connectionEntry = defineWidget<ConnectionCheckerArgs>({
   title: "Connection checker",
   kind: "connection",
-  parse: (input) => {
-    const result = showConnectionCheckerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showConnectionCheckerInput),
   load: () =>
     import("~/lib/connection-checker-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -488,15 +418,7 @@ const connectionEntry = defineWidget<ConnectionCheckerArgs>({
 const timetableEntry = defineWidget<TimetableReaderArgs>({
   title: "Timetable reader",
   kind: "timetable",
-  parse: (input) => {
-    const result = showTimetableReaderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showTimetableReaderInput),
   load: () =>
     import("~/lib/timetable-reader-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -510,15 +432,7 @@ const timetableEntry = defineWidget<TimetableReaderArgs>({
 const crossingEntry = defineWidget<CrossingClockArgs>({
   title: "Crossing clock",
   kind: "crossing",
-  parse: (input) => {
-    const result = showCrossingClockInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCrossingClockInput),
   load: () =>
     import("~/lib/crossing-clock-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -532,15 +446,7 @@ const crossingEntry = defineWidget<CrossingClockArgs>({
 const cutoffStackEntry = defineWidget<CutoffStackArgs>({
   title: "Cut-off stack",
   kind: "cutoffstack",
-  parse: (input) => {
-    const result = showCutoffStackInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCutoffStackInput),
   load: () =>
     import("~/lib/cutoff-stack-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -554,15 +460,7 @@ const cutoffStackEntry = defineWidget<CutoffStackArgs>({
 const cutoffRulerEntry = defineWidget<CutoffRulerArgs>({
   title: "Cut-off ruler",
   kind: "cutoffruler",
-  parse: (input) => {
-    const result = showCutoffRulerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCutoffRulerInput),
   load: () =>
     import("~/lib/cutoff-ruler-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -576,15 +474,7 @@ const cutoffRulerEntry = defineWidget<CutoffRulerArgs>({
 const cutoffCountdownEntry = defineWidget<CutoffCountdownArgs>({
   title: "Cut-off countdown",
   kind: "cutoffcountdown",
-  parse: (input) => {
-    const result = showCutoffCountdownInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCutoffCountdownInput),
   load: () =>
     import("~/lib/cutoff-countdown-mount").then((m) => ({
       renderTemplate: (idPrefix, args) =>
@@ -598,15 +488,7 @@ const cutoffCountdownEntry = defineWidget<CutoffCountdownArgs>({
 const punctualityEntry = defineWidget<PunctualityBoardArgs>({
   title: "Punctuality board",
   kind: "punctuality",
-  parse: (input) => {
-    const result = showPunctualityBoardInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showPunctualityBoardInput),
   /* Seeded in the template: every argument is a control value or a row the
      mount reads again. No zones to check, so no `validate`: the widget shows
      an invalid time as NO SIGNAL with its reason. */
@@ -621,15 +503,7 @@ const punctualityEntry = defineWidget<PunctualityBoardArgs>({
 const etaDriftEntry = defineWidget<EtaDriftArgs>({
   title: "ETA drift chart",
   kind: "etadrift",
-  parse: (input) => {
-    const result = showEtaDriftInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showEtaDriftInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. No zones to check, so no `validate`: an invalid time is NO SIGNAL
      with its reason, while fewer than two estimates is a neutral "nothing to
@@ -645,15 +519,7 @@ const etaDriftEntry = defineWidget<EtaDriftArgs>({
 const departureEntry = defineWidget<DepartureBoardArgs>({
   title: "Departure board",
   kind: "departure",
-  parse: (input) => {
-    const result = showDepartureBoardInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDepartureBoardInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. Only the onward destination is a zone. */
   load: () =>
@@ -669,15 +535,7 @@ const departureEntry = defineWidget<DepartureBoardArgs>({
 const dtmEntry = defineWidget<DtmDecoderArgs>({
   title: "DTM decoder",
   kind: "dtm",
-  parse: (input) => {
-    const result = showDtmDecoderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDtmDecoderInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. Only the four zones are checked here; a code or window the library
      does not read is the widget's own NO SIGNAL, with its reason. */
@@ -694,15 +552,7 @@ const dtmEntry = defineWidget<DtmDecoderArgs>({
 const hl7Entry = defineWidget<Hl7Args>({
   title: "HL7 timestamp reader",
   kind: "hl7",
-  parse: (input) => {
-    const result = showHl7TimestampReaderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showHl7TimestampReaderInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. Only the four zones are checked here; a value the library does not
      read is the widget's own NO SIGNAL, with its reason. */
@@ -719,15 +569,7 @@ const hl7Entry = defineWidget<Hl7Args>({
 const x12TimeEntry = defineWidget<X12TimeReaderArgs>({
   title: "X12 time reader",
   kind: "xtime",
-  parse: (input) => {
-    const result = showX12TimeReaderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showX12TimeReaderInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. Only the zones are checked here; a code or window the library does
      not read is the widget's own NO SIGNAL, with its reason. */
@@ -744,15 +586,7 @@ const x12TimeEntry = defineWidget<X12TimeReaderArgs>({
 const demurrageEntry = defineWidget<DemurrageClockArgs>({
   title: "Demurrage clock",
   kind: "demclock",
-  parse: (input) => {
-    const result = showDemurrageClockInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDemurrageClockInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. Only the terminal's zone is checked here; an event the library does
      not read is the widget's own NO SIGNAL, with its reason. */
@@ -768,15 +602,7 @@ const demurrageEntry = defineWidget<DemurrageClockArgs>({
 const blDateEntry = defineWidget<BlDateStampArgs>({
   title: "B/L date stamp",
   kind: "bldate",
-  parse: (input) => {
-    const result = showBlDateStampInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showBlDateStampInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. There is deliberately no `validate`. The place may be a zone id or a
      UTC offset, and a place the library does not read is this widget's own
@@ -792,15 +618,7 @@ const blDateEntry = defineWidget<BlDateStampArgs>({
 const epcisEntry = defineWidget<EpcisEventReaderArgs>({
   title: "EPCIS event reader",
   kind: "epcis",
-  parse: (input) => {
-    const result = showEpcisEventReaderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showEpcisEventReaderInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value. There is deliberately no `validate`. A time or an offset the library
      does not read is this widget's own NO SIGNAL, with its reason, so refusing
@@ -816,15 +634,7 @@ const epcisEntry = defineWidget<EpcisEventReaderArgs>({
 const journeyEntry = defineWidget<JourneySplitArgs>({
   title: "Journey split",
   kind: "journeysplit",
-  parse: (input) => {
-    const result = showJourneySplitInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showJourneySplitInput),
   /* Seeded in the template and again by the mount: every argument is a control
      value, as the Delivery Scheduler's legs are. Only the zones are checked
      here; a duration or a departure the library does not read is the widget's
@@ -845,15 +655,7 @@ const journeyEntry = defineWidget<JourneySplitArgs>({
 const gnssWeekEntry = defineWidget<GnssWeekDecoderArgs>({
   title: "GNSS week decoder",
   kind: "gnssweek",
-  parse: (input) => {
-    const result = showGnssWeekDecoderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showGnssWeekDecoderInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/gnss-week-decoder-mount").then((m) => ({
@@ -866,15 +668,7 @@ const gnssWeekEntry = defineWidget<GnssWeekDecoderArgs>({
 const satClockEntry = defineWidget<SatelliteClockConverterArgs>({
   title: "Satellite clock converter",
   kind: "satclock",
-  parse: (input) => {
-    const result = showSatelliteClockConverterInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showSatelliteClockConverterInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/satellite-clock-converter-mount").then((m) => ({
@@ -887,15 +681,7 @@ const satClockEntry = defineWidget<SatelliteClockConverterArgs>({
 const rolloverEntry = defineWidget<GnssRolloverCheckerArgs>({
   title: "GNSS rollover checker",
   kind: "rollover",
-  parse: (input) => {
-    const result = showGnssRolloverCheckerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showGnssRolloverCheckerInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/gnss-rollover-checker-mount").then((m) => ({
@@ -908,15 +694,7 @@ const rolloverEntry = defineWidget<GnssRolloverCheckerArgs>({
 const leapLineEntry = defineWidget<LeapSecondTimelineArgs>({
   title: "Leap second timeline",
   kind: "leapline",
-  parse: (input) => {
-    const result = showLeapSecondTimelineInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showLeapSecondTimelineInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/leap-second-timeline-mount").then((m) => ({
@@ -929,15 +707,7 @@ const leapLineEntry = defineWidget<LeapSecondTimelineArgs>({
 const elapsedEntry = defineWidget<ElapsedVsClockArgs>({
   title: "Elapsed vs. clock difference",
   kind: "elapsed",
-  parse: (input) => {
-    const result = showElapsedVsClockInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showElapsedVsClockInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/elapsed-vs-clock-mount").then((m) => ({
@@ -950,15 +720,7 @@ const elapsedEntry = defineWidget<ElapsedVsClockArgs>({
 const storedAuditEntry = defineWidget<StoredTimeAuditArgs>({
   title: "Stored time audit",
   kind: "storedaudit",
-  parse: (input) => {
-    const result = showStoredTimeAuditInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showStoredTimeAuditInput),
   /* Seeded in the template and again by the mount: both arguments are control values. There is deliberately no `validate`: a line the library does not read is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/stored-time-audit-mount").then((m) => ({
@@ -971,15 +733,7 @@ const storedAuditEntry = defineWidget<StoredTimeAuditArgs>({
 const tai64nEntry = defineWidget<Tai64nLogReaderArgs>({
   title: "TAI64N log reader",
   kind: "tai64n",
-  parse: (input) => {
-    const result = showTai64nLogReaderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showTai64nLogReaderInput),
   /* No `validate`: a line the library does not read is this widget's own NO SIGNAL row. */
   load: () =>
     import("~/lib/tai64n-log-reader-mount").then((m) => ({
@@ -1021,15 +775,7 @@ const fixTimestampEntry = defineWidget<FixTimestampReaderArgs>({
 const fhirEntry = defineWidget<FhirArgs>({
   title: "FHIR Date Checker",
   kind: "fhir",
-  parse: (input) => {
-    const result = showFhirDateCheckerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showFhirDateCheckerInput),
   /* Seeded in the template and again by the mount: the one argument is a control
      value. A value the library does not read is the widget's own NO SIGNAL, with
      its reason. */
@@ -1323,15 +1069,7 @@ const openingHoursBoardEntry = defineWidget<BoardArgs>({
 const ttStackEntry = defineWidget<TerrestrialTimeStackArgs>({
   title: "Terrestrial Time Stack",
   kind: "ttstack",
-  parse: (input) => {
-    const result = showTerrestrialTimeStackInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showTerrestrialTimeStackInput),
   /* Seeded in the template and again by the mount. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason. */
   load: () =>
     import("~/lib/terrestrial-time-stack-mount").then((m) => ({
@@ -1344,15 +1082,7 @@ const ttStackEntry = defineWidget<TerrestrialTimeStackArgs>({
 const julianDayCounterEntry = defineWidget<JulianDayCounterArgs>({
   title: "Julian Day Counter",
   kind: "jdcount",
-  parse: (input) => {
-    const result = showJulianDayCounterInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showJulianDayCounterInput),
   /* Seeded in the template and again by the mount. There is deliberately no `validate`: a value the library does not count is this widget's own NO SIGNAL, with its reason. */
   load: () =>
     import("~/lib/julian-day-counter-mount").then((m) => ({
@@ -1365,15 +1095,7 @@ const julianDayCounterEntry = defineWidget<JulianDayCounterArgs>({
 const doublePrecisionMeterEntry = defineWidget<DoublePrecisionMeterArgs>({
   title: "Double Precision Meter",
   kind: "dpmeter",
-  parse: (input) => {
-    const result = showDoublePrecisionMeterInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDoublePrecisionMeterInput),
   /* Seeded in the template and again by the mount. There is deliberately no `validate`: a value the library does not read is this widget's own NO SIGNAL, with its reason. */
   load: () =>
     import("~/lib/double-precision-meter-mount").then((m) => ({
@@ -1386,15 +1108,7 @@ const doublePrecisionMeterEntry = defineWidget<DoublePrecisionMeterArgs>({
 const ccsdsTimeCodeDecoderEntry = defineWidget<CcsdsTimeCodeDecoderArgs>({
   title: "CCSDS Time Code Decoder",
   kind: "ccsds",
-  parse: (input) => {
-    const result = showCcsdsTimeCodeDecoderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCcsdsTimeCodeDecoderInput),
   /* Seeded in the template and again by the mount. There is deliberately no `validate`: a code the library does not read is this widget's own NO SIGNAL, with its reason. */
   load: () =>
     import("~/lib/ccsds-time-code-decoder-mount").then((m) => ({
@@ -1437,15 +1151,7 @@ const codeBDayRulerEntry = defineWidget<DayRulerArgs>({
 const holidayBuilderEntry = defineWidget<HolidayRuleBuilderArgs>({
   title: "Holiday rule builder",
   kind: "holidays",
-  parse: (input) => {
-    const result = showHolidayRuleBuilderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showHolidayRuleBuilderInput),
   /* Seeded in the template and again by the mount: every argument is a control value. A rule the library does not read is a row's own NO SIGNAL, with its reason, so only the zone is checked here. */
   validate: ({ zone }) => (zone ? checkZones([zone]) : Promise.resolve(null)),
   load: () =>
@@ -1459,15 +1165,7 @@ const holidayBuilderEntry = defineWidget<HolidayRuleBuilderArgs>({
 const observanceEntry = defineWidget<ObservanceComparatorArgs>({
   title: "Observance comparator",
   kind: "observance",
-  parse: (input) => {
-    const result = showObservanceComparatorInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showObservanceComparatorInput),
   /* Seeded in the template and again by the mount: every argument is a control value, and a policy the library does not read is a column's own NO SIGNAL. There is deliberately no `validate`. */
   load: () =>
     import("~/lib/observance-comparator-mount").then((m) => ({
@@ -1480,15 +1178,7 @@ const observanceEntry = defineWidget<ObservanceComparatorArgs>({
 const movingFeastsEntry = defineWidget<MovingFeastsArgs>({
   title: "Moving feasts",
   kind: "feasts",
-  parse: (input) => {
-    const result = showMovingFeastsInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showMovingFeastsInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a month with no such weekday is this widget's own NO SIGNAL, with its reason. */
   load: () =>
     import("~/lib/moving-feasts-mount").then((m) => ({
@@ -1501,15 +1191,7 @@ const movingFeastsEntry = defineWidget<MovingFeastsArgs>({
 const canadaClockEntry = defineWidget<CanadaClockChangeArgs>({
   title: "Canada 2026 clock-change checker",
   kind: "canadaclock",
-  parse: (input) => {
-    const result = showCanadaClockChangeInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCanadaClockChangeInput),
   /* The mount pins the zone once the Worker has answered, so the template paints the same
      everywhere. The credits button is in the frame's corner: the map draws third-party shapes. */
   load: async () => {
@@ -1536,15 +1218,7 @@ const canadaClockEntry = defineWidget<CanadaClockChangeArgs>({
 const durationBenchEntry = defineWidget<DurationParserBenchArgs>({
   title: "Duration parser bench",
   kind: "durationbench",
-  parse: (input) => {
-    const result = showDurationParserBenchInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDurationParserBenchInput),
   /* Seeded in the template and again by the mount: both arguments are control values. There is deliberately no `validate`: a string the grammar refuses is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/duration-parser-bench-mount").then((m) => ({
@@ -1557,15 +1231,7 @@ const durationBenchEntry = defineWidget<DurationParserBenchArgs>({
 const idDecoderEntry = defineWidget<IdTimestampDecoderArgs>({
   title: "ID timestamp decoder",
   kind: "iddecode",
-  parse: (input) => {
-    const result = showIdTimestampDecoderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showIdTimestampDecoderInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: an identifier no decoder reads is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/id-timestamp-decoder-mount").then((m) => ({
@@ -1578,15 +1244,7 @@ const idDecoderEntry = defineWidget<IdTimestampDecoderArgs>({
 const columnBridgeEntry = defineWidget<ColumnTimestampBridgeArgs>({
   title: "Column timestamp bridge",
   kind: "colbridge",
-  parse: (input) => {
-    const result = showColumnTimestampBridgeInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showColumnTimestampBridgeInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a value no converter can store is this widget's own NO SIGNAL, with its reason, so refusing it here would hide the lesson. */
   load: () =>
     import("~/lib/column-timestamp-bridge-mount").then((m) => ({
@@ -1599,15 +1257,7 @@ const columnBridgeEntry = defineWidget<ColumnTimestampBridgeArgs>({
 const moroccoClockEntry = defineWidget<MoroccoClockChangeArgs>({
   title: "Morocco 2026 clock-change checker",
   kind: "moroccoclock",
-  parse: (input) => {
-    const result = showMoroccoClockChangeInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showMoroccoClockChangeInput),
   /* The mount pins the zone once the Worker has answered, so the template paints the same
      everywhere. The credits button is in the frame's corner: the map draws third-party shapes. */
   load: async () => {
@@ -1634,15 +1284,7 @@ const moroccoClockEntry = defineWidget<MoroccoClockChangeArgs>({
 const sunshineActEntry = defineWidget<SunshineActArgs>({
   title: "Sunshine Protection Act",
   kind: "sunshineact",
-  parse: (input) => {
-    const result = showUsSunshineProtectionActInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showUsSunshineProtectionActInput),
   /* The chat's copy leaves out the guidance cards and keeps the national panel. The mount pins
      the place once its map has drawn, so the template paints the same everywhere. */
   load: async () => {
@@ -1673,15 +1315,7 @@ const sunshineActEntry = defineWidget<SunshineActArgs>({
 const cronZoneEntry = defineWidget<CronInAZoneArgs>({
   title: "Cron in a zone",
   kind: "cronzone",
-  parse: (input) => {
-    const result = showCronInAZoneInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showCronInAZoneInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a line the library refuses is this widget's own NO SIGNAL, and a zone it does not know gets its own sentence, so refusing either here would hide the lesson. */
   load: () =>
     import("~/lib/cron-in-a-zone-mount").then((m) => ({
@@ -1694,15 +1328,7 @@ const cronZoneEntry = defineWidget<CronInAZoneArgs>({
 const leapDayEntry = defineWidget<LeapDayArgs>({
   title: "Leap-day birthday",
   kind: "leapday",
-  parse: (input) => {
-    const result = showLeapDayBirthdayInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showLeapDayBirthdayInput),
   /* Every argument is a control value, and a date the library refuses is this widget's own
      NO SIGNAL. The hook refuses only a locale tag the runtime cannot read at all, which the
      "Reads as" plate could not explain to the reader. */
@@ -1753,18 +1379,24 @@ const calendarConverterEntry = defineWidget<CalendarConverterArgs>({
     })),
 });
 
+const lunarBirthdayEntry = defineWidget<LunarBirthdayArgs>({
+  title: "Lunar Birthday",
+  kind: "lunar-birthday",
+  parse: parseWith(showLunarBirthdayInput),
+  /* Every argument is a control value; a birth date the library reads nowhere is the widget's own
+     NO SIGNAL, so there is nothing to refuse here. */
+  load: () =>
+    import("~/lib/lunar-birthday-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLunarBirthdayTemplate(idPrefix, args),
+      mount: m.mountLunarBirthday,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
-  parse: (input) => {
-    const result = showExpiryCalculatorInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showExpiryCalculatorInput),
   /* Every argument is a control value, and a length or a start the library refuses is this
      widget's own `no result`. */
   load: () =>
@@ -1778,15 +1410,7 @@ const expiryEntry = defineWidget<ExpiryArgs>({
 const databaseReaderEntry = defineWidget<DatabaseTimestampReaderArgs>({
   title: "Database timestamp reader",
   kind: "dbstamp",
-  parse: (input) => {
-    const result = showDatabaseTimestampReaderInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showDatabaseTimestampReaderInput),
   /* Every value is a control value, and one the library refuses is this widget's own NO SIGNAL.
      The hook refuses only a form id the reader does not have, which would open on nothing, and a
      session zone this runtime cannot read. */
@@ -1807,15 +1431,7 @@ const databaseReaderEntry = defineWidget<DatabaseTimestampReaderArgs>({
 const plannerEntry = defineWidget<ZonePlannerArgs>({
   title: "Zone planner",
   kind: "planner",
-  parse: (input) => {
-    const result = showZonePlannerInput.safeParse(input);
-    return result.success
-      ? { ok: true, args: result.data }
-      : {
-          ok: false,
-          reason: "The widget was asked for with arguments that don't fit.",
-        };
-  },
+  parse: parseWith(showZonePlannerInput),
   /* Seeded after mount, like the globe: the template is the planner's chrome,
      and the pinned zones, the time and every value follow at mount. The template
      is the light half (no polyfill, no coordinate table); the wiring loads with
@@ -1908,6 +1524,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showOpeningHoursBoard: openingHoursBoardEntry,
   showLunarNewYearFinder: lunarNewYearEntry,
   showCalendarConverter: calendarConverterEntry,
+  showLunarBirthday: lunarBirthdayEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

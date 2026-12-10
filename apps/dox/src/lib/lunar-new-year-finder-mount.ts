@@ -40,13 +40,13 @@ import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/lunar-new-year-finder.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import type { CalendarLib } from "./calendar-lib";
+import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import {
   CALENDAR_NAMES,
-  CALENDARS,
   CUSTOM_PRESET_ID,
   LUNAR_PRESETS,
   buildModel,
@@ -157,7 +157,7 @@ export function renderLunarNewYearFinderTemplate(
       legend: "Months strip calendar",
       kind: "radio",
       name: id("calendar"),
-      items: CALENDARS.map((c) => ({
+      items: LUNISOLAR_CALENDARS.map((c) => ({
         value: c,
         label: CALENDAR_NAMES[c],
         checked: state.calendar === c,

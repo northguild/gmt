@@ -24,7 +24,6 @@ import {
   idScope,
   section,
   select,
-  selectOptions,
   setHtml,
   srOnly,
   widget,
@@ -35,7 +34,14 @@ import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { grow } from "~/widgets/primitives/grow/grow";
-import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
+import type { GmtPreset } from "~/widgets/primitives/preset/preset";
+import {
+  localeChoices,
+  localeField,
+  presetCell,
+  presetChoices,
+  syncLocale,
+} from "~/widgets/families/yearly/calendar-fields";
 import styles from "~/widgets/tools/calendar-converter.module.css";
 import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import type { CalendarLib } from "./calendar-lib";
@@ -88,19 +94,12 @@ function callsOf(text: string): SafeHtml {
   return callsFrame(text, SIZER_LINES);
 }
 
-const PRESET_OPTIONS = [
-  { value: CUSTOM_PRESET_ID, label: "Custom", description: "" },
-  ...CONVERTER_PRESETS.map(({ id: value, label, description }) => ({
-    value,
-    label,
-    description,
-  })),
-];
+const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, CONVERTER_PRESETS);
 
 const CALENDAR_OPTIONS = CALENDAR_SYSTEMS.map((c) => ({ value: c, label: c }));
 
-function localeChoices(locale: string): { value: string; label: string }[] {
-  return localeOptions(locale).map((l) => ({ value: l, label: l }));
+function localeChoicesOf(locale: string) {
+  return localeChoices(localeOptions(locale));
 }
 
 /** The model before any library call: no date placed, nothing lit. */
@@ -138,12 +137,12 @@ export function renderCalendarConverterTemplate(
       heading: "1. A date, a calendar and a locale",
       level: 3,
     },
-    html`<div class="${styles.controls}"><div class="${styles.wide}">${preset({
-      id: id("preset"),
-      label: "Preset",
+    html`<div class="${styles.controls}">${presetCell({
+      id,
+      cellClass: styles.wide,
       value: matchPreset(state),
       options: PRESET_OPTIONS,
-    })}</div>${field({
+    })}${field({
       id: id("date"),
       label: "Date",
       control: ({ id: cid }) => dateInput({ id: cid, value: state.date }),
@@ -152,15 +151,10 @@ export function renderCalendarConverterTemplate(
       label: "Calendar",
       control: ({ id: cid }) =>
         select({ id: cid, value: state.calendar, options: CALENDAR_OPTIONS }),
-    })}${field({
-      id: id("locale"),
-      label: "Locale",
-      control: ({ id: cid }) =>
-        select({
-          id: cid,
-          value: state.locale,
-          options: localeChoices(state.locale),
-        }),
+    })}${localeField({
+      id,
+      value: state.locale,
+      options: localeChoicesOf(state.locale),
     })}</div>${holidayFrame(
       html`<div class="${styles.plates}" aria-hidden="true">${grow(
         html`<div class="${styles.slot}" id="${id("plates")}">${signalPlates(platesOf(blank, samples))}</div>`,
@@ -240,8 +234,7 @@ function setupWidget(
     // A date the control refuses leaves it empty; the state keeps the refused string.
     dateEl.value = state.date;
     calendarEl.value = state.calendar;
-    setHtml(localeEl, selectOptions(localeChoices(state.locale), state.locale));
-    localeEl.value = state.locale;
+    syncLocale(localeEl, localeOptions(state.locale), state.locale);
   }
 
   function draw(): void {

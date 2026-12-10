@@ -16,6 +16,7 @@ import {
   showLeapDayBirthdayInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
+  showLunarBirthdayInput,
 } from "../src/lib/dox-tools";
 import { buildWorkerTools, chatDocFor } from "./tools";
 
@@ -285,6 +286,27 @@ describe("worker tool execute", () => {
       ).toBe(false);
       expect(
         showCalendarConverterInput.safeParse({ calendar: "dangi" }).success,
+      ).toBe(true);
+    });
+  });
+
+  describe("showLunarBirthday refusals", () => {
+    it("accepts a birth date no calendar reads, because that is the widget's NO SIGNAL", async () => {
+      expect(
+        await run("showLunarBirthday", { birth: "2024-02-30" }),
+      ).toMatchObject({ ok: true, widget: "lunar-birthday" });
+    });
+
+    it("refuses a calendar that is not lunisolar, and a year that is no integer", () => {
+      expect(
+        showLunarBirthdayInput.safeParse({ calendar: "hebrew" }).success,
+      ).toBe(false);
+      expect(showLunarBirthdayInput.safeParse({ year: 2033.5 }).success).toBe(
+        false,
+      );
+      expect(
+        showLunarBirthdayInput.safeParse({ calendar: "dangi", year: 2033 })
+          .success,
       ).toBe(true);
     });
   });

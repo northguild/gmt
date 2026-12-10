@@ -1599,7 +1599,8 @@ export type DoxToolName =
   | "showScheduleChecker"
   | "showOpeningHoursBoard"
   | "showLunarNewYearFinder"
-  | "showCalendarConverter";
+  | "showCalendarConverter"
+  | "showLunarBirthday";
 
 /**
  * Lunar New Year Finder: an optional year, an optional strip calendar and an optional preset
@@ -1656,6 +1657,50 @@ export const showCalendarConverterInput = z.object({
     .optional()
     .describe(
       "A BCP 47 locale for the written date, such as zh, ko or he. Send it only when the reader named a language.",
+    ),
+  preset: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+/**
+ * Lunar Birthday: an optional birth date, calendar, first year and locale, and an optional preset
+ * id. Every key is the permalink key. The date is passed as typed and the library judges it, so
+ * the schema checks shape only.
+ */
+export const showLunarBirthdayInput = z.object({
+  birth: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "The ISO birth date, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  calendar: z
+    .enum(["chinese", "dangi"])
+    .optional()
+    .describe(
+      "The calendar the birthday is kept in: chinese, or dangi for the Korean calendar. Send it only when the reader named one; never guess it from a name or a place.",
+    ),
+  year: z
+    .number()
+    .int()
+    .min(-271821)
+    .max(275760)
+    .optional()
+    .describe(
+      "The first of the eight years to show. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  locale: z
+    .string()
+    .min(1)
+    .max(35)
+    .optional()
+    .describe(
+      "A BCP 47 locale for the written date, such as zh or ko. Send it only when the reader named a language.",
     ),
   preset: z
     .string()
@@ -2113,6 +2158,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks what a date is in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese or Korean calendar, or asks for a date's month code or era",
     args: "date (an ISO date, as given), calendar (one calendar id, as given), locale or preset. Never supply a calendar the reader did not name.",
   },
+  {
+    name: "showLunarBirthday",
+    purpose:
+      "Shows a birthday kept in the Chinese or Korean calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
+    when: "the reader asks for a lunar birthday, a birthday in a leap month, a Chinese or Korean calendar birthday, or which day a lunar date falls on each year",
+    args: "birth (an ISO date, as given), calendar (chinese or dangi, as given), year (the first of the eight years), locale or preset. Never guess the calendar from a name or a place, and never default a birth date the reader did not name.",
+  },
 ];
 
 /**
@@ -2197,6 +2249,7 @@ export const ENABLED_TOOL_NAMES = [
   "showOpeningHoursBoard",
   "showLunarNewYearFinder",
   "showCalendarConverter",
+  "showLunarBirthday",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

@@ -10,14 +10,16 @@ import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/lunar-new-year-finder.module.css";
 import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
 import {
+  LUNISOLAR_CALENDARS,
+  type LunisolarCalendar,
+} from "./calendar-systems";
+import {
   CALENDAR_NAMES,
-  CALENDARS,
   NO_YEAR_TEXT,
   SLOT_COUNT,
   type LunarModel,
   type MonthRow,
   type NativeRow,
-  type StripCalendar,
 } from "./lunar-new-year-finder";
 import {
   DIRECTION_NAMES,
@@ -39,7 +41,7 @@ export const NO_SIGNAL_SHORT = "⟨ NO SIGNAL ⟩";
 export const VERDICT_WORDS = ["same as GMT", "differs from GMT"] as const;
 
 export function platesOf(model: LunarModel): SignalPlate[] {
-  const placed = (c: StripCalendar): SignalPlate => {
+  const placed = (c: LunisolarCalendar): SignalPlate => {
     const year = model.years[c];
     return {
       caption: CALENDAR_NAMES[c],
@@ -158,9 +160,9 @@ function nativeVerdict(row: NativeRow): string {
 }
 
 export function nativeTableOf(
-  native: Record<StripCalendar, NativeRow>,
+  native: Record<LunisolarCalendar, NativeRow>,
 ): SafeHtml {
-  const rows = CALENDARS.map((c) => {
+  const rows = LUNISOLAR_CALENDARS.map((c) => {
     const row = native[c];
     const verdict = nativeVerdict(row);
     return {
@@ -209,7 +211,7 @@ const SCAN_COLUMNS = [
 const MATCH_SAMPLES = [matchText(201, 201), SCAN_IDLE_TEXT];
 
 export function scanTableOf(result: ScanResult | null): SafeHtml {
-  const cell = (c: StripCalendar, d: Direction): SafeHtml =>
+  const cell = (c: LunisolarCalendar, d: Direction): SafeHtml =>
     html`<span class="${styles.word}"
       >${reservedText({
         text:
@@ -222,7 +224,7 @@ export function scanTableOf(result: ScanResult | null): SafeHtml {
   return table<ScanKey>({
     caption: "Years that match this browser",
     columns: SCAN_COLUMNS,
-    rows: CALENDARS.map((c) => ({
+    rows: LUNISOLAR_CALENDARS.map((c) => ({
       calendar: CALENDAR_NAMES[c],
       forward: cell(c, "forward"),
       back: cell(c, "back"),
