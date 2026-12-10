@@ -14,6 +14,7 @@ import {
   measureSource,
   openPage,
   settle,
+  wired,
 } from "./holds-kit";
 
 type PageWithMeasure = Window & { __measure: (names: string[]) => Box[] };
@@ -173,6 +174,8 @@ interface SliderHolds {
   minBoxes: number;
   /** How many `ArrowRight` presses the keyboard check makes after `Home`, before `End`. */
   arrows: number;
+  /** The tool marks its widget `data-state="ready"` once wired, so the test waits for that first. */
+  wiredMark?: boolean;
   /** A check that runs once per page after the sweeps. */
   after?: (page: Page, width: number, expect: ExpectStatic) => Promise<void>;
 }
@@ -219,6 +222,7 @@ export function defineSliderHolds(
           exact: true,
         });
         await select.waitFor({ state: "visible" });
+        if (o.wiredMark) await wired(page, o.slug);
         await entered(page);
         await installMeasure(page, measure);
         const slider = page.getByRole("slider", { name: o.slider });

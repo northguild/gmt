@@ -104,6 +104,12 @@ export const entered = (page: Page) =>
     );
   });
 
+/** Waits until the tool has wired its controls and marked its widget `data-state="ready"`. */
+export const wired = (page: Page, slug: string) =>
+  page
+    .locator(`[data-widget="${slug}"][data-state="ready"]`)
+    .waitFor({ state: "attached" });
+
 export type Box = { key: string; width: number; height: number };
 
 /** Whether `now` is a different size from `was`, past `EPSILON`. */

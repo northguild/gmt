@@ -281,6 +281,7 @@ function setupWidget(
 
 export const mountLunarBirthday: MountFn<LunarBirthdayArgs> = calendarToolMount(
   {
+    widget: WIDGET_NAME,
     isSeeded,
     readArgs,
     permalinkOf,

@@ -360,6 +360,7 @@ function setupWidget(
 
 export const mountLunarNewYearFinder: MountFn<LunarNewYearArgs> =
   calendarToolMount({
+    widget: WIDGET_NAME,
     isSeeded,
     readArgs,
     permalinkOf,

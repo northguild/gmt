@@ -10,6 +10,7 @@ import {
   noteMoved,
   openPage,
   settle,
+  wired,
 } from "./lib/holds-kit";
 
 /**
@@ -53,6 +54,7 @@ describe.each(testEngines())(
                   os.map((x) => (x as HTMLOptionElement).value),
                 );
             await combobox(page, "Preset").waitFor({ state: "visible" });
+            await wired(page, "calendar-converter");
             await entered(page);
             await settle(page);
             const first: Box[] = await boxesOf(

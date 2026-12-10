@@ -293,6 +293,7 @@ function setupWidget(
 
 export const mountCalendarConverter: MountFn<CalendarConverterArgs> =
   calendarToolMount({
+    widget: WIDGET_NAME,
     isSeeded,
     readArgs,
     permalinkOf,

@@ -11,6 +11,7 @@ import { defineSliderHolds } from "./lib/slider-holds";
 defineSliderHolds(distDirOrSkip(), testEngines(), {
   title: "Lunar Birthday",
   slug: "lunar-birthday",
+  wiredMark: true,
   slider: "First year slider",
   noun: "year",
   through: "the years",

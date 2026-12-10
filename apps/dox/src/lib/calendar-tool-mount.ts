@@ -4,6 +4,7 @@
  */
 import { defineElements } from "~/widgets/define";
 import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
+import { findWidget } from "~/widgets/root";
 import { onceDestroy, type MountFn } from "./widget-mount";
 
 /** What a calendar tool's wiring hands the mount: the state it reads and the state it takes. */
@@ -12,12 +13,93 @@ export interface CalendarToolController<State> {
   apply(state: State): void;
 }
 
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+const isControl = (t: EventTarget | null): t is Control =>
+  t instanceof HTMLInputElement ||
+  t instanceof HTMLSelectElement ||
+  t instanceof HTMLTextAreaElement;
+
+const isToggle = (c: Control): c is HTMLInputElement =>
+  c instanceof HTMLInputElement &&
+  (c.type === "checkbox" || c.type === "radio");
+
+/** The option a select shows when the page is rendered: the one marked `selected`, else the first. */
+const defaultIndex = (c: HTMLSelectElement): number =>
+  Math.max(
+    0,
+    [...c.options].findIndex((o) => o.defaultSelected),
+  );
+
+/** Whether the reader has changed the control from what the server rendered. */
+function changed(c: Control): boolean {
+  if (c instanceof HTMLSelectElement) {
+    return c.selectedIndex !== defaultIndex(c);
+  }
+  if (isToggle(c)) return c.checked && !c.defaultChecked;
+  return c.value !== c.defaultValue;
+}
+
+/** A function that puts the control back to what it holds now. */
+function restorer(c: Control): () => void {
+  if (c instanceof HTMLSelectElement) {
+    const index = c.selectedIndex;
+    return () => void (c.selectedIndex = index);
+  }
+  if (isToggle(c)) {
+    const checked = c.checked;
+    return () => void (c.checked = checked);
+  }
+  const value = c.value;
+  return () => void (c.value = value);
+}
+
+/**
+ * Keeps what the reader does to the controls before the mount is wired: in the window before the
+ * page script runs (read at the start, against the server's defaults) and while the library
+ * loads (heard as events). The server-rendered controls work before `setup` wires them, but
+ * `setup` draws the first preset over them, so without this a preset or a year chosen then snaps
+ * back. `replay` puts each touched control back, in the order of first touch, and sends its
+ * `input` and `change` events again, now that the widget's handlers listen.
+ */
+function holdEarlyInput(root: HTMLElement, signal: AbortSignal) {
+  const held = new Map<Control, () => void>();
+  const keep = (c: Control): void => {
+    held.delete(c);
+    held.set(c, restorer(c));
+  };
+  root
+    .querySelectorAll<Control>("input, select, textarea")
+    .forEach((c) => changed(c) && keep(c));
+  const record = (e: Event): void => {
+    if (isControl(e.target) && !(isToggle(e.target) && !e.target.checked)) {
+      keep(e.target);
+    }
+  };
+  // In the capture phase: a kit element stops the native event and sends its own from the host.
+  const listen = { capture: true, signal };
+  root.addEventListener("input", record, listen);
+  root.addEventListener("change", record, listen);
+  return () => {
+    root.removeEventListener("input", record, true);
+    root.removeEventListener("change", record, true);
+    for (const [control, restore] of held) {
+      restore();
+      for (const type of ["input", "change"]) {
+        control.dispatchEvent(new Event(type, { bubbles: true }));
+      }
+    }
+  };
+}
+
 /**
  * The mount every calendar tool shares: load the library (a failure is loud, never an inert
  * widget), wire the markup, seed it from the arguments, and hand back the state the permalink
  * writes. A tool supplies only what is its own.
  */
 export function calendarToolMount<Args, State>(tool: {
+  /** The widget's slug, the `data-widget` it is marked ready on. */
+  widget: string;
   isSeeded(args: Args): boolean;
   readArgs(args: Args): State;
   permalinkOf(state: State): Record<string, unknown>;
@@ -29,10 +111,14 @@ export function calendarToolMount<Args, State>(tool: {
 }): MountFn<Args> {
   return async (root, args, signal) => {
     defineElements();
+    const replay = holdEarlyInput(root, signal);
     const lib = await loadCalendarLib();
     if (signal.aborted) return onceDestroy(() => {});
     const controller = tool.setup(root, lib, signal);
     if (tool.isSeeded(args)) controller.apply(tool.readArgs(args));
+    replay();
+    // The ready signal for the browser checks: the controls are wired and hold the reader's input.
+    findWidget(root, tool.widget).el.dataset["state"] = "ready";
     return onceDestroy(
       () => {},
       () => tool.permalinkOf(controller.readState()),
