@@ -25,7 +25,7 @@ const { caption, columns, layout, dense } = Astro.props;
             <th scope="col">{c}</th>
           ) : (
             <th scope="col">
-              {c[0]}
+              {c[0]}{" "}
               <span class="gmt-deck-table-note" data-fine-print>{c[1]}</span>
             </th>
           ),
