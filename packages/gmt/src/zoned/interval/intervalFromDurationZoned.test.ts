@@ -385,3 +385,47 @@ describe("intervalFromDurationZoned with an option that is an object", () => {
     });
   });
 });
+
+// Expected values: instants fixed by the offsets; the strings keep the calendar annotation. The
+// four chinese or dangi month rows come from native Temporal (V8, ICU4X), Node v26.12.1 with
+// --harmony-temporal.
+describe("intervalFromDurationZoned in the chinese and dangi calendars", () => {
+  it("ends a chinese month after its start over the leap month", () => {
+    expect(
+      intervalFromDurationZoned(
+        "1917-03-23T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "P1M",
+        "start",
+      ),
+    ).toEqual({
+      start: "1917-03-23T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      end: "1917-04-21T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+    });
+  });
+
+  it("ends a dangi month after its start", () => {
+    expect(
+      intervalFromDurationZoned(
+        "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "P1M",
+        "start",
+      ),
+    ).toEqual({
+      start: "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      end: "2017-05-31T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+    });
+  });
+
+  it("ends a dangi year after its start", () => {
+    expect(
+      intervalFromDurationZoned(
+        "2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "P1Y",
+        "start",
+      ),
+    ).toEqual({
+      start: "2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      end: "2018-02-16T12:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+    });
+  });
+});

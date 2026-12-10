@@ -110,3 +110,23 @@ describe("intervalLengthDate", () => {
     },
   );
 });
+
+describe("intervalLengthDate chinese and dangi", () => {
+  // Native Temporal total months: chinese P3M4D with a 29-day month, dangi P4M3D with a 30-day month.
+  it.each`
+    calendar     | start           | end             | expected
+    ${"chinese"} | ${"2017-06-01"} | ${"2017-09-01"} | ${3 + 4 / 29}
+    ${"dangi"}   | ${"2012-04-01"} | ${"2012-08-01"} | ${4.1}
+  `(
+    "measures $start to $end in $calendar as $expected months",
+    ({ calendar, start, end, expected }) => {
+      expect(
+        intervalLengthDate(
+          `${start}[u-ca=${calendar}]`,
+          `${end}[u-ca=${calendar}]`,
+          "month",
+        ),
+      ).toBeCloseTo(expected, 10);
+    },
+  );
+});

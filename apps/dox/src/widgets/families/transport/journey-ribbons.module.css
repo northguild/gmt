@@ -163,23 +163,17 @@
   }
 
   &[data-kind="handling"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-kind="scheduled"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 3px,
-      transparent 3px,
-      transparent 5px
-    );
+    --hatch-line: 3px;
+    --hatch-pitch: 5px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 
@@ -359,23 +353,17 @@
   }
 
   &[data-kind="handling"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-kind="scheduled"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 3px,
-      transparent 3px,
-      transparent 5px
-    );
+    --hatch-line: 3px;
+    --hatch-pitch: 5px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 

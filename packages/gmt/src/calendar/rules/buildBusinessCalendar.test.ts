@@ -792,4 +792,28 @@ describe("buildBusinessCalendar", () => {
       expect(buildBusinessCalendar(throwing)).toBeNull();
     });
   });
+  // Intl era/monthCode §4.1.20 NonISOCalendarDateToISO. Native Temporal values; a leap month
+  // that does not exist in a year (2016 and 2018 chinese, 2011 and 2013 dangi) adds nothing.
+  it.each`
+    calendar     | monthCode | from    | to      | expected
+    ${"chinese"} | ${"M01"}  | ${2026} | ${2028} | ${["2026-02-17", "2027-02-06", "2028-01-26"]}
+    ${"dangi"}   | ${"M01"}  | ${2026} | ${2028} | ${["2026-02-17", "2027-02-07", "2028-01-27"]}
+    ${"chinese"} | ${"M06L"} | ${2016} | ${2018} | ${["2017-07-23"]}
+    ${"dangi"}   | ${"M03L"} | ${2011} | ${2013} | ${["2012-04-21"]}
+  `(
+    "calendarFixed $calendar $monthCode over $from to $to gives $expected",
+    ({ calendar, monthCode, from, to, expected }) => {
+      const rule: HolidayRule = {
+        name: "x",
+        kind: "calendarFixed",
+        calendar,
+        monthCode,
+        day: 1,
+      };
+
+      expect(buildBusinessCalendar(spec([rule], from, to))?.holidays).toEqual(
+        expected,
+      );
+    },
+  );
 });

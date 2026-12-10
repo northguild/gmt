@@ -669,3 +669,38 @@ describe("intervalCountZoned over a span with no transitions", () => {
     },
   );
 });
+
+// Expected values: instants fixed by the offsets; the strings keep the calendar annotation. The
+// four chinese or dangi month rows come from native Temporal (V8, ICU4X), Node v26.12.1 with
+// --harmony-temporal.
+describe("intervalCountZoned in the chinese and dangi calendars", () => {
+  it("counts the 13 chinese months of leap year 1917", () => {
+    expect(
+      intervalCountZoned(
+        "1917-01-23T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1918-02-11T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "month",
+      ),
+    ).toBe(13);
+  });
+
+  it("counts the 5 chinese months a span over the leap month touches", () => {
+    expect(
+      intervalCountZoned(
+        "1917-03-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "month",
+      ),
+    ).toBe(5);
+  });
+
+  it("counts the 5 dangi months a span over the leap month touches", () => {
+    expect(
+      intervalCountZoned(
+        "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "month",
+      ),
+    ).toBe(5);
+  });
+});

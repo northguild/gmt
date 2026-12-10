@@ -486,3 +486,14 @@ describe("subtractZoned with a calendar-annotated Z value at an end of the insta
     ).toBe("+275760-09-11T21:00:00-03:00[America/Sao_Paulo]");
   });
 });
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal.
+describe("subtractZoned in the chinese and dangi calendars", () => {
+  it.each`
+    label                                   | value                                                       | units            | expected
+    ${"a chinese month off the leap month"} | ${"1917-03-23T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]"} | ${{ months: 1 }} | ${"1917-02-22T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]"}
+    ${"a dangi month off its New Year"}     | ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${{ months: 1 }} | ${"2016-12-29T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}
+  `("subtracts $units from $value: $label", ({ value, units, expected }) => {
+    expect(subtractZoned(value, units)).toBe(expected);
+  });
+});

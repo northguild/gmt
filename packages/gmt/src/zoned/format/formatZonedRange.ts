@@ -237,9 +237,11 @@ function zonedRangeText(
  *   otherwise), and no-break, narrow and thin spaces become U+0020.
  * - `options` null returns `""`, as ECMA-402's CoerceOptionsToObject rejects it (a string or number
  *   options value formats with the defaults, as `Intl.DateTimeFormat` does).
- * - On a runtime whose D33 probe fails, a `chinese` or `dangi` calendar returns `""` for any
- *   format with a year, month, day or era (compat D33). A format with only a time or weekday field
- *   still returns its text.
+ * - A `chinese` or `dangi` date prints GMT's fields (Intl era/monthCode §1.1 Table 1), in the
+ *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
+ *   and the time of day come from the real date.
+ *   It returns `""` when the host cannot write any date of that year (far from today, the
+ *   host's ICU4C throws for most dates of a year from about +070784).
  *
  * @param from zoned ISO 8601 datetime string (range start)
  * @param to zoned ISO 8601 datetime string (range end)

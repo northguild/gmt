@@ -52,13 +52,12 @@
 :is(.mark, .swatch)[data-kind="nonexistent"] .stem {
   inline-size: 9px;
   border-inline: 2px dashed var(--gmt-dst-gold-ink);
-  background: repeating-linear-gradient(
-    45deg,
-    color(from var(--gmt-dst-gold) srgb r g b / 60%) 0,
-    color(from var(--gmt-dst-gold) srgb r g b / 60%) 2px,
-    transparent 2px,
-    transparent 5px
-  );
+
+  --hatch: color(from var(--gmt-dst-gold) srgb r g b / 60%);
+  --hatch-line: 2px;
+  --hatch-pitch: 5px;
+
+  background: var(--gmt-hatch);
 }
 
 :is(.mark, .swatch)[data-kind="ambiguous"] .stem {
@@ -327,13 +326,12 @@
   display: block;
   margin-block-start: var(--gmt-space-1);
   padding: 1px var(--gmt-space-1);
-  background: repeating-linear-gradient(
-    45deg,
-    color(from var(--gmt-ice-dim) srgb r g b / 16%) 0,
-    color(from var(--gmt-ice-dim) srgb r g b / 16%) 2px,
-    transparent 2px,
-    transparent 7px
-  );
+
+  --hatch: color(from var(--gmt-ice-dim) srgb r g b / 16%);
+  --hatch-line: 2px;
+  --hatch-pitch: 7px;
+
+  background: var(--gmt-hatch);
   font-size: var(--gmt-text-xs);
   color: var(--gmt-ice);
 }

@@ -46,13 +46,13 @@ describe("calendarSystemOfZonedValue", () => {
   // version fails closed on a non-matching string that still carries an annotation — calling it
   // "iso8601" would hand back an ISO answer for a string that visibly asked for something else.
   it.each`
-    value                                                                       | reason
-    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=martian]"}              | ${"unrecognized calendar identifier"}
-    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=chinese]"}              | ${"calendar GMT does not support"}
-    ${"2024-10-03T14:30:45-04:00[u-ca=hebrew][America/New_York]"}               | ${"calendar before zone"}
-    ${"2019-04-30T12:00:00+09:00[Asia/Tokyo][u-ca=japanese;era=heisei]"}        | ${"';era=' suffix"}
-    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=chinese][u-ca=hebrew]"} | ${"first calendar unsupported"}
-    ${"2024-10-03T14:30:45-04:00[America/New_York][!u-ca=hebrew][u-ca=roc]"}    | ${"second calendar after a critical one"}
+    value                                                                            | reason
+    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=martian]"}                   | ${"unrecognized calendar identifier"}
+    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=islamic-rgsa]"}              | ${"calendar GMT does not support"}
+    ${"2024-10-03T14:30:45-04:00[u-ca=hebrew][America/New_York]"}                    | ${"calendar before zone"}
+    ${"2019-04-30T12:00:00+09:00[Asia/Tokyo][u-ca=japanese;era=heisei]"}             | ${"';era=' suffix"}
+    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=islamic-rgsa][u-ca=hebrew]"} | ${"first calendar unsupported"}
+    ${"2024-10-03T14:30:45-04:00[America/New_York][!u-ca=hebrew][u-ca=roc]"}         | ${"second calendar after a critical one"}
   `("returns null for $value ($reason)", ({ value }) => {
     expect(calendarSystemOfZonedValue(value)).toBeNull();
   });

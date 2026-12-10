@@ -92,3 +92,24 @@ describe("intervalXorDate", () => {
     ).toEqual([]);
   });
 });
+
+describe("intervalXorDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("xors in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalXorDate(
+        t("2024-02-10"),
+        t("2024-02-29"),
+        t("2024-02-19"),
+        t("2024-03-10"),
+      ),
+    ).toEqual([
+      { start: t("2024-02-10"), end: t("2024-02-19") },
+      { start: t("2024-02-29"), end: t("2024-03-10") },
+    ]);
+  });
+});

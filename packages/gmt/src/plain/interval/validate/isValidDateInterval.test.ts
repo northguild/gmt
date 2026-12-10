@@ -86,3 +86,23 @@ describe("isValidDateInterval", () => {
     );
   });
 });
+
+describe("isValidDateInterval chinese and dangi", () => {
+  it.each`
+    calendar     | start           | end             | expected
+    ${"chinese"} | ${"2024-02-10"} | ${"2024-07-10"} | ${true}
+    ${"chinese"} | ${"2024-07-10"} | ${"2024-02-10"} | ${false}
+    ${"dangi"}   | ${"2024-02-10"} | ${"2024-07-10"} | ${true}
+    ${"dangi"}   | ${"2024-07-10"} | ${"2024-02-10"} | ${false}
+  `(
+    "returns $expected for $start to $end in $calendar",
+    ({ calendar, start, end, expected }) => {
+      expect(
+        isValidDateInterval(
+          `${start}[u-ca=${calendar}]`,
+          `${end}[u-ca=${calendar}]`,
+        ),
+      ).toBe(expected);
+    },
+  );
+});

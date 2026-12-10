@@ -7,11 +7,11 @@ import {
   LEAP_PRESETS,
   permalinkOf,
   readArgs,
-  readersYear,
   REASONS,
-  ROW_COUNT,
 } from "../../leap-day-birthday";
 import { loadMonthDayLib } from "../../month-day-lib";
+import { readersYear } from "../../year-input";
+import { ROW_COUNT } from "../../year-rows";
 import { showLeapDayBirthdayInput } from "../../dox-tool-schemas";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";

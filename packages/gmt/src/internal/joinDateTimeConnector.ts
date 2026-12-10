@@ -57,7 +57,7 @@ export function joinDateTimeConnector(
   timeStyle: "short" | "medium" | "long" | "full",
 ): string {
   // Every date part is replaced by the day label, so no date is printed in any calendar: the
-  // date refusal (compat D33) does not apply to these two formatters.
+  // lunisolar date repair (`lunisolarText.ts`) is left off these two formatters.
   const parts = cachedFormatter(
     "DateTimeFormat",
     locale,

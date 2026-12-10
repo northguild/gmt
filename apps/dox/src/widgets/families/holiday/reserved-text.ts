@@ -27,9 +27,12 @@ interface ReservedTextOptions extends GateOption {
 export function reservedText(o: ReservedTextOptions): SafeHtml {
   const state = o.state ?? "live";
   const write = o.format ?? ((text: string) => html`${text}`);
+  // An empty live text has no baseline, so the cell's line box grows a few pixels beside a row
+  // that has text. A no-break space keeps the baseline and shows nothing.
+  const live = o.text === "" ? "\u00a0" : o.text;
   const held = o.format ? `${styles.held} ${styles.wraps}` : styles.held;
   return html`<span class="${held}" ${gateAttr(o.gate)}
-    ><span class="${styles.shown}" data-state="${state}">${write(o.text)}</span
+    ><span class="${styles.shown}" data-state="${state}">${write(live)}</span
     >${[...new Set(o.samples)].map(
       (sample) =>
         html`<span class="${styles.ghost}" aria-hidden="true" data-pagefind-ignore>${write(sample)}</span>`,

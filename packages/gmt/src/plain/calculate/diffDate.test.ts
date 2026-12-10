@@ -325,3 +325,25 @@ describe("diffDate with a non-object options argument", () => {
     );
   });
 });
+
+describe("diffDate chinese and dangi", () => {
+  // Intl era/monthCode §4.1.19 NonISODateUntil: whole units across a leap month. Native Temporal values.
+  it.each`
+    calendar     | date1           | date2           | unit       | expected
+    ${"chinese"} | ${"2017-06-01"} | ${"2017-09-01"} | ${"month"} | ${3}
+    ${"chinese"} | ${"2030-02-02"} | ${"2030-02-03"} | ${"year"}  | ${0}
+    ${"dangi"}   | ${"2012-04-01"} | ${"2012-08-01"} | ${"month"} | ${4}
+    ${"dangi"}   | ${"2027-02-06"} | ${"2027-02-07"} | ${"day"}   | ${1}
+  `(
+    "counts whole $unit from $date1 to $date2 in $calendar: $expected",
+    ({ calendar, date1, date2, unit, expected }) => {
+      expect(
+        diffDate(
+          `${date1}[u-ca=${calendar}]`,
+          `${date2}[u-ca=${calendar}]`,
+          unit,
+        ),
+      ).toBe(expected);
+    },
+  );
+});

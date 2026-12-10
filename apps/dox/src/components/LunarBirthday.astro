@@ -1,0 +1,50 @@
+---
+/**
+ * Lunar Birthday widget.
+ *
+ * A lunisolar birthday across eight years: the exact date, and what `addDate` gives when it
+ * constrains a missing leap month or day and when it rejects, all computed by GMT.
+ *
+ * **The markup and the wiring both live in `lib/lunar-birthday-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLunarBirthdayTemplate } from "../lib/lunar-birthday-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLunarBirthdayTemplate("lunar-birthday", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLunarBirthday } from "../lib/lunar-birthday-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("lunar-birthday");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="lunar-birthday"]')
+      .forEach((el) => {
+        mountLunarBirthday(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "lunar-birthday",
+      () => import("../lib/webmcp/tools/lunar-birthday"),
+    );
+  }
+</script>

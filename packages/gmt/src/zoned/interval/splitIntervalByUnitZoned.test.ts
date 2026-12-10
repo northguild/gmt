@@ -763,3 +763,64 @@ describe("splitIntervalByUnitZoned with end in another spelling of start's zone"
     ]);
   });
 });
+
+// Expected values: instants fixed by the offsets; the strings keep the calendar annotation. The
+// four chinese or dangi month rows come from native Temporal (V8, ICU4X), Node v26.12.1 with
+// --harmony-temporal.
+describe("splitIntervalByUnitZoned in the chinese and dangi calendars", () => {
+  it("splits a chinese span over the leap month into month pieces", () => {
+    expect(
+      splitIntervalByUnitZoned(
+        "1917-03-23T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-06-19T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "month",
+        1,
+      ),
+    ).toEqual([
+      {
+        start: "1917-03-23T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        end: "1917-04-21T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      },
+      {
+        start: "1917-04-21T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        end: "1917-05-21T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      },
+      {
+        start: "1917-05-21T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        end: "1917-06-19T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      },
+    ]);
+  });
+
+  it("splits a dangi span over the leap month into anchor-based month pieces", () => {
+    expect(
+      splitIntervalByUnitZoned(
+        "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "month",
+        1,
+      ),
+    ).toEqual([
+      {
+        start: "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        end: "2017-05-31T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      },
+      {
+        start: "2017-05-31T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        end: "2017-06-29T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      },
+      {
+        start: "2017-06-29T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        end: "2017-07-28T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      },
+      {
+        start: "2017-07-28T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        end: "2017-08-27T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      },
+      {
+        start: "2017-08-27T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        end: "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      },
+    ]);
+  });
+});

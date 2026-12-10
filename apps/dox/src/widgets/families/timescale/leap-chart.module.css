@@ -164,13 +164,11 @@
   inset-inline-start: var(--from, 0%);
   inline-size: calc(var(--to, 100%) - var(--from, 0%));
   box-sizing: border-box;
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--hatch) 0,
-    var(--hatch) 2px,
-    transparent 2px,
-    transparent 6px
-  );
+
+  --hatch-line: 2px;
+  --hatch-pitch: 6px;
+
+  background-image: var(--gmt-hatch);
 }
 
 /* Continuous UTC: no more insertions. A pattern with a full dashed border, so it is a

@@ -31,9 +31,8 @@ export const temporalStringLeapSecond =
  *   second (second `60`) is rejected, as every GMT Plain date-time input rejects it.
  * - `Temporal.PlainDate.from` canonicalizes the calendar id (`HEBREW` → `hebrew`, `islamicc` →
  *   `islamic-civil`, `ethiopic-amete-alem` → `ethioaa`).
- * - The calendar must be a `CalendarSystem`. Temporal also knows `chinese`, `dangi`, `islamic` and
- *   `islamic-rgsa`, which GMT does not support (`chinese` and `dangi`: hosts print different dates,
- *   compat D33).
+ * - The calendar must be a `CalendarSystem`. Temporal also knows `islamic` and `islamic-rgsa`,
+ *   which GMT does not support.
  *
  * @param value an extended ISO date or date-time, optionally with one calendar annotation
  * @returns the Temporal.PlainDate, in the canonical calendar

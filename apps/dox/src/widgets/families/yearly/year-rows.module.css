@@ -1,0 +1,13 @@
+/* The word slot and the two-line cell of a year tool's result rows. The date cell and the verdict
+   box are `year-verdict.module.css`. */
+.word {
+  display: block;
+  font-size: var(--gmt-text-xs);
+  white-space: nowrap;
+}
+
+/* A date over a word, such as an answer and the month it fell in. */
+.pair {
+  display: grid;
+  gap: var(--gmt-space-1);
+}

@@ -29,7 +29,6 @@ import {
   select,
   setHtml,
   srOnly,
-  textInput,
   toolLinks,
   widget,
   type SafeHtml,
@@ -51,7 +50,10 @@ import {
 import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
-import { range, type GmtRange } from "~/widgets/primitives/range/range";
+import {
+  yearControl,
+  wireYearControl,
+} from "~/widgets/families/yearly/year-control";
 import styles from "~/widgets/tools/moving-feasts.module.css";
 import { loadFeastsLib, type FeastsLib } from "./feasts-lib";
 import { NO_SIGNAL_TEXT } from "./holiday-rule-builder";
@@ -79,13 +81,10 @@ import {
   permalinkOf,
   presetState,
   readArgs,
-  readersYear,
-  sliderRange,
   undrawnCount,
   weekdayLong,
   yearNote,
   yearNoteSizers,
-  yearNumber,
   yearTaken,
   APART_SIDES,
   HINT_NO_OFFSET,
@@ -98,6 +97,7 @@ import {
 } from "./moving-feasts";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
 import { setToolLink } from "./widget-ui";
+import { readersYear, yearNumber } from "./year-input";
 
 export type { MovingFeastsArgs } from "./moving-feasts";
 
@@ -233,13 +233,8 @@ export function renderMovingFeastsTemplate(
     ? readArgs(args)
     : presetState(FEAST_PRESETS[0]!);
   const presetId = matchPreset(state);
-  const bounds = sliderRange(readersYear());
   const typed = yearNumber(state.year);
-  const sliderValue = Math.min(
-    bounds.max,
-    Math.max(bounds.min, Number.isFinite(typed) ? typed : bounds.min),
-  );
-  const shown = Number.isInteger(typed) ? typed : bounds.min + 100;
+  const shown = Number.isInteger(typed) ? typed : readersYear();
   const blankPlates = easterPlatesOf({
     gregorian: "",
     julian: "",
@@ -261,27 +256,12 @@ export function renderMovingFeastsTemplate(
 
   const easter = section(
     { id: id("easter"), heading: "1. Easter and its offsets", level: 3 },
-    html`<div class="${styles.controls}">${field({
-      id: id("year"),
+    html`<div class="${styles.controls}">${yearControl({
+      id,
       label: "Year",
-      control: ({ id: cid }) =>
-        textInput({
-          id: cid,
-          value: state.year,
-          inputMode: "numeric",
-          autocomplete: "off",
-          spellcheck: false,
-        }),
-    })}<div class="${styles.wide}">${range({
-      id: id("year-slider"),
-      label: "Year slider",
-      min: bounds.min,
-      max: bounds.max,
-      step: 1,
-      value: sliderValue,
-      valueText: String(sliderValue),
-      ends: [String(bounds.min), String(bounds.max)],
-    })}</div><div class="${styles.wide}">${chips({
+      sliderLabel: "Year slider",
+      year: state.year,
+    })}<div class="${styles.wide}">${chips({
       legend: "Computus",
       kind: "radio",
       name: id("computus"),
@@ -415,8 +395,6 @@ function setupWidget(
   signal: AbortSignal,
 ): Controller {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
-  const yearEl = el<HTMLInputElement>("year");
-  const sliderEl = el("year-slider").closest<GmtRange>("gmt-range")!;
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
   const monthEl = el<HTMLSelectElement>("month");
   const weekdayEl = el<HTMLSelectElement>("weekday");
@@ -426,32 +404,22 @@ function setupWidget(
   const offsetsEl = chipGroups[1]!;
   const link = widgetEl.querySelector<HTMLElement>("a[aria-disabled], a[href]");
 
-  // The slider spans the reader's year plus or minus a century. The template
-  // was rendered at build time, so the bounds are set again from the clock here.
-  const bounds = sliderRange(readersYear());
-  sliderEl.max = bounds.max;
-  sliderEl.min = bounds.min;
-  sliderEl.ends = [String(bounds.min), String(bounds.max)];
-  sliderEl.formatValue = String;
-
   let state: FeastsState = presetState(FEAST_PRESETS[0]!);
   /** The last year the grids could draw, kept for a typed year they cannot. */
   let drawnYear = readersYear();
 
+  const yearInput = wireYearControl(widgetEl, el, signal, (year) => {
+    state.year = year;
+    recompute();
+  });
+
   function syncControls(): void {
-    yearEl.value = state.year;
+    yearInput.set(state.year);
     monthEl.value = state.month;
     weekdayEl.value = state.weekday;
     ordinalEl.value = state.ordinal;
     offsetsEl.value = state.offsets.map(String);
     computusEl.value = state.computus;
-  }
-
-  function syncSlider(): void {
-    const year = yearNumber(state.year);
-    if (Number.isInteger(year)) {
-      sliderEl.value = Math.min(bounds.max, Math.max(bounds.min, year));
-    }
   }
 
   function syncPreset(): void {
@@ -598,23 +566,6 @@ function setupWidget(
   }
 
   widgetEl.addEventListener(
-    "input",
-    (e) => {
-      const target = e.target;
-      if (target === yearEl) {
-        state.year = yearEl.value;
-        syncSlider();
-        recompute();
-      } else if (target === sliderEl) {
-        state.year = String(sliderEl.value);
-        yearEl.value = state.year;
-        recompute();
-      }
-    },
-    { signal },
-  );
-
-  widgetEl.addEventListener(
     "change",
     (e) => {
       const target = e.target;
@@ -642,7 +593,6 @@ function setupWidget(
   function apply(next: FeastsState): void {
     state = next;
     syncControls();
-    syncSlider();
     recompute();
   }
 

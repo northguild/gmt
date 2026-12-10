@@ -140,3 +140,21 @@ describe("intervalOverlappingDaysDate", () => {
     },
   );
 });
+
+describe("intervalOverlappingDaysDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("counts shared days in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalOverlappingDaysDate(
+        t("2024-10-01"),
+        t("2024-10-31"),
+        t("2024-10-03"),
+        t("2024-11-15"),
+      ),
+    ).toBe(28);
+  });
+});

@@ -641,6 +641,31 @@
      keep the bright token; only `color:` moved. */
 }
 
+/* The hatch: a stripe of ink on a clear ground, at 45 degrees (`--gmt-hatch`) or at -45 degrees
+   (`--gmt-hatch-back`, laid over the first for a cross-hatch). A custom property reads its
+   `var()` where it is declared, so these are declared on every element and pseudo-element: each
+   one builds the gradient from its own `--hatch` (ink), `--hatch-line` (stripe width, 2px unless set) and
+   `--hatch-pitch` (distance from one stripe to the next, 8px unless set). A widget sets those three and
+   writes `background-image: var(--gmt-hatch)`, and never types the gradient. */
+*,
+::before,
+::after {
+  --gmt-hatch: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) var(--hatch-line, 2px),
+    transparent var(--hatch-line, 2px),
+    transparent var(--hatch-pitch, 8px)
+  );
+  --gmt-hatch-back: repeating-linear-gradient(
+    -45deg,
+    var(--hatch) 0,
+    var(--hatch) var(--hatch-line, 2px),
+    transparent var(--hatch-line, 2px),
+    transparent var(--hatch-pitch, 8px)
+  );
+}
+
 /* Natural colours: the Earth photograph in its own colours, with no vector land on top (the Moon
    and the Sun read the same attribute in their painters).
    `data-look` is set on <html> by the "Natural colours" switch (src/lib/look.ts) and by

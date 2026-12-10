@@ -62,32 +62,20 @@
   /* A hatched mark: diagonal stripes in the series colour over the same tint, so it reads
      apart from a solid neighbour without colour. */
   &[data-pattern="hatch"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--series) 0,
-      var(--series) 2px,
-      transparent 2px,
-      transparent 7px
-    );
+    --hatch: var(--series);
+    --hatch-line: 2px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch);
   }
 
   /* A crossed mark: stripes both ways. */
   &[data-pattern="cross"] {
-    background-image:
-      repeating-linear-gradient(
-        45deg,
-        var(--series) 0,
-        var(--series) 2px,
-        transparent 2px,
-        transparent 7px
-      ),
-      repeating-linear-gradient(
-        -45deg,
-        var(--series) 0,
-        var(--series) 2px,
-        transparent 2px,
-        transparent 7px
-      );
+    --hatch: var(--series);
+    --hatch-line: 2px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch), var(--gmt-hatch-back);
   }
 
   /* An outline mark: no fill, only its edge. */

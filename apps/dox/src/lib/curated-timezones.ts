@@ -88,3 +88,15 @@ export const CONVERTER_LOCALES = [
   "ru-RU",
   "tr-TR",
 ] as const;
+
+/**
+ * The locale choices of a select: `first` (a tool's own locales), then `CONVERTER_LOCALES`, then
+ * `selected` when it is none of those, so a locale a link or the chat names is still a choice.
+ */
+export function localeList(
+  selected: string,
+  first: readonly string[] = [],
+): string[] {
+  const list = [...new Set([...first, ...CONVERTER_LOCALES])];
+  return list.includes(selected) ? list : [...list, selected];
+}

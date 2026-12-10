@@ -441,3 +441,22 @@ describe("addDate rejects calendar strings outside GMT's strict shape", () => {
     expect(addDate(value, { days: 1 })).toBe("");
   });
 });
+
+describe("addDate chinese and dangi", () => {
+  // Intl era/monthCode §4.1.18 NonISODateAdd, §4.1.6 ConstrainMonthCode. Values read from native Temporal.
+  it.each`
+    calendar     | value           | units            | overflow       | expected
+    ${"chinese"} | ${"2017-08-21"} | ${{ years: 3 }}  | ${"constrain"} | ${"2020-08-18[u-ca=chinese]"}
+    ${"chinese"} | ${"2017-08-21"} | ${{ years: 3 }}  | ${"reject"}    | ${""}
+    ${"chinese"} | ${"2017-07-08"} | ${{ months: 1 }} | ${"constrain"} | ${"2017-08-06[u-ca=chinese]"}
+    ${"dangi"}   | ${"2012-05-20"} | ${{ years: 1 }}  | ${"constrain"} | ${"2013-05-09[u-ca=dangi]"}
+    ${"dangi"}   | ${"2012-05-20"} | ${{ years: 1 }}  | ${"reject"}    | ${""}
+  `(
+    "adds $units to $value in $calendar with $overflow: '$expected'",
+    ({ calendar, value, units, overflow, expected }) => {
+      expect(addDate(`${value}[u-ca=${calendar}]`, units, { overflow })).toBe(
+        expected,
+      );
+    },
+  );
+});

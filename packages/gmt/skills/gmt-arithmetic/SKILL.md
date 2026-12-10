@@ -193,7 +193,7 @@ operations.
     - Ids are the canonical BCP 47 / Temporal ids, in strings and arguments:
       `iso8601`, `gregory`, `hebrew`, `islamic-civil`, `islamic-tbla`,
       `islamic-umalqura`, `japanese`, `buddhist`, `roc`, `persian`, `indian`,
-      `ethiopic`, `ethioaa`, `coptic`. `gregorian`, `taiwan` and
+      `ethiopic`, `ethioaa`, `coptic`, `chinese`, `dangi`. `gregorian`, `taiwan` and
       `islamic-tabular` return the sentinel; aliases Temporal accepts
       (`ethiopic-amete-alem`) are canonicalized. `iso8601` writes no annotation.
     - Never put calendar fields (a Hebrew year, a Japanese era) in the string,
@@ -209,7 +209,13 @@ operations.
       a date that does not exist (`M05L` in a non-leap Hebrew year) is `""`,
       never moved. Era codes are lowercase and matched exactly; `iso8601` has
       no era, so the era readers return `""`. Month codes are `M01`-`M12`,
-      `M13` and `M05L`, not month numbers. `chinese` and `dangi` return `""`.
+      `M13` and `M05L`, not month numbers.
+    - `chinese` and `dangi` are computed by GMT, so they give the same date on
+      every machine. They have no era: the era readers and `buildCalendarDateFromEra`
+      return `""`, and the year is the related ISO year. A leap month's code is
+      the month before it plus `L` (`M05L`); `parseMonthCodeFromCalendarDate`
+      reads it. Formatting prints GMT's year, month and day in the runtime's
+      own month and year names.
     - A string written before 1.16.0 (`"5785-01-01[u-ca=hebrew]"`) reads as ISO
       year 5785 with no error: regenerate stored values from their ISO dates.
     - Values naming different calendars: differences (`diffDate*`,

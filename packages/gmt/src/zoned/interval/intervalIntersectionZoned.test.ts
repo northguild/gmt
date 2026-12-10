@@ -216,3 +216,36 @@ describe("intervalIntersectionZoned", () => {
     },
   );
 });
+
+// Expected values: instants fixed by the offsets; the strings keep the calendar annotation. The
+// four chinese or dangi month rows come from native Temporal (V8, ICU4X), Node v26.12.1 with
+// --harmony-temporal.
+describe("intervalIntersectionZoned in the chinese and dangi calendars", () => {
+  it("intersects two chinese intervals", () => {
+    expect(
+      intervalIntersectionZoned(
+        "1917-03-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-05-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-09-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      ),
+    ).toEqual({
+      start: "1917-05-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      end: "1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+    });
+  });
+
+  it("intersects two dangi intervals", () => {
+    expect(
+      intervalIntersectionZoned(
+        "2017-03-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-07-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      ),
+    ).toEqual({
+      start: "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      end: "2017-07-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+    });
+  });
+});

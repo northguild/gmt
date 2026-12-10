@@ -13,6 +13,7 @@
  */
 import type { IsoWeekday } from "@northguild/gmt";
 import { z } from "zod";
+import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import { DB_FORMS, formOf } from "./database-timestamp-forms";
 import {
   GNSS_DECODER_MODES,
@@ -1596,7 +1597,118 @@ export type DoxToolName =
   | "showGtfsTripBoard"
   | "showPtpClockConverter"
   | "showScheduleChecker"
-  | "showOpeningHoursBoard";
+  | "showOpeningHoursBoard"
+  | "showLunarNewYearFinder"
+  | "showCalendarConverter"
+  | "showLunarBirthday";
+
+/**
+ * Lunar New Year Finder: an optional year, an optional strip calendar and an optional preset
+ * id. Every key is the permalink key. The widget judges the year itself, so the schema checks
+ * shape only.
+ */
+export const showLunarNewYearFinderInput = z.object({
+  year: z
+    .number()
+    .int()
+    .min(-271821)
+    .max(275760)
+    .optional()
+    .describe(
+      "The year to read. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  calendar: z
+    .enum(["chinese", "dangi"])
+    .optional()
+    .describe(
+      "The calendar whose months the strip lists: chinese, or dangi for the Korean calendar. Send it only when the reader named one.",
+    ),
+  preset: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+/**
+ * Calendar Converter: an optional date, calendar and locale, and an optional preset id. Every
+ * key is the permalink key. The date is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showCalendarConverterInput = z.object({
+  date: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "The ISO date to convert, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  calendar: z
+    .enum(CALENDAR_SYSTEMS)
+    .optional()
+    .describe(
+      "The calendar to show the date in. Send it only when the reader named one; never choose one for them.",
+    ),
+  locale: z
+    .string()
+    .min(1)
+    .max(35)
+    .optional()
+    .describe(
+      "A BCP 47 locale for the written date, such as zh, ko or he. Send it only when the reader named a language.",
+    ),
+  preset: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+/**
+ * Lunar Birthday: an optional birth date, calendar, first year and locale, and an optional preset
+ * id. Every key is the permalink key. The date is passed as typed and the library judges it, so
+ * the schema checks shape only.
+ */
+export const showLunarBirthdayInput = z.object({
+  birth: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "The ISO birth date, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  calendar: z
+    .enum(["chinese", "dangi"])
+    .optional()
+    .describe(
+      "The calendar the birthday is kept in: chinese, or dangi for the Korean calendar. Send it only when the reader named one; never guess it from a name or a place.",
+    ),
+  year: z
+    .number()
+    .int()
+    .min(-271821)
+    .max(275760)
+    .optional()
+    .describe(
+      "The first of the eight years to show. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  locale: z
+    .string()
+    .min(1)
+    .max(35)
+    .optional()
+    .describe(
+      "A BCP 47 locale for the written date, such as zh or ko. Send it only when the reader named a language.",
+    ),
+  preset: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("A preset id the tool page lists. Send it only when it fits."),
+});
 
 /** Prompt copy, kept beside the schemas so the two cannot drift. */
 export const DOX_TOOL_DOCS: {
@@ -2032,6 +2144,27 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks about open hours, when a desk or shop opens or closes, an SLA counted in open hours, open time between two instants, or names isOpenAt, nextOpenAt, nextCloseAt, operatingTimeBetween, addOperatingTime or operatingIntervals",
     args: "schedule (JSON exactly as given, at most 8,000 characters) or preset; from, to, weekOf, duration (open time to add) and within (a horizon), as given; disambiguation. Never default an instant, repair the JSON or pick a zone.",
   },
+  {
+    name: "showLunarNewYearFinder",
+    purpose:
+      "Finds the Gregorian date of Chinese New Year and Korean Seollal for a year, with the weekday, the year's leap month and the length of each lunar month, all computed by GMT. Sets the browser's own Temporal beside GMT for that year and can check every year of the slider against it.",
+    when: "the reader asks when Chinese New Year, Lunar New Year, Spring Festival or Seollal falls in a year, which year has a leap month, whether a browser's Temporal agrees with GMT on a lunar date, or names the chinese or dangi calendar",
+    args: "year (a whole year, as given), calendar (chinese or dangi, as given) or preset. Never default a year the reader did not name.",
+  },
+  {
+    name: "showCalendarConverter",
+    purpose:
+      "Converts an ISO date to another calendar and shows the string GMT writes, the year, month code, day and era in that calendar, the date as text in a locale, and the date built back from its fields, beside the browser's own Temporal.",
+    when: "the reader asks what a date is in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese or Korean calendar, or asks for a date's month code or era",
+    args: "date (an ISO date, as given), calendar (one calendar id, as given), locale or preset. Never supply a calendar the reader did not name.",
+  },
+  {
+    name: "showLunarBirthday",
+    purpose:
+      "Shows a birthday kept in the Chinese or Korean calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
+    when: "the reader asks for a lunar birthday, a birthday in a leap month, a Chinese or Korean calendar birthday, or which day a lunar date falls on each year",
+    args: "birth (an ISO date, as given), calendar (chinese or dangi, as given), year (the first of the eight years), locale or preset. Never guess the calendar from a name or a place, and never default a birth date the reader did not name.",
+  },
 ];
 
 /**
@@ -2114,6 +2247,9 @@ export const ENABLED_TOOL_NAMES = [
   "showPtpClockConverter",
   "showScheduleChecker",
   "showOpeningHoursBoard",
+  "showLunarNewYearFinder",
+  "showCalendarConverter",
+  "showLunarBirthday",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

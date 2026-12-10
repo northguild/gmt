@@ -54,8 +54,11 @@ are read values, never string content.
 - **Calendar ids** are the canonical CLDR `bcp47/calendar.xml` / Temporal ids, in strings and as
   function arguments: `iso8601`, `gregory`, `hebrew`, `islamic-civil`, `islamic-tbla`,
   `islamic-umalqura`, `japanese`, `buddhist`, `roc`, `persian`, `indian`, `ethiopic`, `ethioaa`,
-  `coptic` (the Intl Era and Month Code proposal's `table-calendar-types` without `chinese` and
-  `dangi`, which GMT does not support; `islamic` and `islamic-rgsa` are not supported either).
+  `coptic`, `chinese`, `dangi` (the Intl Era and Month Code proposal's `table-calendar-types`;
+  `islamic` and `islamic-rgsa` are not supported). GMT computes the fields of `chinese` and `dangi`
+  from the ICU4X year tables for 1900-2102 and the mean-motion rule outside them, as §1.1 Table 1
+  of the Intl Era and Month Code proposal allows
+  ([`internal/lunisolar/yearTables.ts`](../../packages/gmt/src/internal/lunisolar/yearTables.ts)).
   `gregorian`, `taiwan` and `islamic-tabular` are not calendar ids and return the sentinel. The
   alias table is Temporal's, asked of the polyfill, never a GMT copy.
 - **No converter from the pre-1.16.0 calendar-native-digit strings.** No standard defines them, and

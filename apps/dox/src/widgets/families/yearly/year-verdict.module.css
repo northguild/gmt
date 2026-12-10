@@ -1,0 +1,39 @@
+/* The date and verdict cells of a year tool's result rows, shared by the tools that compare two
+   answers. A date reserves the length of "+275760-09-13", in tabular figures with no wrap. */
+.date {
+  display: block;
+  min-inline-size: 13ch;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Every verdict has the same padding and a bottom edge, clear unless the answers differ, so a
+   differing verdict only paints: its box and its word never shift. */
+.verdict {
+  display: block;
+  padding-inline: var(--gmt-space-1);
+  border-block-end: 2px solid transparent;
+}
+
+.moved {
+  --hatch: color-mix(in srgb, var(--gmt-series-2) 30%, transparent);
+
+  background-image: var(--gmt-hatch);
+  border-block-end-color: var(--gmt-series-2);
+}
+
+@media (forced-colors: active) {
+  .moved {
+    background-image: none;
+    border-block-end-color: CanvasText;
+    border-block-end-style: double;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .moved {
+    border-block-end-width: 3px;
+  }
+}

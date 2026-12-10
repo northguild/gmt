@@ -139,3 +139,22 @@ describe("intervalXorAllDate", () => {
     ]);
   });
 });
+
+describe("intervalXorAllDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("xors in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalXorAllDate([
+        { start: t("2023-09-16"), end: t("2023-09-25") },
+        { start: t("2023-09-20"), end: t("2023-09-30") },
+      ]),
+    ).toEqual([
+      { start: t("2023-09-16"), end: t("2023-09-20") },
+      { start: t("2023-09-25"), end: t("2023-09-30") },
+    ]);
+  });
+});

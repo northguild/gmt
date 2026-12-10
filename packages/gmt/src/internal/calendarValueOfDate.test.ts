@@ -64,8 +64,8 @@ describe("calendarSystemOfDateValue", () => {
     value
     ${"2024-10-03[u-ca=martian]"}
     ${"2024-10-03[u-ca=taiwan]"}
-    ${"2024-10-03[u-ca=chinese]"}
-    ${"2024-10-03[u-ca=chinese][u-ca=hebrew]"}
+    ${"2024-10-03[u-ca=islamic-rgsa]"}
+    ${"2024-10-03[u-ca=islamic-rgsa][u-ca=hebrew]"}
     ${"2024-10-03[u-ca=hebrew][!u-ca=roc]"}
   `(
     "returns null for the unsupported calendar identifier in $value",

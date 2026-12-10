@@ -4,7 +4,7 @@ import { isIslamicCalendarResolutionCompatNeeded } from "./temporalCompat/capabi
 import { forgetWeekYearVerdicts, guardDateTimeFormat } from "./weekYearGuard";
 import { repairCopticEra } from "./copticEra";
 import { repairIslamicEpochEra } from "./islamicEpochEra";
-import { refuseLunisolarDate } from "./lunisolarRefusal";
+import { forgetLunisolarText, repairLunisolarDates } from "./lunisolarText";
 import { repairEraYearNumerals } from "./japaneseNumerals";
 import { repairYearPrinting, widenRelatedYear } from "./yearPrinting";
 
@@ -134,16 +134,15 @@ function islamicResolved(
 }
 
 /**
- * @param refuseDates whether a chinese or dangi date formatter (compat D33) throws. The argument
- * check passes `false`: it builds from the caller's own options, which a time-only function
- * completes later (`formatTime`), so only the formatter a function formats with is refused. So
- * does a formatter whose date parts are thrown away (`joinDateTimeConnector`).
+ * @param lunisolarText whether a chinese or dangi date formatter prints GMT's fields
+ * (`lunisolarText.ts`). The argument check and the twin formatter a repaired one prints through
+ * pass `false`: they print no text of a caller's date.
  */
 function construct(
   kind: FormatterKind,
   locale: FormatterLocale,
   options: object,
-  refuseDates = true,
+  lunisolarText = true,
 ): object {
   switch (kind) {
     case "DateTimeFormat": {
@@ -151,12 +150,8 @@ function construct(
         locale,
         options as Intl.DateTimeFormatOptions,
       );
-      // D33: a chinese or dangi date is refused before any repair runs, where the runtime's probe fails.
       const guarded = guardedDateTimeFormat(built, builtOptions);
-      if (refuseDates) {
-        refuseLunisolarDate(guarded);
-      }
-      return repairIslamicEpochEra(
+      const repaired = repairIslamicEpochEra(
         repairCopticEra(
           repairYearPrinting(guarded, builtOptions, (twin) =>
             cachedFormatter("DateTimeFormat", built, twin),
@@ -165,6 +160,17 @@ function construct(
         ),
         builtOptions,
       );
+      // a chinese or dangi date prints GMT's fields, in the host's words, outermost.
+      return lunisolarText
+        ? repairLunisolarDates(repaired, builtOptions, () =>
+            cachedFormatter(
+              "DateTimeFormat",
+              built,
+              { ...builtOptions, timeZone: "UTC" },
+              false,
+            ),
+          )
+        : repaired;
     }
     case "NumberFormat":
       return new Intl.NumberFormat(locale, options as Intl.NumberFormatOptions);
@@ -246,8 +252,8 @@ function canonicalLocale(locale: FormatterLocale): FormatterLocale {
  * @param kind which `Intl` formatter class to build
  * @param locale BCP 47 locale or locales, or `undefined` for the runtime default
  * @param options the formatter's options, built by GMT code
- * @param refuseDates whether a date formatter is refused where compat D33 refuses it;
- * `false` only for a formatter whose date parts the caller throws away (`joinDateTimeConnector`)
+ * @param lunisolarText whether a chinese or dangi date formatter prints GMT's fields; `false`
+ * only for the twin formatter `lunisolarText.ts` prints through
  * @returns the formatter
  *
  * @example cachedFormatter("DateTimeFormat", "en-GB", { timeZone: "UTC" }).format(0) // "01/01/1970"
@@ -258,15 +264,15 @@ export function cachedFormatter<K extends FormatterKind>(
   kind: K,
   locale: FormatterLocale,
   options: object,
-  refuseDates = true,
+  lunisolarText = true,
 ): InstanceType<(typeof Intl)[K]> {
   locale = canonicalLocale(locale);
   const cacheable = cacheKey(kind, locale, options, kind === "DateTimeFormat");
-  // A formatter built without the date refusals is kept apart from the refusing one.
+  // A formatter built without the lunisolar repair is kept apart from the repaired one.
   const key =
-    cacheable === null || refuseDates ? cacheable : `${cacheable}!dates`;
+    cacheable === null || lunisolarText ? cacheable : `${cacheable}!twin`;
   if (key === null) {
-    return construct(kind, locale, options, refuseDates) as InstanceType<
+    return construct(kind, locale, options, lunisolarText) as InstanceType<
       (typeof Intl)[K]
     >;
   }
@@ -276,7 +282,7 @@ export function cachedFormatter<K extends FormatterKind>(
   if (hit !== undefined) {
     return hit as InstanceType<(typeof Intl)[K]>;
   }
-  const built = construct(kind, locale, options, refuseDates);
+  const built = construct(kind, locale, options, lunisolarText);
   if (byKey === undefined) {
     byKey = new Map();
     formatters.set(kind, byKey);
@@ -331,5 +337,6 @@ export function clearFormatterCache(): void {
   formatters.clear();
   checked.clear();
   builtWith.clear();
+  forgetLunisolarText();
   forgetWeekYearVerdicts();
 }

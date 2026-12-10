@@ -18,6 +18,7 @@ export {
 export { assertEraCode } from "./eraCode";
 export { MAX_MONTHS_IN_RANGE, assertMonthsInRange } from "./monthRange";
 export { calendarFieldsOf } from "./calendarFields";
+export { isoDateOf, plainDateOfIso } from "./lunisolarDate";
 export {
   type HostTemporal,
   timeZoneEquals,

@@ -1,0 +1,50 @@
+/*
+ * Lunar New Year Finder: what only this tool needs. The sections, fields, preset, chips, range,
+ * tables, cards, button, disclosure and code frame are the kit's; the plates and the reserved
+ * date and word slots are the holiday family's. This sheet lays the controls out and sets the
+ * cells.
+ *
+ * Amber is the sentinel's alone: a plate or a cell with no result reads a bracketed NO SIGNAL,
+ * never a blank. A browser date that differs from GMT's is a word, a hatch and a bottom edge,
+ * never a colour alone and never a left edge.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset and the calendar chips. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* The plates are read through the sentence below them, so they are hidden from a reader. */
+.plates {
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.rows {
+  min-inline-size: 0;
+
+  /* The tables lay their columns out once, as shares of their width. Each cell needs about
+     7rem ("⟨ NO SIGNAL ⟩"); at 24rem all three fit, and below that the table scrolls in its
+     region instead of cutting or spilling a cell. */
+  & table {
+    min-inline-size: 24rem;
+  }
+}
+
+.word {
+  display: block;
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

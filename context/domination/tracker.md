@@ -113,7 +113,7 @@ first uses it.
 | 63  | CORE-115 | Core       | `isValidOperatingSchedule`, a validator<br>for `OperatingSchedule`                                       | —          | #567  | —       | Not started |
 | 64  | CORE-108 | Core       | Move GMT onto `temporal-polyfill`<br>(smaller bundle, fewer workarounds)                                 | —          | #460  | —       | Done        |
 | 65  | CORE-116 | Core       | Build and read a date's calendar fields<br>(era, year, month, day)                                       | —          | #609  | —       | Done        |
-| 66  | CORE-117 | Core       | Chinese and Korean (dangi) dates that<br>match Temporal on every machine                                 | —          | #610  | Cut     | Not started |
+| 66  | CORE-117 | Core       | Chinese and Korean (dangi) dates that<br>match Temporal on every machine                                 | —          | #610  | Cut     | Done        |
 
 ---
 

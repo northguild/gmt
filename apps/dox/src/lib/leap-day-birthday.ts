@@ -20,15 +20,9 @@
 import type { MonthDayLib } from "./month-day-lib";
 import { NO_SIGNAL_TEXT } from "./holiday-rule-builder";
 import { literal } from "./literal";
-import { readersYear, sliderRange, yearNumber } from "./moving-feasts";
-
-export { readersYear, sliderRange, yearNumber };
-
-/** How many consecutive years the table draws, starting at the chosen one. */
-export const ROW_COUNT = 8;
-
-/** The library's year range for a PlainDate, which no row can leave. */
-export const WIDEST_DATE = "+275760-09-13";
+import { WIDEST_DATE } from "./widest-date";
+import { integerText, readersYear, yearNumber } from "./year-input";
+import { ROW_COUNT, yearSpan } from "./year-rows";
 
 /** The locale the tool opens with. */
 export const DEFAULT_LOCALE = "en";
@@ -141,18 +135,6 @@ export interface LeapDayArgs {
 /** Whether the args seed anything. */
 export function isSeeded(args: LeapDayArgs): boolean {
   return Object.values(args).some((v) => v !== undefined && v !== "");
-}
-
-const INTEGER = /^-?\d+$/;
-
-function integerText(value: unknown): string | null {
-  if (typeof value === "number") {
-    return Number.isInteger(value) ? String(value) : null;
-  }
-  if (typeof value === "string" && INTEGER.test(value.trim())) {
-    return String(Number(value.trim()));
-  }
-  return null;
 }
 
 /**
@@ -421,8 +403,8 @@ export function buildModel(lib: MonthDayLib, state: LeapState): LeapModel {
   }
 
   const start = yearNumber(state.year);
-  const rows = Array.from({ length: ROW_COUNT }, (_, i) =>
-    yearRow(lib, monthDay, Number.isInteger(start) ? start + i : Number.NaN),
+  const rows = yearSpan(start, ROW_COUNT, (year) =>
+    yearRow(lib, monthDay, year),
   );
   calls.push(...rows[0]!.calls);
 

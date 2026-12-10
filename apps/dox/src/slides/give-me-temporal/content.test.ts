@@ -194,7 +194,7 @@ describe("what each GMT step expects", () => {
     );
   });
 
-  it("gets every expected value, except the Chinese holiday GMT's calendar functions do not take", async () => {
+  it("gets every expected value", async () => {
     const outcomes = Object.fromEntries(
       await Promise.all(
         Object.entries(GMT_CALLS).map(async ([slide, calls]) => [
@@ -206,9 +206,7 @@ describe("what each GMT step expects", () => {
     expect(outcomes).toEqual({
       abort: ["right", "right"],
       years: ["right", "right"],
-      // GMT's calendar functions do not take the Chinese calendar, so `holidayDates` returns its
-      // empty value on every host: no date, not a wrong one. The day-off step's note says so.
-      dayOff: ["right", "lost"],
+      dayOff: ["right"],
       manila: ["right", "right", "right"],
       engines: ["right"],
       kinds: ["right"],

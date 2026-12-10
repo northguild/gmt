@@ -6,12 +6,14 @@ import {
 
 // Canonical ids: CLDR common/bcp47/calendar.xml types, restricted to the rows of the Intl Era and
 // Month Code proposal's table-calendar-types (plus "iso8601") that GMT supports. GMT does not
-// support "chinese" or "dangi"; "islamic" and "islamic-rgsa" are not in the proposal's table.
+// support "islamic" or "islamic-rgsa", which are not in the proposal's table.
 describe("calendarSystems", () => {
   it("lists exactly the canonical ids GMT supports", () => {
     expect([...calendarSystems].sort()).toEqual([
       "buddhist",
+      "chinese",
       "coptic",
+      "dangi",
       "ethioaa",
       "ethiopic",
       "gregory",
@@ -45,7 +47,8 @@ describe("isCalendarSystem", () => {
     ${"islamicc"}            | ${"deprecated alias of islamic-civil, not canonical"}
     ${"Hebrew"}              | ${"not ASCII-lowercase"}
     ${"islamic"}             | ${"not in the proposal's calendar table"}
-    ${"chinese"}             | ${"not supported by GMT"}
+    ${"islamic-rgsa"}        | ${"not in the proposal's calendar table"}
+    ${"Chinese"}             | ${"not ASCII-lowercase"}
     ${"martian"}             | ${"unknown"}
     ${""}                    | ${"empty"}
   `("returns false for '$value' ($reason)", ({ value }) => {
@@ -65,6 +68,8 @@ describe("canonicalCalendarSystem", () => {
     ${"ISO8601"}             | ${"iso8601"}
     ${"gregory"}             | ${"gregory"}
     ${"roc"}                 | ${"roc"}
+    ${"CHINESE"}             | ${"chinese"}
+    ${"dangi"}               | ${"dangi"}
   `("canonicalizes $value to $expected", ({ value, expected }) => {
     expect(canonicalCalendarSystem(value)).toBe(expected);
   });
@@ -76,8 +81,6 @@ describe("canonicalCalendarSystem", () => {
     ${"islamic-tabular"} | ${"CLDR alias absent from AvailableCanonicalCalendars"}
     ${"islamic"}         | ${"not in the proposal's calendar table"}
     ${"islamic-rgsa"}    | ${"not in the proposal's calendar table"}
-    ${"chinese"}         | ${"not supported by GMT"}
-    ${"dangi"}           | ${"not supported by GMT"}
     ${"martian"}         | ${"unknown"}
     ${""}                | ${"empty"}
   `("returns null for '$value' ($reason)", ({ value }) => {

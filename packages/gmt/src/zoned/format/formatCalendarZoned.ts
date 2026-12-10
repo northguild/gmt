@@ -42,11 +42,11 @@ export interface FormatCalendarZonedOptions {
  * calendar-day comparison and the rendered clock time.
  * - `options` must be an object or omitted: `null` or any other primitive returns `""`, as
  *   Temporal's GetOptionsObject rejects it.
- * - A `chinese` or `dangi` date follows the observatory the standard names: Purple Mountain
- *   Observatory for `chinese`, KASI for `dangi`. A runtime that prints a different date for one of
- *   them returns `""` for any format with a year, month, day or era in that calendar. A runtime
- *   that prints the observatory's date keeps its own text. A format with only a time or weekday
- *   field always returns its text.
+ * - A `chinese` or `dangi` date prints GMT's fields (Intl era/monthCode §1.1 Table 1), in the
+ *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
+ *   and the time of day come from the real date.
+ *   It returns `""` when the host cannot write any date of that year (far from today, the
+ *   host's ICU4C throws for most dates of a year from about +070784).
  *
  * @param value ZonedDateTime ISO string to format
  * @param locale optional: BCP 47 locale tag, or a preference list of tags (ECMA-402)

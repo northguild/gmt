@@ -1427,7 +1427,11 @@
       },
       {
         "call": "isValidHolidayRule({ name: \"Bad\", kind: \"calendarFixed\", calendar: \"chinese\", monthCode: \"M01\", day: 1 })",
-        "result": "false — chinese is not supported"
+        "result": "true — chinese is computed by GMT"
+      },
+      {
+        "call": "isValidHolidayRule({ name: \"Bad\", kind: \"calendarFixed\", calendar: \"islamic-rgsa\", monthCode: \"M01\", day: 1 })",
+        "result": "false — islamic-rgsa is not supported"
       },
       {
         "call": "isValidHolidayRule(null)",
@@ -10237,7 +10241,7 @@
     "namespace": "plain",
     "module": "convert",
     "kind": "function",
-    "signature": "buildCalendarDateFromEra(era: string, eraYear: number, monthCode: string, day: number, calendar: CalendarSystem): string",
+    "signature": "buildCalendarDateFromEra(era: string, eraYear: number, monthCode: string, day: number, calendar: EraCalendarSystem): string",
     "description": "Build a calendar-annotated date from an era, an era year, a month code and a day.",
     "sourcePath": "packages/gmt/src/plain/convert/buildCalendarDateFromEra.ts",
     "examples": [
@@ -10275,7 +10279,7 @@
       },
       {
         "call": "buildCalendarDateFromEra(\"reiwa\", 6, \"M03\", 20, \"chinese\" as never)",
-        "result": "\"\""
+        "result": "\"\" (no era)"
       }
     ]
   },
@@ -10319,8 +10323,16 @@
         "result": "\"\""
       },
       {
-        "call": "buildCalendarDateFromYear(2024, \"M03\", 20, \"chinese\" as never)",
-        "result": "\"\""
+        "call": "buildCalendarDateFromYear(2024, \"M03\", 20, \"chinese\")",
+        "result": "\"2024-04-28[u-ca=chinese]\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(1917, \"M02L\", 1, \"chinese\")",
+        "result": "\"1917-03-23[u-ca=chinese]\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(2024, \"M02L\", 1, \"chinese\")",
+        "result": "\"\" (2024 has no leap month)"
       }
     ]
   },
@@ -13769,8 +13781,8 @@
         "result": "\"20\""
       },
       {
-        "call": "parseDayFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
-        "result": "\"\""
+        "call": "parseDayFromCalendarDate(\"2024-07-10[u-ca=chinese]\")",
+        "result": "\"5\""
       },
       {
         "call": "parseDayFromCalendarDate(\"invalid\")",
@@ -13906,7 +13918,7 @@
         "result": "\"\""
       },
       {
-        "call": "parseEraFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "call": "parseEraFromCalendarDate(\"2024-07-10[u-ca=chinese]\")",
         "result": "\"\""
       },
       {
@@ -13939,7 +13951,7 @@
         "result": "\"\""
       },
       {
-        "call": "parseEraYearFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "call": "parseEraYearFromCalendarDate(\"2024-07-10[u-ca=chinese]\")",
         "result": "\"\""
       },
       {
@@ -14180,8 +14192,8 @@
         "result": "\"M03\""
       },
       {
-        "call": "parseMonthCodeFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
-        "result": "\"\""
+        "call": "parseMonthCodeFromCalendarDate(\"2024-07-10[u-ca=chinese]\")",
+        "result": "\"M06\""
       },
       {
         "call": "parseMonthCodeFromCalendarDate(\"invalid\")",
@@ -14787,7 +14799,7 @@
       },
       {
         "call": "parseYearFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
-        "result": "\"\""
+        "result": "\"2024\""
       },
       {
         "call": "parseYearFromCalendarDate(\"invalid\")",
@@ -15152,6 +15164,10 @@
       },
       {
         "call": "isValidCalendarDate(\"2024-10-03[u-ca=chinese]\")",
+        "result": "true (chinese is computed by GMT)"
+      },
+      {
+        "call": "isValidCalendarDate(\"2024-10-03[u-ca=islamic-rgsa]\")",
         "result": "false (not supported by GMT)"
       },
       {
@@ -21599,6 +21615,19 @@
     "description": "A calendar GMT's calendar functions support, named by its canonical calendar id: the CLDR `common/bcp47/calendar.xml` type that Temporal's `CanonicalizeCalendar` returns, and that RFC 9557's `[u-ca=<id>]` annotation carries.",
     "sourcePath": "packages/gmt/src/types/calendar-system.ts",
     "examples": []
+  },
+  {
+    "url": "/reference/plain/convert/buildCalendarDateFromEra#eracalendarsystem",
+    "page": "/reference/plain/convert/buildCalendarDateFromEra",
+    "name": "EraCalendarSystem",
+    "namespace": "types",
+    "module": "calendar-system",
+    "kind": "type",
+    "signature": "",
+    "description": "The `CalendarSystem` ids that have eras: all but `\"iso8601\"`, `\"chinese\"` and `\"dangi\"` (Intl Era and Month Code proposal §1.1 Table 1: the lunisolar calendars name no era, and `iso8601` has none).",
+    "sourcePath": "packages/gmt/src/types/calendar-system.ts",
+    "examples": [],
+    "inlineOn": "buildCalendarDateFromEra"
   },
   {
     "url": "/reference/types/CronField",

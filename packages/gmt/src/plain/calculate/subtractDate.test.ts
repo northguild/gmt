@@ -137,3 +137,21 @@ describe("subtractDate", () => {
     expect(subtractDate("2024-03-10T14:30:00", { days: 1 })).toBe("2024-03-09");
   });
 });
+
+describe("subtractDate chinese and dangi", () => {
+  // Intl era/monthCode §4.1.18 NonISODateAdd with a negated duration. Values read from native Temporal.
+  it.each`
+    calendar     | value           | units            | overflow       | expected
+    ${"chinese"} | ${"2017-08-06"} | ${{ months: 1 }} | ${"constrain"} | ${"2017-07-08[u-ca=chinese]"}
+    ${"chinese"} | ${"2017-08-21"} | ${{ years: 3 }}  | ${"constrain"} | ${"2014-07-26[u-ca=chinese]"}
+    ${"chinese"} | ${"2017-08-21"} | ${{ years: 3 }}  | ${"reject"}    | ${""}
+    ${"dangi"}   | ${"2013-05-09"} | ${{ years: 1 }}  | ${"constrain"} | ${"2012-04-20[u-ca=dangi]"}
+  `(
+    "subtracts $units from $value in $calendar with $overflow: '$expected'",
+    ({ calendar, value, units, overflow, expected }) => {
+      expect(
+        subtractDate(`${value}[u-ca=${calendar}]`, units, { overflow }),
+      ).toBe(expected);
+    },
+  );
+});

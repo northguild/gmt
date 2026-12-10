@@ -568,4 +568,28 @@ describe("addZoned with a calendar-annotated Z value at an end of the instant ra
       }),
     ).toBe("-271821-04-21T09:18:59+09:19[Asia/Tokyo]");
   });
+
+  it("adds a month to a chinese leap month's first day", () => {
+    expect(
+      addZoned("1917-03-23T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]", {
+        months: 1,
+      }),
+    ).toBe("1917-04-21T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]");
+  });
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal. A calendar
+// month in `chinese` and `dangi` is the calendar's own month, leap months included (TC39
+// `AddZonedDateTime` through `NonISODateAdd`); the wall time is kept.
+describe("addZoned in the chinese and dangi calendars", () => {
+  it.each`
+    label                                    | value                                                       | units            | expected
+    ${"a chinese month over a leap month"}   | ${"1917-03-23T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]"} | ${{ months: 1 }} | ${"1917-04-21T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]"}
+    ${"a dangi month into a leap-year span"} | ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${{ months: 1 }} | ${"2017-02-26T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}
+    ${"a dangi year"}                        | ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${{ years: 1 }}  | ${"2018-02-16T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}
+    ${"a chinese month into a London gap"}   | ${"2024-03-02T01:30:00+00:00[Europe/London][u-ca=chinese]"} | ${{ months: 1 }} | ${"2024-03-31T02:30:00+01:00[Europe/London][u-ca=chinese]"}
+    ${"a dangi month into a London gap"}     | ${"2024-03-02T01:30:00+00:00[Europe/London][u-ca=dangi]"}   | ${{ months: 1 }} | ${"2024-03-31T02:30:00+01:00[Europe/London][u-ca=dangi]"}
+  `("adds $units to $value: $label", ({ value, units, expected }) => {
+    expect(addZoned(value, units)).toBe(expected);
+  });
 });

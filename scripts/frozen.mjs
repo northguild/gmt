@@ -26,7 +26,7 @@ const SELF = "scripts/frozen.mjs";
 /** Each frozen file and the SHA-256 of its text. Only `pin` changes a value here. */
 export const PINS = {
   "context/coding-standards/runtime-workarounds.md":
-    "ed12bd637923d19a91f6bac49a06c9f95325677a725d3c318b62f4fcaa27ba29",
+    "f864a6e1957968bceec4f37fdcada4b5011a404cdade9710333f203e584c9b36",
 };
 
 /** The settings files that load the hook; the hook blocks writes to them as well. */

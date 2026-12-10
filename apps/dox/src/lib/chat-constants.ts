@@ -1007,6 +1007,24 @@ export const CHAT_STARTERS: readonly {
       duration: "PT8H",
     },
   },
+  {
+    text: "When is Chinese New Year in 2030, and does my browser agree?",
+    widget: "showLunarNewYearFinder",
+    area: "core",
+    args: { year: 2030 },
+  },
+  {
+    text: "What is 10 July 2024 in the Chinese calendar?",
+    widget: "showCalendarConverter",
+    area: "core",
+    args: { date: "2024-07-10", calendar: "chinese" },
+  },
+  {
+    text: "I was born in a leap month of the Chinese calendar. When is my birthday in 2033?",
+    widget: "showLunarBirthday",
+    area: "core",
+    args: { preset: "leap-fourth", year: 2033 },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a
