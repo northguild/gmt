@@ -6,8 +6,8 @@ sidebar:
 industries: [core]
 ---
 
-GMT's `convertDateToCalendar` expresses a date in any of 14 calendar systems, using
-Temporal's native calendar support. No leap-year tables are bundled.
+GMT's `convertDateToCalendar` expresses a date in any of 16 calendar systems, using
+Temporal's native calendar support. Only `chinese` and `dangi` use tables of GMT's own.
 
 ## Convert a date to another calendar
 
@@ -37,15 +37,19 @@ Temporal and any other RFC 9557 parser read the string as the same date.
 
 `CalendarSystem` is `"iso8601" | "gregory" | "hebrew" | "islamic-civil" | "islamic-tbla" |
 "islamic-umalqura" | "japanese" | "buddhist" | "roc" | "persian" | "indian" | "ethiopic" |
-"ethioaa" | "coptic"`. These are the canonical BCP 47 / CLDR ids Temporal uses, in the
+"ethioaa" | "coptic" | "chinese" | "dangi"`. These are the canonical BCP 47 / CLDR ids Temporal uses, in the
 annotation and as function arguments. Aliases and other letter cases are canonicalized as
 Temporal's `withCalendar` does (`"ethiopic-amete-alem"` writes `[u-ca=ethioaa]`, and
 `[u-ca=HEBREW]` reads as `hebrew`). The canonical id is always the one written.
 `gregorian`, `taiwan` and `islamic-tabular` are not calendar ids and return the sentinel.
-`chinese`, `dangi`, `islamic` and `islamic-rgsa` are not supported.
-On a runtime that prints a Chinese or Dangi date the observatory does not (the Purple Mountain Observatory for
-Chinese, KASI for Dangi), a format function given a `chinese` or `dangi` locale or `calendar` option returns its
-empty value for any date field. A weekday alone still prints, and so does a time alone for a value that has a time. A runtime that prints the observatory's date keeps its own text.
+`islamic` and `islamic-rgsa` are not supported.
+
+GMT computes `chinese` and `dangi` dates itself: from the ICU4X year tables for 1900–2102,
+and from the mean motion of the Sun and Moon outside them. Every runtime gives the same
+year, month code and day. A format function prints those fields in the runtime's own words,
+so two runtimes may spell a month differently, but both name the same month.
+[Lunar New Year Finder](/tools/lunar-new-year-finder/) compares GMT's dates with the
+browser's built-in Temporal.
 
 ## How annotations are read
 
