@@ -12,7 +12,7 @@ import { Temporal } from "./temporal";
 import { toMilliseconds } from "./yearPrinting";
 
 /*
- * CORE-117: the text of a `chinese` or `dangi` date, which prints GMT's fields in the host's words.
+ * The text of a `chinese` or `dangi` date, which prints GMT's fields in the host's words.
  *
  * The host's `Intl.DateTimeFormat` places these two calendars with its own ICU4C data, which
  * disagrees with the engine GMT computes them with (`internal/lunisolar/`) on some days. GMT cannot
@@ -66,7 +66,19 @@ function noonOf(iso: IsoDate): number {
   return epochDayOfIso(iso) * DAY_MS + 12 * 3_600_000;
 }
 
-/** The host's reader of a calendar, kept until the host's `Intl.DateTimeFormat` is replaced. */
+/**
+ * The host's reader of a calendar, kept until the host's `Intl.DateTimeFormat` is replaced. It is a
+ * raw `Intl.DateTimeFormat`, not `cachedFormatter`: the repairs `cachedFormatter` applies could
+ * change the parts being read, and `formatterCache.ts` imports this module, so the reverse import
+ * would be a cycle. The twin formatter of the wrapper is the opposite: it is built through the same
+ * `construct`, so the other repairs (year printing, range fallback) apply to it too.
+ *
+ * The leap marker sits inside the `month` part in every locale (UTS #35 Part 4, Month Patterns), so
+ * a month twin supplies the whole month text with its marker. The weekday, the zone name and the
+ * time of day always come from the real instant (ECMA-402 FormatDateTimePattern). A range whose end
+ * has no whole twin is two single dates joined by the locale's fallback pattern (ECMA-402
+ * PartitionDateTimeRangePattern, `[[Default]]`).
+ */
 function readerOf(calendar: Lunisolar): Intl.DateTimeFormat {
   if (builtWith !== Intl.DateTimeFormat) {
     forgetLunisolarText();

@@ -22,7 +22,7 @@ import { LUNISOLAR_FIELD_ROWS, type LunisolarFieldsRow } from "./lunisolarRows";
 import { MustTestLocales } from "./localeMatrix";
 
 /*
- * Formatted text of `chinese` and `dangi` dates (CORE-117 slice 4): the fields printed are GMT's,
+ * Formatted text of `chinese` and `dangi` dates: the fields printed are GMT's,
  * the words are the host's. Expected strings are read once from the host's own `Intl` (Node
  * v26.12.1, ICU 78.3, CLDR 48) and written as literals; the matrix computes its expectation
  * through its own scan for a host date whose reading is GMT's fields (a "twin"), never through
