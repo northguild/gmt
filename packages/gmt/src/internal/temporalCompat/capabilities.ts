@@ -81,6 +81,16 @@ export function isNudgeOriginCompatNeeded(): boolean {
   return isDefectPresent("D22", "iso8601");
 }
 
+/**
+ * True when this runtime builds a date from an `era` written in capitals or with spaces (defect
+ * D36). Intl era/monthCode §4.1.2 `CanonicalizeEraInCalendar` matches a Table 2 code or alias by
+ * exact equality, so `"REIWA"` and `" reiwa"` throw RangeError; `temporal-polyfill` 1.0.9 folds
+ * case and strips characters first.
+ */
+export function isEraCodeCompatNeeded(): boolean {
+  return isDefectPresent("D36", "japanese");
+}
+
 const rangeZoneNameCache = new Map<string, boolean>();
 
 /**

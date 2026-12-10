@@ -134,6 +134,14 @@
       "engines": ["webkit"]
     },
     {
+      "defects": ["D36"],
+      "title": "D36 — the polyfill folds case, strips characters and accepts one-letter aliases in an era before matching it (temporalCompat/eraCode.ts throws first)",
+      "trigger": "a temporal-polyfill release throws RangeError for PlainDate.from({ calendar: \"japanese\", era: \"REIWA\", eraYear: 6, monthCode: \"M03\", day: 20 }) for era: \" reiwa\" and for era: \"a\", as Intl era/monthCode §4.1.2 requires",
+      "probes": 3,
+      "failing": 3,
+      "state": "still-needed"
+    },
+    {
       "defects": ["D9"],
       "title": "D9 — an out-of-range non-ISO month amount throws only after work linear in the amount (temporalCompat/monthRange.ts throws first)",
       "trigger": "a temporal-polyfill release throws for an out-of-range month amount in bounded time: hebrew 2024-01-15 + 40,000,000 months throws in at most 5,000 ms (an absolute ceiling that fails the repro at once), and + 400,000,000 months throws in under 3 × the time of + 40,000,000 months + 10 ms",

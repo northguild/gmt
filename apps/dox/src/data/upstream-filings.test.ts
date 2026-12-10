@@ -87,18 +87,19 @@ describe("upstream filings", () => {
   });
 
   it.each`
-    key                                     | pkg                    | version    | date
-    ${"fullcalendar/temporal-polyfill#119"} | ${"temporal-polyfill"} | ${"1.0.7"} | ${"2026-11-04"}
-    ${"fullcalendar/temporal-polyfill#120"} | ${"temporal-polyfill"} | ${"1.0.7"} | ${"2026-11-04"}
-    ${"fullcalendar/temporal-polyfill#121"} | ${"temporal-polyfill"} | ${"1.0.7"} | ${"2026-11-04"}
-    ${"fullcalendar/temporal-polyfill#125"} | ${"temporal-polyfill"} | ${"1.0.8"} | ${"2026-11-04"}
-    ${"fullcalendar/temporal-polyfill#126"} | ${"temporal-polyfill"} | ${"1.0.8"} | ${"2026-11-04"}
-    ${"fullcalendar/temporal-polyfill#127"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
-    ${"fullcalendar/temporal-polyfill#129"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
-    ${"fullcalendar/temporal-polyfill#130"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
-    ${"fullcalendar/temporal-polyfill#131"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
-    ${"fullcalendar/temporal-polyfill#132"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
-    ${"fullcalendar/temporal-polyfill#134"} | ${"temporal-polyfill"} | ${"1.0.9"} | ${"2026-11-29"}
+    key                                     | pkg                    | version      | date
+    ${"fullcalendar/temporal-polyfill#119"} | ${"temporal-polyfill"} | ${"1.0.7"}   | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#120"} | ${"temporal-polyfill"} | ${"1.0.7"}   | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#121"} | ${"temporal-polyfill"} | ${"1.0.7"}   | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#125"} | ${"temporal-polyfill"} | ${"1.0.8"}   | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#126"} | ${"temporal-polyfill"} | ${"1.0.8"}   | ${"2026-11-04"}
+    ${"fullcalendar/temporal-polyfill#127"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#129"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#130"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#131"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#132"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
+    ${"fullcalendar/temporal-polyfill#134"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
+    ${"nodejs/node#67457"}                  | ${"node"}              | ${"26.14.0"} | ${"2026-11-30"}
   `(
     "records the release that fixed $key as $pkg $version on $date",
     ({ key, pkg, version, date }) => {
@@ -120,16 +121,19 @@ describe("upstream filings", () => {
     expect(f?.fixedIn).toBeNull();
   });
 
-  it("sets fixedIn on exactly the eleven back-filled filings and no other", () => {
+  it("sets fixedIn on exactly the twelve fixed filings and no other", () => {
     expect(
       filings
         .filter((f) => f.fixedIn !== null)
         .map(filingKey)
         .sort(),
     ).toEqual(
-      [119, 120, 121, 125, 126, 127, 129, 130, 131, 132, 134]
-        .map((n) => `fullcalendar/temporal-polyfill#${n}`)
-        .sort(),
+      [
+        ...[119, 120, 121, 125, 126, 127, 129, 130, 131, 132, 134].map(
+          (n) => `fullcalendar/temporal-polyfill#${n}`,
+        ),
+        "nodejs/node#67457",
+      ].sort(),
     );
   });
 

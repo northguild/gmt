@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 78185,
-  "files": 1034,
-  "executions": 2345550,
+  "tests": 79486,
+  "files": 1044,
+  "executions": 2384580,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [
@@ -37,12 +37,12 @@
     "ru-RU",
     "tr-TR"
   ],
-  "functions": 781,
+  "functions": 788,
   "patterns": 33,
   "byNamespace": [
     {
       "namespace": "plain",
-      "count": 253
+      "count": 260
     },
     {
       "namespace": "zoned",

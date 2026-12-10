@@ -23,6 +23,8 @@ export function scanBody(T) {
     "islamic-umalqura",
     "persian",
     "indian",
+    "coptic",
+    "ethiopic",
     "ethioaa",
     "japanese",
     "roc",
@@ -149,8 +151,60 @@ export function scanBody(T) {
     }
   }
 
+  // The three calendar-field sweeps, as ISO dates the twin reads like any other scan row.
+  const sweepDates = (build) => {
+    const out = [];
+    for (const d of build()) {
+      try {
+        out.push(d.withCalendar("iso8601").toString());
+      } catch {
+        // a date native cannot make has nothing to compare
+      }
+    }
+    return out;
+  };
+  const sweeps = {
+    // Nowruz (M01 day 1), Persian years 1-3000
+    persian: sweepDates(function* () {
+      for (let y = 1; y <= 3000; y++) {
+        yield T.PlainDate.from(
+          { calendar: "persian", year: y, monthCode: "M01", day: 1 },
+          { overflow: "reject" },
+        );
+      }
+    }),
+    // every day 1868-01-01 to 1873-12-31
+    japanese: sweepDates(function* () {
+      const end = T.PlainDate.from("1873-12-31");
+      for (
+        let d = T.PlainDate.from("1868-01-01");
+        T.PlainDate.compare(d, end) <= 0;
+        d = d.add({ days: 1 })
+      ) {
+        yield d.withCalendar("japanese");
+      }
+    }),
+    // M01-M12 day 1, saka 1-2000
+    indian: sweepDates(function* () {
+      for (let y = 1; y <= 2000; y++) {
+        for (let m = 1; m <= 12; m++) {
+          yield T.PlainDate.from(
+            {
+              calendar: "indian",
+              year: y,
+              monthCode: `M${String(m).padStart(2, "0")}`,
+              day: 1,
+            },
+            { overflow: "reject" },
+          );
+        }
+      }
+    }),
+  };
+
   return {
     calendars,
+    sweeps,
     xscan: {
       max: MAX.toString(),
       min: MIN.toString(),
@@ -176,4 +230,48 @@ export function readDates(T, pairs) {
       return "ERR";
     }
   });
+}
+
+/**
+ * Native field reads for `[isoDate, calendar]` pairs: `era|eraYear|year|monthCode|day` (an
+ * undefined era or era year is empty), or `"ERR"`.
+ */
+export function readFields(T, pairs) {
+  return pairs.map(([isoDate, calendar]) => {
+    try {
+      const d = T.PlainDate.from(isoDate).withCalendar(calendar);
+      return `${d.era ?? ""}|${d.eraYear ?? ""}|${d.year}|${d.monthCode}|${d.day}`;
+    } catch {
+      return "ERR";
+    }
+  });
+}
+
+/**
+ * Native builds for `[calendar, era, eraYear, year, monthCode, day]` rows: `[fromYear, fromEra]`,
+ * each the ISO date of `PlainDate.from` with `overflow: "reject"`, or `"ERR"`. An empty era has no
+ * era form, so its second entry is `"ERR"`.
+ */
+export function buildFields(T, rows) {
+  const attempt = (fields) => {
+    try {
+      return T.PlainDate.from(fields, { overflow: "reject" })
+        .withCalendar("iso8601")
+        .toString();
+    } catch {
+      return "ERR";
+    }
+  };
+  return rows.map(([calendar, era, eraYear, year, monthCode, day]) => [
+    attempt({ calendar, year: Number(year), monthCode, day: Number(day) }),
+    era === ""
+      ? "ERR"
+      : attempt({
+          calendar,
+          era,
+          eraYear: Number(eraYear),
+          monthCode,
+          day: Number(day),
+        }),
+  ]);
 }

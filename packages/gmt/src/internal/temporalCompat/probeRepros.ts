@@ -3,7 +3,7 @@ import { Temporal } from "../temporal";
 /*
  * Upstream repros for each `temporal-polyfill` / engine defect GMT still works around, with the
  * spec-correct answer. This file holds the repros the shipped capability probes read (D16, D17,
- * D19 and D22); `repros.ts` adds the canary-only D9 timing repro. It imports ONLY the polyfill,
+ * D19, D22 and D36); `repros.ts` adds the canary-only D9 timing repro. It imports ONLY the polyfill,
  * through `../temporal` (no other GMT module), so a canary script can load its compiled copy
  * straight from `dist`.
  *
@@ -13,7 +13,7 @@ import { Temporal } from "../temporal";
  */
 
 /** Defect ids from the temporalCompat README's workaround table. */
-export type DefectId = "D16" | "D17" | "D19" | "D22";
+export type DefectId = "D16" | "D17" | "D19" | "D22" | "D36";
 
 export interface ProbeRepro {
   defect: DefectId;
@@ -285,12 +285,51 @@ const d22Repros: readonly ProbeRepro[] = [
   },
 ];
 
+/**
+ * D36 (`eraCode.ts`): an `era` written in capitals, with spaces or as one letter throws RangeError, as Intl
+ * era/monthCode §4.1.2 `CanonicalizeEraInCalendar` (exact equality against a Table 2 code or alias)
+ * requires; V8 does. `temporal-polyfill` 1.0.9 lower-cases the era and strips every character
+ * outside `[a-z0-9]`, and maps `"a"` and `"b"` to `"ce"` and `"bce"`, so it builds the reiwa date. GMT's `assertEraCode` throws first, while a
+ * probe here fails.
+ */
+function eraOutcome(era: string): string {
+  try {
+    Temporal.PlainDate.from({
+      calendar: "japanese",
+      era,
+      eraYear: 6,
+      monthCode: "M03",
+      day: 20,
+    });
+  } catch (error) {
+    return error instanceof RangeError ? "RangeError" : String(error);
+  }
+  return "built a date";
+}
+
+const d36Names: Record<string, string> = {
+  REIWA: "eraInCapitals",
+  " reiwa": "eraWithLeadingSpace",
+  a: "eraAsOneLetter",
+};
+
+const d36Repros: readonly ProbeRepro[] = Object.keys(d36Names).map(
+  (era): ProbeRepro => ({
+    defect: "D36",
+    calendar: "japanese",
+    name: d36Names[era]!,
+    expected: "RangeError",
+    run: () => eraOutcome(era),
+  }),
+);
+
 /** The shipped-probe groups, each in the order the full table places it. */
 export const probeReproGroups = {
   d16: d16Repros,
   d17: d17Repros,
   d19: d19Repros,
   d22: d22Repros,
+  d36: d36Repros,
 } as const satisfies Record<string, readonly ProbeRepro[]>;
 
 /** Every repro a shipped capability probe reads. */

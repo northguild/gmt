@@ -71,7 +71,10 @@ repeated hour. The two `laterPassOrigin.test.ts` rows (UTC and New York noon ori
 and pass from 26.14.0, so no row is tagged to this section.
 
 **Upstream.** [nodejs/node#67457](https://github.com/nodejs/node/issues/67457) asks v26.x to move to `temporal_rs` 0.2.4 or
-later, or to take boa-dev/temporal#723 alone. Node 26.14.0 does; the issue is still open.
+later, or to take boa-dev/temporal#723 alone. Node 26.14.0 (2026-11-30) moved to `temporal_rs` 0.2.4, and the issue was
+closed as fixed on 2026-12-10.
+
+**Fixed.** Node 26.14.0, released 2026-11-30.
 
 ## AE. ICU4C 75+ counts every Persian year before year 0 as a leap year (WebKit, engine)
 
