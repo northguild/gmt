@@ -117,14 +117,6 @@
       "engines": ["webkit"]
     },
     {
-      "defects": ["D33"],
-      "title": "D33 — Chinese and Dangi dates differ by host; a runtime whose probe fails returns the sentinel for a chinese or dangi date format (internal/lunisolarRefusal.ts)",
-      "trigger": "every engine's compat verdict (Node, chromium, firefox, webkit, webkit-macos) passes every D33 text repro: the host's Intl.DateTimeFormat gives the Purple Mountain Observatory and KASI dates, so 2027-02-06 is the Chinese New Year and 2027-02-07 the Dangi one on every host (Intl era/monthCode §1.1 Table 1)",
-      "probes": 6,
-      "failing": 5,
-      "state": "still-needed"
-    },
-    {
       "defects": ["D34"],
       "title": "D34 — the Coptic era changes in the middle of 1 Tout AM 1 (internal/copticEra.ts)",
       "trigger": "the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts) passes the D34 repro: en-u-ca-coptic prints the same era at the first and the last hour of ISO 0284-08-29 in UTC (WebKit/WebKit#81144, bug 331724)",
