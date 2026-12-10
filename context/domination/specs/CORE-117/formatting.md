@@ -20,9 +20,11 @@ the host places. It can choose which instant it asks the host to print. So:
 
 ## The host's reading: `hostLunisolarFields(iso, calendar)`
 
-This goes in the new `internal/lunisolarText.ts`. Use
-`cachedFormatter("DateTimeFormat", "en-u-ca-<calendar>-nu-latn", { timeZone: "UTC", year:
-"numeric", month: "numeric", day: "numeric" })`, then `formatToParts` at the ISO date's noon UTC.
+This goes in the new `internal/lunisolarText.ts`. Build one raw host reader per calendar,
+`new Intl.DateTimeFormat("en-u-ca-<calendar>-nu-latn", { timeZone: "UTC", year: "numeric", month:
+"numeric", day: "numeric" })`, held in the module, then `formatToParts` at the ISO date's noon UTC.
+Not `cachedFormatter`: its repairs could change the parts being read, and `formatterCache.ts`
+imports this module, so the reverse import would be a cycle.
 
 - `relatedYear` (or `year`) is the year.
 - `month` is `N` or `Nbis`, which gives `M0N` or `M0NL`. The marker is CLDR `en`'s numeric leap

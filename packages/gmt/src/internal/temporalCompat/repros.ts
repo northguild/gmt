@@ -41,9 +41,7 @@ export type BoundedWorkDefectId = "D9";
  * (`copticEra.ts`): the coptic calendar prints `1 - year` and no era before AM 1 (ICU-23277). D32
  * (`islamicEpochEra.ts`): JavaScriptCore changes the Islamic era in the middle of the first day of year 1
  * (WebKit 331724). D34 (`copticEra.ts`): JavaScriptCore changes the Coptic era in the middle of 1 Tout AM 1
- * (WebKit 331724). D33
- * (`lunisolarRefusal.ts`): hosts print different Chinese and Dangi dates, and the dependency reads
- * them from the host.
+ * (WebKit 331724).
  */
 export type CanaryDefectId =
   | "D23"
@@ -56,7 +54,6 @@ export type CanaryDefectId =
   | "D30"
   | "D31"
   | "D32"
-  | "D33"
   | "D34";
 
 export interface Repro extends Omit<ProbeRepro, "defect"> {
@@ -441,59 +438,11 @@ const rangeFieldRepros: readonly Repro[] = rangeFieldCases.map((c) => ({
   run: () => rangeFieldProblem(c.locale, c.options, c.from, c.to),
 }));
 
-/**
- * D33: known Chinese and Dangi text answers, the host's `Intl.DateTimeFormat` (`relatedYear|day` of a
- * UTC-noon instant; month text is left out because ICU 78 prints `6bis` and `Mo12` where older ICU
- * prints `6` and `12`). The values are the Intl era/monthCode proposal's (section 1.1 Table 1:
- * `chinese` follows Purple Mountain Observatory data, `dangi` Korea Astronomy and Space Science
- * Institute data). Chinese rows are checked against the Hong Kong Observatory Gregorian-Lunar
- * Calendar Conversion Table (computed to GB/T 33661-2017), Dangi rows against the KASI lunar-solar
- * conversion service, and every row against native Temporal (ICU4X). `isLunisolarTextCompatNeeded`
- * (`capabilities.ts`) reads the same rows.
- */
-const d33TextRows: readonly [string, string, string, string][] = [
-  ["chineseNewYear2027Text", "chinese", "2027-02-06", "2027|1"],
-  ["chineseLastDay2029Text", "chinese", "2030-02-02", "2029|30"],
-  ["chineseNewYear2030Text", "chinese", "2030-02-03", "2030|1"],
-  ["chineseNinthMonthEnd2018Text", "chinese", "2018-11-07", "2018|30"],
-  ["dangiSecond2017Text", "dangi", "2017-02-26", "2017|1"],
-  ["dangiNewYear2027Text", "dangi", "2027-02-07", "2027|1"],
-];
-
-/** The related year (the year when none is printed) and day of a UTC-noon date in `calendar`. */
-function printedRelatedYearAndDay(calendar: string, iso: string): string {
-  const [year, month, day] = [
-    Number(iso.slice(0, 4)),
-    Number(iso.slice(5, 7)),
-    Number(iso.slice(8, 10)),
-  ];
-  const parts = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    timeZone: "UTC",
-  }).formatToParts(noonMs(year, month, day));
-  const value = (type: string): string | undefined =>
-    parts.find((part) => part.type === type)?.value;
-  return `${value("relatedYear") ?? value("year")}|${value("day")}`;
-}
-
-const d33Repros: readonly Repro[] = [
-  ...d33TextRows.map(([name, calendar, iso, expected]): Repro => ({
-    defect: "D33",
-    calendar,
-    name,
-    expected,
-    run: () => printedRelatedYearAndDay(calendar, iso),
-  })),
-];
-
 export const repros: readonly Repro[] = [
   ...d23Repros,
   ...d24Repros,
   ...yearPrintingRepros,
   ...rangeFieldRepros,
-  ...d33Repros,
   ...d9OutOfRangeRepros,
   ...probeReproGroups.d16,
   ...probeReproGroups.d17,

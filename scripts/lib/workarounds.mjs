@@ -215,19 +215,6 @@ export const WORKAROUNDS = [
     ],
   },
   {
-    defects: ["D33"],
-    // Every engine: the defect is host disagreement, so one engine passing proves nothing.
-    title:
-      "D33 — Chinese and Dangi dates differ by host; a runtime whose probe fails returns the sentinel for a chinese or dangi date format (internal/lunisolarRefusal.ts)",
-    trigger:
-      "every engine's compat verdict (Node, chromium, firefox, webkit, webkit-macos) passes every D33 text repro: the host's Intl.DateTimeFormat gives the Purple Mountain Observatory and KASI dates, so 2027-02-06 is the Chinese New Year and 2027-02-07 the Dangi one on every host (Intl era/monthCode §1.1 Table 1)",
-    steps: [
-      "Delete isLunisolarTextCompatNeeded in capabilities.ts, internal/lunisolarRefusal.ts, internal/printsDateField.ts, refuseDates and the !dates cache-key suffix, test/lunisolarGuarded.ts and the D33 repros in repros.ts; rows then read host text.",
-      "Adding chinese and dangi to CalendarSystem is a separate, later minor.",
-      `Full wording: ${COMPAT_README} § Removal steps 33.`,
-    ],
-  },
-  {
     defects: ["D34"],
     // JavaScriptCore only: on any other engine the probe passes because the defect is not there.
     engines: ["webkit"],

@@ -20,13 +20,12 @@ import {
  * - A lunisolar calendar adds two more: `zh-u-ca-chinese` and `ko-u-ca-dangi` emit
  *   `"relatedYear"` (the Gregorian year the cycle falls in) and `"yearName"` (the sexagenary
  *   cycle name) in place of, or beside, `"year"`. Code that looks up a `"year"` part must handle
- *   their absence. This holds on a runtime that prints the observatory's Chinese or Dangi dates
- *   (see the next item).
- * - A `chinese` or `dangi` date follows the observatory the standard names: Purple Mountain
- *   Observatory for `chinese`, KASI for `dangi`. A runtime that prints a different date for one of
- *   them returns `[]` for any format with a year, month, day or era in that calendar. A runtime
- *   that prints the observatory's date keeps its own parts. A format with only a weekday
- *   field always returns its parts.
+ *   their absence. This holds for the chinese and dangi dates too.
+ * - A `chinese` or `dangi` date prints GMT's fields (Intl era/monthCode §1.1 Table 1), in the
+ *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
+ *   and the time of day come from the real date.
+ *   It returns `[]` when the host cannot write any date of that year (far from today, the
+ *   host's ICU4C throws for most dates of a year from about +070784).
  * - The caller should iterate the array as returned; reassembling in a fixed
  *   order reintroduces exactly the bug `formatToParts` exists to avoid.
  * - A PlainDate has no time or zone, so no `hour`/`minute`/`second`/`dayPeriod`/`timeZoneName`
