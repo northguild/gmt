@@ -29,7 +29,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDates, scanBody } from "./temporal-compat/scan-body.js";
+import {
+  buildFields,
+  readDates,
+  readFields,
+  scanBody,
+} from "./temporal-compat/scan-body.js";
 import { formatJson } from "./lib/format-json.mjs";
 import { loadGmt } from "./lib/gmt.mjs";
 import { snapshotRow, workaroundState } from "./lib/workaround-state.mjs";
@@ -316,7 +321,9 @@ function tagFor(mismatch) {
 
 /**
  * Temporal calendar id in the scan → GMT's public CalendarSystem name. Since 1.16.0 GMT's ids are
- * Temporal's canonical ids, so this is the identity; it stays as the list of calendars GMT supports.
+ * Temporal's canonical ids, so this is the identity; it stays as the list of calendars the scan
+ * covers: every non-ISO calendar GMT supports. `iso8601` is not scanned: it has no era and no
+ * annotation, so its era fields are empty and its era build is `"ERR"`, compared as `""`.
  */
 const GMT_CALENDAR = {
   buddhist: "buddhist",
@@ -326,6 +333,8 @@ const GMT_CALENDAR = {
   "islamic-umalqura": "islamic-umalqura",
   persian: "persian",
   indian: "indian",
+  coptic: "coptic",
+  ethiopic: "ethiopic",
   ethioaa: "ethioaa",
   japanese: "japanese",
   roc: "roc",
@@ -416,8 +425,11 @@ function twinHelpers(calendar, dateString, gmt, compare) {
     nativeIso === "ERR" ? "" : (dateString(nativeIso, calendar) ?? "");
   const expectValue = (value) => (value === "ERR" ? "" : value);
 
-  /** GMT's read of an ISO date into `calendar`, against the native read (`"ERR"` when it failed). */
-  const compareRead = (at, iso, native) =>
+  /**
+   * GMT's read of an ISO date into `calendar`, against the native read (`"ERR"` when it failed),
+   * then the five field readers and the two builders on the same date.
+   */
+  const compareRead = (at, iso, native) => {
     compare(
       {
         ...at,
@@ -428,6 +440,79 @@ function twinHelpers(calendar, dateString, gmt, compare) {
       },
       () => gmt.convertDateToCalendar(iso, gmtCalendar),
     );
+    dateString(iso, calendar); // records the date for the native field reads
+    const fields = dateString.fieldsOf(iso, calendar);
+    compareFields(at, iso, fields);
+    if (fields === "ERR") return;
+    const parts = fields.split("|");
+    compareBuilds(at, parts, dateString.buildsOf(calendar, parts));
+  };
+
+  /** The `fromYear`/`fromEra` builds a date's native fields make, against the native ISO dates. */
+  const compareBuilds = (at, fields, native) => {
+    const [era, eraYear, year, monthCode, day] = fields;
+    const [fromYear, fromEra] = native;
+    const expected = (nativeIso) =>
+      nativeIso === "ERR" ? "" : annotatedDate(nativeIso, calendar);
+    const input = `${calendar} ${fields.join("|")}`;
+    compare(
+      {
+        ...at,
+        op: "buildFromYear",
+        input,
+        native: fromYear,
+        expected: expected(fromYear),
+      },
+      () =>
+        gmt.buildCalendarDateFromYear(
+          Number(year),
+          monthCode,
+          Number(day),
+          gmtCalendar,
+        ),
+    );
+    if (era === "") return;
+    compare(
+      {
+        ...at,
+        op: "buildFromEra",
+        input,
+        native: fromEra,
+        expected: expected(fromEra),
+      },
+      () =>
+        gmt.buildCalendarDateFromEra(
+          era,
+          Number(eraYear),
+          monthCode,
+          Number(day),
+          gmtCalendar,
+        ),
+    );
+  };
+
+  /**
+   * The five readers on an ISO date's annotated string, against the native `era|eraYear|year|
+   * monthCode|day` (`"ERR"` when native cannot read it, and every reader then gives `""`).
+   */
+  const compareFields = (at, iso, native) => {
+    const date = annotatedDate(iso, calendar);
+    const parts = native === "ERR" ? null : native.split("|");
+    const readers = [
+      ["readEra", "parseEraFromCalendarDate"],
+      ["readEraYear", "parseEraYearFromCalendarDate"],
+      ["readYear", "parseYearFromCalendarDate"],
+      ["readMonthCode", "parseMonthCodeFromCalendarDate"],
+      ["readDay", "parseDayFromCalendarDate"],
+    ];
+    readers.forEach(([op, name], index) => {
+      const value = parts === null ? "ERR" : parts[index];
+      compare(
+        { ...at, op, input: date, native: value, expected: parts ? value : "" },
+        () => gmt[name](date),
+      );
+    });
+  };
 
   /** One comparison of a GMT call against the native answer for the same operation. */
   const compareOp = (at, op, input, native, expected, run) =>
@@ -456,6 +541,8 @@ function twinHelpers(calendar, dateString, gmt, compare) {
   return {
     expectDate,
     expectValue,
+    compareFields,
+    compareBuilds,
     compareRead,
     compareOp,
     compareAdds,
@@ -629,6 +716,14 @@ function compareGridScan(grid, calendar, dateString, gmt, h) {
   });
 }
 
+/** The three calendar-field sweeps: Nowruz, every Meiji-era day, and the first of each Indian month. */
+function compareSweepScan(sweeps, calendar, dateString, h) {
+  (sweeps[calendar] ?? []).forEach((iso, n) => {
+    const at = { scan: `sweep.${calendar}`, calendar, row: n, iso };
+    h.compareRead(at, iso, dateString(iso, calendar) === null ? "ERR" : "ok");
+  });
+}
+
 /**
  * Replays every native scan through GMT, handing each comparison to `compare`.
  *
@@ -637,28 +732,46 @@ function compareGridScan(grid, calendar, dateString, gmt, h) {
  * only the per-calendar helpers.
  */
 function runTwin(native, calendars, dateString, gmt, compare) {
-  const { xscan, grid } = native;
+  const { xscan, grid, sweeps } = native;
   for (const calendar of calendars) {
     const h = twinHelpers(calendar, dateString, gmt, compare);
     compareEdgeScan(xscan, calendar, dateString, gmt, h);
     compareStrideScan(xscan, calendar, dateString, gmt, h);
     compareGridScan(grid, calendar, dateString, gmt, h);
+    compareSweepScan(sweeps, calendar, dateString, h);
   }
 }
 
 /**
  * Builds `dateString` over native reads (`year|month|day|era|eraYear` per `iso|calendar`): the
  * RFC 9557 string for the date, or null when Chromium cannot read it in that calendar, so the ops
- * that start from it are skipped.
+ * that start from it are skipped. `fieldsOf` and `buildsOf` carry the native field reads
+ * (`era|eraYear|year|monthCode|day`) and native builds (`[fromYear, fromEra]`) the same way; either
+ * map may be `null` on a recording pass, which then answers with a stand-in.
  */
-function dateStringFromReads(reads) {
-  return (iso, calendar) => {
+function dateStringFromReads(reads, fieldReads = null, builds = null) {
+  const dateString = (iso, calendar) => {
     const read = reads.get(`${iso}|${calendar}`);
     if (read === undefined)
       throw new Error(`no native read for ${iso} ${calendar}`);
     if (read === "ERR") return null;
     return annotatedDate(iso, calendar);
   };
+  dateString.fieldsOf = (iso, calendar) => {
+    if (fieldReads === null) return "ERR";
+    const value = fieldReads.get(`${iso}|${calendar}`);
+    if (value === undefined)
+      throw new Error(`no native field read for ${iso} ${calendar}`);
+    return value;
+  };
+  dateString.buildsOf = (calendar, parts) => {
+    if (builds === null) return ["ERR", "ERR"];
+    const value = builds.get(`${calendar}|${parts.join("|")}`);
+    if (value === undefined)
+      throw new Error(`no native build for ${calendar} ${parts.join("|")}`);
+    return value;
+  };
+  return dateString;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -719,29 +832,57 @@ async function runNative(chromePath, calendarsFor) {
       ),
     );
 
+    const evaluate = async (fn, args) =>
+      JSON.parse(
+        await page.evaluate(
+          ([source, ...rest]) =>
+            JSON.stringify(
+              (0, eval)(`(${source})`)(globalThis.Temporal, ...rest),
+            ),
+          [String(fn), ...args],
+        ),
+      );
+    const noGmt = new Proxy({}, { get: () => () => "" });
+    const keyed = (pairList, values, key) =>
+      new Map(pairList.map((pair, index) => [key(pair), values[index]]));
+
+    // Pass 1 records the dates the scan reads; pass 2, with their fields known, the builds.
     const pairs = new Map();
     const recordingDateString = (iso, calendar) => {
       pairs.set(`${iso}|${calendar}`, [iso, calendar]);
       return "";
     };
-    const noGmt = new Proxy({}, { get: () => () => "" });
+    recordingDateString.fieldsOf = () => "ERR";
+    recordingDateString.buildsOf = () => ["ERR", "ERR"];
     runTwin(scan, calendarsFor(scan), recordingDateString, noGmt, () => {});
     const pairList = [...pairs.values()];
     console.log(`Chromium: reading ${pairList.length} dates…`);
-    const values = JSON.parse(
-      await page.evaluate(
-        ([source, list]) =>
-          JSON.stringify((0, eval)(`(${source})`)(globalThis.Temporal, list)),
-        [String(readDates), pairList],
-      ),
+    const reads = keyed(
+      pairList,
+      await evaluate(readDates, [pairList]),
+      ([iso, calendar]) => `${iso}|${calendar}`,
     );
-    const reads = new Map(
-      pairList.map(([iso, calendar], index) => [
-        `${iso}|${calendar}`,
-        values[index],
-      ]),
+    const fieldReads = keyed(
+      pairList,
+      await evaluate(readFields, [pairList]),
+      ([iso, calendar]) => `${iso}|${calendar}`,
     );
-    return { scan, reads, browserVersion };
+
+    const buildRows = new Map();
+    const fieldDateString = dateStringFromReads(reads, fieldReads, null);
+    fieldDateString.buildsOf = (calendar, parts) => {
+      buildRows.set(`${calendar}|${parts.join("|")}`, [calendar, ...parts]);
+      return ["ERR", "ERR"];
+    };
+    runTwin(scan, calendarsFor(scan), fieldDateString, noGmt, () => {});
+    const buildList = [...buildRows.values()];
+    console.log(`Chromium: building ${buildList.length} field sets…`);
+    const builds = keyed(
+      buildList,
+      await evaluate(buildFields, [buildList]),
+      ([calendar, ...parts]) => `${calendar}|${parts.join("|")}`,
+    );
+    return { scan, reads, fieldReads, builds, browserVersion };
   } finally {
     await browser.close();
   }
@@ -832,7 +973,11 @@ async function oracle(args) {
 
   const gmt = await import(pathToFileURL(join(DIST, "plain/index.js")).href);
   const calendars = calendarsFor(native.scan);
-  const dateString = dateStringFromReads(native.reads);
+  const dateString = dateStringFromReads(
+    native.reads,
+    native.fieldReads,
+    native.builds,
+  );
   const { counts, groups, stored, untagged, compare } = makeOracleTally();
 
   runTwinByCalendar(native, calendars, dateString, gmt, compare);

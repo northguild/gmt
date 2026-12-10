@@ -61,3 +61,4 @@ comment that cites `js-temporal-polyfill-bugs.md § C` finds the section here.
 - [AH. WebKit throws comparing durations when the days go past the date range (WebKit only, engine)](polyfill-bugs/ah-aj.md#ah-webkit-throws-comparing-durations-when-the-days-go-past-the-date-range-webkit-only-engine)
 - [AI. WebKit throws rounding from a zoned origin behind UTC near the first instant (WebKit only, engine)](polyfill-bugs/ah-aj.md#ai-webkit-throws-rounding-from-a-zoned-origin-behind-utc-near-the-first-instant-webkit-only-engine)
 - [AJ. WebKit counts Hebrew and Islamic months one at a time (WebKit only, engine)](polyfill-bugs/ah-aj.md#aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine)
+- [AK. `PlainDate.from` matches an era after changing its case and stripping it (polyfill)](polyfill-bugs/ak.md#ak-plaindatefrom-matches-an-era-after-changing-its-case-and-stripping-it-polyfill)

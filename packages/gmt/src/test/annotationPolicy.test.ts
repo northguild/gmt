@@ -127,6 +127,11 @@ const KEEPS_THE_ZONE = new Set([
  */
 const CALENDAR_AWARE = new Set([
   "isValidCalendarDate",
+  "parseEraFromCalendarDate",
+  "parseEraYearFromCalendarDate",
+  "parseYearFromCalendarDate",
+  "parseMonthCodeFromCalendarDate",
+  "parseDayFromCalendarDate",
   "isValidDateInterval",
   "isValidCalendarZonedDateTime",
   "isValidCalendarZonedInterval",

@@ -10,10 +10,12 @@ export {
 } from "./calendarDateFromMonthCode";
 export {
   isNudgeOriginCompatNeeded,
+  isEraCodeCompatNeeded,
   isRangeDayPeriodCompatNeeded,
   isRangeZoneNameCompatNeeded,
   isTimeZoneEqualsCompatNeeded,
 } from "./capabilities";
+export { assertEraCode } from "./eraCode";
 export { MAX_MONTHS_IN_RANGE, assertMonthsInRange } from "./monthRange";
 export { calendarFieldsOf } from "./calendarFields";
 export {

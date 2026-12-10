@@ -10231,6 +10231,100 @@
     ]
   },
   {
+    "url": "/reference/plain/convert/buildCalendarDateFromEra",
+    "page": "/reference/plain/convert/buildCalendarDateFromEra",
+    "name": "buildCalendarDateFromEra",
+    "namespace": "plain",
+    "module": "convert",
+    "kind": "function",
+    "signature": "buildCalendarDateFromEra(era: string, eraYear: number, monthCode: string, day: number, calendar: CalendarSystem): string",
+    "description": "Build a calendar-annotated date from an era, an era year, a month code and a day.",
+    "sourcePath": "packages/gmt/src/plain/convert/buildCalendarDateFromEra.ts",
+    "examples": [
+      {
+        "call": "buildCalendarDateFromEra(\"reiwa\", 6, \"M03\", 20, \"japanese\")",
+        "result": "\"2024-03-20[u-ca=japanese]\""
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"heisei\", 32, \"M03\", 20, \"japanese\")",
+        "result": "\"2020-03-20[u-ca=japanese]\""
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"bc\", 6, \"M03\", 20, \"gregory\")",
+        "result": "\"-000005-03-20[u-ca=gregory]\""
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"am\", 5784, \"M05L\", 1, \"hebrew\")",
+        "result": "\"2024-02-10[u-ca=hebrew]\""
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"am\", 5785, \"M05L\", 1, \"hebrew\")",
+        "result": "\"\" (no Adar I in a common year)"
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"REIWA\", 6, \"M03\", 20, \"japanese\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"ce\", 2024, \"M03\", 20, \"iso8601\")",
+        "result": "\"\" (no era)"
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"reiwa\", 6.5, \"M03\", 20, \"japanese\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildCalendarDateFromEra(\"reiwa\", 6, \"M03\", 20, \"chinese\" as never)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/plain/convert/buildCalendarDateFromYear",
+    "page": "/reference/plain/convert/buildCalendarDateFromYear",
+    "name": "buildCalendarDateFromYear",
+    "namespace": "plain",
+    "module": "convert",
+    "kind": "function",
+    "signature": "buildCalendarDateFromYear(year: number, monthCode: string, day: number, calendar: CalendarSystem): string",
+    "description": "Build a calendar-annotated date from a calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/plain/convert/buildCalendarDateFromYear.ts",
+    "examples": [
+      {
+        "call": "buildCalendarDateFromYear(2024, \"M03\", 20, \"japanese\")",
+        "result": "\"2024-03-20[u-ca=japanese]\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(1403, \"M12\", 30, \"persian\")",
+        "result": "\"2025-03-20[u-ca=persian]\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(5784, \"M05L\", 1, \"hebrew\")",
+        "result": "\"2024-02-10[u-ca=hebrew]\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(2024, \"M02\", 29, \"iso8601\")",
+        "result": "\"2024-02-29\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(5785, \"M05L\", 1, \"hebrew\")",
+        "result": "\"\" (no Adar I in a common year)"
+      },
+      {
+        "call": "buildCalendarDateFromYear(2023, \"M02\", 29, \"iso8601\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(1.5, \"M03\", 20, \"gregory\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildCalendarDateFromYear(2024, \"M03\", 20, \"chinese\" as never)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
     "url": "/reference/plain/convert/convertDateToCalendar",
     "page": "/reference/plain/convert/convertDateToCalendar",
     "name": "convertDateToCalendar",
@@ -13652,6 +13746,39 @@
     ]
   },
   {
+    "url": "/reference/plain/parse/parseDayFromCalendarDate",
+    "page": "/reference/plain/parse/parseDayFromCalendarDate",
+    "name": "parseDayFromCalendarDate",
+    "namespace": "plain",
+    "module": "parse",
+    "kind": "function",
+    "signature": "parseDayFromCalendarDate(value: string): string",
+    "description": "Read the day of month of a calendar-annotated date.",
+    "sourcePath": "packages/gmt/src/plain/parse/parseDayFromCalendarDate.ts",
+    "examples": [
+      {
+        "call": "parseDayFromCalendarDate(\"2024-03-20[u-ca=japanese]\")",
+        "result": "\"20\""
+      },
+      {
+        "call": "parseDayFromCalendarDate(\"2024-03-19[u-ca=persian]\")",
+        "result": "\"29\""
+      },
+      {
+        "call": "parseDayFromCalendarDate(\"2024-03-20\")",
+        "result": "\"20\""
+      },
+      {
+        "call": "parseDayFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseDayFromCalendarDate(\"invalid\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
     "url": "/reference/plain/parse/parseDayFromDate",
     "page": "/reference/plain/parse/parseDayFromDate",
     "name": "parseDayFromDate",
@@ -13748,6 +13875,76 @@
       {
         "call": "parseDayOfWeekFromDateTime(\"invalid\")",
         "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/plain/parse/parseEraFromCalendarDate",
+    "page": "/reference/plain/parse/parseEraFromCalendarDate",
+    "name": "parseEraFromCalendarDate",
+    "namespace": "plain",
+    "module": "parse",
+    "kind": "function",
+    "signature": "parseEraFromCalendarDate(value: string): string",
+    "description": "Read the era of a calendar-annotated date.",
+    "sourcePath": "packages/gmt/src/plain/parse/parseEraFromCalendarDate.ts",
+    "examples": [
+      {
+        "call": "parseEraFromCalendarDate(\"2024-03-20[u-ca=japanese]\")",
+        "result": "\"reiwa\""
+      },
+      {
+        "call": "parseEraFromCalendarDate(\"2019-04-30[u-ca=japanese]\")",
+        "result": "\"heisei\""
+      },
+      {
+        "call": "parseEraFromCalendarDate(\"0000-12-31[u-ca=gregory]\")",
+        "result": "\"bce\""
+      },
+      {
+        "call": "parseEraFromCalendarDate(\"2024-03-20\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseEraFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseEraFromCalendarDate(\"invalid\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/plain/parse/parseEraYearFromCalendarDate",
+    "page": "/reference/plain/parse/parseEraYearFromCalendarDate",
+    "name": "parseEraYearFromCalendarDate",
+    "namespace": "plain",
+    "module": "parse",
+    "kind": "function",
+    "signature": "parseEraYearFromCalendarDate(value: string): string",
+    "description": "Read the era year of a calendar-annotated date.",
+    "sourcePath": "packages/gmt/src/plain/parse/parseEraYearFromCalendarDate.ts",
+    "examples": [
+      {
+        "call": "parseEraYearFromCalendarDate(\"2024-03-20[u-ca=japanese]\")",
+        "result": "\"6\""
+      },
+      {
+        "call": "parseEraYearFromCalendarDate(\"-000001-07-10[u-ca=coptic]\")",
+        "result": "\"-285\""
+      },
+      {
+        "call": "parseEraYearFromCalendarDate(\"2024-03-20\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseEraYearFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseEraYearFromCalendarDate(\"invalid\")",
+        "result": "\"\""
       }
     ]
   },
@@ -13951,6 +14148,43 @@
       },
       {
         "call": "parseMinuteFromTime(\"invalid\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/plain/parse/parseMonthCodeFromCalendarDate",
+    "page": "/reference/plain/parse/parseMonthCodeFromCalendarDate",
+    "name": "parseMonthCodeFromCalendarDate",
+    "namespace": "plain",
+    "module": "parse",
+    "kind": "function",
+    "signature": "parseMonthCodeFromCalendarDate(value: string): string",
+    "description": "Read the month code of a calendar-annotated date.",
+    "sourcePath": "packages/gmt/src/plain/parse/parseMonthCodeFromCalendarDate.ts",
+    "examples": [
+      {
+        "call": "parseMonthCodeFromCalendarDate(\"2024-03-20[u-ca=japanese]\")",
+        "result": "\"M03\""
+      },
+      {
+        "call": "parseMonthCodeFromCalendarDate(\"2024-02-10[u-ca=hebrew]\")",
+        "result": "\"M05L\""
+      },
+      {
+        "call": "parseMonthCodeFromCalendarDate(\"2024-09-10[u-ca=ethiopic]\")",
+        "result": "\"M13\""
+      },
+      {
+        "call": "parseMonthCodeFromCalendarDate(\"2024-03-20\")",
+        "result": "\"M03\""
+      },
+      {
+        "call": "parseMonthCodeFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseMonthCodeFromCalendarDate(\"invalid\")",
         "result": "\"\""
       }
     ]
@@ -14521,6 +14755,43 @@
       {
         "call": "parseWeekFromDateTime(\"2024-12-31T12:00:00\", { weekStartsOn: \"sunday\" })",
         "result": "1 (its Sunday-first week holds 1 January 2025)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/plain/parse/parseYearFromCalendarDate",
+    "page": "/reference/plain/parse/parseYearFromCalendarDate",
+    "name": "parseYearFromCalendarDate",
+    "namespace": "plain",
+    "module": "parse",
+    "kind": "function",
+    "signature": "parseYearFromCalendarDate(value: string): string",
+    "description": "Read the year of a calendar-annotated date.",
+    "sourcePath": "packages/gmt/src/plain/parse/parseYearFromCalendarDate.ts",
+    "examples": [
+      {
+        "call": "parseYearFromCalendarDate(\"2024-03-20[u-ca=japanese]\")",
+        "result": "\"2024\""
+      },
+      {
+        "call": "parseYearFromCalendarDate(\"-000001-07-10[u-ca=coptic]\")",
+        "result": "\"-285\""
+      },
+      {
+        "call": "parseYearFromCalendarDate(\"0000-12-31[u-ca=gregory]\")",
+        "result": "\"0\""
+      },
+      {
+        "call": "parseYearFromCalendarDate(\"2024-03-20\")",
+        "result": "\"2024\""
+      },
+      {
+        "call": "parseYearFromCalendarDate(\"2024-03-20[u-ca=chinese]\")",
+        "result": "\"\""
+      },
+      {
+        "call": "parseYearFromCalendarDate(\"invalid\")",
+        "result": "\"\""
       }
     ]
   },

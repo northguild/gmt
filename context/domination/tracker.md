@@ -1,18 +1,16 @@
 # GMT Realms Epic — Tracker
 
-The story table for `@northguild/gmt`: build order, the generated `Blocked by` column, `Status`,
-the GitHub issue and the release. An open story's spec is `issues/<ID>.md` (listed in
+The story table for `@northguild/gmt`. An open story's spec is `issues/<ID>.md` (listed in
 [issues/index.md](issues/index.md)); the finalizer deletes it when the story closes, and the
 GitHub issue stays the record.
 
 ## How to read it
 
-Reading the table top to bottom is the build order, and the `#` column is that order. A story
-ID is a permanent name and never changes; `#` and the number in the ID do not match. **The first
-row that is not `Done` or `Waiting` is the next story to build.** A `Waiting` row waits on
-something outside this repo, named in its issue file; `pnpm deps:ready` lists it apart from the
-startable rows. New rows go below the last one; `pnpm deps -- check` reads build order from row
-position, not from the ID.
+Top to bottom is the build order, and `#` numbers it. A story ID never changes and does not
+match `#`. **The first row that is not `Done` or `Waiting` is the next story to build.** A
+`Waiting` row waits on something outside this repo, named in its issue file; `pnpm deps:ready`
+lists it apart from the startable rows. New rows go below the last one; `pnpm deps -- check`
+reads build order from row position.
 
 ### Blocked by
 
@@ -21,11 +19,10 @@ hand-edited: the story IDs named in that story's `## What gmt provides (do not r
 section in `issues/<ID>.md`, minus the ones already `Done`. Run `pnpm deps:sync` to regenerate.
 
 - **`(SPA-48)`** — parenthesised, so _not_ a blocker. It is a shared primitive built later in
-  the order, and whoever reaches it first builds it. Extra scope, not a wait.
+  the order, and whoever reaches it first builds it.
 - **`⚠`** — a mutual dependency, two stories naming each other. Break it before building.
 
-`pnpm deps -- whoneeds <ID>` lists the open stories that consume a story; `pnpm deps:ready`
-prints what is startable right now.
+`pnpm deps -- whoneeds <ID>` lists the open stories that consume a story.
 
 ### Release
 
@@ -115,6 +112,8 @@ first uses it.
 | 62  | CORE-114 | Core       | The same call gives different values<br>on different runtimes                                            | —          | #560  | —       | Done        |
 | 63  | CORE-115 | Core       | `isValidOperatingSchedule`, a validator<br>for `OperatingSchedule`                                       | —          | #567  | —       | Not started |
 | 64  | CORE-108 | Core       | Move GMT onto `temporal-polyfill`<br>(smaller bundle, fewer workarounds)                                 | —          | #460  | —       | Done        |
+| 65  | CORE-116 | Core       | Build and read a date's calendar fields<br>(era, year, month, day)                                       | —          | #609  | —       | Done        |
+| 66  | CORE-117 | Core       | Chinese and Korean (dangi) dates that<br>match Temporal on every machine                                 | —          | #610  | Cut     | Not started |
 
 ---
 

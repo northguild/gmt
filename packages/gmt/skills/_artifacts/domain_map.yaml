@@ -206,6 +206,13 @@ skills:
       - startOfQuarterForDate
       - cycleDate
       - setDate
+      - parseEraFromCalendarDate
+      - parseEraYearFromCalendarDate
+      - parseYearFromCalendarDate
+      - parseMonthCodeFromCalendarDate
+      - parseDayFromCalendarDate
+      - buildCalendarDateFromYear
+      - buildCalendarDateFromEra
       - isValidDuration
       - parseDuration
       - addDuration
@@ -278,6 +285,7 @@ skills:
       - Measure elapsed time between two timestamps as a raw number
       - Tell elapsed time apart from wall-clock distance across a DST transition
       - Write and read non-ISO calendar strings with negative years and Japanese era codes
+      - Read a calendar date's era, era year, year, month code or day, and build a date from those fields in any supported calendar
       - Measure month and year differences at month ends in a non-ISO calendar
       - Rely on exact results at the first and last representable instant
 

@@ -31,6 +31,12 @@ overrides:
   # own once miniflare moves. Delete it once `pnpm why undici` shows nothing asking for a 7.x
   # below 7.30.1.
   'undici@>=7.0.0 <7.30.1': 7.30.1
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff are fixed in css-what 8.1.0,
+  # but `svgo` 4.1.0 (through `astro`) asks for `css-select` 6, which asks for `css-what` ^7. The
+  # selector matches only versions below the fix, so the override goes dormant on its own once svgo
+  # moves to `css-select` 7. Delete it once `pnpm why css-what` shows nothing asking for a version
+  # below 8.1.0.
+  'css-what@<8.1.0': 8.1.0
   # Four minimatch advisories, the last fixed in 11.0.10: GHSA-g3hv-75wg-m249 (denial of service
   # through globparts amplification, fixed in 11.0.1), GHSA-cf2h-pxjq-68xw (quadratic compile time
   # for long wildcard patterns, 11.0.7), GHSA-c859-jr93-m5j4 (`minimatch.escape()` output that does

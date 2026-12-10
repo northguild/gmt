@@ -43,6 +43,7 @@ nothing below is released. "Nothing" in the last column means only a release is 
 | `D31`: a coptic year before AM 1 prints `1 − year` and no era (§ AG) | [unicode-org/icu#4081](https://github.com/unicode-org/icu/pull/4081), open, not in ICU 79.1. ICU-23277 (not ours) | An ICU release with ICU-23277 in the engines GMT supports (Firefox 147+ patches its ICU, Bugzilla 2002735) |
 | `D32`: the Islamic era changes in the middle of 1 Muharram of year 1 in WebKit (§ R, § AG) | None. WebKit 331724 | A WebKit that switches the era at the start of the day |
 | `D34`: the Coptic era changes in the middle of 1 Tout AM 1 in WebKit (§ AG) | WebKit/WebKit#81144 | A WebKit that switches the era at the start of the day |
+| `D36`: an era matched after changing its case and stripping it, or given as one letter (§ AK) | None. fc #139 | A `temporal-polyfill` release that matches the era exactly |
 
 To check, without cloning anything:
 
@@ -101,8 +102,9 @@ and `D19`.
 | fc | [#126](https://github.com/fullcalendar/temporal-polyfill/issues/126) | E | closed, fixed in 1.0.8 |
 | fc | [#127](https://github.com/fullcalendar/temporal-polyfill/issues/127), PR [#131](https://github.com/fullcalendar/temporal-polyfill/pull/131) | swap check (Persian) | closed, fixed in 1.0.9 |
 | fc | [#128](https://github.com/fullcalendar/temporal-polyfill/issues/128), PR [#132](https://github.com/fullcalendar/temporal-polyfill/pull/132) | swap check (Chinese, Dangi; D33) | closed as working as intended; #132's `until` and `since` fix released in 1.0.9 |
+| fc | [#139](https://github.com/fullcalendar/temporal-polyfill/issues/139) | AK (D36) | open |
 | nodejs/node | [#67076](https://github.com/nodejs/node/issues/67076) | AF (D23) | open |
-| nodejs/node | [#67457](https://github.com/nodejs/node/issues/67457) | AD | open |
+| nodejs/node | [#67457](https://github.com/nodejs/node/issues/67457) | AD | closed, fixed in Node 26.14.0 |
 | nodejs/node | [#67484](https://github.com/nodejs/node/issues/67484) | X, Z | open |
 | Chromium | [553245554](https://issues.chromium.org/issues/553245554) (comment) | X | open |
 | Chromium | [585635918](https://issues.chromium.org/issues/585635918) | AG (D30) | open |
