@@ -1,26 +1,24 @@
 #!/usr/bin/env tsx
 /**
  * Captures the landing pages that hang in a deck's ice wall (slice 2b of DOX-G12). The deck lists
- * them in `src/slides/<slug>/wall-pages.json`: `{ id, label, url, clock, mark, clip? }` each.
+ * them in `src/slides/<slug>/wall-pages.json`: `{ id, label, url, clip? }` each.
  *
  * Run it from `apps/dox`:  `pnpm exec tsx scripts/capture-wall.ts --deck <slug>`
  * Re-run with `--placeholder` to write labelled stand-in panes (no network), which is what ships
  * when a site is unreachable: a stand-in says so on its face and in `wall.json`, and never
  * passes for a capture.
  *
- * For each page it opens a 1280 x 800 window at a device pixel ratio of 1, waits for the page to
+ * For each page it opens a 1280 x 800 window at a device pixel ratio of 2, so a clipped page stays
+ * sharp, waits for the page to
  * settle, and writes a 1024 x 640 WebP (quality 80, held under 90 kB) to
- * `public/slides/<slug>/wall/<id>.webp`. The page's address, the capture's date and
- * whether the page shows a live clock are written to `src/slides/<slug>/wall.json`,
+ * `public/slides/<slug>/wall/<id>.webp`. The page's address and the capture's date are written
+ * to `src/slides/<slug>/wall.json`,
  * which the deck's figures and captions read. The date comes from gmt (`getUtcNow`).
  *
  * `title` is the page's own `<title>`, read from the page; a stand-in, or a page with an empty
  * `<title>`, carries the label in `wall-pages.json`.
- * `clip` is optional and the owner's: a rectangle of the window to keep, set once the capture has
- * been looked at, so a site's clock emblem sits inside the frame.
- *
- * `clock` is an input, not something measured: it is true in `wall-pages.json` for a page whose capture
- * shows a clock in its mark (Moment.js's clock face, Luxon's dial), and the deck's caption says so.
+ * `clip` is optional and the owner's: a rectangle of the window to keep, in CSS pixels and 16:10,
+ * set once the capture has been looked at, so a site's mark fills the frame.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -59,11 +57,8 @@ interface Page {
    */
   label: string;
   url: string;
-  clock: boolean;
-  /** The clock mark's box in the written 1024 x 640 image; `null` where `clock` is false. */
-  mark: { x: number; y: number; width: number; height: number } | null;
   /**
-   * A rectangle of the 1280 x 800 window to keep, so a site's clock emblem sits inside the frame.
+   * A rectangle of the 1280 x 800 window to keep, so a site's mark sits inside the frame.
    * The owner sets it after looking at the capture; without one the top of the page is kept.
    */
   clip?: { x: number; y: number; width: number; height: number };
@@ -89,7 +84,7 @@ async function render(
   if (browser) {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
-      deviceScaleFactor: 1,
+      deviceScaleFactor: 2,
       locale: "en-US",
     });
     try {
@@ -161,8 +156,6 @@ async function main(): Promise<void> {
         url: page.url,
         capturedAt,
         image: `slides/${slug}/wall/${page.id}.webp`,
-        clock: page.clock,
-        mark: page.mark,
         ...(placeholder ? { placeholder: true } : {}),
       });
       console.log(

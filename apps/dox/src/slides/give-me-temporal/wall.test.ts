@@ -2,18 +2,19 @@ import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { Temporal } from "@northguild/gmt";
 import { libraryTotals } from "~/data/zone-probe";
-import { WALL_IMAGE, WALL_PAGES } from "./wall";
+import { WALL_PAGES, wallScores } from "./wall";
 
 const publicDir = resolve(import.meta.dirname, "../../../public");
 
 describe("the wall's captures", () => {
-  it("are the five Date-based libraries, each one the zone probe measured", () => {
+  it("are the six libraries that are not Temporal, each one the zone probe measured", () => {
     expect(WALL_PAGES.map((p) => p.id)).toEqual([
       "moment",
       "luxon",
       "date-fns",
       "dayjs",
       "spacetime",
+      "internationalized-date",
     ]);
     const measured = libraryTotals().map((t) => t.id);
     for (const page of WALL_PAGES) expect(measured).toContain(page.id);
@@ -43,6 +44,7 @@ describe("the wall's captures", () => {
       "date-fns",
       "Day.js",
       "Spacetime",
+      "@internationalized/date",
     ]);
   });
 
@@ -51,25 +53,37 @@ describe("the wall's captures", () => {
   });
 });
 
-describe("the wall's clock marks", () => {
-  it("lie inside their image", () => {
-    for (const { mark } of WALL_PAGES) {
-      if (mark === null) continue;
-      expect(mark.x).toBeGreaterThanOrEqual(0);
-      expect(mark.y).toBeGreaterThanOrEqual(0);
-      expect(mark.x + mark.width).toBeLessThanOrEqual(WALL_IMAGE.width);
-      expect(mark.y + mark.height).toBeLessThanOrEqual(WALL_IMAGE.height);
+describe("wallScores", () => {
+  it("adds the zone rows up to the library's total", () => {
+    for (const page of WALL_PAGES) {
+      const { wrong, rows } = wallScores(page.id);
+      const zone = rows.filter((r) => r.label !== "Calendars");
+      expect(zone.map((r) => r.label)).toEqual([
+        "Forward",
+        "Back",
+        "Laptop",
+        "Odd zones",
+      ]);
+      expect(
+        zone.reduce((sum, r) => sum + Number(r.value.replace(/,/g, "")), 0),
+      ).toBe(wrong);
     }
   });
 
-  it("are at least 160 capture pixels on the short side", () => {
-    for (const { mark } of WALL_PAGES)
-      if (mark !== null)
-        expect(Math.min(mark.width, mark.height)).toBeGreaterThanOrEqual(160);
+  it("names the calendars a library gets wrong, and none where it has no support", () => {
+    expect(wallScores("internationalized-date").rows.at(-1)).toEqual({
+      label: "Calendars",
+      value: "Persian and Japanese",
+      wrong: true,
+    });
+    expect(wallScores("moment").rows.at(-1)).toEqual({
+      label: "Calendars",
+      value: "none",
+      wrong: false,
+    });
   });
 
-  it("exist exactly where the page shows a clock", () => {
-    for (const page of WALL_PAGES)
-      expect(page.mark === null, page.id).toBe(!page.clock);
+  it("fails on a library the zone probe does not know", () => {
+    expect(() => wallScores("nope")).toThrow(/zone probe has no library/);
   });
 });

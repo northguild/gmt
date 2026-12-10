@@ -154,14 +154,21 @@ export function mountIceWall(o: WallOptions): IceWall {
     onBreak: o.onBreak,
   });
 
-  // A card can change size while the layer does not (a font loads, the slide reflows).
+  /* A card can change size, or move, while the layer does not (a font loads, the slide reflows). A
+     card that only moves fires no resize of its own: something near it grew, such as a caption
+     under it or a whole figure in the row above, so the observer watches each card's parent too. */
   const cardObserver =
     typeof ResizeObserver === "function"
       ? new ResizeObserver(() => {
           if (state === "whole") render(null);
         })
       : null;
-  for (const card of geometry.cards) cardObserver?.observe(card);
+  const watched = new Set<Element>();
+  for (const card of geometry.cards) {
+    watched.add(card);
+    if (card.parentElement) watched.add(card.parentElement);
+  }
+  for (const element of watched) cardObserver?.observe(element);
   geometry.layout(run.depth);
   setState("hidden");
   surface.start();

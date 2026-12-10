@@ -15,8 +15,13 @@ Deck 0 runs 22 minutes and 5 for questions; `scripts/slides-built.test.ts` holds
 `qa` and `thanks`. `spare-size` sits after `thanks` with no minutes and is reached only by a jump.
 The opening's questions and rows are `opening.json`; deck content never lives in shared code.
 
-- **`one-clock`** is "Every mark is one clock": each library's clock mark cropped from the wall
-  captures, with its measured wrong count from the zone probe (Spacetime is left out).
+- **`one-clock`** is six cards, one per library that is not Temporal (`wall-pages.json`), and each
+  breaks into the clock. A card's caption is `wallScores(id)` in `wall.ts`: the total wrong of the
+  zone answers, a row per zone experiment and one naming the calendars it gets wrong, read from
+  the zone probe and the calendar record. On the stage the caption sits under its pane, never over
+  it, and the address and date are for screen readers only. Each capture is a 16:10 `clip` of the
+  page in `wall-pages.json`, around the site's mark, so the mark fills the pane. The wall watches
+  each card and its parent, so a pane follows a card that only moves when a caption grows.
 - **`experiment-calendars`** runs every zone-probe library, GMT included, through one calendar
   runner against native Temporal. Every sample is an ISO date, and each library answers two ways
   through its own public API: build a date from the reference fields (native Temporal's: era,

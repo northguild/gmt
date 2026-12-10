@@ -8,8 +8,6 @@ const page = (id: string, url: string): WallPage => ({
   url,
   capturedAt: "2026-11-18T05:15:57.989957972Z",
   image: `slides/${id}.webp`,
-  clock: true,
-  mark: null,
 });
 
 describe("the wall capture credit", () => {

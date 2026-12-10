@@ -75,25 +75,27 @@ describe("Deck 0 in the built site", () => {
     expect(slides.filter((s) => s.spare).map((s) => s.id)).toEqual(SPARES);
   });
 
-  it("has a figure for each clock mark, each with its library's measured count", () => {
+  it("has a pane for each wall page, each with its library's measured count", () => {
     const slides = deck();
     if (slides === null) return;
     const figures = [
       ...builtSlide(slides, "one-clock").html.matchAll(
-        /<figure\b[\s\S]*?<\/figure>/g,
+        /<figure\b[^>]*gmt-wall-figure[\s\S]*?<\/figure>/g,
       ),
-    ].filter((m) => /alt="The clock in /.test(m[0]));
-    const marked = WALL_PAGES.filter((p) => p.mark !== null);
-    expect(figures).toHaveLength(marked.length);
-    expect(marked.length).toBeLessThan(WALL_PAGES.length);
+    ];
+    expect(figures).toHaveLength(WALL_PAGES.length);
     const totals = new Map(libraryTotals().map((t) => [t.id, t]));
-    marked.forEach((page, i) => {
+    WALL_PAGES.forEach((page, i) => {
       const { wrong, total } = totals.get(page.id)!;
-      const text = figures[i]![0].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-      expect(figures[i]![0]).toMatch(/<figcaption/);
+      expect(figures[i]![0]).toContain(`data-wall-pane="${page.id}"`);
+      // A word break opportunity adds no text; every other tag stands for a space.
+      const text = figures[i]![0]
+        .replace(/<wbr\b[^>]*>/g, "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ");
       expect(text).toContain(page.name);
       expect(text).toContain(
-        `${wrong.toLocaleString("en")} wrong of ${total.toLocaleString("en")}`,
+        `${wrong.toLocaleString("en")} wrong of ${total.toLocaleString("en")} zone answers`,
       );
     });
   });

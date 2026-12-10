@@ -3,19 +3,17 @@
  * The landing pages of the ice wall, as figures. Slide 2 carries the images (`images`): the
  * stage reads them, draws them on the wall's canvas and keeps the `<img>` for assistive technology
  * and for a page with no script. Slide 3 repeats the captions only, so they show while the wall
- * hangs there too. Each caption says what the pane is: the library's name, the address and the
+ * hangs there too. A pane hangs over its box (`data-wall-pane`) and the caption sits under it, so
+ * the page stays in view. Each caption says what the pane is: the library's name, the address and the
  * date of the capture. The page's own `<title>` is read to screen readers only: shown, the longer
  * ones wrapped and covered most of their pane.
- * With the images, a row of the libraries' clock marks follows: each mark is cropped from its
- * captured page (`wall.json`, `mark`), above the library's name and its total of wrong answers
- * in the zone experiments (`data/zone-probe.json`, read by the wall id, which is the probe's
- * library id): a measured count, in the danger colour, and no judgement. A pane the probe does not
- * know fails the build. A page that shows no clock has no mark and is left out of the row.
+ * Under each name, where the library is wrong (`wallScores`): its total of wrong answers over the
+ * zone experiments, then one row per experiment and one naming the calendars it gets wrong. Measured
+ * counts, in the danger colour, and no judgement. A pane either record does not know fails the build.
  */
 import { formatUtc } from "@northguild/gmt/utc/format";
-import { libraryTotals } from "~/data/zone-probe";
 import { withBase } from "~/lib/site";
-import { WALL_IMAGE, WALL_PAGES } from "~/slides/give-me-temporal/wall";
+import { WALL_PAGES, wallScores } from "~/slides/give-me-temporal/wall";
 
 interface Props {
   images?: boolean;
@@ -24,12 +22,7 @@ const { images = false } = Astro.props;
 
 const day = (iso: string): string =>
   formatUtc(iso, "en-GB", { dateStyle: "long", timeZone: "UTC" }) || iso.slice(0, 10);
-const totals = new Map(libraryTotals().map((t) => [t.id, t]));
-const totalOf = (id: string) => {
-  const total = totals.get(id);
-  if (!total) throw new Error(`WallFigures: the zone probe has no library "${id}"`);
-  return total;
-};
+const scores = new Map(WALL_PAGES.map((page) => [page.id, wallScores(page.id)]));
 const host = (url: string): string => new URL(url).host;
 ---
 
@@ -42,18 +35,31 @@ const host = (url: string): string => new URL(url).host;
 <div class="gmt-wall-figures" data-wall-figures>
   {
     WALL_PAGES.map((page) => (
-      <figure class="gmt-wall-figure" data-wall-pane={images ? page.id : undefined} data-clock={page.clock ? "" : undefined}>
-        {images && (
-          <img
-            src={withBase(`/${page.image}`)}
-            width="1024"
-            height="640"
-            alt={`Landing page of ${host(page.url)}, captured ${day(page.capturedAt)}`}
-            decoding="async"
-          />
-        )}
+      <figure class="gmt-wall-figure">
+        <div class="gmt-wall-pane" data-wall-pane={images ? page.id : undefined}>
+          {images && (
+            <img
+              src={withBase(`/${page.image}`)}
+              width="1024"
+              height="640"
+              alt={`Landing page of ${host(page.url)}, captured ${day(page.capturedAt)}`}
+              decoding="async"
+            />
+          )}
+        </div>
         <figcaption class="gmt-wall-caption">
-          <span class="gmt-wall-caption-name">{page.name}</span>
+          <span class="gmt-wall-caption-name">{page.name.split("/").map((part, i) => (i === 0 ? part : <Fragment>/<wbr />{part}</Fragment>))}</span>
+          <span class="gmt-wall-caption-wrong">
+            <span><span class="gmt-wall-caption-wrong-count">{scores.get(page.id)!.wrong.toLocaleString("en")}</span> wrong</span> <span>of {scores.get(page.id)!.total.toLocaleString("en")} zone answers</span>
+          </span>
+          <dl class="gmt-wall-scores">
+            {scores.get(page.id)!.rows.map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd data-wrong={row.wrong ? "" : undefined}>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
           {page.title !== page.name && <span class="gmt-sr-only">: {page.title}.</span>}
           <span class="gmt-wall-caption-meta">
             {page.placeholder ? "Placeholder, capture pending. " : ""}{host(page.url)}, captured <time datetime={page.capturedAt}>{day(page.capturedAt)}</time>
@@ -63,35 +69,3 @@ const host = (url: string): string => new URL(url).host;
     ))
   }
 </div>
-{
-  images && (
-    <div class="gmt-wall-marks">
-      {WALL_PAGES.flatMap((page) =>
-        page.mark === null
-          ? []
-          : [
-              <figure class="gmt-wall-mark">
-                <span
-                  class="gmt-wall-mark-frame"
-                  style={`--gmt-mark-ratio:${page.mark.width}/${page.mark.height};--gmt-mark-zoom:${(WALL_IMAGE.width / page.mark.width) * 100}%;--gmt-mark-x:${(-page.mark.x / page.mark.width) * 100}%;--gmt-mark-y:${(-page.mark.y / page.mark.height) * 100}%`}
-                >
-                  <img
-                    src={withBase(`/${page.image}`)}
-                    width={WALL_IMAGE.width}
-                    height={WALL_IMAGE.height}
-                    alt={`The clock in ${page.name}'s mark`}
-                    decoding="async"
-                  />
-                </span>
-                <figcaption class="gmt-wall-mark-caption">
-                  <span class="gmt-wall-caption-name">{page.name}</span>
-                  <span class="gmt-wall-caption-wrong">
-                    <span class="gmt-wall-caption-wrong-count">{totalOf(page.id).wrong.toLocaleString("en")}</span> wrong of {totalOf(page.id).total.toLocaleString("en")}
-                  </span>
-                </figcaption>
-              </figure>,
-            ],
-      )}
-    </div>
-  )
-}

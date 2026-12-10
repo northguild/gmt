@@ -16,7 +16,7 @@
   margin: 0;
 }
 
-.gmt-wall-figure img {
+.gmt-wall-pane img {
   max-inline-size: 100%;
   block-size: auto;
 }
@@ -34,11 +34,15 @@
   font-weight: 600;
 }
 
-/* The measured count of wrong answers: the experiment slides' danger colour, kept on one line. */
+/* The measured count of wrong answers in the experiment slides' danger colour; where the card is
+ * narrow, the total moves to the next line whole. */
 .gmt-wall-caption-wrong {
   color: var(--gmt-ice-dim);
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.gmt-wall-caption-wrong > span {
+  white-space: nowrap;
 }
 
 .gmt-wall-caption-wrong-count {
@@ -47,87 +51,49 @@
   font-weight: 700;
 }
 
-/* ---- The clock marks: each library's mark, cropped from its capture, above its name and count ---- */
-
-.gmt-wall-marks {
+/* Where the library is wrong: two experiments a line, each label before its count; the calendars
+ * take the whole last line, so a list of them has room and their label sets no column. */
+.gmt-wall-scores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: var(--gmt-space-4);
-  margin-block-start: var(--gmt-space-4);
-}
-
-.gmt-wall-mark {
-  display: grid;
-  justify-items: center;
-  gap: var(--gmt-space-1);
+  grid-template-columns: repeat(2, auto auto);
+  justify-content: space-between;
+  column-gap: 0.5ch;
   margin: 0;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The frame crops the capture to the mark's box: the image is scaled so the box fills the frame. */
-.gmt-wall-mark-frame {
-  position: relative;
-  display: block;
-  inline-size: 100%;
-  max-inline-size: 8rem;
-  aspect-ratio: var(--gmt-mark-ratio);
-  overflow: hidden;
-  border: 1px solid var(--gmt-border);
-  border-radius: var(--gmt-bevel-md);
-  corner-shape: bevel;
-  box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-cyan);
+.gmt-wall-scores > div {
+  display: contents;
 }
 
-.gmt-wall-mark-frame img {
-  position: absolute;
-  inset-inline-start: var(--gmt-mark-x);
-  inset-block-start: var(--gmt-mark-y);
-  inline-size: var(--gmt-mark-zoom);
-  max-inline-size: none;
-  block-size: auto;
+.gmt-wall-scores dt {
+  font-weight: 400;
+  white-space: nowrap;
 }
 
-.gmt-wall-mark-caption {
-  display: grid;
-  gap: 0;
+.gmt-wall-scores dd {
+  margin: 0;
   color: var(--gmt-ice-dim);
-  font-size: var(--gmt-text-sm);
 }
 
-/* The count takes its own line and the rest of the line may wrap, so a narrow column never overlaps its neighbour. */
-.gmt-wall-mark-caption .gmt-wall-caption-wrong {
-  white-space: normal;
+.gmt-wall-scores > div:last-child {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 1ch;
+  margin: 0;
 }
 
-.gmt-wall-mark-caption .gmt-wall-caption-wrong-count {
-  display: block;
-}
-
-/* In the stage the row sits under the panes, in the two thirds the clock leaves clear. */
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-marks {
-  margin-block-start: 0;
-  margin-inline-end: calc(
-    var(--gmt-deck-clock-room) - var(--gmt-deck-pad-inline)
-  );
-  gap: var(--gmt-deck-space-lg);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-mark-frame {
-  max-inline-size: 6cqi;
-}
-
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-mark-caption {
-  font-size: var(--gmt-deck-text-sm);
-  line-height: 1.2;
+.gmt-wall-scores dd[data-wrong] {
+  color: var(--gmt-danger-ink);
+  font-weight: 700;
 }
 
 /*
  * On the stage the canvas shows the page, so the image stays for assistive technology only. The
- * figures are a grid of three columns, filled row by row (five panes make two rows), in the left two thirds, each box exactly where
- * `paneLayout` (`lib/slides/ice-wall/frame.ts`) draws its pane: from 6 in to 64 across, 12 down,
- * 1.2 apart. The caption sits on its pane's lower edge, on an opaque plate with a full bevelled
- * border and a bottom accent edge, so the right third stays clear for the clock.
+ * figures are a grid of three columns, filled row by row (six panes make two rows), in the left
+ * two thirds, so the right third stays clear for the clock. Each pane hangs over its own 16:10 box
+ * (`data-wall-pane`), and the caption sits under it on an opaque plate with a full bevelled border
+ * and a bottom accent edge, so it never covers the page.
  */
 :is(html[data-deck], [data-slide-stage]) .gmt-slide[data-layout="wall"] {
   /* Where `paneLayout` puts the panes: their top, and their bottom less the slide's own padding. */
@@ -148,12 +114,12 @@
   pointer-events: none;
 }
 
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-figure {
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-pane {
   position: relative;
   aspect-ratio: 16 / 10;
 }
 
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-figure img {
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-pane img {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -163,34 +129,29 @@
 }
 
 :is(html[data-deck], [data-slide-stage]) .gmt-wall-caption {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
   box-sizing: border-box;
   gap: 0;
-  margin: 0;
+  margin: var(--gmt-deck-space-xs) 0 0;
   padding: var(--gmt-deck-space-xs) var(--gmt-deck-space-sm);
   background: var(--gmt-surface-widget);
   border: 1px solid var(--gmt-border);
   border-radius: var(--gmt-bevel-md);
   corner-shape: bevel;
   box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-cyan);
-  font-size: var(--gmt-deck-text-sm);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  font-size: var(--gmt-deck-text-fine);
+  line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
-/* On a mid-size stage the plate would cover most of a pane: the page's title stays for assistive
- * technology and the address and date remain in view. */
-@container (max-width: 1200px) {
-  :is(html[data-deck], [data-slide-stage]) .gmt-wall-caption-name {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* On the stage the plate shows the name and the count only, so it never covers its pane: the address
+ * and date stay for assistive technology and the credits. */
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-caption-meta {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* On a stage too small to read a caption, it stays for assistive technology and the credits. */

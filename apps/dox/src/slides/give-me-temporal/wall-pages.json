@@ -3,55 +3,66 @@
     "id": "moment",
     "label": "Moment.js",
     "url": "https://momentjs.com/",
-    "clock": true,
-    "mark": {
-      "x": 432,
-      "y": 112,
-      "width": 160,
-      "height": 160
+    "clip": {
+      "x": 340,
+      "y": 125,
+      "width": 600,
+      "height": 375
     }
   },
   {
     "id": "luxon",
     "label": "Luxon",
     "url": "https://moment.github.io/luxon/",
-    "clock": true,
-    "mark": {
-      "x": 432,
-      "y": 110,
-      "width": 160,
-      "height": 160
+    "clip": {
+      "x": 440,
+      "y": 170,
+      "width": 400,
+      "height": 250
     }
   },
   {
     "id": "date-fns",
     "label": "date-fns",
     "url": "https://date-fns.org/",
-    "clock": true,
-    "mark": {
-      "x": 432,
-      "y": 72,
-      "width": 160,
-      "height": 160
+    "clip": {
+      "x": 380,
+      "y": 40,
+      "width": 480,
+      "height": 300
     }
   },
   {
     "id": "dayjs",
     "label": "Day.js",
     "url": "https://day.js.org/",
-    "clock": true,
-    "mark": {
-      "x": 78,
+    "clip": {
+      "x": 80,
       "y": 0,
-      "width": 160,
-      "height": 160
+      "width": 560,
+      "height": 350
     }
   },
   {
     "id": "spacetime",
     "label": "Spacetime",
     "url": "https://spacetime.how/",
-    "clock": false,
-    "mark": null
+    "clip": {
+      "x": 56,
+      "y": 0,
+      "width": 400,
+      "height": 250
+    }
+  },
+  {
+    "id": "internationalized-date",
+    "label": "@internationalized/date",
+    "url": "https://react-spectrum.adobe.com/internationalized/date/",
+    "clip": {
+      "x": 38,
+      "y": 0,
+      "width": 800,
+      "height": 500
+    }
   }
 ]
