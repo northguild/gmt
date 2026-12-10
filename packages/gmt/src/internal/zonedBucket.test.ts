@@ -368,3 +368,21 @@ describe("countZonedBuckets weeks with a non-default weekStartsOn", () => {
     },
   );
 });
+
+describe("zonedUnitStart quarter in a non-iso8601 calendar", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+    ${"hebrew"}
+  `(
+    "refuses a $calendar quarter, which has no months 1, 4, 7, 10 rule",
+    ({ calendar }) => {
+      const zoned = Temporal.ZonedDateTime.from(
+        `2023-11-17T12:00:00+08:00[Asia/Shanghai][u-ca=${calendar}]`,
+      );
+      expect(() => zonedUnitStart(zoned, "quarter")).toThrow(RangeError);
+      expect(() => nextZonedBucketStart(zoned, "quarter")).toThrow(RangeError);
+    },
+  );
+});

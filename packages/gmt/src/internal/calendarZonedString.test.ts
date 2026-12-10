@@ -114,39 +114,39 @@ describe("parseCalendarZonedValue / formatZonedInCalendar", () => {
   });
 
   it.each`
-    value                                                                       | reason
-    ${"2024-03-10T14:30:00-04:00[u-ca=hebrew][America/New_York]"}               | ${"calendar before zone (not RFC 9557; Temporal rejects it)"}
-    ${"2024-02-24T14:30:00-05:00[u-ca=hebrew]"}                                 | ${"no time zone segment"}
-    ${"2024-02-24[u-ca=hebrew]"}                                                | ${"plain calendar date, no time or zone"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=martian]"}              | ${"unknown calendar identifier"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=chinese]"}              | ${"calendar GMT does not support"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=taiwan]"}               | ${"pre-1.16.0 GMT id"}
-    ${"279517-10-11T14:30:00-05:00[America/New_York][u-ca=hebrew]"}             | ${"six-digit unsigned year"}
-    ${"2024-02-24T14:30:00-05:00[Not/AZone][u-ca=hebrew]"}                      | ${"unknown time zone"}
-    ${"2019-04-30T12:00:00+09:00[Asia/Tokyo][u-ca=japanese;era=heisei]"}        | ${"';era=' is not RFC 9557 syntax"}
-    ${"2024-13-15T14:30:00-05:00[America/New_York][u-ca=hebrew]"}               | ${"ISO month 13 (the digits are ISO)"}
-    ${"2024-02-24T14:30:00+03:00[America/New_York][u-ca=hebrew]"}               | ${"stale offset for the named zone"}
-    ${"2024-06-30T23:59:60+00:00[UTC]"}                                         | ${"leap second, which Temporal would otherwise clamp to :59"}
-    ${"2016-12-31t23:59:60+00:00[UTC]"}                                         | ${"leap second, lowercase t separator"}
-    ${"2016-12-31 23:59:60+00:00[UTC]"}                                         | ${"leap second, space separator"}
-    ${"20161231T235960Z[UTC]"}                                                  | ${"leap second, basic format"}
-    ${"invalid"}                                                                | ${"not a datetime at all"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][!foo=bar][u-ca=hebrew]"}     | ${"unknown critical annotation"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][!u-ca=hebrew][u-ca=roc]"}    | ${"second calendar after a critical one"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=hebrew][!u-ca=roc]"}    | ${"critical second calendar"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=chinese][u-ca=hebrew]"} | ${"the first calendar is one GMT does not support"}
-    ${"2024-02-24T14:30:00-05:00[America/New_York][Asia/Tokyo][u-ca=hebrew]"}   | ${"two time zone annotations"}
-    ${"20240224T143000-0500[America/New_York][u-ca=hebrew]"}                    | ${"basic format (strict extended shape)"}
-    ${"2024-02-24 14:30:00-05:00[America/New_York][u-ca=hebrew]"}               | ${"space separator (strict extended shape)"}
-    ${"2024-02-24t14:30:00-05:00[America/New_York][u-ca=hebrew]"}               | ${"lower-case t separator (strict extended shape)"}
-    ${"2024-02-24T19:30:00z[America/New_York][u-ca=hebrew]"}                    | ${"lower-case z designator (strict extended shape)"}
-    ${"2024-02-24T14:30:00-05[America/New_York][u-ca=hebrew]"}                  | ${"hour-only offset (strict extended shape)"}
-    ${"2024-09-18[America/New_York][u-ca=hebrew]"}                              | ${"date without a time (strict extended shape)"}
-    ${"2024-09-18T14:30:00-04:00[America/New_York][foo=bar][u-ca=hebrew]"}      | ${"an elective annotation before the calendar"}
-    ${"2024-09-18T14:30:00-04:00[America/New_York][u-ca=hebrew][foo=bar]"}      | ${"an elective annotation after the hebrew calendar"}
-    ${"2024-09-18T14:30:00-04:00[America/New_York][u-ca=hebrew][u-ca=roc]"}     | ${"a second u-ca annotation"}
-    ${"2024-09-18T14:30:00-04:00[America/New_York][u-ca=coptic][foo=bar]"}      | ${"an elective annotation after the coptic calendar"}
-    ${"2024-09-18T14:30:00-04:00[America/New_York][foo=bar]"}                   | ${"an elective annotation alone"}
+    value                                                                            | reason
+    ${"2024-03-10T14:30:00-04:00[u-ca=hebrew][America/New_York]"}                    | ${"calendar before zone (not RFC 9557; Temporal rejects it)"}
+    ${"2024-02-24T14:30:00-05:00[u-ca=hebrew]"}                                      | ${"no time zone segment"}
+    ${"2024-02-24[u-ca=hebrew]"}                                                     | ${"plain calendar date, no time or zone"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=martian]"}                   | ${"unknown calendar identifier"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=islamic-rgsa]"}              | ${"calendar GMT does not support"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=taiwan]"}                    | ${"pre-1.16.0 GMT id"}
+    ${"279517-10-11T14:30:00-05:00[America/New_York][u-ca=hebrew]"}                  | ${"six-digit unsigned year"}
+    ${"2024-02-24T14:30:00-05:00[Not/AZone][u-ca=hebrew]"}                           | ${"unknown time zone"}
+    ${"2019-04-30T12:00:00+09:00[Asia/Tokyo][u-ca=japanese;era=heisei]"}             | ${"';era=' is not RFC 9557 syntax"}
+    ${"2024-13-15T14:30:00-05:00[America/New_York][u-ca=hebrew]"}                    | ${"ISO month 13 (the digits are ISO)"}
+    ${"2024-02-24T14:30:00+03:00[America/New_York][u-ca=hebrew]"}                    | ${"stale offset for the named zone"}
+    ${"2024-06-30T23:59:60+00:00[UTC]"}                                              | ${"leap second, which Temporal would otherwise clamp to :59"}
+    ${"2016-12-31t23:59:60+00:00[UTC]"}                                              | ${"leap second, lowercase t separator"}
+    ${"2016-12-31 23:59:60+00:00[UTC]"}                                              | ${"leap second, space separator"}
+    ${"20161231T235960Z[UTC]"}                                                       | ${"leap second, basic format"}
+    ${"invalid"}                                                                     | ${"not a datetime at all"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][!foo=bar][u-ca=hebrew]"}          | ${"unknown critical annotation"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][!u-ca=hebrew][u-ca=roc]"}         | ${"second calendar after a critical one"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=hebrew][!u-ca=roc]"}         | ${"critical second calendar"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][u-ca=islamic-rgsa][u-ca=hebrew]"} | ${"the first calendar is one GMT does not support"}
+    ${"2024-02-24T14:30:00-05:00[America/New_York][Asia/Tokyo][u-ca=hebrew]"}        | ${"two time zone annotations"}
+    ${"20240224T143000-0500[America/New_York][u-ca=hebrew]"}                         | ${"basic format (strict extended shape)"}
+    ${"2024-02-24 14:30:00-05:00[America/New_York][u-ca=hebrew]"}                    | ${"space separator (strict extended shape)"}
+    ${"2024-02-24t14:30:00-05:00[America/New_York][u-ca=hebrew]"}                    | ${"lower-case t separator (strict extended shape)"}
+    ${"2024-02-24T19:30:00z[America/New_York][u-ca=hebrew]"}                         | ${"lower-case z designator (strict extended shape)"}
+    ${"2024-02-24T14:30:00-05[America/New_York][u-ca=hebrew]"}                       | ${"hour-only offset (strict extended shape)"}
+    ${"2024-09-18[America/New_York][u-ca=hebrew]"}                                   | ${"date without a time (strict extended shape)"}
+    ${"2024-09-18T14:30:00-04:00[America/New_York][foo=bar][u-ca=hebrew]"}           | ${"an elective annotation before the calendar"}
+    ${"2024-09-18T14:30:00-04:00[America/New_York][u-ca=hebrew][foo=bar]"}           | ${"an elective annotation after the hebrew calendar"}
+    ${"2024-09-18T14:30:00-04:00[America/New_York][u-ca=hebrew][u-ca=roc]"}          | ${"a second u-ca annotation"}
+    ${"2024-09-18T14:30:00-04:00[America/New_York][u-ca=coptic][foo=bar]"}           | ${"an elective annotation after the coptic calendar"}
+    ${"2024-09-18T14:30:00-04:00[America/New_York][foo=bar]"}                        | ${"an elective annotation alone"}
   `("throws for $value ($reason)", ({ value }) => {
     expect(() => parseCalendarZonedValue(value)).toThrow();
   });

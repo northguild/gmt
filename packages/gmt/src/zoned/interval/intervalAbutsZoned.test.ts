@@ -210,3 +210,30 @@ describe("intervalAbutsZoned", () => {
     },
   );
 });
+
+// Expected values: instants fixed by the offsets; the strings keep the calendar annotation. The
+// four chinese or dangi month rows come from native Temporal (V8, ICU4X), Node v26.12.1 with
+// --harmony-temporal.
+describe("intervalAbutsZoned in the chinese and dangi calendars", () => {
+  it("abuts a chinese interval that starts where the first ends", () => {
+    expect(
+      intervalAbutsZoned(
+        "1917-03-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-09-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+      ),
+    ).toBe(true);
+  });
+
+  it("abuts a dangi interval that starts where the first ends", () => {
+    expect(
+      intervalAbutsZoned(
+        "2017-03-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-07-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-07-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+      ),
+    ).toBe(true);
+  });
+});

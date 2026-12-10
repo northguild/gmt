@@ -53,7 +53,7 @@ describe("year printing is dormant on a fixed engine", () => {
     },
   );
 
-  // The public functions refuse chinese and dangi where the D33 probe fails, so the repair's own formatter is read.
+  // The repair's own formatter is read.
   it.each`
     locale               | options     | label
     ${"en-u-ca-chinese"} | ${twoDigit} | ${"D28 chinese"}

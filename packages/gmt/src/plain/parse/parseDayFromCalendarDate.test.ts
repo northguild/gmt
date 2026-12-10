@@ -1,10 +1,19 @@
 import { CALENDAR_FIELD_ROWS } from "../../test/calendarFieldRows";
+import { LUNISOLAR_FIELD_ROWS } from "../../test/lunisolarRows";
 import { NON_STRINGS } from "../../test/nonStrings";
 import { parseDayFromCalendarDate } from "./parseDayFromCalendarDate";
 
 describe("parseDayFromCalendarDate", () => {
   it.each(CALENDAR_FIELD_ROWS)("reads the day of month of $date", (row) => {
     expect(parseDayFromCalendarDate(row.date)).toBe(row.day);
+  });
+
+  // Chinese and dangi are read by GMT's own engine (Intl era/monthCode §1.1 Table 1: no era), so
+  // every host gives the same answer. Rows: native Temporal, in test/lunisolarRows.ts.
+  it.each(LUNISOLAR_FIELD_ROWS)("reads the day of $iso in $calendar", (row) => {
+    expect(parseDayFromCalendarDate(`${row.iso}[u-ca=${row.calendar}]`)).toBe(
+      String(row.day),
+    );
   });
 
   it.each`
@@ -26,8 +35,7 @@ describe("parseDayFromCalendarDate", () => {
     ${"invalid"}
     ${""}
     ${"2024-02-30[u-ca=japanese]"}
-    ${"2024-03-20[u-ca=chinese]"}
-    ${"2024-03-20[u-ca=dangi]"}
+    ${"2024-03-20[u-ca=islamic-rgsa]"}
     ${"2024-03-20[u-ca=islamic]"}
     ${"2024-03-20[u-ca=gregorian]"}
     ${"2024-03-20[Asia/Tokyo][u-ca=japanese]"}

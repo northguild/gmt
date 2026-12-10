@@ -1040,11 +1040,11 @@
     }
 
     &[data-kind="stopped"] {
-      background-image: repeating-linear-gradient(
-        45deg,
-        CanvasText 0 1.5px,
-        transparent 1.5px 5px
-      );
+      --hatch: CanvasText;
+      --hatch-line: 1.5px;
+      --hatch-pitch: 5px;
+
+      background-image: var(--gmt-hatch);
     }
 
     &[data-kind="changes-after"] {
@@ -1107,19 +1107,19 @@
     }
 
     &[data-kind="daylight-if-allowed"] {
-      background:
-        repeating-linear-gradient(
-          45deg,
-          CanvasText 0 1.5px,
-          transparent 1.5px 5px
-        ),
-        Canvas;
+      --hatch: CanvasText;
+      --hatch-line: 1.5px;
+      --hatch-pitch: 5px;
+
+      background: var(--gmt-hatch), Canvas;
     }
 
     &[data-kind="daylight-conditional"] {
-      background:
-        repeating-linear-gradient(45deg, CanvasText 0 1px, transparent 1px 7px),
-        Canvas;
+      --hatch: CanvasText;
+      --hatch-line: 1px;
+      --hatch-pitch: 7px;
+
+      background: var(--gmt-hatch), Canvas;
     }
 
     &[data-kind="standard-all-year"] {

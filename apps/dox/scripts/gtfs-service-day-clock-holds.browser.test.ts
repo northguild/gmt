@@ -1,10 +1,13 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import {
+  EPSILON,
+  builtSite,
+  engineBrowser,
+  settle,
+  openPage,
+} from "./lib/holds-kit";
 
 /**
  * The GTFS Service Day Clock keeps its boxes still. The tool has typed input and no drag handle,
@@ -18,7 +21,6 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const EPSILON = 0.5;
 const WIDTHS = [300, 390, 1280, 1440];
 const ENGINES = testEngines();
 
@@ -31,26 +33,7 @@ const REFUSALS: [string, string, string][] = [
 /** The widest zone name the IANA database holds: its readings are the widest a box ever shows. */
 const WIDEST_ZONE = "America/Argentina/Buenos_Aires";
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
+const site = builtSite(dist);
 
 interface Rect {
   x: number;
@@ -108,23 +91,21 @@ const snapshot = (page: Page): Promise<Snapshot> =>
   });
 
 describe.each(ENGINES)("GTFS Service Day Clock holds in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it.each(WIDTHS)(
     "keeps every card and value through every preset and refusal at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await openPage(
+        engine,
+        site,
+        "/tools/gtfs-service-day-clock/",
+        {
+          viewport: { width, height: 900 },
+        },
+      );
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/tools/gtfs-service-day-clock/`);
         const presetBox = page.getByRole("combobox", {
           name: "Preset",
           exact: true,
@@ -244,11 +225,16 @@ describe.each(ENGINES)("GTFS Service Day Clock holds in %s", (_name, type) => {
   it.each(WIDTHS)(
     "a typed expanded year grows a card in height only at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await openPage(
+        engine,
+        site,
+        "/tools/gtfs-service-day-clock/",
+        {
+          viewport: { width, height: 900 },
+        },
+      );
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/tools/gtfs-service-day-clock/`);
         const dateBox = page.getByRole("textbox", {
           name: "Service date (calendar.txt)",
         });

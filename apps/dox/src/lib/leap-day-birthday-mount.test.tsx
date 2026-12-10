@@ -17,7 +17,8 @@ import {
   setRange,
   type RenderedWidget,
 } from "~/test/render-widget";
-import { NO_SIGNAL_SHORT } from "./leap-day-birthday-mount";
+import { SIGNAL_TEXT as NO_SIGNAL_SHORT } from "~/widgets/families/holiday/signal-plates";
+import { ROW_COUNT } from "./year-rows";
 import type { MonthDayLib } from "./month-day-lib";
 import { monthDayLib } from "~/test/month-day-lib";
 
@@ -36,7 +37,7 @@ vi.mock("./month-day-lib", () => ({
   },
 }));
 
-const { LEAP_PRESETS, ROW_COUNT } = await import("./leap-day-birthday");
+const { LEAP_PRESETS } = await import("./leap-day-birthday");
 
 installJsdomShims();
 

@@ -18,9 +18,9 @@ import {
   readArgs,
   undrawnCount,
   yearNote,
-  yearNumber,
   yearTaken,
 } from "../../moving-feasts";
+import { yearNumber } from "../../year-input";
 import { seedNote } from "../seed-note";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";

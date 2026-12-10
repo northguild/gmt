@@ -7,7 +7,6 @@ import {
   hostRangeText,
   hostText,
 } from "../test/hostIntl";
-import { guardedRange } from "../test/lunisolarGuarded";
 
 /*
  * CORE-112, D29: a range that drops, repeats or garbles a field of one date.
@@ -131,37 +130,31 @@ describe("D29: a broken range prints as the two single dates joined by the local
 
   // The same pattern, a month apart: the range drops the related year of both dates on every
   // engine (native `Sixth Month jia-chen – Seventh Month jia-chen`), the class `M`, not `y`. The
-  // public range functions refuse chinese where the D33 probe fails, so the guarded formatter is read.
+  // rows read the public range functions.
   it("formatRangeRepaired of chinese months apart holds the related year of both dates", () => {
     expect(
-      guardedRange(
-        "en-u-ca-chinese",
-        { year: "numeric", month: "long" },
-        "2024-07-10",
-        "2024-08-10",
-      ),
+      formatDateRange("2024-07-10", "2024-08-10", "en-u-ca-chinese", {
+        year: "numeric",
+        month: "long",
+      }),
     ).toBe("Sixth Month 2024(jia-chen) - Seventh Month 2024(jia-chen)");
   });
 
   it("formatRangeRepaired of chinese a year apart holds the related year of both dates", () => {
     expect(
-      guardedRange(
-        "en-u-ca-chinese",
-        { year: "numeric", month: "long" },
-        "2024-07-10",
-        "2025-07-10",
-      ),
+      formatDateRange("2024-07-10", "2025-07-10", "en-u-ca-chinese", {
+        year: "numeric",
+        month: "long",
+      }),
     ).toBe("Sixth Month 2024(jia-chen) - Sixth Month 2025(yi-si)");
   });
 
   it("formatRangeRepaired of chinese inside one month is the one single (the dates print alike)", () => {
     expect(
-      guardedRange(
-        "en-u-ca-chinese",
-        { year: "numeric", month: "long" },
-        "2024-07-10",
-        "2024-07-12",
-      ),
+      formatDateRange("2024-07-10", "2024-07-12", "en-u-ca-chinese", {
+        year: "numeric",
+        month: "long",
+      }),
     ).toBe("Sixth Month 2024(jia-chen)");
   });
 
@@ -349,8 +342,7 @@ describe("D29: a range that runs two fields of one date together is the two sing
   });
 });
 
-// The public range functions refuse chinese and dangi where the D33 probe fails, so these rows
-// read the guarded formatter.
+// These rows read the public range functions.
 describe("D29: a chinese or dangi range that runs two fields together is the two singles", () => {
   const dateOptions = {
     year: "numeric",
@@ -367,7 +359,7 @@ describe("D29: a chinese or dangi range that runs two fields together is the two
   `(
     "formatRangeRepaired of '$locale' with $options is '$expected'",
     ({ locale, options, expected }) => {
-      expect(guardedRange(locale, options, "2024-06-15", "2025-06-15")).toBe(
+      expect(formatDateRange("2024-06-15", "2025-06-15", locale, options)).toBe(
         expected,
       );
     },

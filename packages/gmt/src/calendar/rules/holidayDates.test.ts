@@ -27,7 +27,22 @@ describe("holidayDates", () => {
     ${{ kind: "calendarFixed", calendar: "persian", monthCode: "M01", day: 1 }}                    | ${2026} | ${["2026-03-21"]}               | ${"1 Farvardin 1405"}
     ${{ kind: "calendarFixed", calendar: "ethioaa", monthCode: "M13", day: 6 }}                    | ${2026} | ${[]}                           | ${"Pagume has 5 days in 2018 EC"}
     ${{ kind: "calendarFixed", calendar: "ethioaa", monthCode: "M13", day: 6 }}                    | ${2027} | ${["2027-09-11"]}               | ${"Pagume 6 of 2019 EC"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2026} | ${[]}                           | ${"chinese is not supported"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2026} | ${["2026-02-17"]}               | ${"Chinese New Year 2026"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2025} | ${["2025-01-29"]}               | ${"Chinese New Year 2025"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2025} | ${["2025-01-29"]}               | ${"Seollal 2025"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2027} | ${["2027-02-06"]}               | ${"Chinese New Year 2027"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2027} | ${["2027-02-07"]}               | ${"Seollal 2027"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2028} | ${["2028-01-26"]}               | ${"Chinese New Year 2028"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2028} | ${["2028-01-27"]}               | ${"Seollal 2028"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2029} | ${["2029-02-13"]}               | ${"Chinese New Year 2029"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2029} | ${["2029-02-13"]}               | ${"Seollal 2029"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2030} | ${["2030-02-03"]}               | ${"Chinese New Year 2030"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2030} | ${["2030-02-03"]}               | ${"Seollal 2030"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2031} | ${["2031-01-23"]}               | ${"Chinese New Year 2031"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2031} | ${["2031-01-23"]}               | ${"Seollal 2031"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }}                   | ${1917} | ${["1917-03-23"]}               | ${"1 leap second month 1917"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }}                   | ${2024} | ${[]}                           | ${"2024 has no leap month"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M06", day: 30 }}                   | ${2024} | ${[]}                           | ${"month 6 of 2024 has 29 days"}
     ${{ kind: "fixed", month: 2, day: 29 }}                                                        | ${2026} | ${[]}                           | ${"common year skips 29 February"}
     ${{ kind: "fixed", month: 2, day: 29 }}                                                        | ${2024} | ${["2024-02-29"]}               | ${"leap year"}
     ${{ kind: "fixed", month: 2, day: 29, observed: MON_FRI }}                                     | ${2024} | ${["2024-03-04"]}               | ${"Thursday 29 February moves to Monday 4 March"}

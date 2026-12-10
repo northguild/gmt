@@ -67,6 +67,7 @@ import bundleReport from "~/generated/bundle-size.json";
 import familiar from "~/slides/give-me-temporal/familiar.json";
 import { gmtStats } from "~/data/gmt-stats";
 import { resolveLocal } from "@northguild/gmt/instant/convert";
+import { formatDate } from "@northguild/gmt/plain/format";
 import { addUtc } from "@northguild/gmt/utc/calculate";
 import { compatGroups, groupsStillNeeded, probeTotals } from "~/data/temporal-compat";
 import { filings } from "~/data/upstream-filings";
@@ -121,6 +122,8 @@ const manilaAfter = manilaJump.pages.at(-1)!.date;
 const manilaSkipped = manilaJump.pages.filter((p) => p.gap).map((p) => p.date);
 // The new moon the day-off notes read out: its time in Shanghai and how close it is to midnight.
 const moon = newMoonFacts();
+/** The day GMT gives for Spring Festival 2027, read from the step's `want`: "6 February". */
+const springFestival = formatDate(GMT_CALLS.dayOff[0].want[0], "en-GB", { day: "numeric", month: "long" });
 // The thanks slide's title: one word per language, each with its tag.
 const THANKS = [
   { text: "Thanks", lang: "en" },
@@ -359,8 +362,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
           calls={GMT_CALLS.dayOff}
         >
           <p class="gmt-run-note" data-after>
-            GMT gives no date here, on purpose. Its calendar functions do not support the Chinese
-            calendar, so this call returns nothing on every machine. No date is better than a wrong one.
+            GMT works out the Chinese calendar itself, so this call gives {springFestival} on every machine.
           </p>
         </GmtStep>
       </Build>
@@ -371,7 +373,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       <p><strong>Press →:</strong> Shanghai, February 2027. Chinese New Year, 6 February, is circled. The polyfill's answer, 7 February, is circled in red.</p>
       <p><strong>Press →:</strong> the camera moves to the Moon, and time runs up to the new moon over Shanghai.</p>
       <p><strong>Say:</strong> "A Chinese month starts on the day of the new moon, on Shanghai's clock. This new moon is at {moon.localTime} in Shanghai: {moon.minutesToMidnight} minutes before midnight. A calculation five minutes late puts it on the next day, and New Year moves by a day."</p>
-      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT gives no date here, on purpose. Its calendar functions do not support the Chinese calendar, so this call returns nothing on every machine. No answer is better than a wrong one. GMT's format functions print a Chinese date only on a runtime that agrees with the Purple Mountain Observatory. Anywhere else they return an empty string."</p>
+      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT works out the Chinese calendar itself, so this call gives {springFestival} on every machine, whatever the browser's own calendar data says."</p>
     </Notes>
   </Slide>
 

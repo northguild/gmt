@@ -69,6 +69,7 @@ describe("buildCalendarDateFromEra", () => {
     ${"reiwa"}  | ${6}      | ${"M03"}  | ${20} | ${"gregory"}          | ${""}
     ${"ce"}     | ${2024}   | ${"M03"}  | ${20} | ${"iso8601"}          | ${""}
     ${"reiwa"}  | ${6}      | ${"M03"}  | ${20} | ${"chinese"}          | ${""}
+    ${"ce"}     | ${2024}   | ${"M03"}  | ${20} | ${"dangi"}            | ${""}
   `(
     "builds '$expected' from ($era, $eraYear, $monthCode, $day, $calendar)",
     ({ era, eraYear, monthCode, day, calendar, expected }) => {

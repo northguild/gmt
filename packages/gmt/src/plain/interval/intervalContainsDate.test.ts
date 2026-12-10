@@ -166,3 +166,19 @@ describe("intervalContainsDate", () => {
     ).toBe(true);
   });
 });
+
+describe("intervalContainsDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("contains a point by ISO order in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalContainsDate(t("2024-10-01"), t("2024-10-31"), t("2024-10-03")),
+    ).toBe(true);
+    expect(
+      intervalContainsDate(t("2024-10-01"), t("2024-10-31"), t("2024-10-31")),
+    ).toBe(false);
+  });
+});

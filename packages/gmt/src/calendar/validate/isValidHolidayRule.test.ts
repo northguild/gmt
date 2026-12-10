@@ -41,7 +41,11 @@ describe("isValidHolidayRule", () => {
     ${{ name: "x", kind: "easterRelative", offsetDays: 0, computus: "julian" }}             | ${true}  | ${"julian"}
     ${{ name: "x", kind: "dates", dates: [] }}                                              | ${true}  | ${"empty dates list"}
     ${{ name: "x", kind: "dates", dates: ["2026-03-20"] }}                                  | ${true}  | ${"dates"}
-    ${{ name: "x", kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}  | ${false} | ${"chinese unsupported"}
+    ${{ name: "x", kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}  | ${true}  | ${"chinese, computed by GMT"}
+    ${{ name: "x", kind: "calendarFixed", calendar: "dangi", monthCode: "M12", day: 30 }}   | ${true}  | ${"dangi 30th of the 12th month"}
+    ${{ name: "x", kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }} | ${true}  | ${"chinese leap second month"}
+    ${{ name: "x", kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 31 }} | ${false} | ${"no chinese month has 31 days"}
+    ${{ name: "x", kind: "calendarFixed", calendar: "dangi", monthCode: "M13", day: 1 }}    | ${false} | ${"dangi has no M13"}
     ${{ name: "x", kind: "calendarFixed", calendar: "nope", monthCode: "M01", day: 1 }}     | ${false} | ${"unknown calendar"}
     ${{ name: "x", kind: "calendarFixed", calendar: "hebrew", monthCode: "M13", day: 1 }}   | ${false} | ${"hebrew has no M13"}
     ${{ name: "x", kind: "fixed", month: 2, day: 30 }}                                      | ${false} | ${"no year has 30 February"}
@@ -295,8 +299,9 @@ describe("isValidHolidayRule", () => {
     ${"hebrew"}   | ${"1"}       | ${false} | ${"'hebrew'"}
     ${"hebrew"}   | ${NaN}       | ${false} | ${"'hebrew'"}
     ${"hebrew"}   | ${undefined} | ${false} | ${"'hebrew'"}
-    ${"chinese"}  | ${1}         | ${false} | ${"'chinese'"}
-    ${"dangi"}    | ${1}         | ${false} | ${"'dangi'"}
+    ${"chinese"}  | ${1}         | ${true}  | ${"'chinese'"}
+    ${"dangi"}    | ${30}        | ${true}  | ${"'dangi'"}
+    ${"dangi"}    | ${31}        | ${false} | ${"'dangi'"}
     ${"nope"}     | ${1}         | ${false} | ${"'nope'"}
     ${""}         | ${1}         | ${false} | ${"''"}
     ${"hebrew "}  | ${1}         | ${false} | ${"'hebrew '"}

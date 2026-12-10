@@ -15,8 +15,10 @@ import type { CalendarSystem } from "../../types";
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
  * - `year`, `day` and `monthCode` must be an integer, an integer and a string; nothing is converted.
  * - `calendar` is a calendar id; an alias or another letter case is canonicalized, as
- *   in `convertDateToCalendar`. `chinese` and `dangi` are refused (compat D33), as are
- *   `islamic`, `islamic-rgsa` and `gregorian`.
+ *   in `convertDateToCalendar`. `islamic`, `islamic-rgsa` and `gregorian` are refused.
+ * - `chinese` and `dangi` are computed by GMT (Intl era/monthCode §4.1.20 with `reject`); the year
+ *   is the related ISO year, `M02L` names the leap month after M02, and a month code or day the year
+ *   lacks is `""`.
  * - Returns "" on invalid input.
  *
  * @param year calendar year (the proleptic year; zero and negative years exist)
@@ -32,7 +34,9 @@ import type { CalendarSystem } from "../../types";
  * @example buildCalendarDateFromYear(5785, "M05L", 1, "hebrew") // "" (no Adar I in a common year)
  * @example buildCalendarDateFromYear(2023, "M02", 29, "iso8601") // ""
  * @example buildCalendarDateFromYear(1.5, "M03", 20, "gregory") // ""
- * @example buildCalendarDateFromYear(2024, "M03", 20, "chinese" as never) // ""
+ * @example buildCalendarDateFromYear(2024, "M03", 20, "chinese") // "2024-04-28[u-ca=chinese]"
+ * @example buildCalendarDateFromYear(1917, "M02L", 1, "chinese") // "1917-03-23[u-ca=chinese]"
+ * @example buildCalendarDateFromYear(2024, "M02L", 1, "chinese") // "" (2024 has no leap month)
  */
 export function buildCalendarDateFromYear(
   year: number,

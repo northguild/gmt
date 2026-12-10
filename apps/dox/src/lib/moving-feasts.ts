@@ -20,6 +20,7 @@ import type { FeastsLib } from "./feasts-lib";
 import { MAX_RULES, formatRuleLines } from "./holiday-codec";
 import { NO_SIGNAL_TEXT, YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
 import { literal } from "./literal";
+import { INTEGER, integerText } from "./year-input";
 import { monthName, type CellMark, type SeriesNumber } from "./holiday-widgets";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
@@ -66,8 +67,6 @@ const BOTH_SERIES: SeriesNumber = 3;
 /** The grid's months when nothing falls outside them. */
 export const GRID_FROM = 2;
 export const GRID_TO = 6;
-/** The slider spans the reader's year plus or minus this. */
-const SLIDER_SPAN = 100;
 
 interface FeastPreset {
   id: string;
@@ -193,18 +192,6 @@ export function isSeeded(args: MovingFeastsArgs): boolean {
   return Object.values(args).some((v) => v !== undefined && v !== "");
 }
 
-const INTEGER = /^-?\d+$/;
-
-function integerText(value: unknown): string | null {
-  if (typeof value === "number") {
-    return Number.isInteger(value) ? String(value) : null;
-  }
-  if (typeof value === "string" && INTEGER.test(value.trim())) {
-    return String(Number(value.trim()));
-  }
-  return null;
-}
-
 function offsetsOfArg(value: unknown): number[] | null {
   const items: unknown[] | null = Array.isArray(value)
     ? value
@@ -285,22 +272,6 @@ export function permalinkOf(state: FeastsState): Record<string, unknown> {
     weekday: state.weekday,
     ordinal: state.ordinal,
   };
-}
-
-/** The slider's ends from the reader's year. */
-export function sliderRange(thisYear: number): { min: number; max: number } {
-  return { min: thisYear - SLIDER_SPAN, max: thisYear + SLIDER_SPAN };
-}
-
-/** The year the clock shows, for the slider only. */
-export function readersYear(): number {
-  return Temporal.Now.plainDateISO().year;
-}
-
-/** The text typed as a number the library is asked about. Text that is no
- *  integer is `NaN`, which the library answers with `""`. */
-export function yearNumber(text: string): number {
-  return INTEGER.test(text.trim()) ? Number(text.trim()) : Number.NaN;
 }
 
 // ---------------------------------------------------------------------------

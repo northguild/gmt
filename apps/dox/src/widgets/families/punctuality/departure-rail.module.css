@@ -103,18 +103,16 @@
 }
 
 .beyond {
+  --hatch: color(from var(--gmt-teal) srgb r g b / 50%);
+  --hatch-line: 2px;
+  --hatch-pitch: 8px;
+
   background:
     linear-gradient(
       color(from var(--gmt-void) srgb r g b / 40%),
       color(from var(--gmt-void) srgb r g b / 40%)
     ),
-    repeating-linear-gradient(
-      45deg,
-      color(from var(--gmt-teal) srgb r g b / 50%) 0,
-      color(from var(--gmt-teal) srgb r g b / 50%) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    var(--gmt-hatch);
 }
 
 /* The window's two ends: from is a closed edge with a bevelled cap, to an open dashed one. */

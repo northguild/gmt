@@ -1,3 +1,4 @@
+import { isLunisolar } from "./lunisolar";
 import { Temporal } from "./temporal";
 import { assertEraCode, isEraCodeCompatNeeded } from "./temporalCompat";
 
@@ -5,7 +6,7 @@ import { assertEraCode, isEraCodeCompatNeeded } from "./temporalCompat";
  * The date of `day` of `monthCode` in `eraYear` of `era` in the calendar `calendarId`. Throws
  * where the input is invalid or the date does not exist: RangeError for an unknown era, a month
  * code the calendar year lacks or a day it lacks, TypeError for a calendar with no eras
- * (iso8601). An era written in capitals, with spaces or as one letter is refused with RangeError by the D36 guard
+ * (iso8601, chinese, dangi). An era written in capitals, with spaces or as one letter is refused with RangeError by the D36 guard
  * (`assertEraCode`) where the polyfill would accept it; the engine's own error type for other
  * malformed eras is not relied on.
  *
@@ -21,6 +22,10 @@ export function calendarDateFromEra(
   monthCode: string,
   day: number,
 ): Temporal.PlainDate {
+  if (isLunisolar(calendarId)) {
+    // No era (Intl era/monthCode §1.1 Table 1), and never a host read of `chinese` or `dangi`.
+    throw new TypeError(`${calendarId} has no eras`);
+  }
   if (isEraCodeCompatNeeded()) {
     assertEraCode(era);
   }

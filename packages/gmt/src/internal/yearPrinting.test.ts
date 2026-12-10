@@ -9,11 +9,6 @@ import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import { formatZonedToParts } from "../zoned/format/formatZonedToParts";
 import { expectOneOfIcu, oneOfIcu } from "../test/icuVariants";
 import { isIslamicEraCompatNeeded } from "./temporalCompat/capabilities";
-import {
-  guardedFormat,
-  guardedParts,
-  guardedRange,
-} from "../test/lunisolarGuarded";
 
 /*
  * CORE-112 (D25 to D32): the years an engine prints wrongly outside the week-year.
@@ -829,8 +824,7 @@ describe("D27: ja japanese prints the era year in the formatter's numbering syst
   });
 });
 
-// The public functions refuse chinese and dangi where the D33 probe fails, so these rows read the
-// guarded formatter the repair is built into, which runs the same on every host.
+// These rows read the public functions, which run the same on every host.
 describe("D28: chinese and dangi related year at full width under year 2-digit", () => {
   // The related year is the Temporal `year` of the date in that calendar (native Temporal:
   // ISO 0005-07-10 is 5, -0001-07-10 is -1, 0099 is 99, 0100 is 100, 2024-07-10 is 2024).
@@ -851,17 +845,15 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
     ({ calendar, iso, expected }) => {
       const locale = `en-u-ca-${calendar}`;
       const options = { year: "2-digit" } as const;
-      const text = guardedFormat(locale, options, iso);
-      const parts = guardedParts(locale, options, iso);
+      const text = formatDate(iso, locale, options);
+      const parts = formatDateToParts(iso, locale, options);
       expect(
         parts.find((part) => (part.type as string) === "relatedYear")?.value,
       ).toBe(expected);
       expect(text.startsWith(`${expected}(`)).toBe(true);
       expect(parts.map((part) => part.value).join("")).toBe(text);
       expect(
-        guardedFormat(locale, { year: "numeric" }, iso).startsWith(
-          `${expected}(`,
-        ),
+        formatDate(iso, locale, { year: "numeric" }).startsWith(`${expected}(`),
       ).toBe(true);
     },
   );
@@ -877,10 +869,10 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
     ({ calendar, iso, expected }) => {
       const locale = `en-u-ca-${calendar}`;
       const options = { year: "2-digit", month: "2-digit" } as const;
-      const text = guardedFormat(locale, options, iso);
+      const text = formatDate(iso, locale, options);
       expect(text.endsWith(`/${expected}`)).toBe(true);
       expect(text.startsWith("0")).toBe(true);
-      const parts = guardedParts(locale, options, iso);
+      const parts = formatDateToParts(iso, locale, options);
       expect(parts.map((part) => part.type)).toEqual([
         "month",
         "literal",
@@ -904,7 +896,7 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
     "prints related year '$expected' in the numbering system of '$locale' at $iso",
     ({ locale, iso, expected }) => {
       expect(
-        guardedParts(locale, { year: "2-digit" }, iso).find(
+        formatDateToParts(iso, locale, { year: "2-digit" }).find(
           (part) => (part.type as string) === "relatedYear",
         )?.value,
       ).toBe(expected);
@@ -916,7 +908,7 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
       formatDate("2024-07-10", "en-u-ca-gregory", { year: "2-digit" }),
     ).toBe("24");
     expect(
-      guardedFormat("en-u-ca-chinese", { year: "numeric" }, "0005-07-10"),
+      formatDate("0005-07-10", "en-u-ca-chinese", { year: "numeric" }),
     ).toMatch(/^5\(/);
   });
 
@@ -932,13 +924,15 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
       const related = (text: string): string[] =>
         [...text.matchAll(/\/(-?\d+)/g)].map((match) => match[1] ?? "");
       expect(
-        related(guardedRange(locale, options, "0005-07-10", "0006-07-10")),
+        related(formatDateRange("0005-07-10", "0006-07-10", locale, options)),
       ).toEqual(["5", "6"]);
       expect(
-        related(guardedRange(locale, options, "-000001-07-10", "0005-07-10")),
+        related(
+          formatDateRange("-000001-07-10", "0005-07-10", locale, options),
+        ),
       ).toEqual(["-1", "5"]);
       expect(
-        related(guardedRange(locale, options, "0005-07-10", "0005-08-10")),
+        related(formatDateRange("0005-07-10", "0005-08-10", locale, options)),
       ).toEqual(["5", "5"]);
     },
   );
@@ -950,12 +944,10 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
   `(
     "leaves a 4-digit related year of a '$locale' range alone",
     ({ locale }) => {
-      const text = guardedRange(
-        locale,
-        { year: "2-digit", month: "2-digit" },
-        "2024-07-10",
-        "2025-07-10",
-      );
+      const text = formatDateRange("2024-07-10", "2025-07-10", locale, {
+        year: "2-digit",
+        month: "2-digit",
+      });
       expect([...text.matchAll(/\/(-?\d+)/g)].map((match) => match[1])).toEqual(
         ["2024", "2025"],
       );
@@ -963,11 +955,11 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
   );
 
   it("prints a range that crosses from a 1-digit to a 3-digit related year at full width", () => {
-    const text = guardedRange(
-      "en-u-ca-chinese",
-      { year: "2-digit", month: "2-digit" },
+    const text = formatDateRange(
       "0099-07-10",
       "0100-07-10",
+      "en-u-ca-chinese",
+      { year: "2-digit", month: "2-digit" },
     );
     expect([...text.matchAll(/\/(-?\d+)/g)].map((match) => match[1])).toEqual([
       "99",

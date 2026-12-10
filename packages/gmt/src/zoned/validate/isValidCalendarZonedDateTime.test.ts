@@ -99,7 +99,6 @@ describe("isValidCalendarZonedDateTime", () => {
     value                                                  | reason                                    | calendar
     ${"2024-01-10T12:00:00+00:00[UTC][u-ca=islamic]"}      | ${"not in the proposal's calendar table"} | ${"islamic"}
     ${"2024-01-10T12:00:00+00:00[UTC][u-ca=islamic-rgsa]"} | ${"not in the proposal's calendar table"} | ${"islamic-rgsa"}
-    ${"2024-01-10T12:00:00+00:00[UTC][u-ca=chinese]"}      | ${"not supported by GMT"}                 | ${"chinese"}
     ${"2024-01-10T12:00:00+00:00[UTC][u-ca=gregorian]"}    | ${"CLDR alias Temporal does not accept"}  | ${"gregorian"}
     ${"2024-01-10T12:00:00+00:00[UTC][u-ca=taiwan]"}       | ${"pre-1.16.0 GMT id"}                    | ${"taiwan"}
   `(
@@ -253,5 +252,15 @@ describe("isValidCalendarZonedDateTime types", () => {
     const kept = values.filter(isValidCalendarZonedDateTime);
     expectTypeOf(kept).toEqualTypeOf<string[]>();
     expect(kept).toEqual(["2024-10-03T14:30:45+02:00[Africa/Johannesburg]"]);
+  });
+});
+
+describe("isValidCalendarZonedDateTime in the chinese and dangi calendars", () => {
+  it.each`
+    value
+    ${"1917-03-23T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]"}
+    ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}
+  `("accepts $value", ({ value }) => {
+    expect(isValidCalendarZonedDateTime(value)).toBe(true);
   });
 });

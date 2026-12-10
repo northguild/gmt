@@ -154,3 +154,22 @@ describe("intervalDivideEquallyDate default piece limit", () => {
     ).toBe(0);
   });
 });
+
+describe("intervalDivideEquallyDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `(
+    "divides by ISO days in the shared calendar in $calendar",
+    ({ calendar }) => {
+      const t = (d: string) => `${d}[u-ca=${calendar}]`;
+      expect(
+        intervalDivideEquallyDate(t("2023-09-16"), t("2023-09-26"), 2),
+      ).toEqual([
+        { start: t("2023-09-16"), end: t("2023-09-21") },
+        { start: t("2023-09-21"), end: t("2023-09-26") },
+      ]);
+    },
+  );
+});

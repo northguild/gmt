@@ -232,6 +232,18 @@ import {
   renderLeapDayBirthdayTemplate,
 } from "./leap-day-birthday-mount";
 import {
+  mountLunarNewYearFinder,
+  renderLunarNewYearFinderTemplate,
+} from "./lunar-new-year-finder-mount";
+import {
+  mountCalendarConverter,
+  renderCalendarConverterTemplate,
+} from "./calendar-converter-mount";
+import {
+  mountLunarBirthday,
+  renderLunarBirthdayTemplate,
+} from "./lunar-birthday-mount";
+import {
   mountExpiryCalculator,
   renderExpiryCalculatorTemplate,
 } from "./expiry-calculator-mount";
@@ -527,6 +539,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "leap-day birthday",
     () => renderLeapDayBirthdayTemplate("test"),
     mountLeapDayBirthday as MountFn<never>,
+  ],
+  [
+    "lunar new year finder",
+    () => renderLunarNewYearFinderTemplate("test"),
+    mountLunarNewYearFinder as MountFn<never>,
+  ],
+  [
+    "calendar converter",
+    () => renderCalendarConverterTemplate("test"),
+    mountCalendarConverter as MountFn<never>,
+  ],
+  [
+    "lunar birthday",
+    () => renderLunarBirthdayTemplate("test"),
+    mountLunarBirthday as MountFn<never>,
   ],
   [
     "expiry calculator",

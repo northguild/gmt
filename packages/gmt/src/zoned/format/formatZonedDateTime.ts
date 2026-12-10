@@ -23,11 +23,11 @@ import { zonedDateTimeOf } from "../../internal/zonedWallClock";
  *   `formatUtc` with its `timeZone` option.
  * - `options` null returns `""`, as ECMA-402's CoerceOptionsToObject rejects it (a string or number
  *   options value formats with the defaults, as `Intl.DateTimeFormat` does).
- * - A `chinese` or `dangi` date follows the observatory the standard names: Purple Mountain
- *   Observatory for `chinese`, KASI for `dangi`. A runtime that prints a different date for one of
- *   them returns `""` for any format with a year, month, day or era in that calendar. A runtime
- *   that prints the observatory's date keeps its own text. A format with only a time or weekday
- *   field always returns its text.
+ * - A `chinese` or `dangi` date prints GMT's fields (Intl era/monthCode §1.1 Table 1), in the
+ *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
+ *   and the time of day come from the real date.
+ *   It returns `""` when the host cannot write any date of that year (far from today, the
+ *   host's ICU4C throws for most dates of a year from about +070784).
  *
  * @param value zoned ISO 8601 datetime string
  * @param locale optional locale tag (e.g. "en-GB", "ja-JP"), or a preference list of tags (ECMA-402)

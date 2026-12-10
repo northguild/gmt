@@ -12,7 +12,7 @@
  * real calls. Typing re-draws section 2 alone. A locale change re-draws the `formatDuration`
  * cells alone. Every listener is delegated on the widget with the mount's `signal`.
  */
-import { CONVERTER_LOCALES } from "./curated-timezones";
+import { localeList } from "./curated-timezones";
 import { inlineCodeHtml } from "./inline-code-html";
 import { loadDurationBenchLib } from "./duration-bench-lib";
 import type { DurationBenchLib } from "./duration-bench-lib";
@@ -138,12 +138,7 @@ const laytimeTable = (
   });
 
 function localeOptions(selected: string) {
-  const locales: readonly string[] = (
-    CONVERTER_LOCALES as readonly string[]
-  ).includes(selected)
-    ? CONVERTER_LOCALES
-    : [...CONVERTER_LOCALES, selected];
-  return locales.map((l) => ({ value: l, label: l }));
+  return localeList(selected).map((l) => ({ value: l, label: l }));
 }
 
 /** The ten fields before any call: no value, nothing lit. */

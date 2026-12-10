@@ -136,3 +136,24 @@ describe("intervalDifferenceDate", () => {
     ).toEqual([]);
   });
 });
+
+describe("intervalDifferenceDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("subtracts in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalDifferenceDate(
+        t("2024-02-10"),
+        t("2024-03-10"),
+        t("2024-02-19"),
+        t("2024-02-29"),
+      ),
+    ).toEqual([
+      { start: t("2024-02-10"), end: t("2024-02-19") },
+      { start: t("2024-02-29"), end: t("2024-03-10") },
+    ]);
+  });
+});

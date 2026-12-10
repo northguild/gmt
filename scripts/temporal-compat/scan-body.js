@@ -29,6 +29,8 @@ export function scanBody(T) {
     "japanese",
     "roc",
     "gregory",
+    "chinese",
+    "dangi",
   ];
   const attempt = (f) => {
     try {
@@ -274,4 +276,100 @@ export function buildFields(T, rows) {
           day: Number(day),
         }),
   ]);
+}
+
+/**
+ * The lunisolar scan for `chinese` and `dangi`, run in the same Chromium page as `scanBody`. It has
+ * no retirement and is never tied to the polyfill's removal (#316): it stays while GMT computes
+ * those two calendars itself (`internal/lunisolar/`).
+ *
+ * `options.windows` are ISO day windows (`start`, `end`, `step` in days). For each calendar, every
+ * day of a window is read as `era|eraYear|year|monthCode|day` (the `readFields` format; both
+ * calendars have no era) and rebuilt with `from({ calendar, year, monthCode, day }, { overflow:
+ * "reject" })`, giving `[fields, rebuiltIso]` or `["ERR", "ERR"]`. The default windows are every
+ * day from 1900-01-01 to 2102-12-31 (the ICU4X table years) and every 7th day from -2000 to 1899 and
+ * from 2103 to 4000 (the mean-motion range).
+ *
+ * `options.newYears` is the `[first, last]` related ISO year range. For each New Year (M01 day 1) a
+ * row holds the next three New Years, `P1M`, `P1Y` and `P13M` added to it (ISO dates), and the
+ * `until` in months and in years to each of the three. A throw is `"ERR"`; a year whose New Year
+ * will not build is a row of just `"ERR"`. `newYearFirst` is `firstYear`, the first row's year.
+ */
+export function lunisolarScan(T, options = {}) {
+  const windows = options.windows ?? [
+    { tag: "daily", start: "1900-01-01", end: "2102-12-31", step: 1 },
+    { tag: "early", start: "-002000-01-01", end: "1899-12-31", step: 7 },
+    { tag: "late", start: "2103-01-01", end: "4000-12-31", step: 7 },
+  ];
+  const [firstYear, lastYear] = options.newYears ?? [1900, 2102];
+  const calendars = ["chinese", "dangi"];
+  const attempt = (f) => {
+    try {
+      return String(f());
+    } catch {
+      return "ERR";
+    }
+  };
+  const iso = (d) => d.withCalendar("iso8601").toString();
+  const rebuild = (c, d) =>
+    iso(
+      T.PlainDate.from(
+        { calendar: c, year: d.year, monthCode: d.monthCode, day: d.day },
+        { overflow: "reject" },
+      ),
+    );
+
+  const rows = {};
+  const newYears = {};
+  for (const c of calendars) {
+    rows[c] = {};
+    for (const { tag, start, end, step } of windows) {
+      const out = (rows[c][tag] = []);
+      const last = T.PlainDate.from(end);
+      for (
+        let d = T.PlainDate.from(start);
+        T.PlainDate.compare(d, last) <= 0;
+        d = d.add({ days: step })
+      ) {
+        const dc = d.withCalendar(c);
+        out.push([
+          attempt(
+            () =>
+              `${dc.era ?? ""}|${dc.eraYear ?? ""}|${dc.year}|${dc.monthCode}|${dc.day}`,
+          ),
+          attempt(() => rebuild(c, dc)),
+        ]);
+      }
+    }
+
+    const newYearRows = (newYears[c] = []);
+    const newYear = (year) =>
+      T.PlainDate.from(
+        { calendar: c, year, monthCode: "M01", day: 1 },
+        { overflow: "reject" },
+      );
+    for (let year = firstYear; year <= lastYear; year++) {
+      const row = [];
+      try {
+        const first = newYear(year);
+        const next = [1, 2, 3].map((n) => newYear(year + n));
+        row.push(iso(first), ...next.map(iso));
+        row.push(
+          attempt(() => iso(first.add({ months: 1 }))),
+          attempt(() => iso(first.add({ years: 1 }))),
+          attempt(() => iso(first.add({ months: 13 }))),
+          ...next.map((to) =>
+            attempt(() => first.until(to, { largestUnit: "months" })),
+          ),
+          ...next.map((to) =>
+            attempt(() => first.until(to, { largestUnit: "years" })),
+          ),
+        );
+      } catch {
+        row.push("ERR");
+      }
+      newYearRows.push(row);
+    }
+  }
+  return { calendars, windows, rows, newYears, newYearFirst: firstYear };
 }

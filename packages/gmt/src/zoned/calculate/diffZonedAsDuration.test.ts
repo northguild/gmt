@@ -378,3 +378,20 @@ describe("diffZonedAsDuration rounds by months across two identifiers of one tim
     },
   );
 });
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal.
+describe("diffZonedAsDuration in the chinese and dangi calendars", () => {
+  it.each`
+    label                                   | one                                                         | two                                                         | unit        | expected
+    ${"chinese months over the leap month"} | ${"1917-03-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]"} | ${"1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]"} | ${"months"} | ${"P4M5D"}
+    ${"dangi months over the leap month"}   | ${"2017-05-01T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${"2017-09-01T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${"months"} | ${"P4M5D"}
+    ${"dangi Eve to New Year, years"}       | ${"2017-01-27T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${"years"}  | ${"P1D"}
+    ${"chinese months across London DST"}   | ${"2024-02-10T12:00:00+00:00[Europe/London][u-ca=chinese]"} | ${"2024-05-10T12:00:00+01:00[Europe/London][u-ca=chinese]"} | ${"months"} | ${"P3M2D"}
+    ${"dangi days across London DST"}       | ${"2024-02-10T12:00:00+00:00[Europe/London][u-ca=dangi]"}   | ${"2024-05-10T12:00:00+01:00[Europe/London][u-ca=dangi]"}   | ${"days"}   | ${"P90D"}
+  `(
+    "measures $one to $two in $unit: $label",
+    ({ one, two, unit, expected }) => {
+      expect(diffZonedAsDuration(one, two, unit)).toBe(expected);
+    },
+  );
+});

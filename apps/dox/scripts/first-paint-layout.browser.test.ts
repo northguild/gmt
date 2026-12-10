@@ -1,10 +1,6 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import { builtSite, engineBrowser } from "./lib/holds-kit";
 
 /**
  * Two layouts a reader sees before the scripts have run, read in a browser because jsdom has no
@@ -30,47 +26,22 @@ const VIEWPORTS = [
   { width: 390, height: 844 },
 ];
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  // Dox is served under /gmt: the pages sit in dist/gmt.
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-/** The served site's root. Called only once `server` is up. */
-function base(): string {
-  if (server === undefined) throw new Error("no server");
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-}
+const site = builtSite(dist);
 
 describe.each(ENGINES)("first-paint layout in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it.each(VIEWPORTS)(
     "the landing without its carousel fills the copy column at $width×$height",
     async (viewport) => {
-      if (browser === undefined || server === undefined) return;
-      const context = await browser.newContext({
+      if (engine.browser === undefined || site.server === undefined) return;
+      const context = await engine.browser.newContext({
         viewport,
         javaScriptEnabled: false,
       });
       try {
         const page = await context.newPage();
-        await page.goto(`${base()}/`);
+        await page.goto(`${site.base()}/`);
         const sizes = await page.evaluate(() => {
           const column = document.querySelector<HTMLElement>(
             ".gmt-herostage-copy",
@@ -132,15 +103,15 @@ describe.each(ENGINES)("first-paint layout in %s", (_name, type) => {
   it.each(VIEWPORTS)(
     "the /dox strip is as tall before hydration as after at $width×$height",
     async (viewport) => {
-      if (browser === undefined || server === undefined) return;
+      if (engine.browser === undefined || site.server === undefined) return;
       const measure = async (javaScriptEnabled: boolean) => {
-        const context = await browser!.newContext({
+        const context = await engine.browser!.newContext({
           viewport,
           javaScriptEnabled,
         });
         try {
           const page = await context.newPage();
-          await page.goto(`${base()}/dox/`);
+          await page.goto(`${site.base()}/dox/`);
           // After: both the clock and the badge show their values.
           if (javaScriptEnabled)
             await page.waitForFunction(

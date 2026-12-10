@@ -1,11 +1,9 @@
 import { readdirSync } from "node:fs";
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
-import { type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import { builtSite, engineBrowser } from "./lib/holds-kit";
 import type { PageToolDef } from "../src/lib/webmcp/page-tool";
 
 /**
@@ -81,23 +79,7 @@ it("tests every tool module in the folder", () => {
   );
 });
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-function base(): string {
-  if (server === undefined) throw new Error("no server");
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-}
+const site = builtSite(dist);
 
 /**
  * Noise the pages make with or without WebMCP: a ResizeObserver notice, WebGPU finding no adapter
@@ -202,14 +184,7 @@ function watch(page: Page, origin: string) {
 }
 
 describe.each(ENGINES)("WebMCP on the built site in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it("has tool pages to check", () => {
     if (dist === null) return;
@@ -221,13 +196,13 @@ describe.each(ENGINES)("WebMCP on the built site in %s", (_name, type) => {
       "%s mounts, logs nothing and loads no zod",
       { timeout: 60_000 },
       async (slug) => {
-        if (browser === undefined || server === undefined) return;
-        const context = await browser.newContext();
+        if (engine.browser === undefined || site.server === undefined) return;
+        const context = await engine.browser.newContext();
         try {
-          await sameOriginOnly(context, base());
+          await sameOriginOnly(context, site.base());
           const page = await context.newPage();
-          const seen = watch(page, base());
-          await openSettled(page, `${base()}/tools/${slug}/`);
+          const seen = watch(page, site.base());
+          await openSettled(page, `${site.base()}/tools/${slug}/`);
           const state = await page.evaluate(() => ({
             roots: document.querySelectorAll("[data-widget]").length,
             unavailable: document.querySelectorAll('[data-state="unavailable"]')
@@ -247,14 +222,15 @@ describe.each(ENGINES)("WebMCP on the built site in %s", (_name, type) => {
   describe("with a model context", () => {
     /** Loads a tool's page with the fake platform and calls its tool. */
     async function callTool(tool: PageToolDef) {
-      if (browser === undefined || server === undefined) return null;
-      const context = await browser.newContext();
+      if (engine.browser === undefined || site.server === undefined)
+        return null;
+      const context = await engine.browser.newContext();
       try {
-        await sameOriginOnly(context, base());
+        await sameOriginOnly(context, site.base());
         await context.addInitScript(FAKE_MODEL_CONTEXT);
         const page = await context.newPage();
-        const seen = watch(page, base());
-        await openSettled(page, `${base()}/tools/${tool.page}/`);
+        const seen = watch(page, site.base());
+        await openSettled(page, `${site.base()}/tools/${tool.page}/`);
         await page.waitForFunction(
           () =>
             (window as unknown as { __webmcp: unknown[] }).__webmcp.length > 0,
@@ -298,7 +274,7 @@ describe.each(ENGINES)("WebMCP on the built site in %s", (_name, type) => {
         expect(summary.json).toEqual(summary.ok);
         // A link is a full URL on the page's own origin, under the site's base path.
         if (summary.ok.link !== undefined) {
-          const prefix = `${base()}/`;
+          const prefix = `${site.base()}/`;
           expect(summary.ok.link.slice(0, prefix.length)).toBe(prefix);
         }
         // An empty call is refused only by a schema with a required key.

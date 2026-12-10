@@ -199,13 +199,12 @@
 
 .hatch {
   border-style: dashed;
-  background-image: repeating-linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--gmt-series-1) 70%, transparent) 0,
-    color-mix(in srgb, var(--gmt-series-1) 70%, transparent) 2px,
-    transparent 2px,
-    transparent 6px
-  );
+
+  --hatch: color-mix(in srgb, var(--gmt-series-1) 70%, transparent);
+  --hatch-line: 2px;
+  --hatch-pitch: 6px;
+
+  background-image: var(--gmt-hatch);
 }
 
 /* The fuse still to burn, from the check date to the spark. */
@@ -336,19 +335,20 @@
   &[data-kind="lit"] {
     border: 1px solid var(--gmt-series-1);
     border-radius: var(--gmt-radius-sm);
+    corner-shape: bevel;
     background-color: color-mix(in srgb, var(--gmt-series-1) 38%, transparent);
   }
 
   &[data-kind="hatch"] {
     border: 1px dashed var(--gmt-series-1);
     border-radius: var(--gmt-radius-sm);
-    background-image: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-series-1) 70%, transparent) 0,
-      color-mix(in srgb, var(--gmt-series-1) 70%, transparent) 2px,
-      transparent 2px,
-      transparent 6px
-    );
+    corner-shape: bevel;
+
+    --hatch: color-mix(in srgb, var(--gmt-series-1) 70%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 6px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-kind="spark"] {
@@ -469,13 +469,12 @@
   .hatch,
   .swatch[data-kind="hatch"] {
     forced-color-adjust: none;
-    background-image: repeating-linear-gradient(
-      45deg,
-      CanvasText 0,
-      CanvasText 2px,
-      transparent 2px,
-      transparent 6px
-    );
+
+    --hatch: CanvasText;
+    --hatch-line: 2px;
+    --hatch-pitch: 6px;
+
+    background-image: var(--gmt-hatch);
   }
 
   .chip {

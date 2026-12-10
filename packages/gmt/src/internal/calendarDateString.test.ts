@@ -52,7 +52,7 @@ describe("parseCalendarDateValue", () => {
     ${"2024-10-03[!u-ca=hebrew][u-ca=roc]"}                 | ${"second calendar after a critical one"}
     ${"2024-10-03[u-ca=hebrew][!u-ca=roc]"}                 | ${"critical second calendar"}
     ${"2024-10-03[!u-ca=hebrew][!u-ca=hebrew]"}             | ${"repeated critical calendar"}
-    ${"2024-10-03[u-ca=chinese][u-ca=hebrew]"}              | ${"the first calendar names one GMT does not support"}
+    ${"2024-10-03[u-ca=islamic-rgsa][u-ca=hebrew]"}         | ${"the first calendar names one GMT does not support"}
     ${"2024-10-03[u-ca=hebrew][Asia/Tokyo]"}                | ${"time zone annotation after the calendar"}
     ${"2024-10-03[Asia/Tokyo][UTC]"}                        | ${"two time zone annotations"}
     ${"2024-10-03[Foo=bar][u-ca=hebrew]"}                   | ${"upper-case annotation key"}
@@ -64,7 +64,7 @@ describe("parseCalendarDateValue", () => {
     ${"2024-10-03[u-ca=gregorian]"}                         | ${"CLDR alias Temporal does not accept"}
     ${"2024-10-03[u-ca=taiwan]"}                            | ${"pre-1.16.0 GMT name"}
     ${"2024-10-03[u-ca=islamic]"}                           | ${"not in the proposal's calendar table"}
-    ${"2024-10-03[u-ca=chinese]"}                           | ${"not supported by GMT"}
+    ${"2024-10-03[u-ca=islamic-rgsa]"}                      | ${"not supported by GMT"}
     ${"0006-10-03[u-ca=japanese;era=reiwa]"}                | ${"';era=' is not RFC 9557 syntax"}
     ${"279517-10-11[u-ca=hebrew]"}                          | ${"six-digit unsigned year"}
     ${"+275760-09-14[u-ca=hebrew]"}                         | ${"past the maximum ISO date"}
@@ -99,7 +99,7 @@ describe("parseCalendarDateValue", () => {
     ${"2024-10-03T14:30:00Z[u-ca=hebrew]"}       | ${"UTC designator"}
     ${"2024-10-03T24:00[u-ca=hebrew]"}           | ${"hour 24"}
     ${"2024-10-03T00:00[!foo=bar][u-ca=hebrew]"} | ${"unknown critical annotation"}
-    ${"2024-10-03T00:00[u-ca=chinese]"}          | ${"not supported by GMT"}
+    ${"2024-10-03T00:00[u-ca=islamic-rgsa]"}     | ${"not supported by GMT"}
     ${"2024-10-03T"}                             | ${"no time after T"}
     ${"2024-10-03T23:59:60[u-ca=hebrew]"}        | ${"leap second"}
     ${"2024-10-03 235960"}                       | ${"leap second, basic digits"}

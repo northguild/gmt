@@ -6,7 +6,6 @@ import {
   LEAP_PRESETS,
   READS_OPTIONS,
   REASONS,
-  ROW_COUNT,
   VERDICT_WORDS,
   buildModel,
   callsSizerText,
@@ -21,6 +20,7 @@ import {
   yearRow,
   type LeapState,
 } from "./leap-day-birthday";
+import { ROW_COUNT } from "./year-rows";
 import { encodeWidgetPermalink, seedFromLocation } from "./widget-permalink";
 
 const THIS_YEAR = 2026;

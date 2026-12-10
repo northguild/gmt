@@ -1,5 +1,10 @@
+import { isLunisolar, lunisolarDateFromFields } from "./lunisolar";
 import type { Temporal } from "./temporal";
-import { calendarDateAdd } from "./temporalCompat";
+import {
+  calendarDateAdd,
+  calendarFieldsOf,
+  plainDateOfIso,
+} from "./temporalCompat";
 
 /**
  * Day 1 of `source`'s month, or of month 1 of its year when `month` is 1, in `source`'s calendar
@@ -9,6 +14,20 @@ function startOfCalendarPeriod(
   source: Temporal.PlainDate,
   month?: 1,
 ): Temporal.PlainDate {
+  const calendar = source.calendarId;
+  if (isLunisolar(calendar)) {
+    // GMT's engine, never the host (the compat exception for `chinese` and `dangi`). The first
+    // day of the year is month 1, day 1; a date before the range throws RangeError.
+    const fields = calendarFieldsOf(source, calendar);
+    return plainDateOfIso(
+      lunisolarDateFromFields(
+        calendar,
+        { year: fields.year, month: month ?? fields.month, day: 1 },
+        "reject",
+      ),
+      calendar,
+    );
+  }
   return source.with(month === undefined ? { day: 1 } : { month, day: 1 });
 }
 
@@ -36,7 +55,8 @@ export function getStartOfDateUnit(
     case "week":
       return calendarDateAdd(
         source,
-        { days: 1 - source.dayOfWeek },
+        // The weekday is the ISO weekday, which no calendar changes.
+        { days: 1 - source.withCalendar("iso8601").dayOfWeek },
         "constrain",
       );
     default:

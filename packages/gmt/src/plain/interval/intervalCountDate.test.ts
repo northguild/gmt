@@ -228,3 +228,23 @@ describe("intervalCountDate", () => {
     },
   );
 });
+
+describe("intervalCountDate chinese and dangi", () => {
+  // Months touched by [start, end), leap month included. Native Temporal: chinese 2017 M05, M06, M06L, M07; dangi 2012 M03, M03L, M04, M05, M06.
+  it.each`
+    calendar     | start           | end             | expected
+    ${"chinese"} | ${"2017-06-01"} | ${"2017-09-01"} | ${4}
+    ${"dangi"}   | ${"2012-04-01"} | ${"2012-08-01"} | ${5}
+  `(
+    "counts $expected months from $start to $end in $calendar",
+    ({ calendar, start, end, expected }) => {
+      expect(
+        intervalCountDate(
+          `${start}[u-ca=${calendar}]`,
+          `${end}[u-ca=${calendar}]`,
+          "month",
+        ),
+      ).toBe(expected);
+    },
+  );
+});

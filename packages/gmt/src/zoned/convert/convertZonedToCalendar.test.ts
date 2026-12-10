@@ -163,7 +163,7 @@ describe("convertZonedToCalendar", () => {
     ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=japanese;era=reiwa]"} | ${"iso8601"}   | ${"';era=' is not RFC 9557 syntax"}
     ${"279517-10-11T14:30:45-04:00[America/New_York][u-ca=hebrew]"}           | ${"iso8601"}   | ${"six-digit unsigned year"}
     ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=taiwan]"}             | ${"iso8601"}   | ${"pre-1.16.0 GMT id"}
-    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=chinese]"}            | ${"iso8601"}   | ${"calendar GMT does not support"}
+    ${"2024-10-03T14:30:45-04:00[America/New_York][u-ca=islamic-rgsa]"}       | ${"iso8601"}   | ${"calendar GMT does not support"}
     ${"2024-10-03[u-ca=hebrew]"}                                              | ${"hebrew"}    | ${"a plain calendar date, not a zoned value"}
     ${"2024-10-03T14:30:45-04:00[America/New_York]"}                          | ${"gregorian"} | ${"CLDR alias Temporal does not accept"}
     ${"2024-10-03T14:30:45"}                                                  | ${"hebrew"}    | ${"a PlainDateTime with no zone"}
@@ -264,6 +264,24 @@ describe("convertZonedToCalendar at the minimum instant behind UTC (CORE-6)", ()
     ({ value, calendar }) => {
       expect(convertZonedToCalendar(value, calendar as CalendarSystem)).toBe(
         "",
+      );
+    },
+  );
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal. The instant
+// and the wall time stay; only the calendar annotation changes.
+describe("convertZonedToCalendar to chinese and dangi", () => {
+  it.each`
+    value                                                  | calendar     | expected
+    ${"1917-03-23T10:00:00+08:00[Asia/Shanghai]"}          | ${"chinese"} | ${"1917-03-23T10:00:00+08:00[Asia/Shanghai][u-ca=chinese]"}
+    ${"2017-01-28T12:00:00+09:00[Asia/Seoul]"}             | ${"dangi"}   | ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"}
+    ${"2017-01-28T12:00:00+09:00[Asia/Seoul][u-ca=dangi]"} | ${"iso8601"} | ${"2017-01-28T12:00:00+09:00[Asia/Seoul]"}
+  `(
+    "converts $value to $calendar as $expected",
+    ({ value, calendar, expected }) => {
+      expect(convertZonedToCalendar(value, calendar as CalendarSystem)).toBe(
+        expected,
       );
     },
   );

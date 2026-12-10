@@ -150,3 +150,21 @@ describe("intervalIntersectionDate", () => {
     ).toBeNull();
   });
 });
+
+describe("intervalIntersectionDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("intersects in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalIntersectionDate(
+        t("2024-02-24"),
+        t("2024-03-05"),
+        t("2024-02-29"),
+        t("2024-03-11"),
+      ),
+    ).toEqual({ start: t("2024-02-29"), end: t("2024-03-05") });
+  });
+});

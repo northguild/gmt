@@ -85,13 +85,9 @@
 }
 
 .differs {
-  background-image: repeating-linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--gmt-series-2) 30%, transparent) 0,
-    color-mix(in srgb, var(--gmt-series-2) 30%, transparent) 2px,
-    transparent 2px,
-    transparent 8px
-  );
+  --hatch: color-mix(in srgb, var(--gmt-series-2) 30%, transparent);
+
+  background-image: var(--gmt-hatch);
   border-block-end-color: var(--gmt-series-2);
 }
 

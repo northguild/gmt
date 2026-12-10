@@ -324,58 +324,6 @@ export function isCopticEpochEraCompatNeeded(): boolean {
 }
 
 /**
- * True when this runtime prints a wrong Chinese or Dangi date for `calendar` (defect D33).
- *
- * Intl era/monthCode section 1.1 Table 1 bases `chinese` on Purple Mountain Observatory data and
- * `dangi` on KASI data. The probe formats UTC-noon instants in `en-u-ca-<calendar>` with numeric
- * year, month and day and compares the related year (the year part when there is none) and the
- * day with the Hong Kong Observatory conversion table (computed to GB/T 33661-2017, years 2018,
- * 2027, 2029 and 2030) for `chinese` and the KASI lunar-solar conversion service for `dangi`;
- * native Temporal (V8 with ICU4X) gives the same on every row. Month text is left out: ICU 78
- * prints `6bis` and `Mo12` where older ICU prints `6` and `12`.
- *
- * @param calendar the calendar to probe
- * @returns `true` when any row of that calendar differs
- *
- * @example isLunisolarTextCompatNeeded("chinese") // true on Node 22, 24 and 26 (ICU 78.3)
- * @example isLunisolarTextCompatNeeded("dangi") // false on a host that prints KASI's dates
- */
-export function isLunisolarTextCompatNeeded(
-  calendar: "chinese" | "dangi",
-): boolean {
-  const rows: readonly (readonly [string, string])[] =
-    calendar === "chinese"
-      ? [
-          ["2027-02-06", "2027|1"],
-          ["2030-02-02", "2029|30"],
-          ["2030-02-03", "2030|1"],
-          ["2018-11-07", "2018|30"],
-        ]
-      : [
-          ["2017-02-26", "2017|1"],
-          ["2027-02-07", "2027|1"],
-        ];
-  return engineDefect(`D33:${calendar}`, () => {
-    const formatter = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      timeZone: "UTC",
-    });
-    return rows.some(([iso, expected]) => {
-      const parts = formatter.formatToParts(
-        Temporal.Instant.from(`${iso}T12:00:00Z`).epochMilliseconds,
-      );
-      const value = (type: string): string | undefined =>
-        parts.find((part) => part.type === type)?.value;
-      return (
-        `${value("relatedYear") ?? value("year")}|${value("day")}` !== expected
-      );
-    });
-  });
-}
-
-/**
  * True when this runtime does not pad a Japanese era year under `year: "2-digit"` (defect D27,
  * ICU-23620).
  *

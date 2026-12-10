@@ -1,6 +1,6 @@
 import { canonicalCalendarSystem, formatDateInCalendar } from "../../internal";
 import { calendarDateFromEra } from "../../internal/calendarDateFromEra";
-import type { CalendarSystem } from "../../types";
+import type { EraCalendarSystem } from "../../types";
 
 /**
  * Build a calendar-annotated date from an era, an era year, a month code and a day.
@@ -10,7 +10,8 @@ import type { CalendarSystem } from "../../types";
  * - `era` is a Table 2 code or alias, lowercase, exactly: `"reiwa"`, `"heisei"`, `"showa"`,
  *   `"taisho"`, `"meiji"`, `"ce"` or `"ad"`, `"bce"` or `"bc"`, `"ap"`, `"shaka"`, `"roc"`,
  *   `"broc"`, `"am"`, `"aa"`, `"be"`, `"ah"`, `"bh"`. `"REIWA"` is `""` (compat guard, D36).
- *   `iso8601` has no era: `""`.
+ *   `iso8601`, `chinese` and `dangi` have no era (Intl era/monthCode §1.1 Table 1), so they are
+ *   `""`; the `calendar` type leaves them out.
  * - The era year is not range-checked (Intl era/monthCode §4.1.24): `heisei` 32 is 2020, and the
  *   date reads back as `reiwa` 2.
  * - `monthCode` is a Table 5 month code: `"M01"` to `"M12"`, `"M13"` where the calendar has a
@@ -23,7 +24,6 @@ import type { CalendarSystem } from "../../types";
  *   `convertZonedToPlainDateTime` and names the calendar with `convertDateToCalendar`.
  * - `eraYear` and `day` must be integers, `era` and `monthCode` strings; nothing is converted.
  * - `calendar` is a calendar id; an alias or another letter case is canonicalized.
- *   `chinese` and `dangi` are refused (compat D33).
  * - Returns "" on invalid input.
  *
  * @param era era code or alias, lowercase
@@ -41,14 +41,14 @@ import type { CalendarSystem } from "../../types";
  * @example buildCalendarDateFromEra("REIWA", 6, "M03", 20, "japanese") // ""
  * @example buildCalendarDateFromEra("ce", 2024, "M03", 20, "iso8601") // "" (no era)
  * @example buildCalendarDateFromEra("reiwa", 6.5, "M03", 20, "japanese") // ""
- * @example buildCalendarDateFromEra("reiwa", 6, "M03", 20, "chinese" as never) // ""
+ * @example buildCalendarDateFromEra("reiwa", 6, "M03", 20, "chinese" as never) // "" (no era)
  */
 export function buildCalendarDateFromEra(
   era: string,
   eraYear: number,
   monthCode: string,
   day: number,
-  calendar: CalendarSystem,
+  calendar: EraCalendarSystem,
 ): string {
   try {
     if (

@@ -410,6 +410,17 @@ function addZonedDateTime(
   );
 }
 
+/**
+ * The exact time `zoned` plus `duration` reaches: TC39 `AddZonedDateTime(…, ~constrain~)`, the
+ * end that `Duration.compare` measures with a zoned `relativeTo`.
+ */
+export function endEpochOf(
+  zoned: Temporal.ZonedDateTime,
+  duration: Temporal.Duration,
+): bigint {
+  return addZonedDateTime(zoned, toInternalDuration(duration));
+}
+
 /** TC39 `TemporalDurationFromInternal` for a time `largestUnit`, balanced by `Instant#until`. */
 export function temporalDurationFromInternal(
   duration: InternalDuration,

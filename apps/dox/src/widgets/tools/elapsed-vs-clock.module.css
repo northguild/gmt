@@ -191,13 +191,11 @@
 }
 
 .s1 .leap {
-  background-image: repeating-linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--gmt-series-3) 60%, transparent) 0,
-    color-mix(in srgb, var(--gmt-series-3) 60%, transparent) 2px,
-    transparent 2px,
-    transparent 6px
-  );
+  --hatch: color-mix(in srgb, var(--gmt-series-3) 60%, transparent);
+  --hatch-line: 2px;
+  --hatch-pitch: 6px;
+
+  background-image: var(--gmt-hatch);
 }
 
 /* The count on a hatch keeps its own plate so the lines never cross a figure. */

@@ -1,0 +1,50 @@
+---
+title: Lunar Birthday
+description: Pick a birth date and the Chinese or Korean calendar and see the birthday in eight consecutive years - the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects - all computed by GMT.
+industries: [core]
+---
+
+import LunarBirthday from "../../../components/LunarBirthday.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Lunar birthdays across the years">
+
+<Fragment slot="keypoint">
+
+A leap month is missing from most years, and a month does not always have a thirtieth day, so a lunar birthday has no date in some years. `addDate` has to choose: `constrain` moves the birthday to the nearest date that exists, and `reject` gives no date. GMT leaves the choice to the caller and has no default.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A birth date in the Chinese or Korean calendar has a month code and a day. A month code that ends in `L` is a leap month. Pick a birth date and a calendar, or press a preset. The plates show how GMT writes the birth date, its month, and the first year's date. The table sets eight consecutive years side by side: the exact date, and what `addDate` gives with `overflow: "constrain"` and `overflow: "reject"`. Section 2 prints the calls. Every date on the page is a library result.
+
+</Fragment>
+
+<LunarBirthday fullbleed />
+
+<Fragment slot="after">
+
+**Born on.** [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/) writes the ISO birth date in the calendar, and [`parseMonthCodeFromCalendarDate`](/reference/plain/parse/parseMonthCodeFromCalendarDate/) and [`parseDayFromCalendarDate`](/reference/plain/parse/parseDayFromCalendarDate/) read its month code and day. A birth date the library does not read leaves every plate and cell at NO SIGNAL.
+
+**Exact date.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) takes the year, the month code and the day and returns the date in that year, or an empty string when the year has no such date. The page then reads "no date", which is an answer and not a lost signal.
+
+**Constrain and reject.** [`addDate`](/reference/plain/calculate/addDate/) adds the years between the birth year and each row's year. With `overflow: "constrain"` a missing leap month falls to the common month of the same number, and a missing day falls to the last day of the month. With `overflow: "reject"` it returns an empty string. The month code beside the constrained date shows which month it landed in. The [Intl Era and Month Code proposal](https://tc39.es/proposal-intl-era-monthcode/) defines how a month code that a year lacks is constrained.
+
+**Verdict.** The page compares what the library returned: "kept" when the exact date exists, "month moved" when the constrained date is in a different month, and "day moved" when it is in the same month on a different day.
+
+**As text.** [`formatDate`](/reference/plain/format/formatDate/) writes the birth date in the locale and calendar you choose, such as the leap month and day in Chinese.
+
+The Gregorian twin of this tool is [Leap-Day Birthday](/tools/leap-day-birthday/), where a 29 February birth has no date in most years. See also the [Calendar Converter](/tools/calendar-converter/), the [Lunar New Year Finder](/tools/lunar-new-year-finder/) and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [Born in a leap fourth month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22leap-fourth%22%7D) — most years have no such month.
+- [Born in a leap second month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22leap-second%22%7D) — another leap month.
+- [Born on the thirtieth](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22day-thirty%22%7D) — a year whose month has 29 days has no thirtieth.
+- [A Korean leap month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22dangi-leap%22%7D) — the same birth date in the dangi calendar.
+- [A common month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22common%22%7D) — kept in every year.
+
+</Fragment>
+
+</ToolLayout>

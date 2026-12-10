@@ -1,11 +1,15 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { READ_PRESETS, WRITE_PRESETS } from "../src/lib/ptp-clock-presets";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import {
+  EPSILON,
+  builtSite,
+  combobox,
+  engineBrowser,
+  settle,
+  openPage,
+} from "./lib/holds-kit";
 
 /**
  * The PTP Clock Converter keeps its boxes still. The tool has typed input and no drag handle:
@@ -25,7 +29,6 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const EPSILON = 0.5;
 const WIDTHS = [300, 390, 1280, 1440];
 const ENGINES = testEngines();
 /** The boxes the reader must never see change: holds (call frames sit in them), strips. */
@@ -81,26 +84,7 @@ const INSTANT_VALUES = [
 const TYPED_SECONDS = "-" + "9".repeat(20);
 const TYPED_INSTANT = "+275760-09-12T23:59:59.999999999Z";
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
+const site = builtSite(dist);
 
 interface Box {
   key: string;
@@ -264,31 +248,18 @@ const expectSameBoxes = (first: Snapshot, now: Snapshot, label: string): void =>
   expect(diffBoxes(first, now, label)).toEqual([]);
 
 describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it.each(WIDTHS)(
     "keeps every box through every preset and typed value at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await openPage(engine, site, "/tools/ptp-clock-converter/", {
+        viewport: { width, height: 900 },
+      });
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/tools/ptp-clock-converter/`);
-        const readPreset = page.getByRole("combobox", {
-          name: "Preset",
-          exact: true,
-        });
-        const writePreset = page.getByRole("combobox", {
-          name: "Write preset",
-          exact: true,
-        });
+        const readPreset = combobox(page, "Preset");
+        const writePreset = combobox(page, "Write preset");
         const secondsBox = page.getByRole("textbox", {
           name: "Seconds",
           exact: true,
@@ -388,11 +359,11 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
   it.each(WIDTHS)(
     "keeps every ruler label inside the axis and centred on its value at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await openPage(engine, site, "/tools/ptp-clock-converter/", {
+        viewport: { width, height: 900 },
+      });
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/tools/ptp-clock-converter/`);
         await page
           .getByRole("combobox", { name: "Preset", exact: true })
           .waitFor({ state: "visible" });
@@ -465,20 +436,38 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
     60_000,
   );
 
-  it.each`
+  /** A test that runs at each of the widths the page is read at. */
+  const atEachWidth = it.each`
     width
     ${300}
     ${390}
     ${1280}
     ${1440}
-  `(
+  `;
+
+  /**
+   * A page at `width` on the clock that stands still at the mount instant. `before` runs on the
+   * blank page first, for what must be set before the page loads.
+   */
+  async function clockPage(
+    width: number,
+    before?: (page: Page) => Promise<void>,
+  ): Promise<Page | undefined> {
+    const page = await openPage(engine, site, null, {
+      viewport: { width, height: 900 },
+    });
+    if (page === undefined) return;
+    await before?.(page);
+    await openOnClock(page, site.base(), MOUNT_INSTANT);
+    return page;
+  }
+
+  atEachWidth(
     "the PTP now readout ticks and holds still at $width px",
     async ({ width }: { width: number }) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await clockPage(width);
+      if (page === undefined) return;
       try {
-        await openOnClock(page, base, MOUNT_INSTANT);
         // Instant#toString drops trailing zeros, so a clock with no digits past the
         // millisecond prints `.25`; one that adds them prints `.250` and more.
         expect(await plate(page, "UTC now")).toMatch(
@@ -509,20 +498,12 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
     60_000,
   );
 
-  it.each`
-    width
-    ${300}
-    ${390}
-    ${1280}
-    ${1440}
-  `(
+  atEachWidth(
     "a PTP now value wraps, so none scrolls and a value that did would be a tab stop, at $width px",
     async ({ width }: { width: number }) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await clockPage(width);
+      if (page === undefined) return;
       try {
-        await openOnClock(page, base, MOUNT_INSTANT);
         await page.clock.runFor(1000);
         const values = await page.evaluate(() =>
           Array.from(
@@ -551,21 +532,14 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
     60_000,
   );
 
-  it.each`
-    width
-    ${300}
-    ${390}
-    ${1280}
-    ${1440}
-  `(
+  atEachWidth(
     "under reduced motion the readout holds the clock it read at $width px",
     async ({ width }: { width: number }) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await clockPage(width, (p) =>
+        p.emulateMedia({ reducedMotion: "reduce" }),
+      );
+      if (page === undefined) return;
       try {
-        await page.emulateMedia({ reducedMotion: "reduce" });
-        await openOnClock(page, base, MOUNT_INSTANT);
         const read = await plate(page, "UTC now");
         expect(read).toMatch(/^2024-06-12T15:20:00\.25\d{0,7}Z$/);
         expect(await plate(page, "PTP seconds")).toBe("1718205637n");
@@ -583,10 +557,10 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
   );
 
   it("shows NO SIGNAL for a clock before 1972 and reserves no new width at 1280 px", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
+    if (engine.browser === undefined || site.server === undefined) return;
+    const base = site.base();
     const viewport = { width: 1280, height: 900 };
-    const live = await browser.newPage({ viewport });
+    const live = await engine.browser.newPage({ viewport });
     let first: Snapshot;
     try {
       await openOnClock(live, base, MOUNT_INSTANT);
@@ -594,7 +568,7 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
     } finally {
       await live.close();
     }
-    const page = await browser.newPage({ viewport });
+    const page = await engine.browser.newPage({ viewport });
     try {
       await openOnClock(page, base, "fixed", BEFORE_1972);
       for (const caption of ["TAI − UTC", "PTP seconds", "PTP nanoseconds"]) {

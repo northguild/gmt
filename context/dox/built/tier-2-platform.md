@@ -4,6 +4,7 @@ Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.m
 
 ## Component kit
 
+- The `yearly` family (`families/yearly/`) holds the shared year control (the typed year plus a slider over `sliderRange(readersYear())`, from `lib/year-input.ts`), the year-row table (`lib/year-rows.ts`) and the calls frame. Moving Feasts, Leap-Day Birthday and the calendar tools use them; none keeps its own copy.
 - Builders live in `src/widgets/builders`, the nine custom elements in `src/widgets/primitives/<name>/`, family pieces in `families/<family>/`. A tool's own layout is a CSS Module in `src/widgets/tools/`. No global form sheet exists; a new tool composes kit controls and adds no control CSS (rules: `reference/design-system.md` § Form controls).
 - A builder takes its accessible name as a required argument. Optional fields end in "(optional)". `textInput` is always `type="text"`.
 - `hold(live, ghosts)` keeps a cell's box stable. `.field` has a `minmax(0,1fr)` track.

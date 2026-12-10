@@ -50,7 +50,7 @@ import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/ssim-date-reader.module.css";
 import { loadAviationLib, type AviationLib } from "./aviation-lib";
-import { CONVERTER_LOCALES } from "./curated-timezones";
+import { localeList } from "./curated-timezones";
 import {
   CUSTOM_PRESET_ID,
   ISO_SAMPLE,
@@ -208,11 +208,6 @@ function writePlates(w: WriteResult): SafeHtml {
 /** Every locale the caption can name, so the pattern plate holds the widest caption. */
 function captionOf(locale: string): string {
   return `Pattern reads (${PATTERN}, ${locale})`;
-}
-
-function localeList(locale: string): string[] {
-  const list: string[] = [...CONVERTER_LOCALES];
-  return list.includes(locale) ? list : [...list, locale];
 }
 
 function patternPlate(p: PatternResult, locale: string): SafeHtml {

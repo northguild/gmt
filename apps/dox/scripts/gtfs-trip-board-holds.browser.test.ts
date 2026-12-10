@@ -1,10 +1,13 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import {
+  EPSILON,
+  builtSite,
+  engineBrowser,
+  settle,
+  openPage,
+} from "./lib/holds-kit";
 
 /**
  * The GTFS Trip Board keeps its plates still. The tool has typed input and no drag handle, so this
@@ -17,33 +20,13 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const EPSILON = 0.5;
 const WIDTHS = [300, 390, 1280, 1440];
 const ENGINES = testEngines();
 
 /** The widest zone name the IANA database holds: its readings are the widest a box ever shows. */
 const WIDEST_ZONE = "America/Argentina/Buenos_Aires";
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
+const site = builtSite(dist);
 
 /** A baseline taken while a transition still runs is a false baseline. */
 const quiet = async (page: Page) => {
@@ -126,22 +109,16 @@ const differs = (a: Rect, b: Rect): boolean =>
   Math.abs(a.height - b.height) > EPSILON;
 
 describe.each(ENGINES)("GTFS Trip Board holds in %s", (_name, type) => {
-  let browser: Browser | undefined;
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it.each(WIDTHS)(
     "keeps every plate and value through every preset and edit at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await openPage(engine, site, "/tools/gtfs-trip-board/", {
+        viewport: { width, height: 900 },
+      });
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/tools/gtfs-trip-board/`);
         const presetBox = page.getByRole("combobox", {
           name: "Preset",
           exact: true,

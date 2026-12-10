@@ -105,3 +105,15 @@ describe("hasSecond60", () => {
     expect(hasSecond60(value)).toBe(false);
   });
 });
+
+describe("hasSecond60 chinese and dangi", () => {
+  it.each`
+    value                                  | expected
+    ${"2016-12-31T23:59:60[u-ca=chinese]"} | ${true}
+    ${"2016-12-31T23:59:60[u-ca=dangi]"}   | ${true}
+    ${"2016-12-31T23:59:59[u-ca=chinese]"} | ${false}
+    ${"2016-12-31T23:59:59[u-ca=dangi]"}   | ${false}
+  `("returns $expected for $value", ({ value, expected }) => {
+    expect(hasSecond60(value)).toBe(expected);
+  });
+});

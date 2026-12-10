@@ -4,6 +4,12 @@ import { DURATION_FIELD_BY_UNIT, getUnitSpan } from "./intervalCountHelpers";
 import { floorDivide } from "./floorDivide";
 import { NANOSECONDS_PER_DAY } from "./foreignEpochs";
 import { ISO_WEEKDAYS, isoFieldsOf, isoWeekdayOf } from "./epochDay";
+import {
+  isLunisolar,
+  lunisolarDateFromFields,
+  lunisolarFieldsOf,
+} from "./lunisolar";
+import { calendarDateAdd, calendarDateUntil } from "./temporalCompat";
 import { offsetTimeline } from "./offsetTimeline";
 import {
   zonedNextTransition,
@@ -68,6 +74,69 @@ const FIELDS_RESET_BY_UNIT = {
 const MAX_TRANSITION_WALKBACK = 8;
 
 /**
+ * `truncateLocal` for `chinese` and `dangi`, which GMT's own engine reads (the host never sees
+ * the calendar). A year or month starts on its first day. Week, day and time boundaries need no
+ * calendar, so they run on the `iso8601` view and return to the calendar.
+ */
+function truncateLunisolar(
+  local: Temporal.PlainDateTime,
+  unit: Exclude<WalkerUnit, "quarter">,
+  weekStartsOn: WeekStartDay,
+  calendar: "chinese" | "dangi",
+): Temporal.PlainDateTime {
+  const iso = local.withCalendar("iso8601");
+  if (unit === "year" || unit === "month") {
+    const fields = lunisolarFieldsOf(
+      { year: iso.year, month: iso.month, day: iso.day },
+      calendar,
+    );
+    const month = unit === "year" ? 1 : fields.month;
+    const start = lunisolarDateFromFields(
+      calendar,
+      { year: fields.year, month, day: 1 },
+      "constrain",
+    );
+    return Temporal.PlainDateTime.from(start).withCalendar(calendar);
+  }
+  return truncateLocal(iso, unit, weekStartsOn).withCalendar(calendar);
+}
+
+/**
+ * `local` plus one `unit`. A `chinese` or `dangi` year or month steps on the engine's
+ * calendar (clamping the day); every other unit is calendar-free and steps on the `iso8601` view.
+ */
+function addOneUnit(
+  local: Temporal.PlainDateTime,
+  unit: WalkerUnit,
+): Temporal.PlainDateTime {
+  const calendar = local.calendarId;
+  if (!isLunisolar(calendar)) return local.add(oneUnit(unit));
+  if (unit === "year" || unit === "month") {
+    return calendarDateAdd(
+      local.toPlainDate(),
+      oneUnit(unit),
+      "constrain",
+    ).toPlainDateTime(local.toPlainTime());
+  }
+  return local
+    .withCalendar("iso8601")
+    .add(oneUnit(unit))
+    .withCalendar(calendar);
+}
+
+/** `from` until `to` as exact hours-and-below; no calendar unit, so no calendar read. */
+function wallClockBetween(
+  from: Temporal.PlainDateTime,
+  to: Temporal.PlainDateTime,
+): Temporal.Duration {
+  return isLunisolar(from.calendarId)
+    ? from
+        .withCalendar("iso8601")
+        .until(to.withCalendar("iso8601"), { largestUnit: "hour" })
+    : from.until(to, { largestUnit: "hour" });
+}
+
+/**
  * Truncate a wall clock to the start of its `unit`. Pure wall-clock arithmetic.
  *
  * Calendar-aware: `local` keeps its calendar, so a Hebrew month or year truncates to the
@@ -79,6 +148,16 @@ function truncateLocal(
   weekStartsOn: WeekStartDay,
 ): Temporal.PlainDateTime {
   if (unit === "nanosecond") return local;
+
+  const calendar = local.calendarId;
+  if (unit === "quarter" && calendar !== "iso8601") {
+    // Months 1, 4, 7, 10 of the year are a Gregorian rule: a calendar with a thirteenth month or a
+    // leap month has no such quarters, and every caller reads its input as `iso8601`.
+    throw new RangeError("A quarter is defined for the iso8601 calendar only");
+  }
+  if (isLunisolar(calendar) && unit !== "quarter") {
+    return truncateLunisolar(local, unit, weekStartsOn, calendar);
+  }
 
   if (unit === "quarter") {
     return local.with({
@@ -95,6 +174,22 @@ function truncateLocal(
   }
 
   return local.with(FIELDS_RESET_BY_UNIT[unit]);
+}
+
+/** `from` until `to` in whole calendar `unit`s (`month` or `year`), on the engine for `chinese` and `dangi`. */
+function calendarSpan(
+  from: Temporal.PlainDateTime,
+  to: Temporal.PlainDateTime,
+  unit: "month" | "year",
+): Temporal.Duration {
+  if (!isLunisolar(from.calendarId))
+    return from.until(to, { largestUnit: unit });
+  const { years, months } = calendarDateUntil(
+    from.toPlainDate(),
+    to.toPlainDate(),
+    unit,
+  );
+  return Temporal.Duration.from({ years, months });
 }
 
 /** The local `unit` label `zoned` carries — what the wall clock read, with no zone opinion. */
@@ -129,9 +224,10 @@ function boundaryInOwnOffset(
   weekStartsOn: WeekStartDay,
 ): Temporal.ZonedDateTime {
   const local = zoned.toPlainDateTime();
-  const elapsed = truncateLocal(local, unit, weekStartsOn).until(local, {
-    largestUnit: "hour",
-  });
+  const elapsed = wallClockBetween(
+    truncateLocal(local, unit, weekStartsOn),
+    local,
+  );
 
   return inZoneOf(zoned.toInstant().subtract(elapsed), zoned);
 }
@@ -292,9 +388,9 @@ function nextBoundaryInOwnOffset(
   // Step first, then truncate: the current unit's start may lie before the representable range,
   // while the next unit's start does not. Both orders give the same boundary, because a one-unit
   // step clamps within the next unit (Jan 31 + 1 month = Feb 29, whose month starts on Feb 1).
-  const remaining = local.until(
-    truncateLocal(local.add(oneUnit(unit)), unit, weekStartsOn),
-    { largestUnit: "hour" },
+  const remaining = wallClockBetween(
+    local,
+    truncateLocal(addOneUnit(local, unit), unit, weekStartsOn),
   );
 
   return inZoneOf(zoned.toInstant().add(remaining), zoned);
@@ -508,10 +604,7 @@ function bucketWalker(
           sinceMidnight(transition + after) &&
         startsNewBucketAt(zonedAt(transition), unit, weekStartsOn),
       unitsBetween: (fromNs, _fromOffset, toNs) =>
-        getUnitSpan(
-          label(fromNs).until(label(toNs), { largestUnit: unit }),
-          unit,
-        ),
+        getUnitSpan(calendarSpan(label(fromNs), label(toNs), unit), unit),
     };
   }
 

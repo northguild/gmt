@@ -8,6 +8,7 @@ import { parseEraYearFromCalendarDate } from "../plain/parse/parseEraYearFromCal
 import { parseMonthCodeFromCalendarDate } from "../plain/parse/parseMonthCodeFromCalendarDate";
 import { parseYearFromCalendarDate } from "../plain/parse/parseYearFromCalendarDate";
 import { CALENDAR_FIELD_ROWS } from "./calendarFieldRows";
+import type { EraCalendarSystem } from "../types";
 import { MustTestCalendars } from "./calendarMatrix";
 
 // ISO dates (RFC 9557 / ISO 8601 text) that cross era and year boundaries: the shared rows' own
@@ -58,11 +59,16 @@ describe("calendar fields round trip", () => {
             Number(eraYear),
             monthCode,
             Number(day),
-            calendar,
+            calendar as EraCalendarSystem,
           ),
         ).toBe(date);
       }
-      expect(era === "" && eraYear === "").toBe(calendar === "iso8601");
+      // iso8601, chinese and dangi have no era (Intl era/monthCode §1.1 Table 1).
+      expect(era === "" && eraYear === "").toBe(
+        calendar === "iso8601" ||
+          calendar === "chinese" ||
+          calendar === "dangi",
+      );
     },
   );
 });

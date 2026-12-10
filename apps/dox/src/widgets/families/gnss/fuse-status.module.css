@@ -131,23 +131,20 @@
   &[data-verdict="late"] {
     border-style: dashed;
     border-color: var(--gmt-ice);
-    background-image: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-ice) 16%, transparent) 0,
-      color-mix(in srgb, var(--gmt-ice) 16%, transparent) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+
+    --hatch: color-mix(in srgb, var(--gmt-ice) 16%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-verdict="late"] {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--gmt-ice) 16%, transparent) 0,
-      color-mix(in srgb, var(--gmt-ice) 16%, transparent) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    --hatch: color-mix(in srgb, var(--gmt-ice) 16%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch-back);
   }
 }
 

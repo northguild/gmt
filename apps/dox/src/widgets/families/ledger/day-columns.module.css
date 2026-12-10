@@ -114,60 +114,46 @@
 /* Hatched: the family hatch in the column's series colour. A tier differs by the density of
    the hatch and by its "tier n" chip, never by a coloured edge. */
 .day[data-state="hatched"] {
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--hatch) 0,
-    var(--hatch) 2px,
-    transparent 2px,
-    transparent 8px
-  );
+  --hatch-line: 2px;
+  --hatch-pitch: 8px;
+
+  background-image: var(--gmt-hatch);
 
   /* A tier of three or more is denser still; tiers 1 and 2 follow it and override. */
   &[data-tier] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 3px,
-      transparent 3px,
-      transparent 5px
-    );
+    --hatch-line: 3px;
+    --hatch-pitch: 5px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-tier="1"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-tier="2"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--hatch) 0,
-      var(--hatch) 2px,
-      transparent 2px,
-      transparent 5px
-    );
+    --hatch-line: 2px;
+    --hatch-pitch: 5px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 
 /* Closed: a wash and the teal hatch. */
 .day[data-state="closed"] {
+  --hatch: color-mix(in srgb, var(--gmt-teal) 50%, transparent);
+  --hatch-line: 2px;
+  --hatch-pitch: 8px;
+
   background-image:
     linear-gradient(
       color-mix(in srgb, var(--gmt-void) 40%, transparent),
       color-mix(in srgb, var(--gmt-void) 40%, transparent)
     ),
-    repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-teal) 50%, transparent) 0,
-      color-mix(in srgb, var(--gmt-teal) 50%, transparent) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    var(--gmt-hatch);
 }
 
 @media (forced-colors: active) {
@@ -184,13 +170,11 @@
     }
 
     &[data-state="hatched"] {
-      background-image: repeating-linear-gradient(
-        45deg,
-        CanvasText 0,
-        CanvasText 2px,
-        transparent 2px,
-        transparent 8px
-      );
+      --hatch: CanvasText;
+      --hatch-line: 2px;
+      --hatch-pitch: 8px;
+
+      background-image: var(--gmt-hatch);
     }
 
     &[data-state="closed"] {
