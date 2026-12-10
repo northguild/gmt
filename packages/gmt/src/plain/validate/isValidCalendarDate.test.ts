@@ -19,6 +19,9 @@ describe("isValidCalendarDate", () => {
     ${"2024-10-03[u-ca=ethiopic]"}
     ${"2024-10-03[u-ca=ethioaa]"}
     ${"2024-10-03[u-ca=coptic]"}
+    ${"2024-10-03[u-ca=chinese]"}
+    ${"2024-10-03[u-ca=dangi]"}
+    ${"2024-10-03[u-ca=CHINESE]"}
     ${"2024-10-03[u-ca=gregory]"}
     ${"2024-10-03[u-ca=iso8601]"}
     ${"2024-10-03[!u-ca=hebrew]"}
@@ -90,7 +93,7 @@ describe("isValidCalendarDate", () => {
     ${"2024-10-03[U-CA=hebrew]"}                                  | ${"upper-case annotation key"}
     ${"2024-10-03[!foo=bar][u-ca=hebrew]"}                        | ${"unknown critical annotation"}
     ${"2024-10-03[u-ca=hebrew][!u-ca=roc]"}                       | ${"critical second calendar annotation"}
-    ${"2024-10-03[u-ca=chinese][u-ca=hebrew]"}                    | ${"the first calendar is one GMT does not support"}
+    ${"2024-10-03[u-ca=islamic-rgsa][u-ca=hebrew]"}               | ${"the first calendar is one GMT does not support"}
     ${"2024-10-03[u-ca=hebrew][Asia/Tokyo]"}                      | ${"time zone annotation after the calendar"}
     ${"2024-10-03T00:00Z[u-ca=hebrew]"}                           | ${"a date-time with a UTC designator"}
     ${"2024-10-03T24:00[u-ca=hebrew]"}                            | ${"hour 24"}
@@ -131,8 +134,6 @@ describe("isValidCalendarDate", () => {
     value                                 | reason
     ${"2024-10-03[u-ca=islamic]"}         | ${"not in the proposal's calendar table"}
     ${"2024-10-03[u-ca=islamic-rgsa]"}    | ${"not in the proposal's calendar table"}
-    ${"2024-10-03[u-ca=chinese]"}         | ${"not supported by GMT"}
-    ${"2024-10-03[u-ca=dangi]"}           | ${"not supported by GMT"}
     ${"2024-10-03[u-ca=gregorian]"}       | ${"CLDR alias Temporal does not accept"}
     ${"2024-10-03[u-ca=taiwan]"}          | ${"pre-1.16.0 GMT id"}
     ${"2024-10-03[u-ca=islamic-tabular]"} | ${"pre-1.16.0 GMT id"}

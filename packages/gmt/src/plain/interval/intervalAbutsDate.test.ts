@@ -117,3 +117,29 @@ describe("intervalAbutsDate", () => {
     },
   );
 });
+
+describe("intervalAbutsDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("accepts the id and compares ISO order in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalAbutsDate(
+        t("2024-09-01"),
+        t("2024-10-03"),
+        t("2024-10-03"),
+        t("2024-10-10"),
+      ),
+    ).toBe(true);
+    expect(
+      intervalAbutsDate(
+        t("2024-09-01"),
+        t("2024-10-02"),
+        t("2024-10-03"),
+        t("2024-10-10"),
+      ),
+    ).toBe(false);
+  });
+});

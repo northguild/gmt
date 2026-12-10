@@ -131,3 +131,27 @@ describe("roundZoned", () => {
     { time: 500 },
   );
 });
+
+describe("lunisolar month buckets", () => {
+  // Loop bound: the walk steps once per zone transition inside each month it measures, and the
+  // zone has none after 1949, so about one step per chinese month: 2 474 between these ends.
+  // Shanghai kept local mean time (+08:05:43) in 1900, so the strings come from the zone, not
+  // from a typed offset the zone would refuse.
+  const chinese = (date: string) =>
+    Temporal.PlainDate.from(date)
+      .toZonedDateTime("Asia/Shanghai")
+      .withCalendar("chinese")
+      .toString();
+  const from = chinese("1900-02-01");
+  const to = chinese("2100-02-01");
+  if (intervalCountZoned(from, to, "month") !== 2474) {
+    throw new Error("the lunisolar bench input no longer counts 2474 months");
+  }
+  bench(
+    "lunisolar month buckets, 200 years",
+    () => {
+      intervalCountZoned(from, to, "month");
+    },
+    { time: 500 },
+  );
+});

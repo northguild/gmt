@@ -30,7 +30,7 @@ const MAX_YEAR = 275_760;
  * - A date a year lacks (29 February in a common year, `M05L` in a common Hebrew year, day 30 of a
  *   29-day month) is skipped, never moved or clamped (RFC 5545 §3.3.10; RFC 7529 §4.1).
  * - `calendarFixed` is the calendar's *computed* date (an observed sighting is a `dates` rule
- *   instead). Aliases such as `islamicc` are accepted; `chinese` and `dangi` are not.
+ *   instead). Aliases such as `islamicc` are accepted; `chinese` and `dangi` are computed by GMT, never read from the host.
  * - `easterRelative` counts from Easter Sunday by the Gregorian method (or `computus: "julian"`),
  *   applied proleptically before 1583.
  * - A policy that uses `"nextWorkingDay"` needs `options.calendar`; without one the result is

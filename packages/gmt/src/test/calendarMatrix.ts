@@ -1,7 +1,7 @@
 import type { CalendarSystem } from "../types";
 
 /**
- * All 14 `CalendarSystem` members (canonical calendar ids), named for explicit `it.each` rows.
+ * All 16 `CalendarSystem` members (canonical calendar ids), named for explicit `it.each` rows.
  *
  * Example lookups:
  * - MustTestCalendars.hebrew => "hebrew"
@@ -22,6 +22,8 @@ export const MustTestCalendars: Record<CalendarSystem, CalendarSystem> = {
   ethiopic: "ethiopic",
   ethioaa: "ethioaa",
   coptic: "coptic",
+  chinese: "chinese",
+  dangi: "dangi",
 };
 
 /**

@@ -96,7 +96,7 @@ describe("resolveDurationRelativeTo", () => {
     ${"2024-02-24T00:00:00Z[u-ca=hebrew]"}                    | ${"UTC designator without a time zone annotation"}
     ${"2024-02-24T00:00:00+00:00[u-ca=hebrew][UTC]"}          | ${"calendar before zone (not RFC 9557)"}
     ${"2024-02-24[U-CA=hebrew]"}                              | ${"upper-case annotation key"}
-    ${"2024-02-24[u-ca=chinese]"}                             | ${"calendar GMT does not support"}
+    ${"2024-02-24[u-ca=islamic-rgsa]"}                        | ${"calendar GMT does not support"}
     ${"0006-02-01[u-ca=japanese;era=reiwa]"}                  | ${"';era=' is not RFC 9557 syntax"}
     ${"2016-12-31t23:59:60+00:00[UTC]"}                       | ${"leap second, lowercase t"}
     ${"2016-12-31T23:59:60"}                                  | ${"leap second, PlainDateTime"}

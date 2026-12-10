@@ -315,4 +315,50 @@ describe("normalizeDuration with a relativeTo that is not a string", () => {
       normalizeDuration("P45D", { largestUnit: "month", relativeTo }),
     ).toBe("");
   });
+
+  it("balances P13M into a chinese leap year's P1Y", () => {
+    expect(
+      normalizeDuration("P13M", {
+        largestUnit: "year",
+        relativeTo: "1917-01-23[u-ca=chinese]",
+      }),
+    ).toBe("P1Y");
+  });
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal. P13M is a
+// whole year only when the year it starts in has 13 months.
+describe("normalizeDuration relative to a chinese or dangi date", () => {
+  it.each`
+    label                           | relativeTo                                             | expected
+    ${"a chinese leap year"}        | ${"1917-01-23[u-ca=chinese]"}                          | ${"P1Y"}
+    ${"a chinese common year"}      | ${"1918-02-11[u-ca=chinese]"}                          | ${"P1Y1M"}
+    ${"a dangi leap year"}          | ${"2017-01-28[u-ca=dangi]"}                            | ${"P1Y"}
+    ${"a dangi common year"}        | ${"2018-02-16[u-ca=dangi]"}                            | ${"P1Y1M"}
+    ${"a dangi leap year, zoned"}   | ${"2017-01-28T00:00:00+09:00[Asia/Seoul][u-ca=dangi]"} | ${"P1Y"}
+    ${"a dangi common year, zoned"} | ${"2018-02-16T00:00:00+09:00[Asia/Seoul][u-ca=dangi]"} | ${"P1Y1M"}
+  `(
+    "rebalances P13M into years relative to $relativeTo: $label",
+    ({ relativeTo, expected }) => {
+      expect(
+        normalizeDuration("P13M", { largestUnit: "year", relativeTo }),
+      ).toBe(expected);
+    },
+  );
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal.
+describe("normalizeDuration relative to a six-digit chinese or dangi year", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("balances P45D into months in $calendar year 10000", ({ calendar }) => {
+    expect(
+      normalizeDuration("P45D", {
+        largestUnit: "months",
+        relativeTo: `+010000-03-01[u-ca=${calendar}]`,
+      }),
+    ).toBe("P1M15D");
+  });
 });

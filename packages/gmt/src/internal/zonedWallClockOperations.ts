@@ -2,6 +2,7 @@ import type { RoundingMode, SmallestUnit } from "./temporalTypes";
 import { Temporal } from "./temporal";
 import { durationFrom } from "./durationFrom";
 import type { Disambiguation, Offset, Overflow } from "../types";
+import { isLunisolar } from "./lunisolar";
 import { assertMonthsInRange, calendarDateAdd } from "./temporalCompat";
 import { isValidEpoch } from "./zonedWallClock";
 import type { DATE_TIME_FIELDS, SetFields } from "./readSetFields";
@@ -222,7 +223,12 @@ export function addToZoned(
   duration: Temporal.Duration | Temporal.DurationLikeObject | string,
   options?: { overflow?: Overflow },
 ): Temporal.ZonedDateTime {
-  assertMonthsInRange(Temporal.Duration.from(duration).months); // D9
+  const parsed = Temporal.Duration.from(duration);
+  assertMonthsInRange(parsed.months); // D9
+  if (isLunisolar(zoned.calendarId) && hasDateUnits(parsed)) {
+    // The `chinese` and `dangi` exception: GMT's engine moves the date, never the host.
+    return addDateThenTime(zoned, parsed, options?.overflow, "compatible");
+  }
   return zoned.add(duration, options);
 }
 
@@ -239,7 +245,16 @@ export function subtractFromZoned(
   duration: Temporal.Duration | Temporal.DurationLikeObject | string,
   options?: { overflow?: Overflow },
 ): Temporal.ZonedDateTime {
-  assertMonthsInRange(Temporal.Duration.from(duration).months); // D9
+  const parsed = Temporal.Duration.from(duration);
+  assertMonthsInRange(parsed.months); // D9
+  if (isLunisolar(zoned.calendarId) && hasDateUnits(parsed)) {
+    return addDateThenTime(
+      zoned,
+      parsed.negated(),
+      options?.overflow,
+      "compatible",
+    );
+  }
   return zoned.subtract(duration, options);
 }
 

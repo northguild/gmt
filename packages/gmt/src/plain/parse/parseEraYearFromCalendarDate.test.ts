@@ -1,4 +1,5 @@
 import { CALENDAR_FIELD_ROWS } from "../../test/calendarFieldRows";
+import { LUNISOLAR_FIELD_ROWS } from "../../test/lunisolarRows";
 import { NON_STRINGS } from "../../test/nonStrings";
 import { parseEraYearFromCalendarDate } from "./parseEraYearFromCalendarDate";
 
@@ -6,6 +7,17 @@ describe("parseEraYearFromCalendarDate", () => {
   it.each(CALENDAR_FIELD_ROWS)("reads the era year of $date", (row) => {
     expect(parseEraYearFromCalendarDate(row.date)).toBe(row.eraYear);
   });
+
+  // Chinese and dangi are read by GMT's own engine (Intl era/monthCode §1.1 Table 1: no era), so
+  // every host gives the same answer. Rows: native Temporal, in test/lunisolarRows.ts.
+  it.each(LUNISOLAR_FIELD_ROWS)(
+    "reads the era year of $iso in $calendar",
+    (row) => {
+      expect(
+        parseEraYearFromCalendarDate(`${row.iso}[u-ca=${row.calendar}]`),
+      ).toBe("");
+    },
+  );
 
   it.each`
     value                                     | like
@@ -26,8 +38,7 @@ describe("parseEraYearFromCalendarDate", () => {
     ${"invalid"}
     ${""}
     ${"2024-02-30[u-ca=japanese]"}
-    ${"2024-03-20[u-ca=chinese]"}
-    ${"2024-03-20[u-ca=dangi]"}
+    ${"2024-03-20[u-ca=islamic-rgsa]"}
     ${"2024-03-20[u-ca=islamic]"}
     ${"2024-03-20[u-ca=gregorian]"}
     ${"2024-03-20[Asia/Tokyo][u-ca=japanese]"}

@@ -307,4 +307,45 @@ describe("compareDurations with a relativeTo that is not a string", () => {
   `("returns null for $label", ({ relativeTo }) => {
     expect(compareDurations("P1M", "P30D", { relativeTo })).toBeNull();
   });
+
+  it("orders P1M against P30D by a chinese 29-day month", () => {
+    expect(
+      compareDurations("P1M", "P30D", {
+        relativeTo: "2024-02-10[u-ca=chinese]",
+      }),
+    ).toBe(-1);
+  });
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal. The sign
+// flips with the length of the calendar month the duration starts in.
+describe("compareDurations relative to a chinese or dangi date", () => {
+  it.each`
+    one      | two       | relativeTo                                                | expected
+    ${"P1M"} | ${"P30D"} | ${"2024-02-10[u-ca=chinese]"}                             | ${-1}
+    ${"P1M"} | ${"P30D"} | ${"2024-03-10[u-ca=chinese]"}                             | ${0}
+    ${"P1M"} | ${"P30D"} | ${"2024-02-10[u-ca=dangi]"}                               | ${-1}
+    ${"P1M"} | ${"P30D"} | ${"2024-03-10[u-ca=dangi]"}                               | ${0}
+    ${"P1M"} | ${"P30D"} | ${"2024-02-10T00:00:00+08:00[Asia/Shanghai][u-ca=dangi]"} | ${-1}
+  `(
+    "compares $one with $two relative to $relativeTo as $expected",
+    ({ one, two, relativeTo, expected }) => {
+      expect(compareDurations(one, two, { relativeTo })).toBe(expected);
+    },
+  );
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal.
+describe("compareDurations relative to a six-digit chinese or dangi year", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("orders P1M against P30D in $calendar year -100", ({ calendar }) => {
+    expect(
+      compareDurations("P1M", "P30D", {
+        relativeTo: `-000100-03-01[u-ca=${calendar}]`,
+      }),
+    ).toBe(0);
+  });
 });

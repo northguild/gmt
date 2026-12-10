@@ -52,7 +52,7 @@ export interface LunisolarUntilRow {
 
 export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
   {
-    why: "D33: host ICU4C reads 1917 M03-1",
+    why: "host ICU4C reads 1917 M03-1",
     calendar: "chinese",
     iso: "1917-03-23",
     year: 1917,
@@ -65,7 +65,7 @@ export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
     inLeapYear: true,
   },
   {
-    why: "D33: host ICU4C reads 2017 M01-30",
+    why: "host ICU4C reads 2017 M01-30",
     calendar: "dangi",
     iso: "2017-02-26",
     year: 2017,
@@ -78,7 +78,7 @@ export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
     inLeapYear: true,
   },
   {
-    why: "D33 repro",
+    why: "host ICU4C reads a different date",
     calendar: "chinese",
     iso: "2027-02-06",
     year: 2027,
@@ -91,7 +91,7 @@ export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
     inLeapYear: false,
   },
   {
-    why: "D33 repro",
+    why: "host ICU4C reads a different date",
     calendar: "chinese",
     iso: "2030-02-02",
     year: 2029,
@@ -104,7 +104,7 @@ export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
     inLeapYear: false,
   },
   {
-    why: "D33 repro",
+    why: "host ICU4C reads a different date",
     calendar: "chinese",
     iso: "2030-02-03",
     year: 2030,
@@ -117,7 +117,7 @@ export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
     inLeapYear: false,
   },
   {
-    why: "D33 repro",
+    why: "host ICU4C reads a different date",
     calendar: "chinese",
     iso: "2018-11-07",
     year: 2018,
@@ -130,7 +130,7 @@ export const LUNISOLAR_FIELD_ROWS: readonly LunisolarFieldsRow[] = [
     inLeapYear: false,
   },
   {
-    why: "D33 repro",
+    why: "host ICU4C reads a different date",
     calendar: "dangi",
     iso: "2027-02-07",
     year: 2027,

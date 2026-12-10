@@ -1,4 +1,10 @@
+import {
+  isLunisolar,
+  lunisolarDateAdd,
+  lunisolarDateUntil,
+} from "../lunisolar";
 import type { Temporal } from "../temporal";
+import { isoDateOf, plainDateOfIso } from "./lunisolarDate";
 import { assertMonthsInRange } from "./monthRange";
 
 export type CalendarDateUnit = "year" | "month" | "week" | "day";
@@ -29,6 +35,16 @@ export function calendarDateUntil(
   two: Temporal.PlainDate,
   largestUnit: CalendarDateUnit,
 ): DateDurationFields {
+  const calendar = one.calendarId;
+  if (isLunisolar(calendar)) {
+    // GMT's engine, never the host (the compat exception for `chinese` and `dangi`).
+    return lunisolarDateUntil(
+      isoDateOf(one),
+      isoDateOf(two),
+      calendar,
+      largestUnit,
+    );
+  }
   return fieldsOf(one.until(two, { largestUnit }));
 }
 
@@ -45,5 +61,22 @@ export function calendarDateAdd(
   overflow: "constrain" | "reject",
 ): Temporal.PlainDate {
   assertMonthsInRange(duration.months);
+  const calendar = date.calendarId;
+  if (isLunisolar(calendar)) {
+    return plainDateOfIso(
+      lunisolarDateAdd(
+        isoDateOf(date),
+        calendar,
+        {
+          years: duration.years ?? 0,
+          months: duration.months ?? 0,
+          weeks: duration.weeks ?? 0,
+          days: duration.days ?? 0,
+        },
+        overflow,
+      ),
+      calendar,
+    );
+  }
   return date.add(duration, { overflow });
 }

@@ -392,3 +392,23 @@ describe("splitIntervalByUnitDate rejects an invalid unit on a zero-length inter
     ).toEqual([]);
   });
 });
+
+describe("splitIntervalByUnitDate chinese and dangi", () => {
+  // Native Temporal: each boundary is start plus k months, across the leap month.
+  it.each`
+    calendar     | start           | end             | bounds
+    ${"chinese"} | ${"2017-06-01"} | ${"2017-09-01"} | ${["2017-06-01", "2017-06-30", "2017-07-29", "2017-08-28", "2017-09-01"]}
+    ${"dangi"}   | ${"2012-04-01"} | ${"2012-08-01"} | ${["2012-04-01", "2012-05-01", "2012-05-31", "2012-06-30", "2012-07-29", "2012-08-01"]}
+  `(
+    "splits $start to $end by month in $calendar",
+    ({ calendar, start, end, bounds }) => {
+      const tag = (d: string) => `${d}[u-ca=${calendar}]`;
+      expect(splitIntervalByUnitDate(tag(start), tag(end), "month", 1)).toEqual(
+        (bounds as string[]).slice(0, -1).map((b, i) => ({
+          start: tag(b),
+          end: tag(bounds[i + 1] as string),
+        })),
+      );
+    },
+  );
+});

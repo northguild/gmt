@@ -101,7 +101,9 @@ export function intervalDivideEquallyDate(
       }
 
       const totalDays = BigInt(
-        startVal.until(endVal, { largestUnit: "day" }).days,
+        startVal
+          .withCalendar("iso8601")
+          .until(endVal.withCalendar("iso8601"), { largestUnit: "day" }).days,
       );
 
       const boundaries = [startVal];

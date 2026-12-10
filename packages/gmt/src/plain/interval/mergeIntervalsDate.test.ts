@@ -142,3 +142,19 @@ describe("mergeIntervalsDate", () => {
     ).toEqual([]);
   });
 });
+
+describe("mergeIntervalsDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("merges in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      mergeIntervalsDate([
+        { start: t("2023-09-16"), end: t("2023-09-25") },
+        { start: t("2023-09-20"), end: t("2023-10-05") },
+      ]),
+    ).toEqual([{ start: t("2023-09-16"), end: t("2023-10-05") }]);
+  });
+});

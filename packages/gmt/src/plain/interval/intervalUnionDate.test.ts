@@ -140,3 +140,21 @@ describe("intervalUnionDate", () => {
     ).toBeNull();
   });
 });
+
+describe("intervalUnionDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("unions in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalUnionDate(
+        t("2024-02-24"),
+        t("2024-02-29"),
+        t("2024-02-27"),
+        t("2024-03-11"),
+      ),
+    ).toEqual({ start: t("2024-02-24"), end: t("2024-03-11") });
+  });
+});

@@ -625,3 +625,24 @@ describe("diffDateAsDuration across the Hijra", () => {
     },
   );
 });
+
+describe("diffDateAsDuration chinese and dangi", () => {
+  // Intl era/monthCode §4.1.19 NonISODateUntil. Native Temporal values; 2017 chinese and 2012 dangi have a leap month.
+  it.each`
+    calendar     | date1           | date2           | unit       | expected
+    ${"chinese"} | ${"2017-06-01"} | ${"2017-09-01"} | ${"month"} | ${"P3M4D"}
+    ${"chinese"} | ${"2030-02-02"} | ${"2030-02-03"} | ${"year"}  | ${"P1D"}
+    ${"dangi"}   | ${"2012-04-01"} | ${"2012-08-01"} | ${"month"} | ${"P4M3D"}
+  `(
+    "returns $expected from $date1 to $date2 in $calendar by $unit",
+    ({ calendar, date1, date2, unit, expected }) => {
+      expect(
+        diffDateAsDuration(
+          `${date1}[u-ca=${calendar}]`,
+          `${date2}[u-ca=${calendar}]`,
+          unit,
+        ),
+      ).toBe(expected);
+    },
+  );
+});

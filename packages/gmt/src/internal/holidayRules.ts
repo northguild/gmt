@@ -110,7 +110,13 @@ function isMonthCodeOf(canonical: string, monthCode: string): boolean {
     return false;
   }
   if (monthCode.endsWith("L")) {
-    return canonical === "hebrew" && monthCode === "M05L";
+    // Intl era/monthCode Table 3: Hebrew has the one leap month M05L; chinese and dangi may add a
+    // leap month after any of M01-M12.
+    return (
+      (canonical === "hebrew" && monthCode === "M05L") ||
+      canonical === "chinese" ||
+      canonical === "dangi"
+    );
   }
 
   return monthCode !== "M13" || THIRTEEN_MONTH_CALENDARS.has(canonical);

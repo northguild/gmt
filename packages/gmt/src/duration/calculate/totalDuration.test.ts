@@ -125,7 +125,7 @@ describe("totalDuration", () => {
     ${"2024-02-10[u-ca=hebrew][!u-ca=roc]"}          | ${"critical second calendar annotation"}
     ${"2024-02-10T00:00:00Z[u-ca=hebrew]"}           | ${"UTC designator without a time zone annotation"}
     ${"2024-02-10T00:00:00+00:00[u-ca=hebrew][UTC]"} | ${"calendar before zone (not RFC 9557)"}
-    ${"2024-02-10[u-ca=chinese]"}                    | ${"calendar GMT does not support"}
+    ${"2024-02-10[u-ca=islamic-rgsa]"}               | ${"calendar GMT does not support"}
     ${"0006-02-01[u-ca=japanese;era=reiwa]"}         | ${"';era=' is not RFC 9557 syntax"}
     ${"2024-02-10[UTC][u-ca=hebrew]"}                | ${"date-only zoned string (strict extended shape)"}
     ${"20240210[u-ca=hebrew]"}                       | ${"basic date (strict extended shape)"}
@@ -400,4 +400,47 @@ describe("totalDuration with a relativeTo that is not a string", () => {
   it("still reads the string 2024-02-01 (P1M is 29 days)", () => {
     expect(totalDuration("P1M", "days", { relativeTo: "2024-02-01" })).toBe(29);
   });
+
+  it("totals a chinese leap month's 29 days", () => {
+    expect(
+      totalDuration("P1M", "days", { relativeTo: "1917-03-23[u-ca=chinese]" }),
+    ).toBe(29);
+  });
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal.
+describe("totalDuration relative to a chinese or dangi date", () => {
+  it.each`
+    label                                        | duration | relativeTo                                                  | expected
+    ${"a chinese 30-day month"}                  | ${"P1M"} | ${"1917-02-01[u-ca=chinese]"}                               | ${30}
+    ${"the chinese leap year from a leap month"} | ${"P1Y"} | ${"1917-03-23[u-ca=chinese]"}                               | ${355}
+    ${"a dangi leap-year month"}                 | ${"P1M"} | ${"2017-06-01[u-ca=dangi]"}                                 | ${29}
+    ${"a dangi 30-day month"}                    | ${"P1M"} | ${"2017-05-01[u-ca=dangi]"}                                 | ${30}
+    ${"a dangi 384-day year"}                    | ${"P1Y"} | ${"2017-03-23[u-ca=dangi]"}                                 | ${384}
+    ${"a chinese month, zoned"}                  | ${"P1M"} | ${"1917-03-23T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]"} | ${29}
+    ${"a dangi month, zoned"}                    | ${"P1M"} | ${"2017-06-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]"}      | ${29}
+  `(
+    "totals $duration in days relative to $relativeTo: $label",
+    ({ duration, relativeTo, expected }) => {
+      expect(totalDuration(duration, "days", { relativeTo })).toBe(expected);
+    },
+  );
+});
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1 with --harmony-temporal.
+describe("totalDuration relative to a chinese or dangi date at the range limits", () => {
+  it.each`
+    label                                               | duration    | relativeTo                       | expected
+    ${"a six-digit negative chinese year"}              | ${"P1M"}    | ${"-000100-03-01[u-ca=chinese]"} | ${30}
+    ${"a six-digit negative dangi year"}                | ${"P1M"}    | ${"-000100-03-01[u-ca=dangi]"}   | ${30}
+    ${"hours past the last instant, chinese"}           | ${"PT36H"}  | ${"+275760-09-12[u-ca=chinese]"} | ${1.5}
+    ${"hours past the last instant, dangi"}             | ${"PT36H"}  | ${"+275760-09-12[u-ca=dangi]"}   | ${1.5}
+    ${"negative hours before the first instant"}        | ${"-PT12H"} | ${"-271821-04-20[u-ca=chinese]"} | ${-0.5}
+    ${"negative hours before the first instant, dangi"} | ${"-PT12H"} | ${"-271821-04-20[u-ca=dangi]"}   | ${-0.5}
+  `(
+    "totals $duration in days relative to $relativeTo: $label",
+    ({ duration, relativeTo, expected }) => {
+      expect(totalDuration(duration, "days", { relativeTo })).toBe(expected);
+    },
+  );
 });

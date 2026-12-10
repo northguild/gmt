@@ -122,3 +122,24 @@ describe("intervalFromDurationDate", () => {
     },
   );
 });
+
+describe("intervalFromDurationDate chinese and dangi", () => {
+  // Native Temporal: a month step across a leap month, from either anchor.
+  it.each`
+    calendar     | value           | anchor     | start           | end
+    ${"chinese"} | ${"2017-06-01"} | ${"start"} | ${"2017-06-01"} | ${"2017-08-28"}
+    ${"chinese"} | ${"2017-09-01"} | ${"end"}   | ${"2017-06-05"} | ${"2017-09-01"}
+    ${"dangi"}   | ${"2012-04-01"} | ${"start"} | ${"2012-04-01"} | ${"2012-06-30"}
+    ${"dangi"}   | ${"2012-08-01"} | ${"end"}   | ${"2012-05-04"} | ${"2012-08-01"}
+  `(
+    "anchors P3M at the $anchor of $value in $calendar",
+    ({ calendar, value, anchor, start, end }) => {
+      expect(
+        intervalFromDurationDate(`${value}[u-ca=${calendar}]`, "P3M", anchor),
+      ).toEqual({
+        start: `${start}[u-ca=${calendar}]`,
+        end: `${end}[u-ca=${calendar}]`,
+      });
+    },
+  );
+});

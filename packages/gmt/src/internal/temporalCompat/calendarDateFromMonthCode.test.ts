@@ -149,3 +149,50 @@ describe("longestDayOfMonthCode", () => {
     expect(longestDayOfMonthCode(calendar, monthCode)).toBe(0);
   });
 });
+
+// chinese and dangi come from the GMT engine (compat exception), so the host never reads them.
+// Expected dates are the lunisolar new years and leap months (Intl era/monthCode §1.1 Table 1),
+// read from native Temporal on Node 26 and the published almanac: 2025-01-29, 2017-02-26 (dangi
+// M02 1), 1917-03-23 (the leap month after M02, M02L).
+describe("calendarDateFromMonthCode, lunisolar", () => {
+  it.each`
+    calendar     | year    | monthCode | day   | expected
+    ${"chinese"} | ${2025} | ${"M01"}  | ${1}  | ${"2025-01-29"}
+    ${"chinese"} | ${2027} | ${"M01"}  | ${1}  | ${"2027-02-06"}
+    ${"dangi"}   | ${2027} | ${"M01"}  | ${1}  | ${"2027-02-07"}
+    ${"dangi"}   | ${2017} | ${"M02"}  | ${1}  | ${"2017-02-26"}
+    ${"chinese"} | ${1917} | ${"M02L"} | ${1}  | ${"1917-03-23"}
+    ${"chinese"} | ${2024} | ${"M06"}  | ${29} | ${"2024-08-03"}
+    ${"chinese"} | ${2024} | ${"M02L"} | ${1}  | ${null}
+    ${"chinese"} | ${2024} | ${"M06"}  | ${30} | ${null}
+    ${"chinese"} | ${2024} | ${"M13"}  | ${1}  | ${null}
+  `(
+    "$calendar $year $monthCode day $day is $expected",
+    ({ calendar, year, monthCode, day, expected }) => {
+      const date = calendarDateFromMonthCode(calendar, year, monthCode, day);
+      expect(date === null ? null : date.toString()).toBe(expected);
+    },
+  );
+
+  it.each(["chinese", "dangi"])(
+    "throws a RangeError for %s year 400000, wholly outside the range",
+    (calendar) => {
+      expect(() =>
+        calendarDateFromMonthCode(calendar, 400000, "M01", 1),
+      ).toThrow(RangeError);
+    },
+  );
+
+  it.each`
+    calendar     | monthCode | expected
+    ${"chinese"} | ${"M01"}  | ${30}
+    ${"chinese"} | ${"M06"}  | ${30}
+    ${"dangi"}   | ${"M12"}  | ${30}
+    ${"chinese"} | ${"M13"}  | ${0}
+  `(
+    "$calendar $monthCode is at most $expected days",
+    ({ calendar, monthCode, expected }) => {
+      expect(longestDayOfMonthCode(calendar, monthCode)).toBe(expected);
+    },
+  );
+});

@@ -151,3 +151,19 @@ describe("intervalSplitAtDate on a zero-length interval", () => {
     ]);
   });
 });
+
+describe("intervalSplitAtDate chinese and dangi", () => {
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `("splits at a point in the shared calendar in $calendar", ({ calendar }) => {
+    const t = (d: string) => `${d}[u-ca=${calendar}]`;
+    expect(
+      intervalSplitAtDate(t("2023-09-16"), t("2023-09-26"), [t("2023-09-20")]),
+    ).toEqual([
+      { start: t("2023-09-16"), end: t("2023-09-20") },
+      { start: t("2023-09-20"), end: t("2023-09-26") },
+    ]);
+  });
+});

@@ -221,3 +221,28 @@ describe("intervalLengthZoned in non-ISO calendars (CORE-6)", () => {
     },
   );
 });
+
+// Expected values: instants fixed by the offsets; the strings keep the calendar annotation. The
+// four chinese or dangi month rows come from native Temporal (V8, ICU4X), Node v26.12.1 with
+// --harmony-temporal.
+describe("intervalLengthZoned in the chinese and dangi calendars", () => {
+  it("measures 4 months and 5 of 30 days over the chinese leap month", () => {
+    expect(
+      intervalLengthZoned(
+        "1917-03-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "1917-07-01T00:00:00+08:00[Asia/Shanghai][u-ca=chinese]",
+        "month",
+      ),
+    ).toBe(4 + 5 / 30);
+  });
+
+  it("measures 4 months and 5 of 29 days over the dangi leap month", () => {
+    expect(
+      intervalLengthZoned(
+        "2017-05-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
+        "month",
+      ),
+    ).toBe(4 + 5 / 29);
+  });
+});

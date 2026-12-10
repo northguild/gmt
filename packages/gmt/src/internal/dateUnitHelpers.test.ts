@@ -119,3 +119,42 @@ describe("getDaysIntoDateUnit", () => {
     },
   );
 });
+
+// chinese and dangi read through the GMT engine. Expected dates are the lunisolar new year (M01 1)
+// and month starts, read once from native Temporal on Node 26 and checked against the almanac
+// (2024-02-10 is the Chinese New Year, 2027-02-06 falls on 12-30 of dangi 2026).
+describe("lunisolar date units", () => {
+  it.each`
+    calendar     | source          | unit       | expected
+    ${"chinese"} | ${"2024-07-10"} | ${"year"}  | ${"2024-02-10"}
+    ${"chinese"} | ${"2024-07-10"} | ${"month"} | ${"2024-07-06"}
+    ${"chinese"} | ${"2024-07-10"} | ${"week"}  | ${"2024-07-08"}
+    ${"dangi"}   | ${"2027-02-06"} | ${"year"}  | ${"2026-02-17"}
+    ${"dangi"}   | ${"2027-02-06"} | ${"month"} | ${"2027-01-08"}
+    ${"chinese"} | ${"2001-06-20"} | ${"month"} | ${"2001-05-23"}
+    ${"chinese"} | ${"2001-06-20"} | ${"year"}  | ${"2001-01-24"}
+  `(
+    "start of the $unit of $calendar $source is $expected",
+    ({ calendar, source, unit, expected }) => {
+      const date = Temporal.PlainDate.from(source).withCalendar(calendar);
+      const result = getStartOfDateUnit(date, unit);
+      expect(result.calendarId).toBe(calendar);
+      expect(result.withCalendar("iso8601").toString()).toBe(expected);
+    },
+  );
+
+  it.each`
+    calendar     | source          | unit       | expected
+    ${"chinese"} | ${"2024-07-10"} | ${"month"} | ${"2024-08-04"}
+    ${"chinese"} | ${"2024-02-10"} | ${"month"} | ${"2024-03-10"}
+    ${"dangi"}   | ${"2027-02-06"} | ${"year"}  | ${"2027-02-07"}
+  `(
+    "start of the next $unit after $calendar $source is $expected",
+    ({ calendar, source, unit, expected }) => {
+      const date = Temporal.PlainDate.from(source).withCalendar(calendar);
+      expect(
+        getStartOfNextDateUnit(date, unit).withCalendar("iso8601").toString(),
+      ).toBe(expected);
+    },
+  );
+});

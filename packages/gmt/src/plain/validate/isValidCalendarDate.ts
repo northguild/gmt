@@ -10,7 +10,7 @@ import { calendarDateOf } from "../../internal/calendarDateString";
  * - A `[u-ca=<id>]` annotation, optionally critical (`[!u-ca=hebrew]`). Temporal's
  *   `CanonicalizeCalendar` validates the id, folding case and aliases (`[u-ca=HEBREW]`,
  *   `[u-ca=ethiopic-amete-alem]`), and the calendar must be one GMT supports (`CalendarSystem`);
- *   `chinese`, `dangi`, `islamic` and `islamic-rgsa` return false.
+ *   `islamic` and `islamic-rgsa` return false (`chinese` and `dangi` are accepted; GMT computes them).
  * - At most one annotation, the `u-ca` one. A time zone annotation, an elective or unknown
  *   critical annotation (`[foo=bar]`, `[!foo=bar]`) and a second `u-ca` annotation return false.
  * - A date-time is valid and names its date, as `Temporal.PlainDate.from` reads it
@@ -42,7 +42,8 @@ import { calendarDateOf } from "../../internal/calendarDateString";
  * @example isValidCalendarDate("2024-10-03T14:30+01:00[u-ca=hebrew]") // false (UTC offset, as isValidDateTime)
  * @example isValidCalendarDate("2024-10-03[!foo=bar][u-ca=hebrew]") // false (unknown critical annotation)
  * @example isValidCalendarDate("2024-10-03[u-ca=martian]") // false (unknown calendar identifier)
- * @example isValidCalendarDate("2024-10-03[u-ca=chinese]") // false (not supported by GMT)
+ * @example isValidCalendarDate("2024-10-03[u-ca=chinese]") // true (chinese is computed by GMT)
+ * @example isValidCalendarDate("2024-10-03[u-ca=islamic-rgsa]") // false (not supported by GMT)
  * @example isValidCalendarDate("0006-10-03[u-ca=japanese;era=reiwa]") // false (not RFC 9557)
  * @example isValidCalendarDate("invalid") // false
  * @example isValidCalendarDate(null) // false

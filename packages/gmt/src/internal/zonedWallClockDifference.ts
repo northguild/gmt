@@ -2,6 +2,7 @@ import type { DateTimeUnit, DurationRoundTo, TotalUnit } from "./temporalTypes";
 import { Temporal } from "./temporal";
 import { durationFrom } from "./durationFrom";
 import type { ResolvedRelativeTo } from "./resolveDurationRelativeTo";
+import { isLunisolar } from "./lunisolar";
 import { assertMonthsInRange, timeZoneEquals } from "./temporalCompat";
 import { zonedDateTimeFrom } from "./zonedWallClock";
 import {
@@ -18,6 +19,14 @@ import {
   originRoundBySpec,
   originTotalBySpec,
 } from "./zonedDifference/nudgeOrigin";
+import {
+  hasCalendarFields,
+  isCalendarUnit,
+  lunisolarCompareBySpec,
+  lunisolarRelativeTo,
+  lunisolarRoundBySpec,
+  lunisolarTotalBySpec,
+} from "./zonedDifference/lunisolarRelativeTo";
 import type {
   DurationRoundOptions,
   RoundingSettings,
@@ -131,6 +140,13 @@ export function zonedUntil(
     if (bySpec !== null) return bySpec; // D22
   }
 
+  if (isLunisolar(one.calendarId)) {
+    // A date `largestUnit` always takes the spec path above, so only exact time is left: the ISO
+    // views measure it without reading the `chinese` or `dangi` calendar.
+    return one
+      .withCalendar("iso8601")
+      .until(end.withCalendar("iso8601"), options);
+  }
   return one.until(end, options);
 }
 
@@ -147,7 +163,8 @@ function untilTakesSpecPath(
   return (
     one.calendarId === two.calendarId &&
     isDateUnit(settings.largestUnit) &&
-    originNeedsSpecPath(one, two.epochNanoseconds) // D22
+    (isLunisolar(one.calendarId) || // GMT's engine, never the host
+      originNeedsSpecPath(one, two.epochNanoseconds)) // D22
   );
 }
 
@@ -168,6 +185,13 @@ export function durationTotal(
     assertMonthsInRange(duration.months); // D9: with a relativeTo the months are added to it
   }
   const resolvedUnit = toUnit(unit);
+  const lunisolar = lunisolarRelativeTo(
+    relativeTo,
+    isCalendarUnit(resolvedUnit) || hasCalendarFields(duration),
+  );
+  if (lunisolar !== null) {
+    return lunisolarTotalBySpec(duration, unit, resolvedUnit, lunisolar);
+  }
   const bySpec =
     resolvedUnit === null
       ? null
@@ -201,6 +225,16 @@ export function durationRound(
     roundTo.roundingIncrement,
     roundTo.roundingMode ?? "halfExpand",
   );
+  const lunisolar = lunisolarRelativeTo(
+    roundTo.relativeTo,
+    hasCalendarFields(duration) ||
+      (settings !== null &&
+        (isCalendarUnit(settings.largestUnit) ||
+          isCalendarUnit(settings.smallestUnit))),
+  );
+  if (lunisolar !== null) {
+    return lunisolarRoundBySpec(duration, roundTo, settings, lunisolar);
+  }
   const bySpec =
     settings === null
       ? null
@@ -253,5 +287,12 @@ export function durationCompare(
   // D9: past the date range, the months added to relativeTo throw in the specification.
   assertMonthsInRange(first.months);
   assertMonthsInRange(second.months);
+  const lunisolar = lunisolarRelativeTo(
+    relativeTo,
+    hasCalendarFields(first) || hasCalendarFields(second),
+  );
+  if (lunisolar !== null) {
+    return lunisolarCompareBySpec(first, second, lunisolar);
+  }
   return Temporal.Duration.compare(first, second, { relativeTo });
 }

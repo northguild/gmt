@@ -23,6 +23,9 @@ describe("convertDateToCalendar", () => {
     ${"2024-10-03[u-ca=ethiopic-amete-alem]"} | ${"ethioaa"}  | ${"2024-10-03[u-ca=ethioaa]"}     | ${"alias read, canonical id written"}
     ${"+002024-10-03"}                        | ${"roc"}      | ${"2024-10-03[u-ca=roc]"}         | ${"signed four-digit year written with four digits"}
     ${"-000001-12-31"}                        | ${"japanese"} | ${"-000001-12-31[u-ca=japanese]"} | ${"negative ISO year"}
+    ${"1917-03-23"}                           | ${"chinese"}  | ${"1917-03-23[u-ca=chinese]"}     | ${"the lunisolar id is accepted; ISO digits unchanged"}
+    ${"2024-07-10"}                           | ${"dangi"}    | ${"2024-07-10[u-ca=dangi]"}       | ${"the lunisolar id is accepted; ISO digits unchanged"}
+    ${"2024-07-10[u-ca=chinese]"}             | ${"iso8601"}  | ${"2024-07-10"}                   | ${"back to the ISO calendar, no annotation"}
   `(
     "converts $value to $calendar as $expected ($note)",
     ({ value, calendar, expected }) => {
@@ -162,7 +165,7 @@ describe("convertDateToCalendar", () => {
     ${"-271821-04-18"}                       | ${"hebrew"}    | ${"before the minimum"}                  | ${"'-271821-04-18'"}
     ${"2024-10-03[u-ca=martian]"}            | ${"hebrew"}    | ${"unknown annotation calendar"}         | ${"'2024-10-03[u-ca=martian]'"}
     ${"2024-10-03[u-ca=taiwan]"}             | ${"hebrew"}    | ${"pre-1.16.0 GMT id in the annotation"} | ${"'2024-10-03[u-ca=taiwan]'"}
-    ${"2024-10-03[u-ca=chinese]"}            | ${"hebrew"}    | ${"calendar GMT does not support"}       | ${"'2024-10-03[u-ca=chinese]'"}
+    ${"2024-10-03[u-ca=islamic-rgsa]"}       | ${"hebrew"}    | ${"calendar GMT does not support"}       | ${"'2024-10-03[u-ca=chinese]'"}
     ${"2024-10-03"}                          | ${"martian"}   | ${"unknown target calendar"}             | ${"'2024-10-03'"}
     ${"2024-10-03"}                          | ${"gregorian"} | ${"CLDR alias Temporal rejects"}         | ${"'2024-10-03'"}
     ${"2024-10-03"}                          | ${"taiwan"}    | ${"pre-1.16.0 GMT id as the target"}     | ${"'2024-10-03'"}
