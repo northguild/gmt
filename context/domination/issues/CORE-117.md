@@ -29,6 +29,6 @@ Chinese New Years from 1900 to 2100 are a day off from native Temporal, among th
 
 ## Verification
 
-- The Dox calendars probe shows GMT matching native Temporal for Chinese in both directions.
+- The Dox Lunar New Year Finder's whole-slider check shows GMT matching the browser's built-in Temporal for `chinese` and `dangi`, in both directions, on a browser that has one.
 - The same tests pass on Node and in every browser engine.
 - `pnpm run validate` stays green.

@@ -27,7 +27,10 @@ names this file. A change that cannot follow it stops and goes to the owner as a
 4. **No GMT copy of calendar or locale data.** GMT owns calendar data only where the standard
    cannot be met without it: the published Hebrew arithmetic and the Indian leap rule for years the
    runtime gets wrong. No CLDR or ICU tables (week data, likely subtags, calendar preferences, era
-   names, patterns).
+   names, patterns). `chinese` and `dangi` are computed by GMT from the ICU4X year tables and
+   mean-motion rule (`internal/lunisolar/`), always on, with no probe, and never retired. The native
+   oracle compares them with native Temporal each week. Their text uses the host's names only
+   (`internal/lunisolarText.ts`).
 5. **When the spec's answer needs data GMT must not own,** the failing runtime returns the
    function's sentinel (D26: an Islamic date before the Hijra on a runtime whose probe fails) or
    ECMA-402's default (D29). A runtime that passes the probe keeps its own answer.
