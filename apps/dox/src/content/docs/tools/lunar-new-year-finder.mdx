@@ -1,0 +1,51 @@
+---
+title: Lunar New Year Finder
+description: Pick a year and see the date of Chinese New Year and Korean Seollal, the year's leap month and the months of the Chinese or Korean calendar, computed by GMT and checked against your browser's own Temporal.
+industries: [core]
+---
+
+import LunarNewYearFinder from "../../../components/LunarNewYearFinder.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Chinese and Korean New Year by year">
+
+<Fragment slot="keypoint">
+
+GMT computes the Chinese and Korean calendars itself, so a New Year falls on the same date on every machine. Far from the years its tables cover, the date is an approximation.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Chinese New Year is the first day of the first lunar month, and Korean Seollal is the same day in the Korean calendar. In most years the two fall on one date. A browser's Temporal reads these calendars from its own data, and engines have not always agreed.
+
+Pick a year, drag the slider or press a preset. The plates show both New Years with their weekdays and the year's leap month. The strip lists the months of the calendar you choose, always 13 rows, with the unused ones left blank. Section 2 shows what this browser's Temporal says for the same year, and section 3 checks every year of the slider against it. Section 4 prints every call made. Every date on the page is a library result.
+
+</Fragment>
+
+<LunarNewYearFinder fullbleed />
+
+<Fragment slot="after">
+
+**New Year.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) turns a year, the month code `M01` and day 1 in the `chinese` or `dangi` calendar into an ISO date, such as `2030-02-03`. It returns an empty string when it places no date, and the plate then reads NO SIGNAL.
+
+**Weekday.** [`formatDate`](/reference/plain/format/formatDate/) writes the weekday in Chinese for the Chinese New Year and in Korean for Seollal.
+
+**Months.** The strip starts at the first day of the first month. [`addDate`](/reference/plain/calculate/addDate/) steps one month at a time, [`parseMonthCodeFromCalendarDate`](/reference/plain/parse/parseMonthCodeFromCalendarDate/) reads each month's code, and [`parseYearFromCalendarDate`](/reference/plain/parse/parseYearFromCalendarDate/) says when the walk has left the year. A code that ends in `L` is the leap month, such as `M06L`. A year with one has 13 months.
+
+**Month length.** [`diffDate`](/reference/plain/calculate/diffDate/) counts the days from one month's first day to the next.
+
+**This browser.** The page reads the browser's own `Temporal`, never GMT's polyfill, and asks it for the same date. A browser with no built-in Temporal says so, and the check is unavailable. A date that differs from GMT's is marked with a word, a hatch and a bottom edge.
+
+**Every year.** The check runs both directions for each year of the slider: from the calendar's fields to the ISO date, and back from the ISO date to its fields. It stops when you change the year or the calendar, and a finished result stays on screen.
+
+**Worth trying:**
+
+- [2030](/tools/lunar-new-year-finder/?w=lunar-new-year&wa=%7B%22preset%22%3A%22y2030%22%7D) — a year in the near future.
+- [1954](/tools/lunar-new-year-finder/?w=lunar-new-year&wa=%7B%22preset%22%3A%22y1954%22%7D) — a year long past.
+- [2017, the Korean calendar](/tools/lunar-new-year-finder/?w=lunar-new-year&wa=%7B%22preset%22%3A%22y2017-dangi%22%7D) — a year with a leap month.
+- [2023, with a leap month](/tools/lunar-new-year-finder/?w=lunar-new-year&wa=%7B%22preset%22%3A%22y2023-leap%22%7D) — 13 months in the strip.
+
+</Fragment>
+
+</ToolLayout>

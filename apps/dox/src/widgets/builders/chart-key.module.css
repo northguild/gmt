@@ -35,13 +35,12 @@
   &[data-kind="shared"] {
     border-color: var(--gmt-spring-ink);
     background-color: color-mix(in srgb, var(--gmt-spring) 12%, transparent);
-    background-image: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-spring) 60%, transparent) 0,
-      color-mix(in srgb, var(--gmt-spring) 60%, transparent) 2px,
-      transparent 2px,
-      transparent 5px
-    );
+
+    --hatch: color-mix(in srgb, var(--gmt-spring) 60%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 5px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 
@@ -59,13 +58,12 @@
       var(--gmt-swatch-hue) 12%,
       transparent
     );
-    background-image: repeating-linear-gradient(
-      45deg,
-      var(--gmt-swatch-hue) 0,
-      var(--gmt-swatch-hue) 2px,
-      transparent 2px,
-      transparent 5px
-    );
+
+    --hatch: var(--gmt-swatch-hue);
+    --hatch-line: 2px;
+    --hatch-pitch: 5px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 
@@ -102,13 +100,12 @@
     &[data-kind="shared"] {
       border-color: CanvasText;
       background-color: Canvas;
-      background-image: repeating-linear-gradient(
-        45deg,
-        Highlight 0,
-        Highlight 2px,
-        transparent 2px,
-        transparent 5px
-      );
+
+      --hatch: Highlight;
+      --hatch-line: 2px;
+      --hatch-pitch: 5px;
+
+      background-image: var(--gmt-hatch);
     }
   }
 }

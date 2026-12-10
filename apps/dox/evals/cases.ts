@@ -331,6 +331,10 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "operatingIntervals returns [] for my Kolkata opening hours. Is the schedule closed, or does isValidOperatingSchedule refuse it?",
     "Why does my opening-hours schedule return no open hours in August 2024?",
   ],
+  showLunarNewYearFinder: [
+    "When is Chinese New Year in 2030, and does my browser agree with GMT?",
+    "On what date is Seollal in 2017, and was there a leap month that year?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

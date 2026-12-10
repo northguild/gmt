@@ -17,13 +17,11 @@
 
 @media (forced-colors: active) {
   .hatch {
-    background-image: repeating-linear-gradient(
-      45deg,
-      CanvasText 0,
-      CanvasText 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    --hatch: CanvasText;
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 

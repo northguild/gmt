@@ -141,13 +141,12 @@
 
   .ruler [role="img"][data-pattern="hatch"] {
     background-color: Canvas;
-    background-image: repeating-linear-gradient(
-      45deg,
-      CanvasText 0,
-      CanvasText 2px,
-      transparent 2px,
-      transparent 7px
-    );
+
+    --hatch: CanvasText;
+    --hatch-line: 2px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch);
   }
 
   .ruler [role="img"][data-pattern="dotted"] {

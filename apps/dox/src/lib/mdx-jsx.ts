@@ -820,6 +820,7 @@ export function renderMdxComponents(body: string): string {
     "ColumnTimestampBridge",
     "CronInAZone",
     "LeapDayBirthday",
+    "LunarNewYearFinder",
     "ExpiryCalculator",
     "DatabaseTimestampReader",
     "TerrestrialTimeStack",

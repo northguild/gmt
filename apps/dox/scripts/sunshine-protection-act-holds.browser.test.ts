@@ -1,13 +1,16 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { STATES as STATES_DATA } from "../src/data/sunshine-protection-act-proposals";
 import stateNames from "../src/lib/us-state-names.json";
 import { computeSunshineActZones } from "../worker/sunshine-protection-act";
-import { launchBrowser, testEngines } from "./lib/browser-launch.mjs";
+import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import {
+  EPSILON,
+  builtSite,
+  engineBrowser,
+  settle,
+  openPage,
+} from "./lib/holds-kit";
 
 /**
  * The Sunshine Protection Act page holds still. Pinning a zone or a state, switching between Today
@@ -22,33 +25,13 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const EPSILON = 0.5;
 const WIDTHS = [375, 1024, 1440];
 const ENGINES = testEngines();
 /** What must hold: the section, the map's frame, the list card, the pin panel and its cells, the legend. */
 const HELD =
   "[data-gate~='us-section'], [data-gate~='map-frame'], [data-gate~='pickcard'], [data-gate~='us-pin'], [data-gate~='us-pin-cell'], ul[aria-label='Map classes']";
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
+const site = builtSite(dist);
 
 /**
  * The places pinned in the view that is showing, by their accessible names: a shape and its marker
@@ -134,23 +117,21 @@ function expectHeld(first: Box[], later: Box[], label: string) {
 }
 
 describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = (await launchBrowser(name)) as Browser;
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, name);
 
   it.each([900, 800])(
     "spans the full width of the section at 1440 x %i",
     async (height) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width: 1440, height } });
+      const page = await openPage(
+        engine,
+        site,
+        "/check/us-sunshine-protection-act/",
+        {
+          viewport: { width: 1440, height },
+        },
+      );
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/check/us-sunshine-protection-act/`);
         await settle(page);
         const widths = await page.evaluate(() => {
           const width = (selector: string) =>
@@ -176,11 +157,16 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   it.each([900, 800])(
     "lays the map, the list and the clocks in one row over a full-width pin panel, the switch in the map card, and pins from the keyboard on the map in both views at 1440 x %i",
     async (height) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width: 1440, height } });
+      const page = await openPage(
+        engine,
+        site,
+        "/check/us-sunshine-protection-act/",
+        {
+          viewport: { width: 1440, height },
+        },
+      );
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/check/us-sunshine-protection-act/`);
         await settle(page);
         for (const [index, view] of ["Today", "Proposals"].entries()) {
           const radio = page.getByRole("radio", { name: view });
@@ -296,11 +282,16 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   );
 
   it("shows the list as the path when the boundary file fails at 1440", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    });
+    const page = await openPage(
+      engine,
+      site,
+      "/check/us-sunshine-protection-act/",
+      {
+        viewport: { width: 1440, height: 900 },
+      },
+    );
+    if (page === undefined) return;
+    const base = site.base();
     try {
       await page.route("**/*-boundaries-us.json", (route) =>
         route.fulfill({ status: 404, body: "" }),
@@ -320,11 +311,11 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   }, 60_000);
 
   it("keeps the list as a path at 1440 while the boundary file loads, and for Midway and Wake once it is drawn", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
+    const page = await openPage(engine, site, null, {
       viewport: { width: 1440, height: 900 },
     });
+    if (page === undefined) return;
+    const base = site.base();
     try {
       // Hold the boundary file back, as a stalled fetch would, until the list has been used.
       let release = () => {};
@@ -443,12 +434,12 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
     }, id);
 
   it("paints the classes as flat fills in Canada's colours, never black and never a pattern, in both views", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
+    const page = await openPage(engine, site, null, {
       viewport: { width: 1440, height: 900 },
       colorScheme: "dark",
     });
+    if (page === undefined) return;
+    const base = site.base();
     try {
       await page.route("**/api/sunshine-protection-act", (route) =>
         route.fulfill({
@@ -557,13 +548,16 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   }, 60_000);
 
   it("draws no box round a shape after a real click", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    });
+    const page = await openPage(
+      engine,
+      site,
+      "/check/us-sunshine-protection-act/",
+      {
+        viewport: { width: 1440, height: 900 },
+      },
+    );
+    if (page === undefined) return;
     try {
-      await page.goto(`${base}/check/us-sunshine-protection-act/`);
       await settle(page);
       for (const [view, id] of [
         ["Today", "America/Phoenix"],
@@ -592,11 +586,16 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   }, 60_000);
 
   it("leaves nothing of the hidden view on screen or under the pointer", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    });
+    const page = await openPage(
+      engine,
+      site,
+      "/check/us-sunshine-protection-act/",
+      {
+        viewport: { width: 1440, height: 900 },
+      },
+    );
+    if (page === undefined) return;
+    const base = site.base();
     try {
       await page.route("**/api/sunshine-protection-act", (route) =>
         route.fulfill({
@@ -683,13 +682,16 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   ];
 
   it("pins an inset's region from a press anywhere in its frame, in both views", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    });
+    const page = await openPage(
+      engine,
+      site,
+      "/check/us-sunshine-protection-act/",
+      {
+        viewport: { width: 1440, height: 900 },
+      },
+    );
+    if (page === undefined) return;
     try {
-      await page.goto(`${base}/check/us-sunshine-protection-act/`);
       await settle(page);
       const views = [{ key: "today" as const }, { key: "proposals" as const }];
       for (const [index, view] of views.entries()) {
@@ -795,13 +797,16 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   }, 90_000);
 
   it("makes the insets big: their land fills their cards, and the cards span the map", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    });
+    const page = await openPage(
+      engine,
+      site,
+      "/check/us-sunshine-protection-act/",
+      {
+        viewport: { width: 1440, height: 900 },
+      },
+    );
+    if (page === undefined) return;
     try {
-      await page.goto(`${base}/check/us-sunshine-protection-act/`);
       await settle(page);
       for (const view of ["Today", "Proposals"]) {
         if (view === "Proposals") {
@@ -965,9 +970,11 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   it.each(WIDTHS)(
     "keeps its panels through pins, views and the answer at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 1000 } });
+      const page = await openPage(engine, site, null, {
+        viewport: { width, height: 1000 },
+      });
+      if (page === undefined) return;
+      const base = site.base();
       try {
         let release: () => void = () => {};
         const answer = new Promise<void>((done) => (release = done));
@@ -1146,8 +1153,8 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
   it.each(WIDTHS)(
     "holds its dated lines on any day at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
+      if (engine.browser === undefined || site.server === undefined) return;
+      const base = site.base();
       const url = `${base}/check/us-sunshine-protection-act/`;
       const lineHeight = (page: Page) =>
         page.evaluate(
@@ -1157,7 +1164,7 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
               .getBoundingClientRect().height,
         );
       // The server's markup, before any date is read.
-      const still = await browser.newContext({
+      const still = await engine.browser.newContext({
         viewport: { width, height: 1000 },
         javaScriptEnabled: false,
       });
@@ -1170,7 +1177,7 @@ describe.each(ENGINES)("Sunshine Protection Act holds in %s", (name) => {
         await still.close();
       }
       for (const date of DATES) {
-        const page = await browser.newPage({
+        const page = await engine.browser.newPage({
           viewport: { width, height: 1000 },
         });
         try {

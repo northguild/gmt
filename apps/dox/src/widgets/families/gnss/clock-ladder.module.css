@@ -124,15 +124,12 @@
     box-shadow:
       inset 0 1px 0 var(--gmt-highlight),
       inset 0 var(--gmt-under-edge) 0 var(--gmt-series-1);
-    background:
-      repeating-linear-gradient(
-        45deg,
-        color-mix(in srgb, var(--gmt-series-1) 22%, transparent) 0,
-        color-mix(in srgb, var(--gmt-series-1) 22%, transparent) 2px,
-        transparent 2px,
-        transparent 8px
-      ),
-      var(--gmt-surface);
+
+    --hatch: color-mix(in srgb, var(--gmt-series-1) 22%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background: var(--gmt-hatch), var(--gmt-surface);
   }
 
   /* A clock with no place on the scale is drawn dashed. It sits under the stage, in flow,
@@ -366,13 +363,11 @@
   }
 
   .row[data-yours="true"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      CanvasText 0,
-      CanvasText 1px,
-      transparent 1px,
-      transparent 8px
-    );
+    --hatch: CanvasText;
+    --hatch-line: 1px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 

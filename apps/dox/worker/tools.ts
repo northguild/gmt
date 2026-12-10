@@ -91,6 +91,7 @@ import {
   showPtpClockConverterInput,
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
+  showLunarNewYearFinderInput,
   showUsSunshineProtectionActInput,
   showTerrestrialTimeStackInput,
   showStoredTimeAuditInput,
@@ -790,6 +791,11 @@ export function buildWorkerTools(
       description: docFor("showOpeningHoursBoard"),
       inputSchema: showOpeningHoursBoardInput,
       execute: () => accept("opening-hours-board"),
+    }),
+    showLunarNewYearFinder: tool({
+      description: docFor("showLunarNewYearFinder"),
+      inputSchema: showLunarNewYearFinderInput,
+      execute: () => accept("lunar-new-year-finder"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

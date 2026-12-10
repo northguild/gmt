@@ -1,10 +1,7 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import { builtSite, engineBrowser, settle, openPage } from "./lib/holds-kit";
 
 /**
  * The industry tag definitions. jsdom has no layout, so this reads the built site in a browser:
@@ -18,29 +15,9 @@ const NARROW = 375;
 const WIDE = [1280, 1440, 1910];
 const ENGINES = testEngines();
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  // Dox is served under /gmt: the pages sit in dist/gmt.
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
+const site = builtSite(dist);
 
 /** Two animation frames, so a layout the last change caused has settled. */
-const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
-
 /** Opens one tag's definition from the keyboard and measures it, then closes it with Escape. */
 async function open(page: Page, index: number) {
   const tag = page.locator(".gmt-industry-tag").nth(index);
@@ -72,24 +49,17 @@ async function open(page: Page, index: number) {
 }
 
 describe.each(ENGINES)("industry tag definitions in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   async function onGuides(
     width: number,
     run: (page: Page, count: number) => Promise<void>,
   ) {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({ viewport: { width, height: 812 } });
+    const page = await openPage(engine, site, "/guides/", {
+      viewport: { width, height: 812 },
+    });
+    if (page === undefined) return;
     try {
-      await page.goto(`${base}/guides/`);
       const count = await page.locator(".gmt-industry-tag").count();
       expect(count).toBeGreaterThan(4);
       await run(page, count);

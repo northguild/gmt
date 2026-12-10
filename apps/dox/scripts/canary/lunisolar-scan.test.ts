@@ -11,6 +11,16 @@ import {
   scanBody,
 } from "../../../../scripts/temporal-compat/scan-body.js";
 
+/** Node's own native `Temporal`, which the weekly scan reads in a browser. */
+const { Temporal } = globalThis as unknown as { Temporal: object };
+/** What `lunisolarScan` returns, as these rows read it (the script is plain JS, so it types as `{}`). */
+interface Scan {
+  rows: Record<string, Record<string, string[][]>>;
+  newYears: Record<string, string[][]>;
+  windows: unknown[];
+}
+const scanOf = (options: object): Scan =>
+  lunisolarScan(Temporal, options) as unknown as Scan;
 /**
  * The weekly native oracle's `chinese` and `dangi` scan: the part that runs in Chromium
  * (`lunisolarScan`, here on Node's own native Temporal) and the twin that replays its rows through
@@ -27,7 +37,7 @@ const window = (start: string, end: string, step = 1) => ({
 });
 
 describe("lunisolarScan", () => {
-  const scan = lunisolarScan(Temporal, {
+  const scan = scanOf({
     windows: [window("2024-02-09", "2024-02-11")],
     newYears: [2024, 2024],
   });
@@ -48,7 +58,7 @@ describe("lunisolarScan", () => {
   );
 
   it("a window with a step of 7 reads every 7th day from its start", () => {
-    const sparse = lunisolarScan(Temporal, {
+    const sparse = scanOf({
       windows: [window("2024-02-10", "2024-02-24", 7)],
       newYears: [2024, 2023],
     });

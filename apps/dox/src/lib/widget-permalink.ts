@@ -77,6 +77,7 @@ export type WidgetKind =
   | "moroccoclock"
   | "cronzone"
   | "leapday"
+  | "lunar-new-year"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -159,6 +160,7 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   sunshineact: withBase("/check/us-sunshine-protection-act/"),
   cronzone: "/tools/cron-in-a-zone/",
   leapday: "/tools/leap-day-birthday/",
+  "lunar-new-year": "/tools/lunar-new-year-finder/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

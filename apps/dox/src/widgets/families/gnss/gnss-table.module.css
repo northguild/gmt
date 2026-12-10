@@ -70,13 +70,12 @@
   /* The reading's own row: a tint and a hatch, with its words beside them. */
   & tbody tr[data-reading="true"] :is(th, td) {
     background-color: color-mix(in srgb, var(--gmt-series-1) 10%, transparent);
-    background-image: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-cyan-bright) 16%, transparent) 0,
-      color-mix(in srgb, var(--gmt-cyan-bright) 16%, transparent) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+
+    --hatch: color-mix(in srgb, var(--gmt-cyan-bright) 16%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 }
 

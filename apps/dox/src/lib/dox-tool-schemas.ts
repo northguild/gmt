@@ -1596,7 +1596,37 @@ export type DoxToolName =
   | "showGtfsTripBoard"
   | "showPtpClockConverter"
   | "showScheduleChecker"
-  | "showOpeningHoursBoard";
+  | "showOpeningHoursBoard"
+  | "showLunarNewYearFinder";
+
+/**
+ * Lunar New Year Finder: an optional year, an optional strip calendar and an optional preset
+ * id. Every key is the permalink key. The widget judges the year itself, so the schema checks
+ * shape only.
+ */
+export const showLunarNewYearFinderInput = z.object({
+  year: z
+    .number()
+    .int()
+    .min(-271821)
+    .max(275760)
+    .optional()
+    .describe(
+      "The year to read. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  calendar: z
+    .enum(["chinese", "dangi"])
+    .optional()
+    .describe(
+      "The calendar whose months the strip lists: chinese, or dangi for the Korean calendar. Send it only when the reader named one.",
+    ),
+  preset: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("A preset id the tool page lists. Send it only when it fits."),
+});
 
 /** Prompt copy, kept beside the schemas so the two cannot drift. */
 export const DOX_TOOL_DOCS: {
@@ -2032,6 +2062,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks about open hours, when a desk or shop opens or closes, an SLA counted in open hours, open time between two instants, or names isOpenAt, nextOpenAt, nextCloseAt, operatingTimeBetween, addOperatingTime or operatingIntervals",
     args: "schedule (JSON exactly as given, at most 8,000 characters) or preset; from, to, weekOf, duration (open time to add) and within (a horizon), as given; disambiguation. Never default an instant, repair the JSON or pick a zone.",
   },
+  {
+    name: "showLunarNewYearFinder",
+    purpose:
+      "Finds the Gregorian date of Chinese New Year and Korean Seollal for a year, with the weekday, the year's leap month and the length of each lunar month, all computed by GMT. Sets the browser's own Temporal beside GMT for that year and can check every year of the slider against it.",
+    when: "the reader asks when Chinese New Year, Lunar New Year, Spring Festival or Seollal falls in a year, which year has a leap month, whether a browser's Temporal agrees with GMT on a lunar date, or names the chinese or dangi calendar",
+    args: "year (a whole year, as given), calendar (chinese or dangi, as given) or preset. Never default a year the reader did not name.",
+  },
 ];
 
 /**
@@ -2114,6 +2151,7 @@ export const ENABLED_TOOL_NAMES = [
   "showPtpClockConverter",
   "showScheduleChecker",
   "showOpeningHoursBoard",
+  "showLunarNewYearFinder",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

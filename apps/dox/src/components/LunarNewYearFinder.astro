@@ -1,0 +1,50 @@
+---
+/**
+ * Lunar New Year Finder widget (CORE-117).
+ *
+ * The Gregorian date of Chinese New Year and Seollal for a year, the year's leap month and the
+ * months of the chosen calendar, all computed by GMT, set beside the browser's own Temporal.
+ *
+ * **The markup and the wiring both live in `lib/lunar-new-year-finder-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLunarNewYearFinderTemplate } from "../lib/lunar-new-year-finder-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLunarNewYearFinderTemplate("lunar-new-year-finder", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLunarNewYearFinder } from "../lib/lunar-new-year-finder-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("lunar-new-year");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="lunar-new-year-finder"]')
+      .forEach((el) => {
+        mountLunarNewYearFinder(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "lunar-new-year-finder",
+      () => import("../lib/webmcp/tools/lunar-new-year-finder"),
+    );
+  }
+</script>

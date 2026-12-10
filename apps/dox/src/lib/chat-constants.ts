@@ -1007,6 +1007,12 @@ export const CHAT_STARTERS: readonly {
       duration: "PT8H",
     },
   },
+  {
+    text: "When is Chinese New Year in 2030, and does my browser agree?",
+    widget: "showLunarNewYearFinder",
+    area: "core",
+    args: { year: 2030 },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

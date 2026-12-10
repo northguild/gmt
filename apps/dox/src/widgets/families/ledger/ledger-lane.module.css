@@ -259,23 +259,20 @@
 
   &[data-state="hatched"] {
     border-color: var(--series);
-    background: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--series) 70%, transparent) 0,
-      color-mix(in srgb, var(--series) 70%, transparent) 2px,
-      transparent 2px,
-      transparent 5px
-    );
+
+    --hatch: color-mix(in srgb, var(--series) 70%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 5px;
+
+    background: var(--gmt-hatch);
   }
 
   &[data-state="closed"] {
-    background: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-teal) 60%, transparent) 0,
-      color-mix(in srgb, var(--gmt-teal) 60%, transparent) 2px,
-      transparent 2px,
-      transparent 5px
-    );
+    --hatch: color-mix(in srgb, var(--gmt-teal) 60%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 5px;
+
+    background: var(--gmt-hatch);
   }
 
   &[data-state="plain"] {
@@ -335,13 +332,11 @@
     }
 
     &[data-state="hatched"] {
-      background: repeating-linear-gradient(
-        45deg,
-        CanvasText 0,
-        CanvasText 2px,
-        transparent 2px,
-        transparent 5px
-      );
+      --hatch: CanvasText;
+      --hatch-line: 2px;
+      --hatch-pitch: 5px;
+
+      background: var(--gmt-hatch);
     }
 
     &[data-state="closed"] {

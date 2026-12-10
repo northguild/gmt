@@ -1,10 +1,14 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import {
+  EPSILON,
+  builtSite,
+  combobox,
+  engineBrowser,
+  settle,
+  openPage,
+} from "./lib/holds-kit";
 
 /**
  * The GTFS Time Reader keeps its boxes still. The tool has typed input and no drag handle:
@@ -19,7 +23,6 @@ import { serveStatic } from "./lib/static-server.mjs";
  */
 
 const dist = distDirOrSkip();
-const EPSILON = 0.5;
 const WIDTHS = [300, 390, 1280, 1440];
 const ENGINES = testEngines();
 /** The boxes the reader must never see change: holds (call frames sit in them), strips. */
@@ -58,26 +61,7 @@ const SECONDS_VALUES = [
 ];
 const DAYS_VALUES = ["0", "1", "41", "42", "-1", "1.5", "x", "9".repeat(16)];
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
-
-const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
+const site = builtSite(dist);
 
 interface Box {
   key: string;
@@ -129,31 +113,18 @@ const snapshot = (page: Page): Promise<Snapshot> =>
   }, GATES);
 
 describe.each(ENGINES)("GTFS Time Reader holds in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it.each(WIDTHS)(
     "keeps every box through every preset and typed value at %i px",
     async (width) => {
-      if (browser === undefined || server === undefined) return;
-      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await openPage(engine, site, "/tools/gtfs-time-reader/", {
+        viewport: { width, height: 900 },
+      });
+      if (page === undefined) return;
       try {
-        await page.goto(`${base}/tools/gtfs-time-reader/`);
-        const readPreset = page.getByRole("combobox", {
-          name: "Preset",
-          exact: true,
-        });
-        const writePreset = page.getByRole("combobox", {
-          name: "Write preset",
-          exact: true,
-        });
+        const readPreset = combobox(page, "Preset");
+        const writePreset = combobox(page, "Write preset");
         const valueBox = page.getByRole("textbox", {
           name: "GTFS time",
         });

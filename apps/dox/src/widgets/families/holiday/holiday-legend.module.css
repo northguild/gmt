@@ -46,13 +46,11 @@
 
   /* The family hatch: 45 degrees, 2px on and 6px off. */
   &[data-kind="weekend"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--gmt-ice-dim) 35%, transparent) 0,
-      color-mix(in srgb, var(--gmt-ice-dim) 35%, transparent) 2px,
-      transparent 2px,
-      transparent 8px
-    );
+    --hatch: color-mix(in srgb, var(--gmt-ice-dim) 35%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 8px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-kind="closed"] {
@@ -80,32 +78,22 @@
   /* A series is a pattern as well as a colour: solid, hatched, crosshatched. */
   &[data-kind="pick"][data-series="2"] {
     background-color: transparent;
-    background-image: repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--series) 60%, transparent) 0,
-      color-mix(in srgb, var(--series) 60%, transparent) 3px,
-      transparent 3px,
-      transparent 7px
-    );
+
+    --hatch: color-mix(in srgb, var(--series) 60%, transparent);
+    --hatch-line: 3px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch);
   }
 
   &[data-kind="pick"][data-series="3"] {
     background-color: transparent;
-    background-image:
-      repeating-linear-gradient(
-        45deg,
-        color-mix(in srgb, var(--series) 50%, transparent) 0,
-        color-mix(in srgb, var(--series) 50%, transparent) 2px,
-        transparent 2px,
-        transparent 7px
-      ),
-      repeating-linear-gradient(
-        -45deg,
-        color-mix(in srgb, var(--series) 50%, transparent) 0,
-        color-mix(in srgb, var(--series) 50%, transparent) 2px,
-        transparent 2px,
-        transparent 7px
-      );
+
+    --hatch: color-mix(in srgb, var(--series) 50%, transparent);
+    --hatch-line: 2px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch), var(--gmt-hatch-back);
   }
 }
 

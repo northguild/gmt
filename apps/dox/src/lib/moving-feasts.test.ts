@@ -27,13 +27,13 @@ import {
   presetState,
   readArgs,
   seriesOf,
-  sliderRange,
   undrawnCount,
   yearNote,
   yearOfDate,
   yearTaken,
   APART_SIDES,
 } from "./moving-feasts";
+import { sliderRange } from "./year-input";
 import { encodeWidgetPermalink, seedFromLocation } from "./widget-permalink";
 
 const preset = (id: string) => FEAST_PRESETS.find((p) => p.id === id)!;

@@ -17,7 +17,6 @@
  */
 import { defineElements } from "~/widgets/define";
 import {
-  codeFrame,
   field,
   findWidget,
   html,
@@ -34,15 +33,19 @@ import {
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { numberInput } from "~/widgets/families/timescale/number-input";
+import {
+  wireYearControl,
+  yearControl,
+} from "~/widgets/families/yearly/year-control";
 import {
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
-import { range, type GmtRange } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/leap-day-birthday.module.css";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
 import { CONVERTER_LOCALES } from "./curated-timezones";
 import {
   CUSTOM_PRESET_ID,
@@ -58,9 +61,6 @@ import {
   permalinkOf,
   presetState,
   readArgs,
-  readersYear,
-  sliderRange,
-  yearNumber,
   type LeapDayArgs,
   type LeapModel,
   type LeapState,
@@ -118,7 +118,7 @@ function platesOf(
 
 /** A date cell: the library's date, or NO SIGNAL (amber, bracketed). */
 function dateOf(value: string | null): SafeHtml {
-  return html`<span class="${styles.date}"
+  return html`<span class="${verdictStyles.date}"
     >${reservedText({
       text: value ?? NO_SIGNAL_SHORT,
       state: value === null ? "signal" : "live",
@@ -143,7 +143,7 @@ function rowOf(row: YearRow): Record<ColumnKey, SafeHtml | string> {
   return {
     year: row.year === null ? "-" : String(row.year),
     gmt: dateOf(row.gmt),
-    verdict: html`<span class="${moved ? `${styles.verdict} ${styles.moved}` : styles.verdict}"
+    verdict: html`<span class="${moved ? `${verdictStyles.verdict} ${verdictStyles.moved}` : verdictStyles.verdict}"
       >${wordOf(row.verdict)}</span
     >`,
     pasted: dateOf(row.pasted),
@@ -230,15 +230,7 @@ function localeOptions(locale: string): { value: string; label: string }[] {
 const SIZER_LINES = callsSizerText().split("\n").length;
 
 function callsOf(text: string): SafeHtml {
-  return codeFrame({
-    label: "Calls made",
-    copyLabel: "Copy calls",
-    copyText: text,
-    code: html`${text}`,
-    gate: "codeframe",
-    // The widest reading prints every call; the frame holds that many lines.
-    minLines: SIZER_LINES,
-  });
+  return callsFrame(text, SIZER_LINES);
 }
 
 /**
@@ -253,12 +245,6 @@ export function renderLeapDayBirthdayTemplate(
   const id = idScope(idPrefix);
   const state = isSeeded(args) ? readArgs(args) : presetState(LEAP_PRESETS[0]!);
   const presetId = matchPreset(state);
-  const bounds = sliderRange(readersYear());
-  const typed = yearNumber(state.year);
-  const sliderValue = Math.min(
-    bounds.max,
-    Math.max(bounds.min, Number.isFinite(typed) ? typed : bounds.min),
-  );
   const blank: LeapModel = {
     stored: null,
     reads: null,
@@ -302,27 +288,13 @@ export function renderLeapDayBirthdayTemplate(
           value: state.locale,
           options: localeOptions(state.locale),
         }),
-    })}${field({
-      id: id("year"),
+    })}${yearControl({
+      id,
       label: "Year",
-      control: ({ id: cid }) =>
-        numberInput({
-          id: cid,
-          value: state.year,
-          min: 0,
-          max: 9999,
-          step: 1,
-        }),
-    })}<div class="${styles.wide}">${range({
-      id: id("year-slider"),
-      label: "Year slider",
-      min: bounds.min,
-      max: bounds.max,
-      step: 1,
-      value: sliderValue,
-      valueText: String(sliderValue),
-      ends: [String(bounds.min), String(bounds.max)],
-    })}</div></div>${holidayFrame(
+      sliderLabel: "Year slider",
+      year: state.year,
+      stepper: { min: 0, max: 9999 },
+    })}</div>${holidayFrame(
       html`<div class="${styles.plates}" aria-hidden="true">${grow(
         html`<div class="${styles.slot}" id="${id("plates")}">${platesOf(blank, state, [FALLBACK_READS])}</div>`,
       )}</div
@@ -380,22 +352,17 @@ function setupWidget(
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const valueEl = el<HTMLInputElement>("value");
   const localeEl = el<HTMLSelectElement>("locale");
-  const yearEl = el<HTMLInputElement>("year");
-  const sliderEl = el("year-slider").closest<GmtRange>("gmt-range")!;
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-
-  // The slider spans the reader's year plus or minus a century. The template
-  // was rendered at build time, so the bounds are set again from the clock here.
-  const bounds = sliderRange(readersYear());
-  sliderEl.max = bounds.max;
-  sliderEl.min = bounds.min;
-  sliderEl.ends = [String(bounds.min), String(bounds.max)];
-  sliderEl.formatValue = String;
 
   let state: LeapState = presetState(LEAP_PRESETS[0]!);
   /** The locale the Reads-as plate's width was last measured for. */
   let sizedLocale = "";
   let readsSamples: string[] = [FALLBACK_READS];
+
+  const yearInput = wireYearControl(widgetEl, el, signal, (year) => {
+    state.year = year;
+    draw();
+  });
 
   /** One library call per month, on a locale change only, never during a drag. */
   function sizeReads(): void {
@@ -407,7 +374,7 @@ function setupWidget(
 
   function syncControls(): void {
     valueEl.value = state.value;
-    yearEl.value = state.year;
+    yearInput.set(state.year);
     if (![...localeEl.options].some((o) => o.value === state.locale)) {
       const opt = localeEl.ownerDocument.createElement("option");
       opt.value = state.locale;
@@ -415,13 +382,6 @@ function setupWidget(
       localeEl.append(opt);
     }
     localeEl.value = state.locale;
-  }
-
-  function syncSlider(): void {
-    const year = yearNumber(state.year);
-    if (Number.isInteger(year)) {
-      sliderEl.value = Math.min(bounds.max, Math.max(bounds.min, year));
-    }
   }
 
   function draw(): void {
@@ -441,14 +401,6 @@ function setupWidget(
       const target = e.target;
       if (target === valueEl) {
         state.value = valueEl.value;
-        draw();
-      } else if (target === yearEl) {
-        state.year = yearEl.value;
-        syncSlider();
-        draw();
-      } else if (target === sliderEl) {
-        state.year = String(sliderEl.value);
-        yearEl.value = state.year;
         draw();
       }
     },
@@ -473,7 +425,6 @@ function setupWidget(
   function apply(next: LeapState): void {
     state = next;
     syncControls();
-    syncSlider();
     draw();
   }
 

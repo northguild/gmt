@@ -1,10 +1,6 @@
-import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
-import { type Browser } from "@playwright/test";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
-import { serveStatic } from "./lib/static-server.mjs";
+import { builtSite, engineBrowser, openPage } from "./lib/holds-kit";
 
 /**
  * The globe's clock rows are one height, whatever their fields hold. The list builds a row with
@@ -16,38 +12,17 @@ import { serveStatic } from "./lib/static-server.mjs";
 const dist = distDirOrSkip();
 const ENGINES = testEngines();
 
-let server: Server | undefined;
-
-beforeAll(async () => {
-  if (dist === null) return;
-  // Dox is served under /gmt: the pages sit in dist/gmt.
-  server = (await serveStatic(resolve(dist), 0)) as Server;
-});
-
-afterAll(async () => {
-  await new Promise<void>((done) =>
-    server ? server.close(() => done()) : done(),
-  );
-});
+const site = builtSite(dist);
 
 describe.each(ENGINES)("globe clock rows in %s", (_name, type) => {
-  let browser: Browser | undefined;
-
-  beforeAll(async () => {
-    if (dist !== null) browser = await type.launch();
-  });
-  afterAll(async () => {
-    await browser?.close();
-  });
+  const engine = engineBrowser(dist, type);
 
   it("are as tall empty, as they are built, as with every field filled", async () => {
-    if (browser === undefined || server === undefined) return;
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/gmt`;
-    const page = await browser.newPage({
+    const page = await openPage(engine, site, "/", {
       viewport: { width: 1440, height: 900 },
     });
+    if (page === undefined) return;
     try {
-      await page.goto(`${base}/`);
       await page.waitForFunction(
         () =>
           (document.querySelector("[data-clock-sizer] [data-field='time']")

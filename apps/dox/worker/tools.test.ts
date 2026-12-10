@@ -14,6 +14,7 @@ import {
   DOX_TOOL_NAMES,
   showCronInAZoneInput,
   showLeapDayBirthdayInput,
+  showLunarNewYearFinderInput,
 } from "../src/lib/dox-tools";
 import { buildWorkerTools, chatDocFor } from "./tools";
 
@@ -252,6 +253,20 @@ describe("worker tool execute", () => {
       ]) {
         const r = await run("showCronInAZone", bad);
         expect(r).toMatchObject({ ok: false, widget: "cron-in-a-zone" });
+      }
+    });
+  });
+
+  describe("showLunarNewYearFinder refusals", () => {
+    it("accepts a year the library places nowhere, because that is the widget's NO SIGNAL", async () => {
+      expect(
+        await run("showLunarNewYearFinder", { year: 275760 }),
+      ).toMatchObject({ ok: true, widget: "lunar-new-year-finder" });
+    });
+
+    it("refuses a non-integer year and a calendar outside the two", async () => {
+      for (const bad of [{ year: 2030.5 }, { calendar: "hebrew" }]) {
+        expect(showLunarNewYearFinderInput.safeParse(bad).success).toBe(false);
       }
     });
   });

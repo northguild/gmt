@@ -87,6 +87,7 @@ import type { CronInAZoneArgs } from "~/lib/cron-in-a-zone-mount";
 import type { DatabaseTimestampReaderArgs } from "~/lib/database-timestamp-reader-mount";
 import type { ExpiryArgs } from "~/lib/expiry-calculator-mount";
 import type { LeapDayArgs } from "~/lib/leap-day-birthday-mount";
+import type { LunarNewYearArgs } from "~/lib/lunar-new-year-finder-mount";
 import type { StoredTimeAuditArgs } from "~/lib/stored-time-audit-mount";
 import type { Tai64nLogReaderArgs } from "~/lib/tai64n-log-reader-mount";
 import type { FixTimestampReaderArgs } from "~/lib/fix-timestamp-reader-mount";
@@ -157,6 +158,7 @@ import {
   showPtpClockConverterInput,
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
+  showLunarNewYearFinderInput,
   showUsSunshineProtectionActInput,
   showTerrestrialTimeStackInput,
   showDwellLedgerInput,
@@ -1706,6 +1708,28 @@ const leapDayEntry = defineWidget<LeapDayArgs>({
   },
 });
 
+const lunarNewYearEntry = defineWidget<LunarNewYearArgs>({
+  title: "Lunar New Year Finder",
+  kind: "lunar-new-year",
+  parse: (input) => {
+    const result = showLunarNewYearFinderInput.safeParse(input);
+    return result.success
+      ? { ok: true, args: result.data }
+      : {
+          ok: false,
+          reason: "The widget was asked for with arguments that don't fit.",
+        };
+  },
+  /* Every argument is a control value; a year the library places nowhere is the widget's own
+     NO SIGNAL, so there is nothing to refuse here. */
+  load: () =>
+    import("~/lib/lunar-new-year-finder-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLunarNewYearFinderTemplate(idPrefix, args),
+      mount: m.mountLunarNewYearFinder,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1859,6 +1883,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showPtpClockConverter: ptpClockEntry,
   showScheduleChecker: scheduleCheckerEntry,
   showOpeningHoursBoard: openingHoursBoardEntry,
+  showLunarNewYearFinder: lunarNewYearEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

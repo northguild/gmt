@@ -20,9 +20,7 @@
 import type { MonthDayLib } from "./month-day-lib";
 import { NO_SIGNAL_TEXT } from "./holiday-rule-builder";
 import { literal } from "./literal";
-import { readersYear, sliderRange, yearNumber } from "./moving-feasts";
-
-export { readersYear, sliderRange, yearNumber };
+import { integerText, readersYear, yearNumber } from "./year-input";
 
 /** How many consecutive years the table draws, starting at the chosen one. */
 export const ROW_COUNT = 8;
@@ -141,18 +139,6 @@ export interface LeapDayArgs {
 /** Whether the args seed anything. */
 export function isSeeded(args: LeapDayArgs): boolean {
   return Object.values(args).some((v) => v !== undefined && v !== "");
-}
-
-const INTEGER = /^-?\d+$/;
-
-function integerText(value: unknown): string | null {
-  if (typeof value === "number") {
-    return Number.isInteger(value) ? String(value) : null;
-  }
-  if (typeof value === "string" && INTEGER.test(value.trim())) {
-    return String(Number(value.trim()));
-  }
-  return null;
 }
 
 /**
