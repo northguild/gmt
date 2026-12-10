@@ -362,3 +362,26 @@ describe("normalizeDuration relative to a six-digit chinese or dangi year", () =
     ).toBe("P1M15D");
   });
 });
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1, identical to the iso8601 calendar:
+// a plain relativeTo whose end is outside the range limits throws, so the result is "".
+describe("normalizeDuration relative to a chinese or dangi date whose end is out of range", () => {
+  it.each`
+    calendar     | duration   | largestUnit | date               | expected
+    ${"chinese"} | ${"P1D"}   | ${"hours"}  | ${"+275760-09-13"} | ${""}
+    ${"dangi"}   | ${"P1D"}   | ${"hours"}  | ${"+275760-09-13"} | ${""}
+    ${"chinese"} | ${"PT48H"} | ${"days"}   | ${"+275760-09-12"} | ${""}
+    ${"dangi"}   | ${"PT48H"} | ${"days"}   | ${"+275760-09-12"} | ${""}
+    ${"chinese"} | ${"PT36H"} | ${"days"}   | ${"+275760-09-12"} | ${"P1DT12H"}
+  `(
+    "normalizes $duration to $largestUnit relative to $date in $calendar as '$expected'",
+    ({ calendar, duration, largestUnit, date, expected }) => {
+      expect(
+        normalizeDuration(duration, {
+          largestUnit,
+          relativeTo: `${date}[u-ca=${calendar}]`,
+        }),
+      ).toBe(expected);
+    },
+  );
+});

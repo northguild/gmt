@@ -188,6 +188,7 @@ export function durationTotal(
   const lunisolar = lunisolarRelativeTo(
     relativeTo,
     isCalendarUnit(resolvedUnit) || hasCalendarFields(duration),
+    [duration],
   );
   if (lunisolar !== null) {
     return lunisolarTotalBySpec(duration, unit, resolvedUnit, lunisolar);
@@ -231,6 +232,7 @@ export function durationRound(
       (settings !== null &&
         (isCalendarUnit(settings.largestUnit) ||
           isCalendarUnit(settings.smallestUnit))),
+    [duration],
   );
   if (lunisolar !== null) {
     return lunisolarRoundBySpec(duration, roundTo, settings, lunisolar);

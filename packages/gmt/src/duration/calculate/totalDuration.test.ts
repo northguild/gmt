@@ -444,3 +444,34 @@ describe("totalDuration relative to a chinese or dangi date at the range limits"
     },
   );
 });
+
+// Expected values: native Temporal (V8, ICU4X), Node v26.12.1, identical to the iso8601 calendar.
+// TC39 builds the end with CalendarDateAdd and needs both ends inside ISODateTimeWithinLimits, so
+// a plain relativeTo at the range limit returns null where the end falls outside, in every unit.
+describe("totalDuration relative to a chinese or dangi date whose end is out of range", () => {
+  it.each`
+    calendar     | duration    | unit       | date               | expected
+    ${"chinese"} | ${"P1D"}    | ${"days"}  | ${"+275760-09-13"} | ${null}
+    ${"dangi"}   | ${"P1D"}    | ${"days"}  | ${"+275760-09-13"} | ${null}
+    ${"chinese"} | ${"-P1D"}   | ${"days"}  | ${"-271821-04-19"} | ${null}
+    ${"dangi"}   | ${"-P1D"}   | ${"days"}  | ${"-271821-04-19"} | ${null}
+    ${"chinese"} | ${"P1D"}    | ${"hours"} | ${"+275760-09-13"} | ${null}
+    ${"dangi"}   | ${"P1D"}    | ${"hours"} | ${"+275760-09-13"} | ${null}
+    ${"chinese"} | ${"PT12H"}  | ${"days"}  | ${"-271821-04-19"} | ${null}
+    ${"dangi"}   | ${"PT12H"}  | ${"days"}  | ${"-271821-04-19"} | ${null}
+    ${"chinese"} | ${"P1W"}    | ${"days"}  | ${"+275760-09-10"} | ${null}
+    ${"dangi"}   | ${"P1W"}    | ${"days"}  | ${"+275760-09-10"} | ${null}
+    ${"chinese"} | ${"-PT36H"} | ${"days"}  | ${"-271821-04-20"} | ${null}
+    ${"chinese"} | ${"PT1H"}   | ${"days"}  | ${"+275760-09-13"} | ${1 / 24}
+    ${"dangi"}   | ${"PT0S"}   | ${"days"}  | ${"-271821-04-19"} | ${0}
+  `(
+    "totals $duration in $unit relative to $date in $calendar as $expected",
+    ({ calendar, duration, unit, date, expected }) => {
+      expect(
+        totalDuration(duration, unit, {
+          relativeTo: `${date}[u-ca=${calendar}]`,
+        }),
+      ).toBe(expected);
+    },
+  );
+});
