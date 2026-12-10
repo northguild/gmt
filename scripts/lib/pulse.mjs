@@ -61,12 +61,12 @@ export const PULSE_CHECKS = Object.freeze([
     source: ".github/workflows/temporal-oracle.yml",
     job: "oracle",
     watches:
-      "GMT's calendar results against Chromium's built-in Temporal. The test262 suite decides a disagreement.",
+      "GMT's calendar results against Chromium's built-in Temporal, and `chinese` / `dangi` day by day for 1900–2102. The test262 suite decides a disagreement.",
     finds: "Lists the mismatches no workaround accounts for in the same issue.",
     life: {
       kind: "condition",
       until:
-        "every engine ships Temporal and the polyfill is removed from GMT (#316)",
+        "every engine ships Temporal and the polyfill is removed from GMT (#316). The `chinese` and `dangi` scan stays while GMT computes those calendars",
     },
     story: "CORE-81",
   },
