@@ -1,5 +1,23 @@
 # @northguild/gmt
 
+## 1.25.0
+
+### Minor Changes
+
+- 9f8166f: Read and build a date by its calendar's own fields. Seven new functions work in every supported calendar.
+
+  - `parseEraFromCalendarDate`, `parseEraYearFromCalendarDate`, `parseYearFromCalendarDate`, `parseMonthCodeFromCalendarDate` and `parseDayFromCalendarDate` each read one field of a calendar date and return it as text. `parseEraFromCalendarDate("2024-03-20[u-ca=japanese]")` is `"reiwa"` and `parseEraYearFromCalendarDate` of the same date is `"6"`. Invalid input gives `""`. The `iso8601` calendar has no era, so its era and era year read `""`.
+  - `buildCalendarDateFromYear(year, monthCode, day, calendar)` and `buildCalendarDateFromEra(era, eraYear, monthCode, day, calendar)` return the date as an ISO string with a `[u-ca=...]` annotation. A date that does not exist, such as the Hebrew leap month `M05L` in a year without one, gives `""` and is never moved to another day.
+
+  Fixed: on `temporal-polyfill` 1.0.9, an era written as `REIWA`, ` reiwa` or `AD` built a date, where the Temporal standard and native Temporal reject it. GMT now refuses these as native Temporal does. The polyfill issue is fullcalendar/temporal-polyfill#139.
+- bee3647: The `chinese` and `dangi` calendars now work, and give the same dates on every machine. Before, GMT refused both, because they came from the host's own `Intl` data and some hosts were a day off native Temporal. On Node 26, for example, the Chinese New Year of 1954 and 2030 was one day out.
+
+  - `chinese` and `dangi` are now values of `CalendarSystem`. `convertDateToCalendar("2024-02-10", "chinese")` and `convertZonedToCalendar` accept them, and so do the calendar field functions, date arithmetic, differences, intervals, holiday rules and `relativeTo` in durations.
+  - GMT computes both calendars itself, from the ICU4X year tables for 1900 to 2102 and the same mean-motion rule that ICU4X uses outside those years. A weekly check compares GMT with native Temporal.
+  - `chinese` and `dangi` dates have no era. The year is the related ISO year, and a leap month has the code of the month before it plus `L`, such as `M05L`.
+  - The formatting functions print these dates instead of returning `""`. The year, month and day are GMT's. The month, year and weekday names are your runtime's own words for them.
+  - The root bundle grows by about 17 KB minified (6 KB gzipped), because the year tables and the engine are part of core.
+
 ## 1.24.0
 
 ### Minor Changes
