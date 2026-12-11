@@ -46,9 +46,13 @@
 }
 
 .gmt-wall-caption-wrong-count {
-  color: var(--gmt-danger-ink);
   font-family: var(--gmt-font-mono);
   font-weight: 700;
+}
+
+/* Red only when the library got something wrong, as the rows under it. */
+.gmt-wall-caption-wrong-count[data-wrong] {
+  color: var(--gmt-danger-ink);
 }
 
 /* Where the library is wrong: two experiments a line, each label before its count; the calendars

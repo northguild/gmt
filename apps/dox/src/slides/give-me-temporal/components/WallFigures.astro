@@ -50,7 +50,7 @@ const host = (url: string): string => new URL(url).host;
         <figcaption class="gmt-wall-caption">
           <span class="gmt-wall-caption-name">{page.name.split("/").map((part, i) => (i === 0 ? part : <Fragment>/<wbr />{part}</Fragment>))}</span>
           <span class="gmt-wall-caption-wrong">
-            <span><span class="gmt-wall-caption-wrong-count">{scores.get(page.id)!.wrong.toLocaleString("en")}</span> wrong</span> <span>of {scores.get(page.id)!.total.toLocaleString("en")} zone answers</span>
+            <span><span class="gmt-wall-caption-wrong-count" data-wrong={scores.get(page.id)!.wrong > 0 ? "" : undefined}>{scores.get(page.id)!.wrong.toLocaleString("en")}</span> wrong</span> <span>of {scores.get(page.id)!.total.toLocaleString("en")} zone answers</span>
           </span>
           <dl class="gmt-wall-scores">
             {scores.get(page.id)!.rows.map((row) => (
