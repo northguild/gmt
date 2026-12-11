@@ -182,6 +182,11 @@ describe("codeText", () => {
       '[ { type: "year", value: "2024" } ]',
     );
   });
+
+  it("prints a bigint as its literal", () => {
+    expect(codeText(763389296789000n)).toBe("763389296789000n");
+    expect(codeText(-1n)).toBe("-1n");
+  });
 });
 
 describe("gmtSteps", () => {

@@ -104,7 +104,7 @@ export const DECKS: readonly DeckEntry[] = [
     },
     zone: HELSINKI,
     locale: "fi",
-    minutes: 22,
+    minutes: 23.25,
     qa: 5,
   },
 ];

@@ -335,3 +335,31 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
 .gmt-qr-row .gmt-qr-code {
   inline-size: 25cqb;
 }
+
+/* `beyond`'s second step: each industry call under its layer's icon and name, then every layer as
+   an icon and a name, the icons the docs sidebar draws. */
+.gmt-industry-name {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-deck-space-xs);
+  margin: 0 0 var(--gmt-deck-space-xs);
+  color: var(--gmt-ice-bright);
+  font-size: var(--gmt-deck-text-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-industries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gmt-deck-space-xs) var(--gmt-deck-space-md);
+  margin: var(--gmt-deck-space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--gmt-deck-text-md);
+
+  & li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gmt-deck-space-xs);
+    margin: 0;
+  }
+}

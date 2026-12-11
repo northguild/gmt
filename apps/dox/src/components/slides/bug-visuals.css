@@ -208,6 +208,12 @@
   color: var(--gmt-ice-dim);
 }
 
+/* The bug in one sentence, under its heading: prose, so a step under the run's own text. */
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-says {
+  margin: 0;
+  font-size: var(--gmt-deck-text-md);
+}
+
 /* The receipts of GMT's step sit close under its panel. */
 :is(html[data-deck], [data-slide-stage]) .gmt-step {
   gap: var(--gmt-deck-space-sm);

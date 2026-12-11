@@ -6,12 +6,13 @@ and venue runbook are in [slides.md](slides.md); the rules that bind every chang
 
 ## The deck's outline
 
-Deck 0 runs 22 minutes and 5 for questions; `scripts/slides-built.test.ts` holds the sum and
+Deck 0 runs 23¼ minutes and 5 for questions; `scripts/slides-built.test.ts` holds the sum and
 `slides/give-me-temporal/built.test.ts` holds the order (`OUTLINE`). The talk opens on the audience
 (`audience`, a show of hands, no live poll; `shout`), states the catch-all problem
 (`catch-all`, `agent-answer`, `agents`), then the date kinds, five experiments (`experiment-gaps`,
 `-overlaps`, `-host`, `-odd`, `-calendars`) and `one-clock`. Five bug slides follow (`abort`,
-`years`, `day-off`, `manila`, `engines`), then the scoreboard, `why-not-temporal`, GMT, the tools,
+`years`, `day-off`, `manila`, `engines`), then the scoreboard, `why-not-temporal`, `why-gmt`, GMT, `familiar`, `beyond` (precision, then
+the industry layers), the tools,
 `qa` and `thanks`. `spare-size` sits after `thanks` with no minutes and is reached only by a jump.
 The opening's questions and rows are `opening.json`; deck content never lives in shared code.
 

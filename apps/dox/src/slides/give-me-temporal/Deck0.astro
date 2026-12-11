@@ -36,7 +36,10 @@ import DeckCode from "~/components/slides/DeckCode.astro";
 import RunGrid from "~/components/slides/RunGrid.astro";
 import { ENGINES_CALLS, enginesRun, movedRun, MOVED_CALLS, THROW_CALLS, throwRun } from "./why-not";
 import BugFlow from "~/components/slides/BugFlow.astro";
+import Icon from "~/components/Icon.astro";
+import { industryTag } from "~/lib/industry-tags";
 import Build from "~/components/slides/Build.astro";
+import { fixedBefore } from "~/lib/slides/filing";
 import Deck from "~/components/slides/Deck.astro";
 import CalendarExperiment from "./components/CalendarExperiment.astro";
 import { nextCalendars } from "./calendars";
@@ -67,7 +70,10 @@ import { BUNDLE_COLUMNS, bundleCells, bundleRows } from "~/lib/bundle-size";
 import { polyfillFigures, polyfillSets } from "~/lib/bundle-size-figures";
 import bundleReport from "~/generated/bundle-size.json";
 import familiar from "~/slides/give-me-temporal/familiar.json";
-import { gmtStats } from "~/data/gmt-stats";
+import { formatCount, gmtStats } from "~/data/gmt-stats";
+import { libraryOf } from "~/data/behaviour-matrix";
+import { competitorTimeResolutionLabel } from "~/data/library-comparison";
+import { migrationMaps } from "~/data/migration-maps";
 import { resolveLocal } from "@northguild/gmt/instant/convert";
 import { formatDate } from "@northguild/gmt/plain/format";
 import { addUtc } from "@northguild/gmt/utc/calculate";
@@ -106,6 +112,25 @@ if (deck.zone !== "Europe/Helsinki")
   throw new Error(`The GMT slide's skipped hour is Helsinki's; the venue is ${deck.zone}`);
 const gapBefore = resolveLocal("2027-03-28T02:59:00", deck.zone, { disambiguation: "reject" });
 const gapAfter = addUtc(gapBefore, { minutes: 1 });
+/** The libraries whose calls the migrate pages map one by one to GMT functions. */
+const mappedLibraries = new Intl.ListFormat("en", { type: "conjunction" }).format(
+  migrationMaps.map((m) => libraryOf(m.id).name),
+);
+/** Every industry layer, with its label and icon, for `beyond`'s second step. */
+const industries = gmtStats.industryLayers.map((l) => industryTag(l.id)!);
+/** `beyond`'s two industry calls, each under its layer's icon. */
+const LAYER_CALLS = [
+  {
+    industry: industryTag("rail")!,
+    call: { module: "rail/convert", name: "gtfsToInstant", args: ["20240309", "26:30:00", "America/New_York"] },
+    note: "26:30 on the timetable is 03:30 the next morning, after the clocks went forward.",
+  },
+  {
+    industry: industryTag("gnss")!,
+    call: { module: "gnss/convert", name: "utcToGnss", args: ["GPS", "2016-12-31T23:59:60Z"] },
+    note: "UTC's leap second, counted in GPS time.",
+  },
+];
 const NEW_DATE = "new Date()"; // date-ban: the lint slide's notes name the call the rules ban
 // The agents' row, the deck's own rows, then the home page's rows no other slide shows: the kinds
 // slide runs a bare date on machines in five zones, and the agents' row is the skipped hour. A row
@@ -373,13 +398,13 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="abort" title="A date pattern aborts Node" minutes={1.25} place="planet" lapse="abort">
     <Swap>
-      <BugFlow filings={[REPORTS.abort[0].filing]}>
+      <BugFlow bug="Formatting a date in Scottish Gaelic crashes Node: the whole process stops, with no error to catch." filings={[REPORTS.abort[0].filing]}>
         <CodeRun slot="bug" {...VISUALS.runs.crash}>
           <p class="gmt-run-note" data-after><code>gd</code> is the language tag for Scottish Gaelic.</p>
         </CodeRun>
       </BugFlow>
       <Build n={1}>
-        <BugFlow filings={[REPORTS.abort[1].filing]}>
+        <BugFlow bug="Gaelic dates print the week's year where the calendar year belongs, so 30 December 2024 reads as 2025." filings={[REPORTS.abort[1].filing]}>
           <CodeRun slot="bug" {...VISUALS.runs.weekYear} />
         </BugFlow>
       </Build>
@@ -400,11 +425,11 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="years" title="Wrong years" minutes={1.25} place="planet" lapse="tehran">
     <Swap>
-      <BugFlow filings={[REPORTS.years[1].filing, REPORTS.years[0].filing]}>
+      <BugFlow bug={`Persian leap years are counted wrong: ICU makes every year before year 0 a leap year, and ${fixedBefore(REPORTS.years[1].filing)} put New Year 2124 a day late.`} filings={[REPORTS.years[1].filing, REPORTS.years[0].filing]}>
         <FlapBoard slot="bug" {...VISUALS.counters.tehran} />
       </BugFlow>
       <Build n={1} lapse="tokyo">
-        <BugFlow filings={[REPORTS.years[3].filing, REPORTS.years[2].filing]}>
+        <BugFlow bug="Japan kept Gregorian years until the end of 1872, but dates from 1868 to 1872 get a Meiji year instead." filings={[REPORTS.years[3].filing, REPORTS.years[2].filing]}>
           <FlapBoard slot="bug" {...VISUALS.counters.tokyo} />
         </BugFlow>
       </Build>
@@ -425,13 +450,13 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="day-off" title="A day off" minutes={1.25} place="planet" lapse="kolkata">
     <Swap>
-      <BugFlow filings={[REPORTS.dayOff[0].filing]}>
+      <BugFlow bug="Indian-calendar months older than about 6,700 years start one day late." filings={[REPORTS.dayOff[0].filing]}>
         <CodeRun slot="bug" {...VISUALS.runs.kolkata}>
           <MonthShift {...VISUALS.calendars.kolkata} />
         </CodeRun>
       </BugFlow>
       <Build n={1} lapse="shanghai">
-        <BugFlow filings={[REPORTS.dayOff[1].filing]}>
+        <BugFlow bug="The polyfill puts Chinese New Year 2027 on 7 February, a day after native Temporal's 6 February." filings={[REPORTS.dayOff[1].filing]}>
           <CodeRun slot="bug" {...VISUALS.runs.shanghai} />
           <MonthPage slot="figure" {...VISUALS.calendars.shanghai} />
         </BugFlow>
@@ -462,12 +487,11 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="manila" title="Manila skips a day" minutes={1.25} place="planet" lapse="manila">
     <Swap>
-      <BugFlow filings={[REPORTS.manila[0].filing, ...siblings]}>
+      <BugFlow bug="Time zone lookups before 1847 miss the day Manila skipped, 31 December 1844, and the same jump in four Pacific zones." filings={[REPORTS.manila[0].filing, ...siblings]}>
         <CodeRun slot="bug" {...VISUALS.runs.manila}>
           <JumpPages zone="Asia/Manila" years={[1844, 1845]} />
           <p class="gmt-run-note">
-            Manila's clocks go from {manilaBefore} to {manilaAfter}; {manilaSkipped.join(", ")} never happened there.{" "}
-            {REPORTS.manila[0].observed}
+            Manila's clocks go from {manilaBefore} to {manilaAfter}; {manilaSkipped.join(", ")} never happened there.
           </p>
         </CodeRun>
       </BugFlow>
@@ -487,7 +511,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="engines" title="Engines disagree" minutes={1} place="planet" lapse="sun">
     <Swap>
-      <BugFlow filings={[REPORTS.engines[0].filing]}>
+      <BugFlow bug={`In ${fixedBefore(REPORTS.engines[0].filing)}, rounding a whole result added one unit, so exactly one year became 1 year 1 month.`} filings={[REPORTS.engines[0].filing]}>
         <CodeRun slot="bug" {...VISUALS.runs.engines} />
       </BugFlow>
       <Build n={1}>
@@ -548,6 +572,23 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
+  <Slide id="why-gmt" title="Why GMT" minutes={0.5} place="planet">
+    <ul class="gmt-lead gmt-why-gmt">
+      <li><strong>Strict in, strict out.</strong> Standard strings only, one kind per function, and a typed fallback instead of an exception.</li>
+      <li><strong>Everything the others do.</strong> Each call of {mappedLibraries} has a GMT function.</li>
+      <li><strong>{formatCount(gmtStats.executions)} test runs on every pull request:</strong> {formatCount(gmtStats.tests)} tests, in {gmtStats.timezones} time zones and {gmtStats.nodes.length} Node versions.</li>
+      <li><strong>Exact to the nanosecond.</strong> The others stop at {competitorTimeResolutionLabel().toLowerCase()}.</li>
+      <li><strong>Zero known bugs.</strong> None of the tests is skipped.</li>
+    </ul>
+    <Notes>
+      <p><strong>On screen:</strong> five reasons to pick GMT, one line each.</p>
+      <p><strong>Say:</strong> "Strict: a function takes one kind of string, a plain date never takes a time zone, and bad input gives an empty value, not an exception. It does everything the libraries you use today do; the migrate pages map each call. Every pull request runs the whole suite in every time zone and Node version we test. Time is exact to the nanosecond. And no test is skipped: we fix a bug when we find it."</p>
+      <p>
+        Links if asked: <Link href={pageHref("/why-gmt/")}>Why GMT</Link> and <Link href={pageHref("/migrate/")}>the migrate pages</Link>.
+      </p>
+    </Notes>
+  </Slide>
+
   <Slide id="gmt" title="GMT" minutes={0.75} place="planet">
     <p class="gmt-lead">GMT has {gmtStats.functions} functions with familiar names. GMT worked out every result below.</p>
     <GmtRun
@@ -577,6 +618,63 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <Notes>
       <p><strong>On screen:</strong> GMT's function names next to the names you know from other libraries.</p>
       <p><strong>Say:</strong> "The same jobs, with the same kind of names. Strings go in, strings come out."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="beyond" title="Beyond dates" minutes={0.75} place="near" spin>
+    <Swap>
+      <div>
+        <p class="gmt-lead">Exact to the nanosecond, in the formats your backend stores.</p>
+        <GmtRun
+          calls={[
+            { module: "precision/convert", name: "toNanoseconds", args: ["2024-03-10T12:00:00.123456789Z"] },
+            { module: "precision/convert", name: "toPgMicroseconds", args: ["2024-03-10T12:34:56.789Z"] },
+            { module: "precision/identifiers", name: "fromUuidTimestamp", args: ["017F22E2-79B0-7CC3-98C4-DC0C0C07398F"] },
+          ]}
+        >
+          <p class="gmt-run-note" data-after>
+            Also Arrow, Parquet, Protobuf, .NET ticks, Excel serials and NTP, and the time inside ULID, KSUID, ObjectId
+            and Snowflake ids.
+          </p>
+        </GmtRun>
+      </div>
+      <Build n={1}>
+        <div class="gmt-deck-panel gmt-why">
+          <p>Industry layers, built on the same core.</p>
+          {
+            LAYER_CALLS.map(({ industry, call, note }) => (
+              <div>
+                <p class="gmt-industry-name">
+                  <Icon name={industry.icon} />
+                  {industry.label}
+                </p>
+                <GmtRun calls={[call]}>
+                  <p class="gmt-run-note" data-after>
+                    {note}
+                  </p>
+                </GmtRun>
+              </div>
+            ))
+          }
+        </div>
+        <ul class="gmt-industries" aria-label="Every industry layer">
+          {
+            industries.map((industry) => (
+              <li>
+                <Icon name={industry.icon} />
+                {industry.label}
+              </li>
+            ))
+          }
+        </ul>
+      </Build>
+    </Swap>
+    <Notes>
+      <p><strong>On screen:</strong> three GMT calls for backend time: nanoseconds as a bigint, PostgreSQL's microseconds, and the time inside a UUIDv7.</p>
+      <p><strong>Say:</strong> "Temporal stops at dates and times. Your database, your message queue and your ids carry time too, each in its own unit. GMT reads and writes them exactly, as a bigint, without going through a millisecond."</p>
+      <p><strong>Press →:</strong> two calls from the industry layers, rail and GNSS, each under its icon, then every layer with its icon.</p>
+      <p><strong>Say:</strong> "On top of the core sit layers for one industry each. A transit timetable writes 26:30 for a train after midnight; on the night the clocks go forward, that is 03:30 in New York. A satellite receiver counts leap seconds that UTC hides, so 23:59:60 is a real second in GPS time. Every layer uses the same core, so they agree on what a day is. The facts come from you: GMT holds no list of ports or holidays that can go out of date."</p>
+      <p>Links if asked: <Link href={pageHref("/industries/")}>every industry layer</Link>.</p>
     </Notes>
   </Slide>
 
