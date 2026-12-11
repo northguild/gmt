@@ -11,27 +11,25 @@
  * data (`data/sunshine-protection-act-proposals.ts`), dated and read in effects only.
  *
  * `renderSunshineProtectionActTemplate()` is pure markup, so the server writes every list, panel
- * and card and nothing grows when the answer arrives. The chat's copy leaves out the key points.
+ * and card and nothing grows when the answer arrives.
  * The maps are drawn by `wireFeatureMap`; the Proposals map is fetched only when its view is first
  * shown. The map's section is the checkers' (`widgets/families/clockcheck/us-map.ts`).
  */
-import {
-  US_GUIDANCE,
-  US_GUIDANCE_HEADING,
-} from "../data/sunshine-protection-act-guidance";
 import {
   AGE_WORDS_HELD,
   NATIONAL,
   OTHER_NATIONAL,
   OTHER_NATIONAL_HEADING,
   PROPOSALS_CHECKED,
-  SOURCES_URL,
+  PROPOSAL_WORDS,
   STATES,
   STATE_CODES,
   ageWords,
   longDate,
+  type ProposalKind,
   type StateRow,
 } from "../data/sunshine-protection-act-proposals";
+import * as sourceLinks from "../data/sunshine-protection-act-sources";
 import { wireClocks } from "./clock-change-clocks";
 import {
   SIGNAL_LOST,
@@ -84,7 +82,6 @@ import {
 } from "~/widgets/builders";
 import { clocksCard } from "~/widgets/families/clockcheck/clocks-card";
 import { infoCard } from "~/widgets/families/clockcheck/info-card";
-import { keyPoints } from "~/widgets/families/clockcheck/key-points";
 import {
   CLOCK_PARTS,
   clockNoSignal,
@@ -93,7 +90,6 @@ import { row, stack } from "~/widgets/families/clockcheck/stack";
 import {
   usLegend,
   usHeldLine,
-  usSide,
   usStatus,
   usView,
   usViews,
@@ -101,7 +97,6 @@ import {
   type UsListItem,
 } from "~/widgets/families/clockcheck/us-map";
 import { EMPTY, viewSwitch } from "~/widgets/families/clockcheck/zone-map";
-import { link } from "~/widgets/builders/link";
 
 const NAME = "sunshine-protection-act";
 
@@ -129,26 +124,11 @@ const projection = () => geoUsComposite().scale(SCALE).translate(TRANSLATE);
 // ---------------------------------------------------------------------------
 
 type TodayKind = "changes" | "standard-all-year" | "no-data";
-type ProposalKind =
-  | "standard-all-year"
-  | "daylight-if-allowed"
-  | "daylight-conditional"
-  | "standard-proposed"
-  | "no-position";
 
 export const TODAY_WORDS: Readonly<Record<TodayKind, string>> = {
   changes: "Still changes clocks",
   "standard-all-year": "Never changes clocks",
   "no-data": "No data",
-};
-
-export const PROPOSAL_WORDS: Readonly<Record<ProposalKind, string>> = {
-  "standard-all-year": "Already on standard time all year",
-  "daylight-if-allowed": "Daylight time all year if federal law changes",
-  "daylight-conditional":
-    "Daylight time all year, only if the state's conditions are met",
-  "standard-proposed": "Standard time all year proposed",
-  "no-position": "No adopted position",
 };
 
 const TODAY_ORDER: readonly TodayKind[] = [
@@ -283,13 +263,10 @@ const switcher = (scope: string, shown: SunshineActView): SafeHtml =>
 export interface SunshineActTemplateOptions {
   /** Namespaces every id, so the chat's copy cannot collide with a page's. */
   idPrefix?: string;
-  /** Draws the key points beside the national card. The page does; the chat rail does not. */
-  guidance?: boolean;
 }
 
 export function renderSunshineProtectionActTemplate({
   idPrefix = "sunshine",
-  guidance = false,
 }: SunshineActTemplateOptions = {}): SafeHtml {
   const today = `${idPrefix}-today`;
   const proposals = `${idPrefix}-proposals`;
@@ -336,6 +313,7 @@ export function renderSunshineProtectionActTemplate({
               },
             ]),
             caption,
+            sources: sourceLinks.TODAY_SOURCES,
             aside: clocksCard({
               idPrefix: today,
               zones: LABELLED_ZONES,
@@ -382,6 +360,7 @@ export function renderSunshineProtectionActTemplate({
               },
             ]),
             caption,
+            sources: sourceLinks.proposalSources(PROPOSAL_WORDS),
             pin: {
               nameLabel: "State",
               placeholder: PROPOSALS_PLACEHOLDER,
@@ -408,30 +387,24 @@ export function renderSunshineProtectionActTemplate({
           })}`,
         },
       ])}${row(
-        html`${guidance ? keyPoints(idPrefix, US_GUIDANCE, US_GUIDANCE_HEADING) : ""}${usSide(
-          html`${infoCard({
-            idPrefix,
-            name: "national",
-            title: "What the national proposal would do",
-            lines: NATIONAL.effects,
-            after: html`${usHeldLine(
-              `${idPrefix}-national-age`,
-              nationalAge(null),
-              AGE_WORDS_HELD.map(nationalLine),
-            )}
-              <p>
-                ${link({ href: SOURCES_URL, body: "Sources" })}
-              </p>`,
-            gate: "national",
-          })}${infoCard({
-            idPrefix,
-            name: "national-other",
-            title: OTHER_NATIONAL_HEADING,
-            lines: OTHER_NATIONAL,
-            gate: "national-other",
-          })}`,
-        )}`,
-        { top: true },
+        html`${infoCard({
+          idPrefix,
+          name: "national",
+          title: "What the national proposal would do",
+          lines: NATIONAL.effects,
+          after: html`${usHeldLine(
+            `${idPrefix}-national-age`,
+            nationalAge(null),
+            AGE_WORDS_HELD.map(nationalLine),
+          )}`,
+          gate: "national",
+        })}${infoCard({
+          idPrefix,
+          name: "national-other",
+          title: OTHER_NATIONAL_HEADING,
+          lines: OTHER_NATIONAL,
+          gate: "national-other",
+        })}`,
       )}`,
     ),
   );

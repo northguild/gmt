@@ -4,11 +4,12 @@
  * wash with the info icon beside the text; never a left-edge accent. The Markdown twin of the
  * minimums card is `minimumsMarkdown` in `data/clock-change-minimums.ts`.
  */
+import { partsHtml, type KeyPart } from "~/data/clock-change-text";
 import type { MinimumsText } from "~/data/clock-change-minimums";
 import { SERVERS_TITLE } from "~/lib/clock-change-common";
 import { codeFrame } from "../../builders/code-frame";
 import { gateAttr } from "../../builders/gate";
-import { html, type SafeHtml } from "../../builders/html";
+import { html, raw, type SafeHtml } from "../../builders/html";
 import styles from "./info-card.module.css";
 import { link } from "~/widgets/builders/link";
 
@@ -83,15 +84,15 @@ interface InfoCardOptions {
   /** Names the card's heading id, so two cards on a page never share one. */
   name: string;
   title: string;
-  /** One paragraph each. */
-  lines: readonly string[];
+  /** One paragraph each: text, with the link to its source where the line has one. */
+  lines: readonly (readonly KeyPart[])[];
   /** More markup after the lines (a dated line, a link). */
   after?: SafeHtml;
   /** The part name a gate or browser test finds the card by. */
   gate?: string;
 }
 
-/** An info card of a title and a few plain lines, in the card style of the servers card. */
+/** An info card of a title and a few lines, in the card style of the servers card. */
 export function infoCard(o: InfoCardOptions): SafeHtml {
   const titleId = `${o.idPrefix}-${o.name}-title`;
   return html`<section
@@ -102,7 +103,7 @@ export function infoCard(o: InfoCardOptions): SafeHtml {
     ${infoIcon()}
     <div class="${styles.body}">
       <h4 class="${styles.title}" id="${titleId}">${o.title}</h4>
-      ${o.lines.map((line) => html`<p>${line}</p>`)}${o.after ?? ""}
+      ${o.lines.map((line) => html`<p>${raw(partsHtml(line))}</p>`)}${o.after ?? ""}
     </div>
   </section>`;
 }

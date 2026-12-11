@@ -17,8 +17,9 @@
  * `zone-scroll`, `pin`, `pin-announce`, `pin-clock`, `pin-name`, `pin-swatch`, `pin-class`,
  * `pin-<field>`, `row-<i>-swatch`, `row-<i>-kind`, `legend-<kind>`.
  */
+import { partsHtml, type KeyPart } from "~/data/clock-change-text";
 import { gateAttr } from "../../builders/gate";
-import { html, type HtmlValue, type SafeHtml } from "../../builders/html";
+import { html, raw, type HtmlValue, type SafeHtml } from "../../builders/html";
 import { idScope } from "../../builders/ids";
 import { zoneId } from "./marks";
 import { pinHead } from "./pin-head";
@@ -174,6 +175,8 @@ export interface UsViewOptions {
   legend: SafeHtml;
   /** The line under the legend. */
   caption: string;
+  /** The links to the view's sources, as a line "Sources: …" under the caption. */
+  sources?: readonly KeyPart[];
   pin: Omit<UsPinOptions, "scope">;
   /** The view switch, beside the map's heading. */
   switcher?: HtmlValue;
@@ -224,6 +227,7 @@ export function usView(o: UsViewOptions): SafeHtml {
         <div class="${styles.map} gmt-theme-dark" id="${id("map")}" ${gateAttr("map-frame")}></div>
         ${o.legend}
         <p class="${styles.usCaption}">${o.caption}</p>
+        ${o.sources === undefined ? "" : html`<p class="${styles.usCaption}" id="${id("sources")}">Sources: ${raw(partsHtml(o.sources))}</p>`}
         ${o.status ?? ""}
       </div>
     </section>
@@ -292,8 +296,4 @@ export function usHeldLine(
     (value) =>
       html`<span class="${styles.usHeld}" aria-hidden="true" data-pagefind-ignore>${value}</span>`,
   )}</p>`;
-}
-
-export function usSide(card: HtmlValue): SafeHtml {
-  return html`<div class="${styles.usSide}">${card}</div>`;
 }

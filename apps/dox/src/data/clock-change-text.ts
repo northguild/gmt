@@ -9,6 +9,7 @@
  */
 
 import { html } from "~/widgets/builders/html";
+import type { FigureVisual } from "./clock-change-figure";
 import { link } from "~/widgets/builders/link";
 
 /**
@@ -24,7 +25,9 @@ export type KeyPart =
 
 export type KeyBlock =
   | { kind: "p"; parts: KeyPart[] }
-  | { kind: "ol"; items: KeyPart[][] };
+  | { kind: "ol"; items: KeyPart[][] }
+  /** A drawing or table: the web shows `FIGURE_VISUALS`, the Markdown twin a table or code. */
+  | { kind: "visual"; visual: FigureVisual };
 
 export interface KeyCard {
   /** An anchor for the card, when other text links to it. */
@@ -63,7 +66,7 @@ const escapeText = (text: string) =>
 
 /** The parts as HTML: code as chips, links as anchors (`href` goes through `resolveHref`). */
 export function partsHtml(
-  parts: KeyPart[],
+  parts: readonly KeyPart[],
   resolveHref: (href: string) => string = (href) => href,
 ): string {
   return parts
@@ -85,7 +88,7 @@ export function partsHtml(
 }
 
 /** The parts as plain text (what a screen-reader-free surface such as a test compares). */
-export function partsText(parts: KeyPart[]): string {
+export function partsText(parts: readonly KeyPart[]): string {
   return parts
     .map((part) =>
       typeof part === "string"
@@ -102,7 +105,7 @@ export function partsText(parts: KeyPart[]): string {
 }
 
 /** The parts as Markdown: code in backticks, links as `[text](#anchor)`. */
-export function partsMarkdown(parts: KeyPart[]): string {
+export function partsMarkdown(parts: readonly KeyPart[]): string {
   return parts
     .map((part) =>
       typeof part === "string"
@@ -116,23 +119,4 @@ export function partsMarkdown(parts: KeyPart[]): string {
               : `[${part.link}](${part.href})`,
     )
     .join("");
-}
-
-/** The whole section as Markdown, for the `.md` twin and the llms files. */
-export function keyPointsMarkdown(cards: readonly KeyCard[]): string {
-  const lines: string[] = ["", `## ${KEY_POINTS_HEADING}`, ""];
-  for (const card of cards) {
-    lines.push(`### ${card.heading}`, "");
-    for (const block of card.blocks) {
-      if (block.kind === "p") {
-        lines.push(partsMarkdown(block.parts), "");
-      } else {
-        block.items.forEach((item, i) => {
-          lines.push(`${i + 1}. ${partsMarkdown(item)}`);
-        });
-        lines.push("");
-      }
-    }
-  }
-  return lines.join("\n");
 }

@@ -4,12 +4,13 @@
 .points {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  grid-auto-rows: auto;
   min-inline-size: 0;
   margin: 0;
 }
 
 .title {
-  margin: 0 0 var(--gmt-space-2);
+  margin: 0 0 var(--gmt-space-3);
   font-size: 1rem;
 }
 
@@ -18,6 +19,30 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--gmt-space-3);
+}
+
+/* Tiles stagger: as many columns as the box holds, each card packed under the one above it, so a
+   short card never leaves a hole beside a tall one. Columns, not grid rows: a grid row is as tall
+   as its tallest card. The DOM order (keyboard and screen readers) is unchanged. */
+.grid[data-layout="tiles"] {
+  display: block;
+  columns: 26rem 3;
+  column-gap: var(--gmt-space-3);
+
+  /* The last card's bottom margin is the gap before the panels (`.after` adds its own). */
+  margin-block-end: calc(var(--gmt-space-3) * -1);
+
+  & > .card {
+    break-inside: avoid;
+    margin-block-end: var(--gmt-space-3);
+  }
+}
+
+.after {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+  margin-block-start: var(--gmt-space-3);
 }
 
 .card {

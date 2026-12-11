@@ -11,7 +11,8 @@ import {
 } from "@northguild/gmt/zoned/convert";
 import { formatZonedDateTime } from "@northguild/gmt/zoned/format";
 import { HELP, KEY_POINTS } from "../data/canada-key-points";
-import { HELP_HEADING, keyPointsMarkdown } from "../data/clock-change-text";
+import { HELP_HEADING, KEY_POINTS_HEADING } from "../data/clock-change-text";
+import { keyPointsMarkdown } from "../data/clock-change-figure";
 import { helpMarkdown } from "./clock-change-help";
 
 /** New York was at -05:00 on this date; the value claims -08:00. */
@@ -71,7 +72,7 @@ describe("the How gmt helps card", () => {
   it("words every markdown link to the saved-events section with the heading's own text", () => {
     const heading = "Did your saved events move?";
     const links = [
-      ...keyPointsMarkdown(KEY_POINTS)
+      ...keyPointsMarkdown(KEY_POINTS, KEY_POINTS_HEADING)
         .concat(helpMarkdown(HELP))
         .matchAll(/\[([^\]]*)\]\(#canada-stored-heading\)/g),
     ];

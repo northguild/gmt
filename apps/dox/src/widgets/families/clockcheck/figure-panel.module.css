@@ -1,0 +1,145 @@
+/* Figure panels: a full 1px border and the site's bevel on all four sides, the panel style of the
+   other cards. Panels run the width of their box, each its own container. `margin: 0` beats the flow spacing Starlight puts between siblings. */
+
+.section {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.panel {
+  --gmt-timeline-label-w: 10rem;
+
+  /* The one cap for a chart in the picture column, and for the words beside it. */
+  --gmt-figure-max: 56rem;
+  --gmt-words-max: 36rem;
+
+  container: gmt-panel / inline-size;
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--gmt-space-4);
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-radius-md);
+  corner-shape: bevel;
+  background: var(--gmt-surface);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+
+  & p,
+  & ol {
+    margin: 0;
+  }
+
+  & ol {
+    padding-inline-start: 1.25rem;
+  }
+
+  & code {
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+  }
+
+  & a {
+    color: var(--gmt-cyan-ink);
+    text-underline-offset: 0.15em;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--gmt-cyan-ink);
+}
+
+.takeaway {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+/* Two columns from 60rem: the picture (every chart fills it, up to the cap) and the words beside
+   it, at a readable measure, both from the top. A figure with no picture gives the words the whole
+   width. Below 60rem the two stack. */
+.body {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.picture,
+.words {
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+@container gmt-panel (inline-size >= 60rem) {
+  .body[data-picture="yes"] {
+    grid-template-columns:
+      min(58%, var(--gmt-figure-max))
+      minmax(0, var(--gmt-words-max));
+    column-gap: var(--gmt-space-4);
+    align-items: start;
+  }
+}
+
+/* Marks and ticks at the end of a lane hang past it by half their width. */
+.visual {
+  min-inline-size: 0;
+  padding-inline-end: 3rem;
+}
+
+.sources {
+  color: var(--gmt-ice-dim);
+}
+
+.caption {
+  padding-block-start: var(--gmt-space-2);
+  border-block-start: 1px solid var(--gmt-hairline);
+  color: var(--gmt-ice-dim);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.75rem;
+}
+
+.note {
+  color: var(--gmt-ice-dim);
+  font-size: 0.8125rem;
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .heading,
+  .sources,
+  .caption,
+  .note {
+    color: CanvasText;
+  }
+
+  .panel a {
+    color: LinkText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .panel {
+    border-color: CanvasText;
+  }
+}

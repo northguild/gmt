@@ -2,7 +2,8 @@ import { PROBE_ZONES, serversMarkdown } from "./canada-clock-change";
 import { CANADA_MINIMUMS } from "../data/canada-runtime-minimums";
 import { minimumsMarkdown } from "../data/clock-change-minimums";
 import { KEY_POINTS } from "../data/canada-key-points";
-import { keyPointsMarkdown } from "../data/clock-change-text";
+import { KEY_POINTS_HEADING } from "../data/clock-change-text";
+import { keyPointsMarkdown } from "../data/clock-change-figure";
 import { mapPalette } from "./zone-map.fixture";
 
 /**
@@ -55,7 +56,7 @@ describe("the servers card and the key points on the text surfaces", () => {
     expect(md).toContain("`Vancouver` -07:00");
   });
   it("names the places as code chips", () => {
-    const md = keyPointsMarkdown(KEY_POINTS);
+    const md = keyPointsMarkdown(KEY_POINTS, KEY_POINTS_HEADING);
     for (const place of [
       "British Columbia",
       "Alberta",

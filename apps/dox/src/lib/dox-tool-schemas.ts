@@ -2105,8 +2105,8 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showUsSunshineProtectionAct",
     purpose:
-      "Show a map of US time zones as the tz data has them today: which change their clocks and which keep the same time all year. A second view shows each state's adopted position on ending the clock changes, dated, a panel of what the national proposal would do, and one of the other national proposals. Below both: evidence on how disruptive a change would be.",
-    when: "Call when the reader asks which US states or zones change their clocks, which keep one time all year, which states want daylight or standard time all year, what would happen if the US stopped changing clocks, or how a change would affect saved times.",
+      "Show a map of US time zones as the tz data has them today: which change their clocks and which keep the same time all year. A second view shows each state's adopted position on ending the clock changes, dated, a panel of what the national proposal would do, and one of the other national proposals. Below both: what research and the tz maintainers say about a change, each with its source, and programmatic implications computed from the site build's tz data.",
+    when: "Call when the reader asks which US states or zones change their clocks, which keep one time all year, which states want daylight or standard time all year, what would happen if the US stopped changing clocks, or how a change would affect saved times, or what a rule change does to stored instants, zone names, daylight-saving checks or calendar invitations.",
     args: "view: { kind: today, zone?: one IANA id from the page's zone list } or { kind: proposals, state?: a two-letter state or territory code }. Never a place name.",
   },
   {

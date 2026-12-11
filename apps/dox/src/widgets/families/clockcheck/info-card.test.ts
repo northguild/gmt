@@ -5,7 +5,7 @@ import { CANADA_MINIMUMS } from "~/data/canada-runtime-minimums";
 import { MOROCCO_MINIMUMS } from "~/data/morocco-runtime-minimums";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
-import { minimumsCard, serversCard } from "./info-card";
+import { infoCard, minimumsCard, serversCard } from "./info-card";
 
 const SERVERS = {
   idPrefix: "x",
@@ -49,6 +49,41 @@ describe("serversCard", () => {
 
   it("has no axe violations", async () => {
     const { host } = renderHtml(serversCard(SERVERS));
+    await expectNoAxeViolations(host);
+  });
+});
+
+describe("infoCard", () => {
+  const CARD = {
+    idPrefix: "x",
+    name: "national",
+    title: "What it would do",
+    lines: [
+      [
+        "First line (see ",
+        { link: "the notes", href: "https://example.org/a" },
+        ")",
+      ],
+      ["Second line."],
+    ],
+  } as const;
+
+  it("is a section named by its title, one paragraph to a line", () => {
+    renderHtml(infoCard(CARD));
+    const card = screen.getByRole("region", { name: "What it would do" });
+    expect(card).toHaveTextContent("First line (see the notes)");
+    expect(card).toHaveTextContent("Second line.");
+  });
+
+  it("links a line's source inside its own paragraph", () => {
+    renderHtml(infoCard(CARD));
+    const link = screen.getByRole("link", { name: "the notes" });
+    expect(link).toHaveAttribute("href", "https://example.org/a");
+    expect(screen.getByText(/^First line/)).toContainElement(link);
+  });
+
+  it("has no axe violations", async () => {
+    const { host } = renderHtml(infoCard(CARD));
     await expectNoAxeViolations(host);
   });
 });

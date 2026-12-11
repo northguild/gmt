@@ -35,13 +35,26 @@ import {
   compareColumns,
 } from "./bundle-size";
 import { KEY_POINTS } from "../data/canada-key-points";
-import { keyPointsMarkdown } from "../data/clock-change-text";
+import { KEY_POINTS_HEADING, partsMarkdown } from "../data/clock-change-text";
+import {
+  figuresMarkdown,
+  keyPointsMarkdown,
+} from "../data/clock-change-figure";
 import { MOROCCO_KEY_POINTS } from "../data/morocco-key-points";
-import { US_GUIDANCE } from "../data/sunshine-protection-act-guidance";
+import {
+  GENERAL_HEADING,
+  SOFTWARE_HEADING,
+  US_GENERAL,
+  US_SOFTWARE,
+} from "../data/sunshine-protection-act-guidance";
+
+import { proposalSources } from "../data/sunshine-protection-act-sources";
+import { sunshineImplications } from "./sunshine-implications";
 import {
   NATIONAL,
   OTHER_NATIONAL,
   OTHER_NATIONAL_HEADING,
+  PROPOSAL_WORDS,
 } from "../data/sunshine-protection-act-proposals";
 import { serversMarkdown } from "./canada-clock-change";
 import { serversMarkdown as moroccoServersMarkdown } from "./morocco-clock-change";
@@ -726,32 +739,43 @@ export function renderMdxComponents(body: string): string {
   out = replaceElements(
     out,
     "CanadaClockChange",
-    () => keyPointsMarkdown(KEY_POINTS) + serversMarkdown(),
+    () => keyPointsMarkdown(KEY_POINTS, KEY_POINTS_HEADING) + serversMarkdown(),
   );
   // Morocco's `serversMarkdown` carries the minimums and the help card, like Canada's.
   out = replaceElements(
     out,
     "MoroccoClockChange",
-    () => keyPointsMarkdown(MOROCCO_KEY_POINTS) + moroccoServersMarkdown(),
+    () =>
+      keyPointsMarkdown(MOROCCO_KEY_POINTS, KEY_POINTS_HEADING) +
+      moroccoServersMarkdown(),
   );
   // The Sunshine Protection Act page: what the national proposal would do, the other national
   // proposals, then the guidance cards.
-  out = replaceElements(
-    out,
-    "SunshineProtectionAct",
-    () =>
-      [
-        "",
-        "## What the national proposal would do",
-        "",
-        ...NATIONAL.effects.map((line) => `- ${line}`),
-        "",
-        `## ${OTHER_NATIONAL_HEADING}`,
-        "",
-        ...OTHER_NATIONAL.map((line) => `- ${line}`),
-        "",
-      ].join("\n") + keyPointsMarkdown(US_GUIDANCE),
+  out = replaceElements(out, "SunshineProtectionAct", () =>
+    [
+      "",
+      "## What the national proposal would do",
+      "",
+      ...NATIONAL.effects.map((line) => `- ${partsMarkdown(line)}`),
+      "",
+      `## ${OTHER_NATIONAL_HEADING}`,
+      "",
+      ...OTHER_NATIONAL.map((line) => `- ${partsMarkdown(line)}`),
+      "",
+      `Sources: ${partsMarkdown(proposalSources(PROPOSAL_WORDS))}`,
+      "",
+    ].join("\n"),
   );
+  // Its figures come from the build's tz data, the same figures the page component shows.
+  out = replaceElements(out, "SunshineImplications", () => {
+    const { general, software, note } = sunshineImplications();
+    return (
+      keyPointsMarkdown(US_GENERAL, GENERAL_HEADING) +
+      figuresMarkdown(general) +
+      keyPointsMarkdown(US_SOFTWARE, SOFTWARE_HEADING) +
+      figuresMarkdown(software, undefined, note)
+    );
+  });
   out = replaceElements(out, "WhyDateAlternatives", renderWhyDateAlternatives);
 
   // Decorative or interactive, with no prose of their own: a globe, a scroll animation, and the

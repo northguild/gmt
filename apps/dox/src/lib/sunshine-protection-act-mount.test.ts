@@ -47,9 +47,8 @@ const answering = (): typeof fetch =>
 async function mount(
   seed?: SunshineActSeed,
   fetchFn: typeof fetch = answering(),
-  guidance = true,
 ) {
-  const root = place(renderSunshineProtectionActTemplate({ guidance }));
+  const root = place(renderSunshineProtectionActTemplate());
   const controller = new AbortController();
   controllers.push(controller);
   const handle = await mountSunshineProtectionAct(
@@ -75,7 +74,7 @@ const stateList = (hidden = false) =>
 
 describe("the Sunshine Protection Act page", () => {
   it("renders every zone and state before the answer, and passes axe", async () => {
-    const root = place(renderSunshineProtectionActTemplate({ guidance: true }));
+    const root = place(renderSunshineProtectionActTemplate());
     expect(within(todayList()).getAllByRole("button")).toHaveLength(36);
     expect(
       within(stateList(true)).getAllByRole("button", { hidden: true }),
@@ -165,11 +164,13 @@ describe("the Sunshine Protection Act page", () => {
     expect(within(todayList()).getAllByRole("button")).toHaveLength(36);
   });
 
-  it("leaves the guidance cards out of the chat copy", () => {
-    const page = place(renderSunshineProtectionActTemplate({ guidance: true }));
+  it("holds no guidance cards, in the page or the chat copy", () => {
+    const page = place(renderSunshineProtectionActTemplate());
     expect(
-      within(page).queryAllByRole("heading", { level: 3 }).length,
-    ).toBeGreaterThan(0);
+      within(page).queryByRole("heading", {
+        name: "If the clocks stop changing",
+      }),
+    ).not.toBeInTheDocument();
     const chat = place(renderSunshineProtectionActWidgetTemplate("chat"));
     expect(
       within(chat).getByRole("region", { name: /US time zones/ }),
