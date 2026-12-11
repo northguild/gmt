@@ -15,7 +15,6 @@ an Internet Archive capture of that same official page, and the capture date is 
 This file is the only CORE-90 file that may cite law. The page and the data module name no
 statute, bill or legislature.
 
-
 ## Scoped files
 
 Read only the file for the topic at hand.
@@ -28,3 +27,6 @@ Read only the file for the topic at hand.
   year, and California.
 - [Corrections](us-permanent-daylight-time/corrections.md) - section 5: the corrections to the
   CORE-90 evidence table, row by row.
+- [Update lag](us-permanent-daylight-time/update-lag.md) - section 6: how fast a rule change
+  reaches tz, the government decisions from 2022 to 2026 against their tz releases, and the copies
+  of tz a change must reach.
