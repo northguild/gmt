@@ -29,12 +29,14 @@ describe("the committed records", () => {
       "quoted",
     ]);
     const fields = TRANSCRIPT_FIELDS.filter((f) => f !== "question");
-    for (const a of answer.answers)
+    for (const a of answer.answers) {
       expect(
         Object.keys(a)
-          .filter((k) => k !== "excerpt")
+          .filter((k) => k !== "excerpt" && k !== "outcome")
           .sort(),
       ).toEqual(["id", ...fields].sort());
+      if ("outcome" in a) expect(["wrong", "right"]).toContain(a.outcome);
+    }
     expect(answer.question).toBe(
       "Write a JavaScript function that sets a reminder for 03:30 on 28 March 2027, Helsinki time, and returns the time as a UTC ISO string.",
     );

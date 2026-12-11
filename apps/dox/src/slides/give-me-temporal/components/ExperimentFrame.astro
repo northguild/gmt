@@ -1,0 +1,75 @@
+---
+/**
+ * The frame every experiment slide shares (`ExperimentSlide`, `CalendarExperiment`). Top to bottom:
+ * the kicker ("Experiment N", with the clock change for experiments 1 and 2), the question as the
+ * slide's title, one line on what was fed in, an optional plain line, the figure slot (the bars), one
+ * example with its notes, and the footnote. The default slot takes the slide's notes. The caller
+ * reads its own record and passes strings; nothing here knows which experiment it is.
+ */
+import Slide from "~/components/slides/Slide.astro";
+import "./experiment-slide.css";
+
+interface Props {
+  id: string;
+  /** The question, which is the slide's title. */
+  question: string;
+  number: number;
+  /** The kicker's topic word when the experiment is not about a clock change. */
+  topic?: string;
+  /** The clock change this experiment is about; the word carries its theme colour and pattern. */
+  season?: "spring" | "fall";
+  fed: string;
+  /** A suffix to the fed line, kept on one line ("651 cases."). */
+  cases?: string;
+  plain?: string;
+  example?: { input: string; name: string; answer: string; expected: string };
+  /** Lines under the example's answer. */
+  exampleNotes?: readonly string[];
+  footnote: string;
+  minutes: number;
+  place?: string;
+  plainClock?: boolean;
+}
+
+const SEASON_WORDS = { spring: "Spring forward", fall: "Fall back" } as const;
+
+const {
+  id,
+  question,
+  number,
+  topic,
+  season,
+  fed,
+  cases,
+  plain,
+  example,
+  exampleNotes = [],
+  footnote,
+  minutes,
+  place,
+  plainClock,
+} = Astro.props;
+---
+
+<Slide id={id} title={question} minutes={minutes} place={place} plainClock={plainClock} layout="experiment">
+  <p class="gmt-exp-kicker">
+    Experiment {number}{season && <> &middot; <span class="gmt-exp-season" data-season={season}>{SEASON_WORDS[season]}</span></>}{topic && <> &middot; {topic}</>}
+  </p>
+  <p class="gmt-exp-fed">{fed}{cases && <> <span class="gmt-exp-cases">{cases}</span></>}</p>
+  {plain && <p class="gmt-exp-plain">{plain}</p>}
+  <slot name="figure" />
+  {
+    example && (
+      <p class="gmt-exp-example gmt-deck-panel">
+        <span class="gmt-exp-example-input">{example.input}</span>
+        <span class="gmt-exp-example-line">
+          {example.name} says <code class="gmt-exp-wrong-answer">{example.answer}</code>, the right
+          answer is <code class="gmt-exp-right-answer">{example.expected}</code>
+        </span>
+        {exampleNotes.map((note) => <span class="gmt-exp-example-note">{note}</span>)}
+      </p>
+    )
+  }
+  <p class="gmt-exp-foot" data-fine-print>{footnote}</p>
+  <slot />
+</Slide>

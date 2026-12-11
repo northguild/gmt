@@ -100,6 +100,24 @@
   color: var(--gmt-signal-ink);
 }
 
+/* The slides' tag (`zoneTag`): the card's id, time and date stacked tight, the time smaller and
+   the id dimmer, so a card on the Earth reads under the slide's text, not over it. */
+.tag {
+  display: flex;
+  flex-direction: column;
+  inline-size: max-content;
+  font-family: var(--gmt-font-mono);
+
+  & .zone {
+    font-weight: 500;
+    color: var(--gmt-ice-dim);
+  }
+
+  & .time {
+    font-size: var(--gmt-text-md);
+  }
+}
+
 @media (forced-colors: active) {
   .zone,
   .time,

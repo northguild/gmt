@@ -96,7 +96,7 @@
   gap: var(--gmt-deck-space-md);
   justify-self: start;
   margin: 0;
-  padding: var(--gmt-deck-space-lg) var(--gmt-deck-space-xl);
+  padding: var(--gmt-deck-space-md) var(--gmt-deck-space-lg);
   background: var(--gmt-surface-widget);
   border: 1px solid var(--gmt-border);
   border-radius: var(--gmt-bevel-md);
@@ -138,10 +138,10 @@
 }
 
 .gmt-month-page td {
-  inline-size: 5cqi;
-  block-size: 4cqi;
+  inline-size: 3.4cqi;
+  block-size: 3.2cqi;
   padding: 0;
-  font-size: max(0.75rem, 1.9cqi);
+  font-size: max(0.75rem, 1.5cqi);
   text-align: center;
   color: var(--gmt-ice);
 }
@@ -282,7 +282,7 @@
 .gmt-jump {
   display: grid;
   grid-template-columns: repeat(var(--gmt-jump-n), minmax(0, 1fr));
-  gap: var(--gmt-deck-space-xl);
+  gap: var(--gmt-deck-space-md);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -290,9 +290,9 @@
 
 .gmt-leaf {
   display: grid;
-  gap: var(--gmt-deck-space-xs);
+  gap: var(--gmt-deck-space-2xs);
   justify-items: center;
-  padding-block-end: var(--gmt-deck-space-lg);
+  padding-block-end: var(--gmt-deck-space-sm);
   overflow: hidden;
   background: var(--gmt-surface-widget);
   border: 1px solid var(--gmt-border);
@@ -307,9 +307,10 @@
 
 .gmt-leaf-head {
   justify-self: stretch;
-  padding: var(--gmt-deck-space-sm);
+  padding: var(--gmt-deck-space-xs);
   font-family: var(--gmt-font-display);
   font-size: max(0.75rem, 1.5cqi);
+  white-space: nowrap;
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
@@ -319,8 +320,9 @@
 
 .gmt-leaf-day {
   font-family: var(--gmt-font-display);
-  font-size: max(1.6rem, 6.5cqi);
+  font-size: max(1.4rem, 3.4cqi);
   line-height: 1.1;
+  white-space: nowrap;
   color: var(--gmt-ice-bright);
 }
 
@@ -350,7 +352,7 @@
 /* The date the zone never had tears off and falls away. */
 .gmt-leaf[data-state="dropped"] {
   opacity: 0.2;
-  transform: translateY(9cqi) rotate(-9deg);
+  transform: translateY(3cqi) rotate(-9deg);
 }
 
 .gmt-leaf[data-state="dropped"] .gmt-leaf-day {

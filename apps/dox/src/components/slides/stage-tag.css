@@ -1,0 +1,39 @@
+/*
+ * The one card the stage shows over a pin (`lib/slides/stage-tag.ts`): the home page's zone card
+ * (`zoneTag`) on a quieter panel, a see-through surface with a thin border and no shadow. The stage
+ * places it on its pin each frame; it fades out before it moves to the next pin and back in once
+ * there (`FADE_MS` in the script matches `--gmt-duration-slow`).
+ */
+.gmt-deck-space .gmt-stage-tag {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 0.6rem));
+  padding: var(--gmt-space-1) var(--gmt-space-2);
+  background: color-mix(in oklab, var(--gmt-surface-2) 85%, transparent);
+  border: 1px solid var(--gmt-border);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--gmt-duration-slow) ease;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &[data-below] {
+    transform: translate(-50%, 0.6rem);
+  }
+
+  &[data-shown]:not([data-fading]) {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gmt-deck-space .gmt-stage-tag {
+    transition: none;
+  }
+}

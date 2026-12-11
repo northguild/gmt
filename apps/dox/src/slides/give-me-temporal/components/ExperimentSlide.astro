@@ -1,16 +1,16 @@
 ---
 /**
  * One zone-probe experiment as a slide, read from `data/zone-probe.json` by its id (`gaps`,
- * `overlaps`, `host`, `odd`). Top to bottom: "Experiment N", the question in large type, one line on
- * what was fed in, a `BarRows` bar per library with the wrong count large, one example, and the footnote.
+ * `overlaps`, `host`, `odd`). The shared frame (`ExperimentFrame.astro`) lays out the kicker, the
+ * question, the fed line, the example and the footnote; this reads the record, adds the deck's
+ * labels (`EXPERIMENT_LABELS`) and draws a `BarRows` bar per library with the wrong count large.
  * Breakage is in the danger colour and GMT's zero is green; GMT stays in the list. A library that
- * answered nothing wrong shows a green "0" and an empty bar. The slide's title is the question; the
- * kicker above it is moved up by `experiment-slide.css`. The default slot takes the slide's notes.
+ * answered nothing wrong shows a green "0" and an empty bar. The default slot takes the slide's notes.
  */
 import { experimentViews, probeFootnote } from "~/data/zone-probe";
-import Slide from "~/components/slides/Slide.astro";
 import BarRows, { type BarRow } from "~/components/slides/BarRows.astro";
-import "./experiment-slide.css";
+import { EXPERIMENT_LABELS } from "../content";
+import ExperimentFrame from "./ExperimentFrame.astro";
 
 interface Props {
   /** The experiment's id in `zone-probe.json`. */
@@ -25,7 +25,8 @@ interface Props {
 const { experiment, id, minutes, place, plainClock } = Astro.props;
 const view = experimentViews().find((v) => v.id === experiment);
 if (!view) throw new Error(`ExperimentSlide: no experiment "${experiment}" in zone-probe.json`);
-const total = view.cases.toLocaleString("en");
+const label = EXPERIMENT_LABELS[view.id as keyof typeof EXPERIMENT_LABELS];
+if (!label) throw new Error(`ExperimentSlide: no label for experiment "${view.id}" in content.ts`);
 const example = view.example;
 const rows: BarRow[] = view.rows.map((row) => ({
   name: row.name,
@@ -34,23 +35,29 @@ const rows: BarRow[] = view.rows.map((row) => ({
   note: `of ${row.total.toLocaleString("en")}`,
   clean: row.wrong === 0,
 }));
+const exampleNotes = [
+  label.machine && example && Array.isArray(example.zones)
+    ? `Wrong on a machine set to ${example.zones.join(" or ")}.`
+    : undefined,
+  label.crosses && example?.input === label.crosses.input ? label.crosses.text : undefined,
+].filter((note): note is string => note !== undefined);
 ---
 
-<Slide id={id ?? `experiment-${view.id}`} title={view.question} minutes={minutes} place={place} plainClock={plainClock} layout="experiment">
-  <p class="gmt-exp-kicker">Experiment {view.number}</p>
-  <p class="gmt-exp-fed">{view.fed} <span class="gmt-exp-cases">{total} cases.</span></p>
-<BarRows label="Wrong answers per library" noteLead=" wrong " rows={rows} />
-{
-  example && (
-    <p class="gmt-exp-example gmt-deck-panel">
-      <span class="gmt-exp-example-input">{example.input}</span>
-      <span class="gmt-exp-example-line">
-        {example.name} says <code class="gmt-exp-wrong-answer">{example.answer}</code>, the right
-        answer is <code class="gmt-exp-right-answer">{example.expected}</code>
-      </span>
-    </p>
-  )
-}
-<p class="gmt-exp-foot" data-fine-print>{probeFootnote()}</p>
+<ExperimentFrame
+  id={id ?? `experiment-${view.id}`}
+  question={view.question}
+  number={view.number}
+  season={label.season}
+  fed={view.fed}
+  cases={`${view.cases.toLocaleString("en")} cases.`}
+  plain={label.plain}
+  example={example ?? undefined}
+  exampleNotes={exampleNotes}
+  footnote={probeFootnote()}
+  minutes={minutes}
+  place={place}
+  plainClock={plainClock}
+>
+  <BarRows slot="figure" label="Wrong answers per library" noteLead=" wrong " rows={rows} />
   <slot />
-</Slide>
+</ExperimentFrame>

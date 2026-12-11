@@ -23,6 +23,8 @@ export interface StageState {
   /** Epoch milliseconds now, from gmt; 0 until gmt is in. */
   now: () => number;
   zonedNow: ZonedNow | null;
+  /** The viewer's own time zone, from gmt; `null` until gmt is in. */
+  systemZone: string | null;
   /** The place the slide names, and where in the deck it sits. */
   home: Place;
   homeAt: StageAt;
@@ -40,6 +42,7 @@ export const newStageState = (): StageState => ({
   colours: null,
   now: () => 0,
   zonedNow: null,
+  systemZone: null,
   home: { kind: "overview" },
   homeAt: { slide: 0, build: 0 },
   overviewOpen: false,

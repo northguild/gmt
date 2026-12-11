@@ -114,12 +114,6 @@
   justify-self: end;
 }
 
-.gmt-visual-note {
-  margin: 0;
-  font-size: var(--gmt-deck-text-lg);
-  color: var(--gmt-ice);
-}
-
 .gmt-pins {
   display: grid;
   gap: var(--gmt-deck-space-md);
@@ -144,10 +138,6 @@
   border-color: var(--gmt-cyan);
 }
 
-.gmt-pins-split {
-  font-size: var(--gmt-deck-text-lg);
-}
-
 /* On the stage the table stands beside the count, in the room left of the planet: under it, the
    twelve rows ran past the stage's bottom edge. */
 :is(html[data-deck], [data-slide-stage]) .gmt-pins {
@@ -170,6 +160,88 @@
 }
 
 /*
+ * ---- One bug (`BugFlow`): the bug, and beside it the evidence ----
+ * Each region has a heading with its accent on the bottom edge, in the colour of what it holds
+ * (danger for the bug). The evidence is a column of receipts, one per filing.
+ */
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max(10rem, 16cqi));
+  gap: var(--gmt-deck-space-xl);
+  align-items: start;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow[data-figure] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28cqi);
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-bug-flow[data-figure]
+  > .gmt-bug-flow-evidence {
+  grid-column: 1;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-figure .gmt-month {
+  justify-self: stretch;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-figure {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  min-inline-size: 0;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow > section {
+  display: grid;
+  gap: var(--gmt-deck-space-sm);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-head {
+  margin: 0;
+  padding-block-end: var(--gmt-deck-space-2xs);
+  border-block-end: 2px solid var(--gmt-danger);
+  font-size: var(--gmt-deck-text-sm);
+  font-weight: 600;
+  color: var(--gmt-ice-dim);
+}
+
+/* The bug in one sentence, under its heading: prose, so a step under the run's own text. */
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-says {
+  margin: 0;
+  font-size: var(--gmt-deck-text-md);
+}
+
+/* The receipts of GMT's step sit close under its panel. */
+:is(html[data-deck], [data-slide-stage]) .gmt-step {
+  gap: var(--gmt-deck-space-sm);
+}
+
+/* A long result (an ISO string) takes the panel's width under its label, so it never wraps mid-token
+   or spills out of the panel. */
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow .gmt-run-result {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A receipt in the evidence column reads down: the reference, its state, then what the state loses. */
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-evidence .gmt-receipt {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-size: var(--gmt-deck-text-sm);
+}
+
+.gmt-receipt-fix {
+  flex-basis: 100%;
+  color: var(--gmt-deck-right-ink);
+}
+
+.gmt-receipt-note {
+  flex-basis: 100%;
+}
+
+/*
  * ---- A recorded run (`CodeRun`): the one panel every slide shows code in ----
  * A header naming what ran it, then each step as a test runner prints it: the code, its result, and
  * beside a wrong result the value expected (beside GMT's result, the filed bug's value). Wrong is red, right green (the deck's
@@ -177,11 +249,11 @@
  */
 :is(html[data-deck], [data-slide-stage]) .gmt-run {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gmt-deck-space-xs);
   align-content: start;
   min-inline-size: 0;
-  padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-xl)
-    var(--gmt-deck-space-md);
+  padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-xl);
   font-size: var(--gmt-deck-text-lg);
   line-height: 1.35;
 }
@@ -258,6 +330,44 @@
 .gmt-run-value {
   display: grid;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A run with filed bugs stands in two columns that run down independently: the bugs and
+   their filings on the left, GMT's calls and its note on the right, so neither waits for the other. */
+:is(html[data-deck], [data-slide-stage]) .gmt-run-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--gmt-deck-space-lg);
+  align-items: start;
+  font-size: var(--gmt-deck-text-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-run-cols .gmt-deck-code {
+  --ec-codeLineHt: 1.3;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-run-col {
+  display: grid;
+  gap: var(--gmt-deck-space-xs);
+  align-content: start;
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+/* A column is narrow: a value stays beside its label while it fits, and drops under it when not. */
+:is(html[data-deck], [data-slide-stage]) .gmt-run-col .gmt-run-result {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1ch;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-run-col .gmt-run-value {
+  flex: 1 1 auto;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-run-col .gmt-run-outcome {
+  padding-inline-start: 0;
 }
 
 /* A step's rows sit together; the next prompt starts a step of its own. */

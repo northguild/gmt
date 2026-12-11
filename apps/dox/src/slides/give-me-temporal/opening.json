@@ -1,0 +1,102 @@
+{
+  "audience": {
+    "title": "Who is here?",
+    "asks": [
+      {
+        "prompt": "Do you write code?",
+        "answers": ["Writes code", "Does not"]
+      },
+      {
+        "prompt": "What do you do?",
+        "answers": [
+          "Frontend",
+          "Backend",
+          "Design",
+          "QA",
+          "DBA",
+          "DevOps",
+          "All for the price of 1",
+          "All for the price of none"
+        ]
+      }
+    ]
+  },
+  "shout": {
+    "title": "Ever been bitten by a date bug?",
+    "prompt": "Ever been bitten by a date bug?",
+    "answers": ["Yes", "No"],
+    "expected": [
+      {
+        "shout": "The time zone changed",
+        "slide": "experiments"
+      },
+      {
+        "shout": "Months count from 0",
+        "slide": "date"
+      },
+      {
+        "shout": "A day off",
+        "slide": "day-off"
+      },
+      {
+        "shout": "Parsing",
+        "slide": "kinds"
+      }
+    ]
+  },
+  "catchAll": {
+    "title": "One call, many ways to be wrong",
+    "helpers": [
+      {
+        "library": "date-fns",
+        "version": "4.4.0",
+        "file": "types.d.ts",
+        "type": "DateArg",
+        "definition": "DateType | number | string",
+        "accepts": ["Date", "number", "string"]
+      },
+      {
+        "library": "dayjs",
+        "version": "1.11.23",
+        "file": "index.d.ts",
+        "type": "ConfigType",
+        "definition": "string | number | Date | Dayjs | null | undefined",
+        "accepts": ["Date", "number", "string"]
+      },
+      {
+        "library": "moment",
+        "version": "2.31.0",
+        "file": "ts3.1-typings/moment.d.ts",
+        "type": "MomentInput",
+        "definition": "Moment | Date | string | number | (number | string)[] | MomentInputObject | null | undefined",
+        "accepts": ["Date", "number", "string"]
+      }
+    ],
+    "lines": [
+      {
+        "line": "const d = new Date(input);",
+        "call": "new Date(",
+        "says": "Guesses the kind: a date alone is UTC, a date with a time is local.",
+        "label": "new Date(input)"
+      },
+      {
+        "line": "d.setDate(d.getDate() + 1);",
+        "call": ".setDate(",
+        "says": "Changes the object in place.",
+        "label": "setDate()"
+      },
+      {
+        "line": "d.setDate(d.getDate() + 1);",
+        "call": ".getDate(",
+        "says": "Reads the day in the machine's zone.",
+        "label": "getDate()"
+      },
+      {
+        "line": "return d.toISOString().slice(0, 10);",
+        "call": ".toISOString(",
+        "says": "Prints UTC, so the day can move back.",
+        "label": "toISOString()"
+      }
+    ]
+  }
+}

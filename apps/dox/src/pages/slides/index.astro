@@ -21,24 +21,25 @@ import { withBase } from "~/lib/site";
       DECKS.map((deck) => {
         const doors = deckSchedule(deck)?.doors;
         return (
-        <li class="gmt-deck-card gmt-deck-panel">
-          <p class="gmt-deck-card-label">{deck.label}</p>
-          <h2 class="gmt-deck-card-title">
-            <Link href={withBase(`/slides/${deck.slug}/`)}>{deck.title}</Link>
-          </h2>
-          <p>
-            {deck.event}, {deckDate(deck)}{doors && <>. Doors open {doors.time}.</>}
-          </p>
-          {deck.venue && (
+          <li class="gmt-deck-card gmt-deck-panel">
+            <p class="gmt-deck-card-label">{deck.label}</p>
+            <h2 class="gmt-deck-card-title">
+              <Link href={withBase(`/slides/${deck.slug}/`)}>{deck.title}</Link>
+            </h2>
             <p>
-              <Link href={venueMapUrl(deck.venue)}>{deck.venue.name}</Link>, {venueAddress(deck.venue)}
+              {deck.event}, {deckDate(deck)}
             </p>
-          )}
-          <p>
-            {deck.minutes} minutes, then {deck.qa} for questions
-          </p>
-        </li>
-      );
+            {doors && <p>Doors open {doors.time}</p>}
+            {deck.venue && (
+              <p>
+                <Link href={venueMapUrl(deck.venue)}>{deck.venue.name}</Link>, {venueAddress(deck.venue)}
+              </p>
+            )}
+            <p>
+              {deck.minutes} minutes, then {deck.qa} for questions
+            </p>
+          </li>
+        );
       })
     }
   </ul>
@@ -49,6 +50,8 @@ import { withBase } from "~/lib/site";
 <style is:global>
   .gmt-deck-index {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
     gap: var(--gmt-space-4);
     margin: 0;
     padding: 0;
@@ -56,16 +59,27 @@ import { withBase } from "~/lib/site";
   }
 
   .gmt-deck-card {
+    display: grid;
+    gap: var(--gmt-space-2);
     margin: 0;
   }
 
-  .gmt-deck-card-label {
+  /* The splash template decorates every heading and paragraph; inside a card they are plain text. */
+  .gmt-deck-card :is(p, h2) {
     margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    clip-path: none;
+  }
+
+  .gmt-deck-card :is(p, h2)::before,
+  .gmt-deck-card :is(p, h2)::after {
+    content: none;
+  }
+
+  .gmt-deck-card .gmt-deck-card-label {
     color: var(--gmt-ice-dim);
     font-size: var(--gmt-text-sm);
-  }
-
-  .gmt-deck-card-title {
-    margin-block: var(--gmt-space-1) var(--gmt-space-2);
   }
 </style>

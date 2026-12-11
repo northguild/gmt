@@ -1,0 +1,34 @@
+---
+/**
+ * One bug on a bug slide, in the order every bug slide reads: the bug (a sentence that names it, then the `bug` slot: the failing
+ * call as code, its wrong result and the picture of it), and beside it the evidence (the filings,
+ * each a `FilingReceipt` that prints its tracker, its state and the release that fixed it, all read
+ * from `upstream-filings.json`). A figure too big to sit under the run (the `figure` slot, a month page)
+ * stands beside the run and its filings, spanning both. The GMT fix is the slide's last build (`GmtStep`). This holds layout
+ * only: each region has a heading and a fixed place, so the eye finds it on every slide, and every
+ * value comes in through the slot or the filing keys.
+ */
+import FilingReceipt from "./FilingReceipt.astro";
+
+interface Props {
+  /** The bug in one plain sentence, read under the heading before the run. */
+  bug: string;
+  /** `filingKey`s, in the order they are read out. */
+  filings: readonly string[];
+}
+const { bug, filings } = Astro.props;
+const figure = Astro.slots.has("figure");
+---
+
+<div class="gmt-bug-flow" data-figure={figure ? "" : undefined}>
+  <section class="gmt-bug-flow-bug">
+    <h3 class="gmt-bug-flow-head">The bug</h3>
+    <p class="gmt-bug-flow-says">{bug}</p>
+    <slot name="bug" />
+  </section>
+  <section class="gmt-bug-flow-evidence">
+    <h3 class="gmt-bug-flow-head">{filings.length > 1 ? "The filings" : "The filing"}</h3>
+    {filings.map((key) => <FilingReceipt filing={key} show="tracker" />)}
+  </section>
+  {figure && <div class="gmt-bug-flow-figure"><slot name="figure" /></div>}
+</div>

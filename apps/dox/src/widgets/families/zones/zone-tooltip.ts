@@ -70,3 +70,25 @@ export function zoneTooltip(o: ZoneTooltipOptions): SafeHtml {
     ></span
   >`;
 }
+
+/**
+ * zoneTag: the slides' quieter card for one zone, over its pin on the Earth: the id, the local time
+ * and the date, with the offset after it when there is one (a time-lapse's stamp has none). The
+ * same colours as the globe's card, in less room.
+ */
+export function zoneTag(
+  zone: string,
+  time: string,
+  date: string,
+  offset: string | null,
+): SafeHtml {
+  const meta =
+    offset === null
+      ? html`${date}`
+      : html`${date} · <span class="${styles.offset}">UTC${offset}</span>`;
+  return html`<span class="${styles.tag}"
+    ><span class="${styles.zone}">${breakable(zone)}</span
+    ><span class="${styles.time}">${time}</span
+    ><span class="${styles.date}">${meta}</span></span
+  >`;
+}

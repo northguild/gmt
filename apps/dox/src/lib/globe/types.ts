@@ -254,11 +254,12 @@ export interface GlobeEngine {
   setArcs(arcs: readonly GlobeArc[]): void;
   /**
    * Rotate to `[λ, φ]`, eased unless reduced motion is on. With `hop` the flight is timed: the
-   * camera lifts to `dipZoom` at the midpoint and comes down at the goal. Reduced motion snaps.
+   * camera lifts to `dipZoom` at the midpoint and comes down at the goal. Without it, `pace`
+   * stretches the eased flight's time by that factor. Reduced motion snaps.
    */
   flyTo(
     rotation: readonly [number, number],
-    options?: { hop?: { durationMs: number; dipZoom: number } },
+    options?: { hop?: { durationMs: number; dipZoom: number }; pace?: number },
   ): void;
   /** Hold a camera rate (degrees per second east and north, zoom units per second) until the
    *  next call with zeros. A drag or `flyTo` cancels it. */
@@ -291,7 +292,8 @@ export interface GlobeEngine {
     /** The Earth's centre on the canvas, which is the pinhole's principal point. */
     centre: { x: number; y: number };
   };
-  setZoom(zoom: number): void;
+  /** Aim the zoom; with `durationMs` it glides there, eased in and out, over that time. */
+  setZoom(zoom: number, options?: { durationMs: number }): void;
   zoomBy(factor: number): void;
   getZoom(): number;
   getRotation(): readonly [number, number];

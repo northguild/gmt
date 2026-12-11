@@ -38,11 +38,13 @@ export const isSentinel = (value: unknown): boolean =>
   value === false ||
   (Array.isArray(value) && value.length === 0);
 
-/** A value as code: `"2024-02-29"`, `[]`, `{ type: "year", value: "2024" }`. */
+/** A value as code: `"2024-02-29"`, `[]`, `{ type: "year", value: "2024" }`, a bigint as `0n`. */
 export const codeText = (value: unknown): string =>
-  JSON.stringify(value, null, 1)
-    .replace(/\n\s*/g, " ")
-    .replace(/"([A-Za-z_]\w*)":/g, "$1:");
+  typeof value === "bigint"
+    ? `${value}n`
+    : JSON.stringify(value, null, 1)
+        .replace(/\n\s*/g, " ")
+        .replace(/"([A-Za-z_]\w*)":/g, "$1:");
 
 /**
  * The widest line of a call. The deck's run panel holds 68 code characters at its code size

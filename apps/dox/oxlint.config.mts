@@ -196,6 +196,14 @@ export default defineConfig({
         DOX_TEST_RULES.map((rule) => [rule, "off"] as const),
       ),
     },
+    // A browser test drives Playwright, not the kit: it measures layout and colour, which the
+    // kit's tests may not. A feature keeps its own beside its content (`src/slides/<slug>/`).
+    {
+      files: ["src/**/*.browser.test.ts"],
+      rules: Object.fromEntries(
+        Object.keys(TEST_RULES).map((rule) => [rule, "off"] as const),
+      ),
+    },
     // Test files not yet on the kit. Explicit paths, no globs; the list only shrinks
     // (`lint/legacy-test-files.mjs`).
     {

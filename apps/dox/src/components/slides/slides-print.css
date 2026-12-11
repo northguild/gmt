@@ -64,6 +64,11 @@
     font-size: 2.1rem;
   }
 
+  /* Every build prints at once, so the step row says nothing. */
+  .gmt-steps {
+    display: none;
+  }
+
   /* A locked deck prints its first slide alone, as it shows it (`lib/slides/unlock.ts`). */
   .gmt-deck[data-locked] .gmt-slide ~ .gmt-slide {
     display: none;

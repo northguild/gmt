@@ -2,6 +2,7 @@ import { Temporal } from "@northguild/gmt";
 import {
   EARTH_HALF_ANGLE_DEG,
   MOON_OFFSET_DEG,
+  NEAR_ZOOM,
   getPlanetZones,
   isGeographic,
   labelOf,
@@ -11,12 +12,14 @@ import {
   rotationFor,
   setPlanetZones,
   setPoints,
+  zonePoint,
   zoomFor,
 } from "./places";
 import { FIXTURE_STAGE as STAGE } from "~/test/deck-stage-fixture";
 import { siderealDeg, toUnit } from "~/lib/sky-math";
 import { moonRaDec } from "~/lib/sky-moon";
 import { createCamera, project } from "~/lib/globe/camera";
+import { imageryZoomFade, LABEL_MAX_ZOOM } from "~/lib/globe/shading";
 
 // The named places come from the deck's own data; the library holds none.
 beforeAll(() => setPoints(STAGE.points));
@@ -64,6 +67,16 @@ describe("resolvePlace", () => {
       expect(resolvePlace(kind).kind).toBe(kind);
       expect(isGeographic(resolvePlace(kind))).toBe(false);
     }
+  });
+
+  it("resolves near to the planet, closer but with the imagery and labels still showing", () => {
+    const near = resolvePlace("near");
+    expect(near).toEqual({ kind: "planet", near: true });
+    expect(pointFor(near, ctx)).toEqual(pointFor(resolvePlace("planet"), ctx));
+    expect(zoomFor(near)).toBe(NEAR_ZOOM);
+    expect(NEAR_ZOOM).toBeGreaterThan(zoomFor(resolvePlace("planet")));
+    expect(imageryZoomFade(NEAR_ZOOM)).toBe(1);
+    expect(NEAR_ZOOM).toBeLessThan(LABEL_MAX_ZOOM);
   });
 
   it("resolves every point, and each one cites a source", () => {
@@ -129,6 +142,16 @@ describe("rotationFor", () => {
     } finally {
       setPlanetZones(before);
     }
+  });
+
+  it("faces the viewer's place when the context has one, as the home page's globe does", () => {
+    const viewer = zonePoint("Europe/Helsinki");
+    expect(viewer).not.toBeNull();
+    expect(pointFor(resolvePlace("planet"), { ...ctx, viewer })).toEqual(
+      viewer,
+    );
+    expect(zonePoint("Nowhere/Land")).toBeNull();
+    expect(zonePoint(null)).toBeNull();
   });
 
   it("zooms out for the views that show more than a place", () => {

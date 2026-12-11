@@ -155,13 +155,31 @@ every suite again on the newer release (the cache keeps the cells already run).
 `apps/dox/src/data/zone-probe.json`. It builds its cases from the Temporal specification at the
 start of every run and writes them to `.work/cases.json` for its child processes. No file of cases
 is kept in git. `fnm exec --using=26 -- node probe/build-cases.mjs` writes the same file by hand.
-The cache key holds a hash of the cases, so a changed question runs the cells again.
+The cache key holds a hash of the cases, so a changed question runs the cells again. Every child
+process runs with its clock pinned at noon UTC on the run date (`probe/pin-clock.mjs`), because
+Spacetime's answers change with the hour it runs; the pinned instant is in the cache key too.
 
 `node-runner.mjs` holds what the three runners share: the flags, `fnm exec`, the Node info and the
 work pool.
 
+## The calendar runner
+
+`intl-date-calendars.mjs` runs on Node 26 and writes
+`apps/dox/src/slides/give-me-temporal/intl-date-calendars.json`: every library of the zone probe,
+GMT included, asked through its own calendar option for the Persian, Japanese, Chinese and Indian
+calendars, against native Temporal. Every sample is an ISO date, asked two ways: build a date from
+the calendar's fields, and read the fields of the date. A library supports a calendar when both
+come back as values; formatted text does not count. The adapters are the zone probe's (`probe/adapters/`), except that the polyfills are
+imported from their `implementation` entry points, so Node 26's native Temporal is never measured
+in their name.
+
+```sh
+cd scripts/zone-matrix
+fnm exec --using=26 -- node intl-date-calendars.mjs
+```
+
 ## Tests
 
 ```sh
-pnpm test    # node --test: parsers, pins, tags, causes, cells, the cache key, the record shape, the probe, the matrix reader, the agent-answer and date-kinds runners and the familiar shapes
+pnpm test    # node --test: parsers, pins, tags, causes, cells, the cache key, the record shape, the probe, the matrix reader, the agent-answer, date-kinds and calendar runners and the familiar shapes
 ```

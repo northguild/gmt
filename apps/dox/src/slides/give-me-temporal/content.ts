@@ -5,10 +5,15 @@
 
 import { addDate, diffDateTime } from "@northguild/gmt/plain/calculate";
 import { formatDate } from "@northguild/gmt/plain/format";
-import { convertUtcToZoned } from "@northguild/gmt/utc/convert";
-import type { GmtCall } from "~/components/slides/types";
+import {
+  convertUtcToUnix,
+  convertUtcToZoned,
+} from "@northguild/gmt/utc/convert";
+import { convertUnixToUtc } from "@northguild/gmt/unix/convert";
+import type { Run } from "~/components/slides/types";
 import type { Fault } from "~/data/date-faults";
-import { codeText } from "~/lib/slides/gmt-call";
+import { zoneProbe } from "~/data/zone-probe";
+import { fixedBefore } from "~/lib/slides/filing";
 import chineseMonth from "./chinese-month.json";
 import newMoon from "./new-moon.json";
 import { REPORTS } from "./reports";
@@ -23,6 +28,40 @@ export const SOURCES = {
   /** The Hong Kong Observatory on how a Chinese calendar month starts, and on which clock. */
   chineseMonth,
 } as const;
+
+/** A library as the probe names it with the version it ran: `temporal-polyfill 1.0.9`. */
+export function probeLibrary(id: string): string {
+  const lib = zoneProbe.libraries.find((l) => l.id === id);
+  if (!lib) throw new Error(`The zone probe has no library "${id}"`);
+  return `${lib.name} ${lib.version}`;
+}
+
+/**
+ * The code a report's reproduction runs: a shell command (`node -e "…"`, `node -p "…"`) runs its
+ * quoted script, any other reproduction is code already.
+ */
+export function reproScript(code: string): string {
+  return /^node\s+-[ep]\s+"([\s\S]*)"$/.exec(code)?.[1] ?? code;
+}
+
+/** A recorded run of a report's reproduction: its code, what it printed and the value expected. */
+function reproRun(
+  runtime: string,
+  repro: { code: string; output: readonly string[]; want: string },
+): Run {
+  return {
+    runtime,
+    prompt: ">",
+    steps: [
+      {
+        code: repro.code,
+        out: repro.output,
+        outcome: "wrong",
+        want: repro.want,
+      },
+    ],
+  };
+}
 
 /** What the new-moon panel says, worked out by gmt from the source records. */
 export function newMoonFacts() {
@@ -106,6 +145,15 @@ export const VISUALS = {
         },
       ],
     },
+    /** `ICU-23627`: the first day of an Indian-calendar month, one day late (beside MonthShift). */
+    kolkata: reproRun("ICU4C 78.3", REPORTS.dayOff[0].repro),
+    /** `fullcalendar/temporal-polyfill#128`: Chinese New Year 2027 (beside MonthPage). */
+    shanghai: reproRun(
+      probeLibrary("temporal-polyfill"),
+      REPORTS.dayOff[1].repro,
+    ),
+    /** `tc39/proposal-temporal#3330`: the day Manila skipped (beside JumpPages). */
+    manila: reproRun(probeLibrary("js-temporal"), REPORTS.manila[0].repro),
   },
   /** A split-flap board per build, its rows landing on the expected and the observed value. */
   counters: {
@@ -114,11 +162,14 @@ export const VISUALS = {
       runtime: "fullcalendar temporal-polyfill",
       input: REPORTS.years[1].repro.code,
       expected: { label: "native Temporal", value: "2124-03-20" },
-      observed: { label: "the polyfill", value: "2124-03-21" },
+      observed: {
+        label: fixedBefore("fullcalendar/temporal-polyfill#127"),
+        value: "2124-03-21",
+      },
     },
     /** `js-temporal/temporal-polyfill#368`, the Japanese era. */
     tokyo: {
-      runtime: "@js-temporal/polyfill",
+      runtime: probeLibrary("js-temporal"),
       input: REPORTS.years[3].repro.code,
       expected: { label: "Era ce, year", value: "1870" },
       observed: { label: "Era meiji, year", value: "3" },
@@ -144,16 +195,6 @@ export const VISUALS = {
 } as const;
 
 /**
- * The Gaelic run's options: the date in the Unicode ticket's run, in `gd` (Scottish Gaelic), as a
- * year and a short month.
- */
-const gaelic = [
-  "2024-12-30",
-  "gd",
-  { year: "numeric", month: "short" },
-] as const;
-
-/**
  * The first row of the `date` slide: the agents' own question (03:30 in Helsinki on 28 March 2027)
  * asked of the built-in tool, which knows only the machine's clock. The home page's rows follow it.
  */
@@ -163,134 +204,81 @@ export const AGENTS_FAULT: Fault = {
   why: "Date cannot be told Helsinki: it reads the time on the machine's clock. That 03:30 never happens in Helsinki, so a machine set there quietly moves it to 04:30, and any other machine gives another answer.",
 };
 
+/** The instant the `date` slide's later rows are about: midnight UTC on the 27th, a day before the clocks change in Helsinki. */
+const DATE_ROW_INSTANT = "2027-03-27T00:00:00Z";
+
+/** The two zones the getter row names: the day of `DATE_ROW_INSTANT` there. */
+const DAY_ZONES = {
+  east: "Europe/Helsinki",
+  west: "America/Sao_Paulo",
+} as const;
+const dayIn = (zone: string) =>
+  convertUtcToZoned(DATE_ROW_INSTANT, zone).slice(8, 10).replace(/^0/, "");
+
 /**
- * What each bug slide's GMT step runs, on the same input as the filing, and the value each call
- * should give: the filing's own expected value where it states one, else the cited rule (tzdb for
- * Manila). The `want` marks GMT's result right or wrong, and `bug` is what the filed bug gives for
- * the same input, printed in red beside it, in its filing's own value or words. `content.test.ts`
- * holds each `want` and each `bug` to its report, and each result to its `want`.
+ * The `date` slide's rows after the agents' question, quoted as text and never run. Every number
+ * and date is worked out by gmt: the day in each zone, the Unix time in seconds, and the date those
+ * seconds name when `Date` reads them as milliseconds.
  */
-export const GMT_CALLS = {
-  abort: [
-    {
-      module: "plain/format",
-      name: "formatDate",
-      args: gaelic,
-      want: REPORTS.abort[1].repro.want,
-      bug: { by: "Intl", gives: codeText(REPORTS.abort[1].repro.output[0]) },
+const seconds = convertUtcToUnix(DATE_ROW_INSTANT, { epochUnit: "seconds" });
+if (seconds === null)
+  throw new Error(`gmt cannot read ${DATE_ROW_INSTANT} as a Unix time`);
+const misread = formatDate(convertUnixToUtc(seconds).slice(0, 10), "en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+export const DATE_ROWS: Fault[] = [
+  {
+    input: "new Date()", // date-ban: quoted as text; never run
+    output: "This machine's now, in this machine's zone",
+    why: "No argument reads the machine's clock and zone: two servers print two local times for one instant, and a test gets a new answer each run.",
+  },
+  {
+    input: 'new Date("2027-03-27T00:00Z").getDate()', // date-ban: quoted as text; never run
+    output: `${dayIn(DAY_ZONES.east)} in Helsinki, ${dayIn(DAY_ZONES.west)} in São Paulo`,
+    why: "The string is UTC, but every getter reads the machine's zone.",
+  },
+  {
+    input: `new Date(${seconds})`, // date-ban: quoted as text; never run
+    output: misread,
+    why: "Date counts milliseconds: a Unix time in seconds lands in January 1970, with no error.",
+  },
+];
+
+/**
+ * What the experiment slides say beyond the probe's record (`data/zone-probe.json` and
+ * `calendars.ts`'s calendar record): the clock change experiments 1 and 2 are about, one plain
+ * line under the question, and the two notes on an example. A place named in a `plain` line is one
+ * of the experiment's cases (`content.test.ts`). `machine` adds the host zones the answer was wrong
+ * in, from the record; `crosses` adds what the step crosses, only while the record's example is
+ * that input.
+ */
+interface ExperimentLabel {
+  season?: "spring" | "fall";
+  plain?: string;
+  machine?: true;
+  crosses?: { input: string; text: string };
+}
+
+export const EXPERIMENT_LABELS: Record<
+  "gaps" | "overlaps" | "host" | "odd" | "calendars",
+  ExperimentLabel
+> = {
+  gaps: { season: "spring" },
+  overlaps: { season: "fall" },
+  host: {
+    plain:
+      "The input names no zone. Run the same call on machines set to different zones: the answer must not change.",
+    machine: true,
+  },
+  odd: {
+    plain:
+      "Places whose clock rules are unusual: Apia skipped 30 December 2011, Lord Howe moves its clocks by 30 minutes, Kathmandu is UTC+05:45, Chatham UTC+12:45.",
+    crosses: {
+      input: "Pacific/Apia 2010-09-25 12:00 + 1 day",
+      text: "The step crosses Apia's first summer time, 26 September 2010.",
     },
-    {
-      module: "plain/format",
-      name: "formatDateToParts",
-      args: gaelic,
-      want: [
-        { type: "month", value: "Dùbh" },
-        { type: "literal", value: " " },
-        { type: "year", value: "2024" },
-      ],
-      bug: { by: "Intl", gives: REPORTS.abort[0].observed },
-    },
-  ],
-  years: [
-    {
-      module: "plain/format",
-      name: "formatDate",
-      args: [
-        "2124-03-20",
-        "en-u-ca-persian",
-        { year: "numeric", month: "long", day: "numeric" },
-      ],
-      want: "Farvardin 1, 1503 AP",
-      bug: {
-        by: "temporal-polyfill",
-        gives: "Farvardin 1, 1503 AP is 2124-03-21.",
-      },
-    },
-    {
-      module: "plain/format",
-      name: "formatDate",
-      args: [
-        "1870-03-01",
-        "en-u-ca-japanese",
-        { era: "short", year: "numeric" },
-      ],
-      want: "1870 AD",
-      bug: { by: "Temporal", gives: REPORTS.years[3].observed },
-    },
-  ],
-  dayOff: [
-    {
-      module: "calendar/rules",
-      name: "holidayDates",
-      args: [
-        {
-          name: "Spring Festival",
-          kind: "calendarFixed",
-          calendar: "chinese",
-          monthCode: "M01",
-          day: 1,
-        },
-        2027,
-      ],
-      want: ["2027-02-06"],
-      bug: { by: "temporal-polyfill", gives: REPORTS.dayOff[1].observed },
-    },
-  ],
-  manila: [
-    {
-      module: "instant/convert",
-      name: "resolveLocal",
-      args: [
-        "1844-12-30T12:00:00",
-        "Asia/Manila",
-        { disambiguation: "reject" },
-      ],
-      want: "1844-12-31T03:56:08Z",
-    },
-    {
-      module: "instant/convert",
-      name: "classifyLocal",
-      args: ["1844-12-31T12:00:00", "Asia/Manila"],
-      want: "nonexistent",
-      bug: {
-        by: "Temporal",
-        gives: "Lookups before 1847 miss this skipped day.",
-      },
-    },
-    {
-      module: "instant/convert",
-      name: "resolveLocal",
-      args: [
-        "1845-01-01T12:00:00",
-        "Asia/Manila",
-        { disambiguation: "reject" },
-      ],
-      want: "1845-01-01T03:56:08Z",
-    },
-  ],
-  engines: [
-    {
-      module: "plain/calculate",
-      name: "diffDateAsDuration",
-      args: [
-        "2000-01-01",
-        "2001-01-01",
-        "years",
-        { smallestUnit: "months", roundingMode: "halfExpand" },
-      ],
-      want: "P1Y",
-      bug: { by: "Node 26", gives: REPORTS.engines[0].repro.output[0] },
-    },
-  ],
-  // The kinds slide's day after 27 March 2027, the date the grid's calls name; `bug` is the value
-  // `nextDay` gave for a local time east of UTC (`date-kinds-run.json`).
-  kinds: [
-    {
-      module: "plain/calculate",
-      name: "addDate",
-      args: ["2027-03-27", { days: 1 }],
-      want: "2027-03-28",
-      bug: { by: "Date", gives: "2027-03-27" },
-    },
-  ],
-} as const satisfies Record<string, readonly GmtCall[]>;
+  },
+  calendars: {},
+};

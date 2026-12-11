@@ -264,6 +264,37 @@ describe("a wall with cards", () => {
     expect(wall.paneWidth()).toBeCloseTo(400, 6);
   });
 
+  it("follows a card that only moves, when the figure above it grows", () => {
+    /* Each card sits in a figure with a caption under it. A caption in the top row that grows moves
+       the row below without resizing any card: only the figures tell the observer. */
+    const observed = new Map<Element, () => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly cb: () => void) {}
+        observe(element: Element) {
+          observed.set(element, this.cb);
+        }
+        disconnect() {}
+      },
+    );
+    const panes = cards(40, 90);
+    const figures = panes.map(({ card }) => {
+      const figure = document.createElement("figure");
+      card.replaceWith(figure);
+      figure.append(card);
+      return figure;
+    });
+    const wall = mountOver(panes);
+    wall.show(1);
+    for (const { box } of panes.slice(3)) box.y += 20;
+    observed.get(figures[0]!)?.();
+    wall.paneCentres().forEach((centre, i) => {
+      expect(centre[0]).toBeCloseTo(centresOf(panes)[i]![0]!, 6);
+      expect(centre[1]).toBeCloseTo(centresOf(panes)[i]![1]!, 6);
+    });
+  });
+
   it("reads no box on the page when only the depth changes, as on every frame of a flight", () => {
     const panes = cards(40, 90);
     const wall = mountOver(panes);

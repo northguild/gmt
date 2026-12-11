@@ -35,7 +35,8 @@
  * right third, so the text fades in while they fly.
  */
 import { prefersReducedMotion } from "~/lib/reduced-motion";
-import type { PlacePoint } from "./places";
+import { stampClock, zoneClock } from "./clocks";
+import { zonePoint, type PlacePoint } from "./places";
 import { createClockPins } from "./stage-clocks";
 import { builtAttribute } from "./stage-builds";
 import { bootStage } from "./stage-boot";
@@ -49,6 +50,7 @@ import { legsOf, lngLat, pinsOf, readStops } from "./stage-route";
 import { createSpin } from "./stage-spin";
 import { applyStageData, type DeckStageData } from "./stage-data";
 import { newStageState, targetOf, type StageAt } from "./stage-state";
+import { createStageTag, tagZones, type StageTag } from "./stage-tag";
 import { createStageWall } from "./stage-wall";
 
 export interface SpaceStage {
@@ -99,8 +101,18 @@ export function mountSpaceStage(
   const framing = framingOf(stageEl);
   const draw = (): void => {
     if (!s.engine || !s.theme || !s.colours) return;
+    const target = targetOf(s);
+    const lapse = { zones: sun.zones(), playing: sun.active() !== null };
+    tag?.sync(
+      tagZones({
+        target,
+        dated: lapse.zones,
+        playing: lapse.playing,
+        lit: clocks.on,
+      }),
+    );
     const { markers, arcs } = drawRoute({
-      target: targetOf(s),
+      target,
       homeAt: s.homeAt,
       stops,
       legs,
@@ -108,16 +120,28 @@ export function mountSpaceStage(
       theme: s.theme,
       colours: s.colours,
       clocks,
-      lapse: {
-        zones: sun.zones(),
-        stamps: sun.stamps(),
-        playing: sun.active() !== null,
-      },
+      lapse,
+      featured: tag?.zone() ?? null,
       filings: filings.counts(),
     });
     s.engine.setMarkers(markers);
     s.engine.setArcs(arcs);
   };
+  /** The zone of the slide where the Earth first shows: the venue's. */
+  const venueZone = slideEls.find((el) => el.dataset["reveal"])?.dataset[
+    "reveal"
+  ];
+  /**
+   * The viewer's zone, which the `planet` camera faces and labels as the home page's globe does: the
+   * venue's while the deck is locked (the talk), the viewer's own once unlocked when the globe can
+   * place it, else the venue's.
+   */
+  const viewerZone = (): string | null =>
+    !root.hasAttribute("data-locked") && zonePoint(s.systemZone)
+      ? s.systemZone
+      : zonePoint(venueZone)
+        ? (venueZone ?? null)
+        : null;
   /** What the camera needs to place a place: the lapse's Moon, the pins to centre on, the clocks. */
   const context = () => ({
     instantMs: sun.moonInstant(
@@ -127,6 +151,7 @@ export function mountSpaceStage(
     ),
     pins: [...pinPoints, ...filings.points],
     wallMinutes: clocks.wallMinutes,
+    viewer: zonePoint(viewerZone()),
   });
 
   const sun = createLapse({
@@ -141,11 +166,13 @@ export function mountSpaceStage(
   const filings = createFilings({ root, host, win, draw });
   const clocks = createClockPins({
     host,
-    win,
     zonedNow: () => s.zonedNow,
-    lapsePlaying: () => sun.active() !== null,
     draw,
   });
+  /** The card over a pin; made once the space layer is known to be there. */
+  let tag: StageTag | null = null;
+  /** The opening clock stands in the Earth's place, or is breaking away. */
+  const clockUp = (): boolean => reveal.shown() || reveal.running();
   const wall = createStageWall({
     state: s,
     root,
@@ -155,6 +182,7 @@ export function mountSpaceStage(
     reduced,
     clocks,
     context,
+    clockUp,
     draw,
   });
   const spin = createSpin({
@@ -162,7 +190,7 @@ export function mountSpaceStage(
     host,
     slideEls,
     reduced,
-    clockUp: () => reveal.shown() || reveal.running(),
+    clockUp,
     wallKind: wall.kind,
     wallState: wall.state,
   });
@@ -215,6 +243,18 @@ export function mountSpaceStage(
   if (!host || signal.aborted) return handle;
 
   root.setAttribute("data-space", "");
+  tag = createStageTag({
+    host,
+    win,
+    reduced,
+    covered: () => clockUp() || root.hasAttribute("data-stage-busy"),
+    clockOf: (zone) => {
+      const stamp = sun.stamps()[zone];
+      if (stamp) return stampClock(stamp);
+      return s.zonedNow ? zoneClock(zone, s.zonedNow) : null;
+    },
+    draw,
+  });
   reveal.mount();
   void bootStage({
     state: s,
@@ -233,6 +273,7 @@ export function mountSpaceStage(
       spin.sync();
       publishView(host, globe, reveal.running());
       wall.follow(globe);
+      tag?.follow(globe);
     },
   });
 
@@ -244,6 +285,7 @@ export function mountSpaceStage(
       reveal.cancel();
       root.removeAttribute("data-stage-busy");
       clocks.clear();
+      tag?.destroy();
       wall.destroy();
       s.engine?.destroy();
       s.engine = null;

@@ -32,6 +32,8 @@ interface StageWallDeps {
   reduced(): boolean;
   clocks: ClockPins;
   context(): PlaceContext;
+  /** Whether the opening clock stands in the Earth's place, or is breaking away. */
+  clockUp(): boolean;
   draw(): void;
 }
 
@@ -151,6 +153,7 @@ export function createStageWall(d: StageWallDeps): StageWall {
         const at = globe.project(lngLat(place));
         return [at.x, at.y];
       },
+      sink: () => (d.clockUp() ? globe.getCentre() : null),
       onPin: clocks.light,
       onState: (state) => {
         wallState = state;
@@ -167,7 +170,6 @@ export function createStageWall(d: StageWallDeps): StageWall {
           if (!shards.has(zone)) clocks.light(zone);
       },
     });
-    clocks.refresh();
     arrange(targetOf(s).kind);
   }
 

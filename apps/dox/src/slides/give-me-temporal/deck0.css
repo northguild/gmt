@@ -16,7 +16,7 @@
   margin: 0;
 }
 
-.gmt-wall-figure img {
+.gmt-wall-pane img {
   max-inline-size: 100%;
   block-size: auto;
 }
@@ -34,25 +34,70 @@
   font-weight: 600;
 }
 
-/* The measured count of wrong answers: the experiment slides' danger colour, kept on one line. */
+/* The measured count of wrong answers in the experiment slides' danger colour; where the card is
+ * narrow, the total moves to the next line whole. */
 .gmt-wall-caption-wrong {
   color: var(--gmt-ice-dim);
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
+.gmt-wall-caption-wrong > span {
+  white-space: nowrap;
+}
+
 .gmt-wall-caption-wrong-count {
-  color: var(--gmt-danger-ink);
   font-family: var(--gmt-font-mono);
+  font-weight: 700;
+}
+
+/* Red only when the library got something wrong, as the rows under it. */
+.gmt-wall-caption-wrong-count[data-wrong] {
+  color: var(--gmt-danger-ink);
+}
+
+/* Where the library is wrong: two experiments a line, each label before its count; the calendars
+ * take the whole last line, so a list of them has room and their label sets no column. */
+.gmt-wall-scores {
+  display: grid;
+  grid-template-columns: repeat(2, auto auto);
+  justify-content: space-between;
+  column-gap: 0.5ch;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.gmt-wall-scores > div {
+  display: contents;
+}
+
+.gmt-wall-scores dt {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.gmt-wall-scores dd {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}
+
+.gmt-wall-scores > div:last-child {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 1ch;
+  margin: 0;
+}
+
+.gmt-wall-scores dd[data-wrong] {
+  color: var(--gmt-danger-ink);
   font-weight: 700;
 }
 
 /*
  * On the stage the canvas shows the page, so the image stays for assistive technology only. The
- * figures are a grid of three columns, filled row by row (five panes make two rows), in the left two thirds, each box exactly where
- * `paneLayout` (`lib/slides/ice-wall/frame.ts`) draws its pane: from 6 in to 64 across, 12 down,
- * 1.2 apart. The caption sits on its pane's lower edge, on an opaque plate with a full bevelled
- * border and a bottom accent edge, so the right third stays clear for the clock.
+ * figures are a grid of three columns, filled row by row (six panes make two rows), in the left
+ * two thirds, so the right third stays clear for the clock. Each pane hangs over its own 16:10 box
+ * (`data-wall-pane`), and the caption sits under it on an opaque plate with a full bevelled border
+ * and a bottom accent edge, so it never covers the page.
  */
 :is(html[data-deck], [data-slide-stage]) .gmt-slide[data-layout="wall"] {
   /* Where `paneLayout` puts the panes: their top, and their bottom less the slide's own padding. */
@@ -73,12 +118,12 @@
   pointer-events: none;
 }
 
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-figure {
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-pane {
   position: relative;
   aspect-ratio: 16 / 10;
 }
 
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-figure img {
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-pane img {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -88,34 +133,29 @@
 }
 
 :is(html[data-deck], [data-slide-stage]) .gmt-wall-caption {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
   box-sizing: border-box;
   gap: 0;
-  margin: 0;
+  margin: var(--gmt-deck-space-xs) 0 0;
   padding: var(--gmt-deck-space-xs) var(--gmt-deck-space-sm);
   background: var(--gmt-surface-widget);
   border: 1px solid var(--gmt-border);
   border-radius: var(--gmt-bevel-md);
   corner-shape: bevel;
   box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-cyan);
-  font-size: var(--gmt-deck-text-sm);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  font-size: var(--gmt-deck-text-fine);
+  line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
-/* On a mid-size stage the plate would cover most of a pane: the page's title stays for assistive
- * technology and the address and date remain in view. */
-@container (max-width: 1200px) {
-  :is(html[data-deck], [data-slide-stage]) .gmt-wall-caption-name {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* On the stage the plate shows the name and the count only, so it never covers its pane: the address
+ * and date stay for assistive technology and the credits. */
+:is(html[data-deck], [data-slide-stage]) .gmt-wall-caption-meta {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* On a stage too small to read a caption, it stays for assistive technology and the credits. */
@@ -176,15 +216,31 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   margin: 0;
 }
 
-/* `why-not-temporal`: three numbered points under a lead line, set a step under the body so
-   the three fit above the controls with room to spare. */
+/* `why-not-temporal`: three points under a lead line, one per build (a `Swap`). The globe takes the
+   right 40% of the slide, so each panel (full bevelled border, accent on the bottom) is the point
+   over Temporal's run and GMT's side by side. */
 :is(html[data-deck], [data-slide-stage]) .gmt-why {
-  margin-block: var(--gmt-deck-space-lg) 0;
-  padding-inline-start: 1.4em;
-  font-size: max(0.8rem, 1.55cqi);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gmt-deck-space-md);
+  margin-block: var(--gmt-deck-space-md) 0;
+  padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+  font-size: max(0.8rem, 1.3cqi);
 
-  & li + li {
-    margin-block-start: var(--gmt-deck-space-md);
+  & > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* Two runs share a row, so each gives up some of its side padding. */
+  & .gmt-run {
+    padding-inline: var(--gmt-deck-space-md);
+  }
+
+  /* A result reads label over value, so an ISO string stays on one line. */
+  & .gmt-run-result {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -268,38 +324,42 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   grid-template-columns: max-content minmax(0, auto);
 }
 
+/* Four codes, two by two: each caption's address is wider than its code, so a row of four would collide. */
 .gmt-qr-row {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--gmt-deck-space-lg) var(--gmt-deck-space-2xl);
+  align-items: start;
+}
+
+.gmt-qr-row .gmt-qr-code {
+  inline-size: 25cqb;
+}
+
+/* `beyond`'s second step: each industry call under its layer's icon and name, then every layer as
+   an icon and a name, the icons the docs sidebar draws. */
+.gmt-industry-name {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-deck-space-xs);
+  margin: 0 0 var(--gmt-deck-space-xs);
+  color: var(--gmt-ice-bright);
+  font-size: var(--gmt-deck-text-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-industries {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gmt-deck-space-2xl);
-  align-items: start;
-  margin-block-end: var(--gmt-deck-space-2xl);
-}
+  gap: var(--gmt-deck-space-xs) var(--gmt-deck-space-md);
+  margin: var(--gmt-deck-space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--gmt-deck-text-md);
 
-.gmt-qr-row > .gmt-qr {
-  min-inline-size: 0;
-  max-inline-size: 48%;
-}
-
-/* The GitHub name, a line of its own under the codes: the mark and the name, the captions' size. */
-:is(html[data-deck], [data-slide-stage]) .gmt-qr-github {
-  font-size: var(--gmt-deck-text-sm);
-
-  & a {
+  & li {
     display: inline-flex;
-    gap: 0.5em;
     align-items: center;
+    gap: var(--gmt-deck-space-xs);
+    margin: 0;
   }
-
-  & svg {
-    inline-size: 1.25em;
-    block-size: 1.25em;
-    fill: currentcolor;
-  }
-}
-
-/* The closing line under the GitHub name: the captions' size, in the dim ice of the deck's quiet text. */
-:is(html[data-deck], [data-slide-stage]) .gmt-qr-hire {
-  font-size: var(--gmt-deck-text-sm);
-  color: var(--gmt-ice-dim);
 }

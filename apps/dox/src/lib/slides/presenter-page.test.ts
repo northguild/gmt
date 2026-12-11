@@ -30,7 +30,7 @@ beforeEach(() => {
       <div data-build="3"><p>Build three</p></div><div data-build="4"><p>Build four</p></div>
       <astro-island><template data-astro-template></template><p>Island words</p></astro-island>
     </section>
-    <section id="third" class="gmt-slide" data-slide data-minutes="1">
+    <section id="third" class="gmt-slide" data-slide data-minutes="1" data-reveal="Europe/Helsinki">
       <h2>Third</h2><div data-build="1"><p>Last build</p></div>
     </section>
   </div>`;
@@ -75,6 +75,13 @@ describe("slidePreview", () => {
     ])
       // oxlint-disable-next-line testing-library/no-node-access, dox-test/no-class-query -- the preview is aria-hidden: no role reaches it
       expect(preview.querySelector(gone)).toBeNull();
+  });
+
+  it("shows no Earth clock for a slide that reveals the Earth: the clock is on the space layer, not in a slide", () => {
+    const preview = shownPreview(2, 1);
+    // oxlint-disable-next-line testing-library/no-node-access, dox-test/no-class-query -- the preview is aria-hidden: no role reaches it
+    expect(preview.querySelector("[data-earth-clock-face]")).toBeNull();
+    expect(within(preview).getByText("Last build")).toBeInTheDocument();
   });
 
   it("lays the island's server-rendered words out in place of the island", () => {

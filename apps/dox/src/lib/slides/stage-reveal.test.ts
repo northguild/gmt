@@ -9,6 +9,7 @@
  * on the calls it makes to the (faked) engine.
  */
 /* oxlint-disable dox-test/no-markup-read, dox-test/no-implementation-assert, dox-test/no-class-query, testing-library/no-node-access */
+import { heldFrames } from "~/test/held-frames";
 import { installJsdomShims, stubReducedMotion } from "~/test/jsdom-shims";
 import {
   control,
@@ -21,9 +22,10 @@ import {
   type FakeWall,
 } from "~/test/stage-fixture";
 import { FIXTURE_STAGE as STAGE } from "~/test/deck-stage-fixture";
-import { pointFor, resolvePlace, rotationFor } from "./places";
+import { pointFor, resolvePlace, rotationFor, zonePoint } from "./places";
 import { mountSpaceStage } from "./stage";
-import { CLEAR_MS } from "./ice-wall/wall-run";
+import { SINK_MS } from "./ice-wall/wall-run";
+import { SWEEP_MS } from "./hand-sweep";
 import { REVEAL_MS } from "./stage-reveal";
 
 installJsdomShims();
@@ -84,9 +86,9 @@ describe("the clock that becomes the Earth", () => {
   const pole = resolvePlace("pole:Europe/Helsinki");
   const poleRotation = rotationFor(pole, ctx);
   const poleLng = pointFor(pole, ctx)[0];
-  /** Read after mounting: the stage sets the planet's zones from the deck's data. */
-  const planetPoint = (): readonly [number, number] =>
-    pointFor({ kind: "planet" }, ctx);
+  /** The planet camera faces the viewer: Tokyo in the fixture once unlocked, the venue while locked. */
+  const planetPoint = (zone = "Asia/Tokyo"): readonly [number, number] =>
+    pointFor({ kind: "planet" }, { ...ctx, viewer: zonePoint(zone) });
 
   const space = (): HTMLElement =>
     h.root.querySelector<HTMLElement>("[data-deck-space]")!;
@@ -181,10 +183,10 @@ describe("the clock that becomes the Earth", () => {
     // The globe opens at the slide's zoom, so the clock does not shrink and grow as it takes over.
     expect(fake.options["initialZoom"]).toBe(1);
     expectRotation(aimedAt(fake), poleRotation);
-    expect(fake.setZoom).toHaveBeenLastCalledWith(1);
+    expect(fake.setZoom.mock.lastCall?.[0]).toBe(1);
     toWall();
     expectRotation(aimedAt(fake), poleRotation);
-    expect(fake.setZoom).toHaveBeenLastCalledWith(0.8);
+    expect(fake.setZoom.mock.lastCall?.[0]).toBe(0.8);
     expect(space()).toHaveAttribute(
       "data-target",
       `${poleLng.toFixed(2)} 90.00`,
@@ -272,7 +274,17 @@ describe("the clock that becomes the Earth", () => {
     expect(wall.flyThrough).toHaveBeenCalledTimes(1);
     expectRotation(aimedAt(fake), [-planet[0], -planet[1]]);
     // No zoom dip: the Earth keeps the size the clock had.
-    expect(fake.flyTo.mock.calls.at(-1)![1]).toBeUndefined();
+    expect(fake.flyTo.mock.calls.at(-1)![1]?.hop).toBeUndefined();
+  });
+
+  it("reveals the Earth facing the venue while the deck is locked", async () => {
+    h.root.setAttribute("data-locked", "");
+    const { fake } = await setUp();
+    const venue = planetPoint("Europe/Helsinki");
+    toDate();
+    holdTimeouts();
+    h.stage.goTo("planet", { hop: true, at: { slide: 3, build: 0 } });
+    expectRotation(aimedAt(fake), [-venue[0], -venue[1]]);
   });
 
   it("holds the spin back until the clock is gone, then begins it", async () => {
@@ -376,7 +388,7 @@ describe("the clock that becomes the Earth", () => {
     expect(space()).toHaveAttribute("data-earth-clock", "shatter");
   });
 
-  it("breaks the wall first on the step past it, then shatters the clock once the wall's shards have faded", async () => {
+  it("breaks the wall first on the step past it, its shards falling into the clock, which shatters as they land", async () => {
     const { wall } = await setUp();
     toWall();
     holdTimeouts();
@@ -387,13 +399,17 @@ describe("the clock that becomes the Earth", () => {
     expect(wall.flyThrough).toHaveBeenCalledTimes(1);
     // The clock stands whole while the wall in front of it breaks.
     expect(space()).toHaveAttribute("data-earth-clock", "on");
-    const waiting = timeouts.find(([, ms]) => ms === CLEAR_MS);
+    // The shards fall into the clock, which stands over the Earth's disc.
+    expect(wall.options["sink"]!()).toEqual({ x: 500, y: 300, radius: 160 });
+    const waiting = timeouts.find(([, ms]) => ms === SINK_MS);
     expect(waiting).toBeDefined();
     expect(timeouts.some(([, ms]) => ms === REVEAL_MS)).toBe(false);
     waiting![0]();
     expect(space()).toHaveAttribute("data-earth-clock", "shatter");
     runReveal();
     expect(space()).not.toHaveAttribute("data-earth-clock");
+    // With the clock gone, a later break pins its shards to their zones.
+    expect(wall.options["sink"]!()).toBeNull();
   });
 
   it("brings the clock back when the talk steps back before the reveal", async () => {
@@ -451,23 +467,34 @@ describe("the clock that becomes the Earth", () => {
     h.root.setAttribute("data-deck-root", "");
     h.root.setAttribute("data-deck-preview-at", "2026-12-15T16:00:00Z");
     h.root.setAttribute("data-locked", "");
+    const run = heldFrames();
     await setUp();
     const hour = (): Element | null =>
       h.root.querySelector('[data-earth-clock-face] [data-hand="hour"]');
-    // 18:00 in Helsinki is 1080 minutes into the day, at a quarter of a degree a minute.
+    // The first read sweeps from 00 to 18:00, which is 1080 minutes into the day, at a quarter of
+    // a degree a minute.
     await vi.waitFor(() =>
-      expect(hour()).toHaveAttribute("transform", "rotate(270 50 50)"),
+      expect(hour()).toHaveAttribute("transform", "rotate(0 50 50)"),
     );
+    run(SWEEP_MS + 48);
+    expect(hour()).toHaveAttribute("transform", "rotate(270 50 50)");
     expect(face()).toHaveTextContent("15");
     h.root.removeAttribute("data-locked");
-    // The faked clock reads 23:30 now.
-    await vi.waitFor(() =>
-      expect(hour()).toHaveAttribute("transform", "rotate(352.5 50 50)"),
-    );
+    // The faked clock reads 23:30 now: the hands turn there from where they stand.
+    await vi.waitFor(() => {
+      run(16);
+      expect(hour()).not.toHaveAttribute("transform", "rotate(270 50 50)");
+    });
+    expect(hour()).not.toHaveAttribute("transform", "rotate(352.5 50 50)");
+    run(SWEEP_MS + 48);
+    expect(hour()).toHaveAttribute("transform", "rotate(352.5 50 50)");
     h.root.setAttribute("data-locked", "");
-    await vi.waitFor(() =>
-      expect(hour()).toHaveAttribute("transform", "rotate(270 50 50)"),
-    );
+    await vi.waitFor(() => {
+      run(16);
+      expect(hour()).not.toHaveAttribute("transform", "rotate(352.5 50 50)");
+    });
+    run(SWEEP_MS + 48);
+    expect(hour()).toHaveAttribute("transform", "rotate(270 50 50)");
   });
 
   it("shows the Earth in the overview and the clock again after it", async () => {

@@ -13,7 +13,7 @@
  * at rest, whole or gone, asks for no frames.
  */
 import type { GlobeEngine, Rgba } from "~/lib/globe/types";
-import { buildFrame, type FrameOutput, type Lens } from "./frame";
+import { buildFrame, type FrameOutput, type Lens, type Sink } from "./frame";
 import { createWallRun } from "./wall-run";
 import { createWallPanes, type WallSource } from "./wall-panes";
 import { createWallSurface } from "./wall-surface";
@@ -33,6 +33,11 @@ interface WallOptions {
   reduced: () => boolean;
   /** Where a zone's point is on screen now, or `null` when the globe cannot say. */
   target: (zone: string) => Point | null;
+  /**
+   * The clock standing in the Earth's place, on screen now, or `null` when none stands. A break
+   * that starts while it stands sends every shard into it, and pins no zone until the last lands.
+   */
+  sink?: () => Sink | null;
   /** A shard has become a pin. */
   onPin?: (zone: string) => void;
   /** The panes broke. */
@@ -75,6 +80,8 @@ export function mountIceWall(o: WallOptions): IceWall {
   const { models } = geometry;
 
   let state: WallState = "hidden";
+  /** The clock this break falls into, as last seen; `null` when the shards pin to zones. */
+  let sink: Sink | null = null;
 
   const setState = (next: WallState): void => {
     state = next;
@@ -133,6 +140,7 @@ export function mountIceWall(o: WallOptions): IceWall {
       impacts: geometry.impacts,
       reduced: run.reducedBreak,
       target: o.target,
+      sink: sink && state === "breaking" ? (sink = o.sink?.() ?? sink) : null,
     });
     surface.draw(out.drawables);
     if (state === "whole") o.onDrawn?.();
@@ -148,20 +156,28 @@ export function mountIceWall(o: WallOptions): IceWall {
     clear: () => surface.draw([]),
     prepareBreak: (zones) => {
       geometry.computeImpacts();
-      geometry.assignPins(zones);
+      sink = o.reduced() ? null : (o.sink?.() ?? null);
+      geometry.assignPins(sink ? [] : zones);
     },
     onPin: o.onPin,
     onBreak: o.onBreak,
   });
 
-  // A card can change size while the layer does not (a font loads, the slide reflows).
+  /* A card can change size, or move, while the layer does not (a font loads, the slide reflows). A
+     card that only moves fires no resize of its own: something near it grew, such as a caption
+     under it or a whole figure in the row above, so the observer watches each card's parent too. */
   const cardObserver =
     typeof ResizeObserver === "function"
       ? new ResizeObserver(() => {
           if (state === "whole") render(null);
         })
       : null;
-  for (const card of geometry.cards) cardObserver?.observe(card);
+  const watched = new Set<Element>();
+  for (const card of geometry.cards) {
+    watched.add(card);
+    if (card.parentElement) watched.add(card.parentElement);
+  }
+  for (const element of watched) cardObserver?.observe(element);
   geometry.layout(run.depth);
   setState("hidden");
   surface.start();

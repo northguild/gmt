@@ -19,9 +19,9 @@ const list = [
 describe("planning the pins", () => {
   const plan = planFilingPins(list);
 
-  it("orders by filing date, then key, and counts pinned and unpinned", () => {
+  it("orders by filing date, then key, and counts every filing", () => {
     expect(plan.steps.map((s) => s.key)).toEqual(["c", "a", "b", "d"]);
-    expect([plan.total, plan.pinned, plan.unpinned]).toEqual([4, 3, 1]);
+    expect(plan.total).toBe(4);
   });
 
   it("counts filings at each zone after n steps", () => {
@@ -86,15 +86,10 @@ describe("the real filings", () => {
     );
   });
 
-  it("pins each filing at the zone its own data names, and counts the rest unpinned", () => {
+  it("pins each filing at the zone its own data names, and none where it names none", () => {
     const byKey = new Map(filings.map((f) => [filingKey(f), f]));
     for (const step of plan.steps)
       expect(step.zone).toBe(byKey.get(step.key)?.zone ?? null);
-    const named = filings.filter((f) => (f.zone ?? null) !== null).length;
-    expect([plan.pinned, plan.unpinned]).toEqual([
-      named,
-      filings.length - named,
-    ]);
   });
 
   it("plays the filings oldest first", () => {

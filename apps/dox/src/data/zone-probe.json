@@ -1,5 +1,5 @@
 {
-  "runDate": "2026-11-18",
+  "runDate": "2026-12-10",
   "answeredBy": {
     "polyfill": "0.5.1",
     "native": "v26.13.1",
@@ -38,7 +38,7 @@
     {
       "id": "gmt",
       "name": "GMT",
-      "version": "1.21.0"
+      "version": "1.25.0"
     },
     {
       "id": "moment",
@@ -73,7 +73,7 @@
     {
       "id": "temporal-polyfill",
       "name": "temporal-polyfill",
-      "version": "1.0.8"
+      "version": "1.0.9"
     },
     {
       "id": "js-temporal",
@@ -338,8 +338,8 @@
         {
           "library": "spacetime",
           "total": 648,
-          "wrong": 423,
-          "wrongEverywhere": 423,
+          "wrong": 431,
+          "wrongEverywhere": 431,
           "wrongSomeZones": 0,
           "unsupported": 0,
           "example": {
@@ -349,9 +349,9 @@
             "zones": "every"
           },
           "nodeCounts": {
-            "22": 423,
-            "24": 423,
-            "26": 423
+            "22": 431,
+            "24": 431,
+            "26": 431
           },
           "nodesAgree": true
         },
@@ -734,5 +734,5 @@
     }
   ],
   "dropped": 0,
-  "seconds": 39.2
+  "seconds": 20.6
 }

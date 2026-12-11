@@ -125,7 +125,10 @@ export const wallMock = () => ({
   }),
 });
 
-/** gmt as the stage loads it, with a zoned clock that reads 23:30 in every zone; `real` is the true module. */
+/**
+ * gmt as the stage loads it, with a zoned clock that reads 23:30 in every zone and a viewer in Tokyo,
+ * so the planet camera's place does not hang on the machine's zone; `real` is the true module.
+ */
 export const gmtLoaderMock = (
   real: typeof import("~/lib/slides/gmt-loader"),
 ) => {
@@ -138,6 +141,7 @@ export const gmtLoaderMock = (
         zonedGet: {
           ...gmt.zonedGet,
           getZonedNow: () => "2024-02-29T23:30+09:00[Asia/Tokyo]",
+          getSystemTimeZone: () => "Asia/Tokyo",
         },
       };
     },

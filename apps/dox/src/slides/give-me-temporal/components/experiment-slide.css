@@ -1,5 +1,6 @@
 /*
- * The zone-probe experiment slides (`ExperimentSlide.astro`, `ExperimentOpener.astro`).
+ * The zone-probe experiment slides (`ExperimentFrame.astro`, which `ExperimentSlide.astro` and
+ * `CalendarExperiment.astro` fill, and `ExperimentOpener.astro`).
  * Breakage is the danger colour, GMT's zero is green; the example is a `gmt-deck-panel`
  * (`slides.css`), a full bevelled border and never a one-sided accent. Counts are tabular and sit
  * in fixed columns, so nothing shifts.
@@ -13,7 +14,7 @@
 /* In the stage the whole slide is set smaller so nine rows, an example and a footnote fit. */
 :is(html[data-deck], [data-slide-stage]) .gmt-slide[data-layout="experiment"] {
   padding-block: var(--gmt-deck-pad-safe);
-  gap: 0.3em;
+  gap: 0.15em;
   line-height: 1.2;
   font-size: var(--gmt-deck-text-sm);
 }
@@ -51,6 +52,34 @@
   color: var(--gmt-ice-dim);
 }
 
+/*
+ * The clock change an experiment is about, set in the theme's clock-change colour and pattern
+ * (`design-system-charts.md`): gold with a dashed edge for the skipped hour, purple with a double
+ * edge for the repeated one. The word is there too, so colour is never the only cue.
+ */
+.gmt-exp-season {
+  display: inline-block;
+  padding-block-end: 0.1em;
+  border-block-end: max(3px, 0.2em) var(--gmt-exp-season-style, solid)
+    var(--gmt-exp-season-ink, currentcolor);
+  color: var(--gmt-exp-season-ink, inherit);
+}
+
+.gmt-exp-season[data-season="spring"] {
+  --gmt-exp-season-ink: var(--gmt-dst-gold-ink);
+  --gmt-exp-season-style: dashed;
+}
+
+.gmt-exp-season[data-season="fall"] {
+  --gmt-exp-season-ink: var(--gmt-dst-purple-ink);
+  --gmt-exp-season-style: double;
+}
+
+.gmt-exp-plain {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}
+
 .gmt-exp-fed {
   margin: 0;
   color: var(--gmt-ice);
@@ -65,13 +94,17 @@
   display: grid;
   gap: 0.15em;
   margin: 0;
-  padding: 0.5em 0.8em;
+  padding: 0.35em 0.8em;
   font-size: max(0.75rem, 0.85em);
 }
 
 .gmt-exp-example-input {
   font-family: var(--gmt-font-mono);
   color: var(--gmt-ice-bright);
+}
+
+.gmt-exp-example-note {
+  color: var(--gmt-ice-dim);
 }
 
 .gmt-exp-wrong-answer {
@@ -87,7 +120,12 @@
 }
 
 :is(html[data-deck], [data-slide-stage])
-  :is(.gmt-exp-kicker, .gmt-exp-example, .gmt-exp-example code) {
+  :is(
+    .gmt-exp-kicker,
+    .gmt-exp-example,
+    .gmt-exp-example code,
+    .gmt-exp-plain
+  ) {
   font-size: 1em;
 }
 
@@ -95,5 +133,28 @@
   margin: auto 0 0;
   font-size: var(--gmt-deck-text-fine);
   line-height: 1.25;
+  color: var(--gmt-ice-dim);
+}
+
+/*
+ * Experiment 5's table cells (`CalendarExperiment.astro`): a pass in green, a count wrong in the
+ * danger ink, not supported muted. Tabular figures, no wrap, so nothing shifts.
+ */
+.gmt-exp-cal {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.gmt-exp-cal[data-verdict="right"] {
+  color: var(--gmt-spring-ink);
+}
+
+.gmt-exp-cal[data-verdict="wrong"] {
+  color: var(--gmt-danger-ink);
+}
+
+.gmt-exp-cal[data-verdict="none"] {
+  font-weight: 400;
   color: var(--gmt-ice-dim);
 }

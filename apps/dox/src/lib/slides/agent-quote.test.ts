@@ -3,10 +3,13 @@ import {
   agentQuote,
   excerptOf,
   quotedAnswer,
+  runCoverage,
   hashOf,
   TRANSCRIPT_FIELDS,
   valueLabel,
   zoneSpread,
+  zoneSpreadSentence,
+  withoutOutputComment,
   type AgentQuoteConfig,
   type AgentQuoteRecord,
   type AgentRunFile,
@@ -268,6 +271,40 @@ describe("hashOf", () => {
   });
 });
 
+describe("zoneSpreadSentence", () => {
+  it("says what the numbers count", () => {
+    expect(zoneSpreadSentence({ distinct: 11, zones: 11 })).toBe(
+      "On computers set to 11 time zones, it gave 11 different answers.",
+    );
+    expect(zoneSpreadSentence({ distinct: 1, zones: 11 })).toBe(
+      "On computers set to 11 time zones, it gave the same answer every time.",
+    );
+  });
+});
+
+describe("withoutOutputComment", () => {
+  it("drops the output the code's last comment claims, keeping the call", () => {
+    expect(
+      withoutOutputComment(
+        "const a = 1;\nconsole.log(f()); // 2027-03-28T00:30:00Z",
+      ),
+    ).toBe("const a = 1;\nconsole.log(f());");
+  });
+
+  it("drops a claimed output on a line of its own", () => {
+    expect(
+      withoutOutputComment('console.log(f());\n// "2027-03-28T00:30:00.000Z"'),
+    ).toBe("console.log(f());");
+  });
+
+  it("keeps a last comment that is not an output, and code without one", () => {
+    expect(withoutOutputComment("f();\n// setReminderUtcIso();")).toBe(
+      "f();\n// setReminderUtcIso();",
+    );
+    expect(withoutOutputComment("return f();\n}")).toBe("return f();\n}");
+  });
+});
+
 describe("valueLabel", () => {
   it("shows a value, or what was thrown", () => {
     expect(valueLabel("x")).toBe("x");
@@ -278,13 +315,27 @@ describe("valueLabel", () => {
 describe("how the machine's time zone changes an answer", () => {
   it("says so when every zone gave the same answer", () => {
     expect(zoneSpread({ distinct: 1, zones: 11 })).toBe(
-      "Same answer in all 11",
+      "Same answer in all 11 time zones",
+    );
+  });
+
+  it("says what a run covered: the Node majors and the span of zones", () => {
+    expect(
+      runCoverage({
+        nodes: [
+          { node: "22", version: "v22.1.0", tzdata: "2026e" },
+          { node: "26", version: "v26.1.0", tzdata: "2026e" },
+        ],
+        zones: ["Pacific/Niue", "UTC", "Europe/Helsinki"],
+      }),
+    ).toBe(
+      "Each answer ran on Node 22, 26, on machines set to 3 time zones, Pacific/Niue to Europe/Helsinki.",
     );
   });
 
   it("counts the answers when the zones disagree", () => {
     expect(zoneSpread({ distinct: 11, zones: 11 })).toBe(
-      "11 different answers in 11",
+      "11 different answers in 11 time zones",
     );
   });
 });

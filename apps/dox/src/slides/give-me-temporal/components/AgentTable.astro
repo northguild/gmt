@@ -2,12 +2,14 @@
 /**
  * Every recorded answer to the running question, one row each: the agent, how long its code is and
  * what it imports, what it returned on Node 26 in Helsinki, and how many different answers the
- * machine's time zone gave (`zoneSpread`). The answers are the owner's transcript (`quotes/agent-answer.json`); the values come from
+ * machine's time zone gave (`zoneSpread`). A value with the owner's verdict (`outcome`) and a spread of
+ * more than one answer take the deck's wrong and right colours. The answers are the owner's transcript (`quotes/agent-answer.json`); the values come from
  * running each answer's code (`quotes/agent-run.json`, written by `scripts/zone-matrix/agent-answer.mjs`).
  * While any answer is missing or stale its row says so in a marked cell, and `live-data.test.ts` fails.
  */
 import {
   agentAnswers,
+  runCoverage,
   valueLabel,
   zoneSpread,
   type AgentRunFile,
@@ -18,11 +20,13 @@ import runRecord from "../quotes/agent-run.json";
 import { LIVE } from "../live-data";
 
 const { shown } = LIVE.agentRun;
+const runs = runRecord as AgentRunFile;
 const rows = agentAnswers(
   answer as AgentTranscript,
-  runRecord as AgentRunFile,
+  runs,
   LIVE.agentRun,
 );
+const coverageOf = rows.find((r) => r.quote.ready)?.id;
 const libraryList = (libraries: Record<string, string>) => {
   const names = Object.entries(libraries).map(([name, version]) => `${name} ${version}`);
   return names.length === 0 ? "no imports" : names.join(", ");
@@ -41,17 +45,17 @@ const libraryList = (libraries: Record<string, string>) => {
   </thead>
   <tbody>
     {
-      rows.map(({ model, quote }) =>
+      rows.map(({ model, outcome, quote }) =>
         quote.ready ? (
           <tr>
             <th scope="row">{model}</th>
             <td>
               {quote.lines} lines, {libraryList(quote.libraries)}
             </td>
-            <td>
+            <td data-outcome={outcome}>
               <output>{valueLabel(quote.shown.value)}</output>
             </td>
-            <td>
+            <td data-outcome={quote.distinct > 1 ? "wrong" : undefined}>
               {zoneSpread(quote)}
             </td>
           </tr>
@@ -69,3 +73,4 @@ const libraryList = (libraries: Record<string, string>) => {
     }
   </tbody>
 </table>
+{coverageOf && <p class="gmt-agent-fine">{runCoverage(runs[coverageOf]!)}</p>}

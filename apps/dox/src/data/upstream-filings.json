@@ -1,5 +1,5 @@
 {
-  "checked": "2026-11-29T18:13:37.399Z",
+  "checked": "2026-12-09T10:50:58.67Z",
   "filings": [
     {
       "tracker": "github",
@@ -1053,10 +1053,10 @@
       "state": "open",
       "draft": false,
       "reviewDecision": null,
-      "comments": 0,
-      "maintainerComments": 0,
+      "comments": 1,
+      "maintainerComments": 1,
       "createdAt": "2026-11-15",
-      "updatedAt": "2026-11-17",
+      "updatedAt": "2026-12-05",
       "closedAt": null,
       "mergedAt": null
     },
@@ -1079,10 +1079,10 @@
       "status": "New",
       "resolution": null,
       "fixVersions": [],
-      "comments": 1,
-      "maintainerComments": 0,
+      "comments": 2,
+      "maintainerComments": 1,
       "createdAt": "2026-10-20",
-      "updatedAt": "2026-11-13",
+      "updatedAt": "2026-12-04",
       "closedAt": null
     },
     {
@@ -1470,10 +1470,10 @@
       "state": "open",
       "status": "NEW",
       "resolution": null,
-      "comments": 3,
-      "maintainerComments": 1,
+      "comments": 4,
+      "maintainerComments": 2,
       "createdAt": "2026-11-09",
-      "updatedAt": "2026-11-20",
+      "updatedAt": "2026-12-09",
       "closedAt": null
     },
     {
@@ -1596,14 +1596,14 @@
       "summary": "Adds @northguild/gmt to the Date section.",
       "title": "Add GMT to Date",
       "url": "https://github.com/sorrycc/awesome-javascript/pull/1209",
-      "state": "open",
+      "state": "closed",
       "draft": false,
       "reviewDecision": null,
       "comments": 0,
       "maintainerComments": 0,
       "createdAt": "2026-11-07",
-      "updatedAt": "2026-11-07",
-      "closedAt": null,
+      "updatedAt": "2026-12-03",
+      "closedAt": "2026-12-03",
       "mergedAt": null
     },
     {

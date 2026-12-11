@@ -23,10 +23,13 @@
   border-block-end: 1px solid var(--gmt-hairline);
 }
 
-/* On the stage the type is set in container units, and the plate is opaque. */
+/* On the stage the type is set in container units, and the plate is opaque. A table here never scrolls: the
+   content-table rule's block, scrolling box gives way to a plain table that fits the slide. */
 :is(html[data-deck], [data-slide-stage]) .gmt-deck-table {
+  display: table;
   inline-size: 100%;
   min-inline-size: 0;
+  overflow: visible;
   font-size: max(0.75rem, 1.25cqi);
   line-height: 1.3;
   background: var(--gmt-surface-widget);
@@ -35,7 +38,19 @@
 
 :is(html[data-deck], [data-slide-stage]) .gmt-deck-table th,
 :is(html[data-deck], [data-slide-stage]) .gmt-deck-table td {
-  padding: var(--gmt-deck-space-xs) var(--gmt-deck-space-md);
+  padding: var(--gmt-deck-space-2xs) var(--gmt-deck-space-md);
+}
+
+/* A dense table has many narrow columns: its cells keep the block padding and close up the sides. */
+:is(html[data-deck], [data-slide-stage])
+  .gmt-deck-table[data-dense]
+  :is(th, td) {
+  padding-inline: var(--gmt-deck-space-sm);
+}
+
+/* The row names of a dense table sit a step smaller, so a long name does not widen its column. */
+:is(html[data-deck], [data-slide-stage]) .gmt-deck-table[data-dense] tbody th {
+  font-size: max(0.75rem, 0.9em);
 }
 
 /* The caption lines up with the cells, clear of the plate's bevelled corner. */
@@ -53,11 +68,11 @@
 
 /* The code and the reason get the room; the result is short. */
 .gmt-deck-table[data-layout="code"] th:first-child {
-  inline-size: 40%;
+  inline-size: 33%;
 }
 
 .gmt-deck-table[data-layout="code"] th:last-child {
-  inline-size: 38%;
+  inline-size: 48%;
 }
 
 .gmt-deck-table[data-layout="code"] td {
@@ -75,4 +90,14 @@
 /* A code table sets a little smaller so its rows fit the left two thirds. */
 :is(html[data-deck], [data-slide-stage]) .gmt-deck-table[data-layout="code"] {
   font-size: var(--gmt-deck-text-sm);
+}
+
+/* A column header's note (`DeckTable`'s `[label, note]` column): its own line, in fine print. */
+.gmt-deck-table-note {
+  display: block;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-deck-text-fine);
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: var(--gmt-ice-dim);
 }

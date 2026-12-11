@@ -42,6 +42,7 @@ import {
 } from "./deck-parts";
 import { mountPresenterLink } from "./deck-presenter-link";
 import { followStage } from "./deck-stage-follow";
+import { drawSteps } from "./deck-steps";
 import { mountKeys } from "./keys";
 import type { SpaceStage } from "./stage";
 import { mountDeckStage } from "./stage-deferred";
@@ -79,6 +80,7 @@ export function mountDeck(
     return null;
   }
   const { live } = frame;
+  parts.forEach(drawSteps);
 
   const own = new AbortController();
   const signal = AbortSignal.any([o.signal, own.signal]);
@@ -98,7 +100,7 @@ export function mountDeck(
     layer: root.querySelector<HTMLElement>("[data-deck-blank]"),
     button: root.querySelector<HTMLButtonElement>("#deck-blank"),
     live,
-    restored: () => textFor(deck.state.slide),
+    restored: () => textFor(deck.state.slide, deck.state.build),
   });
   const guide = mountDeckGuide({
     el: root.querySelector<HTMLElement>("[data-deck-guide]"),

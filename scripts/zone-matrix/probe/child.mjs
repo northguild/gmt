@@ -3,10 +3,12 @@
  * Prints one JSON object: the cases that broke (the wrong text, or the error) and the ones the
  * library cannot say. A case that passed is not listed.
  *
- * It reads `.work/cases.json`, which `run.mjs` writes before it starts a child.
+ * It reads `.work/cases.json`, which `run.mjs` writes before it starts a child, and runs with its
+ * clock pinned at `PROBE_NOW` (`pin-clock.mjs`).
  *
  *   TZ=Pacific/Apia node probe/child.mjs <adapter id>
  */
+import "./pin-clock.mjs";
 import { readFileSync } from "node:fs";
 import { Unsupported } from "./adapter-util.mjs";
 

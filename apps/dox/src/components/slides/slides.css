@@ -186,6 +186,15 @@ html[data-deck] .gmt-deck[data-fullscreen] {
   grid-template-rows: minmax(0, 1fr);
 }
 
+/*
+ * Fullscreen shows the deck alone, but a slide change's view transition draws the document under
+ * its pictures, the site's header included; hidden while fullscreen (`deck-fullscreen.ts`), it
+ * never flashes over the slide.
+ */
+html[data-deck-fullscreen] .page > .header {
+  visibility: hidden;
+}
+
 /* Starlight's flow rule gives a following sibling a top margin; the stage's margin-block is 0 so it owns its own box. */
 html[data-deck] .gmt-deck-stage {
   position: relative;
@@ -302,7 +311,7 @@ html[data-deck="wait"] .gmt-slide ~ .gmt-slide {
 :is(html[data-deck], [data-slide-stage]) .gmt-slide-title {
   font-size: max(1.25rem, 2.8cqi);
   line-height: 1.15;
-  margin-block-end: var(--gmt-deck-space-2xl);
+  margin-block-end: var(--gmt-deck-space-xl);
 }
 
 /* A title in several languages wraps between its words, never inside one (谢谢 is two). It runs
@@ -330,6 +339,62 @@ html[data-deck="wait"] .gmt-slide ~ .gmt-slide {
   .gmt-slide[data-layout="title"]
   .gmt-slide-title {
   font-size: max(1.5rem, 5.5cqi);
+}
+
+/*
+ * Step pips (`lib/slides/deck-steps.ts`): a row of small blocks at the start of the title, one per
+ * step, sized from the title's own type so they read beside it. Every block is filled, never
+ * outlined: reached blocks are ice, the current one carries the accent, the rest a faint track. The
+ * row's width depends only on the count, so the title never moves while the steps advance. The row
+ * is one cap high and sits on the baseline (an empty inline-flex box's baseline is its bottom), so
+ * the blocks centre on the title's capitals.
+ */
+:is(html[data-deck], [data-slide-stage]) .gmt-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.09em;
+  block-size: 1cap;
+  margin: 0;
+  margin-inline-end: 0.3em;
+  padding: 0;
+  vertical-align: baseline;
+  pointer-events: none;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-steps > span {
+  display: block;
+  flex: none;
+  margin: 0;
+  inline-size: 0.26em;
+  block-size: 0.26em;
+  corner-shape: bevel;
+  border-radius: 0.06em;
+  background: color-mix(in srgb, var(--gmt-ice-dim) 30%, transparent);
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-steps
+  > span[data-reached="true"] {
+  background: var(--gmt-ice);
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-steps
+  > span[data-current="true"] {
+  background: var(--gmt-cyan);
+}
+
+@media (forced-colors: active) {
+  :is(html[data-deck], [data-slide-stage]) .gmt-steps > span {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  :is(html[data-deck], [data-slide-stage])
+    .gmt-steps
+    > span:is([data-reached="true"], [data-current="true"]) {
+    background: CanvasText;
+  }
 }
 
 :is(html[data-deck], [data-slide-stage]) [data-notes] {

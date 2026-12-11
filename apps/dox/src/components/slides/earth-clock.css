@@ -82,16 +82,13 @@
 }
 
 /*
- * The hands, the date and the offset fade in together, already in place, once gmt has read the time
- * (`data-timed`, `earth-clock.ts`); until then the dial shows no time it would have to jump from.
+ * The hands stand at 00 from the moment the watch appears, like a watch not yet set, and sweep to
+ * the time once gmt has read it (`earth-clock.ts`). Until the date is written (`data-dated`) the
+ * dial has no date or offset; they appear by rolling and typing, never by fading.
  */
-.gmt-earth-clock :is([data-hands], [data-legend-offset], [data-calendar] text) {
-  transition: opacity var(--gmt-duration-slow) var(--gmt-easing);
-}
-
-.gmt-earth-clock:not([data-timed])
-  :is([data-hands], [data-legend-offset], [data-calendar] text) {
-  opacity: 0;
+.gmt-earth-clock:not([data-dated])
+  :is([data-legend-offset], [data-calendar] text) {
+  visibility: hidden;
 }
 
 /*
@@ -149,11 +146,21 @@
   stroke-width: 0.15;
 }
 
+/* Standing up, the clock fades in over the Earth as the Earth fades out turning up to the pole. */
 [data-deck]
   .gmt-deck-space[data-earth-clock="on"]
   > canvas:not([data-wall-canvas]) {
-  animation: none;
-  opacity: 0;
+  animation: gmt-earth-under-clock var(--gmt-duration-sweep) ease-in-out both;
+}
+
+[data-deck] .gmt-deck-space[data-earth-clock="on"] .gmt-earth-clock {
+  animation: gmt-deck-space-in var(--gmt-duration-sweep) ease-in-out both;
+}
+
+@keyframes gmt-earth-under-clock {
+  to {
+    opacity: 0;
+  }
 }
 
 /*

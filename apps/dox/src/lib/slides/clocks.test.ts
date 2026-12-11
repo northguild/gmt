@@ -1,4 +1,4 @@
-import { clockLabel, nearestZones, WALL_PINS } from "./clocks";
+import { nearestZones, stampClock, WALL_PINS, zoneClock } from "./clocks";
 
 /** Eighteen zones spread round the planet: more than the wall has shards for. */
 const ZONES = [
@@ -36,20 +36,31 @@ describe("nearestZones", () => {
   });
 });
 
-describe("clockLabel", () => {
-  it("is the city and the local time to the minute", () => {
+describe("zoneClock", () => {
+  it("is the local time to the minute, the date and the offset", () => {
     expect(
-      clockLabel("Asia/Tokyo", () => "2024-02-29T23:30+09:00[Asia/Tokyo]"),
-    ).toBe("Tokyo 23:30");
+      zoneClock("Asia/Tokyo", () => "2024-02-29T23:30+09:00[Asia/Tokyo]"),
+    ).toEqual({ time: "23:30", date: "2024-02-29", offset: "+09:00" });
     expect(
-      clockLabel(
+      zoneClock(
         "America/Sao_Paulo",
         () => "2024-02-29T11:05-03:00[America/Sao_Paulo]",
       ),
-    ).toBe("Sao Paulo 11:05");
+    ).toEqual({ time: "11:05", date: "2024-02-29", offset: "-03:00" });
   });
 
-  it("names the city alone when the time cannot be read", () => {
-    expect(clockLabel("Asia/Tokyo", () => "")).toBe("Tokyo");
+  it("is null when the time cannot be read", () => {
+    expect(zoneClock("Asia/Tokyo", () => "")).toBeNull();
+  });
+});
+
+describe("stampClock", () => {
+  it("is a time-lapse stamp's time and date, with no offset", () => {
+    expect(stampClock("2026-11-19T00:12")).toEqual({
+      time: "00:12",
+      date: "2026-11-19",
+      offset: null,
+    });
+    expect(stampClock("")).toBeNull();
   });
 });

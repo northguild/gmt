@@ -22,6 +22,23 @@ describe("the venue's time", () => {
     });
   });
 
+  it("reads the zone's wall time a given time from now, for a sweep to land on", async () => {
+    // 1_800_000_030_250 ms is 08:00:30.250 UTC; 1.4 s on is 08:00:31.
+    const venue = await loadClock("UTC");
+    expect(venue?.read(1400)).toMatchObject({
+      hour: 8,
+      minute: 0,
+      second: 31,
+    });
+    expect(venue?.read(0)?.second).toBe(30);
+    expect(venue?.read()?.second).toBe(30);
+  });
+
+  it("reads no time ahead for a zone gmt does not know", async () => {
+    const venue = await loadClock("Nowhere/Land");
+    expect(venue?.read(1400)).toBeNull();
+  });
+
   it("waits until just after the next whole second", async () => {
     const venue = await loadClock("Europe/Helsinki");
     // 250 ms into the second: 750 ms to go, and 20 more so the read lands past the edge.

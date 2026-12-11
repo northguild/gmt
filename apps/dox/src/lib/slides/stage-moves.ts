@@ -4,7 +4,7 @@
  * wall and the flight; none of them draws or flies by itself.
  */
 import type { WallState } from "./ice-wall/wall";
-import { CLEAR_MS } from "./ice-wall/wall-run";
+import { SINK_MS } from "./ice-wall/wall-run";
 import { resolvePlace, type Place } from "./places";
 import type { StageAt, StageState } from "./stage-state";
 
@@ -75,11 +75,11 @@ export function createMoves(d: MovesDeps): StageMoves {
         s.homeAt.slide >= reveal.at &&
         !reveal.shown()
       ) {
-        // Leaving the wall, by a step or a jump, breaks it first; the clock behind it shatters
-        // into the Earth once the wall's last shard has faded.
+        // Leaving the wall, by a step or a jump, breaks it first: every shard falls into the clock
+        // behind it, and the clock shatters into the Earth as they land.
         if (wall.kind() === "wall") wall.arrange(next.kind);
         const breaking = ["approach", "breaking"].includes(wall.state());
-        reveal.start(hop, breaking ? CLEAR_MS : 0);
+        reveal.start(hop, breaking ? SINK_MS : 0);
         return;
       }
       wall.arrange(next.kind);

@@ -1,4 +1,5 @@
 import { buildFrame, paneLayout, projectWall, type PaneModel } from "./frame";
+import { SINK_FIRST_MS, SINK_LAST_MS } from "./shards";
 import { cells } from "./voronoi";
 
 const lens = { cx: 480, cy: 270, focalPx: 1200 };
@@ -112,5 +113,46 @@ describe("buildFrame", () => {
     const out = buildFrame(input([2000, 2000, 2000, 2000, 2000, 2000]));
     expect(out.drawables).toHaveLength(0);
     expect(out.moving).toBe(false);
+  });
+});
+
+describe("buildFrame falling into the clock", () => {
+  const sink = { x: 820, y: 270, radius: 150 };
+  const total = 6 * 24;
+  const frame = (t: number) =>
+    buildFrame({ ...input([t, t, t, t, t, t], 0.93), sink });
+
+  it("keeps every shard whole and in flight until it lands: none fades", () => {
+    const early = frame(SINK_FIRST_MS - 1);
+    expect(early.drawables).toHaveLength(total);
+    expect(early.drawables.every((d) => d.alpha === 1)).toBe(true);
+    expect(early.moving).toBe(true);
+  });
+
+  it("draws every shard nearer the clock as it falls", () => {
+    const centre = (d: { pts: number[] }) => {
+      let x = 0;
+      let y = 0;
+      for (let i = 0; i < d.pts.length; i += 2) {
+        x += d.pts[i]!;
+        y += d.pts[i + 1]!;
+      }
+      const n = d.pts.length / 2;
+      return Math.hypot(x / n - sink.x, y / n - sink.y);
+    };
+    const start = frame(0).drawables;
+    const half = frame(SINK_FIRST_MS / 2).drawables;
+    const near = frame(SINK_FIRST_MS - 20).drawables;
+    start.forEach((d, i) => {
+      expect(centre(half[i]!)).toBeLessThan(centre(d));
+      expect(centre(near[i]!)).toBeLessThan(centre(half[i]!) / 2);
+    });
+  });
+
+  it("is empty and still once the last shard lands, and pins no zone", () => {
+    const end = frame(SINK_LAST_MS);
+    expect(end.drawables).toEqual([]);
+    expect(end.moving).toBe(false);
+    expect(end.arrived).toEqual([]);
   });
 });

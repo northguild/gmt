@@ -69,18 +69,6 @@
   color: var(--gmt-ice-bright);
 }
 
-/* The plain fact the guess missed, called out above the value: larger, in the deck's wrong ink. */
-:is(html[data-deck], [data-slide-stage])
-  .gmt-slide-body
-  [data-quote="result"]
-  .gmt-quote-gap {
-  margin-block-end: var(--gmt-deck-space-sm);
-  font-size: 1.35em;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--gmt-deck-wrong-ink);
-}
-
 .gmt-quote[data-quote="result"] output {
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -94,4 +82,10 @@
    size (`deck-table.css`) and keeps the slide's bottom margin. */
 :is(html[data-deck], [data-slide-stage]) .gmt-agent-table {
   font-size: var(--gmt-deck-text-sm);
+}
+
+/* The line under the table says what its last column counted; it is fine print, never under the 12px floor. */
+:is(html[data-deck], [data-slide-stage]) .gmt-agent-fine {
+  margin: var(--gmt-deck-space-sm) 0 0;
+  font-size: max(0.75rem, 1cqi);
 }

@@ -2,8 +2,10 @@
 /**
  * The last build of a bug slide: what GMT does with the same input. GMT's run (`GmtRun`) with each
  * filing as a receipt that says what GMT does about it (`gmtBadge`: guarded, not affected, or no
- * workaround). The slot is a note under the run.
+ * workaround). The slot is a note under the run. A call that names the filed bug's value stands the
+ * run in two columns, and the receipts then stand in the bugs' column; else they sit under it.
  */
+import FilingReceipt from "./FilingReceipt.astro";
 import GmtRun from "./GmtRun.astro";
 import type { GmtCall } from "./types";
 import Visual from "./Visual.astro";
@@ -16,6 +18,19 @@ interface Props {
 const { filings, calls } = Astro.props;
 ---
 
-<Visual class="gmt-step" receipts={filings} show="gmt">
-  <GmtRun calls={calls}><slot /></GmtRun>
-</Visual>
+{
+  calls.some((c) => c.bug) ? (
+    <Visual class="gmt-step">
+      <GmtRun calls={calls}>
+        <div class="gmt-receipts" slot="evidence">
+          {filings.map((key) => <FilingReceipt filing={key} show="gmt" />)}
+        </div>
+        <slot />
+      </GmtRun>
+    </Visual>
+  ) : (
+    <Visual class="gmt-step" receipts={filings} show="gmt">
+      <GmtRun calls={calls}><slot /></GmtRun>
+    </Visual>
+  )
+}

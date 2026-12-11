@@ -1,8 +1,9 @@
 /**
  * Reads a zone's wall time with gmt (imported after first paint), for the Earth clock: now
- * (`getZonedNow`) while it ticks the venue's time on the title slide and the close, or at a held
- * instant (`convertUtcToZoned`) on a build that stops it, as the GMT slide does either side of a
- * skipped hour.
+ * (`getZonedNow`), or a moment ahead of now where a sweep will land (`convertUnixToZoned`), while it
+ * ticks the venue's time on the title slide and the close, or at a held instant
+ * (`convertUtcToZoned`) on a build that stops it, as the GMT slide does either side of a skipped
+ * hour.
  */
 import { loadDeckGmt } from "./gmt-loader";
 
@@ -16,8 +17,8 @@ export interface WallTime {
 }
 
 export interface Clock {
-  /** The zone's wall time now, or `null` for a zone gmt rejects. */
-  read(): WallTime | null;
+  /** The zone's wall time `aheadMs` from now (default 0), or `null` for a zone gmt rejects. */
+  read(aheadMs?: number): WallTime | null;
   /** The zone's wall time at a UTC instant (`…Z`), or `null` for an instant or zone gmt rejects. */
   at(utc: string): WallTime | null;
   /** Milliseconds from now to just after the next whole second. */
@@ -39,10 +40,17 @@ function wallTime(zoned: string): WallTime | null {
 /** The zone's clock once gmt has loaded, or `null` when it cannot load. */
 export async function loadClock(zone: string): Promise<Clock | null> {
   try {
-    const { unixGet, zonedGet, utcConvert } = await loadDeckGmt();
+    const { unixGet, unixConvert, zonedGet, utcConvert } = await loadDeckGmt();
     return {
-      read: () =>
-        wallTime(zonedGet.getZonedNow(zone, { smallestUnit: "second" })),
+      read: (aheadMs = 0) =>
+        wallTime(
+          aheadMs === 0
+            ? zonedGet.getZonedNow(zone, { smallestUnit: "second" })
+            : unixConvert.convertUnixToZoned(
+                unixGet.getUnixNow() + aheadMs,
+                zone,
+              ),
+        ),
       at: (instant) => wallTime(utcConvert.convertUtcToZoned(instant, zone)),
       untilNextSecond: () => 1000 - (unixGet.getUnixNow() % 1000) + 20,
     };

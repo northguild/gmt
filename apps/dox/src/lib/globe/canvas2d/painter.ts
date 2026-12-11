@@ -435,7 +435,10 @@ export function createPainter(options: PainterOptions): Painter {
     /* Which labels are drawn, and on which side of their dot (../label-layout.ts). */
     const sides =
       !quiet && frame.zoom < LABEL_MAX_ZOOM
-        ? layoutMarkerLabels(markers, frame.camera, measureLabel)
+        ? layoutMarkerLabels(markers, frame.camera, measureLabel, {
+            width,
+            height,
+          })
         : null;
 
     for (const [index, marker] of markers.entries()) {

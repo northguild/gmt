@@ -812,6 +812,7 @@ export async function createGlobeEngine(
         [wrapLng(rotation[0]), clampLat(rotation[1])],
         performanceNow(),
         flight?.hop,
+        flight?.pace,
       );
       schedule();
     },
@@ -838,8 +839,8 @@ export async function createGlobeEngine(
       focalPx: focal(camera.radius),
       centre: { x: camera.centreX, y: camera.centreY },
     }),
-    setZoom(zoom) {
-      controller.setZoom(zoom, performanceNow());
+    setZoom(zoom, options) {
+      controller.setZoom(zoom, performanceNow(), options?.durationMs);
       schedule();
     },
     zoomBy(factor) {

@@ -801,6 +801,8 @@ export async function createWebgpuRenderer(
       camera.centreX,
       camera.centreY,
       dpr,
+      widthCss,
+      heightCss,
     ].join("|");
     if (key === labelLayoutKey) return;
     labelLayoutKey = key;
@@ -810,10 +812,15 @@ export async function createWebgpuRenderer(
     }
     const rects = atlas.rects;
     /* Widths come from the atlas: a rectangle less its halo margin on each side. */
-    const sides = layoutMarkerLabels(markers, camera, (label) => {
-      const rect = rects.get(label);
-      return rect ? rect.widthCss - rect.marginCss * 2 : 0;
-    });
+    const sides = layoutMarkerLabels(
+      markers,
+      camera,
+      (label) => {
+        const rect = rects.get(label);
+        return rect ? rect.widthCss - rect.marginCss * 2 : 0;
+      },
+      { width: widthCss, height: heightCss },
+    );
     const rows: number[] = [];
     markers.forEach((marker, index) => {
       const side = sides[index];
