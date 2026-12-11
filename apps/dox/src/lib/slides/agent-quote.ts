@@ -262,6 +262,22 @@ export function zoneSpread({
 }
 
 /**
+ * The same spread as a sentence for the result panel, which has no column header to say what the
+ * numbers count: "On computers set to 11 time zones, it gave 11 different answers."
+ */
+export function zoneSpreadSentence({
+  distinct,
+  zones,
+}: {
+  distinct: number;
+  zones: number;
+}): string {
+  return distinct === 1
+    ? `On computers set to ${zones} time zones, it gave the same answer every time.`
+    : `On computers set to ${zones} time zones, it gave ${distinct} different answers.`;
+}
+
+/**
  * The fine print under the answers' table: which Node majors ran each answer, and how many machine
  * time zones it ran in, from the first zone to the last as the run record lists them.
  */

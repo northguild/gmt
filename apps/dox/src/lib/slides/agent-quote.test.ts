@@ -8,6 +8,7 @@ import {
   TRANSCRIPT_FIELDS,
   valueLabel,
   zoneSpread,
+  zoneSpreadSentence,
   withoutOutputComment,
   type AgentQuoteConfig,
   type AgentQuoteRecord,
@@ -266,6 +267,17 @@ describe("hashOf", () => {
   it("joins code and call with a NUL, as the runner does", () => {
     expect(hashOf("a", "b")).toBe(
       "59b271ae1bbcb1d31d41929817f4b16fb439eb4f31520b5ad1d5ce98920a7138",
+    );
+  });
+});
+
+describe("zoneSpreadSentence", () => {
+  it("says what the numbers count", () => {
+    expect(zoneSpreadSentence({ distinct: 11, zones: 11 })).toBe(
+      "On computers set to 11 time zones, it gave 11 different answers.",
+    );
+    expect(zoneSpreadSentence({ distinct: 1, zones: 11 })).toBe(
+      "On computers set to 11 time zones, it gave the same answer every time.",
     );
   });
 });

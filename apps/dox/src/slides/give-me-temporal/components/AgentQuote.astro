@@ -14,8 +14,9 @@
  * `part` picks what shows, so the slide can reveal it a build at a time: `question`, `answer` (the
  * agent's code without the comment claiming its output, which would answer the guess, and its source
  * line with the guess prompt) or `result` (in the deck's run labels:
- * the value the code returned on a machine set to Helsinki; as Expected, that the asked time falls in the hour Helsinki's clocks skip; then
- * how many different answers the machine's time zone gave). Without
+ * the day it was run on a computer set to Helsinki; the value the code returned there, with that
+ * value read on Helsinki's clock; as Expected, an error, since the asked time falls in the hour
+ * Helsinki's clocks skip; then how many different answers the computer's time zone gave). Without
  * `part` those three show. `prose` is the
  * agent's text around its code, for the speaker notes: on the slide it would give the guess away and
  * push the code off the stage.
@@ -24,12 +25,14 @@ import { Code } from "@astrojs/starlight/components";
 import DeckCode from "~/components/slides/DeckCode.astro";
 import RunLabel from "~/components/slides/RunLabel.astro";
 import { classifyLocal } from "@northguild/gmt/instant/convert";
+import { formatDate } from "@northguild/gmt/plain/format";
+import { convertUtcToPlainDate, convertUtcToPlainTime } from "@northguild/gmt/utc/convert";
 import { cityOf } from "~/lib/clock-change-common";
 import { clockJump } from "~/lib/slides/zone-jump";
 import {
   quotedAnswer,
   valueLabel,
-  zoneSpread,
+  zoneSpreadSentence,
   type AgentRunFile,
   type AgentTranscript,
 } from "~/lib/slides/agent-quote";
@@ -62,6 +65,19 @@ const gap = jump?.date === ASKED.local.slice(0, 10) ? jump : null;
 const transcript = answer as AgentTranscript;
 const verdict = transcript.answers.find((a) => a.id === transcript.quoted)?.outcome;
 const shownValue = quote.ready ? valueLabel(quote.shown.value) : "";
+// The day the code was run, and the returned time read on the clock of the zone it ran in, so the
+// room can see a UTC string is not the time asked for. A thrown value has no time to read.
+const ranOn = quote.ready
+  ? formatDate(convertUtcToPlainDate(quote.instant), "en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+  : "";
+const localTime =
+  quote.ready && typeof quote.shown.value === "string"
+    ? convertUtcToPlainTime(quote.shown.value, { timeZone: quote.shown.zone }).slice(0, 5)
+    : "";
 ---
 
 {
@@ -91,12 +107,18 @@ const shownValue = quote.ready ? valueLabel(quote.shown.value) : "";
       )}
       {show("result") && (
         <div class="gmt-deck-panel gmt-quote" data-quote="result">
+          <p>
+            Run on {ranOn}, on a computer set to {cityOf(quote.shown.zone)}
+            {quote.nodesAgree ? "" : ` with Node ${quote.shown.node}`}:
+          </p>
           <p class="gmt-run-result" data-outcome={verdict}>
             {verdict ? <RunLabel outcome={verdict} /> : <span class="gmt-run-label">Result</span>}
             <span class="gmt-run-value">
               <span>
-                <output>{shownValue}</output>, on a machine set to{" "}
-                {`${cityOf(quote.shown.zone)}${quote.nodesAgree ? "" : ` on Node ${quote.shown.node}`}`}
+                <output>{shownValue}</output>
+                {localTime !== "" &&
+                  localTime !== ASKED.local.slice(11, 16) &&
+                  `, which is ${localTime} in ${cityOf(quote.shown.zone)}, not ${ASKED.local.slice(11, 16)}`}
               </span>
             </span>
           </p>
@@ -104,12 +126,12 @@ const shownValue = quote.ready ? valueLabel(quote.shown.value) : "";
             <p class="gmt-run-result" data-outcome="expected">
               <RunLabel outcome="expected" />
               <span class="gmt-run-value">
-                No such time: that night the clocks jump from {gap.from} to {gap.to}, so{" "}
-                {ASKED.local.slice(11, 16)} never happens in {cityOf(ASKED.zone)}.
+                An error: {ASKED.local.slice(11, 16)} never happens that night, because{" "}
+                {cityOf(ASKED.zone)}'s clocks jump from {gap.from} to {gap.to}.
               </span>
             </p>
           )}
-          <p>Machine time zones: {zoneSpread(quote)}.</p>
+          <p>{zoneSpreadSentence(quote)}</p>
         </div>
       )}
     </>
