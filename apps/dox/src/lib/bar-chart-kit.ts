@@ -6,7 +6,12 @@
  *
  * Kept free of the stats and the report: a chart module in the client graph imports this file.
  */
-import type { ChartDefinition, ChartPoint } from "@tanstack/charts";
+import type {
+  ChartDefinition,
+  ChartMark,
+  ChartPoint,
+  SceneNode,
+} from "@tanstack/charts";
 import {
   createChartRuntime,
   defineChart,
@@ -138,4 +143,46 @@ export function renderBarChartSvg(
   } finally {
     runtime.destroy();
   }
+}
+
+// ---------------------------------------------------------------------------
+// Marks that paint but are never a focus target
+// ---------------------------------------------------------------------------
+
+type AnyMark = ChartMark<any, any, any, any, any, any, any>;
+
+/**
+ * A mark that paints but is never a focus target. A built-in `text` mark
+ * always emits an interaction point at its offset label origin, and the
+ * chart's focus draws a ring on every point sharing the hovered x — so each
+ * label under a station (time, city, date, badges) grew a ring of its own.
+ * Labels describe a station or leg; the dot, link or bar beside them is the
+ * target and carries the tooltip. Per the library's custom-marks guide,
+ * decorative geometry emits no points, so this drops them along with each
+ * node's hit-test link.
+ */
+export function decorative<TMark extends AnyMark>(mark: TMark): TMark {
+  return {
+    ...mark,
+    initialize: (context) => {
+      const init = mark.initialize(context);
+      const render = init.render;
+      if (!render) return init;
+      return {
+        ...init,
+        render: (renderContext) => {
+          const scene = render(renderContext);
+          return {
+            ...scene,
+            points: [],
+            nodes: scene.nodes.map((node) =>
+              "interaction" in node && node.interaction
+                ? ({ ...node, interaction: undefined } as SceneNode)
+                : node,
+            ),
+          };
+        },
+      };
+    },
+  };
 }

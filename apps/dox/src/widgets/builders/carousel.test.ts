@@ -41,6 +41,7 @@ function setup(
   o: {
     leave?: boolean | ((el: HTMLElement, hide: () => void) => void);
     reach?: () => number;
+    named?: boolean;
     transition?: NonNullable<Parameters<typeof wireCarousel>[1]["transition"]>;
   } = {},
 ): Setup {
@@ -82,6 +83,7 @@ function setup(
     now: () => clock.t,
     onSelect: (i, from, by) => steps.push([i, from, by]),
     ...(o.reach ? { reach: o.reach } : {}),
+    ...(o.named ? { named: true } : {}),
     ...(o.transition ? { transition: o.transition } : {}),
     ...(o.leave
       ? { leave: typeof o.leave === "function" ? o.leave : () => {} }
@@ -118,6 +120,25 @@ describe("carousel", () => {
     expect(shown(s.intro)).toBe(true);
     expect(shown(s.about)).toBe(false);
     await expectNoAxeViolations(s.host);
+  });
+
+  it("names a tab by its text when the carousel is named, and keeps the tab keys", async () => {
+    const s = setup({ named: true });
+    const tab = screen.getByRole("tab", { name: "About gmt" });
+    expect(tab).toHaveTextContent("About gmt");
+    expect(tab).not.toHaveAttribute("aria-label");
+    await s.user.click(tab);
+    expect(shown(s.about)).toBe(true);
+    await s.user.keyboard("{ArrowLeft}");
+    expect(shown(s.intro)).toBe(true);
+    await expectNoAxeViolations(s.host);
+  });
+
+  it("names a tab by an aria-label, with no text, by default", () => {
+    setup();
+    const tab = screen.getByRole("tab", { name: "About gmt" });
+    expect(tab).toHaveAttribute("aria-label", "About gmt");
+    expect(tab).toBeEmptyDOMElement();
   });
 
   it("names the button that has a page to open and turns the other off", () => {

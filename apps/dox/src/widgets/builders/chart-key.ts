@@ -8,13 +8,16 @@
  */
 import { html, type SafeHtml } from "./html";
 import styles from "./chart-key.module.css";
+import { swatch, type SwatchSeries } from "./swatch";
+import type { TimelinePattern } from "./timeline";
 
 export type ChartKeyKind = "own" | "shared";
 
 /** The series colour of a swatch: spring unless the chart names another. */
 export type ChartKeyHue = "spring" | "polyfill-shipped" | "polyfill-previous";
 
-export interface ChartKeyItem {
+/** A fill that is own or shared code, in one hue. */
+interface ChartKeyFill {
   kind: ChartKeyKind;
   /** The series colour; `spring` when omitted. */
   hue?: ChartKeyHue;
@@ -22,11 +25,23 @@ export interface ChartKeyItem {
   words: string;
 }
 
+/** A series colour and the pattern of the marks it keys, drawn as the marks are. */
+interface ChartKeySeries {
+  series: SwatchSeries;
+  pattern?: TimelinePattern;
+  /** What the swatch stands for. Required. */
+  words: string;
+}
+
+export type ChartKeyItem = ChartKeyFill | ChartKeySeries;
+
 export function chartKey(items: readonly ChartKeyItem[]): SafeHtml {
   // Page prose draws a dash before each list item; Starlight's opt-out works only on an ancestor.
   return html`<div class="not-content"><ul class="${styles.key}" aria-label="Key">${items.map(
     (item) =>
-      html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`,
+      "series" in item
+        ? html`<li>${swatch({ series: item.series, ...(item.pattern === undefined ? {} : { pattern: item.pattern }) })}<span>${item.words}</span></li>`
+        : html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`,
   )}</ul></div>`;
 }
 

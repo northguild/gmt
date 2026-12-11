@@ -19,7 +19,7 @@
  * rail use, never amber, which stays the sentinel's alone.
  */
 import { Temporal } from "@northguild/gmt";
-import type { ChartDefinition, ChartMark, SceneNode } from "@tanstack/charts";
+import type { ChartDefinition } from "@tanstack/charts";
 import { defineChart, dot, link, ruleX, text } from "@tanstack/charts";
 import { barX } from "@tanstack/charts/bar";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -38,6 +38,7 @@ import {
   type ChartStation,
   type ChartTransition,
 } from "./delivery-scheduler";
+import { decorative } from "./bar-chart-kit";
 import { chartTooltipMotion } from "./chart-motion";
 
 /** The floor every chart text mark is held to — `--gmt-text-xs` (11.2px)
@@ -68,44 +69,6 @@ function legInk(index: number): string {
 }
 function legNumeral(index: number): string {
   return LEG_NUMERALS[index % LEG_NUMERALS.length]!;
-}
-
-type AnyMark = ChartMark<any, any, any, any, any, any, any>;
-
-/**
- * A mark that paints but is never a focus target. A built-in `text` mark
- * always emits an interaction point at its offset label origin, and the
- * chart's focus draws a ring on every point sharing the hovered x — so each
- * label under a station (time, city, date, badges) grew a ring of its own.
- * Labels describe a station or leg; the dot, link or bar beside them is the
- * target and carries the tooltip. Per the library's custom-marks guide,
- * decorative geometry emits no points, so this drops them along with each
- * node's hit-test link.
- */
-export function decorative<TMark extends AnyMark>(mark: TMark): TMark {
-  return {
-    ...mark,
-    initialize: (context) => {
-      const init = mark.initialize(context);
-      const render = init.render;
-      if (!render) return init;
-      return {
-        ...init,
-        render: (renderContext) => {
-          const scene = render(renderContext);
-          return {
-            ...scene,
-            points: [],
-            nodes: scene.nodes.map((node) =>
-              "interaction" in node && node.interaction
-                ? ({ ...node, interaction: undefined } as SceneNode)
-                : node,
-            ),
-          };
-        },
-      };
-    },
-  };
 }
 
 const MUTED = "var(--gmt-ice-dim)";

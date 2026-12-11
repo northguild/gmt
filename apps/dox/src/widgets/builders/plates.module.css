@@ -10,10 +10,15 @@
   padding: 0;
 }
 
+/* A plate's rows (caption, value, lines) are the row's own, so a caption that wraps to a second
+   line lifts no value out of line with its neighbours: the values start on one line. */
+
 .plate {
   --series: var(--gmt-series-1);
 
   display: grid;
+  grid-row: span var(--gmt-plate-rows, 2);
+  grid-template-rows: subgrid;
 
   /* One track as wide as the plate, never as wide as its widest unbroken text. An implicit auto
      track grows to that text, and every line that can wrap then lays out in the grown track and
@@ -22,6 +27,9 @@
   gap: 0.25rem;
   align-content: start;
   min-inline-size: 0;
+
+  /* Starlight spaces a prose block's siblings; plates sit side by side on one line. */
+  margin-block-start: 0;
   padding: 0.75rem 1rem calc(0.75rem + 2px);
   border: 1px solid var(--gmt-hairline);
   border-radius: var(--gmt-radius-md);
@@ -42,6 +50,10 @@
 
   &[data-series="4"] {
     --series: var(--gmt-series-4);
+  }
+
+  &[data-series="none"] {
+    --series: var(--gmt-hairline);
   }
 }
 

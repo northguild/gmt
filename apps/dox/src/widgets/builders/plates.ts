@@ -29,8 +29,11 @@ export interface Plate {
   value: string | null;
   /** Sub lines, one definition each. They stay (blank) when the plate is empty. */
   lines: readonly string[];
-  /** The colour bar along the plate's bottom edge, never the text. */
-  series?: 1 | 2 | 3 | 4;
+  /**
+   * The colour bar along the plate's bottom edge, never the text. `none` is a hairline, for a
+   * plate whose colour would mean nothing.
+   */
+  series?: 1 | 2 | 3 | 4 | "none";
   /** A secondary result, at the smaller value size. */
   quiet?: boolean;
   /** A value and its unit are one unit: the value never wraps (words still do). */
@@ -72,6 +75,7 @@ function plate(p: Plate): SafeHtml {
     data-state="${empty ? "empty" : "live"}"
     data-series="${p.series ?? 1}"
     data-quiet="${String(p.quiet === true)}"
+    style="--gmt-plate-rows: ${2 + p.lines.length}"
     ><dt class="${styles.caption}"
       ><span class="${styles.shown}">${p.caption}</span
       >${ghosts(p.captions ?? [], styles.ghost!)}</dt

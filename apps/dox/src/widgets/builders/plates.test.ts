@@ -139,4 +139,15 @@ describe("paintPlates", () => {
     expect(screen.getByText("2026-11-04")).toBeInTheDocument();
     expect(screen.queryByText("2026-11-05")).not.toBeInTheDocument();
   });
+
+  it("takes a plate that belongs to no series, and still reads and passes axe", async () => {
+    const fixture = renderHtml(
+      plates([
+        { caption: "Total", value: "247 days", lines: [], series: "none" },
+      ]),
+    );
+    expect(screen.getByText("Total")).toBeVisible();
+    expect(screen.getByText("247 days")).toBeVisible();
+    await expectNoAxeViolations(fixture.host);
+  });
 });

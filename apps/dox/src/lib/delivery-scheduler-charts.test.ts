@@ -1,4 +1,4 @@
-import { decorative } from "./delivery-scheduler-charts";
+import { decorative } from "./bar-chart-kit";
 
 /** A stand-in mark whose scene has one label with a point and a hit-test link,
  *  as a built-in `text` mark's does. */

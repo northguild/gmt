@@ -1,0 +1,57 @@
+/* pattern: the fills a series mark takes so it reads apart without colour. The timeline mark and
+   the swatch that keys it both compose `.patterned`, so the two stay the same drawing. The mark
+   sets `--series`; a mark with no `data-pattern` is solid. */
+
+.patterned {
+  &[data-pattern="hatch"] {
+    --hatch: var(--series);
+    --hatch-line: 2px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch);
+  }
+
+  /* A crossed mark: stripes both ways. */
+  &[data-pattern="cross"] {
+    --hatch: var(--series);
+    --hatch-line: 2px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch), var(--gmt-hatch-back);
+  }
+
+  /* An outline mark: no fill, only its edge. */
+  &[data-pattern="outline"] {
+    background: transparent;
+  }
+
+  /* A dotted mark: a gap, drawn as a box of dots with a dotted edge. */
+  &[data-pattern="dotted"] {
+    border-style: dotted;
+    background-color: transparent;
+    background-image: radial-gradient(var(--series) 1px, transparent 1.5px);
+    background-size: 6px 6px;
+  }
+}
+
+/* Forced colours drop the gradients, so each pattern keeps its difference as an edge: hatched and
+   dotted are dotted, crossed is double, outline is dashed. A solid mark keeps its plain edge. */
+@media (forced-colors: active) {
+  .patterned {
+    &[data-pattern="hatch"],
+    &[data-pattern="dotted"] {
+      background-image: none;
+      border-style: dotted;
+    }
+
+    &[data-pattern="cross"] {
+      background-image: none;
+      border-style: double;
+      border-width: 3px;
+    }
+
+    &[data-pattern="outline"] {
+      border-style: dashed;
+    }
+  }
+}

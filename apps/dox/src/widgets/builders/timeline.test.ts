@@ -3,7 +3,7 @@ import { isInaccessible, screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { html } from "./html";
 import { renderHtml } from "../test-fixture";
-import { axis, lane, mark, tick, unit } from "./timeline";
+import { axis, lane, mark, tick, unit, valueLabel } from "./timeline";
 
 describe("timeline", () => {
   it("is a group named by its label that holds named marks", () => {
@@ -37,6 +37,22 @@ describe("timeline", () => {
     expect(screen.getByText("00:00")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(isInaccessible(screen.getByText("00:00"))).toBe(true);
+  });
+
+  it("names a lane's row for a pager to point at", () => {
+    renderHtml(
+      lane({ label: "Lane", row: "r-1" }, mark({ label: "m", at: 0.1 })),
+    );
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- the row is the hook a pager points at; no role or text shows it
+    expect(screen.getByRole("group", { name: "Lane" })).toHaveAttribute(
+      "data-row",
+      "r-1",
+    );
+  });
+
+  it("draws an end tick's label as text", () => {
+    renderHtml(axis([tick({ at: 1, label: "+244 days", end: true })]));
+    expect(screen.getByText("+244 days")).toBeInTheDocument();
   });
 
   it("hides a tick placed in a lane, where the marks already carry the facts", () => {
@@ -135,5 +151,19 @@ describe("timeline", () => {
       ])}${axis([tick({ at: 0, label: "0" }), tick({ at: 1, label: "1" })])}`,
     );
     await expectNoAxeViolations(r.host);
+  });
+
+  it("writes a value after a bar without a second name for the bar", () => {
+    renderHtml(
+      lane({ label: "Indiana" }, [
+        mark({ label: "Indiana: 6 zones", at: 0, span: 0.9 }),
+        valueLabel("6", 0.9),
+      ]),
+    );
+    const group = screen.getByRole("group", { name: "Indiana" });
+    expect(
+      within(group).getByRole("img", { name: "Indiana: 6 zones" }),
+    ).toBeInTheDocument();
+    expect(isInaccessible(within(group).getByText("6"))).toBe(true);
   });
 });
