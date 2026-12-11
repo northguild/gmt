@@ -78,6 +78,15 @@ const localTime =
   quote.ready && typeof quote.shown.value === "string"
     ? convertUtcToPlainTime(quote.shown.value, { timeZone: quote.shown.zone }).slice(0, 5)
     : "";
+// Whole strings, so no line break in the template sits between parts that must touch.
+const ranWhere = quote.ready
+  ? `Run on ${ranOn}, on a computer set to ${cityOf(quote.shown.zone)}${quote.nodesAgree ? "" : ` with Node ${quote.shown.node}`}:`
+  : "";
+const asked = ASKED.local.slice(11, 16);
+const readAs =
+  quote.ready && localTime !== "" && localTime !== asked
+    ? `, which is ${localTime} in ${cityOf(quote.shown.zone)}, not ${asked}`
+    : "";
 ---
 
 {
@@ -107,18 +116,12 @@ const localTime =
       )}
       {show("result") && (
         <div class="gmt-deck-panel gmt-quote" data-quote="result">
-          <p>
-            Run on {ranOn}, on a computer set to {cityOf(quote.shown.zone)}
-            {quote.nodesAgree ? "" : ` with Node ${quote.shown.node}`}:
-          </p>
+          <p>{ranWhere}</p>
           <p class="gmt-run-result" data-outcome={verdict}>
             {verdict ? <RunLabel outcome={verdict} /> : <span class="gmt-run-label">Result</span>}
             <span class="gmt-run-value">
               <span>
-                <output>{shownValue}</output>
-                {localTime !== "" &&
-                  localTime !== ASKED.local.slice(11, 16) &&
-                  `, which is ${localTime} in ${cityOf(quote.shown.zone)}, not ${ASKED.local.slice(11, 16)}`}
+                <output>{shownValue}</output>{readAs}
               </span>
             </span>
           </p>
