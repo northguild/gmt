@@ -29,6 +29,11 @@ export interface AgentQuoteRecord {
 interface AgentAnswer extends Omit<AgentQuoteRecord, "question"> {
   /** Lower-case words joined by hyphens, the key of its run record. */
   id: string;
+  /**
+   * The owner's verdict on the value the slide shows, when it has one: `wrong` (a wrong time, a time
+   * moved without a word, or an error that names the wrong problem) or `right`. Left out, the value is shown without a verdict.
+   */
+  outcome?: "wrong" | "right";
 }
 
 export interface AgentTranscript {
@@ -290,14 +295,20 @@ export function agentAnswers(
   transcript: AgentTranscript,
   runs: AgentRunFile | null | undefined,
   config: AgentQuoteConfig,
-): { id: string; model: string; quote: AgentQuote }[] {
+): {
+  id: string;
+  model: string;
+  outcome: AgentAnswer["outcome"];
+  quote: AgentQuote;
+}[] {
   const question = filled(transcript.question) ? transcript.question : "";
   const answers = Array.isArray(transcript.answers) ? transcript.answers : [];
-  return answers.map(({ id, ...answer }) => {
+  return answers.map(({ id, outcome, ...answer }) => {
     const quote = agentQuote({ ...answer, question }, runs?.[id], config);
     return {
       id,
       model: answer.model,
+      outcome,
       quote: quote.ready
         ? quote
         : { ...quote, problem: `Answer "${id}": ${quote.problem}` },
