@@ -209,27 +209,22 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
         <DeckCode>
           <Code code={NEXT_DAY} lang="js" />
         </DeckCode>
-        <Swap>
-          <DeckTable caption="What each call can silently do" columns={["Call", "What it can silently do"]}>
-            {catchAll.lines.map((l) => (
-              <tr>
-                <th scope="row"><code>{l.label}</code></th>
-                <td>{l.says}</td>
-              </tr>
-            ))}
-          </DeckTable>
-          <Build n={2}>
-            <p class="gmt-lead">Every call on the object is another place to be wrong.</p>
-            <p class="gmt-lead">{catchAll.calls} calls in these four lines.</p>
-          </Build>
-        </Swap>
+        <DeckTable caption="What each call can silently do" columns={["Call", "What it can silently do"]}>
+          {catchAll.lines.map((l) => (
+            <tr>
+              <th scope="row"><code>{l.label}</code></th>
+              <td data-outcome="wrong">{l.says}</td>
+            </tr>
+          ))}
+        </DeckTable>
+        <p class="gmt-lead">Every call on the object is another place to be wrong.</p>
+        <p class="gmt-lead">{catchAll.calls} calls in these four lines.</p>
       </Build>
     </Swap>
     <Notes>
       <p><strong>On screen:</strong> what popular date helpers accept, quoted from their published type definitions: a Date, a number or a string, all in one parameter.</p>
       <p><strong>Say:</strong> "One parameter takes three kinds of value, and each kind means something different. A function cannot tell you which one you meant."</p>
-      <p><strong>Press →:</strong> a small function, <code>nextDay</code>. Walk the calls: the constructor guesses the kind (a date alone is UTC, a date with a time is local), <code>getDate</code> reads the machine's zone, <code>setDate</code> changes the object in place, <code>toISOString</code> prints UTC so the day can move back.</p>
-      <p><strong>Press →:</strong> "Every call on the object is another place to be wrong." The kinds slide later runs this function and shows the proof.</p>
+      <p><strong>Press →:</strong> a small function, <code>nextDay</code>. Walk the calls: the constructor guesses the kind (a date alone is UTC, a date with a time is local), <code>getDate</code> reads the machine's zone, <code>setDate</code> changes the object in place, <code>toISOString</code> prints UTC so the day can move back. End on the line under the table: "Every call on the object is another place to be wrong." The kinds slide later runs this function and shows the proof.</p>
       <p><strong>Adapt:</strong> With a room of mostly non-coders, skip the signature table: press → as soon as the slide appears, and go straight to the calls.</p>
     </Notes>
   </Slide>
