@@ -2,7 +2,7 @@
  * The one card the stage shows over a pin (`lib/slides/stage-tag.ts`): the home page's zone card
  * (`zoneTag`) on a quieter panel, a see-through surface with a thin border and no shadow. The stage
  * places it on its pin each frame; it fades out before it moves to the next pin and back in once
- * there (`FADE_MS` in the script matches the transition).
+ * there (`FADE_MS` in the script matches `--gmt-duration-slow`).
  */
 .gmt-deck-space .gmt-stage-tag {
   position: absolute;
@@ -17,7 +17,7 @@
   corner-shape: bevel;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 450ms ease;
+  transition: opacity var(--gmt-duration-slow) ease;
 
   &[hidden] {
     display: none;

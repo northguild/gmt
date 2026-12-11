@@ -22,7 +22,7 @@ import { lngLat } from "./stage-route";
 /** How long the card stays on one pin while it walks the planet's clocks, milliseconds. */
 const CYCLE_MS = 4500;
 
-/** How long the card takes to fade out before it moves, milliseconds; `stage-tag.css` matches. */
+/** How long the card takes to fade out before it moves, milliseconds: `--gmt-duration-slow`, which `stage-tag.css` fades over. */
 const FADE_MS = 450;
 
 /** The space kept between the card and the stage's edges, pixels. */
