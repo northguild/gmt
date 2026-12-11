@@ -209,18 +209,20 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
         <DeckCode>
           <Code code={NEXT_DAY} lang="js" />
         </DeckCode>
-        <DeckTable caption="What each call can silently do" columns={["Call", "What it can silently do"]}>
-          {catchAll.lines.map((l) => (
-            <tr>
-              <th scope="row"><code>{l.label}</code></th>
-              <td>{l.says}</td>
-            </tr>
-          ))}
-        </DeckTable>
-      </Build>
-      <Build n={2}>
-        <p class="gmt-lead">Every call on the object is another place to be wrong.</p>
-        <p class="gmt-lead">{catchAll.calls} calls in these four lines.</p>
+        <Swap>
+          <DeckTable caption="What each call can silently do" columns={["Call", "What it can silently do"]}>
+            {catchAll.lines.map((l) => (
+              <tr>
+                <th scope="row"><code>{l.label}</code></th>
+                <td>{l.says}</td>
+              </tr>
+            ))}
+          </DeckTable>
+          <Build n={2}>
+            <p class="gmt-lead">Every call on the object is another place to be wrong.</p>
+            <p class="gmt-lead">{catchAll.calls} calls in these four lines.</p>
+          </Build>
+        </Swap>
       </Build>
     </Swap>
     <Notes>
