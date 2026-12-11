@@ -8,6 +8,7 @@ import {
   TRANSCRIPT_FIELDS,
   valueLabel,
   zoneSpread,
+  withoutOutputComment,
   type AgentQuoteConfig,
   type AgentQuoteRecord,
   type AgentRunFile,
@@ -266,6 +267,29 @@ describe("hashOf", () => {
     expect(hashOf("a", "b")).toBe(
       "59b271ae1bbcb1d31d41929817f4b16fb439eb4f31520b5ad1d5ce98920a7138",
     );
+  });
+});
+
+describe("withoutOutputComment", () => {
+  it("drops the output the code's last comment claims, keeping the call", () => {
+    expect(
+      withoutOutputComment(
+        "const a = 1;\nconsole.log(f()); // 2027-03-28T00:30:00Z",
+      ),
+    ).toBe("const a = 1;\nconsole.log(f());");
+  });
+
+  it("drops a claimed output on a line of its own", () => {
+    expect(
+      withoutOutputComment('console.log(f());\n// "2027-03-28T00:30:00.000Z"'),
+    ).toBe("console.log(f());");
+  });
+
+  it("keeps a last comment that is not an output, and code without one", () => {
+    expect(withoutOutputComment("f();\n// setReminderUtcIso();")).toBe(
+      "f();\n// setReminderUtcIso();",
+    );
+    expect(withoutOutputComment("return f();\n}")).toBe("return f();\n}");
   });
 });
 

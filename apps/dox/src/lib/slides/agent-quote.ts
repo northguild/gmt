@@ -101,7 +101,7 @@ export type AgentQuote =
     }
   | ({
       ready: true;
-      /** The code the slide shows: `excerpt` applied. */
+      /** The code the slide shows: `excerpt` applied, without the comment claiming its output. */
       shownCode: string;
       /** The run on the configured Node major and zone. */
       shown: AgentRun;
@@ -211,8 +211,8 @@ export function agentQuote(
     return stale(
       `is out of date: it has no run on Node ${cell.node} at ${cell.zone}`,
     );
-  const shownCode = excerptOf(record.code, record.excerpt);
-  if (shownCode === undefined)
+  const excerpt = excerptOf(record.code, record.excerpt);
+  if (excerpt === undefined)
     return {
       ready: false,
       why: "transcript",
@@ -229,7 +229,7 @@ export function agentQuote(
   return {
     ready: true,
     ...record,
-    shownCode,
+    shownCode: withoutOutputComment(excerpt),
     shown,
     lines: record.code.split("\n").length,
     distinct,
@@ -270,6 +270,22 @@ export function runCoverage(
 ): string {
   const majors = run.nodes.map((n) => n.node).join(", ");
   return `Each answer ran on Node ${majors}, on machines set to ${run.zones.length} time zones, ${run.zones[0]} to ${run.zones.at(-1)}.`;
+}
+
+/**
+ * `code` without the comment at its end that states what the call prints (`// 2027-03-28T00:30:00Z`
+ * after `console.log(…)`, or on a line of its own). The slide asks the room what the code returns,
+ * so the agent's own claimed output would answer it, and a wrong one would read as a second result.
+ */
+export function withoutOutputComment(code: string): string {
+  const lines = code.trimEnd().split("\n");
+  const last = lines.at(-1)!;
+  const said = /\s*\/\/\s*"?\d{4}-\d\d-\d\dT[^"\s]*"?$/.exec(last);
+  if (!said) return code;
+  const kept = last.slice(0, said.index);
+  return (
+    kept.trim() === "" ? lines.slice(0, -1) : [...lines.slice(0, -1), kept]
+  ).join("\n");
 }
 
 /** The text of a run's value: the value itself, or what it threw. */
