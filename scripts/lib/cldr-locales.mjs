@@ -15,6 +15,26 @@ export function argument(name) {
   return at < 0 ? null : (process.argv[at + 1] ?? "").split(",");
 }
 
+/**
+ * Calendars GMT never hands to an engine as they are (D30): the Intl era and month code proposal
+ * removed both ids, and `Temporal.PlainDate.withCalendar` refuses them since temporal-polyfill
+ * 1.0.9. `islamic-tbla` is swept on its own.
+ */
+const NOT_SWEPT = new Set(["islamic", "islamic-rgsa"]);
+
+/**
+ * The calendars to sweep: `given` (the `--calendars` list, or `null` for none) else every calendar
+ * the engine supports, in both cases without the ids in `NOT_SWEPT`, so an explicit
+ * `--calendars islamic` cannot crash a sweep either.
+ * @param {string[] | null} given
+ * @returns {string[]}
+ */
+export function sweptCalendars(given) {
+  return (given ?? Intl.supportedValuesOf("calendar")).filter(
+    (calendar) => !NOT_SWEPT.has(calendar),
+  );
+}
+
 /** The locales of `cldr-dates-full` for this engine's CLDR version, fetched into a temp directory. */
 function cldrLocales() {
   const directory = mkdtempSync(join(tmpdir(), "gmt-cldr-"));

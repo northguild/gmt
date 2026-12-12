@@ -21,13 +21,15 @@
  * signal GMT relies on has changed and the run fails.
  *
  * Needs `packages/gmt/dist` (run `pnpm build` first). Options: `--locales gd,ksh` for a quick run,
- * `--calendars gregory,hebrew`. Exits 1 on any failure, 2 when it cannot run.
+ * `--calendars gregory,hebrew`. `islamic` and `islamic-rgsa` are never swept (D30, `sweptCalendars`
+ * in `scripts/lib/cldr-locales.mjs`): GMT never gives them to an engine as they are. Exits 1 on
+ * any failure, 2 when it cannot run.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { argument, localeList } from "../lib/cldr-locales.mjs";
+import { argument, localeList, sweptCalendars } from "../lib/cldr-locales.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIST = join(ROOT, "packages/gmt/dist");
@@ -76,7 +78,7 @@ const { guardDateTimeFormat } = await import(
 
 const failures = [];
 const counts = { formatters: 0, flagged: 0, unflagged: 0, crashed: 0 };
-const calendars = argument("calendars") ?? Intl.supportedValuesOf("calendar");
+const calendars = sweptCalendars(argument("calendars"));
 
 for (const locale of localeList()) {
   const unflagged = [];
