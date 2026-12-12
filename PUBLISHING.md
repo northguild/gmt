@@ -95,6 +95,13 @@ docs site deploys after that run finishes, so the new tag exists and the
 Unreleased badges drop off what it shipped. Then set the tracker's `Release`
 column to the new version on every row it shipped.
 
+Within 6 hours of the merge, check that the
+[TanStack Intent registry](https://tanstack.com/intent/registry/%40northguild%2Fgmt)
+marks the new `@northguild/gmt` version "(latest)". The registry looks for new
+versions every 6 hours and indexes only the latest version and versions
+published that same day, so a version it misses stays missing. If it is behind,
+report it on TanStack/tanstack.com.
+
 Keep the release PR pure — version bumps and changelogs only. If it also adds a
 new changeset, the workflow sees pending changesets and declines to publish.
 
