@@ -21,7 +21,10 @@
   gap: var(--gmt-space-3);
 }
 
-/* Tiles stagger: as many columns as the box holds, each card packed under the one above it, so a
+/* The figure panels under the cards line their words up with the last of these columns, from the
+   same 26rem, three and 12px (`figure-panel.module.css`): change one, change both.
+
+   Tiles stagger: as many columns as the box holds, each card packed under the one above it, so a
    short card never leaves a hole beside a tall one. Columns, not grid rows: a grid row is as tall
    as its tallest card. The DOM order (keyboard and screen readers) is unchanged. */
 .grid[data-layout="tiles"] {
@@ -46,6 +49,9 @@
 }
 
 .card {
+  /* The lane height of the figure panels under the cards (`figure-panel.module.css`). */
+  --gmt-timeline-h: 2rem;
+
   margin: 0;
   padding: var(--gmt-space-3);
   border: 1px solid var(--gmt-border-strong);

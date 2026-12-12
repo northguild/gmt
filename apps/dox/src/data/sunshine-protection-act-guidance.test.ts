@@ -7,6 +7,7 @@ import {
   US_SOFTWARE,
 } from "./sunshine-protection-act-guidance";
 import { STATES } from "./sunshine-protection-act-proposals";
+import { STANCES, stanceCounts } from "./sunshine-protection-act-studies";
 
 /** The cells of a table-like visual's rows; none for any other visual. */
 const rowsOf = (visual: FigureVisual): KeyPart[][][] => {
@@ -91,37 +92,22 @@ describe("US_GUIDANCE", () => {
     expect(tied).toHaveLength(7);
   });
 
-  it("puts the international society before the US academy", () => {
-    const health = text().filter((line) => /Society|Academy/.test(line));
-    expect(health[0]).toMatch(/Biological Rhythms/);
-  });
-
-  it("holds the research as six rows, each a link and a stance read from the finding", () => {
+  it("counts the research sources by position, then names the review that finds both ways", () => {
     const health = US_GENERAL.find((card) => card.id === "sunshine-health");
-    const [block] = health?.blocks ?? [];
-    if (block?.kind !== "visual" || block.visual.kind !== "stances")
-      throw new Error("the research card is not a stance chart");
-    expect(block.visual.rows).toHaveLength(6);
-    expect(block.visual.stances).toHaveLength(4);
-    const stanceOf = (name: string): string | undefined => {
-      const row = block.visual.kind === "stances" ? block.visual.rows : [];
-      const hit = row.find(
-        (r) =>
-          typeof r.name === "object" &&
-          "link" in r.name &&
-          r.name.link.startsWith(name),
-      );
-      return hit && block.visual.kind === "stances"
-        ? block.visual.stances[hit.stance]
-        : undefined;
-    };
-    expect(stanceOf("Society")).toBe("Standard time all year");
-    expect(stanceOf("American Academy")).toBe("Standard time all year");
-    expect(stanceOf("Three European")).toBe("Standard time all year");
-    expect(stanceOf("European Commission")).toBe("Stop the changes");
-    expect(stanceOf("2026 review")).toBe("Mixed or limited evidence");
-    expect(stanceOf("Crash study")).toBe("Mixed or limited evidence");
-    for (const row of block.visual.rows)
-      expect(typeof row.name === "object" && "href" in row.name).toBe(true);
+    const [plates, review] = health?.blocks ?? [];
+    if (plates?.kind !== "visual" || plates.visual.kind !== "plates")
+      throw new Error("the research card has no plates");
+    expect(plates.visual.plates.map((plate) => plate.caption)).toEqual([
+      ...STANCES,
+    ]);
+    expect(plates.visual.plates.map((plate) => plate.value)).toEqual(
+      stanceCounts().map(String),
+    );
+    // Each plate wears its position's series colour, the colour of that position's marker in the table.
+    expect(plates.visual.plates.map((plate) => plate.series)).toEqual([
+      1, 2, 3, 4,
+    ]);
+    if (review?.kind !== "p") throw new Error("no review sentence");
+    expect(partsText(review.parts)).toMatch(/157 studies/);
   });
 });

@@ -52,6 +52,30 @@ interface KeyEntry {
   words: string;
 }
 
+/** A drawn area of a map: its key and its outline as SVG path data, in the drawing's units. */
+export interface MapArea {
+  key: string;
+  d: string;
+}
+
+/** A region of a split map: its name, the zones that cover it, and where its count is written. */
+export interface MapRegion extends MapArea {
+  name: string;
+  /** Keys of the map's `zones`, sorted. */
+  zones: readonly string[];
+  at: readonly [x: number, y: number];
+}
+
+/** The regions two or more zones cover, most zones first, then by name. */
+export const splitRegions = (map: {
+  regions: readonly MapRegion[];
+}): MapRegion[] =>
+  map.regions
+    .filter((region) => region.zones.length > 1)
+    .sort(
+      (a, b) => b.zones.length - a.zones.length || a.name.localeCompare(b.name),
+    );
+
 interface TableColumn {
   header: string;
   align?: "start" | "end";
@@ -83,18 +107,44 @@ export type FigureVisual =
   | { kind: "plates"; label: string; plates: Plate[]; key?: KeyEntry[] }
   | TableVisual
   /**
-   * One row for each source, and a marker under the named position it takes (`stance` indexes
-   * `stances`). The Markdown twin prints the position's name in a Stance column.
+   * Two maps of one drawing: the zones as they are (`today`), and each region cut along the zones
+   * that cover it (`alone`), every piece a zone of its own. A split region's count is written at
+   * its `at`, and the line under the maps names each one, so colour never carries the split alone.
+   */
+  | {
+      kind: "split-map";
+      /** Unique on the page: the shapes are defined once under it and drawn in both maps. */
+      id: string;
+      label: string;
+      width: number;
+      height: number;
+      /** The inset frames, `[[x0, y0], [x1, y1]]`. */
+      frames: (readonly [
+        readonly [number, number],
+        readonly [number, number],
+      ])[];
+      zones: MapArea[];
+      regions: MapRegion[];
+      /** Each map's title, its count in words. */
+      today: string;
+      alone: string;
+      /** What a region is called in the count line's head and the twin's column ("State"). */
+      regionWord: string;
+    }
+  /**
+   * One row for each source and the named position it takes (`stance` indexes `stances`). There
+   * are four positions, one for each series colour. The Markdown twin prints the position's name
+   * in a Position column.
    */
   | {
       kind: "stances";
       caption: string;
-      stances: string[];
+      stances: readonly [string, string, string, string];
       rows: {
         name: KeyPart;
         what: string;
         finding: KeyPart[];
-        stance: number;
+        stance: 0 | 1 | 2 | 3;
       }[];
     }
   /**
@@ -188,14 +238,26 @@ export function visualMarkdown(visual: FigureVisual): string[] {
       ];
     case "pages":
       return visualMarkdown(visual.twin);
+    case "split-map":
+      return [
+        `${visual.today}. ${visual.alone}.`,
+        "",
+        ...mdTable(
+          [visual.regionWord, "Zones"],
+          splitRegions(visual).map((region) => [
+            region.name,
+            String(region.zones.length),
+          ]),
+        ),
+      ];
     case "stances":
       return mdTable(
-        ["Source", "What it is", "Finding", "Stance"],
+        ["Source", "What it is", "Finding", "Position"],
         visual.rows.map((row) => [
           partsMarkdown([row.name]),
           row.what,
           partsMarkdown(row.finding),
-          visual.stances[row.stance] ?? "",
+          visual.stances[row.stance],
         ]),
       );
     case "table":

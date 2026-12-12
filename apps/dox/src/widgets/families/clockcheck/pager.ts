@@ -4,8 +4,10 @@
  * and the live region; `wirePagers` hands each to `wireCarousel`.
  *
  * A pager can drive a chart (`drives`, the chart's id): each page names a `row`, and the chart's
- * lane with that `row` is the active one while the page shows (`linkRows`). Pages can also be
- * `named`: tabs that show each page's label as text, above the pages.
+ * lane with that `row` is the active one while the page shows (`linkRows`). The link runs both
+ * ways: a click on a lane opens its page (`pickRows`). That is a pointer shortcut; the keyboard
+ * path to every page is the pager's own buttons and dots, so a lane stays a picture, not a
+ * control. Pages can also be `named`: tabs that show each page's label as text, above the pages.
  *
  * The first page is shown (`data-shown`) in the markup, and the place is as tall as its tallest
  * page, so nothing moves when the script wires up. Where scripting is off every page reads in
@@ -89,6 +91,52 @@ function linkRows(
   return show;
 }
 
+/**
+ * Lets a click on a lane of the driven chart open the page about that lane's row. A lane with a
+ * page gets `data-row-pick`, so the sheet shows it can be clicked. Aborting removes the mark and
+ * the listeners.
+ */
+function pickRows(
+  root: HTMLElement,
+  pages: readonly HTMLElement[],
+  open: (index: number) => void,
+  signal: AbortSignal,
+): void {
+  const id = root.dataset.pagerDrives;
+  const target = id ? root.ownerDocument.getElementById(id) : null;
+  if (!target) return;
+  const pageOf = new Map(
+    pages.flatMap((page, i) =>
+      page.dataset.pagerRow === undefined
+        ? []
+        : [[page.dataset.pagerRow, i] as const],
+    ),
+  );
+  const lanes = Array.from(
+    target.querySelectorAll<HTMLElement>("[data-row]"),
+  ).filter(
+    (lane) => lane.dataset.row !== undefined && pageOf.has(lane.dataset.row),
+  );
+  for (const lane of lanes) {
+    lane.setAttribute("data-row-pick", "");
+    lane.addEventListener(
+      "click",
+      () => {
+        const index = pageOf.get(lane.dataset.row ?? "");
+        if (index !== undefined) open(index);
+      },
+      { signal },
+    );
+  }
+  signal.addEventListener(
+    "abort",
+    () => {
+      for (const lane of lanes) lane.removeAttribute("data-row-pick");
+    },
+    { once: true },
+  );
+}
+
 /** Wires every pager under `scope`; they let go when `signal` aborts. */
 export function wirePagers(scope: ParentNode, signal: AbortSignal): void {
   scope.querySelectorAll<HTMLElement>("[data-pager]").forEach((root, n) => {
@@ -108,7 +156,7 @@ export function wirePagers(scope: ParentNode, signal: AbortSignal): void {
       signal,
     );
     show?.(0);
-    wireCarousel(root, {
+    const carousel = wireCarousel(root, {
       signal,
       pages,
       prev,
@@ -121,5 +169,12 @@ export function wirePagers(scope: ParentNode, signal: AbortSignal): void {
       named: root.hasAttribute("data-pager-named"),
       ...(show ? { onSelect: show } : {}),
     });
+    if (show)
+      pickRows(
+        root,
+        pages.map((page) => page.el),
+        (index) => carousel.select(index, "control"),
+        signal,
+      );
   });
 }

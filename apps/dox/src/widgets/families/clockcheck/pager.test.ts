@@ -93,6 +93,23 @@ describe("pager", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens a lane's page when the lane is clicked, with the live message, and stops on abort", async () => {
+    const { active } = mountDriving();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("group", { name: "Lane r-2" }));
+    expect(active()).toEqual(["r-2"]);
+    expect(
+      screen.getByRole("tabpanel", { name: "Gamma, 3 of 3" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Gamma, 3 of 3", { selector: "p" }),
+    ).toBeInTheDocument();
+    control?.abort();
+    await user.click(screen.getByRole("group", { name: "Lane r-0" }));
+    expect(screen.getByText("Gamma body")).toBeInTheDocument();
+    expect(active()).toEqual([]);
+  });
+
   it("lets go of the chart when the signal aborts, and does nothing to an unwired chart", () => {
     const { active, chart } = mountDriving();
     control?.abort();

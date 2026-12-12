@@ -1,7 +1,8 @@
 /**
  * figureVisual: draws each kind of `FigureVisual` (`data/clock-change-figure.ts`) from the kit.
  * A visual is data; here it becomes bars (a static TanStack chart, its values written on the
- * bars), lanes (`timeline`), a code frame of real calls, plates, or a table. Adding a kind is a
+ * bars), lanes (`timeline`), a code frame of real calls, plates, a table, or a pair of maps
+ * (`split-map.ts`). Adding a kind is a
  * row here, a union member there, and a branch of `visualMarkdown`.
  *
  * Also the one home of `run`: text parts as HTML, a path on this site going under the site's base.
@@ -23,6 +24,7 @@ import { table } from "../../builders/table";
 import { axis, lane, mark, tick, valueLabel } from "../../builders/timeline";
 import { callLines } from "../gnss/call-lines";
 import { pager, pageTitle } from "./pager";
+import { splitMap } from "./split-map";
 
 /** A path on this site goes under the site's base; an absolute address is left as written. */
 const resolve = (value: string): string =>
@@ -98,9 +100,14 @@ function tableOf(visual: Kind<"table">): SafeHtml {
   });
 }
 
-/** A table with a column for each stance: a filled marker and the word "Yes" under the one a source takes. */
+/**
+ * A table with one Position column: the position a source takes, named beside a marker in that
+ * position's series colour (series 1 to 4, in the order of `stances`), so the finding keeps the
+ * width. The plates that count the positions use the same colours.
+ */
+const STANCE_SERIES = [1, 2, 3, 4] as const;
+
 function stances(visual: Kind<"stances">): SafeHtml {
-  const key = (i: number): string => `s${i}`;
   return table({
     caption: visual.caption,
     stack: true,
@@ -109,23 +116,13 @@ function stances(visual: Kind<"stances">): SafeHtml {
       { key: "name", header: "Source", align: "start", numeric: false },
       { key: "what", header: "What it is", align: "start", numeric: false },
       { key: "finding", header: "Finding", align: "start", numeric: false },
-      ...visual.stances.map((header, i) => ({
-        key: key(i),
-        header,
-        align: "start" as const,
-        numeric: false,
-      })),
+      { key: "position", header: "Position", align: "start", numeric: false },
     ],
     rows: visual.rows.map((row) => ({
       name: run([row.name]),
       what: row.what,
       finding: run(row.finding),
-      ...Object.fromEntries(
-        visual.stances.map((_, i) => [
-          key(i),
-          row.stance === i ? html`${swatch({ series: 1 })} Yes` : "–",
-        ]),
-      ),
+      position: html`${swatch({ series: STANCE_SERIES[row.stance] })} ${visual.stances[row.stance]}`,
     })),
   });
 }
@@ -151,6 +148,7 @@ const DRAW: { [K in FigureVisual["kind"]]: (visual: Kind<K>) => SafeHtml } = {
   table: tableOf,
   stances,
   pages,
+  "split-map": splitMap,
 };
 
 export function figureVisual(visual: FigureVisual): SafeHtml {

@@ -22,9 +22,11 @@
 .panel {
   --gmt-timeline-label-w: 10rem;
 
-  /* The one cap for a chart in the picture column, and for the words beside it. */
-  --gmt-figure-max: 56rem;
-  --gmt-words-max: 36rem;
+  /* One lane height for every chart on the page, cards and panels alike. */
+  --gmt-timeline-h: 2rem;
+
+  /* The panel's border and padding, which the cards above it do not have. */
+  --gmt-panel-edge: calc(var(--gmt-space-4) + 1px);
 
   container: gmt-panel / inline-size;
   display: grid;
@@ -70,9 +72,13 @@
   line-height: 1.35;
 }
 
-/* Two columns from 60rem: the picture (every chart fills it, up to the cap) and the words beside
-   it, at a readable measure, both from the top. A figure with no picture gives the words the whole
-   width. Below 60rem the two stack. */
+/* The words sit in the last column of the cards above, to the pixel, and the picture takes the
+   rest. The cards are columns of at least 26rem, three at most, 12px apart (`key-points.module.css`)
+   and a panel runs the same width, so the same sums give the same columns: with W the panel's
+   outer width, a card column is (W - gaps) / n, and the words are that less the panel's own edge.
+   W is the panel's content box (100cqi) plus two edges. The queries hold that sum in figures
+   (n columns need n * 26rem + (n - 1) * 12px, less 2 * 17px of edge), because a query cannot read
+   a custom property. Where the cards are one column the two stack. */
 .body {
   display: grid;
   gap: var(--gmt-space-3);
@@ -87,13 +93,51 @@
   min-inline-size: 0;
 }
 
-@container gmt-panel (inline-size >= 60rem) {
-  .body[data-picture="yes"] {
+@container gmt-panel (inline-size >= calc(52rem - 22px)) {
+  .body[data-picture="yes"][data-words="yes"] {
     grid-template-columns:
-      min(58%, var(--gmt-figure-max))
-      minmax(0, var(--gmt-words-max));
-    column-gap: var(--gmt-space-4);
+      minmax(0, 1fr)
+      calc(
+        (100cqi + 2 * var(--gmt-panel-edge) - var(--gmt-space-3)) / 2 -
+          var(--gmt-panel-edge)
+      );
     align-items: start;
+  }
+}
+
+@container gmt-panel (inline-size >= calc(78rem - 10px)) {
+  .body[data-picture="yes"][data-words="yes"] {
+    grid-template-columns:
+      minmax(0, 1fr)
+      calc(
+        (100cqi + 2 * var(--gmt-panel-edge) - 2 * var(--gmt-space-3)) / 3 -
+          var(--gmt-panel-edge)
+      );
+  }
+}
+
+/* A wide visual: across both columns where the cards are two, in the picture's column where they
+   are three, the words beside it and the picture under it. */
+.wide {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+@container gmt-panel (inline-size >= calc(52rem - 22px)) {
+  .body[data-wide="yes"] > .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@container gmt-panel (inline-size >= calc(78rem - 10px)) {
+  .body[data-wide="yes"] > .wide {
+    grid-column: 1;
+  }
+
+  .body[data-wide="yes"] > .words {
+    grid-row: 1 / span 2;
+    grid-column: 2;
   }
 }
 

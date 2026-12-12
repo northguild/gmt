@@ -31,6 +31,23 @@
   }
 }
 
+/* A lane whose page a click opens: the pointer says so, and hovering lights it as the active lane
+   is lit, in a dashed outline. Kept to one class of weight so the active lane's solid outline,
+   above, still wins on the lane already shown. */
+.lane[data-row-pick] {
+  cursor: pointer;
+}
+
+/* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- a lane takes no focus; the pager's tabs are the keyboard path */
+:where(.lane[data-row-pick]):hover {
+  outline: 2px dashed var(--gmt-cyan);
+  outline-offset: 2px;
+
+  & .mark {
+    opacity: 1;
+  }
+}
+
 .label {
   color: var(--gmt-ice);
   font-family: var(--gmt-font-mono);

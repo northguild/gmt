@@ -2,9 +2,13 @@
  * figurePanels: a bordered panel for each figure of a dated clock-change checker: its title, the
  * takeaway in words, the visual, the details, the sources and one caption line.
  *
- * Each panel is its own container. From 60rem it has two columns: the picture (bars, lanes,
- * plates, tables) on the left at 3fr, and the words (calls, pages, details, sources) on the right
- * at 2fr. A figure with no picture gives the words the full width; below 60rem the two stack.
+ * Each panel is its own container with two columns: the picture (bars, lanes, plates, tables) on
+ * the left, and the words (calls, pages, details, sources) in the last column of the cards above
+ * it, to the pixel (`figure-panel.module.css`). A figure with no picture gives the words the full
+ * width, and one with nothing to say beside its picture (no details, no calls) gives the picture
+ * the full width, its sources under it. Where the cards are one column, the two stack. A wide
+ * visual (a pair of maps) comes first: across both columns where the cards are two, in the
+ * picture's column where they are three, as there it holds both maps side by side.
  *
  * `layout: "stack"` puts the panels one under the other; `"pager"` shows one at a time, on tabs
  * named by each figure's heading. With a `heading` the panels sit in a section under an h2; with
@@ -29,18 +33,24 @@ interface FigurePanelsOptions {
 }
 
 const WORDS: ReadonlySet<string> = new Set(["calls", "pages"]);
+const WIDE: ReadonlySet<string> = new Set(["split-map"]);
 
 const panel = (figure: ImplicationFigure): SafeHtml => {
-  const picture = figure.visuals.filter((visual) => !WORDS.has(visual.kind));
+  const wide = figure.visuals.filter((visual) => WIDE.has(visual.kind));
+  const picture = figure.visuals.filter(
+    (visual) => !WORDS.has(visual.kind) && !WIDE.has(visual.kind),
+  );
   const words = figure.visuals.filter((visual) => WORDS.has(visual.kind));
   // A pager reads as one unit (title, numbers, list, dots), so the figure's general text comes
   // above it and never reads as part of the shown page. Code frames keep their text below.
   const paged = words.some((visual) => visual.kind === "pages");
   const details = figure.details.map(figureBlock);
+  const beside = words.length > 0 || figure.details.length > 0;
   return html`<article class="${styles.panel}" ${gateAttr("figure")} id="${figure.id}" aria-labelledby="${figure.id}-title">
     <h3 class="${styles.heading}" id="${figure.id}-title">${figure.heading}</h3>
     <p class="${styles.takeaway}">${run(figure.takeaway)}</p>
-    <div class="${styles.body}" data-picture="${picture.length > 0 ? "yes" : "no"}">
+    <div class="${styles.body}" data-picture="${picture.length > 0 ? "yes" : "no"}" data-words="${beside ? "yes" : "no"}" data-wide="${wide.length > 0 ? "yes" : "no"}">
+      ${wide.length > 0 ? html`<div class="${styles.wide}">${wide.map(figureVisual)}</div>` : ""}
       ${
         picture.length > 0
           ? html`<div class="${styles.picture}">${picture.map(

@@ -1,5 +1,4 @@
 import { diffDate } from "@northguild/gmt/plain/calculate";
-import { partsText } from "./clock-change-text";
 import {
   TRIED_BEFORE,
   triedBeforeBlocks,
@@ -46,15 +45,13 @@ describe("triedBeforeBlocks", () => {
     expect(labels.at(-1)).toBe("2015");
   });
 
-  it("lists each stretch with a source, then the review", () => {
-    const [, list, review] = triedBeforeBlocks();
+  it("lists each stretch with a source", () => {
+    const [, list] = triedBeforeBlocks();
     if (list?.kind !== "ol") throw new Error("no list");
     expect(list.items).toHaveLength(TRIED_BEFORE.length);
     for (const item of list.items)
       expect(
         item.some((part) => typeof part === "object" && "href" in part),
       ).toBe(true);
-    if (review?.kind !== "p") throw new Error("no review sentence");
-    expect(partsText(review.parts)).toMatch(/157 studies/);
   });
 });

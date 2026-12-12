@@ -16,7 +16,7 @@ import stateNames from "../lib/us-state-names.json";
 import type { KeyCard } from "./clock-change-text";
 import { STATES } from "./sunshine-protection-act-proposals";
 import { cite } from "./sunshine-protection-act-sources";
-import { healthStances } from "./sunshine-protection-act-studies";
+import { researchBlocks } from "./sunshine-protection-act-studies";
 import { triedBeforeBlocks } from "./sunshine-protection-act-tried";
 
 export const GENERAL_HEADING = "If the clocks stop changing";
@@ -97,7 +97,7 @@ export const US_GENERAL: readonly KeyCard[] = [
   {
     id: "sunshine-health",
     heading: "What sleep and safety research says",
-    blocks: [{ kind: "visual", visual: healthStances() }],
+    blocks: researchBlocks(),
   },
   {
     id: "sunshine-history",

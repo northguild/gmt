@@ -1,5 +1,5 @@
 import { partsText, type KeyBlock } from "./clock-change-text";
-import type { ImplicationFigure } from "./clock-change-figure";
+import { visualMarkdown, type ImplicationFigure } from "./clock-change-figure";
 import {
   generalFigures,
   softwareFigures,
@@ -105,13 +105,32 @@ const fixture = (change: Partial<ImplicationFacts> = {}): ImplicationFacts => ({
   ],
   split: {
     minShare: 0.05,
-    multiZone: [
-      { state: "Alpha", zones: 3 },
-      { state: "Beta", zones: 2 },
-      { state: "Gamma", zones: 2 },
+    width: 100,
+    height: 60,
+    frames: [
+      [
+        [0, 40],
+        [20, 60],
+      ],
     ],
-    widest: { zone: "A/One", states: 7 },
-    mostNewZones: 9,
+    zones: ["A/One", "A/Two", "B/Three"].map((key) => ({ key, d: "M0 0Z" })),
+    // A/One covers seven states, and three states span more than one zone: 3 zones today, 11 if
+    // each state chooses alone, so 8 new.
+    regions: [
+      ["Alpha", ["A/One", "A/Two", "B/Three"]],
+      ["Beta", ["A/One", "A/Two"]],
+      ["Gamma", ["A/One", "B/Three"]],
+      ["Delta", ["A/One"]],
+      ["Epsilon", ["A/One"]],
+      ["Zeta", ["A/One"]],
+      ["Eta", ["A/One"]],
+    ].map(([name, zones], i) => ({
+      key: `K${i}`,
+      name: name as string,
+      d: "M0 0Z",
+      zones: zones as string[],
+      at: [i, i] as const,
+    })),
   },
   lag: [
     {
@@ -186,6 +205,7 @@ describe("sunshineFigures", () => {
       "sunshine-impl-invite",
     ]);
     expect(generalFigures(fixture()).map((figure) => figure.id)).toEqual([
+      "sunshine-research",
       "sunshine-impl-split",
       "sunshine-impl-lag",
     ]);
@@ -209,7 +229,7 @@ describe("sunshineFigures", () => {
 
   it("closes each tz figure with a caption naming the tz and ICU versions and its data link", () => {
     for (const figure of sunshineFigures(fixture()).filter(
-      (f) => f.id !== "sunshine-impl-split",
+      (f) => f.id !== "sunshine-impl-split" && f.id !== "sunshine-research",
     )) {
       expect(partsText(figure.caption)).toMatch(/^tz 2099z · ICU 99\.9/);
       expect(partsText(figure.sources)).toContain("tz release 2099z");
@@ -345,8 +365,27 @@ describe("the split figure", () => {
 
   it("words the split from the facts", () => {
     expect(takeaway(figure())).toContain("3 states span more than one zone.");
-    expect(takeaway(figure())).toContain("at most 9 new zones");
+    expect(takeaway(figure())).toContain("at most 8 new zones");
     expect(visual(figure(), "plates").plates[0]?.lines).toEqual(["A/One"]);
+  });
+
+  it("titles the two maps with the zones counted from the states' zone lists", () => {
+    const map = visual(figure(), "split-map");
+    expect(map.today).toBe("Today: 3 zones");
+    expect(map.alone).toBe("If each state chooses alone: up to 11 zones");
+  });
+
+  it("prints the maps' twin as the counts and a table of the split states", () => {
+    expect(visualMarkdown(visual(figure(), "split-map"))).toEqual([
+      "Today: 3 zones. If each state chooses alone: up to 11 zones.",
+      "",
+      "| State | Zones |",
+      "| --- | --- |",
+      "| Alpha | 3 |",
+      "| Beta | 2 |",
+      "| Gamma | 2 |",
+      "",
+    ]);
   });
 
   it("states the threshold it was given", () => {
@@ -461,7 +500,7 @@ describe("implicationFacts", () => {
   it("names the runtime's data versions and builds every figure", () => {
     const facts = implicationFacts(US_IMPLICATIONS, 2026);
     expect(facts.tz).toMatch(/^\d{4}[a-z]$/);
-    expect(sunshineFigures(facts)).toHaveLength(8);
-    expect(facts.split.multiZone.length).toBeGreaterThan(0);
+    expect(sunshineFigures(facts)).toHaveLength(9);
+    expect(facts.split.regions.some((r) => r.zones.length > 1)).toBe(true);
   });
 });

@@ -34,7 +34,8 @@ const gmt = {
 const call = (fn: keyof typeof gmt, ...args: unknown[]): EdiCall =>
   runCall(gmt, fn, ...args);
 
-const daysBetween = (from: string, to: string): number => {
+/** Whole days from `from` to `to` (both `YYYY-MM-DD`), counted by gmt's `diffDate`. */
+export const daysBetween = (from: string, to: string): number => {
   const days = diffDate(from, to, "days");
   if (typeof days !== "number")
     throw new Error(`no days from ${from} to ${to}`);

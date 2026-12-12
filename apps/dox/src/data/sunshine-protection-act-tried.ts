@@ -3,7 +3,7 @@
  * a shared 1965 to 2015 scale, each with its dates and the tz notes that record them. The dates are
  * the notes' own, and every position on the lane is computed from them with gmt (`diffDate`).
  */
-import { diffDate } from "@northguild/gmt/plain/calculate";
+import { daysBetween } from "../lib/clock-change-implications";
 import type { LaneRow } from "./clock-change-figure";
 import type { KeyBlock, KeyPart } from "./clock-change-text";
 import { longDate } from "./sunshine-protection-act-proposals";
@@ -55,17 +55,10 @@ const SCALE_FROM = "1965-01-01";
 const SCALE_TO = "2015-01-01";
 const TICK_YEARS = [1965, 1975, 1985, 1995, 2005, 2015];
 
-const days = (from: string, to: string): number => {
-  const count = diffDate(from, to, "days");
-  if (typeof count !== "number")
-    throw new Error(`no days from ${from} to ${to}`);
-  return count;
-};
-
 /** The lanes, the list of dates and the closing sentence of the card. */
 export function triedBeforeBlocks(): KeyBlock[] {
-  const total = days(SCALE_FROM, SCALE_TO);
-  const at = (date: string): number => days(SCALE_FROM, date) / total;
+  const total = daysBetween(SCALE_FROM, SCALE_TO);
+  const at = (date: string): number => daysBetween(SCALE_FROM, date) / total;
   const rows: LaneRow[] = TRIED_BEFORE.map((row) => ({
     label: row.place,
     marks: [
@@ -91,13 +84,5 @@ export function triedBeforeBlocks(): KeyBlock[] {
       },
     },
     { kind: "ol", items: TRIED_BEFORE.map((row) => row.item) },
-    {
-      kind: "p",
-      parts: [
-        "A 2026 review of 157 studies from 36 countries found effects in both directions by season, on limited evidence (see ",
-        cite("review2026"),
-        ").",
-      ],
-    },
   ];
 }

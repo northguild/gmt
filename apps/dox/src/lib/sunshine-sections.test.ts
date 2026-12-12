@@ -9,7 +9,7 @@ import { screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "~/widgets/test-fixture";
 import { wirePagers } from "~/widgets/families/clockcheck/pager";
-import { STANCES, STUDIES } from "../data/sunshine-protection-act-studies";
+import { STUDIES } from "../data/sunshine-protection-act-studies";
 import { TZ_UPDATE_LAG } from "../data/tz-update-lag";
 import { sunshineSections } from "./sunshine-sections";
 
@@ -54,7 +54,7 @@ describe("the Sunshine Protection Act sections", () => {
     expect(within(software()).queryAllByRole("code").length).toBeGreaterThan(0);
   });
 
-  it("shows every research source at once, each linked, with its stance in the table", () => {
+  it("shows every research source at once, each linked, with its position named in the table", () => {
     mount();
     const table = screen.getByRole("table", {
       name: /Sleep and safety research/,
@@ -64,11 +64,14 @@ describe("the Sunshine Protection Act sections", () => {
         .getAllByRole("row")
         .find((r) => within(r).queryByRole("link", { name: study.source }));
       if (!row) throw new Error(`no row for ${study.source}`);
-      expect(within(row).getAllByText(/^\s*Yes$/)).toHaveLength(1);
+      expect(within(row).getByText(study.stance)).toBeInTheDocument();
     }
     expect(
-      within(table).getAllByRole("columnheader", { hidden: true }).slice(3),
-    ).toHaveLength(STANCES.length);
+      within(table).getByRole("columnheader", {
+        name: "Position",
+        hidden: true,
+      }),
+    ).toBeInTheDocument();
   });
 
   /* oxlint-disable dox-test/no-implementation-assert, dox-test/no-class-query, testing-library/no-node-access -- the marked lane is a visual state with no role, name or text; the attributes are the pager's only output */

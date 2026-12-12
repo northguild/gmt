@@ -53,11 +53,8 @@ import { GMT_MODULES } from "./gmt-modules";
 import stateBoundariesUrl from "../assets/state-boundaries-us.json?url";
 import zoneBoundariesUrl from "../assets/timezone-boundaries-us.json?url";
 import { withBase } from "./site";
-import {
-  geoUsComposite,
-  US_LAYOUT_BOTTOM,
-  type UsComposite,
-} from "./us-projection";
+import { usCompositeFit } from "./us-composite-fit";
+import { geoUsComposite, type UsComposite } from "./us-projection";
 import usZones from "./us-region-zones.json";
 import stateNames from "./us-state-names.json";
 import {
@@ -105,19 +102,15 @@ const NAME = "sunshine-protection-act";
 // ---------------------------------------------------------------------------
 
 /**
- * The composite projection's layout is in units of the lower 48's scale `k`: the lower 48 are
- * 0.91 k wide, and the strip of insets and the band under it end `US_LAYOUT_BOTTOM` below their centre. `k` fits that
- * width into the drawing's 800 with an 8 px margin, so the box's height is the layout's own:
- * landscape, and reserved before the file arrives.
+ * The composite projection fitted to the drawing's 800 with an 8 px margin (`usCompositeFit`), so
+ * the box's height is the layout's own, credits band included: landscape, and reserved before the
+ * file arrives.
  */
-const MARGIN = 8;
-const SCALE = (MAP_WIDTH - 2 * MARGIN) / 0.91;
-const TRANSLATE: [number, number] = [MAP_WIDTH / 2, MARGIN + 0.238 * SCALE];
-export const MAP_HEIGHT = Math.round(
-  MARGIN + US_LAYOUT_BOTTOM * SCALE + TRANSLATE[1] - MARGIN,
-);
+const FIT = usCompositeFit(MAP_WIDTH, 8);
+export const MAP_HEIGHT = FIT.withCredits;
 
-const projection = () => geoUsComposite().scale(SCALE).translate(TRANSLATE);
+const projection = () =>
+  geoUsComposite().scale(FIT.scale).translate(FIT.translate);
 
 // ---------------------------------------------------------------------------
 // Classes and words

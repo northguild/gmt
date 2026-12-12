@@ -1,0 +1,120 @@
+/* splitMap: two maps side by side, stacked when the box cannot hold two of 18rem. Widths in the
+   drawing's units (800 across): a map at about half a panel draws them at about 0.6 px. The pair
+   stops at 80rem, so a map is never taller than about 490px. */
+
+.maps {
+  display: grid;
+  gap: var(--gmt-space-3);
+  max-inline-size: 80rem;
+  min-inline-size: 0;
+}
+
+/* The two maps alone in their grid: anything else in it fills a track auto-fit would collapse. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.map {
+  display: grid;
+  gap: var(--gmt-space-2);
+  align-content: start;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.title {
+  font-weight: 600;
+  color: var(--gmt-ice);
+}
+
+.line {
+  color: var(--gmt-ice-dim);
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.frames {
+  fill: none;
+  stroke: var(--gmt-hairline);
+  stroke-width: 1.5;
+}
+
+.land {
+  fill: var(--gmt-surface-2);
+  stroke: var(--gmt-ice-dim);
+  stroke-width: 0.6;
+  stroke-opacity: 0.6;
+  stroke-linejoin: round;
+}
+
+/* A zone's edge, and a split region's inner edges: the second map's piece edges are clipped to
+   their region, so half the stroke shows and it is drawn twice as wide. */
+.zones,
+.borders {
+  fill: none;
+  stroke: var(--gmt-ice);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.pieces {
+  stroke: var(--gmt-ice);
+  stroke-width: 4;
+  stroke-linejoin: round;
+
+  & [data-shade="1"] {
+    fill: color-mix(in srgb, var(--gmt-series-1) 22%, transparent);
+  }
+
+  & [data-shade="2"] {
+    fill: color-mix(in srgb, var(--gmt-series-1) 48%, transparent);
+  }
+
+  & [data-shade="3"] {
+    fill: color-mix(in srgb, var(--gmt-series-1) 34%, transparent);
+  }
+
+  & [data-shade="4"] {
+    fill: color-mix(in srgb, var(--gmt-series-1) 62%, transparent);
+  }
+}
+
+.counts {
+  font: 700 22px / 1 var(--gmt-font-display);
+  fill: var(--gmt-ice);
+  stroke: var(--gmt-surface);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+@media (forced-colors: active) {
+  .land {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .zones,
+  .borders,
+  .pieces {
+    stroke: CanvasText;
+  }
+
+  .pieces use {
+    fill: Canvas;
+  }
+
+  .counts {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+}

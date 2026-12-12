@@ -1,7 +1,7 @@
 /**
  * The Sunshine Protection Act page's figures, in the two sections of the page. The general section
- * (`generalFigures`) holds the state-by-state split and the tz lag, which live beside their own
- * data. The software section (`softwareFigures`) holds six: zones, winter, names, daylight-saving
+ * (`generalFigures`) holds the research table, the state-by-state split and the tz lag, which
+ * live beside their own data. The software section (`softwareFigures`) holds six: zones, winter, names, daylight-saving
  * check, past dates and invitations; the three with calls are in
  * `sunshine-protection-act-call-figures.ts`. Every number, date and name comes from the facts;
  * the wording is dated and tense-free, and it names no law.
@@ -26,6 +26,7 @@ import { lagFigure } from "./sunshine-protection-act-lag";
 import { longDate } from "./sunshine-protection-act-proposals";
 import { tzRelease } from "./sunshine-protection-act-sources";
 import { splitFigure } from "./sunshine-protection-act-split";
+import { researchFigure } from "./sunshine-protection-act-studies";
 
 /** How many countries get their own bar before the rest fold into one. */
 const NAMED_COUNTRIES = 3;
@@ -230,7 +231,11 @@ function pastFigure(facts: ImplicationFacts): ImplicationFigure {
 
 /** The general section's figures: who the proposals split, and how fast a change reaches tz. */
 export function generalFigures(facts: ImplicationFacts): ImplicationFigure[] {
-  return [splitFigure(facts.split), lagFigure(facts.lag, facts)];
+  return [
+    researchFigure(),
+    splitFigure(facts.split),
+    lagFigure(facts.lag, facts),
+  ];
 }
 
 /** The software section's figures, in the order of its outline. */

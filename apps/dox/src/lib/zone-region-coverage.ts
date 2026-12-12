@@ -36,7 +36,8 @@ export interface Coverage {
   mostNewZones: number;
 }
 
-const keyOf = (
+/** A feature's key: the string at `key` in its properties, if there is one. */
+export const keyOf = (
   feature: { properties?: Record<string, unknown> | null },
   key: string,
 ): string | undefined => {

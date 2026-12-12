@@ -1,12 +1,15 @@
 /**
  * The research on the clock changes that the Sunshine Protection Act page reports: one row for
  * each source, as that source words it, and the position it takes (`stance`, read from its
- * finding, never worked out at draw time). `healthStances` hands the rows to the stance chart,
+ * finding, never worked out at draw time). The research card counts the sources by position
+ * (`researchBlocks`); the research figure (`researchFigure`) hands every row to the stance chart,
  * which shows all of them at once, so a printed page loses none; the Markdown twin prints the same
- * rows as a table with a Stance column. Every claim links its source (`paper`, and `more`).
+ * rows as a table with a Position column. Each position keeps one series colour on the card's
+ * plates and the table's markers, so the plates key the table. Every claim links its source (`paper`, and `more`).
  */
-import type { FigureVisual } from "./clock-change-figure";
-import type { KeyPart } from "./clock-change-text";
+import type { FigureVisual, ImplicationFigure } from "./clock-change-figure";
+import { captionParts } from "./clock-change-implication-text";
+import type { KeyBlock, KeyPart } from "./clock-change-text";
 import { cite, SOURCE, type SourceId } from "./sunshine-protection-act-sources";
 
 /** The positions a source can take, left to right in the chart. */
@@ -18,6 +21,14 @@ export const STANCES = [
 ] as const;
 
 type Stance = (typeof STANCES)[number];
+
+/** Each position's place in `STANCES`, which is also its series colour on the card and the table. */
+const STANCE_INDEX: Readonly<Record<Stance, 0 | 1 | 2 | 3>> = {
+  "Standard time all year": 0,
+  "Stop the changes": 1,
+  "Daylight time all year": 2,
+  "Mixed or limited evidence": 3,
+};
 
 interface Study {
   source: string;
@@ -82,17 +93,82 @@ export const STUDIES: readonly Study[] = [
   },
 ];
 
-/** The research as a stance chart: every source at once, a marker under its position. */
-export function healthStances(): FigureVisual {
+/** The research as a table: every source at once, its position named beside a coloured marker. */
+function healthStances(): FigureVisual {
   return {
     kind: "stances",
     caption: "Sleep and safety research on the clock changes, by position",
-    stances: [...STANCES],
+    stances: STANCES,
     rows: STUDIES.map((study) => ({
       name: { link: study.source, href: SOURCE[study.paper].href },
       what: study.what,
       finding: [study.finding, ...(study.more ?? [])],
-      stance: STANCES.indexOf(study.stance),
+      stance: STANCE_INDEX[study.stance],
     })),
+  };
+}
+
+/** How many of the sources take each position, in the order of `STANCES`. */
+export const stanceCounts = (): number[] =>
+  STANCES.map(
+    (stance) => STUDIES.filter((study) => study.stance === stance).length,
+  );
+
+const sources = (n: number): string => (n === 1 ? "1 source" : `${n} sources`);
+
+/** The series colour of each position's plate: the table's marker for that position matches. */
+const PLATE_SERIES = [1, 2, 3, 4] as const;
+
+/** The research card: how many sources take each position, and the review that finds both ways. */
+export function researchBlocks(): KeyBlock[] {
+  const counts = stanceCounts();
+  return [
+    {
+      kind: "visual",
+      visual: {
+        kind: "plates",
+        label: "The sources in the table below, by position",
+        plates: STANCES.map((stance, i) => ({
+          caption: stance,
+          value: String(counts[i] ?? 0),
+          lines: [],
+          series: PLATE_SERIES[STANCE_INDEX[stance]],
+        })),
+      },
+    },
+    {
+      kind: "p",
+      parts: [
+        `The table below gives the finding of each of the ${sources(STUDIES.length)}. A 2026 review of 157 studies from 36 countries found effects in both directions by season, on limited evidence (see `,
+        cite("review2026"),
+        ").",
+      ],
+    },
+  ];
+}
+
+/** The research figure: every source in one table, under the position it takes. */
+export function researchFigure(): ImplicationFigure {
+  const counts = stanceCounts();
+  const standard = counts[STANCES.indexOf("Standard time all year")] ?? 0;
+  const daylight = counts[STANCES.indexOf("Daylight time all year")] ?? 0;
+  return {
+    id: "sunshine-research",
+    heading: "Research, source by source",
+    takeaway: [
+      {
+        strong: `${standard} of ${sources(STUDIES.length)} favour standard time all year.`,
+      },
+      daylight === 0
+        ? " None favours daylight time all year."
+        : ` ${sources(daylight)} ${daylight === 1 ? "favours" : "favour"} daylight time all year.`,
+    ],
+    visuals: [healthStances()],
+    details: [],
+    sources: ["Each source’s name links its paper or page."],
+    caption: captionParts(
+      "Each position is read from the source’s own finding.",
+      [],
+    ),
   };
 }
