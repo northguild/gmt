@@ -68,8 +68,8 @@ describe("formatDateTimeRange", () => {
     },
   );
 
-  // sv-SE long/long — ICU 77 (Node 22.16–22.22) renders the digit-adjacent en dash
-  // with no surrounding space; ICU 78 (Node 22.23+, 24, 26) inserts a space around
+  // sv-SE long/long — ICU 77 (CLDR 47) renders the digit-adjacent en dash
+  // with no surrounding space; ICU 78 (CLDR 48) inserts a space around
   // it. Same CLDR range-separator spacing revision as formatDateRange's
   // en-GB/sv-SE cases.
   it("formats a valid datetime range for sv-SE with dateStyle/timeStyle long as one of the known ICU variants", () => {

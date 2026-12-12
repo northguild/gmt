@@ -106,7 +106,7 @@ describe("D29: a broken range prints as the two single dates joined by the local
   });
 
   it("formatZonedRange of 'yo' with a zone name and a day period is that text too", () => {
-    // ICU 77 (Node 22) writes the hour of 'yo' as `12h`, ICU 78 as `12`: the single's own text.
+    // ICU 77 (CLDR 47) writes the hour of 'yo' as `12h`, ICU 78 as `12`: the single's own text.
     const options = {
       weekday: "short",
       day: "numeric",

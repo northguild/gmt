@@ -42,7 +42,7 @@ export const WORKAROUNDS = [
     defects: ["D16"],
     title: "D16 — formatRange drops O and long zone-name widths (ICU-20548)",
     trigger:
-      "an ICU release that fixes ICU-20548 is bundled by GMT's engines.node floor (>=22.16.0) and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports Node, and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
+      "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
     steps: [
       "Delete rangeWithRepairedZoneNames, the zoneNames branch of rangeWithRepairedParts and their gate in zoned/format/formatZonedRange.ts, internal/repairRangeText.ts and its test, isRangeZoneNameCompatNeeded in capabilities.ts and its export in index.ts, and the D16 repros.",
       "Keep every formatZonedRange row: their values are the field formats and hold either way.",
@@ -97,7 +97,7 @@ export const WORKAROUNDS = [
     title:
       "D23 — formatToParts and formatRangeToParts abort V8 on a week-of-year year field (nodejs/node#67076)",
     trigger:
-      "every V8 the check reads (Node at the engines.node floor, and the temporal-compat-chromium verdict) passes the D23 repro: a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part",
+      "every V8 this check and the temporal-compat-chromium verdict read passes the D23 repro (a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part), and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
     steps: [
       "Delete weekYearSynth.ts and its test, the crash signal and path B in weekYearGuard.ts (a flagged formatter takes native parts with the year patched everywhere), and the D23 repro in repros.ts.",
       "Keep every expected-value row: the values are ECMA-402's and hold either way.",

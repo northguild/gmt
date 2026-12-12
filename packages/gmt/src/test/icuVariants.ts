@@ -1,12 +1,14 @@
 /**
  * CLDR data embedded in Node's ICU build changes between major ICU
- * versions (which track Node major versions — see
+ * versions, and the ICU version changes within a Node line too (see
  * https://nodejs.org/en/download/releases for the ICU version each Node
  * release ships). A handful of goldens in this suite depend on locale
- * strings that changed wording between ICU 77 (Node 22.16–22.22) and ICU 78
- * (Node 20.20+, 22.23+, 24, 26 — per each release's `tools/icu/current_ver.dep`) — e.g. pt-PT's day period ("da tarde" -> "p.m."), Turkish
+ * strings that changed wording between ICU 77 (CLDR 47) and ICU 78
+ * (CLDR 48) — e.g. pt-PT's day period ("da tarde" -> "p.m."), Turkish
  * and Korean long time zone names, and Hebrew/Swedish relative-time
- * phrasing. These are not "full" vs "partial" ICU — every Node LTS here
+ * phrasing. No Node inside `engines` ships ICU 77 any more. The variants
+ * stay because the browser suite (`vitest.browser.config.ts`) runs engines
+ * with their own ICU builds. These are not "full" vs "partial" ICU — every Node LTS here
  * ships complete locale data; the *wording* CLDR chose for a given
  * locale/option simply changed.
  *
@@ -31,9 +33,10 @@ export function expectOneOfIcu(actual: string, variants: Set<string>): void {
   }
 }
 
-// Some CI runners' ICU/CLDR data renders the day-period marker for CJK
-// locales as ASCII "AM"/"PM" instead of the native-script word, even though
-// the same Node version renders the native word locally. This is a test-
+// ICU 78.2 (Node 22.22.1 to 22.23.2) prints the day-period marker for `ko`
+// as ASCII "AM"/"PM" instead of the native-script word; ICU 78.3 prints
+// `오전`. No Node inside `engines` ships 78.2 now, and the helper stays for
+// browsers. This is a test-
 // comparison concern only — the functions under test are not changed to
 // normalize their output, since that would alter real formatted output for
 // every caller. Use `expectDateTimeEqual` in place of `toEqual`/`toBe` for

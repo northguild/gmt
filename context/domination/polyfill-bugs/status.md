@@ -14,7 +14,7 @@ nothing below is released. "Nothing" in the last column means only a release is 
 | `D1`: non-ISO fields and `until` near the range limits (§ C) | None on js `main`. tc39 `a41eb67` + `af0cb4b`; filed as js #369 (closed, routed to tc39) | The port, plus the `until` month-loop fix filed as tc39 #3327. `D1.fieldsMin hebrew` also needs `D3` |
 | `D2`: buddhist dates before 1582 (§ C) | js `2bb6ba1` | Nothing |
 | `D3`: Hebrew leap years for negative years (§ C) | js `57d7734` (PR #361) | `D4`: the two leave together |
-| `D4`: Hebrew years 0 and earlier, one day off (§ C) | ICU `5267bb5778` (ICU-23007). Not a polyfill fix | An ICU4C release with that commit, and a Node release that bundles it as GMT's `engines.node` floor |
+| `D4`: Hebrew years 0 and earlier, one day off (§ C) | ICU `5267bb5778` (ICU-23007). Not a polyfill fix | An ICU4C release with that commit, and a Node release on every supported line that bundles it, as that line's floor in `engines.node` |
 | `D5`: Indian calendar before ISO year 1 (§ C) | js `8de299a` (PR #361) | Nothing |
 | `D6`: non-ISO `until` re-constrains the day (§ C) | js `10aeb98` | `D7`. `main` since `853fc8b` also has tc39 #3327 problem 1, which the `D6.cachedDay` probes catch |
 | `D7`: Hebrew `until` by years throws (§ C) | js `1c64f14` (PR #361) | js `main` took all of tc39 `196a3191` in `853fc8b`, so it also carries tc39 #3327 problem 1; the `D7.leapMonthEnd` row gives `P12M29D` on `c55b211` (read, probe not run) |
@@ -25,14 +25,14 @@ nothing below is released. "Nothing" in the last column means only a release is 
 | `D13`: the transition search skips or stalls (§ K) | js `a79c6a1`, in part | A further fix, filed as tc39 #3332: `main` still stalls for `Africa/El_Aaiun` in 1976. Retires only when every `D13` probe passes |
 | `D14`: `ZonedDateTime#round` to `day` when a date starts twice (§ N) | tc39 `59a51ea9d4` | The js-temporal catch-up and a release |
 | `D15`: a `Z` string read by wall clock under `offset: "ignore"` (§ O) | None on either `main`. Filed as tc39 #3337 | A fix, the catch-up and a release |
-| `D16`: `formatRange` cuts long zone names to short and drops offset names (V8, JSC; ICU-20548) | Not a polyfill fix. ICU-20548 is open | An ICU release that keeps `long`, `longGeneric`, `shortOffset` and `longOffset` in range output in every engine GMT supports; the `D16` probes must pass on the `engines.node` floor |
+| `D16`: `formatRange` cuts long zone names to short and drops offset names (V8, JSC; ICU-20548) | Not a polyfill fix. ICU-20548 is open | An ICU release that keeps `long`, `longGeneric`, `shortOffset` and `longOffset` in range output in every engine GMT supports; on the floor of every Node line in `engines.node` (the `gmt-floor` legs of `ci.yml`), every `formatZonedRange` row must pass with the repair deleted |
 | `D17`: Firefox `formatRange` prints AM/PM for a day period with a zone name (§ Q) | Not a polyfill fix. Bugzilla 2085525 | A Firefox release that prints the flexible day period; the weekly `temporal-compat-firefox` check reports it |
 | `D18`: Islamic dates before the Hijra read as positive years in WebKit (§ R) | None. tc39 #3338 and WebKit 331724 | A js-temporal release that reads WebKit's Islamic eras |
 | `D19`: `ZonedDateTime#equals` false for two identifiers of one zone (§ U) | None. tc39 #3301 (someone else's report, with our comment) | A js-temporal release that finds a primary identifier without `resolvedOptions`; scoped to WebKit |
 | `D20`: upper-case `iso8601` annotation (§ V) | tc39 `385b479bf8` | Nothing: GMT no longer needs the workaround, the probe is removed |
 | `D21`: `Temporal.Now` a millisecond early after a pre-1970 reading (§ AB) | None. tc39 #3335 | A fix, the catch-up and a release |
 | `D22`: a length in days or larger measured from the wrong pass of a repeated hour (§ AC) | js `3c403686d39` | tc39 #3319 in the same release, or `P7D` with `largestUnit: "week"` regresses to `P1W1D`. A release that still strips the Asserts of tc39 #3336, #3311 and #3310 keeps GMT's gate |
-| `D23`: V8 aborts in `formatToParts` on a `Y` pattern (§ AF) | V8 `0426b0d1045d` (Chromium 158). nodejs/node#67076 | A Node release on every supported line with that commit as GMT's `engines.node` floor |
+| `D23`: V8 aborts in `formatToParts` on a `Y` pattern (§ AF) | V8 `0426b0d1045d` (Chromium 158). nodejs/node#67076 | A Node release on every supported line with that commit, as that line's floor in `engines.node` |
 | `D24`: some languages print the week-year (§ AF) | None. CLDR-19873 | A CLDR and ICU release that prints `y`, and engines that ship it |
 | `D25`: japanese eras before 1873-01-01 (§ AG) | ICU-23341, for ICU 79.1 | An ICU release with it and with the Gregorian era for Meiji 1 to 5 (ICU-23619) |
 | `D26`: islamic year before the Hijra (§ AG) | None. ICU-23327 | An ICU release that names the `bh` era |

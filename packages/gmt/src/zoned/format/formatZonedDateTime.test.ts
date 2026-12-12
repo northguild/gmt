@@ -124,7 +124,7 @@ describe("formatZonedDateTime", () => {
   );
 
   // es-ES dateStyle:"long" — CLDR changed the date/time connector from a
-  // comma (ICU 77 / Node 22.16–22.22) to " a las " (ICU 78 / Node 22.23+, 24, 26).
+  // comma (ICU 77 / CLDR 47) to " a las " (ICU 78 / CLDR 48).
   it.each`
     options                                                                                                      | expectedVariants
     ${{ dateStyle: "long", timeStyle: "long" }}                                                                  | ${oneOfIcu(normalizeDateTime("3 de febrero de 2024, 14:30:45 CET"), normalizeDateTime("3 de febrero de 2024 a las 14:30:45 CET"))}
@@ -187,7 +187,7 @@ describe("formatZonedDateTime", () => {
   );
 
   // pt-PT 12-hour day period — CLDR changed the wording from "da tarde"
-  // (ICU 77 / Node 22.16–22.22) to "p.m." (ICU 78 / Node 22.23+, 24, 26).
+  // (ICU 77 / CLDR 47) to "p.m." (ICU 78 / CLDR 48).
   it("formats valid zoned datetime for pt-PT with 12-hour day period as one of the known ICU variants", () => {
     expectOneOfIcu(
       formatZonedDateTime(
@@ -254,7 +254,7 @@ describe("formatZonedDateTime", () => {
   );
 
   // is-IS long/long GMT offset display — CLDR changed the UTC time zone
-  // name from "GMT" (ICU 77 / Node 22.16–22.22) to "GMT+0" (ICU 78 / Node 22.23+, 24, 26).
+  // name from "GMT" (ICU 77 / CLDR 47) to "GMT+0" (ICU 78 / CLDR 48).
   it("formats valid zoned datetime for is-IS with dateStyle/timeStyle long as one of the known ICU variants", () => {
     expectOneOfIcu(
       formatZonedDateTime(
@@ -364,8 +364,8 @@ describe("formatZonedDateTime", () => {
   );
 
   // ko-KR dateStyle:"full" long time zone name — CLDR shortened the
-  // South Korea Standard Time name from "대한민국 표준시" (ICU 77 / Node 22.16–22.22)
-  // to "한국 표준시" (ICU 78 / Node 22.23+, 24, 26).
+  // South Korea Standard Time name from "대한민국 표준시" (ICU 77 / CLDR 47)
+  // to "한국 표준시" (ICU 78 / CLDR 48).
   it("formats valid zoned datetime for ko-KR with dateStyle/timeStyle full as one of the known ICU variants", () => {
     expectOneOfDateTimeIcu(
       formatZonedDateTime(
@@ -472,8 +472,8 @@ describe("formatZonedDateTime", () => {
   );
 
   // tr-TR dateStyle:"full" long time zone name — CLDR changed the offset
-  // display "GMT+03:00" (ICU 77 / Node 22.16–22.22) to the named zone
-  // "Türkiye Standart Saati" (ICU 78 / Node 22.23+, 24, 26).
+  // display "GMT+03:00" (ICU 77 / CLDR 47) to the named zone
+  // "Türkiye Standart Saati" (ICU 78 / CLDR 48).
   it("formats valid zoned datetime for tr-TR with dateStyle/timeStyle full as one of the known ICU variants", () => {
     expectOneOfIcu(
       formatZonedDateTime(

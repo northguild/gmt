@@ -412,6 +412,11 @@ export const RULES = [
     ],
   },
   { test: /^scripts\/stats\.mjs$/, checks: ["stats", ...SCRIPT_TESTS] },
+  // The `gmt-floor` CI job runs it on `test:gmt`; its test runs in `test:dox`.
+  {
+    test: /^scripts\/node-floor\.mjs$/,
+    checks: ["test:gmt", ...SCRIPT_TESTS],
+  },
   {
     test: /^scripts\/(?:upstream\.mjs|lib\/upstream-trackers\.mjs)$/,
     checks: [

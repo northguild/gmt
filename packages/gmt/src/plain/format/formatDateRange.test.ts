@@ -56,10 +56,9 @@ describe("formatDateRange", () => {
     },
   );
 
-  // en-GB long and sv-SE short — ICU 77 (Node 22.16–22.22) renders the digit-adjacent
-  // en dash with no surrounding space ("3-5"/"...03-05"); ICU 78 (Node
-  // 22.23+, 24, 26) inserts a space around it ("3 - 5"/"...03 - 05"). Both are the
-  // same range, just a CLDR range-separator spacing revision.
+  // en-GB long and sv-SE short — ICU 77 (CLDR 47) renders the digit-adjacent en dash with no
+  // surrounding space ("3-5"/"...03-05"); ICU 78 (CLDR 48) inserts a space around it ("3 -
+  // 5"/"...03 - 05"). Both are the same range, just a CLDR range-separator spacing revision.
   it("formats a valid date range for en-GB with dateStyle long as one of the known ICU variants", () => {
     const { start, end } = rangeByLocale[MustTestLocales.enGB];
     expectOneOfIcu(

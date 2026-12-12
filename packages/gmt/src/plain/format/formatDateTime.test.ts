@@ -120,7 +120,7 @@ describe("formatDateTime", () => {
   );
 
   // es-ES dateStyle:"long" — CLDR changed the date/time connector from a
-  // comma (ICU 77 / Node 22.16–22.22) to " a las " (ICU 78 / Node 22.23+, 24, 26).
+  // comma (ICU 77 / CLDR 47) to " a las " (ICU 78 / CLDR 48).
   it.each`
     options                                                                                                      | expectedVariants
     ${{ dateStyle: "long", timeStyle: "long" }}                                                                  | ${oneOfIcu("3 de febrero de 2024, 14:30:45", "3 de febrero de 2024 a las 14:30:45")}
@@ -286,7 +286,7 @@ describe("formatDateTime", () => {
   );
 
   // zh-TW dateStyle:"full" — CLDR changed the weekday/time spacing
-  // between ICU 77 (Node 22.16–22.22) and ICU 78 (Node 22.23+, 24, 26).
+  // between ICU 77 (CLDR 47) and ICU 78 (CLDR 48).
   it("formats valid datetime 2024-02-03T14:30:45 for zh-TW with dateStyle/timeStyle full as one of the known ICU variants", () => {
     expectOneOfDateTimeIcu(
       formatDateTime("2024-02-03T14:30:45", MustTestLocales.zhTW, {

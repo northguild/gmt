@@ -1,8 +1,8 @@
 # GMT Realms Epic — Tracker
 
 The story table for `@northguild/gmt`. An open story's spec is `issues/<ID>.md` (listed in
-[issues/index.md](issues/index.md)); the finalizer deletes it when the story closes, and the
-GitHub issue stays the record.
+[issues/index.md](issues/index.md)); the finalizer deletes it at close, and the GitHub issue stays
+the record.
 
 ## How to read it
 
@@ -15,32 +15,30 @@ reads build order from row position.
 ### Blocked by
 
 **An empty cell (`—`) means the story is free to pick up.** Each cell is generated, never
-hand-edited: the story IDs named in that story's `## What gmt provides (do not re-implement)`
-section in `issues/<ID>.md`, minus the ones already `Done`. Run `pnpm deps:sync` to regenerate.
+hand-edited: the IDs named in the story's `## What gmt provides (do not re-implement)` section in
+`issues/<ID>.md`, minus those already `Done`. Run `pnpm deps:sync` to regenerate.
 
-- **`(SPA-48)`** — parenthesised, so _not_ a blocker. It is a shared primitive built later in
-  the order, and whoever reaches it first builds it.
-- **`⚠`** — a mutual dependency, two stories naming each other. Break it before building.
+- **`(SPA-48)`** — parenthesised, so _not_ a blocker: a shared primitive built later in the order,
+  by whoever reaches it first.
+- **`⚠`** — a mutual dependency (two stories naming each other); break it before building.
 
-`pnpm deps -- whoneeds <ID>` lists the open stories that consume a story.
+`pnpm deps -- whoneeds <ID>` lists a story's open consumers.
 
 ### Release
 
-Merging a story publishes nothing. A human cuts a release by opening a PR that runs
-`pnpm run changeset:version` (see [PUBLISHING.md](../../PUBLISHING.md)), and that release carries
-every story merged since the last one. This column says when to do it.
+Merging a story publishes nothing. A human cuts a release with a PR that runs
+`pnpm run changeset:version` (see [PUBLISHING.md](../../PUBLISHING.md)); it carries every story
+merged since the last release. This column says when.
 
 - **A version** (`1.16.0`): the npm release the story shipped in.
-- **`Cut`**: a release point. Once this row is `Done`, cut a release. It ships every row
-  above it still marked `—`, whatever its realm. Until then those functions are on the docs
-  site with an Unreleased badge.
+- **`Cut`**: a release point. Once this row is `Done`, cut a release. It ships every row above it
+  still marked `—`, whatever its realm. Until then the docs site marks them Unreleased.
 - **`—`**: merged or not, it ships with the next `Cut` below it.
 
 When a release publishes, replace `—` and `Cut` on every row it shipped with the version. Moving,
 adding or removing a `Cut` is an owner decision; nothing generates this column. A release ships a
-whole capability someone can adopt, usually the end of a realm, and never more than about seven
-stories, so the docs site is never far ahead of npm. A Core primitive ships with the realm that
-first uses it.
+whole capability (usually a realm's end) and at most about seven stories, so the docs site stays
+close to npm. A Core primitive ships with the realm that first uses it.
 
 ---
 
@@ -114,6 +112,7 @@ first uses it.
 | 64  | CORE-108 | Core       | Move GMT onto `temporal-polyfill`<br>(smaller bundle, fewer workarounds)                                 | —          | #460  | —       | Done        |
 | 65  | CORE-116 | Core       | Build and read a date's calendar fields<br>(era, year, month, day)                                       | —          | #609  | —       | Done        |
 | 66  | CORE-117 | Core       | Chinese and Korean (dangi) dates that<br>match Temporal on every machine                                 | —          | #610  | Cut     | Done        |
+| 67  | CORE-127 | Core       | The lowest Node version GMT allows is<br>untested and prints the wrong zone name                         | —          | #625  | —       | Done        |
 
 ---
 

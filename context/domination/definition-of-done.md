@@ -2,7 +2,7 @@
 
 Every story in the [tracker](tracker.md) meets all of these before it closes.
 
-- `pnpm run validate` stays green, including the CI timezone matrix (10 zones × Node 22/24/26 — the `gmt-matrix` job in `.github/workflows/ci.yml`).
+- `pnpm run validate` stays green, including the CI timezone matrix (10 zones × Node 22/24/26 — the `gmt-matrix` job in `.github/workflows/ci.yml`) and the floor legs (each line's `engines` floor — the `gmt-floor` job).
 - **Changesets required** per the [changeset rule](../coding-standards/changesets.md#changesets): a new
   API story is `minor`; a fix to shipped behaviour is `patch`; no behaviour change, none.
 - No `Date` object anywhere. All inputs are ISO 8601 strings; outputs are strings, numbers,

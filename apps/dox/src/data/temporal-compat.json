@@ -3,7 +3,7 @@
     {
       "defects": ["D16"],
       "title": "D16 — formatRange drops O and long zone-name widths (ICU-20548)",
-      "trigger": "an ICU release that fixes ICU-20548 is bundled by GMT's engines.node floor (>=22.16.0) and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports Node, and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
+      "trigger": "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
       "probes": 6,
       "failing": 4,
       "state": "still-needed"
@@ -37,7 +37,7 @@
     {
       "defects": ["D23"],
       "title": "D23 — formatToParts and formatRangeToParts abort V8 on a week-of-year year field (nodejs/node#67076)",
-      "trigger": "every V8 the check reads (Node at the engines.node floor, and the temporal-compat-chromium verdict) passes the D23 repro: a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part",
+      "trigger": "every V8 this check and the temporal-compat-chromium verdict read passes the D23 repro (a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part), and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
       "probes": 1,
       "failing": 1,
       "state": "still-needed",
