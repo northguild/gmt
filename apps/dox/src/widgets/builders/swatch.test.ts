@@ -15,6 +15,16 @@ describe("swatch", () => {
     ).toBeInTheDocument();
   });
 
+  it("takes a pattern and stays hidden from assistive technology", async () => {
+    for (const pattern of ["hatch", "cross", "outline", "dotted"] as const) {
+      const r = renderHtml(
+        html`<p>${swatch({ series: 2, pattern })} ${pattern}</p>`,
+      );
+      expect(screen.getByText(pattern)).toBeInTheDocument();
+      await expectNoAxeViolations(r.host);
+    }
+  });
+
   it("has no axe violations for every series", async () => {
     for (const series of [1, 2, 3, 4] as const) {
       const r = renderHtml(html`<p>${swatch({ series })} Series ${series}</p>`);

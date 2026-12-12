@@ -1,6 +1,9 @@
 /* swatch: a decorative series square. */
 
 .root {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: patterned from "./pattern.module.css";
+
   --series: var(--gmt-series-1);
 
   display: inline-block;
@@ -30,17 +33,17 @@
     border-color: CanvasText;
     background: Canvas;
 
-    &[data-series="2"] {
+    &:where([data-series="2"]) {
       background: linear-gradient(CanvasText, CanvasText) center / 100% 2px
         no-repeat;
     }
 
-    &[data-series="3"] {
+    &:where([data-series="3"]) {
       background: linear-gradient(CanvasText, CanvasText) center / 2px 100%
         no-repeat;
     }
 
-    &[data-series="4"] {
+    &:where([data-series="4"]) {
       background: CanvasText;
     }
   }

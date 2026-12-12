@@ -61,7 +61,7 @@ and a tz release to model it. The canary's tz issue is the trigger. The plan is 
 5. **"Standard time all year proposed"** means a measure passed by one chamber, or adopted by a
    whole legislature, in this session. Bills only introduced are counted in words, not drawn. An
    unverified measure leaves the class with an empty legend count; the class stays.
-6. **One "Sources" link** to the research file on GitHub, the only place that cites law.
+6. **Each claim links its own source;** law-based claims link the research file's heading; the page names no statute, bill or docket.
 7. **Status.** "In progress" while the PR is open; after merge, "Waiting" with the note under
    Phase 2. The PR says "Part of #341".
 8. **The tz database pin** stays 2026e.

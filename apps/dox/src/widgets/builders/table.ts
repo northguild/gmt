@@ -95,6 +95,10 @@ export function table<K extends string>(o: TableOptions<K>): SafeHtml {
       );
     return html` data-col="${c.header}"`;
   };
+  /* A stacked cell is a two-column grid, its label then its value. The value goes in one span, so
+     a value that mixes text and inline elements (a link, a swatch) stays one grid item. */
+  const value = (content: HtmlValue): HtmlValue =>
+    stacked ? html`<span class="${styles.value}">${content}</span>` : content;
   return html`<div class="${stacked ? `${styles.wrap} ${styles.stacked}` : styles.wrap}" role="region" ${gateAttr(o.gate)} aria-label="${o.caption}" tabindex="0"
     ><table class="${fixed ? `${styles.table} ${styles.fixed}` : styles.table}"${role("table")}
       ><caption class="${styles.caption}">${o.caption}</caption
@@ -110,8 +114,8 @@ export function table<K extends string>(o: TableOptions<K>): SafeHtml {
             html`<tr${role("row")}${i === o.currentRow ? html` aria-current="true"` : ""}
               >${o.columns.map((c) =>
                 c.key === o.rowHeader
-                  ? html`<th class="${styles.cell} ${cls(c)}" scope="row"${role("rowheader")}${col(c)}>${row[c.key]}</th>`
-                  : html`<td class="${styles.cell} ${cls(c)}"${role("cell")}${col(c)}>${row[c.key]}</td>`,
+                  ? html`<th class="${styles.cell} ${cls(c)}" scope="row"${role("rowheader")}${col(c)}>${value(row[c.key])}</th>`
+                  : html`<td class="${styles.cell} ${cls(c)}"${role("cell")}${col(c)}>${value(row[c.key])}</td>`,
               )}</tr
             >`,
         )}</tbody

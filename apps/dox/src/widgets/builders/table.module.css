@@ -132,6 +132,10 @@
       color: var(--gmt-ice-dim);
       font-weight: 600;
     }
+
+    & .value {
+      min-inline-size: 0;
+    }
   }
 }
 

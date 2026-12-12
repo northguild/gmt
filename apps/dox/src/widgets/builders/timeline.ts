@@ -27,11 +27,16 @@ export function unit(n: number): string {
 export interface LaneOptions extends GateOption {
   /** The lane's name, read by the group and shown beside it. Required. */
   label: string;
+  /**
+   * A name for this lane that a pager can point at. Under an ancestor that is linked, the lanes
+   * that are not the active one fade, so the shown row reads as the chosen one.
+   */
+  row?: string;
 }
 
 /** `children` are `mark` and `tick` results. */
 export function lane(o: LaneOptions, children: HtmlValue): SafeHtml {
-  return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"
+  return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"${o.row === undefined ? "" : html` data-row="${o.row}"`}
     ><span class="${styles.label}" aria-hidden="true">${o.label}</span
     ><div class="${styles.track}">${children}</div></div
   >`;
@@ -79,16 +84,26 @@ export function mark(o: MarkOptions): SafeHtml {
   ></span>`;
 }
 
+/**
+ * A value written in a lane at a position, such as the number at a bar's end. Drawn text only
+ * (`aria-hidden`): the mark beside it carries the same fact in its name.
+ */
+export function valueLabel(text: string, at: number): SafeHtml {
+  return html`<span class="${styles.value}" aria-hidden="true" style="--gmt-at: ${unit(at)}">${text}</span>`;
+}
+
 /** A labelled position on the axis. */
 export interface TickOptions {
   at: number;
   /** The drawn text, for example `00:00`. */
   label: string;
+  /** The label ends at the tick, so one at the right edge stays inside its panel. */
+  end?: boolean;
 }
 
 export function tick(o: TickOptions): SafeHtml {
   // Hidden on its own, so a tick placed in a lane is no second copy of the marks' names.
-  return html`<span class="${styles.tick}" aria-hidden="true" style="--gmt-at: ${unit(o.at)}">${o.label}</span>`;
+  return html`<span class="${o.end ? `${styles.tick} ${styles.tickEnd}` : styles.tick}" aria-hidden="true" style="--gmt-at: ${unit(o.at)}">${o.label}</span>`;
 }
 
 /** The scale under a lane. `children` are `tick` results. Drawn text only. */

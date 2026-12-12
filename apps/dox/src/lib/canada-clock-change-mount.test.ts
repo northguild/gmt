@@ -13,7 +13,8 @@ import userEvent from "@testing-library/user-event";
 import { canadaTense } from "./clock-change-tense.fixture";
 import { regionWhen } from "./clock-change-tense";
 import { canadaKeyPoints, KEY_POINTS } from "~/data/canada-key-points";
-import { keyPointsMarkdown, partsText } from "~/data/clock-change-text";
+import { KEY_POINTS_HEADING, partsText } from "~/data/clock-change-text";
+import { keyPointsMarkdown } from "~/data/clock-change-figure";
 import { convertUtcToUnix } from "@northguild/gmt/utc/convert";
 import { getUtcNow } from "@northguild/gmt/utc/get";
 import { installJsdomShims } from "~/test/jsdom-shims";
@@ -574,7 +575,7 @@ describe("the Key points, in the past tense", () => {
   });
 
   it("says the same in the text that runs no code", () => {
-    const markdown = keyPointsMarkdown(KEY_POINTS);
+    const markdown = keyPointsMarkdown(KEY_POINTS, KEY_POINTS_HEADING);
     expect(markdown).toContain(FIRST_POINT);
     expect(markdown).toContain(SECOND_POINT);
     for (const pattern of FUTURE_WORDS) expect(markdown).not.toMatch(pattern);
@@ -587,7 +588,9 @@ describe("the Key points, in the past tense", () => {
         card.blocks.flatMap((block) =>
           block.kind === "p"
             ? [partsText(block.parts)]
-            : block.items.map(partsText),
+            : block.kind === "ol"
+              ? block.items.map(partsText)
+              : [],
         ),
       );
     expect(blocks(KEY_POINTS)).toEqual(blocks(written));

@@ -48,6 +48,19 @@ describe("chartKey", () => {
     await expectNoAxeViolations(host);
   });
 
+  it("lists a series swatch beside its words, with the pattern kept apart from colour", async () => {
+    const { host } = renderHtml(
+      chartKey([
+        { series: 1, words: "Decision to release" },
+        { series: 2, pattern: "hatch", words: "Release to clocks" },
+      ]),
+    );
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(
+      ["Decision to release", "Release to clocks"],
+    );
+    await expectNoAxeViolations(host);
+  });
+
   it("escapes the words", () => {
     renderHtml(chartKey([{ kind: "own", words: "<b>x</b>" }]));
     expect(screen.getByText("<b>x</b>")).toBeInTheDocument();

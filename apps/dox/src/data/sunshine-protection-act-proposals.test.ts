@@ -7,11 +7,14 @@ import {
   NATIONAL,
   OTHER_NATIONAL,
   PROPOSALS_CHECKED,
-  SOURCES,
-  SOURCES_URL,
   STATE_CODES,
   STATES,
 } from "./sunshine-protection-act-proposals";
+import { partsText } from "./clock-change-text";
+import {
+  PROPOSAL_CLASS_SOURCE,
+  SOURCE,
+} from "./sunshine-protection-act-sources";
 
 const boundaries = JSON.parse(
   readFileSync(
@@ -48,8 +51,11 @@ describe("STATES", () => {
     for (const row of STATES) expect(postals).toContain(row.postal);
   });
 
-  it("gives every row a source that SOURCES knows", () => {
-    for (const row of STATES) expect(SOURCES).toHaveProperty(row.source);
+  it("gives every row a source that SOURCE knows, the one of its class", () => {
+    for (const row of STATES) {
+      expect(SOURCE).toHaveProperty(row.source);
+      expect(row.source).toBe(PROPOSAL_CLASS_SOURCE[row.position]);
+    }
   });
 
   it("keeps each standard-all-year place on standard time in the tz data", () => {
@@ -78,8 +84,8 @@ describe("STATES", () => {
         ...("condition" in row && row.condition ? [row.condition] : []),
         ...("note" in row && row.note ? [row.note] : []),
       ]),
-      ...NATIONAL.effects,
-      ...OTHER_NATIONAL,
+      ...NATIONAL.effects.map(partsText),
+      ...OTHER_NATIONAL.map(partsText),
     ];
     for (const text of strings) {
       expect(text).not.toMatch(
@@ -111,15 +117,15 @@ describe("STATES", () => {
   });
 
   it("builds the national proposal's dated line from the check date", () => {
-    expect(NATIONAL.effects[3]).toBe(
-      "As of 13 November 2026 it had passed one chamber and was waiting in a committee of the other.",
+    expect(partsText(NATIONAL.effects[3] ?? [])).toMatch(
+      /^As of 13 November 2026 it had passed one chamber and was waiting in a committee of the other\./,
     );
   });
 
   it("dates each other national proposal from the check date", () => {
     expect(OTHER_NATIONAL).toHaveLength(2);
-    for (const text of OTHER_NATIONAL)
-      expect(text).toMatch(/As of 13 November 2026 /);
+    for (const line of OTHER_NATIONAL)
+      expect(partsText(line)).toMatch(/As of 13 November 2026 /);
   });
 });
 
@@ -130,9 +136,14 @@ describe("STATE_CODES", () => {
   });
 });
 
-describe("SOURCES_URL", () => {
-  it("points at the research file", () => {
-    expect(SOURCES_URL).toMatch(/us-permanent-daylight-time\.md$/);
+describe("the national text's sources", () => {
+  it("ends every line with a link to its research notes", () => {
+    for (const line of [...NATIONAL.effects, ...OTHER_NATIONAL]) {
+      const last = line[line.length - 2];
+      expect(last).toMatchObject({
+        href: expect.stringContaining("/research/us-permanent-daylight-time/"),
+      });
+    }
   });
 });
 

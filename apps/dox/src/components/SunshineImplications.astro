@@ -1,0 +1,23 @@
+---
+/**
+ * The two sections under the Sunshine Protection Act page's cards (DOX-G23): "If the clocks stop
+ * changing" for anyone, and "What it changes for software". Figures computed once per build, in
+ * Node, from the build's tz data with gmt.
+ *
+ * Here, and in the Markdown twin, rather than in the mount: only Node names its data versions.
+ */
+import { sunshineSections } from "../lib/sunshine-sections";
+
+const html = sunshineSections().value;
+---
+
+<div data-tools-fullbleed set:html={html} />
+
+<script>
+  import { defineElements } from "../widgets/define";
+  import { wirePagers } from "../widgets/families/clockcheck/pager";
+
+  // The code frames' copy buttons are custom elements; the page's own mount may not have run yet.
+  defineElements();
+  wirePagers(document, new AbortController().signal);
+</script>

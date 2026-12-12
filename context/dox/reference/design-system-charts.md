@@ -30,6 +30,10 @@ tools. Their roots join the same `:is()` lists. The rules:
   with four tier rows, so a gap, an overlap, a since strip and no strip are the same box. Chips hang
   from their point by `data-anchor` so none leaves the lane. The legend always holds five items and
   hides an unused one with `visibility: hidden`.
+- **Every chart with more than one kind of mark has a key.** `chartKey` draws it under the chart, one
+  swatch (colour plus a hatch, cross or dotted pattern) and one phrase per mark, so no kind is told
+  apart by colour alone. A pager that drives a chart lights the shown row with an outline and dims
+  the rest.
 - **The `/why-gmt` industry chart never counts a function twice.** An industry's bar is its own
   namespace as a solid segment, then each module it draws on as a hatched tint of the same series.
   Totals sum own counts only, and the legend's words carry the meaning, never the hatch alone.

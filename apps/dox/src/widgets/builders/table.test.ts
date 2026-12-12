@@ -138,6 +138,22 @@ describe("table", () => {
     expect(out.match(/data-col=/g)).toHaveLength(2);
   });
 
+  // A stacked cell is a grid of its label and its value; jsdom lays out no grid, so the markup is
+  // read: text and a link in one cell sit in one value element, not two grid items.
+  it("keeps a stacked cell's mixed text and links in one value", () => {
+    const out = table({
+      caption: "Sources",
+      stack: true,
+      columns: [
+        { key: "finding", header: "Finding", align: "start", numeric: false },
+      ],
+      rows: [{ finding: html`See <a href="/notes">the notes</a>.` }],
+    }).toString();
+    expect(out).toMatch(
+      /<td [^>]*data-col="Finding"><span class="[^"]*">See <a href="\/notes">the notes<\/a>\.<\/span><\/td>/,
+    );
+  });
+
   // A role a native element already gives is invisible to a role query, so this reads the markup:
   // the explicit attribute is what keeps the semantics once a sheet changes a part's `display`.
   it("writes an explicit role on every part with roles, and none without", () => {

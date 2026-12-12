@@ -79,7 +79,7 @@ const conic = (
  * about 69 of the drawing's 800 units, 42 px there.
  */
 const STRIP_TOP = 0.262;
-const STRIP_BOTTOM = 0.462;
+export const STRIP_BOTTOM = 0.462;
 const CREDITS_BAND = 0.08;
 /** The layout's lowest line, in units of `k` from the lower 48's centre. */
 export const US_LAYOUT_BOTTOM = STRIP_BOTTOM + CREDITS_BAND;

@@ -1639,14 +1639,6 @@
   }
 }
 
-/* The national cards beside the key points keep their own height. */
-.usSide {
-  display: grid;
-  gap: var(--gmt-space-4);
-  align-self: start;
-  min-inline-size: 0;
-}
-
 @media (prefers-contrast: more) {
   .usRow dt,
   .usRowWide dt,

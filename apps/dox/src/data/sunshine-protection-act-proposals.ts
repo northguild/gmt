@@ -1,20 +1,12 @@
 import { diffDate } from "@northguild/gmt/plain/calculate";
 import { formatDate } from "@northguild/gmt/plain/format";
+import type { KeyPart } from "./clock-change-text";
+import { cite, type SourceId } from "./sunshine-protection-act-sources";
 
 export type Position =
   | "standard-all-year"
   | "daylight-if-allowed"
   | "standard-proposed";
-
-/** A key of `SOURCES`. The page never shows it as a citation. */
-export type SourceId = "crs-r45208" | "tzdb" | "ca-scr7";
-
-/** Where each source sits in the research file. */
-export const SOURCES: Readonly<Record<SourceId, string>> = {
-  "crs-r45208": "research file, sections 3.3 and 4",
-  tzdb: "research file, section 1.1",
-  "ca-scr7": "research file, section 4.4",
-};
 
 /**
  * The states a daylight row waits on: at least `need` of `among` (postal codes) must do the same.
@@ -68,10 +60,6 @@ export const PROPOSALS_CHECKED = "2026-11-13";
 /** The day the national session these facts describe ends (a PlainDate string). */
 export const SESSION_ENDS = "2027-01-03";
 
-/** The research file on GitHub: the one place that cites law. */
-export const SOURCES_URL =
-  "https://github.com/northguild/gmt/blob/main/context/domination/research/us-permanent-daylight-time.md";
-
 /** `2026-11-13` as `13 November 2026`, written by the library. */
 export function longDate(plainDate: string): string {
   return formatDate(plainDate, "en-GB", {
@@ -94,14 +82,14 @@ const daylight = (
   year,
   condition,
   waitsOn,
-  source: "crs-r45208",
+  source: "lawStates",
 });
 
 const territory = (postal: string): StateRow => ({
   kind: "territory",
   postal,
   position: "standard-all-year",
-  source: "tzdb",
+  source: "lawStandard",
 });
 
 const WEST_UT = ["AZ", "CA", "CO", "ID", "MT", "NV", "NM", "OR", "WA", "WY"];
@@ -179,7 +167,7 @@ export const STATES: readonly StateRow[] = [
     measure: "law",
     year: 1968,
     note: "The Navajo Nation, in the north-east, keeps daylight time.",
-    source: "crs-r45208",
+    source: "lawStandard",
   },
   {
     kind: "adopted",
@@ -188,7 +176,7 @@ export const STATES: readonly StateRow[] = [
     measure: "law",
     year: 1967,
     note: null,
-    source: "crs-r45208",
+    source: "lawStandard",
   },
   territory("PR"),
   territory("VI"),
@@ -204,17 +192,36 @@ export const STATES: readonly StateRow[] = [
     measure: "resolution",
     year: 2026,
     note: "A resolution states the health case for standard time all year. Proposals to make it law passed neither chamber. In 2018 voters let the state change its daylight time by a two-thirds vote once federal law allows it, such as by keeping daylight time all year.",
-    source: "ca-scr7",
+    source: "lawCalifornia",
   },
 ];
 
+/** A line of effects and the research notes it rests on. */
+const effect = (text: string, source: SourceId): KeyPart[] => [
+  `${text} (see `,
+  cite(source),
+  ")",
+];
+
 /** The national proposal, in effects only. */
-export const NATIONAL: { effects: readonly string[] } = {
+export const NATIONAL: { effects: readonly (readonly KeyPart[])[] } = {
   effects: [
-    "End the twice-yearly change and keep every zone one hour later than its standard time today, all year.",
-    "Start on the day it becomes law. It sets no later start date.",
-    "A state or area that was already on standard time all year before the day it becomes law could keep its current time.",
-    `As of ${longDate(PROPOSALS_CHECKED)} it had passed one chamber and was waiting in a committee of the other.`,
+    effect(
+      "End the twice-yearly change and keep every zone one hour later than its standard time today, all year.",
+      "lawNational",
+    ),
+    effect(
+      "Start on the day it becomes law. It sets no later start date.",
+      "lawNational",
+    ),
+    effect(
+      "A state or area that was already on standard time all year before the day it becomes law could keep its current time.",
+      "lawNational",
+    ),
+    effect(
+      `As of ${longDate(PROPOSALS_CHECKED)} it had passed one chamber and was waiting in a committee of the other.`,
+      "lawNational",
+    ),
   ],
 };
 
@@ -222,9 +229,15 @@ export const NATIONAL: { effects: readonly string[] } = {
 export const OTHER_NATIONAL_HEADING = "Other national proposals";
 
 /** The other national proposals of the same session, one paragraph each, in effects only. */
-export const OTHER_NATIONAL: readonly string[] = [
-  `Let each state choose, by its own law, to keep the time one hour later all year, for the whole state or for its part in one time zone. Everywhere else the twice-yearly change goes on. Two proposals say this. As of ${longDate(PROPOSALS_CHECKED)} both were waiting in a committee of the chamber they were put to.`,
-  `End the twice-yearly change and keep standard time all year, from the first Sunday of November after the day it becomes law. A state could choose, by its own law, to keep the time one hour later, all year or for part of it, for the whole state or for its part in one time zone. As of ${longDate(PROPOSALS_CHECKED)} it was waiting in a committee of the chamber it was put to.`,
+export const OTHER_NATIONAL: readonly (readonly KeyPart[])[] = [
+  effect(
+    `Let each state choose, by its own law, to keep the time one hour later all year, for the whole state or for its part in one time zone. Everywhere else the twice-yearly change goes on. Two proposals say this. As of ${longDate(PROPOSALS_CHECKED)} both were waiting in a committee of the chamber they were put to.`,
+    "lawOther",
+  ),
+  effect(
+    `End the twice-yearly change and keep standard time all year, from the first Sunday of November after the day it becomes law. A state could choose, by its own law, to keep the time one hour later, all year or for part of it, for the whole state or for its part in one time zone. As of ${longDate(PROPOSALS_CHECKED)} it was waiting in a committee of the chamber it was put to.`,
+    "lawOther",
+  ),
 ];
 
 /** The 56 postal codes of the places the map draws: the 50 states, DC and five territories. */
@@ -319,3 +332,21 @@ export const AGE_WORDS_HELD: readonly string[] =
   typeof DAYS_TO_SESSION_END === "number"
     ? [ageText(DAYS_TO_SESSION_END - 1), ageText(99_999)]
     : [];
+
+/** The legend class of a state or territory, as the Proposals map groups them. */
+export type ProposalKind =
+  | "standard-all-year"
+  | "daylight-if-allowed"
+  | "daylight-conditional"
+  | "standard-proposed"
+  | "no-position";
+
+/** The words of each Proposals legend class: the legend, the pin and the sources line. */
+export const PROPOSAL_WORDS: Readonly<Record<ProposalKind, string>> = {
+  "standard-all-year": "Already on standard time all year",
+  "daylight-if-allowed": "Daylight time all year if federal law changes",
+  "daylight-conditional":
+    "Daylight time all year, only if the state's conditions are met",
+  "standard-proposed": "Standard time all year proposed",
+  "no-position": "No adopted position",
+};

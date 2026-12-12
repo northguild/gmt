@@ -11,17 +11,25 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { setHtml, type SafeHtml } from "~/widgets/builders";
+import { keyPoints } from "~/widgets/families/clockcheck/key-points";
 import { CHAT_STARTERS } from "../lib/chat-constants";
 import { DOX_TOOL_DOCS } from "../lib/dox-tools";
 import {
   renderSunshineProtectionActTemplate,
   renderSunshineProtectionActWidgetTemplate,
 } from "../lib/sunshine-protection-act-mount";
-import { partsText } from "./clock-change-text";
-import { US_GUIDANCE } from "./sunshine-protection-act-guidance";
+import { partsText, type KeyCard } from "./clock-change-text";
+import { US_GENERAL, US_SOFTWARE } from "./sunshine-protection-act-guidance";
+import { renderMdxComponents } from "../lib/mdx-jsx";
+import { sunshineSections } from "../lib/sunshine-sections";
+import {
+  TODAY_SOURCES,
+  proposalSources,
+} from "./sunshine-protection-act-sources";
 import {
   NATIONAL,
   OTHER_NATIONAL,
+  PROPOSAL_WORDS,
   STATES,
 } from "./sunshine-protection-act-proposals";
 
@@ -67,15 +75,26 @@ function mdxText(): string[] {
     .split("\n");
 }
 
-const guidanceText = (): string[] =>
-  US_GUIDANCE.flatMap((card) => [
+const cardsText = (cards: readonly KeyCard[]): string[] =>
+  cards.flatMap((card) => [
     card.heading,
     ...card.blocks.flatMap((block) =>
       block.kind === "p"
         ? [partsText(block.parts)]
-        : block.items.map((item) => partsText(item)),
+        : block.kind === "visual"
+          ? [] // drawn text is scanned from the rendered cards
+          : block.items.map((item) => partsText(item)),
     ),
   ]);
+
+const US_GUIDANCE = [...US_GENERAL, ...US_SOFTWARE];
+
+const guidanceText = (): string[] => [
+  ...cardsText(US_GUIDANCE),
+  ...visibleText(
+    keyPoints("wording-guidance", US_GUIDANCE, "Guidance", { layout: "tiles" }),
+  ),
+];
 
 const rowText = (): string[] =>
   STATES.flatMap((row) => [
@@ -97,11 +116,21 @@ const starterText = (): string[] =>
 
 const sources: Record<string, () => string[]> = {
   US_GUIDANCE: guidanceText,
-  NATIONAL: () => [...NATIONAL.effects],
-  OTHER_NATIONAL: () => [...OTHER_NATIONAL],
+  "the implication figures (text)": () => {
+    // A link's address is not read text; its label is.
+    return renderMdxComponents("<SunshineImplications />")
+      .replace(/\]\([^)]*\)/g, "]")
+      .split("\n");
+  },
+  "the implication figures (drawn)": () => {
+    return visibleText(sunshineSections());
+  },
+  "the sources lines": () =>
+    [TODAY_SOURCES, proposalSources(PROPOSAL_WORDS)].map(partsText),
+  NATIONAL: () => NATIONAL.effects.map(partsText),
+  OTHER_NATIONAL: () => OTHER_NATIONAL.map(partsText),
   "STATES text": rowText,
-  "the page template": () =>
-    visibleText(renderSunshineProtectionActTemplate({ guidance: true })),
+  "the page template": () => visibleText(renderSunshineProtectionActTemplate()),
   "the chat widget template": () =>
     visibleText(renderSunshineProtectionActWidgetTemplate("chat")),
   "the tool doc": toolDoc,

@@ -98,6 +98,34 @@
   corner-shape: bevel;
 }
 
+/* A named tab: its label as text in a chip with a full border and bevelled corners. The selected
+   one has a cyan border and bold text, so the state does not rest on colour. */
+.dot[data-named] {
+  display: inline-block;
+  inline-size: auto;
+  min-block-size: 1.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-bevel-sm);
+  corner-shape: bevel;
+  font: inherit;
+  font-size: var(--gmt-text-xs);
+  line-height: 1.3;
+
+  &::before {
+    content: none;
+  }
+
+  &[aria-selected="true"] {
+    border-color: var(--gmt-cyan);
+    font-weight: 700;
+  }
+
+  &:is(:hover, :focus-visible) {
+    background: var(--gmt-surface-widget);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dot::before {
     transition: none;
@@ -118,5 +146,13 @@
 
   .dot[aria-selected="true"]::before {
     background-color: Highlight;
+  }
+
+  .dot[data-named] {
+    border-color: ButtonText;
+
+    &[aria-selected="true"] {
+      border-color: Highlight;
+    }
   }
 }

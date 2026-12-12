@@ -15,7 +15,6 @@ an Internet Archive capture of that same official page, and the capture date is 
 This file is the only CORE-90 file that may cite law. The page and the data module name no
 statute, bill or legislature.
 
-
 ## Scoped files
 
 Read only the file for the topic at hand.
@@ -27,4 +26,8 @@ Read only the file for the topic at hand.
   national proposals, the 19 state laws and their conditions, the states on standard time all
   year, and California.
 - [Corrections](us-permanent-daylight-time/corrections.md) - section 5: the corrections to the
-  CORE-90 evidence table, row by row.
+  CORE-90 evidence table, row by row, and the link check of sections 1 to 4.
+- [Update lag](us-permanent-daylight-time/update-lag.md) - section 6 and 6.1: how fast a rule
+  change reaches tz, and the government decisions from 2022 to 2026 against their tz releases.
+- [Update copies](us-permanent-daylight-time/update-copies.md) - section 6.2: the copies of tz a
+  change must reach, from ICU and Java to Windows and the OS packages.

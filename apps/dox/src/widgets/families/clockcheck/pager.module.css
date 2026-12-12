@@ -1,0 +1,128 @@
+/* pager: the pages share one grid cell, so the place is as tall as the tallest page; the shown
+   page is visible and the others keep their boxes but are hidden (the carousel makes them
+   `inert`). Where scripting is off, and in print, the pages stack and read in order, and the buttons
+   go. */
+
+.pager {
+  display: grid;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+}
+
+.pages {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.page {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+
+  &:not([data-shown]) {
+    visibility: hidden;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gmt-cyan);
+    outline-offset: 2px;
+  }
+}
+
+.title {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  font-weight: 600;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gmt-space-2);
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  /* Named tabs are chips, so they sit apart. */
+  .pager[data-pager-named] & {
+    gap: var(--gmt-space-2);
+  }
+}
+
+.step {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-bevel-sm);
+  corner-shape: bevel;
+  background: var(--gmt-surface);
+  color: var(--gmt-ice);
+  cursor: pointer;
+
+  & svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--gmt-cyan);
+    border-color: var(--gmt-cyan);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gmt-cyan);
+    outline-offset: 2px;
+  }
+
+  /* No page that way: it keeps its place, so the dots never move. */
+  &[data-off] {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+/* Without scripting, and on paper, every page shows in order with its title; the buttons and dots
+   go (nothing prints a control, and a page left hidden would be lost from the printout). */
+@media (scripting: none), print {
+  .pages {
+    gap: var(--gmt-space-3);
+  }
+
+  .page {
+    grid-area: auto;
+
+    &:not([data-shown]) {
+      visibility: visible;
+    }
+  }
+
+  .bar {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .step {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .step {
+    border-color: CanvasText;
+  }
+}

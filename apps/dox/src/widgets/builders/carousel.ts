@@ -92,6 +92,11 @@ export interface CarouselWire {
   idPrefix: string;
   /** The page shown first. Defaults to 0. */
   start?: number;
+  /**
+   * Each tab shows its page's label as text, in a bordered chip, and the text is its name. For
+   * a few pages whose names a reader should see at once; the dots stay for a long row.
+   */
+  named?: boolean;
   /** Steps within a page, taken before the page changes. */
   steps?: CarouselSteps;
   /**
@@ -159,12 +164,13 @@ const TEXT_FIELD = "input, textarea, select, [contenteditable]";
 export function carouselDots(
   pages: readonly { id: string; label: string; spare?: boolean }[],
   current: number,
+  o: { named?: boolean } = {},
 ): SafeHtml {
   return html`${pages.map(
     (p, i) =>
-      html`<button type="button" role="tab" class="${styles.dot}" data-dot="${String(i)}"${p.spare ? html` data-spare` : ""}${p.spare && !pages[i - 1]?.spare ? html` data-spare-first` : ""}
-        aria-label="${p.label}" aria-controls="${p.id}" aria-selected="${String(i === current)}"
-        tabindex="${i === current ? "0" : "-1"}"></button>`,
+      html`<button type="button" role="tab" class="${styles.dot}" data-dot="${String(i)}"${o.named ? html` data-named` : ""}${p.spare ? html` data-spare` : ""}${p.spare && !pages[i - 1]?.spare ? html` data-spare-first` : ""}
+        ${o.named ? "" : html`aria-label="${p.label}"`} aria-controls="${p.id}" aria-selected="${String(i === current)}"
+        tabindex="${i === current ? "0" : "-1"}">${o.named ? p.label : ""}</button>`,
   )}`;
 }
 
@@ -246,6 +252,7 @@ export function wireCarousel(
     carouselDots(
       pages.map((p) => ({ id: p.el.id, label: p.label, spare: p.spare })),
       index,
+      { named: o.named === true },
     ),
   );
   const tabs = Array.from(

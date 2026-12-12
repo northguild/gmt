@@ -1,0 +1,189 @@
+/* Figure panels: a full 1px border and the site's bevel on all four sides, the panel style of the
+   other cards. Panels run the width of their box, each its own container. `margin: 0` beats the flow spacing Starlight puts between siblings. */
+
+.section {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.panel {
+  --gmt-timeline-label-w: 10rem;
+
+  /* One lane height for every chart on the page, cards and panels alike. */
+  --gmt-timeline-h: 2rem;
+
+  /* The panel's border and padding, which the cards above it do not have. */
+  --gmt-panel-edge: calc(var(--gmt-space-4) + 1px);
+
+  container: gmt-panel / inline-size;
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--gmt-space-4);
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-radius-md);
+  corner-shape: bevel;
+  background: var(--gmt-surface);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+
+  & p,
+  & ol {
+    margin: 0;
+  }
+
+  & ol {
+    padding-inline-start: 1.25rem;
+  }
+
+  & code {
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+  }
+
+  & a {
+    color: var(--gmt-cyan-ink);
+    text-underline-offset: 0.15em;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--gmt-cyan-ink);
+}
+
+.takeaway {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+/* The words sit in the last column of the cards above, to the pixel, and the picture takes the
+   rest. The cards are columns of at least 26rem, three at most, 12px apart (`key-points.module.css`)
+   and a panel runs the same width, so the same sums give the same columns: with W the panel's
+   outer width, a card column is (W - gaps) / n, and the words are that less the panel's own edge.
+   W is the panel's content box (100cqi) plus two edges. The queries hold that sum in figures
+   (n columns need n * 26rem + (n - 1) * 12px, less 2 * 17px of edge), because a query cannot read
+   a custom property. Where the cards are one column the two stack. */
+.body {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.picture,
+.words {
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+@container gmt-panel (inline-size >= calc(52rem - 22px)) {
+  .body[data-picture="yes"][data-words="yes"] {
+    grid-template-columns:
+      minmax(0, 1fr)
+      calc(
+        (100cqi + 2 * var(--gmt-panel-edge) - var(--gmt-space-3)) / 2 -
+          var(--gmt-panel-edge)
+      );
+    align-items: start;
+  }
+}
+
+@container gmt-panel (inline-size >= calc(78rem - 10px)) {
+  .body[data-picture="yes"][data-words="yes"] {
+    grid-template-columns:
+      minmax(0, 1fr)
+      calc(
+        (100cqi + 2 * var(--gmt-panel-edge) - 2 * var(--gmt-space-3)) / 3 -
+          var(--gmt-panel-edge)
+      );
+  }
+}
+
+/* A wide visual: across both columns where the cards are two, in the picture's column where they
+   are three, the words beside it and the picture under it. */
+.wide {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+@container gmt-panel (inline-size >= calc(52rem - 22px)) {
+  .body[data-wide="yes"] > .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@container gmt-panel (inline-size >= calc(78rem - 10px)) {
+  .body[data-wide="yes"] > .wide {
+    grid-column: 1;
+  }
+
+  .body[data-wide="yes"] > .words {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
+/* Marks and ticks at the end of a lane hang past it by half their width. */
+.visual {
+  min-inline-size: 0;
+  padding-inline-end: 3rem;
+}
+
+.sources {
+  color: var(--gmt-ice-dim);
+}
+
+.caption {
+  padding-block-start: var(--gmt-space-2);
+  border-block-start: 1px solid var(--gmt-hairline);
+  color: var(--gmt-ice-dim);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.75rem;
+}
+
+.note {
+  color: var(--gmt-ice-dim);
+  font-size: 0.8125rem;
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .heading,
+  .sources,
+  .caption,
+  .note {
+    color: CanvasText;
+  }
+
+  .panel a {
+    color: LinkText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .panel {
+    border-color: CanvasText;
+  }
+}

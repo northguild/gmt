@@ -15,6 +15,39 @@
   }
 }
 
+/* A lane a pager points at: while its chart is linked, only the active lane's marks stay at full
+   strength and it gets an outline. Labels and axis keep their contrast, so nothing changes size
+   or moves. */
+[data-rows-linked] .mark {
+  opacity: 0.45;
+}
+
+.lane[data-row-active] {
+  outline: 2px solid var(--gmt-cyan);
+  outline-offset: 2px;
+
+  & .mark {
+    opacity: 1;
+  }
+}
+
+/* A lane whose page a click opens: the pointer says so, and hovering lights it as the active lane
+   is lit, in a dashed outline. Kept to one class of weight so the active lane's solid outline,
+   above, still wins on the lane already shown. */
+.lane[data-row-pick] {
+  cursor: pointer;
+}
+
+/* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- a lane takes no focus; the pager's tabs are the keyboard path */
+:where(.lane[data-row-pick]):hover {
+  outline: 2px dashed var(--gmt-cyan);
+  outline-offset: 2px;
+
+  & .mark {
+    opacity: 1;
+  }
+}
+
 .label {
   color: var(--gmt-ice);
   font-family: var(--gmt-font-mono);
@@ -38,6 +71,9 @@
 }
 
 .mark {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: patterned from "./pattern.module.css";
+
   --series: var(--gmt-series-1);
 
   position: absolute;
@@ -57,38 +93,6 @@
 
   &[data-series="4"] {
     --series: var(--gmt-series-4);
-  }
-
-  /* A hatched mark: diagonal stripes in the series colour over the same tint, so it reads
-     apart from a solid neighbour without colour. */
-  &[data-pattern="hatch"] {
-    --hatch: var(--series);
-    --hatch-line: 2px;
-    --hatch-pitch: 7px;
-
-    background-image: var(--gmt-hatch);
-  }
-
-  /* A crossed mark: stripes both ways. */
-  &[data-pattern="cross"] {
-    --hatch: var(--series);
-    --hatch-line: 2px;
-    --hatch-pitch: 7px;
-
-    background-image: var(--gmt-hatch), var(--gmt-hatch-back);
-  }
-
-  /* An outline mark: no fill, only its edge. */
-  &[data-pattern="outline"] {
-    background: transparent;
-  }
-
-  /* A dotted mark: a gap, drawn as a box of dots with a dotted edge. */
-  &[data-pattern="dotted"] {
-    border-style: dotted;
-    background-color: transparent;
-    background-image: radial-gradient(var(--series) 1px, transparent 1.5px);
-    background-size: 6px 6px;
   }
 
   &[data-kind="point"] {
@@ -135,6 +139,25 @@
   white-space: nowrap;
 }
 
+/* A value after a bar: it starts where the bar ends and is centred in the track's height. */
+.value {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--gmt-at) * 100% + 0.375rem);
+  display: flex;
+  align-items: center;
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tickEnd {
+  translate: -100% 0;
+}
+
 /* A tick inside a lane is a label on an opaque plate (a month name on its band). */
 .track > .tick {
   inset-block-start: 0.25rem;
@@ -149,7 +172,22 @@
   }
 }
 
+/* On paper no lane is dimmed or outlined: the printout shows every row at full strength. */
+@media print {
+  [data-rows-linked] .mark {
+    opacity: 1;
+  }
+
+  .lane[data-row-active] {
+    outline-width: 0;
+  }
+}
+
 @media (forced-colors: active) {
+  .lane[data-row-active] {
+    outline-color: Highlight;
+  }
+
   .track {
     border-color: CanvasText;
     background: Canvas;
@@ -167,35 +205,12 @@
       outline-color: CanvasText;
     }
 
-    &[data-series="2"] {
+    &:where([data-series="2"]) {
       border-style: dashed;
     }
 
-    &[data-series="3"] {
+    &:where([data-series="3"]) {
       border-style: double;
-    }
-
-    /* Forced colours drop the gradient, so a hatched mark keeps its difference as a dotted edge. */
-    &[data-pattern="hatch"] {
-      background-image: none;
-      border-style: dotted;
-    }
-
-    /* The new patterns keep apart by their edge: a crossed box is double, an outline dashed,
-       a gap dotted. A solid mark keeps its plain edge. */
-    &[data-pattern="cross"] {
-      background-image: none;
-      border-style: double;
-      border-width: 3px;
-    }
-
-    &[data-pattern="outline"] {
-      border-style: dashed;
-    }
-
-    &[data-pattern="dotted"] {
-      background-image: none;
-      border-style: dotted;
     }
   }
 
@@ -205,7 +220,8 @@
   }
 
   .label,
-  .axis {
+  .axis,
+  .value {
     color: CanvasText;
   }
 }
