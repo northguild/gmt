@@ -14,11 +14,21 @@ export const epochOf = (iso: string): number =>
 const isoOf = (epochMs: number): string =>
   Temporal.Instant.fromEpochMilliseconds(epochMs).toString();
 
-const formatter = (
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** One formatter per zone and name style: building one per sample makes a year of every zone slow. */
+function formatter(
   zone: string,
   timeZoneName: "longOffset" | "long" | "short",
-): Intl.DateTimeFormat =>
-  new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName });
+): Intl.DateTimeFormat {
+  const key = `${zone} ${timeZoneName}`;
+  let format = formatters.get(key);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName });
+    formatters.set(key, format);
+  }
+  return format;
+}
 
 const partOf = (
   zone: string,
@@ -45,13 +55,10 @@ export function offsetAt(zone: string, epochMs: number): number {
  */
 export function changeDays(zone: string, year: number): string[] {
   const start = epochOf(`${year}-01-01T12:00:00Z`);
+  const end = epochOf(`${year + 1}-01-01T12:00:00Z`);
   const days: string[] = [];
   let before = offsetAt(zone, start - DAY_MS);
-  for (
-    let epoch = start;
-    isoOf(epoch).startsWith(`${year}-`);
-    epoch += DAY_MS
-  ) {
+  for (let epoch = start; epoch < end; epoch += DAY_MS) {
     const offset = offsetAt(zone, epoch);
     if (offset !== before) days.push(isoOf(epoch).slice(0, 10));
     before = offset;
