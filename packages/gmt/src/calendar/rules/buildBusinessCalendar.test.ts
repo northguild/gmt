@@ -439,6 +439,31 @@ describe("buildBusinessCalendar", () => {
       );
     });
 
+    it("expands julianFixed and revisedJulianFixed rules over two years", () => {
+      const rules: HolidayRule[] = [
+        { name: "j", kind: "julianFixed", monthCode: "M12", day: 25 },
+        { name: "r", kind: "revisedJulianFixed", monthCode: "M12", day: 25 },
+      ];
+
+      expect(buildBusinessCalendar(spec(rules, 2023, 2024))?.holidays).toEqual([
+        "2023-01-07",
+        "2023-12-25",
+        "2024-01-07",
+        "2024-12-25",
+      ]);
+    });
+
+    it("keeps both revisedJulianFixed dates of an ISO year that has two", () => {
+      const rules: HolidayRule[] = [
+        { name: "r", kind: "revisedJulianFixed", monthCode: "M01", day: 1 },
+      ];
+
+      expect(buildBusinessCalendar(spec(rules, 2800, 2800))?.holidays).toEqual([
+        "2800-01-01",
+        "2800-12-31",
+      ]);
+    });
+
     it("shifts over a weekend that is not Saturday and Sunday", () => {
       const rule: HolidayRule = {
         name: "a",

@@ -186,6 +186,17 @@ describe("the midweek preset", () => {
   });
 });
 
+describe("the Julian preset", () => {
+  it("offers a month and a day, and closes Monday 9 Jan 2023", async () => {
+    const rendered = await mount({ preset: "julian-christmas" });
+    expect(screen.getByRole("combobox", { name: "Month" })).toHaveValue("M12");
+    expect(
+      closedIn("January 2023").some((s) => s.startsWith("Monday 9 January")),
+    ).toBe(true);
+    await expectNoAxeViolations(rendered.root);
+  });
+});
+
 describe("no result", () => {
   it("shows NO SIGNAL for month 13 and prints the null result", async () => {
     const rendered = await mount();

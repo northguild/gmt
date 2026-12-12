@@ -60,6 +60,8 @@ const FUNCTIONS = [
   "chargeableDays",
   "operatingTimeBetween",
   "dutyViolations",
+  "convertDateToJulianCalendar",
+  "convertDateToRevisedJulianCalendar",
 ];
 const FLOOR = "polyfill";
 

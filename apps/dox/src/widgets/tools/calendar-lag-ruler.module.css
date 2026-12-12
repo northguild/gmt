@@ -1,0 +1,38 @@
+/*
+ * Calendar Lag Ruler: what only this tool needs. The sections, fields, preset, year control,
+ * plates, pager, lanes, table and code frame are the kit's; this sheet lays the controls out,
+ * and sets the scan line. The step list's box is the lanes pager's.
+ *
+ * Amber is the sentinel's alone: a year the library refused is NO SIGNAL. A day a calendar has no
+ * date for is the word "no date", drawn dotted, never amber and never a gap.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* The plates are read through the sentence below them, so they are hidden from a reader. */
+.plates {
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The line the scan writes in: two lines high, so "Reading years…" and the result take the same room. */
+.scan {
+  margin: 0;
+  min-block-size: 2lh;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-sm);
+}

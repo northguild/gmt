@@ -3,7 +3,14 @@
  * holds as many lines as the widest reading prints, so the frame never resizes as the reader
  * types or drags.
  */
-import { codeFrame, html, type SafeHtml } from "../../builders";
+import {
+  codeFrame,
+  disclosure,
+  html,
+  section,
+  type SafeHtml,
+} from "../../builders";
+import { grow } from "../../primitives/grow/grow";
 
 /** The frame for `text`, reserving `minLines` lines (the sizer text's line count). */
 export function callsFrame(text: string, minLines: number): SafeHtml {
@@ -15,4 +22,26 @@ export function callsFrame(text: string, minLines: number): SafeHtml {
     gate: "codeframe",
     minLines,
   });
+}
+
+/**
+ * The calls section of a calendrical tool: a heading and a disclosure holding the calls frame in
+ * a slot (`<id("calls-slot")>`) that the mount fills.
+ */
+export function callsSection(
+  id: (name: string) => string,
+  slotClass: string,
+  minLines: number,
+): SafeHtml {
+  return section(
+    { id: id("calls"), heading: "3. The calls", level: 3 },
+    disclosure({
+      id: id("calls-toggle"),
+      label: "Every call behind the lanes and the pages",
+      flow: true,
+      children: grow(
+        html`<div class="${slotClass}" id="${id("calls-slot")}">${callsFrame("", minLines)}</div>`,
+      ),
+    }),
+  );
 }

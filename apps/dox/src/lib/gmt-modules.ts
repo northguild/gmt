@@ -153,6 +153,11 @@ export const GMT_MODULES: Record<
   "recurrence/calculate": () => import("@northguild/gmt/recurrence/calculate"),
   "recurrence/parse": () => import("@northguild/gmt/recurrence/parse"),
 
+  // --- calendrical ---
+  "calendrical/julian": () => import("@northguild/gmt/calendrical/julian"),
+  "calendrical/revised-julian": () =>
+    import("@northguild/gmt/calendrical/revised-julian"),
+
   // --- regex ---
   regex: () => import("@northguild/gmt/regex"),
 };

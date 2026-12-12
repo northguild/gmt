@@ -1,0 +1,54 @@
+---
+/**
+ * Fixed Feast Finder widget.
+ *
+ * For one month code and day, the ISO date it falls on in the Gregorian, Julian and Revised Julian
+ * calendars, year after year: a lane per calendar reads the fifty years each side of the chosen
+ * one, and a page per calendar lists the years where the date changes, is missing or lands twice,
+ * all computed by the library.
+ *
+ * **The markup and the wiring both live in `lib/fixed-feast-finder-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderFixedFeastFinderTemplate } from "../lib/fixed-feast-finder-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderFixedFeastFinderTemplate("fixed-feast-finder", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountFixedFeastFinder } from "../lib/fixed-feast-finder-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("fixed-feast-finder");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="fixed-feast-finder"]')
+      .forEach((el) => {
+        mountFixedFeastFinder(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "fixed-feast-finder",
+      () => import("../lib/webmcp/tools/fixed-feast-finder"),
+    );
+  }
+</script>

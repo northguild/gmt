@@ -118,6 +118,23 @@ addDate("2020-02-24[u-ca=islamic-tbla]", { months: 1 }); // "2020-03-25[u-ca=isl
 `ethiopic`, `ethioaa` and `coptic` share months, days and arithmetic, and differ only by a
 constant year offset. GMT computes each one in the calendar you name.
 
+## Julian and Revised Julian dates
+
+Neither calendar has a Temporal id, so a date in either one is carried as its ISO 8601 date
+and read through its own subpath: `@northguild/gmt/calendrical/julian` and
+`@northguild/gmt/calendrical/revised-julian`. Each converts an ISO date to the calendar's
+fields, builds an ISO date back from a year and month code, adds, subtracts, diffs and
+formats. To close a day on a fixed date in one of these calendars, use a
+[`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
+For calendars Temporal has no id for, such as the Julian and Revised Julian calendars, see the
+[Calendrical Converter](/tools/calendrical-converter/).
+
+```ts
+import { holidayDates } from "@northguild/gmt/calendar/rules";
+
+holidayDates({ name: "Christmas", kind: "julianFixed", monthCode: "M12", day: 25 }, 2024); // ["2024-01-07"]
+```
+
 ## Calendar-aware arithmetic
 
 A calendar-annotated date feeds `addDate`/`subtractDate`/`diffDate`/`diffDateAsDuration` and

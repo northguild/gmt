@@ -391,6 +391,21 @@ export function optionMembers(
   if (text === "Intl.DateTimeFormatOptions") {
     return [...INTL_DATE_TIME_FORMAT_MEMBERS];
   }
+  const pick = /^Pick<(.*)>$/.exec(text);
+  if (pick !== null) {
+    // `Pick<Options, "a" | "b">`: the picked keys, each checked against the base type's members.
+    const [from, keys = ""] = splitTopLevel(pick[1], ",");
+    const members = new Set(optionMembers(from, seen));
+    return splitTopLevel(keys, "|").map((key) => {
+      const name = /^"([A-Za-z_$][\w$]*)"$/.exec(key)?.[1];
+      if (name === undefined || !members.has(name)) {
+        throw new Error(
+          `noThrow: "${text}" picks ${key}, not a member of ${from}`,
+        );
+      }
+      return name;
+    });
+  }
   const base = text.replace(/<.*>$/, "");
   if (seen.has(base)) return [];
   seen.add(base);

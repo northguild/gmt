@@ -3,7 +3,6 @@
  * pulls in the widget elements, which the WebMCP tools (they import `calendar-lib`) must not.
  */
 import { defineElements } from "~/widgets/define";
-import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
 import { findWidget } from "~/widgets/root";
 import { onceDestroy, type MountFn } from "./widget-mount";
 
@@ -97,28 +96,32 @@ function holdEarlyInput(root: HTMLElement, signal: AbortSignal) {
  * widget), wire the markup, seed it from the arguments, and hand back the state the permalink
  * writes. A tool supplies only what is its own.
  */
-export function calendarToolMount<Args, State>(tool: {
+export function calendarToolMount<Args, State, Lib>(tool: {
   /** The widget's slug, the `data-widget` it is marked ready on. */
   widget: string;
+  /** Loads the library functions the tool calls; a failure is a `WidgetLoadError`. */
+  load(): Promise<Lib>;
   isSeeded(args: Args): boolean;
   readArgs(args: Args): State;
   permalinkOf(state: State): Record<string, unknown>;
   setup(
     root: HTMLElement,
-    lib: CalendarLib,
+    lib: Lib,
     signal: AbortSignal,
   ): CalendarToolController<State>;
 }): MountFn<Args> {
   return async (root, args, signal) => {
     defineElements();
     const replay = holdEarlyInput(root, signal);
-    const lib = await loadCalendarLib();
+    const lib = await tool.load();
     if (signal.aborted) return onceDestroy(() => {});
     const controller = tool.setup(root, lib, signal);
     if (tool.isSeeded(args)) controller.apply(tool.readArgs(args));
     replay();
     // The ready signal for the browser checks: the controls are wired and hold the reader's input.
-    findWidget(root, tool.widget).el.dataset["state"] = "ready";
+    // A tool that keeps working after setup (a scan) sets `scanning` itself and marks `ready` at its end.
+    const { el } = findWidget(root, tool.widget);
+    if (el.dataset["state"] !== "scanning") el.dataset["state"] = "ready";
     return onceDestroy(
       () => {},
       () => tool.permalinkOf(controller.readState()),

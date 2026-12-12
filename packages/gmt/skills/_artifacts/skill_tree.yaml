@@ -78,6 +78,7 @@ skills:
       - 'northguild/gmt:packages/gmt/src/types/business-calendar.ts'
       - 'northguild/gmt:packages/gmt/src/types/roll-convention.ts'
       - 'northguild/gmt:packages/gmt/src/calendar/rules/index.ts'
+      - 'northguild/gmt:packages/gmt/src/calendrical/index.ts'
       - 'northguild/gmt:packages/gmt/src/types/holiday-rule.ts'
       - 'northguild/gmt:packages/gmt/src/types/observance-policy.ts'
 

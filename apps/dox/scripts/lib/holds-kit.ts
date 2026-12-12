@@ -184,3 +184,33 @@ export const boxesOf = (
 /** The `<select>` with this accessible name. */
 export const combobox = (page: Page, name: string) =>
   page.getByRole("combobox", { name, exact: true });
+
+/** The option values of the `<select>` with this accessible name. */
+export const optionsOf = (page: Page, name: string) =>
+  combobox(page, name)
+    .locator("option")
+    .evaluateAll((os) => os.map((x) => (x as HTMLOptionElement).value));
+
+/**
+ * Returns `visit(label, act)`: runs `act`, lets the page settle, and notes every box of the
+ * widget that is a different size from `first` into `moved`.
+ */
+export const boxVisitor =
+  (
+    page: Page,
+    slug: string,
+    gates: readonly string[],
+    first: Box[],
+    moved: string[],
+  ) =>
+  async (label: string, act: () => Promise<unknown>) => {
+    await act();
+    await entered(page);
+    await settle(page);
+    const now = await boxesOf(page, slug, [...gates]);
+    if (now.map((b) => b.key).join() !== first.map((b) => b.key).join()) {
+      moved.push(`${label}: the set of boxes changed`);
+      return;
+    }
+    noteMoved(first, now, label, moved);
+  };

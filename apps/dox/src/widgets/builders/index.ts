@@ -74,6 +74,7 @@ export {
 } from "./layout";
 export { findWidget, type FoundWidget } from "../root";
 export { loading, type LoadingOptions } from "./loading";
+export { pager } from "./pager";
 export { plates, paintPlates, NO_RESULT, type Plate } from "./plates";
 export { select, type SelectOption, type SelectOptions } from "./select";
 export { selectOptions } from "./select";

@@ -343,6 +343,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "My birthday is in the leap fourth month of the Chinese calendar. Which day is it in 2033?",
     "I was born on 5 July 2024 and my Chinese birthday is the thirtieth. What happens in a year whose month has only 29 days?",
   ],
+  showCalendricalConverter: [
+    "On which Julian calendar date does 7 January 2024 fall?",
+    "When is Orthodox Christmas in 2024, and what date is that in the Revised Julian calendar?",
+  ],
+  showCalendricalBench: [
+    "What is one year after 29 February 2100 in the Julian calendar, and does it match plain ISO arithmetic?",
+    "If I add a month to 31 January 2024 in the Julian calendar and in ISO, do I land on the same day?",
+  ],
+  showCalendarLagRuler: [
+    "How many days behind ISO is the Julian calendar in 2024, and when does it become 14 days?",
+    "In which year does the Revised Julian calendar stop matching ISO, and on what day?",
+  ],
+  showFixedFeastFinder: [
+    "Which ISO day is Julian Christmas in 2024, and is there a year when 25 December has no date in the Julian calendar?",
+    "On which ISO dates does 29 February in the Julian calendar land around 2100, and what does the Gregorian calendar give?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

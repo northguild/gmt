@@ -178,6 +178,12 @@ interface SliderHolds {
   wiredMark?: boolean;
   /** A check that runs once per page after the sweeps. */
   after?: (page: Page, width: number, expect: ExpectStatic) => Promise<void>;
+  /** Each test's limit in ms; the default is 300 s. The sweep takes one frame per step, so a
+   *  slider of thousands of steps needs longer. */
+  timeout?: number;
+  /** The presets only pick the slider's value, so every preset's sweep visits the same states:
+   *  the whole slider is swept for the first preset only. Keys and drag still run for every one. */
+  sweepOnce?: boolean;
 }
 
 /**
@@ -232,26 +238,29 @@ export function defineSliderHolds(
         const max = Number(await slider.getAttribute("max"));
         const moved: string[] = [];
 
-        for (const id of o.presets) {
+        for (const [index, id] of o.presets.entries()) {
           await select.selectOption(id);
           await entered(page);
           await settle(page);
           const first = await measured(page, o.gates);
           expect(first.length).toBeGreaterThan(o.minBoxes);
 
-          const swept = await sweepSlider(page, handle, {
-            id,
-            noun: o.noun,
-            first,
-            names: o.gates,
-            min,
-            max,
-          });
-          expect(swept.badKeys, `${id}: ${o.noun}s whose boxes differ`).toEqual(
-            [],
-          );
-          expect(swept.lastValue).toBe(String(max));
-          moved.push(...swept.moved);
+          if (index === 0 || !o.sweepOnce) {
+            const swept = await sweepSlider(page, handle, {
+              id,
+              noun: o.noun,
+              first,
+              names: o.gates,
+              min,
+              max,
+            });
+            expect(
+              swept.badKeys,
+              `${id}: ${o.noun}s whose boxes differ`,
+            ).toEqual([]);
+            expect(swept.lastValue).toBe(String(max));
+            moved.push(...swept.moved);
+          }
 
           // The real keys still drive the same handler.
           await slider.focus();
@@ -292,7 +301,7 @@ export function defineSliderHolds(
     for (const theme of THEMES) {
       it.for(SLIDER_WIDTHS)(
         `keeps every box through ${o.through} at %i px in ${theme}`,
-        { timeout: 300_000 },
+        { timeout: o.timeout ?? 300_000 },
         (width, { expect }) => sweep(expect, width, theme),
       );
     }

@@ -1,0 +1,57 @@
+/**
+ * The Fixed Feast Finder's scan of a window of years. Pure and asynchronous: for each year and
+ * each lane it asks the library's `holidayDates` where the rule falls, so a year reads 0, 1 or 2
+ * ISO dates. The slicer hands the main thread back after each year, and an aborted `signal` stops
+ * the scan before the next one: nothing is read after an abort.
+ *
+ * This and `holiday-lib.ts` are the only places `holidayDates` is called. The scan holds no
+ * calendar rule: a lane the library refuses (`rule` is not valid) reads no date in any year.
+ */
+import type { FeastLib, FeastRule, FeastRow } from "./fixed-feast-finder";
+
+/** One lane's dates in one year. */
+export interface FeastYear {
+  year: number;
+  row: FeastRow;
+  dates: readonly string[];
+}
+
+/** A rule's ISO dates in one year: 0, 1 or 2. The one place the Finder asks the library. */
+export function datesIn(
+  lib: Pick<FeastLib, "holiday">,
+  rule: FeastRule["rule"],
+  year: number,
+): readonly string[] {
+  return lib.holiday.holidayDates(rule, year);
+}
+
+/** The thing that hands the thread back; `createSlicer()` is the page's, a test steps its own. */
+interface Slicer {
+  turn(): Promise<void>;
+}
+
+/**
+ * Every lane's dates for each year from `fromYear` to `toYear`, in year order. A scan stopped by
+ * `signal` returns the years it finished; read `signal.aborted` to tell it from a complete one.
+ */
+export async function scanFeast(
+  lib: Pick<FeastLib, "holiday">,
+  rules: readonly FeastRule[],
+  fromYear: number,
+  toYear: number,
+  slicer: Slicer,
+  signal?: AbortSignal,
+): Promise<FeastYear[]> {
+  const valid = rules.filter(({ rule }) =>
+    lib.holiday.isValidHolidayRule(rule),
+  );
+  const years: FeastYear[] = [];
+  for (let year = fromYear; year <= toYear; year += 1) {
+    if (signal?.aborted === true) return years;
+    for (const { row, rule } of valid) {
+      years.push({ year, row, dates: datesIn(lib, rule, year) });
+    }
+    await slicer.turn();
+  }
+  return years;
+}

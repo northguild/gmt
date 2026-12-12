@@ -80,6 +80,7 @@ describe("presets", () => {
       "2026-06-17",
     ]);
     expect(fullOf("friday-monday").full!.holidays).toContain("2027-12-31");
+    expect(fullOf("julian-christmas").full!.holidays).toEqual(["2023-01-09"]);
   });
 
   it("labels each preset by what it computes, with a literal zone", () => {
@@ -121,6 +122,7 @@ describe("rows and rules", () => {
       expect(typeof ruleOfRow(blankRow(kind)).kind).toBe("string");
     }
     expect(kinds.size).toBeGreaterThan(1);
+    expect(kinds.has("julianFixed")).toBe(true);
   });
 
   it("turns a blank number into NaN, which the library calls invalid", () => {

@@ -1,0 +1,53 @@
+---
+/**
+ * Calendrical Arithmetic Bench widget.
+ *
+ * One add or subtract sum run in plain ISO and in the Julian and Revised Julian calendars:
+ * lanes show where each lands, and a page per calendar has its result, how it reads, the
+ * difference measured back and whether it differs from ISO, all computed by the library.
+ *
+ * **The markup and the wiring both live in `lib/calendrical-bench-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderCalendricalBenchTemplate } from "../lib/calendrical-bench-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderCalendricalBenchTemplate("calendrical-bench", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountCalendricalBench } from "../lib/calendrical-bench-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("calendrical-bench");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="calendrical-bench"]')
+      .forEach((el) => {
+        mountCalendricalBench(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "calendrical-arithmetic-bench",
+      () => import("../lib/webmcp/tools/calendrical-arithmetic-bench"),
+    );
+  }
+</script>

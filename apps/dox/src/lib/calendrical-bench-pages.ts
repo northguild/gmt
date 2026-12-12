@@ -1,0 +1,166 @@
+/**
+ * What the Calendrical Arithmetic Bench writes on each pager page, as markup: the sum's result,
+ * how it reads in the locale and the difference measured back, as plates, and a verdict against
+ * the ISO row. Built from the kit (`signalPlates`, `verdictCell`) and `lanesPager`'s specs;
+ * `calendrical-bench-mount.ts` places it.
+ *
+ * A row with no date for the sum reads "no date" (a correct answer, lit). NO SIGNAL is only the
+ * page drawn before the library, a start or amounts the library refused, or a locale it refused.
+ */
+import { html, type SafeHtml } from "~/widgets/builders";
+import {
+  signalPlates,
+  type SignalPlate,
+} from "~/widgets/families/holiday/signal-plates";
+import type { PageSpec } from "~/widgets/families/calendrical/lanes-pager";
+import { verdictCell } from "~/widgets/families/yearly/year-rows";
+import styles from "~/widgets/tools/calendrical-bench.module.css";
+import { NO_DATE_TEXT } from "./calendar-converter";
+import { BENCH_UNITS } from "./calendrical-bench-options";
+import type { BenchFacts, BenchRow } from "./calendrical-bench";
+import { BENCH_ROWS } from "./calendrical-bench-lanes";
+import { RANGE_ENDS, type CalendricalLib } from "./calendrical-lib";
+import {
+  CALENDRICAL_CALENDARS,
+  type CalendricalId,
+} from "./calendrical-calendars";
+import { sampleTexts } from "./calendrical-text";
+import { WIDEST_DATE } from "./widest-date";
+
+/** The widest text each slot can show, asked of the library. */
+export interface BenchSamples {
+  /** The texts a row can read, in every locale. */
+  text: Readonly<Record<"iso" | CalendricalId, readonly string[]>>;
+  /** The differences a row can print, one per unit. */
+  back: Readonly<Record<"iso" | CalendricalId, readonly string[]>>;
+}
+
+/** One date in each month: enough for the library to give every month name it writes. */
+const MONTH_DATES = Array.from(
+  { length: 12 },
+  (_, i) => `2000-${String(i + 1).padStart(2, "0")}-28`,
+);
+
+export function placeholderSamples(): BenchSamples {
+  const each = Object.fromEntries(
+    BENCH_ROWS.map(({ row }) => [row, [] as string[]]),
+  ) as Record<"iso" | CalendricalId, string[]>;
+  return { text: each, back: each };
+}
+
+/** Measured once: a library call per locale, sample date and unit, never on a keystroke. */
+export function measureSamples(
+  lib: CalendricalLib,
+  locales: readonly string[],
+): BenchSamples {
+  const [from, to] = RANGE_ENDS;
+  const back = { iso: [] } as unknown as Record<
+    "iso" | CalendricalId,
+    string[]
+  >;
+  for (const { id } of CALENDRICAL_CALENDARS) back[id] = [];
+  for (const unit of BENCH_UNITS) {
+    back.iso.push(lib.plain.diffDateAsDuration(from, to, unit));
+    for (const { id } of CALENDRICAL_CALENDARS) {
+      back[id].push(lib.adapters[id].diff(from, to, unit).result);
+    }
+  }
+  return {
+    text: sampleTexts(lib, locales, [...RANGE_ENDS, ...MONTH_DATES]),
+    back,
+  };
+}
+
+const VERDICT_WORDS = [
+  "same as ISO",
+  "differs from ISO",
+  NO_DATE_TEXT,
+] as const;
+
+interface Cells {
+  result: string | null;
+  readAs: string | null;
+  back: string | null;
+  vsIso: BenchRow["vsIso"] | null;
+}
+
+/** What each plate reads; `null` is NO SIGNAL. */
+function cellsOf(row: BenchRow | null): Cells {
+  if (row === null)
+    return { result: null, readAs: null, back: null, vsIso: null };
+  if (row.result.result === "") {
+    return {
+      result: NO_DATE_TEXT,
+      readAs: NO_DATE_TEXT,
+      back: NO_DATE_TEXT,
+      vsIso: row.vsIso,
+    };
+  }
+  const reads = (c: { result: string } | null): string | null =>
+    c === null || c.result === "" ? null : c.result;
+  return {
+    result: row.result.result,
+    readAs: reads(row.readAs),
+    back: reads(row.back),
+    vsIso: row.vsIso,
+  };
+}
+
+function plates(c: Cells, samples: readonly string[], back: readonly string[]) {
+  const list: SignalPlate[] = [
+    {
+      caption: "Result",
+      value: c.result,
+      line: "",
+      series: 1,
+      samples: [WIDEST_DATE, NO_DATE_TEXT],
+    },
+    {
+      caption: "Reads as",
+      value: c.readAs,
+      line: "",
+      series: 2,
+      samples: [...samples, NO_DATE_TEXT],
+    },
+    {
+      caption: "Back",
+      value: c.back,
+      line: "",
+      series: 3,
+      samples: [...back, NO_DATE_TEXT],
+    },
+  ];
+  return signalPlates(list);
+}
+
+function againstIso(vsIso: Cells["vsIso"]): SafeHtml {
+  const differs = vsIso === "differs";
+  const word =
+    vsIso === null
+      ? null
+      : VERDICT_WORDS[differs ? 1 : vsIso === "same" ? 0 : 2];
+  return html`<p class="${styles.against}"
+    ><span class="${styles.againstLabel}">Against ISO</span
+    >${verdictCell(word, VERDICT_WORDS, differs)}</p
+  >`;
+}
+
+/** The pages, in lane order: ISO, then one per calendar of the registry. */
+export function benchPages(
+  facts: BenchFacts | null,
+  samples: BenchSamples,
+): PageSpec[] {
+  const done = facts?.kind === "done" ? facts : null;
+  return BENCH_ROWS.map(({ row, label }, i) => {
+    const cells = cellsOf(done === null ? null : (done.rows[i] ?? null));
+    return {
+      row,
+      label,
+      body: html`<div class="${styles.page}">${plates(
+        cells,
+        samples.text[row as "iso" | CalendricalId],
+        samples.back[row as "iso" | CalendricalId],
+      )}${row === "iso" ? "" : againstIso(cells.vsIso)}</div>`,
+    };
+  });
+}

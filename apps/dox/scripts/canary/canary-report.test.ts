@@ -6,6 +6,11 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import {
+  CALENDAR_ID_LEGS,
+  cleanCalendarIdsLeg,
+  cleanCalendarIdsSources,
+} from "./calendar-ids-fixture";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -685,6 +690,13 @@ describe("main", () => {
       );
     }
   };
+  /** The calendar-id check as it reads when nothing new is named. */
+  const writeCalendarIdFiles = () => {
+    for (const leg of CALENDAR_ID_LEGS) {
+      write(`calendar-ids-${leg}.json`, cleanCalendarIdsLeg(leg));
+    }
+    write("calendar-ids-sources.json", cleanCalendarIdsSources());
+  };
   const writeNativeFiles = () => {
     for (const leg of [
       "node",
@@ -711,6 +723,7 @@ describe("main", () => {
     write("temporal-oracle-verdict.json", oracleVerdict());
     writeNativeFiles();
     writeSwapFiles();
+    writeCalendarIdFiles();
   };
 
   /** Runs `main` with captured streams and a summary file; returns what it produced. */

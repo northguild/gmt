@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 80786,
-  "files": 1050,
-  "executions": 2423580,
+  "tests": 81724,
+  "files": 1072,
+  "executions": 2451720,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [
@@ -37,7 +37,7 @@
     "ru-RU",
     "tr-TR"
   ],
-  "functions": 788,
+  "functions": 802,
   "patterns": 33,
   "byNamespace": [
     {
@@ -79,6 +79,10 @@
     {
       "namespace": "transport",
       "count": 15
+    },
+    {
+      "namespace": "calendrical",
+      "count": 14
     },
     {
       "namespace": "interval",

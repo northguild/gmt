@@ -1,0 +1,53 @@
+---
+/**
+ * Calendar Lag Ruler widget.
+ *
+ * How many days the Julian and Revised Julian calendars sit from ISO on 1 January of a year, and
+ * the ISO days where that lag steps: a lane per calendar reads every year of a 4,000-year window
+ * once, and a page per calendar lists its steps, all computed by the library.
+ *
+ * **The markup and the wiring both live in `lib/calendar-lag-ruler-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderCalendarLagRulerTemplate } from "../lib/calendar-lag-ruler-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderCalendarLagRulerTemplate("calendar-lag-ruler", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountCalendarLagRuler } from "../lib/calendar-lag-ruler-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("calendar-lag-ruler");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="calendar-lag-ruler"]')
+      .forEach((el) => {
+        mountCalendarLagRuler(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "calendar-lag-ruler",
+      () => import("../lib/webmcp/tools/calendar-lag-ruler"),
+    );
+  }
+</script>

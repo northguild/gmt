@@ -44,7 +44,7 @@ import {
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
 import styles from "~/widgets/tools/lunar-birthday.module.css";
-import type { CalendarLib } from "./calendar-lib";
+import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
 import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import {
   calendarToolMount,
@@ -282,6 +282,7 @@ function setupWidget(
 export const mountLunarBirthday: MountFn<LunarBirthdayArgs> = calendarToolMount(
   {
     widget: WIDGET_NAME,
+    load: loadCalendarLib,
     isSeeded,
     readArgs,
     permalinkOf,

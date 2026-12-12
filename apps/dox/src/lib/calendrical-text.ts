@@ -1,0 +1,60 @@
+/**
+ * What the calendrical tools share when they write a date as text: the options every calendar
+ * and the ISO reference are written with, the plain `formatDate` call that is the reference, and
+ * the texts a slot has to reserve room for. The calendars are the registry's, so a calendar added
+ * there is written here with no edit.
+ */
+import {
+  CALENDRICAL_CALENDARS,
+  type CalendricalId,
+} from "./calendrical-calendars";
+import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
+import { literal } from "./literal";
+
+/** The text options every calendar and the ISO reference are written with. */
+export const LONG_OPTIONS = { dateStyle: "long" } as const;
+
+/** A call of the plain `formatDate`, as printed and as answered. */
+export function isoText(
+  lib: CalendricalLib,
+  date: string,
+  locale: string,
+): CalendricalCall {
+  return {
+    call: `formatDate(${literal(date)}, ${literal(locale)}, ${literal(LONG_OPTIONS)})`,
+    result: lib.plain.formatDate(date, locale, LONG_OPTIONS),
+  };
+}
+
+/** The printed calls, one per line with what each returned. */
+export function printCalls(
+  calls: readonly { call: string; result: unknown }[],
+): string {
+  return calls.map((c) => `${c.call}; // ${literal(c.result)}`).join("\n");
+}
+
+/**
+ * The texts each row can write in each locale for `dates`, asked of the library, so a text slot
+ * reserves what the library can say and no width is typed on the site. The result has no empty
+ * text and no repeat.
+ */
+export function sampleTexts(
+  lib: CalendricalLib,
+  locales: readonly string[],
+  dates: readonly string[],
+): Record<"iso" | CalendricalId, string[]> {
+  const out = { iso: [] } as unknown as Record<"iso" | CalendricalId, string[]>;
+  for (const { id } of CALENDRICAL_CALENDARS) out[id] = [];
+  for (const locale of locales) {
+    for (const d of dates) {
+      out.iso.push(lib.plain.formatDate(d, locale, LONG_OPTIONS));
+      for (const { id } of CALENDRICAL_CALENDARS) {
+        out[id].push(lib.adapters[id].format(d, locale, LONG_OPTIONS).result);
+      }
+    }
+  }
+  for (const key of Object.keys(out) as (keyof typeof out)[]) {
+    out[key] = [...new Set(out[key].filter((t) => t !== ""))];
+  }
+  return out;
+}

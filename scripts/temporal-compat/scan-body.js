@@ -373,3 +373,45 @@ export function lunisolarScan(T, options = {}) {
   }
   return { calendars, windows, rows, newYears, newYearFirst: firstYear };
 }
+
+/**
+ * What one engine says about the calendar ids GMT computes without an id. `T` is the
+ * engine's own `globalThis.Temporal` (never the polyfill) and `Intl` is the engine's. Per
+ * candidate: whether `T.PlainDate.from` accepts it (`"accepted"`, `"throws"`, or `"no-temporal"`
+ * with no `T`) and what `Intl.DateTimeFormat("und-u-ca-<id>")` resolves to; plus the whole
+ * `Intl.supportedValuesOf("calendar")` list. Self-contained: it runs in a page and on Node.
+ */
+export function calendarIdProbe(T, candidates) {
+  const candidateResults = {};
+  for (const id of candidates) {
+    let from = "no-temporal";
+    if (T) {
+      try {
+        T.PlainDate.from({
+          year: 2024,
+          monthCode: "M01",
+          day: 1,
+          calendar: id,
+        });
+        from = "accepted";
+      } catch {
+        from = "throws";
+      }
+    }
+    let resolved = null;
+    try {
+      resolved = new Intl.DateTimeFormat("und-u-ca-" + id).resolvedOptions()
+        .calendar;
+    } catch {
+      resolved = null;
+    }
+    candidateResults[id] = { from, resolved };
+  }
+  let supported = null;
+  try {
+    supported = Intl.supportedValuesOf("calendar");
+  } catch {
+    supported = null;
+  }
+  return { candidates: candidateResults, supported };
+}

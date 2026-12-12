@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 547100
+      "minified": 559600
     },
     "isValidDate": {
       "minified": 67000
@@ -23,6 +23,12 @@
     },
     "dutyViolations": {
       "minified": 126800
+    },
+    "convertDateToJulianCalendar": {
+      "minified": 68400
+    },
+    "convertDateToRevisedJulianCalendar": {
+      "minified": 68600
     }
   },
   "absent": {
@@ -35,6 +41,16 @@
       "src/internal/temporalCompat/repros.ts",
       "src/internal/zonedWallClock.ts",
       "src/internal/temporalCompat/probeRepros.ts"
+    ],
+    "convertDateToJulianCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts"
+    ],
+    "convertDateToRevisedJulianCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts"
     ]
   }
 }

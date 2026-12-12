@@ -78,4 +78,16 @@ describe("buildBusinessCalendar", () => {
     },
     { time: 500 },
   );
+
+  const julian = specFor(
+    [{ name: "j", kind: "julianFixed", monthCode: "M12", day: 25 }],
+    10,
+  );
+  bench(
+    "one julianFixed rule, 10 years",
+    () => {
+      buildBusinessCalendar(julian);
+    },
+    { time: 500 },
+  );
 });
