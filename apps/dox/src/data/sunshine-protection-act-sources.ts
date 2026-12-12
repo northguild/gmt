@@ -24,7 +24,7 @@ const RESEARCH_BASE =
 
 /** A heading of a research file on `main`: `slug` is the heading's GitHub slug. */
 const research = (
-  file: "bodies" | "us-law" | "update-lag",
+  file: "bodies" | "us-law" | "update-lag" | "update-copies",
   slug: string,
   text: string,
 ): SourceLink => ({ text, href: `${RESEARCH_BASE}/${file}.md#${slug}` });
@@ -140,7 +140,7 @@ export const SOURCE = {
     "research notes on decisions and tz releases",
   ),
   lagCopies: research(
-    "update-lag",
+    "update-copies",
     "62-the-copies-a-change-must-reach",
     "research notes on the copies a change must reach",
   ),

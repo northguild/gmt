@@ -81,21 +81,6 @@ instead plans to maintain -04 through 2027-11-07". The government's own text cou
 The sites of the two ministries that announced it returned 403 or timed out, and the official
 gazette returned 403. tz's own comment cites a news report. So this change has no row.
 
-### 6.2 The copies a change must reach
-
-A tz release is only the source. Each copy below is built from it, and a device shows the new
-rules only when its own copy is updated. For the versions each runtime needs for the Canadian
-changes, see the
-[runtime-minimums card on the Canada 2026 clock-change checker](https://northguild.dev/gmt/check/canada-2026-clock-change/#canada-minimums-title).
-
-| Copy                                    | Who ships it                                          | How a change reaches a device                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Primary link                                                                                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The tz release                          | IANA, through the tz maintainers                      | "Many downstream timezone data distributors wait for a tzdb release before they produce an update to time zone behavior in consumer devices and software products. After a release, various parties must integrate, test, and roll out an update before end users see changes."                                                                                                                                                                                                                                                                                                                                                | [tz-link.html](https://data.iana.org/time-zones/tz-link.html)                                                                                                                    |
-| ICU's `zoneinfo64` in browsers and Node | The ICU project (Unicode), then each browser and Node | "ICU derives its tz data from the IANA Time Zone Database. The ICU project publishes updated timezone resource data in response to IANA updates." The files are `zoneinfo64.res`, `windowsZones.res`, `timezoneTypes.res` and `metaZones.res`. A browser or Node build carries its own copy, so the change arrives with a new browser or Node release. Node builds with `full-icu` by default. Chromium's ICU copy says "As of Nov 2, 2026, the latest version is 2026f". Firefox's `intl/tzdata` took "TZDB 2026f" in a commit dated 2026-10-29.                                                                              | [ICU User Guide: Updating the Time Zone Data](https://unicode-org.github.io/icu/userguide/datetime/timezone/)                                                                    |
-| Java's tzdata and the `TZUpdater` tool  | Oracle and the other JDK vendors                      | A JDK or JRE update release carries new tz data. Oracle says it "relies on the timezone data publicly available through IANA's Time Zone Database" and recommends the latest update release. Where that is not possible, `TZUpdater` patches an installed JDK or JRE; with no URL given it reads `https://www.iana.org/time-zones/repository/tzdata-latest.tar.gz`.                                                                                                                                                                                                                                                            | [TZUpdater README](https://www.oracle.com/java/technologies/javase/tzupdater-readme.html)                                                                                        |
-| Windows' own time-zone registry         | Microsoft                                             | Windows keeps its own time-zone entries in the registry, not a tz copy. Microsoft "publishes updates through Windows Update (WU)" and asks governments for "ample notice (one year or more)". When the lead time is too short it publishes interim guidance on its DST blog. Example: British Columbia's change (decided 2026-03-02) reached Windows 11 25H2 and 24H2 in a preview update on 2026-09-22, and the other supported versions in the monthly security update of 2026-10-13. For the Northwest Territories, the government told residents that Windows "will not receive the time change update before November 1". | [Microsoft: Daylight saving time help and support](https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/daylight-saving-time-help-support) |
-| Operating-system tzdata packages        | Each OS vendor or distribution                        | The OS ships a compiled tz copy in its own package or system update, and programs that read the system zone files see the change only after that update. Debian, as one example, accepted `tzdata` 2026f into unstable on 2026-10-28 and into its stable update channels on 2026-10-29. For the Northwest Territories, the government said Android 11 or later and iOS 27 "will receive the update", and older devices "may require a manual update".                                                                                                                                                                          | [Debian package tracker: tzdata](https://tracker.debian.org/pkg/tzdata)                                                                                                          |
-
 ### 6.3 Sources
 
 All links were opened on 2026-12-11 unless a line says otherwise.
@@ -138,55 +123,3 @@ National peers: decisions in 6.1
   opened on 2026-12-11, and the proclamation,
   <https://web2.gov.mb.ca/laws/statutes/proclamations/2023c4(2026-10-31).pdf>, opened on
   2026-12-11
-
-Copies in 6.2
-
-- ICU: <https://unicode-org.github.io/icu/userguide/datetime/timezone/>, opened on 2026-12-11
-- Node: <https://nodejs.org/api/intl.html>, opened on 2026-12-11
-- Chromium:
-  <https://chromium.googlesource.com/chromium/deps/icu/+/refs/heads/main/README.chromium>, opened
-  on 2026-12-11
-- Firefox: <https://searchfox.org/firefox-main/source/intl/tzdata/GIT-INFO>, opened on 2026-12-11
-- Java: <https://www.oracle.com/java/technologies/javase/tzupdater-readme.html>, opened on
-  2026-12-11
-- Windows:
-  <https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/daylight-saving-time-help-support>
-  and
-  <https://techcommunity.microsoft.com/blog/dstblog/british-columbia-2026-time-zone-update-available-now/4564507>,
-  opened on 2026-12-11
-- Debian: <https://tracker.debian.org/pkg/tzdata>, opened on 2026-12-11
-
-Link check of the existing links in sections 1 to 3, all opened on 2026-12-11
-
-- 1.1: the four tz files above all returned 200.
-- PubMed pages return a bot check to automated clients. Each PubMed record below was read through
-  NCBI's E-utilities, which return the same title and DOI.
-- 1.2: <https://doi.org/10.1177/0748730419854197> resolves to journals.sagepub.com, which returns
-  403 to automated clients. The DOI record and
-  <https://pubmed.ncbi.nlm.nih.gov/31170882/> both confirm the title "Why Should We Abolish
-  Daylight Saving Time?".
-- 1.3: <https://doi.org/10.1007/s10654-026-01372-8> resolves to link.springer.com (200).
-  <https://pubmed.ncbi.nlm.nih.gov/41721993/> lists the same DOI.
-- 2.1: <https://transport.ec.europa.eu/transport-themes/summertime_en> and
-  <https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2018/0332(COD)> returned 200.
-- 2.2: <https://esrs.eu/news/joint-statement-to-the-eu-commission-on-dst/> returns 403 to
-  automated clients; its capture of 2026-05-16,
-  <http://web.archive.org/web/20260516104601/https://esrs.eu/news/joint-statement-to-the-eu-commission-on-dst/>,
-  returned 200.
-  <https://esrs.eu/wp-content/uploads/2019/03/To_the_EU_Commission_on_DST.pdf> also returns 403
-  to automated clients. The site's Cloudflare check ("Just a moment...") also stopped an
-  automated browser, so both esrs.eu pages were read from their captures. The PDF's capture,
-  <http://web.archive.org/web/20260905141144/https://esrs.eu/wp-content/uploads/2019/03/To_the_EU_Commission_on_DST.pdf>,
-  returned 200.
-- 3.1: <https://doi.org/10.5664/jcsm.8780> and <https://doi.org/10.5664/jcsm.10898> both resolve
-  to link.springer.com (200).
-- 3.2: <https://doi.org/10.1016/j.cub.2019.12.045> resolves to Elsevier's linking hub (200).
-  <https://pubmed.ncbi.nlm.nih.gov/32008905/> lists the same DOI.
-- 4: <https://www.congress.gov/crs-product/R45208> returns 403 to automated clients; its capture
-  of 2026-07-26,
-  <http://web.archive.org/web/20260726175637/https://www.congress.gov/crs-product/R45208>, and
-  the report's own HTML,
-  <https://www.congress.gov/crs_external_products/R/HTML/R45208.html>, returned 200.
-
-No link failed: every 403 is a block on automated clients, and each page's capture or record
-opens. So section 5 has no new row.
