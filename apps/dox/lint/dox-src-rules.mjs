@@ -8,7 +8,6 @@
  *   dox-src/no-module-counter   a top-level `let` that is assigned a number in a `*-mount.ts`
  *   dox-src/no-define-at-top    `customElements.define` outside a function
  *
- * `.mjs`, not `.ts`: a TypeScript plugin needs Node 22.18 and Dox's engines allow 22.16.
  * Loaded by `oxlint.config.mts` through `jsPlugins`, scoped to `src/lib/**` and
  * `src/widgets/**`. Mounts that still break a rule are on `lint/legacy-src-files.mjs`.
  */

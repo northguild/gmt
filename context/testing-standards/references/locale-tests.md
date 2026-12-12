@@ -10,9 +10,9 @@ Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a g
 
 ## ICU/CLDR Wording Variance Across Node Versions
 
-CLDR data embedded in Node's ICU build changes between major ICU versions (which track Node major versions). A handful of locale/option combinations render different wording on ICU 77 (Node 20) vs. ICU 78 (Node 22/24/26) — e.g. pt-PT's day period ("da tarde" → "p.m."), Turkish/Korean long time zone names, Hebrew/Swedish relative-time phrasing. Every Node LTS ships complete locale data; the _wording_ CLDR chose for a given locale/option simply changed between versions.
+CLDR data embedded in Node's ICU build changes between major ICU versions, and the ICU version changes within a Node line too. A handful of locale/option combinations render different wording on ICU 77 (CLDR 47) vs. ICU 78 (CLDR 48) — e.g. pt-PT's day period ("da tarde" → "p.m."), Turkish/Korean long time zone names, Hebrew/Swedish relative-time phrasing. Every Node LTS ships complete locale data; the _wording_ CLDR chose for a given locale/option simply changed between versions. No Node in `engines` ships ICU 77 any more, so a new variant needs a browser or a future ICU behind it.
 
-Use `oneOfIcu`/`expectOneOfIcu` (from `src/test/icuVariants.ts`) for any golden verified (against real Node 20/22/24 runs) to differ solely by CLDR wording:
+Use `oneOfIcu`/`expectOneOfIcu` (from `src/test/icuVariants.ts`) for any golden verified (against the runtimes that ship each ICU) to differ solely by CLDR wording:
 
 ```ts
 import { expectOneOfIcu, oneOfIcu } from "../../test";

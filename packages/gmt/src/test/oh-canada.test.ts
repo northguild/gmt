@@ -26,6 +26,8 @@ import { hasDaylightSaving } from "../zoned/validate/hasDaylightSaving";
  * gmt holds no zone data, so every row reads the runtime's. A failing row here means the runtime's
  * tz data predates the change: update Node or the browser, not the code. CI runs this file on the
  * newest release of every Node in `ci.yml`'s matrix.
+ * It also runs on the floor of each Node line in `packages/gmt/package.json` `engines`, so a tz
+ * release that changes a row here moves that floor (CORE-127).
  *
  * Expected values: worked out from the rule above (whole-hour offsets; standard time is
  * Pacific -08:00, Mountain -07:00, Central -06:00, Eastern -05:00, and summer time one hour more),

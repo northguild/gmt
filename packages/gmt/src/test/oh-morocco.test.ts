@@ -26,7 +26,10 @@ import { hasDaylightSaving } from "../zoned/validate/hasDaylightSaving";
  * a value that differs, in the same row.
  *
  * gmt holds no zone data, so every row reads the runtime's. A failing row here means the runtime's
- * tz data predates tzdb 2026c: update Node or the browser, not the code.
+ * tz data predates tzdb 2026c: update Node or the browser, not the code. CI runs this file on the
+ * newest release of every Node in `ci.yml`'s matrix.
+ * It also runs on the floor of each Node line in `packages/gmt/package.json` `engines`, so a tz
+ * release that changes a row here moves that floor (CORE-127).
  *
  * Expected values: worked out from the rule above, then checked against tzdb's `africa` file and
  * plain `temporal-polyfill` and `Intl` calls on Node 26.12.1 (tz 2026e). The `old` column, where there is one, is what a

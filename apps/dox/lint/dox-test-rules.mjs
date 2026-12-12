@@ -15,7 +15,6 @@
  *                               toHaveClass, toHaveStyle, getComputedStyle, `.style`, and
  *                               toHaveAttribute on class, style, id or data-*
  *
- * `.mjs`, not `.ts`: a TypeScript plugin needs Node 22.18 and Dox's engines allow 22.16.
  * Loaded by `oxlint.config.mts` through `jsPlugins`; `render-widget.ts` is exempt there.
  */
 

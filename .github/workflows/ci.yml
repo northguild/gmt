@@ -33,13 +33,13 @@ jobs:
   # `dox-gates` job waits for. `release_pr` says whether it is a release PR, which the changeset
   # check skips and `release-pack` runs on.
   #
-  # The matrix jobs are required status checks. A matrix job skipped by a job-level `if`
-  # reports one check under its unexpanded name ("Tests (Node ${{ matrix.node-version }})"),
-  # so the required "Tests (Node 22)" would never report. On a pull request they always run
-  # instead, and skip every step when there is nothing to do: a passing check in seconds, with
-  # no checkout. A push to main has no required checks, so there a job with nothing to do is
-  # skipped whole and takes no runner. The org's plan runs 20 jobs at once, and those slots are
-  # what Release, Deploy Dox and other pull requests' CI wait for after a merge.
+  # The matrix jobs (build-lint, tests, gmt-matrix and gmt-floor) are required status checks. A
+  # matrix job skipped by a job-level `if` reports one check under its unexpanded name ("Tests (Node
+  # ${{ matrix.node-version }})"), so the required "Tests (Node 22)" would never report. On a pull
+  # request they always run instead, and skip every step when there is nothing to do: a passing
+  # check in seconds, with no checkout. A push to main has no required checks, so there a job with
+  # nothing to do is skipped whole and takes no runner. The org's plan runs 20 jobs at once, and
+  # those slots are what Release, Deploy Dox and other pull requests' CI wait for after a merge.
   #
   # A push to main runs every check, unless it is the squash merge of a pull request whose CI
   # passed on this exact tree. Then the checks that pull request ran have passed on these files
@@ -888,4 +888,88 @@ jobs:
         if: env.ACTIVE == 'true' && always()
         with:
           name: gmt-artifacts-${{ matrix.node-version }}-${{ matrix.timezone }}
+          path: artifact
+
+  # Runs each line's floor from packages/gmt/package.json exactly (never the newest release),
+  # the Node the library promises to support. One zone: the floors differ from the newest
+  # releases in ICU and tz data, which the suite's explicit-zone rows test in any host zone;
+  # gmt-matrix covers the host-zone paths.
+  gmt-floor:
+    name: GMT floor — Node ${{ matrix.line }}
+    runs-on: ubuntu-latest
+    needs: determine-affected
+    # Always on a pull request, where it is a required check; see `determine-affected`.
+    if: github.event_name == 'pull_request' || needs.determine-affected.outputs.gmt_tests == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        line: [22, 24, 26]
+    timeout-minutes: 60
+    env:
+      TZ: UTC
+      ACTIVE: ${{ needs.determine-affected.outputs.gmt_tests }}
+    steps:
+      - name: Nothing for the GMT suite to test
+        if: env.ACTIVE != 'true'
+        run: echo "Skipping GMT floor tests - no changed file is read by the gmt suite."
+
+      - uses: actions/checkout@v7
+        if: env.ACTIVE == 'true'
+        with:
+          fetch-depth: 0
+
+      # The runner's own Node, built-in modules only: setup-node has not run yet.
+      - name: The floor of this line, from packages/gmt/package.json
+        id: floor
+        if: env.ACTIVE == 'true'
+        env:
+          LINE: ${{ matrix.line }}
+        # An assignment, not a substitution inside echo, so the step fails when the script does.
+        run: |
+          version="$(node scripts/node-floor.mjs "$LINE")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v6
+        if: env.ACTIVE == 'true'
+
+      - uses: actions/setup-node@v7
+        if: env.ACTIVE == 'true'
+        with:
+          node-version: ${{ steps.floor.outputs.version }}
+          cache: pnpm
+
+      - name: Node and tzdata this job runs
+        if: env.ACTIVE == 'true'
+        run: node -p "process.version+' tz '+process.versions.tz"
+
+      - name: Install dependencies
+        if: env.ACTIVE == 'true'
+        run: pnpm install --frozen-lockfile --no-runtime
+
+      # pnpm must run the floor Node, not the Node that devEngines.runtime pins for local
+      # work. The whole version must match: the point of this job is that exact release.
+      - name: pnpm runs the floor Node
+        if: env.ACTIVE == 'true'
+        env:
+          WANT: ${{ steps.floor.outputs.version }}
+        run: |
+          echo "pnpm exec node: v$(pnpm exec node -p process.versions.node), tz $(pnpm exec node -p process.versions.tz)"
+          test "$(pnpm exec node -p process.versions.node)" = "$WANT"
+
+      - name: Run GMT tests
+        if: env.ACTIVE == 'true'
+        run: pnpm -w exec vitest run --config packages/gmt/vitest.config.ts
+
+      - name: Collect GMT test artifacts
+        if: env.ACTIVE == 'true' && always()
+        run: |
+          mkdir -p artifact || true
+          if [ -d packages/gmt/test-results ]; then cp -r packages/gmt/test-results artifact/ || true; fi
+          if [ -f packages/gmt/vitest-junit.xml ]; then cp packages/gmt/vitest-junit.xml artifact/ || true; fi
+          if [ -d packages/gmt/coverage ]; then cp -r packages/gmt/coverage artifact/ || true; fi
+
+      - uses: actions/upload-artifact@v7
+        if: env.ACTIVE == 'true' && always()
+        with:
+          name: gmt-floor-artifacts-${{ matrix.line }}
           path: artifact

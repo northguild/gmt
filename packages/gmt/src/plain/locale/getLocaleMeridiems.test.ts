@@ -6,13 +6,12 @@ import {
 } from "../../test";
 import { getLocaleMeridiems } from "./getLocaleMeridiems";
 
-// es-ES's AM/PM markers use a space between "a."/"p." and "m." whose
-// exact character varies by runtime: U+202F (narrow no-break space, ICU 78
-// on Node 24), a regular space (ICU 78 on Node 26, whose V8 replaces U+202F —
-// see `test/icuVariants.ts`), and U+00A0 (no-break space, ICU 77 / Node
-// 22.16–22.22, from the original golden, not re-run here). Spelled out with
-// explicit escapes (rather than literal invisible characters) so the
-// distinction survives editors/diffs that normalize whitespace.
+// es-ES's AM/PM markers use a space between "a."/"p." and "m." whose exact character varies by
+// runtime: U+202F (narrow no-break space, ICU 78 on Node 24), a regular space (ICU 78 on Node 26,
+// whose V8 replaces U+202F — see `test/icuVariants.ts`), and U+00A0 (no-break space, ICU 77 / CLDR
+// 47, from the original golden, not re-run here). Spelled out with explicit escapes (rather than
+// literal invisible characters) so the distinction survives editors/diffs that normalize
+// whitespace.
 const esAm = ["a. m.", "a.\u00a0m.", "a.\u202fm."];
 const esPm = ["p. m.", "p.\u00a0m.", "p.\u202fm."];
 
@@ -45,8 +44,7 @@ describe("getLocaleMeridiems", () => {
 
   // Labels whose wording or spacing differs between runtimes: es-ES spacing
   // (see `esAm`/`esPm` above) and pt-PT, where CLDR changed "da manhã"/"da
-  // tarde" (ICU 77 / Node 22.16–22.22) to "a.m."/"p.m." (ICU 78 / Node
-  // 22.23+, 24, 26).
+  // tarde" (ICU 77 / CLDR 47) to "a.m."/"p.m." (ICU 78 / CLDR 48).
   it.each`
     locale                  | am                              | pm
     ${MustTestLocales.esES} | ${oneOfIcu(...esAm)}            | ${oneOfIcu(...esPm)}

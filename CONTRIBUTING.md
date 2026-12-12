@@ -211,9 +211,9 @@ it("returns empty string when Temporal.PlainDate.from throws", () => {
 
 ### ICU/CLDR Wording Variance Across Node Versions
 
-`Intl` locale output can vary between Node versions and even between runners on the _same_ Node version, since CLDR data ships embedded in Node's ICU build. Two helpers in `packages/gmt/src/test/icuVariants.ts` handle the known cases — use whichever matches the failure:
+`Intl` locale output can vary between Node versions, since CLDR data ships embedded in Node's ICU build. Two helpers in `packages/gmt/src/test/icuVariants.ts` handle the known cases — use whichever matches the failure:
 
-**`oneOfIcu` / `expectOneOfIcu`** — for a golden verified to differ solely by CLDR wording between ICU 77 (Node 20) and ICU 78 (Node 22/24/26), e.g. pt-PT's day period ("da tarde" → "p.m."), Turkish/Korean long time zone names, Hebrew/Swedish relative-time phrasing:
+**`oneOfIcu` / `expectOneOfIcu`** — for a golden verified to differ solely by CLDR wording between ICU 77 (CLDR 47) and ICU 78 (CLDR 48), e.g. pt-PT's day period ("da tarde" → "p.m."), Turkish/Korean long time zone names, Hebrew/Swedish relative-time phrasing:
 
 ```ts
 import { expectOneOfIcu, oneOfIcu } from "../../test";
@@ -226,9 +226,9 @@ it("formats valid time for pt-PT with 12-hour day period as one of the known ICU
 });
 ```
 
-Only add a variant independently confirmed to come from a real ICU version — this is for masking known wording revisions, not for tolerating an unexplained mismatch.
+Only add a variant independently confirmed to come from a real ICU version — this is for masking known wording revisions, not for tolerating an unexplained mismatch. No Node in `engines` ships ICU 77 any more, so a new variant needs a browser or a future ICU behind it.
 
-**`expectDateTimeEqual` / `expectOneOfDateTimeIcu`** — some CI runners render the 12-hour day-period marker for ko-KR/ja-JP/zh-CN/zh-TW as ASCII `"AM"`/`"PM"` instead of the native-script word (오전/오후, 午前/午後, 上午/下午), even on the same Node version that renders the native word locally — this is host/runner-dependent, not reliably reproducible locally. Use these in place of `.toBe`/`.toEqual` (or `expectOneOfIcu`) for any golden containing one of those words:
+**`expectDateTimeEqual` / `expectOneOfDateTimeIcu`** — ICU 78.2 (Node 22.22.1 to 22.23.2) prints the 12-hour day-period marker for `ko` as ASCII `"AM"`/`"PM"` instead of `오전`/`오후`, where ICU 78.3 prints `오전`; `ja` and `zh` keep `午前` and `上午` on both. The helpers accept the native word or `AM`/`PM` for all six words (오전/오후, 午前/午後, 上午/下午). To reproduce it, run the failing file under Node 22.23.2: `TZ=UTC fnm exec --using=22.23.2 node node_modules/vitest/vitest.mjs run --config packages/gmt/vitest.config.ts <file>`. Use these in place of `.toBe`/`.toEqual` (or `expectOneOfIcu`) for any golden containing one of those words:
 
 ```ts
 import { expectDateTimeEqual, MustTestLocales } from "../../test";

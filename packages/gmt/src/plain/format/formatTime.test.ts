@@ -162,7 +162,7 @@ describe("formatTime", () => {
   );
 
   // pt-PT 12-hour day period — CLDR changed the wording from "da tarde"
-  // (ICU 77 / Node 22.16–22.22) to "p.m." (ICU 78 / Node 22.23+, 24, 26).
+  // (ICU 77 / CLDR 47) to "p.m." (ICU 78 / CLDR 48).
   it("formats valid time 14:30:45 for pt-PT with 12-hour day period (CLDR wording varies by ICU version)", () => {
     expectOneOfIcu(
       formatTime("14:30:45", MustTestLocales.ptPT, {

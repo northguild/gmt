@@ -253,8 +253,8 @@ describe("formatRelativeDate", () => {
     },
   );
 
-  // sv-SE "last year" — CLDR changed the idiom from "i fjol" (ICU 77 /
-  // Node 22.16–22.22) to "förra året" (ICU 78 / Node 22.23+, 24, 26).
+  // sv-SE "last year" — CLDR changed the idiom from "i fjol" (ICU 77 / CLDR 47) to "förra året"
+  // (ICU 78 / CLDR 48).
   it("formats 2023-03-15 for sv-SE with default options as one of the known ICU variants", () => {
     expectOneOfIcu(
       formatRelativeDate("2023-03-15", MustTestLocales.svSE, {
@@ -430,9 +430,8 @@ describe("formatRelativeDate", () => {
     },
   );
 
-  // he-IL dual-form month pluralization — CLDR started appending the
-  // numeral in parentheses to the dual form ("חודשיים") starting ICU 78
-  // (Node 22.23+, 24, 26); ICU 77 (Node 22.16–22.22) omits it.
+  // he-IL dual-form month pluralization — CLDR started appending the numeral in parentheses to the
+  // dual form ("חודשיים") starting ICU 78 (CLDR 48); ICU 77 (CLDR 47) omits it.
   it.each`
     value           | options               | expectedVariants
     ${"2024-01-15"} | ${{ reference: REF }} | ${oneOfIcu("לפני חודשיים", "לפני חודשיים (2)")}
