@@ -361,9 +361,14 @@ test("the committed record is this probe's output, on the installed libraries", 
   native(t, async () => {
     const committed = JSON.parse(readFileSync(RECORD_FILE, "utf8"));
     assert.equal(committed.sourceSha256, sourceHash());
+    const fresh = await recordCalendars();
+    // GMT is measured from this repo's own build, and every release PR's `changeset version` moves
+    // its version with no code change. The record keeps the version it was measured on; what it
+    // found must still match.
+    fresh.libraries.gmt.version = committed.libraries.gmt.version;
     // The Node patch release that measured it is not part of what it found.
     assert.deepEqual(
       { ...committed, node: null, icu: null },
-      { ...(await recordCalendars()), node: null, icu: null },
+      { ...fresh, node: null, icu: null },
     );
   }));
