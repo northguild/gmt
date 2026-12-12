@@ -44,7 +44,7 @@ sources:
 metadata:
   type: core
   library: '@northguild/gmt'
-  library_version: '1.25.0'
+  library_version: '1.26.0'
 ---
 
 # GMT Timezone
