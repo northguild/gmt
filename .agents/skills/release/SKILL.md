@@ -30,7 +30,8 @@ run only. It never covers a merge, a force-push or a push to `main`, and it is n
 ## 1. Check before creating anything
 
 The current tree can be any checkout of this repository: the release branches from `origin/main`,
-never from here. Stop at the first check that fails and say which one.
+never from here. Stop at the first of checks 1 to 4 that fails and say which one. Check 5 never stops
+the release.
 
 1. `git fetch origin main`. **Something is pending:** `git ls-tree --name-only origin/main .changeset/`
    lists at least one `.md` file besides `README.md`. None → say there is nothing to release.
@@ -41,6 +42,14 @@ never from here. Stop at the first check that fails and say which one.
    has no head starting `release/` or `publish/` and none labelled `release`. Two release PRs consume
    the same changesets, and whichever merges second conflicts. Name the open one.
 4. **`gh auth status` succeeds**, so the pull request can be opened at the end.
+5. **The TanStack Intent registry has the last release.** Open
+   `https://tanstack.com/intent/registry/%40northguild%2Fgmt` in Playwright and read the version the
+   version picker marks "(latest)". The page has no JSON route, so read the rendered page. It must
+   match `npm view @northguild/gmt version`, unless that version was published less than 6 hours ago:
+   the registry looks for new versions every 6 hours. When it is behind, carry on, because the
+   registry is TanStack's and holding the release back does not fix it. Look for an open issue about
+   it on TanStack/tanstack.com. If there is none, draft one and file it the way every upstream filing
+   is filed: exact text approved by the owner first. Step 7 reports the result.
 
 ## 2. Make the worktree
 
@@ -154,6 +163,8 @@ Write the body in plain English (the [`plain-english` skill](../plain-english/SK
 - Anything step 5 flagged, and the tarballs the pack in step 5 made.
 - That CI's `Release pack dry run` job has to pass before anyone merges.
 - What PUBLISHING.md says to do after the merge.
+- The registry check from step 1: the version the registry marks latest, the npm version, and the
+  upstream issue when they differ.
 - That the release tree is still there. Remove it after the merge, with `worktree remove
   release/<name>` or `git worktree remove <path>`.
 
