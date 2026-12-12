@@ -24,7 +24,7 @@ export const TRIED_BEFORE: readonly TriedBefore[] = [
     from: "1974-01-06",
     to: "1974-10-27",
     item: [
-      "The United States kept daylight time all year from January 1974. It went back to standard time that October (see ",
+      "The United States kept daylight time from January 1974. It went back to standard time that October (see ",
       cite("tzNorthamerica"),
       ").",
     ],

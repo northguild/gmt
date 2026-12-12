@@ -224,7 +224,9 @@ export function splitFigure(split: SplitFacts): ImplicationFigure {
       {
         kind: "p",
         parts: [
-          "Two of the other national proposals let each state choose for itself, and on its own date.",
+          "Three other national proposals let each state choose whether to change. In two, which share one text, a state may keep daylight time all year while the rest still change their clocks. In the third, every state stays on standard time, and a state may move its clocks an hour ahead, all year or for part of it (see ",
+          cite("lawOther"),
+          ").",
         ],
       },
       {
@@ -232,9 +234,7 @@ export function splitFigure(split: SplitFacts): ImplicationFigure {
         parts: [
           "tz keeps a separate zone for each area whose clock history since 1970 differs (see ",
           cite("tzTheory"),
-          "), so a state’s parts that are already separate zones add nothing. For what these proposals say, see the ",
-          cite("lawOther"),
-          ".",
+          "), so a state’s parts that are already separate zones add nothing.",
         ],
       },
       {

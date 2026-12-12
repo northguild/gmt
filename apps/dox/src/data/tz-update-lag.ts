@@ -122,16 +122,6 @@ export const TZ_UPDATE_LAG: readonly TzUpdateLagRow[] = [
     research,
   },
   {
-    place: "Northwest Territories",
-    zone: "America/Inuvik",
-    decided: "2026-08-21",
-    release: "2026d",
-    released: "2026-09-11",
-    clocksDiffer: "2026-11-01",
-    tookEffect: "2026-08-21",
-    research,
-  },
-  {
     place: "Manitoba",
     zone: "America/Winnipeg",
     decided: "2026-09-17",

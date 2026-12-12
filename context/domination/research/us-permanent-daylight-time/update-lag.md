@@ -46,7 +46,6 @@ its decision.
 | Canada (national peer): British Columbia      | Permanent UTC−7 after the change of 2026-03-08; clocks stay the same on 2026-11-01.                                                      | 2026-03-02 | [BC Gov News, 2026-03-02](https://news.gov.bc.ca/releases/2026AG0013-000209)                                                             | 2026b      | 2026-04-22   | 2026-11-01          | America/Vancouver     | Not the legal date. tz models 2026-11-01 at 02:00; `NEWS` gives the legal date as 2026-03-09                                          | None                                                  |
 | Canada (national peer): Alberta               | Order in Council 204/2026 proclaims in force the section that makes the Official Time Act: UTC−6 all year.                               | 2026-06-18 | [Order in Council 204/2026](https://kings-printer.alberta.ca/Documents/Orders/Orders_in_Council/2026/2026_204.pdf)                       | 2026c      | 2026-07-08   | 2026-11-01          | America/Edmonton      | Not the legal date. tz models 2026-11-01 at 02:00; the legal date is 2026-06-18                                                       | None                                                  |
 | Morocco (national)                            | Decree No. 2.26.530, adopted 2026-06-25: back to GMT at 02:00 on Sunday 2026-09-20, clocks set back 60 minutes.                          | 2026-06-29 | [Bulletin officiel N° 7521 (Arabic edition), 2026-06-29](https://www.sgg.gov.ma/BO/AR/3111/2026/BO_7521_Ar.pdf)                          | 2026c      | 2026-07-08   | 2026-09-20          | Africa/Casablanca     | The date in the decree: 2026-09-20 at 02:00                                                                                           | None                                                  |
-| Canada (national peer): Northwest Territories | Northwest Territories Time Regulations, in force 2026-08-21.                                                                             | 2026-08-21 | [Government of the Northwest Territories, 2026-09-23](https://www.gov.nt.ca/en/newsroom/northwest-territories-ends-seasonal-time-change) | 2026d      | 2026-09-11   | 2026-11-01          | America/Inuvik        | Not the legal date. tz models 2026-11-01 at 02:00; the legal date is 2026-08-21                                                       | None                                                  |
 | Canada (national peer): Manitoba              | Permanent daylight time; clocks do not change in November 2026.                                                                          | 2026-09-17 | [Manitoba news release, 2026-09-17](https://news.gov.mb.ca/news/?item=75397)                                                             | 2026e      | 2026-09-29   | 2026-11-01          | America/Winnipeg      | Not the legal date. tz models 2026-11-01 at 02:00; Order in Council 221/2026 of 2026-09-23 sets the legal date as 2026-10-31          | None                                                  |
 
 Notes on the rows:
@@ -62,7 +61,7 @@ Notes on the rows:
   first release after it.
 - **Chile, Aysén.** Under the old rules clocks would have gone back at 24:00 on Saturday
   2025-04-05 (03:00 UTC on 2025-04-06).
-- **British Columbia, Alberta, Northwest Territories and Manitoba.** For each, `NEWS` gives the
+- **British Columbia, Alberta and Manitoba.** For each, `NEWS` gives the
   legal date and then models the change at 2026-11-01 02:00. This is the temporary hack that
   2026b describes: it "works around a limitation in Unicode CLDR 48 (2025-10-29) and ICU 78
   (2025-10-30), and is planned to be removed after CLDR and ICU are fixed". Clocks show the same
@@ -70,11 +69,14 @@ Notes on the rows:
   time after.
 - **British Columbia.** The province's release says "Regulation will bring the amendments into
   effect after Sunday, March 8, 2026". The regulation's own text could not be found.
-- **Northwest Territories.** The regulation's own text could not be opened: its link on
-  justice.gov.nt.ca redirects to a page that returned an error on 2026-12-11. The in-force date
-  comes from the government's release of 2026-09-23. tz gives the change to America/Inuvik; the
-  rest of the territory uses America/Edmonton, which has the Alberta row's data.
 - **Morocco.** The decree also applies to Africa/El_Aaiun.
+
+**No row: Northwest Territories (2026d).** The Northwest Territories Time Regulations
+(R-090-2026) are in force from 2026-08-21, but no source that could be opened gives the day they
+were published. The regulation and the Gazette Part II issues on justice.gov.nt.ca returned
+errors on 2026-12-11 and 2026-12-12. The government's release of 2026-09-23 came out after tz
+2026d (2026-09-11), so it cannot date the decision. tz gives the change to America/Inuvik; the
+rest of the territory uses America/Edmonton, which has the Alberta row's data.
 
 **No row: Cuba (2026f).** `NEWS` 2026f says Cuba "will not fall back to -05 on 2026-11-01 and
 instead plans to maintain -04 through 2027-11-07". The government's own text could not be opened.

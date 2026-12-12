@@ -85,7 +85,7 @@ export const STUDIES: readonly Study[] = [
   },
   {
     source: "Crash study",
-    what: "732,835 US crashes, 1996 to 2017",
+    what: "732,835 fatal US crashes, 1996 to 2017",
     finding:
       "Fatal crashes rose 6% after the spring change. The rise was larger in the morning and in the west of each zone.",
     paper: "crashStudy",

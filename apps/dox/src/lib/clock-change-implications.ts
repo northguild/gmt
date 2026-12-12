@@ -59,6 +59,17 @@ interface Regions {
 
 let regions: Regions | undefined;
 
+/** The Intl Locale Info time zones: the `getTimeZones()` method, or the older `timeZones` getter that Node 22 ships. */
+interface LocaleZones {
+  getTimeZones?: () => string[] | undefined;
+  timeZones?: string[];
+}
+
+const localeZones = (locale: LocaleZones): string[] =>
+  (typeof locale.getTimeZones === "function"
+    ? locale.getTimeZones()
+    : locale.timeZones) ?? [];
+
 /**
  * Each zone's country, from ICU: the zones of every region code that `Intl.getCanonicalLocales`
  * keeps. A zone with no country, or more than one, stops the build.
@@ -72,10 +83,8 @@ function regionTable(): Regions {
       const code = a + b;
       const tag = `und-${code}`;
       if (Intl.getCanonicalLocales(tag)[0] !== tag) continue;
-      const locale = new Intl.Locale(tag) as unknown as {
-        getTimeZones?: () => string[] | undefined;
-      };
-      for (const zone of locale.getTimeZones?.() ?? []) {
+      const locale = new Intl.Locale(tag) as unknown as LocaleZones;
+      for (const zone of localeZones(locale)) {
         const seen = byZone.get(zone);
         if (seen !== undefined && seen !== code)
           throw new Error(`${zone} belongs to both ${seen} and ${code}`);

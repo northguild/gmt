@@ -246,7 +246,7 @@ export function lagFigure(
         parts: [
           "The tz maintainers ask for a year’s notice (see ",
           cite("tzLink"),
-          "). In 2022 a Mexican law ended daylight time in most of the country, and Chihuahua’s clocks changed on 30 October 2022, two days after the law was published. The tz database records this in ",
+          "). In 2022 a Mexican law ended daylight time in most of the country, and Chihuahua moved to UTC−6 all year on 30 October 2022, two days after the law was published. The tz database records this in ",
           cite("tzNews"),
           " and ",
           cite("tzNorthamerica"),

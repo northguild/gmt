@@ -8,9 +8,11 @@ const days = (a: string, b: string): number =>
   Temporal.PlainDate.from(a).until(b).days;
 
 describe("TZ_UPDATE_LAG", () => {
-  it("has a row for each sourced change, and none for Cuba", () => {
-    expect(TZ_UPDATE_LAG).toHaveLength(11);
-    expect(JSON.stringify(TZ_UPDATE_LAG)).not.toMatch(/Cuba|Havana/);
+  it("has a row for each sourced change, and none for Cuba or the Northwest Territories", () => {
+    expect(TZ_UPDATE_LAG).toHaveLength(10);
+    expect(JSON.stringify(TZ_UPDATE_LAG)).not.toMatch(
+      /Cuba|Havana|Northwest Territories|Inuvik/,
+    );
   });
 
   it("holds plain dates and tz release names only", () => {
