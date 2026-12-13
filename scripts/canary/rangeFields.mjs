@@ -48,8 +48,9 @@
  * Needs `packages/gmt/dist` (run `pnpm build` first). Options: `--locales gd,ksh` and
  * `--calendars gregory,hebrew` for a quick run, `--shard 2/3` for every third locale starting at
  * the second, `--jobs 4` for the child processes at once (default: the CPU count), `--out file`.
- * The calendars are `Intl.supportedValuesOf("calendar")` without `islamic` and `islamic-rgsa`,
- * which GMT resolves to other calendars before any formatter is built (D30).
+ * The calendars are `Intl.supportedValuesOf("calendar")` without `islamic` and `islamic-rgsa`
+ * (`sweptCalendars` in `scripts/lib/cldr-locales.mjs`, also applied to `--calendars`), which GMT
+ * resolves to other calendars before any formatter is built (D30).
  * Exits 1 on any failure, 2 when it cannot run.
  */
 import { spawn } from "node:child_process";
@@ -66,7 +67,7 @@ import {
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { argument, localeList } from "../lib/cldr-locales.mjs";
+import { argument, localeList, sweptCalendars } from "../lib/cldr-locales.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 /** The built library; `RANGE_FIELDS_DIST` names another copy of it (a long run on a fixed build). */
@@ -218,8 +219,6 @@ const MOVES = [
   -61 * MIN,
 ];
 const CYCLIC = new Set(["chinese", "dangi"]);
-/** Calendars GMT never hands to an engine as they are (D30). */
-const NOT_SWEPT = new Set(["islamic", "islamic-rgsa"]);
 
 /** The step number of the oracle's first parts call on the derived ranges (a marker value). */
 const EXTENDED = 1000;
@@ -777,9 +776,7 @@ async function sweep() {
     process.exit(2);
   }
   const started = performance.now(); // a stopwatch, not a date
-  const calendars =
-    argument("calendars") ??
-    Intl.supportedValuesOf("calendar").filter((c) => !NOT_SWEPT.has(c));
+  const calendars = sweptCalendars(argument("calendars"));
   const locales = shardOf(localeList());
   const jobs = Number(argument("jobs")?.[0] ?? availableParallelism());
   const directory = mkdtempSync(join(tmpdir(), "gmt-range-"));
