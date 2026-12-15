@@ -215,12 +215,13 @@ function setupWidget(
     const view = viewOf();
     setHtml(el("plates"), signalPlates(lagPlates(view, lib, ghosts)));
     paintLanesPager(widgetEl, { ...lagLanes(view), pages: lagPages(view) });
-    centerCurrentRows(widgetEl);
     setHtml(el("sentence"), srOnly(sentenceOf(view)));
     setHtml(
       el("calls-slot"),
       callsFrame(printCalls(view.facts?.calls ?? []), MAX_CALL_LINES),
     );
+    // Measured after the last write, so a step lays the page out once.
+    centerCurrentRows(widgetEl);
   }
 
   function apply(next: LagState): void {

@@ -125,4 +125,69 @@ describe("lanesPager", () => {
     expect(screen.queryByText("About two")).not.toBeInTheDocument();
     await expectNoAxeViolations(host);
   });
+
+  describe("thinning the value labels", () => {
+    // jsdom has no layout: every track is 200 px wide from x 0, and each label 40 px wide at the
+    // x given here, so the second label of a pair starts inside the first.
+    const LEFT: Record<string, number> = {
+      first: 20,
+      second: 30,
+      third: 20,
+      fourth: 30,
+    };
+    let rects: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+        200,
+      );
+      rects = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockImplementation(function (this: HTMLElement) {
+          const left = LEFT[this.textContent ?? ""];
+          return left === undefined
+            ? DOMRect.fromRect({ x: 0, y: 0, width: 200, height: 10 })
+            : DOMRect.fromRect({ x: left, y: 0, width: 40, height: 10 });
+        });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    const colliding = (texts: [string, string]): LaneSpec[] =>
+      lanes().map((l) => ({
+        ...l,
+        values: [
+          { text: texts[0], at: 0.1 },
+          { text: texts[1], at: 0.15 },
+        ],
+      }));
+    const paint = (host: HTMLElement, list: LaneSpec[]) =>
+      paintLanesPager(host, { axis: html``, lanes: list, pages: pages() });
+    /** Each named label, in both lanes, is shown or hidden as `shown` says. */
+    const expectShown = (shown: Record<string, boolean>) => {
+      for (const [text, visible] of Object.entries(shown)) {
+        for (const label of screen.getAllByText(text)) {
+          if (visible) expect(label).toBeVisible();
+          else expect(label).not.toBeVisible();
+        }
+      }
+    };
+
+    it("hides the label that would collide, and again on a repaint of the same labels without measuring", () => {
+      const { host } = mount();
+      paint(host, colliding(["first", "second"]));
+      expectShown({ first: true, second: false });
+      rects.mockClear();
+      paint(host, colliding(["first", "second"]));
+      expectShown({ first: true, second: false });
+      expect(rects).not.toHaveBeenCalled();
+    });
+
+    it("measures again when the labels change", () => {
+      const { host } = mount();
+      paint(host, colliding(["first", "second"]));
+      rects.mockClear();
+      paint(host, colliding(["third", "fourth"]));
+      expectShown({ third: true, fourth: false });
+      expect(rects).toHaveBeenCalled();
+    });
+  });
 });

@@ -83,6 +83,7 @@ import {
   feastLanes,
   feastPages,
   feastPlates,
+  FIXED_GHOSTS,
   handoffHint,
   handoffId,
   plateGhosts,
@@ -183,7 +184,7 @@ export function renderFixedFeastFinderTemplate(
     holidayFrame(
       html`<div class="${styles.plates}" aria-hidden="true">${grow(
         html`<div class="${styles.slot}" id="${id("plates")}">${signalPlates(
-          feastPlates(view, []),
+          feastPlates(view, FIXED_GHOSTS),
         )}</div>`,
         { gate: "hold" },
       )}</div
@@ -263,7 +264,6 @@ function setupWidget(
       ...feastLanes(view),
       pages: feastPages(view, id),
     });
-    centerCurrentRows(widgetEl);
     for (const { row } of rulesOf(state)) {
       const hint = widgetEl.querySelector<HTMLElement>(
         `[id="${CSS.escape(id(`${handoffId(row)}-hint`))}"]`,
@@ -277,6 +277,8 @@ function setupWidget(
       el("calls-slot"),
       callsFrame(printCalls(facts.calls), MAX_CALL_LINES),
     );
+    // Measured after the last write, so a step lays the page out once.
+    centerCurrentRows(widgetEl);
   }
 
   /** Stops the running scan and reads the years around the chosen one. */

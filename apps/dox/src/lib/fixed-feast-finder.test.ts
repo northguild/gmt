@@ -15,6 +15,7 @@ import {
   readArgs,
   type FeastLib,
 } from "./fixed-feast-finder";
+import { FIXED_GHOSTS, plateGhosts } from "./fixed-feast-finder-view";
 import { decodeWidgetPermalink } from "./widget-permalink";
 import { parseRuleLines } from "./holiday-codec";
 
@@ -130,6 +131,20 @@ describe("inYearText", () => {
     [["2800-01-01", "2800-12-31"], "twice: Jan 1 and Dec 31"],
   ] as const)("reads %j as %s", (dates, want) => {
     expect(inYearText(lib, dates, "en")).toBe(want);
+  });
+});
+
+describe("plateGhosts", () => {
+  it("holds the fixed texts, and a twice sample of two dates, never of a refusal", () => {
+    const ghosts = plateGhosts(lib, "en");
+    expect(ghosts).toEqual(expect.arrayContaining([...FIXED_GHOSTS]));
+    const twice = ghosts.filter((g) => g.startsWith("twice:"));
+    expect(twice.length).toBeGreaterThan(0);
+    for (const g of twice) {
+      expect(g).toMatch(
+        /^twice: [A-Z][a-z]{2} \d{1,2} and [A-Z][a-z]{2} \d{1,2}$/,
+      );
+    }
   });
 });
 

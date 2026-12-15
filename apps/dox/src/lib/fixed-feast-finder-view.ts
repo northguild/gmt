@@ -100,12 +100,20 @@ function nearestRun(runs: readonly Run[], year: number | null): number | null {
 const WIDEST_LINE = `${WIDEST_DATE} and ${WIDEST_DATE}`;
 
 /**
+ * The plate texts that need no library and read the same in every locale. The server render
+ * holds these, so the plates wired later differ from it only by the dates.
+ */
+export const FIXED_GHOSTS: readonly string[] = [NO_DATE, REFUSED];
+
+/**
  * The texts each plate can read, asked of the library for every preset's month and day at the
- * window's ends and at the preset's own year, so each plate holds the widest it can show.
+ * window's ends and at the preset's own year, so each plate holds the widest it can show. A lane
+ * that lands twice reads two dates, so its sample is the widest date written twice.
  */
 export function plateGhosts(lib: FeastLib, locale: string): string[] {
   const ends = sliderRange(readersYear());
-  const texts = new Set<string>([NO_DATE, REFUSED]);
+  const texts = new Set<string>(FIXED_GHOSTS);
+  let widest: { iso: string; text: string } | null = null;
   for (const p of FEAST_PRESETS) {
     for (const year of [p.year, ends.min, ends.max]) {
       const facts = feastFacts(lib, {
@@ -115,11 +123,19 @@ export function plateGhosts(lib: FeastLib, locale: string): string[] {
       });
       for (const lane of facts.lanes) {
         texts.add(inYearText(lib, lane.inYear, locale));
+        for (const iso of lane.inYear) {
+          const text = inYearText(lib, [iso], locale);
+          if (widest === null || text.length > widest.text.length) {
+            widest = { iso, text };
+          }
+        }
       }
     }
   }
-  const widest = [...texts].reduce((a, b) => (b.length > a.length ? b : a));
-  return [...texts, `twice: ${widest} and ${widest}`];
+  if (widest !== null) {
+    texts.add(inYearText(lib, [widest.iso, widest.iso], locale));
+  }
+  return [...texts];
 }
 
 const textOf = (view: FeastView, lane: FeastLane): string | null =>

@@ -86,12 +86,46 @@ export function lanesPager(
   </div>`;
 }
 
+/**
+ * What each track's value labels were last thinned for: their texts and places, and which stayed
+ * (`null` until a measure with layout). Measuring forces a layout, and a slider step redraws every
+ * track while its value labels stay the same, so a repaint with the same labels at the same width
+ * reuses the result. A width change re-measures through `onWidthChange`.
+ */
+const fits = new WeakMap<Element, { key: string; keep: boolean[] | null }>();
+
+/** Thins one track's value labels and records which stayed. */
+function thinTrack(track: HTMLElement): void {
+  const keep = thinTickLabels(track, VALUE);
+  const fit = fits.get(track);
+  if (fit !== undefined) fit.keep = keep;
+}
+
 /** Thins each lane's value labels where they would collide. */
 function thinLanes(scope: ParentNode): void {
   for (const el of scope.querySelectorAll<HTMLElement>("[data-row]")) {
     const track = el.lastElementChild;
-    if (track instanceof HTMLElement) thinTickLabels(track, VALUE);
+    if (track instanceof HTMLElement) thinTrack(track);
   }
+}
+
+/**
+ * Draws `spec` into `track` and hides the labels a measure of the same labels hid. Returns `true`
+ * when there is no such measure, so the caller measures once every track is written.
+ */
+function paintTrack(track: HTMLElement, spec: LaneSpec): boolean {
+  setHtml(track, trackOf(spec));
+  const key = JSON.stringify(spec.values);
+  const fit = fits.get(track);
+  if (fit?.key === key && fit.keep !== null) {
+    const keep = fit.keep;
+    track.querySelectorAll<HTMLElement>(VALUE).forEach((label, i) => {
+      if (keep[i] === false) label.hidden = true;
+    });
+    return false;
+  }
+  fits.set(track, { key, keep: null });
+  return true;
 }
 
 /**
@@ -102,11 +136,14 @@ function thinLanes(scope: ParentNode): void {
 export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
   const rows = scope.querySelector<HTMLElement>("[data-rows]");
   if (rows === null) return;
+  const unmeasured: HTMLElement[] = [];
   for (const spec of o.lanes) {
     const track = rows.querySelector<HTMLElement>(
       `[data-row="${spec.row}"]`,
     )?.lastElementChild;
-    if (track !== null && track !== undefined) setHtml(track, trackOf(spec));
+    if (track instanceof HTMLElement && paintTrack(track, spec)) {
+      unmeasured.push(track);
+    }
   }
   if (rows.lastElementChild !== null) setHtml(rows.lastElementChild, o.axis);
   for (const page of o.pages) {
@@ -115,7 +152,7 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
     );
     if (el !== null) setHtml(el, page.body);
   }
-  thinLanes(rows);
+  for (const track of unmeasured) thinTrack(track);
 }
 
 /** Wires the pager and keeps each lane's value labels from colliding; both let go on `signal`. */
@@ -129,6 +166,10 @@ export function wireLanesPager(scope: ParentNode, signal: AbortSignal): void {
     const stop = onWidthChange(first, thin);
     signal.addEventListener("abort", stop, { once: true });
   }
+  // A web font that arrives later widens the labels without changing the width.
+  void document.fonts?.ready.then(() => {
+    if (!signal.aborted) thin();
+  });
 }
 
 /**
