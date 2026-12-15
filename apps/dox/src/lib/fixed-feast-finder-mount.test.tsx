@@ -91,6 +91,15 @@ describe("the fixed feast finder", () => {
     expect(preset()).toHaveValue("dec-25-2101");
   });
 
+  it("drops the old reading and preset when the year is cleared", async () => {
+    const view = await mount({ preset: "dec-25-2024" });
+    await ready();
+    await view.user.clear(screen.getByRole("textbox", { name: "Year" }));
+    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    expect(summary()).not.toHaveTextContent("2024");
+    expect(preset()).toHaveValue("custom");
+  });
+
   it("clicks every preset", async () => {
     const view = await mount();
     await ready();

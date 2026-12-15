@@ -290,6 +290,7 @@ function setupWidget(
     years = [];
     const year = chosenYear(state.year);
     if (year === null) {
+      draw();
       el("scan").textContent = scannedText(win);
       widgetEl.dataset["state"] = "ready";
       return;
