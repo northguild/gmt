@@ -43,14 +43,24 @@ export type RuleKind = HolidayRule["kind"];
 export const RULE_KINDS: readonly RuleKind[] = [
   "fixed",
   "calendarFixed",
+  "julianFixed",
+  "revisedJulianFixed",
   "nthWeekday",
   "easterRelative",
   "dates",
 ];
 
+/** The month codes a Julian-family fixed day can name: `M01` to `M12`, one list for every editor. */
+export const JULIAN_MONTH_CODES: readonly string[] = Array.from(
+  { length: 12 },
+  (_, i) => `M${String(i + 1).padStart(2, "0")}`,
+);
+
 export const KIND_LABELS: Record<RuleKind, string> = {
   fixed: "Fixed day",
   calendarFixed: "Fixed day in another calendar",
+  julianFixed: "Julian calendar date",
+  revisedJulianFixed: "Revised Julian calendar date",
   nthWeekday: "Nth weekday of a month",
   easterRelative: "Days from Easter",
   dates: "Listed dates",
@@ -58,7 +68,19 @@ export const KIND_LABELS: Record<RuleKind, string> = {
 
 /** Kinds that carry an observance policy. */
 export function hasPolicy(kind: RuleKind): boolean {
-  return kind === "fixed" || kind === "calendarFixed";
+  return (
+    kind === "fixed" ||
+    kind === "calendarFixed" ||
+    kind === "julianFixed" ||
+    kind === "revisedJulianFixed"
+  );
+}
+
+/** The two kinds that name a month code and day in a computed calendar. */
+function isJulianFamily(
+  kind: RuleKind,
+): kind is "julianFixed" | "revisedJulianFixed" {
+  return kind === "julianFixed" || kind === "revisedJulianFixed";
 }
 
 export const CUSTOM_PRESET_ID = "custom";
@@ -77,9 +99,10 @@ export interface RowState {
   kind: RuleKind;
   /** `fixed` and `nthWeekday`. */
   month: string;
-  /** `fixed` and `calendarFixed`. */
+  /** `fixed`, `calendarFixed` and the two Julian-family kinds. */
   day: string;
   calendar: string;
+  /** `calendarFixed` and the two Julian-family kinds. */
   monthCode: string;
   /** `nthWeekday`: ISO weekday `1`..`7`. */
   weekday: string;
@@ -110,7 +133,8 @@ export function blankRow(kind: RuleKind = "fixed"): RowState {
     month: "",
     day: "",
     calendar: "",
-    monthCode: "",
+    // The month list has no blank entry, so a new Julian-family row starts on its first month.
+    monthCode: isJulianFamily(kind) ? JULIAN_MONTH_CODES[0]! : "",
     weekday: "1",
     ordinal: "1",
     offset: "",
@@ -147,6 +171,15 @@ export function ruleOfRow(row: RowState): HolidayRule {
         name: row.name,
         kind: "calendarFixed",
         calendar: row.calendar as CalendarSystem,
+        monthCode: row.monthCode,
+        day: numberOf(row.day),
+        ...withPolicy,
+      };
+    case "julianFixed":
+    case "revisedJulianFixed":
+      return {
+        name: row.name,
+        kind: row.kind,
         monthCode: row.monthCode,
         day: numberOf(row.day),
         ...withPolicy,
@@ -206,6 +239,16 @@ export function rowOfRule(rule: HolidayRule): RowState | null {
         name,
         kind: "calendarFixed",
         calendar: text(rule.calendar),
+        monthCode: text(rule.monthCode),
+        day: text(rule.day),
+        policy: policy(rule.observed),
+      };
+    case "julianFixed":
+    case "revisedJulianFixed":
+      return {
+        ...base,
+        name,
+        kind: rule.kind,
         monthCode: text(rule.monthCode),
         day: text(rule.day),
         policy: policy(rule.observed),
@@ -404,6 +447,24 @@ export const BUILDER_PRESETS: readonly BuilderPreset[] = [
           4: { next: 1 },
           5: { next: 1 },
         },
+      },
+    ],
+  },
+  {
+    id: "julian-christmas",
+    label: "Christmas on the Julian calendar",
+    description:
+      "Julian 25 December 2022 is 7 January 2023, a Saturday, so the next-working-day shift moves it to Monday 9 January.",
+    year: 2023,
+    weekend: [6, 7],
+    zone: "Europe/Belgrade",
+    rules: [
+      {
+        name: "Christmas",
+        kind: "julianFixed",
+        monthCode: "M12",
+        day: 25,
+        observed: { 6: "nextWorkingDay" },
       },
     ],
   },
@@ -652,6 +713,10 @@ export const INVALID_REASON: Record<RuleKind, string> = {
   fixed: "needs a month 1 to 12 and a day that exists in it",
   calendarFixed:
     "needs a calendar id, a month code such as M01 and a day that exists",
+  julianFixed:
+    "needs a month code M01 to M12 and a day that exists in that Julian month",
+  revisedJulianFixed:
+    "needs a month code M01 to M12 and a day that exists in that Revised Julian month",
   nthWeekday: "needs a month 1 to 12, a weekday and an ordinal",
   easterRelative: "needs a whole number of days from Easter",
   dates: "needs ISO dates, such as 2026-01-01",

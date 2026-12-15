@@ -1,0 +1,209 @@
+/** The Calendrical Arithmetic Bench's facts against the real library, one test per fact kind. */
+import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import {
+  BENCH_PRESETS,
+  CUSTOM_PRESET_ID,
+  MAX_CALL_LINES,
+  benchFacts,
+  differingRows,
+  isSeeded,
+  matchPreset,
+  permalinkOf,
+  presetState,
+  readArgs,
+  unitsOf,
+  verdictSamples,
+  verdictText,
+  type BenchInput,
+} from "./calendrical-bench";
+import { printCalls } from "./calendrical-text";
+
+let lib: CalendricalLib;
+beforeAll(async () => {
+  lib = await loadCalendricalLib();
+});
+
+const preset = (id: string): BenchInput =>
+  presetState(BENCH_PRESETS.find((p) => p.id === id)!);
+
+const resultsOf = (input: BenchInput): string[] => {
+  const facts = benchFacts(lib, input);
+  if (facts.kind !== "done") throw new Error(facts.kind);
+  return facts.rows.map((r) => r.result.result);
+};
+
+// Expected values pasted from the built library: ISO, Julian, Revised Julian.
+const EXPECTED = [
+  ["leap-day-plus-year", ["2101-03-14", "2101-03-14", "2101-03-14"]],
+  ["leap-day-reject", ["2101-03-14", "", "2101-03-14"]],
+  ["month-end-plus-month", ["2024-02-29", "2024-03-02", "2024-02-29"]],
+  ["parted-minus-day", ["2800-02-29", "2800-02-29", "2800-02-29"]],
+  ["every-unit", ["2025-03-26", "2025-03-29", "2025-03-26"]],
+] as const;
+
+describe("benchFacts", () => {
+  it.each(EXPECTED)("runs the preset %s as the library does", (id, want) => {
+    expect(resultsOf(preset(id))).toEqual(want);
+  });
+
+  it("is done with ISO first, then each calendar of the registry", () => {
+    const facts = benchFacts(lib, preset("every-unit"));
+    expect(facts.kind).toBe("done");
+    if (facts.kind !== "done") return;
+    expect(facts.rows.map((r) => r.row)).toEqual([
+      "iso",
+      "julian",
+      "revised-julian",
+    ]);
+    expect(facts.calls.length).toBeLessThanOrEqual(MAX_CALL_LINES);
+  });
+
+  it("compares result strings: same, differs, or no date", () => {
+    const facts = benchFacts(lib, preset("leap-day-reject"));
+    if (facts.kind !== "done") throw new Error(facts.kind);
+    expect(facts.rows.map((r) => r.vsIso)).toEqual(["same", "no date", "same"]);
+    const month = benchFacts(lib, preset("month-end-plus-month"));
+    if (month.kind !== "done") throw new Error(month.kind);
+    expect(month.rows.map((r) => r.vsIso)).toEqual(["same", "differs", "same"]);
+    expect(differingRows(month.rows)).toBe(1);
+  });
+
+  it("has no readAs and no back for a row with no date", () => {
+    const facts = benchFacts(lib, preset("leap-day-reject"));
+    if (facts.kind !== "done") throw new Error(facts.kind);
+    const julian = facts.rows[1]!;
+    expect(julian.readAs).toBeNull();
+    expect(julian.back).toBeNull();
+  });
+
+  it("reads the result in the locale and measures it back", () => {
+    const facts = benchFacts(lib, preset("month-end-plus-month"));
+    if (facts.kind !== "done") throw new Error(facts.kind);
+    expect(facts.rows.map((r) => r.back?.result)).toEqual([
+      "P29D",
+      "P31D",
+      "P29D",
+    ]);
+    expect(facts.rows[0]!.readAs?.result).toBe("February 29, 2024");
+  });
+
+  it("is start-refused for a start the library does not read", () => {
+    const facts = benchFacts(lib, {
+      ...preset("every-unit"),
+      start: "2024-02-30",
+    });
+    expect(facts.kind).toBe("start-refused");
+    expect(facts.calls).toHaveLength(1);
+  });
+
+  it("is units-refused when constrain gives no date anywhere", () => {
+    const none = {
+      ...preset("every-unit"),
+      years: "1.5",
+      months: "",
+      weeks: "",
+      days: "",
+    };
+    expect(benchFacts(lib, none).kind).toBe("units-refused");
+    const empty = { ...none, years: "" };
+    expect(benchFacts(lib, empty).kind).toBe("units-refused");
+  });
+
+  it("does not call a reject with no dates a refusal", () => {
+    const rejected = { ...preset("leap-day-reject"), years: "1.5" };
+    expect(benchFacts(lib, rejected).kind).toBe("done");
+  });
+
+  it("leaves a blank unit out of the printed call", () => {
+    const input = { ...preset("leap-day-plus-year"), months: "  " };
+    expect(unitsOf(input)).toEqual({ years: 1 });
+    const facts = benchFacts(lib, input);
+    expect(printCalls(facts.calls)).toContain("{ years: 1 }");
+    expect(printCalls(facts.calls)).not.toContain("months");
+  });
+
+  it("subtracts with subtractDate", () => {
+    const facts = benchFacts(lib, preset("parted-minus-day"));
+    expect(printCalls(facts.calls)).toContain("subtractDate(");
+  });
+
+  it("does not take a malformed locale for a refused start", () => {
+    const facts = benchFacts(lib, { ...preset("every-unit"), locale: "!!" });
+    expect(facts.kind).toBe("done");
+    if (facts.kind !== "done") return;
+    expect(facts.rows[0]!.readAs?.result).toBe("");
+  });
+});
+
+describe("verdictText", () => {
+  it("counts the calendars that differ from ISO", () => {
+    const text = verdictText(benchFacts(lib, preset("month-end-plus-month")));
+    expect(text.title).toBe("1 of 2 calendars differ from ISO");
+    expect(text.tone).toBe("neutral");
+  });
+
+  it("says every calendar agrees", () => {
+    const text = verdictText(benchFacts(lib, preset("parted-minus-day")));
+    expect(text.tone).toBe("good");
+  });
+
+  it("is NO SIGNAL only for a refusal", () => {
+    expect(
+      verdictText(benchFacts(lib, { ...preset("every-unit"), start: "x" }))
+        .tone,
+    ).toBe("sentinel");
+    expect(
+      verdictText(benchFacts(lib, preset("leap-day-reject"))).tone,
+    ).not.toBe("sentinel");
+  });
+
+  it("lists a sample for every tone", () => {
+    expect(new Set(verdictSamples().map((s) => s.tone))).toEqual(
+      new Set(["good", "neutral", "sentinel"]),
+    );
+  });
+});
+
+describe("state and arguments", () => {
+  it("reads a preset, with typed args over it", () => {
+    expect(readArgs({ preset: "leap-day-reject" })).toEqual(
+      preset("leap-day-reject"),
+    );
+    expect(readArgs({ preset: "leap-day-reject", years: "2" }).years).toBe("2");
+  });
+
+  it("keeps the preset's choice when an arg is not on its list", () => {
+    const state = readArgs({
+      preset: "leap-day-reject",
+      op: "x",
+      overflow: "y",
+      unit: "z",
+    });
+    expect(state.op).toBe("add");
+    expect(state.overflow).toBe("reject");
+    expect(state.unit).toBe("days");
+  });
+
+  it("keeps a cleared field as typed", () => {
+    expect(readArgs({ start: "" }).start).toBe("");
+  });
+
+  it("is seeded by any arg", () => {
+    expect(isSeeded({})).toBe(false);
+    expect(isSeeded({ days: "3" })).toBe(true);
+  });
+
+  it("matches a preset, or is custom", () => {
+    for (const p of BENCH_PRESETS)
+      expect(matchPreset(presetState(p))).toBe(p.id);
+    expect(matchPreset({ ...preset("every-unit"), days: "5" })).toBe(
+      CUSTOM_PRESET_ID,
+    );
+  });
+
+  it("links a preset by its id and anything else by every value", () => {
+    expect(permalinkOf(preset("every-unit"))).toEqual({ preset: "every-unit" });
+    const custom = { ...preset("every-unit"), days: "5" };
+    expect(permalinkOf(custom)).toEqual({ ...custom });
+  });
+});

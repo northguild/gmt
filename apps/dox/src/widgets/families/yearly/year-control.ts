@@ -29,10 +29,12 @@ interface YearControlOptions {
   year: string;
   /** A field the arrow keys step, within these bounds; without it, a typed text field. */
   stepper?: { min: number; max: number };
+  /** How far the slider's ends are from the reader's year; the default is `SLIDER_SPAN`. */
+  span?: number;
 }
 
 export function yearControl(o: YearControlOptions): SafeHtml {
-  const bounds = sliderRange(readersYear());
+  const bounds = sliderRange(readersYear(), o.span);
   const typed = yearNumber(o.year);
   const value = Math.min(
     bounds.max,
@@ -81,10 +83,12 @@ export function wireYearControl(
   part: FoundWidget["part"],
   signal: AbortSignal,
   onYear: (year: string) => void,
+  /** The same `span` the control was drawn with. */
+  span?: number,
 ): YearControl {
   const yearEl = part<HTMLInputElement>("year");
   const sliderEl = part("year-slider").closest<GmtRange>("gmt-range")!;
-  const bounds = sliderRange(readersYear());
+  const bounds = sliderRange(readersYear(), span);
   sliderEl.max = bounds.max;
   sliderEl.min = bounds.min;
   sliderEl.ends = [String(bounds.min), String(bounds.max)];

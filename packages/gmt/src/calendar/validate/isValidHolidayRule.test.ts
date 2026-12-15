@@ -76,6 +76,43 @@ describe("isValidHolidayRule", () => {
 
   const fixed = { name: "x", kind: "fixed", month: 1, day: 1 };
 
+  describe.each(["julianFixed", "revisedJulianFixed"])("%s", (kind) => {
+    const base = { name: "x", kind, monthCode: "M12", day: 25 };
+
+    it.each`
+      monthCode    | day          | observed              | expected
+      ${"M12"}     | ${25}        | ${undefined}          | ${true}
+      ${"M02"}     | ${29}        | ${undefined}          | ${true}
+      ${"M04"}     | ${30}        | ${undefined}          | ${true}
+      ${"M01"}     | ${31}        | ${{ 6: { next: 1 } }} | ${true}
+      ${"M02"}     | ${30}        | ${undefined}          | ${false}
+      ${"M04"}     | ${31}        | ${undefined}          | ${false}
+      ${"M13"}     | ${1}         | ${undefined}          | ${false}
+      ${"M02L"}    | ${1}         | ${undefined}          | ${false}
+      ${"M00"}     | ${1}         | ${undefined}          | ${false}
+      ${"m12"}     | ${1}         | ${undefined}          | ${false}
+      ${12}        | ${1}         | ${undefined}          | ${false}
+      ${undefined} | ${1}         | ${undefined}          | ${false}
+      ${"M12"}     | ${0}         | ${undefined}          | ${false}
+      ${"M12"}     | ${32}        | ${undefined}          | ${false}
+      ${"M12"}     | ${1.5}       | ${undefined}          | ${false}
+      ${"M12"}     | ${"25"}      | ${undefined}          | ${false}
+      ${"M12"}     | ${undefined} | ${undefined}          | ${false}
+      ${"M12"}     | ${25}        | ${{ 8: { next: 1 } }} | ${false}
+    `(
+      "monthCode $monthCode day $day observed $observed: $expected",
+      ({ monthCode, day, observed, expected }) => {
+        expect(isValidHolidayRule({ ...base, monthCode, day, observed })).toBe(
+          expected,
+        );
+      },
+    );
+
+    it("ignores a calendar member", () => {
+      expect(isValidHolidayRule({ ...base, calendar: "gregory" })).toBe(true);
+    });
+  });
+
   it.each`
     month        | day          | expected
     ${1}         | ${31}        | ${true}

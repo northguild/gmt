@@ -21,6 +21,8 @@ import { systemTimeZone } from "../internal/resolveLocale";
 import { setFakeSystemTime } from "./setFakeSystemTime";
 import {
   addDate,
+  addDateInJulianCalendar,
+  addDateInRevisedJulianCalendar,
   addDateTime,
   addTime,
   addUnix,
@@ -41,6 +43,8 @@ import {
   getZonedIn,
   formatHttpDateFromNow,
   subtractDate,
+  subtractDateInJulianCalendar,
+  subtractDateInRevisedJulianCalendar,
   subtractDateTime,
   subtractTime,
   subtractUnix,
@@ -125,22 +129,26 @@ const everyFunction = (title: string, body: (testCase: UnitsCase) => void) =>
     ${"durationFromUnits"}     | ${(u: never) => durationFromUnits(u)}                       | ${"days"}  | ${"hours"}   | ${"P1D"}                                                                                                                                        | ${""}    | ${"P1D"}  | ${"''"}
   `(title, body as (testCase: unknown) => void);
 
-/** The nine functions whose unit set is narrower than the ten duration units. */
+/** The thirteen functions whose unit set is narrower than the ten duration units. */
 const everyRestrictedFunction = (
   title: string,
   body: (testCase: RestrictedCase) => void,
 ) =>
   it.each`
-    name              | call                                           | key        | plain           | sentinel | outside    | outsideDuration | sentinelLabel
-    ${"addDate"}      | ${(u: never) => addDate("2024-01-31", u)}      | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDate"} | ${(u: never) => subtractDate("2024-01-31", u)} | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addTime"}      | ${(u: never) => addTime("14:30:00", u)}        | ${"hours"} | ${"15:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"subtractTime"} | ${(u: never) => subtractTime("14:30:00", u)}   | ${"hours"} | ${"13:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"getDateIn"}    | ${(u: never) => getDateIn(u)}                  | ${"days"}  | ${"2027-06-16"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"getDateAgo"}   | ${(u: never) => getDateAgo(u)}                 | ${"days"}  | ${"2027-06-14"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"getTimeIn"}    | ${(u: never) => getTimeIn(u)}                  | ${"hours"} | ${"13:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"getTimeAgo"}   | ${(u: never) => getTimeAgo(u)}                 | ${"hours"} | ${"11:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"totalUnits"}   | ${(u: never) => totalUnits(u, "hours")}        | ${"days"}  | ${24}           | ${null}  | ${"weeks"} | ${"P1W1D"}      | ${"null"}
+    name                                     | call                                                                  | key        | plain           | sentinel | outside    | outsideDuration | sentinelLabel
+    ${"addDate"}                             | ${(u: never) => addDate("2024-01-31", u)}                             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDate"}                        | ${(u: never) => subtractDate("2024-01-31", u)}                        | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInJulianCalendar"}             | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInRevisedJulianCalendar"}      | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}      | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInJulianCalendar"}        | ${(u: never) => subtractDateInJulianCalendar("2024-01-31", u)}        | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInRevisedJulianCalendar"} | ${(u: never) => subtractDateInRevisedJulianCalendar("2024-01-31", u)} | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addTime"}                             | ${(u: never) => addTime("14:30:00", u)}                               | ${"hours"} | ${"15:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"subtractTime"}                        | ${(u: never) => subtractTime("14:30:00", u)}                          | ${"hours"} | ${"13:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"getDateIn"}                           | ${(u: never) => getDateIn(u)}                                         | ${"days"}  | ${"2027-06-16"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"getDateAgo"}                          | ${(u: never) => getDateAgo(u)}                                        | ${"days"}  | ${"2027-06-14"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"getTimeIn"}                           | ${(u: never) => getTimeIn(u)}                                         | ${"hours"} | ${"13:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"getTimeAgo"}                          | ${(u: never) => getTimeAgo(u)}                                        | ${"hours"} | ${"11:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"totalUnits"}                          | ${(u: never) => totalUnits(u, "hours")}                               | ${"days"}  | ${24}           | ${null}  | ${"weeks"} | ${"P1W1D"}      | ${"null"}
   `(title, body as (testCase: unknown) => void);
 
 // getDateIn and getDateAgo start from the system zone: pin it so the expected dates do not move

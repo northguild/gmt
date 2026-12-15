@@ -33,9 +33,16 @@ import {
   buildFields,
   readDates,
   readFields,
+  calendarIdProbe,
   lunisolarScan,
   scanBody,
 } from "./temporal-compat/scan-body.js";
+import {
+  WATCHED_CANDIDATES,
+  engineSource,
+  engineVerdict,
+  readSources,
+} from "./lib/calendar-id-watch.mjs";
 import { formatJson } from "./lib/format-json.mjs";
 import { loadGmt } from "./lib/gmt.mjs";
 import {
@@ -86,6 +93,35 @@ function fail(code, message) {
  */
 function saveCompatVerdict(source, verdict) {
   saveVerdict(ROOT, verdict, source);
+}
+
+/** One text read for the calendar-id sources: throws on a network failure or an HTTP error. */
+async function fetchText(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
+/**
+ * Calendar-id canary: Node's own probe and the two source reads. They need no dist and no
+ * browser, so they run first and leave their verdicts even when the oracle cannot go on.
+ */
+async function calendarIdsNodeAndSources() {
+  try {
+    saveCompatVerdict(
+      engineSource("node"),
+      engineVerdict(
+        "node",
+        calendarIdProbe(globalThis.Temporal, WATCHED_CANDIDATES),
+      ),
+    );
+  } catch (error) {
+    saveCompatVerdict(
+      engineSource("node"),
+      couldNotRunVerdict(engineSource("node"), String(error?.message ?? error)),
+    );
+  }
+  saveCompatVerdict("calendar-ids-sources", await readSources(fetchText));
 }
 
 function requireDist() {
@@ -634,6 +670,21 @@ async function runNative(chromePath, calendarsFor) {
       );
       return null;
     }
+    saveCompatVerdict(
+      engineSource("chromium"),
+      engineVerdict(
+        "chromium",
+        JSON.parse(
+          await page.evaluate(
+            ([source, candidates]) =>
+              JSON.stringify(
+                (0, eval)(`(${source})`)(globalThis.Temporal, candidates),
+              ),
+            [String(calendarIdProbe), WATCHED_CANDIDATES],
+          ),
+        ),
+      ),
+    );
     console.log(`Chromium ${browserVersion}: running the scan…`);
     const scan = JSON.parse(
       await page.evaluate(
@@ -776,6 +827,7 @@ function runTwinByCalendar(native, calendars, dateString, gmt, compare) {
 }
 
 async function oracle(args) {
+  await calendarIdsNodeAndSources();
   if (!requireDist()) return;
   const chromePath = flagValue(args, "--chrome");
   const only = flagValue(args, "--calendars")?.split(",").filter(Boolean);

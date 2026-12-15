@@ -89,6 +89,10 @@ import type { ExpiryArgs } from "~/lib/expiry-calculator-mount";
 import type { LeapDayArgs } from "~/lib/leap-day-birthday-mount";
 import type { LunarNewYearArgs } from "~/lib/lunar-new-year-finder-mount";
 import type { CalendarConverterArgs } from "~/lib/calendar-converter-mount";
+import type { CalendarLagRulerArgs } from "~/lib/calendar-lag-ruler";
+import type { FixedFeastFinderArgs } from "~/lib/fixed-feast-finder";
+import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
+import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
 import type { StoredTimeAuditArgs } from "~/lib/stored-time-audit-mount";
 import type { Tai64nLogReaderArgs } from "~/lib/tai64n-log-reader-mount";
@@ -161,6 +165,10 @@ import {
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
   showLunarBirthdayInput,
+  showCalendarLagRulerInput,
+  showFixedFeastFinderInput,
+  showCalendricalBenchInput,
+  showCalendricalConverterInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
   showUsSunshineProtectionActInput,
@@ -1393,6 +1401,60 @@ const lunarBirthdayEntry = defineWidget<LunarBirthdayArgs>({
     })),
 });
 
+const calendricalConverterEntry = defineWidget<CalendricalConverterArgs>({
+  title: "Calendrical Converter",
+  kind: "calendrical-converter",
+  parse: parseWith(showCalendricalConverterInput),
+  /* Every argument is a control value; a date the library reads nowhere is the widget's own
+     NO SIGNAL, so there is nothing to refuse here. */
+  load: () =>
+    import("~/lib/calendrical-converter-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCalendricalConverterTemplate(idPrefix, args),
+      mount: m.mountCalendricalConverter,
+    })),
+});
+
+const calendricalBenchEntry = defineWidget<CalendricalBenchArgs>({
+  title: "Calendrical Arithmetic Bench",
+  kind: "calendrical-bench",
+  parse: parseWith(showCalendricalBenchInput),
+  /* Every argument is a control value; a start or amounts the library refuses are the widget's
+     own NO SIGNAL, so there is nothing to refuse here. */
+  load: () =>
+    import("~/lib/calendrical-bench-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCalendricalBenchTemplate(idPrefix, args),
+      mount: m.mountCalendricalBench,
+    })),
+});
+
+const calendarLagRulerEntry = defineWidget<CalendarLagRulerArgs>({
+  title: "Calendar Lag Ruler",
+  kind: "calendar-lag-ruler",
+  parse: parseWith(showCalendarLagRulerInput),
+  /* A year is a control value; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/calendar-lag-ruler-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCalendarLagRulerTemplate(idPrefix, args),
+      mount: m.mountCalendarLagRuler,
+    })),
+});
+
+const fixedFeastFinderEntry = defineWidget<FixedFeastFinderArgs>({
+  title: "Fixed Feast Finder",
+  kind: "fixed-feast-finder",
+  parse: parseWith(showFixedFeastFinderInput),
+  /* A month, day and year are control values; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/fixed-feast-finder-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderFixedFeastFinderTemplate(idPrefix, args),
+      mount: m.mountFixedFeastFinder,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1525,6 +1587,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showLunarNewYearFinder: lunarNewYearEntry,
   showCalendarConverter: calendarConverterEntry,
   showLunarBirthday: lunarBirthdayEntry,
+  showCalendricalConverter: calendricalConverterEntry,
+  showCalendricalBench: calendricalBenchEntry,
+  showCalendarLagRuler: calendarLagRulerEntry,
+  showFixedFeastFinder: fixedFeastFinderEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

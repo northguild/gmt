@@ -6,26 +6,21 @@
  * The only URL-state mechanism in the app is `multi-zone-scrubber.ts`'s
  * `encodeState`/`decodeState`, and it cannot serve this:
  *
- *   - Its params (`tz`, `t`) are unnamespaced, and **every** reference page
- *     imports all three widget components, so a bare `?zone=` is ambiguous
- *     about which widget it addresses.
- *   - It always writes the *current* page's pathname. From `/dox` that would
- *     produce `/dox?tz=…`, which no route knows how to rehydrate.
- *   - Its decoder filters zone ids through the globe's coordinate table, so it
- *     is a scrubber decoder, not a general one.
+ *   - Its params (`tz`, `t`) are unnamespaced, and **every** reference page imports all three
+ *     widget components, so a bare `?zone=` is ambiguous about which widget it addresses.
+ *   - It writes the *current* page's pathname, so from `/dox` it would produce
+ *     `/dox?tz=…`, which no route can rehydrate.
+ *   - Its decoder filters zone ids through the globe's coordinate table, so it is not general.
  *
- * The scrubber's existing links stay exactly as they are. Migrating them would
- * break every permalink already shared, and it is not this story's business.
- *
+ * The scrubber's existing links stay as they are; migrating them would break every shared one.
  * ## The shape
  *
  *     <the widget's own /tools page>?w=<kind>&wa=<compact JSON>
  *
- * `w` disambiguates which widget on the page is being addressed. `wa` is the
- * arguments, URL-encoded JSON, validated on the way back in by **the same zod
- * schema as the tool input** — one schema, three consumers (the model's tool
- * call, the rail mount, and this). URL-encoding rather than base64 because a
- * hand-editable link is worth more than a shorter one at this size.
+ * `w` disambiguates which widget on the page is being addressed. `wa` is the arguments,
+ * URL-encoded JSON, validated on the way back in by **the same zod schema as the tool input**:
+ * one schema, three consumers (the model's tool call, the rail mount, and this). URL-encoding
+ * rather than base64 because a hand-editable link is worth more than a shorter one.
  *
  * `JSON.parse` here is not the dynamic code execution the DoD forbids: it
  * produces data, which is then schema-checked, and the registry's dispatch is a
@@ -34,157 +29,9 @@
 
 import { SCHEDULE_TEXT_MAX } from "./schedule-text-max";
 import { withBase } from "./site";
+import { WIDGET_PAGE_PATHS, type WidgetKind } from "./widget-kinds";
 
-export type WidgetKind =
-  | "globe"
-  | "dst"
-  | "interval"
-  | "converter"
-  | "dwell"
-  | "freetime"
-  | "billing"
-  | "delivery"
-  | "connection"
-  | "timetable"
-  | "crossing"
-  | "cutoffstack"
-  | "cutoffruler"
-  | "cutoffcountdown"
-  | "punctuality"
-  | "etadrift"
-  | "departure"
-  | "planner"
-  | "dtm"
-  | "hl7"
-  | "xtime"
-  | "demclock"
-  | "bldate"
-  | "epcis"
-  | "journeysplit"
-  | "gnssweek"
-  | "satclock"
-  | "rollover"
-  | "leapline"
-  | "elapsed"
-  | "storedaudit"
-  | "holidays"
-  | "observance"
-  | "feasts"
-  | "canadaclock"
-  | "durationbench"
-  | "iddecode"
-  | "colbridge"
-  | "moroccoclock"
-  | "cronzone"
-  | "leapday"
-  | "lunar-new-year"
-  | "calendar-converter"
-  | "lunar-birthday"
-  | "expiry"
-  | "dbstamp"
-  | "tai64n"
-  | "fixstamp"
-  | "ssim"
-  | "reporttime"
-  | "fhir"
-  | "ttstack"
-  | "jdcount"
-  | "dpmeter"
-  | "ccsds"
-  | "dayruler"
-  | "swiftdate"
-  | "gtfstime"
-  | "gtfsday"
-  | "gtfstrip"
-  | "ptpclock"
-  | "schedule"
-  | "hours"
-  | "sunshineact";
-
-/**
- * Where each widget actually lives, so the encoder never guesses a route.
- *
- * Every entry is a `/tools/` page whose whole subject is that widget. Three of
- * these used to point at reference pages that merely embed the widget partway
- * down — which resolved, but landed a reader who clicked "the view I was
- * looking at" on a function's API documentation instead of on the thing they
- * wanted, and needed an anchor to get near it at all. A dedicated page is the
- * better destination and needs no anchor, because the widget *is* the page.
- *
- * A permalink that 404s would violate the same DOX-C rule as a hallucinated
- * citation, so `widget-permalink.test.ts` asserts each of these is a real
- * content file rather than trusting the string.
- */
-export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
-  globe: "/tools/zoned-earth/",
-  dst: "/tools/dst-inspector/",
-  interval: "/tools/interval-visualizer/",
-  converter: "/tools/converter-bench/",
-  dwell: "/tools/dwell-ledger/",
-  freetime: "/tools/free-time-ledger/",
-  billing: "/tools/billing-deadlines/",
-  delivery: "/tools/delivery-scheduler/",
-  connection: "/tools/connection-checker/",
-  timetable: "/tools/timetable-reader/",
-  crossing: "/tools/crossing-clock/",
-  cutoffstack: "/tools/cutoff-stack/",
-  cutoffruler: "/tools/cutoff-ruler/",
-  cutoffcountdown: "/tools/cutoff-countdown/",
-  punctuality: "/tools/punctuality-board/",
-  etadrift: "/tools/eta-drift/",
-  departure: "/tools/departure-board/",
-  planner: "/tools/zone-planner/",
-  dtm: "/tools/dtm-decoder/",
-  hl7: "/tools/hl7-timestamp-reader/",
-  xtime: "/tools/x12-time-reader/",
-  demclock: "/tools/demurrage-clock/",
-  bldate: "/tools/bl-date-stamp/",
-  epcis: "/tools/epcis-event-reader/",
-  journeysplit: "/tools/journey-split/",
-  gnssweek: "/tools/gnss-week-decoder/",
-  satclock: "/tools/satellite-clock-converter/",
-  rollover: "/tools/gnss-rollover-checker/",
-  leapline: "/tools/leap-second-timeline/",
-  elapsed: "/tools/elapsed-vs-clock-difference/",
-  storedaudit: "/tools/stored-time-audit/",
-  holidays: "/tools/holiday-rule-builder/",
-  observance: "/tools/observance-comparator/",
-  feasts: "/tools/moving-feasts/",
-  // `/check` is a directory with no index page of its own, so the built-site guard reads a bare
-  // "/check/…" string in the bundle as a request for a public file. The literal sits inside
-  // `withBase`, the call the guard accepts; `encodeWidgetPermalink` applies `withBase` again, which
-  // leaves a path already under the base alone.
-  canadaclock: withBase("/check/canada-2026-clock-change/"),
-  durationbench: "/tools/duration-parser-bench/",
-  iddecode: "/tools/id-timestamp-decoder/",
-  colbridge: "/tools/column-timestamp-bridge/",
-  moroccoclock: withBase("/check/morocco-2026-clock-change/"),
-  sunshineact: withBase("/check/us-sunshine-protection-act/"),
-  cronzone: "/tools/cron-in-a-zone/",
-  leapday: "/tools/leap-day-birthday/",
-  "lunar-new-year": "/tools/lunar-new-year-finder/",
-  "calendar-converter": "/tools/calendar-converter/",
-  "lunar-birthday": "/tools/lunar-birthday/",
-  expiry: "/tools/expiry-calculator/",
-  dbstamp: "/tools/database-timestamp-reader/",
-  tai64n: "/tools/tai64n-log-reader/",
-  fixstamp: "/tools/fix-timestamp-reader/",
-  ssim: "/tools/ssim-date-reader/",
-  reporttime: "/tools/report-time-resolver/",
-  fhir: "/tools/fhir-date-checker/",
-  swiftdate: "/tools/swift-value-date-reader/",
-  gtfstime: "/tools/gtfs-time-reader/",
-  gtfsday: "/tools/gtfs-service-day-clock/",
-  gtfstrip: "/tools/gtfs-trip-board/",
-  ptpclock: "/tools/ptp-clock-converter/",
-  schedule: "/tools/operating-schedule-checker/",
-  hours: "/tools/opening-hours-board/",
-  ttstack: "/tools/terrestrial-time-stack/",
-  jdcount: "/tools/julian-day-counter/",
-  dpmeter: "/tools/double-precision-meter/",
-  ccsds: "/tools/ccsds-time-code-decoder/",
-  dayruler: "/tools/code-b-day-ruler/",
-};
+export { WIDGET_PAGE_PATHS, type WidgetKind };
 
 /** A tool to open and the permalink keys that seed it, for a cross-link. */
 export interface ToolHandoff {
@@ -288,6 +135,12 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   leapday: new Set(["value"]),
   "calendar-converter": new Set(["date"]),
   "lunar-birthday": new Set(["birth"]),
+  "calendrical-converter": new Set(["date"]),
+  "calendrical-bench": new Set(["start", "years", "months", "weeks", "days"]),
+  // A cleared year is the empty state: the link must open on the empty year, not the default.
+  "calendar-lag-ruler": new Set(["year"]),
+  // A cleared day or year is the NO SIGNAL state: the link must open on it, not the default.
+  "fixed-feast-finder": new Set(["day", "year"]),
   // A cleared amount or start is the `no result` state, not a missing value.
   expiry: new Set(["amount", "start"]),
   // A cleared field or zone is a state of its own: the form reads it, not the default.
@@ -308,7 +161,6 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   gtfstime: new Set(["value", "seconds", "dayOverflow"]),
   // A cleared box is the empty state: the link must open cleared, not on the default preset.
   gtfsday: new Set(["serviceDate", "time", "timeZone"]),
-  // A cleared box is the empty state: the link must open cleared, not on the default preset.
   gtfstrip: new Set(["stopTimes", "date", "zone"]),
   ptpclock: new Set(["seconds", "nanoseconds", "offset", "instant"]),
 };

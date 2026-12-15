@@ -8,7 +8,7 @@
 import { screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "~/widgets/test-fixture";
-import { wirePagers } from "~/widgets/families/clockcheck/pager";
+import { wirePagers } from "~/widgets/builders/pager";
 import { STUDIES } from "../data/sunshine-protection-act-studies";
 import { TZ_UPDATE_LAG } from "../data/tz-update-lag";
 import { sunshineSections } from "./sunshine-sections";

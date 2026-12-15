@@ -17,7 +17,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve, isAbsolute } from "node:path";
-import { browserCompatVerdict } from "./canary-verdict.mjs";
+import {
+  browserCompatVerdict,
+  couldNotRunVerdict,
+  saveVerdict,
+} from "./canary-verdict.mjs";
+import {
+  WATCHED_CANDIDATES,
+  engineSource,
+  engineVerdict,
+} from "./calendar-id-watch.mjs";
+import { calendarIdProbe } from "../temporal-compat/scan-body.js";
 import { workaroundState } from "./workaround-state.mjs";
 import {
   ENGINE_IDS,
@@ -296,6 +306,23 @@ export async function runBrowserCompat(
     );
     if ("error" in outcome) {
       throw new Error(`the compat page failed in ${leg}: ${outcome.error}`);
+    }
+    // The same tab also says which calendar ids the engine's own Temporal and Intl know.
+    // A failure here is its own could-not-run verdict and never stops the compat check.
+    try {
+      const probe = await tab.evaluate(
+        `JSON.stringify((${calendarIdProbe})(globalThis.Temporal, ${JSON.stringify(WATCHED_CANDIDATES)}))`,
+      );
+      saveVerdict(root, engineVerdict(leg, JSON.parse(probe)), "native-suite");
+    } catch (error) {
+      saveVerdict(
+        root,
+        couldNotRunVerdict(
+          engineSource(leg),
+          error instanceof Error ? error.message : String(error),
+        ),
+        "native-suite",
+      );
     }
     const engineId = ENGINE_IDS[leg];
     const polyfill = polyfillVersion();

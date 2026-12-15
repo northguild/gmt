@@ -118,7 +118,7 @@ function yearOf(date: string): number {
 
 /** A rule without its policy: the occurrence itself, before any shift. */
 function withoutObserved(rule: HolidayRule): HolidayRule {
-  if (rule.kind !== "fixed" && rule.kind !== "calendarFixed") return rule;
+  if (!("observed" in rule)) return rule;
   const { observed: _observed, ...plain } = rule;
   return plain;
 }

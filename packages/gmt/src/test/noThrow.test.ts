@@ -20,6 +20,7 @@ describe("no-throw harness coverage", () => {
     expect(namespaces).toEqual(
       expect.arrayContaining([
         "calendar",
+        "calendrical",
         "duration",
         "finance",
         "gnss",

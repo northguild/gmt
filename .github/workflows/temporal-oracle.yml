@@ -4,6 +4,7 @@ name: Temporal oracle
 # Pulse check: native-oracle
 # Pulse check: native-suite
 # Pulse check: polyfill-swap
+# Pulse check: calendar-ids
 #
 # Compares GMT's calendar results against Chromium's native Temporal (test262 is the final
 # authority where they disagree) and reports which temporal-polyfill workarounds are still
@@ -225,6 +226,7 @@ jobs:
           path: |
             artifacts/native-suite-*.json
             artifacts/temporal-compat-*.json
+            artifacts/calendar-ids-*.json
             !artifacts/native-suite-*.vitest.json
           if-no-files-found: warn
 

@@ -244,6 +244,22 @@ import {
   renderLunarBirthdayTemplate,
 } from "./lunar-birthday-mount";
 import {
+  mountCalendricalConverter,
+  renderCalendricalConverterTemplate,
+} from "./calendrical-converter-mount";
+import {
+  mountFixedFeastFinder,
+  renderFixedFeastFinderTemplate,
+} from "./fixed-feast-finder-mount";
+import {
+  mountCalendarLagRuler,
+  renderCalendarLagRulerTemplate,
+} from "./calendar-lag-ruler-mount";
+import {
+  mountCalendricalBench,
+  renderCalendricalBenchTemplate,
+} from "./calendrical-bench-mount";
+import {
   mountExpiryCalculator,
   renderExpiryCalculatorTemplate,
 } from "./expiry-calculator-mount";
@@ -554,6 +570,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "lunar birthday",
     () => renderLunarBirthdayTemplate("test"),
     mountLunarBirthday as MountFn<never>,
+  ],
+  [
+    "calendrical converter",
+    () => renderCalendricalConverterTemplate("test"),
+    mountCalendricalConverter as MountFn<never>,
+  ],
+  [
+    "calendrical bench",
+    () => renderCalendricalBenchTemplate("test"),
+    mountCalendricalBench as MountFn<never>,
+  ],
+  [
+    "calendar lag ruler",
+    () => renderCalendarLagRulerTemplate("test"),
+    mountCalendarLagRuler as MountFn<never>,
+  ],
+  [
+    "fixed feast finder",
+    () => renderFixedFeastFinderTemplate("test"),
+    mountFixedFeastFinder as MountFn<never>,
   ],
   [
     "expiry calculator",

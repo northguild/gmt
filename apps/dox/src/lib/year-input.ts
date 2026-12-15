@@ -11,9 +11,12 @@ const SLIDER_SPAN = 100;
 /** A whole number as typed, with an optional minus sign. */
 export const INTEGER = /^-?\d+$/;
 
-/** The slider's ends from the reader's year. */
-export function sliderRange(thisYear: number): { min: number; max: number } {
-  return { min: thisYear - SLIDER_SPAN, max: thisYear + SLIDER_SPAN };
+/** The slider's ends from the reader's year; `span` is how far each end is from it. */
+export function sliderRange(
+  thisYear: number,
+  span: number = SLIDER_SPAN,
+): { min: number; max: number } {
+  return { min: thisYear - span, max: thisYear + span };
 }
 
 /** The year the clock shows, for the slider only. */

@@ -25,6 +25,7 @@ sources:
   - 'northguild/gmt:apps/dox/src/content/docs/guides/intervals/*.mdx'
   - 'northguild/gmt:apps/dox/src/content/docs/guides/concepts/correct-at-the-edges.mdx'
   - 'northguild/gmt:packages/gmt/src/plain/calculate/index.ts'
+  - 'northguild/gmt:packages/gmt/src/calendrical/index.ts'
   - 'northguild/gmt:packages/gmt/src/duration/index.ts'
   - 'northguild/gmt:packages/gmt/src/interval/index.ts'
   - 'northguild/gmt:packages/gmt/src/types/interval.ts'
@@ -227,6 +228,12 @@ operations.
     - A month counts only once the end date reaches the same day of the next
       month: `diffDateAsDuration("2024-08-31[u-ca=buddhist]",
       "2024-09-30[u-ca=buddhist]", "months")` is `"P30D"`, not `"P1M"`.
+    - Julian and Revised Julian have no Temporal id, so they live in
+      `@northguild/gmt/calendrical/julian` and `…/calendrical/revised-julian`
+      (`convertDateTo…`, `buildDateFrom…`, `addDateIn…`, `subtractDateIn…`,
+      `diffDateAsDurationIn…`, `formatDateIn…`). Input and output are plain ISO
+      dates: the ISO date carries the day. `holidayDates` with `julianFixed`
+      gives Julian 25 December as an ISO date (`2024-01-07` in 2024).
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:
@@ -300,9 +307,12 @@ operations.
     `@northguild/gmt/calendar/rules` turns rules into dates and into the
     `BusinessCalendar` above. A `HolidayRule` has a `name` and one `kind`:
     `fixed` (month, day), `calendarFixed` (a `CalendarSystem`, a month code and
-    a day), `nthWeekday` (month, ISO weekday, ordinal `1..5`, `-1..-5` or
-    `"last"`), `easterRelative` (`offsetDays`, optional `computus`) or `dates`.
-    A `fixed` or `calendarFixed` rule may carry `observed`, an `ObservancePolicy`
+    a day), `julianFixed` and `revisedJulianFixed` (a month code and a day in
+    that calendar; movable feasts are `easterRelative` with
+    `computus: "julian"`), `nthWeekday` (month, ISO weekday, ordinal `1..5`,
+    `-1..-5` or `"last"`), `easterRelative` (`offsetDays`, optional
+    `computus`) or `dates`. A `fixed`, `calendarFixed`, `julianFixed` or
+    `revisedJulianFixed` rule may carry `observed`, an `ObservancePolicy`
     keyed by ISO weekday. There is no default policy, and a moved holiday closes
     only its observed date.
 
@@ -310,6 +320,7 @@ operations.
     nthWeekdayOfMonth(2026, 3, 7, "last"); // "2026-03-29"
     easterSunday(2024, { computus: "julian" }); // "2024-05-05"
     observedDate("2027-12-25", { 6: { previous: 5 }, 7: { next: 1 } }); // "2027-12-24"
+    holidayDates({ name: "Christmas", kind: "julianFixed", monthCode: "M12", day: 25 }, 2024); // ["2024-01-07"]
     holidayDates({ name: "Good Friday", kind: "easterRelative", offsetDays: -2 }, 2024); // ["2024-03-29"]
     buildBusinessCalendar({
       timeZone: "UTC",

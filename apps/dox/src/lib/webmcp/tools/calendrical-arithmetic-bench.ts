@@ -1,0 +1,63 @@
+/**
+ * WebMCP tool for `/tools/calendrical-arithmetic-bench/`: one add or subtract sum in ISO and in
+ * the calendars Temporal has no id for, read the way the page reads it, from the same
+ * `benchFacts` the page's redraw calls. The printed calls are not part of it.
+ */
+import { loadCalendricalLib } from "../../calendrical-lib";
+import {
+  BENCH_PRESETS,
+  benchFacts,
+  permalinkOf,
+  readArgs,
+} from "../../calendrical-bench";
+import { showCalendricalBenchInput } from "../../dox-tool-schemas";
+import { encodeWidgetPermalink } from "../../widget-permalink";
+import { jsonSafe } from "../json-safe";
+import { loadLibFor } from "../load-lib";
+import { definePageTool, toModelContextTool } from "../page-tool";
+
+if (BENCH_PRESETS[0] === undefined) {
+  throw new Error("calendrical-bench: no presets");
+}
+
+export const def = definePageTool({
+  page: "calendrical-arithmetic-bench",
+  name: "compute_calendar_arithmetic",
+  title: "Calendrical Arithmetic Bench",
+  doxTool: "showCalendricalBench",
+  returns:
+    "kind (done, start-refused or units-refused) and rows (ISO first: the result as an ISO date or empty for no date, its reading in the locale, the difference back, and same as, differs from or no date against ISO)",
+  calls: [
+    "formatDate",
+    "addDate",
+    "subtractDate",
+    "diffDateAsDuration",
+    "addDateInJulianCalendar",
+    "subtractDateInJulianCalendar",
+    "formatDateInJulianCalendar",
+    "diffDateAsDurationInJulianCalendar",
+    "addDateInRevisedJulianCalendar",
+    "subtractDateInRevisedJulianCalendar",
+    "formatDateInRevisedJulianCalendar",
+    "diffDateAsDurationInRevisedJulianCalendar",
+  ],
+  input: showCalendricalBenchInput,
+  example: { start: "2100-03-14", op: "add", years: "1", overflow: "reject" },
+  async run(args, signal) {
+    const lib = await loadLibFor(loadCalendricalLib, signal);
+    const state = readArgs(args);
+    const facts = benchFacts(lib, state);
+    const result =
+      facts.kind === "done"
+        ? { kind: facts.kind, rows: facts.rows }
+        : { kind: facts.kind };
+    return {
+      input: { ...args, ...state },
+      result: jsonSafe(result),
+      notes: [],
+      link: encodeWidgetPermalink("calendrical-bench", permalinkOf(state)),
+    };
+  },
+});
+
+export default toModelContextTool(def);

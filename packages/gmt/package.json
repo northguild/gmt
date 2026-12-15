@@ -91,6 +91,15 @@
       "calendar/validate": [
         "./dist/calendar/validate/index.d.ts"
       ],
+      "calendrical": [
+        "./dist/calendrical/index.d.ts"
+      ],
+      "calendrical/julian": [
+        "./dist/calendrical/julian/index.d.ts"
+      ],
+      "calendrical/revised-julian": [
+        "./dist/calendrical/revised-julian/index.d.ts"
+      ],
       "duration": [
         "./dist/duration/index.d.ts"
       ],
@@ -464,6 +473,18 @@
     "./calendar/validate": {
       "types": "./dist/calendar/validate/index.d.ts",
       "default": "./dist/calendar/validate/index.js"
+    },
+    "./calendrical": {
+      "types": "./dist/calendrical/index.d.ts",
+      "default": "./dist/calendrical/index.js"
+    },
+    "./calendrical/julian": {
+      "types": "./dist/calendrical/julian/index.d.ts",
+      "default": "./dist/calendrical/julian/index.js"
+    },
+    "./calendrical/revised-julian": {
+      "types": "./dist/calendrical/revised-julian/index.d.ts",
+      "default": "./dist/calendrical/revised-julian/index.js"
     },
     "./duration": {
       "types": "./dist/duration/index.d.ts",

@@ -531,8 +531,8 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
   <Slide id="scoreboard" title="Every filing" minutes={0.25} place="overview" pins="filings">
     <FilingLegend />
     <Notes>
-      <p><strong>On screen:</strong> every bug we filed, as pins on the map. They light up in the order we filed them, at the time zone each report is about.</p>
-      <p><strong>Say:</strong> "{filings.length} bugs filed so far. Every one is on our Upstream page."</p>
+      <p><strong>On screen:</strong> every report and fix we filed upstream, as pins on the map. They light up in the order we filed them, at the time zone each one is about.</p>
+      <p><strong>Say:</strong> "{filings.length} reports and fixes filed upstream so far. Every one is on our Upstream page."</p>
     </Notes>
   </Slide>
 
@@ -566,7 +566,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       <p><strong>On screen:</strong> the first of three things Temporal leaves to you: Temporal's run and GMT's side by side. Each press → replaces it with the next.</p>
       <p><strong>Say:</strong> "Temporal is the right engine, but it is strict in the wrong places. A bad string throws a RangeError, so every call needs a try/catch. And a time that never happened is quietly moved forward: that is the default, <code>disambiguation: "compatible"</code>. Those two are design choices. The third is bugs: engines and polyfills give different answers. The next slide answers the Helsinki question."</p>
       <p>
-        Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>, <Link href={pageHref("/pulse/")}>the weekly
+        Links if asked: <Link href={pageHref("/upstream/")}>everything we filed upstream</Link>, <Link href={pageHref("/pulse/")}>the weekly
         check</Link> and <Link href="https://github.com/northguild/gmt/issues/316">issue #316</Link>.
       </p>
     </Notes>
@@ -687,7 +687,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <p>
       Every workaround is tested in {gmtStats.timezones} time zones on Node {gmtStats.nodes.join(", ")}. Each week a check
       tells us which ones we can delete.{" "}
-      <Link href={pageHref("/upstream/")}>Every bug we filed</Link>
+      <Link href={pageHref("/upstream/")}>Everything we filed upstream</Link>
     </p>
     <Notes>
       <p><strong>On screen:</strong> how many known bugs GMT works around, and how we check them.</p>

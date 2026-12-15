@@ -7,22 +7,10 @@
  * No import is called, so this needs no built `dist`.
  */
 
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 
 import { GMT_MODULES } from "./gmt-modules";
 
-const GMT_PACKAGE = path.resolve(
-  import.meta.dirname,
-  "../../../../packages/gmt/package.json",
-);
-const subpaths = Object.keys(
-  (
-    JSON.parse(readFileSync(GMT_PACKAGE, "utf8")) as {
-      exports: Record<string, unknown>;
-    }
-  ).exports,
-);
 const keys = Object.keys(GMT_MODULES);
 
 describe("GMT_MODULES", () => {

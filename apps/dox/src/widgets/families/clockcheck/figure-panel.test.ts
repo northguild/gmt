@@ -4,7 +4,7 @@ import type { ImplicationFigure } from "~/data/clock-change-figure";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
 import { figurePanels } from "./figure-panel";
-import { wirePagers } from "./pager";
+import { wirePagers } from "../../builders/pager";
 
 let controller: AbortController | undefined;
 

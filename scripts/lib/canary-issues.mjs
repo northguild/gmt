@@ -23,6 +23,11 @@
  */
 import { compareReleases } from "./release-order.mjs";
 import { ENGINE_IDS } from "./workarounds.mjs";
+import {
+  CALENDAR_ID_SOURCES,
+  SOURCES_SOURCE,
+  calendarIdReport,
+} from "./calendar-id-watch.mjs";
 
 /** Label every canary issue carries. */
 export const CANARY_LABEL = "canary";
@@ -83,6 +88,7 @@ export const WORKFLOW_SOURCES = {
     "temporal-oracle",
     ...NATIVE_LEGS.map(NATIVE),
     ...SWAP_SOURCES,
+    ...CALENDAR_ID_SOURCES,
   ],
   "leap-seconds": ["leap-seconds"],
   "us-clock-watch": ["us-clock-watch"],
@@ -137,6 +143,8 @@ const FORCED_NATIVE_ROW = {
   message: "forced",
 };
 
+const CALENDAR_IDS_PARAGRAPH =
+  "A calendar GMT computes as an ISO date, because no calendar id existed for it, now has one somewhere, or a list that names calendar ids changed. This check reports; it never switches GMT over. Decide whether GMT moves to the id, then update the lists in scripts/lib/calendar-id-watch.mjs with the finding.";
 const NO_VERDICT = "no verdict file: an earlier step or job failed";
 const FLOOR_STEP =
   "Raise the temporal-polyfill pin in packages/gmt/package.json to the release that made this removable, so no install resolves one with the defect.";
@@ -1652,6 +1660,31 @@ function failedSources(verdicts, sources) {
 }
 
 /**
+ * The "Calendar ids" finding: the lines every engine leg and the two source reads
+ * report, in one section. Empty when all is as it was; a source that did not run is not a line
+ * here but goes to the could-not-run finding.
+ * @param {Record<string, Verdict | null>} verdicts
+ * @param {string[]} sources  the calendar-id sources this run expects
+ * @param {string} runUrl
+ * @returns {Finding[]}
+ */
+function calendarIdFindings(verdicts, sources, runUrl) {
+  const { lines } = calendarIdReport(verdicts, sources);
+  if (lines.length === 0) return [];
+  return [
+    {
+      key: "calendar-ids",
+      title: "Calendar ids",
+      labels: [CANARY_LABEL],
+      body: withRun(
+        `${CALENDAR_IDS_PARAGRAPH}\n\n${lines.map((line) => `- ${line}`).join("\n")}`,
+        runUrl,
+      ),
+    },
+  ];
+}
+
+/**
  * Findings in order: removable on every engine in scope (script order), mismatch, native
  * (untagged failure, one per engine in leg order; host failure; control-only failure; stale tag),
  * leap, could-not-run. A forced finding
@@ -1675,7 +1708,21 @@ export function findings(verdicts, context) {
   const out = perSource.flatMap(([source, make]) =>
     sources.includes(source) ? make(verdicts, runUrl) : [],
   );
+  const calendarIdSources = sources.filter((source) =>
+    CALENDAR_ID_SOURCES.includes(source),
+  );
+  if (calendarIdSources.length > 0) {
+    out.push(...calendarIdFindings(verdicts, calendarIdSources, runUrl));
+  }
   const failed = failedSources(verdicts, sources);
+  // A part of the sources verdict that failed while the verdict ran: its own entry.
+  if (calendarIdSources.includes(SOURCES_SOURCE)) {
+    failed.push(
+      ...calendarIdReport(verdicts, [SOURCES_SOURCE]).failed.filter((f) =>
+        f.source.includes("("),
+      ),
+    );
+  }
   if (sources.includes(SWAP_NODE)) failed.push(...swapSweepFailures(verdicts));
   if (failed.length > 0) {
     out.push(couldNotRunFinding(workflow, failed, runUrl));
@@ -1702,6 +1749,7 @@ const KEY_WORKFLOWS = {
   "temporal-oracle": "temporal-oracle",
   "native-suite": "temporal-oracle",
   "temporal-polyfill-swap": "temporal-oracle",
+  "calendar-ids": "temporal-oracle",
   "leap-seconds": "leap-seconds",
   "us-clock-watch": "us-clock-watch",
 };

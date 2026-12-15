@@ -2,12 +2,13 @@ import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import {
   type Box,
+  boxVisitor,
   boxesOf,
   builtSite,
   combobox,
   engineBrowser,
   entered,
-  noteMoved,
+  optionsOf,
   openPage,
   settle,
   wired,
@@ -47,12 +48,6 @@ describe.each(testEngines())(
           );
           if (page === undefined) return;
           try {
-            const optionsOf = (name: string) =>
-              combobox(page, name)
-                .locator("option")
-                .evaluateAll((os) =>
-                  os.map((x) => (x as HTMLOptionElement).value),
-                );
             await combobox(page, "Preset").waitFor({ state: "visible" });
             await wired(page, "calendar-converter");
             await entered(page);
@@ -65,33 +60,26 @@ describe.each(testEngines())(
             expect(first.length).toBeGreaterThan(4);
             const moved: string[] = [];
 
-            const visit = async (
-              label: string,
-              act: () => Promise<unknown>,
-            ) => {
-              await act();
-              await entered(page);
-              await settle(page);
-              const now = await boxesOf(page, "calendar-converter", GATES);
-              expect(
-                now.map((b) => b.key),
-                `boxes on ${label}`,
-              ).toEqual(first.map((b) => b.key));
-              noteMoved(first, now, label, moved);
-            };
+            const visit = boxVisitor(
+              page,
+              "calendar-converter",
+              GATES,
+              first,
+              moved,
+            );
 
-            for (const value of await optionsOf("Preset")) {
+            for (const value of await optionsOf(page, "Preset")) {
               await visit(`preset ${value}`, () =>
                 combobox(page, "Preset").selectOption(value),
               );
             }
             await combobox(page, "Preset").selectOption("chinese-control");
-            for (const value of await optionsOf("Calendar")) {
+            for (const value of await optionsOf(page, "Calendar")) {
               await visit(`calendar ${value}`, () =>
                 combobox(page, "Calendar").selectOption(value),
               );
             }
-            for (const value of await optionsOf("Locale")) {
+            for (const value of await optionsOf(page, "Locale")) {
               await visit(`locale ${value}`, () =>
                 combobox(page, "Locale").selectOption(value),
               );

@@ -163,6 +163,8 @@ const pad2 = (n: number) => (Number.isNaN(n) ? "" : String(n).padStart(2, "0"));
  *
  * - `name;f;MM-DD[;policy]` is `fixed`;
  * - `name;c;calendar;monthCode;day[;policy]` is `calendarFixed`;
+ * - `name;j;monthCode;day[;policy]` is `julianFixed` and `name;r;monthCode;day[;policy]`
+ *   is `revisedJulianFixed`;
  * - `name;n;month;weekday;ordinal` is `nthWeekday` (`ordinal` is `1`..`5`,
  *   `-1`..`-5` or `last`);
  * - `name;e;offset[;j]` is `easterRelative` (`j` means the Julian computus);
@@ -200,6 +202,20 @@ export function parseRuleLine(line: string): HolidayRule | null {
         kind: "calendarFixed",
         calendar: unescapeField(rest[0]!) as CalendarSystem,
         monthCode: unescapeField(rest[1]!),
+        day,
+        ...observed,
+      };
+    }
+    case "j":
+    case "r": {
+      if (rest.length < 2 || rest.length > 3) return null;
+      const day = numberField(rest[1]!);
+      const observed = observedField(rest[2]);
+      if (day === null || observed === null) return null;
+      return {
+        name,
+        kind: kind === "j" ? "julianFixed" : "revisedJulianFixed",
+        monthCode: unescapeField(rest[0]!),
         day,
         ...observed,
       };
@@ -264,6 +280,15 @@ export function formatRuleLine(rule: HolidayRule): string {
         name,
         "c",
         escapeField(rule.calendar),
+        escapeField(rule.monthCode),
+        numberText(rule.day),
+        ...policy(rule.observed),
+      ].join(";");
+    case "julianFixed":
+    case "revisedJulianFixed":
+      return [
+        name,
+        rule.kind === "julianFixed" ? "j" : "r",
         escapeField(rule.monthCode),
         numberText(rule.day),
         ...policy(rule.observed),

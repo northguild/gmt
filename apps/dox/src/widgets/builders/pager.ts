@@ -1,7 +1,8 @@
 /**
- * pager: a few pages in one place, one shown at a time, on the kit's carousel
- * (`widgets/builders/carousel.ts`). `pager` renders the pages, the two buttons, the dots' element
- * and the live region; `wirePagers` hands each to `wireCarousel`.
+ * pager: a kit builder, shared by the clock-check figures and the calendrical tools' lanes. A few
+ * pages in one place, one shown at a time, on the kit's carousel (`carousel.ts`). `pager` renders
+ * the pages, the two buttons, the dots' element and the live region; `wirePagers` hands each to
+ * `wireCarousel`.
  *
  * A pager can drive a chart (`drives`, the chart's id): each page names a `row`, and the chart's
  * lane with that `row` is the active one while the page shows (`linkRows`). The link runs both
@@ -13,8 +14,8 @@
  * page, so nothing moves when the script wires up. Where scripting is off every page reads in
  * order (`pager.module.css`).
  */
-import { wireCarousel, type CarouselPage } from "../../builders/carousel";
-import { html, type SafeHtml } from "../../builders/html";
+import { wireCarousel, type CarouselPage } from "./carousel";
+import { html, type SafeHtml } from "./html";
 import styles from "./pager.module.css";
 
 interface PagerPage {

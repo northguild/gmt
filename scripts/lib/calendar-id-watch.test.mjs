@@ -1,0 +1,304 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { calendarIdProbe } from "../temporal-compat/scan-body.js";
+import {
+  CALENDAR_ID_SOURCES,
+  KNOWN_CLDR_TYPES,
+  KNOWN_CLDR_ALIASES,
+  KNOWN_ICU4X_ALGORITHMS,
+  WATCHED_CANDIDATES,
+  calendarIdReport,
+  engineVerdict,
+  parseCldrTypes,
+  parseIcu4xAlgorithms,
+  readSources,
+  sourcesVerdict,
+} from "./calendar-id-watch.mjs";
+import { planIssueActions } from "./canary-issues.mjs";
+
+// Expected values are decided from the spec (canary.md): Node 26.12.1 throws for every candidate,
+// lists the 18 CLDR types and resolves `gregory`. The fixtures below are small cuts of the two
+// source files, written by hand.
+
+const NODE_TODAY = {
+  candidates: Object.fromEntries(
+    WATCHED_CANDIDATES.map((id) => [
+      id,
+      { from: "throws", resolved: "gregory" },
+    ]),
+  ),
+  supported: [...KNOWN_CLDR_TYPES],
+};
+const withProbe = (change) => {
+  const probe = structuredClone(NODE_TODAY);
+  change(probe);
+  return probe;
+};
+const CLDR_XML = (extra = "", skip = "") => `<ldmlBCP47><keyword>
+  <key name="ca" description="Calendar algorithm key" valueType="incremental" alias="calendar">
+${KNOWN_CLDR_TYPES.filter((t) => t !== skip)
+  .map((t) => `    <type name="${t}" description="x"/>`)
+  .join("\n")}
+    <type name="ethioaa" alias="ethiopic-amete-alem"/><type name="gregory" alias="gregorian"/>
+    <type name="islamicc" deprecated="true" preferred="islamic-civil" alias="islamic-civil"/>
+${extra}
+  </key>
+  <key name="fw" description="First day of week"><type name="sun" description="Sunday"/></key>
+</keyword></ldmlBCP47>`;
+const ICU4X_RS = (extraArm = "") => `enum_keyword!(
+    HijriCalendarAlgorithm { Umalqura, Tbla, Civil, Rgsa }
+);
+enum_keyword!(
+    /// A Unicode Calendar Identifier
+    CalendarAlgorithm {
+        ("buddhist" => Buddhist),
+        ("chinese" => Chinese),
+        ("coptic" => Coptic),
+        ("dangi" => Dangi),
+        ("ethioaa" => Ethioaa),
+        ("ethiopic" => Ethiopic),
+        ("gregory" => Gregory),
+        ("hebrew" => Hebrew),
+        ("indian" => Indian),
+        ("islamic" => Hijri(HijriCalendarAlgorithm) {
+             ("umalqura" => Umalqura),
+             ("tbla" => Tbla),
+             ("civil" => Civil),
+             ("rgsa" => Rgsa)
+        }),
+        ("iso8601" => Iso8601),
+        ("japanese" => Japanese),
+        ("persian" => Persian),
+${extraArm}        ("roc" => Roc)
+}, "ca", s, if let Some(s) = handle_aliases(s) { return Ok(s) });`;
+const SOURCES_TODAY = () =>
+  sourcesVerdict(
+    { status: "ran", values: parseCldrTypes(CLDR_XML()) },
+    { status: "ran", values: parseIcu4xAlgorithms(ICU4X_RS()) },
+  );
+const verdictsOf = (overrides = {}) => ({
+  ...Object.fromEntries(
+    CALENDAR_ID_SOURCES.map((source) => [
+      source,
+      source === "calendar-ids-sources"
+        ? SOURCES_TODAY()
+        : engineVerdict(source.slice("calendar-ids-".length), NODE_TODAY),
+    ]),
+  ),
+  ...overrides,
+});
+const node = (probe) => ({ "calendar-ids-node": engineVerdict("node", probe) });
+
+test("today's values on every leg and source give no finding and nothing that did not run", () => {
+  assert.deepEqual(calendarIdReport(verdictsOf()), { lines: [], failed: [] });
+});
+
+test("the committed lists match the cuts of the two files read on 2026-12-12", () => {
+  assert.deepEqual(
+    parseCldrTypes(CLDR_XML()),
+    [...KNOWN_CLDR_TYPES, ...KNOWN_CLDR_ALIASES].sort(),
+  );
+  assert.deepEqual(parseIcu4xAlgorithms(ICU4X_RS()), [
+    ...KNOWN_ICU4X_ALGORITHMS,
+  ]);
+  assert.equal(KNOWN_CLDR_TYPES.length, 18);
+});
+
+test("julian accepted by Temporal gives one line naming CORE-118 and watch id julian", () => {
+  const probe = withProbe((p) => (p.candidates.julian.from = "accepted"));
+  const { lines } = calendarIdReport(verdictsOf(node(probe)));
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /`julian` accepted by node/);
+  assert.match(lines[0], /CORE-118, watch id `julian`/);
+});
+
+test("julian-revised accepted names watch id revised-julian; both accepted give two lines", () => {
+  const revised = withProbe(
+    (p) => (p.candidates["julian-revised"].from = "accepted"),
+  );
+  const one = calendarIdReport(verdictsOf(node(revised))).lines;
+  assert.equal(one.length, 1);
+  assert.match(one[0], /watch id `revised-julian`/);
+  const both = withProbe((p) => {
+    p.candidates.julian.from = "accepted";
+    p.candidates["julian-revised"].from = "accepted";
+  });
+  assert.equal(calendarIdReport(verdictsOf(node(both))).lines.length, 2);
+});
+
+test("a candidate that resolves to itself in Intl is accepted", () => {
+  const probe = withProbe(
+    (p) => (p.candidates["revised-julian"].resolved = "revised-julian"),
+  );
+  const { lines } = calendarIdReport(verdictsOf(node(probe)));
+  assert.match(lines[0], /`revised-julian` accepted by node: .*resolves it/);
+});
+
+test("supportedValuesOf gaining julian is accepted; gaining foo is a new calendar id", () => {
+  const julian = withProbe((p) => p.supported.push("julian"));
+  assert.match(
+    calendarIdReport(verdictsOf(node(julian))).lines[0],
+    /`julian` accepted by node.*supportedValuesOf/,
+  );
+  const foo = withProbe((p) => p.supported.push("foo"));
+  const { lines } = calendarIdReport(verdictsOf(node(foo)));
+  assert.deepEqual(lines, ["New calendar id in node: `foo`"]);
+});
+
+test("CLDR gaining julian names CORE-118; gaining julian-revised names revised-julian; losing a type is a change", () => {
+  const read = (xml) =>
+    calendarIdReport(
+      verdictsOf({
+        "calendar-ids-sources": sourcesVerdict(
+          { status: "ran", values: parseCldrTypes(xml) },
+          { status: "ran", values: parseIcu4xAlgorithms(ICU4X_RS()) },
+        ),
+      }),
+    ).lines;
+  const julian = read(CLDR_XML('<type name="julian" description="Julian"/>'));
+  assert.equal(julian.length, 1);
+  assert.match(
+    julian[0],
+    /CLDR calendar types changed.*added `julian` \(CORE-118, watch id `julian`\)/,
+  );
+  assert.match(
+    read(CLDR_XML('<type name="julian-revised"/>'))[0],
+    /watch id `revised-julian`/,
+  );
+  assert.match(
+    read(CLDR_XML("", "roc"))[0],
+    /CLDR calendar types changed.*removed `roc`/,
+  );
+});
+
+test("ICU4X gaining a Julian or JulianRevised arm is a change; JulianRevised names revised-julian", () => {
+  const read = (rust) =>
+    calendarIdReport(
+      verdictsOf({
+        "calendar-ids-sources": sourcesVerdict(
+          { status: "ran", values: parseCldrTypes(CLDR_XML()) },
+          { status: "ran", values: parseIcu4xAlgorithms(rust) },
+        ),
+      }),
+    ).lines;
+  const julian = read(ICU4X_RS('        ("julian" => Julian),\n'));
+  assert.match(
+    julian[0],
+    /ICU4X calendar algorithms changed.*added `Julian` \(CORE-118, watch id `julian`\)/,
+  );
+  const revised = read(
+    ICU4X_RS('        ("julian-revised" => JulianRevised),\n'),
+  );
+  assert.match(
+    revised[0],
+    /ICU4X calendar algorithms changed.*watch id `revised-julian`/,
+  );
+});
+
+test("a missing verdict, a fetch error and an unparseable file are did-not-run, never clean", async () => {
+  const missing = calendarIdReport(
+    verdictsOf({ "calendar-ids-firefox": null }),
+  );
+  assert.deepEqual(
+    missing.failed.map((f) => f.source),
+    ["calendar-ids-firefox"],
+  );
+  assert.deepEqual(missing.lines, []);
+
+  const down = await readSources(async () => {
+    throw new Error("HTTP 503");
+  });
+  const broken = calendarIdReport(verdictsOf({ "calendar-ids-sources": down }));
+  assert.equal(broken.failed.length, 2);
+  assert.match(broken.failed[0].message, /HTTP 503/);
+
+  const junk = await readSources(async () => "<html>not the file</html>");
+  const parts = calendarIdReport(
+    verdictsOf({ "calendar-ids-sources": junk }),
+  ).failed;
+  assert.deepEqual(
+    parts.map((f) => f.source),
+    ["calendar-ids-sources (CLDR)", "calendar-ids-sources (ICU4X)"],
+  );
+
+  const couldNot = {
+    source: "calendar-ids-webkit",
+    status: "could-not-run",
+    message: "no browser",
+  };
+  assert.deepEqual(
+    calendarIdReport(verdictsOf({ "calendar-ids-webkit": couldNot })).failed,
+    [{ source: "calendar-ids-webkit", message: "no browser" }],
+  );
+});
+
+test("one source part failing still reports the other", async () => {
+  const half = await readSources(async (url) => {
+    if (url.endsWith(".xml")) throw new Error("timeout");
+    return ICU4X_RS('        ("julian" => Julian),\n');
+  });
+  const { lines, failed } = calendarIdReport(
+    verdictsOf({ "calendar-ids-sources": half }),
+  );
+  assert.equal(lines.length, 1);
+  assert.deepEqual(
+    failed.map((f) => f.source),
+    ["calendar-ids-sources (CLDR)"],
+  );
+});
+
+test("the probe on an engine without Temporal records no-temporal and no finding", () => {
+  const probe = calendarIdProbe(undefined, WATCHED_CANDIDATES);
+  for (const id of WATCHED_CANDIDATES)
+    assert.equal(probe.candidates[id].from, "no-temporal");
+  assert.ok(Array.isArray(probe.supported));
+  assert.deepEqual(
+    calendarIdReport(
+      verdictsOf(node({ ...NODE_TODAY, candidates: probe.candidates })),
+    ).lines,
+    [],
+  );
+});
+
+test("the probe on this Node matches the spec's nothing-new values", () => {
+  const probe = calendarIdProbe(globalThis.Temporal, WATCHED_CANDIDATES);
+  for (const id of WATCHED_CANDIDATES) {
+    assert.equal(
+      probe.candidates[id].from,
+      globalThis.Temporal ? "throws" : "no-temporal",
+    );
+    assert.equal(probe.candidates[id].resolved, "gregory");
+  }
+  assert.ok(probe.supported.includes("gregory"));
+  assert.deepEqual(
+    probe.supported.filter((id) => !KNOWN_CLDR_TYPES.includes(id)),
+    [],
+  );
+});
+
+test("the section is in the one rolling issue and a second run opens no second issue", () => {
+  const probe = withProbe((p) => (p.candidates.julian.from = "accepted"));
+  const verdicts = verdictsOf(node(probe));
+  const context = {
+    workflow: "temporal-oracle",
+    runUrl: "https://example.test/run/1",
+  };
+  const actions = planIssueActions(verdicts, [], context);
+  const opens = actions.filter(
+    (a) => a.kind === "open" || a.type === "open" || a.action === "open",
+  );
+  assert.equal(opens.length, 1);
+  assert.match(JSON.stringify(opens[0]), /Calendar ids/);
+  assert.match(JSON.stringify(opens[0]), /CORE-118/);
+  assert.ok(!JSON.stringify(actions).includes("canary-dry-run"));
+});
+
+test("the workflow names the check on a pulse line and the legs upload their verdicts", () => {
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/temporal-oracle.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(workflow, /# Pulse check: calendar-ids/);
+  assert.match(workflow, /artifacts\/calendar-ids-\*\.json/);
+});

@@ -1,0 +1,164 @@
+/**
+ * Every widget kind a permalink can address, and the `/tools` page each one lives on. Kept apart
+ * from `widget-permalink.ts` so the per-kind table grows without growing the encoder.
+ */
+import { withBase } from "./site";
+
+export type WidgetKind =
+  | "globe"
+  | "dst"
+  | "interval"
+  | "converter"
+  | "dwell"
+  | "freetime"
+  | "billing"
+  | "delivery"
+  | "connection"
+  | "timetable"
+  | "crossing"
+  | "cutoffstack"
+  | "cutoffruler"
+  | "cutoffcountdown"
+  | "punctuality"
+  | "etadrift"
+  | "departure"
+  | "planner"
+  | "dtm"
+  | "hl7"
+  | "xtime"
+  | "demclock"
+  | "bldate"
+  | "epcis"
+  | "journeysplit"
+  | "gnssweek"
+  | "satclock"
+  | "rollover"
+  | "leapline"
+  | "elapsed"
+  | "storedaudit"
+  | "holidays"
+  | "observance"
+  | "feasts"
+  | "canadaclock"
+  | "durationbench"
+  | "iddecode"
+  | "colbridge"
+  | "moroccoclock"
+  | "cronzone"
+  | "leapday"
+  | "lunar-new-year"
+  | "calendar-converter"
+  | "lunar-birthday"
+  | "calendrical-converter"
+  | "calendrical-bench"
+  | "calendar-lag-ruler"
+  | "fixed-feast-finder"
+  | "expiry"
+  | "dbstamp"
+  | "tai64n"
+  | "fixstamp"
+  | "ssim"
+  | "reporttime"
+  | "fhir"
+  | "ttstack"
+  | "jdcount"
+  | "dpmeter"
+  | "ccsds"
+  | "dayruler"
+  | "swiftdate"
+  | "gtfstime"
+  | "gtfsday"
+  | "gtfstrip"
+  | "ptpclock"
+  | "schedule"
+  | "hours"
+  | "sunshineact";
+
+/**
+ * Where each widget actually lives, so the encoder never guesses a route.
+ *
+ * Every entry is a `/tools/` page whose whole subject is that widget. Three of
+ * these used to point at reference pages that merely embed the widget partway
+ * down — which resolved, but landed a reader who clicked "the view I was
+ * looking at" on a function's API documentation instead of on the thing they
+ * wanted, and needed an anchor to get near it at all. A dedicated page is the
+ * better destination and needs no anchor, because the widget *is* the page.
+ *
+ * A permalink that 404s would violate the same DOX-C rule as a hallucinated
+ * citation, so `widget-permalink.test.ts` asserts each of these is a real
+ * content file rather than trusting the string.
+ */
+export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
+  globe: "/tools/zoned-earth/",
+  dst: "/tools/dst-inspector/",
+  interval: "/tools/interval-visualizer/",
+  converter: "/tools/converter-bench/",
+  dwell: "/tools/dwell-ledger/",
+  freetime: "/tools/free-time-ledger/",
+  billing: "/tools/billing-deadlines/",
+  delivery: "/tools/delivery-scheduler/",
+  connection: "/tools/connection-checker/",
+  timetable: "/tools/timetable-reader/",
+  crossing: "/tools/crossing-clock/",
+  cutoffstack: "/tools/cutoff-stack/",
+  cutoffruler: "/tools/cutoff-ruler/",
+  cutoffcountdown: "/tools/cutoff-countdown/",
+  punctuality: "/tools/punctuality-board/",
+  etadrift: "/tools/eta-drift/",
+  departure: "/tools/departure-board/",
+  planner: "/tools/zone-planner/",
+  dtm: "/tools/dtm-decoder/",
+  hl7: "/tools/hl7-timestamp-reader/",
+  xtime: "/tools/x12-time-reader/",
+  demclock: "/tools/demurrage-clock/",
+  bldate: "/tools/bl-date-stamp/",
+  epcis: "/tools/epcis-event-reader/",
+  journeysplit: "/tools/journey-split/",
+  gnssweek: "/tools/gnss-week-decoder/",
+  satclock: "/tools/satellite-clock-converter/",
+  rollover: "/tools/gnss-rollover-checker/",
+  leapline: "/tools/leap-second-timeline/",
+  elapsed: "/tools/elapsed-vs-clock-difference/",
+  storedaudit: "/tools/stored-time-audit/",
+  holidays: "/tools/holiday-rule-builder/",
+  observance: "/tools/observance-comparator/",
+  feasts: "/tools/moving-feasts/",
+  // `/check` is a directory with no index page of its own, so the built-site guard reads a bare
+  // "/check/…" string in the bundle as a request for a public file. The literal sits inside
+  // `withBase`, the call the guard accepts; `encodeWidgetPermalink` applies `withBase` again, which
+  // leaves a path already under the base alone.
+  canadaclock: withBase("/check/canada-2026-clock-change/"),
+  durationbench: "/tools/duration-parser-bench/",
+  iddecode: "/tools/id-timestamp-decoder/",
+  colbridge: "/tools/column-timestamp-bridge/",
+  moroccoclock: withBase("/check/morocco-2026-clock-change/"),
+  sunshineact: withBase("/check/us-sunshine-protection-act/"),
+  cronzone: "/tools/cron-in-a-zone/",
+  leapday: "/tools/leap-day-birthday/",
+  "lunar-new-year": "/tools/lunar-new-year-finder/",
+  "calendar-converter": "/tools/calendar-converter/",
+  "lunar-birthday": "/tools/lunar-birthday/",
+  "calendrical-converter": "/tools/calendrical-converter/",
+  "calendrical-bench": "/tools/calendrical-arithmetic-bench/",
+  "calendar-lag-ruler": "/tools/calendar-lag-ruler/",
+  "fixed-feast-finder": "/tools/fixed-feast-finder/",
+  expiry: "/tools/expiry-calculator/",
+  dbstamp: "/tools/database-timestamp-reader/",
+  tai64n: "/tools/tai64n-log-reader/",
+  fixstamp: "/tools/fix-timestamp-reader/",
+  ssim: "/tools/ssim-date-reader/",
+  reporttime: "/tools/report-time-resolver/",
+  fhir: "/tools/fhir-date-checker/",
+  swiftdate: "/tools/swift-value-date-reader/",
+  gtfstime: "/tools/gtfs-time-reader/",
+  gtfsday: "/tools/gtfs-service-day-clock/",
+  gtfstrip: "/tools/gtfs-trip-board/",
+  ptpclock: "/tools/ptp-clock-converter/",
+  schedule: "/tools/operating-schedule-checker/",
+  hours: "/tools/opening-hours-board/",
+  ttstack: "/tools/terrestrial-time-stack/",
+  jdcount: "/tools/julian-day-counter/",
+  dpmeter: "/tools/double-precision-meter/",
+  ccsds: "/tools/ccsds-time-code-decoder/",
+  dayruler: "/tools/code-b-day-ruler/",
+};

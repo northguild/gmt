@@ -17,6 +17,8 @@ export const NAMESPACE_SUMMARIES: Readonly<Record<string, string>> = {
   types: TYPES_DESCRIPTION,
   calendar:
     "Business days, holidays, fiscal periods and opening hours, worked out from ISO 8601 date and instant strings.",
+  calendrical:
+    "Calendars Temporal has no id for, such as Julian and Revised Julian: convert, build, add, diff and format their dates, carried as ISO 8601 date strings.",
   duration:
     "Add, compare, total, parse and format ISO 8601 duration strings such as P1DT2H, and read human wording like 2h 30m.",
   instant:

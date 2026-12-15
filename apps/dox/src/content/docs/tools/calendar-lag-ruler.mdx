@@ -1,0 +1,49 @@
+---
+title: Calendar Lag Ruler
+description: See how many days the Julian and Revised Julian calendars sit from ISO on 1 January of any year, and the ISO days where that lag steps, read across four thousand years.
+industries: [core]
+---
+
+import CalendarLagRuler from "../../../components/CalendarLagRuler.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="How far an old calendar sits from ISO in a given year">
+
+<Fragment slot="keypoint">
+
+The Julian calendar falls one more day behind ISO in every century year that is not a multiple of 400. The Revised Julian calendar keeps pace with ISO until 2800.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+[`buildDateFromJulianCalendarYear`](/reference/calendrical/julian/buildDateFromJulianCalendarYear/) turns a Julian year, month and day into an ISO date, and [`diffDate`](/reference/plain/calculate/diffDate/) counts the days between that date and the ISO day with the same year, month and day. That count is the lag. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows how far apart the calendars are across a whole year.
+
+Pick a year, type one, drag the slider or press a preset. Section 2 shows each calendar's lag on 1 January, the ISO days where it steps inside the year, a lane per calendar with every run of one lag across the window, and a page per calendar listing its steps. Section 3 prints every call made. Every number and date on the page is a library result.
+
+</Fragment>
+
+<CalendarLagRuler fullbleed />
+
+<Fragment slot="after">
+
+**Why the lag steps in March.** The Julian calendar counts a 29 February in every century year, and ISO does not count one in a century year that is not a multiple of 400. In such a year the two calendars have the same date on 28 February and ISO is a day ahead from the next day, so the lag steps up on ISO 1 March.
+
+**Reading the sign.** A lag of 13 reads "13 days after ISO": the calendar's date with the same year, month and day falls 13 days after the ISO one. A negative lag reads "1 day before ISO".
+
+**No date.** When the calendar has no date with that month and day, the library returns no date and the page shows "no date". That is a correct answer: ISO has a 29 February 2800 but the Revised Julian calendar does not, and the page shows that day as a step.
+
+**Scan.** The page reads every year of the window once when it loads, and the lanes fill as each calendar finishes. A new year only moves the cursor and the readings, so nothing is read again.
+
+See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calendrical Arithmetic Bench](/tools/calendrical-arithmetic-bench/), the [Calendar Converter](/tools/calendar-converter/) and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [2024](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-2024%22%7D) — the Julian calendar is 13 days after ISO and the Revised Julian calendar is on the same day.
+- [2100](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-2100%22%7D) — ISO has no 29 February 2100, so the Julian lag steps from 13 to 14 days on ISO 1 March.
+- [1582](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-1582%22%7D) — the Julian calendar is 10 days after ISO and the Revised Julian calendar is 1 day after it.
+- [2800](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-2800%22%7D) — the Revised Julian calendar leaves ISO.
+
+</Fragment>
+
+</ToolLayout>

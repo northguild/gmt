@@ -1,0 +1,51 @@
+---
+title: Calendrical Converter
+description: Pick an ISO date and a locale and see it in the Julian and Revised Julian calendars, the two Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text and the date built back from its fields.
+industries: [core]
+---
+
+import CalendricalConverter from "../../../components/CalendricalConverter.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="A date in a calendar Temporal has no id for">
+
+<Fragment slot="keypoint">
+
+Temporal has no calendar id for the Julian and Revised Julian calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/) and [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/) read an ISO date and return the date's year, month code, day and era in their calendar. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
+
+Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO year as a strip with one lane per calendar, each cut into that calendar's months, and a page for each lane with its fields, its text and the date built back from them. Section 3 prints every call made. Every string on the page is a library result.
+
+</Fragment>
+
+<CalendricalConverter fullbleed />
+
+<Fragment slot="after">
+
+**The strip.** The first lane is the ISO year, from 1 January to 31 December, cut into its months. Each calendar's lane is cut where that calendar's month code changes, so the lanes show how far the calendars have drifted apart. A day with no date in a calendar is drawn dotted and named "no date". Pick a lane, or step through the pages, to read one calendar.
+
+**Fields.** The page for a calendar shows what [`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/) returns: era, year of era, year, month code, day, day of year, days in the month, days in the year and whether the year is a leap year. A year before 1 CE reads era `bce`, and year 0 is 1 BCE.
+
+**As text.** [`formatDateInJulianCalendar`](/reference/calendrical/julian/formatDateInJulianCalendar/) and [`formatDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/formatDateInRevisedJulianCalendar/) write the date in the locale. The first line of the page is the same date written by the plain [`formatDate`](/reference/plain/format/formatDate/).
+
+**Built back.** [`buildDateFromJulianCalendarYear`](/reference/calendrical/julian/buildDateFromJulianCalendarYear/) takes a year, month code and day and returns the ISO date, and [`buildDateFromJulianCalendarEra`](/reference/calendrical/julian/buildDateFromJulianCalendarEra/) does the same from an era. Each result is compared with the date you gave, and a result that differs is marked with a word, a hatch and a bottom edge.
+
+**What the lanes show.** The Julian calendar adds a leap day every fourth year without exception, so it has a 29 February in 2100 and the Gregorian calendar does not. The Revised Julian calendar follows the Gregorian rule for most years and parts from it later, which the strip shows for the year 2800. See also the [Calendar Converter](/tools/calendar-converter/), the [Moving Feasts](/tools/moving-feasts/) tool and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [7 January 2024](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22christmas-2024%22%7D) — Christmas Day on 25 December in the Julian calendar.
+- [14 October 1923](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22first-use-1923%22%7D) — the day the Revised Julian calendar was first used, 1 October in the Julian calendar.
+- [14 March 2100](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22leap-day-2100%22%7D) — 29 February in the Julian calendar.
+- [1 March 2800](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22parted-2800%22%7D) — the Revised Julian and Gregorian calendars have parted.
+- [1 January in the year 1 BCE](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22year-zero%22%7D) — era bce and a year of era 1.
+- [1 January this year](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22this-year%22%7D) — the first day of the year your clock shows.
+
+</Fragment>
+
+</ToolLayout>

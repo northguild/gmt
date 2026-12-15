@@ -1,0 +1,106 @@
+/**
+ * The Calendrical Arithmetic Bench's presets: a start date, an operation, the amounts as typed,
+ * `overflow`, the diff-back unit and a regionless locale. Every date carries its year, and every
+ * result a description names was read from the library. A description names no body or country.
+ */
+import type {
+  BenchOp,
+  BenchOverflow,
+  BenchUnit,
+} from "~/lib/calendrical-bench-options";
+
+export interface BenchPreset {
+  id: string;
+  label: string;
+  description: string;
+  /** An ISO date. */
+  start: string;
+  op: BenchOp;
+  /** The amounts as a reader types them; `""` leaves a unit out. */
+  years: string;
+  months: string;
+  weeks: string;
+  days: string;
+  overflow: BenchOverflow;
+  unit: BenchUnit;
+  locale: string;
+}
+
+export const BENCH_PRESETS: readonly BenchPreset[] = [
+  {
+    id: "leap-day-plus-year",
+    label: "29 February 2100 in the Julian calendar, + 1 year, constrain",
+    description:
+      "14 March 2100 is 29 February in the Julian calendar. Adding a year there lands on 28 February 2101, which is 14 March 2101 in ISO, the same day plain ISO arithmetic gives.",
+    start: "2100-03-14",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "leap-day-reject",
+    label: "29 February 2100 in the Julian calendar, + 1 year, reject",
+    description:
+      "The same sum with reject: the Julian calendar has no 29 February in 2101, so it has no date, while the ISO and Revised Julian calendars answer.",
+    start: "2100-03-14",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "month-end-plus-month",
+    label: "31 January 2024, + 1 month",
+    description:
+      "ISO clamps 31 January plus a month to 29 February. The Julian calendar names that start 18 January, so it ends on 18 February, which is 2 March in ISO.",
+    start: "2024-01-31",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "parted-minus-day",
+    label: "1 March 2800, − 1 day",
+    description:
+      "One day before 1 March 2800 is 29 February in ISO, and the Revised Julian calendar writes the same day as 1 March: the two calendars have parted.",
+    start: "2800-03-01",
+    op: "subtract",
+    years: "",
+    months: "",
+    weeks: "",
+    days: "1",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "every-unit",
+    label:
+      "1 January 2024, + 1 year 2 months 3 weeks 4 days, diff back in days",
+    description:
+      "Every unit at once. The result is 26 March 2025 in ISO and 29 March 2025 in the Julian calendar, and each calendar counts its own days back.",
+    start: "2024-01-01",
+    op: "add",
+    years: "1",
+    months: "2",
+    weeks: "3",
+    days: "4",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+];

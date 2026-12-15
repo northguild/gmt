@@ -20,7 +20,7 @@ import { gateAttr } from "../../builders/gate";
 import { html, type SafeHtml } from "../../builders/html";
 import { figureBlock, figureVisual, run } from "./figure-visuals";
 import styles from "./figure-panel.module.css";
-import { pager } from "./pager";
+import { pager } from "../../builders/pager";
 
 interface FigurePanelsOptions {
   /** The h2 over the panels. Left out, the panels are bare. */

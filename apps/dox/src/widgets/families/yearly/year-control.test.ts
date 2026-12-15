@@ -17,7 +17,11 @@ afterEach(() => {
   controls.length = 0;
 });
 
-function mount(year: string, stepper?: { min: number; max: number }) {
+function mount(
+  year: string,
+  stepper?: { min: number; max: number },
+  span?: number,
+) {
   const page = renderHtml(
     widget(
       { name: "year-demo", label: "Year demo", scope: "t" },
@@ -27,6 +31,7 @@ function mount(year: string, stepper?: { min: number; max: number }) {
         sliderLabel: "Year slider",
         year,
         ...(stepper ? { stepper } : {}),
+        ...(span ? { span } : {}),
       })}</div>`,
     ),
   );
@@ -34,8 +39,12 @@ function mount(year: string, stepper?: { min: number; max: number }) {
   const abort = new AbortController();
   controls.push(abort);
   const years: string[] = [];
-  const control = wireYearControl(found.el, found.part, abort.signal, (y) =>
-    years.push(y),
+  const control = wireYearControl(
+    found.el,
+    found.part,
+    abort.signal,
+    (y) => years.push(y),
+    span,
   );
   return { page, control, years };
 }
@@ -48,6 +57,11 @@ describe("yearControl", () => {
       screen.getByRole("slider", { name: "Year slider" }),
     ).toBeInTheDocument();
     await expectNoAxeViolations(page.host);
+  });
+
+  it("draws the slider over the span it is given", () => {
+    const { control } = mount("2030", undefined, 2000);
+    expect(control.bounds.max - control.bounds.min).toBe(4000);
   });
 
   it("is a spin button when it has a stepper", () => {

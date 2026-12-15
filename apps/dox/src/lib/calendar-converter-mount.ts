@@ -44,7 +44,7 @@ import {
 } from "~/widgets/families/yearly/calendar-fields";
 import styles from "~/widgets/tools/calendar-converter.module.css";
 import { CALENDAR_SYSTEMS } from "./calendar-systems";
-import type { CalendarLib } from "./calendar-lib";
+import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -294,6 +294,7 @@ function setupWidget(
 export const mountCalendarConverter: MountFn<CalendarConverterArgs> =
   calendarToolMount({
     widget: WIDGET_NAME,
+    load: loadCalendarLib,
     isSeeded,
     readArgs,
     permalinkOf,

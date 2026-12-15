@@ -1,0 +1,93 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * Calendrical Converter end to end, through roles and accessible names the way a reader meets
+ * the page. The loader hands the widget the real library. Each test mounts through
+ * `renderWidget`, which owns the mount's abort signal and tears it down after the test.
+ */
+import { screen, within } from "@testing-library/dom";
+import {
+  WIDGET_REGISTRY,
+  type AnyWidgetEntry,
+} from "~/components/ask/widget-registry";
+import { installJsdomShims } from "~/test/jsdom-shims";
+import {
+  expectNoAxeViolations,
+  renderWidget,
+  type RenderedWidget,
+} from "~/test/render-widget";
+import { CALENDRICAL_PRESETS } from "~/data/calendrical-converter-presets";
+
+installJsdomShims();
+
+const entry = WIDGET_REGISTRY["showCalendricalConverter"] as AnyWidgetEntry;
+
+async function mount(args: unknown = {}): Promise<RenderedWidget> {
+  return renderWidget(entry, { args });
+}
+
+const preset = () => screen.getByRole("combobox", { name: "Preset" });
+const date = () => screen.getByLabelText("ISO date") as HTMLInputElement;
+const summary = () => screen.getByRole("status", { name: "Summary" });
+
+/** The sentence fills in once the library has loaded. */
+async function settled(): Promise<void> {
+  await vi.waitFor(() => expect(summary()).toHaveTextContent(/\S/));
+}
+
+describe("the converter", () => {
+  it("reads 7 January 2024 in both calendars", async () => {
+    const rendered = await mount({ preset: "christmas-2024" });
+    await settled();
+    expect(summary()).toHaveTextContent("December 25, 2023");
+    expect(summary()).toHaveTextContent("January 7, 2024");
+    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    await expectNoAxeViolations(rendered.root);
+  });
+
+  it("clicks every preset and keeps the preset menu in step", async () => {
+    const rendered = await mount();
+    await settled();
+    for (const p of CALENDRICAL_PRESETS) {
+      await rendered.user.selectOptions(preset(), p.id);
+      expect(preset()).toHaveValue(p.id);
+      await vi.waitFor(() =>
+        expect(summary()).not.toHaveTextContent("NO SIGNAL"),
+      );
+    }
+  });
+
+  it("reads NO SIGNAL for a date the library refuses", async () => {
+    const rendered = await mount({ date: "2024-02-30" });
+    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await expectNoAxeViolations(rendered.root);
+  });
+
+  it("follows a typed date", async () => {
+    const rendered = await mount({ preset: "christmas-2024" });
+    await settled();
+    await rendered.user.clear(date());
+    await rendered.user.type(date(), "2050-06-15");
+    await vi.waitFor(() => expect(summary()).toHaveTextContent("2050-06-15"));
+    expect(preset()).toHaveValue("custom");
+  });
+
+  it("opens the calls disclosure", async () => {
+    const rendered = await mount({ preset: "christmas-2024" });
+    await settled();
+    await rendered.user.click(
+      screen.getByRole("button", {
+        name: /Every call behind the lanes and the pages/,
+      }),
+    );
+    expect(
+      within(rendered.root).getAllByText(/convertDateTo/).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("removes its listeners when aborted", async () => {
+    const rendered = await mount({ preset: "christmas-2024" });
+    await settled();
+    rendered.destroy();
+  });
+});

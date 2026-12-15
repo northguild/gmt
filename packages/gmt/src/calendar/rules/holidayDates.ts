@@ -21,16 +21,18 @@ const MAX_YEAR = 275_760;
  * - **Year meaning.** The result holds each occurrence whose *unshifted* date lies in ISO `year`,
  *   at its observed date: the occurrence itself when the rule's policy does not move it, otherwise
  *   the date it moves to, which replaces it, even when the move crosses into another year.
- *   `fixed` 1 January observed `{ 6: { previous: 5 } }` gives `["2027-12-31"]` for 2028. A `fixed`,
- *   `nthWeekday` or `easterRelative` rule gives 0 or 1 dates, a `calendarFixed` rule 0, 1 or 2,
- *   and a `dates` rule each of its dates in the year.
+ *   `fixed` 1 January observed `{ 6: { previous: 5 } }` gives `["2027-12-31"]` for 2028. A
+ *   `fixed`, `nthWeekday`, `easterRelative` or `julianFixed` rule gives 0 or 1 dates, a
+ *   `revisedJulianFixed` or `calendarFixed` rule 0, 1 or 2, and a `dates` rule each of its dates
+ *   in the year.
  * - A moved holiday is returned only on its observed date. To close both the date and its
  *   observed date, list the rule twice: once without `observed`, once with it.
  *   Collecting the closures that fall in a window of years is `buildBusinessCalendar`'s job.
  * - A date a year lacks (29 February in a common year, `M05L` in a common Hebrew year, day 30 of a
  *   29-day month) is skipped, never moved or clamped (RFC 5545 §3.3.10; RFC 7529 §4.1).
  * - `calendarFixed` is the calendar's *computed* date (an observed sighting is a `dates` rule
- *   instead). Aliases such as `islamicc` are accepted; `chinese` and `dangi` are computed by GMT, never read from the host.
+ *   instead). Aliases such as `islamicc` are accepted; `chinese` and `dangi` are computed by GMT,
+ *   never read from the host.
  * - `easterRelative` counts from Easter Sunday by the Gregorian method (or `computus: "julian"`),
  *   applied proleptically before 1583.
  * - A policy that uses `"nextWorkingDay"` needs `options.calendar`; without one the result is
@@ -45,6 +47,8 @@ const MAX_YEAR = 275_760;
  *
  * @example holidayDates({ name: "Closing day", kind: "easterRelative", offsetDays: -2 }, 2024) // ["2024-03-29"] — Easter − 2
  * @example holidayDates({ name: "Third Monday", kind: "nthWeekday", month: 1, weekday: 1, n: 3 }, 2026) // ["2026-01-19"]
+ * @example holidayDates({ name: "Christmas", kind: "julianFixed", monthCode: "M12", day: 25 }, 2024) // ["2024-01-07"]
+ * @example holidayDates({ name: "Christmas", kind: "julianFixed", monthCode: "M12", day: 25 }, 1100) // []
  * @example holidayDates({ name: "1 Shawwal 1447", kind: "calendarFixed", calendar: "islamic-umalqura", monthCode: "M10", day: 1 }, 2026) // ["2026-03-20"] — 1 Shawwal 1447 in islamic-umalqura
  * @example holidayDates({ name: "New year", kind: "fixed", month: 1, day: 1, observed: { 6: { previous: 5 } } }, 2028) // ["2027-12-31"] — Saturday moves to the Friday before, in the previous year
  * @example holidayDates({ name: "Leap day", kind: "fixed", month: 2, day: 29 }, 2026) // [] — 2026 has no 29 February

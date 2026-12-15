@@ -1,4 +1,5 @@
 import type { EasterComputus } from "../types/holiday-rule";
+import { julianEpochDayOf } from "./computedCalendar/julian";
 import { epochDayOf, MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "./epochDay";
 
 const floor = Math.floor;
@@ -40,8 +41,8 @@ function julianMonthDay(year: number): [number, number] {
  * Epoch day of Easter Sunday of `year` under the computus, or `null` outside Temporal's range.
  *
  * The Gregorian method is applied proleptically before 1583 (Temporal dates are proleptic
- * Gregorian). The Julian date is moved to ISO by adding ⌊Y/100⌋ − ⌊Y/400⌋ − 2 days, the
- * Julian-to-Gregorian difference from 1 March onward (Meeus ch. 7, Julian Day with B = 0).
+ * Gregorian). The Julian computus date is mapped to its epoch day by the Julian calendar core
+ * (`julianEpochDayOf`), the same arithmetic the Julian calendar uses.
  */
 export function easterEpochDay(
   year: number,
@@ -50,9 +51,7 @@ export function easterEpochDay(
   let epoch: number;
   if (computus === "julian") {
     const [month, day] = julianMonthDay(year);
-    epoch =
-      epochDayOf(year, month, day) +
-      (floor(year / 100) - floor(year / 400) - 2);
+    epoch = julianEpochDayOf(year, month, day);
   } else {
     const [month, day] = gregorianMonthDay(year);
     epoch = epochDayOf(year, month, day);

@@ -13,7 +13,16 @@
  */
 import type { IsoWeekday } from "@northguild/gmt";
 import { z } from "zod";
+import {
+  FEAST_PRESETS,
+  type FeastPresetId,
+} from "~/data/fixed-feast-finder-presets";
 import { CALENDAR_SYSTEMS } from "./calendar-systems";
+import {
+  BENCH_OPS,
+  BENCH_OVERFLOWS,
+  BENCH_UNITS,
+} from "./calendrical-bench-options";
 import { DB_FORMS, formOf } from "./database-timestamp-forms";
 import {
   GNSS_DECODER_MODES,
@@ -977,6 +986,13 @@ const holidayRuleSchema = z.discriminatedUnion("kind", [
     observed: observancePolicySchema.optional(),
   }),
   z.object({
+    kind: z.enum(["julianFixed", "revisedJulianFixed"]),
+    name: z.string().max(64),
+    monthCode: z.string().regex(/^M(0[1-9]|1[0-2])$/),
+    day: z.number().int().min(1).max(31),
+    observed: observancePolicySchema.optional(),
+  }),
+  z.object({
     kind: z.literal("nthWeekday"),
     name: z.string().max(64),
     month: z.number().int().min(1).max(12),
@@ -1600,7 +1616,29 @@ export type DoxToolName =
   | "showOpeningHoursBoard"
   | "showLunarNewYearFinder"
   | "showCalendarConverter"
-  | "showLunarBirthday";
+  | "showLunarBirthday"
+  | "showCalendricalConverter"
+  | "showCalendricalBench"
+  | "showCalendarLagRuler"
+  | "showFixedFeastFinder";
+
+/** The preset id every tool page with presets takes; the page lists the ids. */
+const presetArg = z
+  .string()
+  .min(1)
+  .max(64)
+  .optional()
+  .describe("A preset id the tool page lists. Send it only when it fits.");
+
+/** A locale for a written date, passed as typed; the library judges it. */
+const localeArg = z
+  .string()
+  .min(1)
+  .max(35)
+  .optional()
+  .describe(
+    "A BCP 47 locale for the written date, such as en, de or ru. Send it only when the reader named a language.",
+  );
 
 /**
  * Lunar New Year Finder: an optional year, an optional strip calendar and an optional preset
@@ -1623,12 +1661,7 @@ export const showLunarNewYearFinderInput = z.object({
     .describe(
       "The calendar whose months the strip lists: chinese, or dangi for the Korean calendar. Send it only when the reader named one.",
     ),
-  preset: z
-    .string()
-    .min(1)
-    .max(64)
-    .optional()
-    .describe("A preset id the tool page lists. Send it only when it fits."),
+  preset: presetArg,
 });
 
 /**
@@ -1658,12 +1691,121 @@ export const showCalendarConverterInput = z.object({
     .describe(
       "A BCP 47 locale for the written date, such as zh, ko or he. Send it only when the reader named a language.",
     ),
-  preset: z
+  preset: presetArg,
+});
+
+/**
+ * Calendrical Converter: an optional ISO date and locale, and an optional preset id. Every key
+ * is the permalink key. The date is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showCalendricalConverterInput = z.object({
+  date: z
     .string()
-    .min(1)
     .max(64)
     .optional()
+    .describe(
+      "The ISO date to convert, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  locale: localeArg,
+  preset: presetArg,
+});
+
+/**
+ * Calendrical Arithmetic Bench: an optional start date, operation, amounts, overflow, diff-back
+ * unit and locale, and an optional preset id. Every key is the permalink key. Text is passed as
+ * typed and the library judges it, so the schema checks shape only.
+ */
+export const showCalendarLagRulerInput = z.object({
+  year: z
+    .union([z.number().int().min(-271821).max(275760), z.string().max(16)])
+    .optional()
+    .describe(
+      "The year to read, as the reader gave it. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Fixed Feast Finder: an optional month code, day, year and locale, and an optional preset id.
+ * Every key is the permalink key. Text is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showFixedFeastFinderInput = z.object({
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The month code, M01 to M12, as the reader gave it. Send it only when the reader named a month.",
+    ),
+  day: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The day of the month, as the reader gave it. Send it only when the reader named a day.",
+    ),
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The year to read, as the reader gave it. Send it only when the reader named a year.",
+    ),
+  locale: localeArg,
+  preset: z
+    .enum(FEAST_PRESETS.map((p) => p.id) as [FeastPresetId, ...FeastPresetId[]])
+    .optional()
     .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+export const showCalendricalBenchInput = z.object({
+  start: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "The ISO start date, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  op: z
+    .enum(BENCH_OPS)
+    .optional()
+    .describe("add or subtract. Send it only when the reader said which."),
+  years: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("Years to add or subtract, as typed."),
+  months: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("Months to add or subtract, as typed."),
+  weeks: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("Weeks to add or subtract, as typed."),
+  days: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("Days to add or subtract, as typed."),
+  overflow: z
+    .enum(BENCH_OVERFLOWS)
+    .optional()
+    .describe(
+      "constrain moves a day that does not exist to the last one; reject gives no date. Send it only when the reader named it.",
+    ),
+  unit: z
+    .enum(BENCH_UNITS)
+    .optional()
+    .describe(
+      "The unit each result is measured back in. Send it only when the reader named one.",
+    ),
+  locale: localeArg,
+  preset: presetArg,
 });
 
 /**
@@ -1702,12 +1844,7 @@ export const showLunarBirthdayInput = z.object({
     .describe(
       "A BCP 47 locale for the written date, such as zh or ko. Send it only when the reader named a language.",
     ),
-  preset: z
-    .string()
-    .min(1)
-    .max(64)
-    .optional()
-    .describe("A preset id the tool page lists. Send it only when it fits."),
+  preset: presetArg,
 });
 
 /** Prompt copy, kept beside the schemas so the two cannot drift. */
@@ -2029,7 +2166,7 @@ export const DOX_TOOL_DOCS: {
     name: "showFixTimestampReader",
     purpose:
       "Read a FIX UTCTimestamp as an instant, the precision its digit count states and whether its second 60 is an inserted leap second, and write one instant at second, millisecond, microsecond, nanosecond and picosecond precision.",
-    when: "the reader asks what a FIX UTCTimestamp or a SendingTime or TransactTime value means, its precision, whether a second 60 in it is real, or how to write an instant at milli-, micro-, nano- or picosecond precision",
+    when: "the reader asks what a FIX message time, UTCTimestamp, SendingTime or TransactTime value means, whether it is valid, how fine its fraction is, whether a second 60 in it is real, or how to write an instant at milli-, micro-, nano- or picosecond precision",
     args: "stamp: optional, the FIX UTCTimestamp exactly as the reader gave it, never trimmed or corrected; instant: optional, an instant with Z or an offset to write at the five precisions, only when the reader gave one.",
   },
   {
@@ -2165,6 +2302,34 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks for a lunar birthday, a birthday in a leap month, a Chinese or Korean calendar birthday, or which day a lunar date falls on each year",
     args: "birth (an ISO date, as given), calendar (chinese or dangi, as given), year (the first of the eight years), locale or preset. Never guess the calendar from a name or a place, and never default a birth date the reader did not name.",
   },
+  {
+    name: "showCalendricalConverter",
+    purpose:
+      "Shows an ISO date in the Julian and Revised Julian calendars, the two Temporal has no id for: a strip of its ISO year with one lane per calendar cut into months, and per calendar the date's fields, its text in a locale and the date built back from its fields, all computed by GMT.",
+    when: "the reader asks what a date is in the Julian or Revised Julian calendar, when Orthodox Christmas or an old calendar date falls, which day the Julian calendar's 29 February is, or names convertDateToJulianCalendar or convertDateToRevisedJulianCalendar",
+    args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
+  },
+  {
+    name: "showCalendricalBench",
+    purpose:
+      "Runs one add or subtract sum in plain ISO and in the Julian and Revised Julian calendars: lanes show where each lands, and per calendar its result, how it reads in a locale, the difference measured back and whether it differs from ISO, all computed by GMT.",
+    when: "the reader asks what adding a year, a month or days does in the Julian calendar, what happens at a month end or on 29 February, what overflow reject changes, or names addDateInJulianCalendar or diffDateAsDurationInJulianCalendar",
+    args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
+  },
+  {
+    name: "showCalendarLagRuler",
+    purpose:
+      "Shows how many days the Julian and Revised Julian calendars sit from ISO on 1 January of a year, and the ISO days where that lag steps, with a lane per calendar that reads every year from 2000 years either side of the reader's own, all computed by GMT.",
+    when: "the reader asks how many days behind ISO the Julian calendar is, why it is 13 days, when the difference becomes 14 days, when the Revised Julian calendar stops matching ISO, or names diffDate against buildDateFromJulianCalendarYear",
+    args: "year (as given) or preset. Never default a year the reader did not name.",
+  },
+  {
+    name: "showFixedFeastFinder",
+    purpose:
+      "Shows where one month code and day land in the Gregorian, Julian and Revised Julian calendars for a chosen year and fifty years either side, including years where it lands twice or not at all.",
+    when: "the reader asks which ISO day is Julian Christmas, what 7 January is, whether a feast date moves between calendars, a year with no such day, or names julianFixed or revisedJulianFixed.",
+    args: "monthCode, day, year (as given), locale or preset. Never default a month, day or year the reader did not name.",
+  },
 ];
 
 /**
@@ -2250,6 +2415,10 @@ export const ENABLED_TOOL_NAMES = [
   "showLunarNewYearFinder",
   "showCalendarConverter",
   "showLunarBirthday",
+  "showCalendricalConverter",
+  "showCalendricalBench",
+  "showCalendarLagRuler",
+  "showFixedFeastFinder",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */
