@@ -168,7 +168,7 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   margin: 0;
 }
 
-/* `hidden-bugs`: each step is a panel of text, a table or code, and more text. A paragraph keeps
+/* `hidden-bugs`, `hidden-zones` and `hidden-pipeline`: each is a panel of text, a table or code, and more text. A paragraph keeps
    its gap below it, so the line after a table or code block takes the same gap above. */
 :is(html[data-deck], [data-slide-stage])
   .gmt-hidden-step

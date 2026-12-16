@@ -299,50 +299,56 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="hidden-bugs" title="Your date bugs are hidden" minutes={1} place="Europe/Helsinki" plainClock>
+  <Slide id="hidden-bugs" title="Your date bugs are hidden" minutes={0.4} place="Europe/Helsinki" plainClock>
     <p class="gmt-lead">They pass every test, because the tests run on a machine set to one time zone. Two steps find them.</p>
-    <Swap>
-      <Step>
-        <div class="gmt-deck-panel gmt-hidden-step">
-          <p><strong>1. Check every date.</strong> Find every place your app reads, stores, sends or shows a date: frontend, backend and UI. Give each one an <code>expect</code> with the exact value it must have.</p>
-          <DeckCode>
-            <Code code={HIDDEN_BUGS.expects} lang="js" wrap />
-          </DeckCode>
-        </div>
-      </Step>
-      <Step n={1}>
-        <div class="gmt-deck-panel gmt-hidden-step">
-          <p><strong>2. Run the tests in more than one time zone.</strong> At least four: your company's, UTC, Apia and Niue.</p>
-          <div data-visual="zones">
-            <DeckTable caption="The same moment, now, in four zones" columns={["Zone", "Offset", "Time", "Date"]}>
-              {
-                HIDDEN_BUGS.zones.map((z) => (
-                  <tr data-zone={z.zone}>
-                    <th scope="row">{z.label}</th>
-                    <td data-cell="offset">{z.offset}</td>
-                    <td data-cell="time">{z.time}</td>
-                    <td data-cell="date">{z.date}</td>
-                  </tr>
-                ))
-              }
-            </DeckTable>
-          </div>
-          <p>Apia and Niue are 24 hours apart: the same time, on different dates. At any moment one of them is a day behind, so a bug that reads the wrong day shows in one of them.</p>
-        </div>
-      </Step>
-      <Step n={2}>
-        <div class="gmt-deck-panel gmt-hidden-step">
-          <p><strong>Put the zones in the pipeline.</strong> Every test runs once in each zone.</p>
-          <DeckCode>
-            <Code code={HIDDEN_BUGS.pipeline} lang="yaml" />
-          </DeckCode>
-          <p>Four zones is the least. More finds more: GMT runs every test in {gmtStats.timezones}.</p>
-        </div>
-      </Step>
-    </Swap>
+    <div class="gmt-deck-panel gmt-hidden-step">
+      <p><strong>1. Check every date.</strong> Find every place your app reads, stores, sends or shows a date: frontend, backend and UI. Give each one an <code>expect</code> with the exact value it must have.</p>
+      <DeckCode>
+        <Code code={HIDDEN_BUGS.expects} lang="js" wrap />
+      </DeckCode>
+    </div>
     <Notes>
-      <p><strong>On screen:</strong> how to find date bugs that hide behind a single time zone. Each press → replaces the step: check every date with an exact expect; the time now in four zones, ticking live; the same four zones in a CI matrix.</p>
-      <p><strong>Say:</strong> "Nobody thinks they have these bugs, because their tests pass. The tests pass because they run in one time zone. First, find every date in your app and pin it with an exact expect. Then run those tests in more than one zone: yours, UTC, Apia and Niue. Look at the table: Apia and Niue show the same time, right now, on different dates. That is true at every moment, so a wrong day cannot hide."</p>
+      <p><strong>On screen:</strong> how to find date bugs that hide behind a single time zone, all at once. Step 1: check every date with an exact expect.</p>
+      <p><strong>Say:</strong> "Nobody thinks they have these bugs, because their tests pass. The tests pass because they run in one time zone. First, find every date in your app and pin it with an exact expect."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="hidden-zones" title="One day apart, at any moment" minutes={0.4} place="Europe/Helsinki" plainClock>
+    <div class="gmt-deck-panel gmt-hidden-step">
+      <p><strong>2. Run the tests in more than one time zone.</strong> At least four: your company's, UTC, Apia and Niue.</p>
+      <div data-visual="zones">
+        <DeckTable caption="The same moment, now, in four zones" columns={["Zone", "Offset", "Time", "Date"]}>
+          {
+            HIDDEN_BUGS.zones.map((z) => (
+              <tr data-zone={z.zone}>
+                <th scope="row">{z.label}</th>
+                <td data-cell="offset">{z.offset}</td>
+                <td data-cell="time">{z.time}</td>
+                <td data-cell="date">{z.date}</td>
+              </tr>
+            ))
+          }
+        </DeckTable>
+      </div>
+      <p>Apia and Niue are 24 hours apart: the same time, on different dates. At any moment one of them is a day behind, so a bug that reads the wrong day shows in one of them.</p>
+    </div>
+    <Notes>
+      <p><strong>On screen:</strong> step 2, all at once: the time now in four zones, ticking live.</p>
+      <p><strong>Say:</strong> "Then run those tests in more than one zone: yours, UTC, Apia and Niue. Look at the table: Apia and Niue show the same time, right now, on different dates. That is true at every moment, so a wrong day cannot hide."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="hidden-pipeline" title="Every test, in every zone" minutes={0.2} place="Europe/Helsinki" plainClock>
+    <div class="gmt-deck-panel gmt-hidden-step">
+      <p><strong>Put the zones in the pipeline.</strong> Every test runs once in each zone.</p>
+      <DeckCode>
+        <Code code={HIDDEN_BUGS.pipeline} lang="yaml" />
+      </DeckCode>
+      <p>Four zones is the least. More finds more: GMT runs every test in {gmtStats.timezones}.</p>
+    </div>
+    <Notes>
+      <p><strong>On screen:</strong> the same four zones as a CI matrix, all at once.</p>
+      <p><strong>Say:</strong> "Put the zones in the pipeline, and every test runs once in each of them."</p>
     </Notes>
   </Slide>
 
