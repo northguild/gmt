@@ -1,14 +1,12 @@
 import { monthGrid } from "~/lib/slides/calendar-figures";
 import { codeText, gmtSteps } from "~/lib/slides/gmt-call";
-import { formatDate } from "@northguild/gmt/plain/format";
-import {
-  convertUtcToUnix,
-  convertUtcToZoned,
-} from "@northguild/gmt/utc/convert";
-import { convertUnixToUtc } from "@northguild/gmt/unix/convert";
+import { resolveLocal } from "@northguild/gmt/instant/convert";
+import { convertUtcToZoned } from "@northguild/gmt/utc/convert";
 import { experimentViews, zoneProbe } from "~/data/zone-probe";
 import {
-  DATE_ROWS,
+  DATE_DAY,
+  DATE_HOUR,
+  STAND_INS,
   EXPERIMENT_LABELS,
   SOURCES,
   VISUALS,
@@ -115,7 +113,7 @@ describe("what each GMT step says the filed bug gives", () => {
     expect(code).toContain("year: 1503");
     expect(persian.bug.gives).toBe("2124-03-21");
     expect(REPORTS.years[1].observed).toContain(persian.bug.gives);
-    const skipped = GMT_CALLS.manila[1];
+    const skipped = GMT_CALLS.manila[0];
     expect(REPORTS.manila[0].repro.code).toContain(
       skipped.args[0].slice(0, 10),
     );
@@ -212,7 +210,7 @@ describe("what each GMT step expects", () => {
       abort: ["right", "right"],
       years: ["right", "right"],
       dayOff: ["right", "right"],
-      manila: ["right", "right", "right"],
+      manila: ["right"],
       engines: ["right"],
       kinds: ["right"],
     });
@@ -292,30 +290,34 @@ describe("the new moon over Shanghai", () => {
   });
 });
 
-describe("the date slide's own rows", () => {
-  const instant = "2027-03-27T00:00:00Z";
-  const day = (zone: string) =>
-    String(Number(convertUtcToZoned(instant, zone).slice(8, 10)));
-
-  it("gives the day in each zone as gmt reads it", () => {
-    expect(DATE_ROWS[1]!.output).toBe(
-      `${day("Europe/Helsinki")} in Helsinki, ${day("America/Sao_Paulo")} in São Paulo`,
+describe("the opening slides' own values", () => {
+  it("gives Date's hour as gmt's compatible resolution of the skipped time, and the skipped hour", () => {
+    expect(DATE_HOUR.expected).toBe("03:30");
+    expect(DATE_HOUR.result).toBe(
+      convertUtcToZoned(
+        resolveLocal("2027-03-28T03:30:00", DATE_HOUR.zone, {
+          disambiguation: "compatible",
+        }),
+        DATE_HOUR.zone,
+      ).slice(11, 16),
     );
-    expect(day("Europe/Helsinki")).not.toBe(day("America/Sao_Paulo"));
+    expect(DATE_HOUR.result).not.toBe(DATE_HOUR.expected);
+    expect(DATE_HOUR.jump).toMatchObject({ from: "03:00", to: "04:00" });
   });
 
-  it("names the Unix time in seconds and the January 1970 date that Date reads from it", () => {
-    const seconds = convertUtcToUnix(instant, { epochUnit: "seconds" })!;
-    expect(DATE_ROWS[2]!.input).toContain(String(seconds));
-    const misread = convertUnixToUtc(seconds).slice(0, 10);
-    expect(misread.startsWith("1970-01")).toBe(true);
-    expect(DATE_ROWS[2]!.output).toBe(
-      formatDate(misread, "en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }),
-    );
+  it("gives the day in UTC and in São Paulo as gmt reads it, and they differ", () => {
+    const day = (zone: string) =>
+      String(
+        Number(convertUtcToZoned("2027-03-27T00:00:00Z", zone).slice(8, 10)),
+      );
+    expect(DATE_DAY.expected).toBe(day("UTC"));
+    expect(DATE_DAY.result).toBe(day("America/Sao_Paulo"));
+    expect(DATE_DAY.result).not.toBe(DATE_DAY.expected);
+  });
+
+  it("names the three stand-ins from the zone probe", () => {
+    expect(STAND_INS).toHaveLength(3);
+    expect(new Set(STAND_INS).size).toBe(3);
   });
 });
 

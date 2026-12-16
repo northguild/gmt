@@ -1,0 +1,49 @@
+/*
+ * `LayerStack.astro`: a dependency stack, one row per layer. Every row is a grid of the same
+ * columns, so a row that arrives later never moves one above it. A block is a deck panel (a full
+ * bevelled border); the danger tone replaces its bottom accent.
+ */
+.gmt-layer-stack {
+  display: grid;
+  gap: var(--gmt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-layer-stack {
+  gap: var(--gmt-deck-space-sm);
+  font-size: var(--gmt-deck-text-sm);
+}
+
+.gmt-layer-item {
+  margin: 0;
+}
+
+.gmt-layer {
+  display: grid;
+  grid-template-columns: repeat(var(--gmt-layer-cols), minmax(0, 1fr));
+  gap: var(--gmt-space-2);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-layer {
+  gap: var(--gmt-deck-space-sm);
+}
+
+.gmt-layer-block {
+  grid-column: span var(--gmt-layer-span);
+  margin: 0;
+  min-inline-size: 0;
+  padding: var(--gmt-space-2) var(--gmt-space-3);
+  color: var(--gmt-ice-bright);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-layer-block {
+  padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+}
+
+.gmt-layer-block[data-tone="danger"] {
+  box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-danger);
+}

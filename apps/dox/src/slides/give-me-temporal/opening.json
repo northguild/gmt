@@ -23,16 +23,10 @@
   },
   "shout": {
     "title": "Ever been bitten by a date bug?",
-    "prompt": "Ever been bitten by a date bug?",
-    "answers": ["Yes", "No"],
     "expected": [
       {
         "shout": "The time zone changed",
-        "slide": "experiments"
-      },
-      {
-        "shout": "Months count from 0",
-        "slide": "date"
+        "slide": "experiment-gaps"
       },
       {
         "shout": "A day off",

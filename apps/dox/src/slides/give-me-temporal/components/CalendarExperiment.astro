@@ -3,7 +3,7 @@
  * Experiment 5, "Calendars": does a date in another calendar match the Temporal specification?
  * One `DeckTable` row per library that supports a calendar, and one shared row for those that
  * support none, read through `calendarExperiment()` (`calendars.ts`, the one reader of
- * `intl-date-calendars.json`). A cell says ✓ Pass, how many came back wrong, or not supported.
+ * `intl-date-calendars.json`). A cell is one mark: ✓ for a pass, the count that came back wrong, or – for not supported.
  * The shared frame lays out the rest. The default slot takes the slide's notes.
  */
 import DeckTable from "~/components/slides/DeckTable.astro";
@@ -33,7 +33,7 @@ const view = calendarExperiment();
   place={place}
   plainClock={plainClock}
 >
-  <DeckTable slot="figure" caption="Wrong answers per calendar" columns={view.columns} dense>
+  <DeckTable slot="figure" caption="Wrong answers per calendar: a tick is none wrong, a dash is not supported" columns={view.columns} dense>
     {
       view.rows.map((row) => (
         <tr>

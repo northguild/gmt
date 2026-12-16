@@ -7,9 +7,9 @@
  * the page stays in view. Each caption says what the pane is: the library's name, the address and the
  * date of the capture. The page's own `<title>` is read to screen readers only: shown, the longer
  * ones wrapped and covered most of their pane.
- * Under each name, where the library is wrong (`wallScores`): its total of wrong answers over the
- * zone experiments, then one row per experiment and one naming the calendars it gets wrong. Measured
- * counts, in the danger colour, and no judgement. A pane either record does not know fails the build.
+ * Under each name, its total of wrong answers over the zone experiments (`wallScores`): a measured
+ * count in the danger colour, and no judgement. The per-experiment rows and the capture's address
+ * and date are in the slide's notes and the alt text. A pane either record does not know fails the build.
  */
 import { formatUtc } from "@northguild/gmt/utc/format";
 import { withBase } from "~/lib/site";
@@ -52,18 +52,7 @@ const host = (url: string): string => new URL(url).host;
           <span class="gmt-wall-caption-wrong">
             <span><span class="gmt-wall-caption-wrong-count" data-wrong={scores.get(page.id)!.wrong > 0 ? "" : undefined}>{scores.get(page.id)!.wrong.toLocaleString("en")}</span> wrong</span> <span>of {scores.get(page.id)!.total.toLocaleString("en")} zone answers</span>
           </span>
-          <dl class="gmt-wall-scores">
-            {scores.get(page.id)!.rows.map((row) => (
-              <div>
-                <dt>{row.label}</dt>
-                <dd data-wrong={row.wrong ? "" : undefined}>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
           {page.title !== page.name && <span class="gmt-sr-only">: {page.title}.</span>}
-          <span class="gmt-wall-caption-meta">
-            {page.placeholder ? "Placeholder, capture pending. " : ""}{host(page.url)}, captured <time datetime={page.capturedAt}>{day(page.capturedAt)}</time>
-          </span>
         </figcaption>
       </figure>
     ))

@@ -6,7 +6,8 @@ import { gmtVersion } from "~/generated/versions";
 import { filingFacts } from "~/lib/slides/filing";
 import { CLOSING, QUOTES, downloadBars } from "./moment";
 import { calendarExperiment } from "./calendars";
-import { STAND_INS } from "./stand-ins";
+import { DATE_DAY, DATE_HOUR, STAND_INS } from "./content";
+import { dateStack } from "./date-stack";
 import { WALL_PAGES } from "./wall";
 
 /**
@@ -22,14 +23,13 @@ import { WALL_PAGES } from "./wall";
 const OUTLINE = [
   "title",
   "audience",
-  "shout",
+  "date-hour",
+  "date-day",
+  "date-stack",
   "catch-all",
   "agent-answer",
-  "agents",
   "moment",
-  "date",
   "kinds",
-  "experiments",
   "experiment-gaps",
   "experiment-overlaps",
   "experiment-host",
@@ -37,7 +37,6 @@ const OUTLINE = [
   "experiment-calendars",
   "one-clock",
   "temporal",
-  "stand-ins",
   "abort",
   "years",
   "day-off",
@@ -146,29 +145,53 @@ describe("Deck 0 in the built site", () => {
     expect(text).toContain(CLOSING);
   });
 
-  it("shows the three stand-ins with their derived counts", () => {
+  it("names the three stand-ins on the first build of temporal", () => {
     const slides = deck();
     if (slides === null) return;
-    const text = builtSlide(slides, "stand-ins")
-      .html.replace(/<[^>]*>/g, "")
-      .replace(/&#39;/g, "'")
-      .replace(/\s+/g, " ");
-    for (const { name, lines } of STAND_INS.columns) {
-      expect(text).toContain(name);
-      for (const line of lines)
-        expect(text).toContain(line.map((p) => p.text).join(""));
-    }
-    expect(text).toContain(STAND_INS.closing);
+    const { html } = builtSlide(slides, "temporal");
+    const build = html.slice(html.indexOf('data-build="1"'));
+    for (const name of STAND_INS) expect(build).toContain(name);
   });
 
-  it("opens the date slide's table on the agents' question, with no wall figures before the wall", () => {
+  it("asks Date for the skipped hour, then shows Date's wrong hour with no error", () => {
     const slides = deck();
     if (slides === null) return;
-    const { html } = builtSlide(slides, "date");
+    const { html } = builtSlide(slides, "date-hour");
     expect(html).not.toMatch(/gmt-wall-figure"/);
-    const firstRow =
-      html.match(/<tbody[^>]*>\s*<tr[^>]*>([\s\S]*?)<\/tr>/)?.[1] ?? "";
-    expect(firstRow).toContain("2027-03-28T03:30");
+    const text = html
+      .replace(/<[^>]*>/g, "")
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ");
+    expect(text).toContain("2027-03-28T03:30");
+    expect(text).toContain(`${DATE_HOUR.result}. No error.`);
+    expect(DATE_HOUR.result).not.toBe(DATE_HOUR.expected);
+  });
+
+  it("asks Date for the day of the month, and moves the camera to the zone that gets it wrong", () => {
+    const slides = deck();
+    if (slides === null) return;
+    const { html } = builtSlide(slides, "date-day");
+    expect(html).toContain(`data-place="${DATE_DAY.zone}"`);
+    expect(html).toContain(DATE_DAY.code.replace(/"/g, "&#x22;"));
+    expect(DATE_DAY.result).not.toBe(DATE_DAY.expected);
+  });
+
+  it("draws the stack one layer a build, naming every wall library once", () => {
+    const slides = deck();
+    if (slides === null) return;
+    const { html } = builtSlide(slides, "date-stack");
+    const layers = dateStack().layers;
+    const builds = [
+      ...html.matchAll(/<div class="gmt-build" data-build="(\d+)"/g),
+    ].map((m) => Number(m[1]));
+    expect(builds).toEqual(layers.slice(1).map((_, i) => i + 1));
+    const blocks = [
+      ...html.matchAll(
+        /<p class="[^"]*gmt-layer-block[^"]*"[^>]*>([^<]*)<\/p>/g,
+      ),
+    ].map((m) => m[1]!);
+    for (const page of WALL_PAGES)
+      expect(blocks.filter((b) => b === page.name)).toHaveLength(1);
   });
 
   it("ends each bug slide on a GMT step in its last build", () => {

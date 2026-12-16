@@ -1,0 +1,18 @@
+---
+/**
+ * One step of a `Swap`: the first is the slide's own picture (a plain `div`), every later one a
+ * `Build` at its number. A slide that maps a list to steps writes the step once and gives the
+ * first item no `n`, rather than branching on the index each time.
+ */
+import Build from "./Build.astro";
+
+interface Props {
+  /** The build the step appears at; leave it off for the slide's first picture. */
+  n?: number;
+  place?: string;
+  lapse?: string;
+}
+const { n, place, lapse } = Astro.props;
+---
+
+{n === undefined ? <div><slot /></div> : <Build n={n} place={place} lapse={lapse}><slot /></Build>}

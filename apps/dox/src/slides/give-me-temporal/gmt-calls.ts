@@ -125,16 +125,6 @@ export const GMT_CALLS = {
   manila: [
     {
       module: "instant/convert",
-      name: "resolveLocal",
-      args: [
-        "1844-12-30T12:00:00",
-        "Asia/Manila",
-        { disambiguation: "reject" },
-      ],
-      want: "1844-12-31T03:56:08Z",
-    },
-    {
-      module: "instant/convert",
       name: "classifyLocal",
       args: ["1844-12-31T12:00:00", "Asia/Manila"],
       want: "nonexistent",
@@ -143,16 +133,6 @@ export const GMT_CALLS = {
         code: REPORTS.manila[0].repro.code,
         gives: REPORTS.manila[0].repro.output[0],
       },
-    },
-    {
-      module: "instant/convert",
-      name: "resolveLocal",
-      args: [
-        "1845-01-01T12:00:00",
-        "Asia/Manila",
-        { disambiguation: "reject" },
-      ],
-      want: "1845-01-01T03:56:08Z",
     },
   ],
   engines: [

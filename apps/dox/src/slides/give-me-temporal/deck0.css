@@ -55,43 +55,6 @@
   color: var(--gmt-danger-ink);
 }
 
-/* Where the library is wrong: two experiments a line, each label before its count; the calendars
- * take the whole last line, so a list of them has room and their label sets no column. */
-.gmt-wall-scores {
-  display: grid;
-  grid-template-columns: repeat(2, auto auto);
-  justify-content: space-between;
-  column-gap: 0.5ch;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.gmt-wall-scores > div {
-  display: contents;
-}
-
-.gmt-wall-scores dt {
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.gmt-wall-scores dd {
-  margin: 0;
-  color: var(--gmt-ice-dim);
-}
-
-.gmt-wall-scores > div:last-child {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 1ch;
-  margin: 0;
-}
-
-.gmt-wall-scores dd[data-wrong] {
-  color: var(--gmt-danger-ink);
-  font-weight: 700;
-}
-
 /*
  * On the stage the canvas shows the page, so the image stays for assistive technology only. The
  * figures are a grid of three columns, filled row by row (six panes make two rows), in the left
@@ -145,17 +108,6 @@
   font-size: var(--gmt-deck-text-fine);
   line-height: 1.2;
   overflow-wrap: break-word;
-}
-
-/* On the stage the plate shows the name and the count only, so it never covers its pane: the address
- * and date stay for assistive technology and the credits. */
-:is(html[data-deck], [data-slide-stage]) .gmt-wall-caption-meta {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* On a stage too small to read a caption, it stays for assistive technology and the credits. */
@@ -231,6 +183,14 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   & > p {
     grid-column: 1 / -1;
     margin: 0;
+  }
+
+  /* A group of runs (`beyond`'s industries) lays its own cells on the panel's two columns. */
+  & > [data-figure] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: inherit;
   }
 
   /* Two runs share a row, so each gives up some of its side padding. */

@@ -14,24 +14,26 @@
  * `part` picks what shows, so the slide can reveal it a build at a time: `question`, `answer` (the
  * agent's code without the comment claiming its output, which would answer the guess, and its source
  * line with the guess prompt) or `result` (in the deck's run labels:
- * the day it was run on a computer set to Helsinki; the value the code returned there, with that
+ * the value the code returned on a Helsinki machine, with that
  * value read on Helsinki's clock; as Expected, an error, since the asked time falls in the hour
- * Helsinki's clocks skip; then how many different answers the computer's time zone gave). Without
- * `part` those three show. `prose` is the
- * agent's text around its code, for the speaker notes: on the slide it would give the guess away and
- * push the code off the stage.
+ * Helsinki's clocks skip). Without `part` those three show. `agents` is one line naming every
+ * agent asked. `where`, `prose` and `spread` are for the speaker notes: when and where the code was run, the agent's text around its code, and
+ * how the answers moved with the machine's time zone (a sentence, then one line per agent).
  */
 import { Code } from "@astrojs/starlight/components";
 import DeckCode from "~/components/slides/DeckCode.astro";
-import RunLabel from "~/components/slides/RunLabel.astro";
+import ResultLine from "~/components/slides/ResultLine.astro";
 import { classifyLocal } from "@northguild/gmt/instant/convert";
 import { formatDate } from "@northguild/gmt/plain/format";
 import { convertUtcToPlainDate, convertUtcToPlainTime } from "@northguild/gmt/utc/convert";
 import { cityOf } from "~/lib/clock-change-common";
 import { clockJump } from "~/lib/slides/zone-jump";
 import {
+  agentAnswers,
   quotedAnswer,
+  runCoverage,
   valueLabel,
+  zoneSpread,
   zoneSpreadSentence,
   type AgentRunFile,
   type AgentTranscript,
@@ -41,11 +43,15 @@ import runRecord from "../quotes/agent-run.json";
 import { LIVE } from "../live-data";
 
 interface Props {
-  part?: "question" | "answer" | "result" | "prose";
+  part?: "question" | "answer" | "result" | "agents" | "prose" | "spread" | "where";
 }
 const { part } = Astro.props;
 const show = (name: string) =>
-  part === name || (part === undefined && name !== "prose");
+  part === name || (part === undefined && !["agents", "prose", "spread", "where"].includes(name));
+
+const rows = agentAnswers(answer as AgentTranscript, runRecord as AgentRunFile, LIVE.agentRun);
+const agentNames = new Intl.ListFormat("en", { type: "conjunction" }).format(rows.map((r) => r.model));
+const coverageOf = rows.find((r) => r.quote.ready)?.id;
 
 const quote = quotedAnswer(
   answer as AgentTranscript,
@@ -97,6 +103,7 @@ const readAs =
           {quote.question}
         </p>
       )}
+      {show("where") && <p>{ranWhere}</p>}
       {show("prose") && (
         <p>
           {quote.model}'s text around its code: “{quote.answer}”
@@ -116,26 +123,38 @@ const readAs =
       )}
       {show("result") && (
         <div class="gmt-deck-panel gmt-quote" data-quote="result">
-          <p>{ranWhere}</p>
-          <p class="gmt-run-result" data-outcome={verdict}>
-            {verdict ? <RunLabel outcome={verdict} /> : <span class="gmt-run-label">Result</span>}
-            <span class="gmt-run-value">
-              <span>
-                <output>{shownValue}</output>{readAs}
-              </span>
+          <ResultLine outcome={verdict}>
+            <span>
+              <output>{shownValue}</output>{readAs}
             </span>
-          </p>
+          </ResultLine>
           {gap && (
-            <p class="gmt-run-result" data-outcome="expected">
-              <RunLabel outcome="expected" />
-              <span class="gmt-run-value">
-                An error: {ASKED.local.slice(11, 16)} never happens that night, because{" "}
-                {cityOf(ASKED.zone)}'s clocks jump from {gap.from} to {gap.to}.
-              </span>
-            </p>
+            <ResultLine outcome="expected">
+              An error: {asked} never happens, as the clocks jump from {gap.from} to {gap.to}.
+            </ResultLine>
           )}
-          <p>{zoneSpreadSentence(quote)}</p>
         </div>
+      )}
+      {show("agents") && (
+        <p class="gmt-deck-panel gmt-quote" data-quote="agents">
+          The same question went to {rows.length} agents: {agentNames}.
+        </p>
+      )}
+      {show("spread") && (
+        <>
+          <p>{zoneSpreadSentence(quote)}</p>
+          <ul>
+            {rows.map(({ model, quote: row }) => (
+              <li>
+                {model}:{" "}
+                {row.ready
+                  ? `${row.lines} lines, returned ${valueLabel(row.shown.value)} on a Helsinki machine; ${zoneSpread(row)}.`
+                  : "recorded answer to come."}
+              </li>
+            ))}
+          </ul>
+          {coverageOf && <p>{runCoverage((runRecord as AgentRunFile)[coverageOf]!)}</p>}
+        </>
       )}
     </>
   ) : (

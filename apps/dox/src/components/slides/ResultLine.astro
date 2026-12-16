@@ -1,0 +1,24 @@
+---
+/**
+ * One labelled value in the deck's run colours: "✗ Result" in red, "✓ Expected" in green (`RunLabel`)
+ * and the value in the default slot. The bug slides' runs (`RunLines`), the agent's answer and the
+ * `Date` slides all say a result the same way, so a wrong and a right value read alike everywhere.
+ * Without an `outcome` the label is the bare word "Result", for a value no one has judged.
+ */
+import RunLabel from "./RunLabel.astro";
+import type { RunStep } from "./types";
+
+interface Props {
+  outcome?: RunStep["outcome"] | "expected";
+  /** Who gave the value, in place of "Result". */
+  word?: string;
+  /** Sets `data-after`: the row shows after the code above it (`RunLines`). */
+  after?: boolean;
+}
+const { outcome, word, after } = Astro.props;
+---
+
+<p class="gmt-run-result" data-outcome={outcome} data-after={after ? "" : undefined}>
+  {outcome ? <RunLabel outcome={outcome} word={word} /> : <span class="gmt-run-label">Result</span>}
+  <span class="gmt-run-value"><slot /></span>
+</p>

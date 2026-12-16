@@ -1,6 +1,6 @@
 /*
  * The question, the agent's code and its result as quotes (`components/AgentQuote.astro`,
- * `AgentTable.astro`). Imported by `Deck0.astro`.
+ * the notes' list of agents). Imported by `Deck0.astro`.
  */
 
 .gmt-quote {
@@ -76,16 +76,4 @@
 
 .gmt-quote[data-quote="result"] p {
   margin: 0;
-}
-
-/* The agents' table holds four answers and their thrown messages, so it sets at the code tables'
-   size (`deck-table.css`) and keeps the slide's bottom margin. */
-:is(html[data-deck], [data-slide-stage]) .gmt-agent-table {
-  font-size: var(--gmt-deck-text-sm);
-}
-
-/* The line under the table says what its last column counted; it is fine print, never under the 12px floor. */
-:is(html[data-deck], [data-slide-stage]) .gmt-agent-fine {
-  margin: var(--gmt-deck-space-sm) 0 0;
-  font-size: max(0.75rem, 1cqi);
 }

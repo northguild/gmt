@@ -1,18 +1,11 @@
 /*
- * The `moment` slide (`MomentSlide.astro`): two quotes side by side over the yearly download bars
- * (`BarRows`), then the source line and the closing line. Quotes are `gmt-quote` panels
- * (`agent-quote.css`), full bevelled borders.
+ * The `moment` slide (`MomentSlide.astro`): one quote, then the yearly download bars (`BarRows`) in
+ * the next build. The quote is a `gmt-quote` panel (`agent-quote.css`), a full bevelled border.
  */
-.gmt-moment-quotes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gmt-space-3);
-  margin-block-end: var(--gmt-space-3);
-}
 
-:is(html[data-deck], [data-slide-stage]) .gmt-moment-quotes {
-  gap: var(--gmt-deck-space-md);
-  margin-block-end: var(--gmt-deck-space-md);
+/* The slide's builds share a grid cell; the card is as tall as its words, not the taller bars. */
+.gmt-quote[data-quote="source"] {
+  align-self: start;
 }
 
 .gmt-quote[data-quote="source"] blockquote {
@@ -54,32 +47,7 @@
   font-family: inherit;
 }
 
-.gmt-moment-source {
-  margin: var(--gmt-space-2) 0 0;
-  color: var(--gmt-ice-dim);
-  font-size: var(--gmt-text-sm);
-}
-
-:is(html[data-deck], [data-slide-stage]) .gmt-moment-source {
-  padding-block-start: var(--gmt-deck-space-md);
-  font-size: var(--gmt-deck-text-fine);
-}
-
-/* Code in the source line stays at the line's size, so it keeps the fine-print floor. */
-:is(html[data-deck], [data-slide-stage]) .gmt-moment-source code {
-  font-size: 1em;
-}
-
-.gmt-moment-closing {
-  margin: var(--gmt-space-3) 0 0;
-  color: var(--gmt-ice-bright);
-}
-
-:is(html[data-deck], [data-slide-stage]) .gmt-moment-closing {
-  padding-block-start: var(--gmt-deck-space-md);
-}
-
-/* On the stage the slide is set smaller, as the experiment slides are, so two quotes, eight bars and two lines fit. */
+/* On the stage the slide is set smaller, as the experiment slides are, so the eight bars and their caption fit. */
 :is(html[data-deck], [data-slide-stage]) .gmt-slide[data-layout="moment"] {
   /* The title's text box is taller than its 1.1 line, so it starts a little below the safe edge. */
   padding-block: calc(var(--gmt-deck-pad-safe) + var(--gmt-deck-space-sm))

@@ -1,5 +1,5 @@
 /**
- * Experiment 5, "Calendars", and the calendar facts of the `stand-ins` slide: this file is the one
+ * Experiment 5, "Calendars": this file is the one
  * reader of `intl-date-calendars.json`, which `scripts/zone-matrix/intl-date-calendars.mjs` writes
  * on Node 26 against native Temporal. Every library of the zone probe is in it, GMT included, each
  * asked through its own calendar option, on every sample, two ways: build a date from the
@@ -146,7 +146,7 @@ const NEXT_CALENDARS = [
 /** The calendars GMT adds next, said to the audience. */
 export const nextCalendars = `Coming to GMT: calendars Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(NEXT_CALENDARS)}.`;
 
-/** One table cell, spanning `span` calendars: a pass, a count wrong, or not supported. */
+/** One table cell, spanning `span` calendars: one mark: a tick for a pass, the count wrong, or a dash for not supported. */
 interface CalendarViewCell {
   calendar: Calendar;
   span: number;
@@ -175,18 +175,18 @@ export function calendarExperiment() {
       const cell = calendarCells(id)[calendar];
       if (cell.supported)
         return cell.differ === 0
-          ? { calendar, span: 1, verdict: "right", value: "✓ Pass" }
+          ? { calendar, span: 1, verdict: "right", value: "✓" }
           : {
               calendar,
               span: 1,
               verdict: "wrong",
-              value: `${count(cell.differ)} wrong`,
+              value: count(cell.differ),
             };
       if (id === "gmt")
         throw new Error(
           `calendars: GMT is "${cell.reason}" for ${calendar}; the slide shows GMT passing every calendar`,
         );
-      return { calendar, span: 1, verdict: "none", value: "Not supported" };
+      return { calendar, span: 1, verdict: "none", value: "–" };
     }),
   }));
   if (none.length > 0)
@@ -198,7 +198,7 @@ export function calendarExperiment() {
           calendar: CALENDARS[0],
           span: CALENDARS.length,
           verdict: "none",
-          value: "No calendar support",
+          value: "None",
         },
       ],
     });

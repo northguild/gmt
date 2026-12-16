@@ -54,12 +54,12 @@ describe("mountDeckStage", () => {
       signal: abort.signal,
     });
     stage.goTo("Asia/Tokyo", { hop: true });
-    stage.lapse("plain");
+    stage.lapse("jump");
     expect(real.goTo).not.toHaveBeenCalled();
-    await vi.waitFor(() => expect(real.lapse).toHaveBeenCalledWith("plain"));
+    await vi.waitFor(() => expect(real.lapse).toHaveBeenCalledWith("jump"));
     expect(real.goTo).toHaveBeenCalledWith("Asia/Tokyo", { hop: true });
     const data = vi.mocked(mountSpaceStage).mock.calls[0]![1].data;
-    expect(Object.keys(data.lapses)).toContain("plain");
+    expect(Object.keys(data.lapses)).toContain("jump");
     stage.overview(true);
     expect(real.overview).toHaveBeenCalledWith(true);
   });

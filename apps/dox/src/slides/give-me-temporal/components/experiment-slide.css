@@ -1,6 +1,6 @@
 /*
  * The zone-probe experiment slides (`ExperimentFrame.astro`, which `ExperimentSlide.astro` and
- * `CalendarExperiment.astro` fill, and `ExperimentOpener.astro`).
+ * `CalendarExperiment.astro` fill).
  * Breakage is the danger colour, GMT's zero is green; the example is a `gmt-deck-panel`
  * (`slides.css`), a full bevelled border and never a one-sided accent. Counts are tabular and sit
  * in fixed columns, so nothing shifts.
@@ -75,11 +75,6 @@
   --gmt-exp-season-style: double;
 }
 
-.gmt-exp-plain {
-  margin: 0;
-  color: var(--gmt-ice-dim);
-}
-
 .gmt-exp-fed {
   margin: 0;
   color: var(--gmt-ice);
@@ -103,10 +98,6 @@
   color: var(--gmt-ice-bright);
 }
 
-.gmt-exp-example-note {
-  color: var(--gmt-ice-dim);
-}
-
 .gmt-exp-wrong-answer {
   color: var(--gmt-danger-ink);
 }
@@ -120,20 +111,8 @@
 }
 
 :is(html[data-deck], [data-slide-stage])
-  :is(
-    .gmt-exp-kicker,
-    .gmt-exp-example,
-    .gmt-exp-example code,
-    .gmt-exp-plain
-  ) {
+  :is(.gmt-exp-kicker, .gmt-exp-example, .gmt-exp-example code) {
   font-size: 1em;
-}
-
-.gmt-exp-foot {
-  margin: auto 0 0;
-  font-size: var(--gmt-deck-text-fine);
-  line-height: 1.25;
-  color: var(--gmt-ice-dim);
 }
 
 /*

@@ -397,7 +397,10 @@ describe("the ice wall", () => {
     expect(new Set(zones).size).toBe(zones.length);
   });
 
-  it("lights one clock as each shard lands and the rest at the break, and the card reads one of them", async () => {
+  it("lights one clock as each shard lands and the rest at the break, and the card holds the slide's own zone", async () => {
+    h.root
+      .querySelector("[data-slide]")!
+      .setAttribute("data-reveal", "Europe/Helsinki");
     const { fake, wall } = await setUpWall();
     h.stage.goTo("wall", { hop: true, at: { slide: 1, build: 0 } });
     h.stage.goTo("planet", { hop: true, at: { slide: 2, build: 0 } });
@@ -408,8 +411,9 @@ describe("the ice wall", () => {
     expect(new Set(clockIds(fake))).toEqual(
       new Set(rest.map((z) => `clock-${z}`)),
     );
-    wall.options["onPin"]!(zones[0]);
-    expect(clockIds(fake)).toContain(`clock-${zones[0]}`);
+    wall.options["onPin"]!("Asia/Tokyo");
+    wall.options["onPin"]!("Europe/Helsinki");
+    expect(clockIds(fake)).toContain("clock-Asia/Tokyo");
     const markers = fake.setMarkers.mock.calls.at(-1)![0] as {
       id: string;
       label?: string;
@@ -418,9 +422,9 @@ describe("the ice wall", () => {
     // No pin names itself: the one card reads one ringed pin at a time.
     expect(markers.filter((m) => m.label)).toEqual([]);
     const ringed = markers.filter((m) => m.ring).map((m) => m.id);
-    expect(ringed).toHaveLength(1);
+    expect(ringed).toEqual(["clock-Europe/Helsinki"]);
     const card = h.root.querySelector("[data-stage-tag]")!;
-    expect(card).toHaveTextContent(ringed[0]!.slice("clock-".length));
+    expect(card).toHaveTextContent("Europe/Helsinki");
     expect(card).toHaveTextContent("23:30");
   });
 

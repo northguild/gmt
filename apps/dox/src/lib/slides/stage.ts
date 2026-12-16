@@ -50,7 +50,7 @@ import { legsOf, lngLat, pinsOf, readStops } from "./stage-route";
 import { createSpin } from "./stage-spin";
 import { applyStageData, type DeckStageData } from "./stage-data";
 import { newStageState, targetOf, type StageAt } from "./stage-state";
-import { createStageTag, tagZones, type StageTag } from "./stage-tag";
+import { createStageTag, tagZone, type StageTag } from "./stage-tag";
 import { createStageWall } from "./stage-wall";
 
 export interface SpaceStage {
@@ -104,12 +104,13 @@ export function mountSpaceStage(
     const target = targetOf(s);
     const lapse = { zones: sun.zones(), playing: sun.active() !== null };
     tag?.sync(
-      tagZones({
+      tagZone({
         target,
         dated: lapse.zones,
         playing: lapse.playing,
-        lit: clocks.on,
+        home: venueZone ?? null,
       }),
+      sun.running(),
     );
     const { markers, arcs } = drawRoute({
       target,
@@ -245,15 +246,12 @@ export function mountSpaceStage(
   root.setAttribute("data-space", "");
   tag = createStageTag({
     host,
-    win,
-    reduced,
     covered: () => clockUp() || root.hasAttribute("data-stage-busy"),
     clockOf: (zone) => {
       const stamp = sun.stamps()[zone];
       if (stamp) return stampClock(stamp);
       return s.zonedNow ? zoneClock(zone, s.zonedNow) : null;
     },
-    draw,
   });
   reveal.mount();
   void bootStage({

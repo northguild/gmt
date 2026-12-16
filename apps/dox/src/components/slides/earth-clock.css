@@ -71,7 +71,8 @@
 /*
  * A plain dial (`data-plain`, `earth-clock.ts`) fades the GMT mark, the city and the offset out and
  * keeps the calendar: the clock of a machine that knows no place. Its shards are copies inside the
- * clock, so they break plain too.
+ * clock, so they break plain too. The second hand goes with them, so a content slide's clock does
+ * not tick under the words.
  */
 .gmt-earth-clock [data-legend] {
   transition: opacity var(--gmt-duration-slow) var(--gmt-easing);
@@ -79,6 +80,10 @@
 
 .gmt-earth-clock[data-plain] [data-legend] {
   opacity: 0;
+}
+
+.gmt-earth-clock[data-plain] [data-hand="second"] {
+  display: none;
 }
 
 /*

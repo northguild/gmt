@@ -14,7 +14,6 @@ import { prefersReducedMotion } from "~/lib/reduced-motion";
 import { foldYears, runSunGlide } from "./sun-glide";
 import {
   dateOf,
-  isDayLong,
   lapseEndMs,
   planLapse,
   runLapse,
@@ -41,6 +40,8 @@ interface StageLapse {
   shownSun(): number;
   /** The lapse playing, or `null` when the sun runs at now. */
   active(): string | null;
+  /** Whether a lapse is running now: not yet at its end. */
+  running(): boolean;
   /** The zones the playing lapse dates, and the local stamp each one shows. */
   zones(): readonly string[];
   stamps(): Readonly<Record<string, string>>;
@@ -61,8 +62,6 @@ interface StageLapse {
 
 export function createLapse(d: LapseDeps): StageLapse {
   const { root, host, win } = d;
-  /** The sun's speed while a lapse plays, in sun milliseconds per stage millisecond. */
-  let sunRate = 0;
   /** The sun's instant while a lapse plays or holds its end; `null` is now. */
   let sunMs: number | null = null;
   /** How far the sun on screen still stands off its timeline while it glides there. */
@@ -71,7 +70,8 @@ export function createLapse(d: LapseDeps): StageLapse {
   let tools: LapseTools | null = null;
   let wanted: string | null = null;
   let active: string | null = null;
-  let activeDef: LapseDef | null = null;
+  /** Whether the playing lapse has reached its end. */
+  let finished = true;
   let stopRun: (() => void) | null = null;
   let zones: readonly string[] = [];
   let stamps: Readonly<Record<string, string>> = {};
@@ -137,24 +137,17 @@ export function createLapse(d: LapseDeps): StageLapse {
   function apply(): void {
     if (wanted === active) return;
     const from = shownSun();
-    // A day-long lapse after a day-long lapse carries on from the sun on screen, at its speed.
-    const carry =
-      activeDef !== null && isDayLong(activeDef)
-        ? { ms: from, rate: sunOffset === 0 ? sunRate : 0 }
-        : null;
     stopLapse();
     active = null;
-    activeDef = null;
     zones = [];
     stamps = {};
     sunMs = null;
-    sunRate = 0;
     publish(null, null);
     const name = wanted;
     const def = defOf(name);
     const plan =
       name !== null && def !== null && tools
-        ? planLapse(name, def, tools, isDayLong(def) ? carry : null)
+        ? planLapse(name, def, tools)
         : null;
     if (plan === null || tools === null) {
       glideFrom(from);
@@ -167,7 +160,7 @@ export function createLapse(d: LapseDeps): StageLapse {
     sunMs = plan.fromMs;
     glideFrom(from);
     active = name;
-    activeDef = def;
+    finished = false;
     zones = plan.zones;
     let seen = "";
     stopRun = runLapse({
@@ -180,7 +173,7 @@ export function createLapse(d: LapseDeps): StageLapse {
       reduced: prefersReducedMotion(win ?? {}),
       onFrame: (frame) => {
         sunMs = frame.ms;
-        sunRate = frame.rate;
+        finished = frame.done;
         stamps = frame.stamps;
         const key = JSON.stringify(frame.stamps);
         if (key !== seen || frame.done) {
@@ -196,6 +189,7 @@ export function createLapse(d: LapseDeps): StageLapse {
   return {
     shownSun,
     active: () => active,
+    running: () => active !== null && !finished,
     zones: () => zones,
     stamps: () => stamps,
     setTools: (next) => {

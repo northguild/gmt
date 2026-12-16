@@ -129,12 +129,12 @@ count, no second-window warning and no screen-size readiness row.
   `aria-hidden` spans with no text and a fixed width, so it never moves the title or the body while
   steps advance; the live region names the step, and print leaves the row out. The deck window and
   the presenter share it.
-- **Every bug slide shares one order** through `BugFlow.astro`: the bug in code, the evidence with
-  the filing's live state, then the GMT fix as the last `GmtStep` build. A filing's state and the
-  release that fixed it are read from `upstream-filings.json` (`filingFacts` gains `fix`, from
-  `fixNote`); no slide or content string types a state or a fix release. A closed filing with
-  `fixedIn: null` says "Closed" with upstream's reason, even beside a still-wrong result.
-  `why-not-temporal` shows code, from `why-not.ts`.
+- **Every bug slide shares one order** through `BugFlow.astro`: the bug in code, then the filing
+  with its live state (two builds, each a `Step`), then the GMT fixes, one `GmtStep` build per bug. A
+  filing's state and the release that fixed it are read from `upstream-filings.json` (`filingFacts`
+  gains `fix`, from `fixNote`); no slide or content string types a state or a fix release. A closed
+  filing with `fixedIn: null` says "Closed" with upstream's reason, even beside a still-wrong result.
+`why-not-temporal` shows code, from `why-not.ts`.
 
 ## Fullscreen and the site header
 
@@ -185,3 +185,9 @@ Before the talk, at the venue:
   shard, so `earth-clock.css` lifts the site's `max-inline-size` on it; without that the copies
   shrink to their shards and the dial vanishes at the break.
 - Headless Chromium may refuse fullscreen and the Wake Lock API. Tests stub both.
+
+## Shared slide blocks added for the opening
+
+`GmtStep` is one `Step` per call. `Step` is a `Build` that, with no `n`, is the first picture of a `Swap`. `LayerStack` draws layers
+of `{label, span, tone}` and adds one per build. `ResultLine` is a labelled value in the run colours
+(`✗ Result`, `✓ Expected`). `BarRows` takes an `axis`.

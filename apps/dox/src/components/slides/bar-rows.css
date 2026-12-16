@@ -97,3 +97,17 @@
 :is(html[data-deck], [data-slide-stage]) .gmt-bars-note {
   font-size: var(--gmt-deck-text-sm);
 }
+
+.gmt-bars-figure {
+  margin: 0;
+}
+
+.gmt-bars-axis {
+  margin-block-start: 0.4em;
+  font-size: max(0.75rem, 0.8em);
+  color: var(--gmt-ice-dim);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-bars-axis {
+  font-size: var(--gmt-deck-text-sm);
+}

@@ -7,15 +7,31 @@ and venue runbook are in [slides.md](slides.md); the rules that bind every chang
 ## The deck's outline
 
 Deck 0 runs 23¼ minutes and 5 for questions; `scripts/slides-built.test.ts` holds the sum and
-`slides/give-me-temporal/built.test.ts` holds the order (`OUTLINE`). The talk opens on the audience
-(`audience`, a show of hands, no live poll; `shout`), states the catch-all problem
-(`catch-all`, `agent-answer`, `agents`), then the date kinds, five experiments (`experiment-gaps`,
-`-overlaps`, `-host`, `-odd`, `-calendars`) and `one-clock`. Five bug slides follow (`abort`,
-`years`, `day-off`, `manila`, `engines`), then the scoreboard, `why-not-temporal`, `why-gmt`, GMT, `familiar`, `beyond` (precision, then
-the industry layers), the tools,
-`qa` and `thanks`. `spare-size` sits after `thanks` with no minutes and is reached only by a jump.
-The opening's questions and rows are `opening.json`; deck content never lives in shared code.
+`slides/give-me-temporal/built.test.ts` holds the order (`OUTLINE`). Each build holds one idea: at
+most three short lines, a table, chart, code block or run counting as one, with the slide's title,
+headings and kicker as labels; the rest is in the speaker notes (`deck0.browser.test.ts` steps
+through every build and counts what is drawn). The talk opens on the audience (`audience`: "Do you write
+code?", "What do you do?", then the shout title; no live poll), then the date in three slides:
+`date-hour` (one wall-clock hour, `DATE_HOUR`), `date-day` (`DATE_DAY`) and `date-stack` (the
+libraries that stack on `Date`, a `LayerStack` that adds one layer per build, from `date-stack.ts`).
+It then states the catch-all problem (`catch-all`, `agent-answer`, `moment`, `kinds`), five
+experiments (`experiment-gaps`, `-overlaps`, `-host`, `-odd`, `-calendars`) and `one-clock`.
+`temporal` names the stand-ins (`STAND_INS`, derived from the zone probe). Five bug slides follow
+(`abort`, `years`, `day-off`, `manila`, `engines`), then the scoreboard, `why-not-temporal`,
+`why-gmt`, GMT, `familiar`, `beyond` (precision, then the industry layers, then every layer), `guards`,
+`lint`, the tools, `qa` and `thanks`. `spare-size` sits after `thanks` with no minutes and is
+reached only by a jump. The opening's questions are `opening.json`; deck content never lives in
+shared code.
 
+- **A bug is two builds** (`BugFlow`, `from` is the first build number): the bug, then the
+  filing (`FilingReceipt`). The GMT fixes follow, one build per bug (`GmtStep`, `from` is the first
+  build number): one call and its result, with no receipts. Manila has one bug and so one call.
+- **An experiment slide is a `Swap` of three builds** (`ExperimentFrame`): the question, the figure,
+  then an example. The plain restatement and the fine print are in the notes.
+- **The stage stays calm.** Only `temporal` spins its clock. A time-lapse is a single-zone jump over
+  `JUMP_WINDOW_HOURS` (1 h) or the two hours up to a fixed instant (`newmoon`); every lapse takes
+  `LAPSE_MS` (24 s), or longer where `MAX_SUN_RATE` caps the sun. The stage tag reads "Time-lapse" while it runs; the second hand is
+  hidden, not frozen.
 - **`one-clock`** is six cards, one per library that is not Temporal (`wall-pages.json`), and each
   breaks into the clock. A card's caption is `wallScores(id)` in `wall.ts`: the total wrong of the
   zone answers, a row per zone experiment and one naming the calendars it gets wrong, read from

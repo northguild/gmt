@@ -1,5 +1,5 @@
 /*
- * The pieces of a bug slide: the visual with its filing receipts, the recorded run every slide shows
+ * The pieces of a bug slide: the visual, the recorded run every slide shows
  * code in, the pins' count, a step that replaces the one before it, and one that adds to it.
  */
 
@@ -79,21 +79,13 @@
 
 /*
  * ---- The bug slides' visuals ----
- * Each shows its report's own lines as a picture, with the filing as a small receipt in the
- * corner. Every readout reserves its box, so a rolling counter or a typing line moves nothing.
+ * Each shows its report's own lines as a picture. Every readout reserves its box, so a rolling counter or a typing line moves nothing.
  */
 :is(html[data-deck], [data-slide-stage]) .gmt-visual {
   display: grid;
   gap: var(--gmt-deck-space-lg);
   align-content: start;
   min-inline-size: 0;
-}
-
-.gmt-receipts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--gmt-deck-space-xs) var(--gmt-deck-space-lg);
 }
 
 .gmt-receipt {
@@ -108,10 +100,6 @@
 
 .gmt-receipt a {
   font-weight: 600;
-}
-
-.gmt-visual > .gmt-receipt {
-  justify-self: end;
 }
 
 .gmt-pins {
@@ -160,13 +148,13 @@
 }
 
 /*
- * ---- One bug (`BugFlow`): the bug, and beside it the evidence ----
+ * ---- One bug (`BugFlow`): the bug build, then the filings build ----
  * Each region has a heading with its accent on the bottom edge, in the colour of what it holds
- * (danger for the bug). The evidence is a column of receipts, one per filing.
+ * (danger for the bug). The filings are a column of receipts, one per filing. A bug with a figure
+ * (a month page) stands the run beside it.
  */
 :is(html[data-deck], [data-slide-stage]) .gmt-bug-flow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, max(10rem, 16cqi));
   gap: var(--gmt-deck-space-xl);
   align-items: start;
 }
@@ -175,19 +163,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 28cqi);
 }
 
-:is(html[data-deck], [data-slide-stage])
-  .gmt-bug-flow[data-figure]
-  > .gmt-bug-flow-evidence {
-  grid-column: 1;
-}
-
 :is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-figure .gmt-month {
   justify-self: stretch;
 }
 
 :is(html[data-deck], [data-slide-stage]) .gmt-bug-flow-figure {
-  grid-column: 2;
-  grid-row: 1 / span 2;
   align-self: start;
   min-inline-size: 0;
 }
@@ -214,7 +194,7 @@
   font-size: var(--gmt-deck-text-md);
 }
 
-/* The receipts of GMT's step sit close under its panel. */
+/* GMT's step, a run in two columns. */
 :is(html[data-deck], [data-slide-stage]) .gmt-step {
   gap: var(--gmt-deck-space-sm);
 }

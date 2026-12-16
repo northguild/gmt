@@ -34,8 +34,6 @@ export interface Opening {
   audience: { title: string; asks: { prompt: string; answers: string[] }[] };
   shout: {
     title: string;
-    prompt: string;
-    answers: string[];
     expected: { shout: string; slide: string }[];
   };
   catchAll: {

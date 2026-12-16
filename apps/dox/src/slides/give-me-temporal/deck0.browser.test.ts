@@ -3,9 +3,10 @@ import { useDeckBrowser } from "../../../scripts/lib/deck-browser";
 import { distDirOrSkip, useDistServer } from "../../../scripts/dist-dir";
 
 /**
- * Deck 0's layout in a browser: step pips never move a slide's title or body, the two clock
- * changes differ by more than colour, and the calendar table's text fits its cells. jsdom has no
- * layout, so this reads the built deck.
+ * Deck 0's layout in a browser, read from the built deck because jsdom has no layout. Step pips
+ * never move a slide's title or body. The two clock changes differ by more than colour. The
+ * calendar table's text fits its cells. No build shows more than three lines, a table, chart, code
+ * block or run counting as one. The date stack's top layer stays put as the layers arrive.
  */
 
 const dist = distDirOrSkip();
@@ -86,14 +87,17 @@ describe.each(ENGINES)("Deck 0 in %s", (_name, type) => {
     expect(spring.leftOnly + fall.leftOnly).toBe(0);
   }, 60_000);
 
-  it("sets the calendar table's cells and footnote at the deck's text sizes, inside their cells", async () => {
+  it("sets the calendar table's cells at the deck's text sizes, inside their cells", async () => {
     if (!deck.live()) return;
     const view = await deck.open(
       "/slides/give-me-temporal/#experiment-calendars",
-      "#experiment-calendars .gmt-exp-cal",
+      "#experiment-calendars .gmt-slide-title",
       1440,
       900,
     );
+    // The table is the slide's second build, so it shows after one step.
+    await view.keyboard.press("ArrowRight");
+    await view.waitForSelector("#experiment-calendars .gmt-exp-cal");
     const m = await view.evaluate(() => {
       const stage = document.querySelector<HTMLElement>("[data-deck-stage]");
       if (!stage) throw new Error("no stage");
@@ -106,9 +110,6 @@ describe.each(ENGINES)("Deck 0 in %s", (_name, type) => {
       return {
         width: stage.getBoundingClientRect().width,
         values: cells.map(size),
-        notes: [
-          ...document.querySelectorAll("#experiment-calendars .gmt-exp-foot"),
-        ].map(size),
         overflowing: cells.filter((c) => c.scrollWidth > c.clientWidth).length,
         count: cells.length,
       };
@@ -118,7 +119,154 @@ describe.each(ENGINES)("Deck 0 in %s", (_name, type) => {
     expect(Math.min(...m.values)).toBeGreaterThanOrEqual(
       m.width * 0.0125 - 0.01,
     );
-    expect(Math.min(...m.notes)).toBeGreaterThanOrEqual(m.width * 0.01 - 0.01);
     expect(m.overflowing).toBe(0);
+  }, 60_000);
+
+  it("shows at most three lines in any build, a figure counting as one", async () => {
+    if (!deck.live()) return;
+    // The slides and how many steps each has, read from a first page.
+    const first = await deck.open(
+      "/slides/give-me-temporal/#audience",
+      "#audience .gmt-slide-title",
+      1440,
+      900,
+    );
+    const slides = await first.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          "[data-slide]:not([data-spare])",
+        ),
+      ].map((el) => ({
+        id: el.id,
+        steps: el.querySelectorAll(".gmt-steps > span").length || 1,
+      })),
+    );
+    await first.close();
+    const overfull: string[] = [];
+    for (const { id, steps } of slides) {
+      const view = await deck.open(
+        `/slides/give-me-temporal/#${id}`,
+        `#${id} .gmt-slide-title`,
+        1440,
+        900,
+      );
+      // No motion, so a build that has been reached is fully drawn.
+      await view.emulateMedia({ reducedMotion: "reduce" });
+      for (let n = 0; n < steps; n++) {
+        if (n > 0) {
+          await view.keyboard.press("ArrowRight");
+          await view.waitForSelector(
+            `#${id} .gmt-steps > span[data-step="${n}"][data-current="true"]`,
+          );
+        }
+        const units = await view.evaluate((slideId) => {
+          const slide = document.getElementById(slideId)!;
+          // What a person does not read as text: a table, a chart, a code block, a run, a grid.
+          const FIGURE = [
+            "figure:not(.gmt-quote)",
+            "table",
+            "svg:not([aria-hidden])",
+            "canvas",
+            "img",
+            ".expressive-code",
+            ".gmt-run",
+            ".gmt-bars",
+            ".gmt-layer-stack",
+            ".gmt-flap",
+            ".gmt-jump",
+            ".gmt-familiar",
+            ".gmt-industries",
+            ".gmt-wall-figures",
+            ".gmt-qr-row",
+            ".gmt-talk-schedule",
+            "[data-live]",
+            "[data-deck-dox]",
+            "[data-figure]",
+          ].join(",");
+          // The slide's title, its headings and its kicker label what is shown; they are not a line of it.
+          const LABEL = "h1, h2, h3, h4, .gmt-slide-title, .gmt-exp-kicker";
+          const NOT_SHOWN = ".gmt-notes, .gmt-steps, .gmt-sr-only";
+          const shown = (el: Element) => {
+            for (
+              let e: Element | null = el;
+              e && e !== slide;
+              e = e.parentElement
+            ) {
+              const css = getComputedStyle(e);
+              if (css.display === "none" || css.visibility === "hidden")
+                return false;
+              if (Number.parseFloat(css.opacity) < 0.3) return false;
+              if (e.matches(NOT_SHOWN)) return false;
+            }
+            return true;
+          };
+          const figures = [...slide.querySelectorAll(FIGURE)].filter(
+            (el) =>
+              shown(el) &&
+              el.getBoundingClientRect().width > 0 &&
+              !el.parentElement?.closest(FIGURE),
+          );
+          const rows = new Map<number, string>();
+          const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const parent = node.parentElement;
+            if (!node.textContent?.trim() || !parent) continue;
+            if (
+              parent.closest(FIGURE) ||
+              parent.closest(LABEL) ||
+              !shown(parent)
+            )
+              continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const r of range.getClientRects()) {
+              if (r.width > 1 && r.height > 1) {
+                const key = Math.round(r.top / 6);
+                rows.set(
+                  key,
+                  rows.get(key) ?? node.textContent.trim().slice(0, 28),
+                );
+              }
+            }
+          }
+          return {
+            lines: rows.size,
+            figures: figures.length,
+            text: [...rows.values()],
+          };
+        }, id);
+        if (units.lines + units.figures > 3)
+          overfull.push(
+            `${id} build ${n}: ${units.lines} lines and ${units.figures} figures: ${units.text.join(" | ")}`,
+          );
+      }
+      await view.close();
+    }
+    expect(overfull).toEqual([]);
+  }, 300_000);
+
+  it("keeps the date stack's top layer still as the lower layers arrive", async () => {
+    if (!deck.live()) return;
+    const view = await deck.open(
+      "/slides/give-me-temporal/#date-stack",
+      "#date-stack .gmt-layer-block",
+      1440,
+      900,
+    );
+    const top = () =>
+      view.evaluate(() => {
+        const r = document
+          .querySelector("#date-stack .gmt-layer-block")!
+          .getBoundingClientRect();
+        return [r.left, r.top, r.width, r.height].map((n) => Math.round(n));
+      });
+    const first = await top();
+    for (let n = 1; n <= 3; n++) {
+      await view.keyboard.press("ArrowRight");
+      await view.waitForSelector(
+        `#date-stack [data-build="${n}"][data-reached="true"]`,
+      );
+      expect(await top()).toEqual(first);
+    }
   }, 60_000);
 });

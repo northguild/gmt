@@ -1,36 +1,34 @@
 ---
 /**
- * The last build of a bug slide: what GMT does with the same input. GMT's run (`GmtRun`) with each
- * filing as a receipt that says what GMT does about it (`gmtBadge`: guarded, not affected, or no
- * workaround). The slot is a note under the run. A call that names the filed bug's value stands the
- * run in two columns, and the receipts then stand in the bugs' column; else they sit under it.
+ * The last builds of a bug slide: what GMT does with the same input, one build per bug, each
+ * replacing the last (put it in a `Swap`, after the `BugFlow`s). Each call is its own build, at
+ * `from` for the first and one later for each next, and shows GMT's run (`GmtRun`) of that call
+ * alone. A call that names the filed bug's value stands the run in two columns: the filed bug's
+ * call and its red result on the left, GMT's call and result on the right. The filings are the
+ * builds before (`BugFlow`), so none stand here.
  */
-import FilingReceipt from "./FilingReceipt.astro";
 import GmtRun from "./GmtRun.astro";
+import Step from "./Step.astro";
 import type { GmtCall } from "./types";
 import Visual from "./Visual.astro";
 
 interface Props {
-  /** `filingKey`s, in the order they are read out. */
-  filings: readonly string[];
+  /** One call per bug, in the order the bugs were shown. */
   calls: readonly GmtCall[];
+  /** The build the first call appears at; the next calls follow. */
+  from: number;
+  /** The camera's place for every build here. */
+  place?: string;
 }
-const { filings, calls } = Astro.props;
+const { calls, from, place } = Astro.props;
 ---
 
 {
-  calls.some((c) => c.bug) ? (
-    <Visual class="gmt-step">
-      <GmtRun calls={calls}>
-        <div class="gmt-receipts" slot="evidence">
-          {filings.map((key) => <FilingReceipt filing={key} show="gmt" />)}
-        </div>
-        <slot />
-      </GmtRun>
-    </Visual>
-  ) : (
-    <Visual class="gmt-step" receipts={filings} show="gmt">
-      <GmtRun calls={calls}><slot /></GmtRun>
-    </Visual>
-  )
+  calls.map((call, i) => (
+    <Step n={from + i} place={place}>
+      <Visual class="gmt-step">
+        <GmtRun calls={[call]}>{i === calls.length - 1 && <slot />}</GmtRun>
+      </Visual>
+    </Step>
+  ))
 }

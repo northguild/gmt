@@ -32,7 +32,6 @@ const rows: BarRow[] = view.rows.map((row) => ({
   name: row.name,
   share: row.share,
   value: row.wrong.toLocaleString("en"),
-  note: `of ${row.total.toLocaleString("en")}`,
   clean: row.wrong === 0,
 }));
 const exampleNotes = [
@@ -58,6 +57,6 @@ const exampleNotes = [
   place={place}
   plainClock={plainClock}
 >
-  <BarRows slot="figure" label="Wrong answers per library" noteLead=" wrong " rows={rows} />
+  <BarRows slot="figure" label="Wrong answers per library" axis={`Wrong answers, of ${view.cases.toLocaleString("en")} cases each`} rows={rows} />
   <slot />
 </ExperimentFrame>

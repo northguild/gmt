@@ -54,7 +54,12 @@ describe("checkStageNames", () => {
     points: {
       harbour: { lng: 1, lat: 2, label: "Harbour", source: "a survey" },
     },
-    lapses: { dawn: { zones: ["Asia/Tokyo"] } },
+    lapses: {
+      dawn: {
+        zones: ["Asia/Tokyo"],
+        endsAt: { utc: "2027-01-01T00:00:00Z", hours: 1 },
+      },
+    },
   };
 
   it("passes the deck's own places, a reveal zone and its lapses", () => {

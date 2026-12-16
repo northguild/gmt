@@ -111,29 +111,24 @@ describe("experiment 5, calendars", () => {
     );
     expect(view.rows.at(-1)).toMatchObject({
       name: "Moment.js, Luxon, Day.js, date-fns, Spacetime",
-      cells: [{ span: 4, verdict: "none", value: "No calendar support" }],
+      cells: [{ span: 4, verdict: "none", value: "None" }],
     });
   });
 
-  it("says pass, or how many came back wrong", () => {
+  it("marks a pass with a tick, or the count that came back wrong", () => {
     expect(row("internationalized-date").cells[0]).toMatchObject({
-      value: "78 wrong",
+      value: "78",
       verdict: "wrong",
     });
     expect(row("temporal-polyfill").cells[0]).toMatchObject({
-      value: "✓ Pass",
+      value: "✓",
       verdict: "right",
     });
-    expect(row("js-temporal").cells[2]!.value).toBe("201 wrong");
+    expect(row("js-temporal").cells[2]!.value).toBe("201");
   });
 
   it("passes GMT on every calendar", () => {
-    expect(row("gmt").cells.map((c) => c.value)).toEqual([
-      "✓ Pass",
-      "✓ Pass",
-      "✓ Pass",
-      "✓ Pass",
-    ]);
+    expect(row("gmt").cells.map((c) => c.value)).toEqual(["✓", "✓", "✓", "✓"]);
   });
 
   it("makes the footnote the calendars GMT adds next", () => {
