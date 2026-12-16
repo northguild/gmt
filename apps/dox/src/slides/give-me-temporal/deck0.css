@@ -219,7 +219,7 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   }
 }
 
-/* `kinds` and `what-temporal`: two things side by side. */
+/* `what-temporal`: Date and Temporal side by side. */
 :is(html[data-deck], [data-slide-stage]) .gmt-code-pair {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -227,8 +227,6 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   gap: var(--gmt-deck-space-md);
   min-inline-size: 0;
 }
-
-/* `why-gmt`: five reasons as one list. */
 
 /* ---- Familiar names, the QR codes and the quote's parts ---- */
 

@@ -10,7 +10,7 @@
 import { loadDeckGmt } from "./gmt-loader";
 
 /** One zone's cells, from gmt's zoned string. */
-export interface ZoneCells {
+interface ZoneCells {
   offset: string;
   time: string;
   date: string;

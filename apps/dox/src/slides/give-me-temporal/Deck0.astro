@@ -103,7 +103,8 @@ import { pageHref } from "~/lib/site";
 import { DECKS } from "~/slides/decks";
 import { wallCredit } from "~/slides/give-me-temporal/credits";
 import { edgeCaseKicker } from "~/slides/give-me-temporal/edge-cases";
-import { DATE_DAY, DATE_HOUR, GMT_JS, GMT_WORDS, HIDDEN_BUGS, VISUALS, WHAT_TEMPORAL, newMoonFacts } from "~/slides/give-me-temporal/content";
+import { HIDDEN_BUGS } from "~/slides/give-me-temporal/hidden-bugs";
+import { DATE_DAY, DATE_HOUR, GMT_JS, GMT_WORDS, VISUALS, WHAT_TEMPORAL, newMoonFacts } from "~/slides/give-me-temporal/content";
 import { GMT_CALLS } from "~/slides/give-me-temporal/gmt-calls";
 import { OPENING } from "~/slides/give-me-temporal/opening";
 import { dateStack } from "~/slides/give-me-temporal/date-stack";
@@ -369,7 +370,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </div>
     <p class="gmt-lead">{WHAT_TEMPORAL.runs}</p>
     <Notes>
-      <p><strong>On screen:</strong> what Temporal is, all at once: JavaScript's new built-in date and time API, made to replace <code>Date</code>. The same half past three on 28 March 2027 asked of each, and where Temporal runs today, from our own tests.</p>
+      <p><strong>On screen:</strong> what Temporal is, all at once: JavaScript's new built-in date and time API, made to replace <code>Date</code>. The same {WHAT_TEMPORAL.asked.local.slice(11, 16)} on 28 March 2027 asked of each, and where Temporal runs today, from our own tests.</p>
       <p><strong>Say:</strong> "Temporal is JavaScript's new built-in date and time API. It was made to replace Date. With Date, the place is whichever computer runs the code. With Temporal, the place is part of the value."</p>
       <p>{WHAT_TEMPORAL.runs}</p>
     </Notes>
