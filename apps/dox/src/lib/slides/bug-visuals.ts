@@ -11,6 +11,8 @@
  * - `pages`: `data-active` while shown, so CSS plays the flip. With `data-zone`, each `[data-page]`
  *   (`data-date`, and `data-gap` for a date the zone never had) takes a `data-state` of `past`,
  *   `current`, `dropped` or `future` from that zone's local date in the `gmt-lapse` events.
+ * - `zones`: its `[data-zone]` rows read their zone's offset, time and date now, once a second
+ *   (`live-zones.ts`).
  * - `stagger`: its `[data-row]` children come in one after another, each rising from nothing to
  *   whole (`--in`, 0 to 1, on the shared frame loop; `data-in` once whole); all of them show at once under reduced motion.
  */
@@ -18,6 +20,7 @@ import { isActive, onDeckState, type DeckState } from "./deck-state";
 import type { Frames } from "./frames";
 import { prefersReducedMotion } from "~/lib/reduced-motion";
 import { play as playFrames } from "./frames";
+import { playLiveZones } from "./live-zones";
 import { typeOut } from "./type-out";
 
 type PageState = "past" | "current" | "dropped" | "future";
@@ -136,11 +139,18 @@ const stagger: VisualKind = {
   },
 };
 
+/** A table of zones that reads the time now while it shows (`live-zones.ts`); left, it keeps the last reading. */
+const zones: VisualKind = {
+  reset() {},
+  play: (el) => playLiveZones(el),
+};
+
 /** The kinds, by `data-visual`. A kind not listed is armed and marked active and does nothing more. */
 const KINDS: Readonly<Record<string, VisualKind>> = {
   run,
   pages,
   stagger,
+  zones,
 };
 
 const NONE: VisualKind = { reset: () => {}, play: () => () => {} };

@@ -36,6 +36,7 @@ const OUTLINE = [
   "date-day",
   "agent-answer",
   "moment",
+  "hidden-bugs",
   "date-stack",
   "what-temporal",
   "experiment-gaps",
@@ -203,11 +204,12 @@ describe("Deck 0 in the built site", () => {
     expect(text).toContain("ZonedDateTime.from");
   });
 
-  it("puts date-stack right after moment, what-temporal right after date-stack, before the zone experiments, and what-gmt before the first bug", () => {
+  it("puts hidden-bugs right after moment, date-stack right after hidden-bugs, what-temporal right after date-stack, before the zone experiments, and what-gmt before the first bug", () => {
     const slides = deck();
     if (slides === null) return;
     const ids = slides.map((s) => s.id);
-    expect(ids.indexOf("date-stack")).toBe(ids.indexOf("moment") + 1);
+    expect(ids.indexOf("hidden-bugs")).toBe(ids.indexOf("moment") + 1);
+    expect(ids.indexOf("date-stack")).toBe(ids.indexOf("hidden-bugs") + 1);
     expect(ids.indexOf("what-temporal")).toBe(ids.indexOf("date-stack") + 1);
     expect(ids.indexOf("experiment-calendars")).toBe(
       ids.indexOf("experiment-odd") + 1,

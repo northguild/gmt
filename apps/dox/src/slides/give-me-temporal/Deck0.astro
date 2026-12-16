@@ -103,7 +103,7 @@ import { pageHref } from "~/lib/site";
 import { DECKS } from "~/slides/decks";
 import { wallCredit } from "~/slides/give-me-temporal/credits";
 import { edgeCaseKicker } from "~/slides/give-me-temporal/edge-cases";
-import { DATE_DAY, DATE_HOUR, GMT_JS, GMT_WORDS, VISUALS, WHAT_TEMPORAL, newMoonFacts } from "~/slides/give-me-temporal/content";
+import { DATE_DAY, DATE_HOUR, GMT_JS, GMT_WORDS, HIDDEN_BUGS, VISUALS, WHAT_TEMPORAL, newMoonFacts } from "~/slides/give-me-temporal/content";
 import { GMT_CALLS } from "~/slides/give-me-temporal/gmt-calls";
 import { OPENING } from "~/slides/give-me-temporal/opening";
 import { dateStack } from "~/slides/give-me-temporal/date-stack";
@@ -295,6 +295,53 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       <p><strong>Say:</strong> "The agents did not use Moment. But Moment is all over the code that agents learned from. In 2020 its maintainers wrote: “{QUOTES[0]!.quoted.join(" ")}” Its downloads have tripled anyway, and the maintainers say agents caused the growth."</p>
       <p>Read only their words and npm's numbers. Add no opinion of your own.</p>
       <p>{CLOSING}</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="hidden-bugs" title="Your date bugs are hidden" minutes={1} place="Europe/Helsinki" plainClock>
+    <p class="gmt-lead">They pass every test, because the tests run on a machine set to one time zone. Two steps find them.</p>
+    <Swap>
+      <Step>
+        <div class="gmt-deck-panel gmt-hidden-step">
+          <p><strong>1. Check every date.</strong> Find every place your app reads, stores, sends or shows a date: frontend, backend and UI. Give each one an <code>expect</code> with the exact value it must have.</p>
+          <DeckCode>
+            <Code code={HIDDEN_BUGS.expects} lang="js" wrap />
+          </DeckCode>
+        </div>
+      </Step>
+      <Step n={1}>
+        <div class="gmt-deck-panel gmt-hidden-step">
+          <p><strong>2. Run the tests in more than one time zone.</strong> At least four: your company's, UTC, Apia and Niue.</p>
+          <div data-visual="zones">
+            <DeckTable caption="The same moment, now, in four zones" columns={["Zone", "Offset", "Time", "Date"]}>
+              {
+                HIDDEN_BUGS.zones.map((z) => (
+                  <tr data-zone={z.zone}>
+                    <th scope="row">{z.label}</th>
+                    <td data-cell="offset">{z.offset}</td>
+                    <td data-cell="time">{z.time}</td>
+                    <td data-cell="date">{z.date}</td>
+                  </tr>
+                ))
+              }
+            </DeckTable>
+          </div>
+          <p>Apia and Niue are 24 hours apart: the same time, on different dates. At any moment one of them is a day behind, so a bug that reads the wrong day shows in one of them.</p>
+        </div>
+      </Step>
+      <Step n={2}>
+        <div class="gmt-deck-panel gmt-hidden-step">
+          <p><strong>Put the zones in the pipeline.</strong> Every test runs once in each zone.</p>
+          <DeckCode>
+            <Code code={HIDDEN_BUGS.pipeline} lang="yaml" />
+          </DeckCode>
+          <p>Four zones is the least. More finds more: GMT runs every test in {gmtStats.timezones}.</p>
+        </div>
+      </Step>
+    </Swap>
+    <Notes>
+      <p><strong>On screen:</strong> how to find date bugs that hide behind a single time zone. Each press → replaces the step: check every date with an exact expect; the time now in four zones, ticking live; the same four zones in a CI matrix.</p>
+      <p><strong>Say:</strong> "Nobody thinks they have these bugs, because their tests pass. The tests pass because they run in one time zone. First, find every date in your app and pin it with an exact expect. Then run those tests in more than one zone: yours, UTC, Apia and Niue. Look at the table: Apia and Niue show the same time, right now, on different dates. That is true at every moment, so a wrong day cannot hide."</p>
     </Notes>
   </Slide>
 

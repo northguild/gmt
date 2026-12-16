@@ -51,7 +51,9 @@ describe.each(DECKS)("the built deck $slug", (entry) => {
       (total, s) => total + (s.minutes ?? 0),
       0,
     );
-    expect(sum).toBe(entry.minutes + entry.qa);
+    // Slide minutes such as 0.15 and 0.6 have no exact binary form, so the sum carries a
+    // rounding remainder; nine decimals still catch a slide that is a hundredth off.
+    expect(sum).toBeCloseTo(entry.minutes + entry.qa, 9);
   });
 
   it("has speaker notes on every slide", () => {

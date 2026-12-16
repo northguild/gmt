@@ -168,6 +168,15 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   margin: 0;
 }
 
+/* `hidden-bugs`: each step is a panel of text, a table or code, and more text. A paragraph keeps
+   its gap below it, so the line after a table or code block takes the same gap above. */
+:is(html[data-deck], [data-slide-stage])
+  .gmt-hidden-step
+  > :is(.gmt-deck-code, [data-visual])
+  + p {
+  margin-block-start: var(--gmt-deck-space-sm);
+}
+
 /* `why-not-temporal`: three points under a lead line, one per build (a `Swap`). The globe takes the
    right 40% of the slide, so each panel (full bevelled border, accent on the bottom) is the point
    over Temporal's run and GMT's side by side. */

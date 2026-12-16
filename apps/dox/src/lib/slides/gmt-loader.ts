@@ -11,6 +11,7 @@ export interface DeckGmt {
   zonedGet: typeof import("@northguild/gmt/zoned/get");
   zonedConvert: typeof import("@northguild/gmt/zoned/convert");
   utcConvert: typeof import("@northguild/gmt/utc/convert");
+  plainFormat: typeof import("@northguild/gmt/plain/format");
 }
 
 /** The gmt modules the deck uses at run time; the import system caches them after the first call. */
@@ -22,6 +23,7 @@ export async function loadDeckGmt(): Promise<DeckGmt> {
     zonedGet,
     zonedConvert,
     utcConvert,
+    plainFormat,
   ] = await Promise.all([
     import("@northguild/gmt/unix/get"),
     import("@northguild/gmt/unix/convert"),
@@ -29,6 +31,7 @@ export async function loadDeckGmt(): Promise<DeckGmt> {
     import("@northguild/gmt/zoned/get"),
     import("@northguild/gmt/zoned/convert"),
     import("@northguild/gmt/utc/convert"),
+    import("@northguild/gmt/plain/format"),
   ]);
   return {
     unixGet,
@@ -37,5 +40,6 @@ export async function loadDeckGmt(): Promise<DeckGmt> {
     zonedGet,
     zonedConvert,
     utcConvert,
+    plainFormat,
   };
 }

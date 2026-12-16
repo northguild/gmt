@@ -116,8 +116,11 @@
     content: none;
   }
 
+  /* Its label is text, so it takes the ink cyan: the plain dot's cyan is a fill and reads under
+     4.5:1 on the light page. */
   &[aria-selected="true"] {
     border-color: var(--gmt-cyan);
+    color: var(--gmt-cyan-ink);
     font-weight: 700;
   }
 
