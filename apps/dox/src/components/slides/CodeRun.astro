@@ -3,8 +3,8 @@
  * A recorded run, the one panel every bug slide shows code in: what ran it, the lines (`RunLines`:
  * code, result, expected), and an optional figure or note in the slot (a split-flap board's rows).
  * It is a `run` visual, so it plays as its slide and build are reached. A report's run is written
- * from its filing (`content.ts`); GMT's is computed at build time (`GmtRun`). The `evidence` slot
- * (the filings) stands under the filed bugs when the run has any (`RunLines`).
+ * from its filing (`content.ts`); GMT's is computed at build time (`GmtRun`). A `still` run is
+ * not a visual: nothing types or waits, and it shows every line at once.
  */
 import RunLines from "./RunLines.astro";
 import type { Run } from "./types";
@@ -12,14 +12,14 @@ import type { Run } from "./types";
 type Props = Run & {
   /** Who gave the results, in place of "Result" on their label (`RunLines`). */
   by?: string;
+  still?: boolean;
 };
-const { runtime, prompt, steps, by } = Astro.props;
+const { runtime, prompt, steps, by, still } = Astro.props;
 ---
 
-<div class="gmt-run gmt-deck-panel" data-visual="run" role="group" aria-label={`Run on ${runtime}`}>
+<div class="gmt-run gmt-deck-panel" data-visual={still ? undefined : "run"} role="group" aria-label={`Run on ${runtime}`}>
   <p class="gmt-run-head">{runtime}</p>
   <RunLines prompt={prompt} steps={steps} by={by}>
-    <slot name="evidence" slot="evidence" />
     <slot slot="note" />
   </RunLines>
 </div>

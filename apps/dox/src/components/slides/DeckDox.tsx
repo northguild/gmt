@@ -217,7 +217,7 @@ export default function DeckDox(props: DeckDoxProps) {
   });
 
   return (
-    <div className={styles["slot"]}>
+    <div className={styles["slot"]} data-mode={mode}>
       <div
         ref={rootRef}
         className={`gmt-ask gmt-stage-fit gmt-stage-fit-fill ${styles["frame"]}`}

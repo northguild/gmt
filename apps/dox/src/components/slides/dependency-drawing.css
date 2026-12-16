@@ -1,0 +1,170 @@
+/*
+ * `DependencyDrawing.astro`: a building's cross-section. One grid of a column per pillar; the code
+ * band, the ground and the shared slab span columns, so every column touches the one under it and
+ * nothing moves. Panels are deck panels (full bevelled border); the slab is the one danger-tinted
+ * block, cracked down its middle.
+ */
+.gmt-dep {
+  display: grid;
+  grid-template-columns: repeat(var(--gmt-dep-cols), minmax(0, 1fr));
+  column-gap: var(--gmt-space-2);
+  margin: 0;
+  color: var(--gmt-ice-bright);
+  text-align: center;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-dep {
+  column-gap: var(--gmt-deck-space-sm);
+  font-size: var(--gmt-deck-text-md);
+}
+
+/* The deck gives its own blocks a margin; the drawing is one grid, so its parts stand flush. */
+:is(html[data-deck], [data-slide-stage]) .gmt-dep > *,
+.gmt-dep > *,
+.gmt-dep-faults {
+  margin: 0;
+}
+
+.gmt-dep-code,
+.gmt-dep-ground {
+  grid-column: 1 / -1;
+  padding: var(--gmt-space-1) var(--gmt-space-3);
+}
+
+.gmt-dep-pillars {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 0;
+  list-style: none;
+}
+
+.gmt-dep-pillar {
+  display: grid;
+  place-items: center;
+  min-block-size: 11cqi;
+  padding: var(--gmt-space-2);
+  overflow-wrap: anywhere;
+}
+
+.gmt-dep-slab {
+  position: relative;
+  display: grid;
+  grid-column: span var(--gmt-dep-span);
+  gap: var(--gmt-space-2);
+  padding: var(--gmt-space-3);
+  border: 1px solid var(--gmt-danger);
+  border-radius: var(--gmt-bevel-md);
+  corner-shape: bevel;
+  background: color-mix(
+    in oklab,
+    var(--gmt-danger),
+    var(--gmt-surface-widget) 78%
+  );
+  box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-danger);
+}
+
+.gmt-dep-slab-name {
+  position: relative;
+  margin: 0;
+  justify-self: start;
+  font-size: 1.25em;
+  color: var(--gmt-danger-ink);
+  font-weight: 700;
+}
+
+.gmt-dep-faults {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-block-size: 8cqi;
+  gap: var(--gmt-space-6);
+  padding: 0;
+  list-style: none;
+  font-size: max(0.75rem, 0.9em);
+}
+
+.gmt-dep-crack {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  pointer-events: none;
+}
+
+.gmt-dep-crack-gap,
+.gmt-dep-crack-edge {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+}
+
+.gmt-dep-crack-gap {
+  stroke: var(--gmt-surface-page);
+  stroke-width: 7px;
+}
+
+.gmt-dep-crack-edge {
+  stroke: var(--gmt-danger-ink);
+  stroke-width: 2px;
+}
+
+.gmt-dep-footing {
+  display: grid;
+  place-items: center;
+  padding: var(--gmt-space-3) var(--gmt-space-2);
+  overflow-wrap: anywhere;
+}
+
+.gmt-dep-ground {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gmt-space-2);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-dep-code {
+  padding: var(--gmt-deck-space-xs) var(--gmt-deck-space-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-dep-ground {
+  padding: var(--gmt-deck-space-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-dep-pillar,
+:is(html[data-deck], [data-slide-stage]) .gmt-dep-footing {
+  padding: var(--gmt-deck-space-sm);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-dep-slab {
+  gap: var(--gmt-deck-space-sm);
+  padding: var(--gmt-deck-space-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-dep-faults {
+  gap: var(--gmt-deck-space-xl);
+}
+
+.gmt-dep-clock {
+  flex: none;
+  inline-size: 1.3em;
+  block-size: 1.3em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+}
+
+/* A warning pillar and its footing: the site's caution orange on the border and bottom edge, with a
+   tinted fill. The words stay in the ice colour, so their contrast does not depend on the orange. */
+.gmt-dep-pillar[data-tone="warning"],
+.gmt-dep-footing[data-tone="warning"] {
+  border-color: var(--sl-color-orange);
+  background: color-mix(
+    in oklab,
+    var(--sl-color-orange),
+    var(--gmt-surface-widget) 82%
+  );
+  box-shadow: inset 0 var(--gmt-under-edge) 0 var(--sl-color-orange);
+}

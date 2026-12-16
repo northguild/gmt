@@ -6,11 +6,9 @@ import {
   ease,
   frameAt,
   instantAt,
-  isDayLong,
   lapseToolsFrom,
   lapseEndMs,
   planLapse,
-  rateAt,
   runLapse,
   type LapseTools,
 } from "./time-lapse";
@@ -18,13 +16,9 @@ import { loadDeckGmt } from "./gmt-loader";
 import { FIXTURE_LAPSES as LAPSES } from "~/test/deck-stage-fixture";
 
 const HOUR = 3_600_000;
-const plan_ = (
-  name: keyof typeof LAPSES,
-  t: LapseTools,
-  carry?: Parameters<typeof planLapse>[3],
-) => planLapse(name, LAPSES[name], t, carry);
+const plan_ = (name: keyof typeof LAPSES, t: LapseTools) =>
+  planLapse(name, LAPSES[name], t);
 const tools: LapseTools = {
-  nowMs: () => 1_000 * HOUR,
   addHours: (ms, hours) => ms + hours * HOUR,
   stamp: (zone, ms) =>
     `${zone === "Asia/Manila" ? "A" : "B"}${ms}`.padEnd(16, "0"),
@@ -33,33 +27,21 @@ const tools: LapseTools = {
 };
 
 describe("planning a lapse", () => {
-  it("runs a day from now for a lapse with no jump", () => {
-    const plan = plan_("open", tools)!;
-    expect(plan.fromMs).toBe(1_000 * HOUR);
-    expect(plan.toMs - plan.fromMs).toBe(24 * HOUR);
-    // A day at the home globe's pace: its top speed, in the middle, is the cap.
-    expect(plan.durationMs).toBeGreaterThan(LAPSE_MS);
-    expect(rateAt(plan, 0.5)).toBeCloseTo(MAX_SUN_RATE, 6);
-  });
-
   it("is never faster than the home globe turns", () => {
     // A day turns the Earth once; the home globe takes 3 minutes a turn.
     expect(MAX_SUN_RATE).toBe(480);
     for (const name of Object.keys(LAPSES) as Array<keyof typeof LAPSES>) {
-      const plan = plan_(name, tools);
-      if (!plan) continue;
-      for (let i = 0; i <= 100; i++) {
-        expect(rateAt(plan, i / 100)).toBeLessThanOrEqual(
-          MAX_SUN_RATE * (1 + 1e-9),
-        );
-      }
+      const plan = plan_(name, tools)!;
+      // The ease's steepest slope is pi/2 times the average, in the middle.
+      const peak = ((plan.toMs - plan.fromMs) * Math.PI) / 2 / plan.durationMs;
+      expect(peak).toBeLessThanOrEqual(MAX_SUN_RATE * (1 + 1e-9));
     }
   });
 
-  it("centres the window on the zone's own jump", () => {
+  it("centres the window on the zone's own jump, an hour either side", () => {
     const plan = plan_("jump", tools)!;
-    expect(plan.fromMs).toBe(5_000 * HOUR - 18 * HOUR);
-    expect(plan.toMs).toBe(5_000 * HOUR + 18 * HOUR);
+    expect(plan.fromMs).toBe(5_000 * HOUR - HOUR);
+    expect(plan.toMs).toBe(5_000 * HOUR + HOUR);
   });
 
   it("gives no plan when gmt knows no jump", () => {
@@ -67,61 +49,7 @@ describe("planning a lapse", () => {
   });
 
   it("gives no plan when gmt rejects the arithmetic", () => {
-    expect(plan_("sun", { ...tools, addHours: () => null })).toBeNull();
-  });
-});
-
-describe("a day-long lapse after another", () => {
-  const carry = { ms: 1_010 * HOUR, rate: 300 };
-
-  it("starts on the instant on screen, a whole day long", () => {
-    const plan = plan_("plain", tools, carry)!;
-    expect(plan.fromMs).toBe(1_010 * HOUR);
-    expect(plan.toMs - plan.fromMs).toBe(24 * HOUR);
-    expect(instantAt(plan, 0)).toBe(1_010 * HOUR);
-    expect(instantAt(plan, 1)).toBe(1_034 * HOUR);
-  });
-
-  it("starts at the speed the sun was going, and ends at rest", () => {
-    const plan = plan_("plain", tools, carry)!;
-    expect(rateAt(plan, 0)).toBe(300);
-    // The first sixtieth of a second moves the sun on at about that speed, not from a stop.
-    const first = instantAt(plan, 1 / 60 / (plan.durationMs / 1_000));
-    expect((first - plan.fromMs) / (1_000 / 60)).toBeCloseTo(300, -1);
-    expect(rateAt(plan, 1)).toBe(0);
-  });
-
-  it("carries a faster sun on at the home globe's pace, no faster", () => {
-    const plan = plan_("plain", tools, { ms: carry.ms, rate: 2_000 })!;
-    expect(rateAt(plan, 0)).toBe(MAX_SUN_RATE);
-  });
-
-  it("never runs the sun backwards, even from the fastest carry", () => {
-    const plan = plan_("plain", tools, { ms: carry.ms, rate: 1e9 })!;
-    let last = instantAt(plan, 0);
-    for (let i = 1; i <= 1_000; i++) {
-      const ms = instantAt(plan, i / 1_000);
-      expect(ms).toBeGreaterThanOrEqual(last);
-      last = ms;
-    }
-    expect(last).toBe(plan.toMs);
-  });
-
-  it("starts at rest when the last lapse had stopped", () => {
-    const plan = plan_("plain", tools, { ms: carry.ms, rate: 0 })!;
-    expect(plan.startRate).toBeUndefined();
-    expect(rateAt(plan, 0)).toBe(0);
-  });
-
-  it("is only for the lapses that run a day from now", () => {
-    expect(isDayLong(LAPSES.plain)).toBe(true);
-    expect(isDayLong(LAPSES.sun)).toBe(true);
-    expect(isDayLong(LAPSES.jump)).toBe(false);
-    expect(isDayLong(LAPSES.ends)).toBe(false);
-  });
-
-  it("moves no window fixed in history", () => {
-    expect(plan_("jump", tools, carry)!.fromMs).toBe(5_000 * HOUR - 18 * HOUR);
+    expect(plan_("jump", { ...tools, addHours: () => null })).toBeNull();
   });
 });
 
@@ -130,13 +58,12 @@ describe("the lapse that ends on an instant", () => {
     const plan = plan_("ends", tools)!;
     expect(plan.toMs).toBe(2_000 * HOUR);
     expect(plan.toMs - plan.fromMs).toBe(2 * HOUR);
-    // Two hours at the home globe's pace, not the def's 8 seconds.
-    expect(plan.durationMs).toBeCloseTo(
-      (2 * HOUR * Math.PI) / 2 / MAX_SUN_RATE,
-      6,
+    // Two hours at the home globe's pace is under LAPSE_MS, so the floor sets the time.
+    expect(plan.durationMs).toBe(
+      Math.max(LAPSE_MS, (2 * HOUR * Math.PI) / 2 / MAX_SUN_RATE),
     );
     expect(lapseEndMs(LAPSES.ends, tools)).toBe(2_000 * HOUR);
-    expect(lapseEndMs(LAPSES.open, tools)).toBeNull();
+    expect(lapseEndMs(LAPSES.jump, tools)).toBeNull();
   });
 
   it("gives no plan when gmt rejects the instant", () => {
@@ -166,7 +93,7 @@ describe("the lapse that ends on an instant", () => {
 });
 
 describe("a lapse's frames", () => {
-  const plan = plan_("open", tools)!;
+  const plan = plan_("jump", tools)!;
 
   it("eases from the start to the end", () => {
     expect(ease(0)).toBe(0);
@@ -179,7 +106,7 @@ describe("a lapse's frames", () => {
   it("reads each zone's stamp at the frame's instant", () => {
     const frame = frameAt(plan, tools, 1);
     expect(frame.done).toBe(true);
-    expect(Object.keys(frame.stamps)).toEqual(["Asia/Tehran"]);
+    expect(Object.keys(frame.stamps)).toEqual(["Asia/Manila"]);
   });
 
   it("reads the local date of a stamp", () => {
@@ -189,7 +116,7 @@ describe("a lapse's frames", () => {
 });
 
 describe("running a lapse", () => {
-  const plan = plan_("open", tools)!;
+  const plan = plan_("jump", tools)!;
 
   it("shows the end at once under reduced motion", () => {
     const onFrame = vi.fn();

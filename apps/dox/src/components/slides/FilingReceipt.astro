@@ -1,33 +1,22 @@
 ---
 /**
- * A filing as a receipt: its reference as a link and, by `show`, either the tracker and its state
- * in words (with what the word loses, and the release that fixed it, when one did) or what GMT does
- * about it (`gmtBadge`). It sits in the evidence of a bug slide (`BugFlow`). Read from
- * `upstream-filings.json`, so an unknown key fails the build.
+ * A filing as a small tag: its reference as a link (tracker and number) and its state in a word,
+ * open or fixed. It sits at the foot of a bug slide (`BugFlow`). Read from `upstream-filings.json`,
+ * so an unknown key fails the build.
  */
 import Link from "~/components/Link.astro";
-import { filingFacts, findFiling } from "~/lib/slides/filing";
-import { gmtBadge } from "~/lib/upstream-badges";
-
-/** `tracker`: the tracker and the filing's state. `gmt`: what GMT does about the bug. */
-export type ReceiptShows = "tracker" | "gmt";
+import { filingFacts } from "~/lib/slides/filing";
 
 interface Props {
   /** A `filingKey`. */
   filing: string;
-  show: ReceiptShows;
 }
-const { filing, show } = Astro.props;
+const { filing } = Astro.props;
 const facts = filingFacts(filing);
-const says =
-  show === "gmt"
-    ? gmtBadge(findFiling(filing)).text
-    : `${facts.group}, ${facts.stateLabel.toLowerCase()}`;
 ---
 
 <p class="gmt-receipt" data-state={facts.state}>
   <Link class="gmt-filing-ref" href={facts.url}>{facts.ref}</Link>
-  <span>{says}</span>
-  {show === "tracker" && facts.stateNote && <span class="gmt-receipt-note">{facts.stateNote}</span>}
-  {show === "tracker" && facts.fix && <span class="gmt-receipt-fix">{facts.fix}</span>}
+  <span>{facts.stateLabel}</span>
+  {facts.fix && <span>{facts.fix}</span>}
 </p>

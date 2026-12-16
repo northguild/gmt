@@ -1,0 +1,81 @@
+---
+/**
+ * A dependency drawing as a building's cross-section: a thin band for the reader's code, a pillar
+ * per library under it, then what each pillar rests on. Pillars of the `shared` group stand side
+ * by side on ONE slab that carries its label, a crack and one short note per fault; a pillar of the
+ * `own` group rests on its own footing, apart from the crack. Under everything runs the ground,
+ * which every column touches. The whole drawing is on screen at once, as a list of pillars inside
+ * a labelled figure. The caller gives every name and note; nothing here knows what is stacked.
+ */
+import "./dependency-drawing.css";
+
+export interface Pillar {
+  name: string;
+  group: "shared" | "own";
+  /** `warning` marks a pillar, and its footing, that is not on the shared slab but is not safe either. */
+  tone?: "warning";
+}
+
+interface Props {
+  /** Names the figure for a screen reader. */
+  label: string;
+  /** The band on top. */
+  top: string;
+  /** Pillars with the `shared` ones first. */
+  pillars: readonly Pillar[];
+  /** The one slab under the `shared` pillars: its name and one note for each fault in it. */
+  slab: { label: string; faults: readonly string[] };
+  /** The footing under each `own` pillar. */
+  footing: string;
+  /** The ground under every column. */
+  ground: string;
+}
+
+const { label, top, pillars, slab, footing, ground } = Astro.props;
+if (pillars.length === 0) throw new Error("DependencyDrawing needs a pillar");
+const shared = pillars.filter((p) => p.group === "shared");
+const own = pillars.filter((p) => p.group === "own");
+if (pillars.some((p, i) => p.group === "own" && i < shared.length))
+  throw new Error("DependencyDrawing: the shared pillars come first");
+const crackAt = [50, 44, 56, 46, 54, 47, 53, 49, 51, 50];
+const crack = crackAt
+  .map((x, i) => `${x},${(i * 100) / (crackAt.length - 1)}`)
+  .join(" ");
+---
+
+<figure class="gmt-dep" role="group" aria-label={label} style={`--gmt-dep-cols:${pillars.length}`}>
+  <p class="gmt-deck-panel gmt-dep-code">{top}</p>
+  <ol class="gmt-dep-pillars">
+    {
+      pillars.map((p) => (
+        <li class="gmt-deck-panel gmt-dep-pillar" data-tone={p.tone}>
+          {p.name}<span class="gmt-sr-only">
+            , stands on {p.group === "shared" ? slab.label : footing}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    shared.length > 0 && (
+      <div class="gmt-dep-slab" style={`--gmt-dep-span:${shared.length}`}>
+        <svg class="gmt-dep-crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="gmt-dep-crack-gap" points={crack} />
+          <polyline class="gmt-dep-crack-edge" points={crack} />
+        </svg>
+        <p class="gmt-dep-slab-name">{slab.label}</p>
+        <ul class="gmt-dep-faults">
+          {slab.faults.map((f) => <li>{f}</li>)}
+        </ul>
+      </div>
+    )
+  }
+  {own.map((p) => <p class="gmt-deck-panel gmt-dep-footing" data-tone={p.tone}>{footing}</p>)}
+  <p class="gmt-deck-panel gmt-dep-ground">
+    <svg class="gmt-dep-clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9.5" />
+      <polyline points="12,6 12,12 16,14" />
+    </svg>
+    {ground}
+  </p>
+</figure>

@@ -3,17 +3,16 @@
  * visuals and the gmt calls (the route itself is read from the slides' places by the stage).
  */
 
+import { resolveLocal } from "@northguild/gmt/instant/convert";
 import { addDate, diffDateTime } from "@northguild/gmt/plain/calculate";
 import { formatDate } from "@northguild/gmt/plain/format";
-import {
-  convertUtcToUnix,
-  convertUtcToZoned,
-} from "@northguild/gmt/utc/convert";
-import { convertUnixToUtc } from "@northguild/gmt/unix/convert";
+import { convertUtcToZoned } from "@northguild/gmt/utc/convert";
+import { formatZonedDateTime } from "@northguild/gmt/zoned/format";
 import type { Run } from "~/components/slides/types";
-import type { Fault } from "~/data/date-faults";
 import { zoneProbe } from "~/data/zone-probe";
+import { cityOf } from "~/lib/clock-change-common";
 import { fixedBefore } from "~/lib/slides/filing";
+import { clockJump } from "~/lib/slides/zone-jump";
 import chineseMonth from "./chinese-month.json";
 import newMoon from "./new-moon.json";
 import { REPORTS } from "./reports";
@@ -35,6 +34,76 @@ export function probeLibrary(id: string): string {
   if (!lib) throw new Error(`The zone probe has no library "${id}"`);
   return `${lib.name} ${lib.version}`;
 }
+
+/**
+ * `what-temporal`: what Temporal is, one time asked of `Date` and of Temporal, and where Temporal
+ * is built in, read from the zone probe's record (`answeredBy`: the Node whose built-in Temporal
+ * answered), never typed. The time is one that exists in the zone, so both answers are the time
+ * asked; the skipped hour is `date-hour`'s and the experiments' to show.
+ */
+const WHAT_ASKED = {
+  local: "2027-03-28T15:30:00",
+  zone: "Europe/Helsinki",
+} as const;
+/** The Node whose built-in Temporal gave the probe's reference answers, as the probe lists it. */
+const NATIVE_NODE = (() => {
+  const node = zoneProbe.nodes.find(
+    (n) => n.version === zoneProbe.answeredBy.native,
+  );
+  if (!node)
+    throw new Error(
+      `The zone probe lists no Node ${zoneProbe.answeredBy.native}`,
+    );
+  return node;
+})();
+export const WHAT_TEMPORAL = {
+  asked: WHAT_ASKED,
+  lead: "Temporal is JavaScript's new built-in date and time API, made to replace Date.",
+  date: {
+    name: "Date",
+    place: "the place is whichever computer runs the code",
+    code: `new Date("${WHAT_ASKED.local}")\n// ${WHAT_ASKED.local.slice(11, 16)} on this computer's clock`, // date-ban: quoted as text; never run
+  },
+  temporal: {
+    name: "Temporal",
+    place: "the place is part of the value",
+    code: `Temporal.ZonedDateTime.from("${WHAT_ASKED.local.slice(0, 16)}[${WHAT_ASKED.zone}]")\n// ${WHAT_ASKED.local.slice(11, 16)} in ${cityOf(WHAT_ASKED.zone)}, on any computer`,
+  },
+  runs: `Built into Node ${NATIVE_NODE.major} (${NATIVE_NODE.version} in our tests).`,
+} as const;
+
+/** What the letters of GMT stand for in this talk: the name of the library, one word per letter. */
+export const GMT_WORDS = ["Give", "Me", "Temporal"] as const;
+
+/**
+ * How JavaScript prints GMT, for `what-gmt`: the two lines recorded on Node 26.12.1 with the
+ * machine set to Helsinki, for the instant below. The `Date` line is quoted as text and never run;
+ * the `Intl` line is gmt's own formatting of the same instant, so a test holds it.
+ */
+const USAGE = {
+  instant: "2026-12-16T12:00:00Z",
+  zone: "Europe/Helsinki",
+} as const;
+export const GMT_JS = {
+  runtime: `Node 26, set to ${cityOf(USAGE.zone)}`,
+  date: {
+    code: `String(new Date("${USAGE.instant}"))`, // date-ban: quoted as text; never run
+    result:
+      "Wed Dec 16 2026 14:00:00 GMT+0200 (Eastern European Standard Time)",
+  },
+  intl: {
+    code: `new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZoneName: "shortOffset" })`,
+    result: formatZonedDateTime(
+      `${convertUtcToZoned(USAGE.instant, USAGE.zone)}`,
+      "en-GB",
+      {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZoneName: "shortOffset",
+      },
+    ),
+  },
+} as const;
 
 /**
  * The code a report's reproduction runs: a shell command (`node -e "…"`, `node -p "…"`) runs its
@@ -72,10 +141,20 @@ export function newMoonFacts() {
   const date = local.slice(0, 10);
   const midnight = `${addDate(date, { days: 1 })}T00:00:00`;
   const minutes = diffDateTime(`${local}:00`, midnight, "minutes");
+  if (typeof minutes !== "number")
+    throw new Error(`gmt could not measure ${local} to midnight`);
   const { year, month, day, time } = record.phase;
   const utcDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const nextDate = addDate(date, { days: 1 });
   return {
     zone,
+    /** The picture's window on Shanghai's clock: from an hour before midnight to an hour after, with the new moon's place in it (0 to 100). */
+    timeline: {
+      from: "23:00",
+      to: "01:00",
+      markerPercent: ((60 - minutes) / 120) * 100,
+      nextDay: formatDate(nextDate, "en-GB", { day: "numeric", month: "long" }),
+    },
     utcDay: formatDate(utcDate, "en-GB", {
       day: "numeric",
       month: "long",
@@ -195,56 +274,50 @@ export const VISUALS = {
 } as const;
 
 /**
- * The first row of the `date` slide: the agents' own question (03:30 in Helsinki on 28 March 2027)
- * asked of the built-in tool, which knows only the machine's clock. The home page's rows follow it.
+ * The `date-hour` slide: the agents' own question (03:30 in Helsinki on 28 March 2027) asked of the
+ * built-in `Date`, which knows only the machine's clock. What a machine set to Helsinki gives is
+ * gmt's `resolveLocal` with `"compatible"`, the rule ECMA-262 gives `Date` for a skipped local time,
+ * read back on Helsinki's clock. The skipped hour comes from the zone's own data.
  */
-export const AGENTS_FAULT: Fault = {
-  input: 'new Date("2027-03-28T03:30")', // date-ban: the agents' question, quoted as text; never run
-  output: "04:30 on a Helsinki machine — no error",
-  why: "Date cannot be told Helsinki: it reads the time on the machine's clock. That 03:30 never happens in Helsinki, so a machine set there quietly moves it to 04:30, and any other machine gives another answer.",
-};
-
-/** The instant the `date` slide's later rows are about: midnight UTC on the 27th, a day before the clocks change in Helsinki. */
-const DATE_ROW_INSTANT = "2027-03-27T00:00:00Z";
-
-/** The two zones the getter row names: the day of `DATE_ROW_INSTANT` there. */
-const DAY_ZONES = {
-  east: "Europe/Helsinki",
-  west: "America/Sao_Paulo",
+const HOUR_ASKED = { local: "2027-03-28T03:30:00", zone: "Europe/Helsinki" };
+const hourInstant = resolveLocal(HOUR_ASKED.local, HOUR_ASKED.zone, {
+  disambiguation: "compatible",
+});
+const hourJump = clockJump(HOUR_ASKED.zone, [
+  Number(HOUR_ASKED.local.slice(0, 4)),
+]);
+if (hourInstant === "" || hourJump === null)
+  throw new Error(
+    `gmt cannot place ${HOUR_ASKED.local} in ${HOUR_ASKED.zone} for the date-hour slide`,
+  );
+export const DATE_HOUR = {
+  zone: HOUR_ASKED.zone,
+  /** The code, quoted as text and never run, with the machine's zone in a comment. */
+  code: `new Date("${HOUR_ASKED.local.slice(0, 16)}") // on a computer set to ${cityOf(HOUR_ASKED.zone)}`, // date-ban: quoted as text; never run
+  /** The wall time asked for, `HH:MM`. */
+  expected: HOUR_ASKED.local.slice(11, 16),
+  /** The wall time `Date` gives on a machine set to the zone, `HH:MM`. */
+  result: convertUtcToZoned(hourInstant, HOUR_ASKED.zone).slice(11, 16),
+  /** The hour the clocks skip that night: `from` and `to` as `HH:MM`. */
+  jump: hourJump,
 } as const;
+
+/** The instant the `date-day` slide is about: midnight UTC on the 27th, a day before the clocks change in Helsinki. */
+const DATE_ROW_INSTANT = "2027-03-27T00:00:00Z";
 const dayIn = (zone: string) =>
   convertUtcToZoned(DATE_ROW_INSTANT, zone).slice(8, 10).replace(/^0/, "");
 
 /**
- * The `date` slide's rows after the agents' question, quoted as text and never run. Every number
- * and date is worked out by gmt: the day in each zone, the Unix time in seconds, and the date those
- * seconds name when `Date` reads them as milliseconds.
+ * The `date-day` slide: that midnight in UTC, then the day of the month `getDate()` reads on a
+ * computer set to São Paulo. Both days are gmt's.
  */
-const seconds = convertUtcToUnix(DATE_ROW_INSTANT, { epochUnit: "seconds" });
-if (seconds === null)
-  throw new Error(`gmt cannot read ${DATE_ROW_INSTANT} as a Unix time`);
-const misread = formatDate(convertUnixToUtc(seconds).slice(0, 10), "en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-export const DATE_ROWS: Fault[] = [
-  {
-    input: "new Date()", // date-ban: quoted as text; never run
-    output: "This machine's now, in this machine's zone",
-    why: "No argument reads the machine's clock and zone: two servers print two local times for one instant, and a test gets a new answer each run.",
-  },
-  {
-    input: 'new Date("2027-03-27T00:00Z").getDate()', // date-ban: quoted as text; never run
-    output: `${dayIn(DAY_ZONES.east)} in Helsinki, ${dayIn(DAY_ZONES.west)} in São Paulo`,
-    why: "The string is UTC, but every getter reads the machine's zone.",
-  },
-  {
-    input: `new Date(${seconds})`, // date-ban: quoted as text; never run
-    output: misread,
-    why: "Date counts milliseconds: a Unix time in seconds lands in January 1970, with no error.",
-  },
-];
+export const DATE_DAY = {
+  zone: "America/Sao_Paulo",
+  /** The code, quoted as text and never run. */
+  code: 'new Date("2027-03-27T00:00Z").getDate()', // date-ban: quoted as text; never run
+  expected: dayIn("UTC"),
+  result: dayIn("America/Sao_Paulo"),
+} as const;
 
 /**
  * What the experiment slides say beyond the probe's record (`data/zone-probe.json` and
@@ -265,8 +338,16 @@ export const EXPERIMENT_LABELS: Record<
   "gaps" | "overlaps" | "host" | "odd" | "calendars",
   ExperimentLabel
 > = {
-  gaps: { season: "spring" },
-  overlaps: { season: "fall" },
+  gaps: {
+    season: "spring",
+    plain:
+      "A time in the skipped hour never happens. Temporal's rule moves it forward by the length of the skip; an answer that breaks the rule counts as wrong.",
+  },
+  overlaps: {
+    season: "fall",
+    plain:
+      "One hour happens twice when the clocks go back. The right answer is the first one; most libraries pick the second, an hour off.",
+  },
   host: {
     plain:
       "The input names no zone. Run the same call on machines set to different zones: the answer must not change.",

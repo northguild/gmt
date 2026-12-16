@@ -1,35 +1,47 @@
 ---
 /**
- * The body of `moment`: the maintainers' two quotes, the yearly download bars and the closing line.
- * Words and numbers come from `moment.ts`; the bars are the shared `BarRows` in its neutral tone,
- * since a download count is not a wrong answer.
+ * The two pictures of `moment`: `quote`, both maintainer quotes side by side (the 2020 advice and
+ * the 17 August 2026 update, every quoted fragment, each with its source link), and `bars`, the
+ * yearly download bars added under them by the next build. Words and numbers come from
+ * `moment.ts`; the bars are the shared `BarRows` in its neutral tone, since a download count is
+ * not a wrong answer. The bars are set small (see `moment.css`) so the quotes stay on screen when
+ * the Stack adds them. The closing line is for the speaker notes (`CLOSING`).
  */
 import Link from "~/components/Link.astro";
 import BarRows from "~/components/slides/BarRows.astro";
-import { CLOSING, DOWNLOADS, downloadBars, NEWS_URL, QUOTES } from "../moment";
+import { DOWNLOADS, downloadBars, NEWS_URL, QUOTES } from "../moment";
 import "./moment.css";
 
-const bars = downloadBars();
+interface Props {
+  part: "quote" | "bars";
+}
+const { part } = Astro.props;
 ---
 
-<div class="gmt-moment-quotes">
-  {
-    QUOTES.map((quote) => (
-      <figure class="gmt-deck-panel gmt-quote" data-quote="source">
-        <blockquote>
-          {quote.quoted.map((text) => (
-            <p>“{text}”</p>
-          ))}
-        </blockquote>
-        <figcaption>
-          <Link href={NEWS_URL}>{quote.by}</Link>
-        </figcaption>
-      </figure>
-    ))
-  }
-</div>
-<BarRows label={`Moment.js downloads from npm per year`} rows={bars} tone="neutral" nameWidth="4em" valueWidth="15em" />
-<p class="gmt-moment-source" data-fine-print>
-  Downloads of <code>{DOWNLOADS.package}</code> from npm, per calendar year, as of {DOWNLOADS.capturedOn}.
-</p>
-<p class="gmt-moment-closing">{CLOSING}</p>
+{
+  part === "quote" ? (
+    <div class="gmt-moment-quotes">
+      {QUOTES.map((quote) => (
+        <figure class="gmt-deck-panel gmt-quote" data-quote="source">
+          <blockquote>
+            {quote.quoted.map((text) => (
+              <p>“{text}”</p>
+            ))}
+          </blockquote>
+          <figcaption>
+            <Link href={NEWS_URL}>{quote.by}</Link>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  ) : (
+    <BarRows
+      label="Moment.js downloads from npm per year"
+      axis={`Downloads of ${DOWNLOADS.package} from npm, per calendar year, as of ${DOWNLOADS.capturedOn}`}
+      rows={downloadBars()}
+      tone="neutral"
+      nameWidth="4em"
+      valueWidth="15em"
+    />
+  )
+}

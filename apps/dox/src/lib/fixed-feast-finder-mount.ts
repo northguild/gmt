@@ -91,7 +91,7 @@ import {
   windowOf,
   type FeastView,
 } from "./fixed-feast-finder-view";
-import { scanFeast, type FeastYear } from "./fixed-feast-scan";
+import { scanFeast, type FeastYear, type KnownYears } from "./fixed-feast-scan";
 import { JULIAN_MONTH_CODES } from "./holiday-rule-builder";
 import type { MountFn } from "./widget-mount";
 import { readersYear } from "./year-input";
@@ -232,6 +232,10 @@ function setupWidget(
   let win = windowOf(chosenYear(state.year) ?? readersYear(), WINDOW_SPAN);
   let scanned = "";
   let scanning: AbortController | null = null;
+  // The years read for the current month and day: a slider step reads only the year that enters
+  // the window. Bounded, as the year is limited to YEAR_MIN..YEAR_MAX.
+  let known: KnownYears = new Map();
+  let knownFor = "";
   // Measured once for each locale: a library call per preset and year, never on a keystroke.
   const ghosts = new Map<string, string[]>();
   const ghostsOf = (locale: string): string[] => {
@@ -299,11 +303,17 @@ function setupWidget(
     el("scan").textContent = SCANNING_TEXT;
     widgetEl.dataset["state"] = "scanning";
     draw();
+    const rulesKey = JSON.stringify([state.monthCode, state.day]);
+    if (rulesKey !== knownFor) {
+      known = new Map();
+      knownFor = rulesKey;
+    }
     const read = await scanFeast(
       lib,
       rulesOf(state),
       win.min,
       win.max,
+      known,
       createSlicer(),
       own.signal,
     );

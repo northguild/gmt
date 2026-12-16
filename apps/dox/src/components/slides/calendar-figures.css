@@ -1,8 +1,8 @@
 /*
  * The bug slides' clock and calendar figures: the split-flap rows (FlapBoard), the month page
- * (MonthPage), the shifted week (MonthShift) and the tear-off leaves (JumpPages). The script that
- * plays them is `lib/slides/bug-visuals.ts`; `data-armed` is its mark (for the flaps, on the run
- * that holds them), so without script every figure shows its end state.
+ * (MonthPage), the shifted week (MonthShift) and the tear-off leaves (JumpPages). The first three
+ * are drawn at rest; the leaves are played by `lib/slides/bug-visuals.ts` as the zone's clock
+ * crosses its jump.
  */
 
 /* Split-flap board */
@@ -64,29 +64,17 @@
   background: var(--gmt-void);
 }
 
-/* A flap that differs between the rows, lit once its row lands (or at once without script). */
-.gmt-run:not([data-armed]) > .gmt-flap [data-diff="expected"],
-[data-landed] > [data-diff="expected"] {
+/* A flap that differs between the rows. */
+.gmt-flap [data-diff="expected"] {
   color: var(--gmt-deck-right-ink);
   border-color: var(--gmt-deck-right);
 }
 
-.gmt-run:not([data-armed]) > .gmt-flap [data-diff="observed"],
-[data-landed] > [data-diff="observed"] {
+.gmt-flap [data-diff="observed"] {
   color: var(--gmt-deck-wrong-ink);
   border-color: var(--gmt-deck-wrong);
   box-shadow: 0 0 1.2cqi
     color-mix(in oklab, var(--gmt-deck-wrong), transparent 55%);
-}
-
-[data-landed] > .gmt-flap-tile[data-diff] {
-  animation: gmt-flap-land var(--gmt-duration-slow) var(--gmt-easing);
-}
-
-@keyframes gmt-flap-land {
-  from {
-    transform: rotateX(90deg);
-  }
 }
 
 /* Month page */
@@ -168,21 +156,6 @@
   border-color: var(--gmt-deck-wrong);
   box-shadow: 0 0 1cqi
     color-mix(in oklab, var(--gmt-deck-wrong), transparent 55%);
-  transition:
-    opacity var(--gmt-duration-slow) var(--gmt-easing),
-    transform var(--gmt-duration-slow) var(--gmt-easing);
-}
-
-/* The observed day grows into its cell from inside it, so while it waits it never reaches past the cell. */
-.gmt-month[data-armed] td[data-mark="observed"] .gmt-month-day {
-  opacity: 0;
-  transform: scale(0.5);
-}
-
-.gmt-month[data-active="true"] td[data-mark="observed"] .gmt-month-day {
-  opacity: 1;
-  transform: none;
-  transition-delay: 1.2s;
 }
 
 .gmt-month-key {
@@ -261,20 +234,6 @@
 .gmt-shift-days li[data-ghost] {
   color: var(--gmt-ice-dim);
   border-style: dashed;
-  transition: margin-inline-start var(--gmt-duration-slow) var(--gmt-easing);
-}
-
-/* Armed: the observed week starts lined up with the expected one, then slides `late` days right. */
-.gmt-shift[data-armed] li[data-ghost]:first-child {
-  margin-inline-start: calc(
-    -1 * var(--gmt-shift-late) *
-      ((100% - 6 * var(--gmt-shift-gap)) / 7 + var(--gmt-shift-gap))
-  );
-}
-
-.gmt-shift[data-active="true"] li[data-ghost]:first-child {
-  margin-inline-start: 0;
-  transition-delay: 1.2s;
 }
 
 /* Tear-off leaves */

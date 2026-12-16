@@ -19,6 +19,7 @@
  * A `title` in several languages is a list of words, each with its language tag, so a screen reader
  * says each one in its own language. They are joined by a middle dot, which the reader skips; the
  * heading's text, which the deck's labels read, keeps it.
+ * The `kicker` slot takes a `Kicker`, which stands over the title.
  */
 import { checkStageNames } from "~/lib/slides/stage-data";
 import { deckStage } from "~/slides/deck-runtime";
@@ -77,6 +78,7 @@ checkStageNames(await deckStage(Astro.params.slug), { place, reveal, lapse }, `S
   data-layout={layout}
   aria-labelledby={`${id}-title`}
 >
+  <slot name="kicker" />
   <h2
     id={`${id}-title`}
     class="gmt-slide-title"

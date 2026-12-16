@@ -19,27 +19,31 @@ describe("how far a stack's column goes up", () => {
     });
   });
 
-  it("goes up until the newest reached piece ends at the foot, the one above still shown", () => {
+  it("goes up to the top of a piece, the one above it wholly gone, never part way through it", () => {
     expect(stackShift(column(1), 400)).toEqual({
-      shift: 20,
-      gone: [false, false, false],
-    });
-  });
-
-  it("fades a piece more than half gone, the next one cut under the edge", () => {
-    expect(stackShift(column(2), 400)).toEqual({
-      shift: 240,
+      shift: 220,
       gone: [true, false, false],
     });
+    expect(stackShift(column(2), 400)).toEqual({
+      shift: 440,
+      gone: [true, true, false],
+    });
   });
 
-  it("starts the column at the first piece shown when the faded one would leave a gap", () => {
+  it("starts the column at the first piece shown, with no band left where the gone ones were", () => {
     expect(stackShift(column(1), 300)).toEqual({
       shift: 220,
       gone: [true, false, false],
     });
     expect(stackShift(column(2), 300)).toEqual({
       shift: 440,
+      gone: [true, true, false],
+    });
+  });
+
+  it("cuts only a newest piece that is taller than the room, at its foot", () => {
+    expect(stackShift(column(2), 150)).toEqual({
+      shift: 490,
       gone: [true, true, false],
     });
   });
@@ -76,8 +80,6 @@ function step(build: number): void {
   sendDeckState(root, "kinds", build);
 }
 
-const shifted = (): boolean =>
-  dataOf(pick(root, "[data-stack]"), "shifted") !== undefined;
 const gone = (): boolean[] =>
   pickAll(root, "[data-stack-track] > *").map(
     (piece) => dataOf(piece, "stackGone") !== undefined,
@@ -111,19 +113,16 @@ beforeEach(() => {
 afterEach(() => control.abort());
 
 describe("a stack of builds on a slide", () => {
-  it("marks the stack shifted and the piece gone once the talk reaches the last build", () => {
+  it("marks the pieces above the cut gone once the talk reaches the last build", () => {
     step(0);
-    expect(shifted()).toBe(false);
     expect(gone()).toEqual([false, false, false]);
     step(2);
-    expect(shifted()).toBe(true);
-    expect(gone()).toEqual([true, false, false]);
+    expect(gone()).toEqual([true, true, false]);
   });
 
   it("clears the marks when the talk steps back", () => {
     step(2);
     step(0);
-    expect(shifted()).toBe(false);
     expect(gone()).toEqual([false, false, false]);
   });
 
@@ -137,13 +136,12 @@ describe("a stack of builds on a slide", () => {
     };
     sendDeckState(root, "day-off", 3);
     expect(reads).toBe(0);
-    expect(shifted()).toBe(true);
+    expect(gone()).toEqual([true, true, false]);
   });
 
   it("stops following the deck once its signal aborts", () => {
     control.abort();
     step(2);
-    expect(shifted()).toBe(false);
     expect(gone()).toEqual([false, false, false]);
   });
 });

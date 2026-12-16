@@ -5,13 +5,9 @@
  * clock passes midnight.
  *
  * Every instant and every local date comes from gmt (`LapseTools`, imported after first paint); this
- * file does no offset arithmetic of its own. The window is 24 hours from now, or, for a zone's
- * recorded jump, the hours round the jump gmt finds in that zone's own data. The sun is the same
- * at both ends of a day-long window, so one lapse ends where the next one begins.
- *
- * A day-long lapse that follows another, forward or back, carries on from the instant on screen
- * and at the speed the sun is going (`LapseCarry`), so a step never sends the sun back to now to
- * sweep the same day again. Its window is still a whole day, so every pin still flips once.
+ * file does no offset arithmetic of its own. A window is the hours round a zone's recorded jump,
+ * which gmt finds in that zone's own data, or the hours before a fixed UTC instant. A lapse is
+ * never decoration: it exists for the one instant a slide is about.
  */
 import { AMBIENT_DEG_PER_MS } from "../globe/controller";
 import { play, type Frames } from "./frames";
@@ -19,17 +15,19 @@ import type { DeckGmt } from "./gmt-loader";
 import { firstTransition } from "./transition-ms";
 
 /** A lapse: the zones whose pins carry dates, and the window. */
-export interface LapseDef {
-  zones: readonly string[];
-  /** A window centred on this zone's transition in these local years, instead of the next 24 hours. */
-  around?: { zone: string; years: readonly number[] };
-  /** A window of `hours` that stops on this UTC instant, instead of the next 24 hours. */
-  endsAt?: { utc: string; hours: number };
-  /** How long the lapse takes on stage at least; `LAPSE_MS` when absent. */
-  durationMs?: number;
-}
+export type LapseDef =
+  | {
+      zones: readonly string[];
+      /** A window centred on this zone's transition in these local years. */
+      around: { zone: string; years: readonly number[] };
+    }
+  | {
+      zones: readonly string[];
+      /** A window of `hours` that stops on this UTC instant. */
+      endsAt: { utc: string; hours: number };
+    };
 
-/** How long a day-long lapse takes on stage at least; `MAX_SUN_RATE` stretches it further. */
+/** How long a lapse takes on stage at least; `MAX_SUN_RATE` stretches it further. */
 export const LAPSE_MS = 24000;
 
 /**
@@ -40,19 +38,16 @@ export const LAPSE_MS = 24000;
 export const MAX_SUN_RATE = AMBIENT_DEG_PER_MS / (360 / 86_400_000);
 
 /**
- * How long a window of `spanMs` takes: the def's time, or longer where the curve's top speed
- * (`π/2` of the span per duration, at the middle) would pass `MAX_SUN_RATE`. A carried start goes
- * no faster than that top speed (its slope stays under π/2 of the span), so the cap holds there too.
+ * How long a window of `spanMs` takes: `LAPSE_MS`, or longer where the curve's top speed (`π/2` of
+ * the span per duration, at the middle) would pass `MAX_SUN_RATE`.
  */
-const durationFor = (def: LapseDef, spanMs: number): number =>
-  Math.max(def.durationMs ?? LAPSE_MS, (spanMs * Math.PI) / 2 / MAX_SUN_RATE);
+const durationFor = (spanMs: number): number =>
+  Math.max(LAPSE_MS, (spanMs * Math.PI) / 2 / MAX_SUN_RATE);
 /** The hours either side of a recorded jump that a window holds. */
-const JUMP_WINDOW_HOURS = 18;
+const JUMP_WINDOW_HOURS = 1;
 
 /** What the lapse needs from gmt. */
 export interface LapseTools {
-  /** Epoch milliseconds now. */
-  nowMs(): number;
   /** `ms` plus whole hours (negative for before), or `null` for a value gmt rejects. */
   addHours(ms: number, hours: number): number | null;
   /** The zone's wall time at `ms` as `YYYY-MM-DDTHH:MM`, or `""` for a zone gmt does not know. */
@@ -65,7 +60,6 @@ export interface LapseTools {
 
 export function lapseToolsFrom(gmt: DeckGmt): LapseTools {
   return {
-    nowMs: () => gmt.unixGet.getUnixNow(),
     addHours: (ms, hours) => gmt.unixCalculate.addUnix(ms, { hours }),
     stamp: (zone, ms) =>
       gmt.unixConvert.convertUnixToZoned(ms, zone).slice(0, 16),
@@ -84,111 +78,49 @@ interface LapsePlan {
   fromMs: number;
   toMs: number;
   durationMs: number;
-  /** The sun's speed at the start, in sun milliseconds per stage millisecond; 0 starts at rest. */
-  startRate?: number;
 }
 
-/** Where a day-long lapse that follows another takes over: the instant on screen and its speed. */
-interface LapseCarry {
-  ms: number;
-  /** Sun milliseconds per stage millisecond. */
-  rate: number;
-}
-
-/** Whether a lapse runs a day from now, rather than a window fixed in history. */
-export const isDayLong = (def: LapseDef): boolean => !def.endsAt && !def.around;
-
-/**
- * The window for a lapse, or `null` when gmt cannot give one (a zone with no recorded jump). A
- * day-long lapse given `carry` starts there instead of now.
- */
+/** The window for a lapse, or `null` when gmt cannot give one (a zone with no recorded jump). */
 export function planLapse(
   name: string,
   def: LapseDef,
   tools: LapseTools,
-  carry: LapseCarry | null = null,
 ): LapsePlan | null {
   const window = (fromMs: number, toMs: number) => ({
     name,
     zones: def.zones,
     fromMs,
     toMs,
-    durationMs: durationFor(def, toMs - fromMs),
+    durationMs: durationFor(toMs - fromMs),
   });
-  if (def.endsAt) {
+  if ("endsAt" in def) {
     const to = tools.utcMs(def.endsAt.utc);
     if (to === null) return null;
     const from = tools.addHours(to, -def.endsAt.hours);
     return from === null ? null : window(from, to);
   }
-  if (def.around) {
-    const jump = tools.jumpMs(def.around.zone, def.around.years);
-    if (jump === null) return null;
-    const from = tools.addHours(jump, -JUMP_WINDOW_HOURS);
-    const to = tools.addHours(jump, JUMP_WINDOW_HOURS);
-    return from === null || to === null ? null : window(from, to);
-  }
-  const from = carry?.ms ?? tools.nowMs();
-  const to = tools.addHours(from, 24);
-  if (to === null) return null;
-  const rate = Math.max(0, carry?.rate ?? 0);
-  return rate > 0
-    ? { ...window(from, to), startRate: Math.min(rate, MAX_SUN_RATE) }
-    : window(from, to);
+  const jump = tools.jumpMs(def.around.zone, def.around.years);
+  if (jump === null) return null;
+  const from = tools.addHours(jump, -JUMP_WINDOW_HOURS);
+  const to = tools.addHours(jump, JUMP_WINDOW_HOURS);
+  return from === null || to === null ? null : window(from, to);
 }
 
 /** Eases in and out, so the sun starts and stops without a jolt. */
 export const ease = (t: number): number =>
   0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)));
 
-/**
- * The largest start slope (in the window's span per duration) the curve takes: above about 2.4 it
- * would run backwards near the end. A carried sun is at most π/2 of that.
- */
-const MAX_START_SLOPE = 2;
-
-/** The start slope of a plan, as a share of its span per its duration. */
-const startSlope = (plan: LapsePlan): number => {
-  const span = plan.toMs - plan.fromMs;
-  if (!plan.startRate || span <= 0) return 0;
-  return Math.min(MAX_START_SLOPE, (plan.startRate * plan.durationMs) / span);
-};
-
-/**
- * Progress along the window at `t`: the ease, plus a term that sets the start's speed and fades
- * to nothing at both ends (the Hermite basis `t(1-t)²`), so a carried sun neither stops nor jumps.
- */
-const progressAt = (slope: number, t: number): number => {
-  const c = Math.min(1, Math.max(0, t));
-  return ease(c) + slope * c * (1 - c) ** 2;
-};
-
 /** The instant at progress `t` (0 to 1) of a plan. */
 export const instantAt = (plan: LapsePlan, t: number): number =>
-  Math.round(
-    plan.fromMs + (plan.toMs - plan.fromMs) * progressAt(startSlope(plan), t),
-  );
-
-/** The sun's speed at progress `t` of a plan, in sun milliseconds per stage millisecond. */
-export function rateAt(plan: LapsePlan, t: number): number {
-  if (t <= 0 && plan.startRate) return plan.startRate;
-  if (t >= 1 || plan.durationMs <= 0) return 0;
-  const c = Math.max(0, t);
-  const slope =
-    (Math.PI / 2) * Math.sin(Math.PI * c) +
-    startSlope(plan) * (1 - c) * (1 - 3 * c);
-  return ((plan.toMs - plan.fromMs) * slope) / plan.durationMs;
-}
+  Math.round(plan.fromMs + (plan.toMs - plan.fromMs) * ease(t));
 
 /** The instant a lapse stops on, or `null` when it has no fixed end (or gmt rejects it). */
 export const lapseEndMs = (def: LapseDef, tools: LapseTools): number | null =>
-  def.endsAt ? tools.utcMs(def.endsAt.utc) : null;
+  "endsAt" in def ? tools.utcMs(def.endsAt.utc) : null;
 
 /** What a frame of a lapse says. */
 export interface LapseFrame {
   ms: number;
-  /** The sun's speed, in sun milliseconds per stage millisecond: 0 once the lapse is done. */
-  rate: number;
   /** Each lapse zone's wall time as `YYYY-MM-DDTHH:MM`. */
   stamps: Readonly<Record<string, string>>;
   done: boolean;
@@ -202,7 +134,6 @@ export function frameAt(
   const ms = instantAt(plan, t);
   return {
     ms,
-    rate: rateAt(plan, t),
     stamps: Object.fromEntries(
       plan.zones.map((zone) => [zone, tools.stamp(zone, ms)]),
     ),

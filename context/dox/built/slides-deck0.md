@@ -7,15 +7,45 @@ and venue runbook are in [slides.md](slides.md); the rules that bind every chang
 ## The deck's outline
 
 Deck 0 runs 23¼ minutes and 5 for questions; `scripts/slides-built.test.ts` holds the sum and
-`slides/give-me-temporal/built.test.ts` holds the order (`OUTLINE`). The talk opens on the audience
-(`audience`, a show of hands, no live poll; `shout`), states the catch-all problem
-(`catch-all`, `agent-answer`, `agents`), then the date kinds, five experiments (`experiment-gaps`,
-`-overlaps`, `-host`, `-odd`, `-calendars`) and `one-clock`. Five bug slides follow (`abort`,
-`years`, `day-off`, `manila`, `engines`), then the scoreboard, `why-not-temporal`, `why-gmt`, GMT, `familiar`, `beyond` (precision, then
-the industry layers), the tools,
-`qa` and `thanks`. `spare-size` sits after `thanks` with no minutes and is reached only by a jump.
-The opening's questions and rows are `opening.json`; deck content never lives in shared code.
+`slides/give-me-temporal/built.test.ts` holds the order (`OUTLINE`). A small slide shows everything at once, with no builds. Where a slide holds too much for one
+screen, each press adds to it (a `Stack`) and never replaces; only a new topic (the next bug, the next
+claim) clears the screen (a `Swap`). The talk takes at most `MAX_PRESSES` presses (`deck0.browser.test.ts`
+holds the bound, and that no build hides what an earlier build of its topic showed). The speaker's notes are never read on stage: every fact a listener needs is on the slide, and the notes only repeat it. The talk opens on the audience (`audience`: "Do you write
+code?", "What do you do?", then the shout title; no live poll), then the date in two slides, `date-hour` (one wall-clock hour, `DATE_HOUR`) and `date-day` (`DATE_DAY`).
+`agent-answer` shows the question, then the four agents' code and answers, then one picture
+(`AgentQuote` `part="picture"`): a row per agent with its code size as a bar, its Helsinki answer as a chip (the grade is the owner's
+`outcome` from the transcript, never worked out here; a thrown message is cut short by `shortError`, the whole text in the chip's `title`), and a strip of
+one mark per machine zone, the same colour for the same answer. `moment` (the 2020 and the 17 August 2026 maintainer quotes side by side, with every quoted fragment and its source link; one press adds the download bars under them, set small so the quotes stay) follows, then `hidden-bugs`, `hidden-zones` and `hidden-pipeline` (`HIDDEN_BUGS` in `hidden-bugs.ts`: how to find date bugs a one-zone test run hides, one step a slide with no press, so no step hides another and the talk keeps its press limit: check every date with an exact `expect`; the time now in the company's zone, UTC, Pacific/Apia and Pacific/Niue, ticking live (the `zones` visual, `live-zones.ts`), where Apia and Niue show the same time on different dates; the same zones as a CI matrix), then `date-stack` (the
+libraries as a building's cross-section, a `DependencyDrawing` shown at once with no build: a "Your
+code" band, a pillar per library, one cracked danger-coloured `Date` slab under the libraries that
+keep a `Date`, the own-types library on its own footing, and the computer's clock and time zone as
+the ground every column touches; data from `date-stack.ts`). `what-temporal` follows (`WHAT_TEMPORAL`, `NATIVE_NODE`, `WHAT_ASKED` in `content.ts`): what Temporal is, with the
+same question asked of native Temporal on the Node release that ships it. Four zone experiments (`experiment-gaps`,
+`-overlaps`, `-host`, `-odd`) follow, then the calendars experiment (`experiment-calendars`, the fifth; its number is counted from the probe's experiments), then `one-clock`, the wall summing all five;
+`temporal` then lists five positioning claims under the clock reveal (`Positioning`, lines from `positioning.ts`: a replacement for `Date`; for the legacy date libraries with the mapped-call count, saying "complete" only when every listed call is mapped; safer than Temporal and its polyfills with the canary count; nanosecond precision; the industry layers), each with a tick and a small evidence line, on the `stagger` kind with no press. No library is named on it or on `what-temporal`, which says only where Temporal is built in. The talk then names the
+library (`what-gmt`, titled "Why the name GMT?": the venue's time written the familiar way, "14:05 GMT+2", read live with gmt by `lib/slides/zone-label.ts`, under a gloss of what GMT and "GMT+2" mean and the BBC World Service giving the time in GMT, and two recorded lines for how JavaScript prints it (`GMT_JS`: `String(new Date(...))` as recorded text, `Intl.DateTimeFormat` with `timeZoneName: "shortOffset"` computed with gmt); one press grows the letters G, M and T into "Give Me Temporal", the time and offset fading back; the handout and a screen reader read both lines; it fits at press 1 at every window). `parity` (`Parity`) follows: the count of test runs on every pull request (`BigNumber`), the tests × Node versions × time zones that make it, and one `BarRows` of the calls each library's migration map maps to GMT. Nine edge-case slides follow, one bug each
+(`abort`, `week-year`, `years`, `meiji`, `indian`, `day-off`, `new-moon`, `manila`, `engines`); each opens with a `Kicker` "Edge case n of N · topic" from `EDGE_CASES` (`edge-cases.ts`, `edgeCaseKicker`), and the experiment slides use the same `Kicker`. Then the scoreboard, `gmt` (the Helsinki question answered, with two presses that put the clock on the gap's either side), `why-not-temporal`,
+`why-gmt` (`WhyGmt`: three claims with no press: zero known bugs as a `BigNumber` hero, a good and a bad input through one strict function, nanoseconds printed with the extra digits marked; the numbers are read from `gmt-stats`), `familiar`, `beyond` (precision, then one press adds the industry layers with every layer's icon), `guards` (titled "Weekly Canaries": one canary per small test, grouped by bug on one regular grid, each group named by a two-to-four-word topic from `CANARY_TOPICS` (`canaries.ts`), with "Firefox only" or similar under a bug that shows in some engines alone; the groups come in on the `stagger` kind, yellow while the bug shows, grey when the test passes),
+`lint`, the tools, `qa` and `thanks`. `spare-size` sits after `thanks` with no minutes and is
+reached only by a jump. The opening's questions are `opening.json`; deck content never lives in
+shared code.
 
+- **`familiar` has one press** (`Stack`): the three libraries' names beside GMT's calls, then the stack slides up to `SiblingMatrix`: GMT's parallel siblings, one row per
+  kind (`Date`, `Time`, `DateTime`, `Zoned`, `Utc`, `Unix`) and one column per job (`add`, `diff`, `startOf`), every function written job then kind. Each row shows an input in that
+  kind's own format; each cell shows the call's value, run at build time (`siblings.ts`). The rows come in one after another on the shared frame loop
+  (`data-visual="stagger"` in `lib/slides/bug-visuals.ts`), and all at once under reduced motion.
+- **A stack slides up onto the top of a piece.** `lib/slides/build-stack.ts` moves a column up to the top of the first reached piece that leaves the newest one ending at the foot, so no piece is left half shown; a piece taller than the room alone ends at the foot.
+- **A bug is one slide and no press** (`BugFlow`): a plain sentence, the cause in one line, the
+  wrong result in red beside GMT's right result in green, and the filings as small tags
+  (`FilingReceipt`). `new-moon` ("Why Chinese New Year is a day late") follows `day-off` on the Moon with `NewMoonPanel`: the rule, a time line on Shanghai's clock with the new moon at 23:56 on one side of midnight and a day late on the other, the filing and GMT's day; its time-lapse plays on arrival. `manila` keeps its
+  lapse and `JumpPages`. `deck0.browser.test.ts` checks each bug slide has no build and fits the body at 1440 x 900.
+- **An experiment slide is a `Stack`** (`ExperimentFrame`): the question, the fed line and the
+  figure at once, and one press adds the example under the figure. The plain restatement shows under the fed line, the example's notes inside the example; the
+  fine print is in the notes.
+- **The stage stays calm.** Only `temporal` spins its clock. A time-lapse is a single-zone jump over
+  `JUMP_WINDOW_HOURS` (1 h) or the two hours up to a fixed instant (`newmoon`); every lapse takes
+  `LAPSE_MS` (24 s), or longer where `MAX_SUN_RATE` caps the sun. The stage tag reads "Time-lapse" while it runs; the second hand is
+  hidden, not frozen.
 - **`one-clock`** is six cards, one per library that is not Temporal (`wall-pages.json`), and each
   breaks into the clock. A card's caption is `wallScores(id)` in `wall.ts`: the total wrong of the
   zone answers, a row per zone experiment and one naming the calendars it gets wrong, read from

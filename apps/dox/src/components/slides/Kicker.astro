@@ -1,0 +1,9 @@
+---
+/**
+ * The line above a slide's title: "Experiment 1 · Spring forward", "Edge case 3 of 9 · Persian
+ * calendar". Pass it to a `Slide` as `<Kicker slot="kicker">`; the slot is the only place it can go,
+ * so it always sits over the title. The words are the caller's; the style is one for every slide.
+ */
+---
+
+<p class="gmt-kicker"><slot /></p>

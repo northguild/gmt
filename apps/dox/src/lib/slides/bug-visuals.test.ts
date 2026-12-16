@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/dom";
 import { installJsdomShims } from "~/test/jsdom-shims";
 import { html, setHtml } from "~/widgets/builders";
-import { mountBugVisuals } from "./bug-visuals";
+import { mountBugVisuals, ROW_RISE_MS } from "./bug-visuals";
 import { writeDeckState } from "./deck-state";
 import {
   dataOf,
@@ -59,11 +59,15 @@ beforeEach(() => {
       </section>
       <section data-slide id="years">
         <div data-visual="run">
-          <span data-roll data-end="2124-03-20"></span>
-          <span data-roll data-end="2124-03-21"></span>
+          <span data-type data-text="node -p years"></span>
         </div>
       </section>
       <section data-slide id="manila">
+        <ul data-visual="stagger" aria-label="Rows">
+          <li data-row>first</li>
+          <li data-row>second</li>
+          <li data-row>third</li>
+        </ul>
         <ol data-visual="pages" data-zone="Asia/Manila">
           <li data-page data-date="1844-12-30" data-gap="false">30</li>
           <li data-page data-date="1844-12-31" data-gap="true">31</li>
@@ -120,14 +124,11 @@ describe("the bug visuals", () => {
     mountBugVisuals(root, { signal: abort.signal, win });
     go("abort", 0);
     go("years", 0);
-    expect(textOf(pick(root, "[data-type]"))).toBe("");
-    expect(pickAll(root, "[data-roll]").map((r) => textOf(r))).toEqual([
-      "2124-03-20",
-      "2124-03-21",
-    ]);
+    expect(textOf(pick(root, "#abort [data-type]"))).toBe("");
+    expect(textOf(pick(root, "#years [data-type]"))).toBe("node -p years");
   });
 
-  it("types the code before its answer shows, and lands each roll in turn", () => {
+  it("types the code before its answer shows", () => {
     const frames = mountWithMotion();
     const flush = (until: () => boolean): void => {
       for (let stamp = 0; !until() && frames.length > 0; stamp += 1000)
@@ -141,31 +142,12 @@ describe("the bug visuals", () => {
     flush(() => dataOf(run, "ended") === "true");
     expect(textOf(pick(run, "[data-type]"))).toBe("node -e boom");
     expect(answer).toBeVisible();
-
-    go("years", 0);
-    const rolls = pickAll(root, "#years [data-roll]");
-    flush(() => dataOf(rolls[0]!, "landed") === "true");
-    expect(rolls.map((r) => dataOf(r, "landed"))).toEqual(["true", undefined]);
-    flush(() => dataOf(rolls[1]!, "landed") === "true");
-    expect(rolls.map((r) => textOf(r))).toEqual(["2124-03-20", "2124-03-21"]);
-  });
-
-  it("lands both counters on their values", () => {
-    mountBugVisuals(root, { signal: abort.signal, win });
-    go("years", 0);
-    expect(pickAll(root, "[data-roll]").map((r) => textOf(r))).toEqual([
-      "2124-03-20",
-      "2124-03-21",
-    ]);
   });
 
   it("starts from a deck already on the slide when it mounts", () => {
     writeDeckState(root, { id: "years", build: 0 });
     mountBugVisuals(root, { signal: abort.signal, win });
-    expect(pickAll(root, "[data-roll]").map((r) => textOf(r))).toEqual([
-      "2124-03-20",
-      "2124-03-21",
-    ]);
+    expect(textOf(pick(root, "#years [data-type]"))).toBe("node -p years");
   });
 
   it("turns the skipped page over as the zone's date crosses it", () => {
@@ -192,5 +174,34 @@ describe("the bug visuals", () => {
     go("abort", 0);
     sendLapse(root, { dates: { "Asia/Manila": "1845-01-01" } });
     expect(pages()).toEqual(["future", "future", "future"]);
+  });
+});
+
+describe("a staggered visual", () => {
+  const rows = (): Array<string | undefined> =>
+    pickAll(root, "[data-row]").map((r) => dataOf(r, "in"));
+
+  it("brings its rows in one after another, each whole before the end", () => {
+    const frames = mountWithMotion();
+    go("manila", 0);
+    expect(rows()).toEqual([undefined, undefined, undefined]);
+    frames.splice(0).forEach((f) => f(0));
+    frames.splice(0).forEach((f) => f(ROW_RISE_MS + 1));
+    expect(rows()).toEqual(["true", undefined, undefined]);
+    frames.splice(0).forEach((f) => f(10_000));
+    expect(rows()).toEqual(["true", "true", "true"]);
+  });
+
+  it("shows every row at once under reduced motion", () => {
+    mountBugVisuals(root, { signal: abort.signal, win });
+    go("manila", 0);
+    expect(rows()).toEqual(["true", "true", "true"]);
+  });
+
+  it("takes its rows back when its slide is left", () => {
+    mountBugVisuals(root, { signal: abort.signal, win });
+    go("manila", 0);
+    go("abort", 0);
+    expect(rows()).toEqual([undefined, undefined, undefined]);
   });
 });

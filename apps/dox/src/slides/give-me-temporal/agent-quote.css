@@ -1,6 +1,6 @@
 /*
  * The question, the agent's code and its result as quotes (`components/AgentQuote.astro`,
- * `AgentTable.astro`). Imported by `Deck0.astro`.
+ * the notes' list of agents). Imported by `Deck0.astro`.
  */
 
 .gmt-quote {
@@ -78,14 +78,96 @@
   margin: 0;
 }
 
-/* The agents' table holds four answers and their thrown messages, so it sets at the code tables'
-   size (`deck-table.css`) and keeps the slide's bottom margin. */
-:is(html[data-deck], [data-slide-stage]) .gmt-agent-table {
+/*
+ * The agents' answers as a picture (`AgentQuote` `picture`): one row per agent, laid out on shared
+ * columns (name, code size, answer, machine zones). Rows are told apart by a bottom rule, never a
+ * card each. Wrong is red, right is green (the run tones); the squares take one hue per distinct
+ * answer, so a single colour reads "same everywhere" and many colours "it depends on the machine".
+ */
+:is(html[data-deck], [data-slide-stage]) .gmt-agents {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(12ch, 1fr) max-content;
+  column-gap: var(--gmt-deck-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--gmt-deck-text-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-block: var(--gmt-deck-space-xs);
+  border-block-end: 1px solid var(--gmt-border);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-head {
+  color: var(--gmt-ice-dim);
   font-size: var(--gmt-deck-text-sm);
 }
 
-/* The line under the table says what its last column counted; it is fine print, never under the 12px floor. */
-:is(html[data-deck], [data-slide-stage]) .gmt-agent-fine {
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-code {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-deck-space-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-bar {
+  inline-size: calc(var(--share) * 5cqi);
+  block-size: 1.2cqi;
+  background: var(--gmt-cyan);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-chip {
+  display: inline-flex;
+  gap: 1ch;
+  font-weight: 600;
+  min-inline-size: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-agents-chip[data-outcome="wrong"] {
+  color: var(--gmt-deck-wrong-ink);
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-agents-chip[data-outcome="right"] {
+  color: var(--gmt-deck-right-ink);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-zones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gmt-deck-space-2xs);
+  font-size: var(--gmt-deck-text-sm);
+  white-space: nowrap;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-marks {
+  display: inline-flex;
+  gap: var(--gmt-deck-space-2xs);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-marks > span {
+  inline-size: 1.4cqi;
+  block-size: 1.4cqi;
+  background: oklch(from var(--gmt-cyan) l c calc(h + var(--group) * 33));
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-caption {
   margin: var(--gmt-deck-space-sm) 0 0;
-  font-size: max(0.75rem, 1cqi);
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-deck-text-sm);
 }

@@ -1,0 +1,175 @@
+---
+/**
+ * `guards`: a canary in a coal mine. Every small test that watches an upstream bug is one bird, and
+ * the birds stand in groups, one group per bug. A bird that still shows its bug today is yellow; a
+ * bird whose test passes is grey. The weekly check passes over the groups once, each one coming in
+ * as it is checked (`data-visual="stagger"`, `lib/slides/bug-visuals.ts`); under reduced motion the
+ * picture stands whole. Counts and topics come from the groups (`canaries.ts`). The groups lie on
+ * one grid: equal columns, and a row's bird runs and labels share two lines (subgrid), so only the
+ * time of the check staggers. A bug that shows only in some engines says so under its topic.
+ */
+import { canaryGroups, type CanaryInput } from "~/slides/give-me-temporal/canaries";
+
+interface Props {
+  groups: readonly CanaryInput[];
+}
+
+const { groups } = Astro.props;
+const picture = canaryGroups(groups);
+const lit = picture.reduce((sum, g) => sum + g.lit, 0);
+const quiet = picture.reduce((sum, g) => sum + g.quiet, 0);
+const birds = (g: { lit: number; quiet: number }) => [
+  ...Array.from({ length: g.lit }, () => true),
+  ...Array.from({ length: g.quiet }, () => false),
+];
+---
+
+<div class="gmt-deck-panel gmt-canaries" data-visual="stagger">
+  <svg class="gmt-canary-sprite" aria-hidden="true" focusable="false">
+    <symbol id="gmt-canary" viewBox="0 0 24 18">
+      <polygon points="0,3 6,6 5,10" fill="currentColor"></polygon>
+      <polygon points="3,8 7,3 13,2 16,5 20,5 20,9 17,13 10,15 5,13" fill="currentColor"></polygon>
+      <polygon points="20,5 24,7 20,9" fill="currentColor"></polygon>
+      <polygon points="7,8 13,6 14,10 9,12" class="gmt-canary-wing"></polygon>
+      <polygon points="9,15 9,18 11,18 11,15 13,15 13,18 15,18 14,15" fill="currentColor"></polygon>
+    </symbol>
+  </svg>
+  <ul class="gmt-canaries-groups">
+    {
+      picture.map((g) => (
+        <li
+          data-row
+          class="gmt-canary-group"
+                    title={g.full}
+        >
+          <span class="gmt-canary-birds" aria-hidden="true">
+            {birds(g).map((on) => (
+              <svg class="gmt-canary" data-lit={on ? "true" : undefined} viewBox="0 0 24 18">
+                <use href="#gmt-canary"></use>
+              </svg>
+            ))}
+          </span>
+          <span class="gmt-canary-label">
+            <b>{g.label}</b>
+            <span>{g.topic}</span>
+            {g.scope && <span>{g.scope}</span>}
+            <span class="gmt-sr-only">{g.lit} of {g.lit + g.quiet} tests still show the bug{g.scope ? `, in ${g.scope.replace(" only", "")} alone` : ""}.</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="gmt-canaries-key">
+  <p class="gmt-canaries-legend">
+    <svg class="gmt-canary" data-lit="true" viewBox="0 0 24 18" aria-hidden="true"><use href="#gmt-canary"></use></svg>
+    <span>Yellow ({lit}): the bug is still there. When a canary goes quiet, the fix has shipped and we delete the workaround.</span>
+  </p>
+  <p class="gmt-canaries-legend">
+    <svg class="gmt-canary" viewBox="0 0 24 18" aria-hidden="true"><use href="#gmt-canary"></use></svg>
+    <span>Each bird is one small test. Grey ({quiet}): that test passes on Node, so it shows no bug here.</span>
+  </p>
+  </div>
+</div>
+
+<style>
+  .gmt-canaries {
+    display: grid;
+    gap: var(--gmt-deck-space-sm);
+    margin: 0;
+    padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+    font-size: var(--gmt-deck-text-fine);
+    line-height: 1.15;
+  }
+
+  .gmt-canaries p {
+    margin: 0;
+  }
+
+  .gmt-canary-sprite {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+  }
+
+  /* One regular grid: equal columns; each group spans two rows (its birds, its label) of the shared
+     subgrid, so a row's bird runs share a line and its labels start on one line. */
+  .gmt-canaries-groups {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--gmt-deck-space-xs) var(--gmt-deck-space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gmt-canary-group {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: var(--gmt-deck-space-2xs);
+    margin: 0;
+  }
+
+  /* Birds keep one size and wrap inside their cell. */
+  .gmt-canary-birds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 1.3em);
+    align-content: start;
+    gap: 0.2em;
+  }
+
+  /* Starlight's prose rule gives every sibling after the first a top margin; a bird takes none, so
+     a group's birds share one baseline. */
+  .gmt-canary {
+    inline-size: 1.3em;
+    block-size: 0.975em;
+    margin: 0;
+    color: var(--gmt-ice-dim);
+  }
+
+  /* A bird lights as its group is checked: from grey towards yellow as `--in` rises. */
+  .gmt-canary[data-lit] {
+    color: color-mix(in oklch, var(--gmt-ice-dim), var(--gmt-dst-gold) calc(var(--in, 1) * 100%));
+  }
+
+  .gmt-canary-wing {
+    fill: var(--gmt-void);
+    fill-opacity: 0.35;
+  }
+
+  .gmt-canary-label {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--gmt-ice-dim);
+  }
+
+  .gmt-canary-label > * {
+    margin: 0;
+  }
+
+  .gmt-canary-label b {
+    font-weight: 600;
+    color: var(--gmt-ice-bright);
+  }
+
+  .gmt-canaries-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gmt-deck-space-xs) var(--gmt-deck-space-lg);
+  }
+
+  .gmt-canaries-legend {
+    display: flex;
+    align-items: center;
+    gap: var(--gmt-deck-space-xs);
+    font-size: var(--gmt-deck-text-fine);
+    color: var(--gmt-ice-bright);
+  }
+
+  .gmt-canaries-legend .gmt-canary {
+    flex: none;
+    inline-size: 1.6em;
+    block-size: 1.2em;
+  }
+</style>

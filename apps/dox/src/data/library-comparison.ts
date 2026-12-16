@@ -283,6 +283,18 @@ export const libraryComparisons: LibraryComparison[] = [
   },
 ];
 
+/**
+ * The comparison entry of the library the zone probe knows by `id` (the id the ice wall carries).
+ * Throws for an id with no entry, so a library the probe adds is never silently left out.
+ */
+export function comparisonByProbeId(id: string): LibraryComparison {
+  const comparisonId =
+    Object.entries(ZONE_MATRIX_ID).find(([, probe]) => probe === id)?.[0] ?? id;
+  const found = libraryComparisons.find((l) => l.id === comparisonId);
+  if (!found) throw new Error(`library-comparison.ts has no entry for "${id}"`);
+  return found;
+}
+
 export const gmtLibraryComparison = libraryComparisons.find(
   (l) => l.isSubject,
 )!;

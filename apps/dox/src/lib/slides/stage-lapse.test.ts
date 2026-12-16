@@ -80,17 +80,17 @@ describe("the globe's time and pins", () => {
         h.mount();
         const fake = await h.ready();
         await vi.waitFor(() => {
-          h.stage.lapse("open");
+          h.stage.lapse("jump");
           expect(events.length).toBeGreaterThan(0);
         });
-        expect(events.at(-1)!.name).toBe("open");
-        expect(events.at(-1)!.dates["Asia/Tehran"]).toMatch(
+        expect(events.at(-1)!.name).toBe("jump");
+        expect(events.at(-1)!.dates["Asia/Manila"]).toMatch(
           /^\d{4}-\d\d-\d\d$/,
         );
         const sun = (fake.options["sunInstant"] as () => number)();
         expect(sun).not.toBe(NOW);
         const host = h.root.querySelector("[data-deck-space]")!;
-        expect(host).toHaveAttribute("data-lapse", "open");
+        expect(host).toHaveAttribute("data-lapse", "jump");
         h.stage.lapse(null);
         expect(host).not.toHaveAttribute("data-lapse");
         expect((fake.options["sunInstant"] as () => number)()).toBe(NOW);
@@ -134,29 +134,6 @@ describe("the globe's time and pins", () => {
       expect(sun()).not.toBe(NOW);
       play(10_000);
       expect(sun()).toBe(NOW);
-    });
-
-    it("carries the sun on into the next day-long lapse, forward or back, never back to now", async () => {
-      const { play, sun } = await heldLapse("open");
-      // The glide from the test's fixed now onto gmt's settles first.
-      play(2_000);
-      const start = sun();
-      // A step part way through: the next lapse starts where the sun stands, still moving on.
-      play(6_000);
-      const before = sun();
-      expect(before).toBeGreaterThan(start);
-      h.stage.lapse("plain");
-      expect(sun()).toBe(before);
-      play(48);
-      const next = sun();
-      expect(next).toBeGreaterThan(before);
-      // Back again: Tehran's day carries on from there too.
-      play(4_000);
-      const back = sun();
-      h.stage.lapse("open");
-      expect(sun()).toBe(back);
-      play(48);
-      expect(sun()).toBeGreaterThan(back);
     });
 
     it("ignores a lapse name it does not know", async () => {

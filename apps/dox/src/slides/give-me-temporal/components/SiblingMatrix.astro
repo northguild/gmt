@@ -1,0 +1,144 @@
+---
+/**
+ * `familiar`, after its one press: GMT's parallel siblings. One row per kind of time, one column per
+ * job; every function is its job plus its kind (`add` + `Date`), so the job's name lines up down a
+ * column and the kind, in the row's own colour, lines up along a row. Each row shows an input as
+ * that kind writes it and what each call gives, computed at build time (`siblings.ts`). The rows
+ * come in one after another (`data-visual="stagger"`, `lib/slides/bug-visuals.ts`).
+ */
+import { breakPieces, FAMILIES, siblingRows } from "~/slides/give-me-temporal/siblings";
+
+const rows = await siblingRows();
+const split = (name: string, family: string) => [
+  name.slice(0, family.length),
+  name.slice(family.length),
+];
+---
+
+<div class="gmt-deck-panel gmt-siblings" data-visual="stagger">
+  <p class="gmt-siblings-lead">
+    One naming rule: the job, then the kind of time. Each row is one kind, each column one job.
+  </p>
+  <ul class="gmt-siblings-rows">
+    <li class="gmt-siblings-head" aria-hidden="true">
+      <span></span>
+      {FAMILIES.map((family) => <span>{family}…</span>)}
+    </li>
+    {
+      rows.map((row) => (
+        <li data-row style={`--kind:${row.index}`}>
+          <span class="gmt-siblings-kind">
+            <b>{row.kind}</b>
+            <code>{breakPieces(row.input).map((piece) => <span>{piece}<wbr /></span>)}</code>
+          </span>
+          {row.cells.map((cell) => {
+            const [family, kind] = split(cell.name, cell.family);
+            return (
+              <span class="gmt-siblings-cell" title={cell.call}>
+                <code class="gmt-siblings-name">
+                  {family}<mark>{kind}</mark>
+                </code>
+                <code class="gmt-siblings-result">{breakPieces(cell.result).map((piece) => <span>{piece}<wbr /></span>)}</code>
+              </span>
+            );
+          })}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .gmt-siblings {
+    display: grid;
+    gap: var(--gmt-deck-space-sm);
+    margin: 0;
+    padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-lg);
+    font-size: var(--gmt-deck-text-md);
+    line-height: 1.2;
+  }
+
+  .gmt-siblings p {
+    margin: 0;
+  }
+
+  .gmt-siblings-lead {
+    font-size: max(0.8rem, 1.45cqi);
+    color: var(--gmt-ice-bright);
+  }
+
+  .gmt-siblings-rows {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    column-gap: var(--gmt-deck-space-md);
+  }
+
+  .gmt-siblings-rows > li {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    margin: 0;
+    padding-block: var(--gmt-deck-space-2xs);
+    border-block-end: 1px solid var(--gmt-border);
+  }
+
+  .gmt-siblings-head {
+    color: var(--gmt-ice-dim);
+    font-size: var(--gmt-deck-text-sm);
+    opacity: 1;
+    transform: none;
+  }
+
+  .gmt-siblings-kind {
+    display: grid;
+    min-inline-size: 0;
+    color: oklch(from var(--gmt-cyan) l c calc(h + var(--kind) * 30 - 30));
+  }
+
+  .gmt-siblings-kind b {
+    font-weight: 600;
+  }
+
+  .gmt-siblings-kind code,
+  .gmt-siblings-cell code {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  .gmt-siblings-kind code span,
+  .gmt-siblings-result span {
+    white-space: nowrap;
+  }
+
+  .gmt-siblings-kind code {
+    color: var(--gmt-ice-dim);
+    font-size: var(--gmt-deck-text-sm);
+  }
+
+  .gmt-siblings-cell {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .gmt-siblings-name {
+    color: var(--gmt-ice-bright);
+  }
+
+  .gmt-siblings-name mark {
+    background: none;
+    font-weight: 600;
+    color: oklch(from var(--gmt-cyan) l c calc(h + var(--kind) * 30 - 30));
+  }
+
+  .gmt-siblings-result {
+    color: var(--gmt-ice-dim);
+    font-size: var(--gmt-deck-text-sm);
+  }
+</style>

@@ -1,34 +1,40 @@
 ---
 /**
- * One bug on a bug slide, in the order every bug slide reads: the bug (a sentence that names it, then the `bug` slot: the failing
- * call as code, its wrong result and the picture of it), and beside it the evidence (the filings,
- * each a `FilingReceipt` that prints its tracker, its state and the release that fixed it, all read
- * from `upstream-filings.json`). A figure too big to sit under the run (the `figure` slot, a month page)
- * stands beside the run and its filings, spanning both. The GMT fix is the slide's last build (`GmtStep`). This holds layout
- * only: each region has a heading and a fixed place, so the eye finds it on every slide, and every
- * value comes in through the slot or the filing keys.
+ * One bug on one screen, the layout every bug slide shares and nothing in it moves: a sentence
+ * that names the bug, the cause in one line, the run (`GmtRun`: the filed bug's code and its wrong
+ * result in red beside GMT's call and its right result in green, for the same input), an optional
+ * `figure` that draws the difference (a flap board, a month page), what GMT does differently in
+ * one line, and the filings as small tags (`FilingReceipt`, read from `upstream-filings.json`).
+ * There are no builds: the slide shows its final state at once. This holds layout only: every value
+ * comes in through the props, the figure slot, the filing keys and the call.
  */
 import FilingReceipt from "./FilingReceipt.astro";
+import GmtRun from "./GmtRun.astro";
+import type { GmtCall } from "./types";
 
 interface Props {
-  /** The bug in one plain sentence, read under the heading before the run. */
+  /** The bug in one plain sentence. */
   bug: string;
+  /** Why it happens, in one line. */
+  cause: string;
+  /** What GMT does differently, in one line. */
+  gmt: string;
   /** `filingKey`s, in the order they are read out. */
   filings: readonly string[];
+  /** GMT's answer to this bug: the call, with the filed bug's code and value beside it. */
+  call: GmtCall;
 }
-const { bug, filings } = Astro.props;
-const figure = Astro.slots.has("figure");
+const { bug, cause, gmt, filings, call } = Astro.props;
 ---
 
-<div class="gmt-bug-flow" data-figure={figure ? "" : undefined}>
-  <section class="gmt-bug-flow-bug">
-    <h3 class="gmt-bug-flow-head">The bug</h3>
-    <p class="gmt-bug-flow-says">{bug}</p>
-    <slot name="bug" />
-  </section>
-  <section class="gmt-bug-flow-evidence">
-    <h3 class="gmt-bug-flow-head">{filings.length > 1 ? "The filings" : "The filing"}</h3>
-    {filings.map((key) => <FilingReceipt filing={key} show="tracker" />)}
-  </section>
-  {figure && <div class="gmt-bug-flow-figure"><slot name="figure" /></div>}
+<div class="gmt-bug-flow">
+  <h3 class="gmt-sr-only">The bug</h3>
+  <p class="gmt-bug-flow-says">{bug}</p>
+  <p class="gmt-bug-flow-line">{cause}</p>
+  <GmtRun calls={[call]} still />
+  {Astro.slots.has("figure") && <div class="gmt-bug-flow-figure"><slot name="figure" /></div>}
+  <p class="gmt-bug-flow-line" data-answer>{gmt}</p>
+  <div class="gmt-bug-flow-receipts" role="group" aria-label={filings.length > 1 ? "The filings" : "The filing"}>
+    {filings.map((key) => <FilingReceipt filing={key} />)}
+  </div>
 </div>

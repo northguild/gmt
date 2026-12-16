@@ -1,0 +1,133 @@
+---
+/**
+ * `why-gmt`: three reasons as small pictures: zero known bugs as a large 0 beside two panels, strict
+ * in and strict out as a flow with a good and a bad input, and the nanosecond as one time printed
+ * twice. The test runs and the five libraries are on `parity` (`Parity.astro`). Names come from
+ * where the site keeps them (`library-comparison`); the flow's two outputs are GMT's own calls, run
+ * at build time.
+ */
+import { formatDate } from "@northguild/gmt/plain/format";
+import BigNumber from "~/components/slides/BigNumber.astro";
+import { competitorTimeResolutionLabel } from "~/data/library-comparison";
+
+// One time with nine fractional digits; a library that stops at milliseconds keeps the first three.
+const NANO = "12:00:00.123456789";
+const MILLIS = NANO.slice(0, 12);
+const resolution = competitorTimeResolutionLabel().toLowerCase();
+
+// The flow: a valid and an invalid date through the same function. A bad input comes back empty,
+// which the deck shows as the signal-lost state, and never as an exception.
+const GOOD = "2027-02-06";
+const BAD = "2027-02-31";
+const out = (input: string) => formatDate(input, "en-GB", { day: "numeric", month: "long" });
+const flow = [
+  { input: GOOD, result: out(GOOD) },
+  { input: BAD, result: out(BAD) },
+];
+---
+
+<div class="gmt-whygmt">
+  <div class="gmt-whygmt-zero">
+    <BigNumber value="0" tone="right">known bugs · skipped tests</BigNumber>
+  </div>
+  <div class="gmt-deck-panel gmt-whygmt-flow">
+    <p class="gmt-whygmt-label">Strict in, strict out</p>
+    <ul>
+      {flow.map((f) => (
+        <li>
+          <code>{f.input}</code>
+          <span aria-hidden="true">→</span>
+          <code>formatDate</code>
+          <span aria-hidden="true">→</span>
+          {f.result === "" ? (
+            <span class="gmt-whygmt-lost">⟨ NO SIGNAL ⟩ <span class="gmt-whygmt-note">no exception</span></span>
+          ) : (
+            <span class="gmt-whygmt-right">✓ {f.result}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="gmt-deck-panel gmt-whygmt-nano">
+    <p class="gmt-whygmt-label">Exact to the nanosecond</p>
+    <p class="gmt-whygmt-pair"><span class="gmt-whygmt-note">others: {resolution}</span><code>{MILLIS}</code></p>
+    <p class="gmt-whygmt-pair"><span class="gmt-whygmt-note">GMT: nanoseconds</span><code>{MILLIS}<mark>{NANO.slice(12)}</mark></code></p>
+  </div>
+</div>
+
+<style>
+  .gmt-whygmt {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    gap: var(--gmt-deck-space-md) var(--gmt-deck-space-xl);
+    font-size: var(--gmt-deck-text-md);
+  }
+
+  .gmt-whygmt ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gmt-deck-space-xs) var(--gmt-deck-space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The zero stands in the first column, the height of both panels. */
+  .gmt-whygmt-zero {
+    --gmt-bignumber-size: max(4rem, 9cqi);
+
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .gmt-whygmt-flow ul {
+    display: grid;
+  }
+
+  .gmt-whygmt li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--gmt-deck-space-xs);
+  }
+
+  .gmt-whygmt-note {
+    color: var(--gmt-ice-dim);
+  }
+
+  .gmt-whygmt-right {
+    color: var(--gmt-deck-right-ink);
+    font-weight: 600;
+  }
+
+  .gmt-whygmt-lost {
+    color: var(--gmt-signal-ink);
+    font-weight: 600;
+  }
+
+  .gmt-whygmt-pair {
+    margin: 0;
+    display: grid;
+    gap: var(--gmt-deck-space-2xs);
+  }
+
+  .gmt-whygmt-nano mark {
+    background: none;
+    color: var(--gmt-cyan);
+    font-weight: 700;
+  }
+
+  .gmt-whygmt-nano code {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gmt-whygmt .gmt-deck-panel {
+    display: grid;
+    gap: var(--gmt-deck-space-xs);
+    padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+    margin: 0;
+  }
+</style>

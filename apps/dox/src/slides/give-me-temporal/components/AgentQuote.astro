@@ -14,38 +14,44 @@
  * `part` picks what shows, so the slide can reveal it a build at a time: `question`, `answer` (the
  * agent's code without the comment claiming its output, which would answer the guess, and its source
  * line with the guess prompt) or `result` (in the deck's run labels:
- * the day it was run on a computer set to Helsinki; the value the code returned there, with that
+ * the value the code returned on a Helsinki machine, with that
  * value read on Helsinki's clock; as Expected, an error, since the asked time falls in the hour
- * Helsinki's clocks skip; then how many different answers the computer's time zone gave). Without
- * `part` those three show. `prose` is the
- * agent's text around its code, for the speaker notes: on the slide it would give the guess away and
- * push the code off the stage.
+ * Helsinki's clocks skip). Without `part` those three show. `picture` is every agent asked as one row (its code's size,
+ * its answer on a Helsinki machine, and a mark per machine time zone coloured by answer). `where` and `prose`
+ * are for the speaker notes: when and where the code was run, and the agent's text around its code.
  */
 import { Code } from "@astrojs/starlight/components";
 import DeckCode from "~/components/slides/DeckCode.astro";
-import RunLabel from "~/components/slides/RunLabel.astro";
+import ResultLine from "~/components/slides/ResultLine.astro";
 import { classifyLocal } from "@northguild/gmt/instant/convert";
 import { formatDate } from "@northguild/gmt/plain/format";
 import { convertUtcToPlainDate, convertUtcToPlainTime } from "@northguild/gmt/utc/convert";
 import { cityOf } from "~/lib/clock-change-common";
 import { clockJump } from "~/lib/slides/zone-jump";
 import {
+  agentAnswers,
+  agentLabel,
   quotedAnswer,
+  runCoverage,
   valueLabel,
-  zoneSpreadSentence,
   type AgentRunFile,
   type AgentTranscript,
 } from "~/lib/slides/agent-quote";
+import { agentPicture } from "~/lib/slides/agent-picture";
 import answer from "../quotes/agent-answer.json";
 import runRecord from "../quotes/agent-run.json";
 import { LIVE } from "../live-data";
 
 interface Props {
-  part?: "question" | "answer" | "result" | "prose";
+  part?: "question" | "answer" | "result" | "picture" | "prose" | "where";
 }
 const { part } = Astro.props;
 const show = (name: string) =>
-  part === name || (part === undefined && name !== "prose");
+  part === name || (part === undefined && !["picture", "prose", "where"].includes(name));
+
+const rows = agentAnswers(answer as AgentTranscript, runRecord as AgentRunFile, LIVE.agentRun);
+const picture = agentPicture(rows, runRecord as AgentRunFile);
+const coverageOf = rows.find((r) => r.quote.ready)?.id;
 
 const quote = quotedAnswer(
   answer as AgentTranscript,
@@ -97,9 +103,10 @@ const readAs =
           {quote.question}
         </p>
       )}
+      {show("where") && <p>{ranWhere}</p>}
       {show("prose") && (
         <p>
-          {quote.model}'s text around its code: “{quote.answer}”
+          {agentLabel(quote.model)}'s text around its code: “{quote.answer}”
         </p>
       )}
       {show("answer") && (
@@ -110,31 +117,60 @@ const readAs =
             </DeckCode>
           </blockquote>
           <figcaption>
-            {quote.model}, {quote.date}. What does it return?
+            {agentLabel(quote.model)}, {quote.date}. What does it return?
           </figcaption>
         </figure>
       )}
       {show("result") && (
         <div class="gmt-deck-panel gmt-quote" data-quote="result">
-          <p>{ranWhere}</p>
-          <p class="gmt-run-result" data-outcome={verdict}>
-            {verdict ? <RunLabel outcome={verdict} /> : <span class="gmt-run-label">Result</span>}
-            <span class="gmt-run-value">
-              <span>
-                <output>{shownValue}</output>{readAs}
-              </span>
+          <ResultLine outcome={verdict}>
+            <span>
+              <output>{shownValue}</output>{readAs}
             </span>
-          </p>
+          </ResultLine>
           {gap && (
-            <p class="gmt-run-result" data-outcome="expected">
-              <RunLabel outcome="expected" />
-              <span class="gmt-run-value">
-                An error: {ASKED.local.slice(11, 16)} never happens that night, because{" "}
-                {cityOf(ASKED.zone)}'s clocks jump from {gap.from} to {gap.to}.
-              </span>
+            <ResultLine outcome="expected">
+              An error: {asked} never happens, as the clocks jump from {gap.from} to {gap.to}.
+            </ResultLine>
+          )}
+        </div>
+      )}
+      {show("picture") && picture.length > 0 && (
+        <div class="gmt-deck-panel gmt-quote" data-quote="picture">
+          <ul class="gmt-agents">
+            <li class="gmt-agents-head" aria-hidden="true">
+              <span>Agent</span>
+              <span>Its code</span>
+              <span>On a Helsinki machine</span>
+              <span>On {picture[0]!.marks.length} machine zones</span>
+            </li>
+            {picture.map((row) => (
+              <li class="gmt-agents-row">
+                <span class="gmt-agents-name">{row.label}</span>
+                <span class="gmt-agents-code">
+                  <span class="gmt-agents-bar" style={`--share:${row.share}`} aria-hidden="true" />
+                  <span>{row.lines} lines</span>
+                </span>
+                <span class="gmt-agents-chip" data-outcome={row.outcome} data-kind={row.chip.kind} title={row.chip.full}>
+                  {row.outcome && <span aria-hidden="true">{row.outcome === "right" ? "✓" : "✗"}</span>}
+                  <span>{row.chip.text}</span>
+                  {row.outcome && <span class="gmt-sr-only">, {row.outcome === "right" ? "right" : "wrong"}</span>}
+                </span>
+                <span class="gmt-agents-zones">
+                  <span class="gmt-agents-marks" role="img" aria-label={row.spreadSentence}>
+                    {row.marks.map((mark) => <span style={`--group:${mark.group}`} />)}
+                  </span>
+                  <span data-spread={row.distinct === 1 ? "same" : "differs"}>{row.spread}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {coverageOf && (
+            <p class="gmt-agents-caption">
+              Each square is one machine time zone; the same colour is the same answer.{" "}
+              {runCoverage((runRecord as AgentRunFile)[coverageOf]!)}
             </p>
           )}
-          <p>{zoneSpreadSentence(quote)}</p>
         </div>
       )}
     </>

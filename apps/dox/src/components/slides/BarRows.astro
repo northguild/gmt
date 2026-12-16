@@ -5,7 +5,7 @@
  * the caller gives the rows and the tone, and nothing here knows either. In the `danger` tone the
  * bars and values are the danger colour and a `clean` row turns green with no bar (its share is 0); in the `neutral`
  * tone nothing is judged. `noteLead` is read aloud before each note and not shown ("wrong", for
- * "of 736").
+ * "of 736"). An `axis` caption names what every bar counts once, so no row repeats it.
  */
 import "./bar-rows.css";
 
@@ -24,13 +24,15 @@ interface Props {
   rows: readonly BarRow[];
   tone?: "danger" | "neutral";
   noteLead?: string;
+  /** One caption under the rows for what they all count, e.g. "Wrong answers, of 736 cases each". */
+  axis?: string;
   /** The name column's width, as a CSS length. */
   nameWidth?: string;
   /** The value column's width, as a CSS length. */
   valueWidth?: string;
 }
 
-const { label, rows, tone = "danger", noteLead, nameWidth, valueWidth } = Astro.props;
+const { label, rows, tone = "danger", noteLead, axis, nameWidth, valueWidth } = Astro.props;
 const sizes = [
   nameWidth && `--gmt-bars-name:${nameWidth}`,
   valueWidth && `--gmt-bars-value:${valueWidth}`,
@@ -39,6 +41,7 @@ const sizes = [
   .join(";");
 ---
 
+<figure class="gmt-bars-figure">
 <ul class="gmt-bars" aria-label={label} data-tone={tone} style={sizes || undefined}>
   {
     rows.map((row) => (
@@ -59,3 +62,5 @@ const sizes = [
     ))
   }
 </ul>
+{axis !== undefined && <figcaption class="gmt-bars-axis">{axis}</figcaption>}
+</figure>

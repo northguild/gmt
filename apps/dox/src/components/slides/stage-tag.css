@@ -1,8 +1,8 @@
 /*
  * The one card the stage shows over a pin (`lib/slides/stage-tag.ts`): the home page's zone card
  * (`zoneTag`) on a quieter panel, a see-through surface with a thin border and no shadow. The stage
- * places it on its pin each frame; it fades out before it moves to the next pin and back in once
- * there (`FADE_MS` in the script matches `--gmt-duration-slow`).
+ * places it on its pin each frame and fades it in once there. While a time-lapse plays it carries
+ * a "Time-lapse" label under the clock.
  */
 .gmt-deck-space .gmt-stage-tag {
   position: absolute;
@@ -27,9 +27,17 @@
     transform: translate(-50%, 0.6rem);
   }
 
-  &[data-shown]:not([data-fading]) {
+  &[data-shown] {
     opacity: 1;
   }
+}
+
+.gmt-deck-space .gmt-stage-tag-lapse {
+  margin: 0;
+  font-size: var(--gmt-text-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gmt-ice-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
