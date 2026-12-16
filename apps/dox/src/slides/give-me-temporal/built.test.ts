@@ -15,6 +15,7 @@ import {
 } from "./content";
 import { dateStack } from "./date-stack";
 import { EDGE_CASES } from "./edge-cases";
+import { OPENING } from "./opening";
 import { positioningLines } from "./positioning";
 import { WALL_PAGES } from "./wall";
 
@@ -89,6 +90,13 @@ function deck() {
   const dist = distDirOrSkip();
   return dist === null ? null : builtSlides(dist, "give-me-temporal");
 }
+
+describe("Deck 0's outline", () => {
+  it("sends every shout the audience slide expects to a slide of the talk", () => {
+    for (const { slide } of OPENING.shout.expected)
+      expect(OUTLINE).toContain(slide);
+  });
+});
 
 describe("Deck 0 in the built site", () => {
   it("has every slide of the outline once, in its order, then the spares", () => {

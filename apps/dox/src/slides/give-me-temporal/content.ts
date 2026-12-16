@@ -36,12 +36,13 @@ export function probeLibrary(id: string): string {
 }
 
 /**
- * `what-temporal`: what Temporal is, the same half past three asked of `Date` and of Temporal, and
- * where Temporal is built in, all read from the zone probe's record (`answeredBy`: the Node whose built-in
- * Temporal answered), never typed.
+ * `what-temporal`: what Temporal is, one time asked of `Date` and of Temporal, and where Temporal
+ * is built in, read from the zone probe's record (`answeredBy`: the Node whose built-in Temporal
+ * answered), never typed. The time is one that exists in the zone, so both answers are the time
+ * asked; the skipped hour is `date-hour`'s and the experiments' to show.
  */
 const WHAT_ASKED = {
-  local: "2027-03-28T03:30:00",
+  local: "2027-03-28T15:30:00",
   zone: "Europe/Helsinki",
 } as const;
 /** The Node whose built-in Temporal gave the probe's reference answers, as the probe lists it. */
@@ -56,16 +57,17 @@ const NATIVE_NODE = (() => {
   return node;
 })();
 export const WHAT_TEMPORAL = {
+  asked: WHAT_ASKED,
   lead: "Temporal is JavaScript's new built-in date and time API, made to replace Date.",
   date: {
     name: "Date",
     place: "the place is whichever computer runs the code",
-    code: `new Date("${WHAT_ASKED.local}")\n// 03:30 on this computer's clock`, // date-ban: quoted as text; never run
+    code: `new Date("${WHAT_ASKED.local}")\n// ${WHAT_ASKED.local.slice(11, 16)} on this computer's clock`, // date-ban: quoted as text; never run
   },
   temporal: {
     name: "Temporal",
     place: "the place is part of the value",
-    code: `Temporal.ZonedDateTime.from("${WHAT_ASKED.local.slice(0, 16)}[${WHAT_ASKED.zone}]")\n// 03:30 in ${cityOf(WHAT_ASKED.zone)}, on any computer`,
+    code: `Temporal.ZonedDateTime.from("${WHAT_ASKED.local.slice(0, 16)}[${WHAT_ASKED.zone}]")\n// ${WHAT_ASKED.local.slice(11, 16)} in ${cityOf(WHAT_ASKED.zone)}, on any computer`,
   },
   runs: `Built into Node ${NATIVE_NODE.major} (${NATIVE_NODE.version} in our tests).`,
 } as const;

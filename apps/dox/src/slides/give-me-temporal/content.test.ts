@@ -365,9 +365,18 @@ describe("what Temporal is", () => {
   });
 
   it("asks the same time of Date and of Temporal, the zone in Temporal's value", () => {
-    expect(WHAT_TEMPORAL.date.code).toContain("2027-03-28T03:30:00");
+    expect(WHAT_TEMPORAL.date.code).toContain("2027-03-28T15:30:00");
     expect(WHAT_TEMPORAL.temporal.code).toContain(
-      "2027-03-28T03:30[Europe/Helsinki]",
+      "2027-03-28T15:30[Europe/Helsinki]",
     );
+  });
+
+  it("asks a time that exists in the zone, so the answer it prints is the time asked", () => {
+    const { local, zone } = WHAT_TEMPORAL.asked;
+    const instant = resolveLocal(local, zone, { disambiguation: "reject" });
+    expect(instant).not.toBe("");
+    expect(convertUtcToZoned(instant, zone).slice(0, 19)).toBe(local);
+    for (const side of [WHAT_TEMPORAL.date, WHAT_TEMPORAL.temporal])
+      expect(side.code).toContain(`// ${local.slice(11, 16)} `);
   });
 });
