@@ -1,0 +1,50 @@
+---
+title: Calendrical Arithmetic Bench
+description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian and Revised Julian calendars, the two Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
+industries: [core]
+---
+
+import CalendricalArithmeticBench from "../../../components/CalendricalArithmeticBench.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Date arithmetic in a calendar Temporal has no id for">
+
+<Fragment slot="keypoint">
+
+A month is not the same length in every calendar, so one sum can land on different days: the same amount added to the same start gives a date in each calendar, and `overflow` decides what happens when the day does not exist.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/) and [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
+
+Pick a start date, an operation and amounts, or press a preset. Section 2 draws one lane per row, ISO first, and a page for each lane with its result, how it reads in the locale and the difference measured back. Section 3 prints every call made. Every string on the page is a library result.
+
+</Fragment>
+
+<CalendricalArithmeticBench fullbleed />
+
+<Fragment slot="after">
+
+**Overflow.** The Temporal `overflow` option says what to do when the sum lands on a day that does not exist. With `constrain` the library moves to the last day of the month. With `reject` it returns no date, which the page shows as "no date", and that is a correct answer. A start or amounts the library refuses everywhere shows NO SIGNAL instead.
+
+**Against ISO.** Each calendar's result is compared with the ISO row as a string, so the verdict says only whether the two ISO dates are the same. A calendar can read the same ISO date in different words, and the page shows both.
+
+**Diff back.** The last plate measures the start to the result in the unit you pick, with [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) and its Revised Julian twin, so a month in one calendar can be a different number of days from a month in another.
+
+**Blank amounts.** A blank box is left out of the call. An amount the library does not take, such as 1.5, gives no date, and so does a sum with no amounts.
+
+See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calendar Converter](/tools/calendar-converter/) and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [29 February 2100, plus 1 year](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22leap-day-plus-year%22%7D) — 14 March 2100 is 29 February in the Julian calendar.
+- [The same sum with reject](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22leap-day-reject%22%7D) — the Julian calendar has no date.
+- [31 January 2024, plus 1 month](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22month-end-plus-month%22%7D) — ISO clamps to 29 February and the Julian calendar lands on 2 March.
+- [1 March 2800, minus 1 day](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22parted-minus-day%22%7D) — the Revised Julian and ISO calendars have parted.
+- [Every unit at once](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22every-unit%22%7D) — 1 year, 2 months, 3 weeks and 4 days.
+
+</Fragment>
+
+</ToolLayout>

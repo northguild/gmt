@@ -4,6 +4,7 @@ import {
   MAX_EPOCH_DAY,
   MIN_EPOCH_DAY,
 } from "../epochDay";
+import { readMonthCode } from "../computedCalendar";
 import {
   computeDaysInMonth,
   countDaysBeforeMonth,
@@ -83,12 +84,11 @@ export function monthCodeOfOrdinal(month: number, leapMonth: number): string {
  * @throws RangeError for any other text
  */
 export function parseMonthCode(monthCode: string): ParsedMonthCode {
-  const match = /^M(\d{2})(L)?$/.exec(monthCode);
-  const number = match === null ? 0 : Number(match[1]);
-  if (number < 1 || number > 12) {
+  const parts = readMonthCode(monthCode);
+  if (parts === null || parts.number > 12) {
     throw new RangeError("invalid month code");
   }
-  return { number, isLeap: match?.[2] === "L" };
+  return parts;
 }
 
 /**

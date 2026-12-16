@@ -78,6 +78,7 @@ change.
 | [tier-0-1-generator.md](tier-0-1-generator.md) | Reference generator, tables, industries, AI surface, landing carousel, hand-written pages, upstream, Pulse |
 | [tier-2-platform.md](tier-2-platform.md) | Component kit, global sheets, widget tests, test isolation, element identity, playground, Escape |
 | [tier-2-tools.md](tier-2-tools.md) | Rules for every tool, registering a tool, industry tags, permalinks, traps |
+| [tier-2-calendrical.md](tier-2-calendrical.md) | Calendrical tools: the calendar registry, adapters, `lanesPager`, the Lag Ruler scan, the Feast Finder scope |
 | [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker and offer, shared facts, schemas, links, the gate, the origin-trial token |
 | [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract, the three gates |
 | [tier-2-runner-and-ci.md](tier-2-runner-and-ci.md) | The gate runner, sharding, CI jobs for Dox |

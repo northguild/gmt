@@ -1025,6 +1025,30 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "leap-fourth", year: 2033 },
   },
+  {
+    text: "What date is 7 January 2024 in the Julian calendar, and in the Revised Julian calendar?",
+    widget: "showCalendricalConverter",
+    area: "core",
+    args: { preset: "christmas-2024" },
+  },
+  {
+    text: "Add one year to 29 February 2100 in the Julian calendar. Which ISO date is that, and what does ISO give?",
+    widget: "showCalendricalBench",
+    area: "core",
+    args: { preset: "leap-day-plus-year" },
+  },
+  {
+    text: "When does the Julian calendar fall 14 days behind ISO, and when does Revised Julian stop matching?",
+    widget: "showCalendarLagRuler",
+    area: "core",
+    args: { preset: "year-2100" },
+  },
+  {
+    text: "In which ISO years does Julian 25 December not fall at all?",
+    widget: "showFixedFeastFinder",
+    area: "core",
+    args: { preset: "dec-25-1100" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

@@ -124,6 +124,26 @@ function isEntry(x: AnyWidgetEntry | LoadedWidget<never>): x is AnyWidgetEntry {
 }
 
 /**
+ * One widget's fixture for a test file: `mount(args)` renders it and the last render is torn
+ * down after each test, so a test owns no work it leaves behind.
+ */
+export function widgetFixture(entry: AnyWidgetEntry): {
+  mount(args?: unknown): Promise<RenderedWidget>;
+} {
+  let rendered: RenderedWidget | null = null;
+  afterEach(() => {
+    rendered?.destroy();
+    rendered = null;
+  });
+  return {
+    async mount(args: unknown = {}) {
+      rendered = await renderWidget(entry, { args });
+      return rendered;
+    },
+  };
+}
+
+/**
  * Builds the root the way `MountedWidget.tsx` does: `renderTemplate(idPrefix, args)` into a
  * connected element, then `mount(root, args, signal)`.
  */

@@ -23,7 +23,7 @@ import { swatch } from "../../builders/swatch";
 import { table } from "../../builders/table";
 import { axis, lane, mark, tick, valueLabel } from "../../builders/timeline";
 import { callLines } from "../gnss/call-lines";
-import { pager, pageTitle } from "./pager";
+import { pager, pageTitle } from "../../builders/pager";
 import { splitMap } from "./split-map";
 
 /** A path on this site goes under the site's base; an absolute address is left as written. */

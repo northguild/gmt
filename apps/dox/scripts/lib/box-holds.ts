@@ -1,0 +1,76 @@
+import type { Page } from "@playwright/test";
+import { distDirOrSkip } from "../dist-dir";
+import { testEngines } from "./browser-launch.mjs";
+import {
+  type Box,
+  boxVisitor,
+  boxesOf,
+  builtSite,
+  combobox,
+  engineBrowser,
+  entered,
+  openPage,
+  settle,
+  wired,
+} from "./holds-kit";
+
+/** What one still-boxes hold test says about its widget. */
+interface BoxHolds {
+  /** The suite title, for example `Calendrical Converter holds`. */
+  title: string;
+  /** The tool page, with its slashes: `/tools/calendrical-converter/`. */
+  path: string;
+  /** The widget's seed kind, which the page marks as wired. */
+  slug: string;
+  /** What the reader changes, one `visit(label, act)` per change. */
+  visits(
+    page: Page,
+    visit: (label: string, act: () => Promise<unknown>) => Promise<void>,
+  ): Promise<void>;
+}
+
+const GATES = ["frame", "grid", "hold"];
+const WIDTHS = [300, 390, 1280, 1440];
+const THEMES = ["light", "dark"] as const;
+
+/**
+ * The shape of every "boxes keep still" test: at 300, 390, 1280 and 1440 px and in both themes,
+ * each plate frame, the lanes and the pages keep their width and height to within 0.5 px of what
+ * they were at the start, through every visit the file lists. Firefox is left to CI.
+ */
+export function describeBoxHolds(spec: BoxHolds): void {
+  const dist = distDirOrSkip();
+  const site = builtSite(dist);
+  describe.each(testEngines())(`${spec.title} in %s`, (_name, type) => {
+    const engine = engineBrowser(dist, type);
+    for (const theme of THEMES) {
+      it.for(WIDTHS)(
+        `keeps every box through the changes at %i px in ${theme}`,
+        { timeout: 300_000 },
+        async (width, { expect }) => {
+          const page = await openPage(engine, site, spec.path, {
+            viewport: { width, height: 900 },
+            colorScheme: theme,
+          });
+          if (page === undefined) return;
+          try {
+            await combobox(page, "Preset").waitFor({ state: "visible" });
+            await wired(page, spec.slug);
+            await entered(page);
+            await settle(page);
+            const first: Box[] = await boxesOf(page, spec.slug, GATES);
+            expect(first.length).toBeGreaterThan(2);
+            const moved: string[] = [];
+            await spec.visits(
+              page,
+              boxVisitor(page, spec.slug, GATES, first, moved),
+            );
+            expect(moved).toEqual([]);
+          } finally {
+            await page.close();
+          }
+        },
+      );
+    }
+  });
+}

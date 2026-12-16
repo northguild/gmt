@@ -87,6 +87,10 @@ describe("easterEpochDay worked years", () => {
   `("julian $year is $expected", ({ year, expected }) => {
     expect(julian(year)).toBe(expected);
   });
+
+  it("julian 2024 is epoch day 19848, Julian 2024 M04 22", () => {
+    expect(easterEpochDay(2024, "julian")).toBe(19848);
+  });
 });
 
 describe("easterEpochDay non-positive years and range edges", () => {

@@ -20,6 +20,9 @@
 }
 
 .panel {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: frame from "../../builders/panel-frame.module.css";
+
   --gmt-timeline-label-w: 10rem;
 
   /* One lane height for every chart on the page, cards and panels alike. */
@@ -29,17 +32,6 @@
   --gmt-panel-edge: calc(var(--gmt-space-4) + 1px);
 
   container: gmt-panel / inline-size;
-  display: grid;
-  gap: var(--gmt-space-3);
-  min-inline-size: 0;
-  margin: 0;
-  padding: var(--gmt-space-4);
-  border: 1px solid var(--gmt-border-strong);
-  border-radius: var(--gmt-radius-md);
-  corner-shape: bevel;
-  background: var(--gmt-surface);
-  font-size: 0.8125rem;
-  line-height: 1.45;
 
   & p,
   & ol {

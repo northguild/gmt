@@ -127,7 +127,7 @@ const sentence = (text: string): string =>
   text.replace(/^./, (c) => c.toUpperCase());
 
 /**
- * The calendars GMT adds next, in story order (CORE-118 to CORE-125): Temporal has no id for any
+ * The calendars GMT adds next, in the order they ship: Temporal has no id for any
  * of them, so no library on the slide can be asked about them. A calendar leaves the list when it
  * ships. The footnote and the speaker note both read this line.
  */

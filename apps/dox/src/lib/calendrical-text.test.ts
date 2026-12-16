@@ -1,0 +1,39 @@
+/** The shared text helpers of the calendrical tools, against the real library. */
+import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import { isoText, printCalls, sampleTexts } from "./calendrical-text";
+
+let lib: CalendricalLib;
+beforeAll(async () => {
+  lib = await loadCalendricalLib();
+});
+
+describe("calendrical text", () => {
+  it("writes the plain call and its answer", () => {
+    const text = isoText(lib, "2024-01-07", "en");
+    expect(text.result).toBe("January 7, 2024");
+    expect(text.call).toContain('formatDate("2024-01-07", "en", ');
+  });
+
+  it("prints each call with what it returned", () => {
+    expect(
+      printCalls([
+        { call: "a()", result: "x" },
+        { call: "b()", result: "" },
+      ]),
+    ).toBe('a(); // "x"\nb(); // ""');
+  });
+
+  it("samples every row's texts with no empty text and no repeat", () => {
+    const texts = sampleTexts(lib, ["en", "de"], ["2024-01-07", "2024-01-07"]);
+    expect(Object.keys(texts).sort()).toEqual([
+      "iso",
+      "julian",
+      "revised-julian",
+    ]);
+    for (const list of Object.values(texts)) {
+      expect(list).not.toContain("");
+      expect(new Set(list).size).toBe(list.length);
+      expect(list.length).toBeGreaterThan(1);
+    }
+  });
+});

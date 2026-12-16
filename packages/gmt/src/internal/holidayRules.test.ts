@@ -1,7 +1,10 @@
 import { parseBusinessCalendar, resolveParts } from "./businessCalendar";
 import { easterEpochDay } from "./easter";
 import { epochDayOf, MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "./epochDay";
+import { JULIAN_CALENDAR } from "./computedCalendar/julian";
+import { REVISED_JULIAN_CALENDAR } from "./computedCalendar/revisedJulian";
 import {
+  computedFixedDays,
   holidayEpochDays,
   parseHolidayRule,
   ruleNeedsCalendar,
@@ -25,6 +28,9 @@ describe("parseHolidayRule", () => {
     ${{ name: "x", kind: "fixed", month: 1, day: 1, observed: { 6: { next: 1 } } }}                                           | ${false}
     ${{ name: "x", kind: "fixed", month: 1, day: 1, observed: { 6: "nextWorkingDay" } }}                                      | ${true}
     ${{ name: "x", kind: "calendarFixed", calendar: "hebrew", monthCode: "M07", day: 15, observed: { 4: "nextWorkingDay" } }} | ${true}
+    ${{ name: "x", kind: "julianFixed", monthCode: "M12", day: 25 }}                                                          | ${false}
+    ${{ name: "x", kind: "julianFixed", monthCode: "M12", day: 25, observed: { 6: "nextWorkingDay" } }}                       | ${true}
+    ${{ name: "x", kind: "revisedJulianFixed", monthCode: "M12", day: 25, observed: { 6: "nextWorkingDay" } }}                | ${true}
     ${{ name: "x", kind: "nthWeekday", month: 1, weekday: 1, n: 1 }}                                                          | ${false}
     ${{ name: "x", kind: "easterRelative", offsetDays: 1 }}                                                                   | ${false}
     ${{ name: "x", kind: "dates", dates: [] }}                                                                                | ${false}
@@ -399,4 +405,73 @@ describe("holidayEpochDays at the end of the range", () => {
       }
     },
   );
+});
+
+describe("computedFixedDays", () => {
+  // Julian 2023-12-19 is ISO 2024-01-01 and Julian 2024-12-18 is ISO 2024-12-31, so ISO 2024
+  // holds Julian days of two Julian years (derived from the 13-day lag after 1900-03-01).
+  const isoFirst = epochDayOf(2024, 1, 1);
+  const isoLast = epochDayOf(2024, 12, 31);
+
+  it.each`
+    monthCode | day   | expected
+    ${"M12"}  | ${25} | ${[epochDayOf(2024, 1, 7)]}
+    ${"M12"}  | ${19} | ${[epochDayOf(2024, 1, 1)]}
+    ${"M12"}  | ${18} | ${[epochDayOf(2024, 12, 31)]}
+    ${"M02"}  | ${29} | ${[epochDayOf(2024, 3, 13)]}
+  `(
+    "julian $monthCode $day across the window of ISO 2024 gives $expected",
+    ({ monthCode, day, expected }) => {
+      expect(
+        computedFixedDays(JULIAN_CALENDAR, monthCode, day, isoFirst, isoLast),
+      ).toEqual(expected);
+    },
+  );
+
+  it("gives both days when the window spans two Julian years holding the same month and day", () => {
+    // Julian M12 19 of 2023 is ISO 2024-01-01 and of 2024 is ISO 2025-01-01; a 400-day window holds both.
+    expect(
+      computedFixedDays(
+        JULIAN_CALENDAR,
+        "M12",
+        19,
+        isoFirst,
+        epochDayOf(2025, 1, 5),
+      ),
+    ).toEqual([epochDayOf(2024, 1, 1), epochDayOf(2025, 1, 1)]);
+  });
+
+  it("gives the day for a window of one day and nothing one day off", () => {
+    const day = epochDayOf(2024, 1, 7);
+
+    expect(computedFixedDays(JULIAN_CALENDAR, "M12", 25, day, day)).toEqual([
+      day,
+    ]);
+    expect(
+      computedFixedDays(JULIAN_CALENDAR, "M12", 25, day + 1, day + 1),
+    ).toEqual([]);
+  });
+
+  it("skips a day the month lacks in one of the two calendar years", () => {
+    // Revised Julian 2800 is common, 2799 is common, 2800-12-24 is its M12 25: use February.
+    // ISO 2800 holds Revised Julian 2800 (common): no M02 29; ISO 2796 holds a leap one.
+    expect(
+      computedFixedDays(
+        REVISED_JULIAN_CALENDAR,
+        "M02",
+        29,
+        epochDayOf(2800, 1, 1),
+        epochDayOf(2800, 12, 31),
+      ),
+    ).toEqual([]);
+    expect(
+      computedFixedDays(
+        REVISED_JULIAN_CALENDAR,
+        "M02",
+        29,
+        epochDayOf(2796, 1, 1),
+        epochDayOf(2796, 12, 31),
+      ),
+    ).toEqual([epochDayOf(2796, 2, 29)]);
+  });
 });

@@ -1,0 +1,48 @@
+---
+title: Fixed Feast Finder
+description: Pick a month and day and see which ISO date it falls on in the Gregorian, Julian and Revised Julian calendars, year after year, and the years where it lands twice or not at all.
+industries: [core]
+---
+
+import FixedFeastFinder from "../../../components/FixedFeastFinder.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Which ISO day a date fixed in an older calendar lands on">
+
+<Fragment slot="keypoint">
+
+A date fixed in the Julian calendar moves on the ISO calendar: 25 December fell on 7 January from 1901 to 2100, and falls on 8 January from 2101.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+[`holidayDates`](/reference/calendar/rules/holidayDates/) places one [`HolidayRule`](/reference/types/HolidayRule/) in a year and returns the ISO dates it falls on. The `calendarFixed` kind names a month code and a day in one calendar, and the `julianFixed` and `revisedJulianFixed` kinds do the same in the Julian and Revised Julian calendars. This tool builds one rule of each for the month and day you give and asks the library where each lands. The [Holiday Rule Builder](/tools/holiday-rule-builder/) writes a whole business calendar for one year, with many rules, weekends and observance policies; this tool takes one month and day and compares the calendars across a century.
+
+Pick a preset, or choose a month code, type a day and a year, or drag the slider. Section 2 shows where the date lands in that year in each calendar, a lane per calendar with every run of one landing across the fifty years each side, and a page per calendar listing the years where the landing changes, is missing or doubled. Each page opens its rule in the Holiday Rule Builder. Section 3 prints every call made. Every date on the page is a library result.
+
+</Fragment>
+
+<FixedFeastFinder fullbleed />
+
+<Fragment slot="after">
+
+**Why a year can hold the date twice or not at all.** The three calendars drift apart, so a fixed date lands on a different ISO day as the centuries pass. When a calendar falls further behind ISO, a date near 31 December can be pushed into the next ISO year: Julian 25 December 1100 falls on ISO 1 January 1101, so ISO 1100 has none. When a calendar's dates move earlier, a date near 1 January can be pulled back into the year before: Revised Julian 1 January 2801 falls on ISO 31 December 2800, so ISO 2800 holds it twice. The page does not work this out: each year is one `holidayDates` call, and a year with no date reads "no date that year".
+
+**A rule the library refuses.** The library judges each rule with [`isValidHolidayRule`](/reference/calendar/validate/isValidHolidayRule/). When it refuses the month and day in every calendar, the plates read NO SIGNAL. When it refuses them in one calendar and accepts them in another, that calendar's plate says so, and its page has no Builder link to open.
+
+**Scan.** The page reads the fifty years each side of the chosen one when you change the month, day or year, and the lanes fill when it finishes. A new locale only rewrites the day names, so nothing is read again.
+
+See also the [Calendar Lag Ruler](/tools/calendar-lag-ruler/), the [Calendrical Converter](/tools/calendrical-converter/), the [Calendrical Arithmetic Bench](/tools/calendrical-arithmetic-bench/) and the [Holiday Rule Builder](/tools/holiday-rule-builder/).
+
+**Worth trying:**
+
+- [25 December, 2024](/tools/fixed-feast-finder/?w=fixed-feast-finder&wa=%7B%22preset%22%3A%22dec-25-2024%22%7D) — the Julian calendar's 25 December falls on ISO 7 January, and the Revised Julian calendar's falls on 25 December.
+- [25 December, 1100](/tools/fixed-feast-finder/?w=fixed-feast-finder&wa=%7B%22preset%22%3A%22dec-25-1100%22%7D) — the Julian calendar has no 25 December in ISO year 1100: it falls on 31 December 1099 and on 1 January 1101.
+- [25 December, 2101](/tools/fixed-feast-finder/?w=fixed-feast-finder&wa=%7B%22preset%22%3A%22dec-25-2101%22%7D) — the Julian date has stepped from ISO 7 January to 8 January.
+- [29 February, 2100](/tools/fixed-feast-finder/?w=fixed-feast-finder&wa=%7B%22preset%22%3A%22feb-29-2100%22%7D) — the Julian calendar has a 29 February and it falls on ISO 14 March; the Gregorian calendar has none.
+- [Revised Julian 1 January, 2800](/tools/fixed-feast-finder/?w=fixed-feast-finder&wa=%7B%22monthCode%22%3A%22M01%22%2C%22day%22%3A%221%22%2C%22year%22%3A%222800%22%7D) — the date falls twice in one ISO year, on 1 January and on 31 December.
+
+</Fragment>
+
+</ToolLayout>

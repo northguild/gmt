@@ -1,0 +1,58 @@
+/*
+ * Calendrical Converter: what only this tool needs. The sections, fields, preset, plates, pager,
+ * lanes, table, disclosure and code frame are the kit's; this sheet lays the controls and the
+ * pages out. A page is two staggered columns when its panel is wide (the fields beside the text
+ * and the table) and one column when it is narrow, so no page is a wall of cards.
+ *
+ * Amber is the sentinel's alone. A date built back that differs from the one typed is a word, a
+ * hatch and a bottom edge (the table's cells), never a colour alone and never a left edge.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gmt-space-4);
+  min-inline-size: 0;
+}
+
+@container gmt-lanes-panel (min-inline-size: 44rem) {
+  .page {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.fields {
+  min-inline-size: 0;
+}
+
+.reading {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* The date as text: it wraps in its column, and its held ghosts reserve the longest answer. */
+.text {
+  margin: 0;
+  min-inline-size: 0;
+  font-size: var(--gmt-text-sm);
+  line-height: 1.5;
+}

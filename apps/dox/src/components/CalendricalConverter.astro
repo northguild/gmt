@@ -1,0 +1,53 @@
+---
+/**
+ * Calendrical Converter widget.
+ *
+ * An ISO date shown in the calendars Temporal has no id for: a strip of its ISO year with one
+ * lane per calendar cut into months, and a page per calendar with the date's fields, its text
+ * and the date built back from them, all computed by the library.
+ *
+ * **The markup and the wiring both live in `lib/calendrical-converter-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderCalendricalConverterTemplate } from "../lib/calendrical-converter-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderCalendricalConverterTemplate("calendrical-converter", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountCalendricalConverter } from "../lib/calendrical-converter-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("calendrical-converter");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="calendrical-converter"]')
+      .forEach((el) => {
+        mountCalendricalConverter(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "calendrical-converter",
+      () => import("../lib/webmcp/tools/calendrical-converter"),
+    );
+  }
+</script>

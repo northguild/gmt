@@ -36,6 +36,12 @@ export type EasterComputus = "gregorian" | "julian";
  *   year) is skipped, never moved.
  * - `"calendarFixed"`: the same month code and day in another calendar's year (1 Shawwal in
  *   `islamic-umalqura`), computed by the calendar's rules. A date a year lacks is skipped.
+ * - `"julianFixed"`: the same month code and day every Julian year (Christmas on Julian `M12` 25
+ *   falls on 7 January from 1901 to 2100). A date a year lacks (Julian 29 February in a common
+ *   Julian year) is skipped. It gives 0 or 1 dates in an ISO year.
+ * - `"revisedJulianFixed"`: the same, in the Revised Julian calendar (Milanković 1923), which
+ *   matches the ISO calendar from 1600-03-01 to 2800-02-28. It gives 0, 1 or 2 dates in an ISO
+ *   year: ISO 2800 holds Revised Julian `M01` 1 of 2800 and of 2801.
  * - `"nthWeekday"`: the `n`-th ISO weekday of an ISO month (third Monday of January).
  * - `"easterRelative"`: Easter Sunday of the year plus `offsetDays`.
  * - `"dates"`: an explicit list of ISO dates, for sightings and one-off closures no rule computes.
@@ -75,6 +81,34 @@ export type HolidayRule = {
        * 29 for Islamic civil `M02`, 6 for `M13`. A year whose month is shorter has no date, as
        * Heshvan 30 in a Hebrew year of 354 days.
        */
+      day: number;
+      /**
+       * Where the holiday is observed when it falls on a weekday the policy shifts.
+       *
+       * @defaultValue undefined (no shift: observed on its own date)
+       */
+      observed?: ObservancePolicy;
+    }
+  | {
+      /** Discriminant: a month and day in the Julian calendar, read on the ISO calendar. */
+      kind: "julianFixed";
+      /** `"M01"` to `"M12"`. */
+      monthCode: string;
+      /** 1 to the month's longest length (29 for `"M02"`). */
+      day: number;
+      /**
+       * Where the holiday is observed when it falls on a weekday the policy shifts.
+       *
+       * @defaultValue undefined (no shift: observed on its own date)
+       */
+      observed?: ObservancePolicy;
+    }
+  | {
+      /** Discriminant: a month and day in the Revised Julian calendar, read on the ISO calendar. */
+      kind: "revisedJulianFixed";
+      /** `"M01"` to `"M12"`. */
+      monthCode: string;
+      /** 1 to the month's longest length (29 for `"M02"`). */
       day: number;
       /**
        * Where the holiday is observed when it falls on a weekday the policy shifts.

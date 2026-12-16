@@ -374,7 +374,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
   <Slide id="temporal" title="Give me Temporal" minutes={0.5} place="planet" reveal={deck.zone} spin>
     <Positioning lines={positioningLines()} />
     <Notes>
-      <p><strong>On screen:</strong> the wall breaks. Then the clock shatters and the Earth takes its place. Once the pieces clear, five claims come in one after another, each with a green tick and a small line of evidence: a complete replacement for Date; a replacement for the legacy date libraries, with the calls mapped; safer than Temporal and its polyfills, with the count of engine bugs worked around; nanosecond precision, where others stop at milliseconds; and the industry layers GMT ships. The pins from the wall are already on the Earth.</p>
+      <p><strong>On screen:</strong> the wall breaks. Then the clock shatters and the Earth takes its place. Once the pieces clear, five claims come in one after another, each with a green tick and a small line of evidence: a complete replacement for Date; a complete replacement for the legacy date libraries, with every call they offer covered; safer than Temporal and its polyfills, with the count of engine bugs worked around; nanosecond precision, where others stop at milliseconds; and the industry layers GMT ships. The pins from the wall are already on the Earth.</p>
       <p><strong>Say:</strong> "So your code can ask about any place on Earth. This is what GMT is for." Read each claim and its small line.</p>
     </Notes>
   </Slide>
@@ -543,10 +543,10 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="scoreboard" title="Every filing" minutes={0.25} place="overview" pins="filings">
     <FilingLegend />
-    <p class="gmt-lead">{filings.length} bugs filed; every one is on our Upstream page.</p>
+    <p class="gmt-lead">{filings.length} reports and fixes filed upstream; every one is on our Upstream page.</p>
     <Notes>
-      <p><strong>On screen:</strong> every bug we filed, as pins on the map. They light up in the order we filed them, at the time zone each report is about.</p>
-      <p><strong>Say:</strong> "{filings.length} bugs filed so far. Every one is on our Upstream page."</p>
+      <p><strong>On screen:</strong> every report and fix we filed upstream, as pins on the map. They light up in the order we filed them, at the time zone each one is about.</p>
+      <p><strong>Say:</strong> "{filings.length} reports and fixes filed upstream so far. Every one is on our Upstream page."</p>
     </Notes>
   </Slide>
 
@@ -593,7 +593,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
       {WHY_CLAIMS.map((claim) => <p><strong>{claim.lead}</strong> {claim.say}</p>)}
       <p><strong>Say:</strong> "The next slide, why GMT, gives the reasons to pick it."</p>
       <p>
-        Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>, <Link href={pageHref("/pulse/")}>the weekly
+        Links if asked: <Link href={pageHref("/upstream/")}>everything we filed upstream</Link>, <Link href={pageHref("/pulse/")}>the weekly
         check</Link> and <Link href="https://github.com/northguild/gmt/issues/316">issue #316</Link>.
       </p>
     </Notes>
@@ -684,7 +684,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     <Notes>
       <p><strong>On screen:</strong> one canary per small test, in a group for each known bug; the weekly check passes over them once.</p>
       <p><strong>Say:</strong> "Miners kept a canary: when it went quiet, the air was bad. Our small tests are the canaries. A workaround is GMT's code that steps around someone else's bug, with a test. {probeTotals.probes} small tests watch the bugs, and {probeTotals.failing} still show a bug today. Every workaround is tested in {gmtStats.timezones} time zones on Node {gmtStats.nodes.join(", ")}. Every week a check runs those tests again. When the fix ships upstream, the check tells us, and we delete that workaround."</p>
-      <p>Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>.</p>
+      <p>Links if asked: <Link href={pageHref("/upstream/")}>everything we filed upstream</Link>.</p>
     </Notes>
   </Slide>
 

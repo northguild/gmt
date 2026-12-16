@@ -147,6 +147,19 @@ describe("rule lines", () => {
       dates: ["2026-03-20", "2026-04-02"],
     },
     { name: "No dates", kind: "dates", dates: [] },
+    {
+      name: "Julian Christmas",
+      kind: "julianFixed",
+      monthCode: "M12",
+      day: 25,
+    },
+    {
+      name: "Revised shifted",
+      kind: "revisedJulianFixed",
+      monthCode: "M03",
+      day: 1,
+      observed: { 6: "nextWorkingDay" },
+    },
   ];
 
   it("round-trips each kind", () => {
@@ -165,6 +178,13 @@ describe("rule lines", () => {
     expect(formatRuleLine(rules[5]!)).toBe("Last Sunday;n;10;7;last");
     expect(formatRuleLine(rules[8]!)).toBe("Julian plus one;e;1;j");
     expect(formatRuleLine(rules[10]!)).toBe("One-off;d;2026-03-20,2026-04-02");
+    expect(formatRuleLine(rules[12]!)).toBe("Julian Christmas;j;M12;25");
+    expect(formatRuleLine(rules[13]!)).toBe("Revised shifted;r;M03;1;6w");
+  });
+
+  it("refuses a Julian-family line with a missing part", () => {
+    expect(parseRuleLine("A;j;M12")).toBeNull();
+    expect(parseRuleLine("A;r")).toBeNull();
   });
 
   it("keeps every ordinal the type allows", () => {

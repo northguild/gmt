@@ -78,6 +78,7 @@ import {
   blankRow,
   callArgsText,
   easterLabel,
+  JULIAN_MONTH_CODES,
   hasPolicy,
   holidayFacts,
   isSeeded,
@@ -239,6 +240,18 @@ function kindFields(row: RowState, rowId: string): SafeHtml {
             autocomplete: "off",
             spellcheck: false,
             placeholder: "M01",
+          }),
+      })}${numberField(`${rowId}-day`, "Day", row.day)}`;
+    case "julianFixed":
+    case "revisedJulianFixed":
+      return html`${field({
+        id: `${rowId}-monthCode`,
+        label: "Month",
+        control: ({ id }) =>
+          select({
+            id,
+            value: row.monthCode,
+            options: optionsOf(JULIAN_MONTH_CODES, (v) => v, row.monthCode),
           }),
       })}${numberField(`${rowId}-day`, "Day", row.day)}`;
     case "nthWeekday":

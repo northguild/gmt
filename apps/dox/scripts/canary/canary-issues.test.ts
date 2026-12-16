@@ -19,6 +19,11 @@ import {
   rollingMarker,
   swapReady,
 } from "../../../../scripts/lib/canary-issues.mjs";
+import {
+  CALENDAR_ID_LEGS,
+  cleanCalendarIdsLeg,
+  cleanCalendarIdsSources,
+} from "./calendar-ids-fixture";
 
 /**
  * CORE-81: which issues the canaries open or comment on. The fixtures are hand-written verdicts in
@@ -361,6 +366,17 @@ const cleanSwap = (over: Partial<Record<SwapLeg, SwapOptions>> = {}) =>
 /** Four legs that ran and are not swap-ready (one zone differs): they file nothing. */
 const quietSwap = () => cleanSwap({ node: { sweep: swapSweep(1) } });
 
+/** Every calendar-id source as it reads when nothing new is named. */
+const cleanCalendarIds = () => ({
+  ...Object.fromEntries(
+    CALENDAR_ID_LEGS.map((leg) => [
+      `calendar-ids-${leg}`,
+      cleanCalendarIdsLeg(leg),
+    ]),
+  ),
+  "calendar-ids-sources": cleanCalendarIdsSources(),
+});
+
 /**
  * `verdicts` with four clean native legs added when it names no native leg at all, and with the
  * three browser compat verdicts mirroring the Node check's rows when it names no browser compat
@@ -391,7 +407,12 @@ const withNative = (verdicts: unknown) => {
   )
     ? {}
     : quietSwap();
-  return { ...browsers, ...swap, ...given, ...legs } as never;
+  const calendarIds = Object.keys(given).some((k) =>
+    k.startsWith("calendar-ids-"),
+  )
+    ? {}
+    : cleanCalendarIds();
+  return { ...browsers, ...swap, ...calendarIds, ...given, ...legs } as never;
 };
 
 const issue = (number: number, body: string, labels = [CANARY_LABEL]) => ({
@@ -457,6 +478,12 @@ describe("constants and marker", () => {
         "temporal-polyfill-swap-chromium",
         "temporal-polyfill-swap-firefox",
         "temporal-polyfill-swap-webkit",
+        "calendar-ids-node",
+        "calendar-ids-chromium",
+        "calendar-ids-firefox",
+        "calendar-ids-webkit",
+        "calendar-ids-webkit-macos",
+        "calendar-ids-sources",
       ],
       "leap-seconds": ["leap-seconds"],
       "us-clock-watch": ["us-clock-watch"],
@@ -1370,6 +1397,7 @@ const withLegs = (legs: Partial<Record<string, unknown>>) =>
     "temporal-oracle": oracle(),
     ...cleanNative(),
     ...quietSwap(),
+    ...cleanCalendarIds(),
     ...Object.fromEntries(
       Object.entries(legs).map(([leg, v]) => [`native-suite-${leg}`, v]),
     ),
@@ -3364,5 +3392,70 @@ describe("event findings: a change reported once stays until a person closes the
       [CANARY_LABEL],
     );
     expect(plan(watch(), [broken]).map((a) => a.kind)).toEqual(["close"]);
+  });
+});
+
+describe("calendar ids finding (CORE-118)", () => {
+  const verdicts = (over: Record<string, unknown> = {}) =>
+    ({ ...(withLegs({}) as object), ...over }) as never;
+  const node = cleanCalendarIdsLeg("node");
+  const julianAccepted = {
+    ...node,
+    probe: {
+      ...node.probe,
+      candidates: {
+        ...node.probe.candidates,
+        julian: { from: "accepted", resolved: "gregory" },
+      },
+    },
+  };
+
+  it("nothing new on every leg and both sources: no finding", () => {
+    expect(findings(verdicts(), ORACLE_CONTEXT)).toEqual([]);
+  });
+
+  it("an accepted id is one Calendar ids finding naming the id, source and story", () => {
+    const found = findings(
+      verdicts({ "calendar-ids-node": julianAccepted }),
+      ORACLE_CONTEXT,
+    );
+    expect(found.map((f) => [f.key, f.title])).toEqual([
+      ["calendar-ids", "Calendar ids"],
+    ]);
+    expect(found[0].labels).toEqual(["canary"]);
+    expect(found[0].body).toContain(
+      "- `julian` accepted by node: Temporal accepts it (CORE-118, watch id `julian`)",
+    );
+    expect(found[0].body).toContain(`Run: ${RUN}`);
+  });
+
+  it("a missing leg and a failed source half are could-not-run, never a clean run", () => {
+    const found = findings(
+      verdicts({
+        "calendar-ids-firefox": null,
+        "calendar-ids-sources": {
+          ...cleanCalendarIds()["calendar-ids-sources"],
+          cldr: { status: "could-not-run", message: "HTTP 503" },
+        },
+      }),
+      ORACLE_CONTEXT,
+    );
+    expect(found.map((f) => f.key)).toEqual(["temporal-oracle/could-not-run"]);
+    expect(found[0].body).toContain(
+      "- **calendar-ids-firefox**: no verdict file: an earlier step or job failed",
+    );
+    expect(found[0].body).toContain(
+      "- **calendar-ids-sources (CLDR)**: HTTP 503",
+    );
+  });
+
+  it("the finding rides in the one rolling issue: one open action, no second issue", () => {
+    const actions = planIssueActions(
+      verdicts({ "calendar-ids-node": julianAccepted }),
+      [],
+      ORACLE_CONTEXT,
+    );
+    expect(actions.map((a) => a.kind)).toEqual(["open"]);
+    expect(JSON.stringify(actions)).toContain("Calendar ids");
   });
 });

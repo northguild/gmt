@@ -39,7 +39,7 @@ import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/lunar-new-year-finder.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import type { CalendarLib } from "./calendar-lib";
+import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
 import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import {
   calendarToolMount,
@@ -361,6 +361,7 @@ function setupWidget(
 export const mountLunarNewYearFinder: MountFn<LunarNewYearArgs> =
   calendarToolMount({
     widget: WIDGET_NAME,
+    load: loadCalendarLib,
     isSeeded,
     readArgs,
     permalinkOf,

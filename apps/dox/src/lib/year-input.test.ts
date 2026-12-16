@@ -5,6 +5,10 @@ describe("the year a slider tool reads", () => {
     expect(sliderRange(2026)).toEqual({ min: 1926, max: 2126 });
   });
 
+  it("spans an explicit distance when one is given", () => {
+    expect(sliderRange(2026, 2000)).toEqual({ min: 26, max: 4026 });
+  });
+
   it("reads the year from the polyfill's clock", () => {
     expect(Number.isInteger(readersYear())).toBe(true);
     expect(readersYear()).toBeGreaterThan(2000);

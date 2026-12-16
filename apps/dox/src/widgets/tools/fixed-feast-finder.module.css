@@ -1,0 +1,39 @@
+/*
+ * Fixed Feast Finder: what only this tool needs. The sections, fields, preset, year control,
+ * plates, pager, lanes, steps box, table and code frame are the kit's; this sheet lays the
+ * controls out and sets the scan line.
+ *
+ * Amber is the sentinel's alone: a month, day and year the library refused in every lane is NO
+ * SIGNAL. A year with no date is the words "no date that year", drawn dotted, never amber and
+ * never a gap.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* The plates are read through the sentence below them, so they are hidden from a reader. */
+.plates {
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The line the scan writes in: two lines high, so "Reading years…" and the result take the same room. */
+.scan {
+  margin: 0;
+  min-block-size: 2lh;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-sm);
+}

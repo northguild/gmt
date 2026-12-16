@@ -5,6 +5,9 @@ import {
   type ResolvedBusinessCalendar,
 } from "./businessCalendar";
 import { canonicalCalendarSystem } from "./calendarSystemIds";
+import type { ComputedCalendar } from "./computedCalendar/contract";
+import { JULIAN_CALENDAR } from "./computedCalendar/julian";
+import { REVISED_JULIAN_CALENDAR } from "./computedCalendar/revisedJulian";
 import { easterEpochDay } from "./easter";
 import {
   epochDayOf,
@@ -51,6 +54,8 @@ const CANDIDATE_MARGIN = 2;
 const MAX_CALENDAR_YEARS = 3;
 
 const MONTH_CODE = /^M(0[1-9]|1[0-3])L?$/;
+/** The month codes of the Julian and Revised Julian calendars: twelve months, no leap month. */
+const JULIAN_FAMILY_MONTH_CODE = /^M(0[1-9]|1[0-2])$/;
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const THIRTEEN_MONTH_CALENDARS: ReadonlySet<string> = new Set([
   "coptic",
@@ -66,6 +71,12 @@ export type ResolvedHolidayRule =
   | {
       kind: "calendarFixed";
       calendarId: string;
+      monthCode: string;
+      day: number;
+      policy: Observed;
+    }
+  | {
+      kind: "julianFixed" | "revisedJulianFixed";
       monthCode: string;
       day: number;
       policy: Observed;
@@ -170,6 +181,29 @@ function parseCalendarFixed(
       };
 }
 
+/** `julianFixed` and `revisedJulianFixed`: a month code M01-M12 and a day up to the month's longest length. */
+function parseJulianFamilyFixed(
+  rule: Record<string, unknown>,
+  kind: "julianFixed" | "revisedJulianFixed",
+): ResolvedHolidayRule | null {
+  const { monthCode, day } = rule;
+
+  if (typeof monthCode !== "string") {
+    return null;
+  }
+
+  const match = JULIAN_FAMILY_MONTH_CODE.exec(monthCode);
+
+  // Both calendars share the Gregorian month lengths, 29 for February at most.
+  if (match === null || !isIntegerIn(day, 1, maxDayOfMonth(Number(match[1])))) {
+    return null;
+  }
+
+  const policy = parseObserved(rule.observed);
+
+  return policy === false ? null : { kind, monthCode, day, policy };
+}
+
 function parseNthWeekday(
   rule: Record<string, unknown>,
 ): ResolvedHolidayRule | null {
@@ -228,6 +262,9 @@ export function parseHolidayRule(rule: unknown): ResolvedHolidayRule | null {
       return parseFixed(fields);
     case "calendarFixed":
       return parseCalendarFixed(fields);
+    case "julianFixed":
+    case "revisedJulianFixed":
+      return parseJulianFamilyFixed(fields, fields.kind);
     case "nthWeekday":
       return parseNthWeekday(fields);
     case "easterRelative":
@@ -239,12 +276,25 @@ export function parseHolidayRule(rule: unknown): ResolvedHolidayRule | null {
   }
 }
 
+/** The kinds that name one date a year and can carry an `observed` policy. */
+const POLICY_KINDS: ReadonlySet<string> = new Set([
+  "fixed",
+  "calendarFixed",
+  "julianFixed",
+  "revisedJulianFixed",
+]);
+
+/** True for a rule that carries a `policy`: the kinds in `POLICY_KINDS`. */
+function hasPolicy(
+  rule: ResolvedHolidayRule,
+): rule is Extract<ResolvedHolidayRule, { policy: Observed }> {
+  return POLICY_KINDS.has(rule.kind);
+}
+
 /** True when the rule's policy shifts some weekday to `"nextWorkingDay"`, which needs a calendar. */
 export function ruleNeedsCalendar(rule: ResolvedHolidayRule): boolean {
   return (
-    (rule.kind === "fixed" || rule.kind === "calendarFixed") &&
-    rule.policy !== null &&
-    policyNeedsCalendar(rule.policy)
+    hasPolicy(rule) && rule.policy !== null && policyNeedsCalendar(rule.policy)
   );
 }
 
@@ -338,6 +388,43 @@ function calendarFixedDays(
   return days;
 }
 
+/**
+ * Epoch days of a computed-calendar month code and day whose ISO date lies in `[first, last]`.
+ * Pure arithmetic, O(1), no Temporal object, no throw. The window is one ISO year, at most 366
+ * days, and a year of either calendar has 365 or 366 days, so it touches at most two calendar
+ * years: the `MAX_CALENDAR_YEARS` guard of `calendarFixedDays` is not needed. `first` and `last`
+ * arrive clamped to Temporal's range, so a date built beyond it is dropped by the window check.
+ */
+export function computedFixedDays(
+  calendar: ComputedCalendar,
+  monthCode: string,
+  day: number,
+  first: number,
+  last: number,
+): number[] {
+  const month = Number(monthCode.slice(1));
+  const days: number[] = [];
+
+  for (
+    let year = calendar.fieldsAt(first).year;
+    year <= calendar.fieldsAt(last).year;
+    year++
+  ) {
+    // A day the month lacks that year is skipped, never moved (RFC 5545 §3.3.10).
+    if (day > calendar.daysInMonth(year, month)) {
+      continue;
+    }
+
+    const found = calendar.epochDayOf(year, month, day);
+
+    if (found >= first && found <= last) {
+      days.push(found);
+    }
+  }
+
+  return days;
+}
+
 /** `fixed`: the day when the month has it that year (RFC 5545 §3.3.10 / RFC 7529 §4.1: skipped, never clamped). */
 function fixedDays(
   rule: Extract<ResolvedHolidayRule, { kind: "fixed" }>,
@@ -396,6 +483,22 @@ function occurrences(
       return easterRelativeDays(rule, year, first, last);
     case "calendarFixed":
       return calendarFixedDays(rule, first, last);
+    case "julianFixed":
+      return computedFixedDays(
+        JULIAN_CALENDAR,
+        rule.monthCode,
+        rule.day,
+        first,
+        last,
+      );
+    case "revisedJulianFixed":
+      return computedFixedDays(
+        REVISED_JULIAN_CALENDAR,
+        rule.monthCode,
+        rule.day,
+        first,
+        last,
+      );
     case "dates":
       return listedDays(rule.days, first, last);
   }
@@ -413,9 +516,7 @@ function occurrencesInYear(rule: ResolvedHolidayRule, year: number): number[] {
 
 /** The policy of a rule that can move its occurrences, or `null` for a rule that never moves. */
 function policyOf(rule: ResolvedHolidayRule): Observed {
-  return rule.kind === "fixed" || rule.kind === "calendarFixed"
-    ? rule.policy
-    : null;
+  return hasPolicy(rule) ? rule.policy : null;
 }
 
 /** True when `policy` walks an occurrence on `day` to the next working day. */

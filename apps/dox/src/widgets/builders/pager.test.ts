@@ -2,8 +2,8 @@
 import { screen, within } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "~/test/render-widget";
-import { html } from "../../builders/html";
-import { renderHtml } from "../../test-fixture";
+import { html } from "./html";
+import { renderHtml } from "../test-fixture";
 import { pager, wirePagers } from "./pager";
 
 const PAGES = ["Alpha", "Beta", "Gamma"].map((label) => ({

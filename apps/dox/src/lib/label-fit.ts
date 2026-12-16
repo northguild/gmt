@@ -153,15 +153,17 @@ export function layoutWidth(el: HTMLElement): number {
 }
 
 /** Hide the tick labels in `row` that would collide with an earlier one or
- *  run past the row's edge. Re-measures from scratch each call. */
+ *  run past the row's edge. Re-measures from scratch each call. Returns which
+ *  labels stayed, in document order, or `null` when the row has no layout and
+ *  every label was kept unmeasured. */
 export function thinTickLabels(
   row: HTMLElement,
   selector: string,
   gap = 8,
-): void {
+): boolean[] | null {
   const ticks = [...row.querySelectorAll<HTMLElement>(selector)];
   for (const t of ticks) t.hidden = false;
-  if (row.clientWidth === 0) return;
+  if (row.clientWidth === 0) return null;
   const rowRect = row.getBoundingClientRect();
   /* Rects are in screen pixels; the row's `clientWidth` and the gap are layout
      pixels. Any transform on the row's ancestors (an entrance in progress)
@@ -174,9 +176,11 @@ export function thinTickLabels(
       right: (r.right - rowRect.left) / scale,
     };
   });
-  thinSpans(spans, gap, row.clientWidth).forEach((keep, i) => {
+  const kept = thinSpans(spans, gap, row.clientWidth);
+  kept.forEach((keep, i) => {
     ticks[i]!.hidden = !keep;
   });
+  return kept;
 }
 
 /**

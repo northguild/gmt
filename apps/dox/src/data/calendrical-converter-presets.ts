@@ -1,0 +1,67 @@
+/**
+ * The Calendrical Converter's presets: an ISO date and a regionless locale each. A label
+ * describes the date, never a body or a verdict, and a description names no host or engine.
+ *
+ * Each date carries its year, except the last: `date: null` stands for 1 January of the year the
+ * reader's clock shows, which `calendrical-converter.ts` resolves when it is chosen, so no
+ * year that ages is stored here.
+ */
+
+export interface CalendricalPreset {
+  id: string;
+  label: string;
+  description: string;
+  /** An ISO date, or `null` for 1 January of the reader's year. */
+  date: string | null;
+  locale: string;
+}
+
+export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
+  {
+    id: "christmas-2024",
+    label: "7 January 2024",
+    description:
+      "Christmas Day on 25 December in the Julian calendar, thirteen days after it falls in the Gregorian calendar.",
+    date: "2024-01-07",
+    locale: "en",
+  },
+  {
+    id: "first-use-1923",
+    label: "14 October 1923",
+    description:
+      "The day the Revised Julian calendar was first used. It is 1 October in the Julian calendar.",
+    date: "1923-10-14",
+    locale: "en",
+  },
+  {
+    id: "leap-day-2100",
+    label: "14 March 2100",
+    description:
+      "29 February in the Julian calendar: a day the Julian calendar has and the Gregorian calendar does not.",
+    date: "2100-03-14",
+    locale: "en",
+  },
+  {
+    id: "parted-2800",
+    label: "1 March 2800",
+    description:
+      "The Revised Julian and Gregorian calendars have parted: they no longer name the same day.",
+    date: "2800-03-01",
+    locale: "en",
+  },
+  {
+    id: "year-zero",
+    label: "1 January in the year 1 BCE",
+    description:
+      "Entered as 0000-01-01, a year before 1 CE. The Julian calendar reads it in the era bce, with a year of era 1.",
+    date: "0000-01-01",
+    locale: "en",
+  },
+  {
+    id: "this-year",
+    label: "1 January this year",
+    description: "The first day of the year your clock shows.",
+    date: null,
+    locale: "en",
+  },
+];

@@ -65,6 +65,8 @@ import { type OptionsCase, optionsCases } from "./noThrow";
 /** Formatters whose options bag reaches `Intl.DateTimeFormat` (ECMA-402 CoerceOptionsToObject). */
 const COERCE_OPTIONS_TO_OBJECT = new Set([
   "formatDate",
+  "formatDateInJulianCalendar",
+  "formatDateInRevisedJulianCalendar",
   "formatDateRange",
   "formatDateTime",
   "formatDateTimeRange",

@@ -1,0 +1,16 @@
+/* The frame every chart panel shares: a full 1px border and the site's bevel on all four sides,
+   never a one-edge accent. A panel composes it and adds its own container and lane sizes. */
+
+.frame {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--gmt-space-4);
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-radius-md);
+  corner-shape: bevel;
+  background: var(--gmt-surface);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}

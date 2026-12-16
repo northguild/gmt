@@ -127,16 +127,18 @@ A holiday list is a set of dates, but a holiday is a rule: "1 January", "the sec
 of October", "two days before Easter". [`buildBusinessCalendar`](/reference/calendar/rules/buildBusinessCalendar)
 takes a zone, a weekend, a list of rules and the years to expand them over, and returns a
 `BusinessCalendar`. It returns `null` when any part is invalid. A [`HolidayRule`](/reference/types/HolidayRule)
-has one of five kinds:
+has one of seven kinds:
 
 - `fixed`: a month and a day in the ISO calendar.
 - `calendarFixed`: a month code and a day in another calendar, such as `M01` in the Hebrew calendar.
   The day must be one the month has in some year. A year whose month is shorter has no date.
+- `julianFixed`: a month code (`M01` to `M12`) and a day in the Julian calendar, such as `M12` 25. A day the month lacks that year gives no date.
+- `revisedJulianFixed`: the same in the Revised Julian calendar.
 - `nthWeekday`: the first to fifth or last weekday of a month.
 - `easterRelative`: a number of days before or after Easter, by the Gregorian or the Julian method.
 - `dates`: a list of dates you give, for a day that no rule produces.
 
-A `fixed` or `calendarFixed` rule can also carry an `observed` policy: for each weekday it
+A `fixed`, `calendarFixed`, `julianFixed` or `revisedJulianFixed` rule can also carry an `observed` policy: for each weekday it
 names where the holiday moves, to a given weekday before or after, or to the next working
 day. **Observance has no default.** A rule with no policy closes its own date, and the
 library never fills one in for you.

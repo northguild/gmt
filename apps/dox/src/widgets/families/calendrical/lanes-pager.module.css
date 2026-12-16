@@ -1,0 +1,32 @@
+/* The panel: a full 1px border and the site's bevel on all four sides, never a one-edge accent.
+   The lanes sit above the pager; the pager holds the height of its tallest page. */
+
+.panel {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: frame from "../../builders/panel-frame.module.css";
+
+  --gmt-timeline-label-w: 8rem;
+  --gmt-timeline-h: 2rem;
+
+  container: gmt-lanes-panel / inline-size;
+}
+
+/* One page is as tall as every page: a list scrolls in its own box. */
+.steps {
+  block-size: 15rem;
+  min-inline-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (forced-colors: active) {
+  .steps {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .steps {
+    border: 1px solid var(--gmt-ice);
+  }
+}
