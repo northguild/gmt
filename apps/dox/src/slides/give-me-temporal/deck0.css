@@ -63,9 +63,9 @@
  * and a bottom accent edge, so it never covers the page.
  */
 :is(html[data-deck], [data-slide-stage]) .gmt-slide[data-layout="wall"] {
-  /* Where `paneLayout` puts the panes: their top, and their bottom less the slide's own padding. */
+  /* Where `paneLayout` puts the panes: their top, and the bottom of their captions less the slide's own padding. */
   --gmt-wall-panes-top: 12cqi;
-  --gmt-wall-panes-clear: 25.4cqi;
+  --gmt-wall-panes-clear: 36cqi;
 
   /* The wall keeps the frame `paneLayout` draws in: from 6 in to 64 across. */
   --gmt-deck-pad-start: var(--gmt-deck-pad-inline);
@@ -131,7 +131,7 @@
   font-size: max(1.25rem, 2.6cqi);
 }
 
-/* The slide that hangs the wall keeps its text under the grid of panes, which ends 36.4 down. */
+/* The slide that hangs the wall keeps its text under the grid of panes and their captions. */
 :is(html[data-deck], [data-slide-stage])
   .gmt-slide[data-layout="wall"]
   .gmt-slide-body {
@@ -198,11 +198,28 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
     padding-inline: var(--gmt-deck-space-md);
   }
 
+  /* A row of icons under the panel's runs spans both columns. */
+  & > .gmt-industries {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
   /* A result reads label over value, so an ISO string stays on one line. */
   & .gmt-run-result {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* `kinds` and `what-temporal`: two things side by side. */
+:is(html[data-deck], [data-slide-stage]) .gmt-code-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: var(--gmt-deck-space-md);
+  min-inline-size: 0;
+}
+
+/* `why-gmt`: five reasons as one list. */
 
 /* ---- Familiar names, the QR codes and the quote's parts ---- */
 
@@ -213,6 +230,13 @@ html[data-deck] .gmt-deck-space > canvas[data-wall-canvas] {
   font-size: var(--gmt-deck-text-md);
   line-height: 1.2;
   padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-lg);
+}
+
+/* The three pairs, one above the next, before the siblings' matrix comes under them. */
+:is(html[data-deck], [data-slide-stage]) .gmt-familiar-pairs {
+  display: grid;
+  gap: var(--gmt-deck-space-xs);
+  min-inline-size: 0;
 }
 
 .gmt-familiar-job {

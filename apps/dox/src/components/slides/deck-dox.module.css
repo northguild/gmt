@@ -12,14 +12,22 @@
  * the size it has on the site.
  */
 .slot {
+  /* The share of the stage's height the frame takes. The page-tools slide keeps a caption under
+     the frame, so its frame takes less and the caption has room. */
+  --gmt-dox-share: 0.74;
+
   inline-size: 100%;
-  block-size: 74cqb;
+  block-size: calc(var(--gmt-dox-share) * 100cqb);
   overflow: clip;
+}
+
+.slot[data-mode="tools"] {
+  --gmt-dox-share: 0.66;
 }
 
 .frame {
   --gmt-fit-w: 1280px;
-  --gmt-fit-h: calc(var(--gmt-fit-w) * 0.74 * 9 / 16);
+  --gmt-fit-h: calc(var(--gmt-fit-w) * var(--gmt-dox-share) * 9 / 16);
   --gmt-hive-cover-licence: 0px;
 
   /* The frame is opaque, so a glass blur inside it blurs a flat fill and shows nothing, but it is

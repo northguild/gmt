@@ -16,9 +16,9 @@
  * line with the guess prompt) or `result` (in the deck's run labels:
  * the value the code returned on a Helsinki machine, with that
  * value read on Helsinki's clock; as Expected, an error, since the asked time falls in the hour
- * Helsinki's clocks skip). Without `part` those three show. `agents` is one line naming every
- * agent asked. `where`, `prose` and `spread` are for the speaker notes: when and where the code was run, the agent's text around its code, and
- * how the answers moved with the machine's time zone (a sentence, then one line per agent).
+ * Helsinki's clocks skip). Without `part` those three show. `picture` is every agent asked as one row (its code's size,
+ * its answer on a Helsinki machine, and a mark per machine time zone coloured by answer). `where` and `prose`
+ * are for the speaker notes: when and where the code was run, and the agent's text around its code.
  */
 import { Code } from "@astrojs/starlight/components";
 import DeckCode from "~/components/slides/DeckCode.astro";
@@ -30,27 +30,27 @@ import { cityOf } from "~/lib/clock-change-common";
 import { clockJump } from "~/lib/slides/zone-jump";
 import {
   agentAnswers,
+  agentLabel,
   quotedAnswer,
   runCoverage,
   valueLabel,
-  zoneSpread,
-  zoneSpreadSentence,
   type AgentRunFile,
   type AgentTranscript,
 } from "~/lib/slides/agent-quote";
+import { agentPicture } from "~/lib/slides/agent-picture";
 import answer from "../quotes/agent-answer.json";
 import runRecord from "../quotes/agent-run.json";
 import { LIVE } from "../live-data";
 
 interface Props {
-  part?: "question" | "answer" | "result" | "agents" | "prose" | "spread" | "where";
+  part?: "question" | "answer" | "result" | "picture" | "prose" | "where";
 }
 const { part } = Astro.props;
 const show = (name: string) =>
-  part === name || (part === undefined && !["agents", "prose", "spread", "where"].includes(name));
+  part === name || (part === undefined && !["picture", "prose", "where"].includes(name));
 
 const rows = agentAnswers(answer as AgentTranscript, runRecord as AgentRunFile, LIVE.agentRun);
-const agentNames = new Intl.ListFormat("en", { type: "conjunction" }).format(rows.map((r) => r.model));
+const picture = agentPicture(rows, runRecord as AgentRunFile);
 const coverageOf = rows.find((r) => r.quote.ready)?.id;
 
 const quote = quotedAnswer(
@@ -106,7 +106,7 @@ const readAs =
       {show("where") && <p>{ranWhere}</p>}
       {show("prose") && (
         <p>
-          {quote.model}'s text around its code: “{quote.answer}”
+          {agentLabel(quote.model)}'s text around its code: “{quote.answer}”
         </p>
       )}
       {show("answer") && (
@@ -117,7 +117,7 @@ const readAs =
             </DeckCode>
           </blockquote>
           <figcaption>
-            {quote.model}, {quote.date}. What does it return?
+            {agentLabel(quote.model)}, {quote.date}. What does it return?
           </figcaption>
         </figure>
       )}
@@ -135,26 +135,43 @@ const readAs =
           )}
         </div>
       )}
-      {show("agents") && (
-        <p class="gmt-deck-panel gmt-quote" data-quote="agents">
-          The same question went to {rows.length} agents: {agentNames}.
-        </p>
-      )}
-      {show("spread") && (
-        <>
-          <p>{zoneSpreadSentence(quote)}</p>
-          <ul>
-            {rows.map(({ model, quote: row }) => (
-              <li>
-                {model}:{" "}
-                {row.ready
-                  ? `${row.lines} lines, returned ${valueLabel(row.shown.value)} on a Helsinki machine; ${zoneSpread(row)}.`
-                  : "recorded answer to come."}
+      {show("picture") && picture.length > 0 && (
+        <div class="gmt-deck-panel gmt-quote" data-quote="picture">
+          <ul class="gmt-agents">
+            <li class="gmt-agents-head" aria-hidden="true">
+              <span>Agent</span>
+              <span>Its code</span>
+              <span>On a Helsinki machine</span>
+              <span>On {picture[0]!.marks.length} machine zones</span>
+            </li>
+            {picture.map((row) => (
+              <li class="gmt-agents-row">
+                <span class="gmt-agents-name">{row.label}</span>
+                <span class="gmt-agents-code">
+                  <span class="gmt-agents-bar" style={`--share:${row.share}`} aria-hidden="true" />
+                  <span>{row.lines} lines</span>
+                </span>
+                <span class="gmt-agents-chip" data-outcome={row.outcome} data-kind={row.chip.kind} title={row.chip.full}>
+                  {row.outcome && <span aria-hidden="true">{row.outcome === "right" ? "✓" : "✗"}</span>}
+                  <span>{row.chip.text}</span>
+                  {row.outcome && <span class="gmt-sr-only">, {row.outcome === "right" ? "right" : "wrong"}</span>}
+                </span>
+                <span class="gmt-agents-zones">
+                  <span class="gmt-agents-marks" role="img" aria-label={row.spreadSentence}>
+                    {row.marks.map((mark) => <span style={`--group:${mark.group}`} />)}
+                  </span>
+                  <span data-spread={row.distinct === 1 ? "same" : "differs"}>{row.spread}</span>
+                </span>
               </li>
             ))}
           </ul>
-          {coverageOf && <p>{runCoverage((runRecord as AgentRunFile)[coverageOf]!)}</p>}
-        </>
+          {coverageOf && (
+            <p class="gmt-agents-caption">
+              Each square is one machine time zone; the same colour is the same answer.{" "}
+              {runCoverage((runRecord as AgentRunFile)[coverageOf]!)}
+            </p>
+          )}
+        </div>
       )}
     </>
   ) : (

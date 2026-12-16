@@ -1,27 +1,37 @@
 ---
 /**
- * Deck 0, "Give Me Temporal": the 33 slides of the HelsinkiJS talk and its spare, in the outline's order
+ * Deck 0, "Give Me Temporal": the 38 slides of the HelsinkiJS talk and its spare, in the outline's order
  * (`context/dox/built/slides-deck0.md`). Every bug on a slide is a filing read from
  * `upstream-filings.json`, every gmt result is computed by gmt at build time, and every count is
  * derived; the filing slides' wording lives in `content.ts`. Places are IANA zones or the stage's
  * keywords (`lib/slides/places.ts`); the venue's clock stands in the Earth's place until the talk
  * steps from the ice wall on `one-clock` to `temporal`: the wall breaks, and the clock shatters into
- * the Earth in the same right-third spot. Every slide from `agent-answer` to the wall, the four zone
+ * the Earth in the same right-third spot. Every slide from `agent-answer` to the wall, the five
  * experiments among them, sits on the venue's zone with the plain clock; the full clock (the GMT
  * mark, the city and the offset) comes back on `gmt`'s first build; the wall's panes are the five
- * Date-based libraries, each with its measured total from the same experiments. `temporal` names the three libraries that
- * stand in for Temporal, from our own probe. `moment` follows `agent-answer`: the maintainers' own
- * words and npm's yearly download counts. The talk opens on `Date` (`date-hour`, `date-day`), then
- * `date-stack` draws what the libraries stand on, one layer a build; the wall pays it off.
+ * Date-based libraries, each with its measured total from the same experiments. `temporal` presents GMT as five staggered claims
+ * (`positioning.ts`); the calendars experiment, the fifth, comes after `odd`, so the wall sums all five. `moment` follows `agent-answer`: the maintainers' own words, 2020 and 2026 side by side, and one press adds npm's yearly download counts.
+ * The talk opens on the audience, then `Date` (`date-hour`, `date-day`), the agent's answer and `moment`; `date-stack` then draws what the libraries
+ * stand on as one cross-section, at once; the wall pays it off. `what-temporal` says what Temporal is
+ * before the zone experiments use it as the right answer. `what-gmt` comes once the room knows
+ * Temporal, just before the first bug: the venue's time written "GMT+2", and one press grows the
+ * letters into "Give Me Temporal". `gmt` follows the scoreboard, before `why-not-temporal`: the Helsinki question
+ * answered by GMT. `parity` comes right after `what-gmt`: the test runs on every pull request and the five libraries GMT matches.
+ * Each edge-case slide, `abort` through `engines`, has a kicker numbered from `EDGE_CASES` (`edge-cases.ts`).
+ *
+ * The rule for builds: a small slide shows everything at once. Where a slide holds too much for one
+ * screen, each press adds (a `Stack`) and never replaces; only a new topic (the next bug, the next
+ * claim) clears the screen (a `Swap`). A bug is one slide and no press: the sentence, the
+ * wrong result beside GMT's right one, and the filings as small tags (`BugFlow`). The speaker's notes are
+ * never read aloud on stage, so every fact a listener needs is on the slide.
  *
  * The running question's answers are the owner's transcript (`quotes/agent-answer.json`), each with
  * the value from running its code (`quotes/agent-run.json`): `agent-answer` quotes the one the
- * transcript names and names them all on its last build. A marked panel stands in while any is missing or
+ * transcript names and names them all in its notes. A marked panel stands in while any is missing or
  * stale and `live-data.test.ts` fails. `ask-dox`, `page-tools`
  * and `qa` hold the live panels. The title's schedule card reads the talk's date and slot from
  * the registry with gmt, and says "Date to be announced" while none is fixed. `agent-answer` asks
- * the room whether the agent got it right; each bug slide ends on a GMT step. Every build holds one
- * idea, at most three short lines or one figure; the rest is in the notes.
+ * the room whether the agent got it right; each bug slide shows GMT's answer beside the bug.
  * `qa` takes the questions (the audience panel) and `thanks`, the QR codes, is the last slide:
  * Next there goes nowhere. The spare sits after it, takes no minutes and is reached only by a
  * jump (the overview, an address, the link in `qa`'s notes); Next from it returns to `qa`.
@@ -31,15 +41,23 @@
  */
 import Link from "~/components/Link.astro";
 import LintRules from "./components/LintRules.astro";
+import GmtMeaning from "./components/GmtMeaning.astro";
 import AgentQuote from "./components/AgentQuote.astro";
+import CanaryPicture from "~/slides/give-me-temporal/components/CanaryPicture.astro";
+import Positioning from "~/slides/give-me-temporal/components/Positioning.astro";
+import { positioningLines } from "~/slides/give-me-temporal/positioning";
+import Kicker from "~/components/slides/Kicker.astro";
+import Parity from "~/slides/give-me-temporal/components/Parity.astro";
+import SiblingMatrix from "~/slides/give-me-temporal/components/SiblingMatrix.astro";
+import WhyGmt from "./components/WhyGmt.astro";
 import { Code } from "@astrojs/starlight/components";
 import DeckCode from "~/components/slides/DeckCode.astro";
-import RunGrid from "~/components/slides/RunGrid.astro";
 import { ENGINES_CALLS, enginesRun, movedRun, MOVED_CALLS, THROW_CALLS, throwRun } from "./why-not";
 import BugFlow from "~/components/slides/BugFlow.astro";
-import LayerStack from "~/components/slides/LayerStack.astro";
+import DependencyDrawing from "~/components/slides/DependencyDrawing.astro";
 import ResultLine from "~/components/slides/ResultLine.astro";
 import Step from "~/components/slides/Step.astro";
+import Visual from "~/components/slides/Visual.astro";
 import Icon from "~/components/Icon.astro";
 import { industryTag } from "~/lib/industry-tags";
 import Build from "~/components/slides/Build.astro";
@@ -50,7 +68,6 @@ import { nextCalendars } from "./calendars";
 import ExperimentSlide from "./components/ExperimentSlide.astro";
 import CodeRun from "~/components/slides/CodeRun.astro";
 import FamiliarPair from "~/components/slides/FamiliarPair.astro";
-import GmtStep from "~/components/slides/GmtStep.astro";
 import DeckLive from "~/components/slides/DeckLive.astro";
 import QrCode from "~/components/slides/QrCode.astro";
 import FlapBoard from "~/components/slides/FlapBoard.astro";
@@ -73,7 +90,6 @@ import bundleReport from "~/generated/bundle-size.json";
 import familiar from "~/slides/give-me-temporal/familiar.json";
 import { formatCount, gmtStats } from "~/data/gmt-stats";
 import { libraryOf } from "~/data/behaviour-matrix";
-import { competitorTimeResolutionLabel } from "~/data/library-comparison";
 import { migrationMaps } from "~/data/migration-maps";
 import { resolveLocal } from "@northguild/gmt/instant/convert";
 import { formatDate } from "@northguild/gmt/plain/format";
@@ -86,16 +102,16 @@ import { zoneJump } from "~/lib/slides/zone-jump";
 import { pageHref } from "~/lib/site";
 import { DECKS } from "~/slides/decks";
 import { wallCredit } from "~/slides/give-me-temporal/credits";
-import { DATE_DAY, DATE_HOUR, STAND_INS, VISUALS, newMoonFacts } from "~/slides/give-me-temporal/content";
+import { edgeCaseKicker } from "~/slides/give-me-temporal/edge-cases";
+import { DATE_DAY, DATE_HOUR, GMT_JS, GMT_WORDS, VISUALS, WHAT_TEMPORAL, newMoonFacts } from "~/slides/give-me-temporal/content";
 import { GMT_CALLS } from "~/slides/give-me-temporal/gmt-calls";
-import { NEXT_DAY, OPENING } from "~/slides/give-me-temporal/opening";
+import { OPENING } from "~/slides/give-me-temporal/opening";
 import { dateStack } from "~/slides/give-me-temporal/date-stack";
 import { QUOTES, CLOSING } from "~/slides/give-me-temporal/moment";
 import { WALL_PAGES, wallScores } from "~/slides/give-me-temporal/wall";
 import { LINT_RULES } from "~/lib/slides/lint-rules";
 import { cityOf } from "~/lib/clock-change-common";
 import { REPORTS } from "~/slides/give-me-temporal/reports";
-import { KINDS } from "~/slides/give-me-temporal/kinds";
 import NewMoonPanel from "./components/NewMoonPanel.astro";
 import { LIVE } from "./live-data";
 import { RECORDED } from "./recorded";
@@ -134,15 +150,14 @@ const LAYER_CALLS = [
   {
     industry: industryTag("gnss")!,
     call: { module: "gnss/convert", name: "utcToGnss", args: ["GPS", "2016-12-31T23:59:60Z"] },
-    note: "UTC's leap second, counted in GPS time.",
+    note: "23:59:60 is UTC's leap second, counted in GPS time.",
   },
 ];
 const NEW_DATE = "new Date()"; // date-ban: the lint slide's notes name the call the rules ban
 /** The slide `date-stack` draws: its layers, and the names its notes read out. */
 const stack = dateStack();
 const list = (names: readonly string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(names);
-const { audience, shout, catchAll } = OPENING;
-const kinds = KINDS.grid;
+const { audience, shout } = OPENING;
 /** `date-hour`'s and `date-day`'s skipped hour and city, for their notes. */
 const hourCity = cityOf(DATE_HOUR.zone);
 const siblings = findFiling("tc39/proposal-temporal#3330").pairsWith;
@@ -189,14 +204,6 @@ const WHY_CLAIMS = [
     say: `GMT works around the bugs that are still open, tests each workaround in ${gmtStats.timezones} time zones, and removes it when the fix ships.`,
   },
 ];
-/** `why-gmt`'s five reasons, one build each, each with the one number or word that backs it. */
-const WHY_GMT = [
-  { lead: "Strict in, strict out.", figure: "One kind per function, and a typed fallback instead of an exception." },
-  { lead: "Everything the others do.", figure: `Each call of ${mappedLibraries} has a GMT function.` },
-  { lead: `${formatCount(gmtStats.executions)} test runs on every pull request.`, figure: "" },
-  { lead: "Exact to the nanosecond.", figure: `The others stop at ${competitorTimeResolutionLabel().toLowerCase()}.` },
-  { lead: "Zero known bugs.", figure: "None of the tests is skipped." },
-];
 const sizeRows = bundleRows()
   .filter((r) => ["polyfill", "isValidDate", "formatDate", "root"].includes(r.name))
   .sort(
@@ -219,177 +226,117 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
   </Slide>
 
   <Slide id="audience" title={audience.title} minutes={0.5} place="Europe/Helsinki" plainClock>
-    <Swap>
-      <p class="gmt-lead">{audience.asks[0]!.prompt}</p>
-      <Build n={1}><p class="gmt-lead">{audience.asks[1]!.prompt}</p></Build>
-      <Build n={2}><p class="gmt-lead">{shout.title}</p></Build>
-    </Swap>
+    <p class="gmt-lead">{audience.asks[0]!.prompt}</p>
+    <p class="gmt-lead">{audience.asks[1]!.prompt}</p>
+    <p class="gmt-lead">{shout.title}</p>
     <Notes>
-      <p><strong>On screen:</strong> three questions for the room, one at a time. A show of hands: the slide has no counts and takes no input.</p>
-      <p><strong>Say:</strong> Ask "{audience.asks[0]!.prompt}" and look at the room. Press →, then ask "{audience.asks[1]!.prompt}" and read the roles out one at a time, a show of hands for each: {audience.asks[1]!.answers.join(", ")}.</p>
-      <p><strong>Press →:</strong> "{shout.title}" Ask for a show of hands, then ask a few people what bit them. Answer each one by pointing ahead:</p>
+      <p><strong>On screen:</strong> three questions for the room, all at once. A show of hands: the slide has no counts and takes no input.</p>
+      <p><strong>Say:</strong> Ask "{audience.asks[0]!.prompt}" and look at the room. Then ask "{audience.asks[1]!.prompt}" and read the roles out one at a time, a show of hands for each: {audience.asks[1]!.answers.join(", ")}.</p>
+      <p><strong>Say:</strong> Then the last question: "{shout.title}" Ask for a show of hands, then ask a few people what bit them. Answer each one by pointing ahead:</p>
       <ul>{shout.expected.map((e) => <li>{e.shout}: the <code>{e.slide}</code> slide.</li>)}</ul>
       <p><strong>Adapt:</strong> If most of the room does not write code, say that the next slides show why a date bug matters to everyone. If few hands go up on the last question, say the same.</p>
     </Notes>
   </Slide>
 
   <Slide id="date-hour" title="Date gets the hour wrong" minutes={0.75} place="Europe/Helsinki" plainClock>
-    <Stack>
-      <div>
-        <DeckCode>
-          <Code code={DATE_HOUR.code} lang="js" />
-        </DeckCode>
-      </div>
-      <Build n={1}>
-        <ResultLine outcome="expected">{DATE_HOUR.expected}</ResultLine>
-      </Build>
-      <Build n={2}>
-        <ResultLine outcome="wrong">{DATE_HOUR.result}. No error.</ResultLine>
-      </Build>
-    </Stack>
+    <Visual>
+      <DeckCode>
+        <Code code={DATE_HOUR.code} lang="js" />
+      </DeckCode>
+      <ResultLine outcome="expected">{DATE_HOUR.expected}</ResultLine>
+      <ResultLine outcome="wrong">{DATE_HOUR.result}. No error.</ResultLine>
+      <p class="gmt-lead">That night {hourCity}'s clocks jump from {DATE_HOUR.jump.from} to {DATE_HOUR.jump.to}, so {DATE_HOUR.expected} never happens. Date moves it an hour and says nothing.</p>
+    </Visual>
     <Notes>
-      <p><strong>On screen:</strong> one line of code asking JavaScript's built-in Date for {DATE_HOUR.expected} on 28 March 2027, on a computer set to {hourCity} time.</p>
-      <p><strong>Say:</strong> "Date comes with JavaScript. Almost every website and server uses it."</p>
-      <p><strong>Press →:</strong> "This is what we asked for: half past three."</p>
-      <p><strong>Press →:</strong> "Date gives {DATE_HOUR.result}, and no error. That night {hourCity} moves its clocks forward: at {DATE_HOUR.jump.from} it becomes {DATE_HOUR.jump.to}, so {DATE_HOUR.expected} never happens. Date does not tell you. It moves your time an hour later and carries on. A booking or an alarm now sits at the wrong hour."</p>
+      <p><strong>On screen:</strong> one line of code asking JavaScript's built-in Date for {DATE_HOUR.expected} on 28 March 2027, on a computer set to {hourCity} time, with the time we expected and the time Date gave.</p>
+      <p><strong>Say:</strong> "Date comes with JavaScript. Almost every website and server uses it. We ask it for half past three. Date gives {DATE_HOUR.result}, and no error. That night {hourCity} moves its clocks forward: at {DATE_HOUR.jump.from} it becomes {DATE_HOUR.jump.to}, so {DATE_HOUR.expected} never happens. Date does not tell you. It moves your time an hour later and carries on. A booking or an alarm now sits at the wrong hour."</p>
     </Notes>
   </Slide>
 
-  <Slide id="date-day" title="Date gets the day wrong" minutes={0.75} place="Europe/Helsinki" plainClock>
-    <Stack>
+  <Slide id="date-day" title="Date gets the day wrong" minutes={0.75} place={DATE_DAY.zone} plainClock>
+    <Visual>
       <DeckCode>
         <Code code={DATE_DAY.code} lang="js" />
       </DeckCode>
-      <Build n={1}>
-        <ResultLine outcome="expected">{DATE_DAY.expected}</ResultLine>
-      </Build>
-      <Build n={2} place={DATE_DAY.zone}>
-        <ResultLine outcome="wrong">{DATE_DAY.result}</ResultLine>
-      </Build>
-    </Stack>
+      <ResultLine outcome="expected">{DATE_DAY.expected}</ResultLine>
+      <ResultLine outcome="wrong">{DATE_DAY.result}</ResultLine>
+      <p class="gmt-lead">{cityOf(DATE_DAY.zone)} is behind UTC, so that midnight is still the evening before there. The same code gives a different day on each machine.</p>
+    </Visual>
     <Notes>
-      <p><strong>On screen:</strong> one line: midnight at the start of 27 March in UTC, then asking Date for the day of the month.</p>
-      <p><strong>Say:</strong> "UTC is the world's reference clock: the time in Greenwich, with no summer time."</p>
-      <p><strong>Press →:</strong> "We expect day {DATE_DAY.expected}."</p>
-      <p><strong>Press →:</strong> "On a computer in {cityOf(DATE_DAY.zone)}, Date says day {DATE_DAY.result}. {cityOf(DATE_DAY.zone)} is behind UTC, so that midnight is still the evening before there. The same code and the same data give a different day, depending on where the computer is. On a laptop here you get day {DATE_DAY.expected} and never see the bug." The camera moves to {cityOf(DATE_DAY.zone)} as the wrong day shows.</p>
-    </Notes>
-  </Slide>
-
-  <Slide id="date-stack" title="What the libraries stand on" minutes={1} place="Europe/Helsinki" plainClock>
-    <LayerStack layers={stack.layers} label="What the libraries stand on" />
-    <Notes>
-      <p><strong>On screen:</strong> a stack, drawn one layer at a time.</p>
-      <p><strong>Say:</strong> "So we use a library instead. What does a library stand on?"</p>
-      <p><strong>Press →:</strong> "Your code is on top."</p>
-      <p><strong>Press →:</strong> "These are the date libraries people reach for."</p>
-      <p><strong>Press →:</strong> "{stack.onDate.length} of them keep a Date inside, so every mistake we just saw is still underneath. {list(stack.own)} {stack.own.length === 1 ? "has" : "have"} its own types."</p>
-      <p><strong>Press →:</strong> "Under all of them is this computer's clock and time zone. Change the computer and the answer changes. Remember these names; we test them later." Say aloud that a bare <code>{NEW_DATE}</code> reads that clock too.</p>
-    </Notes>
-  </Slide>
-
-  <Slide id="catch-all" title={catchAll.title} minutes={0.75} place="Europe/Helsinki" plainClock>
-    <Swap>
-      <DeckTable caption="One parameter, three kinds of value" columns={["Library", "Type", "Takes"]}>
-        {catchAll.helpers.map((h) => (
-          <tr>
-            <th scope="row">{h.library} {h.version}</th>
-            <td><code>{h.type}</code></td>
-            <td>{h.accepts.join(", ")}</td>
-          </tr>
-        ))}
-      </DeckTable>
-      <Build n={1}>
-        <DeckCode>
-          <Code code={NEXT_DAY} lang="js" />
-        </DeckCode>
-      </Build>
-      <Build n={2}>
-        <DeckTable caption="The calls in nextDay" columns={["Call", "What it can silently do"]}>
-          {catchAll.lines.map((l) => (
-            <tr>
-              <th scope="row"><code>{l.label}</code></th>
-              <td data-outcome="wrong">{l.says}</td>
-            </tr>
-          ))}
-        </DeckTable>
-        <p class="gmt-lead">Every call on the object is another place to be wrong.</p>
-      </Build>
-    </Swap>
-    <Notes>
-      <p><strong>On screen:</strong> what popular date helpers accept, quoted from their published type definitions: a Date, a number or a string, all in one parameter.</p>
-      <p><strong>Say:</strong> "One parameter takes three kinds of value, and each kind means something different. A function cannot tell you which one you meant."</p>
-      <p><strong>Press →:</strong> a small function, <code>nextDay</code>: {catchAll.calls} calls in four lines.</p>
-      <p><strong>Press →:</strong> the calls, one row each. Walk them: the constructor guesses the kind (a date alone is UTC, a date with a time is local), <code>getDate</code> reads the machine's zone, <code>setDate</code> changes the object in place, <code>toISOString</code> prints UTC so the day can move back. End on the line under the table: "Every call on the object is another place to be wrong." The kinds slide later runs this function and shows the proof.</p>
-      <p><strong>Adapt:</strong> With a room of mostly non-coders, skip the signature table: press → as soon as the slide appears, and go straight to the code.</p>
+      <p><strong>On screen:</strong> one line: midnight at the start of 27 March in UTC, then asking Date for the day of the month, with the day we expected and the day Date gave. The camera moves to {cityOf(DATE_DAY.zone)} with the slide.</p>
+      <p><strong>Say:</strong> "UTC is the world's reference clock: the time in Greenwich, with no summer time. We expect day {DATE_DAY.expected}. On a computer in {cityOf(DATE_DAY.zone)}, Date says day {DATE_DAY.result}. {cityOf(DATE_DAY.zone)} is behind UTC, so that midnight is still the evening before there. The same code and the same data give a different day, depending on where the computer is. On a laptop here you get day {DATE_DAY.expected} and never see the bug."</p>
     </Notes>
   </Slide>
 
   <Slide id="agent-answer" title="Ask an agent" minutes={0.75} place="Europe/Helsinki" plainClock>
-    <Swap>
-      <div><AgentQuote part="question" /></div>
-      <Build n={1}><AgentQuote part="answer" /></Build>
-      <Build n={2}><AgentQuote part="result" /></Build>
-      <Build n={3}><AgentQuote part="agents" /></Build>
-    </Swap>
+    <Stack>
+      <AgentQuote part="question" />
+      <AgentQuote part="answer" />
+      <Build n={1}><AgentQuote part="result" /></Build>
+      <Build n={2}><AgentQuote part="picture" /></Build>
+    </Stack>
     <Notes>
-      <p><strong>On screen:</strong> a question we asked an AI agent: one wall-clock time, on one date, here in Helsinki.</p>
-      <p><strong>Press →:</strong> the agent's code. Say: "You have seen this time before. Does the agent's code get it right?" Take two or three guesses.</p>
+      <p><strong>On screen:</strong> a question we asked an AI agent: one wall-clock time, on one date, here in Helsinki, and the code the agent wrote.</p>
+      <p><strong>Say:</strong> "You know the trap now. Does the agent?" Take two or three guesses, then press →.</p>
       <p><strong>Press →:</strong> the answer, labelled as on the bug slides: in red, what the code returned on a Helsinki machine; in green, what was expected. Say: "On 28 March 2027, Helsinki's clocks jump forward an hour. 03:30 never happens that night. The code returns a time anyway. And the code never reads Helsinki at all. Every machine time zone we tried gave a different answer."</p>
-      <p><strong>Press →:</strong> the names of every agent we asked.</p>
-      <p><strong>Say:</strong> "One gives a wrong time. One gives a time that looks right but changes with the machine. Two throw an error, and one of those errors names the wrong problem. Only one says that 03:30 does not exist that night, and it says it by throwing."</p>
+      <p><strong>Press →:</strong> one row per agent we asked: the size of its code, what it gave on a Helsinki machine (red wrong, green right) and a strip of squares, one per machine time zone, the same colour where the answer is the same. Say: "One gives a wrong time. One gives a time that looks right but changes with the machine. Two throw an error, and one of those errors names the wrong problem. Only one says that 03:30 does not exist that night, and it says it by throwing."</p>
       <AgentQuote part="where" />
       <AgentQuote part="prose" />
-      <AgentQuote part="spread" />
     </Notes>
   </Slide>
 
   <Slide id="moment" title="Agents learned from Moment" minutes={0.5} place="Europe/Helsinki" layout="moment" plainClock>
-    <Swap>
+    <Stack>
       <MomentSlide part="quote" />
       <Build n={1}><MomentSlide part="bars" /></Build>
-    </Swap>
+    </Stack>
     <Notes>
-      <p><strong>On screen:</strong> what Moment.js's own maintainers say about it, then its yearly npm downloads.</p>
-      <p><strong>Say:</strong> "The agents did not use Moment. But Moment is all over the code that agents learned from. Its maintainers call it legacy and say not to use it in new projects. Its downloads have tripled anyway, and the maintainers say agents caused the growth."</p>
+      <p><strong>On screen:</strong> what Moment.js's own maintainers said about it in 2020 and in August 2026, side by side; the next press adds its yearly npm downloads under them.</p>
+      <p><strong>Say:</strong> "The agents did not use Moment. But Moment is all over the code that agents learned from. In 2020 its maintainers wrote: “{QUOTES[0]!.quoted.join(" ")}” Its downloads have tripled anyway, and the maintainers say agents caused the growth."</p>
       <p>Read only their words and npm's numbers. Add no opinion of your own.</p>
-      <p>The rest of the same update: “{QUOTES.at(-1)!.quoted.slice(0, -1).join(" ")}”</p>
-      <p>Earlier words, if asked: {QUOTES[0]!.by}: “{QUOTES[0]!.quoted.join(" ")}” {CLOSING}</p>
+      <p>{CLOSING}</p>
     </Notes>
   </Slide>
 
-  <Slide id="kinds" title="Date takes anything" minutes={0.5} place="Europe/Helsinki" plainClock>
-    <Swap>
-      <DeckCode>
-        <Code code={KINDS.file.code} lang="js" />
-      </DeckCode>
-      <Build n={1}>
-        <RunGrid grid={kinds} caption={`nextDay on Node ${KINDS.node}: each should give ${KINDS.file.want}`} />
-      </Build>
-      <Build n={2}>
-        {kinds.ready && (
-          <p class="gmt-lead">{kinds.distinct} different results from one function, in {kinds.zones} zones on Node {kinds.nodes.join(", ")}.</p>
-        )}
-        <GmtRun calls={GMT_CALLS.kinds} />
-      </Build>
-    </Swap>
+  <Slide id="date-stack" title="What the libraries stand on" minutes={1.75} place="Europe/Helsinki" plainClock>
+    <DependencyDrawing label="What the libraries stand on" top={stack.top} pillars={stack.pillars} slab={stack.slab} footing={stack.footing} ground={stack.ground} />
     <Notes>
-      <p><strong>On screen:</strong> five lines of code: take a date, add one day, print the date.</p>
-      <p><strong>Say:</strong> "This looks right. Date accepts any kind of time you give it, and never tells you which kind it took."</p>
-      <p><strong>Press →:</strong> a grid. Each row is one kind of input. Each column is the time zone the machine is set to.</p>
-      <p><strong>Say:</strong> "A date on its own is read as UTC, and comes out right. A date with a time, or a Date object, is read on the machine's clock. Anywhere east of UTC, the answer is a day early. A date with an offset is a day early on every machine. A date with a zone name throws. Every library that keeps a Date inside has the same problem."</p>
-      <p><strong>Press →:</strong> how many different answers one function gave, and GMT's version: a date in, the next date out, the same on every machine.</p>
+      <p><strong>On screen:</strong> a cross-section of a building, all at once: your code on top, a pillar for each date library, one cracked slab labelled Date under {list(stack.onDate)}, {list(stack.own)}'s own footing apart from it, and this computer's clock and time zone as the ground.</p>
+      <p><strong>Say:</strong> "Agents copy what they learned, and libraries are what people reach for. What does a library stand on? Your code is on top, and these are the date libraries people reach for. {stack.onDate.length} of them keep a Date inside, so every mistake we just saw, the skipped hour moved and the day read on the machine's zone, is still underneath, in the crack. {list(stack.own)} {stack.own.length === 1 ? "has" : "have"} its own types. Under all of them is this computer's clock and time zone. Change the computer and the answer changes. Remember these names; we test them later. One new thing is built into JavaScript itself: Temporal." Say aloud that a bare <code>{NEW_DATE}</code> reads that clock too.</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="what-temporal" title="What is Temporal?" minutes={1} place="Europe/Helsinki" plainClock>
+    <p class="gmt-lead">{WHAT_TEMPORAL.lead}</p>
+    <div class="gmt-code-pair">
+      {
+        [WHAT_TEMPORAL.date, WHAT_TEMPORAL.temporal].map((side) => (
+          <div>
+            <p class="gmt-lead"><strong>{side.name}</strong>: {side.place}.</p>
+            <DeckCode>
+              <Code code={side.code} lang="js" wrap />
+            </DeckCode>
+          </div>
+        ))
+      }
+    </div>
+    <p class="gmt-lead">{WHAT_TEMPORAL.runs}</p>
+    <Notes>
+      <p><strong>On screen:</strong> what Temporal is, all at once: JavaScript's new built-in date and time API, made to replace <code>Date</code>. The same half past three on 28 March 2027 asked of each, and where Temporal runs today, from our own tests.</p>
+      <p><strong>Say:</strong> "Temporal is JavaScript's new built-in date and time API. It was made to replace Date. With Date, the place is whichever computer runs the code. With Temporal, the place is part of the value."</p>
+      <p>{WHAT_TEMPORAL.runs}</p>
     </Notes>
   </Slide>
 
   <ExperimentSlide experiment="gaps" place="Europe/Helsinki" minutes={1} plainClock>
-    <p><strong>On screen:</strong> how we tested: the same inputs into every library, with the right answers taken from the Temporal specification and the time zone database. First question: the agents' question again, a time the clocks skip.</p>
-    <p><strong>Say:</strong> "We stopped reading other people's tests and ran our own: five questions, one at a time. Every library. Machines set to {zoneProbe.zones.length} different time zones. Each bar counts wrong answers. Look at the numbers, not the names. After these slides, a wall shows each library's total."</p>
-    <p><strong>Say:</strong> "When the clocks jump forward, a time like 03:30 has no single right answer. Temporal says which answer to give." Then read out the worst count, and GMT's zero.</p>
+    <p><strong>On screen:</strong> how we tested: the same inputs into every library, with the right answers taken from the time zone database. The example appears under the figure on the press. First question: the agents' question again, a time the clocks skip.</p>
+    <p><strong>Say:</strong> "We stopped reading other people's tests and ran our own: four questions about time zones, and a fifth, about calendars. Every library. Machines set to {zoneProbe.zones.length} different time zones. Each bar counts wrong answers. Look at the numbers, not the names. After these slides, a wall shows each library's total."</p>
+    <p><strong>Say:</strong> "When the clocks jump forward, a time like 03:30 has no single right answer. The right answers come from the time zone database, the same ones Temporal, the new built-in, gives." Then read out the worst count, and GMT's zero.</p>
   </ExperimentSlide>
 
   <ExperimentSlide experiment="overlaps" place="Europe/Helsinki" minutes={0.75} plainClock>
     <p><strong>On screen:</strong> times that happen twice.</p>
-    <p><strong>Say:</strong> "When the clocks go back, one hour happens twice. Temporal's default picks the first one. Most of these libraries pick the second one, so their answer is an hour off."</p>
+    <p><strong>Say:</strong> "When the clocks go back, one hour happens twice. The reference answer picks the first one. Most of these libraries pick the second one, so their answer is an hour off."</p>
   </ExperimentSlide>
 
   <ExperimentSlide experiment="host" place="Europe/Helsinki" minutes={0.75} plainClock>
@@ -399,21 +346,21 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <ExperimentSlide experiment="odd" place="Europe/Helsinki" minutes={0.75} plainClock>
     <p><strong>On screen:</strong> unusual places.</p>
-    <p><strong>Say:</strong> "Apia skipped a whole day. Lord Howe Island moves its clocks by only half an hour. Kathmandu is UTC+05:45." This is the last of the questions. The wall is next.</p>
+    <p><strong>Say:</strong> "Apia skipped a whole day. Lord Howe Island moves its clocks by only half an hour. Kathmandu is UTC+05:45." This is the last zone experiment. The calendars experiment is next.</p>
   </ExperimentSlide>
 
   <CalendarExperiment place="Europe/Helsinki" minutes={0.5} plainClock>
-    <p><strong>On screen:</strong> a fifth question, about calendars: every library builds a date from its calendar fields and reads the fields back, through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
-    <p><strong>Say:</strong> "The three stand-ins pass the four zone questions. Calendars are different. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every date right, Chinese included: it works out the Chinese calendar itself instead of asking the machine. The numbers are what we measured."</p>
+    <p><strong>On screen:</strong> the fifth question, about calendars: every library builds a date from its calendar fields and reads the fields back, through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
+    <p><strong>Say:</strong> "Calendars are a separate question from the zones. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every date right, Chinese included: it works out the Chinese calendar itself instead of asking the machine. The numbers are what we measured."</p>
     <p><strong>Say:</strong> "{nextCalendars}"</p>
   </CalendarExperiment>
 
-
   <Slide id="one-clock" title="The Problem is the Clock" minutes={0.25} place="wall" layout="wall" plainClock>
     <WallFigures images />
+    <p class="gmt-lead">Forward: the hour the clocks skip. Back: the hour they repeat. Laptop: answers that took the laptop's zone. Odd zones: places off the whole hour. Five of the six see one place and one local time; @internationalized/date is right on zones and wrong on calendars.</p>
     <Notes>
       <p><strong>On screen:</strong> a wall of six library websites, one card each. On each card: the library's name, its wrong answers out of the 2,944 zone answers, one row per experiment you just saw, and the calendars it gets wrong. Forward is the hour the clocks skip, Back the hour they repeat, Laptop the answers that took the laptop's zone, Odd zones the places off the whole hour.</p>
-      <p><strong>Say:</strong> "These are the libraries people use instead of Temporal. Each card says where that library went wrong. Five of them see one place and one local time: that one clock is how most date code sees time, and how the agents saw it. @internationalized/date gets every zone answer right. It goes wrong in the calendars. The numbers are what we measured, nothing more."</p>
+      <p><strong>Say:</strong> "These are the libraries people use today. Each card says where that library went wrong. Five of them see one place and one local time: that one clock is how most date code sees time, and how the agents saw it. @internationalized/date gets every zone answer right. It goes wrong in the calendars. The numbers are what we measured, nothing more."</p>
       <p><strong>Say:</strong> "These are the libraries from the stack."</p>
       <ul>
         {WALL_PAGES.map((page) => (
@@ -424,180 +371,182 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="temporal" title="Give me Temporal" minutes={1} place="planet" reveal={deck.zone} spin>
-    <Swap>
-      <p>Temporal can tell the time anywhere on Earth. You pass in the place, and it works out the rest.</p>
-      <Build n={1}>
-        <p>Until every runtime has it: {list(STAND_INS)}.</p>
-      </Build>
-    </Swap>
+  <Slide id="temporal" title="Give me Temporal" minutes={0.5} place="planet" reveal={deck.zone} spin>
+    <Positioning lines={positioningLines()} />
     <Notes>
-      <p><strong>On screen:</strong> the wall breaks. Then the clock shatters and the Earth takes its place. The text appears once the pieces clear. The pins from the wall are already on the Earth.</p>
-      <p><strong>Say:</strong> "Temporal takes the place as data. You tell it where, and it works out the time there. So your code can ask about any place on Earth."</p>
-      <p><strong>Press →:</strong> the three libraries that fill in for Temporal until every browser and runtime has it.</p>
-      <p><strong>Say:</strong> "@internationalized/date has its own classes, shaped like Temporal's. The other two are polyfills: they copy Temporal's own API."</p>
-      <p><strong>Say:</strong> "We measured @internationalized/date ourselves, on Node 26, against built-in Temporal. We checked Persian New Year over 3,000 years and every day of the Japanese calendar's first years, building each date from its fields and reading the fields back. It also quietly swaps the Chinese calendar for the Gregorian one. The two polyfills were measured the same way. The run is saved in our repository, so anyone can check every number."</p>
-      <p><strong>Say:</strong> "The two polyfill numbers are bugs we filed, counted from our Upstream page. All three pass the time zone tests. The calendar experiment before the wall is where all three break."</p>
-      <p>You may say out loud that @internationalized/date reinvents the wheel. The slide does not use those words.</p>
+      <p><strong>On screen:</strong> the wall breaks. Then the clock shatters and the Earth takes its place. Once the pieces clear, five claims come in one after another, each with a green tick and a small line of evidence: a complete replacement for Date; a replacement for the legacy date libraries, with the calls mapped; safer than Temporal and its polyfills, with the count of engine bugs worked around; nanosecond precision, where others stop at milliseconds; and the industry layers GMT ships. The pins from the wall are already on the Earth.</p>
+      <p><strong>Say:</strong> "So your code can ask about any place on Earth. This is what GMT is for." Read each claim and its small line.</p>
     </Notes>
   </Slide>
 
-  <Slide id="abort" title="A date pattern aborts Node" minutes={1.25} place="planet">
-    <Swap>
-      <BugFlow bug="Formatting a date in Scottish Gaelic crashes Node: the whole process stops, with no error to catch." filings={[REPORTS.abort[0].filing]}>
-        <CodeRun slot="bug" {...VISUALS.runs.crash} />
-      </BugFlow>
-      <BugFlow from={2} bug="Gaelic dates print the week's year where the calendar year belongs, so 30 December 2024 reads as 2025." filings={[REPORTS.abort[1].filing]}>
-        <CodeRun slot="bug" {...VISUALS.runs.weekYear} />
-      </BugFlow>
-      <GmtStep from={4} calls={[GMT_CALLS.abort[1], GMT_CALLS.abort[0]]} />
-    </Swap>
+
+
+
+  <Slide id="what-gmt" title="Why the name GMT?" minutes={0.5} place="planet">
+    <GmtMeaning zone={deck.zone} words={GMT_WORDS} usage={GMT_JS} />
     <Notes>
-      <p><strong>On screen:</strong> a recording of one Node command. It formats a date in Scottish Gaelic (<code>gd</code>), and Node crashes. Nothing runs live.</p>
-      <p><strong>Say:</strong> "One line of Node (<code>gd</code> is the language tag for Scottish Gaelic). It formats a date in Scottish Gaelic, and the whole process stops."</p>
-      <p><strong>Press →:</strong> the Node ticket we filed.</p>
-      <p><strong>Press →:</strong> a second bug. Say: "The Gaelic date format prints the wrong year at the end of December. It uses the year of the week, not the calendar year. So 30 December 2024 prints as 2025."</p>
-      <p><strong>Press →:</strong> the Unicode ticket we filed.</p>
-      <p><strong>Press →:</strong> GMT's code on the same date. Green is what GMT returns. Red is what Intl gives.</p>
+      <p><strong>On screen:</strong> the time here, written the familiar way with its offset from Greenwich, read live from gmt. One press: the three letters grow into the words they stand for.</p>
+      <p><strong>Say:</strong> "GMT is Greenwich Mean Time, the clock at Greenwich in London. People write a local time as GMT plus the hours ahead: here it is GMT+2, two hours ahead of Greenwich." (Read the offset from the screen: it is gmt's, and it is +3 in summer.) Everyday use: the <Link href="https://www.bbc.co.uk/worldservice">BBC World Service</Link> gives the time in GMT.</p>
+      <p><strong>Say:</strong> "JavaScript prints it too: <code>Date</code> as {GMT_JS.date.result}, and <code>Intl</code> as {GMT_JS.intl.result}." Both were recorded on {GMT_JS.runtime}; the <code>Date</code> line is quoted, never run.</p>
+      <p><strong>Press →:</strong> "It is also the name of our library: {GMT_WORDS.join(" ")}. Strictly, offsets count from UTC, and London leaves GMT for summer time, but Give Me UTC does not have the same ring."</p>
     </Notes>
   </Slide>
 
-  <Slide id="years" title="Wrong years" minutes={1.25} place="planet">
-    <Swap>
-      <BugFlow bug={`Persian leap years are counted wrong: ICU makes every year before year 0 a leap year, and ${fixedBefore(REPORTS.years[1].filing)} put New Year 2124 a day late.`} filings={[REPORTS.years[1].filing, REPORTS.years[0].filing]}>
-        <FlapBoard slot="bug" {...VISUALS.counters.tehran} />
-      </BugFlow>
-      <BugFlow from={2} bug="Japan kept Gregorian years until the end of 1872, but dates from 1868 to 1872 get a Meiji year instead." filings={[REPORTS.years[3].filing, REPORTS.years[2].filing]}>
-        <FlapBoard slot="bug" {...VISUALS.counters.tokyo} />
-      </BugFlow>
-      <GmtStep from={4} calls={GMT_CALLS.years} />
-    </Swap>
+  <Slide id="parity" title="Everything the others do, tested harder" minutes={0.15} place="planet">
+    <Parity />
     <Notes>
-      <p><strong>On screen:</strong> over Tehran, a flip board shows the date built-in Temporal gives, then the polyfill's date, one day later. The cause is the Persian calendar's leap years.</p>
-      <p><strong>Say:</strong> "Persian New Year, year 1503. Built-in Temporal says 20 March 2124. The polyfill says the 21st."</p>
-      <p><strong>Press →:</strong> the filings for the Persian bug.</p>
-      <p><strong>Press →:</strong> Tokyo, and the Japanese calendar. Say: "For 1 March 1870, the polyfill says era Meiji, year 3. The right answer is era CE, year 1870."</p>
-      <p><strong>Press →:</strong> the filings for the Japanese bug.</p>
-      <p><strong>Press →:</strong> GMT's code, imported from @northguild/gmt, on the same input. Green is what GMT returns. Red, next to it, is what the filed bug gives.</p>
+      <p><strong>On screen:</strong> the number of test runs on every pull request, the three numbers it is made of, and the five libraries whose calls GMT covers.</p>
+      <p><strong>Say:</strong> "GMT does everything the libraries you use today do; the migrate pages map each call of {mappedLibraries}. And it is tested hard enough to rely on. Every pull request runs {formatCount(gmtStats.tests)} tests, on {gmtStats.nodes.length} Node versions and in {gmtStats.timezones} time zones: {formatCount(gmtStats.executions)} test runs."</p>
+      <p>Links if asked: <Link href={pageHref("/migrate/")}>the migrate pages</Link>.</p>
     </Notes>
   </Slide>
 
-  <Slide id="day-off" title="A day off" minutes={1.25} place="planet">
-    <Swap>
-      <BugFlow bug="Indian-calendar months older than about 6,700 years start one day late." filings={[REPORTS.dayOff[0].filing]}>
-        <CodeRun slot="bug" {...VISUALS.runs.kolkata}>
-          <MonthShift {...VISUALS.calendars.kolkata} />
-        </CodeRun>
-      </BugFlow>
-      <BugFlow from={2} bug="The polyfill puts Chinese New Year 2027 on 7 February, a day after native Temporal's 6 February." filings={[REPORTS.dayOff[1].filing]}>
-        <CodeRun slot="bug" {...VISUALS.runs.shanghai} />
-        <MonthPage slot="figure" {...VISUALS.calendars.shanghai} />
-      </BugFlow>
-      <Build n={4} place="moon" lapse="newmoon">
-        <NewMoonPanel />
-      </Build>
-      <GmtStep from={5} place="planet" calls={GMT_CALLS.dayOff} />
-    </Swap>
+  <Slide id="abort" title="Node crash in Scottish Gaelic" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("abort")}</Kicker>
+    <BugFlow
+      bug="Formatting a date in Scottish Gaelic crashes Node: the whole process stops, with no error to catch."
+      cause="Node's date formatting reaches code its own source marks as unreachable, and the engine aborts."
+      gmt="GMT gives the formatted parts of the same date and carries on."
+      filings={[REPORTS.abort[0].filing]}
+      call={GMT_CALLS.abort[1]}
+    />
     <Notes>
-      <p><strong>On screen:</strong> Kolkata. The first week of an Indian-calendar month moves one day to the right, so day 1 lands a day late.</p>
-      <p><strong>Say:</strong> "In the Indian calendar, every month before Julian Day 0, more than 6,700 years ago, starts a day late."</p>
-      <p><strong>Press →:</strong> the Kolkata filing.</p>
-      <p><strong>Press →:</strong> Shanghai, February 2027. Chinese New Year, 6 February, is circled. The polyfill's answer, 7 February, is circled in red.</p>
-      <p><strong>Press →:</strong> the Shanghai filings.</p>
-      <p><strong>Press →:</strong> the camera moves to the Moon, and time runs up to the new moon over Shanghai.</p>
+      <p><strong>On screen:</strong> the sentence naming the bug, its cause, the filed command and what Node did in red beside GMT's call and its parts in green, and the Node ticket we filed.</p>
+      <p><strong>Say:</strong> "One line of Node formats a date in Scottish Gaelic, <code>gd</code> in a language tag, and the whole process stops: there is no error to catch. The ticket is ours, in Node's tracker. GMT's call on the same date returns the parts of the date and carries on."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="week-year" title="Gaelic dates print the wrong year" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("week-year")}</Kicker>
+    <BugFlow
+      bug="Gaelic dates print the week's year where the calendar year belongs, so 30 December 2024 reads as 2025."
+      cause="The language's date pattern uses the year of the week, and 30 December 2024 falls in the first week of 2025."
+      gmt={`GMT prints the calendar year: ${GMT_CALLS.abort[0].want}.`}
+      filings={[REPORTS.abort[1].filing]}
+      call={GMT_CALLS.abort[0]}
+    />
+    <Notes>
+      <p><strong>On screen:</strong> the bug, its cause, what Intl printed in red beside GMT's answer in green, and the Unicode ticket we filed.</p>
+      <p><strong>Say:</strong> "The Gaelic date format prints the wrong year at the end of December. It uses the year of the week, not the calendar year, so 30 December 2024 prints as 2025. The ticket is ours, with the Unicode CLDR project. GMT prints {GMT_CALLS.abort[0].want}."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="years" title="Persian New Year a day late" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("years")}</Kicker>
+    <BugFlow
+      bug={`Persian New Year 1503 lands on 21 March 2124 in ${fixedBefore(REPORTS.years[1].filing)}; native Temporal gives 20 March.`}
+      cause="ICU4C 75 and later counts every Persian year before year 0 as a leap year."
+      gmt="GMT puts Persian New Year 1503 on 20 March 2124, on every machine."
+      filings={[REPORTS.years[1].filing, REPORTS.years[0].filing]}
+      call={GMT_CALLS.years[0]}
+    >
+      <FlapBoard slot="figure" {...VISUALS.counters.tehran} />
+    </BugFlow>
+    <Notes>
+      <p><strong>On screen:</strong> over Tehran, the bug and its cause, the polyfill's date in red beside native Temporal's and GMT's in green, and the two filings.</p>
+      <p><strong>Say:</strong> "Persian New Year, year 1503. Built-in Temporal says 20 March 2124. The polyfill says the 21st: it counts every year before year 0 as a leap year. The filings are ours, in the polyfill's tracker and ICU's. GMT gives 20 March."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="meiji" title="A Meiji year before Meiji" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("meiji")}</Kicker>
+    <BugFlow
+      bug="Japan kept Gregorian years until the end of 1872, but dates from 1868 to 1872 get a Meiji year instead."
+      cause="ICU starts the Meiji era in October 1868, so 1 March 1870 reads as Meiji 3 and not 1870."
+      gmt="GMT gives 1870 AD for 1 March 1870."
+      filings={[REPORTS.years[3].filing, REPORTS.years[2].filing]}
+      call={GMT_CALLS.years[1]}
+    >
+      <FlapBoard slot="figure" {...VISUALS.counters.tokyo} />
+    </BugFlow>
+    <Notes>
+      <p><strong>On screen:</strong> over Tokyo, the bug and its cause, the polyfill's era and year in red beside the right ones and GMT's answer in green, and the two filings.</p>
+      <p><strong>Say:</strong> "For 1 March 1870, the polyfill says era Meiji, year 3. The right answer is era CE, year 1870: Japan kept Gregorian years until the end of 1872. The filings are ours, in the polyfill's tracker and ICU's. GMT gives 1870 AD."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="indian" title="Indian months start a day late" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("indian")}</Kicker>
+    <BugFlow
+      bug="Indian-calendar months older than about 6,700 years start one day late."
+      cause="ICU4C starts every Indian-calendar month before Julian Day 0 one day too late."
+      gmt={`GMT adds one month and lands on the right first day, ${GMT_CALLS.dayOff[0].want}.`}
+      filings={[REPORTS.dayOff[0].filing]}
+      call={GMT_CALLS.dayOff[0]}
+    >
+      <MonthShift slot="figure" {...VISUALS.calendars.kolkata} />
+    </BugFlow>
+    <Notes>
+      <p><strong>On screen:</strong> Kolkata. The bug and its cause, the first week of a month with day 1 one day to the right in red above the right week, GMT's answer in green, and the ICU ticket we filed.</p>
+      <p><strong>Say:</strong> "In the Indian calendar, every month before Julian Day 0, more than 6,700 years ago, starts a day late. GMT lands on the right first day."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="day-off" title="Chinese New Year a day late" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("day-off")}</Kicker>
+    <BugFlow
+      bug="The polyfill puts Chinese New Year 2027 on 7 February, a day after native Temporal's 6 February."
+      cause={`The new moon starts a Chinese month; this one is ${moon.minutesToMidnight} minutes before midnight.`}
+      gmt={`GMT works out the Chinese calendar itself: ${springFestival}, on every machine.`}
+      filings={[REPORTS.dayOff[1].filing]}
+      call={GMT_CALLS.dayOff[1]}
+    >
+      <MonthPage slot="figure" {...VISUALS.calendars.shanghai} marked />
+    </BugFlow>
+    <Notes>
+      <p><strong>On screen:</strong> Shanghai, February 2027. The bug and its cause, 7 February ringed in red and 6 February in green on the month page, the run with GMT's answer, and the polyfill filing. The next slide shows the new moon.</p>
+      <p><strong>Say:</strong> "The polyfill says Chinese New Year 2027 is 7 February; built-in Temporal says the 6th. A Chinese month starts on the day of the new moon, on Shanghai's clock, and this new moon is {moon.minutesToMidnight} minutes before midnight. GMT works out the Chinese calendar itself, so its Spring Festival call gives {springFestival} on every machine, whatever the browser's own calendar data says."</p>
+    </Notes>
+  </Slide>
+
+  <Slide id="new-moon" title="Why Chinese New Year is a day late" minutes={0.5} place="moon" lapse="newmoon">
+    <Kicker slot="kicker">{edgeCaseKicker("new-moon")}</Kicker>
+    <NewMoonPanel filing={REPORTS.dayOff[1].filing} gmtDay={springFestival} />
+    <Notes>
+      <p><strong>On screen:</strong> the camera moves to the Moon, and time runs up to the new moon over Shanghai. One panel gives the rule, a time line of the new moon against midnight, the filing and GMT's day.</p>
       <p><strong>Say:</strong> "A Chinese month starts on the day of the new moon, on Shanghai's clock. This new moon is at {moon.localTime} in Shanghai: {moon.minutesToMidnight} minutes before midnight. A calculation five minutes late puts it on the next day, and New Year moves by a day."</p>
       <p>Sources: <Link href={moon.url}>{moon.source}</Link> for the new moon, <Link href={moon.calendarUrl}>{moon.calendarSource}</Link> for the calendar.</p>
-      <p><strong>Press →:</strong> back to the Earth, with GMT's code. Say: "GMT works out the Chinese calendar itself, so its Spring Festival call gives {springFestival} on every machine, whatever the browser's own calendar data says."</p>
     </Notes>
   </Slide>
 
-  <Slide id="manila" title="Manila skips a day" minutes={1.25} place="planet" lapse="manila">
-    <Swap>
-      <BugFlow bug="Time zone lookups before 1847 miss the day Manila skipped, 31 December 1844, and the same jump in four Pacific zones." filings={[REPORTS.manila[0].filing, ...siblings]}>
-        <CodeRun slot="bug" {...VISUALS.runs.manila}>
-          <JumpPages zone="Asia/Manila" years={[1844, 1845]} />
-        </CodeRun>
-      </BugFlow>
-      <GmtStep from={2} calls={GMT_CALLS.manila} />
-    </Swap>
+  <Slide id="manila" title="Manila skips a day" minutes={0.6} place="planet" lapse="manila">
+    <Kicker slot="kicker">{edgeCaseKicker("manila")}</Kicker>
+    <BugFlow
+      bug="Time zone lookups before 1847 miss the day Manila skipped, 31 December 1844, and the same jump in four Pacific zones."
+      cause={`Manila's calendar went from ${manilaBefore} straight to ${manilaAfter}, so ${manilaSkipped.join(", ")} never happened there; the lookup does not find the jump.`}
+      gmt="GMT says that day does not exist in Manila."
+      filings={[REPORTS.manila[0].filing, ...siblings]}
+      call={GMT_CALLS.manila[0]}
+    >
+      <JumpPages slot="figure" zone="Asia/Manila" years={[1844, 1845]} />
+    </BugFlow>
     <Notes>
-      <p><strong>On screen:</strong> Manila at the end of 1844. The camera stays still and time runs forward. The page for the skipped day drops out as Manila's clocks jump past it.</p>
-      <p><strong>Say:</strong> "Manila's clocks went from {manilaBefore} straight to {manilaAfter}. {manilaSkipped.join(", ")} never happened there. Some time zone lookups in Temporal miss that jump." The same bug in the polyfill is filed in the polyfill's own tracker.</p>
-      <p><strong>Press →:</strong> the filings.</p>
-      <p><strong>Press →:</strong> GMT's code, imported from @northguild/gmt, on the same input. Green is what GMT returns. Red, next to it, is what the filed bug gives.</p>
+      <p><strong>On screen:</strong> Manila at the end of 1844. The camera stays still and time runs forward. The page for the skipped day drops out as Manila's clocks jump past it. The bug, its cause, the filed call in red beside GMT's answer in green, and the filings.</p>
+      <p><strong>Say:</strong> "Manila's clocks went from {manilaBefore} straight to {manilaAfter}. {manilaSkipped.join(", ")} never happened there. Some time zone lookups in Temporal miss that jump, and the same bug in the polyfill is filed in the polyfill's own tracker. GMT classifies that day as nonexistent."</p>
     </Notes>
   </Slide>
 
-  <Slide id="engines" title="Engines disagree" minutes={1} place="planet">
-    <Swap>
-      <BugFlow bug={`In ${fixedBefore(REPORTS.engines[0].filing)}, rounding a whole result added one unit, so exactly one year became 1 year 1 month.`} filings={[REPORTS.engines[0].filing]}>
-        <CodeRun slot="bug" {...VISUALS.runs.engines} />
-      </BugFlow>
-      <GmtStep from={2} calls={GMT_CALLS.engines} />
-    </Swap>
+  <Slide id="engines" title="Engines disagree" minutes={0.6} place="planet">
+    <Kicker slot="kicker">{edgeCaseKicker("engines")}</Kicker>
+    <BugFlow
+      bug={`In ${fixedBefore(REPORTS.engines[0].filing)}, rounding a whole result added one unit, so exactly one year became 1 year 1 month.`}
+      cause="Node 26 adds one smallestUnit whenever the answer is a whole number of years, months or weeks."
+      gmt={`GMT gives ${GMT_CALLS.engines[0].want}: exactly one year, on every Node.`}
+      filings={[REPORTS.engines[0].filing]}
+      call={GMT_CALLS.engines[0]}
+    />
     <Notes>
-      <p><strong>On screen:</strong> one Temporal call in Node 26, and the answer it gives. The Earth keeps turning.</p>
-      <p><strong>Say:</strong> "From 1 January 2000 to 1 January 2001 is exactly one year. Rounded to months, Node 26 says one year and one month. It adds one extra unit whenever the answer is a whole number of years, months or weeks."</p>
-      <p><strong>Press →:</strong> the filing.</p>
-      <p><strong>Press →:</strong> GMT's code, imported from @northguild/gmt, on the same input. Green is what GMT returns. Red, next to it, is what the filed bug gives.</p>
+      <p><strong>On screen:</strong> one Temporal call in Node 26 and the answer it gives in red, beside GMT's call and answer in green, with the filing. The Earth keeps turning.</p>
+      <p><strong>Say:</strong> "From 1 January 2000 to 1 January 2001 is exactly one year. Rounded to months, Node 26 says one year and one month. It adds one extra unit whenever the answer is a whole number of years, months or weeks. GMT gives exactly one year."</p>
     </Notes>
   </Slide>
 
   <Slide id="scoreboard" title="Every filing" minutes={0.25} place="overview" pins="filings">
     <FilingLegend />
+    <p class="gmt-lead">{filings.length} bugs filed; every one is on our Upstream page.</p>
     <Notes>
       <p><strong>On screen:</strong> every bug we filed, as pins on the map. They light up in the order we filed them, at the time zone each report is about.</p>
       <p><strong>Say:</strong> "{filings.length} bugs filed so far. Every one is on our Upstream page."</p>
-    </Notes>
-  </Slide>
-
-  <Slide id="why-not-temporal" title="Why not just Temporal?" minutes={1} place="planet">
-    <Swap>
-      {
-        WHY_CLAIMS.flatMap((claim, i) => [
-          <Step n={i === 0 ? undefined : 2 * i}>
-            <div class="gmt-deck-panel gmt-why">
-              <p><strong>{claim.lead}</strong></p>
-              <CodeRun {...claim.run} />
-            </div>
-          </Step>,
-          <Step n={2 * i + 1}>
-            <div class="gmt-deck-panel gmt-why">
-              <p><strong>{claim.lead}</strong></p>
-              <GmtRun calls={claim.calls} />
-            </div>
-          </Step>,
-        ])
-      }
-    </Swap>
-    <Notes>
-      <p><strong>On screen:</strong> three things Temporal leaves to you, each as Temporal's run, then GMT's. Each press → replaces the picture with the next.</p>
-      <p><strong>Say:</strong> "Temporal is the right engine, but it is strict in the wrong places."</p>
-      {WHY_CLAIMS.map((claim) => <p><strong>{claim.lead}</strong> {claim.say}</p>)}
-      <p><strong>Say:</strong> "The next slide answers the Helsinki question."</p>
-      <p>
-        Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>, <Link href={pageHref("/pulse/")}>the weekly
-        check</Link> and <Link href="https://github.com/northguild/gmt/issues/316">issue #316</Link>.
-      </p>
-    </Notes>
-  </Slide>
-
-  <Slide id="why-gmt" title="Why GMT" minutes={0.25} place="planet">
-    <Swap>
-      {
-        WHY_GMT.map((reason, i) => (
-          <Step n={i === 0 ? undefined : i}>
-            <p class="gmt-lead"><strong>{reason.lead}</strong> {reason.figure}</p>
-          </Step>
-        ))
-      }
-    </Swap>
-    <Notes>
-      <p><strong>On screen:</strong> five reasons to pick GMT, one at a time.</p>
-      <p><strong>Say:</strong> "Strict: a function takes one kind of string, a plain date never takes a time zone, and bad input gives an empty value, not an exception. It does everything the libraries you use today do; the migrate pages map each call of {mappedLibraries}. Every pull request runs {formatCount(gmtStats.tests)} tests in {gmtStats.timezones} time zones and {gmtStats.nodes.length} Node versions. Time is exact to the nanosecond. And no test is skipped: we fix a bug when we find it."</p>
-      <p>
-        Links if asked: <Link href={pageHref("/why-gmt/")}>Why GMT</Link> and <Link href={pageHref("/migrate/")}>the migrate pages</Link>.
-      </p>
     </Notes>
   </Slide>
 
@@ -609,6 +558,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
         { module: "instant/convert", name: "classifyLocal", args: ["2027-03-28T03:30:00", "Europe/Helsinki"] },
       ]}
     />
+    <p class="gmt-lead">The first call refuses a time that never happened. The second says what kind of time it is: nonexistent.</p>
     <Build n={1} clockAt={gapBefore} />
     <Build n={2} clockAt={gapAfter}>
       <p class="gmt-lead">One minute later the clocks have skipped an hour.</p>
@@ -622,22 +572,63 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
     </Notes>
   </Slide>
 
-  <Slide id="familiar" title="Names you already know" minutes={0.75} place="near" layout="familiar">
+  <Slide id="why-not-temporal" title="Why not just Temporal?" minutes={1} place="planet">
     <Swap>
-      {familiar.map((pair, i) => (
-        <Step n={i === 0 ? undefined : i}><FamiliarPair pair={pair} /></Step>
-      ))}
+      {
+        WHY_CLAIMS.map((claim, i) => (
+          <Step n={i === 0 ? undefined : i}>
+            <div class="gmt-deck-panel gmt-why">
+              <p><strong>{claim.lead}</strong></p>
+              <CodeRun {...claim.run} />
+              <GmtRun calls={claim.calls} />
+              <p>{claim.say}</p>
+            </div>
+          </Step>
+        ))
+      }
     </Swap>
     <Notes>
-      <p><strong>On screen:</strong> GMT's function names next to the names you know from other libraries.</p>
-      <p><strong>Say:</strong> "The same jobs, with the same kind of names. Strings go in, strings come out."</p>
+      <p><strong>On screen:</strong> three things Temporal leaves to you, each as Temporal's run beside GMT's. Each press → replaces the picture with the next claim.</p>
+      <p><strong>Say:</strong> "Temporal is the right engine, but it is strict in the wrong places."</p>
+      {WHY_CLAIMS.map((claim) => <p><strong>{claim.lead}</strong> {claim.say}</p>)}
+      <p><strong>Say:</strong> "The next slide, why GMT, gives the reasons to pick it."</p>
+      <p>
+        Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>, <Link href={pageHref("/pulse/")}>the weekly
+        check</Link> and <Link href="https://github.com/northguild/gmt/issues/316">issue #316</Link>.
+      </p>
+    </Notes>
+  </Slide>
+
+  <Slide id="why-gmt" title="Why GMT" minutes={0.1} place="planet">
+    <WhyGmt />
+    <Notes>
+      <p><strong>On screen:</strong> three reasons to pick GMT, each as a small picture: zero known bugs, a good and a bad date through one function, and the nanosecond printed twice.</p>
+      <p><strong>Say:</strong> "Strict: a function takes one kind of string, a plain date never takes a time zone, and bad input gives an empty value, not an exception. Time is exact to the nanosecond. And no test is skipped: we fix a bug when we find it."</p>
+      <p>
+        Links if asked: <Link href={pageHref("/why-gmt/")}>Why GMT</Link>.
+      </p>
+    </Notes>
+  </Slide>
+
+  <Slide id="familiar" title="Names you already know" minutes={0.75} place="near" layout="familiar">
+    <Stack>
+      <div class="gmt-familiar-pairs">
+        {familiar.map((pair) => <FamiliarPair pair={pair} />)}
+      </div>
+      <Build n={1}>
+        <SiblingMatrix />
+      </Build>
+    </Stack>
+    <Notes>
+      <p><strong>On screen:</strong> GMT's function names next to the names you know from other libraries. One press: the stack slides up to the six kinds of time, each with the same three jobs, a row at a time.</p>
+      <p><strong>Say:</strong> "The same jobs, with the same kind of names. Strings go in, strings come out. Add, diff, start of: the job, then the kind of time. Learn one row and you have the rest."</p>
     </Notes>
   </Slide>
 
   <Slide id="beyond" title="Beyond dates" minutes={0.5} place="near">
-    <Swap>
+    <Stack>
       <div>
-        <p class="gmt-lead">Exact to the nanosecond, in the formats your backend stores.</p>
+        <p class="gmt-lead">Exact to the nanosecond, in the formats your backend stores: nanoseconds as a bigint, PostgreSQL's microseconds, and the time inside a UUIDv7.</p>
         <GmtRun
           calls={[
             { module: "precision/convert", name: "toNanoseconds", args: ["2024-03-10T12:00:00.123456789Z"] },
@@ -658,48 +649,48 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
                     {industry.label}
                   </p>
                   <GmtRun calls={[call]} />
+                  <p>{note}</p>
                 </div>
               ))
             }
           </div>
+          <ul class="gmt-industries" aria-label="Every industry layer">
+            {
+              industries.map((industry) => (
+                <li>
+                  <Icon name={industry.icon} />
+                  {industry.label}
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </Build>
-      <Build n={2}>
-        <ul class="gmt-industries" aria-label="Every industry layer">
-          {
-            industries.map((industry) => (
-              <li>
-                <Icon name={industry.icon} />
-                {industry.label}
-              </li>
-            ))
-          }
-        </ul>
-      </Build>
-    </Swap>
+    </Stack>
     <Notes>
       <p><strong>On screen:</strong> three GMT calls for backend time: nanoseconds as a bigint, PostgreSQL's microseconds, and the time inside a UUIDv7.</p>
       <p><strong>Say:</strong> "Temporal stops at dates and times. Your database, your message queue and your ids carry time too, each in its own unit. GMT reads and writes them exactly, as a bigint, without going through a millisecond."</p>
       <p>The formats the slide leaves out: Arrow, Parquet, Protobuf, .NET ticks, Excel serials and NTP, and the time inside ULID, KSUID, ObjectId and Snowflake ids.</p>
-      <p><strong>Press →:</strong> two calls from the industry layers, rail and GNSS, each under its icon.</p>
+      <p><strong>Press →:</strong> two calls from the industry layers, rail and GNSS, each under its icon, with every layer's icon in a row under them.</p>
       <ul>{LAYER_CALLS.map(({ industry, note }) => <li>{industry.label}: {note}</li>)}</ul>
-      <p><strong>Press →:</strong> every layer, with its icon.</p>
       <p><strong>Say:</strong> "On top of the core sit layers for one industry each. A transit timetable writes 26:30 for a train after midnight; on the night the clocks go forward, that is 03:30 in New York. A satellite receiver counts leap seconds that UTC hides, so 23:59:60 is a real second in GPS time. Every layer uses the same core, so they agree on what a day is. The facts come from you: GMT holds no list of ports or holidays that can go out of date."</p>
       <p>Links if asked: <Link href={pageHref("/industries/")}>every industry layer</Link>.</p>
     </Notes>
   </Slide>
 
-  <Slide id="guards" title="Workarounds, checked every week" minutes={0.25} place="near">
-    <p class="gmt-lead">{groupsStillNeeded} of {compatGroups.length} known bugs still need a workaround.</p>
+  <Slide id="guards" title="Weekly Canaries" minutes={0.25} place="near">
+    <p class="gmt-lead">{groupsStillNeeded} of {compatGroups.length} known bugs show on Node today. {compatGroups.length - groupsStillNeeded} show only in other engines.</p>
+    <CanaryPicture groups={compatGroups} />
     <Notes>
-      <p><strong>On screen:</strong> how many known bugs GMT works around.</p>
-      <p><strong>Say:</strong> "A workaround is GMT's code that steps around someone else's bug, with a test. {probeTotals.probes} small tests watch the bugs, and {probeTotals.failing} still show a bug today. Every workaround is tested in {gmtStats.timezones} time zones on Node {gmtStats.nodes.join(", ")}. Every week a check runs those tests again. When the fix ships upstream, the check tells us, and we delete that workaround."</p>
+      <p><strong>On screen:</strong> one canary per small test, in a group for each known bug; the weekly check passes over them once.</p>
+      <p><strong>Say:</strong> "Miners kept a canary: when it went quiet, the air was bad. Our small tests are the canaries. A workaround is GMT's code that steps around someone else's bug, with a test. {probeTotals.probes} small tests watch the bugs, and {probeTotals.failing} still show a bug today. Every workaround is tested in {gmtStats.timezones} time zones on Node {gmtStats.nodes.join(", ")}. Every week a check runs those tests again. When the fix ships upstream, the check tells us, and we delete that workaround."</p>
       <p>Links if asked: <Link href={pageHref("/upstream/")}>every bug we filed</Link>.</p>
     </Notes>
   </Slide>
 
   <Slide id="lint" title="Lint that bans Date" minutes={0.25} place="near">
     <LintRules />
+    <p class="gmt-lead">Every rule is an error, not a warning. They ban the name <code>Date</code> and every import of a library built on Date.</p>
     <Notes>
       <p><strong>On screen:</strong> the three lint packages that ban Date.</p>
       <p><strong>Say:</strong> "Our lint rules are strict on purpose. Every rule is an error, not a warning. They ban the name <code>Date</code> itself, not only <code>{NEW_DATE}</code>. They also ban every import of a library built on Date. Oxlint and ESLint get all seven rules. Biome gets every rule except the ban on the name Date."</p>
@@ -717,6 +708,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="page-tools" title="Tools on the page" minutes={1} place="near" layout="full">
     <DeckLive mode="tools" slide="page-tools" {...live} />
+    <p class="gmt-lead">Western Easter 2027 is 28 March, the night Helsinki's clocks go forward. Orthodox Easter is 2 May, 35 days later.</p>
     <Notes>
       <p>
         <strong>On screen:</strong> the page's own tool, <code>compute_easter_dates</code>, called live from the browser for 2027. You see the

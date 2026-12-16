@@ -2,15 +2,18 @@
 /**
  * The frame every experiment slide shares (`ExperimentSlide`, `CalendarExperiment`). The kicker
  * ("Experiment N", with the clock change for experiments 1 and 2) and the question, the slide's
- * title, stay up. The slide takes three builds, one idea each, each replacing the last: what was
- * fed in, the figure slot (the bars or the table), then one example.
- * The plain line, the example's notes, the footnote and the default slot go to the speaker notes. The caller reads
+ * title, stay up. The slide is a `Stack`: what was fed in and the figure slot (the bars or the table)
+ * show together, and one build adds one example under the figure. A slide with no example has
+ * no build.
+ * The plain line shows under the fed line and the example's notes inside the example, so the room reads what the
+ * experiment means without the notes; the footnote and the default slot go to the speaker notes. The caller reads
  * its own record and passes strings; nothing here knows which experiment it is.
  */
+import Kicker from "~/components/slides/Kicker.astro";
 import Build from "~/components/slides/Build.astro";
 import Notes from "~/components/slides/Notes.astro";
 import Slide from "~/components/slides/Slide.astro";
-import Swap from "~/components/slides/Swap.astro";
+import Stack from "~/components/slides/Stack.astro";
 import "./experiment-slide.css";
 
 interface Props {
@@ -25,7 +28,7 @@ interface Props {
   fed: string;
   /** A suffix to the fed line, kept on one line ("651 cases."). */
   cases?: string;
-  /** A plainer restatement of the fed line, for the speaker notes. */
+  /** A plain sentence on what the experiment means and what the right answer is; it shows under the fed line. */
   plain?: string;
   example?: { input: string; name: string; answer: string; expected: string };
   /** Lines under the example's answer. */
@@ -57,32 +60,30 @@ const {
 ---
 
 <Slide id={id} title={question} minutes={minutes} place={place} plainClock={plainClock} layout="experiment">
-  <p class="gmt-exp-kicker">
+  <Kicker slot="kicker">
     Experiment {number}{season && <> &middot; <span class="gmt-exp-season" data-season={season}>{SEASON_WORDS[season]}</span></>}{topic && <> &middot; {topic}</>}
-  </p>
-  <Swap>
-    <div>
-      <p class="gmt-exp-fed">{fed}{cases && <> <span class="gmt-exp-cases">{cases}</span></>}</p>
-    </div>
-    <Build n={1}><slot name="figure" /></Build>
+  </Kicker>
+  <Stack>
+    <p class="gmt-exp-fed">{fed}{cases && <> <span class="gmt-exp-cases">{cases}</span></>}</p>
+    {plain && <p class="gmt-exp-plain">{plain}</p>}
+    <div><slot name="figure" /></div>
     {
       example && (
-        <Build n={2}>
+        <Build n={1}>
           <p class="gmt-exp-example gmt-deck-panel">
             <span class="gmt-exp-example-input">{example.input}</span>
             <span class="gmt-exp-example-line">
               {example.name} says <code class="gmt-exp-wrong-answer">{example.answer}</code>, the right
               answer is <code class="gmt-exp-right-answer">{example.expected}</code>
             </span>
+            {exampleNotes.map((note) => <span class="gmt-exp-example-note">{note}</span>)}
           </p>
         </Build>
       )
     }
-  </Swap>
+  </Stack>
   <Notes>
-    {plain && <p>{plain}</p>}
     <slot />
-    {exampleNotes.map((note) => <p>{note}</p>)}
     <p><strong>Fine print:</strong> {footnote}</p>
   </Notes>
 </Slide>

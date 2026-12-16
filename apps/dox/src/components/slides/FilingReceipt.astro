@@ -1,8 +1,8 @@
 ---
 /**
- * A filing as a receipt: its reference as a link, the tracker and its state in words (with what the
- * word loses, and the release that fixed it, when one did). It sits in the filings build of a bug
- * slide (`BugFlow`). Read from `upstream-filings.json`, so an unknown key fails the build.
+ * A filing as a small tag: its reference as a link (tracker and number) and its state in a word,
+ * open or fixed. It sits at the foot of a bug slide (`BugFlow`). Read from `upstream-filings.json`,
+ * so an unknown key fails the build.
  */
 import Link from "~/components/Link.astro";
 import { filingFacts } from "~/lib/slides/filing";
@@ -13,12 +13,10 @@ interface Props {
 }
 const { filing } = Astro.props;
 const facts = filingFacts(filing);
-const says = `${facts.group}, ${facts.stateLabel.toLowerCase()}`;
 ---
 
 <p class="gmt-receipt" data-state={facts.state}>
   <Link class="gmt-filing-ref" href={facts.url}>{facts.ref}</Link>
-  <span>{says}</span>
-  {facts.stateNote && <span class="gmt-receipt-note">{facts.stateNote}</span>}
-  {facts.fix && <span class="gmt-receipt-fix">{facts.fix}</span>}
+  <span>{facts.stateLabel}</span>
+  {facts.fix && <span>{facts.fix}</span>}
 </p>

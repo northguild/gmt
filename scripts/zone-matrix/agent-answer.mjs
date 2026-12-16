@@ -27,8 +27,7 @@
  * timer the code leaves armed does not hold it, and a cell that has not finished after
  * `CELL_TIMEOUT_MS` is killed with every process it started.
  *
- * `runCode`, `cellOptions` and `recordRuns` run any code the deck shows as run, so
- * `date-kinds.mjs` records the `kinds` slide's Date chain with the same runner and record shape.
+ * `runCode`, `cellOptions` and `recordRuns` run any code the deck shows as run.
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";

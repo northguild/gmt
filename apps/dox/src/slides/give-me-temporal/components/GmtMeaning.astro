@@ -1,0 +1,71 @@
+---
+/**
+ * The `what-gmt` slide's picture: the venue's time written the familiar way ("14:05 GMT+2", read
+ * live by `lib/slides/zone-label.ts`), and, one build later, the three letters of GMT growing out
+ * of that line into the words they stand for while the time and the offset fade back. The moving
+ * line is one row of spans in the build's wrapper (its state is the build's `data-reached`); the
+ * plain lines are what a screen reader and the handout read, both lines one under the other. The
+ * words come in as a prop.
+ */
+import { Code } from "@astrojs/starlight/components";
+import Build from "~/components/slides/Build.astro";
+import DeckCode from "~/components/slides/DeckCode.astro";
+import "./gmt-meaning.css";
+
+interface Props {
+  /** The IANA zone whose time is written. */
+  zone: string;
+  /** One word per letter of the acronym, in order. */
+  words: readonly string[];
+  /** How JavaScript prints GMT: the runtime label and two code lines with what each prints. */
+  usage: {
+    runtime: string;
+    date: { code: string; result: string };
+    intl: { code: string; result: string };
+  };
+}
+const { zone, words, usage } = Astro.props;
+const acronym = words.map((w) => w[0]).join("");
+---
+
+<div class="gmt-meaning" data-zone-label={zone}>
+  <p class="gmt-meaning-plain gmt-sr-only"><span data-zone-plain>The time here, written as {acronym} plus the hours ahead of Greenwich</span></p>
+  <p class="gmt-meaning-plain gmt-sr-only">{acronym} is also the name of our library: {words.join(" ")}.</p>
+  <p class="gmt-meaning-gloss">{acronym} is Greenwich Mean Time, the clock at Greenwich in London. {acronym}+2 means two hours ahead of it. You hear it every day: the BBC World Service gives the time in {acronym}.</p>
+  <div class="gmt-meaning-js">
+    <p class="gmt-meaning-gloss">JavaScript prints it too ({usage.runtime}):</p>
+    {
+      [usage.date, usage.intl].map((line) => (
+        <div>
+          <DeckCode>
+            <Code code={line.code} lang="js" wrap />
+          </DeckCode>
+          <p class="gmt-meaning-out">{line.result}</p>
+        </div>
+      ))
+    }
+  </div>
+  <Build n={1}>
+    <p class="gmt-meaning-line" aria-hidden="true">
+      <span class="gmt-meaning-fade" data-zone-time>--:--</span>
+      {
+        words.map((word, i) => (
+          <>
+            <span class="gmt-meaning-letter">{word[0]}</span>
+            <span class="gmt-meaning-grow" style={`--gmt-grow:${word.length - 1 + (i < words.length - 1 ? 1 : 0)}ch`}>{word.slice(1)}{i < words.length - 1 ? " " : ""}</span>
+          </>
+        ))
+      }
+      <span class="gmt-meaning-fade" data-zone-offset></span>
+    </p>
+    <p class="gmt-meaning-gloss">Strictly, offsets count from UTC, the world's standard time, and London itself leaves {acronym} for summer time. But "Give Me UTC" does not have the same ring.</p>
+  </Build>
+</div>
+
+<script>
+  import { mountZoneLabel } from "~/lib/slides/zone-label";
+
+  const abort = new AbortController();
+  for (const el of document.querySelectorAll<HTMLElement>("[data-zone-label]"))
+    void mountZoneLabel(el, el.dataset.zoneLabel!, abort.signal);
+</script>

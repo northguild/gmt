@@ -1,11 +1,18 @@
 /*
- * The `moment` slide (`MomentSlide.astro`): one quote, then the yearly download bars (`BarRows`) in
- * the next build. The quote is a `gmt-quote` panel (`agent-quote.css`), a full bevelled border.
+ * The `moment` slide (`MomentSlide.astro`): two quotes side by side, and the yearly download bars
+ * (`BarRows`) added under them by the next build. The quote is a `gmt-quote` panel (`agent-quote.css`), a full bevelled border.
  */
 
-/* The slide's builds share a grid cell; the card is as tall as its words, not the taller bars. */
-.gmt-quote[data-quote="source"] {
-  align-self: start;
+.gmt-moment-quotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gmt-space-3);
+  margin-block-end: var(--gmt-space-3);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-moment-quotes {
+  gap: var(--gmt-deck-space-md);
+  margin-block-end: var(--gmt-deck-space-md);
 }
 
 .gmt-quote[data-quote="source"] blockquote {

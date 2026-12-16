@@ -1,8 +1,9 @@
 ---
 /**
  * A month as a wall-calendar page, laid out by gmt (`monthGrid`): the day the report observed (its
- * result) ringed in red, the day it expects ringed in green, keyed as a run's rows are (`RunLabel`). The observed ring lands after the page is shown (CSS,
- * keyed by the `data-active` that `lib/slides/bug-visuals.ts` sets); without script both show.
+ * result) ringed in red, the day it expects ringed in green, keyed as a run's rows are (`RunLabel`).
+ * Drawn at rest; both rings show at once. `marked` shows only the weeks holding a ringed day, for a
+ * slide with little room, and then it leaves out the month name and the key (the slide says the month and the run's rows label both days).
  */
 import { monthGrid } from "~/lib/slides/calendar-figures";
 import RunLabel from "./RunLabel.astro";
@@ -15,21 +16,26 @@ interface Props {
   observed: { day: number };
   /** What falls on the expected day, such as "Chinese New Year". */
   caption: string;
+  /** Draw only the weeks that hold a ringed day. */
+  marked?: boolean;
 }
-const { month, expected, observed, caption } = Astro.props;
+const { month, expected, observed, caption, marked = false } = Astro.props;
 const grid = monthGrid(month);
 const mark = (day: number | null): string | undefined =>
   day === expected.day ? "expected" : day === observed.day ? "observed" : undefined;
+const weeks = marked
+  ? grid.weeks.filter((week) => week.some((day) => mark(day) !== undefined))
+  : grid.weeks;
 ---
 
-<figure class="gmt-month" data-visual="pages">
+<figure class="gmt-month">
   <table class="gmt-month-page">
-    <caption>{grid.title}</caption>
+    <caption class={marked ? "gmt-sr-only" : undefined}>{grid.title}</caption>
     <thead>
       <tr>{grid.weekdays.map((w) => <th scope="col"><abbr title={w.long}>{w.short}</abbr></th>)}</tr>
     </thead>
     <tbody>
-      {grid.weeks.map((week) => (
+      {weeks.map((week) => (
         <tr>
           {week.map((day) => (
             <td data-mark={mark(day)}>
@@ -42,8 +48,8 @@ const mark = (day: number | null): string | undefined =>
       ))}
     </tbody>
   </table>
-  <figcaption class="gmt-month-key">
+  {!marked && <figcaption class="gmt-month-key">
     <span data-key="observed"><RunLabel outcome="wrong" /> {caption} on {observed.day} {grid.month}</span>
     <span data-key="expected"><RunLabel outcome="expected" /> {caption} on {expected.day} {grid.month}</span>
-  </figcaption>
+  </figcaption>}
 </figure>

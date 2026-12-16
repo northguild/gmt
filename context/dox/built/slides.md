@@ -129,9 +129,11 @@ count, no second-window warning and no screen-size readiness row.
   `aria-hidden` spans with no text and a fixed width, so it never moves the title or the body while
   steps advance; the live region names the step, and print leaves the row out. The deck window and
   the presenter share it.
-- **Every bug slide shares one order** through `BugFlow.astro`: the bug in code, then the filing
-  with its live state (two builds, each a `Step`), then the GMT fixes, one `GmtStep` build per bug. A
-  filing's state and the release that fixed it are read from `upstream-filings.json` (`filingFacts`
+- **Every bug slide is one screen with no press** (`BugFlow.astro`): a sentence naming the bug, its cause
+  in one line, the run (`GmtRun` with `still`: the filed bug's code and wrong result in red beside GMT's
+  call and right result in green, for the same input), an optional figure (`FlapBoard`, `MonthShift`,
+  `MonthPage`, `JumpPages`, drawn at rest) and the filings as small tags (`FilingReceipt`). Nothing slides
+  or swaps, and the camera does not move inside a slide. A filing's state and the release that fixed it are read from `upstream-filings.json` (`filingFacts`
   gains `fix`, from `fixNote`); no slide or content string types a state or a fix release. A closed
   filing with `fixedIn: null` says "Closed" with upstream's reason, even beside a still-wrong result.
 `why-not-temporal` shows code, from `why-not.ts`.
@@ -188,6 +190,6 @@ Before the talk, at the venue:
 
 ## Shared slide blocks added for the opening
 
-`GmtStep` is one `Step` per call. `Step` is a `Build` that, with no `n`, is the first picture of a `Swap`. `LayerStack` draws layers
-of `{label, span, tone}` and adds one per build. `ResultLine` is a labelled value in the run colours
+`Step` is a `Build` that, with no `n`, is the first picture of a `Swap`. `DependencyDrawing` draws a building's cross-section
+of pillars, one shared slab with its faults and a footing, all at once. `ResultLine` is a labelled value in the run colours
 (`✗ Result`, `✓ Expected`). `BarRows` takes an `axis`.

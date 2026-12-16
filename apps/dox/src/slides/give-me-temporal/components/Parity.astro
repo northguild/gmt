@@ -1,0 +1,71 @@
+---
+/**
+ * `parity`: GMT does everything the other libraries do, and its tests are what make it safe to
+ * rely on. The test runs on every pull request as a large number, with the three factors it is the
+ * product of (tests, Node versions, time zones: `gmt-stats`, the only breakdown the site keeps),
+ * above the five libraries whose calls the migrate pages map to GMT, one bar each (`BarRows`) for
+ * its mapped-call count.
+ */
+import { formatCount, gmtStats } from "~/data/gmt-stats";
+import { migrationMaps } from "~/data/migration-maps";
+import { libraryOf } from "~/data/behaviour-matrix";
+import BarRows, { type BarRow } from "~/components/slides/BarRows.astro";
+import BigNumber from "~/components/slides/BigNumber.astro";
+
+const mapped = migrationMaps.map((m) => ({
+  name: libraryOf(m.id).name,
+  calls: m.rows.length + m.more.length,
+}));
+const longest = Math.max(...mapped.map((l) => l.calls));
+const rows: BarRow[] = mapped.map((l) => ({
+  name: l.name,
+  share: l.calls / longest,
+  value: String(l.calls),
+}));
+---
+
+<div class="gmt-parity">
+  <div class="gmt-parity-runs">
+    <BigNumber value={formatCount(gmtStats.executions)}>test runs on every pull request</BigNumber>
+    <p class="gmt-parity-sum">
+      {formatCount(gmtStats.tests)} tests × {gmtStats.nodes.length} Node versions × {gmtStats.timezones} time zones
+    </p>
+  </div>
+  <div class="gmt-deck-panel gmt-parity-libs">
+    <p class="gmt-parity-label">Everything the others do: calls mapped to GMT</p>
+    <BarRows label="Calls mapped to GMT, per library" tone="neutral" rows={rows} nameWidth="14em" />
+  </div>
+</div>
+
+<style>
+  .gmt-parity {
+    display: grid;
+    gap: var(--gmt-deck-space-lg);
+    font-size: var(--gmt-deck-text-md);
+  }
+
+  .gmt-parity-runs {
+    display: grid;
+    gap: var(--gmt-deck-space-xs);
+  }
+
+  .gmt-parity p {
+    margin: 0;
+  }
+
+  .gmt-parity-sum,
+  .gmt-parity-label {
+    color: var(--gmt-ice-dim);
+  }
+
+  .gmt-parity-sum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gmt-parity-libs {
+    display: grid;
+    gap: var(--gmt-deck-space-xs);
+    margin: 0;
+    padding: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+  }
+</style>

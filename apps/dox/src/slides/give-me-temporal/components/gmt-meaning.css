@@ -1,0 +1,149 @@
+/*
+ * The `what-gmt` picture (`GmtMeaning.astro`). On the deck the moving line shows and the plain lines
+ * are read aloud only; the handout and print hide the moving line and show both plain lines. The
+ * line's state is its build's `data-reached`: the time and offset collapse and fade, and each
+ * word's tail grows out of its letter, over one token-timed transition (0s under reduced motion, so
+ * the end state shows at once).
+ */
+.gmt-meaning-line {
+  display: none;
+}
+
+/* A screen reader and the handout read these; the deck's moving line replaces them on screen. */
+html:not([data-deck]) .gmt-meaning-plain.gmt-sr-only {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0 0 var(--gmt-space-3);
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-plain.gmt-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-line {
+  display: block;
+  margin: 0;
+  font-size: max(1.5rem, 4cqi);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--gmt-ice-bright);
+}
+
+/* The build wrapper holds this slide's first picture, so it shows from the start. */
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning .gmt-build[data-reached] {
+  opacity: 1;
+  visibility: visible;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-letter {
+  color: var(--gmt-cyan);
+  font-weight: 700;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-fade,
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-grow {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  transition:
+    max-inline-size calc(var(--gmt-duration-sweep) * 4 / 3)
+      var(--gmt-enter-easing),
+    opacity calc(var(--gmt-duration-sweep) * 4 / 3) var(--gmt-enter-easing);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-fade {
+  max-inline-size: 6.5ch;
+  margin-inline-end: 0.35ch;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-fade[data-zone-offset] {
+  margin-inline: 0;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-grow {
+  max-inline-size: 0;
+  opacity: 0;
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-build[data-reached="true"]
+  .gmt-meaning-fade {
+  max-inline-size: 0;
+  margin-inline: 0;
+  opacity: 0;
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-build[data-reached="true"]
+  .gmt-meaning-grow {
+  max-inline-size: var(--gmt-grow);
+  opacity: 1;
+}
+
+@media print {
+  html[data-deck] .gmt-meaning-line {
+    display: none;
+  }
+
+  html[data-deck] .gmt-meaning-plain.gmt-sr-only {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0 0 var(--gmt-space-3);
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+/* The gloss under the line: what the letters mean and what the offset counts, on screen from the start. */
+.gmt-meaning-gloss {
+  margin-block: var(--gmt-space-4) 0;
+  color: var(--gmt-ice-dim);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-gloss {
+  font-size: var(--gmt-deck-text-lg);
+  line-height: 1.35;
+}
+
+/* JavaScript's own printing of GMT: the code, and under it what it prints, for two calls side by side. */
+.gmt-meaning-js {
+  display: grid;
+  gap: var(--gmt-space-2);
+  margin-block-start: var(--gmt-space-3);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-js {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gmt-deck-space-sm) var(--gmt-deck-space-md);
+
+  & > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  & > div {
+    min-inline-size: 0;
+  }
+}
+
+.gmt-meaning-out {
+  margin: 0;
+  font-family: var(--gmt-font-mono);
+  color: var(--gmt-ice-bright);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-meaning-out {
+  font-size: var(--gmt-deck-text-sm);
+}

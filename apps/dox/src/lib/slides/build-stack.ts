@@ -1,10 +1,10 @@
 /**
  * A step that adds to the one before it (`Stack.astro`): each build appears under the last, and
  * once the column runs past the slide's foot, it slides up until the newest reached piece ends
- * there. What leaves the top goes under the stack's clipped top edge (`data-shifted` while any
- * has), and a piece more than half gone fades out whole (`data-stack-gone`), so no strip of an
- * empty frame is left at the edge; the column then starts at the first piece still shown.
- * Stepping back slides it down again. The stack's own box ends at the foot (`--gmt-stack-room`).
+ * there. The column only ever stops on the top of a piece, so a piece is wholly in or wholly out:
+ * what leaves the top fades out whole (`data-stack-gone`) and the first piece still shown starts
+ * at the stack's top edge, never cut through a line. Stepping back slides it down again. The
+ * stack's own box ends at the foot (`--gmt-stack-room`).
  *
  * The deck marks each build reached or not (`deck-nav.ts`) before it announces the state, so the
  * shift is read from those marks on every `gmt-deck-state` for the stacks on the slide it names,
@@ -43,24 +43,24 @@ interface StackPiece {
   readonly reached: boolean;
 }
 
-/** Whether less than half of `piece` is left under the top edge once the column is up `shift`. */
+/** Whether `piece` has gone wholly above the top edge once the column is up `shift`. */
 const gone = (piece: StackPiece, shift: number): boolean =>
-  piece.top + piece.height - shift < piece.height / 2;
+  piece.top + piece.height <= shift;
 
 /**
  * How far the column goes up with `room` px under its top edge, and which pieces fade out. It goes
- * up just far enough for the newest reached piece to end at the foot; when that leaves a piece
- * more than half gone, it goes on up to the first piece still shown, so no empty band is left
- * where the faded ones were.
+ * up to the top of the first reached piece that leaves the newest reached piece ending at the foot
+ * or above it, so the piece above the cut is wholly gone and none is left half shown. A newest
+ * piece taller than the room alone goes up just far enough to end at the foot.
  */
 export function stackShift(
   column: readonly StackPiece[],
   room: number,
 ): { shift: number; gone: boolean[] } {
-  const last = column.filter((piece) => piece.reached).at(-1);
+  const reached = column.filter((piece) => piece.reached);
+  const last = reached.at(-1);
   const least = Math.max(0, (last ? last.top + last.height : 0) - room);
-  const kept = column.find((piece) => !gone(piece, least));
-  const shift = Math.max(least, kept?.top ?? 0);
+  const shift = reached.find((piece) => piece.top >= least)?.top ?? least;
   return { shift, gone: column.map((piece) => gone(piece, shift)) };
 }
 
@@ -79,7 +79,6 @@ function settle(stack: HTMLElement, track: HTMLElement, win: Window): void {
     space,
   );
   track.style.setProperty("--gmt-stack-shift", `${-shift}px`);
-  stack.toggleAttribute("data-shifted", shift > 0);
   els.forEach((el, i) => el.toggleAttribute("data-stack-gone", faded[i]!));
 }
 

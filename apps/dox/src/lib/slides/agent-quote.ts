@@ -262,30 +262,14 @@ export function zoneSpread({
 }
 
 /**
- * The same spread as a sentence for the result panel, which has no column header to say what the
- * numbers count: "On computers set to 11 time zones, it gave 11 different answers."
- */
-export function zoneSpreadSentence({
-  distinct,
-  zones,
-}: {
-  distinct: number;
-  zones: number;
-}): string {
-  return distinct === 1
-    ? `On computers set to ${zones} time zones, it gave the same answer every time.`
-    : `On computers set to ${zones} time zones, it gave ${distinct} different answers.`;
-}
-
-/**
- * The fine print under the answers' table: which Node majors ran each answer, and how many machine
- * time zones it ran in, from the first zone to the last as the run record lists them.
+ * The caption under the answers' picture: how many machine time zones each answer ran in, from the
+ * first zone to the last as the run record lists them, and which Node majors ran it.
  */
 export function runCoverage(
   run: Pick<AgentRunRecord, "nodes" | "zones">,
 ): string {
   const majors = run.nodes.map((n) => n.node).join(", ");
-  return `Each answer ran on Node ${majors}, on machines set to ${run.zones.length} time zones, ${run.zones[0]} to ${run.zones.at(-1)}.`;
+  return `${run.zones.length} machine zones, ${run.zones[0]} → ${run.zones.at(-1)}; Node ${majors}`;
 }
 
 /**
@@ -307,6 +291,13 @@ export function withoutOutputComment(code: string): string {
 /** The text of a run's value: the value itself, or what it threw. */
 export const valueLabel = (value: RunValue): string =>
   typeof value === "string" ? value : `Threw ${value.threw}`;
+
+/**
+ * An agent as a listener reads it: the transcript's "ChatGPT, Fast" is a name and a mode, so the
+ * mode goes in brackets and no comma joins it to the next agent in a list: "ChatGPT (Fast)".
+ */
+export const agentLabel = (model: string): string =>
+  model.replace(/^([^,]+), (.+)$/, "$1 ($2)");
 
 /** A transcript that cannot name its answers: the panel and the problem a failing test prints. */
 function unreadable(

@@ -77,3 +77,97 @@
 .gmt-quote[data-quote="result"] p {
   margin: 0;
 }
+
+/*
+ * The agents' answers as a picture (`AgentQuote` `picture`): one row per agent, laid out on shared
+ * columns (name, code size, answer, machine zones). Rows are told apart by a bottom rule, never a
+ * card each. Wrong is red, right is green (the run tones); the squares take one hue per distinct
+ * answer, so a single colour reads "same everywhere" and many colours "it depends on the machine".
+ */
+:is(html[data-deck], [data-slide-stage]) .gmt-agents {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(12ch, 1fr) max-content;
+  column-gap: var(--gmt-deck-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--gmt-deck-text-md);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-block: var(--gmt-deck-space-xs);
+  border-block-end: 1px solid var(--gmt-border);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-head {
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-deck-text-sm);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-code {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-deck-space-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-bar {
+  inline-size: calc(var(--share) * 5cqi);
+  block-size: 1.2cqi;
+  background: var(--gmt-cyan);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-chip {
+  display: inline-flex;
+  gap: 1ch;
+  font-weight: 600;
+  min-inline-size: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-agents-chip[data-outcome="wrong"] {
+  color: var(--gmt-deck-wrong-ink);
+}
+
+:is(html[data-deck], [data-slide-stage])
+  .gmt-agents-chip[data-outcome="right"] {
+  color: var(--gmt-deck-right-ink);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-zones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gmt-deck-space-2xs);
+  font-size: var(--gmt-deck-text-sm);
+  white-space: nowrap;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-marks {
+  display: inline-flex;
+  gap: 0.25cqi;
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-marks > span {
+  inline-size: 1.4cqi;
+  block-size: 1.4cqi;
+  background: oklch(from var(--gmt-cyan) l c calc(h + var(--group) * 33));
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-agents-caption {
+  margin: var(--gmt-deck-space-sm) 0 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-deck-text-sm);
+}

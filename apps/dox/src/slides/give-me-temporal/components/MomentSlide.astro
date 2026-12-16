@@ -1,10 +1,11 @@
 ---
 /**
- * The two pictures of `moment`, one per build: `quote`, the maintainers' newest words (the last of its quoted fragments; the rest are for the notes), and `bars`,
- * the yearly download bars with the source as their caption. Words and numbers come from
+ * The two pictures of `moment`: `quote`, both maintainer quotes side by side (the 2020 advice and
+ * the 17 August 2026 update, every quoted fragment, each with its source link), and `bars`, the
+ * yearly download bars added under them by the next build. Words and numbers come from
  * `moment.ts`; the bars are the shared `BarRows` in its neutral tone, since a download count is
- * not a wrong answer. The older quote and the closing line are for the speaker notes (`QUOTES`,
- * `CLOSING`).
+ * not a wrong answer. The bars are set small (see `moment.css`) so the quotes stay on screen when
+ * the Stack adds them. The closing line is for the speaker notes (`CLOSING`).
  */
 import Link from "~/components/Link.astro";
 import BarRows from "~/components/slides/BarRows.astro";
@@ -15,19 +16,24 @@ interface Props {
   part: "quote" | "bars";
 }
 const { part } = Astro.props;
-const quote = QUOTES.at(-1)!;
 ---
 
 {
   part === "quote" ? (
-    <figure class="gmt-deck-panel gmt-quote" data-quote="source">
-      <blockquote>
-        <p>“{quote.quoted.at(-1)}”</p>
-      </blockquote>
-      <figcaption>
-        <Link href={NEWS_URL}>{quote.by}</Link>
-      </figcaption>
-    </figure>
+    <div class="gmt-moment-quotes">
+      {QUOTES.map((quote) => (
+        <figure class="gmt-deck-panel gmt-quote" data-quote="source">
+          <blockquote>
+            {quote.quoted.map((text) => (
+              <p>“{text}”</p>
+            ))}
+          </blockquote>
+          <figcaption>
+            <Link href={NEWS_URL}>{quote.by}</Link>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   ) : (
     <BarRows
       label="Moment.js downloads from npm per year"

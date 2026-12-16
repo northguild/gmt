@@ -42,16 +42,6 @@
   line-height: 1.1;
 }
 
-.gmt-exp-kicker {
-  order: -1;
-  margin: 0;
-  font-family: var(--gmt-font-mono);
-  font-size: max(0.75rem, 0.9em);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gmt-ice-dim);
-}
-
 /*
  * The clock change an experiment is about, set in the theme's clock-change colour and pattern
  * (`design-system-charts.md`): gold with a dashed edge for the skipped hour, purple with a double
@@ -80,6 +70,11 @@
   color: var(--gmt-ice);
 }
 
+.gmt-exp-plain {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}
+
 .gmt-exp-cases {
   color: var(--gmt-ice-dim);
   white-space: nowrap;
@@ -91,6 +86,10 @@
   margin: 0;
   padding: 0.35em 0.8em;
   font-size: max(0.75rem, 0.85em);
+}
+
+.gmt-exp-example-note {
+  color: var(--gmt-ice-dim);
 }
 
 .gmt-exp-example-input {
@@ -111,7 +110,7 @@
 }
 
 :is(html[data-deck], [data-slide-stage])
-  :is(.gmt-exp-kicker, .gmt-exp-example, .gmt-exp-example code) {
+  :is(.gmt-exp-example, .gmt-exp-example code) {
   font-size: 1em;
 }
 

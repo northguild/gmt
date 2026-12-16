@@ -1,5 +1,7 @@
 import {
   agentAnswers,
+  agentLabel,
+  type RunValue,
   agentQuote,
   excerptOf,
   quotedAnswer,
@@ -8,7 +10,6 @@ import {
   TRANSCRIPT_FIELDS,
   valueLabel,
   zoneSpread,
-  zoneSpreadSentence,
   withoutOutputComment,
   type AgentQuoteConfig,
   type AgentQuoteRecord,
@@ -16,6 +17,7 @@ import {
   type AgentRunRecord,
   type AgentTranscript,
 } from "./agent-quote";
+import { agentPicture, shortError, shortValue } from "./agent-picture";
 
 const CONFIG: AgentQuoteConfig = {
   shown: { node: "26", zone: "Europe/Helsinki" },
@@ -271,17 +273,6 @@ describe("hashOf", () => {
   });
 });
 
-describe("zoneSpreadSentence", () => {
-  it("says what the numbers count", () => {
-    expect(zoneSpreadSentence({ distinct: 11, zones: 11 })).toBe(
-      "On computers set to 11 time zones, it gave 11 different answers.",
-    );
-    expect(zoneSpreadSentence({ distinct: 1, zones: 11 })).toBe(
-      "On computers set to 11 time zones, it gave the same answer every time.",
-    );
-  });
-});
-
 describe("withoutOutputComment", () => {
   it("drops the output the code's last comment claims, keeping the call", () => {
     expect(
@@ -328,14 +319,108 @@ describe("how the machine's time zone changes an answer", () => {
         ],
         zones: ["Pacific/Niue", "UTC", "Europe/Helsinki"],
       }),
-    ).toBe(
-      "Each answer ran on Node 22, 26, on machines set to 3 time zones, Pacific/Niue to Europe/Helsinki.",
-    );
+    ).toBe("3 machine zones, Pacific/Niue → Europe/Helsinki; Node 22, 26");
   });
 
   it("counts the answers when the zones disagree", () => {
     expect(zoneSpread({ distinct: 11, zones: 11 })).toBe(
       "11 different answers in 11 time zones",
     );
+  });
+});
+
+describe("how the agents are named", () => {
+  it("puts an agent's mode in brackets", () => {
+    expect(agentLabel("ChatGPT, Fast")).toBe("ChatGPT (Fast)");
+    expect(agentLabel("Gemini")).toBe("Gemini");
+  });
+});
+
+describe("a thrown error cut short", () => {
+  it("keeps the type and the first words, and drops asides, dates and zones", () => {
+    expect(
+      shortError(
+        "Error: Non-existent local time 2027-03-28 03:30 in Europe/Helsinki (likely a DST spring-forward gap).",
+      ),
+    ).toBe("throws Error: non-existent local time 03:30");
+    expect(shortError("RangeError: multiple instants found")).toBe(
+      "throws RangeError: multiple instants found",
+    );
+  });
+
+  it("reads a returned UTC time as a clock time", () => {
+    expect(shortValue("2027-03-28T00:30:00.000Z")).toBe("00:30 UTC");
+    expect(shortValue("not a time")).toBe("not a time");
+  });
+});
+
+describe("the answers as a picture", () => {
+  const config = CONFIG;
+  const make = (id: string, code: string, values: RunValue[][]) => {
+    const record = { ...full, code };
+    return {
+      id,
+      record,
+      run: { ...runFor(record), values },
+    };
+  };
+  const a = make("a", "1\n2\n3\n4", [
+    ["x", "x"],
+    ["x", "x"],
+  ]);
+  const b = make("b", "1\n2", [
+    ["p", "q"],
+    ["p", "q"],
+  ]);
+  const c = make("c", "1", [
+    [{ threw: "RangeError: y z" }, { threw: "RangeError: y z" }],
+    [{ threw: "RangeError: y z" }, { threw: "RangeError: y z" }],
+  ]);
+  const transcript = {
+    question: "q",
+    quoted: "a",
+    answers: [a, b, c].map(({ id, record }) => ({
+      id,
+      model: "Bot, Fast",
+      outcome: id === "c" ? ("right" as const) : ("wrong" as const),
+      date: record.date,
+      answer: record.answer,
+      code: record.code,
+      call: record.call,
+    })),
+  };
+  const runs = Object.fromEntries([a, b, c].map(({ id, run }) => [id, run]));
+  const rows = agentPicture(agentAnswers(transcript, runs, config), runs);
+
+  it("gives one row per agent, with the code's size against the longest", () => {
+    expect(rows.map((r) => [r.label, r.lines, r.share])).toEqual([
+      ["Bot (Fast)", 4, 1],
+      ["Bot (Fast)", 2, 0.5],
+      ["Bot (Fast)", 1, 0.25],
+    ]);
+  });
+
+  it("colours a zone's mark by its answer: one colour when the machines agree", () => {
+    expect(rows[0]!.marks.map((m) => m.group)).toEqual([0, 0]);
+    expect(rows[1]!.marks.map((m) => m.group)).toEqual([0, 1]);
+    expect(rows[0]!.spread).toBe("same on every machine");
+    expect(rows[1]!.spread).toBe("2 different answers");
+  });
+
+  it("shows a value or a cut error on the chip, with the whole text kept", () => {
+    expect(rows[0]!.chip).toMatchObject({ kind: "value", full: "x" });
+    expect(rows[2]!.chip).toEqual({
+      kind: "error",
+      text: "throws RangeError: y z",
+      full: "RangeError: y z",
+    });
+  });
+
+  it("carries the owner's verdict and nothing else as a grade", () => {
+    expect(rows.map((r) => r.outcome)).toEqual(["wrong", "wrong", "right"]);
+  });
+
+  it("is empty while any answer is not ready", () => {
+    expect(agentPicture(agentAnswers(transcript, {}, config), {})).toEqual([]);
   });
 });

@@ -1,24 +1,136 @@
 ---
 /**
- * The new moon of February 2027 over Shanghai, as one line in a panel. Every figure is read from the
- * U.S. Naval Observatory's record (`new-moon.json`) and worked out with gmt at build time
- * (`newMoonFacts`); nothing is typed in. It states the facts and draws no conclusion from them. The
- * sources and the month rule are for the speaker notes.
+ * The new moon of February 2027 over Shanghai, as the answer to "why is New Year a day late": the
+ * rule (a Chinese month starts on the day of the new moon, on the calendar's clock), a time line
+ * on Shanghai's clock from an hour before midnight to an hour after (the new moon at 23:56 in green,
+ * anything past midnight in red), the filing and GMT's day. Every figure is read from the U.S. Naval
+ * Observatory's record (`new-moon.json`) and worked out with gmt at build time (`newMoonFacts`);
+ * the filing comes from `reports.ts` and GMT's day from the call `day-off` shows.
  */
+import Link from "~/components/Link.astro";
+import FilingReceipt from "~/components/slides/FilingReceipt.astro";
+import ResultLine from "~/components/slides/ResultLine.astro";
 import { newMoonFacts } from "~/slides/give-me-temporal/content";
 
+interface Props {
+  /** A `filingKey`: the polyfill's filing for this bug. */
+  filing: string;
+  /** The day GMT gives for New Year, as the slide before shows it ("6 February"). */
+  gmtDay: string;
+}
+const { filing, gmtDay } = Astro.props;
 const f = newMoonFacts();
+const t = f.timeline;
 ---
 
-<p class="gmt-deck-panel gmt-newmoon">
-  <strong>New moon:</strong> {f.utcDay}, {f.utcTime} {f.timeScale}. In Shanghai it is {f.localTime} on {f.localDay},{" "}
-  {f.minutesToMidnight} minutes before midnight.
-</p>
+<div class="gmt-deck-panel gmt-newmoon">
+  <p class="gmt-lead">
+    A Chinese month starts on the day of the new moon, on the calendar's clock, {f.calendarClock}.
+    This new moon is {f.localTime} on {f.localDay}, {f.minutesToMidnight} minutes before midnight.
+  </p>
+  <figure class="gmt-moonline" style={`--moon:${t.markerPercent}%`}>
+    <div class="gmt-moonline-bar" role="img" aria-label={`Shanghai's clock from ${t.from} on ${f.localDay} to ${t.to} on ${t.nextDay}: the new moon at ${f.localTime} on ${f.localDay}, ${f.minutesToMidnight} minutes before midnight`}>
+      <span class="gmt-moonline-late" />
+      <span class="gmt-moonline-midnight" />
+      <span class="gmt-moonline-moon" />
+    </div>
+    <div class="gmt-moonline-labels" aria-hidden="true">
+      <span class="gmt-moonline-day">{f.localDay}, from {t.from}</span>
+      <span class="gmt-moonline-day" data-end>{t.nextDay}, to {t.to}</span>
+      <span class="gmt-moonline-say" data-tone="right">
+        <span>✓</span> {f.localTime}, {f.localDay}: New Year
+      </span>
+      <span class="gmt-moonline-say" data-tone="wrong">
+        <span>✗</span> {t.nextDay}: a day late, for any answer past midnight
+      </span>
+    </div>
+  </figure>
+  <FilingReceipt filing={filing} />
+  <ResultLine outcome="right" word="GMT">{gmtDay}, the same as native Temporal.</ResultLine>
+  <p class="gmt-moonline-source">
+    <Link href={f.url}>{f.source}</Link>; <Link href={f.calendarUrl}>{f.calendarSource}</Link>.
+  </p>
+</div>
 
 <style>
   .gmt-newmoon {
+    display: grid;
+    gap: var(--gmt-deck-space-md);
     margin: 0;
-    padding: 1.2cqi 1.6cqi;
-    font-size: max(0.875rem, 1.6cqi);
+    padding: var(--gmt-deck-space-md) var(--gmt-deck-space-lg);
+  }
+
+  .gmt-newmoon p {
+    margin: 0;
+  }
+
+  .gmt-moonline {
+    margin: 0;
+    display: grid;
+    gap: var(--gmt-deck-space-xs);
+  }
+
+  .gmt-moonline-bar {
+    position: relative;
+    block-size: 3cqi;
+    background: var(--gmt-surface-widget);
+    border: 1px solid var(--gmt-border);
+  }
+
+  .gmt-moonline-late {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 50% 0;
+    background: color-mix(in srgb, var(--gmt-deck-wrong) 30%, transparent);
+  }
+
+  .gmt-moonline-midnight {
+    position: absolute;
+    inset-block: -0.6cqi;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    background: var(--gmt-ice-bright);
+  }
+
+  .gmt-moonline-moon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--moon);
+    inline-size: 0.6cqi;
+    background: var(--gmt-deck-right);
+  }
+
+  .gmt-moonline-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gmt-deck-space-2xs) var(--gmt-deck-space-md);
+    font-size: var(--gmt-deck-text-md);
+  }
+
+  .gmt-moonline-day {
+    color: var(--gmt-ice-dim);
+  }
+
+  .gmt-moonline-day[data-end] {
+    text-align: end;
+  }
+
+  .gmt-moonline-say {
+    font-weight: 600;
+    display: inline-flex;
+    gap: 1ch;
+  }
+
+  .gmt-moonline-say[data-tone="right"] {
+    color: var(--gmt-deck-right-ink);
+  }
+
+  .gmt-moonline-say[data-tone="wrong"] {
+    color: var(--gmt-deck-wrong-ink);
+  }
+
+  .gmt-moonline-source {
+    color: var(--gmt-ice-dim);
+    font-size: var(--gmt-deck-text-sm);
   }
 </style>

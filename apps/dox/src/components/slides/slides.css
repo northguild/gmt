@@ -86,6 +86,22 @@
   color: var(--gmt-ice-bright);
 }
 
+/* The line over a title (`Kicker.astro`): small, mono, upper case, in the muted ink. */
+.gmt-kicker {
+  margin: 0 0 var(--gmt-space-1);
+  font-family: var(--gmt-font-mono);
+  font-size: max(0.75rem, 0.9em);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gmt-ice-dim);
+}
+
+:is(html[data-deck], [data-slide-stage]) .gmt-kicker {
+  margin-block-end: 0;
+  font-size: var(--gmt-deck-text-sm);
+  line-height: 1.1;
+}
+
 .gmt-slide-body > * + * {
   margin-block-start: var(--gmt-space-3);
 }
@@ -260,6 +276,7 @@ html[data-deck] .gmt-deck-slides {
  * motion. The body is `display: contents` on the experiment slides, so its children carry the
  * fade.
  */
+:is(html[data-deck], [data-slide-stage]) .gmt-slide > .gmt-kicker,
 :is(html[data-deck], [data-slide-stage]) .gmt-slide > .gmt-slide-title,
 :is(html[data-deck], [data-slide-stage]) .gmt-slide > .gmt-slide-body,
 :is(html[data-deck], [data-slide-stage]) .gmt-slide > .gmt-slide-body > * {
@@ -267,6 +284,7 @@ html[data-deck] .gmt-deck-slides {
     var(--gmt-enter-easing);
 }
 
+[data-stage-busy] .gmt-slide[data-shown] > .gmt-kicker,
 [data-stage-busy] .gmt-slide[data-shown] > .gmt-slide-title,
 [data-stage-busy] .gmt-slide[data-shown] > .gmt-slide-body,
 [data-stage-busy] .gmt-slide[data-shown] > .gmt-slide-body > * {

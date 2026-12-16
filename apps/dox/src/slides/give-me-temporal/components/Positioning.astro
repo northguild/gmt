@@ -1,0 +1,69 @@
+---
+/**
+ * `temporal`'s positioning list: each claim with a green check and, under it, a small line of
+ * evidence. The rows come in one after another (`data-visual="stagger"`,
+ * `lib/slides/bug-visuals.ts`; the row rise is shared in `bug-visuals.css`), all at once under reduced
+ * motion. The lines come from `positioning.ts`. A backticked word in a claim is code.
+ */
+import type { PositioningLine } from "../positioning";
+
+interface Props {
+  lines: readonly PositioningLine[];
+}
+
+const { lines } = Astro.props;
+const parts = (text: string) => text.split(/`([^`]+)`/);
+---
+
+<ul class="gmt-positioning" data-visual="stagger">
+  {
+    lines.map((line) => (
+      <li data-row>
+        <span class="gmt-positioning-tick" aria-hidden="true">✓</span>
+        <span class="gmt-positioning-claim">{parts(line.claim).map((p, i) => (i % 2 === 1 ? <code>{p}</code> : p))}</span>
+        {line.evidence && <span class="gmt-positioning-evidence">{line.evidence}</span>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .gmt-positioning {
+    display: grid;
+    gap: var(--gmt-deck-space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--gmt-deck-text-lg);
+  }
+
+  .gmt-positioning li {
+    display: grid;
+    grid-template-columns: 1.4em minmax(0, 1fr);
+    column-gap: var(--gmt-deck-space-sm);
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .gmt-positioning-tick {
+    font-size: 1.8em;
+    line-height: 1;
+    color: var(--gmt-deck-right-ink);
+  }
+
+  .gmt-positioning-claim {
+    font-size: 1.8em;
+    line-height: 1.15;
+    color: var(--gmt-ice-bright);
+  }
+
+  .gmt-positioning-claim code {
+    font-size: 1em;
+  }
+
+  .gmt-positioning-evidence {
+    grid-column: 2;
+    font-size: var(--gmt-deck-text-fine);
+    color: var(--gmt-ice-dim);
+  }
+</style>

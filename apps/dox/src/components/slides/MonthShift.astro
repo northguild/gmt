@@ -1,10 +1,9 @@
 ---
 /**
  * The first week of a month twice, the row the report observed (its result) above the row it
- * expects, labelled as a run's rows are (`RunLabel`): the result row slides one day to the right
- * once the slide is shown, so its day 1 lands a day late
- * and the last day of the month before takes the first cell (CSS, keyed by the `data-active` that
- * `lib/slides/bug-visuals.ts` sets). Without script both rows show where they end.
+ * expects, labelled as a run's rows are (`RunLabel`): the result row stands one day to the right,
+ * so its day 1 lands a day late and the last day of the month before takes the first cell. Drawn at
+ * rest; nothing slides.
  */
 import RunLabel from "./RunLabel.astro";
 import "./calendar-figures.css";
@@ -20,7 +19,7 @@ const late = observed.day - expected.day;
 const days = Array.from({ length: 7 }, (_, i) => i + 1);
 ---
 
-<figure class="gmt-shift" data-visual="pages" style={`--gmt-shift-late:${late}`}>
+<figure class="gmt-shift">
   <figcaption class="gmt-shift-heading">{heading}: {caption}</figcaption>
   <div class="gmt-shift-row" data-which="observed">
     <span class="gmt-shift-label"><RunLabel outcome="wrong" /></span>

@@ -1,0 +1,40 @@
+---
+/**
+ * One large figure with a line under it: the test runs on `parity`, the zero on `why-gmt`. The
+ * tone is the figure's colour: cyan for a count, green for a zero that is good news. A caller sets
+ * `--gmt-bignumber-size` to make it larger.
+ */
+interface Props {
+  value: string;
+  tone?: "count" | "right";
+}
+
+const { value, tone = "count" } = Astro.props;
+---
+
+<p class="gmt-bignumber" data-tone={tone}>
+  <strong>{value}</strong>
+  <span><slot /></span>
+</p>
+
+<style>
+  .gmt-bignumber {
+    display: grid;
+    margin: 0;
+  }
+
+  .gmt-bignumber strong {
+    color: var(--gmt-cyan);
+    font-size: var(--gmt-bignumber-size, max(2.5rem, 5.5cqi));
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gmt-bignumber[data-tone="right"] strong {
+    color: var(--gmt-deck-right-ink);
+  }
+
+  .gmt-bignumber span {
+    color: var(--gmt-ice-dim);
+  }
+</style>

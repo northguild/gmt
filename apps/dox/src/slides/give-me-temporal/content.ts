@@ -7,6 +7,7 @@ import { resolveLocal } from "@northguild/gmt/instant/convert";
 import { addDate, diffDateTime } from "@northguild/gmt/plain/calculate";
 import { formatDate } from "@northguild/gmt/plain/format";
 import { convertUtcToZoned } from "@northguild/gmt/utc/convert";
+import { formatZonedDateTime } from "@northguild/gmt/zoned/format";
 import type { Run } from "~/components/slides/types";
 import { zoneProbe } from "~/data/zone-probe";
 import { cityOf } from "~/lib/clock-change-common";
@@ -35,18 +36,72 @@ export function probeLibrary(id: string): string {
 }
 
 /**
- * The three libraries that stand in for Temporal until every runtime has it, named as the probe
- * names them (`temporal` shows them, one line). An id the probe does not list fails the build.
+ * `what-temporal`: what Temporal is, the same half past three asked of `Date` and of Temporal, and
+ * where Temporal is built in, all read from the zone probe's record (`answeredBy`: the Node whose built-in
+ * Temporal answered), never typed.
  */
-export const STAND_INS = [
-  "internationalized-date",
-  "temporal-polyfill",
-  "js-temporal",
-].map((id) => {
-  const lib = zoneProbe.libraries.find((l) => l.id === id);
-  if (!lib) throw new Error(`The zone probe has no library "${id}"`);
-  return lib.name;
-});
+const WHAT_ASKED = {
+  local: "2027-03-28T03:30:00",
+  zone: "Europe/Helsinki",
+} as const;
+/** The Node whose built-in Temporal gave the probe's reference answers, as the probe lists it. */
+const NATIVE_NODE = (() => {
+  const node = zoneProbe.nodes.find(
+    (n) => n.version === zoneProbe.answeredBy.native,
+  );
+  if (!node)
+    throw new Error(
+      `The zone probe lists no Node ${zoneProbe.answeredBy.native}`,
+    );
+  return node;
+})();
+export const WHAT_TEMPORAL = {
+  lead: "Temporal is JavaScript's new built-in date and time API, made to replace Date.",
+  date: {
+    name: "Date",
+    place: "the place is whichever computer runs the code",
+    code: `new Date("${WHAT_ASKED.local}")\n// 03:30 on this computer's clock`, // date-ban: quoted as text; never run
+  },
+  temporal: {
+    name: "Temporal",
+    place: "the place is part of the value",
+    code: `Temporal.ZonedDateTime.from("${WHAT_ASKED.local.slice(0, 16)}[${WHAT_ASKED.zone}]")\n// 03:30 in ${cityOf(WHAT_ASKED.zone)}, on any computer`,
+  },
+  runs: `Built into Node ${NATIVE_NODE.major} (${NATIVE_NODE.version} in our tests).`,
+} as const;
+
+/** What the letters of GMT stand for in this talk: the name of the library, one word per letter. */
+export const GMT_WORDS = ["Give", "Me", "Temporal"] as const;
+
+/**
+ * How JavaScript prints GMT, for `what-gmt`: the two lines recorded on Node 26.12.1 with the
+ * machine set to Helsinki, for the instant below. The `Date` line is quoted as text and never run;
+ * the `Intl` line is gmt's own formatting of the same instant, so a test holds it.
+ */
+const USAGE = {
+  instant: "2026-12-16T12:00:00Z",
+  zone: "Europe/Helsinki",
+} as const;
+export const GMT_JS = {
+  runtime: `Node 26, set to ${cityOf(USAGE.zone)}`,
+  date: {
+    code: `String(new Date("${USAGE.instant}"))`, // date-ban: quoted as text; never run
+    result:
+      "Wed Dec 16 2026 14:00:00 GMT+0200 (Eastern European Standard Time)",
+  },
+  intl: {
+    code: `new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZoneName: "shortOffset" })`,
+    result: formatZonedDateTime(
+      `${convertUtcToZoned(USAGE.instant, USAGE.zone)}`,
+      "en-GB",
+      {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZoneName: "shortOffset",
+      },
+    ),
+  },
+} as const;
 
 /**
  * The code a report's reproduction runs: a shell command (`node -e "…"`, `node -p "…"`) runs its
@@ -84,10 +139,20 @@ export function newMoonFacts() {
   const date = local.slice(0, 10);
   const midnight = `${addDate(date, { days: 1 })}T00:00:00`;
   const minutes = diffDateTime(`${local}:00`, midnight, "minutes");
+  if (typeof minutes !== "number")
+    throw new Error(`gmt could not measure ${local} to midnight`);
   const { year, month, day, time } = record.phase;
   const utcDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const nextDate = addDate(date, { days: 1 });
   return {
     zone,
+    /** The picture's window on Shanghai's clock: from an hour before midnight to an hour after, with the new moon's place in it (0 to 100). */
+    timeline: {
+      from: "23:00",
+      to: "01:00",
+      markerPercent: ((60 - minutes) / 120) * 100,
+      nextDay: formatDate(nextDate, "en-GB", { day: "numeric", month: "long" }),
+    },
     utcDay: formatDate(utcDate, "en-GB", {
       day: "numeric",
       month: "long",
@@ -271,8 +336,16 @@ export const EXPERIMENT_LABELS: Record<
   "gaps" | "overlaps" | "host" | "odd" | "calendars",
   ExperimentLabel
 > = {
-  gaps: { season: "spring" },
-  overlaps: { season: "fall" },
+  gaps: {
+    season: "spring",
+    plain:
+      "A time in the skipped hour never happens. Temporal's rule moves it forward by the length of the skip; an answer that breaks the rule counts as wrong.",
+  },
+  overlaps: {
+    season: "fall",
+    plain:
+      "One hour happens twice when the clocks go back. The right answer is the first one; most libraries pick the second, an hour off.",
+  },
   host: {
     plain:
       "The input names no zone. Run the same call on machines set to different zones: the answer must not change.",

@@ -8,7 +8,6 @@
  */
 
 import { play, type Frames } from "./frames";
-import { ROLL_MS } from "./type-out";
 
 interface FilingInput {
   key: string;
@@ -63,8 +62,8 @@ export function decodeSteps(text: string): FilingStep[] {
   });
 }
 
-/** How long the count runs on stage: as long as a split-flap row takes to land (`ROLL_MS`). */
-export const COUNT_MS = ROLL_MS;
+/** How long the count runs on stage, in milliseconds. */
+export const COUNT_MS = 1400;
 
 /**
  * Plays the count: `onStep(n)` for n = 0 up to `total`, evenly over `COUNT_MS`. With `reduced` it

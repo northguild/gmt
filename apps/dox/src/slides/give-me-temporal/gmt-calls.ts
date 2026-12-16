@@ -6,7 +6,6 @@
 import type { GmtCall } from "~/components/slides/types";
 import { codeText } from "~/lib/slides/gmt-call";
 import { probeLibrary, reproScript, VISUALS } from "./content";
-import { KINDS } from "./kinds";
 import { REPORTS } from "./reports";
 
 /**
@@ -150,21 +149,6 @@ export const GMT_CALLS = {
         by: "Node 26",
         code: REPORTS.engines[0].repro.code,
         gives: REPORTS.engines[0].repro.output[0],
-      },
-    },
-  ],
-  // The kinds slide's day after 27 March 2027, the date the grid's calls name; `bug` is the value
-  // `nextDay` gave for a local time east of UTC (`date-kinds-run.json`).
-  kinds: [
-    {
-      module: "plain/calculate",
-      name: "addDate",
-      args: ["2027-03-27", { days: 1 }],
-      want: "2027-03-28",
-      bug: {
-        by: "Date",
-        code: KINDS.file.kinds.find((k) => k.id === "local")!.call,
-        gives: "2027-03-27",
       },
     },
   ],
