@@ -82,7 +82,7 @@
   gap: var(--gmt-space-6);
   padding: 0;
   list-style: none;
-  font-size: 0.9em;
+  font-size: max(0.75rem, 0.9em);
 }
 
 .gmt-dep-crack {

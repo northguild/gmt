@@ -114,7 +114,7 @@
 /* The count's flaps are lit like a landed row on the bug slides, and sized so a digit sits inside
    its flap (the flap is narrower than the default digit is wide). */
 .gmt-pins-count .gmt-flap-tile {
-  font-size: 0.8em;
+  font-size: max(0.75rem, 0.8em);
   color: var(--gmt-cyan);
   border-color: var(--gmt-cyan);
 }

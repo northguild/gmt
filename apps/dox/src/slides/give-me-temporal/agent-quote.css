@@ -157,7 +157,7 @@
 
 :is(html[data-deck], [data-slide-stage]) .gmt-agents-marks {
   display: inline-flex;
-  gap: 0.25cqi;
+  gap: var(--gmt-deck-space-2xs);
 }
 
 :is(html[data-deck], [data-slide-stage]) .gmt-agents-marks > span {

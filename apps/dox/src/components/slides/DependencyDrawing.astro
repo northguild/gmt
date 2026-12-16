@@ -49,8 +49,7 @@ const crack = crackAt
     {
       pillars.map((p) => (
         <li class="gmt-deck-panel gmt-dep-pillar" data-tone={p.tone}>
-          {p.name}
-          <span class="gmt-sr-only">
+          {p.name}<span class="gmt-sr-only">
             , stands on {p.group === "shared" ? slab.label : footing}
           </span>
         </li>

@@ -36,8 +36,7 @@ const split = (name: string, family: string) => [
             return (
               <span class="gmt-siblings-cell" title={cell.call}>
                 <code class="gmt-siblings-name">
-                  {family}
-                  <mark>{kind}</mark>
+                  {family}<mark>{kind}</mark>
                 </code>
                 <code class="gmt-siblings-result">{breakPieces(cell.result).map((piece) => <span>{piece}<wbr /></span>)}</code>
               </span>
