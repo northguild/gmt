@@ -348,6 +348,7 @@ export {
   zonedDateTimeFrom,
 } from "./zonedWallClock";
 export { wallClockAtOffset } from "./wallClockAtOffset";
+export { plainDurationTotal } from "./plainDurationTotal";
 export {
   durationCompare,
   durationRound,

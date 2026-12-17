@@ -3,7 +3,7 @@
  * whole number of weeks (146,097 = 7 × 20,871), so shifting a date by it keeps its month lengths,
  * leap years and weekday (ISO 8601-1:2019 §4.3.4 and §4.3.2.1).
  */
-const GREGORIAN_CYCLE_DAYS = 146_097;
+export const GREGORIAN_CYCLE_DAYS = 146_097;
 
 /** ISO year the proxy is shifted down to or just above: clear of every era start (reiwa, 2019). */
 const PROXY_FLOOR_YEAR = 2400;
@@ -13,7 +13,7 @@ const PROXY_FLOOR_YEAR = 2400;
  * (CLDR calendar data: gregory, buddhist and roc only offset the year number; japanese does too
  * outside its era-start years, and the proxy never lands on one).
  */
-const GREGORIAN_STRUCTURED_CALENDARS: ReadonlySet<string> = new Set([
+export const GREGORIAN_STRUCTURED_CALENDARS: ReadonlySet<string> = new Set([
   "iso8601",
   "gregory",
   "buddhist",

@@ -72,3 +72,71 @@ describe("intervalLengthDateTime", () => {
     ).toBeNull();
   });
 });
+
+describe("intervalLengthDateTime at the edges of the PlainDateTime range", () => {
+  // The first representable value is a nanosecond after midnight on -271821-04-19, and the last
+  // is one nanosecond before midnight on +275760-09-13.
+  const FIRST = "-271821-04-19T00:00:00.000000001";
+  const LAST = "+275760-09-13T23:59:59.999999999";
+
+  // One calendar day at each end. April has 30 days (window 04-19 to 05-19) and the year from
+  // 04-19 holds 29 February -271820, a leap year: 366 days. September has 30 days (window 09-12 to
+  // 10-12) and the year to 275761-09-12 holds February 275761, not a leap year: 365 days.
+  const DAY_BEFORE_LAST = "+275760-09-12T23:59:59.999999999";
+  it.each`
+    start              | end                                   | unit       | expected
+    ${FIRST}           | ${"-271821-04-20T00:00:00.000000001"} | ${"day"}   | ${1}
+    ${FIRST}           | ${"-271821-04-20T00:00:00.000000001"} | ${"hour"}  | ${24}
+    ${FIRST}           | ${"-271821-04-20T00:00:00.000000001"} | ${"week"}  | ${1 / 7}
+    ${FIRST}           | ${"-271821-04-20T00:00:00.000000001"} | ${"month"} | ${1 / 30}
+    ${FIRST}           | ${"-271821-04-20T00:00:00.000000001"} | ${"year"}  | ${1 / 366}
+    ${DAY_BEFORE_LAST} | ${LAST}                               | ${"day"}   | ${1}
+    ${DAY_BEFORE_LAST} | ${LAST}                               | ${"hour"}  | ${24}
+    ${DAY_BEFORE_LAST} | ${LAST}                               | ${"week"}  | ${1 / 7}
+    ${DAY_BEFORE_LAST} | ${LAST}                               | ${"month"} | ${1 / 30}
+    ${DAY_BEFORE_LAST} | ${LAST}                               | ${"year"}  | ${1 / 365}
+  `(
+    "returns $expected $unit from '$start' to '$end'",
+    ({ start, end, unit, expected }) => {
+      expect(intervalLengthDateTime(start, end, unit)).toBeCloseTo(
+        expected,
+        12,
+      );
+    },
+  );
+
+  it("returns 1 nanosecond from the first date-time to the next", () => {
+    expect(
+      intervalLengthDateTime(
+        FIRST,
+        "-271821-04-19T00:00:00.000000002",
+        "nanosecond",
+      ),
+    ).toBe(1);
+  });
+
+  it("returns 999999999 nanoseconds within the last second", () => {
+    expect(
+      intervalLengthDateTime("+275760-09-13T23:59:59", LAST, "nanosecond"),
+    ).toBe(999_999_999);
+  });
+
+  // 10:00 to 09:00 next day is 23 hours, no calendar day: 23 / 24 of a day.
+  it("measures a day from a start whose time is later than the end's", () => {
+    expect(
+      intervalLengthDateTime(
+        "+275760-09-12T10:00:00",
+        "+275760-09-13T09:00:00",
+        "day",
+      ),
+    ).toBeCloseTo(23 / 24, 12);
+  });
+
+  it.each`
+    value
+    ${FIRST}
+    ${LAST}
+  `("returns 0 for a zero-length interval at '$value'", ({ value }) => {
+    expect(intervalLengthDateTime(value, value, "month")).toBe(0);
+  });
+});

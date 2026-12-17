@@ -1,7 +1,7 @@
 // fallow-ignore-file code-duplication -- cross-family Temporal type clone, by design (rule 5)
 import { Temporal } from "../../internal/temporal";
 import { plainDateTimeOf } from "../../internal/inputChecks";
-import { durationTotal } from "../../internal";
+import { plainDurationTotal } from "../../internal";
 import { formatRelativeDuration } from "../../internal/formatRelativeDuration";
 import type {
   RelativeDateTimeUnit,
@@ -38,6 +38,8 @@ export interface FormatRelativeDateTimeOptions extends RelativeTimeFormatOptions
  *   other value returns `""`.
  * - `options` must be an object or omitted: `null` or any other primitive returns `""`, as
  *   Temporal's GetOptionsObject rejects it.
+ * - Works for a `value` and `reference` anywhere in the date-time range, in either order, in every
+ *   unit.
  *
  * @param value ISO date-time string to format
  * @param locale optional: BCP 47 locale tag, or a preference list of tags (ECMA-402)
@@ -75,7 +77,7 @@ export function formatRelativeDateTime(
       const diff = target.since(reference);
       // month/year are calendrical — relativeTo needs a PlainDate
       return formatRelativeDuration(diff, locale, options, (unit) =>
-        durationTotal(diff, unit, reference.toPlainDate()),
+        plainDurationTotal(reference.toPlainDate(), diff, unit),
       );
     } catch {
       return "";

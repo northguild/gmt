@@ -162,7 +162,8 @@ function hasDateUnits(duration: Temporal.Duration): boolean {
   );
 }
 
-function timeUnitsNanoseconds(duration: Temporal.Duration): bigint {
+/** The signed nanoseconds of a duration's time fields (hours down to nanoseconds). */
+export function timeUnitsNanoseconds(duration: Temporal.Duration): bigint {
   return (
     BigInt(duration.hours) * 3_600_000_000_000n +
     BigInt(duration.minutes) * 60_000_000_000n +

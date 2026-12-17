@@ -11302,6 +11302,10 @@
         "result": "\"2 weeks ago\" (−1.43 weeks floors to −2; the default rounds to \"last week\")"
       },
       {
+        "call": "formatRelativeDate(\"+275760-09-12\", \"en-GB\", { reference: \"+275760-09-13\", largestUnit: \"year\" })",
+        "result": "\"this year\" (at the end of the range)"
+      },
+      {
         "call": "formatRelativeDate(\"not-a-date\")",
         "result": "\"\""
       },
@@ -12946,6 +12950,14 @@
         "result": "0"
       },
       {
+        "call": "intervalLengthDate(\"-271821-04-19\", \"-271821-04-20\", \"day\")",
+        "result": "1 (first date of the range)"
+      },
+      {
+        "call": "intervalLengthDate(\"+275760-09-12\", \"+275760-09-13\", \"month\")",
+        "result": "0.03333333333333333 (1 of September's 30 days)"
+      },
+      {
         "call": "intervalLengthDate(\"2024-01-01\", \"2024-01-10\", \"hour\")",
         "result": "null"
       },
@@ -12977,6 +12989,10 @@
       {
         "call": "intervalLengthDateTime(\"2024-01-01T00:00:00\", \"2024-01-01T00:00:00\", \"day\")",
         "result": "0"
+      },
+      {
+        "call": "intervalLengthDateTime(\"+275760-09-12T00:00:00\", \"+275760-09-13T00:00:00\", \"month\")",
+        "result": "0.03333333333333333 (1 of September's 30 days, at the end of the range)"
       },
       {
         "call": "intervalLengthDateTime(\"invalid\", \"2024-01-02T00:00:00\", \"day\")",
