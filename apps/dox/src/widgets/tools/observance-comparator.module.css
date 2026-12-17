@@ -133,7 +133,6 @@
   font-size: var(--gmt-text-sm);
 }
 
-.plates,
 .slot {
   min-inline-size: 0;
 }

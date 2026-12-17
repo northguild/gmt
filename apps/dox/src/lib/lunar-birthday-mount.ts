@@ -28,6 +28,7 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import {
   wireYearControl,
@@ -141,11 +142,7 @@ export function renderLunarBirthdayTemplate(
         checked: state.calendar === c,
       })),
     })}</div></div>${holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true">${grow(
-        html`<div class="${styles.slot}" id="${id("plates")}">${platesOf(blank, FALLBACK_READS)}</div>`,
-      )}</div
-        ><p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p
-        ><div class="${styles.rows}" id="${id("rows")}">${tableOf(blank.rows)}</div>`,
+      html`${platesReadout({ platesId: id("plates"), plates: platesOf(blank, FALLBACK_READS), sentenceId: id("sentence") })}<div class="${styles.rows}" id="${id("rows")}">${tableOf(blank.rows)}</div>`,
       { gate: "frame" },
     )}`,
   );

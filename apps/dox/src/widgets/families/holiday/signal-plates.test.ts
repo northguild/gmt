@@ -28,6 +28,13 @@ describe("signalPlates", () => {
     expect(screen.queryByText("Gregorian computus")).not.toBeInTheDocument();
   });
 
+  it("gives no value a tab stop", () => {
+    renderHtml(signalPlates([plate("2024-03-31")]));
+    for (const value of screen.getAllByRole("definition")) {
+      expect(value).not.toHaveAttribute("tabindex");
+    }
+  });
+
   it("has no axe violations", async () => {
     const { host } = renderHtml(
       signalPlates([plate("2024-03-31"), plate(null)]),

@@ -87,14 +87,28 @@ export async function openPage(
   return page;
 }
 
-/** Waits two frames, so the layout the last change caused has settled. */
+/**
+ * Waits two frames, so the layout the last change caused has settled, and then until no
+ * `<gmt-grow>` is still easing (`data-growing`), so a box is not measured mid-ease. Past 5 s it
+ * throws, naming the element still growing. It runs inside the page, so closing the page rejects it.
+ */
 export const settle = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => done())),
-      ),
-  );
+  page.evaluate(async () => {
+    const frame = () =>
+      new Promise<void>((done) => requestAnimationFrame(() => done()));
+    await frame();
+    await frame();
+    const growing = () => document.querySelector("[data-growing]");
+    for (let waited = 0; growing() !== null; waited += 1) {
+      if (waited >= 300) {
+        const el = growing()!;
+        throw new Error(
+          `still growing after 5 s: <${el.localName}${el.id ? ` id="${el.id}"` : ""}>`,
+        );
+      }
+      await frame();
+    }
+  });
 
 /** Waits for every running animation, such as the widget's entrance, to finish. */
 export const entered = (page: Page) =>
