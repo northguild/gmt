@@ -1,6 +1,6 @@
 import { Temporal } from "../../internal/temporal";
 import { plainDateOf } from "../../internal/inputChecks";
-import { durationTotal } from "../../internal";
+import { plainDurationTotal } from "../../internal";
 import { formatRelativeAmount } from "../../internal/formatRelativeDuration";
 import type { RelativeDateUnit, RelativeTimeFormatOptions } from "../../types";
 import { resolveRelativeUnit } from "../../internal/resolveRelativeUnit";
@@ -46,6 +46,8 @@ const AUTO_UNITS: Array<{ unit: RelativeDateUnit; maxDays: number }> = [
  * - `largestUnit` is one of those four units, singular or plural. Any other value returns `""`.
  * - `options` must be an object or omitted: `null` or any other primitive returns `""`, as
  *   Temporal's GetOptionsObject rejects it.
+ * - Works for a `value` and `reference` anywhere in the date range, `-271821-04-19` to
+ *   `+275760-09-13`, in either order, in every unit.
  *
  * @param value ISO date string to format
  * @param locale optional: BCP 47 locale tag, or a preference list of tags (ECMA-402)
@@ -54,6 +56,7 @@ const AUTO_UNITS: Array<{ unit: RelativeDateUnit; maxDays: number }> = [
  *
  * @example formatRelativeDate("2026-01-15", "pt-BR", { reference: "2026-04-15" }) // "há 3 meses"
  * @example formatRelativeDate("2026-03-01", "en-GB", { reference: "2026-03-11", largestUnit: "week", roundingMethod: "floor" }) // "2 weeks ago" (−1.43 weeks floors to −2; the default rounds to "last week")
+ * @example formatRelativeDate("+275760-09-12", "en-GB", { reference: "+275760-09-13", largestUnit: "year" }) // "this year" (at the end of the range)
  * @example formatRelativeDate("not-a-date") // ""
  * @example formatRelativeDate("2024-01-15", ["fr-FR", "en-US"], { reference: "2024-03-15" }) // "il y a 2 mois"
  * @example formatRelativeDate("2024-03-12", "ar-EG", null as never) // "" (null options)
@@ -93,7 +96,7 @@ export function formatRelativeDate(
         total = diff.total({ unit });
       } catch {
         // month/year are calendrical and need a relativeTo anchor
-        total = durationTotal(diff, unit, reference);
+        total = plainDurationTotal(reference, diff, unit);
       }
       // Outside the retry: an invalid roundingMethod throws once, straight to the sentinel.
       return formatRelativeAmount(total, unit, locale, options, roundingMethod);

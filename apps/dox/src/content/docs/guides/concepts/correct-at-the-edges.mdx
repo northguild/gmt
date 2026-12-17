@@ -55,6 +55,25 @@ Tests: [intervalAbutsUtc](https://github.com/northguild/gmt/blob/main/packages/g
 [endOfZoned](https://github.com/northguild/gmt/blob/main/packages/gmt/src/zoned/calculate/endOfZoned.test.ts) ·
 [endOfUnix](https://github.com/northguild/gmt/blob/main/packages/gmt/src/unix/calculate/endOfUnix.test.ts)
 
+## Lengths and relative text work at the first and last date
+
+`intervalLengthDate` and `intervalLengthDateTime` measure an interval against its own start, so
+they never need the date one unit past its end. `formatRelativeDate` and `formatRelativeDateTime`
+use the same measure. All four return a value for any interval inside the range, including
+`-271821-04-19` and `+275760-09-13`: `intervalLengthDate("+275760-09-12", "+275760-09-13", "month")`
+is `0.03333333333333333`. Day, week and time units work at both ends in every calendar. Month and
+year units do too in `iso8601`, `gregory`, `buddhist`, `roc` and `japanese`. In any other calendar,
+a month or year length is `null` when one more whole unit counted from the start falls after the
+last date and the interval is not an exact number of units, because that boundary cannot be built.
+The zoned, UTC and Unix length functions are unchanged: Temporal throws at the last valid date, so
+they return `null` there.
+
+Tests: [intervalLengthDate](https://github.com/northguild/gmt/blob/main/packages/gmt/src/plain/interval/intervalLengthDate.test.ts) ·
+[intervalLengthDateTime](https://github.com/northguild/gmt/blob/main/packages/gmt/src/plain/interval/intervalLengthDateTime.test.ts) ·
+[formatRelativeDate](https://github.com/northguild/gmt/blob/main/packages/gmt/src/plain/format/formatRelativeDate.test.ts) ·
+[formatRelativeDateTime](https://github.com/northguild/gmt/blob/main/packages/gmt/src/plain/format/formatRelativeDateTime.test.ts) ·
+[plainDurationTotal](https://github.com/northguild/gmt/blob/main/packages/gmt/src/internal/plainDurationTotal.test.ts)
+
 ## Daylight-saving rules hold to the end of the range
 
 The last instant falls on 12 September

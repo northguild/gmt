@@ -1,48 +1,15 @@
 import { dateIntervalOf } from "../../internal/intervalChecks";
 import { isDateUnitName } from "../../internal/unitNames";
-import type { Temporal } from "../../internal/temporal";
+import { Temporal } from "../../internal/temporal";
 import {
-  durationTotal,
   parseCalendarDatePairForArithmetic,
+  plainDurationTotal,
   resolveDateTimeUnit,
 } from "../../internal";
 import {
   type CalendarDateUnit,
-  calendarDateAdd,
   calendarDateUntil,
 } from "../../internal/temporalCompat";
-
-const UNIT_FIELD = {
-  year: "years",
-  month: "months",
-  week: "weeks",
-  day: "days",
-} as const;
-
-function daysBetween(from: Temporal.PlainDate, to: Temporal.PlainDate): number {
-  return from
-    .withCalendar("iso8601")
-    .until(to.withCalendar("iso8601"), { largestUnit: "days" }).days;
-}
-
-/**
- * `Duration.total({ unit, relativeTo: start })` of a non-ISO calendar difference, computed as TC39
- * `TotalRelativeDuration` → `NudgeToCalendarUnit` does, over the Temporal compat layer's calendar
- * add and until (the polyfill's own `total` is not used here):
- * `r1` whole units from `CalendarDateUntil`, plus the days from `start + r1` to `end` over the days
- * from `start + r1` to `start + (r1 + 1)`, both added with `constrain`. `start <= end`.
- */
-function calendarLength(
-  start: Temporal.PlainDate,
-  end: Temporal.PlainDate,
-  unit: CalendarDateUnit,
-): number {
-  const field = UNIT_FIELD[unit];
-  const whole = calendarDateUntil(start, end, unit)[field];
-  const lower = calendarDateAdd(start, { [field]: whole }, "constrain");
-  const upper = calendarDateAdd(start, { [field]: whole + 1 }, "constrain");
-  return whole + daysBetween(lower, end) / daysBetween(lower, upper);
-}
 
 /**
  * Return the exact length of a date interval in `unit`, as a real (possibly fractional) number.
@@ -55,6 +22,12 @@ function calendarLength(
  *   against the interval's own start so a partial month is expressed as a true fraction rather
  *   than truncated (non-ISO calendars follow the same TC39 NudgeToCalendarUnit steps over
  *   calendar-correct arithmetic).
+ * - Measures every date of the range, `-271821-04-19` to `+275760-09-13`. Day and week lengths are
+ *   numbers in every calendar. A month or year length is a number at both ends of the range in
+ *   the Gregorian-structured calendars (`iso8601`, `gregory`, `buddhist`, `roc`, `japanese`); in
+ *   any other calendar (`hebrew`, `chinese`, …) a month or year length is `null` when the date
+ *   one more whole month or year counted from `start` falls after `+275760-09-13` and the interval
+ *   is not an exact number of those units, because that boundary cannot be built.
  * - Returns `0` for a zero-length interval (`start === end`).
  * - Returns `null` on invalid input (unparseable start/end, `start > end`, unsupported unit,
  *   or a unit that has no effect on `PlainDate`, e.g. `"hours"`).
@@ -74,6 +47,8 @@ function calendarLength(
  * @example intervalLengthDate("2024-01-01", "2024-01-16", "day") // 15
  * @example intervalLengthDate("2024-01-01", "2024-01-16", "month") // 0.4838709677419355 (15 of January's 31 days)
  * @example intervalLengthDate("2024-01-01", "2024-01-01", "day") // 0
+ * @example intervalLengthDate("-271821-04-19", "-271821-04-20", "day") // 1 (first date of the range)
+ * @example intervalLengthDate("+275760-09-12", "+275760-09-13", "month") // 0.03333333333333333 (1 of September's 30 days)
  * @example intervalLengthDate("2024-01-01", "2024-01-10", "hour") // null
  * @example intervalLengthDate("invalid", "2024-01-10", "day") // null
  */
@@ -102,16 +77,13 @@ export function intervalLengthDate(
       end,
     );
 
-    if (startVal.calendarId !== "iso8601") {
-      return calendarLength(startVal, endVal, resolvedUnit as CalendarDateUnit);
-    }
-
-    const duration = startVal.until(endVal, { largestUnit: resolvedUnit });
-
-    // total() gives the exact (possibly fractional) length, unlike intervalCountDate's
-    // boundary-crossing count — e.g. Jan 31 -> Feb 1 is 1 month boundary via intervalCountDate
-    // but only a fraction of a month via total().
-    return durationTotal(duration, resolvedUnit, startVal);
+    // The length is measured against the interval's own start by `plainDurationTotal`, which does
+    // not need the date one unit past the end (or the start's midnight) to be representable, so
+    // the first and last dates of the range have a length in every unit.
+    const duration = Temporal.Duration.from(
+      calendarDateUntil(startVal, endVal, resolvedUnit as CalendarDateUnit),
+    );
+    return plainDurationTotal(startVal, duration, resolvedUnit, endVal);
   } catch {
     return null;
   }
