@@ -238,7 +238,7 @@ export function defineSliderHolds(
         const max = Number(await slider.getAttribute("max"));
         const moved: string[] = [];
 
-        for (const [index, id] of o.presets.entries()) {
+        for (const id of o.presets) {
           await select.selectOption(id);
           await entered(page);
           await settle(page);
