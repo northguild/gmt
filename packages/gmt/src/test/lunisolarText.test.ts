@@ -17,6 +17,7 @@ import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import { Temporal } from "../internal/temporal";
 import { lunisolarFieldsOf } from "../internal/lunisolar";
 import { isoOfEpochDay } from "../internal/lunisolar/fields";
+import { forgetLunisolarText } from "../internal/lunisolarText";
 import { normalizeDateTime } from "../internal/normalizeDateTime";
 import { LUNISOLAR_FIELD_ROWS, type LunisolarFieldsRow } from "./lunisolarRows";
 import { MustTestLocales } from "./localeMatrix";
@@ -227,10 +228,17 @@ function expectedText(
 
 // The rows inside the host's four-digit years; the host's reading of the others is not in play.
 const HOST_ROWS = LUNISOLAR_FIELD_ROWS.filter((row) => /^\d{4}-/.test(row.iso));
-const DIFFERING_ROWS = HOST_ROWS.filter((row) => !hostAgrees(row));
 const CONTROL_ROW = LUNISOLAR_FIELD_ROWS.find(
   (row) => row.why === "control: host agrees",
 ) as LunisolarFieldsRow;
+// The dates ICU4C reads differently, the control, and any other row this host reads differently. A
+// host may read every row as GMT does (Firefox 155 does), so the first two are always in.
+const MATRIX_ROWS = HOST_ROWS.filter(
+  (row) =>
+    row.why.startsWith("host ICU4C reads") ||
+    row === CONTROL_ROW ||
+    !hostAgrees(row),
+);
 
 const DATE_OPTION_SETS: readonly Options[] = [
   { dateStyle: "full" },
@@ -246,13 +254,63 @@ const ZONES = [
 ];
 
 describe("the rows these tests rest on", () => {
-  it("includes rows where the host's reading differs from GMT's, for both calendars", () => {
-    expect(DIFFERING_ROWS.map((row) => row.calendar)).toContain("chinese");
-    expect(DIFFERING_ROWS.map((row) => row.calendar)).toContain("dangi");
-  });
-
   it("has a control row the host reads as GMT does", () => {
     expect(hostAgrees(CONTROL_ROW)).toBe(true);
+  });
+});
+
+/**
+ * Makes the host print each `chinese` or `dangi` instant as another one, until the mocks are
+ * restored. A host whose dates agree with GMT's never takes the twin path, so these tests give
+ * every host a reading to repair.
+ */
+function misreadHost(moved: (ms: number) => number) {
+  const original = Intl.DateTimeFormat.prototype.formatToParts;
+  forgetLunisolarText();
+  return vi
+    .spyOn(Intl.DateTimeFormat.prototype, "formatToParts")
+    .mockImplementation(function (this: Intl.DateTimeFormat, date) {
+      const { calendar } = this.resolvedOptions();
+      return original.call(
+        this,
+        (calendar === "chinese" || calendar === "dangi") && date !== undefined
+          ? moved(Number(date))
+          : date,
+      );
+    });
+}
+
+/** A host with no leap second month in 1917: its days print as the days 29 later. */
+const without1917LeapMonth = (ms: number): number =>
+  ms >= msOf("1917-03-23T00:00:00Z") && ms < msOf("1917-04-21T00:00:00Z")
+    ? ms + 29 * DAY
+    : ms;
+
+describe("a host that misreads a date, on every host", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    forgetLunisolarText();
+  });
+
+  it.each`
+    calendar
+    ${"chinese"}
+    ${"dangi"}
+  `(
+    "a $calendar date prints from its whole twin when the host runs a day ahead",
+    ({ calendar }: { calendar: Calendar }) => {
+      misreadHost((ms) => ms + DAY);
+      expect(
+        formatDate("2024-07-10", `en-u-ca-${calendar}`, { dateStyle: "long" }),
+      ).toBe("Sixth Month 5, 2024(jia-chen)");
+    },
+  );
+
+  it("a date prints from its year, month and day twins when the host's year lacks its month", () => {
+    misreadHost(without1917LeapMonth);
+    expect(
+      formatDate("1917-03-23", "en-u-ca-chinese", { dateStyle: "long" }),
+    ).toBe("Second Monthbis 1, 1917(ding-si)");
   });
 });
 
@@ -339,13 +397,10 @@ describe("formatted text of a chinese or dangi date", () => {
         ${MustTestLocales.fiFI}
         ${MustTestLocales.ptBR}
       `(
-        "prints GMT's fields in $locale for every option set and every differing row",
+        "prints GMT's fields in $locale for every option set and every row",
         ({ locale }: { locale: string }) => {
           const tag = `${locale}-u-ca-${calendar}`;
-          const rows = [
-            ...DIFFERING_ROWS.filter((row) => row.calendar === calendar),
-            ...(CONTROL_ROW.calendar === calendar ? [CONTROL_ROW] : []),
-          ];
+          const rows = MATRIX_ROWS.filter((row) => row.calendar === calendar);
           expect(rows.length).toBeGreaterThan(0);
           for (const row of rows) {
             for (const options of DATE_OPTION_SETS) {
@@ -728,20 +783,33 @@ describe("a date far from today, whose host year is not at June 1", () => {
     },
   );
 
-  // The host throws for every date of ISO years 99999 to 100001 (probed day by day), so no date
-  // of related year 100000 can be written: the text is "", not a wrong year.
+  // Node's ICU4C throws for every date of ISO years 99999 to 100001 (probed day by day), so no date
+  // of related year 100000 can be written there: the text is "", not a wrong year. Firefox 155 and
+  // Mac WebKit 26.6 write dates of that year, so there the text is GMT's fields.
   it.each`
     calendar
     ${"chinese"}
     ${"dangi"}
   `(
-    "formatDate prints '' for $calendar +100000-06-01, a year the host cannot write",
+    "formatDate prints $calendar +100000-06-01 as GMT's fields, or '' where the host cannot write its year",
     ({ calendar }: { calendar: Calendar }) => {
+      const first = msOf("+100000-01-01T12:00:00Z");
+      const hostWritesYear = Array.from({ length: 150 }, (_, at) => at).some(
+        (at) => {
+          try {
+            return hostReadingAt(calendar, first + at * 5 * DAY).startsWith(
+              "100000|M",
+            );
+          } catch {
+            return false;
+          }
+        },
+      );
       expect(
         formatDate("+100000-06-01", `en-u-ca-${calendar}`, {
           dateStyle: "long",
         }),
-      ).toBe("");
+      ).toBe(hostWritesYear ? "Fifth Month 4, 100000(geng-zi)" : "");
     },
   );
 });
@@ -913,13 +981,15 @@ describe("a warm call", () => {
   // day names of a date with no whole twin are kept per formatter, so after the first call a date
   // costs one host print (the year twin's), not three.
   it("prints a date with no whole twin through one host print after the first call", () => {
+    const spy = misreadHost(without1917LeapMonth);
     const text = (): string =>
       formatDate("1917-03-23", "en-u-ca-chinese", { dateStyle: "long" });
     const first = text();
-    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, "formatToParts");
+    spy.mockClear();
     expect(text()).toBe(first);
     const calls = spy.mock.calls.length;
     spy.mockRestore();
+    forgetLunisolarText();
     expect(calls).toBe(1);
   });
 });

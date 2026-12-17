@@ -68,12 +68,17 @@ describe("printsDateField", () => {
 });
 
 describe("hostLunisolarFields", () => {
-  // Read once from Node v26.12.1 (ICU 78.3): the host's own reading of these ISO dates.
+  afterEach(() => {
+    vi.restoreAllMocks();
+    forgetLunisolarText();
+  });
+
+  // Dates every host reads alike. Hosts differ on others: 1917-03-23 is the first day of month 3 in
+  // Node's ICU4C and of leap month 2 in Firefox 155.
   it.each`
     calendar     | year    | month | day   | expected
     ${"chinese"} | ${2024} | ${7}  | ${10} | ${{ year: 2024, monthCode: "M06", day: 5 }}
-    ${"chinese"} | ${1917} | ${3}  | ${23} | ${{ year: 1917, monthCode: "M03", day: 1 }}
-    ${"dangi"}   | ${2017} | ${2}  | ${26} | ${{ year: 2017, monthCode: "M01", day: 30 }}
+    ${"dangi"}   | ${2024} | ${7}  | ${10} | ${{ year: 2024, monthCode: "M06", day: 5 }}
     ${"chinese"} | ${2023} | ${3}  | ${22} | ${{ year: 2023, monthCode: "M02L", day: 1 }}
   `(
     "reads $calendar $year-$month-$day as $expected",
@@ -93,6 +98,37 @@ describe("hostLunisolarFields", () => {
       expect(hostLunisolarFields({ year, month, day }, calendar)).toEqual(
         expected,
       );
+    },
+  );
+
+  // Node's ICU4C prints month 13 on +070000-12-31, which is no month of the lunisolar year.
+  it.each`
+    month      | expected
+    ${"3"}     | ${{ year: 1917, monthCode: "M03", day: 1 }}
+    ${"2bis"}  | ${{ year: 1917, monthCode: "M02L", day: 1 }}
+    ${"12"}    | ${{ year: 1917, monthCode: "M12", day: 1 }}
+    ${"13"}    | ${null}
+    ${"13bis"} | ${null}
+    ${""}      | ${null}
+  `(
+    "reads the host's month part '$month' as $expected",
+    ({
+      month,
+      expected,
+    }: {
+      month: string;
+      expected: { year: number; monthCode: string; day: number } | null;
+    }) => {
+      forgetLunisolarText();
+      // TypeScript's lib types (as of TS 5.9) omit ECMA-402's `relatedYear` part type.
+      vi.spyOn(Intl.DateTimeFormat.prototype, "formatToParts").mockReturnValue([
+        { type: "month", value: month },
+        { type: "day", value: "1" },
+        { type: "relatedYear", value: "1917" },
+      ] as unknown as Intl.DateTimeFormatPart[]);
+      expect(
+        hostLunisolarFields({ year: 1917, month: 3, day: 23 }, "chinese"),
+      ).toEqual(expected);
     },
   );
 });
@@ -180,14 +216,6 @@ describe("hostMonthTwin", () => {
       expect(spy).not.toHaveBeenCalled();
     },
   );
-
-  // The host reads month 13 at about year +067296, which is no month of the lunisolar year.
-  it("does not read the host's month 13 far out as a month code", () => {
-    expect(
-      hostLunisolarFields({ year: 70800, month: 6, day: 1 }, "chinese")
-        ?.monthCode,
-    ).toBe("M05");
-  });
 
   // Every month code GMT's own fields give any day from 1900 to 2102 has a host month twin.
   it.each`

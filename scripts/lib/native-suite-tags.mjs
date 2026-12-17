@@ -1026,6 +1026,34 @@ export const KNOWN_HOST_FAILURES = [
     file: /\/(formatZonedDateTime|formatZonedRangeBranches)\.test\.ts$/,
     test: /\[Europe\/London\] for en-GB with options \{ dateStyle: '(full|long)', timeStyle: '(full|long)' \}|D16 alone writes each endpoint's long zone name/,
   },
+  {
+    // Evidence, CI run 50014980949, both engines, zh and ja rows: Linux WebKit 26.6 and
+    // Mac WebKit 26.6 on macOS 26.7.3 print the day of a chinese or dangi date in Latin digits
+    // (`2017丁酉年二月1星期日`, `丁酉年二月1日 10:30`) where Node 26.12.1 (ICU 78.3, CLDR 48) prints the traditional
+    // numeral (`2017丁酉年二月初一星期日`, `丁酉年二月一日 10:30`). GMT prints the host's words: the locale matrix
+    // of the same file compares the same dates in zh-CN and ja-JP with the host's own text and passes. Two
+    // more causes show in the same rows: the zh range joiner is `-` where Node has ` - `, and Mac ja has the
+    // space before the weekday of `webkit-macos-zh-ja-full-date-weekday-space`. Mac WebKit 26.6 on
+    // macOS 27.0.1 prints the zh numerals as Node does, and still fails the ja rows.
+    id: "webkit-lunisolar-day-numerals",
+    legs: ["webkit", "webkit-macos"],
+    reason:
+      "WebKit's locale data prints the day of a Chinese or Japanese chinese-calendar or dangi date in Latin digits where CLDR 48 has the traditional numeral.",
+    file: /\/test\/lunisolarText\.test\.ts$/,
+    test: /\b(?:zh-u-ca-(?:chinese|dangi) (?:as|are|join to|falls back to two dates:)|ja-u-ca-(?:chinese|dangi) (?:as|are)) '/,
+  },
+  {
+    // Evidence, Linux WebKit 26.6, CI run 50014980949, both engines: a time beside a chinese or dangi date in
+    // ko prints `정유년 2월 1일 AM 10:30` where Node 26.12.1 (ICU 78.3, CLDR 48) and Mac WebKit 26.6 print
+    // `정유년 2월 1일 오전 10:30`. The ko rows with no time of day pass, and so does the locale matrix, which
+    // compares ko-KR dates and times with the host's own text.
+    id: "webkit-ko-lunisolar-day-period",
+    legs: ["webkit"],
+    reason:
+      "Linux WebKit prints the day period beside a Korean chinese-calendar or dangi date as AM where CLDR 48 has 오전.",
+    file: /\/test\/lunisolarText\.test\.ts$/,
+    test: /\bko-u-ca-(?:chinese|dangi) (?:are|falls back to two dates:) '.*오전/,
+  },
 ];
 
 /** The pseudo test name a file that failed to load counts as. */
