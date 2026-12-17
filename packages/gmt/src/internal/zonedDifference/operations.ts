@@ -304,7 +304,7 @@ function roundTimeDurationToIncrement(
  * The float64 value of `numerator / denominator`, as the polyfill's `TimeDuration#fdiv` computes
  * TC39's exact division: the integer quotient plus 50 long-division decimal digits.
  */
-function divideToNumber(numerator: bigint, denominator: bigint): number {
+export function divideToNumber(numerator: bigint, denominator: bigint): number {
   const divisor = bigintAbs(denominator);
   let remainder = bigintAbs(numerator % denominator);
   const digits: string[] = [];

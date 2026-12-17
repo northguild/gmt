@@ -1025,3 +1025,45 @@ describe("formatRelativeDate largestUnit", () => {
     ).toBe(picked);
   });
 });
+
+describe("formatRelativeDate at the edges of the PlainDate range", () => {
+  // The unit window of the reference: the month or year from the reference towards the target.
+  // Each total is a fraction of a unit, which `ceil` (target after) or `floor` (target before)
+  // turns into 1 unit away. numeric "always" prints the number.
+  it.each`
+    value              | reference          | largestUnit | roundingMethod | expected
+    ${"-271821-04-20"} | ${"-271821-04-19"} | ${"month"}  | ${"ceil"}      | ${"in 1 month"}
+    ${"-271821-04-20"} | ${"-271821-04-19"} | ${"year"}   | ${"ceil"}      | ${"in 1 year"}
+    ${"-271821-04-19"} | ${"-271821-04-20"} | ${"month"}  | ${"floor"}     | ${"1 month ago"}
+    ${"-271821-04-19"} | ${"-271821-04-20"} | ${"year"}   | ${"floor"}     | ${"1 year ago"}
+    ${"+275760-09-13"} | ${"+275760-09-12"} | ${"month"}  | ${"ceil"}      | ${"in 1 month"}
+    ${"+275760-09-13"} | ${"+275760-09-12"} | ${"year"}   | ${"ceil"}      | ${"in 1 year"}
+    ${"+275760-09-12"} | ${"+275760-09-13"} | ${"month"}  | ${"floor"}     | ${"1 month ago"}
+    ${"+275760-09-12"} | ${"+275760-09-13"} | ${"year"}   | ${"floor"}     | ${"1 year ago"}
+    ${"-271821-04-20"} | ${"-271821-04-19"} | ${"day"}    | ${"round"}     | ${"in 1 day"}
+    ${"+275760-09-12"} | ${"+275760-09-13"} | ${"week"}   | ${"floor"}     | ${"1 week ago"}
+  `(
+    "formats '$value' against '$reference' in $largestUnit ($roundingMethod) as '$expected'",
+    ({ value, reference, largestUnit, roundingMethod, expected }) => {
+      expect(
+        formatRelativeDate(value, "en-GB", {
+          reference,
+          largestUnit,
+          roundingMethod,
+          numeric: "always",
+        }),
+      ).toBe(expected);
+    },
+  );
+
+  // Exactly one month before the last date is -1 month, no window needed.
+  it("formats a month back from the last date as exactly 1 month ago", () => {
+    expect(
+      formatRelativeDate("+275760-08-13", "en-GB", {
+        reference: "+275760-09-13",
+        largestUnit: "month",
+        numeric: "always",
+      }),
+    ).toBe("1 month ago");
+  });
+});

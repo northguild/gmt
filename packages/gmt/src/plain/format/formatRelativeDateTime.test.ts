@@ -1024,3 +1024,35 @@ describe("formatRelativeDateTime largestUnit", () => {
     ).toBe(picked);
   });
 });
+
+describe("formatRelativeDateTime at the edges of the PlainDateTime range", () => {
+  const FIRST = "-271821-04-19T00:00:00.000000001";
+  const LAST = "+275760-09-13T23:59:59.999999999";
+
+  // A one-day distance is a fraction of a month or year; `ceil` (target after) or `floor` (target
+  // before) turns it into 1 unit away. numeric "always" prints the number.
+  it.each`
+    value                                 | reference                             | largestUnit | roundingMethod | expected
+    ${"-271821-04-20T00:00:00.000000001"} | ${FIRST}                              | ${"month"}  | ${"ceil"}      | ${"in 1 month"}
+    ${"-271821-04-20T00:00:00.000000001"} | ${FIRST}                              | ${"year"}   | ${"ceil"}      | ${"in 1 year"}
+    ${FIRST}                              | ${"-271821-04-20T00:00:00.000000001"} | ${"month"}  | ${"floor"}     | ${"1 month ago"}
+    ${FIRST}                              | ${"-271821-04-20T00:00:00.000000001"} | ${"year"}   | ${"floor"}     | ${"1 year ago"}
+    ${LAST}                               | ${"+275760-09-12T23:59:59.999999999"} | ${"month"}  | ${"ceil"}      | ${"in 1 month"}
+    ${LAST}                               | ${"+275760-09-12T23:59:59.999999999"} | ${"year"}   | ${"ceil"}      | ${"in 1 year"}
+    ${"+275760-09-12T23:59:59.999999999"} | ${LAST}                               | ${"month"}  | ${"floor"}     | ${"1 month ago"}
+    ${"+275760-09-12T23:59:59.999999999"} | ${LAST}                               | ${"year"}   | ${"floor"}     | ${"1 year ago"}
+    ${"+275760-09-12T23:59:59.999999999"} | ${LAST}                               | ${"hour"}   | ${"round"}     | ${"24 hours ago"}
+  `(
+    "formats '$value' against '$reference' in $largestUnit ($roundingMethod) as '$expected'",
+    ({ value, reference, largestUnit, roundingMethod, expected }) => {
+      expect(
+        formatRelativeDateTime(value, "en-GB", {
+          reference,
+          largestUnit,
+          roundingMethod,
+          numeric: "always",
+        }),
+      ).toBe(expected);
+    },
+  );
+});
