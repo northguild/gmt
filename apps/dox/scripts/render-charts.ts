@@ -65,7 +65,18 @@ const localeFamilyStyle: Record<string, { key: string; base: number }> = {
   "Arabic/Hebrew": { key: "arabic-hebrew", base: 0.32 },
   Cyrillic: { key: "cyrillic", base: 0.16 },
   Turkic: { key: "turkic", base: 0.18 },
+  Thai: { key: "thai", base: 0.2 },
 };
+
+function familyStyle(family: string): { key: string; base: number } {
+  const style = localeFamilyStyle[family];
+  if (!style) {
+    throw new Error(
+      `render-charts: locale family ${family} has no entry in localeFamilyStyle`,
+    );
+  }
+  return style;
+}
 
 function styleLocaleMatrixCells(
   svg: string,
@@ -81,7 +92,7 @@ function styleLocaleMatrixCells(
       const cell = cells[index];
       if (!cell) return rect;
       const id = `locale-matrix-cell-${index}`;
-      const { key, base } = localeFamilyStyle[cell.family];
+      const { key, base } = familyStyle(cell.family);
       const top = clamp(base - cell.row * 0.014);
       const bottom = clamp(top - 0.09);
       defs.push(
@@ -105,19 +116,11 @@ function styleLocaleMatrixCells(
 }
 
 export function renderLocaleMatrixChart(): string {
-  const familyVar: Record<string, string> = {
-    Latin: "var(--gmt-family-latin)",
-    CJK: "var(--gmt-family-cjk)",
-    "Arabic/Hebrew": "var(--gmt-family-arabic-hebrew)",
-    Cyrillic: "var(--gmt-family-cyrillic)",
-    Turkic: "var(--gmt-family-turkic)",
-  };
-
   // Built from the published locale matrix (gmtStats.localeList), not a typed
   // literal — locale-families.ts only supplies the family/name presentation.
   const data = localeMatrixRows(gmtStats.localeList).map((row) => ({
     ...row,
-    fill: familyVar[row.family],
+    fill: `var(--gmt-family-${familyStyle(row.family).key})`,
   }));
 
   const definition = defineChart({

@@ -36,6 +36,11 @@ describe("getLocaleMeridiems", () => {
     ${MustTestLocales.heIL} | ${"AM"}   | ${"PM"}
     ${MustTestLocales.ruRU} | ${"AM"}   | ${"PM"}
     ${MustTestLocales.trTR} | ${"ÖÖ"}   | ${"ÖS"}
+    ${MustTestLocales.faIR} | ${"ق.ظ."} | ${"ب.ظ."}
+    ${MustTestLocales.thTH} | ${"AM"}   | ${"PM"}
+    ${MustTestLocales.arEG} | ${"ص"}    | ${"م"}
+    ${MustTestLocales.fiFI} | ${"ap."}  | ${"ip."}
+    ${MustTestLocales.ptBR} | ${"AM"}   | ${"PM"}
   `("returns [$am, $pm] for $locale", ({ locale, am, pm }) => {
     const [actualAm, actualPm] = getLocaleMeridiems(locale);
     expectDateTimeEqual(actualAm, am);

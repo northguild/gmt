@@ -50,7 +50,9 @@ describe("formatDateInRevisedJulianCalendar", () => {
   );
 
   // Revised Julian day 28 or less: the Gregorian twin (same year, month, day) as a plain ISO
-  // string, written out from the oracle rows rather than read back from the function.
+  // string, written out from the oracle rows rather than read back from the function. The twin
+  // is formatted with `calendar: "gregory"`: `formatDate` prints the locale's default calendar
+  // (Persian for fa-IR, Buddhist for th-TH), the Revised Julian text a Gregorian-numbered year.
   it.each`
     iso             | twin
     ${"2024-12-25"} | ${"2024-12-25"}
@@ -61,7 +63,7 @@ describe("formatDateInRevisedJulianCalendar", () => {
   `("prints the Gregorian twin $twin's text for $iso", ({ iso, twin }) => {
     for (const locale of LOCALES) {
       expect(formatDateInRevisedJulianCalendar(iso, locale, LONG), locale).toBe(
-        formatDate(twin, locale, LONG),
+        formatDate(twin, locale, { ...LONG, calendar: "gregory" }),
       );
     }
   });

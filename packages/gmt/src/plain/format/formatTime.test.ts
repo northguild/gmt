@@ -399,6 +399,116 @@ describe("formatTime", () => {
     },
   );
 
+  // fa-IR
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"۱۴:۳۰:۴۵"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"۱۴:۳۰:۴۵"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"۱۴:۳۰:۴۵"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"۱۴:۳۰"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"۱۴:۳۰:۴۵"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"۱۴:۳۰"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"۱۴:۳۰:۴۵"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"۱۴:۳۰"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"۰۲:۳۰:۴۵ ب.ظ."}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"۱۴:۳۰:۴۵"}
+  `(
+    "formats valid time $value for fa-IR with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.faIR, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // th-TH
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"14:30:45"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"14:30:45"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02:30:45 PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14:30:45"}
+  `(
+    "formats valid time $value for th-TH with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.thTH, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // ar-EG
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"٢:٣٠:٤٥ م"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"٢:٣٠:٤٥ م"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"٢:٣٠:٤٥ م"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"٢:٣٠ م"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"٢:٣٠:٤٥ م"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"٢:٣٠ م"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"٠٢:٣٠:٤٥ م"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"٠٢:٣٠ م"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"٠٢:٣٠:٤٥ م"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"١٤:٣٠:٤٥"}
+  `(
+    "formats valid time $value for ar-EG with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.arEG, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // fi-FI
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"14.30.45"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"14.30.45"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"14.30.45"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"14.30"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"14.30.45"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"14.30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"14.30.45"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"14.30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02.30.45 ip."}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14.30.45"}
+  `(
+    "formats valid time $value for fi-FI with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.fiFI, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // pt-BR
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"14:30:45"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"14:30:45"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02:30:45 PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14:30:45"}
+  `(
+    "formats valid time $value for pt-BR with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.ptBR, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
   it.each`
     value             | locale     | options
     ${"14:30:45.123"} | ${"en-GB"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }}

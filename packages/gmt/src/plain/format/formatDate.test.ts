@@ -3,6 +3,7 @@ import { MustTestLocales } from "../../test";
 import { mockTemporalPlainDateFromThrow } from "../../test/mocks";
 import { countIntlConstructions } from "../../test/countIntlConstructions";
 import { hostDateText } from "../../test/hostIntl";
+import { getLocaleWeekdayNames } from "../locale/getLocaleWeekdayNames";
 import { formatDate } from "./formatDate";
 
 describe("formatDate", () => {
@@ -378,6 +379,116 @@ describe("formatDate", () => {
     },
   );
 
+  // fa-IR
+  it.each`
+    value           | options                                                  | expected                | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"۱۴۰۲ بهمن ۱۴, شنبه"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"۱۴ بهمن ۱۴۰۲"}       | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"۱۴ بهمن ۱۴۰۲"}       | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"۱۴۰۲/۱۱/۱۴"}         | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"۱۴ بهمن ۱۴۰۲"}       | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"۱۴ بهمن ۱۴۰۲"}       | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"۱۴۰۲/۱۱/۱۴"}         | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"۱۴۰۲/۱۱/۱۴"}         | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"۰۲/۱۱/۱۴"}           | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"۰۲/۱۱/۱۴"}           | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for fa-IR with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.faIR, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // th-TH
+  it.each`
+    value           | options                                                  | expected                         | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"วันเสาร์ที่ 3 กุมภาพันธ์ พ.ศ. 2567"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"3 กุมภาพันธ์ 2567"}              | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"3 ก.พ. 2567"}                 | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"3/2/67"}                      | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3 กุมภาพันธ์ 2567"}              | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3 ก.พ. 2567"}                 | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03/02/2567"}                  | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"3/2/2567"}                    | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"3/2/67"}                      | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03/02/67"}                    | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for th-TH with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.thTH, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // ar-EG
+  it.each`
+    value           | options                                                  | expected                  | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"السبت، ٣ فبراير ٢٠٢٤"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"٣ فبراير ٢٠٢٤"}        | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"٠٣/٠٢/٢٠٢٤"}           | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"٣/٢/٢٠٢٤"}             | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"٣ فبراير ٢٠٢٤"}        | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"٣ فبراير ٢٠٢٤"}        | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"٠٣/٠٢/٢٠٢٤"}           | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"٣/٢/٢٠٢٤"}             | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"٣/٢/٢٤"}               | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"٠٣/٠٢/٢٤"}             | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for ar-EG with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.arEG, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // fi-FI
+  it.each`
+    value           | options                                                  | expected                         | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"lauantai 3. helmikuuta 2024"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"3. helmikuuta 2024"}          | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"3.2.2024"}                    | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"3.2.2024"}                    | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3. helmikuuta 2024"}          | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3.2.2024"}                    | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03.02.2024"}                  | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"3.2.2024"}                    | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"3.2.24"}                      | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03.02.24"}                    | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for fi-FI with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.fiFI, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // pt-BR
+  it.each`
+    value           | options                                                  | expected                            | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"sábado, 3 de fevereiro de 2024"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"3 de fevereiro de 2024"}         | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"3 de fev. de 2024"}              | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"03/02/2024"}                     | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3 de fevereiro de 2024"}         | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3 de fev. de 2024"}              | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03/02/2024"}                     | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"03/02/2024"}                     | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"03/02/24"}                       | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03/02/24"}                       | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for pt-BR with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.ptBR, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
   // Temporal ECMA-402 PlainDate format (CreateDateTimeFormat ~date~, ~date~;
   // GetDateTimeFormat inherit ~relevant~): the requested fields and widths are
   // kept, `timeZoneName` is not inherited, and a `timeStyle` is a TypeError.
@@ -591,5 +702,18 @@ describe("formatDate with an option that is an object", () => {
       );
       expect(first).toBe("7/4/24");
     });
+  });
+});
+
+describe("formatDate keeps the zero width non-joiner in Persian", () => {
+  // CLDR 48 fa.xml writes Tuesday with U+200C between heh and sheen (Unicode 16.0 §23.2);
+  // 1900-03-13 is a Tuesday.
+  it("writes Tuesday as CLDR spells it and as getLocaleWeekdayNames lists it", () => {
+    const tuesday = "\u0633\u0647\u200C\u0634\u0646\u0628\u0647";
+    const text = formatDate("1900-03-13", MustTestLocales.faIR, {
+      weekday: "long",
+    });
+    expect(text).toBe(tuesday);
+    expect(getLocaleWeekdayNames(MustTestLocales.faIR)[3]).toBe(tuesday);
   });
 });

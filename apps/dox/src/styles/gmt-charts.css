@@ -22,6 +22,7 @@
   --gmt-family-arabic-hebrew: #0e7490;
   --gmt-family-cyrillic: #cfeaf2;
   --gmt-family-turkic: #67e8f9;
+  --gmt-family-thai: #a78bfa;
 
   /* ---- Surface tokens — keep charts legible over glass ---- */
   --ts-chart-tooltip-background: var(--gmt-surface);

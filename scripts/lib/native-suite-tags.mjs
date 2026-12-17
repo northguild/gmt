@@ -71,7 +71,8 @@ const AJ_ANCHOR =
  * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and three
  * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH, AI and AJ are not filed yet.
  * Evidence: the records.
- * Goose Bay day rounding is not here: it was a GMT defect and is fixed (temporalCompat D14).
+ * Goose Bay day rounding is not here: Node 26.14.0 and later round it as test262 says, and CI's Node leg runs a
+ * later 26.x. Node 26.10.0 to 26.13.1 throw; the repo pins `devEngines.runtime` to ^26.14.0.
  *
  * @type {ReadonlyArray<{ file: string, test: string, legs: Leg[], defect: string, upstream: string | null }>}
  */
@@ -684,11 +685,15 @@ export const KNOWN_HOST_FAILURES = [
     // kok is supported but its data is cut down: `kok-u-ca-roc` prints `ROC 113-07-10, Wed` where the
     // full CLDR data gives `बुधवार, 10-7-113 ROC`. The locales GMT tests in other files are all supported.
     // Node 26 (ICU 78.3) has all of them.
+    // syr (Syriac) is the same case: Chromium 153.0.8010.12's `supportedLocalesOf(["syr"])` is `[]` and
+    // `new Intl.DateTimeFormat("syr").resolvedOptions().locale` is "en-US", so a 2:30 PM time prints `2:30 PM`
+    // where Node 26.12.1 (CLDR 48.0) and Mac WebKit 26.6 print `2:30 ܏ܒܛ‌` with U+070F. fa-IR, th-TH, ar-EG,
+    // fi-FI and pt-BR are all supported.
     id: "chromium-reduced-locale-data",
     legs: ["chromium"],
     reason:
-      "Chromium ships no locale data for Icelandic (is), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Ganda (lg), Luyia (luy), Sango (sg) or Shambala (ksb) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\bis-IS\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|lg|luy|sg|ksb|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+      "Chromium ships no locale data for Icelandic (is), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
+    test: /\bis-IS\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the
@@ -820,12 +825,13 @@ export const KNOWN_HOST_FAILURES = [
     // timeZone: "UTC" })` keeps the Hijri calendar (`webkit-ar-sa-islamic-default-calendar`), and
     // `Intl.RelativeTimeFormat` with `numeric: "auto"` plus a time prints tomorrow at 14:30 as "غدًا، ٢:٣٠ م"
     // where Node 26.12.1 (CLDR 48.0) prints "غدًا في ٢:٣٠ م". CLDR 48 ar.xml has the atTime pattern
-    // `{1} في {0}` for full and long dates and `<relative type="1">غدًا`.
+    // `{1} في {0}` for full and long dates and `<relative type="1">غدًا`. ar-EG is the same on Mac WebKit 26.6
+    // (macOS 27.0.1): tomorrow at 14:30 prints "غدًا، ٢:٣٠ م" where Node prints "غدًا في ٢:٣٠ م".
     id: "webkit-macos-ar-sa-relative-connector",
     legs: ["webkit-macos"],
     reason:
       "Mac WebKit joins tomorrow and the time in Arabic with a comma where CLDR 48 has the word في.",
-    test: /tomorrow for ar-SA|ar-SA's connector/,
+    test: /tomorrow for ar-(SA|EG)|ar-(SA|EG)'s connector/,
   },
   {
     // Evidence, Mac WebKit 26.6 and Node 26.12.1 (CLDR 48.0): `new Intl.Locale("zh-CN").getWeekInfo()` is
@@ -855,11 +861,56 @@ export const KNOWN_HOST_FAILURES = [
     // where Node 26.12.1 returns "الأحد", "الاثنين", "الثلاثاء", ...; the long width passes (the failing
     // assertion is the short one). CLDR 48 ar.xml gregorian abbreviated format weekdays inherit the wide ones
     // (`<day type="sun">↑↑↑</day>`; wide `<day type="sun">الأحد</day>`, mon `الاثنين`, tue `الثلاثاء`).
+    // ar-EG fails the same way: `new Intl.DateTimeFormat("ar-EG", { weekday: "short" })` on Mac WebKit 26.6 prints
+    // "خميس", "جمعة", "سبت", "أحد", "اثنين", "ثلاثاء", "أربعاء" (2024-01-04 to 2024-01-10), where Node 26.12.1
+    // prints "الخميس", "الجمعة", "السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء".
     id: "webkit-macos-ar-sa-weekday-names",
     legs: ["webkit-macos"],
     reason:
       "Mac WebKit's short Arabic weekday names drop the article (أحد where CLDR 48 ar.xml has الأحد), so the short list differs from Node's.",
-    test: /getLocaleWeekdayNames returns 7 weekday names \(long\/short\/narrow\) for ar-SA/,
+    test: /getLocaleWeekdayNames returns 7 weekday names \(long\/short\/narrow\) for ar-(SA|EG)/,
+  },
+  {
+    // Evidence, Mac WebKit 26.6 (macOS 27.0.1) against Node 26.12.1 (CLDR 48.0), both resolving ar-EG to
+    // gregory and arab digits: `{ dateStyle: "long" }` for 2024-02-03 prints "٣ فبراير، ٢٠٢٤" where Node and
+    // Chromium 153 print "٣ فبراير ٢٠٢٤"; `{ dateStyle: "full" }` prints "السبت، ٣ فبراير، ٢٠٢٤" where Node prints
+    // "السبت، ٣ فبراير ٢٠٢٤"; and with a time, `{ dateStyle: "long", timeStyle: "short" }` prints "٣ فبراير، ٢٠٢٤، ٢:٣٠ م"
+    // where Node prints "٣ فبراير ٢٠٢٤ في ٢:٣٠ م". CLDR 48 ar.xml gives the long and full gregorian date
+    // `d MMMM y` (no comma) and the atTime pattern `{1} في {0}`. `ar-SA-u-ca-gregory` prints the same
+    // comma on Mac WebKit, so it is the Arabic gregorian pattern, not an ar-EG one. The lookahead leaves out the
+    // rows `webkit-macos-ar-sa-relative-connector` and `webkit-macos-ar-sa-weekday-names` explain, and the
+    // medium-style parts row `webkit-macos-ar-eg-parts-no-break-space` explains.
+    id: "webkit-macos-ar-eg-gregorian-date-commas",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit puts a comma between the month and the year of a long Arabic (ar-EG) gregorian date, and joins that date and the time with commas, where CLDR 48 has no comma and the word في.",
+    // The files are those whose ar-EG rows failed on Mac WebKit 26.6; the other ar-EG rows pass there.
+    file: /\/(formatCalendar|formatDate|formatDateTime|formatDateTimeRange|formatZonedDateTime|formatZonedRange)\.test\.ts$/,
+    test: /^(?!.*(tomorrow for ar-EG|ar-EG's connector|getLocaleWeekdayNames|returns exact parts for ar-EG)).*\bar-EG\b/,
+  },
+  {
+    // Evidence, Mac WebKit 26.6 (macOS 27.0.1) against Node 26.12.1 (CLDR 48.0):
+    // `new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })
+    // .formatToParts` gives the literal before the day period as U+00A0 on Mac WebKit and U+0020 in Node and
+    // Chromium 153; the formatted string GMT returns is the same once spaces are compared alike, the parts are not.
+    id: "webkit-macos-ar-eg-parts-no-break-space",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit separates the Arabic (ar-EG) time from its day period with a no-break space in formatToParts where CLDR 48 has a space.",
+    file: /\/formatZonedToParts\.test\.ts$/,
+    test: /returns exact parts for ar-EG/,
+  },
+  {
+    // Evidence, Mac WebKit 26.6 (macOS 27.0.1) against Node 26.12.1 (CLDR 48.0) and Chromium 153:
+    // `new Intl.ListFormat("th-TH", { style: "long", type: "conjunction" }).format(["1 วัน", "2 ชั่วโมง", "30 นาที"])`
+    // is "1 วัน 2 ชั่วโมง และ 30 นาที" on Mac WebKit and "1 วัน 2 ชั่วโมง และ30 นาที" on the other two. CLDR 48
+    // th.xml's conjunction end pattern is `{0} และ{1}`, with no space after และ.
+    id: "webkit-macos-th-list-and-space",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit puts a space after the Thai word และ in a list of three where CLDR 48's list pattern has none.",
+    file: /\/formatDuration\.test\.ts$/,
+    test: /renders P1DT2H30M for locale th-TH/,
   },
   {
     // Evidence, Mac WebKit 26.6 on the macos-26-arm64 runner (macOS 26.7.2): the pt-PT short weekday

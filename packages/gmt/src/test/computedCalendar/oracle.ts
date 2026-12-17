@@ -1,4 +1,4 @@
-import { isDeepStrictEqual } from "node:util";
+import { deepEqual } from "../deepEqual";
 import { describe, expect, it } from "vitest";
 import {
   epochDayOf as isoEpochDayOf,
@@ -131,7 +131,7 @@ export function rowConversionProblems<Fields extends ScanFields>(
 ): string[] {
   const problems: string[] = [];
   const forward = core.toFields(row.iso);
-  if (!isDeepStrictEqual(forward, row.fields)) {
+  if (!deepEqual(forward, row.fields)) {
     problems.push(
       `forward ${row.iso}: got ${JSON.stringify(forward)}, row says ${JSON.stringify(row.fields)}`,
     );

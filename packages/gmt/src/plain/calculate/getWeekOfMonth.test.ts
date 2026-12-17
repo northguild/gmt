@@ -33,7 +33,7 @@ describe("getWeekOfMonth", () => {
     },
   );
 
-  // Full 17-locale matrix: 2024-02-18 diverges between Sunday-start locales
+  // Full locale matrix: 2024-02-18 diverges between Saturday- or Sunday-start locales
   // (row 4, since Feb 1 is a Thursday and pushes into a partial first week)
   // and Monday-start locales (row 3).
   it.each`
@@ -54,6 +54,11 @@ describe("getWeekOfMonth", () => {
     ${MustTestLocales.heIL} | ${4}
     ${MustTestLocales.ruRU} | ${3}
     ${MustTestLocales.trTR} | ${3}
+    ${MustTestLocales.faIR} | ${4}
+    ${MustTestLocales.thTH} | ${4}
+    ${MustTestLocales.arEG} | ${4}
+    ${MustTestLocales.fiFI} | ${3}
+    ${MustTestLocales.ptBR} | ${4}
   `(
     "returns $expected for Sunday 2024-02-18 in $locale",
     ({ locale, expected }) => {

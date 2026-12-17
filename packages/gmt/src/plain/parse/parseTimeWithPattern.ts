@@ -14,6 +14,9 @@ import { parseValueWithPattern, TIME_PATTERN_FIELDS } from "../../internal";
  * - `pattern` accepts only time-shaped tokens. A pattern containing a
  *   date-only token (`y M d E G`) is malformed for this function and
  *   returns `""` — use `parseDateTimeWithPattern` for combined input.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۴:۳۰"` with `"HH:mm"` in
+ *   `fa-IR`); a mixed string, or another locale's digits, returns `""`.
+ *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
  * | Token | Field | Width | Range | Notes |
@@ -59,6 +62,7 @@ import { parseValueWithPattern, TIME_PATTERN_FIELDS } from "../../internal";
  * @example parseTimeWithPattern("14:30:45", "HH:mm:ss") // "14:30:45"
  * @example parseTimeWithPattern("02:30:45 PM", "hh:mm:ss a") // "14:30:45"
  * @example parseTimeWithPattern("2 o'clock PM", "h 'o''clock' a") // "14:00:00" ('' is one literal quote)
+ * @example parseTimeWithPattern("۱۴:۳۰", "HH:mm", "fa-IR") // "14:30:00"
  * @example parseTimeWithPattern("25:00", "HH:mm") // "" (shape-valid, not a real time)
  * @example parseTimeWithPattern("2024-03-15", "yyyy-MM-dd") // "" (date token in a time-only pattern)
  * @example parseTimeWithPattern("午後 10:20", "a h:mm", ["ja-JP", "en-US"]) // "22:20:00"

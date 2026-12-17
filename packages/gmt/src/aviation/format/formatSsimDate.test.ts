@@ -200,6 +200,11 @@ describe("formatSsimDate", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
+      ${MustTestLocales.faIR}
+      ${MustTestLocales.thTH}
+      ${MustTestLocales.arEG}
+      ${MustTestLocales.fiFI}
+      ${MustTestLocales.ptBR}
     `(
       "gives the fixed answers under the ambient locale $locale",
       ({ locale }) => {

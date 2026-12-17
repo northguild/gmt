@@ -60,6 +60,11 @@ describe("formatUnix", () => {
       ${MustTestLocales.heIL} | ${"29 בפבר׳ 2024, 0:00"}
       ${MustTestLocales.ruRU} | ${"29 февр. 2024 г., 00:00"}
       ${MustTestLocales.trTR} | ${"29 Şub 2024 00:00"}
+      ${MustTestLocales.faIR} | ${"۱۰ اسفند ۱۴۰۲، ۰:۰۰"}
+      ${MustTestLocales.thTH} | ${"29 ก.พ. 2567 00:00"}
+      ${MustTestLocales.arEG} | ${"٢٩/٠٢/٢٠٢٤، ١٢:٠٠ ص"}
+      ${MustTestLocales.fiFI} | ${"29.2.2024 klo 0.00"}
+      ${MustTestLocales.ptBR} | ${"29 de fev. de 2024, 00:00"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,

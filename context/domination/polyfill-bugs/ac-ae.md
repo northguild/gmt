@@ -17,7 +17,10 @@ Temporal.Duration.from("P1D").total({ unit: "week", relativeTo }); // 0.5.1: 0.1
 ```
 
 Do not port `3c403686d39` alone: it tests _r1_ = 0, which tc39 #3319 (consensus 2026-05-19, ECMA-262 `1f4e6717ef23`)
-replaces with "the start duration is empty". Without #3319, `P7D` with `largestUnit: "week"` regresses to `P1W1D`.
+replaces with "the start duration is empty". Without #3319,
+`Temporal.Duration.from("P7D").round({ largestUnit: "week", smallestUnit: "day", relativeTo })` regresses to `P1W1D`.
+Node 26.13.1 and earlier 26.x give `P1W1D` from `relativeTo` `2024-11-01T00:00:00+00:00[UTC]`; Node 26.14.0 answers `P1W`.
+Without `smallestUnit`, and for `until` with `largestUnit: "week"`, every one of them answers `P1W`.
 
 **Workaround.** `D22`: `isNudgeOriginCompatNeeded()` runs the probe, and `originNeedsSpecPath` in
 `internal/zonedDifference/nudgeOrigin.ts` sends a date unit down GMT's own spec path when the origin or target names two

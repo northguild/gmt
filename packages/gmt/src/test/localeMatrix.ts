@@ -16,9 +16,26 @@ export const MustTestLocales = {
   heIL: "he-IL",
   ruRU: "ru-RU",
   trTR: "tr-TR",
+  faIR: "fa-IR",
+  thTH: "th-TH",
+  arEG: "ar-EG",
+  fiFI: "fi-FI",
+  ptBR: "pt-BR",
 } as const;
 
-const LocaleToIanaTimezone = {
+/**
+ * Locale to representative timeZone mapping for locale-aware APIs.
+ *
+ * Examples from this map:
+ * - MustTestLocaleTimezones[MustTestLocales.enUS] => "America/New_York"
+ *
+ * Related matrix examples used by timeZone-centric tests:
+ * - MustTestDstTimeZones["UTC"] => "UTC"
+ * - MustTestDstTimeZones["Europe/Helsinki"] => "Europe/Helsinki"
+ * - MustTestDstTimeZones["Pacific/Apia"] => "Pacific/Apia"
+ * - MustTestDstTimeZones["Pacific/Niue"] => "Pacific/Niue"
+ */
+export const MustTestLocaleTimezones = {
   [MustTestLocales.enUS]: "America/New_York",
   [MustTestLocales.enGB]: "Europe/London",
   [MustTestLocales.deDE]: "Europe/Berlin",
@@ -36,9 +53,19 @@ const LocaleToIanaTimezone = {
   [MustTestLocales.heIL]: "Asia/Jerusalem",
   [MustTestLocales.ruRU]: "Europe/Moscow",
   [MustTestLocales.trTR]: "Europe/Istanbul",
+  // Iran's only zone (tzdb asia); last DST in 2022; +03:30 is the first half-hour locale zone
+  [MustTestLocales.faIR]: "Asia/Tehran",
+  // Thailand's only zone (tzdb asia)
+  [MustTestLocales.thTH]: "Asia/Bangkok",
+  // Egypt's only zone (tzdb africa); DST is late April to late October, so February is standard time
+  [MustTestLocales.arEG]: "Africa/Cairo",
+  // Finland's only zone (tzdb europe); EU DST, February is standard time
+  [MustTestLocales.fiFI]: "Europe/Helsinki",
+  // CLDR 48 metaZones.xml: golden zone of the Brasilia metazone, Brazil's national time; last DST ended February 2019
+  [MustTestLocales.ptBR]: "America/Sao_Paulo",
 } as const;
 
-type LocaleKey = keyof typeof LocaleToIanaTimezone;
+type LocaleKey = keyof typeof MustTestLocaleTimezones;
 
 export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.enUS]: "2024-02-03T14:30:45-05:00[America/New_York]",
@@ -58,6 +85,11 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.heIL]: "2024-02-03T14:30:45+02:00[Asia/Jerusalem]",
   [MustTestLocales.ruRU]: "2024-02-03T14:30:45+03:00[Europe/Moscow]",
   [MustTestLocales.trTR]: "2024-02-03T14:30:45+03:00[Europe/Istanbul]",
+  [MustTestLocales.faIR]: "2024-02-03T14:30:45+03:30[Asia/Tehran]",
+  [MustTestLocales.thTH]: "2024-02-03T14:30:45+07:00[Asia/Bangkok]",
+  [MustTestLocales.arEG]: "2024-02-03T14:30:45+02:00[Africa/Cairo]",
+  [MustTestLocales.fiFI]: "2024-02-03T14:30:45+02:00[Europe/Helsinki]",
+  [MustTestLocales.ptBR]: "2024-02-03T14:30:45-03:00[America/Sao_Paulo]",
 };
 
 export const localeZonedRangeInputByLocale: Record<
@@ -131,6 +163,26 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.trTR]: {
     start: "2024-02-03T14:30:45+03:00[Europe/Istanbul]",
     end: "2024-02-03T16:46:15+03:00[Europe/Istanbul]",
+  },
+  [MustTestLocales.faIR]: {
+    start: "2024-02-03T14:30:45+03:30[Asia/Tehran]",
+    end: "2024-02-03T16:46:15+03:30[Asia/Tehran]",
+  },
+  [MustTestLocales.thTH]: {
+    start: "2024-02-03T14:30:45+07:00[Asia/Bangkok]",
+    end: "2024-02-03T16:46:15+07:00[Asia/Bangkok]",
+  },
+  [MustTestLocales.arEG]: {
+    start: "2024-02-03T14:30:45+02:00[Africa/Cairo]",
+    end: "2024-02-03T16:46:15+02:00[Africa/Cairo]",
+  },
+  [MustTestLocales.fiFI]: {
+    start: "2024-02-03T14:30:45+02:00[Europe/Helsinki]",
+    end: "2024-02-03T16:46:15+02:00[Europe/Helsinki]",
+  },
+  [MustTestLocales.ptBR]: {
+    start: "2024-02-03T14:30:45-03:00[America/Sao_Paulo]",
+    end: "2024-02-03T16:46:15-03:00[America/Sao_Paulo]",
   },
 };
 

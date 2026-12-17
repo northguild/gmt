@@ -129,7 +129,7 @@ describe("parseDateTimeWithPattern", () => {
     });
   });
 
-  describe("name-based tokens combined (month, weekday, meridiem, era) — 17-locale matrix", () => {
+  describe("name-based tokens combined (month, weekday, meridiem, era) — locale matrix", () => {
     it.each`
       locale
       ${MustTestLocales.enUS}
@@ -149,6 +149,11 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
+      ${MustTestLocales.faIR}
+      ${MustTestLocales.thTH}
+      ${MustTestLocales.arEG}
+      ${MustTestLocales.fiFI}
+      ${MustTestLocales.ptBR}
     `(
       "resolves month name + weekday (consumed) + meridiem + era together for $locale",
       ({ locale }) => {
@@ -185,6 +190,22 @@ describe("parseDateTimeWithPattern", () => {
             locale,
           ),
         ).toBe("2024-03-15T14:30:00");
+      },
+    );
+  });
+
+  describe("date and time text of the locales added to the matrix", () => {
+    it.each`
+      locale                  | value                           | pattern                          | expected
+      ${MustTestLocales.faIR} | ${"15 مارس 2024 2:30 ب.ظ."}     | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.thTH} | ${"15 มี.ค. 2024 14:30"}         | ${"d MMM yyyy HH:mm"}            | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.arEG} | ${"15 مارس 2024 2:30 م"}        | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.fiFI} | ${"15. maaliskuuta 2024 14.30"} | ${"d. MMMM yyyy HH.mm"}          | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.ptBR} | ${"15 de março de 2024 14:30"}  | ${"d 'de' MMMM 'de' yyyy HH:mm"} | ${"2024-03-15T14:30:00"}
+    `(
+      "reads $value against $pattern in $locale as '$expected'",
+      ({ locale, value, pattern, expected }) => {
+        expect(parseDateTimeWithPattern(value, pattern, locale)).toBe(expected);
       },
     );
   });

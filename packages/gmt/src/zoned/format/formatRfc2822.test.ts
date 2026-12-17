@@ -81,7 +81,7 @@ describe("formatRfc2822", () => {
     );
   });
 
-  describe("output is identical across all 17 locales", () => {
+  describe("output is identical across the locale matrix", () => {
     const valueByLocale = localeZonedDateTimeInputByLocale;
 
     it.each`
@@ -103,6 +103,11 @@ describe("formatRfc2822", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
+      ${MustTestLocales.faIR}
+      ${MustTestLocales.thTH}
+      ${MustTestLocales.arEG}
+      ${MustTestLocales.fiFI}
+      ${MustTestLocales.ptBR}
     `(
       "matches the fixed English RFC 5322 grammar for $locale",
       ({ locale }: { locale: keyof typeof valueByLocale }) => {

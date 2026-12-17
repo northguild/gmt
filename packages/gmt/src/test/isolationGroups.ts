@@ -36,7 +36,7 @@ export function splitTestFiles(packageDir: string): {
 
 /** A value import of a `node:` built-in, static or dynamic. A type-only import is erased. */
 const NODE_BUILTIN_IMPORT =
-  /(?:^|[;\s])import\s+(?!type\s)[^"';]*?\bfrom\s+["']node:|(?:^|[;\s(=])import\(\s*["']node:/m;
+  /(?:^|[;\s])import\s+(?!type\s)[^"';]*?\bfrom\s+["']node:|(?:^|[;\s])import\s+["']node:|(?:^|[;\s(=])import\(\s*["']node:/m;
 
 /**
  * Whether a test file imports a Node built-in, which no browser can load: the browser config leaves
@@ -74,22 +74,68 @@ export function mockTargets(testFile: string, source: string): string[] {
     .filter((file) => file !== null);
 }
 
+/** What one module contributes to an import walk: the files it loads statically, and whether it imports a Node built-in. */
+export interface ModuleFacts {
+  imports: string[];
+  nodeBuiltin: boolean;
+}
+
+/** One answer per module path, shared by every walk that is given it. */
+export type ModuleFactsMemo = Map<string, ModuleFacts>;
+
+/** Read `file` once: its static relative imports and whether it imports a Node built-in. */
+function moduleFacts(file: string, memo: ModuleFactsMemo): ModuleFacts {
+  let facts = memo.get(file);
+  if (facts === undefined) {
+    const source = readFileSync(file, "utf8");
+    const imports: string[] = [];
+    for (const match of source.matchAll(STATIC_IMPORT)) {
+      if (match[1]) continue;
+      const target = resolveRelative(file, match[2] ?? match[3]);
+      if (target) imports.push(target);
+    }
+    facts = { imports, nodeBuiltin: importsNodeBuiltin(source) };
+    memo.set(file, facts);
+  }
+  return facts;
+}
+
 /**
  * Every source file `entry` loads through static relative imports, `entry` included, as absolute
- * paths. A browser page runs the setup file before the test file, so a module in the setup file's
+ * paths, leaving out each file in `skip` and what only it imports. A browser page runs the setup file before the test file, so a module in the setup file's
  * graph is already loaded when the test file's `vi.mock` would replace it.
+ *
+ * @param memo one answer per module, so a caller that walks many entries reads each file once; a
+ * fresh one is used when omitted
  */
-export function staticImportGraph(entry: string): Set<string> {
+export function staticImportGraph(
+  entry: string,
+  skip: ReadonlySet<string> = new Set(),
+  memo: ModuleFactsMemo = new Map(),
+): Set<string> {
   const seen = new Set<string>();
   const queue = [path.resolve(entry)];
   for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
-    if (seen.has(file)) continue;
+    if (seen.has(file) || skip.has(file)) continue;
     seen.add(file);
-    for (const match of readFileSync(file, "utf8").matchAll(STATIC_IMPORT)) {
-      if (match[1]) continue;
-      const target = resolveRelative(file, match[2] ?? match[3]);
-      if (target) queue.push(target);
-    }
+    queue.push(...moduleFacts(file, memo).imports);
   }
   return seen;
+}
+
+/**
+ * Whether a test file reaches a Node built-in through its own imports or those of any module it
+ * loads statically. A browser cannot load such a file, however deep the import sits. `twins` lists
+ * the modules the browser config replaces with a browser twin: they are not entered.
+ *
+ * @param memo one answer per module, shared across test files so a run reads each module once
+ */
+export function reachesNodeBuiltin(
+  testFile: string,
+  twins: ReadonlySet<string>,
+  memo: ModuleFactsMemo = new Map(),
+): boolean {
+  return [...staticImportGraph(testFile, twins, memo)].some(
+    (file) => moduleFacts(file, memo).nodeBuiltin,
+  );
 }

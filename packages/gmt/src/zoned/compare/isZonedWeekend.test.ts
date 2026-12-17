@@ -69,6 +69,22 @@ describe("isZonedWeekend", () => {
     },
   );
 
+  // Friday 2024-02-02 10:00 local in each new locale's own zone. CLDR 48 weekData: weekend is
+  // Friday only for fa-IR, Friday-Saturday for ar-EG, Saturday-Sunday for th-TH, fi-FI and pt-BR.
+  it.each`
+    locale                  | value                                             | expected
+    ${MustTestLocales.faIR} | ${"2024-02-02T10:00:00+03:30[Asia/Tehran]"}       | ${true}
+    ${MustTestLocales.arEG} | ${"2024-02-02T10:00:00+02:00[Africa/Cairo]"}      | ${true}
+    ${MustTestLocales.thTH} | ${"2024-02-02T10:00:00+07:00[Asia/Bangkok]"}      | ${false}
+    ${MustTestLocales.fiFI} | ${"2024-02-02T10:00:00+02:00[Europe/Helsinki]"}   | ${false}
+    ${MustTestLocales.ptBR} | ${"2024-02-02T10:00:00-03:00[America/Sao_Paulo]"} | ${false}
+  `(
+    "returns $expected for Friday $value in $locale",
+    ({ locale, value, expected }) => {
+      expect(isZonedWeekend(value, locale)).toBe(expected);
+    },
+  );
+
   // Local day must govern, not UTC day: at a single fixed instant, zones
   // with a positive UTC offset have already rolled to the next calendar
   // day while non-positive-offset zones haven't. Run across every
@@ -138,6 +154,11 @@ describe("isZonedWeekend", () => {
     ${MustTestLocales.heIL} | ${true}
     ${MustTestLocales.ruRU} | ${true}
     ${MustTestLocales.trTR} | ${true}
+    ${MustTestLocales.faIR} | ${false}
+    ${MustTestLocales.thTH} | ${true}
+    ${MustTestLocales.arEG} | ${true}
+    ${MustTestLocales.fiFI} | ${true}
+    ${MustTestLocales.ptBR} | ${true}
   `(
     "returns $expected for Saturday 2024-02-03T12:00:00+00:00[UTC] in $locale",
     ({ locale, expected }) => {
@@ -152,6 +173,8 @@ describe("isZonedWeekend", () => {
     locale                  | expected
     ${MustTestLocales.enUS} | ${true}
     ${MustTestLocales.arSA} | ${false}
+    ${MustTestLocales.faIR} | ${false}
+    ${MustTestLocales.arEG} | ${false}
     ${MustTestLocales.heIL} | ${false}
   `(
     "returns $expected for Sunday 2024-02-04T12:00:00+00:00[UTC] in $locale",
@@ -213,10 +236,10 @@ describe("isZonedWeekend", () => {
   // data is read (en-US weeks start on Sunday, fr-FR on Monday, ar-EG weekends are Friday and
   // Saturday: Intl.Locale#getWeekInfo), and a malformed tag anywhere in the list is invalid input.
   it.each`
-    locale                                      | expected
-    ${["ar-EG", MustTestLocales.frFR]}          | ${true}
-    ${[MustTestLocales.frFR, "ar-EG"]}          | ${false}
-    ${[MustTestLocales.frFR, "not a locale!!"]} | ${false}
+    locale                                          | expected
+    ${[MustTestLocales.arEG, MustTestLocales.frFR]} | ${true}
+    ${[MustTestLocales.frFR, MustTestLocales.arEG]} | ${false}
+    ${[MustTestLocales.frFR, "not a locale!!"]}     | ${false}
   `(
     "returns $expected for Friday 2024-05-17 with locale list $locale",
     ({ locale, expected }) => {

@@ -66,12 +66,17 @@ describe("formatDateInJulianCalendar", () => {
   );
 
   // Julian day 28 or less, no weekday: the same words and digits as the Gregorian date of the
-  // same year, month and day.
+  // same year, month and day. The twin is formatted with `calendar: "gregory"`: the Julian
+  // functions print a Gregorian-numbered year in every locale, while `formatDate` prints the
+  // locale's default calendar (Persian for fa-IR, Buddhist for th-TH).
   it.each(LOCALES)("prints the Gregorian twin's text for %s", (locale) => {
     const options = { dateStyle: "long" } as const;
 
     expect(formatDateInJulianCalendar("2024-01-07", locale, options)).toBe(
-      formatDate(twinIsoOf("2024-01-07"), locale, options),
+      formatDate(twinIsoOf("2024-01-07"), locale, {
+        ...options,
+        calendar: "gregory",
+      }),
     );
   });
 
@@ -112,8 +117,8 @@ describe("formatDateInJulianCalendar", () => {
 
   it.each`
     locale
-    ${"th-TH"}
-    ${"th-TH-u-ca-buddhist"}
+    ${MustTestLocales.thTH}
+    ${`${MustTestLocales.thTH}-u-ca-buddhist`}
   `("prints a Gregorian-numbered year for $locale", ({ locale }) => {
     expect(
       formatDateInJulianCalendar("2024-01-07", locale, { dateStyle: "long" }),
@@ -122,8 +127,12 @@ describe("formatDateInJulianCalendar", () => {
 
   it("prints ar-EG numbers in the locale's own digits", () => {
     expect(
-      formatDateInJulianCalendar("2024-01-07", "ar-EG", { dateStyle: "long" }),
-    ).toBe(formatDate("2023-12-25", "ar-EG", { dateStyle: "long" }));
+      formatDateInJulianCalendar("2024-01-07", MustTestLocales.arEG, {
+        dateStyle: "long",
+      }),
+    ).toBe(
+      formatDate("2023-12-25", MustTestLocales.arEG, { dateStyle: "long" }),
+    );
   });
 
   it("honours a -u-nu- key in the locale", () => {

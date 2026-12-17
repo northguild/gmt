@@ -9,7 +9,7 @@ Every story in the [tracker](tracker.md) meets all of these before it closes.
   booleans, arrays, bigint, or objects.
 - Wrap all Temporal calls in `try-catch`. Bad input returns the sentinel from the
   [sentinel table](../coding-standards/api-contract.md#api-contract), never throws.
-- Full locale matrix for any locale-aware function (17 locales; `expectOneOfIcu` /
+- Full locale matrix for any locale-aware function (`expectOneOfIcu` /
   `expectDateTimeEqual` from `src/test/icuVariants.ts` where CLDR wording differs).
 - Timezone-aware functions run across `battleTestTimeZones`, and boundary functions add the
   probe-zone transition rows — see

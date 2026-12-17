@@ -1,3 +1,4 @@
+import { gmtStats } from "../data/gmt-stats";
 import { Temporal } from "@northguild/gmt";
 import { CONVERTER_LOCALES, CURATED_TIMEZONES } from "./curated-timezones";
 
@@ -32,5 +33,9 @@ describe("CURATED_TIMEZONES", () => {
 describe("CONVERTER_LOCALES", () => {
   it("offers the regionless English the converter bench opens on", () => {
     expect(CONVERTER_LOCALES).toContain("en");
+  });
+
+  it("is `en` followed by every locale the library is tested in", () => {
+    expect(CONVERTER_LOCALES).toEqual(["en", ...gmtStats.localeList]);
   });
 });

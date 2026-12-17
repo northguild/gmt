@@ -82,7 +82,7 @@ Test only what applies to the function under test. `tdd-dev` uses these to decid
 - **P0 (always):** Happy path with default options. Invalid input → sentinel (one collapsed row). Zero/identity case if the function takes a numeric or array parameter.
 - **P1 (options/params):** Each explicit option value that changes behaviour. Default-vs-explicit-equal case. Option on an input where it has no effect.
 - **P2 (timezone-aware):** `battleTestTimeZones` matrix via `battleTestTimeZones.map(...)`, plus the probe-zone transition rows for boundary functions (see above). Extreme-offset zones (`Pacific/Apia`, `Pacific/Niue`).
-- **P3 (locale-aware):** All 17 locales from `MustTestLocales` with explicit rows. ICU-variant assertions where CLDR wording differs across Node versions.
+- **P3 (locale-aware):** Every locale from `MustTestLocales` with explicit rows. ICU-variant assertions where CLDR wording differs across Node versions.
 - **P4 (calendar/date arithmetic):** Month-end, year-end and leap-day boundaries (clamp per TC39). Negative amounts. Empty/no-op inputs. Repeated steps checked against the anchor (Jan 31 by month → Mar 31, Apr 30).
 
 Rules that keep the permutation count sane:
@@ -101,6 +101,6 @@ Define the permutation space for every function explicitly:
 - **Negative/zero amounts** — zero is the identity case; negative values must round-trip correctly.
 - **Empty/no-op inputs** — zero-length intervals, empty arrays, identity transforms.
 - **Zoned/unix** — full `battleTestTimeZones` matrix via `battleTestTimeZones.map(...)`, plus probe-zone transition rows for boundary functions.
-- **Locale-aware** — all 17 locales from `MustTestLocales` with explicit rows.
+- **Locale-aware** — every locale from `MustTestLocales` with explicit rows.
 
 When an `it.each` block covers more than one permutation category (valid + invalid + boundary), split into separate named tables so failures are debuggable.

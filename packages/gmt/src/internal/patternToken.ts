@@ -3,6 +3,7 @@ import { twoDigitYear } from "./twoDigitYear";
 import { readYearWindowOption, resolveYearWindow } from "./yearWindowStart";
 import { eraNamesFor, meridiemsFor, weekdayNamesFor } from "./localeNames";
 import { localeMonthNames } from "./localeMonthNames";
+import { nativeDigitsFor, readDigits, widenDigitSource } from "./localeDigits";
 
 /**
  * Shared token-pattern engine for J11's `parse*WithPattern` family.
@@ -188,6 +189,13 @@ const TOKEN_TABLE: Record<string, TokenSpec> = {
   G4: { field: "era", kind: "eraLong" },
 };
 
+/** The kinds that read digits: each token the table gives a `regexSource`. Name kinds are matched as written. */
+const NUMERIC_KINDS: ReadonlySet<TokenKind> = new Set(
+  Object.values(TOKEN_TABLE)
+    .filter((spec) => spec.regexSource !== undefined)
+    .map((spec) => spec.kind),
+);
+
 const VOCABULARY_LETTERS = "yMLdHhmsSEaG";
 
 interface PatternPart {
@@ -304,6 +312,8 @@ interface CompiledToken {
 }
 
 interface CompiledPattern {
+  /** The locale's own ten digits, `null` for ASCII-only locales. */
+  digits: readonly string[] | null;
   regex: RegExp;
   tokens: CompiledToken[];
 }
@@ -327,6 +337,7 @@ function compilePattern(
   const parts = tokenizePattern(pattern);
   if (parts === null) return null;
 
+  const digits = nativeDigitsFor(locale);
   const usedFields = new Set<PatternField>();
   const tokens: CompiledToken[] = [];
   const regexPieces: string[] = [];
@@ -363,7 +374,11 @@ function compilePattern(
     const groupName = `g${groupCounter++}`;
 
     if (spec.regexSource) {
-      regexPieces.push(`(?<${groupName}>${spec.regexSource})`);
+      const source =
+        digits === null
+          ? spec.regexSource
+          : widenDigitSource(spec.regexSource, digits);
+      regexPieces.push(`(?<${groupName}>${source})`);
       tokens.push({ groupName, field: spec.field, kind: spec.kind });
       continue;
     }
@@ -435,7 +450,7 @@ function compilePattern(
   // alternation is case-insensitive so locale name matching (and any
   // literal separators) doesn't depend on the caller's casing.
   const regex = new RegExp(`^${regexPieces.join("")}$`, "i");
-  return { regex, tokens };
+  return { digits, regex, tokens };
 }
 
 /**
@@ -462,8 +477,26 @@ function resolvePatternFields(
   match: RegExpMatchArray,
   tokens: CompiledToken[],
   yearWindow: unknown,
+  digits: readonly string[] | null,
 ): ParsedPatternFields | null {
-  const groups = (match.groups ?? {}) as Record<string, string | undefined>;
+  const rawGroups = (match.groups ?? {}) as Record<string, string | undefined>;
+  // Numeric captures are ASCII 0-9 or the locale's own digits, one system
+  // across all of them (UTS #39 section 5.3, Mixed-Number Detection). Name
+  // tokens and literals are matched as written and take no part in it.
+  const groups: Record<string, string | undefined> = { ...rawGroups };
+  let usesNative = false;
+  let usesAscii = false;
+  for (const token of tokens) {
+    if (!NUMERIC_KINDS.has(token.kind)) continue;
+    const raw = rawGroups[token.groupName];
+    if (raw === undefined) continue;
+    const read = readDigits(raw, digits);
+    if (read === null) return null;
+    if (read.native) usesNative = true;
+    else usesAscii = true;
+    groups[token.groupName] = read.ascii;
+  }
+  if (usesNative && usesAscii) return null;
   const fields: ParsedPatternFields = {};
 
   let hourIsTwelveHour = false;
@@ -616,5 +649,10 @@ export function parseValueWithPattern(
   const window = readYearWindowOption(options);
   if (window === null) return null;
 
-  return resolvePatternFields(match, compiled.tokens, window.yearWindow);
+  return resolvePatternFields(
+    match,
+    compiled.tokens,
+    window.yearWindow,
+    compiled.digits,
+  );
 }

@@ -140,7 +140,7 @@ describe("parseYearMonthWithPattern", () => {
     });
   });
 
-  describe("the 17-locale matrix, long names", () => {
+  describe("the locale matrix, long names", () => {
     it.each`
       locale                  | value                | pattern
       ${MustTestLocales.enUS} | ${"October 2026"}    | ${"MMMM yyyy"}
@@ -160,6 +160,11 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.heIL} | ${"אוקטובר 2026"}    | ${"MMMM yyyy"}
       ${MustTestLocales.ruRU} | ${"октябрь 2026 г."} | ${"MMMM yyyy 'г.'"}
       ${MustTestLocales.trTR} | ${"Ekim 2026"}       | ${"MMMM yyyy"}
+      ${MustTestLocales.faIR} | ${"اکتبر 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.thTH} | ${"ตุลาคม 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.arEG} | ${"أكتوبر 2026"}     | ${"MMMM yyyy"}
+      ${MustTestLocales.fiFI} | ${"lokakuu 2026"}    | ${"MMMM yyyy"}
+      ${MustTestLocales.ptBR} | ${"outubro de 2026"} | ${"MMMM 'de' yyyy"}
     `(
       "reads the long October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -170,7 +175,7 @@ describe("parseYearMonthWithPattern", () => {
     );
   });
 
-  describe("the 17-locale matrix, short names", () => {
+  describe("the locale matrix, short names", () => {
     it.each`
       locale                  | value             | pattern
       ${MustTestLocales.enUS} | ${"Oct 2026"}     | ${"MMM yyyy"}
@@ -191,6 +196,11 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.heIL} | ${"אוק׳ 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.ruRU} | ${"окт. 2026 г."} | ${"MMM yyyy 'г.'"}
       ${MustTestLocales.trTR} | ${"Eki 2026"}     | ${"MMM yyyy"}
+      ${MustTestLocales.faIR} | ${"اکتبر 2026"}   | ${"MMM yyyy"}
+      ${MustTestLocales.thTH} | ${"ต.ค. 2026"}    | ${"MMM yyyy"}
+      ${MustTestLocales.arEG} | ${"أكتوبر 2026"}  | ${"MMM yyyy"}
+      ${MustTestLocales.fiFI} | ${"loka 2026"}    | ${"MMM yyyy"}
+      ${MustTestLocales.ptBR} | ${"out. de 2026"} | ${"MMM 'de' yyyy"}
     `(
       "reads the short October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {

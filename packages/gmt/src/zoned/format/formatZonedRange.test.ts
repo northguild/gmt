@@ -336,6 +336,81 @@ describe("formatZonedRange", () => {
     },
   );
 
+  // fa-IR
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.faIR].start} | ${rangeByLocale[MustTestLocales.faIR].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"۱۴ بهمن ۱۴۰۲، ۱۴:۳۰:۴۵ (+۳:۳۰ گرینویچ) تا ۱۶:۴۶:۱۵ (+۳:۳۰ گرینویچ)"}
+    ${rangeByLocale[MustTestLocales.faIR].start} | ${rangeByLocale[MustTestLocales.faIR].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"۱۴۰۲/۱۱/۱۴، ۱۴:۳۰ تا ۱۶:۴۶"}
+    ${rangeByLocale[MustTestLocales.faIR].start} | ${rangeByLocale[MustTestLocales.faIR].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"۱۴:۳۰ تا ۱۶:۴۶ (+۳:۳۰ گرینویچ)"}
+  `(
+    "formats valid zoned datetime range for fa-IR with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.faIR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // th-TH
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.thTH].start} | ${rangeByLocale[MustTestLocales.thTH].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 กุมภาพันธ์ 2567 14 นาฬิกา 30 นาที 45 วินาที GMT+7 - 16 นาฬิกา 46 นาที 15 วินาที GMT+7"}
+    ${rangeByLocale[MustTestLocales.thTH].start} | ${rangeByLocale[MustTestLocales.thTH].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/67 14:30-16:46"}
+    ${rangeByLocale[MustTestLocales.thTH].start} | ${rangeByLocale[MustTestLocales.thTH].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30-16:46 GMT+7"}
+  `(
+    "formats valid zoned datetime range for th-TH with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.thTH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // ar-EG
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"٣ فبراير ٢٠٢٤، ٢:٣٠:٤٥ م غرينتش+٢ - ٤:٤٦:١٥ م غرينتش+٢"}
+    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"٣/٢/٢٠٢٤، ٢:٣٠ - ٤:٤٦ م"}
+    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"٢:٣٠ - ٤:٤٦ م غرينتش+٢"}
+  `(
+    "formats valid zoned datetime range for ar-EG with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.arEG, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // fi-FI
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.fiFI].start} | ${rangeByLocale[MustTestLocales.fiFI].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3. helmikuuta 2024 14.30.45 UTC+2-16.46.15 UTC+2"}
+    ${rangeByLocale[MustTestLocales.fiFI].start} | ${rangeByLocale[MustTestLocales.fiFI].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3.2.2024 14.30-16.46"}
+    ${rangeByLocale[MustTestLocales.fiFI].start} | ${rangeByLocale[MustTestLocales.fiFI].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14.30-16.46 UTC+2"}
+  `(
+    "formats valid zoned datetime range for fi-FI with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.fiFI, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // pt-BR
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.ptBR].start} | ${rangeByLocale[MustTestLocales.ptBR].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 de fevereiro de 2024 14:30:45 BRT - 16:46:15 BRT"}
+    ${rangeByLocale[MustTestLocales.ptBR].start} | ${rangeByLocale[MustTestLocales.ptBR].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"03/02/2024 14:30 - 16:46"}
+    ${rangeByLocale[MustTestLocales.ptBR].start} | ${rangeByLocale[MustTestLocales.ptBR].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30 - 16:46 GMT-3"}
+  `(
+    "formats valid zoned datetime range for pt-BR with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.ptBR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // Temporal ECMA-402 Instant format (GetDateTimeFormat ~any~, ~all~, ~all~)
   // in the endpoints' own zone: requested widths are kept and `era` alone
   // still gets the date and time defaults. Expected values: native

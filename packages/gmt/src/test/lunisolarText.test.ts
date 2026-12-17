@@ -312,7 +312,7 @@ describe("formatted text of a chinese or dangi date", () => {
     ${"chinese"}
     ${"dangi"}
   `(
-    "the 17-locale matrix in $calendar",
+    "the locale matrix in $calendar",
     ({ calendar }: { calendar: Calendar }) => {
       it.each`
         locale
@@ -333,6 +333,11 @@ describe("formatted text of a chinese or dangi date", () => {
         ${MustTestLocales.heIL}
         ${MustTestLocales.ruRU}
         ${MustTestLocales.trTR}
+        ${MustTestLocales.faIR}
+        ${MustTestLocales.thTH}
+        ${MustTestLocales.arEG}
+        ${MustTestLocales.fiFI}
+        ${MustTestLocales.ptBR}
       `(
         "prints GMT's fields in $locale for every option set and every differing row",
         ({ locale }: { locale: string }) => {

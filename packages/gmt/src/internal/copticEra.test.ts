@@ -5,6 +5,7 @@ import { formatDateTimeRange } from "../plain/format/formatDateTimeRange";
 import { formatDateToParts } from "../plain/format/formatDateToParts";
 import { formatZonedDateTime } from "../zoned/format/formatZonedDateTime";
 import { formatZonedRange } from "../zoned/format/formatZonedRange";
+import { MustTestLocales } from "../test/localeMatrix";
 import { normalizeDateTime } from "./normalizeDateTime";
 import { Temporal } from "./temporal";
 
@@ -76,12 +77,12 @@ describe("D31: a coptic date before AM 1 prints its signed year and the era", ()
   });
 
   it.each`
-    locale                 | digitsOf
-    ${"ar-u-ca-coptic"}    | ${"ar"}
-    ${"kok-u-ca-coptic"}   | ${"kok"}
-    ${"fa-u-ca-coptic"}    | ${"fa"}
-    ${"en-u-ca-coptic"}    | ${"en"}
-    ${"ar-EG-u-ca-coptic"} | ${"ar-EG"}
+    locale                                   | digitsOf
+    ${"ar-u-ca-coptic"}                      | ${"ar"}
+    ${"kok-u-ca-coptic"}                     | ${"kok"}
+    ${"fa-u-ca-coptic"}                      | ${"fa"}
+    ${"en-u-ca-coptic"}                      | ${"en"}
+    ${`${MustTestLocales.arEG}-u-ca-coptic`} | ${MustTestLocales.arEG}
   `(
     "prints the year of '$locale' as Intl.NumberFormat writes -285",
     ({ locale }) => {

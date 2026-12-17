@@ -117,6 +117,11 @@ describe("getLocaleZonedEndOfWeek", () => {
     ${MustTestLocales.heIL} | ${"2024-02-03T23:59:59.999999999+02:00[Asia/Jerusalem]"}
     ${MustTestLocales.ruRU} | ${"2024-02-04T23:59:59.999999999+03:00[Europe/Moscow]"}
     ${MustTestLocales.trTR} | ${"2024-02-04T23:59:59.999999999+03:00[Europe/Istanbul]"}
+    ${MustTestLocales.faIR} | ${"2024-02-09T23:59:59.999999999+03:30[Asia/Tehran]"}
+    ${MustTestLocales.thTH} | ${"2024-02-03T23:59:59.999999999+07:00[Asia/Bangkok]"}
+    ${MustTestLocales.arEG} | ${"2024-02-09T23:59:59.999999999+02:00[Africa/Cairo]"}
+    ${MustTestLocales.fiFI} | ${"2024-02-04T23:59:59.999999999+02:00[Europe/Helsinki]"}
+    ${MustTestLocales.ptBR} | ${"2024-02-03T23:59:59.999999999-03:00[America/Sao_Paulo]"}
   `(
     "returns $expected for the shared locale fixture in $locale",
     ({ locale, expected }) => {

@@ -13,7 +13,8 @@ import { monthDayString } from "../../internal/monthDay";
  *   weekday, era or time token returns `""` — use `parseDateWithPattern` for a full date.
  * - `--02-29` is valid: the month-day has no year, so 29 February exists. `--02-30` and
  *   `--04-31` do not, and return `""`.
- * - Digits are ASCII, as in the other pattern parsers.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس ۲۰۲۴"` in `fa-IR`); a mixed string returns `""`.
+ *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
  * | Token | Field | Width | Range | Notes |
@@ -43,7 +44,7 @@ import { monthDayString } from "../../internal/monthDay";
  *   `parseMonthDayWithPattern("September 1", "MMMM d", "en-u-ca-islamic")` gives `"--09-01"`,
  *   and `"Ramadan 1"` gives `""`. A `-u-nu-` extension changes the names of a locale that writes
  *   its months with digits, as that locale prints them: in `"ja-JP-u-nu-hanidec"`, `"一二月25日"`
- *   against `"MMMMd日"` gives `"--12-25"` and `"12月25日"` gives `""`. Day digits are always ASCII.
+ *   against `"MMMMd日"` gives `"--12-25"` and `"12月25日"` gives `""`.
  * - The pattern needs both a month and a day, otherwise `""`.
  * - Name tokens are locale-aware. If `locale` is omitted (or an empty list) and the pattern uses
  *   one, GMT reads English names in `"en"`. An ill-formed tag returns `""`.

@@ -59,10 +59,32 @@ describe("isWeekend", () => {
     ${MustTestLocales.heIL} | ${true}
     ${MustTestLocales.ruRU} | ${true}
     ${MustTestLocales.trTR} | ${true}
+    ${MustTestLocales.faIR} | ${false}
+    ${MustTestLocales.thTH} | ${true}
+    ${MustTestLocales.arEG} | ${true}
+    ${MustTestLocales.fiFI} | ${true}
+    ${MustTestLocales.ptBR} | ${true}
   `(
     "returns $expected for Saturday 2024-02-03 in $locale",
     ({ locale, expected }) => {
       expect(isWeekend("2024-02-03", locale)).toBe(expected);
+    },
+  );
+
+  // Friday: fa-IR (Friday only) and ar-EG (Friday and Saturday) are the weekend locales on a
+  // Friday besides ar-SA and he-IL; the Saturday-Sunday locales are not.
+  it.each`
+    locale                  | expected
+    ${MustTestLocales.enUS} | ${false}
+    ${MustTestLocales.faIR} | ${true}
+    ${MustTestLocales.thTH} | ${false}
+    ${MustTestLocales.arEG} | ${true}
+    ${MustTestLocales.fiFI} | ${false}
+    ${MustTestLocales.ptBR} | ${false}
+  `(
+    "returns $expected for Friday 2024-02-02 in $locale",
+    ({ locale, expected }) => {
+      expect(isWeekend("2024-02-02", locale)).toBe(expected);
     },
   );
 
@@ -72,6 +94,11 @@ describe("isWeekend", () => {
     ${MustTestLocales.enUS} | ${true}
     ${MustTestLocales.arSA} | ${false}
     ${MustTestLocales.heIL} | ${false}
+    ${MustTestLocales.faIR} | ${false}
+    ${MustTestLocales.thTH} | ${true}
+    ${MustTestLocales.arEG} | ${false}
+    ${MustTestLocales.fiFI} | ${true}
+    ${MustTestLocales.ptBR} | ${true}
   `(
     "returns $expected for Sunday 2024-02-04 in $locale",
     ({ locale, expected }) => {
@@ -123,10 +150,10 @@ describe("isWeekend", () => {
   // data is read (en-US weeks start on Sunday, fr-FR on Monday, ar-EG weekends are Friday and
   // Saturday: Intl.Locale#getWeekInfo), and a malformed tag anywhere in the list is invalid input.
   it.each`
-    locale                                      | expected
-    ${["ar-EG", MustTestLocales.frFR]}          | ${true}
-    ${[MustTestLocales.frFR, "ar-EG"]}          | ${false}
-    ${[MustTestLocales.frFR, "not a locale!!"]} | ${false}
+    locale                                          | expected
+    ${[MustTestLocales.arEG, MustTestLocales.frFR]} | ${true}
+    ${[MustTestLocales.frFR, MustTestLocales.arEG]} | ${false}
+    ${[MustTestLocales.frFR, "not a locale!!"]}     | ${false}
   `(
     "returns $expected for Friday 2024-05-17 with locale list $locale",
     ({ locale, expected }) => {

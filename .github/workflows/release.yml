@@ -199,7 +199,7 @@ jobs:
 
       # Node 26, not 24 like the mode job, because this job runs npm. Packing runs
       # each package's `prepack`, and gmt-oxlint's is `npm run build`. `npm run`
-      # enforces the root package.json's devEngines.runtime (^26.12.1) and exits
+      # enforces the root package.json's devEngines.runtime (^26.14.0) and exits
       # with EBADDEVENGINES on any other Node. pnpm does not, which is why only
       # this job broke. 1.21.0's pack failed on Node 24 this way. The
       # `release-pack` job in ci.yml packs every release PR the way this job

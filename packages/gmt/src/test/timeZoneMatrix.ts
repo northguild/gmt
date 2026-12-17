@@ -1,5 +1,4 @@
 import { Temporal } from "../internal/temporal";
-import { MustTestLocales } from "./localeMatrix";
 
 // Absolute must test timezones
 export const TomorrowTimeZone = "Pacific/Apia";
@@ -40,38 +39,6 @@ export const MustTestDstTimeZones = {
   "America/New_York": "America/New_York",
   "America/Chicago": "America/Chicago",
   "America/Phoenix": "America/Phoenix",
-} as const;
-
-/**
- * Locale to representative timeZone mapping for locale-aware APIs.
- *
- * Examples from this map:
- * - MustTestLocaleTimezones[MustTestLocales.enUS] => "America/New_York"
- *
- * Related matrix examples used by timeZone-centric tests:
- * - MustTestDstTimeZones["UTC"] => "UTC"
- * - MustTestDstTimeZones["Europe/Helsinki"] => "Europe/Helsinki"
- * - MustTestDstTimeZones["Pacific/Apia"] => "Pacific/Apia"
- * - MustTestDstTimeZones["Pacific/Niue"] => "Pacific/Niue"
- */
-export const MustTestLocaleTimezones = {
-  [MustTestLocales.enUS]: "America/New_York",
-  [MustTestLocales.enGB]: "Europe/London",
-  [MustTestLocales.deDE]: "Europe/Berlin",
-  [MustTestLocales.frFR]: "Europe/Paris",
-  [MustTestLocales.esES]: "Europe/Madrid",
-  [MustTestLocales.itIT]: "Europe/Rome",
-  [MustTestLocales.ptPT]: "Europe/Lisbon",
-  [MustTestLocales.svSE]: "Europe/Stockholm",
-  [MustTestLocales.isIS]: "Atlantic/Reykjavik",
-  [MustTestLocales.zhCN]: "Asia/Shanghai",
-  [MustTestLocales.zhTW]: "Asia/Taipei",
-  [MustTestLocales.jaJP]: "Asia/Tokyo",
-  [MustTestLocales.koKR]: "Asia/Seoul",
-  [MustTestLocales.arSA]: "Asia/Riyadh",
-  [MustTestLocales.heIL]: "Asia/Jerusalem",
-  [MustTestLocales.ruRU]: "Europe/Moscow",
-  [MustTestLocales.trTR]: "Europe/Istanbul",
 } as const;
 
 // Core timeZone matrix used by zoned tests.

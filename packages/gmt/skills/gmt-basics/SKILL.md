@@ -143,6 +143,13 @@ input before you act on it.
   `{ yearWindow: 2000 }` reads `"03/15/24"` against `"MM/dd/yy"` as `"2024-03-15"`, and
   `"rolling"` is the hundred years around the current UTC year. A `yy` pattern with no
   `yearWindow` returns `""`; a pattern with no `yy` never reads the option.
+- The five `parse*WithPattern` functions read digits written as ASCII `0`-`9` or in the
+  locale's own numbering system (Persian `۱۴۰۳`, Arabic-Indic `٢٠٢٤`; `-u-nu-` in the locale
+  is honoured), one system per string. A string that mixes the two returns `""`. A system
+  whose digits take two UTF-16 units (such as `adlm`) reads ASCII only. The fixed-format
+  parsers (`parseRfc3339`, `parseRfc2822`, `parseHttpDate`) stay ASCII.
+- Formatter output keeps the zero-width joiners (U+200C, U+200D) that locale names need,
+  such as `fa` `سه‌شنبه`. It strips only bidi controls, U+200B and U+FEFF.
 - `getZonedNow` reads `smallestUnit` only, and writes milliseconds when it is
   omitted or `undefined`. The string always carries the offset and the zone.
 - `parseDateWithPattern`, `parseRfc2822` and `parseHttpDate` return `""` on

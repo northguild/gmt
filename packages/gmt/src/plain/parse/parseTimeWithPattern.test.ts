@@ -1,3 +1,4 @@
+import { formatTime } from "../format/formatTime";
 import { getLocaleMeridiems } from "../locale/getLocaleMeridiems";
 import { MustTestLocales } from "../../test";
 import { parseTimeWithPattern } from "./parseTimeWithPattern";
@@ -73,7 +74,7 @@ describe("parseTimeWithPattern", () => {
     });
   });
 
-  describe("meridiem token (a) — 17-locale matrix", () => {
+  describe("meridiem token (a) — locale matrix", () => {
     // AM/PM labels are looked up live via getLocaleMeridiems (the same
     // lookup parseTimeWithPattern uses internally) rather than hardcoded,
     // so this stays correct across ICU/CLDR wording differences between
@@ -98,6 +99,11 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
+      ${MustTestLocales.faIR}
+      ${MustTestLocales.thTH}
+      ${MustTestLocales.arEG}
+      ${MustTestLocales.fiFI}
+      ${MustTestLocales.ptBR}
     `("resolves 12-hour PM label for $locale to hour + 12", ({ locale }) => {
       const [am, pm] = getLocaleMeridiems(locale);
       expect(parseTimeWithPattern(`02:30:45 ${pm}`, "hh:mm:ss a", locale)).toBe(
@@ -107,6 +113,28 @@ describe("parseTimeWithPattern", () => {
         "02:30:45",
       );
     });
+  });
+
+  describe("meridiems and separators of the locales added to the matrix", () => {
+    it.each`
+      locale                  | value          | pattern       | expected
+      ${MustTestLocales.faIR} | ${"2:30 ب.ظ."} | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.faIR} | ${"2:30 ق.ظ."} | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.thTH} | ${"2:30 PM"}   | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.thTH} | ${"2:30 AM"}   | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.arEG} | ${"2:30 م"}    | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.arEG} | ${"2:30 ص"}    | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.fiFI} | ${"2.30 ip."}  | ${"h.mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.fiFI} | ${"2.30 ap."}  | ${"h.mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.fiFI} | ${"14.30.45"}  | ${"HH.mm.ss"} | ${"14:30:45"}
+      ${MustTestLocales.ptBR} | ${"2:30 PM"}   | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.ptBR} | ${"2:30 AM"}   | ${"h:mm a"}   | ${"02:30:00"}
+    `(
+      "reads $value against $pattern in $locale as '$expected'",
+      ({ locale, value, pattern, expected }) => {
+        expect(parseTimeWithPattern(value, pattern, locale)).toBe(expected);
+      },
+    );
   });
 
   describe("literal text", () => {
@@ -225,4 +253,17 @@ describe("parseTimeWithPattern", () => {
       );
     },
   );
+});
+
+describe("parseTimeWithPattern reads back the Syriac meridiem formatTime writes", () => {
+  // The Syriac abbreviation mark U+070F is a format character but part of the word
+  // (Unicode 16.0 §9.3); only bidi controls are layout noise.
+  it("round-trips a syr h:mm a time with its leading U+070F", () => {
+    const text = formatTime("14:30", "syr", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    expect(text).toContain("\u070F");
+    expect(parseTimeWithPattern(text, "h:mm a", "syr")).toBe("14:30:00");
+  });
 });

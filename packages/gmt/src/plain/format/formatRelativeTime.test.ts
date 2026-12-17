@@ -466,6 +466,121 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  // fa-IR
+  it.each`
+    value         | options                                                                           | expected           | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"۳۰ دقیقه پیش"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"۳۰ دقیقه بعد"}  | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"۳۰ دقیقه پیش"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"۳۰ دقیقه پیش"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"۳۰ دقیقه بعد"}  | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"۴۵ ثانیه پیش"}  | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"۴۵ ثانیه بعد"}  | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"۲ ساعت پیش"}    | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"۲ ساعت بعد"}    | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"۹۰ ثانیه پیش"}  | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"۱۲۰ دقیقه پیش"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for fa-IR with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.faIR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // th-TH
+  it.each`
+    value         | options                                                                           | expected           | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 นาทีที่ผ่านมา"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"ในอีก 30 นาที"}   | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 นาทีที่แล้ว"}    | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 นาทีที่แล้ว"}    | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"ใน 30 นาที"}     | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 วินาทีที่ผ่านมา"} | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"ในอีก 45 วินาที"}  | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 ชั่วโมงที่ผ่านมา"} | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"ในอีก 2 ชั่วโมง"}  | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 วินาทีที่ผ่านมา"} | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 นาทีที่ผ่านมา"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for th-TH with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.thTH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // ar-EG
+  it.each`
+    value         | options                                                                           | expected           | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"قبل ٣٠ دقيقة"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"خلال ٣٠ دقيقة"}  | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"قبل ٣٠ دقيقة"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"قبل ٣٠ دقيقة"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"خلال ٣٠ دقيقة"}  | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"قبل ٤٥ ثانية"}  | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"خلال ٤٥ ثانية"}  | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"قبل ساعتين"}    | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"خلال ساعتين"}    | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"قبل ٩٠ ثانية"}  | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"قبل ١٢٠ دقيقة"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for ar-EG with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.arEG, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // fi-FI
+  it.each`
+    value         | options                                                                           | expected                  | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 minuuttia sitten"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"30 minuutin päästä"}   | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 min sitten"}        | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 min sitten"}        | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 min päästä"}        | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 sekuntia sitten"}   | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"45 sekunnin päästä"}   | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 tuntia sitten"}      | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"2 tunnin päästä"}      | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 sekuntia sitten"}   | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 minuuttia sitten"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for fi-FI with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.fiFI, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // pt-BR
+  it.each`
+    value         | options                                                                           | expected            | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"há 30 minutos"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"em 30 minutos"}  | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"há 30 min."}     | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"há 30 min."}     | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"em 30 min."}     | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"há 45 segundos"} | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"em 45 segundos"} | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"há 2 horas"}     | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"em 2 horas"}     | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"há 90 segundos"} | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"há 120 minutos"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for pt-BR with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.ptBR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

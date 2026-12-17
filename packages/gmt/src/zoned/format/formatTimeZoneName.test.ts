@@ -1,5 +1,10 @@
 import { Temporal } from "../../internal/temporal";
-import { MustTestLocales, expectOneOfIcu, oneOfIcu } from "../../test";
+import {
+  MustTestLocales,
+  MustTestLocaleTimezones,
+  expectOneOfIcu,
+  oneOfIcu,
+} from "../../test";
 import { formatTimeZoneName } from "./formatTimeZoneName";
 
 // A fixed standard-time instant for America/New_York (mid-January), so
@@ -19,24 +24,29 @@ describe("formatTimeZoneName", () => {
     // ICU 78.3); "アメリカ東部時間" is the ICU 77 (CLDR 47) wording from
     // the original golden, not re-run here.
     it.each`
-      locale                  | shortGeneric             | longGeneric
-      ${MustTestLocales.enUS} | ${"ET"}                  | ${"Eastern Time"}
-      ${MustTestLocales.enGB} | ${"New York Time"}       | ${"Eastern Time"}
-      ${MustTestLocales.deDE} | ${"New York (Ortszeit)"} | ${"Nordamerikanische Ostküstenzeit"}
-      ${MustTestLocales.frFR} | ${"heure : New York"}    | ${"heure de l’Est nord-américain"}
-      ${MustTestLocales.esES} | ${"hora de Nueva York"}  | ${"hora oriental"}
-      ${MustTestLocales.itIT} | ${"Ora New York"}        | ${"Ora orientale USA"}
-      ${MustTestLocales.ptPT} | ${"Hora de Nova Iorque"} | ${"Hora oriental norte-americana"}
-      ${MustTestLocales.svSE} | ${"New Yorktid"}         | ${"östnordamerikansk tid"}
-      ${MustTestLocales.isIS} | ${"New York"}            | ${"Tími í austurhluta Bandaríkjanna og Kanada"}
-      ${MustTestLocales.zhCN} | ${"纽约时间"}            | ${"北美东部时间"}
-      ${MustTestLocales.zhTW} | ${"ET"}                  | ${"東部時間"}
-      ${MustTestLocales.jaJP} | ${"ニューヨーク時間"}    | ${oneOfIcu("アメリカ東部時間", "米国東部時間")}
-      ${MustTestLocales.koKR} | ${"뉴욕 시간"}           | ${"미 동부 시간"}
-      ${MustTestLocales.arSA} | ${"توقيت نيويورك"}       | ${"التوقيت الشرقي لأمريكا الشمالية"}
-      ${MustTestLocales.heIL} | ${"שעון ניו יורק"}       | ${"שעון החוף המזרחי"}
-      ${MustTestLocales.ruRU} | ${"Нью-Йорк"}            | ${"Восточная Америка"}
-      ${MustTestLocales.trTR} | ${"New York Saati"}      | ${"Kuzey Amerika Doğu Saati"}
+      locale                  | shortGeneric               | longGeneric
+      ${MustTestLocales.enUS} | ${"ET"}                    | ${"Eastern Time"}
+      ${MustTestLocales.enGB} | ${"New York Time"}         | ${"Eastern Time"}
+      ${MustTestLocales.deDE} | ${"New York (Ortszeit)"}   | ${"Nordamerikanische Ostküstenzeit"}
+      ${MustTestLocales.frFR} | ${"heure : New York"}      | ${"heure de l’Est nord-américain"}
+      ${MustTestLocales.esES} | ${"hora de Nueva York"}    | ${"hora oriental"}
+      ${MustTestLocales.itIT} | ${"Ora New York"}          | ${"Ora orientale USA"}
+      ${MustTestLocales.ptPT} | ${"Hora de Nova Iorque"}   | ${"Hora oriental norte-americana"}
+      ${MustTestLocales.svSE} | ${"New Yorktid"}           | ${"östnordamerikansk tid"}
+      ${MustTestLocales.isIS} | ${"New York"}              | ${"Tími í austurhluta Bandaríkjanna og Kanada"}
+      ${MustTestLocales.zhCN} | ${"纽约时间"}              | ${"北美东部时间"}
+      ${MustTestLocales.zhTW} | ${"ET"}                    | ${"東部時間"}
+      ${MustTestLocales.jaJP} | ${"ニューヨーク時間"}      | ${oneOfIcu("アメリカ東部時間", "米国東部時間")}
+      ${MustTestLocales.koKR} | ${"뉴욕 시간"}             | ${"미 동부 시간"}
+      ${MustTestLocales.arSA} | ${"توقيت نيويورك"}         | ${"التوقيت الشرقي لأمريكا الشمالية"}
+      ${MustTestLocales.heIL} | ${"שעון ניו יורק"}         | ${"שעון החוף המזרחי"}
+      ${MustTestLocales.ruRU} | ${"Нью-Йорк"}              | ${"Восточная Америка"}
+      ${MustTestLocales.trTR} | ${"New York Saati"}        | ${"Kuzey Amerika Doğu Saati"}
+      ${MustTestLocales.faIR} | ${"وقت نیویورک"}           | ${"وقت شرق امریکا"}
+      ${MustTestLocales.thTH} | ${"เวลานิวยอร์ก"}            | ${"เวลาทางตะวันออกในอเมริกาเหนือ"}
+      ${MustTestLocales.arEG} | ${"توقيت نيويورك"}         | ${"التوقيت الشرقي لأمريكا الشمالية"}
+      ${MustTestLocales.fiFI} | ${"aikavyöhyke: New York"} | ${"Yhdysvaltain itäinen aika"}
+      ${MustTestLocales.ptBR} | ${"Horário Nova York"}     | ${"Horário do Leste"}
     `(
       "returns the same name in January and July for $locale",
       ({ locale, shortGeneric, longGeneric }) => {
@@ -116,6 +126,27 @@ describe("formatTimeZoneName", () => {
       restoreJul();
     });
   });
+
+  // Long standard names of each matrix locale's own zone (Iran, Indochina, Europe_Eastern,
+  // Europe_Eastern, Brasilia metazones), from each locale file's <metazone> entries in CLDR 48,
+  // read in January (standard time).
+  it.each`
+    locale                  | timeZone                                         | expected
+    ${MustTestLocales.faIR} | ${MustTestLocaleTimezones[MustTestLocales.faIR]} | ${"وقت عادی ایران"}
+    ${MustTestLocales.thTH} | ${MustTestLocaleTimezones[MustTestLocales.thTH]} | ${"เวลาอินโดจีน"}
+    ${MustTestLocales.arEG} | ${MustTestLocaleTimezones[MustTestLocales.arEG]} | ${"توقيت شرق أوروبا الرسمي"}
+    ${MustTestLocales.fiFI} | ${MustTestLocaleTimezones[MustTestLocales.fiFI]} | ${"Itä-Euroopan normaaliaika"}
+    ${MustTestLocales.ptBR} | ${MustTestLocaleTimezones[MustTestLocales.ptBR]} | ${"Horário Padrão de Brasília"}
+  `(
+    "returns the long standard name '$expected' of the zone of $locale",
+    ({ locale, timeZone, expected }) => {
+      const restore = mockNow(JANUARY_INSTANT);
+      expect(formatTimeZoneName(timeZone, locale, { style: "long" })).toBe(
+        expected,
+      );
+      restore();
+    },
+  );
 
   it("defaults to the long style when options are omitted", () => {
     const restore = mockNow(JANUARY_INSTANT);
