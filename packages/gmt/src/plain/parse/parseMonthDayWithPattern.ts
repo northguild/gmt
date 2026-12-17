@@ -13,7 +13,7 @@ import { monthDayString } from "../../internal/monthDay";
  *   weekday, era or time token returns `""` — use `parseDateWithPattern` for a full date.
  * - `--02-29` is valid: the month-day has no year, so 29 February exists. `--02-30` and
  *   `--04-31` do not, and return `""`.
- * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس ۲۰۲۴"` in `fa-IR`); a mixed string returns `""`.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس"` in `fa-IR`); a mixed string returns `""`.
  *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table

@@ -14,7 +14,7 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * - **Decoding, not display.** This reads a *known, fixed* producer format. A pattern with a day,
  *   weekday or time token returns `""` — use `parseDateWithPattern` for a full date.
  * - The pattern needs both a year and a month, otherwise `""`.
- * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس ۲۰۲۴"` in `fa-IR`); a mixed string returns `""`.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"مارس ۲۰۲۴"` in `fa-IR`); a mixed string returns `""`.
  *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
