@@ -1,7 +1,11 @@
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 import { testsRunIn } from "./scripts/lib/browser-launch.mjs";
 import { BROWSER_TEST_GLOB, CHROMIUM_ONLY_GLOB } from "./src/test/isolation.ts";
+
+/** Pages one test file runs at once (the Day Ruler file runs its 16 tests concurrently). */
+const PAGES = 4;
 
 /**
  * The tests that launch a real browser (`*.browser.test.ts`). The default run leaves them out: the
@@ -24,8 +28,9 @@ export default defineConfig({
       : [...configDefaults.exclude, CHROMIUM_ONLY_GLOB],
     // Launching Chromium can take several seconds on a cold runner.
     hookTimeout: 60_000,
-    // The Day Ruler file runs its 16 tests concurrently, each on its own page. Four is the
-    // runner's vCPU count; the other browser test files share those cores.
-    maxConcurrency: 4,
+    // Pages in flight never exceed the cores: `maxWorkers` files at once, each at most
+    // `maxConcurrency` pages, so a sweep step that takes one frame is not starved of CPU.
+    maxConcurrency: PAGES,
+    maxWorkers: Math.max(1, Math.floor(availableParallelism() / PAGES)),
   },
 });

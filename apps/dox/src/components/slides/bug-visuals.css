@@ -111,6 +111,12 @@
   color: var(--gmt-ice-bright);
 }
 
+/* Each flap is as wide as its digit needs, in the count's own type size: a width from `cqi` came out
+   narrower than the digit in WebKit. */
+.gmt-pins-count .gmt-flap-tiles {
+  grid-template-columns: repeat(var(--gmt-flap-n), 0.75em);
+}
+
 /* The count's flaps are lit like a landed row on the bug slides, and sized so a digit sits inside
    its flap (the flap is narrower than the default digit is wide). */
 .gmt-pins-count .gmt-flap-tile {
@@ -217,6 +223,12 @@
   block-size: 2.2cqi;
 }
 
+/* The day's box is a little shorter than on a calendar slide: the week's row is one of the bug slide's
+   tightest, and WebKit sets the table's text a pixel or two taller than Chromium. */
+:is(html[data-deck], [data-slide-stage]) .gmt-bug-flow .gmt-month-day {
+  block-size: 1.6em;
+}
+
 .gmt-receipt {
   display: inline-flex;
   align-items: baseline;
@@ -242,6 +254,7 @@
 }
 
 :is(html[data-deck], [data-slide-stage]) .gmt-bug-flow .gmt-flap-label {
+  gap: var(--gmt-deck-space-xs);
   font-size: var(--gmt-deck-text-sm);
 }
 
@@ -264,7 +277,7 @@
 }
 
 :is(html[data-deck], [data-slide-stage]) .gmt-bug-flow .gmt-shift-days li {
-  block-size: 3.4cqi;
+  block-size: 3cqi;
   font-size: max(0.9rem, 1.8cqi);
 }
 

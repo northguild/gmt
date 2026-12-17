@@ -31,6 +31,7 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { grow } from "~/widgets/primitives/grow/grow";
@@ -156,10 +157,7 @@ export function renderCalendarConverterTemplate(
       value: state.locale,
       options: localeChoicesOf(state.locale),
     })}</div>${holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true">${grow(
-        html`<div class="${styles.slot}" id="${id("plates")}">${signalPlates(platesOf(blank, samples))}</div>`,
-      )}</div
-        ><p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p>`,
+      html`${platesReadout({ platesId: id("plates"), plates: signalPlates(platesOf(blank, samples)), sentenceId: id("sentence") })}`,
       { gate: "frame" },
     )}`,
   );

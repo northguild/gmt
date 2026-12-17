@@ -29,6 +29,7 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {
   wireYearControl,
@@ -163,11 +164,7 @@ export function renderLunarNewYearFinderTemplate(
         checked: state.calendar === c,
       })),
     })}</div></div>${holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true">${grow(
-        html`<div class="${styles.slot}" id="${id("plates")}">${signalPlates(platesOf(blank))}</div>`,
-      )}</div
-        ><p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p
-        ><div class="${styles.rows}" id="${id("strip")}">${stripOf([])}</div>`,
+      html`${platesReadout({ platesId: id("plates"), plates: signalPlates(platesOf(blank)), sentenceId: id("sentence") })}<div class="${styles.rows}" id="${id("strip")}">${stripOf([])}</div>`,
       { gate: "frame" },
     )}`,
   );

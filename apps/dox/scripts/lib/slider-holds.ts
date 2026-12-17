@@ -181,9 +181,9 @@ interface SliderHolds {
   /** Each test's limit in ms; the default is 300 s. The sweep takes one frame per step, so a
    *  slider of thousands of steps needs longer. */
   timeout?: number;
-  /** The presets only pick the slider's value, so every preset's sweep visits the same states:
-   *  the whole slider is swept for the first preset only. Keys and drag still run for every one. */
-  sweepOnce?: boolean;
+  /** Presets whose sweep reaches a state no other sweep does; default every preset. Keys and
+   *  drag still run for every preset. */
+  sweeps?: readonly string[];
 }
 
 /**
@@ -245,7 +245,7 @@ export function defineSliderHolds(
           const first = await measured(page, o.gates);
           expect(first.length).toBeGreaterThan(o.minBoxes);
 
-          if (index === 0 || !o.sweepOnce) {
+          if (o.sweeps === undefined || o.sweeps.includes(id)) {
             const swept = await sweepSlider(page, handle, {
               id,
               noun: o.noun,

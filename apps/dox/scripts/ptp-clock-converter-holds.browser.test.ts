@@ -499,7 +499,7 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
   );
 
   atEachWidth(
-    "a PTP now value wraps, so none scrolls and a value that did would be a tab stop, at $width px",
+    "a PTP now value wraps, so none scrolls and none is a tab stop, at $width px",
     async ({ width }: { width: number }) => {
       const page = await clockPage(width);
       if (page === undefined) return;
@@ -508,12 +508,10 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
         const values = await page.evaluate(() =>
           Array.from(
             document.querySelectorAll<HTMLElement>(
-              "[data-widget='ptp-clock-converter'] [data-gate~='now-plates'] dd[data-scrolls]",
+              "[data-widget='ptp-clock-converter'] [data-gate~='now-plates'] dd",
             ),
             (dd) => ({
               sideways: dd.scrollWidth > dd.clientWidth + 1,
-              // WebKit lays the hidden samples out 20 px taller than the value, which the
-              // module counts as overflow too (the value's overflow-y is hidden).
               upDown: dd.scrollHeight > dd.clientHeight + 1,
               tabindex: dd.getAttribute("tabindex"),
             }),
@@ -521,10 +519,10 @@ describe.each(ENGINES)("PTP Clock Converter holds in %s", (_name, type) => {
         );
         expect(values.length).toBeGreaterThan(0);
         for (const v of values) {
-          expect(v.tabindex).toBe(v.sideways || v.upDown ? "0" : null);
+          expect(v.sideways).toBe(false);
+          expect(v.upDown).toBe(false);
+          expect(v.tabindex).toBeNull();
         }
-        // A value wraps anywhere in its plate, so none scrolls sideways.
-        expect(values.some((v) => v.sideways)).toBe(false);
       } finally {
         await page.close();
       }

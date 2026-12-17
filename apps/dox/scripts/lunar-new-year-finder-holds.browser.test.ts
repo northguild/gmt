@@ -19,4 +19,6 @@ defineSliderHolds(distDirOrSkip(), testEngines(), {
   presets: ["this-year", "y1954", "y2030", "y2017-dangi", "y2023-leap"],
   minBoxes: 4,
   arrows: 1,
+  // The presets set only the year and the calendar, so two sweeps reach every state.
+  sweeps: ["this-year", "y2017-dangi"],
 });

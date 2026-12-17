@@ -88,9 +88,8 @@
    14ch floor sits on the ghosts for the same reason: `ch` follows the font size of the element it
    is written on, and the sentinel's value is set smaller, so a floor on the value itself made a
    plate narrower in the sentinel state and let it share a row it could not share with a date. The ghosts
-   are clipped, so that width asks for room (the plate sizes itself by it) but is never scrollable
-   overflow: where the plate is narrower than its widest ghost, the value would scroll sideways, or
-   with classic scrollbars (WebKit) draw a bar over the text, though the text shown fits. */
+   are clipped, so that width asks for room (the plate sizes itself by it) but is never overflow
+   of any kind. */
 .value .ghost {
   min-inline-size: 14ch;
   font-size: var(--value-live);
@@ -106,16 +105,14 @@
   font-size: var(--value-live);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
-  white-space: nowrap;
 
-  /* One track as wide as the value, not as wide as its widest ghost: a value wider than the
-     plate scrolls by its own width, and the ghosts' extra width is not part of it. The value
-     has no fixed height, so ink is never cut. Its vertical overflow is hidden, not `auto` (what
-     a sideways scroller gets by default): with classic scrollbars (WebKit) the sideways bar
-     takes height, the content then overflows by that much, a vertical bar appears and takes
-     width, and the value is wider than before. */
+  /* A value wraps anywhere and is never a scroll box, so a long instant stays inside its plate
+     and no classic scrollbar (WebKit) takes height. The ghosts share the value's cell, so the
+     plate holds the height of its longest wrap. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
   grid-template-columns: minmax(0, 1fr);
-  overflow: auto hidden;
 
   .plate[data-state="signal"] & {
     min-block-size: calc(1.15 * var(--value-live));

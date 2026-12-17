@@ -1,0 +1,4 @@
+.readout,
+.slot {
+  min-inline-size: 0;
+}
