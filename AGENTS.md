@@ -32,7 +32,7 @@ Leave finished work **unstaged**. Never stage, commit, branch, push or open a PR
 3. **Invalid input returns a sentinel, never throws.** Table: [API Contract](./context/coding-standards/api-contract.md#api-contract).
 4. **Wrap every Temporal call in `try-catch`.** One exception: [the UTC clock readers](./context/coding-standards/api-contract.md#scoped-exception-the-utc-clock-readers).
 5. **Keep `plain/` and `zoned/` separate.** Never mix them.
-6. **Full 17-locale matrix** for locale-aware functions; `expectOneOfIcu` / `expectDateTimeEqual` where CLDR differs.
+6. **Full locale matrix (`MustTestLocales`)** for locale-aware functions; `expectOneOfIcu` / `expectDateTimeEqual` where CLDR differs.
 7. **Pre-built mocks** for error-path tests: `packages/gmt/src/test/mocks`.
 8. **JSDoc with `@example`** on every public function: valid, invalid and edge inputs.
 9. **TC39 Temporal is the calendar authority.** Arithmetic clamps, parsers reject: [Calendar & zone semantics](./context/coding-standards/calendar-and-zones.md#calendar--zone-semantics).

@@ -23,7 +23,6 @@ nothing below is released. "Nothing" in the last column means only a release is 
 | `D11`: calendar nudge window is never retried (§ H) | js `5af905f` (PR #361) | Nothing |
 | `D12`: a seconds offset matched by minutes (§ I) | js `23d1275` | Nothing |
 | `D13`: the transition search skips or stalls (§ K) | js `a79c6a1`, in part | A further fix, filed as tc39 #3332: `main` still stalls for `Africa/El_Aaiun` in 1976. Retires only when every `D13` probe passes |
-| `D14`: `ZonedDateTime#round` to `day` when a date starts twice (§ N) | tc39 `59a51ea9d4` | The js-temporal catch-up and a release |
 | `D15`: a `Z` string read by wall clock under `offset: "ignore"` (§ O) | None on either `main`. Filed as tc39 #3337 | A fix, the catch-up and a release |
 | `D16`: `formatRange` cuts long zone names to short and drops offset names (V8, JSC; ICU-20548) | Not a polyfill fix. ICU-20548 is open | An ICU release that keeps `long`, `longGeneric`, `shortOffset` and `longOffset` in range output in every engine GMT supports; on the floor of every Node line in `engines.node` (the `gmt-floor` legs of `ci.yml`), every `formatZonedRange` row must pass with the repair deleted |
 | `D17`: Firefox `formatRange` prints AM/PM for a day period with a zone name (§ Q) | Not a polyfill fix. Bugzilla 2085525 | A Firefox release that prints the flexible day period; the weekly `temporal-compat-firefox` check reports it |

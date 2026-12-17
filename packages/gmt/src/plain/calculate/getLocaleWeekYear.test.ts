@@ -63,6 +63,11 @@ describe("getLocaleWeekYear", () => {
     ${MustTestLocales.heIL}
     ${MustTestLocales.ruRU}
     ${MustTestLocales.trTR}
+    ${MustTestLocales.faIR}
+    ${MustTestLocales.thTH}
+    ${MustTestLocales.arEG}
+    ${MustTestLocales.fiFI}
+    ${MustTestLocales.ptBR}
   `(
     "matches the reference for 2022-01-01 in $locale, under the ISO default and minimalDays 1",
     ({ locale }) => {
@@ -173,6 +178,22 @@ describe("getLocaleWeekYear", () => {
     "returns $expected for Sunday 2024-12-29 (minimalDays 4) with locale list $locale",
     ({ locale, expected }) => {
       expect(getLocaleWeekYear("2024-12-29", locale)).toBe(expected);
+    },
+  );
+  // CLDR 48 weekData firstDay with 4 minimal days. 2024-12-30 is a Monday: a Saturday-start week
+  // (Dec 28 to Jan 3) holds 3 days of 2025, so it is the last week of 2024; a Sunday-start week
+  // (Dec 29 to Jan 4) holds 4 and a Monday-start week (Dec 30 to Jan 5) holds 5, so both are week 1 of 2025.
+  it.each`
+    locale                  | expected
+    ${MustTestLocales.faIR} | ${2024}
+    ${MustTestLocales.thTH} | ${2025}
+    ${MustTestLocales.arEG} | ${2024}
+    ${MustTestLocales.fiFI} | ${2025}
+    ${MustTestLocales.ptBR} | ${2025}
+  `(
+    "returns $expected for Monday 2024-12-30 (minimalDays 4) in $locale (explicit firstDay)",
+    ({ locale, expected }) => {
+      expect(getLocaleWeekYear("2024-12-30", locale)).toBe(expected);
     },
   );
 });

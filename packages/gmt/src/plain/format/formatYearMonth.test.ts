@@ -17,14 +17,18 @@ function expectText(actual: string, expected: Expected): void {
 }
 
 describe("formatYearMonth", () => {
+  // fa-IR and th-TH print Gregorian here although formatDate prints Persian and Buddhist: the
+  // documented "Gregorian rule" (an ISO year-month or month-day has no position in another
+  // calendar without a reference day). th-TH long carries the era ค.ศ. because Gregorian is not
+  // the locale's default calendar. The difference is intended; do not change it here.
   // is-IS: Chromium ships no Icelandic data; those failures are tagged chromium-reduced-locale-data
   // in scripts/lib/native-suite-tags.mjs by the "is-IS" in the title, as for formatMonthDay.
-  // 17 locales, 2026-10. A dateStyle takes the year and month widths from the locale's own date
+  // The locale matrix, 2026-10. A dateStyle takes the year and month widths from the locale's own date
   // pattern (ECMA-402 AdjustDateTimeStyleFormat), so each style is the locale's: en-US short
   // "10/26", de-DE medium "10/2026", zh-CN long "2026/10". Every dateStyle cell is what native
   // PlainYearMonth#toLocaleString prints with calendar gregory in Chromium 153 and WebKit 26.6; on
   // Node the Temporal is temporal-polyfill 1.0.8, which maps the style to fixed widths instead. full gives
-  // the long cell in all 17. yearMonthLong is { year: "numeric", month: "long" }: zh and ja write
+  // the long cell in every locale. yearMonthLong is { year: "numeric", month: "long" }: zh and ja write
   // the month as a name there and as a number in every dateStyle.
   // de-DE and tr-TR, no options: "10/2026" on ICU 78.3 (Node 24.22.1, Chromium 153), "10.2026" on
   // WebKit 26.6. ko-KR short: "26. 10." on ICU 78.3, "2026. 10." on WebKit 26.6.
@@ -34,24 +38,29 @@ describe("formatYearMonth", () => {
   // matching year and month fields, so the difference sits in how the engine adjusts dateStyle
   // for a year-month, not in this library.
   it.each`
-    locale                  | none                              | short                               | medium                            | long                 | yearMonthLong
-    ${MustTestLocales.enUS} | ${"10/2026"}                      | ${"10/26"}                          | ${"Oct 2026"}                     | ${"October 2026"}    | ${"October 2026"}
-    ${MustTestLocales.enGB} | ${"10/2026"}                      | ${"10/2026"}                        | ${"Oct 2026"}                     | ${"October 2026"}    | ${"October 2026"}
-    ${MustTestLocales.deDE} | ${oneOfIcu("10/2026", "10.2026")} | ${oneOfIcu("10/26", "10.26")}       | ${oneOfIcu("10/2026", "10.2026")} | ${"Oktober 2026"}    | ${"Oktober 2026"}
-    ${MustTestLocales.frFR} | ${"10/2026"}                      | ${"10/2026"}                        | ${"oct. 2026"}                    | ${"octobre 2026"}    | ${"octobre 2026"}
-    ${MustTestLocales.esES} | ${"10/2026"}                      | ${"10/26"}                          | ${"oct 2026"}                     | ${"octubre de 2026"} | ${"octubre de 2026"}
-    ${MustTestLocales.itIT} | ${"10/2026"}                      | ${"10/26"}                          | ${"ott 2026"}                     | ${"ottobre 2026"}    | ${"ottobre 2026"}
-    ${MustTestLocales.ptPT} | ${"10/2026"}                      | ${"10/26"}                          | ${"10/2026"}                      | ${"outubro de 2026"} | ${"outubro de 2026"}
-    ${MustTestLocales.svSE} | ${"2026-10"}                      | ${"2026-10"}                        | ${"okt. 2026"}                    | ${"oktober 2026"}    | ${"oktober 2026"}
-    ${MustTestLocales.isIS} | ${"10. 2026"}                     | ${"10. 2026"}                       | ${"okt. 2026"}                    | ${"október 2026"}    | ${"október 2026"}
-    ${MustTestLocales.zhCN} | ${"2026/10"}                      | ${"2026/10"}                        | ${"2026/10"}                      | ${"2026/10"}         | ${"2026年10月"}
-    ${MustTestLocales.zhTW} | ${"2026/10"}                      | ${"2026/10"}                        | ${"2026/10"}                      | ${"2026/10"}         | ${"2026年10月"}
-    ${MustTestLocales.jaJP} | ${"2026/10"}                      | ${"2026/10"}                        | ${"2026/10"}                      | ${"2026/10"}         | ${"2026年10月"}
-    ${MustTestLocales.koKR} | ${"2026. 10."}                    | ${oneOfIcu("26. 10.", "2026. 10.")} | ${"2026. 10."}                    | ${"2026년 10월"}     | ${"2026년 10월"}
-    ${MustTestLocales.arSA} | ${"١٠/٢٠٢٦"}                      | ${"١٠/٢٠٢٦"}                        | ${"١٠/٢٠٢٦"}                      | ${"أكتوبر ٢٠٢٦"}     | ${"أكتوبر ٢٠٢٦"}
-    ${MustTestLocales.heIL} | ${"10.2026"}                      | ${"10.2026"}                        | ${"אוק׳ 2026"}                    | ${"אוקטובר 2026"}    | ${"אוקטובר 2026"}
-    ${MustTestLocales.ruRU} | ${"10.2026"}                      | ${"10.2026"}                        | ${"окт. 2026 г."}                 | ${"октябрь 2026 г."} | ${"октябрь 2026 г."}
-    ${MustTestLocales.trTR} | ${oneOfIcu("10/2026", "10.2026")} | ${"10.2026"}                        | ${"Eki 2026"}                     | ${"Ekim 2026"}       | ${"Ekim 2026"}
+    locale                  | none                                       | short                                      | medium                                                       | long                                                               | yearMonthLong
+    ${MustTestLocales.enUS} | ${"10/2026"}                               | ${"10/26"}                                 | ${"Oct 2026"}                                                | ${"October 2026"}                                                  | ${"October 2026"}
+    ${MustTestLocales.enGB} | ${"10/2026"}                               | ${"10/2026"}                               | ${"Oct 2026"}                                                | ${"October 2026"}                                                  | ${"October 2026"}
+    ${MustTestLocales.deDE} | ${oneOfIcu("10/2026", "10.2026")}          | ${oneOfIcu("10/26", "10.26")}              | ${oneOfIcu("10/2026", "10.2026")}                            | ${"Oktober 2026"}                                                  | ${"Oktober 2026"}
+    ${MustTestLocales.frFR} | ${"10/2026"}                               | ${"10/2026"}                               | ${"oct. 2026"}                                               | ${"octobre 2026"}                                                  | ${"octobre 2026"}
+    ${MustTestLocales.esES} | ${"10/2026"}                               | ${"10/26"}                                 | ${"oct 2026"}                                                | ${"octubre de 2026"}                                               | ${"octubre de 2026"}
+    ${MustTestLocales.itIT} | ${"10/2026"}                               | ${"10/26"}                                 | ${"ott 2026"}                                                | ${"ottobre 2026"}                                                  | ${"ottobre 2026"}
+    ${MustTestLocales.ptPT} | ${"10/2026"}                               | ${"10/26"}                                 | ${"10/2026"}                                                 | ${"outubro de 2026"}                                               | ${"outubro de 2026"}
+    ${MustTestLocales.svSE} | ${"2026-10"}                               | ${"2026-10"}                               | ${"okt. 2026"}                                               | ${"oktober 2026"}                                                  | ${"oktober 2026"}
+    ${MustTestLocales.isIS} | ${"10. 2026"}                              | ${"10. 2026"}                              | ${"okt. 2026"}                                               | ${"október 2026"}                                                  | ${"október 2026"}
+    ${MustTestLocales.zhCN} | ${"2026/10"}                               | ${"2026/10"}                               | ${"2026/10"}                                                 | ${"2026/10"}                                                       | ${"2026年10月"}
+    ${MustTestLocales.zhTW} | ${"2026/10"}                               | ${"2026/10"}                               | ${"2026/10"}                                                 | ${"2026/10"}                                                       | ${"2026年10月"}
+    ${MustTestLocales.jaJP} | ${"2026/10"}                               | ${"2026/10"}                               | ${"2026/10"}                                                 | ${"2026/10"}                                                       | ${"2026年10月"}
+    ${MustTestLocales.koKR} | ${"2026. 10."}                             | ${oneOfIcu("26. 10.", "2026. 10.")}        | ${"2026. 10."}                                               | ${"2026년 10월"}                                                   | ${"2026년 10월"}
+    ${MustTestLocales.arSA} | ${"١٠/٢٠٢٦"}                               | ${"١٠/٢٠٢٦"}                               | ${"١٠/٢٠٢٦"}                                                 | ${"أكتوبر ٢٠٢٦"}                                                   | ${"أكتوبر ٢٠٢٦"}
+    ${MustTestLocales.heIL} | ${"10.2026"}                               | ${"10.2026"}                               | ${"אוק׳ 2026"}                                               | ${"אוקטובר 2026"}                                                  | ${"אוקטובר 2026"}
+    ${MustTestLocales.ruRU} | ${"10.2026"}                               | ${"10.2026"}                               | ${"окт. 2026 г."}                                            | ${"октябрь 2026 г."}                                               | ${"октябрь 2026 г."}
+    ${MustTestLocales.trTR} | ${oneOfIcu("10/2026", "10.2026")}          | ${"10.2026"}                               | ${"Eki 2026"}                                                | ${"Ekim 2026"}                                                     | ${"Ekim 2026"}
+    ${MustTestLocales.faIR} | ${"\u06f2\u06f0\u06f2\u06f6/\u06f1\u06f0"} | ${"\u06f2\u06f0\u06f2\u06f6/\u06f1\u06f0"} | ${"\u0627\u06a9\u062a\u0628\u0631 \u06f2\u06f0\u06f2\u06f6"} | ${"\u0627\u06a9\u062a\u0628\u0631 \u06f2\u06f0\u06f2\u06f6"}       | ${"\u0627\u06a9\u062a\u0628\u0631 \u06f2\u06f0\u06f2\u06f6"}
+    ${MustTestLocales.thTH} | ${"10/2026"}                               | ${"10/26"}                                 | ${"\u0e15.\u0e04. 2026"}                                     | ${"\u0e15\u0e38\u0e25\u0e32\u0e04\u0e21 \u0e04.\u0e28. 2026"}      | ${"\u0e15\u0e38\u0e25\u0e32\u0e04\u0e21 2026"}
+    ${MustTestLocales.arEG} | ${"\u0661\u0660/\u0662\u0660\u0662\u0666"} | ${"\u0661\u0660/\u0662\u0660\u0662\u0666"} | ${"\u0661\u0660/\u0662\u0660\u0662\u0666"}                   | ${"\u0623\u0643\u062a\u0648\u0628\u0631 \u0662\u0660\u0662\u0666"} | ${"\u0623\u0643\u062a\u0648\u0628\u0631 \u0662\u0660\u0662\u0666"}
+    ${MustTestLocales.fiFI} | ${"10.2026"}                               | ${"10.2026"}                               | ${"10.2026"}                                                 | ${"lokakuu 2026"}                                                  | ${"lokakuu 2026"}
+    ${MustTestLocales.ptBR} | ${"10/2026"}                               | ${"10/2026"}                               | ${"out. de 2026"}                                            | ${"outubro de 2026"}                                               | ${"outubro de 2026"}
   `(
     "formats 2026-10 for $locale as $none with no options, $short for short, $medium for medium, $long for full and long and $yearMonthLong for month long",
     ({ locale, none, short, medium, long, yearMonthLong }) => {
@@ -154,9 +163,9 @@ describe("formatYearMonth", () => {
   });
 
   it("returns '' when an unsupported calendar falls back to a locale's non-Gregorian default", () => {
-    expect(formatYearMonth("2026-10", "th-TH", { calendar: "foo" })).toEqual(
-      "",
-    );
+    expect(
+      formatYearMonth("2026-10", MustTestLocales.thTH, { calendar: "foo" }),
+    ).toEqual("");
   });
 
   it("returns '' for an ill-formed locale tag", () => {

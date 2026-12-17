@@ -471,6 +471,133 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  // fa-IR
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"۱۴۰۲ بهمن ۱۴, شنبه ساعت ۱۴:۳۰:۴۵ (وقت عادی ایران)"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"۱۴ بهمن ۱۴۰۲ ساعت ۱۴:۳۰:۴۵ (+۳:۳۰ گرینویچ)"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"۱۴ بهمن ۱۴۰۲، ۱۴:۳۰:۴۵"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"۱۴۰۲/۱۱/۱۴, ۱۴:۳۰"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"۱۴ بهمن ۱۴۰۲ ساعت ۱۴:۳۰:۴۵"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"۱۴ بهمن ۱۴۰۲، ۱۴:۳۰"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"۱۴۰۲/۱۱/۱۴, ۱۴:۳۰:۴۵"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"۱۴۰۲/۱۱/۱۴, ۱۴:۳۰"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"۱۴۰۲/۱۱/۱۴, ۰۲:۳۰:۴۵ ب.ظ."}
+    ${valueByLocale[MustTestLocales.faIR]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"۱۴۰۲/۱۱/۱۴, ۱۴:۳۰:۴۵"}
+    ${valueByLocale[MustTestLocales.faIR]} | ${undefined}                                                                                                                   | ${"۱۴۰۲/۱۱/۱۴, ۱۴:۳۰:۴۵ (+۳:۳۰ گرینویچ)"}
+  `(
+    "formats valid zoned datetime $value for fa-IR with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.faIR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // 2024-02-06 is a Tuesday; CLDR 48 fa.xml spells it with U+200C between heh and sheen
+  // (Unicode 16.0 §23.2), so the joiner must survive in zoned output.
+  it("keeps the zero width non-joiner in the fa-IR weekday of a zoned value", () => {
+    expect(
+      formatZonedDateTime(
+        "2024-02-06T14:30:45+03:30[Asia/Tehran]",
+        MustTestLocales.faIR,
+        { weekday: "long" },
+      ),
+    ).toBe("\u0633\u0647\u200C\u0634\u0646\u0628\u0647");
+  });
+
+  // th-TH
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"วันเสาร์ที่ 3 กุมภาพันธ์ พ.ศ. 2567 เวลา 14 นาฬิกา 30 นาที 45 วินาที เวลาอินโดจีน"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 กุมภาพันธ์ 2567 เวลา 14 นาฬิกา 30 นาที 45 วินาที GMT+7"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 ก.พ. 2567 14:30:45"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3/2/67 14:30"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 กุมภาพันธ์ 2567 เวลา 14:30:45"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 ก.พ. 2567 14:30"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2567 14:30:45"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2567 14:30"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2567 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2567 14:30:45"}
+    ${valueByLocale[MustTestLocales.thTH]} | ${undefined}                                                                                                                   | ${"3/2/2567 14 นาฬิกา 30 นาที 45 วินาที GMT+7"}
+  `(
+    "formats valid zoned datetime $value for th-TH with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.thTH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // ar-EG
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"السبت، ٣ فبراير ٢٠٢٤ في ٢:٣٠:٤٥ م توقيت شرق أوروبا الرسمي"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"٣ فبراير ٢٠٢٤ في ٢:٣٠:٤٥ م غرينتش+٢"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"٠٣/٠٢/٢٠٢٤، ٢:٣٠:٤٥ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"٣/٢/٢٠٢٤، ٢:٣٠ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"٣ فبراير ٢٠٢٤ في ٢:٣٠:٤٥ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"٣ فبراير ٢٠٢٤، ٢:٣٠ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"٠٣/٠٢/٢٠٢٤، ٠٢:٣٠:٤٥ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"٠٣/٠٢/٢٠٢٤، ٠٢:٣٠ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"٠٣/٠٢/٢٠٢٤، ٠٢:٣٠:٤٥ م"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"٣/٢/٢٠٢٤، ١٤:٣٠:٤٥"}
+    ${valueByLocale[MustTestLocales.arEG]} | ${undefined}                                                                                                                   | ${"٣/٢/٢٠٢٤، ٢:٣٠:٤٥ م غرينتش+٢"}
+  `(
+    "formats valid zoned datetime $value for ar-EG with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.arEG, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // fi-FI
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"lauantai 3. helmikuuta 2024 klo 14.30.45 Itä-Euroopan normaaliaika"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3. helmikuuta 2024 klo 14.30.45 UTC+2"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3.2.2024 klo 14.30.45"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3.2.2024 klo 14.30"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3. helmikuuta 2024 klo 14.30.45"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3.2.2024 klo 14.30"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03.02.2024 klo 14.30.45"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03.02.2024 klo 14.30"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03.02.2024 klo 02.30.45 ip."}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3.2.2024 klo 14.30.45"}
+    ${valueByLocale[MustTestLocales.fiFI]} | ${undefined}                                                                                                                   | ${"3.2.2024 klo 14.30.45 UTC+2"}
+  `(
+    "formats valid zoned datetime $value for fi-FI with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.fiFI, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // pt-BR
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"sábado, 3 de fevereiro de 2024 às 14:30:45 Horário Padrão de Brasília"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 de fevereiro de 2024 às 14:30:45 BRT"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 de fev. de 2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"03/02/2024, 14:30"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 de fevereiro de 2024 às 14:30:45"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 de fev. de 2024, 14:30"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024, 14:30"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024, 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"03/02/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.ptBR]} | ${undefined}                                                                                                                   | ${"03/02/2024, 14:30:45 BRT"}
+  `(
+    "formats valid zoned datetime $value for pt-BR with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.ptBR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // tr-TR dateStyle:"full" long time zone name — CLDR changed the offset
   // display "GMT+03:00" (ICU 77 / CLDR 47) to the named zone
   // "Türkiye Standart Saati" (ICU 78 / CLDR 48).

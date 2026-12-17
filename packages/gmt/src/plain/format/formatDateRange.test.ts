@@ -56,6 +56,31 @@ describe("formatDateRange", () => {
     },
   );
 
+  // The five locales added to the matrix: exact CLDR 48 text. fa-IR and th-TH print their default
+  // calendar (Persian 1402-11-14 to 1402-11-16, Buddhist 2567), ar-EG prints Arabic-Indic digits,
+  // fi-FI elides the shared month and year ("3. - 5. helmikuuta 2024"), pt-BR is the Brazilian
+  // wording beside pt-PT. Range separators are copied from the engine (CLDR intervalFormats).
+  it.each`
+    locale                  | options                   | expected
+    ${MustTestLocales.faIR} | ${{ dateStyle: "long" }}  | ${"\u06f1\u06f4 \u062a\u0627 \u06f1\u06f6 \u0628\u0647\u0645\u0646 \u06f1\u06f4\u06f0\u06f2"}
+    ${MustTestLocales.faIR} | ${{ dateStyle: "short" }} | ${"\u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f4 \u062a\u0627 \u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f6"}
+    ${MustTestLocales.thTH} | ${{ dateStyle: "long" }}  | ${"3-5 \u0e01\u0e38\u0e21\u0e20\u0e32\u0e1e\u0e31\u0e19\u0e18\u0e4c 2567"}
+    ${MustTestLocales.thTH} | ${{ dateStyle: "short" }} | ${"3-5/2/67"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "long" }}  | ${"\u0663 - \u0665 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "short" }} | ${"\u0663/\u0662/\u0662\u0660\u0662\u0664 - \u0665/\u0662/\u0662\u0660\u0662\u0664"}
+    ${MustTestLocales.fiFI} | ${{ dateStyle: "long" }}  | ${"3. - 5. helmikuuta 2024"}
+    ${MustTestLocales.fiFI} | ${{ dateStyle: "short" }} | ${"3. - 5.2.2024"}
+    ${MustTestLocales.ptBR} | ${{ dateStyle: "long" }}  | ${"3 - 5 de fevereiro de 2024"}
+    ${MustTestLocales.ptBR} | ${{ dateStyle: "short" }} | ${"03/02/2024 - 05/02/2024"}
+  `(
+    "formats a valid date range for locale $locale with options $options to $expected",
+    ({ locale, options, expected }) => {
+      const { start, end } =
+        rangeByLocale[locale as keyof typeof rangeByLocale];
+      expect(formatDateRange(start, end, locale, options)).toBe(expected);
+    },
+  );
+
   // en-GB long and sv-SE short — ICU 77 (CLDR 47) renders the digit-adjacent en dash with no
   // surrounding space ("3-5"/"...03-05"); ICU 78 (CLDR 48) inserts a space around it ("3 -
   // 5"/"...03 - 05"). Both are the same range, just a CLDR range-separator spacing revision.

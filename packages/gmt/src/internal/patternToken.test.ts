@@ -145,7 +145,7 @@ describe("parseValueWithPattern", () => {
     });
   });
 
-  // None of the 17 MustTestLocales render identical AM/PM or BCE/CE labels
+  // None of the MustTestLocales render identical AM/PM or BCE/CE labels
   // (verified 2026-08-22 via Intl.DateTimeFormat), so the "labels coincide"
   // branches in resolvePatternFields are unreachable through real locale
   // data. Mock the locale lookups (per the "Never Monkey-Patch Real

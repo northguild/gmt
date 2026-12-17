@@ -89,6 +89,11 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.heIL}
     ${MustTestLocales.ruRU}
     ${MustTestLocales.trTR}
+    ${MustTestLocales.faIR}
+    ${MustTestLocales.thTH}
+    ${MustTestLocales.arEG}
+    ${MustTestLocales.fiFI}
+    ${MustTestLocales.ptBR}
   `(
     "returns the computed locale-relative day-of-week for Monday 2024-02-26 in $locale",
     ({ locale }) => {
@@ -150,6 +155,21 @@ describe("getLocaleDayOfWeek", () => {
     "returns $expected for 2024-05-15 (a Wednesday) with locale list $locale",
     ({ locale, expected }) => {
       expect(getLocaleDayOfWeek("2024-05-15", locale)).toBe(expected);
+    },
+  );
+  // CLDR 48 weekData firstDay: fa-IR and ar-EG Saturday (Saturday 0, Monday 2), th-TH and pt-BR
+  // Sunday (Monday 1), fi-FI Monday (Monday 0).
+  it.each`
+    locale                  | expected
+    ${MustTestLocales.faIR} | ${2}
+    ${MustTestLocales.thTH} | ${1}
+    ${MustTestLocales.arEG} | ${2}
+    ${MustTestLocales.fiFI} | ${0}
+    ${MustTestLocales.ptBR} | ${1}
+  `(
+    "returns $expected for Monday 2024-02-26 in $locale (explicit firstDay)",
+    ({ locale, expected }) => {
+      expect(getLocaleDayOfWeek("2024-02-26", locale)).toBe(expected);
     },
   );
 });

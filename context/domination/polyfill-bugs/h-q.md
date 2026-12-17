@@ -123,14 +123,13 @@ correctly.
 `Antarctica/Casey` 2010-03-04). For an instant in the second piece, rounding to `day` needs the date's length;
 without the clamp the polyfill measures to the next date's start, so `trunc` and `floor` answer the next midnight.
 TC39 agreed on 2026-05-19 to clamp to `endNs − 1` (tc39/proposal-temporal#3312, ECMA-262 PR tc39/ecma262#3966,
-test262 `same-date-starts-twice.js`). The reference polyfill fix is tc39 `59a51ea9d4`. Chromium 153 has it; Node 26.10.0
-throws.
+test262 `same-date-starts-twice.js`). The reference polyfill fix is tc39 `59a51ea9d4`. Chromium 153 and
+Node 26.14.0 have it; Node 26.10.0 to 26.13.1 throw (`ZonedDateTime is outside the expected day bounds`).
 
-**Workaround.** `D14` (`internal/zonedWallClockOperations.ts`, `roundZonedDateTime` day branch): GMT applies the
-clamp itself; the rows in `roundZoned.test.ts` and `roundUnix.test.ts` hold test262's values.
-
-**Upstream.** Nothing to file: js-temporal pulls tc39 commits in order and `59a51ea9d4` (May 2026) is still ahead.
-**Retires** on the first js-temporal release containing the port. No native-suite tags: GMT is right on every runtime.
+**Workaround.** None. `roundZonedDateTime` (`internal/zonedWallClockOperations.ts`) calls `zoned.round()`
+directly: the polyfill GMT ships (`temporal-polyfill`) and Node 26.14.0 and later give test262's values, which the rows
+in `roundZoned.test.ts` and `roundUnix.test.ts` hold. No native-suite tags: the repo pins Node ^26.14.0
+(`devEngines.runtime`), and CI's Node leg runs a 26.x at or past it.
 
 ## O. A `Z` string is read by wall clock under `offset: "ignore"`
 

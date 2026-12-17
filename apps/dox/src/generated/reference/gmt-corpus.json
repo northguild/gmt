@@ -15010,6 +15010,10 @@
         "result": "\"14:00:00\" ('' is one literal quote)"
       },
       {
+        "call": "parseTimeWithPattern(\"۱۴:۳۰\", \"HH:mm\", \"fa-IR\")",
+        "result": "\"14:30:00\""
+      },
+      {
         "call": "parseTimeWithPattern(\"25:00\", \"HH:mm\")",
         "result": "\"\" (shape-valid, not a real time)"
       },

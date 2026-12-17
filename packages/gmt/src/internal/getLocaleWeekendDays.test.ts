@@ -21,6 +21,11 @@ describe("getLocaleWeekendDays", () => {
     ${MustTestLocales.heIL} | ${new Set([5, 6])}
     ${MustTestLocales.ruRU} | ${new Set([6, 7])}
     ${MustTestLocales.trTR} | ${new Set([6, 7])}
+    ${MustTestLocales.faIR} | ${new Set([5])}
+    ${MustTestLocales.thTH} | ${new Set([6, 7])}
+    ${MustTestLocales.arEG} | ${new Set([5, 6])}
+    ${MustTestLocales.fiFI} | ${new Set([6, 7])}
+    ${MustTestLocales.ptBR} | ${new Set([6, 7])}
   `(
     "returns expected weekend days for locale $locale",
     ({ locale, expected }) => {

@@ -494,6 +494,126 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // fa-IR
+  it.each`
+    value           | options                                                                         | expected        | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"۳ روز پیش"}  | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"۳ روز دیگر"} | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"۳ روز پیش"}  | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"۳ روز پیش"}  | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"۳ روز بعد"}  | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"هفتهٔ گذشته"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"هفتهٔ آینده"} | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"۲ ماه پیش"}  | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"۲ ماه بعد"}  | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"سال گذشته"}  | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"سال آینده"}  | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"۳ هفته پیش"} | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for fa-IR with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.faIR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // th-TH
+  it.each`
+    value           | options                                                                         | expected           | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 วันที่ผ่านมา"}    | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"ในอีก 3 วัน"}     | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 วันที่แล้ว"}      | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 วันที่แล้ว"}      | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"ใน 3 วัน"}       | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"สัปดาห์ที่แล้ว"}     | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"สัปดาห์หน้า"}      | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 เดือนที่ผ่านมา"}  | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"ในอีก 2 เดือน"}   | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"ปีที่แล้ว"}         | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"ปีหน้า"}          | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 สัปดาห์ที่ผ่านมา"} | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for th-TH with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.thTH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // ar-EG
+  it.each`
+    value           | options                                                                         | expected           | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"قبل ٣ أيام"}    | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"خلال ٣ أيام"}    | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"قبل ٣ أيام"}    | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"قبل ٣ أيام"}    | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"خلال ٣ أيام"}    | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"الأسبوع الماضي"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"الأسبوع القادم"} | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"قبل شهرين"}     | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"خلال شهرين"}     | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"السنة الماضية"} | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"السنة القادمة"} | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"قبل ٣ أسابيع"}  | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for ar-EG with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.arEG, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // fi-FI
+  it.each`
+    value           | options                                                                         | expected                | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 päivää sitten"}    | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"3 päivän päästä"}    | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 pv sitten"}        | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 pv sitten"}        | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 pv päästä"}        | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"viime viikolla"}     | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"ensi viikolla"}      | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 kuukautta sitten"} | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"2 kuukauden päästä"} | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"viime vuonna"}       | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"ensi vuonna"}        | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 viikkoa sitten"}   | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for fi-FI with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.fiFI, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // pt-BR
+  it.each`
+    value           | options                                                                         | expected            | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"há 3 dias"}      | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"em 3 dias"}      | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"há 3 dias"}      | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"há 3 dias"}      | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"em 3 dias"}      | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"semana passada"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"próxima semana"} | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"há 2 meses"}     | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"em 2 meses"}     | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"ano passado"}    | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"próximo ano"}    | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"há 3 semanas"}   | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for pt-BR with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.ptBR, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

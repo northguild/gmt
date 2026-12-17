@@ -93,7 +93,7 @@ describe("parseMonthDayWithPattern", () => {
     });
   });
 
-  describe("the 17-locale matrix, long names", () => {
+  describe("the locale matrix, long names", () => {
     it.each`
       locale                  | value                | pattern
       ${MustTestLocales.enUS} | ${"December 25"}     | ${"MMMM d"}
@@ -113,6 +113,11 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.heIL} | ${"25 בדצמבר"}       | ${"d בMMMM"}
       ${MustTestLocales.ruRU} | ${"25 декабря"}      | ${"d MMMM"}
       ${MustTestLocales.trTR} | ${"25 Aralık"}       | ${"d MMMM"}
+      ${MustTestLocales.faIR} | ${"25 دسامبر"}       | ${"d MMMM"}
+      ${MustTestLocales.thTH} | ${"25 ธันวาคม"}       | ${"d MMMM"}
+      ${MustTestLocales.arEG} | ${"25 ديسمبر"}       | ${"d MMMM"}
+      ${MustTestLocales.fiFI} | ${"25. joulukuuta"}  | ${"d. MMMM"}
+      ${MustTestLocales.ptBR} | ${"25 de dezembro"}  | ${"d 'de' MMMM"}
     `(
       "reads the long December '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -123,26 +128,31 @@ describe("parseMonthDayWithPattern", () => {
     );
   });
 
-  describe("the 17-locale matrix, short names", () => {
+  describe("the locale matrix, short names", () => {
     it.each`
-      locale                  | value          | pattern
-      ${MustTestLocales.enUS} | ${"Dec 25"}    | ${"MMM d"}
-      ${MustTestLocales.enGB} | ${"25 Dec"}    | ${"d MMM"}
-      ${MustTestLocales.deDE} | ${"25. Dez."}  | ${"d. MMM"}
-      ${MustTestLocales.frFR} | ${"25 déc."}   | ${"d MMM"}
-      ${MustTestLocales.esES} | ${"25 dic"}    | ${"d MMM"}
-      ${MustTestLocales.itIT} | ${"25 dic"}    | ${"d MMM"}
-      ${MustTestLocales.ptPT} | ${"25 dez."}   | ${"d MMM"}
-      ${MustTestLocales.svSE} | ${"25 dec."}   | ${"d MMM"}
-      ${MustTestLocales.isIS} | ${"25. des."}  | ${"d. MMM"}
-      ${MustTestLocales.zhCN} | ${"12月25日"}  | ${"MMMd日"}
-      ${MustTestLocales.zhTW} | ${"12月25日"}  | ${"MMMd日"}
-      ${MustTestLocales.jaJP} | ${"12月25日"}  | ${"MMMd日"}
-      ${MustTestLocales.koKR} | ${"12월 25일"} | ${"MMM d일"}
-      ${MustTestLocales.arSA} | ${"25 ديسمبر"} | ${"d MMM"}
-      ${MustTestLocales.heIL} | ${"25 בדצמ׳"}  | ${"d בMMM"}
-      ${MustTestLocales.ruRU} | ${"25 дек."}   | ${"d MMM"}
-      ${MustTestLocales.trTR} | ${"25 Ara"}    | ${"d MMM"}
+      locale                  | value           | pattern
+      ${MustTestLocales.enUS} | ${"Dec 25"}     | ${"MMM d"}
+      ${MustTestLocales.enGB} | ${"25 Dec"}     | ${"d MMM"}
+      ${MustTestLocales.deDE} | ${"25. Dez."}   | ${"d. MMM"}
+      ${MustTestLocales.frFR} | ${"25 déc."}    | ${"d MMM"}
+      ${MustTestLocales.esES} | ${"25 dic"}     | ${"d MMM"}
+      ${MustTestLocales.itIT} | ${"25 dic"}     | ${"d MMM"}
+      ${MustTestLocales.ptPT} | ${"25 dez."}    | ${"d MMM"}
+      ${MustTestLocales.svSE} | ${"25 dec."}    | ${"d MMM"}
+      ${MustTestLocales.isIS} | ${"25. des."}   | ${"d. MMM"}
+      ${MustTestLocales.zhCN} | ${"12月25日"}   | ${"MMMd日"}
+      ${MustTestLocales.zhTW} | ${"12月25日"}   | ${"MMMd日"}
+      ${MustTestLocales.jaJP} | ${"12月25日"}   | ${"MMMd日"}
+      ${MustTestLocales.koKR} | ${"12월 25일"}  | ${"MMM d일"}
+      ${MustTestLocales.arSA} | ${"25 ديسمبر"}  | ${"d MMM"}
+      ${MustTestLocales.heIL} | ${"25 בדצמ׳"}   | ${"d בMMM"}
+      ${MustTestLocales.ruRU} | ${"25 дек."}    | ${"d MMM"}
+      ${MustTestLocales.trTR} | ${"25 Ara"}     | ${"d MMM"}
+      ${MustTestLocales.faIR} | ${"25 دسامبر"}  | ${"d MMM"}
+      ${MustTestLocales.thTH} | ${"25 ธ.ค."}    | ${"d MMM"}
+      ${MustTestLocales.arEG} | ${"25 ديسمبر"}  | ${"d MMM"}
+      ${MustTestLocales.fiFI} | ${"25. joulu"}  | ${"d. MMM"}
+      ${MustTestLocales.ptBR} | ${"25 de dez."} | ${"d 'de' MMM"}
     `(
       "reads the short December '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {

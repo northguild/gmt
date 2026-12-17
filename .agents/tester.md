@@ -27,7 +27,7 @@ and [§ Git — Only on an Explicit Instruction](../AGENTS.md#git--only-on-an-ex
 - `it.each` with template-literal syntax — never array syntax, never `forEach`
 - Test names interpolate distinguishing variables, no two tests in a file share a full name, and a string-only placeholder is written `'$value'` so an empty string prints `''`, a quoted placeholder never holds a non-string, and no label column hides two rows with the same inputs ([test-name standards](../context/testing-standards/references/index.md#test-name-standards))
 - Canonical values from [test-matrix.md](../context/testing-standards/references/test-matrix.md), written inline — they are values, not exported constants ([the one inline-strings rule](../context/testing-standards/references/writing-tests.md#canonical-date-fixtures))
-- `MustTestLocales` named constants for the 17-locale matrix
+- `MustTestLocales` named constants for the locale matrix
 - ICU-variant-aware assertions from `src/test/icuVariants.ts` (`oneOfIcu`, `expectOneOfIcu`, `expectDateTimeEqual`, `expectOneOfDateTimeIcu`)
 - `battleTestTimeZones` / `MustTestDstTimeZones` / the `*BattleCases` from `packages/gmt/src/test/timeZoneMatrix.ts` — no literal zone tables
 - Pre-built mocks from `packages/gmt/src/test/mocks`
@@ -71,7 +71,7 @@ The `tdd-dev` ↔ `tester` loop has an iteration cap, defined once in [the pipel
    - **P0:** Happy path? Invalid input collapsed to ONE row? Zero/identity case where applicable?
    - **P1:** Each behaviour-changing option value? Default-vs-explicit-equal? Option on a no-effect input?
    - **P2:** `battleTestTimeZones` matrix (not a copied table)? Probe-zone transition rows and the `start ≤ input < next start` invariant for boundary functions?
-   - **P3:** All 17 locales with explicit rows? ICU variants only where verified?
+   - **P3:** Every `MustTestLocales` locale with explicit rows? ICU variants only where verified?
    - **P4:** Month-end/year-end/leap-day clamp? Negative amounts? Empty/no-op? Repeated steps checked against the anchor?
 4. **Remove useless tests** — code paths that don't exist in the function, permutations with identical output, rows redundant within a table.
 5. **Audit the correctness of expected values, not just coverage.** For each existing row, ask whether it states what the function SHOULD return, derived from the rule, or merely what it currently returns. Spot-check by re-deriving the value from the spec and governing standard, then checking it against a plain `@js-temporal/polyfill` computation — a check, not the answer, per its [catalogued defects](../context/domination/js-temporal-polyfill-bugs.md) — or, near a range limit or in a non-ISO calendar, against test262 or native Temporal. Re-derive every row you add or question the same way before writing it. A row whose value you can't justify is a finding.

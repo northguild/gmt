@@ -21,8 +21,9 @@ describe("getWeeksInMonth", () => {
     },
   );
 
-  // Full 17-locale matrix: February 2026 spans 4 rows for Sunday-start
-  // locales and 5 rows for Monday-start locales.
+  // Full locale matrix: February 2026 (Feb 1 is a Sunday) spans 4 rows for Sunday-start
+  // locales and 5 rows for Monday-start and Saturday-start locales (the Saturday-start
+  // week of Jan 31 to Feb 6 is row 1, and Feb 28 spills into a fifth row).
   it.each`
     locale                  | expected
     ${MustTestLocales.enUS} | ${4}
@@ -41,6 +42,11 @@ describe("getWeeksInMonth", () => {
     ${MustTestLocales.heIL} | ${4}
     ${MustTestLocales.ruRU} | ${5}
     ${MustTestLocales.trTR} | ${5}
+    ${MustTestLocales.faIR} | ${5}
+    ${MustTestLocales.thTH} | ${4}
+    ${MustTestLocales.arEG} | ${5}
+    ${MustTestLocales.fiFI} | ${5}
+    ${MustTestLocales.ptBR} | ${4}
   `(
     "returns $expected week-rows for 2026-02-15 in $locale (locale matrix)",
     ({ locale, expected }) => {

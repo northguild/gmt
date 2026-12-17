@@ -5,8 +5,20 @@ import { formatDateTimeToParts } from "./formatDateTimeToParts";
 
 const OPTIONS = { dateStyle: "medium", timeStyle: "short" } as const;
 
+// 2024-02-03 in each locale's default calendar (CLDR 48 calendarPreferenceData; ECMA-402
+// CreateDateTimeFormat takes the calendar from locale data): fa-IR prints Persian 1402-11-14,
+// th-TH prints Buddhist 2567 (2024 + 543); every other locale in the matrix prints Gregorian.
+const DATE_IN_DEFAULT_CALENDAR: Record<
+  string,
+  { year: number; month: number; day: number }
+> = {
+  [MustTestLocales.faIR]: { year: 1402, month: 11, day: 14 },
+  [MustTestLocales.thTH]: { year: 2567, month: 2, day: 3 },
+};
+const GREGORIAN_DATE = { year: 2024, month: 2, day: 3 };
+
 describe("formatDateTimeToParts", () => {
-  describe("17-locale matrix — dateStyle/timeStyle", () => {
+  describe("locale matrix — dateStyle/timeStyle", () => {
     // The parts join to the host's text (its own wording; the bidi marks the
     // parts keep are compared as the text normalises them) and carry the value:
     // 2024-02-03 14:30, with the hour as 2 when the host's hour cycle adds a day period.
@@ -29,6 +41,11 @@ describe("formatDateTimeToParts", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
+      ${MustTestLocales.faIR}
+      ${MustTestLocales.thTH}
+      ${MustTestLocales.arEG}
+      ${MustTestLocales.fiFI}
+      ${MustTestLocales.ptBR}
     `(
       "returns parts for $locale that join to the host's text and carry 2024-02-03 14:30",
       ({ locale }) => {
@@ -43,13 +60,14 @@ describe("formatDateTimeToParts", () => {
         expect(parts.some((part) => part.type === "unknown")).toBe(false);
         const twelveHour = parts.some((part) => part.type === "dayPeriod");
         const values = numericPartValues(parts, locale);
+        const date = DATE_IN_DEFAULT_CALENDAR[locale] ?? GREGORIAN_DATE;
         expect(values).toMatchObject({
-          year: 2024,
-          day: 3,
+          year: date.year,
+          day: date.day,
           hour: twelveHour ? 2 : 14,
           minute: 30,
         });
-        expect([undefined, 2]).toContain(values["month"]);
+        expect([undefined, date.month]).toContain(values["month"]);
         expect(parts.some((part) => part.type === "month")).toBe(true);
       },
     );

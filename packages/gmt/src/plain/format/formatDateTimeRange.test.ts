@@ -68,6 +68,35 @@ describe("formatDateTimeRange", () => {
     },
   );
 
+  // The five locales added to the matrix: exact CLDR 48 text. fa-IR and th-TH print their default
+  // calendar, ar-EG prints Arabic-Indic digits and the day period once at the end, fi-FI writes the
+  // time with dots and an unspaced range hyphen, pt-BR is the Brazilian wording beside pt-PT.
+  it.each`
+    locale                  | options                                       | expected
+    ${MustTestLocales.faIR} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"\u06f1\u06f4 \u0628\u0647\u0645\u0646 \u06f1\u06f4\u06f0\u06f2\u060c \u06f1\u06f4:\u06f3\u06f0:\u06f4\u06f5 \u062a\u0627 \u06f1\u06f6:\u06f4\u06f6:\u06f1\u06f5"}
+    ${MustTestLocales.faIR} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"\u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f4\u060c \u06f1\u06f4:\u06f3\u06f0 \u062a\u0627 \u06f1\u06f6:\u06f4\u06f6"}
+    ${MustTestLocales.faIR} | ${{ hour: "numeric", minute: "numeric" }}     | ${"\u06f1\u06f4:\u06f3\u06f0 \u062a\u0627 \u06f1\u06f6:\u06f4\u06f6"}
+    ${MustTestLocales.thTH} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 \u0e01\u0e38\u0e21\u0e20\u0e32\u0e1e\u0e31\u0e19\u0e18\u0e4c 2567 14:30:45 - 16:46:15"}
+    ${MustTestLocales.thTH} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/67 14:30-16:46"}
+    ${MustTestLocales.thTH} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"\u0663 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664\u060c \u0662:\u0663\u0660:\u0664\u0665 \u0645 - \u0664:\u0664\u0666:\u0661\u0665 \u0645"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"\u0663/\u0662/\u0662\u0660\u0662\u0664\u060c \u0662:\u0663\u0660 - \u0664:\u0664\u0666 \u0645"}
+    ${MustTestLocales.arEG} | ${{ hour: "numeric", minute: "numeric" }}     | ${"\u0662:\u0663\u0660 - \u0664:\u0664\u0666 \u0645"}
+    ${MustTestLocales.fiFI} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3. helmikuuta 2024 14.30.45-16.46.15"}
+    ${MustTestLocales.fiFI} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3.2.2024 14.30-16.46"}
+    ${MustTestLocales.fiFI} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14.30-16.46"}
+    ${MustTestLocales.ptBR} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 de fevereiro de 2024 14:30:45 - 16:46:15"}
+    ${MustTestLocales.ptBR} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03/02/2024 14:30 - 16:46"}
+    ${MustTestLocales.ptBR} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30 - 16:46"}
+  `(
+    "formats a valid datetime range for locale $locale with options $options to $expected",
+    ({ locale, options, expected }) => {
+      const { start, end } =
+        rangeByLocale[locale as keyof typeof rangeByLocale];
+      expect(formatDateTimeRange(start, end, locale, options)).toBe(expected);
+    },
+  );
+
   // sv-SE long/long — ICU 77 (CLDR 47) renders the digit-adjacent en dash
   // with no surrounding space; ICU 78 (CLDR 48) inserts a space around
   // it. Same CLDR range-separator spacing revision as formatDateRange's

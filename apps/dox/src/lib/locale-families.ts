@@ -22,17 +22,22 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "fr-FR": { family: "Latin", name: "French" },
   "es-ES": { family: "Latin", name: "Spanish" },
   "it-IT": { family: "Latin", name: "Italian" },
-  "pt-PT": { family: "Latin", name: "Portuguese" },
+  "pt-PT": { family: "Latin", name: "Portuguese (Portugal)" },
   "sv-SE": { family: "Latin", name: "Swedish" },
   "is-IS": { family: "Latin", name: "Icelandic" },
   "zh-CN": { family: "CJK", name: "Chinese (Simplified)" },
   "zh-TW": { family: "CJK", name: "Chinese (Traditional)" },
   "ja-JP": { family: "CJK", name: "Japanese" },
   "ko-KR": { family: "CJK", name: "Korean" },
-  "ar-SA": { family: "Arabic/Hebrew", name: "Arabic" },
+  "ar-SA": { family: "Arabic/Hebrew", name: "Arabic (Saudi Arabia)" },
   "he-IL": { family: "Arabic/Hebrew", name: "Hebrew" },
   "ru-RU": { family: "Cyrillic", name: "Russian" },
   "tr-TR": { family: "Turkic", name: "Turkish" },
+  "fa-IR": { family: "Arabic/Hebrew", name: "Persian" },
+  "th-TH": { family: "Thai", name: "Thai" },
+  "ar-EG": { family: "Arabic/Hebrew", name: "Arabic (Egypt)" },
+  "fi-FI": { family: "Latin", name: "Finnish" },
+  "pt-BR": { family: "Latin", name: "Portuguese (Brazil)" },
 };
 
 /** One row per locale in `locales`, in order, with its row index within its family. */
@@ -70,7 +75,7 @@ export function familyCounts(
   return [...counts.entries()].map(([family, count]) => ({ family, count }));
 }
 
-/** "Latin (9), CJK (4), Arabic/Hebrew (2), Cyrillic (1), Turkic (1)" */
+/** "Latin (11), CJK (4), Arabic/Hebrew (4), Cyrillic (1), Turkic (1), Thai (1)" */
 export function formatFamilyCounts(
   counts: readonly { family: string; count: number }[],
 ): string {

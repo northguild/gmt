@@ -145,6 +145,11 @@ describe("formatCalendarUnix", () => {
       ${MustTestLocales.heIL} | ${"מחר בשעה 14:30"}
       ${MustTestLocales.ruRU} | ${"завтра в 14:30"}
       ${MustTestLocales.trTR} | ${"yarın 14:30"}
+      ${MustTestLocales.faIR} | ${"فردا ساعت ۱۴:۳۰"}
+      ${MustTestLocales.thTH} | ${"พรุ่งนี้ เวลา 14:30"}
+      ${MustTestLocales.arEG} | ${"غدًا في ٢:٣٠ م"}
+      ${MustTestLocales.fiFI} | ${"huomenna klo 14.30"}
+      ${MustTestLocales.ptBR} | ${"amanhã às 14:30"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarUnix(VAL_MS, locale, {

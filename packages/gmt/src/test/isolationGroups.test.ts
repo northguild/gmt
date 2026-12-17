@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import {
@@ -7,6 +8,7 @@ import {
   listTestFiles,
   mockTargets,
   needsIsolation,
+  reachesNodeBuiltin,
   staticImportGraph,
 } from "./isolationGroups";
 
@@ -41,6 +43,17 @@ describe("needsIsolation", () => {
   });
 });
 
+// Two checks read every test file; the first read is kept so the second costs nothing.
+const testSources = new Map<string, string>();
+function testSource(file: string): string {
+  let source = testSources.get(file);
+  if (source === undefined) {
+    source = readFileSync(path.join(packageDir, file), "utf8");
+    testSources.set(file, source);
+  }
+  return source;
+}
+
 describe("the projects Vitest builds from the config", () => {
   // Vitest itself lists which project holds each file. Starting it and reading about 900 files are
   // the slow steps, so they run once for all the tests below.
@@ -58,8 +71,7 @@ describe("the projects Vitest builds from the config", () => {
       membership.set(match[2], [...(membership.get(match[2]) ?? []), match[1]]);
     }
     for (const file of membership.keys()) {
-      const source = readFileSync(path.join(packageDir, file), "utf8");
-      replacesModules.set(file, needsIsolation(source));
+      replacesModules.set(file, needsIsolation(testSource(file)));
     }
   }, 120_000);
 
@@ -94,6 +106,7 @@ describe("importsNodeBuiltin", () => {
     source
     ${'import { execFileSync } from "node:child_process";'}
     ${"import path from 'node:path';"}
+    ${'import "node:util";'}
     ${'const { tmpdir } = await import("node:os");'}
   `("selects a file with $source", ({ source }) => {
     expect(importsNodeBuiltin(source)).toBe(true);
@@ -156,10 +169,61 @@ describe("staticImportGraph", () => {
   it("holds no module a test file replaces with vi.mock", () => {
     const clashes = listTestFiles(packageDir).flatMap((file) => {
       const absolute = path.join(packageDir, file);
-      return mockTargets(absolute, readFileSync(absolute, "utf8"))
+      return mockTargets(absolute, testSource(file))
         .filter((target) => graph.has(target))
         .map((target) => `${file} -> ${path.relative(packageDir, target)}`);
     });
     expect(clashes).toEqual([]);
+  });
+});
+
+describe("reachesNodeBuiltin", () => {
+  // The Julian oracle helper imported `node:util`; its test files imported nothing from `node:`.
+  it("finds a Node built-in a test file reaches through a helper's static imports", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "gmt-reach-"));
+    try {
+      writeFileSync(path.join(dir, "helper.ts"), 'import "node:util";\n');
+      writeFileSync(path.join(dir, "a.test.ts"), 'import "./helper";\n');
+      writeFileSync(path.join(dir, "b.test.ts"), 'import "./c";\n');
+      writeFileSync(path.join(dir, "c.ts"), "export {};\n");
+      expect(reachesNodeBuiltin(path.join(dir, "a.test.ts"), new Set())).toBe(
+        true,
+      );
+      expect(reachesNodeBuiltin(path.join(dir, "b.test.ts"), new Set())).toBe(
+        false,
+      );
+      // A helper with a browser twin is served as the twin, so its Node import does not count.
+      expect(
+        reachesNodeBuiltin(
+          path.join(dir, "a.test.ts"),
+          new Set([path.join(dir, "helper.ts")]),
+        ),
+      ).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reads each module once when walks share a memo", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "gmt-reach-memo-"));
+    try {
+      writeFileSync(path.join(dir, "helper.ts"), "export {};\n");
+      writeFileSync(path.join(dir, "a.test.ts"), 'import "./helper";\n');
+      writeFileSync(path.join(dir, "b.test.ts"), 'import "./helper";\n');
+      const memo = new Map();
+      expect(
+        reachesNodeBuiltin(path.join(dir, "a.test.ts"), new Set(), memo),
+      ).toBe(false);
+      // The helper changes on disk; the memoised answer for it is kept.
+      writeFileSync(path.join(dir, "helper.ts"), 'import "node:util";\n');
+      expect(
+        reachesNodeBuiltin(path.join(dir, "b.test.ts"), new Set(), memo),
+      ).toBe(false);
+      expect(reachesNodeBuiltin(path.join(dir, "b.test.ts"), new Set())).toBe(
+        true,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

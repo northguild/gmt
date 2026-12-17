@@ -76,6 +76,11 @@ describe("getWeeksInLocaleWeekYear", () => {
     ${MustTestLocales.heIL}
     ${MustTestLocales.ruRU}
     ${MustTestLocales.trTR}
+    ${MustTestLocales.faIR}
+    ${MustTestLocales.thTH}
+    ${MustTestLocales.arEG}
+    ${MustTestLocales.fiFI}
+    ${MustTestLocales.ptBR}
   `(
     "matches the reference for 2022-06-15 in $locale, under the ISO default and minimalDays 1",
     ({ locale }) => {
@@ -187,6 +192,22 @@ describe("getWeeksInLocaleWeekYear", () => {
     "returns $expected for Sunday 2024-12-29 (en-US week-year 2025 runs 2024-12-29 to 2026-01-03, 371 days) with locale list $locale",
     ({ locale, expected }) => {
       expect(getWeeksInLocaleWeekYear("2024-12-29", locale)).toBe(expected);
+    },
+  );
+  // CLDR 48 weekData firstDay with 4 minimal days. Saturday-start week-year 2024 runs
+  // 2023-12-30 to 2025-01-03 (371 days, 53 weeks); Sunday-start (2023-12-31 to 2024-12-28) and
+  // Monday-start (2024-01-01 to 2024-12-29) week-years are 364 days, 52 weeks.
+  it.each`
+    locale                  | expected
+    ${MustTestLocales.faIR} | ${53}
+    ${MustTestLocales.thTH} | ${52}
+    ${MustTestLocales.arEG} | ${53}
+    ${MustTestLocales.fiFI} | ${52}
+    ${MustTestLocales.ptBR} | ${52}
+  `(
+    "returns $expected for 2024-06-15 in $locale (explicit firstDay)",
+    ({ locale, expected }) => {
+      expect(getWeeksInLocaleWeekYear("2024-06-15", locale)).toBe(expected);
     },
   );
 });

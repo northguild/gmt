@@ -22,6 +22,11 @@ describe("formatDuration", () => {
     ${MustTestLocales.heIL} | ${"1 יום, שעתיים ו-30 דקות"}
     ${MustTestLocales.ruRU} | ${"1 день, 2 часа и 30 минут"}
     ${MustTestLocales.trTR} | ${"1 gün, 2 saat ve 30 dakika"}
+    ${MustTestLocales.faIR} | ${"۱ روز،\u200f ۲ ساعت، و ۳۰ دقیقه"}
+    ${MustTestLocales.thTH} | ${"1 วัน 2 ชั่วโมง และ30 นาที"}
+    ${MustTestLocales.arEG} | ${"يوم وساعتان و٣٠ دقيقة"}
+    ${MustTestLocales.fiFI} | ${"1 päivä, 2 tuntia ja 30 minuuttia"}
+    ${MustTestLocales.ptBR} | ${"1 dia, 2 horas e 30 minutos"}
   `("renders P1DT2H30M for locale $locale", ({ locale, expected }) => {
     expect(formatDuration("P1DT2H30M", locale)).toBe(expected);
   });

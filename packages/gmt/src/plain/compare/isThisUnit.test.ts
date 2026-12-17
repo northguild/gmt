@@ -61,6 +61,11 @@ describe("isThisUnit", () => {
     ${MustTestLocales.heIL} | ${true}
     ${MustTestLocales.ruRU} | ${false}
     ${MustTestLocales.trTR} | ${false}
+    ${MustTestLocales.faIR} | ${true}
+    ${MustTestLocales.thTH} | ${true}
+    ${MustTestLocales.arEG} | ${true}
+    ${MustTestLocales.fiFI} | ${false}
+    ${MustTestLocales.ptBR} | ${true}
   `(
     "week + locale: 2024-02-25 vs today 2024-02-29 in $locale -> $expected",
     ({ locale, expected }) => {

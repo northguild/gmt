@@ -21,6 +21,9 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * - `pattern` accepts only date-shaped tokens. A pattern containing a
  *   time-only token (`H h m s S a`) is malformed for this function and
  *   returns `""` — use `parseDateTimeWithPattern` for combined input.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس ۲۰۲۴"` in
+ *   `fa-IR`); a mixed string, or another locale's digits, returns `""`.
+ *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
  * | Token | Field | Width | Range | Notes |

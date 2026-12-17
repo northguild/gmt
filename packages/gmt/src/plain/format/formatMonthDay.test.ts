@@ -17,33 +17,41 @@ function expectText(actual: string, expected: Expected): void {
 }
 
 describe("formatMonthDay", () => {
-  // 17 locales, --12-25. A dateStyle takes the month and day widths from the locale's own date
+  // fa-IR and th-TH print Gregorian here although formatDate prints Persian and Buddhist: the
+  // documented "Gregorian rule" (an ISO year-month or month-day has no position in another
+  // calendar without a reference day). The difference is intended; do not change it here.
+  // The locale matrix, --12-25. A dateStyle takes the month and day widths from the locale's own date
   // pattern (ECMA-402 AdjustDateTimeStyleFormat), so medium and long are the locale's: de-DE medium
   // "25.12.", ja-JP long "12/25". Every dateStyle cell is what native
   // PlainMonthDay#toLocaleString prints with calendar gregory in Chromium 153 and WebKit 26.6; on
   // Node the Temporal is temporal-polyfill 1.0.8, which maps the style to fixed widths instead. full gives
-  // the long cell in all 17. monthLong is { month: "long", day: "numeric" }: zh and ja write the
+  // the long cell in every locale. monthLong is { month: "long", day: "numeric" }: zh and ja write the
   // month as a name there and as a number in every dateStyle. tr-TR short: "25/12" on ICU 78.3
   // (Node 24.22.1, Chromium 153), "25.12" on WebKit 26.6.
   it.each`
-    locale                  | short                         | medium        | long                 | monthLong
-    ${MustTestLocales.enUS} | ${"12/25"}                    | ${"Dec 25"}   | ${"December 25"}     | ${"December 25"}
-    ${MustTestLocales.enGB} | ${"25/12"}                    | ${"25 Dec"}   | ${"25 December"}     | ${"25 December"}
-    ${MustTestLocales.deDE} | ${"25.12."}                   | ${"25.12."}   | ${"25. Dezember"}    | ${"25. Dezember"}
-    ${MustTestLocales.frFR} | ${"25/12"}                    | ${"25 déc."}  | ${"25 décembre"}     | ${"25 décembre"}
-    ${MustTestLocales.esES} | ${"25/12"}                    | ${"25 dic"}   | ${"25 de diciembre"} | ${"25 de diciembre"}
-    ${MustTestLocales.itIT} | ${"25/12"}                    | ${"25 dic"}   | ${"25 dicembre"}     | ${"25 dicembre"}
-    ${MustTestLocales.ptPT} | ${"25/12"}                    | ${"25/12"}    | ${"25 de dezembro"}  | ${"25 de dezembro"}
-    ${MustTestLocales.svSE} | ${"25/12"}                    | ${"25 dec."}  | ${"25 december"}     | ${"25 december"}
-    ${MustTestLocales.isIS} | ${"25.12."}                   | ${"25. des."} | ${"25. desember"}    | ${"25. desember"}
-    ${MustTestLocales.zhCN} | ${"12/25"}                    | ${"12/25"}    | ${"12/25"}           | ${"12月25日"}
-    ${MustTestLocales.zhTW} | ${"12/25"}                    | ${"12/25"}    | ${"12/25"}           | ${"12月25日"}
-    ${MustTestLocales.jaJP} | ${"12/25"}                    | ${"12/25"}    | ${"12/25"}           | ${"12月25日"}
-    ${MustTestLocales.koKR} | ${"12. 25."}                  | ${"12. 25."}  | ${"12월 25일"}       | ${"12월 25일"}
-    ${MustTestLocales.arSA} | ${"٢٥/١٢"}                    | ${"٢٥/١٢"}    | ${"٢٥ ديسمبر"}       | ${"٢٥ ديسمبر"}
-    ${MustTestLocales.heIL} | ${"25.12"}                    | ${"25 בדצמ׳"} | ${"25 בדצמבר"}       | ${"25 בדצמבר"}
-    ${MustTestLocales.ruRU} | ${"25.12"}                    | ${"25 дек."}  | ${"25 декабря"}      | ${"25 декабря"}
-    ${MustTestLocales.trTR} | ${oneOfIcu("25/12", "25.12")} | ${"25 Ara"}   | ${"25 Aralık"}       | ${"25 Aralık"}
+    locale                  | short                          | medium                                                 | long                                                   | monthLong
+    ${MustTestLocales.enUS} | ${"12/25"}                     | ${"Dec 25"}                                            | ${"December 25"}                                       | ${"December 25"}
+    ${MustTestLocales.enGB} | ${"25/12"}                     | ${"25 Dec"}                                            | ${"25 December"}                                       | ${"25 December"}
+    ${MustTestLocales.deDE} | ${"25.12."}                    | ${"25.12."}                                            | ${"25. Dezember"}                                      | ${"25. Dezember"}
+    ${MustTestLocales.frFR} | ${"25/12"}                     | ${"25 déc."}                                           | ${"25 décembre"}                                       | ${"25 décembre"}
+    ${MustTestLocales.esES} | ${"25/12"}                     | ${"25 dic"}                                            | ${"25 de diciembre"}                                   | ${"25 de diciembre"}
+    ${MustTestLocales.itIT} | ${"25/12"}                     | ${"25 dic"}                                            | ${"25 dicembre"}                                       | ${"25 dicembre"}
+    ${MustTestLocales.ptPT} | ${"25/12"}                     | ${"25/12"}                                             | ${"25 de dezembro"}                                    | ${"25 de dezembro"}
+    ${MustTestLocales.svSE} | ${"25/12"}                     | ${"25 dec."}                                           | ${"25 december"}                                       | ${"25 december"}
+    ${MustTestLocales.isIS} | ${"25.12."}                    | ${"25. des."}                                          | ${"25. desember"}                                      | ${"25. desember"}
+    ${MustTestLocales.zhCN} | ${"12/25"}                     | ${"12/25"}                                             | ${"12/25"}                                             | ${"12月25日"}
+    ${MustTestLocales.zhTW} | ${"12/25"}                     | ${"12/25"}                                             | ${"12/25"}                                             | ${"12月25日"}
+    ${MustTestLocales.jaJP} | ${"12/25"}                     | ${"12/25"}                                             | ${"12/25"}                                             | ${"12月25日"}
+    ${MustTestLocales.koKR} | ${"12. 25."}                   | ${"12. 25."}                                           | ${"12월 25일"}                                         | ${"12월 25일"}
+    ${MustTestLocales.arSA} | ${"٢٥/١٢"}                     | ${"٢٥/١٢"}                                             | ${"٢٥ ديسمبر"}                                         | ${"٢٥ ديسمبر"}
+    ${MustTestLocales.heIL} | ${"25.12"}                     | ${"25 בדצמ׳"}                                          | ${"25 בדצמבר"}                                         | ${"25 בדצמבר"}
+    ${MustTestLocales.ruRU} | ${"25.12"}                     | ${"25 дек."}                                           | ${"25 декабря"}                                        | ${"25 декабря"}
+    ${MustTestLocales.trTR} | ${oneOfIcu("25/12", "25.12")}  | ${"25 Ara"}                                            | ${"25 Aralık"}                                         | ${"25 Aralık"}
+    ${MustTestLocales.faIR} | ${"\u06f1\u06f2/\u06f2\u06f5"} | ${"\u06f2\u06f5 \u062f\u0633\u0627\u0645\u0628\u0631"} | ${"\u06f2\u06f5 \u062f\u0633\u0627\u0645\u0628\u0631"} | ${"\u06f2\u06f5 \u062f\u0633\u0627\u0645\u0628\u0631"}
+    ${MustTestLocales.thTH} | ${"25/12"}                     | ${"25 \u0e18.\u0e04."}                                 | ${"25 \u0e18\u0e31\u0e19\u0e27\u0e32\u0e04\u0e21"}     | ${"25 \u0e18\u0e31\u0e19\u0e27\u0e32\u0e04\u0e21"}
+    ${MustTestLocales.arEG} | ${"\u0662\u0665/\u0661\u0662"} | ${"\u0662\u0665/\u0661\u0662"}                         | ${"\u0662\u0665 \u062f\u064a\u0633\u0645\u0628\u0631"} | ${"\u0662\u0665 \u062f\u064a\u0633\u0645\u0628\u0631"}
+    ${MustTestLocales.fiFI} | ${"25.12."}                    | ${"25.12."}                                            | ${"25. joulukuuta"}                                    | ${"25. joulukuuta"}
+    ${MustTestLocales.ptBR} | ${"25/12"}                     | ${"25 de dez."}                                        | ${"25 de dezembro"}                                    | ${"25 de dezembro"}
   `(
     "formats --12-25 for $locale as $short with no options and short, $medium for medium, $long for full and long and $monthLong for month long",
     ({ locale, short, medium, long, monthLong }) => {
@@ -143,7 +151,9 @@ describe("formatMonthDay", () => {
   );
 
   it("returns '' when an unsupported calendar falls back to a locale's non-Gregorian default", () => {
-    expect(formatMonthDay("--12-25", "th-TH", { calendar: "foo" })).toEqual("");
+    expect(
+      formatMonthDay("--12-25", MustTestLocales.thTH, { calendar: "foo" }),
+    ).toEqual("");
   });
 
   it("returns '' for an ill-formed locale tag", () => {

@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { playwright } from "@vitest/browser-playwright";
 import {
@@ -8,8 +7,9 @@ import {
   type Plugin,
 } from "vitest/config";
 import {
-  importsNodeBuiltin,
   listTestFiles,
+  type ModuleFactsMemo,
+  reachesNodeBuiltin,
 } from "./src/test/isolationGroups.ts";
 import { REPO_FILES, repoFile, sourceTree } from "./src/test/sourceTree.ts";
 import { baseConfig as base, testInclude } from "./vitest.config.ts";
@@ -92,15 +92,21 @@ const alias = native
     : [];
 
 // These test the Node-only harness (child processes, `process`, the file system), or import a
-// Node built-in. A browser has no such harness, so they cannot load or run there. Like
+// Node built-in, directly or through a helper it imports (a helper with a browser twin does not
+// count). A browser has no such harness, so they cannot load or run there. Like
 // `testInclude`, each is listed from the package and from the repository root, where
 // scripts/native-suite.mjs starts Vitest.
+const moduleFacts: ModuleFactsMemo = new Map();
 const NODE_ONLY_TESTS = [
   ...new Set([
     "src/test/boundedChild.test.ts",
     "src/test/sharedState.test.ts",
     ...listTestFiles(here).filter((file) =>
-      importsNodeBuiltin(readFileSync(path.join(here, file), "utf8")),
+      reachesNodeBuiltin(
+        path.join(here, file),
+        new Set(BROWSER_TWINS.keys()),
+        moduleFacts,
+      ),
     ),
   ]),
 ].flatMap((file) => [file, `packages/gmt/${file}`]);

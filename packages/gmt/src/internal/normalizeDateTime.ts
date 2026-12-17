@@ -1,7 +1,10 @@
 /**
  * Normalize formatted date/time strings for stable comparisons.
  *
- * - Removes Unicode format and bidi control characters (LRM/RLM/LRE/RLE/etc.)
+ * - Removes bidi control characters (the Unicode `Bidi_Control` property, UAX #9:
+ *   LRM/RLM/ALM/LRE/RLE/PDF/LRO/RLO/isolates) and nothing else of category Cf: U+200C
+ *   ZWNJ and U+200D ZWJ (Unicode 16.0 §23.2; Persian سه‌شنبه needs ZWNJ), U+070F
+ *   Syriac abbreviation mark (§9.3), soft hyphen and word joiner are part of the text
  * - Removes zero-width space and BOM
  * - Normalizes various non-breaking and narrow spaces to plain space
  * - Collapses repeated whitespace to a single space and trims
@@ -21,9 +24,10 @@ export function normalizeDateTime(
   let s =
     typeof input.normalize === "function" ? input.normalize("NFC") : input;
 
-  // Remove Unicode format characters (includes bidi marks), zero-width space, BOM
-  // \p{Cf} covers most format/control characters like U+200E/U+200F, LRE/RLE, PDF, etc.
-  s = s.replace(/[\p{Cf}\u200B\uFEFF]/gu, "");
+  // Remove the bidi controls (UAX #9 Bidi_Control: U+061C, U+200E/F, U+202A-E, U+2066-9),
+  // zero-width space and BOM. Other format characters (ZWNJ/ZWJ, U+070F, soft hyphen,
+  // word joiner) are part of the text and stay.
+  s = s.replace(/[\p{Bidi_Control}\u200B\uFEFF]/gu, "");
 
   // Normalize various space characters to ordinary space
   s = s.replace(

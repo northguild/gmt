@@ -75,7 +75,7 @@ describe("formatCalendar", () => {
   });
 
   // ---------------------------------------------------------------------------
-  // Per-locale coverage — full 17-locale matrix, "tomorrow" case
+  // Per-locale coverage — locale matrix, "tomorrow" case
   // ---------------------------------------------------------------------------
   describe("locale matrix", () => {
     it.each`
@@ -97,6 +97,11 @@ describe("formatCalendar", () => {
       ${MustTestLocales.heIL} | ${"מחר בשעה 14:30"}
       ${MustTestLocales.ruRU} | ${"завтра в 14:30"}
       ${MustTestLocales.trTR} | ${"yarın 14:30"}
+      ${MustTestLocales.faIR} | ${"\u0641\u0631\u062f\u0627 \u0633\u0627\u0639\u062a \u06f1\u06f4:\u06f3\u06f0"}
+      ${MustTestLocales.thTH} | ${"\u0e1e\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49 \u0e40\u0e27\u0e25\u0e32 14:30"}
+      ${MustTestLocales.arEG} | ${"\u063a\u062f\u064b\u0627 \u0641\u064a \u0662:\u0663\u0660 \u0645"}
+      ${MustTestLocales.fiFI} | ${"huomenna klo 14.30"}
+      ${MustTestLocales.ptBR} | ${"amanh\u00e3 \u00e0s 14:30"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendar("2024-03-16T14:30:00", locale, { reference: REF }),
@@ -112,6 +117,11 @@ describe("formatCalendar", () => {
       ${MustTestLocales.arSA} | ${"٢٢ مارس ٢٠٢٤ في ٢:٣٠ م"}
       ${MustTestLocales.ruRU} | ${"22 марта 2024 г. в 14:30"}
       ${MustTestLocales.trTR} | ${"22 Mart 2024 14:30"}
+      ${MustTestLocales.faIR} | ${"\u06f3 \u0641\u0631\u0648\u0631\u062f\u06cc\u0646 \u06f1\u06f4\u06f0\u06f3 \u0633\u0627\u0639\u062a \u06f1\u06f4:\u06f3\u06f0"}
+      ${MustTestLocales.thTH} | ${"22 \u0e21\u0e35\u0e19\u0e32\u0e04\u0e21 2567 \u0e40\u0e27\u0e25\u0e32 14:30"}
+      ${MustTestLocales.arEG} | ${"\u0662\u0662 \u0645\u0627\u0631\u0633 \u0662\u0660\u0662\u0664 \u0641\u064a \u0662:\u0663\u0660 \u0645"}
+      ${MustTestLocales.fiFI} | ${"22. maaliskuuta 2024 klo 14.30"}
+      ${MustTestLocales.ptBR} | ${"22 de mar\u00e7o de 2024 \u00e0s 14:30"}
     `(
       "beyond-threshold absolute fallback for $locale as $expected",
       ({ locale, expected }) => {
@@ -140,6 +150,11 @@ describe("formatCalendar", () => {
       ${MustTestLocales.arSA} | ${"في"}
       ${MustTestLocales.heIL} | ${"בשעה"}
       ${MustTestLocales.ruRU} | ${"в"}
+      ${MustTestLocales.faIR} | ${"ساعت"}
+      ${MustTestLocales.thTH} | ${"เวลา"}
+      ${MustTestLocales.arEG} | ${"في"}
+      ${MustTestLocales.fiFI} | ${"klo"}
+      ${MustTestLocales.ptBR} | ${"às"}
     `(
       "$locale's connector contains '$mustContain', not English 'at'",
       ({ locale, mustContain }) => {

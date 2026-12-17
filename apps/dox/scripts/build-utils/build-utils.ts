@@ -8,6 +8,7 @@
  */
 
 import ts from "typescript";
+import { gmtStats } from "../../src/data/gmt-stats";
 import {
   argToValue,
   parseCallArgs,
@@ -167,28 +168,9 @@ export const CURATED_NUMBERING_SYSTEMS = [
   "kore",
 ] as const;
 
-// The 17-locale test matrix from packages/gmt/src/test/localeMatrix.ts
-// (MustTestLocales). Kept in sync by hand — mirrored in
-// src/components/ConverterBench.astro.
-export const CURATED_LOCALES = [
-  "en-US",
-  "en-GB",
-  "de-DE",
-  "fr-FR",
-  "es-ES",
-  "it-IT",
-  "pt-PT",
-  "sv-SE",
-  "is-IS",
-  "zh-CN",
-  "zh-TW",
-  "ja-JP",
-  "ko-KR",
-  "ar-SA",
-  "he-IL",
-  "ru-RU",
-  "tr-TR",
-] as const;
+// The locale test matrix (MustTestLocales in packages/gmt/src/test/localeMatrix.ts),
+// as published to gmtStats.localeList by `pnpm stats:sync`.
+export const CURATED_LOCALES = gmtStats.localeList;
 
 export const ALL_DT_UNITS = [
   "years",
@@ -724,7 +706,7 @@ function classifyTypeAsPrinted(
   }
 
   // Locale detection (name-aware) — a BCP-47 `string` in Intl types; surface the
-  // 17-locale test matrix as a dropdown rather than a free-text field.
+  // locale test matrix as a dropdown rather than a free-text field.
   if (
     _paramName &&
     /^locale$/i.test(_paramName) &&

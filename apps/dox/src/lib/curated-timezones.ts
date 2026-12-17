@@ -21,9 +21,11 @@
  * `build-utils.ts` re-exports *from* here. Nothing in `src/lib/` reaches
  * `scripts/`, which `client-graph.test.ts` asserts mechanically.
  *
- * Keep this file free of imports. Its whole value is being safe to reach from
- * anywhere — build script, Astro frontmatter, or the browser.
+ * Keep this file's imports to client-safe data (`gmt-stats` reads one JSON file).
+ * Its whole value is being safe to reach from anywhere — build script, Astro
+ * frontmatter, or the browser.
  */
+import { gmtStats } from "../data/gmt-stats";
 
 /**
  * A curated spread of UTC offsets and DST behaviours — northern and southern
@@ -60,34 +62,10 @@ export const CURATED_TIMEZONES = [
 ] as const;
 
 /**
- * The locales `@northguild/gmt` is tested against — mirrors
- * `packages/gmt/src/test/localeMatrix.ts`'s `MustTestLocales`.
- *
- * Starts with the regionless `en`, the converter bench's default.
- *
- * Previously a bare array in `ConverterBench.astro`'s frontmatter with no
- * module at all, which made it unreachable from a client-side template.
+ * The locales `@northguild/gmt` is tested against: `MustTestLocales`, as published to
+ * `gmtStats.localeList`, after the regionless `en` the converter bench starts on.
  */
-export const CONVERTER_LOCALES = [
-  "en",
-  "en-US",
-  "en-GB",
-  "de-DE",
-  "fr-FR",
-  "es-ES",
-  "it-IT",
-  "pt-PT",
-  "sv-SE",
-  "is-IS",
-  "zh-CN",
-  "zh-TW",
-  "ja-JP",
-  "ko-KR",
-  "ar-SA",
-  "he-IL",
-  "ru-RU",
-  "tr-TR",
-] as const;
+export const CONVERTER_LOCALES = ["en", ...gmtStats.localeList];
 
 /**
  * The locale choices of a select: `first` (a tool's own locales), then `CONVERTER_LOCALES`, then
