@@ -25,11 +25,6 @@
   min-inline-size: 0;
 }
 
-/* The plates are read through the sentence below them, so they are hidden from a reader. */
-.plates {
-  min-inline-size: 0;
-}
-
 .slot {
   min-inline-size: 0;
 }

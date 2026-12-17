@@ -29,12 +29,17 @@ import {
 } from "~/widgets/builders";
 import {
   centerCurrentRows,
-  lanesPager,
   paintLanesPager,
   wireLanesPager,
   wireStepsPages,
 } from "~/widgets/families/calendrical/lanes-pager";
+import {
+  scanLanes,
+  SCANNING_TEXT,
+  scannedText,
+} from "~/widgets/families/calendrical/scan-lanes";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {
   localeChoices,
@@ -52,7 +57,6 @@ import {
   yearControl,
 } from "~/widgets/families/yearly/year-control";
 import { numberInput } from "~/widgets/families/timescale/number-input";
-import { grow } from "~/widgets/primitives/grow/grow";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/fixed-feast-finder.module.css";
 import { printCalls } from "./calendrical-text";
@@ -102,11 +106,6 @@ export type { FixedFeastFinderArgs } from "./fixed-feast-finder";
 const WIDGET_NAME = "fixed-feast-finder";
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, FEAST_PRESETS);
-
-const SCANNING_TEXT = "Reading years…";
-
-const scannedText = (w: { min: number; max: number }): string =>
-  `Read every year from ${w.min} to ${w.max}.`;
 
 /** The month codes on offer, with the typed one added when it is none of them. */
 function monthOptions(selected: string) {
@@ -182,20 +181,18 @@ export function renderFixedFeastFinderTemplate(
   const reading = section(
     { id: id("reading"), heading: "2. Where the date lands", level: 3 },
     holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true">${grow(
-        html`<div class="${styles.slot}" id="${id("plates")}">${signalPlates(
-          feastPlates(view, FIXED_GHOSTS),
-        )}</div>`,
-        { gate: "hold" },
-      )}</div
-        ><p class="${styles.scan}" id="${id("scan")}">${SCANNING_TEXT}</p
-        >${lanesPager({
-          id: id("lanes"),
-          label: "Calendars",
-          axis: lanes.axis,
-          lanes: lanes.lanes,
-          pages: feastPages(view, id),
-        })}<p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p>`,
+      html`${platesReadout({
+        platesId: id("plates"),
+        plates: signalPlates(feastPlates(view, FIXED_GHOSTS)),
+        sentenceId: id("sentence"),
+        gate: "hold",
+      })}${scanLanes({
+        scanId: id("scan"),
+        lanesId: id("lanes"),
+        axis: lanes.axis,
+        lanes: lanes.lanes,
+        pages: feastPages(view, id),
+      })}`,
       { gate: "frame" },
     ),
   );

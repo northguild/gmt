@@ -114,26 +114,18 @@ describe("mountScrollRegions", () => {
     expect(captioned).toHaveFocus();
   });
 
-  it("gives a value a widget marks a tab stop while it overflows, and no name, so the value is what is read", async () => {
-    const dd = el(
-      "dd",
-      { "data-scrolls": "" },
-      "2024-06-30T12:00:00.000000001Z",
-    );
+  it("gives a definition value no tab stop and no name, however wide its text is", async () => {
+    const dd = el("dd", {}, "2024-06-30T12:00:00.000000001Z");
     document.body.replaceChildren(
       el("dl", {}, el("div", {}, el("dt", {}, "Reference"), dd)),
     );
     size(dd, 300);
     mountScrollRegions(document);
     const value = screen.getByRole("definition");
-    expect(value).not.toHaveAttribute("aria-label");
-    expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    await userEvent.tab();
-    expect(value).toHaveFocus();
-
-    size(dd, 100);
-    report([dd]);
     expect(value).not.toHaveAttribute("tabindex");
+    expect(value).not.toHaveAttribute("aria-label");
+    await userEvent.tab();
+    expect(value).not.toHaveFocus();
   });
 
   it("removes only what it added when the box fits again", () => {
@@ -193,26 +185,23 @@ describe("mountScrollRegions", () => {
     ).toBeInTheDocument();
   });
 
-  it("re-reads a wired value whose text is replaced one level down, and drops the stop when it fits again", async () => {
-    const shown = el("span", {}, "");
-    const dd = el("dd", { "data-scrolls": "" }, shown);
-    document.body.replaceChildren(
-      el("dl", {}, el("div", {}, el("dt", {}, "UTC now"), dd)),
-    );
-    size(dd, 100);
+  it("re-reads a wired box whose text is replaced one level down, and drops the stop when it fits again", async () => {
+    const shown = el("code", {}, "");
+    const pre = el("pre", {}, shown);
+    document.body.replaceChildren(pre);
+    size(pre, 100);
     mountScrollRegions(document);
-    const value = screen.getByRole("definition");
-    expect(value).not.toHaveAttribute("tabindex");
+    expect(pre).not.toHaveAttribute("tabindex");
 
-    size(dd, 300);
-    shown.textContent = "2024-06-30T12:00:00.000000001Z";
+    size(pre, 300);
+    shown.textContent = "a much longer line";
     await settle();
-    expect(value).toHaveAttribute("tabindex", "0");
+    expect(pre).toHaveAttribute("tabindex", "0");
 
-    size(dd, 100);
+    size(pre, 100);
     shown.textContent = "";
     await settle();
-    expect(value).not.toHaveAttribute("tabindex");
+    expect(pre).not.toHaveAttribute("tabindex");
   });
 
   it("reads a box a widget adds only after the next paint, never inside the change", async () => {

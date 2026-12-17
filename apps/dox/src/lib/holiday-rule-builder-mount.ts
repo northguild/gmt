@@ -40,6 +40,7 @@ import {
 import { callOutput } from "~/widgets/families/gnss/call-output";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import {
   holidayLegend,
   kindItems,
@@ -499,11 +500,9 @@ export function renderHolidayRuleBuilderTemplate(
   const yearSection = section(
     { id: id("year-section"), heading: "2. The year", level: 3 },
     holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true" id="${id("plates")}">${yearPlates(year, null, 0, state.weekend)}</div
-        ><p role="status" aria-label="Year summary" id="${id("year-sentence")}">${srOnly("")}</p
-        >${grow(html`<div class="${styles.slot}" id="${id("grid")}">${gridOf(year, state.weekend, {})}</div>`)}${holidayLegend(
-          { label: "Marks", items: kindItems() },
-        )}<div id="${id("year-note")}">${noteOf(id("year-note-text"), "Year note", "", "ok", YEAR_NOTE_SIZERS, "hold")}</div>`,
+      html`${platesReadout({ platesId: id("plates"), plates: yearPlates(year, null, 0, state.weekend), sentenceId: id("year-sentence"), label: "Year summary" })}${grow(html`<div class="${styles.slot}" id="${id("grid")}">${gridOf(year, state.weekend, {})}</div>`)}${holidayLegend(
+        { label: "Marks", items: kindItems() },
+      )}<div id="${id("year-note")}">${noteOf(id("year-note-text"), "Year note", "", "ok", YEAR_NOTE_SIZERS, "hold")}</div>`,
       { gate: "frame" },
     ),
   );

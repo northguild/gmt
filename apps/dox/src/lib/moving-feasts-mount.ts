@@ -35,6 +35,7 @@ import {
 } from "~/widgets/builders";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import {
   holidayLegend,
   kindItems,
@@ -276,15 +277,9 @@ export function renderMovingFeastsTemplate(
       name: id("offsets"),
       items: offsetItems(state),
     })}</div></div>${holidayFrame(
-      /* `data-rail-lead`: the answer a host that opens this tool to show it scrolls to first
-         (the deck's page-tools slide), past the controls. */
-      html`<div class="${styles.plates}" aria-hidden="true" data-rail-lead>${grow(
-        html`<div class="${styles.slot}" id="${id("plates")}">${blankPlates}</div>`,
-      )}</div
-        ><p role="status" aria-label="Easter summary" id="${id("year-sentence")}">${srOnly("")}</p
-        >${grow(html`<div class="${styles.slot}" id="${id("easter-grid")}">${safeGrid(shown, shown, { from: 2, to: 6 }, {})}</div>`)}${holidayLegend(
-          { label: "Series", items: LEGEND_SERIES },
-        )}<div id="${id("year-note")}">${noteOf(id("year-note-text"), "Year note", "", "ok", yearNoteSizers())}</div>`,
+      html`${platesReadout({ platesId: id("plates"), plates: blankPlates, sentenceId: id("year-sentence"), label: "Easter summary", lead: true })}${grow(html`<div class="${styles.slot}" id="${id("easter-grid")}">${safeGrid(shown, shown, { from: 2, to: 6 }, {})}</div>`)}${holidayLegend(
+        { label: "Series", items: LEGEND_SERIES },
+      )}<div id="${id("year-note")}">${noteOf(id("year-note-text"), "Year note", "", "ok", yearNoteSizers())}</div>`,
       { gate: "frame" },
     )}`,
   );
@@ -339,13 +334,9 @@ export function renderMovingFeastsTemplate(
           }),
       })}`,
     )}${holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true">${grow(
-        html`<div class="${styles.slot}" id="${id("nth-plate")}">${nthPlateOf("", "")}</div>`,
-      )}</div
-        ><p role="status" aria-label="Date summary" id="${id("nth-sentence")}">${srOnly("")}</p
-        >${grow(html`<div class="${styles.slot}" id="${id("nth-grid")}">${nthShown}</div>`)}${holidayLegend(
-          { label: "Marks", items: kindItems(["pick"]) },
-        )}<p class="${styles.hint}">${CHIP_HINT}</p><div id="${id("nth-note")}">${noteOf(id("nth-note-text"), "Date note", "", "ok", nthNoteSizers())}</div>`,
+      html`${platesReadout({ platesId: id("nth-plate"), plates: nthPlateOf("", ""), sentenceId: id("nth-sentence"), label: "Date summary" })}${grow(html`<div class="${styles.slot}" id="${id("nth-grid")}">${nthShown}</div>`)}${holidayLegend(
+        { label: "Marks", items: kindItems(["pick"]) },
+      )}<p class="${styles.hint}">${CHIP_HINT}</p><div id="${id("nth-note")}">${noteOf(id("nth-note-text"), "Date note", "", "ok", nthNoteSizers())}</div>`,
       { gate: "frame" },
     )}</div>`,
   );

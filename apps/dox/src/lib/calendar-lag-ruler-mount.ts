@@ -25,12 +25,16 @@ import {
 } from "~/widgets/builders";
 import {
   centerCurrentRows,
-  lanesPager,
   paintLanesPager,
   wireLanesPager,
   wireStepsPages,
 } from "~/widgets/families/calendrical/lanes-pager";
+import {
+  scanLanes,
+  scannedText,
+} from "~/widgets/families/calendrical/scan-lanes";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {
   presetCell,
@@ -44,7 +48,6 @@ import {
   wireYearControl,
   yearControl,
 } from "~/widgets/families/yearly/year-control";
-import { grow } from "~/widgets/primitives/grow/grow";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/calendar-lag-ruler.module.css";
 import {
@@ -86,11 +89,6 @@ export type { CalendarLagRulerArgs } from "./calendar-lag-ruler";
 const WIDGET_NAME = "calendar-lag-ruler";
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, LAG_PRESETS);
-
-const SCANNING_TEXT = "Reading years…";
-
-const scannedText = (w: { min: number; max: number }): string =>
-  `Read every year from ${w.min} to ${w.max}.`;
 
 // ---------------------------------------------------------------------------
 // Markup
@@ -141,20 +139,18 @@ export function renderCalendarLagRulerTemplate(
   const reading = section(
     { id: id("reading"), heading: "2. Where the lag changes", level: 3 },
     holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true">${grow(
-        html`<div class="${styles.slot}" id="${id("plates")}">${signalPlates(
-          lagPlates(view, null, BLANK_GHOSTS),
-        )}</div>`,
-        { gate: "hold" },
-      )}</div
-        ><p class="${styles.scan}" id="${id("scan")}">${SCANNING_TEXT}</p
-        >${lanesPager({
-          id: id("lanes"),
-          label: "Calendars",
-          axis: lanes.axis,
-          lanes: lanes.lanes,
-          pages: lagPages(view),
-        })}<p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p>`,
+      html`${platesReadout({
+        platesId: id("plates"),
+        plates: signalPlates(lagPlates(view, null, BLANK_GHOSTS)),
+        sentenceId: id("sentence"),
+        gate: "hold",
+      })}${scanLanes({
+        scanId: id("scan"),
+        lanesId: id("lanes"),
+        axis: lanes.axis,
+        lanes: lanes.lanes,
+        pages: lagPages(view),
+      })}`,
       { gate: "frame" },
     ),
   );

@@ -41,6 +41,7 @@ import {
 } from "~/widgets/families/holiday/compare-matrix";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import {
   holidayLegend,
   kindItems,
@@ -441,11 +442,9 @@ export function renderObservanceComparatorTemplate(
   const year = section(
     { id: id("year-section"), heading: "3. The year", level: 3 },
     holidayFrame(
-      html`<div class="${styles.plates}" aria-hidden="true" id="${id("plates")}">${platesOf(null, undefined)}</div
-        ><p role="status" aria-label="Year summary" id="${id("year-sentence")}">${srOnly("")}</p
-        >${grow(html`<div class="${styles.strip}" id="${id("strip")}"></div>`)}${holidayLegend(
-          { label: "Marks", items: kindItems() },
-        )}`,
+      html`${platesReadout({ platesId: id("plates"), plates: platesOf(null, undefined), sentenceId: id("year-sentence"), label: "Year summary" })}${grow(html`<div class="${styles.strip}" id="${id("strip")}"></div>`)}${holidayLegend(
+        { label: "Marks", items: kindItems() },
+      )}`,
       { gate: "frame" },
     ),
   );

@@ -57,7 +57,7 @@ const drawn = (m: LaneMark): SafeHtml => {
 const trackOf = (spec: LaneSpec): SafeHtml =>
   html`${spec.marks.map(drawn)}${spec.values.map((v) => valueLabel(v.text, v.at))}`;
 
-interface LanesPagerContent {
+export interface LanesPagerContent {
   axis: SafeHtml;
   lanes: readonly LaneSpec[];
   pages: readonly PageSpec[];

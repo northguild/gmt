@@ -21,6 +21,6 @@ defineSliderHolds(distDirOrSkip(), testEngines(), {
   arrows: 1,
   // A preset only picks a year, so one sweep of the 4,001 years covers every state. At about
   // 25 ms a step that sweep alone is near 100 s, beyond the default limit once pages share a CPU.
-  sweepOnce: true,
+  sweeps: ["year-2024"],
   timeout: 600_000,
 });

@@ -88,6 +88,14 @@ describe.each(testEngines())(
               page.getByRole("textbox", { name: "Date", exact: true }).fill(""),
             );
             expect(moved).toEqual([]);
+            // A plate value wraps, so no value scrolls and none is a tab stop.
+            const stops = await page.evaluate(
+              () =>
+                document.querySelectorAll(
+                  "[data-widget='calendar-converter'] dd[tabindex]",
+                ).length,
+            );
+            expect(stops).toBe(0);
           } finally {
             await page.close();
           }

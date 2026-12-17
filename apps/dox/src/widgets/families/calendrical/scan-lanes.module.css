@@ -1,0 +1,7 @@
+/* The line the scan writes in: two lines high, so "Reading years…" and the result take the same room. */
+.scan {
+  margin: 0;
+  min-block-size: 2lh;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-sm);
+}
