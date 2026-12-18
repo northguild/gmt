@@ -95,6 +95,12 @@ const progress = () => screen.getByRole("note", { name: "Progress" });
 const differences = () => screen.getByRole("note", { name: "Differences" });
 const range = scanRangeOf();
 const total = range.max - range.min + 1;
+/**
+ * The wait for a check of every year: about 200 years of real library calls, which took 3 to
+ * over 5 s on a loaded CI runner, past the 5 s the shared setup allows one async step. It stays
+ * under the 20 s test timeout, and `waitFor` returns as soon as the check ends.
+ */
+const WHOLE_SCAN = { timeout: 15_000 };
 
 describe("the plates and the strip", () => {
   it("reads both New Years and the leap month of 2023", async () => {
@@ -188,10 +194,12 @@ describe("the check of every year", () => {
     world.native = browser();
     const rendered = await mount({ year: 2030 });
     await rendered.user.click(checkButton());
-    await waitFor(() =>
-      expect(
-        within(progress()).getAllByText(`Checked all ${total} years`).length,
-      ).toBeGreaterThan(0),
+    await waitFor(
+      () =>
+        expect(
+          within(progress()).getAllByText(`Checked all ${total} years`).length,
+        ).toBeGreaterThan(0),
+      WHOLE_SCAN,
     );
     expect(
       within(scanTable()).getAllByText(`${total} of ${total} years match`),
