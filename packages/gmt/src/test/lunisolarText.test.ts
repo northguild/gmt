@@ -17,7 +17,7 @@ import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import { Temporal } from "../internal/temporal";
 import { lunisolarFieldsOf } from "../internal/lunisolar";
 import { isoOfEpochDay } from "../internal/lunisolar/fields";
-import { forgetLunisolarText } from "../internal/lunisolarText";
+import { clearFormatterCache } from "../internal/formatterCache";
 import { normalizeDateTime } from "../internal/normalizeDateTime";
 import { LUNISOLAR_FIELD_ROWS, type LunisolarFieldsRow } from "./lunisolarRows";
 import { MustTestLocales } from "./localeMatrix";
@@ -263,21 +263,32 @@ describe("the rows these tests rest on", () => {
  * Makes the host print each `chinese` or `dangi` instant as another one, until the mocks are
  * restored. A host whose dates agree with GMT's never takes the twin path, so these tests give
  * every host a reading to repair.
+ *
+ * Test files share a worker, so no misread may outlive its test. GMT's caches are cleared before and,
+ * by `restoreHost`, after. `temporal-polyfill` reads the same host and keeps what it reads where
+ * nothing can clear it, so its formatters are left alone: it passes the calendar as an option, and
+ * only a formatter whose locale tag names the calendar is moved.
  */
 function misreadHost(moved: (ms: number) => number) {
   const original = Intl.DateTimeFormat.prototype.formatToParts;
-  forgetLunisolarText();
+  clearFormatterCache();
   return vi
     .spyOn(Intl.DateTimeFormat.prototype, "formatToParts")
     .mockImplementation(function (this: Intl.DateTimeFormat, date) {
-      const { calendar } = this.resolvedOptions();
+      const { locale } = this.resolvedOptions();
       return original.call(
         this,
-        (calendar === "chinese" || calendar === "dangi") && date !== undefined
+        /-u-ca-(?:chinese|dangi)\b/.test(locale) && date !== undefined
           ? moved(Number(date))
           : date,
       );
     });
+}
+
+/** Puts the host's own readings back after `misreadHost`. */
+function restoreHost(): void {
+  vi.restoreAllMocks();
+  clearFormatterCache();
 }
 
 /** A host with no leap second month in 1917: its days print as the days 29 later. */
@@ -287,10 +298,7 @@ const without1917LeapMonth = (ms: number): number =>
     : ms;
 
 describe("a host that misreads a date, on every host", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    forgetLunisolarText();
-  });
+  afterEach(restoreHost);
 
   it.each`
     calendar
@@ -300,9 +308,15 @@ describe("a host that misreads a date, on every host", () => {
     "a $calendar date prints from its whole twin when the host runs a day ahead",
     ({ calendar }: { calendar: Calendar }) => {
       misreadHost((ms) => ms + DAY);
-      expect(
-        formatDate("2024-07-10", `en-u-ca-${calendar}`, { dateStyle: "long" }),
-      ).toBe("Sixth Month 5, 2024(jia-chen)");
+      // Read as parts: the stub does not reach `format`, so unrepaired text would look right here.
+      const parts = formatDateTimeToParts(
+        "2024-07-10T10:30:00",
+        `en-u-ca-${calendar}`,
+        { dateStyle: "long" },
+      );
+      expect(parts?.map((part) => part.value).join("")).toBe(
+        "Sixth Month 5, 2024(jia-chen)",
+      );
     },
   );
 
@@ -977,6 +991,8 @@ describe("a sweep of chinese and dangi dates prints GMT's month and day", () => 
 });
 
 describe("a warm call", () => {
+  afterEach(restoreHost);
+
   // formatting.md: a warm call costs one memoized lookup more than the fast path. The month and
   // day names of a date with no whole twin are kept per formatter, so after the first call a date
   // costs one host print (the year twin's), not three.
@@ -987,10 +1003,7 @@ describe("a warm call", () => {
     const first = text();
     spy.mockClear();
     expect(text()).toBe(first);
-    const calls = spy.mock.calls.length;
-    spy.mockRestore();
-    forgetLunisolarText();
-    expect(calls).toBe(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });
 
