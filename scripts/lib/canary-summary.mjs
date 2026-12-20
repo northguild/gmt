@@ -14,6 +14,11 @@ import {
   SWAP_LEGS,
   swapReady,
 } from "./canary-issues.mjs";
+import {
+  CLDR_SWEEP_SOURCES,
+  CLDR_SWEEP_STEPS,
+  unnamedSetup,
+} from "./cldr-sweep-report.mjs";
 
 const CHECK = "temporal-compat-check";
 const ORACLE = "temporal-oracle";
@@ -213,7 +218,7 @@ function nativeBlocks(verdicts) {
     if (!("ran" in found)) {
       return [
         leg,
-        `could not run — ${oneLine(found.message).replace(/\|/g, "\\|")}`,
+        `could not run — ${cellText(found.message)}`,
         "",
         "",
         "",
@@ -386,7 +391,7 @@ function runtimeLine(verdicts) {
 /**
  * The dry-run lines: one naming the flags that were applied, then one per flag that was skipped,
  * with its reason.
- * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch"} workflow
+ * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep"} workflow
  * @param {Force} force
  * @param {Skipped[]} skipped
  * @returns {string | null}
@@ -401,6 +406,8 @@ function dryRunLines(workflow, force, skipped) {
     if (force.mismatch) flags.push("--force-mismatch");
     if (force.nativeFailure) flags.push("--force-native-failure");
     if (force.swapReady) flags.push("--force-swap-ready");
+  } else if (workflow === "cldr-sweep") {
+    if (force.cldrMiss) flags.push("--force-cldr-miss");
   } else if (workflow === "leap-seconds") {
     if (force.leapDifference) flags.push("--force-leap-difference");
   } else if (force.usClockDifference) {
@@ -499,9 +506,73 @@ function usClockWatchBlocks(verdicts) {
   return blocks;
 }
 
+/** A table cell: `|` escaped, one line. @param {unknown} text */
+const cellText = (text) => oneLine(text).replace(/\|/g, "\\|");
+
+/**
+ * What one step did, as a table cell: `clean`, `miss (n)`, `crash (exit n)`, `could not run —
+ * <message>` or `—` for a step not due. Locales whose child process crashed follow, as could not run.
+ * @param {any} step
+ */
+function sweepStepCell(step) {
+  const result = {
+    clean: "clean",
+    miss: `miss (${step.failuresTotal})`,
+    crash: step.exit === "" ? "crash" : `crash (exit ${step.exit})`,
+    "could-not-run": `could not run \u2014 ${cellText(step.message ?? "")}`,
+    "not-due": "\u2014",
+  }[/** @type {string} */ (step.result)];
+  return step.couldNotRun
+    ? `${result}; could not run \u2014 ${cellText(step.couldNotRun)}`
+    : (result ?? "");
+}
+
+/**
+ * The CLDR sweep: one row per leg, one column per step. A missing verdict is `no verdict`, a
+ * verdict that could not run shows its message in both columns.
+ * @param {Record<string, Verdict | null>} verdicts
+ * @returns {string[]}
+ */
+function cldrSweepBlocks(verdicts) {
+  const rows = CLDR_SWEEP_SOURCES.map((source) => {
+    const found = sourceOf(verdicts, source);
+    const leg = source.replace(/^cldr-sweep-/, "");
+    if (!("ran" in found)) {
+      const text =
+        found.message === NO_VERDICT
+          ? "no verdict"
+          : `could not run \u2014 ${cellText(found.message)}`;
+      return `| ${leg} | ${CLDR_SWEEP_STEPS.map(() => text).join(" | ")} |`;
+    }
+    const byStep = new Map(
+      (found.ran.steps ?? []).map((/** @type {any} */ s) => [s.step, s]),
+    );
+    const cells = CLDR_SWEEP_STEPS.map((step) =>
+      byStep.has(step) ? sweepStepCell(byStep.get(step)) : "no verdict",
+    );
+    return `| ${leg} | ${cells.join(" | ")} |`;
+  });
+  const setups = CLDR_SWEEP_SOURCES.flatMap((source) => {
+    const found = sourceOf(verdicts, source);
+    const setup = "ran" in found ? unnamedSetup(found.ran) : null;
+    return setup
+      ? [`${source.replace(/^cldr-sweep-/, "")} \u2014 ${oneLine(setup)}`]
+      : [];
+  });
+  return [
+    "## CLDR sweep",
+    [
+      `| Leg | ${CLDR_SWEEP_STEPS.join(" | ")} |`,
+      `| --- | ${CLDR_SWEEP_STEPS.map(() => "---").join(" | ")} |`,
+      ...rows,
+    ].join("\n"),
+    ...(setups.length > 0 ? [`**Setup failed:** ${setups.join("; ")}`] : []),
+  ];
+}
+
 /**
  * GFM for $GITHUB_STEP_SUMMARY.
- * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch"} workflow
+ * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep"} workflow
  * @param {Record<string, Verdict | null>} verdicts  the real verdicts, before applyForce
  * @param {Force} force
  * @param {Result[] | null} results
@@ -539,6 +610,8 @@ export function summaryMarkdown(
     );
   } else if (workflow === "us-clock-watch") {
     blocks.push(...usClockWatchBlocks(verdicts));
+  } else if (workflow === "cldr-sweep") {
+    blocks.push(...cldrSweepBlocks(verdicts));
   } else {
     blocks.push("## Leap-second canary");
     const found = sourceOf(verdicts, LEAP);

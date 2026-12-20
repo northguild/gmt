@@ -133,7 +133,7 @@ export const PULSE_CHECKS = Object.freeze([
     watches:
       "Every locale and calendar in `cldr-dates-full`: week-of-year years, V8 aborts, and range text that drops, repeats or garbles a field of one date.",
     finds:
-      "Fails the run when a detector misses. The job summary lists the locales that newly break and the ones fixed since the last run.",
+      "Opens or rewrites the workflow's rolling issue when a leg crashes, cannot run or a detector misses, and closes it after a clean run. The job summary lists the locales that newly break and the ones fixed since the last run.",
     life: { kind: "workarounds", groups: ["D23", "D24", "D29"] },
     story: "CORE-112",
   },

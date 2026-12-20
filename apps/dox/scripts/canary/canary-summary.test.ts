@@ -1,4 +1,11 @@
 import { summaryMarkdown } from "../../../../scripts/lib/canary-summary.mjs";
+import {
+  cleanCldrSweep,
+  crashStep,
+  failureRows,
+  missStep,
+  sweepVerdict,
+} from "./cldr-sweep-fixture";
 
 /**
  * CORE-81 job summary. Every expected string is written out here, never read back from the
@@ -1207,5 +1214,158 @@ describe("summaryMarkdown: us-clock-watch", () => {
     expect(text.split("\n")).toContain(
       "**Dry run:** --force-us-clock-difference",
     );
+  });
+});
+
+describe("summaryMarkdown: cldr-sweep", () => {
+  const sweepSummary = (
+    verdicts: unknown,
+    force = {},
+    results: Parameters<typeof summaryMarkdown>[3] = [],
+    skipped: Parameters<typeof summaryMarkdown>[5] = [],
+  ) =>
+    summaryMarkdown(
+      "cldr-sweep",
+      verdicts as never,
+      force,
+      results,
+      undefined,
+      skipped,
+    );
+  const HEAD =
+    "## CLDR sweep\n\n| Leg | week-year | range-fields |\n| --- | --- | --- |";
+
+  it("six clean legs: one row each, the week-year step not due on the second shards", () => {
+    expect(sweepSummary(cleanCldrSweep())).toBe(
+      [
+        HEAD,
+        "| node22-1 | clean | clean |",
+        "| node22-2 | \u2014 | clean |",
+        "| node24-1 | clean | clean |",
+        "| node24-2 | \u2014 | clean |",
+        "| node26-1 | clean | clean |",
+        "| node26-2 | \u2014 | clean |",
+        "",
+        "**Issues:** No issues filed.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("a miss shows its total, a crash its exit code", () => {
+    const text = sweepSummary(
+      cleanCldrSweep({
+        "node22-1": sweepVerdict("node22-1", {
+          "week-year": crashStep("week-year", "133", "abort"),
+          "range-fields": missStep("range-fields", failureRows(200)),
+        }),
+      }),
+    );
+    expect(text.split("\n")).toContain(
+      "| node22-1 | crash (exit 133) | miss (200) |",
+    );
+  });
+
+  it("a step that never started shows could not run with its message", () => {
+    const never = {
+      step: "range-fields",
+      due: true,
+      outcome: "skipped",
+      exit: "",
+      report: null,
+      stderr: null,
+    };
+    const text = sweepSummary(
+      cleanCldrSweep({
+        "node24-2": sweepVerdict(
+          "node24-2",
+          { "range-fields": never },
+          "Build the library",
+        ),
+      }),
+    );
+    expect(text.split("\n")).toContain(
+      "| node24-2 | \u2014 | could not run \u2014 did not start: Build the library failed |",
+    );
+    // The cell names the failed setup step, so no second line repeats it.
+    expect(text).not.toContain("Setup failed");
+  });
+
+  it("a failed setup shows under the table even when every step is clean", () => {
+    const text = sweepSummary(
+      cleanCldrSweep({
+        "node24-2": sweepVerdict("node24-2", {}, "Build the library"),
+      }),
+    );
+    expect(text.split("\n")).toContain(
+      "**Setup failed:** node24-2 \u2014 Build the library",
+    );
+  });
+
+  it("many crashed locales keep the summary cell short", () => {
+    const crashes = Array.from({ length: 60 }, (_, n) => ({
+      locale: `l${n}`,
+      why: "w".repeat(500),
+    }));
+    const step = {
+      step: "range-fields",
+      due: true,
+      outcome: "success",
+      exit: "0",
+      report: { failures: [], crashes },
+      stderr: null,
+    };
+    const text = sweepSummary(
+      cleanCldrSweep({
+        "node22-2": sweepVerdict("node22-2", { "range-fields": step }),
+      }),
+    );
+    const row = text.split("\n").find((line) => line.startsWith("| node22-2"))!;
+    expect(row).toContain("l9 and 50 more");
+    expect(row.length).toBeLessThan(600);
+  });
+
+  it("locales whose child process crashed show beside the step's own result", () => {
+    const step = {
+      step: "range-fields",
+      due: true,
+      outcome: "success",
+      exit: "0",
+      report: { failures: [], crashes: [{ locale: "ar" }] },
+      stderr: null,
+    };
+    const text = sweepSummary(
+      cleanCldrSweep({
+        "node22-2": sweepVerdict("node22-2", { "range-fields": step }),
+      }),
+    );
+    expect(text.split("\n")).toContain(
+      "| node22-2 | \u2014 | clean; could not run \u2014 locales whose child process failed: ar |",
+    );
+  });
+
+  it("a missing verdict shows no verdict in both columns", () => {
+    const text = sweepSummary(cleanCldrSweep({ "node26-1": null }));
+    expect(text.split("\n")).toContain(
+      "| node26-1 | no verdict | no verdict |",
+    );
+  });
+
+  it("a dry run names the flag, and a skipped flag its reason", () => {
+    expect(sweepSummary(cleanCldrSweep(), { cldrMiss: true })).toContain(
+      "**Dry run:** --force-cldr-miss",
+    );
+    expect(
+      sweepSummary(
+        cleanCldrSweep(),
+        { cldrMiss: true },
+        [],
+        [{ flag: "--force-cldr-miss", reason: "nothing ran" }],
+      ),
+    ).toContain("**Dry run:** --force-cldr-miss not applied: nothing ran");
+  });
+
+  it("leaves the newly broken and fixed locale lists to the sweep job", () => {
+    expect(sweepSummary(cleanCldrSweep())).not.toContain("broken");
   });
 });

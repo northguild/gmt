@@ -7,6 +7,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { formatJson } from "./format-json.mjs";
+import { CLDR_SWEEP_SOURCES } from "./cldr-sweep-report.mjs";
 
 /** Where each source's verdict goes, relative to the repo root. Written on every run. */
 export const VERDICT_FILES = {
@@ -36,6 +37,9 @@ export const VERDICT_FILES = {
     "artifacts/temporal-polyfill-swap-firefox.json",
   "temporal-polyfill-swap-webkit":
     "artifacts/temporal-polyfill-swap-webkit.json",
+  ...Object.fromEntries(
+    CLDR_SWEEP_SOURCES.map((source) => [source, `artifacts/${source}.json`]),
+  ),
 };
 
 /**

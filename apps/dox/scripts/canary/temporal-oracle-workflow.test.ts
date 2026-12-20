@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -18,6 +17,7 @@ import {
 type Row = { leg: string; browser?: string; os: string };
 type Step = { name?: string; run?: string };
 type Job = {
+  name?: string;
   strategy: { matrix: { include?: Row[]; leg?: string[] } };
   steps: Step[];
 };
@@ -38,14 +38,6 @@ function step(job: string, name: string): string {
   const found = jobs[job].steps.find((s) => s.name === name);
   if (!found?.run) throw new Error(`no step "${name}" in ${job}`);
   return found.run;
-}
-
-/** The first `awk -F'\t' -v run="${RUN_ID}' '...'` program of a script. */
-function firstAwkProgram(run: string): string {
-  const start = run.indexOf(`awk -F'\\t' -v run="\${RUN_ID}" '`);
-  if (start < 0) throw new Error("no awk program");
-  const open = run.indexOf("'", run.indexOf("-v run=", start) + 1) + 1;
-  return run.slice(open, run.indexOf("'", open));
 }
 
 describe("native-suite matrix", () => {
@@ -78,29 +70,42 @@ describe("polyfill-swap matrix", () => {
   });
 });
 
-describe("report job artifact parse", () => {
-  const t = "2026-01-05T06:20:00Z";
-  const input = [
-    `Native Temporal suite (webkit-macos)\t${t}`,
-    `Native Temporal suite (webkit)\t${t}`,
-    `Temporal polyfill swap (webkit)\t${t}`,
-    `Native Temporal oracle\t${t}`,
-    "",
-  ].join("\n");
+describe("report job verdict download", () => {
+  const run = step("report", "Download verdicts");
+  const maps = [...run.matchAll(/--map "([^"]*)"/g)].map((m) => m[1]);
 
-  it("maps each job name to its artifact name", () => {
-    const program = firstAwkProgram(step("report", "Download verdicts"));
-    const out = spawnSync("awk", ["-F", "\t", "-v", "run=123", program], {
-      input,
-      encoding: "utf8",
-    });
-    expect(out.stdout.trim().split("\n")).toEqual([
-      `native-suite-webkit-macos-123 ${t}`,
-      `native-suite-webkit-123 ${t}`,
-      `temporal-polyfill-swap-webkit-123 ${t}`,
-      `temporal-oracle-123 ${t}`,
-    ]);
+  // The job that uploads each verdict artifact, and the leg it is filled with.
+  const uploaders = [
+    { key: "oracle", artifact: "temporal-oracle", leg: "" },
+    { key: "native-suite", artifact: "native-suite-*", leg: "webkit-macos" },
+    {
+      key: "polyfill-swap",
+      artifact: "temporal-polyfill-swap-*",
+      leg: "webkit",
+    },
+  ];
+
+  it("runs the download script", () => {
+    expect(run).toContain("node scripts/canary-download-verdicts.mjs");
   });
+
+  it("passes one --map per job that uploads a verdict", () => {
+    expect(maps).toHaveLength(uploaders.length);
+  });
+
+  it.each(uploaders)(
+    "job '$key' has a --map whose job pattern matches its name: with the leg filled in",
+    ({ key, artifact, leg }) => {
+      const map = maps.find((m) => m.endsWith(`=${artifact}`));
+      expect(map).toBeDefined();
+      const pattern = (map as string).slice(
+        0,
+        (map as string).lastIndexOf("="),
+      );
+      const name = (jobs[key].name ?? "").replace("${{ matrix.leg }}", leg);
+      expect(pattern.replace("*", leg)).toBe(name);
+    },
+  );
 });
 
 describe("native-suite resource trace", () => {
