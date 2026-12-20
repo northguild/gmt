@@ -28,13 +28,12 @@ import {
 import styles from "~/widgets/tools/calendrical-converter.module.css";
 import {
   CALENDRICAL_CALENDARS,
+  CALENDRICAL_KINDS,
+  unhandledKind,
   type CalendricalId,
+  type CalendricalKind,
 } from "./calendrical-calendars";
-import {
-  FIELDS,
-  type CalendricalLib,
-  type FieldReading,
-} from "./calendrical-lib";
+import type { CalendricalLib, FieldReading } from "./calendrical-lib";
 import { NO_DATE_TEXT } from "./calendar-converter";
 import type { CalendarFacts, ConverterFacts } from "./calendrical-converter";
 import {
@@ -44,6 +43,7 @@ import {
   type MonthStrip,
   type StripLane,
 } from "./calendrical-converter-strip";
+import { NO_LOCALE_TEXT, siteWordsOfKind } from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 
 // ---------------------------------------------------------------------------
@@ -68,19 +68,23 @@ export function measureFieldSamples(
 
 /** The samples before the library is loaded (the server's drawing): the fields, with no value. */
 export function placeholderSamples(): PageSamples {
-  const fields = FIELDS.map(({ key, label }) => ({ key, label, value: "" }));
-  const each = <T>(value: T) =>
+  const each = <T>(of: (kind: CalendricalKind) => T) =>
     Object.fromEntries(
-      CALENDRICAL_CALENDARS.map(({ id }) => [id, value]),
+      CALENDRICAL_CALENDARS.map(({ id, kind }) => [id, of(kind)]),
     ) as Record<CalendricalId, T>;
-  return { fields: each(fields), text: { iso: [], ...each([]) } };
+  return {
+    fields: each((kind) =>
+      CALENDRICAL_KINDS[kind].fields.map(({ key, label }): FieldReading => ({
+        key,
+        label,
+        value: "",
+      })),
+    ),
+    text: { iso: [], ...each(() => []) },
+  };
 }
 
-/** The pages' own words: the build-back rows and what each can read. */
-const BACK_LABELS = [
-  "Year, month code and day",
-  "Era, year of era, month code and day",
-] as const;
+/** The pages' own words: what each can read. */
 const VERDICT_WORDS = ["same", "differs"] as const;
 const NO_DATE_IN_CALENDAR = "no date in this calendar";
 
@@ -165,6 +169,18 @@ function fieldPlates(
   }));
 }
 
+/** The text a read calendar's page shows: the library's, or the site's word where it has none. */
+function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
+  switch (facts.calendarKind) {
+    case "gregoryMonth":
+      return facts.text.result;
+    case "fixedMonth":
+      return NO_LOCALE_TEXT;
+    default:
+      return unhandledKind(facts);
+  }
+}
+
 function calendarPage(
   id: CalendricalId,
   facts: CalendarFacts | null,
@@ -172,8 +188,14 @@ function calendarPage(
   samples: PageSamples,
 ): SafeHtml {
   const fields = samples.fields[id];
-  const calendar = CALENDRICAL_CALENDARS.find((r) => r.id === id)!.label;
-  const textSamples = [...samples.text[id], NO_DATE_IN_CALENDAR];
+  const row = CALENDRICAL_CALENDARS.find((r) => r.id === id)!;
+  const calendar = row.label;
+  const backLabels = CALENDRICAL_KINDS[row.kind].back;
+  const textSamples = [
+    ...samples.text[id],
+    ...siteWordsOfKind(row.kind),
+    NO_DATE_IN_CALENDAR,
+  ];
   if (facts === null) {
     return pageBody({
       calendar,
@@ -181,7 +203,7 @@ function calendarPage(
       text: SIGNAL_TEXT,
       textState: "signal",
       textSamples,
-      back: BACK_LABELS.map((label) => ({ label, date: null, differs: null })),
+      back: backLabels.map((label) => ({ label, date: null, differs: null })),
     });
   }
   if (facts.kind === "refused") {
@@ -191,7 +213,7 @@ function calendarPage(
       text: NO_DATE_IN_CALENDAR,
       textState: "live",
       textSamples,
-      back: BACK_LABELS.map((label) => ({
+      back: backLabels.map((label) => ({
         label,
         date: NO_DATE_TEXT,
         differs: null,
@@ -204,10 +226,10 @@ function calendarPage(
       fields,
       (f) => facts.fields.find((r) => r.key === f.key)?.value ?? NO_DATE_TEXT,
     ),
-    text: facts.text.result,
+    text: textOf(facts),
     textState: "live",
     textSamples,
-    back: BACK_LABELS.map((label, i) => {
+    back: backLabels.map((label, i) => {
       const built = facts.back[i];
       return {
         label,

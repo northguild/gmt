@@ -52,6 +52,7 @@ describe("formatMonthDay", () => {
     ${MustTestLocales.arEG} | ${"\u0662\u0665/\u0661\u0662"} | ${"\u0662\u0665/\u0661\u0662"}                         | ${"\u0662\u0665 \u062f\u064a\u0633\u0645\u0628\u0631"} | ${"\u0662\u0665 \u062f\u064a\u0633\u0645\u0628\u0631"}
     ${MustTestLocales.fiFI} | ${"25.12."}                    | ${"25.12."}                                            | ${"25. joulukuuta"}                                    | ${"25. joulukuuta"}
     ${MustTestLocales.ptBR} | ${"25/12"}                     | ${"25 de dez."}                                        | ${"25 de dezembro"}                                    | ${"25 de dezembro"}
+    ${MustTestLocales.hyAM} | ${"25.12"}                     | ${"25 դեկ"}                                            | ${"դեկտեմբերի 25"}                                     | ${"դեկտեմբերի 25"}
   `(
     "formats --12-25 for $locale as $short with no options and short, $medium for medium, $long for full and long and $monthLong for month long",
     ({ locale, short, medium, long, monthLong }) => {

@@ -1,7 +1,7 @@
 /** The adapters against the real library, for every registry row. */
 import {
   CALENDRICAL_CALENDARS,
-  GREGORY_MONTH_CALENDARS,
+  CALENDRICAL_KINDS,
 } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 
@@ -11,13 +11,21 @@ beforeAll(async () => {
 });
 
 describe("loadCalendricalLib", () => {
-  it("has one adapter per registry row, and a Gregorian-month adapter per listed id", () => {
+  it("has one adapter per registry row, of the row's kind", () => {
     expect(Object.keys(lib.adapters).sort()).toEqual(
       CALENDRICAL_CALENDARS.map((r) => r.id).sort(),
     );
-    expect(Object.keys(lib.gregoryMonth).sort()).toEqual(
-      [...GREGORY_MONTH_CALENDARS].sort(),
-    );
+    for (const row of CALENDRICAL_CALENDARS) {
+      expect(lib.adapters[row.id].kind).toBe(row.kind);
+    }
+  });
+
+  it("gives only a gregoryMonth adapter a format function", () => {
+    for (const row of CALENDRICAL_CALENDARS) {
+      expect("format" in lib.adapters[row.id]).toBe(
+        row.kind === "gregoryMonth",
+      );
+    }
   });
 
   it("reads 2024-01-07 as Julian 25 December 2023", () => {
@@ -32,11 +40,13 @@ describe("loadCalendricalLib", () => {
   });
 
   it.each(CALENDRICAL_CALENDARS.map((r) => r.id))(
-    "%s builds the ISO date back from its own fields",
+    "%s builds the ISO date back from its own fields, once per label of its kind",
     (id) => {
-      const back = lib.adapters[id].buildBack("2024-01-07");
-      expect(back).toHaveLength(2);
-      expect(back.map((c) => c.result)).toEqual(["2024-01-07", "2024-01-07"]);
+      const adapter = lib.adapters[id];
+      const back = adapter.buildBack("2024-01-07");
+      expect(back.map((c) => c.result)).toEqual(
+        CALENDRICAL_KINDS[adapter.kind].back.map(() => "2024-01-07"),
+      );
     },
   );
 
@@ -55,16 +65,38 @@ describe("loadCalendricalLib", () => {
       const calls = [
         adapter.read("2024-01-07").call,
         ...adapter.buildBack("2024-01-07").map((c) => c.call),
-        adapter.format("2024-01-07", "en", { dateStyle: "long" }).call,
+        ...(adapter.kind === "gregoryMonth"
+          ? [adapter.format("2024-01-07", "en", { dateStyle: "long" }).call]
+          : []),
         adapter.add("2024-01-07", { months: 1 }, "constrain").call,
         adapter.subtract("2024-01-07", { months: 1 }, "reject").call,
         adapter.diff("2024-01-07", "2025-01-07", "days").call,
       ];
-      const suffix =
-        id === "julian" ? "JulianCalendar" : "RevisedJulianCalendar";
+      const suffix = {
+        julian: "JulianCalendar",
+        "revised-julian": "RevisedJulianCalendar",
+        armenian: "ArmenianCalendar",
+      }[id];
       for (const call of calls) expect(call).toContain(suffix);
     },
   );
+
+  it("reads the Armenian calendar's year, month code and five extra days", () => {
+    const value = (iso: string, key: string) => {
+      const reading = lib.adapters.armenian.read(iso);
+      if (reading.kind !== "read") throw new Error(reading.kind);
+      return reading.fields.find((f) => f.key === key)?.value;
+    };
+    expect(
+      ["year", "monthCode", "day"].map((k) => value("2026-12-18", k)),
+    ).toEqual(["1476", "M06", "1"]);
+    expect(
+      ["monthCode", "day", "daysInMonth"].map((k) => value("2026-07-20", k)),
+    ).toEqual(["M13", "5", "5"]);
+    expect(lib.adapters.armenian.read("2026-07-20")).toMatchObject({
+      fields: CALENDRICAL_KINDS.fixedMonth.fields.map(({ key }) => ({ key })),
+    });
+  });
 
   it("passes the library's empty text on for a rejected add", () => {
     // Julian 31 January plus one month has no 31 February.

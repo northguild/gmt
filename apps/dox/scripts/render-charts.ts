@@ -66,6 +66,7 @@ const localeFamilyStyle: Record<string, { key: string; base: number }> = {
   Cyrillic: { key: "cyrillic", base: 0.16 },
   Turkic: { key: "turkic", base: 0.18 },
   Thai: { key: "thai", base: 0.2 },
+  Armenian: { key: "armenian", base: 0.2 },
 };
 
 function familyStyle(family: string): { key: string; base: number } {

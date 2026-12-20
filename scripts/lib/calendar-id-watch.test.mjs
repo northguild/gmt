@@ -113,6 +113,14 @@ test("julian accepted by Temporal gives one line naming CORE-118 and watch id ju
   assert.match(lines[0], /CORE-118, watch id `julian`/);
 });
 
+test("armenian accepted by Temporal gives one line naming CORE-123 and watch id armenian", () => {
+  const probe = withProbe((p) => (p.candidates.armenian.from = "accepted"));
+  const { lines } = calendarIdReport(verdictsOf(node(probe)));
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /`armenian` accepted by node/);
+  assert.match(lines[0], /CORE-123, watch id `armenian`/);
+});
+
 test("julian-revised accepted names watch id revised-julian; both accepted give two lines", () => {
   const revised = withProbe(
     (p) => (p.candidates["julian-revised"].from = "accepted"),
@@ -193,6 +201,36 @@ test("ICU4X gaining a Julian or JulianRevised arm is a change; JulianRevised nam
   assert.match(
     revised[0],
     /ICU4X calendar algorithms changed.*watch id `revised-julian`/,
+  );
+});
+
+test("CLDR and ICU4X gaining Armenian each name CORE-123 and watch id armenian", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="armenian" description="Armenian"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(
+            ICU4X_RS('        ("armenian" => Armenian),\n'),
+          ),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `armenian` \(CORE-123, watch id `armenian`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Armenian` \(CORE-123, watch id `armenian`\)/,
   );
 });
 

@@ -32,13 +32,30 @@ const resultsOf = (input: BenchInput): string[] => {
   return facts.rows.map((r) => r.result.result);
 };
 
-// Expected values pasted from the built library: ISO, Julian, Revised Julian.
+// Expected values pasted from the built library: ISO, Julian, Revised Julian, Armenian.
 const EXPECTED = [
-  ["leap-day-plus-year", ["2101-03-14", "2101-03-14", "2101-03-14"]],
-  ["leap-day-reject", ["2101-03-14", "", "2101-03-14"]],
-  ["month-end-plus-month", ["2024-02-29", "2024-03-02", "2024-02-29"]],
-  ["parted-minus-day", ["2800-02-29", "2800-02-29", "2800-02-29"]],
-  ["every-unit", ["2025-03-26", "2025-03-29", "2025-03-26"]],
+  [
+    "leap-day-plus-year",
+    ["2101-03-14", "2101-03-14", "2101-03-14", "2101-03-14"],
+  ],
+  ["leap-day-reject", ["2101-03-14", "", "2101-03-14", "2101-03-14"]],
+  [
+    "month-end-plus-month",
+    ["2024-02-29", "2024-03-02", "2024-02-29", "2024-03-01"],
+  ],
+  [
+    "parted-minus-day",
+    ["2800-02-29", "2800-02-29", "2800-02-29", "2800-02-29"],
+  ],
+  ["every-unit", ["2025-03-26", "2025-03-29", "2025-03-26", "2025-03-26"]],
+  [
+    "armenian-m12-plus-month",
+    ["2026-08-15", "2026-08-15", "2026-08-15", "2026-07-20"],
+  ],
+  [
+    "armenian-m12-plus-month-reject",
+    ["2026-08-15", "2026-08-15", "2026-08-15", ""],
+  ],
 ] as const;
 
 describe("benchFacts", () => {
@@ -54,6 +71,7 @@ describe("benchFacts", () => {
       "iso",
       "julian",
       "revised-julian",
+      "armenian",
     ]);
     expect(facts.calls.length).toBeLessThanOrEqual(MAX_CALL_LINES);
   });
@@ -61,19 +79,56 @@ describe("benchFacts", () => {
   it("compares result strings: same, differs, or no date", () => {
     const facts = benchFacts(lib, preset("leap-day-reject"));
     if (facts.kind !== "done") throw new Error(facts.kind);
-    expect(facts.rows.map((r) => r.vsIso)).toEqual(["same", "no date", "same"]);
+    expect(facts.rows.map((r) => r.vsIso)).toEqual([
+      "same",
+      "no date",
+      "same",
+      "same",
+    ]);
     const month = benchFacts(lib, preset("month-end-plus-month"));
     if (month.kind !== "done") throw new Error(month.kind);
-    expect(month.rows.map((r) => r.vsIso)).toEqual(["same", "differs", "same"]);
-    expect(differingRows(month.rows)).toBe(1);
+    expect(month.rows.map((r) => r.vsIso)).toEqual([
+      "same",
+      "differs",
+      "same",
+      "differs",
+    ]);
+    expect(differingRows(month.rows)).toBe(2);
   });
 
   it("has no readAs and no back for a row with no date", () => {
     const facts = benchFacts(lib, preset("leap-day-reject"));
     if (facts.kind !== "done") throw new Error(facts.kind);
     const julian = facts.rows[1]!;
-    expect(julian.readAs).toBeNull();
+    expect(julian.kind === "text" && julian.readAs).toBeNull();
     expect(julian.back).toBeNull();
+  });
+
+  it("gives the Armenian calendar no text to read the result as, and measures it back", () => {
+    const facts = benchFacts(lib, preset("armenian-m12-plus-month"));
+    if (facts.kind !== "done") throw new Error(facts.kind);
+    const armenian = facts.rows.find((r) => r.row === "armenian")!;
+    expect(armenian.kind).toBe("no-locale-text");
+    expect("readAs" in armenian).toBe(false);
+    expect(armenian.back?.result).toBe("P5D");
+    expect(facts.rows.map((r) => r.vsIso)).toEqual([
+      "same",
+      "same",
+      "same",
+      "differs",
+    ]);
+  });
+
+  it("has no date for the Armenian calendar under reject, while every other row answers", () => {
+    const facts = benchFacts(lib, preset("armenian-m12-plus-month-reject"));
+    if (facts.kind !== "done") throw new Error(facts.kind);
+    expect(facts.rows.map((r) => r.vsIso)).toEqual([
+      "same",
+      "same",
+      "same",
+      "no date",
+    ]);
+    expect(facts.rows[3]!.back).toBeNull();
   });
 
   it("reads the result in the locale and measures it back", () => {
@@ -83,8 +138,10 @@ describe("benchFacts", () => {
       "P29D",
       "P31D",
       "P29D",
+      "P30D",
     ]);
-    expect(facts.rows[0]!.readAs?.result).toBe("February 29, 2024");
+    const iso = facts.rows[0]!;
+    expect(iso.kind === "text" && iso.readAs?.result).toBe("February 29, 2024");
   });
 
   it("is start-refused for a start the library does not read", () => {
@@ -131,14 +188,22 @@ describe("benchFacts", () => {
     const facts = benchFacts(lib, { ...preset("every-unit"), locale: "!!" });
     expect(facts.kind).toBe("done");
     if (facts.kind !== "done") return;
-    expect(facts.rows[0]!.readAs?.result).toBe("");
+    const iso = facts.rows[0]!;
+    expect(iso.kind === "text" && iso.readAs?.result).toBe("");
   });
 });
 
 describe("verdictText", () => {
+  it("says one calendar gives no date, in the singular", () => {
+    const text = verdictText(
+      benchFacts(lib, preset("armenian-m12-plus-month-reject")),
+    );
+    expect(text.detail).toBe("1 gives no date.");
+  });
+
   it("counts the calendars that differ from ISO", () => {
     const text = verdictText(benchFacts(lib, preset("month-end-plus-month")));
-    expect(text.title).toBe("1 of 2 calendars differ from ISO");
+    expect(text.title).toBe("2 of 3 calendars differ from ISO");
     expect(text.tone).toBe("neutral");
   });
 

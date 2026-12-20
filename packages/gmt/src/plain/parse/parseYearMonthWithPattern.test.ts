@@ -142,29 +142,30 @@ describe("parseYearMonthWithPattern", () => {
 
   describe("the locale matrix, long names", () => {
     it.each`
-      locale                  | value                | pattern
-      ${MustTestLocales.enUS} | ${"October 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.enGB} | ${"October 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.deDE} | ${"Oktober 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.frFR} | ${"octobre 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.esES} | ${"octubre de 2026"} | ${"MMMM 'de' yyyy"}
-      ${MustTestLocales.itIT} | ${"ottobre 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.ptPT} | ${"outubro de 2026"} | ${"MMMM 'de' yyyy"}
-      ${MustTestLocales.svSE} | ${"oktober 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.isIS} | ${"október 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.zhCN} | ${"2026年10月"}      | ${"yyyy年M月"}
-      ${MustTestLocales.zhTW} | ${"2026年10月"}      | ${"yyyy年M月"}
-      ${MustTestLocales.jaJP} | ${"2026年10月"}      | ${"yyyy年M月"}
-      ${MustTestLocales.koKR} | ${"2026년 10월"}     | ${"yyyy년 M월"}
-      ${MustTestLocales.arSA} | ${"أكتوبر 2026"}     | ${"MMMM yyyy"}
-      ${MustTestLocales.heIL} | ${"אוקטובר 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.ruRU} | ${"октябрь 2026 г."} | ${"MMMM yyyy 'г.'"}
-      ${MustTestLocales.trTR} | ${"Ekim 2026"}       | ${"MMMM yyyy"}
-      ${MustTestLocales.faIR} | ${"اکتبر 2026"}      | ${"MMMM yyyy"}
-      ${MustTestLocales.thTH} | ${"ตุลาคม 2026"}      | ${"MMMM yyyy"}
-      ${MustTestLocales.arEG} | ${"أكتوبر 2026"}     | ${"MMMM yyyy"}
-      ${MustTestLocales.fiFI} | ${"lokakuu 2026"}    | ${"MMMM yyyy"}
-      ${MustTestLocales.ptBR} | ${"outubro de 2026"} | ${"MMMM 'de' yyyy"}
+      locale                  | value                  | pattern
+      ${MustTestLocales.enUS} | ${"October 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.enGB} | ${"October 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.deDE} | ${"Oktober 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.frFR} | ${"octobre 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.esES} | ${"octubre de 2026"}   | ${"MMMM 'de' yyyy"}
+      ${MustTestLocales.itIT} | ${"ottobre 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.ptPT} | ${"outubro de 2026"}   | ${"MMMM 'de' yyyy"}
+      ${MustTestLocales.svSE} | ${"oktober 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.isIS} | ${"október 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.zhCN} | ${"2026年10月"}        | ${"yyyy年M月"}
+      ${MustTestLocales.zhTW} | ${"2026年10月"}        | ${"yyyy年M月"}
+      ${MustTestLocales.jaJP} | ${"2026年10月"}        | ${"yyyy年M月"}
+      ${MustTestLocales.koKR} | ${"2026년 10월"}       | ${"yyyy년 M월"}
+      ${MustTestLocales.arSA} | ${"أكتوبر 2026"}       | ${"MMMM yyyy"}
+      ${MustTestLocales.heIL} | ${"אוקטובר 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.ruRU} | ${"октябрь 2026 г."}   | ${"MMMM yyyy 'г.'"}
+      ${MustTestLocales.trTR} | ${"Ekim 2026"}         | ${"MMMM yyyy"}
+      ${MustTestLocales.faIR} | ${"اکتبر 2026"}        | ${"MMMM yyyy"}
+      ${MustTestLocales.thTH} | ${"ตุลาคม 2026"}        | ${"MMMM yyyy"}
+      ${MustTestLocales.arEG} | ${"أكتوبر 2026"}       | ${"MMMM yyyy"}
+      ${MustTestLocales.fiFI} | ${"lokakuu 2026"}      | ${"MMMM yyyy"}
+      ${MustTestLocales.ptBR} | ${"outubro de 2026"}   | ${"MMMM 'de' yyyy"}
+      ${MustTestLocales.hyAM} | ${"2026 թ․ հոկտեմբեր"} | ${"yyyy 'թ․' MMMM"}
     `(
       "reads the long October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -201,6 +202,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.arEG} | ${"أكتوبر 2026"}  | ${"MMM yyyy"}
       ${MustTestLocales.fiFI} | ${"loka 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.ptBR} | ${"out. de 2026"} | ${"MMM 'de' yyyy"}
+      ${MustTestLocales.hyAM} | ${"2026 թ. հոկ"}  | ${"yyyy 'թ.' MMM"}
     `(
       "reads the short October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {

@@ -152,7 +152,7 @@ export function lagAt(
   const monthCode = plain.parseMonthCodeFromCalendarDate(iso);
   const day = plain.parseDayFromDate(iso);
   if (year === "" || monthCode === "" || day === "") return null;
-  const call = lib.gregoryMonth[id].buildFromYear(
+  const call = lib.adapters[id].buildFromYear(
     Number(year),
     monthCode,
     Number(day),

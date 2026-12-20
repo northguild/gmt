@@ -372,6 +372,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
+      ${MustTestLocales.hyAM}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -447,6 +448,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
+      ${MustTestLocales.hyAM}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -526,6 +528,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
+      ${MustTestLocales.hyAM}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -588,6 +591,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
+      ${MustTestLocales.hyAM}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -839,6 +843,11 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.ptBR} | ${"0044-01-01 antes de Cristo"}           | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.ptBR} | ${"0044-01-01 a.C."}                      | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.ptBR} | ${"0044-01-01 d.C."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.hyAM} | ${"15 մարտի, 2024 թ."}                    | ${"d MMMM, yyyy 'թ.'"}     | ${"2024-03-15"}
+    ${MustTestLocales.hyAM} | ${"15 մյս, 2024 թ."}                      | ${"d MMM, yyyy 'թ.'"}      | ${"2024-05-15"}
+    ${MustTestLocales.hyAM} | ${"0044-01-01 Քրիստոսից առաջ"}            | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.hyAM} | ${"0044-01-01 մ.թ.ա."}                    | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.hyAM} | ${"0044-01-01 մ.թ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

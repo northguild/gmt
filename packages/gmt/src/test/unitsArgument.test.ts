@@ -21,6 +21,7 @@ import { systemTimeZone } from "../internal/resolveLocale";
 import { setFakeSystemTime } from "./setFakeSystemTime";
 import {
   addDate,
+  addDateInArmenianCalendar,
   addDateInJulianCalendar,
   addDateInRevisedJulianCalendar,
   addDateTime,
@@ -43,6 +44,7 @@ import {
   getZonedIn,
   formatHttpDateFromNow,
   subtractDate,
+  subtractDateInArmenianCalendar,
   subtractDateInJulianCalendar,
   subtractDateInRevisedJulianCalendar,
   subtractDateTime,
@@ -138,6 +140,8 @@ const everyRestrictedFunction = (
     name                                     | call                                                                  | key        | plain           | sentinel | outside    | outsideDuration | sentinelLabel
     ${"addDate"}                             | ${(u: never) => addDate("2024-01-31", u)}                             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDate"}                        | ${(u: never) => subtractDate("2024-01-31", u)}                        | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInArmenianCalendar"}           | ${(u: never) => addDateInArmenianCalendar("2026-12-18", u)}           | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInArmenianCalendar"}      | ${(u: never) => subtractDateInArmenianCalendar("2026-12-18", u)}      | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInJulianCalendar"}             | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInRevisedJulianCalendar"}      | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}      | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInJulianCalendar"}        | ${(u: never) => subtractDateInJulianCalendar("2024-01-31", u)}        | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}

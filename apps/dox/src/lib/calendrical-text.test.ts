@@ -26,14 +26,16 @@ describe("calendrical text", () => {
   it("samples every row's texts with no empty text and no repeat", () => {
     const texts = sampleTexts(lib, ["en", "de"], ["2024-01-07", "2024-01-07"]);
     expect(Object.keys(texts).sort()).toEqual([
+      "armenian",
       "iso",
       "julian",
       "revised-julian",
     ]);
-    for (const list of Object.values(texts)) {
+    for (const [row, list] of Object.entries(texts)) {
       expect(list).not.toContain("");
       expect(new Set(list).size).toBe(list.length);
-      expect(list.length).toBeGreaterThan(1);
+      // The Armenian calendar has no format function, so it has no text to reserve.
+      expect(list.length > 1).toBe(row !== "armenian");
     }
   });
 });

@@ -598,6 +598,29 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  // hy-AM
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"2024 թ. փետրվարի 3, շաբաթ, 14:30:45 Հայաստանի ստանդարտ ժամանակ"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"03 փետրվարի, 2024 թ., 14:30:45 GMT+4"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"03 փտվ, 2024 թ., 14:30:45"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"03.02.24, 14:30"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 փետրվարի, 2024 թ., 14:30:45"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 փտվ, 2024 թ., 14:30"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03.02.2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03.02.2024, 14:30"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03.02.2024, 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"03.02.2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.hyAM]} | ${undefined}                                                                                                                   | ${"03.02.2024, 14:30:45 GMT+4"}
+  `(
+    "formats valid zoned datetime $value for hy-AM with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.hyAM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // tr-TR dateStyle:"full" long time zone name — CLDR changed the offset
   // display "GMT+03:00" (ICU 77 / CLDR 47) to the named zone
   // "Türkiye Standart Saati" (ICU 78 / CLDR 48).

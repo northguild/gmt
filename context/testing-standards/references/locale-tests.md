@@ -4,15 +4,16 @@
 
 Any function that accepts a `locale` argument must test every locale in `MustTestLocales` using named constants from `MustTestLocales`:
 
-`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`
+`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`
 
-Each of these five covers a case the rest of the matrix misses:
+Each of these six covers a case the rest of the matrix misses:
 
 - `fa-IR`: Persian calendar and `arabext` digits (۰–۹).
 - `th-TH`: Buddhist calendar.
 - `ar-EG`: Saturday week start with a Friday–Saturday weekend.
 - `fi-FI`: `.` time separator.
 - `pt-BR`: Brazilian Portuguese, beside `pt-PT`.
+- `hy-AM`: Armenian script, a genitive month name inside a full date, and the `թ.` year marker.
 
 Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a generic array that hides locale names. Explicit rows make coverage visible and auditable.
 

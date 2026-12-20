@@ -48,7 +48,7 @@ describe("the bench", () => {
     const rendered = await mount({ preset: "month-end-plus-month" });
     await settled();
     expect(summary()).toHaveTextContent("2024-03-02");
-    expect(verdict()).toHaveTextContent("1 of 2 calendars differ from ISO");
+    expect(verdict()).toHaveTextContent("2 of 3 calendars differ from ISO");
     await expectNoAxeViolations(rendered.root);
   });
 

@@ -124,6 +124,7 @@ describe("getLocaleZonedStartOfWeek", () => {
     ${MustTestLocales.arEG} | ${"2024-02-03T00:00:00+02:00[Africa/Cairo]"}
     ${MustTestLocales.fiFI} | ${"2024-01-29T00:00:00+02:00[Europe/Helsinki]"}
     ${MustTestLocales.ptBR} | ${"2024-01-28T00:00:00-03:00[America/Sao_Paulo]"}
+    ${MustTestLocales.hyAM} | ${"2024-01-29T00:00:00+04:00[Asia/Yerevan]"}
   `(
     "returns $expected for the shared locale fixture in $locale",
     ({ locale, expected }) => {

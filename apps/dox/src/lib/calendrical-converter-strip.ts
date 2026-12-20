@@ -10,8 +10,8 @@
  *
  * About 366 `read` calls per calendar, once per change of date: a change of date is no drag.
  */
-import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
-import type { CalendricalLib } from "./calendrical-lib";
+import { CALENDRICAL_CALENDARS, unhandledKind } from "./calendrical-calendars";
+import type { CalendricalAdapter, CalendricalLib } from "./calendrical-lib";
 import { sampleRuns, type Run, type RunSample } from "./sample-runs";
 
 /** The ISO lane's row: the page that shows the reference. */
@@ -50,6 +50,32 @@ export function emptyStrip(): readonly StripLane[] {
       runs: [],
     })),
   ];
+}
+
+/** The month code the library reads for `iso`, or `""` where it has no date. */
+function monthCodeOf(adapter: CalendricalAdapter, iso: string): string {
+  const reading = adapter.read(iso);
+  if (reading.kind === "refused") return "";
+  return reading.fields.find((f) => f.key === "monthCode")?.value ?? "";
+}
+
+/**
+ * What labels a run: a calendar with a format function writes the month's short name; one
+ * without writes its month code, the library's own value.
+ */
+function runLabel(
+  adapter: CalendricalAdapter,
+  iso: string,
+  locale: string,
+): string {
+  switch (adapter.kind) {
+    case "gregoryMonth":
+      return adapter.format(iso, locale, SHORT_MONTH).result;
+    case "fixedMonth":
+      return monthCodeOf(adapter, iso);
+    default:
+      return unhandledKind(adapter);
+  }
 }
 
 /**
@@ -112,14 +138,8 @@ export function monthStrip(
         row: id,
         label,
         runs: laneRuns(
-          (iso) => {
-            const reading = adapter.read(iso);
-            if (reading.kind === "refused") return "";
-            return (
-              reading.fields.find((f) => f.key === "monthCode")?.value ?? ""
-            );
-          },
-          (iso) => adapter.format(iso, locale, SHORT_MONTH).result,
+          (iso) => monthCodeOf(adapter, iso),
+          (iso) => runLabel(adapter, iso, locale),
         ),
       };
     }),

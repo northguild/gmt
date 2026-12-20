@@ -58,6 +58,22 @@ export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
     locale: "en",
   },
   {
+    id: "armenian-epoch",
+    label: "13 July 552",
+    description:
+      "The first day of the Armenian calendar: year 1, month code M01, day 1.",
+    date: "0552-07-13",
+    locale: "en",
+  },
+  {
+    id: "armenian-m13",
+    label: "16 July 2026",
+    description:
+      "The first of the five days the Armenian calendar numbers as month code M13, at the end of year 1475.",
+    date: "2026-07-16",
+    locale: "en",
+  },
+  {
     id: "this-year",
     label: "1 January this year",
     description: "The first day of the year your clock shows.",

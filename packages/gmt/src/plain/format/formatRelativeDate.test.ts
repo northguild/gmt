@@ -614,6 +614,30 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // hy-AM
+  it.each`
+    value           | options                                                                         | expected          | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 օր առաջ"}    | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"3 օրից"}       | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 օր առաջ"}    | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 օր առաջ"}    | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 օրից"}       | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"նախորդ շաբաթ"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"հաջորդ շաբաթ"} | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 ամիս առաջ"}  | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"2 ամսից"}      | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"նախորդ տարի"}  | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"հաջորդ տարի"}  | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 շաբաթ առաջ"} | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for hy-AM with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.hyAM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

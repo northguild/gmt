@@ -489,6 +489,28 @@ describe("formatDate", () => {
     },
   );
 
+  // hy-AM
+  it.each`
+    value           | options                                                  | expected                       | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"2024 թ. փետրվարի 3, շաբաթ"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"03 փետրվարի, 2024 թ."}      | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"03 փտվ, 2024 թ."}           | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"03.02.24"}                  | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3 փետրվարի, 2024 թ."}       | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3 փտվ, 2024 թ."}            | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03.02.2024"}                | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"03.02.2024"}                | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"03.02.24"}                  | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03.02.24"}                  | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for hy-AM with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.hyAM, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
   // Temporal ECMA-402 PlainDate format (CreateDateTimeFormat ~date~, ~date~;
   // GetDateTimeFormat inherit ~relevant~): the requested fields and widths are
   // kept, `timeZoneName` is not inherited, and a `timeStyle` is a TypeError.
