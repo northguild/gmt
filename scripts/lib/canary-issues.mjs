@@ -19,7 +19,8 @@
  * until a person closes it: a run merges its new lines into the stored ones, and a clean run keeps
  * the issue open while it holds any. The stored lines ride in a hidden marker.
  *
- * Imports one constant (`ENGINE_IDS`) and nothing that reads or writes.
+ * Imports one constant (`ENGINE_IDS`) and pure helpers (`release-order`, `calendar-id-watch`,
+ * `cldr-sweep-report`); nothing that reads or writes.
  */
 import { compareReleases } from "./release-order.mjs";
 import { ENGINE_IDS } from "./workarounds.mjs";
@@ -28,6 +29,7 @@ import {
   SOURCES_SOURCE,
   calendarIdReport,
 } from "./calendar-id-watch.mjs";
+import { CLDR_SWEEP_SOURCES, cldrSweepReport } from "./cldr-sweep-report.mjs";
 
 /** Label every canary issue carries. */
 export const CANARY_LABEL = "canary";
@@ -92,6 +94,7 @@ export const WORKFLOW_SOURCES = {
   ],
   "leap-seconds": ["leap-seconds"],
   "us-clock-watch": ["us-clock-watch"],
+  "cldr-sweep": [...CLDR_SWEEP_SOURCES],
 };
 
 /**
@@ -257,8 +260,9 @@ const FORCED_ROW = {
  *   forced?: { swapReady: true },
  * }} SwapVerdict
  * @typedef {{ removable?: string, mismatch?: boolean, nativeFailure?: boolean,
- *   leapDifference?: boolean, usClockDifference?: boolean, swapReady?: boolean }} Force
- * @typedef {{ workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch", runUrl: string,
+ *   leapDifference?: boolean, usClockDifference?: boolean, swapReady?: boolean,
+ *   cldrMiss?: boolean }} Force
+ * @typedef {{ workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep", runUrl: string,
  *   swapSkipped?: boolean }} Context
  * @typedef {{ lead: string, items: string[], tail: string, dropped: number }} EventList
  *   the parts of an event finding's body: the opening paragraph, the bullet lines, the closing
@@ -360,6 +364,7 @@ export function applyForce(verdicts, force) {
     if (verdict) verdict.forced = { difference: true };
   }
   if (force.swapReady) forceSwapReady(copy, skipped);
+  if (force.cldrMiss) forceCldrMiss(copy, skipped);
   return { verdicts: copy, skipped };
 }
 
@@ -397,6 +402,25 @@ function forceNativeFailure(copy, skipped) {
   skipped.push({
     flag: "--force-native-failure",
     reason: "no native-suite verdict ran, so there is nothing to force against",
+  });
+}
+
+/**
+ * Marks the first CLDR sweep leg that ran as forced, or records the skip.
+ * @param {Record<string, any>} copy
+ * @param {{ flag: string, reason: string }[]} skipped
+ */
+function forceCldrMiss(copy, skipped) {
+  const first = CLDR_SWEEP_SOURCES.find(
+    (source) => copy[source]?.status === "ran",
+  );
+  if (first) {
+    copy[first].forced = { miss: true };
+    return;
+  }
+  skipped.push({
+    flag: "--force-cldr-miss",
+    reason: "no cldr-sweep verdict ran, so there is nothing to force against",
   });
 }
 
@@ -821,29 +845,42 @@ function fitRows(maxRows, fixedChars, build) {
  * @param {(leg: NativeSuiteVerdict) => NativeFailure[]} rowsOf  the rows to table
  * @param {(leg: NativeSuiteVerdict) => number} totalOf  how many the leg really has
  * @param {number} fixedChars  length of the text that goes in the body besides the sections
+ * @param {{ header: string[], title: (leg: any) => string, cells: (row: any) => string[] }} [shape]
+ *        the table's columns, a leg's heading and a row's cells; the native-suite table by default
  * @returns {string[]}
  */
-function failureSections(legs, rowsOf, totalOf, fixedChars) {
+function failureSections(
+  legs,
+  rowsOf,
+  totalOf,
+  fixedChars,
+  shape = NATIVE_SHAPE,
+) {
   const maxRows = Math.max(1, ...legs.map((v) => rowsOf(v).length));
   return fitRows(maxRows, fixedChars, (k) =>
     legs.map((v) => {
       const rows = rowsOf(v).slice(0, k);
       const total = totalOf(v);
+      const name = shape.title(v);
       const heading =
         total > rows.length
-          ? `### ${v.engine} (first ${rows.length} of ${total})`
-          : `### ${v.engine}`;
-      return `${heading}\n\n${table(
-        ["file", "test", "message"],
-        rows.map((r) => [
-          codeCell(clip(r.file, FILE_CELL_CHARS)),
-          codeCell(clip(r.test, TEST_CELL_CHARS)),
-          codeCell(r.message),
-        ]),
-      )}`;
+          ? `### ${name} (first ${rows.length} of ${total})`
+          : `### ${name}`;
+      return `${heading}\n\n${table(shape.header, rows.map(shape.cells))}`;
     }),
   ).parts;
 }
+
+/** The native-suite failure table: one leg per engine. */
+const NATIVE_SHAPE = {
+  header: ["file", "test", "message"],
+  title: (/** @type {NativeSuiteVerdict} */ v) => v.engine,
+  cells: (/** @type {NativeFailure} */ r) => [
+    codeCell(clip(r.file, FILE_CELL_CHARS)),
+    codeCell(clip(r.test, TEST_CELL_CHARS)),
+    codeCell(r.message),
+  ],
+};
 
 /**
  * Tests that fail on one native engine and pass on the polyfill and have no tag. Each engine gets
@@ -1030,22 +1067,214 @@ function leapFinding(leap, isForced, runUrl) {
 }
 
 /**
+ * Whether a message can sit in a bullet as it is: one line, with no mention, issue number, comment
+ * opener or code fence that GitHub would act on.
+ * @param {string} message
+ */
+function isPlainLine(message) {
+  return !/[\r\n]|@\w|#\d|<!--|```/.test(message);
+}
+
+/**
+ * The text in a fence longer than any backtick run inside it.
+ * @param {string} text
+ */
+function fenced(text) {
+  const longest = Math.max(
+    0,
+    ...(text.match(/`+/g) ?? []).map((run) => run.length),
+  );
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  return `${fence}text\n${text}\n${fence}`;
+}
+
+/**
  * @param {Context["workflow"]} workflow
  * @param {{ source: string, message: string }[]} failed
  * @param {string} runUrl
  * @returns {Finding}
  */
 function couldNotRunFinding(workflow, failed, runUrl) {
-  const list = failed.map((f) => `- **${f.source}**: ${f.message}`).join("\n");
+  /** @type {string[]} */
+  const blocks = [];
+  let plain = [];
+  for (const f of failed) {
+    if (isPlainLine(f.message)) {
+      plain.push(`- **${f.source}**: ${f.message}`);
+      continue;
+    }
+    if (plain.length > 0) blocks.push(plain.join("\n"));
+    plain = [];
+    blocks.push(`- **${f.source}**:\n\n${fenced(f.message)}`);
+  }
+  if (plain.length > 0) blocks.push(plain.join("\n"));
+  const list = blocks.join("\n\n");
   return {
     key: `${workflow}/could-not-run`,
     title: `Canary ${workflow} could not run`,
     labels: [CANARY_LABEL],
     body: withRun(
-      `${list}\n\nThis canary reported nothing on this run; the run log says why.`,
+      `${list}\n\nThe run log says why each entry above could not run.`,
       runUrl,
     ),
   };
+}
+
+/**
+ * The detector-miss table: one section per missed step. A field a row lacks is an empty cell.
+ */
+const CLDR_MISS_SHAPE = {
+  header: ["locale", "calendar", "options", "why"],
+  title: (/** @type {CldrMissEntry} */ e) => e.title,
+  cells: (/** @type {Record<string, string | undefined>} */ r) =>
+    [
+      r.locale,
+      r.calendar,
+      r.options ?? (r.k === undefined ? undefined : `option set ${r.k}`),
+      r.why,
+    ].map((value) =>
+      value === undefined || value === "" ? "" : codeCell(value),
+    ),
+};
+
+/** The one row of a forced miss. */
+const FORCED_CLDR_ROW = {
+  locale: "dry-run",
+  calendar: "gregory",
+  why: "dry run: forced miss (no detector missed)",
+};
+
+const CLDR_MISS_PARAGRAPH =
+  "A detector disagrees with the engine's own parts: a false negative, or a flag nothing confirms. The run fails until the detector in `packages/gmt/src/internal` (week-year guard or `rangeDetector`) or the detector script is fixed.";
+const CLDR_CRASH_PARAGRAPH =
+  "A crash hides every finding of that step; fix the script or the cause before reading the other sections.";
+
+/**
+ * @typedef {{ title: string, failures: Record<string, string | undefined>[],
+ *   failuresTotal: number }} CldrMissEntry  a section of the miss table
+ */
+
+/**
+ * @param {Record<string, Verdict | null>} verdicts
+ * @param {string} source
+ * @returns {{ leg: string, node: string }}
+ */
+function cldrLegOf(verdicts, source) {
+  const v = /** @type {any} */ (verdictOf(verdicts, source));
+  return { leg: v?.leg ?? source, node: v?.runtime?.node ?? "unknown" };
+}
+
+/**
+ * The miss sections of the sweep, one per missed step, or one per forced leg.
+ * @param {Record<string, Verdict | null>} verdicts
+ * @param {{ source: string, step: string, failures: object[], failuresTotal: number }[]} entries
+ * @param {boolean} forced  show the one forced row under the first forced leg
+ * @returns {string[]}
+ */
+function cldrMissSections(verdicts, entries, forced) {
+  /** @type {CldrMissEntry[]} */
+  const rows = forced
+    ? CLDR_SWEEP_SOURCES.filter(
+        (source) => /** @type {any} */ (verdictOf(verdicts, source))?.forced,
+      ).map((source) => {
+        const { leg, node } = cldrLegOf(verdicts, source);
+        return {
+          title: `${leg} (Node ${node})`,
+          failures: [FORCED_CLDR_ROW],
+          failuresTotal: 1,
+        };
+      })
+    : entries.map((entry) => {
+        const { leg, node } = cldrLegOf(verdicts, entry.source);
+        return {
+          title: `${leg} \u00b7 ${entry.step} (Node ${node})`,
+          failures: /** @type {any} */ (entry.failures),
+          failuresTotal: entry.failuresTotal,
+        };
+      });
+  return failureSections(
+    rows,
+    (e) => e.failures,
+    (e) => e.failuresTotal,
+    CLDR_MISS_PARAGRAPH.length,
+    CLDR_MISS_SHAPE,
+  );
+}
+
+/**
+ * The text of a crash: the first line of its message, then the stderr tail in a fence longer than
+ * any backtick run inside it.
+ * @param {string} leg
+ * @param {string} step
+ * @param {string | undefined} message
+ */
+function cldrCrashBullet(leg, step, message) {
+  const [head = "", ...rest] = (message ?? "").split("\n");
+  const tail = rest.join("\n");
+  const bullet = `- **${leg} \u00b7 ${step}**: ${head}`;
+  if (tail === "") return bullet;
+  return `${bullet}\n\n${fenced(tail)}`;
+}
+
+/**
+ * The CLDR sweep's findings, in plan order: the real miss, a forced miss, then the crash. A step
+ * that could not run goes to the could-not-run finding.
+ * @param {Record<string, Verdict | null>} verdicts
+ * @param {string} runUrl
+ * @returns {Finding[]}
+ */
+function cldrSweepFindings(verdicts, runUrl) {
+  const { misses, crashes } = cldrSweepReport(
+    /** @type {any} */ (verdicts),
+    CLDR_SWEEP_SOURCES,
+  );
+  const forced = CLDR_SWEEP_SOURCES.some(
+    (source) => /** @type {any} */ (verdictOf(verdicts, source))?.forced?.miss,
+  );
+  /** @type {Finding} */
+  const miss = {
+    key: "cldr-sweep/miss",
+    title: "Detector misses",
+    labels: [CANARY_LABEL],
+    body: withRun(
+      [CLDR_MISS_PARAGRAPH, ...cldrMissSections(verdicts, misses, false)].join(
+        "\n\n",
+      ),
+      runUrl,
+    ),
+  };
+  /** @type {Finding} */
+  const crash = {
+    key: "cldr-sweep/crash",
+    title: "Sweep crashed",
+    labels: [CANARY_LABEL],
+    body: withRun(
+      `${crashes
+        .map((entry) =>
+          cldrCrashBullet(
+            cldrLegOf(verdicts, entry.source).leg,
+            entry.step,
+            entry.message,
+          ),
+        )
+        .join("\n\n")}\n\n${CLDR_CRASH_PARAGRAPH}`,
+      runUrl,
+    ),
+  };
+  return [
+    ...(misses.length > 0 ? [miss] : []),
+    ...(forced
+      ? [
+          dryRun(
+            miss,
+            "--force-cldr-miss",
+            [CLDR_MISS_PARAGRAPH, ...cldrMissSections(verdicts, [], true)],
+            runUrl,
+          ),
+        ]
+      : []),
+    ...(crashes.length > 0 ? [crash] : []),
+  ];
 }
 
 /**
@@ -1687,7 +1916,7 @@ function calendarIdFindings(verdicts, sources, runUrl) {
 /**
  * Findings in order: removable on every engine in scope (script order), mismatch, native
  * (untagged failure, one per engine in leg order; host failure; control-only failure; stale tag),
- * leap, could-not-run. A forced finding
+ * leap, cldr-sweep (miss, crash), could-not-run. A forced finding
  * follows the real one of its kind.
  * @param {Record<string, Verdict | null>} verdicts  after `applyForce`
  * @param {Context} context
@@ -1704,6 +1933,7 @@ export function findings(verdicts, context) {
     [LEAP, leapSecondsFindings],
     [US_WATCH, usClockWatchFindings],
     [SWAP_NODE, swapFindings],
+    [CLDR_SWEEP_SOURCES[0], cldrSweepFindings],
   ];
   const out = perSource.flatMap(([source, make]) =>
     sources.includes(source) ? make(verdicts, runUrl) : [],
@@ -1724,6 +1954,12 @@ export function findings(verdicts, context) {
     );
   }
   if (sources.includes(SWAP_NODE)) failed.push(...swapSweepFailures(verdicts));
+  if (sources.includes(CLDR_SWEEP_SOURCES[0])) {
+    failed.push(
+      ...cldrSweepReport(/** @type {any} */ (verdicts), CLDR_SWEEP_SOURCES)
+        .failed,
+    );
+  }
   if (failed.length > 0) {
     out.push(couldNotRunFinding(workflow, failed, runUrl));
   }
@@ -1752,6 +1988,7 @@ const KEY_WORKFLOWS = {
   "calendar-ids": "temporal-oracle",
   "leap-seconds": "leap-seconds",
   "us-clock-watch": "us-clock-watch",
+  "cldr-sweep": "cldr-sweep",
 };
 
 /** Keys of the event findings: reported once, kept until a person closes the issue. */

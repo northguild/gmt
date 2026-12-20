@@ -11,6 +11,7 @@ import {
   cleanCalendarIdsLeg,
   cleanCalendarIdsSources,
 } from "./calendar-ids-fixture";
+import { cleanCldrSweep, crashStep, sweepVerdict } from "./cldr-sweep-fixture";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -474,6 +475,28 @@ describe("parseArgs", () => {
     });
   });
 
+  it("reads the CLDR sweep workflow and its force flag", () => {
+    expect(parseArgs(["cldr-sweep"])).toEqual({
+      ok: true,
+      workflow: "cldr-sweep",
+      force: {},
+      print: false,
+    });
+    expect(parseArgs(["cldr-sweep", "--force-cldr-miss", "--print"])).toEqual({
+      ok: true,
+      workflow: "cldr-sweep",
+      force: { cldrMiss: true },
+      print: true,
+    });
+  });
+
+  it("names the CLDR sweep and its flag in the usage text", () => {
+    const parsed = parseArgs([]);
+    if (parsed.ok) throw new Error("expected a usage error");
+    expect(parsed.error).toContain("cldr-sweep");
+    expect(parsed.error).toContain("[--force-cldr-miss]");
+  });
+
   it("treats an empty --force-removable= as no force", () => {
     expect(parseArgs(["temporal-oracle", "--force-removable="])).toEqual({
       ok: true,
@@ -496,6 +519,9 @@ describe("parseArgs", () => {
     ${"the US flag on leap-seconds"}     | ${["leap-seconds", "--force-us-clock-difference"]}
     ${"the leap flag on the US watch"}   | ${["us-clock-watch", "--force-leap-difference"]}
     ${"the US flag on the oracle"}       | ${["temporal-oracle", "--force-us-clock-difference"]}
+    ${"the leap flag on the sweep"}      | ${["cldr-sweep", "--force-leap-difference"]}
+    ${"the sweep flag on the oracle"}    | ${["temporal-oracle", "--force-cldr-miss"]}
+    ${"the sweep flag on leap-seconds"}  | ${["leap-seconds", "--force-cldr-miss"]}
   `("rejects $name with a usage message", ({ argv }) => {
     const parsed = parseArgs(argv);
     expect(parsed.ok).toBe(false);
@@ -1462,5 +1488,100 @@ describe("main", () => {
     });
     expect(code).toBe(0);
     expect(out.join("")).toContain("**Issues:** No issues filed.");
+  });
+
+  describe("cldr-sweep", () => {
+    const writeSweep = (verdicts: Record<string, unknown>) => {
+      for (const [source, verdict] of Object.entries(verdicts)) {
+        if (verdict !== null) write(`${source}.json`, verdict);
+      }
+    };
+    const crashed = () =>
+      cleanCldrSweep({
+        "node22-1": sweepVerdict("node22-1", {
+          "week-year": crashStep(
+            "week-year",
+            "1",
+            "RangeError: Invalid Calendar: islamic",
+          ),
+        }),
+      });
+
+    it("on main: creates the rolling issue with its title, labels and type", () => {
+      writeSweep(crashed());
+      const gh = fakeGh((args) => {
+        if (args[0] === "label") return JSON.stringify([{ name: "canary" }]);
+        if (args[0] === "issue" && args[1] === "list") return "[]";
+        return "https://github.com/northguild/gmt/issues/700";
+      });
+      const { code, summary } = run(["cldr-sweep"], gh, {
+        GITHUB_REF_NAME: "main",
+      });
+      expect(code).toBe(0);
+      const create = gh.calls.find(
+        (c) => c.args[0] === "issue" && c.args[1] === "create",
+      );
+      expect(create?.args.slice(0, 7)).toEqual([
+        "issue",
+        "create",
+        "--title",
+        "Canary findings: cldr-sweep",
+        "--type",
+        "Task",
+        "--label",
+      ]);
+      expect(create?.args.slice(7)).toEqual(["canary", "--body-file", "-"]);
+      expect(create?.input).toContain("## Sweep crashed");
+      expect(summary).toContain("opened #700 (Canary findings: cldr-sweep)");
+      expect(summary).toContain("| node22-1 | crash (exit 1) | clean |");
+    });
+
+    it("on a branch: calls no gh and prints the plan it would file", () => {
+      writeSweep(crashed());
+      const { code, out, summary, gh } = run(["cldr-sweep"], fakeGh(), {
+        GITHUB_REF_NAME: "feature",
+      });
+      expect(code).toBe(0);
+      expect(gh.calls).toEqual([]);
+      expect(summary).toContain(
+        "**Issues:** Not filed: this run is on feature; issues are filed only from main. It would have filed: Canary findings: cldr-sweep.",
+      );
+      expect(JSON.parse(out)).toMatchObject([
+        { kind: "open", key: "cldr-sweep", findings: ["cldr-sweep/crash"] },
+      ]);
+    });
+
+    it("six clean verdicts on main file nothing", () => {
+      writeSweep(cleanCldrSweep());
+      const { code, summary } = run(["cldr-sweep"], fakeGh(), {
+        GITHUB_REF_NAME: "main",
+      });
+      expect(code).toBe(0);
+      expect(summary).toContain("**Issues:** No issues filed.");
+    });
+
+    it("no verdict files at all read as could-not-run for every leg", () => {
+      const { out } = run(["cldr-sweep", "--print"]);
+      const actions = JSON.parse(out.slice(out.indexOf("[\n")));
+      expect(
+        actions.flatMap((a: { findings: string[] }) => a.findings),
+      ).toEqual(["cldr-sweep/could-not-run"]);
+      expect(actions[0].body).toContain(
+        "- **cldr-sweep-node26-2**: no verdict file: an earlier step or job failed",
+      );
+    });
+
+    it("--force-cldr-miss --print plans the dry-run issue only", () => {
+      writeSweep(cleanCldrSweep());
+      const { out } = run(["cldr-sweep", "--force-cldr-miss", "--print"]);
+      const actions = JSON.parse(out.slice(out.indexOf("[\n")));
+      expect(actions).toMatchObject([
+        {
+          kind: "open",
+          key: "dry-run/cldr-sweep",
+          findings: ["dry-run/cldr-sweep/miss"],
+        },
+      ]);
+    });
   });
 });

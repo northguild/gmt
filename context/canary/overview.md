@@ -15,7 +15,7 @@ in its workflow file; the page `/pulse/` shows it, with the recent runs.
 | Native suite | `temporal-oracle.yml` job `native-suite` | The whole library test suite on built-in Temporal and on the polyfill, in Node, Chromium, Firefox and WebKit. Each browser also runs the workaround probes. | Lists, in the same issue, a section per engine for a difference no workaround accounts for, one for a host that failed and one for a stale tag. | When every engine ships Temporal and the polyfill is removed from GMT (#316). | CORE-82 |
 | Polyfill swap | `temporal-oracle.yml` job `polyfill-swap` | The suite on the newest `temporal-polyfill`, beside `@js-temporal/polyfill`. The Node run also sweeps every zone's offsets and every calendar's years against Node. | Adds a section when every run passes: the swap is due. | When the fixes GMT waits on have shipped in `temporal-polyfill` and GMT has moved to it. | CORE-92 |
 | Calendar-id watch | `temporal-oracle.yml` job `oracle` | Whether CLDR, ICU4X or an engine now names a calendar GMT computes without an id, starting with Julian, Revised Julian and Armenian. | Adds a Calendar ids section to the workflow's rolling issue naming the id, the source and the story. | When every calendar GMT computes without an id has a CLDR id that every engine accepts, and GMT uses it. | CORE-118 |
-| CLDR locale sweep | `cldr-sweep-weekly.yml` job `sweep` | Every locale and calendar in `cldr-dates-full`: week-of-year years, V8 aborts, and range text that drops, repeats or garbles a field of one date. | Fails the run when a detector misses. The job summary lists the locales that newly break and the ones fixed since the last run. | When workarounds D23, D24, D29 are gone. | CORE-112 |
+| CLDR locale sweep | `cldr-sweep-weekly.yml` job `sweep` | Every locale and calendar in `cldr-dates-full`: week-of-year years, V8 aborts, and range text that drops, repeats or garbles a field of one date. | Opens or rewrites the workflow's rolling issue when a leg crashes, cannot run or a detector misses, and closes it after a clean run. The job summary lists the locales that newly break and the ones fixed since the last run. | When workarounds D23, D24, D29 are gone. | CORE-112 |
 | Leap-second table | `leap-seconds.yml` job `canary` | GMT's leap-second table against the IERS `Leap_Second.dat` file, or IANA's `leap-seconds.list` when IERS is down. | Lists each difference in its rolling issue. | When the table is closed for good: IERS publishes the file format for continuous UTC. | CORE-81 |
 | US clock-change watch | `us-clock-watch.yml` job `canary` | Federal and state bills on ending the clock changes, and the time zone rules of every US zone, against the last snapshot it saw. | Lists a section per kind (federal, state, tz) for a difference, and one for a source that could not run, in its rolling issue. | When the US clock-change checker ships, and the proposals data on the Sunshine Protection Act page is removed or replaced. | CORE-90 |
 | Runtime time zone data | `runtime-tz-canary.test.ts` | That the test machine's time zone database gives the offsets the Canada and Morocco pages state. | Fails the Dox tests with "Update Node." | When the oldest Node GMT supports ships the time zone data those pages state. | Dox epic |
@@ -140,6 +140,11 @@ the ICU and time zone data Safari takes from macOS and iOS. The two differ (the 
 - `scripts/lib/canary-issues.mjs` — findings, issue keys, titles and bodies.
 - `scripts/lib/canary-verdict.mjs`, `scripts/lib/canary-summary.mjs` — the verdict files the
   jobs write, and the job summaries.
+- `scripts/lib/cldr-sweep-report.mjs`, `scripts/cldr-sweep-verdict.mjs` — the CLDR sweep's
+  verdicts and findings.
+- `scripts/canary-download-verdicts.mjs` — the report jobs' rerun-safe download.
+- `scripts/lib/gh.mjs` — `execGh` and `messageOf`, the one way both scripts run `gh`.
+- `scripts/lib/child-exit.mjs` — how the week-year sweep reads a child's exit, signal and timeout.
 - `scripts/native-suite.mjs`, `scripts/lib/native-suite-compat.mjs`,
   `scripts/lib/native-suite-tags.mjs` — the native-suite legs, the in-browser workaround check,
   the known-failure tags.
