@@ -88,6 +88,9 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.ptBR} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 de fevereiro de 2024 14:30:45 - 16:46:15"}
     ${MustTestLocales.ptBR} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03/02/2024 14:30 - 16:46"}
     ${MustTestLocales.ptBR} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30 - 16:46"}
+    ${MustTestLocales.hyAM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 փետրվարի, 2024 թ., 14:30:45 - 16:46:15"}
+    ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
+    ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

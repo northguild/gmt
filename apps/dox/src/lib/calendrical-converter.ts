@@ -13,7 +13,10 @@
  */
 import {
   CALENDRICAL_CALENDARS,
+  CALENDRICAL_KINDS,
+  unhandledKind,
   type CalendricalId,
+  type CalendricalKind,
 } from "./calendrical-calendars";
 import {
   RANGE_ENDS,
@@ -107,16 +110,23 @@ export function localeOptions(current: string): string[] {
 // The facts
 // ---------------------------------------------------------------------------
 
+/** What a calendar's date reads, whatever its kind. */
+interface ReadFacts {
+  id: CalendricalId;
+  kind: "read";
+  fields: readonly FieldReading[];
+  back: readonly CalendricalCall[];
+  /** Whether every date built back from the fields is the date typed. */
+  backMatches: boolean;
+}
+
 export type CalendarFacts =
-  | {
-      id: CalendricalId;
-      kind: "read";
-      fields: readonly FieldReading[];
+  | (ReadFacts & {
+      /** A calendar with a format function also writes the date as text. */
+      calendarKind: "gregoryMonth";
       text: CalendricalCall;
-      back: readonly CalendricalCall[];
-      /** Whether every date built back from the fields is the date typed. */
-      backMatches: boolean;
-    }
+    })
+  | (ReadFacts & { calendarKind: "fixedMonth" })
   | {
       id: CalendricalId;
       /** In range for the ISO calendar, out of range for this one: a correct answer. */
@@ -153,30 +163,51 @@ export function converterFacts(
       calls.push({ call: reading.call, result: "" });
       return { id, kind: "refused", call: reading.call };
     }
-    const text = adapter.format(state.date, state.locale, LONG_OPTIONS);
     const back = adapter.buildBack(state.date);
-    calls.push(
-      {
-        call: reading.call,
-        result: reading.fields.map((f) => `${f.key}: ${f.value}`).join(", "),
-      },
-      text,
-      ...back,
-    );
-    return {
+    const read: ReadFacts = {
       id,
       kind: "read",
       fields: reading.fields,
-      text,
       back,
       backMatches: back.every((b) => b.result === state.date),
     };
+    calls.push({
+      call: reading.call,
+      result: reading.fields.map((f) => `${f.key}: ${f.value}`).join(", "),
+    });
+    switch (adapter.kind) {
+      case "gregoryMonth": {
+        const text = adapter.format(state.date, state.locale, LONG_OPTIONS);
+        calls.push(text, ...back);
+        return { ...read, calendarKind: "gregoryMonth", text };
+      }
+      case "fixedMonth":
+        calls.push(...back);
+        return { ...read, calendarKind: "fixedMonth" };
+      default:
+        return unhandledKind(adapter);
+    }
   });
   return { kind: "read", iso, calendars, calls };
 }
 
-/** The most lines a printed list can have: the reference plus four calls per calendar. */
-export const MAX_CALL_LINES = 1 + 4 * CALENDRICAL_CALENDARS.length;
+/** The calls a calendar of `kind` prints: the reading, a text if the kind has one, each build back. */
+function callsOfKind(kind: CalendricalKind): number {
+  const back = CALENDRICAL_KINDS[kind].back.length;
+  switch (kind) {
+    case "gregoryMonth":
+      return 2 + back;
+    case "fixedMonth":
+      return 1 + back;
+    default:
+      return unhandledKind(kind);
+  }
+}
+
+/** The most lines a printed list can have: the reference plus every row's calls. */
+export const MAX_CALL_LINES =
+  1 +
+  CALENDRICAL_CALENDARS.reduce((sum, row) => sum + callsOfKind(row.kind), 0);
 
 /**
  * The widest text each calendar can write in each locale for this tool's dates: the range ends

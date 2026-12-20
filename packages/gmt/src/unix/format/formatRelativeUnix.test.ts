@@ -192,6 +192,7 @@ describe("formatRelativeUnix", () => {
       ${MustTestLocales.arEG} | ${"قبل ٣٠ دقيقة"}
       ${MustTestLocales.fiFI} | ${"30 minuuttia sitten"}
       ${MustTestLocales.ptBR} | ${"há 30 minutos"}
+      ${MustTestLocales.hyAM} | ${"30 րոպե առաջ"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUnix(value, locale, { reference: REF_MS })).toBe(
         expected,
@@ -229,6 +230,7 @@ describe("formatRelativeUnix", () => {
       ${MustTestLocales.arEG} | ${"خلال ٣٠ دقيقة"}
       ${MustTestLocales.fiFI} | ${"30 minuutin päästä"}
       ${MustTestLocales.ptBR} | ${"em 30 minutos"}
+      ${MustTestLocales.hyAM} | ${"30 րոպեից"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUnix(value, locale, { reference: REF_MS })).toBe(
         expected,

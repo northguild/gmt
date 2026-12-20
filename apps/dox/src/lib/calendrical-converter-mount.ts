@@ -45,7 +45,7 @@ import {
 } from "~/widgets/families/yearly/calls-frame";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/calendrical-converter.module.css";
-import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import { CALENDRICAL_CALENDARS, unhandledKind } from "./calendrical-calendars";
 import {
   CALENDRICAL_PRESETS,
   CUSTOM_PRESET_ID,
@@ -160,9 +160,18 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
   }
   const each = facts.calendars.map((c) => {
     const label = CALENDRICAL_CALENDARS.find((r) => r.id === c.id)!.label;
-    return c.kind === "read"
-      ? `${label}: ${c.text.result}.`
-      : `${label}: no date in this calendar.`;
+    if (c.kind === "refused") return `${label}: no date in this calendar.`;
+    switch (c.calendarKind) {
+      case "gregoryMonth":
+        return `${label}: ${c.text.result}.`;
+      case "fixedMonth":
+        return `${label}: ${["year", "monthCode", "day"]
+          .map((key) => c.fields.find((f) => f.key === key))
+          .map((f) => `${f?.label.toLowerCase()} ${f?.value}`)
+          .join(", ")}.`;
+      default:
+        return unhandledKind(c);
+    }
   });
   return `${state.date} is ${facts.iso.result}. ${each.join(" ")}`;
 }

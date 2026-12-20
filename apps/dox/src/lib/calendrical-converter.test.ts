@@ -1,5 +1,8 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
-import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import {
+  CALENDRICAL_CALENDARS,
+  CALENDRICAL_KINDS,
+} from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
   CALENDRICAL_PRESETS,
@@ -12,6 +15,7 @@ import {
   presetDate,
   presetState,
   readArgs,
+  MAX_CALL_LINES,
   textSamples,
 } from "./calendrical-converter";
 import { printCalls } from "./calendrical-text";
@@ -60,6 +64,17 @@ const EXPECTED = [
 ] as const;
 
 describe("converterFacts", () => {
+  it.each([
+    ["armenian-epoch", ["1", "M01", "1"]],
+    ["armenian-m13", ["1475", "M13", "1"]],
+  ] as const)("reads the preset %s as the library does", (id, want) => {
+    const preset = CALENDRICAL_PRESETS.find((p) => p.id === id)!;
+    const facts = converterFacts(lib, presetState(preset));
+    expect(
+      ["year", "monthCode", "day"].map((k) => fieldOf(facts, "armenian", k)),
+    ).toEqual(want);
+  });
+
   it("reads a date in every calendar of the registry", () => {
     const facts = converterFacts(lib, { date: "2024-01-07", locale: "en" });
     expect(facts.kind).toBe("read");
@@ -116,7 +131,29 @@ describe("converterFacts", () => {
     expect(text.split("\n")[0]).toContain("formatDate(");
     expect(text).toContain("convertDateToJulianCalendar");
     expect(text).toContain("buildDateFromRevisedJulianCalendarEra");
-    expect(facts.calls).toHaveLength(1 + 4 * CALENDRICAL_CALENDARS.length);
+    const perRow = CALENDRICAL_CALENDARS.map(
+      (row) =>
+        1 +
+        (row.kind === "gregoryMonth" ? 1 : 0) +
+        CALENDRICAL_KINDS[row.kind].back.length,
+    );
+    const total = 1 + perRow.reduce((a, b) => a + b, 0);
+    expect(facts.calls).toHaveLength(total);
+    expect(MAX_CALL_LINES).toBe(total);
+  });
+
+  it("reads the Armenian calendar as a fixedMonth calendar: seven fields, one build back, no text", () => {
+    const facts = converterFacts(lib, { date: "2026-07-16", locale: "en" });
+    if (facts.kind !== "read") throw new Error(facts.kind);
+    const armenian = facts.calendars.find((c) => c.id === "armenian")!;
+    if (armenian.kind !== "read") throw new Error(armenian.kind);
+    expect(armenian.calendarKind).toBe("fixedMonth");
+    expect(armenian.fields).toHaveLength(7);
+    expect(armenian.back).toHaveLength(1);
+    expect("text" in armenian).toBe(false);
+    expect(
+      ["year", "monthCode", "day"].map((k) => fieldOf(facts, "armenian", k)),
+    ).toEqual(["1475", "M13", "1"]);
   });
 });
 
@@ -163,8 +200,12 @@ describe("textSamples", () => {
     expect(Object.keys(samples).sort()).toEqual(
       ["iso", ...CALENDRICAL_CALENDARS.map((c) => c.id)].sort(),
     );
-    for (const list of Object.values(samples)) {
-      expect(list.length).toBeGreaterThan(0);
+    for (const [row, list] of Object.entries(samples)) {
+      const hasText =
+        row === "iso" ||
+        CALENDRICAL_CALENDARS.find((c) => c.id === row)?.kind ===
+          "gregoryMonth";
+      expect(list.length > 0).toBe(hasText);
       expect(list).not.toContain("");
     }
   });

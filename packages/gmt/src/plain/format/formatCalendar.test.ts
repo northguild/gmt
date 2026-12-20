@@ -102,6 +102,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.arEG} | ${"\u063a\u062f\u064b\u0627 \u0641\u064a \u0662:\u0663\u0660 \u0645"}
       ${MustTestLocales.fiFI} | ${"huomenna klo 14.30"}
       ${MustTestLocales.ptBR} | ${"amanh\u00e3 \u00e0s 14:30"}
+      ${MustTestLocales.hyAM} | ${"վաղը, 14:30"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendar("2024-03-16T14:30:00", locale, { reference: REF }),
@@ -122,6 +123,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.arEG} | ${"\u0662\u0662 \u0645\u0627\u0631\u0633 \u0662\u0660\u0662\u0664 \u0641\u064a \u0662:\u0663\u0660 \u0645"}
       ${MustTestLocales.fiFI} | ${"22. maaliskuuta 2024 klo 14.30"}
       ${MustTestLocales.ptBR} | ${"22 de mar\u00e7o de 2024 \u00e0s 14:30"}
+      ${MustTestLocales.hyAM} | ${"22 մարտի, 2024 թ., 14:30"}
     `(
       "beyond-threshold absolute fallback for $locale as $expected",
       ({ locale, expected }) => {
@@ -155,6 +157,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.arEG} | ${"في"}
       ${MustTestLocales.fiFI} | ${"klo"}
       ${MustTestLocales.ptBR} | ${"às"}
+      ${MustTestLocales.hyAM} | ${", "}
     `(
       "$locale's connector contains '$mustContain', not English 'at'",
       ({ locale, mustContain }) => {

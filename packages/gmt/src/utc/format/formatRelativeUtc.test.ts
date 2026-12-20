@@ -96,6 +96,7 @@ describe("formatRelativeUtc", () => {
       ${MustTestLocales.arEG} | ${"قبل ٣٠ دقيقة"}
       ${MustTestLocales.fiFI} | ${"30 minuuttia sitten"}
       ${MustTestLocales.ptBR} | ${"há 30 minutos"}
+      ${MustTestLocales.hyAM} | ${"30 րոպե առաջ"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUtc(value, locale, { reference: REF })).toBe(
         expected,
@@ -133,6 +134,7 @@ describe("formatRelativeUtc", () => {
       ${MustTestLocales.arEG} | ${"خلال ٣٠ دقيقة"}
       ${MustTestLocales.fiFI} | ${"30 minuutin päästä"}
       ${MustTestLocales.ptBR} | ${"em 30 minutos"}
+      ${MustTestLocales.hyAM} | ${"30 րոպեից"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUtc(value, locale, { reference: REF })).toBe(
         expected,

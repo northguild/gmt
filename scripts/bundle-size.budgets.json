@@ -29,6 +29,9 @@
     },
     "convertDateToRevisedJulianCalendar": {
       "minified": 68600
+    },
+    "convertDateToArmenianCalendar": {
+      "minified": 67200
     }
   },
   "absent": {
@@ -48,6 +51,11 @@
       "src/internal/lunisolarText.ts"
     ],
     "convertDateToRevisedJulianCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts"
+    ],
+    "convertDateToArmenianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts"

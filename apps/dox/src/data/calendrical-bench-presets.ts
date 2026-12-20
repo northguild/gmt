@@ -103,4 +103,36 @@ export const BENCH_PRESETS: readonly BenchPreset[] = [
     unit: "days",
     locale: "en",
   },
+  {
+    id: "armenian-m12-plus-month",
+    label:
+      "Month code M12, day 30, year 1475 in the Armenian calendar, + 1 month, constrain",
+    description:
+      "15 July 2026 is month code M12, day 30 in the Armenian calendar. Adding a month there lands on M13, day 5, which is 20 July 2026 in ISO: the five days of M13 clamp the day, while ISO and the Julian and Revised Julian calendars reach 15 August 2026.",
+    start: "2026-07-15",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "armenian-m12-plus-month-reject",
+    label:
+      "Month code M12, day 30, year 1475 in the Armenian calendar, + 1 month, reject",
+    description:
+      "The same sum with reject: month code M13 has no day 30, so the Armenian calendar has no date, while ISO and the Julian and Revised Julian calendars answer 15 August 2026.",
+    start: "2026-07-15",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
 ];

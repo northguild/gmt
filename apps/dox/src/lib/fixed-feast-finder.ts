@@ -17,8 +17,8 @@ import {
   type FeastPreset,
 } from "~/data/fixed-feast-finder-presets";
 import {
-  CALENDRICAL_CALENDARS,
-  type CalendricalId,
+  FIXED_KIND_CALENDARS,
+  type FixedKindId,
 } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { formatRuleLine } from "./holiday-codec";
@@ -151,7 +151,7 @@ export function chosenYear(year: string): number | null {
 // Lanes
 // ---------------------------------------------------------------------------
 
-export type FeastRow = "gregory" | CalendricalId;
+export type FeastRow = "gregory" | FixedKindId;
 
 export interface FeastRule {
   row: FeastRow;
@@ -160,8 +160,8 @@ export interface FeastRule {
 }
 
 /**
- * One rule per lane: the Gregorian `calendarFixed` rule, then one for each registry row, built
- * from the row's own `fixedKind`. A new calendar in the registry is a new lane here.
+ * One rule per lane: the Gregorian `calendarFixed` rule, then one for each registry row with a
+ * `fixedKind`, built from it. A new calendar with a holiday kind is a new lane here.
  */
 export function feastRules(monthCode: string, day: number): FeastRule[] {
   return [
@@ -176,7 +176,7 @@ export function feastRules(monthCode: string, day: number): FeastRule[] {
         name: RULE_NAME,
       },
     },
-    ...CALENDRICAL_CALENDARS.map(({ id, label, fixedKind }): FeastRule => ({
+    ...FIXED_KIND_CALENDARS.map(({ id, label, fixedKind }): FeastRule => ({
       row: id,
       label,
       rule: { kind: fixedKind, monthCode, day, name: RULE_NAME },
@@ -240,7 +240,7 @@ export function feastFacts(
 }
 
 /** The most call lines a year prints: a validity check and a placing for each lane. */
-export const MAX_CALL_LINES = (CALENDRICAL_CALENDARS.length + 1) * 2;
+export const MAX_CALL_LINES = (FIXED_KIND_CALENDARS.length + 1) * 2;
 
 // ---------------------------------------------------------------------------
 // Words

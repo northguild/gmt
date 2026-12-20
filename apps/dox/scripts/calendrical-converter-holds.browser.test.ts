@@ -21,6 +21,11 @@ describeBoxHolds({
         combobox(page, "Locale").selectOption(value),
       );
     }
+    for (const iso of ["2026-07-15", "2026-07-20"]) {
+      await visit(`typed date ${iso}`, () =>
+        page.getByLabel("ISO date").fill(iso),
+      );
+    }
     await visit("a cleared date", () => page.getByLabel("ISO date").fill(""));
   },
 });

@@ -84,6 +84,7 @@ describe("formatHttpDate", () => {
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
+      ${MustTestLocales.hyAM}
     `(
       "matches the fixed English IMF-fixdate grammar for $locale",
       ({ locale }: { locale: keyof typeof valueByLocale }) => {

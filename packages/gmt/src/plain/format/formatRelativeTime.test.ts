@@ -581,6 +581,29 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  // hy-AM
+  it.each`
+    value         | options                                                                           | expected              | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 րոպե առաջ"}     | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"30 րոպեից"}        | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 ր առաջ"}        | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 ր առաջ"}        | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 ր-ից"}          | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 վայրկյան առաջ"} | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"45 վայրկյանից"}    | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 ժամ առաջ"}       | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"2 ժամից"}          | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 վայրկյան առաջ"} | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 րոպե առաջ"}    | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for hy-AM with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.hyAM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

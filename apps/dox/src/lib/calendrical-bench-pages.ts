@@ -22,9 +22,14 @@ import { BENCH_ROWS } from "./calendrical-bench-lanes";
 import { RANGE_ENDS, type CalendricalLib } from "./calendrical-lib";
 import {
   CALENDRICAL_CALENDARS,
+  unhandledKind,
   type CalendricalId,
 } from "./calendrical-calendars";
-import { sampleTexts } from "./calendrical-text";
+import {
+  NO_LOCALE_TEXT,
+  sampleTexts,
+  siteWordsOfKind,
+} from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 
 /** The widest text each slot can show, asked of the library. */
@@ -41,11 +46,23 @@ const MONTH_DATES = Array.from(
   (_, i) => `2000-${String(i + 1).padStart(2, "0")}-28`,
 );
 
+/** Each calendar's texts, with the words its kind writes where the library has no text. */
+function withSiteWords(
+  text: Record<"iso" | CalendricalId, string[]>,
+): BenchSamples["text"] {
+  const out = { ...text };
+  for (const { id, kind } of CALENDRICAL_CALENDARS) {
+    out[id] = [...out[id], ...siteWordsOfKind(kind)];
+  }
+  return out;
+}
+
 export function placeholderSamples(): BenchSamples {
-  const each = Object.fromEntries(
-    BENCH_ROWS.map(({ row }) => [row, [] as string[]]),
-  ) as Record<"iso" | CalendricalId, string[]>;
-  return { text: each, back: each };
+  const each = () =>
+    Object.fromEntries(
+      BENCH_ROWS.map(({ row }) => [row, [] as string[]]),
+    ) as Record<"iso" | CalendricalId, string[]>;
+  return { text: withSiteWords(each()), back: each() };
 }
 
 /** Measured once: a library call per locale, sample date and unit, never on a keystroke. */
@@ -66,7 +83,9 @@ export function measureSamples(
     }
   }
   return {
-    text: sampleTexts(lib, locales, [...RANGE_ENDS, ...MONTH_DATES]),
+    text: withSiteWords(
+      sampleTexts(lib, locales, [...RANGE_ENDS, ...MONTH_DATES]),
+    ),
     back,
   };
 }
@@ -82,6 +101,20 @@ interface Cells {
   readAs: string | null;
   back: string | null;
   vsIso: BenchRow["vsIso"] | null;
+}
+
+/** What a row with a date reads as: the library's text, or the site's word where it has none. */
+function readsAs(row: BenchRow): string | null {
+  switch (row.kind) {
+    case "text":
+      return row.readAs === null || row.readAs.result === ""
+        ? null
+        : row.readAs.result;
+    case "no-locale-text":
+      return NO_LOCALE_TEXT;
+    default:
+      return unhandledKind(row);
+  }
 }
 
 /** What each plate reads; `null` is NO SIGNAL. */
@@ -100,7 +133,7 @@ function cellsOf(row: BenchRow | null): Cells {
     c === null || c.result === "" ? null : c.result;
   return {
     result: row.result.result,
-    readAs: reads(row.readAs),
+    readAs: readsAs(row),
     back: reads(row.back),
     vsIso: row.vsIso,
   };

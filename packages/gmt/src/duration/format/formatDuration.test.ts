@@ -27,6 +27,7 @@ describe("formatDuration", () => {
     ${MustTestLocales.arEG} | ${"يوم وساعتان و٣٠ دقيقة"}
     ${MustTestLocales.fiFI} | ${"1 päivä, 2 tuntia ja 30 minuuttia"}
     ${MustTestLocales.ptBR} | ${"1 dia, 2 horas e 30 minutos"}
+    ${MustTestLocales.hyAM} | ${"1 օր, 2 ժամ և 30 րոպե"}
   `("renders P1DT2H30M for locale $locale", ({ locale, expected }) => {
     expect(formatDuration("P1DT2H30M", locale)).toBe(expected);
   });

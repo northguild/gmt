@@ -21,6 +21,7 @@ export const MustTestLocales = {
   arEG: "ar-EG",
   fiFI: "fi-FI",
   ptBR: "pt-BR",
+  hyAM: "hy-AM",
 } as const;
 
 /**
@@ -63,6 +64,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.fiFI]: "Europe/Helsinki",
   // CLDR 48 metaZones.xml: golden zone of the Brasilia metazone, Brazil's national time; last DST ended February 2019
   [MustTestLocales.ptBR]: "America/Sao_Paulo",
+  // Armenia's only zone (tzdb asia); no DST since 2012, +04:00 all year
+  [MustTestLocales.hyAM]: "Asia/Yerevan",
 } as const;
 
 type LocaleKey = keyof typeof MustTestLocaleTimezones;
@@ -90,6 +93,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.arEG]: "2024-02-03T14:30:45+02:00[Africa/Cairo]",
   [MustTestLocales.fiFI]: "2024-02-03T14:30:45+02:00[Europe/Helsinki]",
   [MustTestLocales.ptBR]: "2024-02-03T14:30:45-03:00[America/Sao_Paulo]",
+  [MustTestLocales.hyAM]: "2024-02-03T14:30:45+04:00[Asia/Yerevan]",
 };
 
 export const localeZonedRangeInputByLocale: Record<
@@ -183,6 +187,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.ptBR]: {
     start: "2024-02-03T14:30:45-03:00[America/Sao_Paulo]",
     end: "2024-02-03T16:46:15-03:00[America/Sao_Paulo]",
+  },
+  [MustTestLocales.hyAM]: {
+    start: "2024-02-03T14:30:45+04:00[Asia/Yerevan]",
+    end: "2024-02-03T16:46:15+04:00[Asia/Yerevan]",
   },
 };
 

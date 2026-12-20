@@ -1,15 +1,32 @@
 /**
  * What the calendrical tools share when they write a date as text: the options every calendar
  * and the ISO reference are written with, the plain `formatDate` call that is the reference, and
- * the texts a slot has to reserve room for. The calendars are the registry's, so a calendar added
+ * the texts a slot has to reserve room for. A calendar with no format function has no text to write. The calendars are the registry's, so a calendar added
  * there is written here with no edit.
  */
 import {
   CALENDRICAL_CALENDARS,
+  unhandledKind,
   type CalendricalId,
+  type CalendricalKind,
 } from "./calendrical-calendars";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { literal } from "./literal";
+
+/** What a text slot reads for a calendar the library has no format function for. */
+export const NO_LOCALE_TEXT = "no locale text";
+
+/** What a kind's text slot can read besides the library's text. */
+export function siteWordsOfKind(kind: CalendricalKind): readonly string[] {
+  switch (kind) {
+    case "gregoryMonth":
+      return [];
+    case "fixedMonth":
+      return [NO_LOCALE_TEXT];
+    default:
+      return unhandledKind(kind);
+  }
+}
 
 /** The text options every calendar and the ISO reference are written with. */
 export const LONG_OPTIONS = { dateStyle: "long" } as const;
@@ -49,7 +66,16 @@ export function sampleTexts(
     for (const d of dates) {
       out.iso.push(lib.plain.formatDate(d, locale, LONG_OPTIONS));
       for (const { id } of CALENDRICAL_CALENDARS) {
-        out[id].push(lib.adapters[id].format(d, locale, LONG_OPTIONS).result);
+        const adapter = lib.adapters[id];
+        switch (adapter.kind) {
+          case "gregoryMonth":
+            out[id].push(adapter.format(d, locale, LONG_OPTIONS).result);
+            break;
+          case "fixedMonth":
+            break;
+          default:
+            unhandledKind(adapter);
+        }
       }
     }
   }

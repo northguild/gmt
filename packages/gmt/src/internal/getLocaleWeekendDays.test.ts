@@ -26,6 +26,7 @@ describe("getLocaleWeekendDays", () => {
     ${MustTestLocales.arEG} | ${new Set([5, 6])}
     ${MustTestLocales.fiFI} | ${new Set([6, 7])}
     ${MustTestLocales.ptBR} | ${new Set([6, 7])}
+    ${MustTestLocales.hyAM} | ${new Set([6, 7])}
   `(
     "returns expected weekend days for locale $locale",
     ({ locale, expected }) => {

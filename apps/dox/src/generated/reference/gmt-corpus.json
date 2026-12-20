@@ -1595,6 +1595,183 @@
     ]
   },
   {
+    "url": "/reference/calendrical/armenian/addDateInArmenianCalendar",
+    "page": "/reference/calendrical/armenian/addDateInArmenianCalendar",
+    "name": "addDateInArmenianCalendar",
+    "namespace": "calendrical",
+    "module": "armenian",
+    "kind": "function",
+    "signature": "addDateInArmenianCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Armenian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/armenian/calculate/addDateInArmenianCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInArmenianCalendar(\"2027-07-15\", { months: 1 })",
+        "result": "\"2027-07-20\" (1476 M12 30 -> M13 5, clamped)"
+      },
+      {
+        "call": "addDateInArmenianCalendar(\"2027-07-15\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInArmenianCalendar(\"2027-07-18\", { months: 1 })",
+        "result": "\"2027-07-23\" (M13 3 -> 1477 M01 3)"
+      },
+      {
+        "call": "addDateInArmenianCalendar(\"2026-12-18\", { weeks: 2, days: 1 })",
+        "result": "\"2027-01-02\""
+      },
+      {
+        "call": "addDateInArmenianCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/armenian/diffDateAsDurationInArmenianCalendar",
+    "page": "/reference/calendrical/armenian/diffDateAsDurationInArmenianCalendar",
+    "name": "diffDateAsDurationInArmenianCalendar",
+    "namespace": "calendrical",
+    "module": "armenian",
+    "kind": "function",
+    "signature": "diffDateAsDurationInArmenianCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Armenian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/armenian/calculate/diffDateAsDurationInArmenianCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInArmenianCalendar(\"2027-07-15\", \"2027-07-21\", \"months\")",
+        "result": "\"P1M1D\" (1476 M12 30 -> 1477 M01 1)"
+      },
+      {
+        "call": "diffDateAsDurationInArmenianCalendar(\"2027-07-20\", \"2027-07-25\", \"months\")",
+        "result": "\"P1M\""
+      },
+      {
+        "call": "diffDateAsDurationInArmenianCalendar(\"2026-07-21\", \"2027-07-21\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInArmenianCalendar(\"2026-07-21\", \"2027-07-20\", \"days\")",
+        "result": "\"P364D\""
+      },
+      {
+        "call": "diffDateAsDurationInArmenianCalendar(\"2027-07-25\", \"2027-07-20\", \"months\")",
+        "result": "\"-P1M\""
+      },
+      {
+        "call": "diffDateAsDurationInArmenianCalendar(\"2024-02-30\", \"2026-12-18\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/armenian/subtractDateInArmenianCalendar",
+    "page": "/reference/calendrical/armenian/subtractDateInArmenianCalendar",
+    "name": "subtractDateInArmenianCalendar",
+    "namespace": "calendrical",
+    "module": "armenian",
+    "kind": "function",
+    "signature": "subtractDateInArmenianCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Armenian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/armenian/calculate/subtractDateInArmenianCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInArmenianCalendar(\"2027-08-19\", { months: 1 })",
+        "result": "\"2027-07-20\" (1477 M01 30 -> 1476 M13 5, clamped)"
+      },
+      {
+        "call": "subtractDateInArmenianCalendar(\"2027-08-19\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInArmenianCalendar(\"2027-07-20\", { months: 13 })",
+        "result": "\"2026-07-20\""
+      },
+      {
+        "call": "subtractDateInArmenianCalendar(\"2026-12-18\", { days: 1 })",
+        "result": "\"2026-12-17\""
+      },
+      {
+        "call": "subtractDateInArmenianCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/armenian/buildDateFromArmenianCalendarYear",
+    "page": "/reference/calendrical/armenian/buildDateFromArmenianCalendarYear",
+    "name": "buildDateFromArmenianCalendarYear",
+    "namespace": "calendrical",
+    "module": "armenian",
+    "kind": "function",
+    "signature": "buildDateFromArmenianCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of an Armenian calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/armenian/convert/buildDateFromArmenianCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromArmenianCalendarYear(1476, \"M06\", 1)",
+        "result": "\"2026-12-18\""
+      },
+      {
+        "call": "buildDateFromArmenianCalendarYear(1476, \"M13\", 5)",
+        "result": "\"2027-07-20\""
+      },
+      {
+        "call": "buildDateFromArmenianCalendarYear(1, \"M01\", 1)",
+        "result": "\"0552-07-13\""
+      },
+      {
+        "call": "buildDateFromArmenianCalendarYear(0, \"M13\", 5)",
+        "result": "\"0552-07-12\""
+      },
+      {
+        "call": "buildDateFromArmenianCalendarYear(1476, \"M13\", 6)",
+        "result": "\"\" (month 13 has 5 days)"
+      },
+      {
+        "call": "buildDateFromArmenianCalendarYear(1476, \"M14\", 1)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/armenian/convertDateToArmenianCalendar",
+    "page": "/reference/calendrical/armenian/convertDateToArmenianCalendar",
+    "name": "convertDateToArmenianCalendar",
+    "namespace": "calendrical",
+    "module": "armenian",
+    "kind": "function",
+    "signature": "convertDateToArmenianCalendar(value: string): ArmenianCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Armenian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/armenian/convert/convertDateToArmenianCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToArmenianCalendar(\"2026-12-18\")",
+        "result": "{ year: 1476, month: 6, monthCode: \"M06\", day: 1, dayOfYear: 151, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToArmenianCalendar(\"2027-07-20\")?.monthCode",
+        "result": "\"M13\""
+      },
+      {
+        "call": "convertDateToArmenianCalendar(\"0552-07-13\")?.year",
+        "result": "1"
+      },
+      {
+        "call": "convertDateToArmenianCalendar(\"0552-07-12\")?.year",
+        "result": "0"
+      },
+      {
+        "call": "convertDateToArmenianCalendar(\"2024-02-30\")",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToArmenianCalendar(\"2024-01-07T00:00\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/julian/addDateInJulianCalendar",
     "page": "/reference/calendrical/julian/addDateInJulianCalendar",
     "name": "addDateInJulianCalendar",
@@ -22035,6 +22212,53 @@
       {
         "call": "etaAtZone(\"2024-06-15T12:30:00Z\", \"Asia/Tokio\")",
         "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/armenian/convertDateToArmenianCalendar#armeniancalendardate",
+    "page": "/reference/calendrical/armenian/convertDateToArmenianCalendar",
+    "name": "ArmenianCalendarDate",
+    "namespace": "types",
+    "module": "armenian-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Armenian calendar (12 months of 30 days, then 5 days; year 1 began 552 CE).",
+    "sourcePath": "packages/gmt/src/types/armenian-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToArmenianCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Arithmetic year: 1 began on ISO 0552-07-13; 0 and negative years run back from it."
+      },
+      {
+        "name": "month",
+        "description": "Ordinal month, 1 to 13; 13 is the 5 days that close the year."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M13\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 365."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "30 for months 1 to 12, 5 for month 13."
+      },
+      {
+        "name": "daysInYear",
+        "description": "Always 365: the calendar has no leap year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Always false."
       }
     ]
   },

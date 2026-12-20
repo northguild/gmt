@@ -55,6 +55,19 @@ describe("monthStrip", () => {
     }
   });
 
+  it("labels the Armenian lane with month codes and keeps the five days of M13 as one run", () => {
+    const lane = monthStrip(lib, "2026-07-16", "en")!.lanes.find(
+      (l) => l.row === "armenian",
+    )!;
+    const m13 = lane.runs.filter((r) => r.key === "M13");
+    expect(m13).toHaveLength(1);
+    expect(m13[0]!.to - m13[0]!.from + 1).toBe(5);
+    expect(m13[0]!.text).toBe("M13");
+    expect(lane.runs.every((r) => r.text === r.key)).toBe(true);
+    const codes = new Set(lane.runs.map((r) => r.key));
+    expect(codes.size).toBe(13);
+  });
+
   it("is null for a date the library does not take and for a year past its range", () => {
     expect(monthStrip(lib, "2024-02-30", "en")).toBeNull();
     expect(monthStrip(lib, "", "en")).toBeNull();

@@ -100,6 +100,9 @@
       "calendrical/revised-julian": [
         "./dist/calendrical/revised-julian/index.d.ts"
       ],
+      "calendrical/armenian": [
+        "./dist/calendrical/armenian/index.d.ts"
+      ],
       "duration": [
         "./dist/duration/index.d.ts"
       ],
@@ -485,6 +488,10 @@
     "./calendrical/revised-julian": {
       "types": "./dist/calendrical/revised-julian/index.d.ts",
       "default": "./dist/calendrical/revised-julian/index.js"
+    },
+    "./calendrical/armenian": {
+      "types": "./dist/calendrical/armenian/index.d.ts",
+      "default": "./dist/calendrical/armenian/index.js"
     },
     "./duration": {
       "types": "./dist/duration/index.d.ts",

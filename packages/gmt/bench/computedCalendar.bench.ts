@@ -4,6 +4,10 @@ import {
   computedDateUntil,
 } from "../src/internal/computedCalendar";
 import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../src/internal/epochDay";
+import {
+  ARMENIAN_CALENDAR,
+  armenianFieldsAt,
+} from "../src/internal/computedCalendar/armenian";
 import { JULIAN_CALENDAR } from "../src/internal/computedCalendar/julian";
 import {
   REVISED_JULIAN_CALENDAR,
@@ -80,4 +84,56 @@ describe("Revised Julian core", () => {
       { time: 500 },
     );
   }
+});
+
+/* Armenian members are closed formulas: every row below must be flat. */
+const ARMENIAN: ComputedCalendar = ARMENIAN_CALENDAR;
+const ARMENIAN_START = ARMENIAN.epochDayOf(1476, 6, 1);
+
+describe("Armenian core", () => {
+  // Loop bound: none; every member is O(1).
+  for (const [label, day] of [
+    ["1970", 0],
+    ["-271821", MIN_EPOCH_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `armenianFieldsAt, ${label}`,
+      () => {
+        armenianFieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Armenian computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        ARMENIAN,
+        ARMENIAN_START,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Armenian computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        ARMENIAN,
+        ARMENIAN_START,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Armenian computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(ARMENIAN, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
+    },
+    { time: 500 },
+  );
 });

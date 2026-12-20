@@ -23,6 +23,7 @@ import {
   BENCH_OVERFLOWS,
   BENCH_UNITS,
 } from "./calendrical-bench-options";
+import { calendarNames } from "./calendrical-calendars";
 import { DB_FORMS, formOf } from "./database-timestamp-forms";
 import {
   GNSS_DECODER_MODES,
@@ -2304,16 +2305,14 @@ export const DOX_TOOL_DOCS: {
   },
   {
     name: "showCalendricalConverter",
-    purpose:
-      "Shows an ISO date in the Julian and Revised Julian calendars, the two Temporal has no id for: a strip of its ISO year with one lane per calendar cut into months, and per calendar the date's fields, its text in a locale and the date built back from its fields, all computed by GMT.",
-    when: "the reader asks what a date is in the Julian or Revised Julian calendar, when Orthodox Christmas or an old calendar date falls, which day the Julian calendar's 29 February is, or names convertDateToJulianCalendar or convertDateToRevisedJulianCalendar",
+    purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a strip of its ISO year with a lane per calendar, and per calendar the date's fields, its text in a locale where the library has one and the date built back from its fields, all computed by GMT.`,
+    when: "the reader asks what a date is in the Julian or Revised Julian calendar, when Orthodox Christmas falls, which day the Julian calendar's 29 February is, an Armenian date, or names convertDateTo{Julian,RevisedJulian,Armenian}Calendar",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
-    purpose:
-      "Runs one add or subtract sum in plain ISO and in the Julian and Revised Julian calendars: lanes show where each lands, and per calendar its result, how it reads in a locale, the difference measured back and whether it differs from ISO, all computed by GMT.",
-    when: "the reader asks what adding a year, a month or days does in the Julian calendar, what happens at a month end or on 29 February, what overflow reject changes, or names addDateInJulianCalendar or diffDateAsDurationInJulianCalendar",
+    purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: lanes show where each lands, and per calendar its result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
+    when: "the reader asks what adding a year, a month or days does in the Julian calendar, a month end or 29 February, what overflow reject changes, a month added at the end of the Armenian year, or names addDateIn{Julian,Armenian}Calendar or diffDateAsDurationInJulianCalendar",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {

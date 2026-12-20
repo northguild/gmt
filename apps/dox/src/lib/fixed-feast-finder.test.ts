@@ -1,5 +1,5 @@
 /** The Fixed Feast Finder's facts against the real library, one test per kind of reading. */
-import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import { FIXED_KIND_CALENDARS } from "./calendrical-calendars";
 import {
   CUSTOM_PRESET_ID,
   FEAST_PRESETS,
@@ -85,12 +85,10 @@ describe("feastFacts", () => {
     }
   });
 
-  it("builds one lane per registry row after the Gregorian one", () => {
+  it("builds one lane per row with a holiday kind after the Gregorian one, and none for the rest", () => {
     const rows = feastRules("M01", 1).map((r) => r.row);
-    expect(rows).toEqual([
-      "gregory",
-      ...CALENDRICAL_CALENDARS.map((c) => c.id),
-    ]);
+    expect(rows).toEqual(["gregory", ...FIXED_KIND_CALENDARS.map((c) => c.id)]);
+    expect(rows).not.toContain("armenian");
   });
 
   it("marks a lane the library refuses and keeps the others", () => {

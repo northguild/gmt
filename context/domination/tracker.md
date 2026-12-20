@@ -117,7 +117,7 @@ close to npm. A Core primitive ships with the realm that first uses it.
 | 69  | CORE-120 | Core       | Hindu calendar dates<br>(lunisolar and solar)                                       | —          | #616  | —       | Not started |
 | 70  | CORE-121 | Core       | Tibetan and Mongolian calendar dates                                                | —          | #617  | —       | Not started |
 | 71  | CORE-122 | Core       | Burmese calendar dates                                                              | —          | #618  | —       | Not started |
-| 72  | CORE-123 | Core       | Armenian calendar dates                                                             | —          | #619  | —       | Not started |
+| 72  | CORE-123 | Core       | Armenian calendar dates                                                             | —          | #619  | —       | Done        |
 | 73  | CORE-124 | Core       | Baháʼí calendar dates                                                               | —          | #620  | —       | Not started |
 | 74  | CORE-125 | Core       | Maya calendar dates                                                                 | —          | #621  | —       | Not started |
 | 75  | CORE-127 | Core       | The lowest Node version GMT allows is<br>untested and prints the wrong zone name    | —          | #625  | —       | Done        |

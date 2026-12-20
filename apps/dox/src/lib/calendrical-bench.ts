@@ -21,6 +21,7 @@ import {
 } from "./calendrical-bench-options";
 import {
   CALENDRICAL_CALENDARS,
+  unhandledKind,
   type CalendricalId,
 } from "./calendrical-calendars";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
@@ -165,17 +166,25 @@ export function unitsText(input: BenchInput): string {
 
 type BenchRowId = "iso" | CalendricalId;
 
-export interface BenchRow {
+interface BenchRowBase {
   row: BenchRowId;
   /** The sum's result as an ISO date; `""` reads "no date". */
   result: CalendricalCall;
-  /** The result written in the locale, in that row's calendar; `null` when there is no date. */
-  readAs: CalendricalCall | null;
   /** The difference from the start to the result, in that calendar; `null` when no date. */
   back: CalendricalCall | null;
   /** The result string against the ISO row's: strings only, never a date comparison. */
   vsIso: "same" | "differs" | "no date";
 }
+
+/**
+ * A row reads its result as a library text (the ISO row, and a calendar with a format function;
+ * `null` when there is no date), or has no text to read it as.
+ */
+export type BenchRow = BenchRowBase &
+  (
+    | { kind: "text"; readAs: CalendricalCall | null }
+    | { kind: "no-locale-text" }
+  );
 
 export type BenchFacts =
   /** The start is not a date the library reads: NO SIGNAL. */
@@ -215,6 +224,7 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
   const rows: BenchRow[] = [
     {
       row: "iso",
+      kind: "text",
       result: isoResult,
       readAs:
         isoResult.result === ""
@@ -237,21 +247,36 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
       const adapter = lib.adapters[id];
       const result = adapter[input.op](input.start, units, input.overflow);
       const has = result.result !== "";
-      return {
+      const base: BenchRowBase = {
         row: id,
         result,
-        readAs: has
-          ? adapter.format(result.result, input.locale, LONG_OPTIONS)
-          : null,
         back: has ? adapter.diff(input.start, result.result, input.unit) : null,
         vsIso: vsIsoOf(result.result, isoResult.result),
       };
+      switch (adapter.kind) {
+        case "gregoryMonth":
+          return {
+            ...base,
+            kind: "text",
+            readAs: has
+              ? adapter.format(result.result, input.locale, LONG_OPTIONS)
+              : null,
+          };
+        case "fixedMonth":
+          return { ...base, kind: "no-locale-text" };
+        default:
+          return unhandledKind(adapter);
+      }
     }),
   ];
 
   const calls = [
     start,
-    ...rows.flatMap((r) => [r.result, r.readAs, r.back]),
+    ...rows.flatMap((r) => [
+      r.result,
+      r.kind === "text" ? r.readAs : null,
+      r.back,
+    ]),
   ].filter((c): c is CalendricalCall => c !== null);
 
   if (
@@ -279,6 +304,9 @@ interface BenchVerdict {
 }
 
 const NO_SIGNAL_TITLE = "⟨ NO SIGNAL ⟩";
+
+const noDateCount = (count: number): string =>
+  `${count} ${count === 1 ? "gives" : "give"} no date`;
 
 /** The one-line answer: how many calendars differ from ISO, or why the library gave nothing. */
 export function verdictText(facts: BenchFacts | null): BenchVerdict {
@@ -314,7 +342,7 @@ export function verdictText(facts: BenchFacts | null): BenchVerdict {
       : `${differs} of ${calendars.length} calendars differ from ISO`;
   const tail = [
     iso.result.result === "" ? "ISO has no date for this sum" : "",
-    none > 0 ? `${none} give no date` : "",
+    none > 0 ? noDateCount(none) : "",
   ].filter((t) => t !== "");
   return {
     tone: differs === 0 && none === 0 ? "good" : "neutral",
@@ -338,7 +366,7 @@ export function verdictSamples(): BenchVerdict[] {
     {
       tone: "neutral",
       title: `${count} of ${count} calendars differ from ISO`,
-      detail: `ISO has no date for this sum; ${count} give no date.`,
+      detail: `ISO has no date for this sum; ${noDateCount(count)}.`,
     },
     {
       tone: "sentinel",

@@ -66,6 +66,8 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.fiFI} | ${"short"} | ${"maalis"}      | ${"maalis"}    | ${""}
     ${MustTestLocales.ptBR} | ${"long"}  | ${"março"}       | ${"março"}     | ${""}
     ${MustTestLocales.ptBR} | ${"short"} | ${"mar."}        | ${"mar."}      | ${""}
+    ${MustTestLocales.hyAM} | ${"long"}  | ${"մարտի"}       | ${"մարտ"}      | ${""}
+    ${MustTestLocales.hyAM} | ${"short"} | ${"մրտ"}         | ${"մրտ"}       | ${""}
   `(
     "names March for $locale at width $width: format $format, stand-alone $standAlone",
     ({ locale, width, format, standAlone, formatIcuVariant }) => {

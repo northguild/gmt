@@ -26,6 +26,7 @@ describe("getLocaleWeekdayNames", () => {
     ${MustTestLocales.arEG} | ${["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]}                                | ${["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]}       | ${["س", "ح", "ن", "ث", "ر", "خ", "ج"]}
     ${MustTestLocales.fiFI} | ${["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"]}             | ${["ma", "ti", "ke", "to", "pe", "la", "su"]}                                  | ${["M", "T", "K", "T", "P", "L", "S"]}
     ${MustTestLocales.ptBR} | ${["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"]} | ${["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."]}                    | ${["D", "S", "T", "Q", "Q", "S", "S"]}
+    ${MustTestLocales.hyAM} | ${["երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ", "կիրակի"]}                  | ${["երկ", "երք", "չրք", "հնգ", "ուր", "շբթ", "կիր"]}                           | ${["Ե", "Ե", "Չ", "Հ", "Ո", "Շ", "Կ"]}
   `(
     "returns 7 weekday names (long/short/narrow) for $locale in locale-first-day order",
     ({ locale, long, short, narrow }) => {

@@ -6,6 +6,7 @@ import {
   KNOWN_CLDR_ALIASES,
   KNOWN_CLDR_TYPES,
   KNOWN_ICU4X_ALGORITHMS,
+  WATCHED_CANDIDATES,
 } from "../../../../scripts/lib/calendar-id-watch.mjs";
 
 export const CALENDAR_ID_LEGS = [
@@ -23,7 +24,7 @@ export const cleanCalendarIdsLeg = (leg: string) => ({
   leg,
   probe: {
     candidates: Object.fromEntries(
-      ["julian", "julian-revised", "revised-julian"].map((id) => [
+      WATCHED_CANDIDATES.map((id) => [
         id,
         { from: "throws", resolved: "gregory" },
       ]),

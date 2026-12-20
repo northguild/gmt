@@ -154,6 +154,7 @@ export const GMT_MODULES: Record<
   "recurrence/parse": () => import("@northguild/gmt/recurrence/parse"),
 
   // --- calendrical ---
+  "calendrical/armenian": () => import("@northguild/gmt/calendrical/armenian"),
   "calendrical/julian": () => import("@northguild/gmt/calendrical/julian"),
   "calendrical/revised-julian": () =>
     import("@northguild/gmt/calendrical/revised-julian"),

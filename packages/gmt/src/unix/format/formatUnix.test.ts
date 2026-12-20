@@ -65,6 +65,7 @@ describe("formatUnix", () => {
       ${MustTestLocales.arEG} | ${"٢٩/٠٢/٢٠٢٤، ١٢:٠٠ ص"}
       ${MustTestLocales.fiFI} | ${"29.2.2024 klo 0.00"}
       ${MustTestLocales.ptBR} | ${"29 de fev. de 2024, 00:00"}
+      ${MustTestLocales.hyAM} | ${"29 փտվ, 2024 թ., 00:00"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,

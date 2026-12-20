@@ -7,7 +7,10 @@ import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_IDS,
+  CALENDRICAL_KINDS,
+  FIXED_KIND_CALENDARS,
   GREGORY_MONTH_CALENDARS,
+  calendarNames,
   fixedKindsAreComplete,
 } from "./calendrical-calendars";
 
@@ -27,15 +30,34 @@ describe("CALENDRICAL_CALENDARS", () => {
     expect(new Set(CALENDRICAL_IDS).size).toBe(CALENDRICAL_IDS.length);
   });
 
-  it("names one fixed kind per row, each once", () => {
-    const kinds = CALENDRICAL_CALENDARS.map((r) => r.fixedKind);
+  it("gives every row a kind the registry describes", () => {
+    for (const row of CALENDRICAL_CALENDARS) {
+      expect(Object.keys(CALENDRICAL_KINDS)).toContain(row.kind);
+    }
+  });
+
+  it("lists exactly the gregoryMonth rows as Gregorian-month calendars", () => {
+    expect([...GREGORY_MONTH_CALENDARS]).toEqual(
+      CALENDRICAL_CALENDARS.filter((r) => r.kind === "gregoryMonth").map(
+        (r) => r.id,
+      ),
+    );
+  });
+
+  it("lists exactly the rows with a holiday kind, each kind once", () => {
+    expect(FIXED_KIND_CALENDARS.map((r) => r.id)).toEqual(
+      CALENDRICAL_CALENDARS.filter((r) => r.fixedKind !== null).map(
+        (r) => r.id,
+      ),
+    );
+    const kinds = FIXED_KIND_CALENDARS.map((r) => r.fixedKind);
     expect(new Set(kinds).size).toBe(kinds.length);
     expect(fixedKindsAreComplete).toBe(true);
   });
 
-  it("lists only registered calendars as Gregorian-month calendars", () => {
-    expect(
-      GREGORY_MONTH_CALENDARS.filter((id) => !CALENDRICAL_IDS.includes(id)),
-    ).toEqual([]);
+  it("names every label once, in row order", () => {
+    const names = calendarNames();
+    const labels = CALENDRICAL_CALENDARS.map((r) => r.label);
+    expect(names.split(/, | and /)).toEqual(labels);
   });
 });

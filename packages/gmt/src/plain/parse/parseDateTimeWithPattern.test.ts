@@ -154,6 +154,7 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
+      ${MustTestLocales.hyAM}
     `(
       "resolves month name + weekday (consumed) + meridiem + era together for $locale",
       ({ locale }) => {
@@ -202,6 +203,7 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.arEG} | ${"15 مارس 2024 2:30 م"}        | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.fiFI} | ${"15. maaliskuuta 2024 14.30"} | ${"d. MMMM yyyy HH.mm"}          | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.ptBR} | ${"15 de março de 2024 14:30"}  | ${"d 'de' MMMM 'de' yyyy HH:mm"} | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.hyAM} | ${"15 մարտի, 2024 թ., 14:30"}   | ${"d MMMM, yyyy 'թ.,' HH:mm"}    | ${"2024-03-15T14:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",
       ({ locale, value, pattern, expected }) => {
