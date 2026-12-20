@@ -499,6 +499,12 @@ describe("VERDICT_FILES", () => {
         "artifacts/temporal-polyfill-swap-firefox.json",
       "temporal-polyfill-swap-webkit":
         "artifacts/temporal-polyfill-swap-webkit.json",
+      "cldr-sweep-node22-1": "artifacts/cldr-sweep-node22-1.json",
+      "cldr-sweep-node22-2": "artifacts/cldr-sweep-node22-2.json",
+      "cldr-sweep-node24-1": "artifacts/cldr-sweep-node24-1.json",
+      "cldr-sweep-node24-2": "artifacts/cldr-sweep-node24-2.json",
+      "cldr-sweep-node26-1": "artifacts/cldr-sweep-node26-1.json",
+      "cldr-sweep-node26-2": "artifacts/cldr-sweep-node26-2.json",
     });
   });
 });

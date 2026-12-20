@@ -24,6 +24,13 @@ import {
   cleanCalendarIdsLeg,
   cleanCalendarIdsSources,
 } from "./calendar-ids-fixture";
+import {
+  cleanCldrSweep,
+  crashStep,
+  failureRows,
+  missStep,
+  sweepVerdict,
+} from "./cldr-sweep-fixture";
 
 /**
  * CORE-81: which issues the canaries open or comment on. The fixtures are hand-written verdicts in
@@ -487,6 +494,14 @@ describe("constants and marker", () => {
       ],
       "leap-seconds": ["leap-seconds"],
       "us-clock-watch": ["us-clock-watch"],
+      "cldr-sweep": [
+        "cldr-sweep-node22-1",
+        "cldr-sweep-node22-2",
+        "cldr-sweep-node24-1",
+        "cldr-sweep-node24-2",
+        "cldr-sweep-node26-1",
+        "cldr-sweep-node26-2",
+      ],
     });
   });
   it("names the four swap sources", () => {
@@ -907,7 +922,7 @@ describe("could not run", () => {
     expect(action.body).toBe(
       `<!-- gmt-canary key="temporal-oracle/could-not-run" -->\n` +
         "- **temporal-oracle**: no verdict file: an earlier step or job failed\n\n" +
-        "This canary reported nothing on this run; the run log says why.\n\n" +
+        "The run log says why each entry above could not run.\n\n" +
         `Run: ${RUN}`,
     );
   });
@@ -3457,5 +3472,403 @@ describe("calendar ids finding (CORE-118)", () => {
     );
     expect(actions.map((a) => a.kind)).toEqual(["open"]);
     expect(JSON.stringify(actions)).toContain("Calendar ids");
+  });
+});
+
+describe("cldr-sweep", () => {
+  const CONTEXT = { workflow: "cldr-sweep", runUrl: RUN } as const;
+  const ROLLING = `${rollingMarker("cldr-sweep")}\nold body`;
+  const planFor = (verdicts: unknown, open: ReturnType<typeof issue>[] = []) =>
+    planIssueActions(verdicts as never, open, CONTEXT);
+  const miss = (leg: string, rows = 3) =>
+    sweepVerdict(leg, {
+      "range-fields": missStep("range-fields", failureRows(rows)),
+    });
+  const week = (leg: string) =>
+    sweepVerdict(leg, {
+      "week-year": crashStep(
+        "week-year",
+        "1",
+        "RangeError: Invalid Calendar: islamic",
+      ),
+    });
+
+  it("reads the six legs of the sweep and no others", () => {
+    expect(WORKFLOW_SOURCES["cldr-sweep"]).toEqual([
+      "cldr-sweep-node22-1",
+      "cldr-sweep-node22-2",
+      "cldr-sweep-node24-1",
+      "cldr-sweep-node24-2",
+      "cldr-sweep-node26-1",
+      "cldr-sweep-node26-2",
+    ]);
+  });
+
+  it("six clean verdicts with no issue open plan nothing", () => {
+    expect(planFor(cleanCldrSweep())).toEqual([]);
+  });
+
+  it("six clean verdicts close the open rolling issue as clean", () => {
+    const actions = planFor(cleanCldrSweep(), [issue(7, ROLLING)]);
+    expect(actions).toMatchObject([
+      { kind: "close", key: "cldr-sweep", issue: 7, reason: "clean" },
+    ]);
+  });
+
+  it("a week-year crash on the three first-shard legs opens one issue with one crash section", () => {
+    const verdicts = cleanCldrSweep({
+      "node22-1": week("node22-1"),
+      "node24-1": week("node24-1"),
+      "node26-1": week("node26-1"),
+    });
+    const actions = planFor(verdicts);
+    expect(actions).toHaveLength(1);
+    const [open] = actions as {
+      kind: string;
+      title: string;
+      labels: string[];
+      body: string;
+      findings: string[];
+    }[];
+    expect(open.kind).toBe("open");
+    expect(open.title).toBe("Canary findings: cldr-sweep");
+    expect(open.labels).toEqual(["canary"]);
+    expect(open.findings).toEqual(["cldr-sweep/crash"]);
+    expect(open.body).toContain("## Sweep crashed");
+    for (const leg of ["node22-1", "node24-1", "node26-1"]) {
+      expect(open.body).toContain(
+        `- **${leg} \u00b7 week-year**: exit 1, no failure rows`,
+      );
+    }
+    expect(
+      open.body.match(/RangeError: Invalid Calendar: islamic/g),
+    ).toHaveLength(3);
+    expect(open.body).toContain(
+      "A crash hides every finding of that step; fix the script or the cause before reading the other sections.",
+    );
+    expect(open.body).not.toContain("## Detector misses");
+  });
+
+  it("the same crash with the rolling issue open rewrites it and comments", () => {
+    const actions = planFor(cleanCldrSweep({ "node22-1": week("node22-1") }), [
+      issue(7, ROLLING),
+    ]);
+    expect(actions.map((a) => a.kind)).toEqual(["edit", "comment"]);
+  });
+
+  it("the stderr tail sits in a fence longer than any backtick run inside it", () => {
+    const stderr = "boom\n```js\nfoo\n```";
+    const found = findings(
+      cleanCldrSweep({
+        "node22-1": sweepVerdict("node22-1", {
+          "week-year": crashStep("week-year", "134", stderr),
+        }),
+      }) as never,
+      CONTEXT,
+    );
+    expect(found.map((f) => f.key)).toEqual(["cldr-sweep/crash"]);
+    expect(found[0].body).toContain(
+      "- **node22-1 \u00b7 week-year**: exit 134\n\n````text\nboom\n```js\nfoo\n```\n````",
+    );
+  });
+
+  it("one range-fields miss lists its three rows under its leg and Node version", () => {
+    const found = findings(
+      cleanCldrSweep({ "node24-2": miss("node24-2") }) as never,
+      CONTEXT,
+    );
+    expect(found.map((f) => [f.key, f.title, f.labels])).toEqual([
+      ["cldr-sweep/miss", "Detector misses", ["canary"]],
+    ]);
+    const body = found[0].body;
+    expect(body).toContain(
+      "A detector disagrees with the engine's own parts: a false negative, or a flag nothing confirms. The run fails until the detector in `packages/gmt/src/internal` (week-year guard or `rangeDetector`) or the detector script is fixed.",
+    );
+    expect(body).toContain("### node24-2 \u00b7 range-fields (Node v24.11.0)");
+    expect(body).toContain("| locale | calendar | options | why |");
+    for (const n of [0, 1, 2]) {
+      expect(body).toContain(
+        `| \`xx-${n}\` | \`gregory\` | \`{"month":"long","n":${n}}\` | \`no flag nothing confirms\` |`,
+      );
+    }
+    expect(body).not.toContain("xx-3");
+    expect(body).toContain(`Run: ${RUN}`);
+  });
+
+  it("a miss row cell with a pipe is escaped and cut to a code span", () => {
+    const rows = [
+      { locale: "a|b", calendar: "gregory", options: "{}", why: "x\ny" },
+    ];
+    const found = findings(
+      cleanCldrSweep({
+        "node22-2": sweepVerdict("node22-2", {
+          "range-fields": missStep("range-fields", rows),
+        }),
+      }) as never,
+      CONTEXT,
+    );
+    expect(found[0].body).toContain("| `a\\|b` | `gregory` | `{}` | `x y` |");
+  });
+
+  it("a missing leg verdict is a could-not-run entry naming the leg", () => {
+    const found = findings(
+      cleanCldrSweep({ "node22-2": null }) as never,
+      CONTEXT,
+    );
+    expect(found.map((f) => [f.key, f.title])).toEqual([
+      ["cldr-sweep/could-not-run", "Canary cldr-sweep could not run"],
+    ]);
+    expect(found[0].body).toContain(
+      "- **cldr-sweep-node22-2**: no verdict file: an earlier step or job failed",
+    );
+  });
+
+  it("a step that never started after the build failed is could-not-run, not a crash", () => {
+    const never = {
+      step: "week-year",
+      due: true,
+      outcome: "skipped",
+      exit: "",
+      report: null,
+      stderr: null,
+    };
+    const found = findings(
+      cleanCldrSweep({
+        "node22-1": sweepVerdict(
+          "node22-1",
+          { "week-year": never },
+          "Build the library",
+        ),
+      }) as never,
+      CONTEXT,
+    );
+    expect(found.map((f) => f.key)).toEqual(["cldr-sweep/could-not-run"]);
+    expect(found[0].body).toContain(
+      "- **cldr-sweep-node22-1 (week-year)**: did not start: Build the library failed",
+    );
+  });
+
+  it("locales whose child process crashed are a could-not-run entry beside a clean step", () => {
+    const step = {
+      step: "range-fields",
+      due: true,
+      outcome: "success",
+      exit: "0",
+      report: { failures: [], crashes: [{ locale: "ar" }, { locale: "he" }] },
+      stderr: null,
+    };
+    const found = findings(
+      cleanCldrSweep({
+        "node22-2": sweepVerdict("node22-2", { "range-fields": step }),
+      }) as never,
+      CONTEXT,
+    );
+    expect(found.map((f) => f.key)).toEqual(["cldr-sweep/could-not-run"]);
+    expect(found[0].body).toContain(
+      "- **cldr-sweep-node22-2 (range-fields)**: locales whose child process failed: ar, he",
+    );
+  });
+
+  it("a leg whose setup failed while every step passed keeps the rolling issue open", () => {
+    const actions = planFor(
+      cleanCldrSweep({
+        "node24-2": sweepVerdict("node24-2", {}, "Build the library"),
+      }),
+      [issue(7, ROLLING)],
+    );
+    expect(actions.map((a) => a.kind)).toEqual(["edit", "comment"]);
+    expect((actions[0] as { body: string }).body).toContain(
+      "- **cldr-sweep-node24-2**: Build the library failed",
+    );
+  });
+
+  it("range-field misses that differ only in their option set show it", () => {
+    const rows = [3, 7, 12].map((k) => ({
+      locale: "gd",
+      calendar: "gregory",
+      k,
+      why: "no flag",
+    }));
+    const found = findings(
+      cleanCldrSweep({
+        "node22-2": sweepVerdict("node22-2", {
+          "range-fields": missStep("range-fields", rows),
+        }),
+      }) as never,
+      CONTEXT,
+    );
+    for (const k of [3, 7, 12]) {
+      expect(found[0].body).toContain(
+        `| \`gd\` | \`gregory\` | \`option set ${k}\` | \`no flag\` |`,
+      );
+    }
+  });
+
+  it("a could-not-run message with a mention, an issue number, a comment or a fence is shown in a longer fence", () => {
+    const stderr = "@octocat see #35 <!-- x\n```\nboom";
+    const step = {
+      step: "range-fields",
+      due: true,
+      outcome: "failure",
+      exit: "2",
+      report: null,
+      stderr,
+    };
+    const found = findings(
+      cleanCldrSweep({
+        "node22-2": sweepVerdict("node22-2", { "range-fields": step }),
+        "node24-2": null,
+      }) as never,
+      CONTEXT,
+    );
+    const body = found[0].body;
+    expect(body).toContain(
+      `- **cldr-sweep-node22-2 (range-fields)**:\n\n\`\`\`\`text\n${stderr}\n\`\`\`\`\n`,
+    );
+    expect(body).toContain(
+      "- **cldr-sweep-node24-2**: no verdict file: an earlier step or job failed",
+    );
+  });
+
+  it("a miss, a crash and a missing verdict together are one issue with the sections in that order", () => {
+    const verdicts = cleanCldrSweep({
+      "node22-2": miss("node22-2"),
+      "node24-1": week("node24-1"),
+      "node26-2": null,
+    });
+    const actions = planFor(verdicts) as {
+      kind: string;
+      findings: string[];
+      body: string;
+    }[];
+    expect(actions.map((a) => a.kind)).toEqual(["open"]);
+    expect(actions[0].findings).toEqual([
+      "cldr-sweep/miss",
+      "cldr-sweep/crash",
+      "cldr-sweep/could-not-run",
+    ]);
+    const at = (heading: string) => actions[0].body.indexOf(`## ${heading}`);
+    expect(at("Detector misses")).toBeGreaterThan(0);
+    expect(at("Sweep crashed")).toBeGreaterThan(at("Detector misses"));
+    expect(at("Canary cldr-sweep could not run")).toBeGreaterThan(
+      at("Sweep crashed"),
+    );
+  });
+
+  it("a clean run after a crash run closes the rolling issue the crash run opened", () => {
+    const [opened] = planFor(
+      cleanCldrSweep({ "node22-1": week("node22-1") }),
+    ) as { body: string }[];
+    const actions = planFor(cleanCldrSweep(), [issue(9, opened.body)]);
+    expect(actions).toMatchObject([
+      { kind: "close", issue: 9, reason: "clean" },
+    ]);
+  });
+
+  it("--force-cldr-miss on clean verdicts opens only the dry-run issue, on the first leg", () => {
+    const { verdicts, skipped } = applyForce(cleanCldrSweep() as never, {
+      cldrMiss: true,
+    });
+    expect(skipped).toEqual([]);
+    const actions = planFor(verdicts) as {
+      kind: string;
+      key: string;
+      title: string;
+      labels: string[];
+      body: string;
+      findings: string[];
+    }[];
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({
+      kind: "open",
+      key: "dry-run/cldr-sweep",
+      title: "[dry run] Canary findings: cldr-sweep",
+      findings: ["dry-run/cldr-sweep/miss"],
+    });
+    expect(actions[0].labels).toEqual(["canary", "canary-dry-run"]);
+    expect(actions[0].body).toContain(
+      "**Dry run.** Forced by a manual dispatch (--force-cldr-miss)",
+    );
+    expect(actions[0].body).toContain("### node22-1 (Node v24.11.0)");
+    expect(actions[0].body).toContain(
+      "| `dry-run` | `gregory` |  | `dry run: forced miss (no detector missed)` |",
+    );
+  });
+
+  it("the forced verdict does not change the real verdicts it was copied from", () => {
+    const real = cleanCldrSweep() as never;
+    applyForce(real, { cldrMiss: true });
+    expect(JSON.stringify(real)).not.toContain("forced");
+  });
+
+  it("--force-cldr-miss with no verdict that ran is skipped with its reason and the real could-not-run stays", () => {
+    const none = cleanCldrSweep(
+      Object.fromEntries(
+        [
+          "node22-1",
+          "node22-2",
+          "node24-1",
+          "node24-2",
+          "node26-1",
+          "node26-2",
+        ].map((l) => [l, null]),
+      ),
+    );
+    const { verdicts, skipped } = applyForce(none as never, { cldrMiss: true });
+    expect(skipped).toEqual([
+      {
+        flag: "--force-cldr-miss",
+        reason:
+          "no cldr-sweep verdict ran, so there is nothing to force against",
+      },
+    ]);
+    const actions = planFor(verdicts) as { key: string; findings: string[] }[];
+    expect(actions.map((a) => [a.key, a.findings])).toEqual([
+      ["cldr-sweep", ["cldr-sweep/could-not-run"]],
+    ]);
+  });
+
+  it("a forced miss sits after the real one of the same run", () => {
+    const { verdicts } = applyForce(
+      cleanCldrSweep({ "node24-2": miss("node24-2") }) as never,
+      { cldrMiss: true },
+    );
+    const keys = findings(verdicts, CONTEXT).map((f) => f.key);
+    expect(keys).toEqual(["cldr-sweep/miss", "dry-run/cldr-sweep/miss"]);
+  });
+
+  it("200 miss rows on each of six legs keep the body within the limit and say first N of 200", () => {
+    const long = "w".repeat(400);
+    const rows = failureRows(200, long);
+    const verdicts = cleanCldrSweep(
+      Object.fromEntries(
+        [
+          "node22-1",
+          "node22-2",
+          "node24-1",
+          "node24-2",
+          "node26-1",
+          "node26-2",
+        ].map((leg) => [
+          leg,
+          sweepVerdict(leg, { "range-fields": missStep("range-fields", rows) }),
+        ]),
+      ),
+    );
+    const actions = planFor(verdicts) as { body: string }[];
+    expect(actions).toHaveLength(1);
+    expect(actions[0].body.length).toBeLessThanOrEqual(BODY_LIMIT);
+    expect(actions[0].body).toMatch(
+      /### node22-1 \u00b7 range-fields \(Node v24\.11\.0\) \(first \d+ of 200\)/,
+    );
+  });
+
+  it("an open temporal-oracle rolling issue is never touched by a cldr-sweep run", () => {
+    const oracleIssue = issue(5, `${rollingMarker("temporal-oracle")}\nbody`);
+    expect(planFor(cleanCldrSweep(), [oracleIssue])).toEqual([]);
+    const actions = planFor(cleanCldrSweep({ "node22-1": week("node22-1") }), [
+      oracleIssue,
+    ]);
+    expect(actions.map((a) => a.kind)).toEqual(["open"]);
   });
 });

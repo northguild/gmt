@@ -6,9 +6,9 @@
  * rolling issue per workflow: it opens, rewrites (with a comment) or closes it, and closes any
  * per-finding issue left open from the earlier shape.
  *
- *   node scripts/canary-report.mjs <temporal-oracle|leap-seconds|us-clock-watch>
+ *   node scripts/canary-report.mjs <temporal-oracle|leap-seconds|us-clock-watch|cldr-sweep>
  *        [--force-removable=<id>] [--force-mismatch] [--force-native-failure]
- *        [--force-swap-ready] [--force-leap-difference] [--force-us-clock-difference] [--print]
+ *        [--force-swap-ready] [--force-leap-difference] [--force-us-clock-difference] [--force-cldr-miss] [--print]
  *
  * Exit 0 when it reported (or had nothing to report), 1 when a `gh` call failed, 2 on a usage
  * error (nothing is filed), on `--force-removable` naming an id the check did not list (nothing is
@@ -25,7 +25,6 @@
  * authenticates from `GH_TOKEN`. The job summary goes to `$GITHUB_STEP_SUMMARY`, or to stdout when
  * that is unset.
  */
-import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,14 +40,15 @@ import {
   planIssueActions,
 } from "./lib/canary-issues.mjs";
 import { summaryMarkdown } from "./lib/canary-summary.mjs";
+import { execGh, messageOf } from "./lib/gh.mjs";
 
 // fileURLToPath, not `.pathname`: see scripts/test-markers.mjs.
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const USAGE =
-  "Usage: node scripts/canary-report.mjs <temporal-oracle|leap-seconds|us-clock-watch> " +
+  "Usage: node scripts/canary-report.mjs <temporal-oracle|leap-seconds|us-clock-watch|cldr-sweep> " +
   "[--force-removable=<id>] [--force-mismatch] [--force-native-failure] " +
-  "[--force-swap-ready] [--swap-skipped] [--force-leap-difference] [--force-us-clock-difference] [--print]";
+  "[--force-swap-ready] [--swap-skipped] [--force-leap-difference] [--force-us-clock-difference] [--force-cldr-miss] [--print]";
 
 /** Flags each workflow accepts besides `--print`. */
 const FORCE_FLAGS = {
@@ -61,6 +61,7 @@ const FORCE_FLAGS = {
   ],
   "leap-seconds": ["--force-leap-difference"],
   "us-clock-watch": ["--force-us-clock-difference"],
+  "cldr-sweep": ["--force-cldr-miss"],
 };
 
 /** What `gh label create` gets for each label the canaries use. Existing labels are never edited. */
@@ -90,7 +91,7 @@ const LABEL_SPECS = {
 
 /**
  * @param {string[]} argv  the arguments after `node scripts/canary-report.mjs`
- * @returns {{ ok: true, workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch", force: Force, print: boolean, swapSkipped?: true }
+ * @returns {{ ok: true, workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep", force: Force, print: boolean, swapSkipped?: true }
  *   | { ok: false, error: string }}
  */
 export function parseArgs(argv) {
@@ -103,7 +104,8 @@ export function parseArgs(argv) {
   if (
     workflow !== "temporal-oracle" &&
     workflow !== "leap-seconds" &&
-    workflow !== "us-clock-watch"
+    workflow !== "us-clock-watch" &&
+    workflow !== "cldr-sweep"
   ) {
     return fail(
       workflow === undefined
@@ -138,6 +140,8 @@ export function parseArgs(argv) {
       swapSkipped = true;
     } else if (flag === "--force-leap-difference") {
       force.leapDifference = true;
+    } else if (flag === "--force-cldr-miss") {
+      force.cldrMiss = true;
     } else {
       force.usClockDifference = true;
     }
@@ -311,11 +315,6 @@ function describeAction(action) {
   }
 }
 
-/** @param {unknown} error */
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /**
  * The real `gh`: no shell, body on stdin, stderr kept as the error message. `maxBuffer` is 64 MiB
  * because Node's 1 MiB default would fail `gh issue list --limit 1000` (bodies included) once the
@@ -323,24 +322,14 @@ function messageOf(error) {
  * @type {Gh}
  */
 export function realGh(args, input) {
-  try {
-    return execFileSync("gh", args, {
-      input,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-      maxBuffer: 64 * 1024 * 1024,
-    });
-  } catch (error) {
-    const stderr = /** @type {any} */ (error)?.stderr?.toString().trim();
-    throw new Error(stderr || messageOf(error));
-  }
+  return execGh(args, { input, maxBuffer: 64 * 1024 * 1024 });
 }
 
 /**
  * The verdict file of each source the workflow reads: a missing file is `null`, an unreadable one
  * a could-not-run verdict.
  * @param {string} root
- * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch"} workflow
+ * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep"} workflow
  * @param {boolean} swapSkipped  the swap legs were skipped on purpose: their files are not read
  */
 function readVerdicts(root, workflow, swapSkipped) {

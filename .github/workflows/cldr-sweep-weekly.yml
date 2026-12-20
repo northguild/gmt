@@ -9,18 +9,34 @@ name: CLDR sweep weekly
 # scripts/canary/rangeFields.mjs for a range that drops, repeats or garbles a field of one date.
 # It is far too slow for ci.yml (about 160 CPU-minutes per Node), so it never runs there.
 #
-# A run fails only when a detector misses a defect the engine's own range parts confirm, or reports
-# one they do not. A locale that is still broken does not fail it. Each leg writes a report and
-# uploads it; the next run reads the report of the same leg from the previous run and lists, in the
-# job summary, the locales that newly break and the ones that are fixed. No issue is filed and no
-# token can write.
+# A leg fails when a detector misses a defect the engine's own range parts confirm, reports one
+# they do not, crashes or could not run (a missing build, a child process that timed out), or when
+# a setup step failed. A locale that is still broken does not fail it.
+#
+# Each leg writes a report and a verdict naming which step ran and how it exited, and uploads both.
+# The report job, the only one with `issues: write`, opens or rewrites the workflow's one rolling
+# `canary` issue when a leg crashed, could not run or a detector missed, and closes it after a
+# clean run. A leg with no verdict, a failed verdict upload included, counts as could-not-run. A
+# failed upload of the range report, or a failed comparison with the previous run, fails the leg
+# and files nothing: the verdict is written before them. Issues are filed only from `main`; the
+# `force_miss` input files a `[dry run]` issue and changes no exit code.
+#
+# The next run reads the report of the same leg from the previous run and lists, in the job
+# summary, the locales that newly break and the ones that are fixed.
 #
 # Legs: rangeFields.mjs --shard i/n deals the sorted locales out round-robin, so the shards of one
 # Node share the work. weekYear.mjs runs once per Node, on shard 1. Adding or removing a shard
-# means changing the matrix.
+# means changing the matrix and CLDR_SWEEP_LEGS in scripts/lib/cldr-sweep-report.mjs, which the
+# report job and its tests read.
 
 on:
   workflow_dispatch:
+    inputs:
+      force_miss:
+        description: "Dry run: file a [dry run] issue for one synthetic detector miss"
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: "23 3 * * 6"
 
@@ -54,31 +70,91 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
+      - name: Set up pnpm
+        id: pnpm
+        uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v7
+      - name: Set up Node
+        id: node
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           check-latest: true
           cache: pnpm
 
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile --no-runtime
 
       - name: Build the library
+        id: build
         run: pnpm --filter @northguild/gmt build
 
       # The week-year sweep covers every locale in one pass, so only the first shard of each Node
-      # runs it.
+      # runs it. The command's stderr goes through `tee` in a pipeline, which ends only when `tee`
+      # has written the last line, so the file is complete when the verdict step reads it. The
+      # exit code is read from PIPESTATUS, so `bash -e` does not stop before it is recorded; the
+      # step then fails with it.
       - name: Week-year sweep
+        id: week-year
         if: ${{ startsWith(matrix.shard, '1/') }}
-        run: node scripts/canary/weekYear.mjs
+        env:
+          LEG: ${{ matrix.leg }}
+        run: |
+          err="$RUNNER_TEMP/week-year-$LEG.stderr"
+          code=0
+          {
+            node scripts/canary/weekYear.mjs --out "$RUNNER_TEMP/week-year-$LEG.json" \
+              2>&1 1>&3 3>&- | tee "$err" >&2
+            code=${PIPESTATUS[0]}
+          } 3>&1
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
 
       - name: Range-field sweep (shard ${{ matrix.shard }})
+        id: range-fields
         if: ${{ !cancelled() }}
-        run: >
-          node scripts/canary/rangeFields.mjs --shard ${{ matrix.shard }}
-          --out "$RUNNER_TEMP/range-fields-${{ matrix.leg }}.json"
+        env:
+          LEG: ${{ matrix.leg }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          err="$RUNNER_TEMP/range-fields-$LEG.stderr"
+          code=0
+          {
+            node scripts/canary/rangeFields.mjs --shard "$SHARD" --out "$RUNNER_TEMP/range-fields-$LEG.json" \
+              2>&1 1>&3 3>&- | tee "$err" >&2
+            code=${PIPESTATUS[0]}
+          } 3>&1
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      # Says what each step did, whatever it did, so the report job can tell a crash from a miss.
+      # SETUP_FAILED is the name of the first setup step that failed.
+      - name: Write the verdict
+        if: ${{ !cancelled() }}
+        env:
+          LEG: ${{ matrix.leg }}
+          SETUP_FAILED: ${{ steps.pnpm.outcome == 'failure' && 'Set up pnpm' || steps.node.outcome == 'failure' && 'Set up Node' || steps.install.outcome == 'failure' && 'Install dependencies' || steps.build.outcome == 'failure' && 'Build the library' || '' }}
+          WEEK_YEAR_OUTCOME: ${{ steps.week-year.outcome }}
+          WEEK_YEAR_EXIT: ${{ steps.week-year.outputs.exit }}
+          WEEK_YEAR_REPORT: ${{ runner.temp }}/week-year-${{ matrix.leg }}.json
+          WEEK_YEAR_STDERR: ${{ runner.temp }}/week-year-${{ matrix.leg }}.stderr
+          RANGE_FIELDS_OUTCOME: ${{ steps.range-fields.outcome }}
+          RANGE_FIELDS_EXIT: ${{ steps.range-fields.outputs.exit }}
+          RANGE_FIELDS_REPORT: ${{ runner.temp }}/range-fields-${{ matrix.leg }}.json
+          RANGE_FIELDS_STDERR: ${{ runner.temp }}/range-fields-${{ matrix.leg }}.stderr
+        run: node scripts/cldr-sweep-verdict.mjs
+
+      # A failed job can be rerun for 30 days, and the report job of that rerun reads the other
+      # legs' verdicts, so the verdict outlives that.
+      - name: Upload the verdict
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cldr-sweep-verdict-${{ matrix.leg }}-${{ github.run_id }}
+          path: artifacts/cldr-sweep-${{ matrix.leg }}.json
+          if-no-files-found: warn
+          retention-days: 35
 
       - name: Upload the report
         if: ${{ !cancelled() }}
@@ -119,3 +195,47 @@ jobs:
             exit 0
           fi
           node scripts/canary/rangeFields.mjs --diff "$previous" "$current" >> "$GITHUB_STEP_SUMMARY"
+
+  # The only job that can write issues: it runs first-party Node and `gh` alone. `!cancelled()`
+  # runs it after failed legs, which is when it has the most to say.
+  report:
+    name: Report to issues
+    needs: sweep
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+
+      # A rerun of the failed legs uploads a second artifact under the same name; the script keeps
+      # the right one. No artifact means no verdict, which is a could-not-run issue.
+      - name: Download verdicts
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          mkdir -p artifacts
+          node scripts/canary-download-verdicts.mjs --run "${RUN_ID}" --attempt "${GITHUB_RUN_ATTEMPT}" \
+            --map "Sweep (*)=cldr-sweep-verdict-*" \
+            --dir artifacts
+
+      - name: Open or update canary issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE_MISS: ${{ inputs.force_miss }}
+        run: |
+          args=(cldr-sweep)
+          if [ "$FORCE_MISS" = "true" ]; then args+=(--force-cldr-miss); fi
+          node scripts/canary-report.mjs "${args[@]}"
