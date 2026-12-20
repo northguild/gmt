@@ -31,6 +31,8 @@ Canary issues fixed with no story of their own:
 - #371 the leap-second canary falls back to IANA `leap-seconds.list` when IERS is down.
 - #633 `weekYear.mjs` skips `islamic` and `islamic-rgsa` like `rangeFields.mjs` (D30); one shared
   filter in `scripts/lib/cldr-locales.mjs` covers both sweeps and their `--calendars` lists.
+- #637 the `chinese` and `dangi` text tests hold on a host that reads those dates as GMT does, or that
+  can write related year 100000; WebKit's day numerals and Linux WebKit's Korean day period tagged.
 - PR #472 issues are filed only from `main`.
 - #539–#543 one run files one rolling issue per workflow, and a US clock-watch change stays
   listed until a person closes it; module mocks apply in browser legs (the setup file loads no
