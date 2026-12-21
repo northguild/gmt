@@ -17,11 +17,12 @@
  * and never starts from invisible: the text shows in frost, faint, and the front locks it solid as
  * it crosses. The sky, the globe, the buttons, the pager and the header join at t0.
  *
- * The header continues northguild.dev's bar. The NorthGuild link and the GitHub and Discord
- * buttons sit on the same pixels there, so they are on screen from the first paint: the
+ * The header continues northguild.dev's bar. The NorthGuild link and the GitHub, Discord and
+ * Sponsor buttons sit on the same pixels there, so they are on screen from the first paint: the
  * "/ gmt" title freezes in beside the link, then search, Dox and the settings button, left to
- * right. Then the four chips (Dox, settings, GitHub, Discord) shine one after another. GitHub and Discord start in northguild.dev's muted
- * grey and shine into this site's cyan.
+ * right. Then the five chips (Dox, GitHub, Discord, Sponsor, settings) shine one after another.
+ * GitHub, Discord and Sponsor start in northguild.dev's muted grey and shine into this site's
+ * cyan.
  *
  * `data-arrival="transition"` marks a page reached through a view transition: the header is
  * already on screen, so nothing in it moves.
@@ -124,10 +125,10 @@
   --ng-glint-after: 0.4s;
 }
 
-/* The header, left to right. The title, search and Dox freeze in; GitHub, Discord and the settings
-   button are northguild.dev's too, so they are already there, as on the page the reader came
-   from. Once Dox, the last to freeze, has locked, the bar's four chips shine one after another
-   as they stand: Dox, GitHub, Discord, settings. */
+/* The header, left to right. The title, search and Dox freeze in; GitHub, Discord, Sponsor and
+   the settings button are northguild.dev's too, so they are already there, as on the page the
+   reader came from. Once Dox, the last to freeze, has locked, the bar's five chips shine one
+   after another as they stand: Dox, GitHub, Discord, Sponsor, settings. */
 .header .gmt-app-title {
   --ng-delay: 0s;
 }
@@ -142,7 +143,7 @@
 }
 
 .header .gmt-settings-toggle {
-  --ng-chip: 3;
+  --ng-chip: 4;
 }
 
 .header .social-icons > a[rel~="me"] {
@@ -151,6 +152,11 @@
 
 .header .social-icons > a[rel~="me"] ~ :where(a[rel~="me"]) {
   --ng-chip: 2;
+}
+
+/* Sponsor, the third: the rule above's weight, so the later rule wins. */
+.header .social-icons > a[rel~="me"]:where(a[rel~="me"] ~ a[rel~="me"] ~ *) {
+  --ng-chip: 3;
 }
 
 .header
@@ -179,10 +185,10 @@
   opacity: 0;
 }
 
-/* GitHub, Discord and the settings button show from the first paint in northguild.dev's colour
-   for them, and keep it until their shine (below) turns them cyan. Their colour transition is off through the entrance:
-   the base colour changes at t0, and a running transition would outrank the animation's held
-   first frame and flash cyan. */
+/* GitHub, Discord, Sponsor and the settings button show from the first paint in northguild.dev's
+   colour for them, and keep it until their shine (below) turns them cyan. Their colour
+   transition is off through the entrance: the base colour changes at t0, and a running
+   transition would outrank the animation's held first frame and flash cyan. */
 @media (forced-colors: none) {
   :root:is([data-entrance="wait"], [data-entrance="run"]):where(
       :not([data-arrival="transition"])
@@ -350,8 +356,9 @@
   }
 }
 
-/* GitHub and Discord's shine: the same beat, from northguild.dev's muted grey. The first frame is
-   held until the shine starts (fill `backwards`); with no last frame it ends on the chip's cyan. */
+/* GitHub, Discord and Sponsor's shine: the same beat, from northguild.dev's muted grey. The first
+   frame is held until the shine starts (fill `backwards`); with no last frame it ends on the
+   chip's cyan. */
 @keyframes ng-shine-in {
   0% {
     color: var(--gmt-ice-dim);
@@ -465,8 +472,8 @@
 /* ---- Frost and glint on the buttons: two pseudo-elements, each its own animation ----
    The clip keeps the glint inside the pane; its margin leaves room for a focus ring. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* The four chips' shine. GitHub, Discord and the settings button have only this; Dox runs it
-     after its freeze, which animates neither the border nor anything past its own end. */
+  /* The five chips' shine. GitHub, Discord, Sponsor and the settings button have only this; Dox
+     runs it after its freeze, which animates neither the border nor anything past its own end. */
   :root[data-entrance="run"]:where(:not([data-arrival="transition"]))
     :where(.header)
     :is(.gmt-ask-dox-link, .gmt-settings-toggle, .social-icons > a[rel~="me"]) {

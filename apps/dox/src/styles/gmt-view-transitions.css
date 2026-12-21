@@ -150,9 +150,9 @@
 }
 
 /* Arriving from northguild.dev. The mark and wordmark keep the rules above. The bar shows both
-   snapshots and dissolves between them: GitHub and Discord stay where they were at the far right,
-   and search, Dox and the theme toggle appear before them. The page behind it dissolves more
-   slowly, so the hero's freeze plays in the new view as it appears. */
+   snapshots and dissolves between them: GitHub, Discord and Sponsor stay where they were at the
+   far right, and search, Dox and the theme toggle appear before them. The page behind it
+   dissolves more slowly, so the hero's freeze plays in the new view as it appears. */
 @keyframes gmt-bar-out {
   to {
     opacity: 0;
