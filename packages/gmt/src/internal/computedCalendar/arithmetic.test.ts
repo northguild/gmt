@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { MAX_EPOCH_DAY } from "../epochDay";
+import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
 import { computedDateAdd, computedDateUntil } from "./arithmetic";
 import type { ComputedCalendar } from "./contract";
+import { ARMENIAN_CALENDAR } from "./armenian";
 import { JULIAN_CALENDAR } from "./julian";
+import { REVISED_JULIAN_CALENDAR } from "./revisedJulian";
 import { monthCodeKey } from "./monthCode";
 
 /** A test-only calendar of 12 months of 30 days: epoch day = (year * 12 + month - 1) * 30 + day - 1. */
 const FIXED: ComputedCalendar = {
+  firstEpochDay: MIN_EPOCH_DAY,
+  lastEpochDay: MAX_EPOCH_DAY,
   fieldsAt(epochDay) {
     const months = Math.floor(epochDay / 30);
     const year = Math.floor(months / 12);
@@ -104,6 +108,63 @@ describe("computedDateUntil", () => {
   );
 });
 
+/** The same calendar, stating that it reads only epoch days 1000 to 2000. */
+const NARROW: ComputedCalendar = {
+  ...FIXED,
+  firstEpochDay: 1000,
+  lastEpochDay: 2000,
+};
+
+describe("a calendar with a range of its own", () => {
+  it.each`
+    start   | days    | expected
+    ${1999} | ${1}    | ${2000}
+    ${1001} | ${-1}   | ${1000}
+    ${1000} | ${1000} | ${2000}
+  `("add keeps $start plus $days days", ({ start, days, expected }) => {
+    expect(computedDateAdd(NARROW, start, { ...ZERO, days }, "constrain")).toBe(
+      expected,
+    );
+  });
+
+  it.each`
+    start   | days
+    ${2000} | ${1}
+    ${1000} | ${-1}
+  `("add refuses $start plus $days days", ({ start, days }) => {
+    expect(() =>
+      computedDateAdd(NARROW, start, { ...ZERO, days }, "constrain"),
+    ).toThrow(RangeError);
+  });
+
+  it.each`
+    from    | to      | label
+    ${999}  | ${999}  | ${"equal dates before the range"}
+    ${2001} | ${2001} | ${"equal dates after the range"}
+    ${999}  | ${1500} | ${"a start before the range"}
+    ${1500} | ${999}  | ${"an end before the range"}
+    ${1500} | ${2001} | ${"an end after the range"}
+    ${2001} | ${1500} | ${"a start after the range"}
+  `("until refuses $label", ({ from, to }) => {
+    expect(() => computedDateUntil(NARROW, from, to, "day")).toThrow(
+      RangeError,
+    );
+  });
+
+  it.each`
+    from    | to      | days
+    ${1000} | ${1000} | ${0}
+    ${2000} | ${2000} | ${0}
+    ${1000} | ${2000} | ${1000}
+    ${2000} | ${1000} | ${-1000}
+  `("until reads $from to $to as $days days", ({ from, to, days }) => {
+    expect(computedDateUntil(NARROW, from, to, "day")).toEqual({
+      ...ZERO,
+      days,
+    });
+  });
+});
+
 /*
  * The same algorithms on the Julian calendar, whose months are uneven (28 or 29 to 31 days). The
  * expected values are derived by hand from Intl era/monthCode §4.1.18 (add: years keep the month
@@ -195,4 +256,16 @@ describe("computedDateUntil on the Julian calendar", () => {
       }
     },
   );
+});
+
+describe("the calendars that read all of Temporal's range", () => {
+  it.each`
+    name                | calendar
+    ${"Julian"}         | ${JULIAN_CALENDAR}
+    ${"Revised Julian"} | ${REVISED_JULIAN_CALENDAR}
+    ${"Armenian"}       | ${ARMENIAN_CALENDAR}
+  `("$name starts and ends at Temporal's limits", ({ calendar }) => {
+    expect(calendar.firstEpochDay).toBe(MIN_EPOCH_DAY);
+    expect(calendar.lastEpochDay).toBe(MAX_EPOCH_DAY);
+  });
 });

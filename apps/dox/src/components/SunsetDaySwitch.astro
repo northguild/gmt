@@ -1,0 +1,52 @@
+---
+/**
+ * Sunset Day Switch widget.
+ *
+ * Which Badíʿ day a local moment is in: the library reads a date, so the page works out
+ * whether the sun has set and asks about the local date or the next one.
+ *
+ * **The markup and the wiring both live in `lib/sunset-day-switch-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderSunsetDaySwitchTemplate } from "../lib/sunset-day-switch-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderSunsetDaySwitchTemplate("sunset-day-switch", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountSunsetDaySwitch } from "../lib/sunset-day-switch-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("sunset-day-switch");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="sunset-day-switch"]')
+      .forEach((el) => {
+        mountSunsetDaySwitch(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "sunset-day-switch",
+      () => import("../lib/webmcp/tools/sunset-day-switch"),
+    );
+  }
+</script>

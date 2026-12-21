@@ -6,7 +6,8 @@
  * whole row. `wireYearControl` is the mount's half: it sets the slider's ends from the reader's
  * year (the template was rendered at build time), keeps field and slider in step and tells the
  * mount when the year changes. The control holds no label text: the tool names its field and
- * its slider.
+ * its slider. Given `bounds`, the slider and the stepper keep to them; a year typed outside them
+ * is the reader's and goes to the tool uncorrected.
  */
 import {
   field,
@@ -20,21 +21,28 @@ import { numberInput } from "../timescale/number-input";
 import { readersYear, sliderRange, yearNumber } from "~/lib/year-input";
 import styles from "./year-control.module.css";
 
-interface YearControlOptions {
+/** The slider's and stepper's ends: `span` years each side of the reader's year, or `bounds`. */
+export type YearRange =
+  | { span?: number; bounds?: undefined }
+  | { bounds: { min: number; max: number }; span?: undefined };
+
+type YearControlOptions = YearRange & {
   /** The tool's `idScope`: the field is `year`, the slider `year-slider`. */
   id: (local: string) => string;
   label: string;
   sliderLabel: string;
   /** The year as typed. */
   year: string;
-  /** A field the arrow keys step, within these bounds; without it, a typed text field. */
+  /** A field the arrow keys step, within these bounds (`bounds` wins); without it, a typed text field. */
   stepper?: { min: number; max: number };
-  /** How far the slider's ends are from the reader's year; the default is `SLIDER_SPAN`. */
-  span?: number;
-}
+};
+
+/** The ends a control uses: the given `bounds`, else the span around the reader's year. */
+const endsOf = (given: YearRange): { min: number; max: number } =>
+  given.bounds ?? sliderRange(readersYear(), given.span);
 
 export function yearControl(o: YearControlOptions): SafeHtml {
-  const bounds = sliderRange(readersYear(), o.span);
+  const bounds = endsOf(o);
   const typed = yearNumber(o.year);
   const value = Math.min(
     bounds.max,
@@ -55,8 +63,8 @@ export function yearControl(o: YearControlOptions): SafeHtml {
         : numberInput({
             id,
             value: o.year,
-            min: o.stepper.min,
-            max: o.stepper.max,
+            min: (o.bounds ?? o.stepper).min,
+            max: (o.bounds ?? o.stepper).max,
             step: 1,
           }),
   })}<div class="${styles.wide}">${range({
@@ -83,12 +91,12 @@ export function wireYearControl(
   part: FoundWidget["part"],
   signal: AbortSignal,
   onYear: (year: string) => void,
-  /** The same `span` the control was drawn with. */
-  span?: number,
+  /** The same `span` or `bounds` the control was drawn with. */
+  ends: YearRange = {},
 ): YearControl {
   const yearEl = part<HTMLInputElement>("year");
   const sliderEl = part("year-slider").closest<GmtRange>("gmt-range")!;
-  const bounds = sliderRange(readersYear(), span);
+  const bounds = endsOf(ends);
   sliderEl.max = bounds.max;
   sliderEl.min = bounds.min;
   sliderEl.ends = [String(bounds.min), String(bounds.max)];

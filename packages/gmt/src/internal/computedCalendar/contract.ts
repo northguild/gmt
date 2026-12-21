@@ -6,6 +6,13 @@
  * `ComputedCalendar`.
  */
 export interface ComputedCalendar {
+  /**
+   * First epoch day this calendar can read. `computedDateAdd` throws RangeError for a result before
+   * it, and `computedDateUntil` for either date before it.
+   */
+  readonly firstEpochDay: number;
+  /** Last epoch day this calendar can read, checked the same way. */
+  readonly lastEpochDay: number;
   /** The year, ordinal month, month code and day of the date `epochDay` names. */
   fieldsAt(epochDay: number): {
     year: number;

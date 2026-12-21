@@ -21,6 +21,7 @@ import {
   MIN_EPOCH_DAY,
 } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
+import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
 import { monthCodeKey, readMonthCode } from "./monthCode";
 
 const floor = Math.floor;
@@ -106,6 +107,8 @@ function ordinalOfArmenianMonthCode(monthCode: string): number {
 export const ARMENIAN_CALENDAR: ComputedCalendar & {
   fullFieldsAt(epochDay: number): ArmenianFields;
 } = /* @__PURE__ */ Object.freeze({
+  firstEpochDay: MIN_EPOCH_DAY,
+  lastEpochDay: MAX_EPOCH_DAY,
   fullFieldsAt: armenianFieldsAt,
   fieldsAt(epochDay: number) {
     const { year, month, monthCode, day } = armenianFieldsAt(epochDay);
@@ -117,18 +120,14 @@ export const ARMENIAN_CALENDAR: ComputedCalendar & {
   monthCodeKey,
   daysInMonth: armenianDaysInMonth,
   epochDayOf: armenianEpochDayOf,
-  balanceMonth(year: number, month: number) {
-    const t = MONTHS_IN_YEAR * year + (month - 1);
-    const y = floor(t / MONTHS_IN_YEAR);
-
-    return { year: y, month: t - MONTHS_IN_YEAR * y + 1 };
-  },
+  balanceMonth: (year: number, month: number) =>
+    balanceFixedMonth(MONTHS_IN_YEAR, year, month),
   monthsBetween: (
     year0: number,
     month0: number,
     year1: number,
     month1: number,
-  ) => MONTHS_IN_YEAR * (year1 - year0) + (month1 - month0),
+  ) => fixedMonthsBetween(MONTHS_IN_YEAR, year0, month0, year1, month1),
 });
 
 /**

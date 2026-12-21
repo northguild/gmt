@@ -12,6 +12,7 @@ import {
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
+import { publishedNote } from "~/widgets/families/calendrical/published-note";
 import type { PageSpec } from "~/widgets/families/calendrical/lanes-pager";
 import { verdictCell } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/calendrical-bench.module.css";
@@ -19,9 +20,10 @@ import { NO_DATE_TEXT } from "./calendar-converter";
 import { BENCH_UNITS } from "./calendrical-bench-options";
 import type { BenchFacts, BenchRow } from "./calendrical-bench";
 import { BENCH_ROWS } from "./calendrical-bench-lanes";
-import { RANGE_ENDS, type CalendricalLib } from "./calendrical-lib";
+import type { CalendricalLib } from "./calendrical-lib";
 import {
   CALENDRICAL_CALENDARS,
+  SAMPLE_DATES,
   unhandledKind,
   type CalendricalId,
 } from "./calendrical-calendars";
@@ -70,21 +72,22 @@ export function measureSamples(
   lib: CalendricalLib,
   locales: readonly string[],
 ): BenchSamples {
-  const [from, to] = RANGE_ENDS;
   const back = { iso: [] } as unknown as Record<
     "iso" | CalendricalId,
     string[]
   >;
   for (const { id } of CALENDRICAL_CALENDARS) back[id] = [];
   for (const unit of BENCH_UNITS) {
-    back.iso.push(lib.plain.diffDateAsDuration(from, to, unit));
-    for (const { id } of CALENDRICAL_CALENDARS) {
+    for (const { id, samples } of CALENDRICAL_CALENDARS) {
+      const [from, to] = samples;
+      back.iso.push(lib.plain.diffDateAsDuration(from, to, unit));
       back[id].push(lib.adapters[id].diff(from, to, unit).result);
     }
   }
+  back.iso = [...new Set(back.iso)];
   return {
     text: withSiteWords(
-      sampleTexts(lib, locales, [...RANGE_ENDS, ...MONTH_DATES]),
+      sampleTexts(lib, locales, [...SAMPLE_DATES, ...MONTH_DATES]),
     ),
     back,
   };
@@ -101,6 +104,8 @@ interface Cells {
   readAs: string | null;
   back: string | null;
   vsIso: BenchRow["vsIso"] | null;
+  /** The year the published note reads; `null` keeps its room and shows nothing. */
+  year: number | null;
 }
 
 /** What a row with a date reads as: the library's text, or the site's word where it has none. */
@@ -120,13 +125,14 @@ function readsAs(row: BenchRow): string | null {
 /** What each plate reads; `null` is NO SIGNAL. */
 function cellsOf(row: BenchRow | null): Cells {
   if (row === null)
-    return { result: null, readAs: null, back: null, vsIso: null };
+    return { result: null, readAs: null, back: null, vsIso: null, year: null };
   if (row.result.result === "") {
     return {
       result: NO_DATE_TEXT,
       readAs: NO_DATE_TEXT,
       back: NO_DATE_TEXT,
       vsIso: row.vsIso,
+      year: null,
     };
   }
   const reads = (c: { result: string } | null): string | null =>
@@ -136,6 +142,7 @@ function cellsOf(row: BenchRow | null): Cells {
     readAs: readsAs(row),
     back: reads(row.back),
     vsIso: row.vsIso,
+    year: row.yearForNote,
   };
 }
 
@@ -193,7 +200,11 @@ export function benchPages(
         cells,
         samples.text[row as "iso" | CalendricalId],
         samples.back[row as "iso" | CalendricalId],
-      )}${row === "iso" ? "" : againstIso(cells.vsIso)}</div>`,
+      )}${row === "iso" ? "" : againstIso(cells.vsIso)}${publishedNote({
+        limit:
+          CALENDRICAL_CALENDARS.find((c) => c.id === row)?.published ?? null,
+        year: cells.year,
+      })}</div>`,
     };
   });
 }

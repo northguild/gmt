@@ -14,19 +14,34 @@ interface Span {
 }
 
 /**
- * Which spans may stay visible. Greedy from the left: a span stays when it
- * starts at least `gap` past the last kept span's right edge and ends inside
- * `limit`. Input order is by position, as ticks are written.
+ * Which spans may stay visible. Kept spans (`kept[i]`) are placed first, in order, each when it
+ * fits inside `limit` and clears the kept spans before it by `gap`. The rest are then thinned
+ * greedily from the left: a span stays when it starts at least `gap` past the last span placed
+ * to its left and clears every kept span. With no kept span this is the plain greedy pass. Input
+ * order is by position, as ticks are written.
  */
 export function thinSpans(
   spans: readonly Span[],
   gap = 8,
   limit = Number.POSITIVE_INFINITY,
+  kept: readonly boolean[] = [],
 ): boolean[] {
+  const fits = (s: Span): boolean => !(s.right > limit + 0.5 || s.left < -2.5);
+  const apart = (a: Span, b: Span): boolean =>
+    a.left >= b.right + gap || b.left >= a.right + gap;
+  const placed: Span[] = [];
+  const shown = spans.map((s, i) => {
+    if (kept[i] !== true || !fits(s) || !placed.every((p) => apart(s, p)))
+      return false;
+    placed.push(s);
+    return true;
+  });
   let lastRight = Number.NEGATIVE_INFINITY;
-  return spans.map((s) => {
-    if (s.right > limit + 0.5 || s.left < -2.5) return false;
+  return spans.map((s, i) => {
+    if (kept[i] === true) return shown[i]!;
+    if (!fits(s)) return false;
     if (s.left < lastRight + gap) return false;
+    if (!placed.every((p) => apart(s, p))) return false;
     lastRight = s.right;
     return true;
   });
@@ -153,7 +168,8 @@ export function layoutWidth(el: HTMLElement): number {
 }
 
 /** Hide the tick labels in `row` that would collide with an earlier one or
- *  run past the row's edge. Re-measures from scratch each call. Returns which
+ *  run past the row's edge. A label marked `data-keep` stays first and the
+ *  others give way to it. Re-measures from scratch each call. Returns which
  *  labels stayed, in document order, or `null` when the row has no layout and
  *  every label was kept unmeasured. */
 export function thinTickLabels(
@@ -176,7 +192,12 @@ export function thinTickLabels(
       right: (r.right - rowRect.left) / scale,
     };
   });
-  const kept = thinSpans(spans, gap, row.clientWidth);
+  const kept = thinSpans(
+    spans,
+    gap,
+    row.clientWidth,
+    ticks.map((t) => t.hasAttribute("data-keep")),
+  );
   kept.forEach((keep, i) => {
     ticks[i]!.hidden = !keep;
   });

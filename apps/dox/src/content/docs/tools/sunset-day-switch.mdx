@@ -1,0 +1,77 @@
+---
+title: Sunset Day Switch
+description: Find which Baháʼí day a local moment is in, given the sunset time of that day, and see how it differs from reading the local date alone.
+industries: [core]
+---
+
+import SunsetDaySwitch from "../../../components/SunsetDaySwitch.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Telling someone which Baháʼí day it is at 11 pm, when the date on the wall is still the day before">
+
+<Fragment slot="keypoint">
+
+A Baháʼí day starts at sunset, so after sunset the Baháʼí day is the one for the next date.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A Baháʼí day runs from sunset to sunset. So before sunset a moment is in the day for its local date, and from sunset on it is in the day for the next date. [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) takes a date, so the tool asks about the right date.
+
+Pick a preset, or type a moment and the sunset time of that day. Section 2 shows two civil days split at sunset, the Baháʼí day the moment is in, and the date that day ends at sunset on. Section 3 prints the calls made. Every date on the page is a library result.
+
+</Fragment>
+
+<SunsetDaySwitch fullbleed />
+
+<Fragment slot="after">
+
+**Why the library takes a date and not a moment.** The sunset depends on the place, the height and the practice of the community, and the library has none of these. A date says which day a person means. The tool works out the date to ask about from the moment and the sunset time you give.
+
+**The sunset time is yours.** Use a time you trust for your place and date. The tool does not work it out, and the page gives no time of its own except as an example in a preset. The time is read in the moment's own local time, so for a moment with a time zone, give the sunset in that zone.
+
+**The date shown is the day that ends at that sunset.** The plate "Ends at sunset on" is the date the library was asked about. Before sunset it is the local date. From sunset on it is the next date, because the day that has just begun ends at the next sunset.
+
+**At sunset exactly.** Equal times take the new day: at the minute of sunset the new day has begun. Seconds count, so 15:52:59 is still before a sunset at 15:53.
+
+**The calls.** This is what the page runs, and a test runs the same lines:
+
+```ts
+import { addDate } from "@northguild/gmt/plain/calculate";
+import { areTimesEqual, isBeforeTime } from "@northguild/gmt/plain/compare";
+import { isValidTime } from "@northguild/gmt/plain/validate";
+import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
+import {
+  parseDateFromZoned,
+  parseTimeFromZoned,
+} from "@northguild/gmt/zoned/parse";
+
+const moment = "2026-12-20T23:00:00+00:00[Europe/London]";
+const sunset = "15:53";
+
+const date = parseDateFromZoned(moment);
+const time = parseTimeFromZoned(moment);
+if (isValidTime(sunset)) {
+  const after = !isBeforeTime(time, sunset);
+  convertDateToBahaiCalendar(after ? addDate(date, { days: 1 }) : date);
+}
+```
+
+**Not valid input.** A moment without a date, a time and a time zone, and a sunset that is not a time, read as NO SIGNAL. The library answers an empty string or false, and the page says so. The sunset is checked first, because a comparison with text that is no time answers false, which would read as after sunset. A date outside the library's range reads as "no date in this calendar", which is a correct answer and never NO SIGNAL. The library has Baháʼí dates from 2015-03-21 to 2205-03-20, so the first evening it can read is 2015-03-20 after sunset.
+
+**Places with no sunset.** Near the poles there are days with no sunset. The tool needs a time for such places, and it gives no rule for them.
+
+See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Twin Birthdays Finder](/tools/twin-birthdays-finder/) and the [Calendrical Converter](/tools/calendrical-converter/), and the [Baháʼí dates section of the calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [A minute before sunset](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22minute-before%22%7D) — London, the old day.
+- [Exactly at sunset](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22at-sunset%22%7D) — the new day has begun.
+- [Eleven at night](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22evening%22%7D) — the date alone is one day behind.
+- [Evening before a computed year](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22new-year-computed%22%7D) — Tokyo, the first day of year 222.
+- [Start of the library's dates](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22range-start%22%7D) — São Paulo, where the local date alone has no date.
+
+</Fragment>
+
+</ToolLayout>

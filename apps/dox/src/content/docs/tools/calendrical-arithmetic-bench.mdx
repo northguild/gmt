@@ -1,6 +1,6 @@
 ---
 title: Calendrical Arithmetic Bench
-description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian, Revised Julian and Armenian calendars, which Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
+description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian, Revised Julian, Armenian and Baháʼí calendars, which Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
 industries: [core]
 ---
 
@@ -17,7 +17,7 @@ A month is not the same length in every calendar, so one sum can land on differe
 
 <Fragment slot="intro">
 
-[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/) [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/) and [`addDateInArmenianCalendar`](/reference/calendrical/armenian/addDateInArmenianCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
+[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/), [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/), [`addDateInArmenianCalendar`](/reference/calendrical/armenian/addDateInArmenianCalendar/) and [`addDateInBahaiCalendar`](/reference/calendrical/bahai/addDateInBahaiCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
 
 Pick a start date, an operation and amounts, or press a preset. Section 2 draws one lane per row, ISO first, and a page for each lane with its result, how it reads in the locale and the difference measured back. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -30,6 +30,8 @@ Pick a start date, an operation and amounts, or press a preset. Section 2 draws 
 **Overflow.** The Temporal `overflow` option says what to do when the sum lands on a day that does not exist. With `constrain` the library moves to the last day of the month. With `reject` it returns no date, which the page shows as "no date", and that is a correct answer. A start or amounts the library refuses everywhere shows NO SIGNAL instead.
 
 **The end of the Armenian year.** The Armenian year ends with month code M13, which has five days, so adding a month to day 30 of M12 constrains to day 5 or, with reject, gives no date.
+
+**The Baháʼí extra days.** `M18L` counts as a month, so a month added to `M18` lands in it. It has 4 or 5 days, so a later day is clamped to its last day, or refused with `reject`. A result in a year after the last one a source has published reads "Computed by the library", with a link to the rule. The [Nineteen-Day Year](/tools/nineteen-day-year/) shows where the extra days fall in a year.
 
 **Against ISO.** Each calendar's result is compared with the ISO row as a string, so the verdict says only whether the two ISO dates are the same. A calendar can read the same ISO date in different words, and the page shows both.
 
@@ -47,6 +49,9 @@ See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calend
 - [15 July 2026, plus 1 month](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22armenian-m12-plus-month%22%7D) — ISO lands on 15 August and the Armenian calendar on day 5 of M13.
 - [The same sum with reject](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22armenian-m12-plus-month-reject%22%7D) — the Armenian calendar has no date.
 - [1 March 2800, minus 1 day](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22parted-minus-day%22%7D) — the Revised Julian and ISO calendars have parted.
+- [25 February 2016, plus 1 month](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-into-extra-days%22%7D) — ISO lands on 25 March and the Baháʼí calendar on day 4 of `M18L`.
+- [The same sum with reject](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-into-extra-days-reject%22%7D) — the Baháʼí calendar has no date.
+- [1 March 2018, plus 1 year](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-extra-day-plus-year%22%7D) — every calendar lands on 1 March 2019.
 - [Every unit at once](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22every-unit%22%7D) — 1 year, 2 months, 3 weeks and 4 days.
 
 </Fragment>

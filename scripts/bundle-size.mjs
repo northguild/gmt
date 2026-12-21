@@ -63,6 +63,7 @@ const FUNCTIONS = [
   "convertDateToJulianCalendar",
   "convertDateToRevisedJulianCalendar",
   "convertDateToArmenianCalendar",
+  "convertDateToBahaiCalendar",
 ];
 const FLOOR = "polyfill";
 

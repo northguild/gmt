@@ -1,11 +1,11 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
- * Armenian, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
+ * Armenian, Baháʼí, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
  * or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
- * and GMT uses it (waits on CLDR-17059 and CLDR-19966).
+ * and GMT uses it (waits on CLDR-17059, CLDR-19966 and CLDR-7710).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -16,7 +16,8 @@
  * The calendars GMT computes without an id. A later story appends its row with the ids that
  * calendar would most likely get. The Revised Julian candidates are the id CLDR-17059 proposes
  * and its word-order twin; both stay until CLDR settles one. The Armenian candidate follows how CLDR
- * names its other types, after the calendar (`coptic`, `ethiopic`, `persian`).
+ * names its other types, after the calendar (`coptic`, `ethiopic`, `persian`). CLDR-7710 asks for a
+ * "Badí" calendar and CLDR-10071 calls it "Wondrous/Badi", so `bahai` and `badi` are both watched.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -26,6 +27,7 @@ export const WATCHED = Object.freeze([
     candidates: ["julian-revised", "revised-julian"],
   },
   { id: "armenian", story: "CORE-123", candidates: ["armenian"] },
+  { id: "bahai", story: "CORE-124", candidates: ["bahai", "badi"] },
 ]);
 
 /** Every watched candidate id, in watch order. */

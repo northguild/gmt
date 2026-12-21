@@ -4,6 +4,7 @@ import {
   type ComputedCalendar,
   monthCodeKey,
 } from "../computedCalendar";
+import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
 import type {
   CalendarDateUnit,
   DateDurationFields,
@@ -30,6 +31,8 @@ import {
  */
 function lunisolarCalendar(calendar: Lunisolar): ComputedCalendar {
   return {
+    firstEpochDay: MIN_EPOCH_DAY,
+    lastEpochDay: MAX_EPOCH_DAY,
     fieldsAt: (epochDay) =>
       lunisolarFieldsOf(isoOfEpochDay(epochDay), calendar),
     ordinalOfMonthCode: (year, monthCode, overflow) =>

@@ -3,7 +3,11 @@ import {
   REVISED_JULIAN_CALENDAR,
   revisedJulianEpochDayOf,
 } from "../../internal/computedCalendar/revisedJulian";
-import { epochDayOfIso, type CalendarOracleCore } from "./oracle";
+import {
+  epochDayOfIso,
+  TEMPORAL_RANGE,
+  type CalendarOracleCore,
+} from "./oracle";
 import type { RevisedJulianOracleFields } from "./revisedJulianRows";
 
 /**
@@ -12,6 +16,7 @@ import type { RevisedJulianOracleFields } from "./revisedJulianRows";
  */
 export const revisedJulianOracleCore: CalendarOracleCore<RevisedJulianOracleFields> =
   {
+    range: TEMPORAL_RANGE,
     toFields: (iso) => revisedJulianOracleCore.fieldsAt(epochDayOfIso(iso)),
     fromFields: (fields) =>
       isoDateString(revisedJulianOracleCore.epochDayOf(fields)),

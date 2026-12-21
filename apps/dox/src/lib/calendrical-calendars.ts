@@ -1,12 +1,20 @@
 /**
- * Every calendar the `calendrical/` namespace computes, the one list the four calendrical
+ * Every calendar the `calendrical/` namespace computes, the one list the calendrical
  * tools' selects, lanes and chat schemas read. A calendar is one row, and its `kind` says which
  * fields it reads and which members its adapter has.
  *
- * A type-only import: the module has no value import from gmt, so it stays off the polyfill.
+ * No value import from gmt, so it stays off the polyfill.
  * The heavy half, the adapters that call the library, is `calendrical-lib.ts`.
  */
 import type { HolidayRule } from "@northguild/gmt";
+import {
+  BAHAI_PUBLISHED,
+  BAHAI_RANGE,
+  type PublishedLimit,
+} from "~/data/bahai-calendar";
+
+/** The two ends of the range most calendars read, as ISO dates: a row's default `samples`. */
+const RANGE_ENDS = ["-271821-04-19", "+275760-09-13"] as const;
 
 /** The holiday kinds that name a month code and day in one computed calendar. */
 type CalendricalFixedKind = Exclude<
@@ -35,8 +43,8 @@ const BACK_BY_YEAR = "Year, month code and day";
 /**
  * What each kind of calendar reads, in the order the tools show it. `gregoryMonth`: months and
  * days numbered as the Gregorian calendar's, with an era and a library format function.
- * `fixedMonth`: months of fixed length followed by a block of extra days, with no era and no
- * format function. A kind with no era or format function has no member for either.
+ * `fixedMonth`: months of fixed length with one shorter block of extra days, which may sit
+ * before the last month, with no era and no format function. A kind with no era or format function has no member for either.
  */
 export const CALENDRICAL_KINDS = {
   gregoryMonth: {
@@ -62,6 +70,13 @@ interface RowShape {
   readonly kind: CalendricalKind;
   /** The holiday kind that names a month code and day here, or `null` when the library has none. */
   readonly fixedKind: CalendricalFixedKind | null;
+  /**
+   * The ISO dates a page reads to reserve its widths. The first two are the ends of the
+   * calendar's range; the rest are dates whose fields are widest in some other way.
+   */
+  readonly samples: readonly [first: string, last: string, ...extra: string[]];
+  /** The last year a source has published, or `null` where every date is the library's own. */
+  readonly published: PublishedLimit | null;
 }
 
 export const CALENDRICAL_CALENDARS = [
@@ -71,6 +86,8 @@ export const CALENDRICAL_CALENDARS = [
     module: "calendrical/julian",
     kind: "gregoryMonth",
     fixedKind: "julianFixed",
+    samples: RANGE_ENDS,
+    published: null,
   },
   {
     id: "revised-julian",
@@ -78,6 +95,8 @@ export const CALENDRICAL_CALENDARS = [
     module: "calendrical/revised-julian",
     kind: "gregoryMonth",
     fixedKind: "revisedJulianFixed",
+    samples: RANGE_ENDS,
+    published: null,
   },
   {
     id: "armenian",
@@ -85,8 +104,25 @@ export const CALENDRICAL_CALENDARS = [
     module: "calendrical/armenian",
     kind: "fixedMonth",
     fixedKind: null,
+    samples: RANGE_ENDS,
+    published: null,
+  },
+  {
+    id: "bahai",
+    label: "Baháʼí",
+    module: "calendrical/bahai",
+    kind: "fixedMonth",
+    fixedKind: null,
+    // The ends of the range, then a day in a year of 4 extra days and one in a year of 5.
+    samples: [BAHAI_RANGE.first, BAHAI_RANGE.last, "2016-02-26", "2018-03-01"],
+    published: BAHAI_PUBLISHED,
   },
 ] as const satisfies readonly RowShape[];
+
+/** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */
+export const SAMPLE_DATES: readonly string[] = [
+  ...new Set(CALENDRICAL_CALENDARS.flatMap((row) => row.samples)),
+];
 
 export type CalendricalRow = (typeof CALENDRICAL_CALENDARS)[number];
 export type CalendricalId = CalendricalRow["id"];

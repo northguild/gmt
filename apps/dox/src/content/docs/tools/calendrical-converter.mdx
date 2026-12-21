@@ -1,6 +1,6 @@
 ---
 title: Calendrical Converter
-description: Pick an ISO date and a locale and see it in the Julian, Revised Julian and Armenian calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
+description: Pick an ISO date and a locale and see it in the Julian, Revised Julian, Armenian and Baháʼí calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
 industries: [core]
 ---
 
@@ -11,13 +11,13 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-Temporal has no calendar id for the Julian, Revised Julian and Armenian calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
+Temporal has no calendar id for the Julian, Revised Julian, Armenian and Baháʼí calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
 
 </Fragment>
 
 <Fragment slot="intro">
 
-[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/) and [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
+[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/), [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/) and [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
 
 Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO year as a strip with one lane per calendar, each cut into that calendar's months, and a page for each lane with its fields, its text and the date built back from them. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -37,6 +37,8 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 
 **No era, no text.** The Armenian calendar has no era, so its page builds the date back from year, month code and day only. It has no text in a locale, because locale data has no names for its months.
 
+**The Baháʼí extra days.** The Baháʼí year has 19 months, `M01` to `M19`, with 4 or 5 extra days between `M18` and `M19` that carry month code `M18L`. `M18L` is Ayyám-i-Há, and `M19` is ʿAláʾ, the last month. The day starts at sunset, and the date shown is the Badíʿ day that ends on that date. The library reads 21 March 2015 to 20 March 2205, so an earlier date reads "no date in this calendar" while the others still read. A date after the last year a source has published reads "Computed by the library", with a link to the rule. The [Nineteen-Day Year](/tools/nineteen-day-year/) draws a whole Baháʼí year as rows of month codes.
+
 **What the lanes show.** The Julian calendar adds a leap day every fourth year without exception, so it has a 29 February in 2100 and the Gregorian calendar does not. The Revised Julian calendar follows the Gregorian rule for most years and parts from it later, which the strip shows for the year 2800. See also the [Calendar Converter](/tools/calendar-converter/), the [Moving Feasts](/tools/moving-feasts/) tool and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
 
 **Worth trying:**
@@ -48,6 +50,10 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 - [1 January in the year 1 BCE](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22year-zero%22%7D) — era bce and a year of era 1.
 - [13 July 552](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22armenian-epoch%22%7D) — the first day of year 1 in the Armenian calendar.
 - [16 July 2026](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22armenian-m13%22%7D) — day 1 of month M13, the short month that ends the Armenian year.
+- [20 December 2026](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22bahai-day%22%7D) — year 183, month code `M15`, day 9 in the Baháʼí calendar.
+- [1 March 2018](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22bahai-extra-days%22%7D) — day 5 of `M18L`, in a year of 366 days.
+- [20 March 2065](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22bahai-computed%22%7D) — the first day the library computes.
+- [20 March 2015](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22bahai-before%22%7D) — one day before the Baháʼí range.
 - [1 January this year](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22this-year%22%7D) — the first day of the year your clock shows.
 
 </Fragment>

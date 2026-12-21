@@ -29,6 +29,7 @@ const PAGES = [
   "migrate/moment.mdx",
   "migrate/internationalized-date.mdx",
   "migrate/temporal.mdx",
+  "guides/core-date-operations/calendar-systems.mdx",
 ] as const;
 
 const sourceOf = (page: string): string =>

@@ -14,6 +14,7 @@ import {
   axis,
   lane,
   mark,
+  type LaneValue,
   valueLabel,
   type MarkOptions,
 } from "../../builders/timeline";
@@ -29,8 +30,8 @@ export interface LaneSpec {
   row: string;
   label: string;
   marks: readonly LaneMark[];
-  /** Text written in the lane at a position, thinned where it would collide. */
-  values: readonly { text: string; at: number }[];
+  /** Text written in the lane at a position, thinned where it would collide; `keep` thins it last. */
+  values: readonly LaneValue[];
 }
 export interface PageSpec {
   row: string;
@@ -55,7 +56,7 @@ const drawn = (m: LaneMark): SafeHtml => {
 
 /** What a lane draws on its track: its marks, then the text written along it. */
 const trackOf = (spec: LaneSpec): SafeHtml =>
-  html`${spec.marks.map(drawn)}${spec.values.map((v) => valueLabel(v.text, v.at))}`;
+  html`${spec.marks.map(drawn)}${spec.values.map((v) => valueLabel(v))}`;
 
 export interface LanesPagerContent {
   axis: SafeHtml;
@@ -87,22 +88,28 @@ export function lanesPager(
 }
 
 /**
- * What each track's value labels were last thinned for: their texts and places, and which stayed
+ * What each track's value labels, and the scale's, were last thinned for: their texts and places, and which stayed
  * (`null` until a measure with layout). Measuring forces a layout, and a slider step redraws every
  * track while its value labels stay the same, so a repaint with the same labels at the same width
  * reuses the result. A width change re-measures through `onWidthChange`.
  */
 const fits = new WeakMap<Element, { key: string; keep: boolean[] | null }>();
 
-/** Thins one track's value labels and records which stayed. */
+/** Thins one track's value labels, or the scale's, and records which stayed. */
 function thinTrack(track: HTMLElement): void {
   const keep = thinTickLabels(track, VALUE);
   const fit = fits.get(track);
   if (fit !== undefined) fit.keep = keep;
 }
 
-/** Thins each lane's value labels where they would collide. */
+/** The scale under the lanes, which `lanesPager` writes after the last lane. */
+const axisOf = (scope: ParentNode): HTMLElement | null =>
+  scope.querySelector<HTMLElement>("[data-rows] > :last-child");
+
+/** Thins each lane's value labels, and the scale's, where they would collide. */
 function thinLanes(scope: ParentNode): void {
+  const scale = axisOf(scope);
+  if (scale !== null) thinTrack(scale);
   for (const el of scope.querySelectorAll<HTMLElement>("[data-row]")) {
     const track = el.lastElementChild;
     if (track instanceof HTMLElement) thinTrack(track);
@@ -110,12 +117,15 @@ function thinLanes(scope: ParentNode): void {
 }
 
 /**
- * Draws `spec` into `track` and hides the labels a measure of the same labels hid. Returns `true`
- * when there is no such measure, so the caller measures once every track is written.
+ * Draws `content` into `track` and hides the labels a measure of the same labels (`key`) hid.
+ * Returns `true` when there is no such measure, so the caller measures once every track is written.
  */
-function paintTrack(track: HTMLElement, spec: LaneSpec): boolean {
-  setHtml(track, trackOf(spec));
-  const key = JSON.stringify(spec.values);
+function paintTrack(
+  track: HTMLElement,
+  content: SafeHtml,
+  key: string,
+): boolean {
+  setHtml(track, content);
   const fit = fits.get(track);
   if (fit?.key === key && fit.keep !== null) {
     const keep = fit.keep;
@@ -141,11 +151,17 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
     const track = rows.querySelector<HTMLElement>(
       `[data-row="${spec.row}"]`,
     )?.lastElementChild;
-    if (track instanceof HTMLElement && paintTrack(track, spec)) {
+    if (
+      track instanceof HTMLElement &&
+      paintTrack(track, trackOf(spec), JSON.stringify(spec.values))
+    ) {
       unmeasured.push(track);
     }
   }
-  if (rows.lastElementChild !== null) setHtml(rows.lastElementChild, o.axis);
+  const scale = axisOf(scope);
+  if (scale !== null && paintTrack(scale, o.axis, o.axis.value)) {
+    unmeasured.push(scale);
+  }
   for (const page of o.pages) {
     const el = scope.querySelector<HTMLElement>(
       `[data-pager-row="${page.row}"]`,

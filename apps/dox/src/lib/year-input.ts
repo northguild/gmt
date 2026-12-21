@@ -1,9 +1,11 @@
 /**
  * The year a slider tool opens on and the range its slider spans, shared by every tool with a
- * year control (`families/yearly/year-control.ts`). The reader's year comes from the polyfill's
- * `Temporal.Now`, and nothing else reads a clock here.
+ * year control (`families/yearly/year-control.ts`). The reader's date comes from the library's
+ * `getToday`, and nothing else reads a clock here. It is imported from its own subpath, not the
+ * package root: the root loads every module of the library, which a test pays for on first import.
  */
-import { Temporal } from "@northguild/gmt";
+import { getToday } from "@northguild/gmt/plain/get";
+import { getUtcNow } from "@northguild/gmt/utc/get";
 
 /** The slider spans the reader's year plus or minus this. */
 const SLIDER_SPAN = 100;
@@ -21,7 +23,15 @@ export function sliderRange(
 
 /** The year the clock shows, for the slider only. */
 export function readersYear(): number {
-  return Temporal.Now.plainDateISO().year;
+  return Number.parseInt(readersDate(), 10);
+}
+
+/**
+ * The ISO date the clock shows, for a tool that opens on today: the date in the reader's time
+ * zone, or the UTC date on a host that reports no time zone.
+ */
+export function readersDate(): string {
+  return getToday() || getUtcNow().slice(0, "YYYY-MM-DD".length);
 }
 
 /** The text typed as a number the library is asked about. Text that is no
