@@ -95,6 +95,7 @@ function visibleText(root: HTMLElement): string {
 async function expectUniqueIds(container: HTMLElement): Promise<void> {
   const results = await axe.run(container, {
     runOnly: { type: "rule", values: ["duplicate-id", "duplicate-id-aria"] },
+    resultTypes: ["violations"],
   });
   expect(results.violations.map((v) => v.id)).toEqual([]);
 }
