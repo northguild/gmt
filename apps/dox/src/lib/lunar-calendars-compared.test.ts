@@ -15,6 +15,7 @@ import {
   nearestDiffering,
   scanCompared,
 } from "./lunar-calendars-compared-scan";
+import { leadGhosts, sentenceOf } from "./lunar-calendars-compared-lead";
 import { lunarRow } from "./lunar-calendars";
 import { readersYear } from "./year-input";
 
@@ -182,6 +183,32 @@ describe("the strip and the jump", () => {
       const kinds = model(found!.year).kinds;
       expect(kinds.newYear || kinds.leap).toBe(true);
     }
+  });
+
+  it("has a ghost for every sentence a year in the strip reads, each at its widest numbers", async () => {
+    const strip = range(2026);
+    const known = newKnown();
+    expect(
+      await scanCompared(lunarLib, COMPARED, strip, known, instantSlicer),
+    ).toBe(true);
+    // A sentence's shape: its words, with each number (and "a day") as one mark.
+    const shape = (text: string) =>
+      text.replace(/\ba day\b/g, "1 days").replace(/-?\d+/g, "#");
+    const ghosts = new Set(leadGhosts(strip).sentence.map(shape));
+    const read = new Set<string>();
+    for (let year = strip.min; year <= strip.max; year += 1) {
+      const near = nearestDiffering(known, COMPARED, year, lunarLib, strip);
+      const text = sentenceOf({
+        typed: String(year),
+        model: model(year),
+        near,
+        range: strip,
+      });
+      read.add(shape(text));
+      expect(ghosts.has(shape(text)), text).toBe(true);
+    }
+    // The strip reads both jump clauses, so the sweep tests the one the old ghosts lacked.
+    expect([...read].some((t) => t.includes("The previous year"))).toBe(true);
   });
 
   it("stops a scan the signal has aborted, and reads no more", async () => {

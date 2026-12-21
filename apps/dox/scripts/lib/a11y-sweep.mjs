@@ -136,7 +136,16 @@ export async function settleTransitions(page, limit = 600) {
           (a instanceof CSSTransition ||
             Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity)),
       );
+    // An island that hydrates on load starts its entrance fade only then (a `[data-pending]` value
+    // coming in), so a slow runner can find nothing running before it hydrates. Astro drops the
+    // island's `ssr` attribute when it has hydrated; a `client:visible` one may never, so it is left.
+    const hydrating = () =>
+      document.querySelector(
+        'astro-island[ssr]:is([client="load"], [client="idle"], [client="only"])',
+      );
     const settled = (async () => {
+      while (hydrating())
+        await new Promise((resolve) => setTimeout(resolve, 50));
       // Waits for what runs, then looks again after a beat: a row the virtualizer mounts as a
       // list scrolls starts its own fade only once it exists, so one pass can miss it. Done
       // when a whole beat passes with nothing running.

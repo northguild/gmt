@@ -8,11 +8,7 @@
  * The years in the examples are examples; the code names none.
  */
 import { SCANNING_TEXT } from "~/widgets/families/calendrical/scan-lanes";
-import type {
-  ComparedYear,
-  Kinds,
-  StripKind,
-} from "./lunar-calendars-compared";
+import type { ComparedYear, StripKind } from "./lunar-calendars-compared";
 import type { NearYear } from "./lunar-calendars-compared-scan";
 
 /** The nearest differing year each way; `null` while the scan has not read them. */
@@ -35,6 +31,7 @@ export const KIND_WORDS: Record<Exclude<StripKind, "none">, string> = {
 };
 
 const NO_NEAR = "None in the strip";
+const NO_SIGNAL = "NO SIGNAL, the library read no such year.";
 /** The longest year text a typed year can be, as the library prints it. */
 const WIDEST_YEAR = "-275760";
 
@@ -92,7 +89,7 @@ export function sentenceOf(o: {
   near: Near | null;
   range: StripRange;
 }): string {
-  if (o.model === null) return "NO SIGNAL, the library read no such year.";
+  if (o.model === null) return NO_SIGNAL;
   if (o.model.year < o.range.min || o.model.year > o.range.max) {
     return outside(o.typed, o.range);
   }
@@ -100,27 +97,36 @@ export function sentenceOf(o: {
   return `${yearClause(factsOf(o.model))} ${jumpClause(o.near)}`;
 }
 
-/** The longest texts the lead and its captions can show, so their boxes hold still. */
+/**
+ * The longest texts the lead and its captions can show, so their boxes hold still: every
+ * sentence a year in the strip can read, each clause at its widest numbers, and the texts
+ * outside the strip. Which of two sentences wraps to more lines differs by engine and font, so
+ * the ghosts take every pairing of clauses rather than the one that looks longest.
+ */
 export function leadGhosts(range: StripRange): {
   sentence: string[];
   caption: string[];
 } {
-  const near: Near = {
-    previous: null,
-    next: { year: range.max, kind: "leap" },
-  };
-  const read = (kinds: Kinds, stretches: number) =>
-    `${yearClause({ kinds, stretches, longest: 59 })} ${jumpClause(near)}`;
+  const leaps = [false, true];
+  const stretches = [0, 1, 12];
+  const nears: Near[] = [
+    { previous: null, next: { year: range.max, kind: "leap" } },
+    { previous: { year: range.min, kind: "leap" }, next: null },
+    { previous: null, next: null },
+  ];
+  const years = leaps.flatMap((leap) =>
+    stretches.flatMap((n) =>
+      nears.map(
+        (near) =>
+          `${yearClause({ kinds: { newYear: false, leap, month: n > 0 }, stretches: n, longest: 59 })} ${jumpClause(near)}`,
+      ),
+    ),
+  );
   return {
-    sentence: [
-      read({ newYear: true, leap: false, month: true }, 1),
-      read({ newYear: false, leap: false, month: true }, 12),
-      read({ newYear: false, leap: true, month: true }, 1),
-      outside(WIDEST_YEAR, range),
-      SCANNING_TEXT,
-    ],
+    sentence: [...years, outside(WIDEST_YEAR, range), NO_SIGNAL, SCANNING_TEXT],
     caption: [
       captionOf({ year: range.max, kind: "leap" }, true),
+      captionOf({ year: range.min, kind: "leap" }, true),
       captionOf(null, true),
     ],
   };

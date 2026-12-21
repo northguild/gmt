@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen } from "@testing-library/dom";
-import { html, raw, escapeHtml, setHtml, SafeHtml } from "./html";
+import { html, raw, escapeHtml, patchHtml, setHtml, SafeHtml } from "./html";
 import { idScope } from "./ids";
 import { expectNoAxeViolations } from "~/test/render-widget";
 
@@ -55,6 +55,37 @@ describe("html", () => {
     expect(() => setHtml(el, "<p>x</p>" as unknown as SafeHtml)).toThrow(
       TypeError,
     );
+  });
+
+  it("patchHtml rewrites only the parts that changed, and all of them when the count differs", () => {
+    const el = document.createElement("div");
+    document.body.append(el);
+    patchHtml(el, [html`<i>a</i>`, html`<i>b</i>`, html`<i>c</i>`]);
+    const [a, c] = [screen.getByText("a"), screen.getByText("c")];
+    patchHtml(el, [html`<i>a</i>`, html`<i>B</i>`, html`<i>c</i>`]);
+    expect(el).toHaveTextContent(/^aBc$/);
+    expect(screen.getByText("a")).toBe(a);
+    expect(screen.getByText("c")).toBe(c);
+    const kept = screen.getByText("B");
+    patchHtml(el, [html`<i>a</i>`, html`<i>B</i>`, html`<i>c</i>`]);
+    expect(screen.getByText("B")).toBe(kept);
+    patchHtml(el, [html`<i>x</i>`, html`<i>y</i>`]);
+    expect(el).toHaveTextContent(/^xy$/);
+    expect(() => patchHtml(el, ["<p>x</p>" as unknown as SafeHtml])).toThrow(
+      TypeError,
+    );
+    el.remove();
+  });
+
+  it("patchHtml writes them all when something else changed the element's children", () => {
+    const el = document.createElement("div");
+    document.body.append(el);
+    patchHtml(el, [html`<i>a</i>`, html`<i>b</i>`]);
+    el.append(document.createElement("hr"));
+    patchHtml(el, [html`<i>a</i>`, html`<i>c</i>`]);
+    expect(el).toHaveTextContent(/^ac$/);
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+    el.remove();
   });
 
   it("types: a bare string is not SafeHtml", () => {
