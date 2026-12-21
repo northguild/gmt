@@ -298,7 +298,6 @@ export function weekdaySamples(lib: LunarLib): string[] {
   return [...new Set(names.filter((name) => name !== null))];
 }
 
-/** The registry's lines for the calendars with no rule yet for `year`. */
 /**
  * The eight years from the chosen one, or `null` where the first year is no whole number. `known`
  * holds the months the scan read: it sets the window and finds the next year of a rare month.

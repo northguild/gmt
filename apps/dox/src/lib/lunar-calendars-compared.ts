@@ -247,7 +247,6 @@ function readCalendar(
   };
 }
 
-/** The registry's lines for the calendars with no rule yet for `year`. */
 /** Every line the registry holds for the calendars of a pair, as the note joins them: its widest. */
 export const allNotes = (pair: LunarPair): string | null =>
   sinceNote(pair, Number.NEGATIVE_INFINITY);
