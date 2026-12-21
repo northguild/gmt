@@ -14,6 +14,16 @@ import { distDirOrSkip } from "./dist-dir";
  */
 const PAGES = ["index.html", "install/index.html", "dox/index.html"];
 
+/** A built page as a document, or `null` without a build (see `distDirOrSkip`). */
+const read = (page: string): Document | null => {
+  const root = distDirOrSkip();
+  if (root === null) return null;
+  return new DOMParser().parseFromString(
+    readFileSync(resolve(root, "gmt", page), "utf8"),
+    "text/html",
+  );
+};
+
 describe("the built header's NorthGuild link", () => {
   it.each(PAGES)("%s", (page) => {
     const root = distDirOrSkip();
@@ -79,14 +89,6 @@ describe("the built header's site title", () => {
  * `aria-current="page"`. Everywhere else both lead somewhere.
  */
 describe("the built header's current-page items", () => {
-  const read = (page: string) => {
-    const root = distDirOrSkip();
-    if (root === null) return null;
-    return new DOMParser().parseFromString(
-      readFileSync(resolve(root, "gmt", page), "utf8"),
-      "text/html",
-    );
-  };
   it.each([
     ["index.html", "a.site-title", true],
     ["install/index.html", "a.site-title", false],
@@ -106,8 +108,8 @@ describe("the built header's current-page items", () => {
 
 /**
  * The bar's right-hand group reads the places, nearest out, then the one control: Dox, GitHub,
- * Discord, Settings. Every item is icon-only, so each shows its name as its hover tooltip, the
- * same words as its accessible name.
+ * Discord, Sponsor, Settings. Every item is icon-only, so each shows its name as its hover
+ * tooltip, the same words as its accessible name.
  */
 describe("the built header's right-hand group", () => {
   it.each(PAGES)("%s", (page) => {
@@ -129,10 +131,48 @@ describe("the built header's right-hand group", () => {
       "Chat with Dox",
       "GitHub",
       "Discord",
+      "Sponsor",
       "Settings",
     ]);
     for (const item of items)
       expect(item.getAttribute("title")).toBe(name(item));
+  });
+});
+
+/**
+ * The Sponsor heart is one more link like GitHub and Discord beside it: the same icon-button
+ * classes, a filled 24-unit glyph hidden from assistive technology, and the Open Collective page
+ * in a new tab that cannot reach back through `window.opener`.
+ */
+describe("the built header's Sponsor link", () => {
+  it.each(PAGES)("%s", (page) => {
+    const doc = read(page);
+    if (doc === null) return;
+    const links = [
+      ...doc.querySelectorAll<HTMLAnchorElement>(".header .social-icons > a"),
+    ];
+    const sponsor = links.find(
+      (a) => a.getAttribute("href") === "https://opencollective.com/northguild",
+    );
+    const discord = links.find((a) => a.getAttribute("title") === "Discord");
+    expect(sponsor).toBeDefined();
+    expect(discord).toBeDefined();
+    expect(discord!.nextElementSibling).toBe(sponsor);
+    expect(
+      sponsor!.nextElementSibling?.matches("[data-settings-control]"),
+    ).toBe(true);
+    expect(sponsor!.getAttribute("target")).toBe("_blank");
+    expect(sponsor!.getAttribute("rel")?.split(" ")).toEqual(
+      expect.arrayContaining(["noopener", "noreferrer"]),
+    );
+    expect(sponsor!.className).toBe(discord!.className);
+    const svg = sponsor!.querySelector("svg");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
+    expect(svg?.getAttribute("fill")).toBe("currentColor");
+    expect(svg?.querySelector("path")?.getAttribute("d")).toMatch(
+      /^M12 21\.35/,
+    );
   });
 });
 
