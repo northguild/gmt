@@ -1,12 +1,12 @@
 /**
- * The header's settings control (DOX-G11): one gear button, last in the bar after Dox, GitHub and
- * Discord, that opens a popover with every reader setting. One copy, at every width. `SettingsControl.astro` renders it and the
+ * The header's settings control (DOX-G11): one gear button, last in the bar after Dox, GitHub,
+ * Discord and Sponsor, that opens a popover with every reader setting. One copy, at every width. `SettingsControl.astro` renders it and the
  * test fixture renders the same markup.
  *
  * The button is a native `<button popovertarget>` named "Settings", so the popover is a native
  * `[popover]`: Escape, outside press and focus return are the browser's, `esc-native.ts` enrols
- * it in the Escape order. The gear plays the press ping (`data-ping="sonar"`), as Dox, GitHub and
- * Discord beside it do, and the panel the Felt slide in and out (`native-panels.ts`), with the
+ * it in the Escape order. The gear plays the press ping (`data-ping="sonar"`), as Dox, GitHub,
+ * Discord and Sponsor beside it do, and the panel the Felt slide in and out (`native-panels.ts`), with the
  * slide and sheen every native panel shares (gmt-primitives.css). It is a top-layer
  * panel anchored under the button, so opening it and dragging the fader move nothing in the bar.
  *
@@ -30,8 +30,8 @@ import { range } from "~/widgets/primitives/range/range";
 import styles from "./settings-control.module.css";
 
 /**
- * Lucide's `settings` gear (ISC), filled so it reads as solid as GitHub's and Discord's marks
- * beside it, at the icon buttons' 20 px. The view box is cropped to the gear, so it stands as tall
+ * Lucide's `settings` gear (ISC), filled so it reads as solid as GitHub's and Discord's marks and
+ * the Sponsor heart beside it, at the icon buttons' 20 px. The view box is cropped to the gear, so it stands as tall
  * as GitHub's mark (19.5 px), not the 18 px Lucide's padding leaves. The hub is a second subpath
  * of the same path, so the even-odd rule cuts it out of the fill; the stroke keeps the outline's
  * weight.

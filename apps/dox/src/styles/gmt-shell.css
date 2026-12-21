@@ -232,7 +232,7 @@ header {
 }
 
 /* The pixel under the row is the hairline's, so the row sits where northguild.dev's does and the
-   mark, the wordmark and the GitHub and Discord buttons land on the same pixels. */
+   mark, the wordmark and the GitHub, Discord and Sponsor buttons land on the same pixels. */
 .page > .header {
   padding-block-end: calc(var(--sl-nav-pad-y) + 1px);
 }
@@ -362,8 +362,8 @@ mobile-starlight-toc nav {
   text-underline-offset: 0.15em;
 }
 
-/* Below 50rem the header's icon group shows only the Settings gear; Dox, GitHub and Discord are
-   in the mobile menu. The landing, which has no menu, shows two buttons and no eyebrow line: the
+/* Below 50rem the header's icon group shows only the Settings gear; Dox, GitHub, Discord and
+   Sponsor are in the mobile menu. The landing, which has no menu, shows two buttons and no eyebrow line: the
    title and the tagline carry the page, and "Prompt" (copy the agent prompt) waits for a wider
    screen. Here, in the shell layer, because the buttons' `display` is set in `gmt.base` and a
    rule in Starlight's own layer would lose. */

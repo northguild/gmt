@@ -184,6 +184,12 @@ export default defineConfig({
           label: "Discord",
           href: "https://discord.gg/TdvQdP3t5a",
         },
+        {
+          // Starlight's schema takes only its own icon names; `Icon.astro` draws `heart` filled.
+          icon: "heart",
+          label: "Sponsor",
+          href: "https://opencollective.com/northguild",
+        },
       ],
       // The Dox crystal, hand-authored in public/favicon.svg. Without this
       // Starlight falls back to its own default of '/favicon.svg' — a file
