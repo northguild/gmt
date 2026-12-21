@@ -32,29 +32,47 @@ const resultsOf = (input: BenchInput): string[] => {
   return facts.rows.map((r) => r.result.result);
 };
 
-// Expected values pasted from the built library: ISO, Julian, Revised Julian, Armenian.
+// Expected values pasted from the built library: ISO, Julian, Revised Julian, Armenian, Baháʼí.
 const EXPECTED = [
   [
     "leap-day-plus-year",
-    ["2101-03-14", "2101-03-14", "2101-03-14", "2101-03-14"],
+    ["2101-03-14", "2101-03-14", "2101-03-14", "2101-03-14", "2101-03-15"],
   ],
-  ["leap-day-reject", ["2101-03-14", "", "2101-03-14", "2101-03-14"]],
+  [
+    "leap-day-reject",
+    ["2101-03-14", "", "2101-03-14", "2101-03-14", "2101-03-15"],
+  ],
   [
     "month-end-plus-month",
-    ["2024-02-29", "2024-03-02", "2024-02-29", "2024-03-01"],
+    ["2024-02-29", "2024-03-02", "2024-02-29", "2024-03-01", "2024-02-19"],
   ],
   [
     "parted-minus-day",
-    ["2800-02-29", "2800-02-29", "2800-02-29", "2800-02-29"],
+    ["2800-02-29", "2800-02-29", "2800-02-29", "2800-02-29", ""],
   ],
-  ["every-unit", ["2025-03-26", "2025-03-29", "2025-03-26", "2025-03-26"]],
+  [
+    "every-unit",
+    ["2025-03-26", "2025-03-29", "2025-03-26", "2025-03-26", "2025-03-04"],
+  ],
   [
     "armenian-m12-plus-month",
-    ["2026-08-15", "2026-08-15", "2026-08-15", "2026-07-20"],
+    ["2026-08-15", "2026-08-15", "2026-08-15", "2026-07-20", "2026-08-03"],
   ],
   [
     "armenian-m12-plus-month-reject",
-    ["2026-08-15", "2026-08-15", "2026-08-15", ""],
+    ["2026-08-15", "2026-08-15", "2026-08-15", "", "2026-08-03"],
+  ],
+  [
+    "bahai-into-extra-days",
+    ["2016-03-25", "2016-03-25", "2016-03-25", "2016-03-26", "2016-02-29"],
+  ],
+  [
+    "bahai-into-extra-days-reject",
+    ["2016-03-25", "2016-03-25", "2016-03-25", "2016-03-26", ""],
+  ],
+  [
+    "bahai-extra-day-plus-year",
+    ["2019-03-01", "2019-03-01", "2019-03-01", "2019-03-01", "2019-03-01"],
   ],
 ] as const;
 
@@ -72,6 +90,7 @@ describe("benchFacts", () => {
       "julian",
       "revised-julian",
       "armenian",
+      "bahai",
     ]);
     expect(facts.calls.length).toBeLessThanOrEqual(MAX_CALL_LINES);
   });
@@ -84,6 +103,7 @@ describe("benchFacts", () => {
       "no date",
       "same",
       "same",
+      "differs",
     ]);
     const month = benchFacts(lib, preset("month-end-plus-month"));
     if (month.kind !== "done") throw new Error(month.kind);
@@ -92,8 +112,9 @@ describe("benchFacts", () => {
       "differs",
       "same",
       "differs",
+      "differs",
     ]);
-    expect(differingRows(month.rows)).toBe(2);
+    expect(differingRows(month.rows)).toBe(3);
   });
 
   it("has no readAs and no back for a row with no date", () => {
@@ -116,6 +137,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "differs",
+      "differs",
     ]);
   });
 
@@ -127,6 +149,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "no date",
+      "differs",
     ]);
     expect(facts.rows[3]!.back).toBeNull();
   });
@@ -139,6 +162,7 @@ describe("benchFacts", () => {
       "P31D",
       "P29D",
       "P30D",
+      "P19D",
     ]);
     const iso = facts.rows[0]!;
     expect(iso.kind === "text" && iso.readAs?.result).toBe("February 29, 2024");
@@ -193,6 +217,48 @@ describe("benchFacts", () => {
   });
 });
 
+describe("the year the published note reads", () => {
+  const base: BenchInput = {
+    ...preset("bahai-extra-day-plus-year"),
+    years: "",
+    months: "",
+    weeks: "",
+    days: "1",
+    overflow: "constrain",
+  };
+  const yearFor = (input: BenchInput): (number | null)[] => {
+    const facts = benchFacts(lib, input);
+    if (facts.kind !== "done") throw new Error(facts.kind);
+    return facts.rows.map((r) => r.yearForNote);
+  };
+
+  it("is the later of the start's and the result's year, and only for a calendar with a limit", () => {
+    // 2065-03-19 is the last day of year 221; one day on is the first day of year 222.
+    expect(yearFor({ ...base, start: "2065-03-19", op: "add" })).toEqual([
+      null,
+      null,
+      null,
+      null,
+      222,
+    ]);
+    // Going back from 222 ends in 221: the start is still the later year.
+    expect(yearFor({ ...base, start: "2065-03-20", op: "subtract" })).toEqual([
+      null,
+      null,
+      null,
+      null,
+      222,
+    ]);
+    expect(yearFor({ ...base, start: "2026-12-20", op: "add" })[4]).toBe(183);
+  });
+
+  it("has no year when the calendar has no date for the result", () => {
+    expect(yearFor({ ...base, start: "2015-03-21", op: "subtract" })[4]).toBe(
+      null,
+    );
+  });
+});
+
 describe("verdictText", () => {
   it("says one calendar gives no date, in the singular", () => {
     const text = verdictText(
@@ -203,12 +269,14 @@ describe("verdictText", () => {
 
   it("counts the calendars that differ from ISO", () => {
     const text = verdictText(benchFacts(lib, preset("month-end-plus-month")));
-    expect(text.title).toBe("2 of 3 calendars differ from ISO");
+    expect(text.title).toBe("3 of 4 calendars differ from ISO");
     expect(text.tone).toBe("neutral");
   });
 
   it("says every calendar agrees", () => {
-    const text = verdictText(benchFacts(lib, preset("parted-minus-day")));
+    const text = verdictText(
+      benchFacts(lib, preset("bahai-extra-day-plus-year")),
+    );
     expect(text.tone).toBe("good");
   });
 

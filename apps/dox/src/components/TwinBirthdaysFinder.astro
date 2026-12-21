@@ -1,0 +1,52 @@
+---
+/**
+ * Twin Birthdays Finder widget.
+ *
+ * The Birth of the Báb and the Birth of Baháʼu'lláh across nine Badíʿ years, and a work calendar
+ * closed on them: the library reads each year's two days, and the page draws them.
+ *
+ * **The markup and the wiring both live in `lib/twin-birthdays-finder-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderTwinBirthdaysFinderTemplate } from "../lib/twin-birthdays-finder-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderTwinBirthdaysFinderTemplate("twin-birthdays-finder", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountTwinBirthdaysFinder } from "../lib/twin-birthdays-finder-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("twin-birthdays-finder");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="twin-birthdays-finder"]')
+      .forEach((el) => {
+        mountTwinBirthdaysFinder(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "twin-birthdays-finder",
+      () => import("../lib/webmcp/tools/twin-birthdays-finder"),
+    );
+  }
+</script>

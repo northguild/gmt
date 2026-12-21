@@ -3,7 +3,11 @@ import {
   ARMENIAN_CALENDAR,
   armenianEpochDayOf,
 } from "../../internal/computedCalendar/armenian";
-import { epochDayOfIso, type CalendarOracleCore } from "./oracle";
+import {
+  epochDayOfIso,
+  TEMPORAL_RANGE,
+  type CalendarOracleCore,
+} from "./oracle";
 import type { ArmenianOracleFields } from "./armenianRows";
 
 /**
@@ -12,6 +16,7 @@ import type { ArmenianOracleFields } from "./armenianRows";
  * core's own, so the harness's range test covers shipped code.
  */
 export const armenianOracleCore: CalendarOracleCore<ArmenianOracleFields> = {
+  range: TEMPORAL_RANGE,
   toFields: (iso) => armenianOracleCore.fieldsAt(epochDayOfIso(iso)),
   fromFields: (fields) => isoDateString(armenianOracleCore.epochDayOf(fields)),
   fieldsAt(epochDay) {

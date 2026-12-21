@@ -73,6 +73,9 @@ import {
   showLunarBirthdayInput,
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
+  showNineteenDayYearInput,
+  showTwinBirthdaysFinderInput,
+  showSunsetDaySwitchInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -368,6 +371,18 @@ export const DOX_TOOLS = {
   showFixedFeastFinder: tool({
     description: DOX_TOOL_DOCS[67].purpose,
     inputSchema: showFixedFeastFinderInput,
+  }),
+  showNineteenDayYear: tool({
+    description: DOX_TOOL_DOCS[68].purpose,
+    inputSchema: showNineteenDayYearInput,
+  }),
+  showTwinBirthdaysFinder: tool({
+    description: DOX_TOOL_DOCS[69].purpose,
+    inputSchema: showTwinBirthdaysFinderInput,
+  }),
+  showSunsetDaySwitch: tool({
+    description: DOX_TOOL_DOCS[70].purpose,
+    inputSchema: showSunsetDaySwitchInput,
   }),
 } as const;
 

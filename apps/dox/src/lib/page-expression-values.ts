@@ -10,6 +10,7 @@
  * `page-expression-values.test.ts` fails when a page grows an expression this table doesn't
  * resolve, so the two cannot drift apart silently.
  */
+import { BAHAI_PUBLISHED } from "../data/bahai-calendar";
 import { LIBRARY_IDS, checkedLine, matrix } from "../data/behaviour-matrix";
 import {
   zoneMatrixLine,
@@ -96,6 +97,9 @@ export function pageExpressionValues(): Record<string, string> {
     "zoneMatrix.zones.length": String(zoneMatrixSummary.zones.length),
     'zoneMatrix.nodes.join(", ")': zoneMatrixSummary.nodes.join(", "),
     zoneMatrixRange,
+    "BAHAI_PUBLISHED.yearLabel": BAHAI_PUBLISHED.yearLabel,
+    "BAHAI_PUBLISHED.lastYear": String(BAHAI_PUBLISHED.lastYear),
+    "BAHAI_PUBLISHED.publisher": BAHAI_PUBLISHED.publisher,
     "matrix.measuredOn": matrix.measuredOn,
     "matrix.runtime.node": matrix.runtime.node,
     'matrix.runtime.hostZones.join(", ")': matrix.runtime.hostZones.join(", "),

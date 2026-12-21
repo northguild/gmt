@@ -1,0 +1,52 @@
+---
+/**
+ * Nineteen-Day Year widget.
+ *
+ * One Baháʼí year as rows of month codes, with the extra days marked and a day slider: the
+ * library reads the year once and the chosen day's date, and the page draws them.
+ *
+ * **The markup and the wiring both live in `lib/nineteen-day-year-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderNineteenDayYearTemplate } from "../lib/nineteen-day-year-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderNineteenDayYearTemplate("nineteen-day-year", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountNineteenDayYear } from "../lib/nineteen-day-year-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("nineteen-day-year");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="nineteen-day-year"]')
+      .forEach((el) => {
+        mountNineteenDayYear(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "nineteen-day-year",
+      () => import("../lib/webmcp/tools/nineteen-day-year"),
+    );
+  }
+</script>

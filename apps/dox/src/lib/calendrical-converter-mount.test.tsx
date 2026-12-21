@@ -85,6 +85,21 @@ describe("the converter", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("says a Baháʼí year is computed from the first computed day, and keeps its room", async () => {
+    const rendered = await mount({ date: "2065-03-19" });
+    await settled();
+    const note = () =>
+      screen.getByRole("note", { name: "Published dates", hidden: true });
+    expect(note()).toHaveAttribute("inert");
+    await rendered.user.clear(date());
+    await rendered.user.type(date(), "2065-03-20");
+    await vi.waitFor(() => expect(note()).not.toHaveAttribute("inert"));
+    expect(note()).toHaveTextContent("Computed by the library");
+    expect(
+      within(note()).getByRole("link", { name: "Source" }),
+    ).toHaveAttribute("href", expect.stringContaining("http"));
+  });
+
   it("removes its listeners when aborted", async () => {
     const rendered = await mount({ preset: "christmas-2024" });
     await settled();

@@ -22,6 +22,8 @@ interface BoxHolds {
   path: string;
   /** The widget's seed kind, which the page marks as wired. */
   slug: string;
+  /** The gates to hold; the default is the plate frame, the grid and the hold. */
+  gates?: readonly string[];
   /** What the reader changes, one `visit(label, act)` per change. */
   visits(
     page: Page,
@@ -29,7 +31,7 @@ interface BoxHolds {
   ): Promise<void>;
 }
 
-const GATES = ["frame", "grid", "hold"];
+const DEFAULT_GATES = ["frame", "grid", "hold"];
 const WIDTHS = [300, 390, 1280, 1440];
 const THEMES = ["light", "dark"] as const;
 
@@ -41,6 +43,7 @@ const THEMES = ["light", "dark"] as const;
 export function describeBoxHolds(spec: BoxHolds): void {
   const dist = distDirOrSkip();
   const site = builtSite(dist);
+  const gates = [...(spec.gates ?? DEFAULT_GATES)];
   describe.each(testEngines())(`${spec.title} in %s`, (_name, type) => {
     const engine = engineBrowser(dist, type);
     for (const theme of THEMES) {
@@ -58,12 +61,12 @@ export function describeBoxHolds(spec: BoxHolds): void {
             await wired(page, spec.slug);
             await entered(page);
             await settle(page);
-            const first: Box[] = await boxesOf(page, spec.slug, GATES);
+            const first: Box[] = await boxesOf(page, spec.slug, gates);
             expect(first.length).toBeGreaterThan(2);
             const moved: string[] = [];
             await spec.visits(
               page,
-              boxVisitor(page, spec.slug, GATES, first, moved),
+              boxVisitor(page, spec.slug, gates, first, moved),
             );
             expect(moved).toEqual([]);
           } finally {

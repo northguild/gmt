@@ -67,6 +67,7 @@ describe("searchChunks — guide retrieval", () => {
     // Guide chunks are fragmented per `## ` heading via github-slugger, to
     // match Starlight's own anchor ids. A citation that lands on the page but
     // not the section is a worse answer, and a malformed one is a 404.
+    // A heading keeps its accents in its slug, so the letters may be of any script.
     const guides = chunks.filter((c) => c.kind === "guide");
     for (const chunk of guides) {
       // A guide page, or a top-level page such as /upstream/ or /.
@@ -76,7 +77,7 @@ describe("searchChunks — guide retrieval", () => {
       ).toBe(true);
       const [, fragment] = chunk.url.split("#");
       if (fragment !== undefined) {
-        expect(fragment).toMatch(/^[a-z0-9][a-z0-9-]*$/);
+        expect(fragment).toMatch(/^[\p{Ll}\p{N}][\p{Ll}\p{N}-]*$/u);
       }
     }
   });

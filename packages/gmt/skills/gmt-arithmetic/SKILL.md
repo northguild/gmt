@@ -240,6 +240,14 @@ operations.
       function). It has 12 months of 30 days and `M13` of 5 days, no leap year
       and no era: `convertDateToArmenianCalendar("2026-12-18")` is year 1476,
       `M06`, day 1.
+    - The Baháʼí (Badíʿ) calendar lives in `@northguild/gmt/calendrical/bahai`
+      (`convertDateTo…`, `buildDateFrom…`, `addDateIn…`, `subtractDateIn…`,
+      `diffDateAsDurationIn…`; no format function), for years 172 to 361 BE;
+      outside that range every function returns its sentinel. It has 19
+      months of 19 days plus Ayyám-i-Há (`M18L`, 4 or 5 days) before the last
+      month (`M19`). A Badíʿ day starts at sunset, so the ISO date is the one on
+      which the day ends. `birthOfTheBab(year)` and `birthOfBahaullah(year)` give
+      the Twin Holy Birthdays as ISO dates.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:

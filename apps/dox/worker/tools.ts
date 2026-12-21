@@ -96,6 +96,9 @@ import {
   showLunarBirthdayInput,
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
+  showNineteenDayYearInput,
+  showTwinBirthdaysFinderInput,
+  showSunsetDaySwitchInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showUsSunshineProtectionActInput,
@@ -832,6 +835,21 @@ export function buildWorkerTools(
       description: docFor("showFixedFeastFinder"),
       inputSchema: showFixedFeastFinderInput,
       execute: () => accept("fixed-feast-finder"),
+    }),
+    showNineteenDayYear: tool({
+      description: docFor("showNineteenDayYear"),
+      inputSchema: showNineteenDayYearInput,
+      execute: () => accept("nineteen-day-year"),
+    }),
+    showTwinBirthdaysFinder: tool({
+      description: docFor("showTwinBirthdaysFinder"),
+      inputSchema: showTwinBirthdaysFinderInput,
+      execute: () => accept("twin-birthdays-finder"),
+    }),
+    showSunsetDaySwitch: tool({
+      description: docFor("showSunsetDaySwitch"),
+      inputSchema: showSunsetDaySwitchInput,
+      execute: () => accept("sunset-day-switch"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

@@ -53,6 +53,9 @@ export type WidgetKind =
   | "calendrical-bench"
   | "calendar-lag-ruler"
   | "fixed-feast-finder"
+  | "nineteen-day-year"
+  | "twin-birthdays-finder"
+  | "sunset-day-switch"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -142,6 +145,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "calendrical-bench": "/tools/calendrical-arithmetic-bench/",
   "calendar-lag-ruler": "/tools/calendar-lag-ruler/",
   "fixed-feast-finder": "/tools/fixed-feast-finder/",
+  "nineteen-day-year": "/tools/nineteen-day-year/",
+  "twin-birthdays-finder": "/tools/twin-birthdays-finder/",
+  "sunset-day-switch": "/tools/sunset-day-switch/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

@@ -47,7 +47,7 @@ function bars(visual: Kind<"bars">): SafeHtml {
     const at = (row.value / max) * BAR_FILL;
     return lane(
       { label: row.label },
-      html`${mark({ label: `${row.label}: ${row.value} ${visual.unit}`, at: 0, span: at })}${valueLabel(String(row.value), at)}`,
+      html`${mark({ label: `${row.label}: ${row.value} ${visual.unit}`, at: 0, span: at })}${valueLabel({ text: String(row.value), at, from: true })}`,
     );
   })}`;
 }

@@ -34,7 +34,7 @@ const UNIT_OF_NAME: Record<string, CalendarDateUnit> = {
  * @param units the date amounts to add
  * @param options `{ overflow }`
  * @param sign 1 to add, -1 to subtract
- * @returns the ISO date, or `""` on invalid input or a result outside Temporal's range
+ * @returns the ISO date, or `""` on invalid input or a result outside the calendar's range
  *
  * @example addComputedDate(JULIAN_CALENDAR, "2024-03-13", { years: 1 }, undefined, 1) // "2025-03-13"
  * @example addComputedDate(JULIAN_CALENDAR, "2024-03-13", { years: 1 }, { overflow: "reject" }, 1) // ""
@@ -92,7 +92,7 @@ export function addComputedDate(
  * @param date1 ISO 8601 start date
  * @param date2 ISO 8601 end date
  * @param unit `"years"`, `"months"`, `"weeks"` or `"days"`, or the singular
- * @returns the duration string, or `""` on invalid input
+ * @returns the duration string, or `""` on invalid input or a date outside the calendar's range
  *
  * @example diffComputedDate(JULIAN_CALENDAR, "2024-03-13", "2025-03-13", "years") // "P11M30D"
  */

@@ -6,6 +6,7 @@ import {
 } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
 import type { ComputedCalendar } from "./contract";
+import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
 import { readMonthCode } from "./monthCode";
 
 /** Every field of a Julian-family date: twelve months with the Gregorian names and lengths. */
@@ -138,10 +139,7 @@ export function balanceJulianFamilyMonth(
   year: number,
   month: number,
 ): { year: number; month: number } {
-  const t = 12 * year + (month - 1);
-  const y = Math.floor(t / 12);
-
-  return { year: y, month: t - 12 * y + 1 };
+  return balanceFixedMonth(12, year, month);
 }
 
 /** `monthsBetween` for twelve months a year, on `12y + m - 1`. */
@@ -151,5 +149,5 @@ export function julianFamilyMonthsBetween(
   year1: number,
   month1: number,
 ): number {
-  return 12 * (year1 - year0) + (month1 - month0);
+  return fixedMonthsBetween(12, year0, month0, year1, month1);
 }

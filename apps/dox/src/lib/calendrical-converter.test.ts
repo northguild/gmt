@@ -1,4 +1,5 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
@@ -18,6 +19,7 @@ import {
   MAX_CALL_LINES,
   textSamples,
 } from "./calendrical-converter";
+import { monthStrip } from "./calendrical-converter-strip";
 import { printCalls } from "./calendrical-text";
 import { readersYear } from "./year-input";
 
@@ -63,6 +65,11 @@ const EXPECTED = [
   { id: "year-zero", julian: ["0", "M01", "3"], revised: ["-1", "M12", "31"] },
 ] as const;
 
+/** The calendars whose library range is narrower than the plain one, as ISO ends. */
+const RANGES: Record<string, readonly [string, string]> = {
+  bahai: [BAHAI_RANGE.first, BAHAI_RANGE.last],
+};
+
 describe("converterFacts", () => {
   it.each([
     ["armenian-epoch", ["1", "M01", "1"]],
@@ -102,11 +109,17 @@ describe("converterFacts", () => {
     "builds the preset %s back to the date typed in every calendar",
     (id) => {
       const preset = CALENDRICAL_PRESETS.find((p) => p.id === id)!;
-      const facts = converterFacts(lib, presetState(preset));
+      const state = presetState(preset);
+      const facts = converterFacts(lib, state);
       expect(facts.kind).toBe("read");
       if (facts.kind !== "read") return;
       for (const calendar of facts.calendars) {
-        expect(calendar.kind).toBe("read");
+        const range = RANGES[calendar.id];
+        const outside =
+          range !== undefined &&
+          (state.date < range[0] || state.date > range[1]);
+        // A date outside a calendar's range is that calendar's own answer, not a refusal of the tool.
+        expect(calendar.kind).toBe(outside ? "refused" : "read");
         if (calendar.kind === "read") expect(calendar.backMatches).toBe(true);
       }
     },
@@ -208,5 +221,101 @@ describe("textSamples", () => {
       expect(list.length > 0).toBe(hasText);
       expect(list).not.toContain("");
     }
+  });
+});
+
+/** The library with every calendar's reader counted, by calendar. */
+function countingLib(real: CalendricalLib): {
+  lib: CalendricalLib;
+  reads: Record<string, number>;
+} {
+  const reads: Record<string, number> = {};
+  const adapters = Object.fromEntries(
+    Object.entries(real.adapters).map(([id, adapter]) => [
+      id,
+      {
+        ...adapter,
+        read: (iso: string) => {
+          reads[id] = (reads[id] ?? 0) + 1;
+          return adapter.read(iso);
+        },
+      },
+    ]),
+  ) as unknown as CalendricalLib["adapters"];
+  return { lib: { ...real, adapters }, reads };
+}
+
+describe("the readers a date change calls", () => {
+  const change = (date: string) => {
+    const counted = countingLib(lib);
+    converterFacts(counted.lib, { date, locale: "en" });
+    monthStrip(counted.lib, date, "en");
+    return counted.reads;
+  };
+
+  it("reads each calendar the same number of times, whatever the date", () => {
+    const first = change("2026-12-20");
+    const second = change("2065-03-19");
+    expect(second).toEqual(first);
+  });
+
+  it("reads the registry's calendars and no more, one pass over the year each", () => {
+    const reads = change("2026-12-20");
+    expect(Object.keys(reads).sort()).toEqual(
+      CALENDRICAL_CALENDARS.map((c) => c.id).sort(),
+    );
+    // One read per day of the year, plus the first day of each run: never a second pass.
+    for (const id of Object.keys(reads)) {
+      expect(reads[id]).toBeGreaterThanOrEqual(366);
+      expect(reads[id]).toBeLessThanOrEqual(366 + 30);
+    }
+  });
+});
+
+describe("a date at the edge of a calendar's range", () => {
+  const bahaiOf = (date: string) => {
+    const facts = converterFacts(lib, { date, locale: "en" });
+    if (facts.kind !== "read") return facts.kind;
+    return facts.calendars.find((c) => c.id === "bahai")!;
+  };
+
+  it.each([BAHAI_RANGE.first, BAHAI_RANGE.last])(
+    "reads %s, the end of the Baháʼí range",
+    (date) => {
+      expect(bahaiOf(date)).toMatchObject({ kind: "read" });
+    },
+  );
+
+  it("has no Baháʼí date a day before the range, while the other calendars read", () => {
+    const facts = converterFacts(lib, { date: "2015-03-20", locale: "en" });
+    if (facts.kind !== "read") throw new Error(facts.kind);
+    expect(facts.calendars.map((c) => [c.id, c.kind])).toEqual([
+      ["julian", "read"],
+      ["revised-julian", "read"],
+      ["armenian", "read"],
+      ["bahai", "refused"],
+    ]);
+  });
+
+  it("refuses the tool, not one calendar, for a date the plain formatter refuses", () => {
+    expect(bahaiOf("2026-02-30")).toBe("refused");
+  });
+
+  it("starts the computed years on the first day of year lastYear + 1", () => {
+    const preset = CALENDRICAL_PRESETS.find((p) => p.id === "bahai-computed")!;
+    const facts = converterFacts(lib, presetState(preset));
+    const at = (key: string) => fieldOf(facts, "bahai", key);
+    expect([at("year"), at("monthCode"), at("day")]).toEqual([
+      String(BAHAI_PUBLISHED.lastYear + 1),
+      "M01",
+      "1",
+    ]);
+    const before = converterFacts(lib, {
+      date: "2065-03-19",
+      locale: "en",
+    });
+    expect(fieldOf(before, "bahai", "year")).toBe(
+      String(BAHAI_PUBLISHED.lastYear),
+    );
   });
 });

@@ -1,0 +1,51 @@
+---
+title: Nineteen-Day Year
+description: See a Baháʼí year as rows of month codes, with the extra days marked, and slide through its days to read the ISO date of each.
+industries: [core]
+---
+
+import NineteenDayYear from "../../../components/NineteenDayYear.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+import { BAHAI_PUBLISHED } from "../../../data/bahai-calendar";
+
+<ToolLayout useCase="Showing Badíʿ dates in a product, or checking that a data model allows a four-character month code">
+
+<Fragment slot="keypoint">
+
+A Baháʼí year is 19 months of 19 days plus 4 or 5 extra days, so a data model with month numbers 1 to 19 has nowhere to put them.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Baháʼí (Badíʿ) calendar has 19 months of 19 days. The extra days sit between the 18th and 19th months, and a year has four of them or five. [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) reads an ISO date as a Baháʼí year, month code and day, and [`buildDateFromBahaiCalendarYear`](/reference/calendrical/bahai/buildDateFromBahaiCalendarYear/) builds the ISO date back from them. This tool reads a whole year that way, so you can see where the extra days fall and how long the year is. The [Calendrical Converter](/tools/calendrical-converter/) converts one date at a time in every calendar the library knows.
+
+Pick a preset, or type a Baháʼí year, or slide through the days. Section 2 draws the year as a row for each month code, with the extra days in their own row, and the day you chose marked. Page Up and Page Down on the day slider move it by one row, and pressing a day in the grid moves it there. Section 3 prints the calls made. Every date on the page is a library result.
+
+</Fragment>
+
+<NineteenDayYear fullbleed />
+
+<Fragment slot="after">
+
+**The extra days have their own code.** The month codes run M01 to M18, then M18L for the extra days, then M19. The extra days come after the 18th month and before the 19th, so a code for them cannot be a number that fits between 18 and 19. The Baháʼí names are Ayyám-i-Há for the extra days and ʿAláʾ for the 19th month. A data model that stores a month as a number from 1 to 19, or as a two-digit string, has no place for M18L.
+
+**The day starts at sunset.** A Baháʼí day runs from sunset to sunset, so a Baháʼí date begins on the evening before the ISO date it is shown against. The page shows the ISO date the library gives and, under the grid, the evening before it, where that day starts.
+
+**Which years are published.** The year of the Baháʼí calendar begins on a date the Baháʼí World Centre publishes up to {BAHAI_PUBLISHED.yearLabel}. After that the library computes the year, and the page says so. The library reads years 172 to 361.
+
+**Not a valid year.** Text that is not a whole year number, and a year outside 172 to 361, read as NO SIGNAL: the library answers an empty string and nothing is drawn. Type a year it knows and the day you had chosen returns.
+
+See also the [Calendrical Converter](/tools/calendrical-converter/), and the [Twin Birthdays Finder](/tools/twin-birthdays-finder/) for the two holy days across nine years, and the [Sunset Day Switch](/tools/sunset-day-switch/) for which day a moment after sunset is in.
+
+**Worth trying:**
+
+- [Year 183](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22year-183%22%7D) — day 275 is day 9 of M15, which is 20 December 2026.
+- [Year 172](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22extra-days-4%22%7D) — four extra days, which are 26 to 29 February 2016.
+- [Year 174](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22extra-days-5%22%7D) — five extra days, and a year of 366 days.
+- [Year {BAHAI_PUBLISHED.lastYear}, last day](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22last-published%22%7D) — the last day of the last published year.
+- [Year 222, first day](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22first-computed%22%7D) — the first computed year, starting on 20 March 2065.
+
+</Fragment>
+
+</ToolLayout>

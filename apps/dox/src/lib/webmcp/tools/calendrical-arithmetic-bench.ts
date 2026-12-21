@@ -4,6 +4,7 @@
  * `benchFacts` the page's redraw calls. The printed calls are not part of it.
  */
 import { loadCalendricalLib } from "../../calendrical-lib";
+import { publishedStatus } from "../../calendrical-published";
 import {
   BENCH_PRESETS,
   benchFacts,
@@ -26,7 +27,18 @@ export const def = definePageTool({
   title: "Calendrical Arithmetic Bench",
   doxTool: "showCalendricalBench",
   returns:
-    "kind (done, start-refused or units-refused) and rows (ISO first: the result as an ISO date or empty for no date, its reading in the locale, the difference back, and same as, differs from or no date against ISO)",
+    "kind (done, start-refused or units-refused) and rows (ISO first: the result as an ISO date (empty for no date), its reading, the difference back, and same as, differs from or no date against ISO; Baháʼí adds status)",
+  argsSwaps: [
+    ["start (an ISO date, as given)", "start (an ISO date)"],
+    ["days (as typed)", "days"],
+    ["a start date or an amount", "a start or amount"],
+  ],
+  whenSwaps: [
+    [
+      "a month end or 29 February, what overflow reject changes,",
+      "a month end, 29 February, overflow reject,",
+    ],
+  ],
   calls: [
     "formatDate",
     "addDate",
@@ -49,7 +61,14 @@ export const def = definePageTool({
     const facts = benchFacts(lib, state);
     const result =
       facts.kind === "done"
-        ? { kind: facts.kind, rows: facts.rows }
+        ? {
+            kind: facts.kind,
+            rows: facts.rows.map(({ yearForNote, ...row }) =>
+              row.row === "iso"
+                ? row
+                : { ...row, ...publishedStatus(row.row, yearForNote) },
+            ),
+          }
         : { kind: facts.kind };
     return {
       input: { ...args, ...state },

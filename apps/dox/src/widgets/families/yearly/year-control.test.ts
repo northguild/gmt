@@ -8,7 +8,7 @@ import { findWidget } from "../../root";
 import { html, widget } from "../../builders";
 import { idScope } from "../../builders/ids";
 import { renderHtml } from "../../test-fixture";
-import { wireYearControl, yearControl } from "./year-control";
+import { wireYearControl, yearControl, type YearRange } from "./year-control";
 
 const id = idScope("t");
 const controls: AbortController[] = [];
@@ -20,7 +20,7 @@ afterEach(() => {
 function mount(
   year: string,
   stepper?: { min: number; max: number },
-  span?: number,
+  range: YearRange = {},
 ) {
   const page = renderHtml(
     widget(
@@ -31,7 +31,7 @@ function mount(
         sliderLabel: "Year slider",
         year,
         ...(stepper ? { stepper } : {}),
-        ...(span ? { span } : {}),
+        ...range,
       })}</div>`,
     ),
   );
@@ -44,7 +44,7 @@ function mount(
     found.part,
     abort.signal,
     (y) => years.push(y),
-    span,
+    range,
   );
   return { page, control, years };
 }
@@ -60,7 +60,7 @@ describe("yearControl", () => {
   });
 
   it("draws the slider over the span it is given", () => {
-    const { control } = mount("2030", undefined, 2000);
+    const { control } = mount("2030", undefined, { span: 2000 });
     expect(control.bounds.max - control.bounds.min).toBe(4000);
   });
 
@@ -89,6 +89,42 @@ describe("yearControl", () => {
     expect(screen.getByRole("textbox", { name: "Year" })).toHaveValue(
       String(control.bounds.min + 5),
     );
+  });
+
+  describe("with bounds", () => {
+    const bounds = { min: 172, max: 361 };
+
+    it("keeps the slider and the stepper inside them", () => {
+      const { control } = mount("183", bounds, { bounds });
+      expect(control.bounds).toEqual(bounds);
+      const slider = screen.getByRole("slider", { name: "Year slider" });
+      expect(slider).toHaveAttribute("min", "172");
+      expect(slider).toHaveAttribute("max", "361");
+      const stepper = screen.getByRole("spinbutton", { name: "Year" });
+      expect(stepper).toHaveAttribute("min", "172");
+      expect(stepper).toHaveAttribute("max", "361");
+    });
+
+    it("stops the slider at either end, where Home and End land", () => {
+      const { years } = mount("183", undefined, { bounds });
+      const slider = screen.getByRole("slider", { name: "Year slider" });
+      setRange(slider, 9999);
+      expect(years.at(-1)).toBe("361");
+      setRange(slider, 0);
+      expect(years.at(-1)).toBe("172");
+    });
+
+    it("leaves a year typed outside them as the reader typed it", async () => {
+      const { years } = mount("183", undefined, { bounds });
+      const field = screen.getByRole("textbox", { name: "Year" });
+      await userEvent.setup().clear(field);
+      await userEvent.setup().type(field, "362");
+      expect(field).toHaveValue("362");
+      expect(years.at(-1)).toBe("362");
+      expect(screen.getByRole("slider", { name: "Year slider" })).toHaveValue(
+        "361",
+      );
+    });
   });
 
   it("sets both without reporting a year", () => {

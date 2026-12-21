@@ -80,7 +80,7 @@ export function benchLanes(
         marks: [
           { ...start, label: `${NO_DATE_TEXT} for this sum`, empty: true },
         ],
-        values: [{ text: NO_DATE_TEXT, at: at(0) }],
+        values: [{ text: NO_DATE_TEXT, at: at(0), from: true }],
       };
     }
     const text = `${unitsText(input)} → ${r.result.result}`;
@@ -107,7 +107,7 @@ export function benchLanes(
           emphasis: true,
         },
       ],
-      values: [{ text, at: at(offset / 2) }],
+      values: [{ text, at: at(offset / 2), from: true }],
     };
   });
 

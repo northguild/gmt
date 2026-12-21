@@ -176,6 +176,9 @@ interface SliderHolds {
   arrows: number;
   /** The tool marks its widget `data-state="ready"` once wired, so the test waits for that first. */
   wiredMark?: boolean;
+  /** A typed field the slider has an equal of: after the drag, each value is typed into it and the
+   *  boxes are compared, including values the tool refuses. */
+  typed?: { role: "spinbutton" | "textbox"; name: string; values: string[] };
   /** A check that runs once per page after the sweeps. */
   after?: (page: Page, width: number, expect: ExpectStatic) => Promise<void>;
   /** Each test's limit in ms; the default is 300 s. The sweep takes one frame per step, so a
@@ -234,14 +237,16 @@ export function defineSliderHolds(
         const slider = page.getByRole("slider", { name: o.slider });
         const handle =
           (await slider.elementHandle()) as ElementHandle<HTMLInputElement>;
-        const min = Number(await slider.getAttribute("min"));
-        const max = Number(await slider.getAttribute("max"));
         const moved: string[] = [];
 
         for (const id of o.presets) {
           await select.selectOption(id);
           await entered(page);
           await settle(page);
+          // Read for each preset: a slider's ends can follow the preset (a day slider's end is the
+          // year's length).
+          const min = Number(await slider.getAttribute("min"));
+          const max = Number(await slider.getAttribute("max"));
           const first = await measured(page, o.gates);
           expect(first.length).toBeGreaterThan(o.minBoxes);
 
@@ -290,6 +295,21 @@ export function defineSliderHolds(
             names: o.gates,
             moved,
           });
+
+          for (const value of o.typed?.values ?? []) {
+            const field = page.getByRole(o.typed!.role, {
+              name: o.typed!.name,
+            });
+            await field.fill(value);
+            await settle(page);
+            compareBoxes(
+              expect,
+              first,
+              await measured(page, o.gates),
+              `${id} typed ${value}`,
+              moved,
+            );
+          }
         }
         expect(moved).toEqual([]);
         await o.after?.(page, width, expect);

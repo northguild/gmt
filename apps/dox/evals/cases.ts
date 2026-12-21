@@ -359,6 +359,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Which ISO day is Julian Christmas in 2024, and is there a year when 25 December has no date in the Julian calendar?",
     "On which ISO dates does 29 February in the Julian calendar land around 2100, and what does the Gregorian calendar give?",
   ],
+  showNineteenDayYear: [
+    "How is a Baháʼí year laid out in months, and how many extra days does year 174 have?",
+    "Which ISO date is day 275 of Baháʼí year 183, and where does that day fall in the year?",
+  ],
+  showTwinBirthdaysFinder: [
+    "On which ISO dates are the Birth of the Báb and the Birth of Baháʼu'lláh in 2026, and is a Saturday and Sunday calendar closed on them?",
+    "When do the two Baháʼí birthdays fall in Baháʼí year 184, and what weekdays are they?",
+  ],
+  showSunsetDaySwitch: [
+    "It is 11 pm in London on 20 December 2026. Which Baháʼí day is it, and is it the same day the date alone gives?",
+    "Does the Baháʼí day change at sunset, and which day is it a minute after sunset at 15:53 in London?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

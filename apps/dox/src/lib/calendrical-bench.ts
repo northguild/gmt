@@ -25,6 +25,7 @@ import {
   type CalendricalId,
 } from "./calendrical-calendars";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
+import { laterYearIn } from "./calendrical-published";
 import { LONG_OPTIONS, isoText } from "./calendrical-text";
 import {
   BENCH_PRESETS,
@@ -174,6 +175,11 @@ interface BenchRowBase {
   back: CalendricalCall | null;
   /** The result string against the ISO row's: strings only, never a date comparison. */
   vsIso: "same" | "differs" | "no date";
+  /**
+   * The later of the start's and the result's year in this calendar, for a calendar with a
+   * published limit; `null` for one with none, or when either date has no year in it.
+   */
+  yearForNote: number | null;
 }
 
 /**
@@ -242,8 +248,9 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
               ),
             },
       vsIso: isoResult.result === "" ? "no date" : "same",
+      yearForNote: null,
     },
-    ...CALENDRICAL_CALENDARS.map(({ id }): BenchRow => {
+    ...CALENDRICAL_CALENDARS.map(({ id, published }): BenchRow => {
       const adapter = lib.adapters[id];
       const result = adapter[input.op](input.start, units, input.overflow);
       const has = result.result !== "";
@@ -252,6 +259,10 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
         result,
         back: has ? adapter.diff(input.start, result.result, input.unit) : null,
         vsIso: vsIsoOf(result.result, isoResult.result),
+        yearForNote:
+          published === null || !has
+            ? null
+            : laterYearIn(adapter, [input.start, result.result]),
       };
       switch (adapter.kind) {
         case "gregoryMonth":

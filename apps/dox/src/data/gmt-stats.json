@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 83143,
-  "files": 1082,
-  "executions": 2494290,
+  "tests": 83725,
+  "files": 1097,
+  "executions": 2511750,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [
@@ -43,7 +43,7 @@
     "pt-BR",
     "hy-AM"
   ],
-  "functions": 807,
+  "functions": 814,
   "patterns": 33,
   "byNamespace": [
     {
@@ -75,12 +75,12 @@
       "count": 32
     },
     {
-      "namespace": "timescale",
-      "count": 25
+      "namespace": "calendrical",
+      "count": 26
     },
     {
-      "namespace": "calendrical",
-      "count": 19
+      "namespace": "timescale",
+      "count": 25
     },
     {
       "namespace": "duration",

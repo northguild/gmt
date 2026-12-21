@@ -1049,6 +1049,24 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "dec-25-1100" },
   },
+  {
+    text: "Show me the Baháʼí year 183 as months of 19 days.",
+    widget: "showNineteenDayYear",
+    area: "core",
+    args: { preset: "year-183" },
+  },
+  {
+    text: "When are the Twin Holy Birthdays in 2026, and is the office closed?",
+    widget: "showTwinBirthdaysFinder",
+    area: "core",
+    args: { preset: "year-183" },
+  },
+  {
+    text: "It is 11 pm in London. Which Baháʼí day is it?",
+    widget: "showSunsetDaySwitch",
+    area: "core",
+    args: { preset: "evening" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

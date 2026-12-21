@@ -1,0 +1,50 @@
+/**
+ * Small readers every Baháʼí tool shares: one field out of a read, a read as a printed call, and
+ * a printed `addDate` / `subtractDate`. Kept apart from `bahai-lib` so a tool that only reads and
+ * prints needs nothing it does not call.
+ */
+import type { BahaiLib } from "./bahai-lib";
+import type { CalendricalCall, FieldReading } from "./calendrical-lib";
+import { literal } from "./literal";
+import { readersDate } from "./year-input";
+
+/** The value of a field of a read, or `""` when the read has none. */
+export const fieldOf = (fields: readonly FieldReading[], key: string): string =>
+  fields.find((f) => f.key === key)?.value ?? "";
+
+/** A read of a date, as printed. */
+export function readCall(read: {
+  call: string;
+  fields: readonly FieldReading[];
+}): CalendricalCall {
+  return {
+    call: read.call,
+    result: read.fields.map((f) => `${f.key}: ${f.value}`).join(", "),
+  };
+}
+
+/** A call of the plain `addDate` by `days` (negative days call `subtractDate`), as printed and as answered. */
+export function addDays(
+  lib: Pick<BahaiLib, "plain">,
+  iso: string,
+  days: number,
+): CalendricalCall {
+  if (days < 0) {
+    return {
+      call: `subtractDate(${literal(iso)}, ${literal({ days: -days })})`,
+      result: lib.plain.subtractDate(iso, { days: -days }),
+    };
+  }
+  return {
+    call: `addDate(${literal(iso)}, ${literal({ days })})`,
+    result: lib.plain.addDate(iso, { days }),
+  };
+}
+
+/** The fields of today's Badíʿ date, or `null` when today is outside the range the library reads. */
+export function todaysFields(
+  lib: Pick<BahaiLib, "adapters">,
+): readonly FieldReading[] | null {
+  const read = lib.adapters.bahai.read(readersDate());
+  return read.kind === "refused" ? null : read.fields;
+}

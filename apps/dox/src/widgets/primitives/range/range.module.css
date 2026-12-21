@@ -213,11 +213,10 @@
   inline-size: max-content;
   inset-block-start: 0;
 
-  /* The thumb's centre: the track is the width less one thumb. */
-  inset-inline-start: calc(
-    (100% - 1.5rem) * var(--gmt-range-pct, 0) / 100 + 0.75rem
-  );
-  translate: -50% 0;
+  /* Over the thumb, and inside the track at both ends: at 0 the chip starts at the track's start,
+     at 100 it ends at the track's end, and in between it slides by the same share of its width. */
+  inset-inline-start: calc(var(--gmt-range-pct, 0) * 1%);
+  translate: calc(var(--gmt-range-pct, 0) * -1%) 0;
   padding-block: 0.125rem;
   padding-inline: 0.5rem;
   border: 1px solid var(--gmt-hairline);
@@ -229,7 +228,7 @@
   pointer-events: none;
 
   &:dir(rtl) {
-    translate: 50% 0;
+    translate: calc(var(--gmt-range-pct, 0) * 1%) 0;
   }
 }
 

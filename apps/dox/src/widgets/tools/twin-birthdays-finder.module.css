@@ -1,0 +1,120 @@
+/*
+ * Twin Birthdays Finder: what only this tool needs. The sections, fields, preset, year control,
+ * plates, published note, lanes, links and code frame are the kit's; this sheet lays the controls
+ * out, reserves the lane label's room, sets the sunset line and draws the work calendar's four
+ * days as one row.
+ *
+ * Amber is the sentinel's alone: a year the library has no days for is NO SIGNAL on the plates and
+ * the sunset line. A closed day is a pattern and words, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The ISO year the two days fall in, beside the year field: a caption over a held value. */
+.isoYear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gmt-space-1);
+  min-inline-size: 0;
+}
+
+.caption {
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+}
+
+.value {
+  font-family: var(--gmt-font-mono);
+  color: var(--gmt-ice);
+}
+
+/* The nine lanes keep room for "183 BE · 2026 computed" on every lane, so none shifts a mark. */
+.lanes {
+  --gmt-timeline-label-w: 12rem;
+
+  display: grid;
+  gap: var(--gmt-space-1);
+  min-inline-size: 0;
+  margin-block: var(--gmt-space-3);
+}
+
+.sunset {
+  margin: var(--gmt-space-3) 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+/* The work calendar: one row of four days that stacks two by two, then one by one, as it narrows. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gmt-space-2);
+  margin: var(--gmt-space-3) 0;
+  padding: 0;
+  list-style: none;
+
+  @container (inline-size < 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (inline-size < 22rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gmt-space-1);
+  min-inline-size: 0;
+  padding: var(--gmt-space-2);
+  border: 1px solid var(--gmt-border);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+  color: var(--gmt-ice);
+
+  /* A closed day is hatched, so it reads closed without colour. */
+  &[data-closed="true"] {
+    border-color: var(--gmt-border-strong);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--gmt-hairline) 0 1px,
+      transparent 1px 6px
+    );
+  }
+}
+
+.role {
+  color: var(--gmt-ice-dim);
+}
+
+.date {
+  font-family: var(--gmt-font-mono);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-contrast: more) {
+  .sunset,
+  .caption,
+  .role {
+    color: var(--gmt-ice);
+  }
+}

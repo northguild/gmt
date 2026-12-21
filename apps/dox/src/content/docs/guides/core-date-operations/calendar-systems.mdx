@@ -6,6 +6,8 @@ sidebar:
 industries: [core]
 ---
 
+import { BAHAI_PUBLISHED } from "../../../../data/bahai-calendar";
+
 GMT's `convertDateToCalendar` expresses a date in any of 16 calendar systems, using
 Temporal's native calendar support. Only `chinese` and `dangi` use tables of GMT's own.
 
@@ -126,7 +128,7 @@ and read through its own subpath: `@northguild/gmt/calendrical/julian` and
 fields, builds an ISO date back from a year and month code, adds, subtracts, diffs and
 formats. To close a day on a fixed date in one of these calendars, use a
 [`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
-For calendars Temporal has no id for, such as the Julian, Revised Julian and Armenian calendars, see the
+For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian and Baháʼí calendars, see the
 [Calendrical Converter](/tools/calendrical-converter/).
 
 ```ts
@@ -150,6 +152,51 @@ diffs. It has no format function and no holiday rule kind. Try it in the
 import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armenian";
 
 convertDateToArmenianCalendar("2026-12-18"); // { year: 1476, month: 6, monthCode: "M06", day: 1, dayOfYear: 151, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+```
+
+## Bahá’í dates
+
+The Baháʼí calendar has no Temporal id, so a date in it is carried as its ISO 8601 date and read
+through `@northguild/gmt/calendrical/bahai`. Its year is 19 months of 19 days, then the extra days
+between the 18th and 19th months: 4 days in a common year and 5 in a leap year, so a year has 365 or
+366 days. The module converts, builds a date from a year and month code, adds, subtracts and diffs.
+It has no format function.
+
+The month codes are `M01` to `M18`, then `M18L` for the extra days, then `M19`. The extra days are
+Ayyám-i-Há, and `M19` is ʿAláʾ, the last month. A year is counted from the Badíʿ epoch, so
+ISO `2026-12-20` reads as year 183, month code `M15`, day 9. Try it in the
+[Calendrical Converter](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22bahai-day%22%7D),
+and add a month across the extra days in the
+[Calendrical Arithmetic Bench](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-into-extra-days%22%7D).
+To see a whole year as rows of month codes, with the extra days marked, open the
+[Nineteen-Day Year](/tools/nineteen-day-year/).
+
+A Baháʼí day starts at sunset, and the date shown is the Badíʿ day that ends on the ISO date you
+give. The library works out no sunset for a place, so the date you give is the one the day ends on.
+
+The range starts at `2015-03-21`, the first day of year 172. Before that, communities in the East
+and the West kept different dates, so the library has no single answer, and a date before it has no
+Baháʼí date. The range ends at `2205-03-20`, the last day of year 361.
+
+Dates up to year {BAHAI_PUBLISHED.yearLabel} are published by {BAHAI_PUBLISHED.publisher}, in
+a table of dates and the rule that sets them. Later dates are the library's computation by that
+rule, and the two tools say so beside the date: "Computed by the library".
+
+Two holy days are fixed in this calendar: the Birth of the Báb and the Birth of Baháʼu'lláh. Their
+ISO dates move from year to year, and `birthOfTheBab` and `birthOfBahaullah` return them for a
+Badíʿ year. The [Twin Birthdays Finder](/tools/twin-birthdays-finder/) draws nine years of them on
+one axis and checks a work calendar closed on both days.
+
+A Badíʿ day runs from sunset to sunset, and the functions take a date, so a moment after sunset is
+the next date. The [Sunset Day Switch](/tools/sunset-day-switch/) takes a local moment and the
+sunset time you trust for the place, and shows which day the moment is in.
+
+```ts
+import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
+
+convertDateToBahaiCalendar("2026-12-20");
+// { year: 183, month: 15, monthCode: "M15", day: 9, dayOfYear: 275, daysInMonth: 19,
+//   daysInYear: 365, inLeapYear: false }
 ```
 
 ## Calendar-aware arithmetic

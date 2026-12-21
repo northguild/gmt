@@ -8,6 +8,15 @@ import {
   ARMENIAN_CALENDAR,
   armenianFieldsAt,
 } from "../src/internal/computedCalendar/armenian";
+import {
+  BAHAI_CALENDAR,
+  BAHAI_FIRST_EPOCH_DAY,
+  BAHAI_LAST_EPOCH_DAY,
+  bahaiFieldsAt,
+  tehranSunsetUT,
+} from "../src/internal/computedCalendar/bahai";
+import { birthOfTheBabEpochDay } from "../src/internal/bahaiHolyDays";
+import { sunPositionAt } from "../src/internal/astronomy/sunLongitude";
 import { JULIAN_CALENDAR } from "../src/internal/computedCalendar/julian";
 import {
   REVISED_JULIAN_CALENDAR,
@@ -133,6 +142,91 @@ describe("Armenian core", () => {
     "Armenian computedDateUntil, month, full range",
     () => {
       computedDateUntil(ARMENIAN, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
+    },
+    { time: 500 },
+  );
+});
+
+/*
+ * Baháʼí members read the Sun. Bounds: a year start tries at most four dates (19 to 22 March) of
+ * five Sun positions each, four of them for the sunset, and each Sun position sums 134 solar terms;
+ * a year start is computed once and kept. A date reads at most three year starts, so at most three years per call.
+ */
+const BAHAI: ComputedCalendar = BAHAI_CALENDAR;
+const BAHAI_DAY = BAHAI.epochDayOf(183, 1, 1);
+const BAHAI_YEAR_DAYS = 365;
+const BAHAI_YEARS = 190;
+
+describe("Baháʼí core", () => {
+  // Loop bound: at most four tries per year start, 134 terms per Sun position.
+  bench(
+    "bahaiFieldsAt, same day again",
+    () => {
+      bahaiFieldsAt(BAHAI_DAY);
+    },
+    { time: 500 },
+  );
+  let cycle = 0;
+  bench(
+    "bahaiFieldsAt, cycling through all 190 years",
+    () => {
+      bahaiFieldsAt(
+        BAHAI_FIRST_EPOCH_DAY + (cycle++ % BAHAI_YEARS) * BAHAI_YEAR_DAYS + 100,
+      );
+    },
+    { time: 500 },
+  );
+  // `nawRuzEpochDay` keeps each year start, so a repeat call is a read. This row does the work of
+  // one uncached start that takes all four tries: 20 Sun positions.
+  bench(
+    "year start without the memo, 1 year (four tries)",
+    () => {
+      for (let day = BAHAI_DAY; day < BAHAI_DAY + 4; day++) {
+        sunPositionAt(tehranSunsetUT(day));
+      }
+    },
+    { time: 500 },
+  );
+  for (const [label, years] of [
+    ["1 year", 1],
+    ["189 years", 189],
+  ] as const) {
+    bench(
+      `Baháʼí computedDateAdd, ${label}`,
+      () => {
+        computedDateAdd(
+          BAHAI,
+          BAHAI_FIRST_EPOCH_DAY + 100,
+          { ...ZERO, years },
+          "constrain",
+        );
+      },
+      { time: 500 },
+    );
+  }
+  for (const [label, to, unit] of [
+    ["month: 1 day", BAHAI_DAY + 1, "month"],
+    ["month: 1 year", BAHAI_DAY + BAHAI_YEAR_DAYS, "month"],
+    ["month: full range", BAHAI_LAST_EPOCH_DAY, "month"],
+  ] as const) {
+    bench(
+      `Baháʼí computedDateUntil, ${label}`,
+      () => {
+        computedDateUntil(
+          BAHAI,
+          label === "month: full range" ? BAHAI_FIRST_EPOCH_DAY : BAHAI_DAY,
+          to,
+          unit,
+        );
+      },
+      { time: 500 },
+    );
+  }
+  // Loop bound: four new moons at most and two sunsets once the year start is known.
+  bench(
+    "birthOfTheBab, 1 year",
+    () => {
+      birthOfTheBabEpochDay(200);
     },
     { time: 500 },
   );

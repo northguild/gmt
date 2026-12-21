@@ -55,6 +55,14 @@ describe("CALENDRICAL_CALENDARS", () => {
     expect(fixedKindsAreComplete).toBe(true);
   });
 
+  it("gives a published limit to the Baháʼí row alone", () => {
+    expect(
+      CALENDRICAL_CALENDARS.filter((r) => r.published !== null).map(
+        (r) => r.id,
+      ),
+    ).toEqual(["bahai"]);
+  });
+
   it("names every label once, in row order", () => {
     const names = calendarNames();
     const labels = CALENDRICAL_CALENDARS.map((r) => r.label);

@@ -85,6 +85,8 @@ export function julianFieldsAt(epochDay: number): JulianFamilyFields {
 /** The Julian calendar for the shared add and until algorithms; every member is O(1). */
 export const JULIAN_CALENDAR: JulianFamilyCalendar =
   /* @__PURE__ */ Object.freeze({
+    firstEpochDay: MIN_EPOCH_DAY,
+    lastEpochDay: MAX_EPOCH_DAY,
     fullFieldsAt: julianFieldsAt,
     isLeapYear: isJulianLeapYear,
     fieldsAt(epochDay: number) {

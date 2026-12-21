@@ -1621,7 +1621,10 @@ export type DoxToolName =
   | "showCalendricalConverter"
   | "showCalendricalBench"
   | "showCalendarLagRuler"
-  | "showFixedFeastFinder";
+  | "showFixedFeastFinder"
+  | "showNineteenDayYear"
+  | "showTwinBirthdaysFinder"
+  | "showSunsetDaySwitch";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1723,6 +1726,84 @@ export const showCalendarLagRulerInput = z.object({
     .optional()
     .describe(
       "The year to read, as the reader gave it. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Nineteen-Day Year: an optional year, day of the year and locale, and an optional preset id.
+ * Every key is the permalink key. Text is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showNineteenDayYearInput = z.object({
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The Baháʼí year, as the reader gave it. Send it only when the reader named a year; the tool starts on today's Baháʼí year otherwise.",
+    ),
+  day: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The day of the year, counted from 1, as the reader gave it. A day outside the year is refused. Send it only when the reader named a day.",
+    ),
+  locale: localeArg,
+  preset: presetArg,
+});
+
+/**
+ * Twin Birthdays Finder: an optional Badíʿ year or ISO year, weekend and locale, and an optional
+ * preset id. Every key but `isoYear` is the permalink key. Text is passed as typed and the library
+ * judges it, so the schema checks shape only.
+ */
+export const showTwinBirthdaysFinderInput = z.object({
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The Baháʼí (Badíʿ) year, as the reader gave it. Send it only when the reader named a Baháʼí year; the tool starts on today's Baháʼí year otherwise.",
+    ),
+  isoYear: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The ISO year the two days fall in, as the reader gave it. The tool reads the Baháʼí year of 1 November of that year. Send it only when the reader named an ISO year and no Baháʼí year.",
+    ),
+  weekend: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      'The weekend as ISO weekday numbers: "6,7" for Saturday and Sunday, "5,6" for Friday and Saturday, "7" for Sunday only. Send it only when the reader named a weekend.',
+    ),
+  locale: localeArg,
+  preset: presetArg,
+});
+
+/**
+ * Sunset Day Switch: an optional local moment, the sunset time of that day, and an optional
+ * preset id. Text is passed as typed and the library judges it, so the schema checks shape only.
+ * A moment with no sunset opens the tool awaiting one: the tool never supplies a sunset time.
+ */
+export const showSunsetDaySwitchInput = z.object({
+  moment: z
+    .string()
+    .max(96)
+    .optional()
+    .describe(
+      "The local moment as a date, a time and a time zone, for example 2026-12-20T23:00:00+00:00[Europe/London]. Send it only when the reader named a moment; a time with no zone is read as UTC.",
+    ),
+  sunset: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The sunset time that day for the reader's place, as HH:MM in the moment's own local time. Send it only when the reader gave it. Never work one out or guess one: leave it out and the tool asks the reader.",
     ),
   preset: presetArg,
 });
@@ -2306,13 +2387,13 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a strip of its ISO year with a lane per calendar, and per calendar the date's fields, its text in a locale where the library has one and the date built back from its fields, all computed by GMT.`,
-    when: "the reader asks what a date is in the Julian or Revised Julian calendar, when Orthodox Christmas falls, which day the Julian calendar's 29 February is, an Armenian date, or names convertDateTo{Julian,RevisedJulian,Armenian}Calendar",
+    when: "the reader asks what a date is in the Julian or Revised Julian calendar, when Orthodox Christmas falls, which day the Julian calendar's 29 February is, an Armenian date, a Baháʼí date, or names convertDateTo{Julian,RevisedJulian,Armenian,Bahai}Calendar",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
     purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: lanes show where each lands, and per calendar its result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks what adding a year, a month or days does in the Julian calendar, a month end or 29 February, what overflow reject changes, a month added at the end of the Armenian year, or names addDateIn{Julian,Armenian}Calendar or diffDateAsDurationInJulianCalendar",
+    when: "the reader asks what adding a year, a month or days does in the Julian calendar, a month end or 29 February, what overflow reject changes, a month added at the end of the Armenian year, a month before the Baháʼí extra days, or names addDateIn{Julian,Armenian,Bahai}Calendar or diffDateAsDurationInJulianCalendar",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -2328,6 +2409,27 @@ export const DOX_TOOL_DOCS: {
       "Shows where one month code and day land in the Gregorian, Julian and Revised Julian calendars for a chosen year and fifty years either side, including years where it lands twice or not at all.",
     when: "the reader asks which ISO day is Julian Christmas, what 7 January is, whether a feast date moves between calendars, a year with no such day, or names julianFixed or revisedJulianFixed.",
     args: "monthCode, day, year (as given), locale or preset. Never default a month, day or year the reader did not name.",
+  },
+  {
+    name: "showNineteenDayYear",
+    purpose:
+      "Shows one Baháʼí year as rows of month codes with its extra days marked, a day slider, and for the chosen day its Baháʼí date, its ISO date and the sunset the day starts at, all computed by GMT.",
+    when: "the reader asks how the Baháʼí year is built, how many days it has, how long the extra days are, what month code the extra days take, what ISO date a Baháʼí day falls on, or names convertDateToBahaiCalendar or buildDateFromBahaiCalendarYear",
+    args: "year, day (the day of the year), locale (as given) or preset. Never default a year or a day the reader did not name.",
+  },
+  {
+    name: "showTwinBirthdaysFinder",
+    purpose:
+      "Shows the Birth of the Báb and the Birth of Baháʼu'lláh, two consecutive days, for a chosen Baháʼí year and four years either side on one axis, with a work calendar checked for the day before, both days and the day after, all computed by GMT.",
+    when: "the reader asks when the birth of the Báb or of Baháʼu'lláh falls in a year, or wants a work calendar closed on them, or names birthOfTheBab or birthOfBahaullah. The input is a Baháʼí (Badíʿ) year: the two days of ISO year 2026 are in Baháʼí year 183, and a reader who gives an ISO year goes in isoYear.",
+    args: "year (a Baháʼí year), isoYear, weekend (6,7 or 5,6 or 7), locale (as given) or preset. Never default a year or a weekend the reader did not name.",
+  },
+  {
+    name: "showSunsetDaySwitch",
+    purpose:
+      "Shows which Baháʼí (Badíʿ) day a local moment is in, given the sunset time of that day: a figure of two civil days split at sunset, the day and the date it ends at sunset on, and a comparison with reading the local date alone, all computed by GMT.",
+    when: "the reader asks which Baháʼí day a moment is in, whether the Baháʼí day has changed after sunset, or what the Baháʼí date is in the evening, or names isBeforeTime with convertDateToBahaiCalendar. The reader must give the sunset time for their place: ask for it, never supply or guess one.",
+    args: "moment (a date, time and zone as given), sunset (HH:MM as given) or preset. Never default a moment or a sunset time the reader did not name; with no sunset the tool opens waiting for one.",
   },
 ];
 
@@ -2418,6 +2520,9 @@ export const ENABLED_TOOL_NAMES = [
   "showCalendricalBench",
   "showCalendarLagRuler",
   "showFixedFeastFinder",
+  "showNineteenDayYear",
+  "showTwinBirthdaysFinder",
+  "showSunsetDaySwitch",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

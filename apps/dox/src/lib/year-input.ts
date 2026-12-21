@@ -24,6 +24,11 @@ export function readersYear(): number {
   return Temporal.Now.plainDateISO().year;
 }
 
+/** The ISO date the clock shows, for a tool that opens on today. */
+export function readersDate(): string {
+  return Temporal.Now.plainDateISO().toString();
+}
+
 /** The text typed as a number the library is asked about. Text that is no
  *  integer is `NaN`, which the library answers with `""`. */
 export function yearNumber(text: string): number {

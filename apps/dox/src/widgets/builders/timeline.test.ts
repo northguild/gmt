@@ -157,7 +157,7 @@ describe("timeline", () => {
     renderHtml(
       lane({ label: "Indiana" }, [
         mark({ label: "Indiana: 6 zones", at: 0, span: 0.9 }),
-        valueLabel("6", 0.9),
+        valueLabel({ text: "6", at: 0.9, from: true }),
       ]),
     );
     const group = screen.getByRole("group", { name: "Indiana" });
