@@ -14,6 +14,7 @@
  */
 import {
   button,
+  chevron,
   dateInput,
   field,
   findWidget,
@@ -122,6 +123,14 @@ export function renderLunarWallCalendarTemplate(
 ): SafeHtml {
   const id = idScope(idPrefix);
   const state = readArgs(args, "");
+  /** A month button either side of the date: an arrow, named by its label. */
+  const stepButton = (step: (typeof STEPS)[number]): SafeHtml =>
+    button({
+      id: id(step.name),
+      label: step.label,
+      icon: chevron(step.name),
+      labelHidden: true,
+    });
 
   const inputs = section(
     { id: id("input"), heading: "1. Choose a date", level: 3 },
@@ -134,18 +143,16 @@ export function renderLunarWallCalendarTemplate(
       id: id("date"),
       label: "Date",
       control: ({ id: cid, describedBy }) =>
-        dateInput({
+        html`<div class="${styles.steps}">${stepButton(STEPS[0])}${dateInput({
           id: cid,
           value: FIELD_DATE.test(state.date) ? state.date : "",
           describedBy,
-        }),
+        })}${stepButton(STEPS[1])}</div>`,
     })}${switchField({
       id: id("compare"),
       label: `Also show the ${SECOND_LABEL} date`,
       checked: state.compare,
-    })}<div class="${styles.steps}">${STEPS.map((step) =>
-      button({ id: id(step.name), label: step.label }),
-    )}</div></div>`,
+    })}</div>`,
   );
 
   const reading = section(

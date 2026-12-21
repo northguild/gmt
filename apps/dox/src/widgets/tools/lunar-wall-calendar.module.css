@@ -7,26 +7,35 @@
  * agree on every day are an answer in words, never amber and never a gap.
  */
 
+/*
+ * The preset takes the first row. Under it the date, between its two month arrows, and the
+ * switch share a row, each on one line; on a narrow column the switch drops under the date.
+ */
 .controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--gmt-space-3);
-  min-inline-size: 0;
-  align-items: end;
-}
-
-/* A group that needs the whole row: the preset and the line that says what the page holds. */
-.wide {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-}
-
-/* The two month buttons side by side, each wide enough to touch. */
-.steps {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--gmt-space-3) var(--gmt-space-6);
+  align-items: end;
+  min-inline-size: 0;
+}
+
+/* The preset and the line that says what the page holds. */
+.wide {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+/* The month arrows either side of the date, each a square the height of the field. */
+.steps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--gmt-space-2);
   min-inline-size: 0;
+
+  & > button {
+    block-size: 100%;
+    aspect-ratio: 1;
+  }
 }
 
 /* A held line: a ghost sets in the live line's own type. */

@@ -5,6 +5,7 @@
 export { aside, type AsideOptions } from "./aside";
 export { badge, type BadgeOptions, type BadgeTone } from "./badge";
 export { button, buttonRow, type ButtonOptions } from "./button";
+export { chevron } from "./chevron";
 export {
   carouselDots,
   wireCarousel,
