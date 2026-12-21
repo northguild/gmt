@@ -1,0 +1,49 @@
+---
+title: Lunar Wall Calendar
+description: Pick a date and see its month as a wall calendar with the Vietnamese lunar date on every day, the new moon and near-full-moon days marked, and a switch that adds the Chinese date and hatches the days the two read differently.
+industries: [core]
+---
+
+import LunarWallCalendar from "../../../components/LunarWallCalendar.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="What the lunar date is on every day of a month">
+
+<Fragment slot="keypoint">
+
+A lunar month starts on a new moon, and the days of a month are not the days of a calendar month: on 2 February 2030 the Vietnamese calendar starts month 1, and the Chinese calendar is still on day 30 of month 12.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Day 1 of a lunar month is the day of the new moon, and day 15 is close to the full moon. A wall calendar for a lunar calendar writes a lunar date under each solar one, so a reader sees at a glance which day starts a month and which is its middle.
+
+Pick a preset, type a date or press the month buttons. The page shows the month that holds the date, with the date selected. Each day shows its solar day, its Vietnamese lunar day and, where a lunar month begins, the month code. Day 1 is a solid plate and day 15 an outline. Turn on the second switch to add the Chinese date under each day and to hatch the days where the two calendars read the day differently. Arrow keys move one day or one week, Page Up and Page Down move one month, and Home and End move to the first and last day of the month in the row. Section 3 prints the calls made for the month, for its first day, for the selected day and for the days that begin a month or sit in its middle. Every date on the page is a library result.
+
+To compare one day in many calendars, use the [Calendar Converter](/tools/calendar-converter/). To see the whole year, use [Lunar Calendars Compared](/tools/lunar-calendars-compared/), and to follow one lunar date from year to year, use [Lunar Anniversary Dates](/tools/lunar-anniversary-dates/).
+
+</Fragment>
+
+<LunarWallCalendar fullbleed />
+
+<Fragment slot="after">
+
+**What the page asks the library.** [`getDaysInMonth`](/reference/plain/calculate/getDaysInMonth/) gives the length of the month, [`addDate`](/reference/plain/calculate/addDate/) steps to each day and to the next or previous month, and [`parseDayOfWeekFromDate`](/reference/plain/parse/parseDayOfWeekFromDate/) says which weekday the month starts on. The Vietnamese date of each day is a call to [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) and the Chinese date a call to [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/). The page holds no month length, no leap rule and no lunar table.
+
+**Why a day can differ.** Each calendar starts a month on the day of the new moon in its own time zone. When the new moon falls near midnight, the two calendars put it on different days, and every day of that month reads differently until the next new moon.
+
+**Years before the calendar's rule.** The Vietnamese calendar's rule starts in a year the page names under the month. Before it the library gives the Chinese dates, so the page claims no difference for those years.
+
+**A date the library refuses.** A date with no month in the library's range reads NO SIGNAL, and the grid is blank until you type a date it accepts. The first and last month of the library's range show only the days it can place.
+
+**Worth trying:**
+
+- [February 2030](/tools/lunar-wall-calendar/?w=lunar-wall-calendar&wa=%7B%22preset%22%3A%22february-2030%22%2C%22compare%22%3A%22yes%22%7D) — the Vietnamese calendar starts month 1 on 2 February and the Chinese calendar on 3 February.
+- [February 2007](/tools/lunar-wall-calendar/?w=lunar-wall-calendar&wa=%7B%22preset%22%3A%22february-2007%22%2C%22compare%22%3A%22yes%22%7D) — Tết falls on 17 February and Chinese New Year on 18 February.
+- [March 1985](/tools/lunar-wall-calendar/?w=lunar-wall-calendar&wa=%7B%22preset%22%3A%22march-1985%22%2C%22compare%22%3A%22yes%22%7D) — the Vietnamese calendar has a leap month from 21 March and the Chinese calendar has none, and the two read every day of the month differently.
+- [July 2025](/tools/lunar-wall-calendar/?w=lunar-wall-calendar&wa=%7B%22preset%22%3A%22july-2025%22%2C%22compare%22%3A%22yes%22%7D) — both calendars are in the leap sixth month, and they agree on every day.
+
+</Fragment>
+
+</ToolLayout>

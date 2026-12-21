@@ -23,13 +23,18 @@ import {
   WRITTEN_SAMPLES,
   type BirthModel,
   type BirthRow,
-} from "./lunar-birthday";
+} from "./lunar-birthday-model";
 import { WIDEST_DATE } from "./widest-date";
 import { ROW_COUNT } from "./year-rows";
 
 /** The model before any library call: no plate lit, eight rows with no result. */
 export function blankModel(): BirthModel {
-  return { facts: null, rows: blankRows(ROW_COUNT, BLANK_ROW), calls: [] };
+  return {
+    facts: null,
+    rows: blankRows(ROW_COUNT, BLANK_ROW),
+    calls: [],
+    note: null,
+  };
 }
 
 /** The three plates: the birth date as written, its month, and the first year's date. */

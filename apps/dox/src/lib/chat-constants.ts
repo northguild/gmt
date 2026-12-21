@@ -1049,6 +1049,24 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "dec-25-1100" },
   },
+  {
+    text: "When was Tết in 1985, and how far was it from Chinese New Year?",
+    widget: "showLunarCalendarsCompared",
+    area: "core",
+    args: { year: 1985 },
+  },
+  {
+    text: "My family keeps day 20 of the eighth lunar month. Which dates is that from 2026?",
+    widget: "showLunarAnniversaryDates",
+    area: "core",
+    args: { monthCode: "M08", day: 20, year: 2026 },
+  },
+  {
+    text: "Show me the Vietnamese lunar date on every day of February 2030.",
+    widget: "showLunarWallCalendar",
+    area: "core",
+    args: { date: "2030-02-02" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

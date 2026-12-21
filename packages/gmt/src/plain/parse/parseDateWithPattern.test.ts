@@ -373,6 +373,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
+      ${MustTestLocales.viVN}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -449,6 +450,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
+      ${MustTestLocales.viVN}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -529,6 +531,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
+      ${MustTestLocales.viVN}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -592,6 +595,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
+      ${MustTestLocales.viVN}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -848,6 +852,14 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.hyAM} | ${"0044-01-01 Քրիստոսից առաջ"}            | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.hyAM} | ${"0044-01-01 մ.թ.ա."}                    | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.hyAM} | ${"0044-01-01 մ.թ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.viVN} | ${"3 tháng 1, 2024"}                      | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.viVN} | ${"3 tháng 10, 2024"}                     | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.viVN} | ${"3 tháng 11 2024"}                      | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.viVN} | ${"3 thg 12, 2024"}                       | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.viVN} | ${"3 thg 2, 2024"}                        | ${"d MMM, yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.viVN} | ${"0044-01-01 Trước Chúa Giáng Sinh"}     | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.viVN} | ${"0044-01-01 TCN"}                       | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.viVN} | ${"0044-01-01 SCN"}                       | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

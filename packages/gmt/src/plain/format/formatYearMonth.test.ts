@@ -62,6 +62,7 @@ describe("formatYearMonth", () => {
     ${MustTestLocales.fiFI} | ${"10.2026"}                               | ${"10.2026"}                               | ${"10.2026"}                                                 | ${"lokakuu 2026"}                                                  | ${"lokakuu 2026"}
     ${MustTestLocales.ptBR} | ${"10/2026"}                               | ${"10/2026"}                               | ${"out. de 2026"}                                            | ${"outubro de 2026"}                                               | ${"outubro de 2026"}
     ${MustTestLocales.hyAM} | ${"10.2026"}                               | ${"10.26"}                                 | ${"2026 թ. հոկ"}                                             | ${"2026 թ\u2024 հոկտեմբեր"}                                        | ${"2026 թ\u2024 հոկտեմբեր"}
+    ${MustTestLocales.viVN} | ${"10/2026"}                               | ${"10/26"}                                 | ${"thg 10 2026"}                                             | ${"tháng 10 năm 2026"}                                             | ${"tháng 10 năm 2026"}
   `(
     "formats 2026-10 for $locale as $none with no options, $short for short, $medium for medium, $long for full and long and $yearMonthLong for month long",
     ({ locale, none, short, medium, long, yearMonthLong }) => {

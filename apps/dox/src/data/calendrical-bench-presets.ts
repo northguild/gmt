@@ -135,4 +135,36 @@ export const BENCH_PRESETS: readonly BenchPreset[] = [
     unit: "days",
     locale: "en",
   },
+  {
+    id: "vietnamese-leap-month-plus-year",
+    label:
+      "First day of leap month M02L, 1985 in the Vietnamese calendar, + 1 year, constrain",
+    description:
+      "21 March 1985 is the first day of month code M02L in the Vietnamese calendar. Adding a year there lands on M02, day 1 of 1986, which is 10 March 1986 in ISO, because 1986 has no M02L. ISO and the Julian, Revised Julian and Armenian calendars reach 21 March 1986.",
+    start: "1985-03-21",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "vietnamese-leap-month-plus-year-reject",
+    label:
+      "First day of leap month M02L, 1985 in the Vietnamese calendar, + 1 year, reject",
+    description:
+      "The same sum with reject: 1986 has no M02L, so the Vietnamese calendar has no date, while ISO and the Julian, Revised Julian and Armenian calendars answer 21 March 1986.",
+    start: "1985-03-21",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
 ];

@@ -1,16 +1,13 @@
 import { calendarLib as lib } from "~/test/calendar-lib";
 import type { NativeFields, NativeTemporal } from "./native-temporal";
 import {
-  SLOT_COUNT,
   buildModel,
   callsSizerText,
   isSeeded,
-  leapOf,
   matchPreset,
   permalinkOf,
   presetState,
   readArgs,
-  walkYear,
   LUNAR_PRESETS,
 } from "./lunar-new-year-finder";
 import {
@@ -22,7 +19,6 @@ import {
   differencesText,
   emptyScan,
   scanRange,
-  scanRangeOf,
   scanYear,
 } from "./lunar-new-year-finder-scan";
 
@@ -53,39 +49,6 @@ function agreeing(offByOne?: {
 }
 
 const THIS_YEAR = 2026;
-
-describe("walkYear", () => {
-  it("finds 2023's leap month by the code the library gave, ending in L", () => {
-    const months = walkYear(lib, 2023, "chinese", []);
-    expect(months).toHaveLength(13);
-    expect(leapOf(months)).not.toBeNull();
-    expect(leapOf(months)!.endsWith("L")).toBe(true);
-  });
-
-  it("gives a year with no leap month twelve rows and no leap", () => {
-    const months = walkYear(lib, 2024, "chinese", []);
-    expect(months).toHaveLength(12);
-    expect(leapOf(months)).toBeNull();
-  });
-
-  it("never gives more than the 13 slots, for any year of the slider and both calendars", () => {
-    const { min, max } = scanRangeOf(THIS_YEAR);
-    for (let year = min; year <= max; year += 1) {
-      for (const calendar of LUNISOLAR_CALENDARS) {
-        const months = walkYear(lib, year, calendar, []);
-        expect(months.length).toBeLessThanOrEqual(SLOT_COUNT);
-        expect(months.length).toBeGreaterThanOrEqual(12);
-        for (const m of months) expect(m.days).toBeGreaterThanOrEqual(29);
-      }
-    }
-  });
-
-  it("starts on the New Year", () => {
-    const months = walkYear(lib, 2023, "chinese", []);
-    expect(months[0]!.code).toBe("M01");
-    expect(months[0]!.first).toBe("2023-01-22");
-  });
-});
 
 describe("buildModel", () => {
   it("reads both New Years with their weekdays and no native column without a Temporal", () => {

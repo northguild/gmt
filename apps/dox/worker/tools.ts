@@ -96,6 +96,9 @@ import {
   showLunarBirthdayInput,
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
+  showLunarCalendarsComparedInput,
+  showLunarAnniversaryDatesInput,
+  showLunarWallCalendarInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showUsSunshineProtectionActInput,
@@ -832,6 +835,21 @@ export function buildWorkerTools(
       description: docFor("showFixedFeastFinder"),
       inputSchema: showFixedFeastFinderInput,
       execute: () => accept("fixed-feast-finder"),
+    }),
+    showLunarCalendarsCompared: tool({
+      description: docFor("showLunarCalendarsCompared"),
+      inputSchema: showLunarCalendarsComparedInput,
+      execute: () => accept("lunar-calendars-compared"),
+    }),
+    showLunarAnniversaryDates: tool({
+      description: docFor("showLunarAnniversaryDates"),
+      inputSchema: showLunarAnniversaryDatesInput,
+      execute: () => accept("lunar-anniversary-dates"),
+    }),
+    showLunarWallCalendar: tool({
+      description: docFor("showLunarWallCalendar"),
+      inputSchema: showLunarWallCalendarInput,
+      execute: () => accept("lunar-wall-calendar"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

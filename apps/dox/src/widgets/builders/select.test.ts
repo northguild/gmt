@@ -50,6 +50,20 @@ describe("select", () => {
     expect(screen.getByRole("combobox", { name: "System" })).toHaveValue("gps");
   });
 
+  it("takes no input while disabled, and keeps its value", () => {
+    renderHtml(
+      field({
+        id: "sys",
+        label: "System",
+        control: ({ id }) =>
+          select({ id, options: OPTIONS, value: "gal", disabled: true }),
+      }),
+    );
+    const box = screen.getByRole("combobox", { name: "System" });
+    expect(box).toBeDisabled();
+    expect(box).toHaveValue("gal");
+  });
+
   it("escapes an option label", () => {
     renderHtml(markup());
     expect(

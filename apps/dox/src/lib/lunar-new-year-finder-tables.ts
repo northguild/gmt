@@ -14,13 +14,12 @@ import {
   type LunisolarCalendar,
 } from "./calendar-systems";
 import {
-  CALENDAR_NAMES,
   NO_YEAR_TEXT,
-  SLOT_COUNT,
   type LunarModel,
-  type MonthRow,
   type NativeRow,
 } from "./lunar-new-year-finder";
+import { lunarRow } from "./lunar-calendars";
+import { SLOT_COUNT, type MonthRow } from "./lunar-reader";
 import {
   DIRECTION_NAMES,
   NO_LEAP_TEXT,
@@ -44,7 +43,7 @@ export function platesOf(model: LunarModel): SignalPlate[] {
   const placed = (c: LunisolarCalendar): SignalPlate => {
     const year = model.years[c];
     return {
-      caption: CALENDAR_NAMES[c],
+      caption: lunarRow(c).newYear,
       value: year.iso,
       line: year.weekday ?? "",
       lineSamples: WEEKDAY_SAMPLES,
@@ -166,7 +165,7 @@ export function nativeTableOf(
     const row = native[c];
     const verdict = nativeVerdict(row);
     return {
-      calendar: CALENDAR_NAMES[c],
+      calendar: lunarRow(c).newYear,
       date: html`<span class="${verdictStyles.date}"
         >${reservedText({
           text: nativeCellText(row),
@@ -225,7 +224,7 @@ export function scanTableOf(result: ScanResult | null): SafeHtml {
     caption: "Years that match this browser",
     columns: SCAN_COLUMNS,
     rows: LUNISOLAR_CALENDARS.map((c) => ({
-      calendar: CALENDAR_NAMES[c],
+      calendar: lunarRow(c).newYear,
       forward: cell(c, "forward"),
       back: cell(c, "back"),
     })),

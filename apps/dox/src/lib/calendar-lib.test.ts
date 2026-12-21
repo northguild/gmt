@@ -6,16 +6,19 @@ import { GMT_MODULES } from "./gmt-modules";
 import { WidgetLoadError } from "./widget-mount";
 
 const NAMES = [
+  // ui-standards-ok: the test pins the loader's list independently, so a drift fails it
   "parseYearFromCalendarDate",
   "parseMonthCodeFromCalendarDate",
   "parseDayFromCalendarDate",
   "parseEraFromCalendarDate",
   "parseEraYearFromCalendarDate",
+  "parseDayOfWeekFromDate",
   "buildCalendarDateFromYear",
   "buildCalendarDateFromEra",
   "convertDateToCalendar",
   "addDate",
   "diffDate",
+  "getDaysInMonth",
   "isValidCalendarDate",
   "isValidDate",
   "formatDate",

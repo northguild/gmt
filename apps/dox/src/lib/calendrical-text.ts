@@ -22,6 +22,7 @@ export function siteWordsOfKind(kind: CalendricalKind): readonly string[] {
     case "gregoryMonth":
       return [];
     case "fixedMonth":
+    case "lunisolarMonth":
       return [NO_LOCALE_TEXT];
     default:
       return unhandledKind(kind);
@@ -72,6 +73,7 @@ export function sampleTexts(
             out[id].push(adapter.format(d, locale, LONG_OPTIONS).result);
             break;
           case "fixedMonth":
+          case "lunisolarMonth":
             break;
           default:
             unhandledKind(adapter);

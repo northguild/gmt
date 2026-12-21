@@ -1,0 +1,51 @@
+---
+title: Lunar Anniversary Dates
+description: Pick a lunar month and day and see the ISO date each of the Vietnamese and Chinese calendars gives it in eight consecutive years, how many days apart the two are, and the years that have no such day.
+industries: [core]
+---
+
+import LunarAnniversaryDates from "../../../components/LunarAnniversaryDates.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Which day a lunar date falls on each year">
+
+<Fragment slot="keypoint">
+
+A lunar date is not one ISO day. It moves from year to year, the Vietnamese and Chinese calendars can place it on different days, and some years have no such month or day at all.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A date kept by the Moon, such as day 20 of the eighth month, falls on a different ISO date every year. This tool starts from the month code and the day and shows eight consecutive years. For each year it gives the ISO date in the Vietnamese calendar and in the Chinese calendar and how many days apart they are. A year that has no such month or day reads "no date".
+
+Pick a preset, or choose a month, a day and a first year, or drag the slider. The plates show the first year. The chart lays the eight years out against the days of the year, so a one-day gap is easy to see, and the table below it gives the same dates in words. The last section prints every call made. Every date on the page is a library result.
+
+</Fragment>
+
+<LunarAnniversaryDates fullbleed />
+
+<Fragment slot="after">
+
+**A month that only some years have.** A month code that ends in `L` is a leap month. Most years have none, and a year with one has it in a different place in each calendar. A year without the month has no date for it, and the page says "no date" and names the next year that has one. That is an answer and not a lost signal.
+
+**A day that only some months have.** A lunar month has 29 or 30 days. Day 30 of a month with 29 days does not exist, so a day-30 anniversary has no date in many years.
+
+**The functions.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) takes the year, the month code and the day and returns the date, or an empty string when the year has none. [`diffDate`](/reference/plain/calculate/diffDate/) counts the days between two dates, and [`addDate`](/reference/plain/calculate/addDate/) finds the days of the year that label the chart. [`formatDate`](/reference/plain/format/formatDate/) writes the weekday of each date.
+
+**Scan.** The page reads every year of the slider once, when it opens, to learn which months each calendar has. The month list fills when that ends; after that, a change of month, day or year reads no month again.
+
+**This page or Lunar Birthday?** This page starts from a lunar month and day. It puts two calendars side by side and never moves a date: a year without the day reads no date. [Lunar Birthday](/tools/lunar-birthday/) starts from an ISO birth date in one calendar and shows what adding years does when the month or day is missing.
+
+See also [Lunar Calendars Compared](/tools/lunar-calendars-compared/), the [Lunar New Year Finder](/tools/lunar-new-year-finder/) and the [Calendar Converter](/tools/calendar-converter/).
+
+**Worth trying:**
+
+- [Day 20 of the eighth month](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22eighth-month%22%7D) — an ordinary day, and the same date in both calendars.
+- [New Year, 2030](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22new-year-2030%22%7D) — the two calendars start the year one day apart.
+- [A leap sixth month](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22leap-sixth%22%7D) — most years have no such month.
+- [Day 30 of the twelfth month](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22day-thirty%22%7D) — a month with 29 days has no thirtieth.
+
+</Fragment>
+
+</ToolLayout>

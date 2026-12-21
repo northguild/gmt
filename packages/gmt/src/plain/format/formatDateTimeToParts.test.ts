@@ -47,6 +47,7 @@ describe("formatDateTimeToParts", () => {
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
+      ${MustTestLocales.viVN}
     `(
       "returns parts for $locale that join to the host's text and carry 2024-02-03 14:30",
       ({ locale }) => {

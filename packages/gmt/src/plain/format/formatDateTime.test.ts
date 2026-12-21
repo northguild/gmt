@@ -5,6 +5,7 @@ import {
   expectOneOfIcu,
   MustTestLocales,
   oneOfIcu,
+  viNgayVariants,
 } from "../../test";
 import { hostDateTimeText } from "../../test/hostIntl";
 import { mockTemporalPlainDateTimeFromThrow } from "../../test/mocks";
@@ -560,6 +561,29 @@ describe("formatDateTime", () => {
     ({ value, options, expected }) => {
       expect(formatDateTime(value, MustTestLocales.hyAM, options)).toEqual(
         expected,
+      );
+    },
+  );
+
+  // vi-VN
+  it.each`
+    value                    | options                                                                                                                        | expected
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"lúc 14:30:45 Thứ Bảy, 3 tháng 2, 2024"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"lúc 14:30:45 3 tháng 2, 2024"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"14:30:45 3 thg 2, 2024"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"14:30 3/2/24"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"lúc 14:30:45 3 tháng 2, 2024"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"14:30 3 thg 2, 2024"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"14:30:45 03/02/2024"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"14:30 03/02/2024"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02:30:45 CH 03/02/2024"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14:30:45 3/2/2024"}
+  `(
+    "formats valid datetime $value for vi-VN with options $options to $expected",
+    ({ value, options, expected }) => {
+      expectOneOfIcu(
+        formatDateTime(value, MustTestLocales.viVN, options),
+        viNgayVariants(expected),
       );
     },
   );

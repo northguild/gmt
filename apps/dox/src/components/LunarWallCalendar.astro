@@ -1,0 +1,53 @@
+---
+/**
+ * Lunar Wall Calendar widget.
+ *
+ * A month page for one date: each day shows its Vietnamese lunar date, and a switch adds the
+ * Chinese one and hatches the days the two calendars read differently, all computed by the
+ * library.
+ *
+ * **The markup and the wiring both live in `lib/lunar-wall-calendar-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLunarWallCalendarTemplate } from "../lib/lunar-wall-calendar-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLunarWallCalendarTemplate("lunar-wall-calendar", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLunarWallCalendar } from "../lib/lunar-wall-calendar-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("lunar-wall-calendar");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="lunar-wall-calendar"]')
+      .forEach((el) => {
+        mountLunarWallCalendar(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "lunar-wall-calendar",
+      () => import("../lib/webmcp/tools/lunar-wall-calendar"),
+    );
+  }
+</script>

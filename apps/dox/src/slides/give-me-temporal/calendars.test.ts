@@ -134,7 +134,7 @@ describe("experiment 5, calendars", () => {
   it("makes the footnote the calendars GMT adds next", () => {
     expect(view.footnote).toBe(nextCalendars);
     expect(nextCalendars).toBe(
-      "Coming to GMT: calendars Temporal does not cover, such as Julian, Vietnamese, Hindu, Tibetan, Mongolian, Burmese, Armenian, Baháʼí and Maya.",
+      "Coming to GMT: calendars Temporal does not cover, such as Hindu, Tibetan, Mongolian, Burmese, Baháʼí and Maya.",
     );
   });
 

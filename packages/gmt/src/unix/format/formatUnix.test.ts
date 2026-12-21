@@ -1,4 +1,8 @@
-import { expectDateTimeEqual, MustTestLocales } from "../../test";
+import {
+  MustTestLocales,
+  expectOneOfDateTimeIcu,
+  viNgayVariants,
+} from "../../test";
 import { systemTimeZone } from "../../internal/resolveLocale";
 import { formatUnix } from "./formatUnix";
 
@@ -66,13 +70,17 @@ describe("formatUnix", () => {
       ${MustTestLocales.fiFI} | ${"29.2.2024 klo 0.00"}
       ${MustTestLocales.ptBR} | ${"29 de fev. de 2024, 00:00"}
       ${MustTestLocales.hyAM} | ${"29 փտվ, 2024 թ., 00:00"}
+      ${MustTestLocales.viVN} | ${"00:00 29 thg 2, 2024"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,
         timeStyle: "short" as const,
         timeZone: "UTC" as const,
       };
-      expectDateTimeEqual(formatUnix(REF_MS, locale, options), expected);
+      expectOneOfDateTimeIcu(
+        formatUnix(REF_MS, locale, options),
+        viNgayVariants(expected),
+      );
     });
   });
 

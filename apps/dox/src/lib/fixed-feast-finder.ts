@@ -27,7 +27,7 @@ import { YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
 import { datesIn } from "./fixed-feast-scan";
 import { literal } from "./literal";
 import { encodeWidgetPermalink } from "./widget-permalink";
-import { integerText, yearNumber } from "./year-input";
+import { typedText, yearNumber } from "./year-input";
 
 export { FEAST_PRESETS } from "~/data/fixed-feast-finder-presets";
 
@@ -93,13 +93,6 @@ export function isSeeded(args: FixedFeastFinderArgs): boolean {
   return Object.values(args).some((v) => v !== undefined && v !== "");
 }
 
-/** A number or text kept as typed, so a link can carry what it was copied from. */
-const typed = (value: unknown, fallback: string): string => {
-  const whole = integerText(value);
-  if (whole !== null) return whole;
-  return typeof value === "string" && value.trim() !== "" ? value : fallback;
-};
-
 /** Seed arguments as controls; whatever is not given comes from the named (or first) preset. */
 export function readArgs(args: FixedFeastFinderArgs): FeastState {
   const named = FEAST_PRESETS.find((p) => p.id === args.preset);
@@ -109,8 +102,8 @@ export function readArgs(args: FixedFeastFinderArgs): FeastState {
       typeof args.monthCode === "string" && args.monthCode.trim() !== ""
         ? args.monthCode.trim()
         : state.monthCode,
-    day: typed(args.day, state.day),
-    year: typed(args.year, state.year),
+    day: typedText(args.day, state.day),
+    year: typedText(args.year, state.year),
     locale:
       typeof args.locale === "string" && args.locale !== ""
         ? args.locale

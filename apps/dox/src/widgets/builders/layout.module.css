@@ -31,6 +31,14 @@
   color: var(--gmt-ice);
 }
 
+/* A 300 px phone: a month inside a section must still give a day 36 px (see `dox.css`). */
+@media (width <= 20rem) {
+  .card,
+  .section {
+    padding-inline: var(--gmt-space-1);
+  }
+}
+
 .heading {
   margin: 0;
   color: var(--gmt-ice);

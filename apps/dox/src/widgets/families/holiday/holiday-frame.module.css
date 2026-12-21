@@ -20,6 +20,13 @@
   overflow-x: clip;
 }
 
+/* A 300 px phone: the frame's side padding gives the month its room, with a pixel over so a day is never 35.99 (see `dox.css`). */
+@media (width <= 20rem) {
+  .frame {
+    padding-inline: calc(var(--gmt-space-1) - 1px);
+  }
+}
+
 @media (forced-colors: active) {
   .frame {
     border-color: CanvasText;

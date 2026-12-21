@@ -74,6 +74,22 @@ export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
     locale: "en",
   },
   {
+    id: "vietnamese-new-year-1985",
+    label: "21 January 1985",
+    description:
+      "New Year's Day in the Vietnamese calendar: month code M01, day 1. The Chinese New Year came 30 days later.",
+    date: "1985-01-21",
+    locale: "en",
+  },
+  {
+    id: "vietnamese-leap-month",
+    label: "21 March 1985",
+    description:
+      "The first day of month code M02L, a leap month that follows M02, in a year of 13 months.",
+    date: "1985-03-21",
+    locale: "en",
+  },
+  {
     id: "this-year",
     label: "1 January this year",
     description: "The first day of the year your clock shows.",

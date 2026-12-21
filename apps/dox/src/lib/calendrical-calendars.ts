@@ -36,7 +36,9 @@ const BACK_BY_YEAR = "Year, month code and day";
  * What each kind of calendar reads, in the order the tools show it. `gregoryMonth`: months and
  * days numbered as the Gregorian calendar's, with an era and a library format function.
  * `fixedMonth`: months of fixed length followed by a block of extra days, with no era and no
- * format function. A kind with no era or format function has no member for either.
+ * format function. `lunisolarMonth`: months that start at the new moon, 12 or 13 a year, with
+ * leap codes such as `M02L`, no era and no format function. A kind with no era or format
+ * function has no member for either.
  */
 export const CALENDRICAL_KINDS = {
   gregoryMonth: {
@@ -48,6 +50,10 @@ export const CALENDRICAL_KINDS = {
     back: [BACK_BY_YEAR, "Era, year of era, month code and day"],
   },
   fixedMonth: { fields: YEAR_FIELDS, back: [BACK_BY_YEAR] },
+  lunisolarMonth: {
+    fields: [...YEAR_FIELDS, { key: "monthsInYear", label: "Months in year" }],
+    back: [BACK_BY_YEAR],
+  },
 } as const satisfies Record<
   string,
   { fields: readonly KindField[]; back: readonly string[] }
@@ -86,6 +92,13 @@ export const CALENDRICAL_CALENDARS = [
     kind: "fixedMonth",
     fixedKind: null,
   },
+  {
+    id: "vietnamese",
+    label: "Vietnamese",
+    module: "calendrical/vietnamese",
+    kind: "lunisolarMonth",
+    fixedKind: null,
+  },
 ] as const satisfies readonly RowShape[];
 
 export type CalendricalRow = (typeof CALENDRICAL_CALENDARS)[number];
@@ -100,6 +113,7 @@ type RowOfKind<K extends CalendricalKind> = Extract<
 >;
 export type GregoryMonthId = RowOfKind<"gregoryMonth">["id"];
 export type FixedMonthId = RowOfKind<"fixedMonth">["id"];
+export type LunisolarMonthId = RowOfKind<"lunisolarMonth">["id"];
 
 const isGregoryMonth = (
   row: CalendricalRow,
@@ -127,7 +141,7 @@ export function unhandledKind(value: never): never {
   throw new Error(`Unhandled calendar kind: ${JSON.stringify(value)}`);
 }
 
-/** The row labels as one English list, such as "Julian, Revised Julian and Armenian". */
+/** The row labels as one English list, such as "Julian, Revised Julian, Armenian and Vietnamese". */
 export function calendarNames(): string {
   const labels: string[] = CALENDRICAL_CALENDARS.map((row) => row.label);
   const last = labels.pop();

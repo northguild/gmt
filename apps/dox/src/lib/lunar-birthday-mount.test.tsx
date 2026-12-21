@@ -10,7 +10,7 @@ import {
   WIDGET_REGISTRY,
   type AnyWidgetEntry,
 } from "~/components/ask/widget-registry";
-import { calendarLib } from "~/test/calendar-lib";
+import { lunarLib } from "~/test/lunar-lib";
 import { installJsdomShims } from "~/test/jsdom-shims";
 import {
   expectNoAxeViolations,
@@ -18,13 +18,11 @@ import {
   setRange,
   type RenderedWidget,
 } from "~/test/render-widget";
-import type { CalendarLib } from "./calendar-lib";
 
-vi.mock("./calendar-lib", () => ({
-  loadCalendarLib: async () => calendarLib as unknown as CalendarLib,
-}));
+vi.mock("./lunar-lib", () => ({ loadLunarLib: async () => lunarLib }));
 
 const { BIRTHDAY_PRESETS } = await import("./lunar-birthday");
+const { LUNAR_CALENDARS } = await import("./lunar-calendars");
 const { ROW_COUNT } = await import("./year-rows");
 
 installJsdomShims();
@@ -128,5 +126,61 @@ describe("the plates and the table", () => {
     expect(
       screen.getAllByText(/buildCalendarDateFromYear\(2026,/).length,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe("the calendar chips", () => {
+  const chips = () =>
+    screen.getAllByRole("radio").map((r) => (r as HTMLInputElement).value);
+
+  it("offers every calendar of the registry, in its order", async () => {
+    await mount();
+    expect(chips()).toEqual(LUNAR_CALENDARS.map((c) => c.id));
+  });
+
+  it("redraws on a press of each chip", async () => {
+    const rendered = await mount({ preset: "vietnamese-leap" });
+    const leap = "month M02L, a leap month";
+    for (const { id } of LUNAR_CALENDARS) {
+      await rendered.user.click(screen.getByRole("radio", { name: id }));
+      expect(screen.getByRole("radio", { name: id })).toBeChecked();
+      expect(bodyRows()).toHaveLength(ROW_COUNT);
+      if (id === "vietnamese") expect(summary()).toHaveTextContent(leap);
+      else expect(summary()).not.toHaveTextContent(leap);
+    }
+  });
+
+  it("opens on a calendar a link names, and falls back from one it does not know", async () => {
+    await mount({ preset: "common", calendar: "vietnamese" });
+    expect(screen.getByRole("radio", { name: "vietnamese" })).toBeChecked();
+  });
+
+  it("falls back to the preset's calendar for one it does not know", async () => {
+    await mount({ preset: "common", calendar: "hebrew" });
+    expect(screen.getByRole("radio", { name: "chinese" })).toBeChecked();
+  });
+
+  it("reads the Vietnamese leap month in its own words and prints no formatter", async () => {
+    const rendered = await mount({ preset: "vietnamese-leap" });
+    expect(summary()).toHaveTextContent("month M02L, a leap month");
+    expect(summary()).toHaveTextContent("2023: 2023-03-22, kept");
+    await rendered.user.click(
+      screen.getByRole("button", {
+        name: /Every call behind the plates and the first row/,
+      }),
+    );
+    expect(
+      screen.getAllByText(/addDateInVietnameseCalendar/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText(/formatDate/)).not.toBeInTheDocument();
+    await expectNoAxeViolations(rendered.root);
+  });
+
+  it("says why an early year is the library's own count, only for the Vietnamese calendar", async () => {
+    const rendered = await mount({ preset: "vietnamese-leap", year: 1950 });
+    const note = /Before 1968 the library gives China's dates/;
+    expect(screen.getByText(note)).toBeVisible();
+    await rendered.user.click(screen.getByRole("radio", { name: "chinese" }));
+    expect(screen.queryByText(note)).not.toBeInTheDocument();
   });
 });

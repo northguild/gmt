@@ -132,13 +132,10 @@ const sentence = (text: string): string =>
  * ships. The footnote and the speaker note both read this line.
  */
 const NEXT_CALENDARS = [
-  "Julian",
-  "Vietnamese",
   "Hindu",
   "Tibetan",
   "Mongolian",
   "Burmese",
-  "Armenian",
   "Baháʼí",
   "Maya",
 ] as const;

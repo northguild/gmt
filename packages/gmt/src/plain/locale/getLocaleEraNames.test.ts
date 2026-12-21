@@ -27,6 +27,7 @@ describe("getLocaleEraNames", () => {
     ${MustTestLocales.fiFI} | ${["ennen Kristuksen syntymää", "jälkeen Kristuksen syntymän"]} | ${["eKr.", "jKr."]}           | ${["eKr", "jKr"]}
     ${MustTestLocales.ptBR} | ${["antes de Cristo", "depois de Cristo"]}                      | ${["a.C.", "d.C."]}           | ${["a.C.", "d.C."]}
     ${MustTestLocales.hyAM} | ${["Քրիստոսից առաջ", "Քրիստոսից հետո"]}                         | ${["մ.թ.ա.", "մ.թ."]}         | ${["մ.թ.ա.", "մ.թ."]}
+    ${MustTestLocales.viVN} | ${["Trước Chúa Giáng Sinh", "Sau Công Nguyên"]}                 | ${["TCN", "SCN"]}             | ${["TCN", "CN"]}
   `(
     "returns Gregorian era names (long/short/narrow) for $locale",
     ({ locale, long, short, narrow }) => {

@@ -25,6 +25,22 @@ export function oneOfIcu(...variants: string[]): Set<string> {
   return new Set(variants);
 }
 
+// WebKit ships an older CLDR for `vi`: its long and medium dates read "ngày 3 tháng 2, 2024",
+// with "ngày" (day) before the day number, where CLDR 48 prints "3 tháng 2, 2024". Both are real
+// engine output; the variant set holds the Node 26 text and the WebKit text for one golden. A
+// golden written as JSON parts carries the word in the literal before the day part.
+export function viNgayVariants(expected: string): Set<string> {
+  return oneOfIcu(
+    expected,
+    expected
+      .replace(/(\d{1,2}) (tháng|thg) /, "ngày $1 $2 ")
+      .replace(
+        '{"type":"literal","value":" "},{"type":"day"',
+        '{"type":"literal","value":" ngày "},{"type":"day"',
+      ),
+  );
+}
+
 export function expectOneOfIcu(actual: string, variants: Set<string>): void {
   if (!variants.has(actual)) {
     throw new Error(

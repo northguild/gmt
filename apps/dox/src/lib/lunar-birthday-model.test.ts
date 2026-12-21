@@ -1,0 +1,137 @@
+import { lunarLib as lib } from "~/test/lunar-lib";
+import { rerunMatches } from "~/test/rerun-call";
+import { BIRTHDAY_PRESETS, presetState } from "./lunar-birthday";
+import {
+  buildModel,
+  callsSizerText,
+  readsSamples,
+  WRITTEN_SAMPLES,
+} from "./lunar-birthday-model";
+import { birthPath } from "./lunar-birthday-paths";
+import { LUNAR_CALENDARS, lunarRow } from "./lunar-calendars";
+
+const THIS_YEAR = 2026;
+const vietnamese = BIRTHDAY_PRESETS.find((p) => p.id === "vietnamese-leap")!;
+const state = (over = {}) => ({
+  ...presetState(vietnamese, THIS_YEAR),
+  ...over,
+});
+const rowOf = (m: ReturnType<typeof buildModel>, year: number) =>
+  m.rows.find((r) => r.year === year)!;
+
+describe("the Vietnamese preset", () => {
+  const model = buildModel(lib, state());
+
+  it("is born in a leap second month, on its first day", () => {
+    expect(model.facts).toMatchObject({
+      monthCode: "M02L",
+      day: 1,
+      leap: true,
+      reads: "M02L, day 1",
+      written: "1985-03-21",
+    });
+  });
+
+  it("keeps the birthday in 2023, the year that month comes back", () => {
+    expect(rowOf(model, 2023)).toMatchObject({
+      exact: "2023-03-22",
+      verdict: "kept",
+    });
+  });
+
+  it("moves it to the second month in a year without that leap month, and rejects it", () => {
+    const next = buildModel(lib, state({ year: "1986" }));
+    expect(next.rows[0]).toMatchObject({
+      year: 1986,
+      exact: "no date",
+      verdict: "month moved",
+      constrain: "1986-03-10",
+      constrainCode: "M02",
+      reject: "no date",
+    });
+  });
+
+  it("reads the same birth date in a common month of the Chinese calendar, kept every year", () => {
+    const chinese = buildModel(lib, state({ calendar: "chinese" }));
+    expect(chinese.facts?.leap).toBe(false);
+    expect(chinese.rows.every((r) => r.verdict === "kept")).toBe(true);
+  });
+
+  it("calls a thirtieth day that the month lacks a day moved", () => {
+    const model = buildModel(
+      lib,
+      state({ birth: "2021-02-11", year: "2026", locale: "vi" }),
+    );
+    expect(model.facts?.day).toBe(30);
+    expect(rowOf(model, 2026)).toMatchObject({
+      verdict: "day moved",
+      constrainCode: model.facts?.monthCode,
+      reject: "no date",
+    });
+  });
+});
+
+describe("the printed calls", () => {
+  it("run again to the result printed beside them, and name no formatter", () => {
+    const calls = buildModel(lib, state()).calls;
+    expect(calls.length).toBeGreaterThan(4);
+    for (const line of calls) expect(rerunMatches(line), line).toBe(true);
+    expect(calls.join("\n")).not.toContain("formatDate");
+  });
+
+  it("are no longer than the sizer's, for every calendar", () => {
+    const sizer = callsSizerText().split("\n").length;
+    for (const p of BIRTHDAY_PRESETS) {
+      for (const { id } of LUNAR_CALENDARS) {
+        const model = buildModel(lib, {
+          ...presetState(p, THIS_YEAR),
+          calendar: id,
+        });
+        expect(model.calls.length, `${p.id} in ${id}`).toBeLessThanOrEqual(
+          sizer,
+        );
+      }
+    }
+  });
+});
+
+describe("the line before a calendar's rule starts", () => {
+  const since = lunarRow("vietnamese").since!;
+
+  it("shows for the Vietnamese calendar only, and only for an earlier birth or row year", () => {
+    const early = { birth: "1950-05-05", year: "2026" };
+    const late = { birth: "1985-03-21", year: "2020" };
+    const earlyRows = { birth: "1985-03-21", year: String(since.year - 2) };
+    for (const { id } of LUNAR_CALENDARS) {
+      const note = (over: object) =>
+        buildModel(lib, state({ calendar: id, ...over })).note;
+      const has = lunarRow(id).since !== null;
+      expect(note(early) !== null).toBe(has);
+      expect(note(earlyRows) !== null).toBe(has);
+      expect(note(late)).toBeNull();
+    }
+    expect(buildModel(lib, state({ ...early })).note).toBe(since.text);
+  });
+});
+
+describe("the path of each calendar", () => {
+  it("is chosen by the registry's source, and a calendar with no locale text says its fields", () => {
+    for (const { id, source } of LUNAR_CALENDARS) {
+      const path = birthPath(lib, id);
+      const reading = path.read("2024-02-10", null)!;
+      const text = path.text(reading, "2024-02-10", "en", null);
+      if (source === "calendrical") {
+        expect(text).toBe(`${reading.monthCode}, day ${reading.day}`);
+      } else expect(text).not.toBe("");
+    }
+  });
+});
+
+describe("the width samples", () => {
+  it("size the Born-on line from every calendar, and the written value from the annotated forms", () => {
+    const samples = readsSamples(lib, "zh");
+    expect(samples).toContain("M02L, day 1");
+    expect(samples.some((s) => s.includes("闰"))).toBe(true);
+    expect(WRITTEN_SAMPLES.every((s) => s.includes("[u-ca="))).toBe(true);
+  });
+});

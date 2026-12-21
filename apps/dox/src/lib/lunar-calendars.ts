@@ -1,0 +1,85 @@
+/**
+ * Every lunisolar calendar the lunar tools read, one row each: the calendar's label, what its
+ * New Year is called, where its dates come from and, for a calendar whose rule has a start year,
+ * the line a reader sees before it. The one list the lunar tools' chips, lanes and readers share.
+ *
+ * `source` says how the site reaches the calendar: `system` calendars take an RFC 9557 string
+ * from the plain calendar functions, `calendrical` calendars have their own module and adapter.
+ * Code switches on `source`, never on `id`, so a new calendar is a row here and, where it has no
+ * Temporal id, an adapter.
+ *
+ * Type-only imports: the module stays off the polyfill.
+ */
+import type { LunisolarCalendar } from "./calendar-systems";
+import type { LunisolarMonthId } from "./calendrical-calendars";
+
+export type LunarCalendarId = LunisolarCalendar | LunisolarMonthId;
+
+interface RowText {
+  readonly label: string;
+  /** What the calendar calls its New Year, as the tools print it. */
+  readonly newYear: string;
+  /** The year the library's rule starts, and the line shown for earlier years; `null` for none. */
+  readonly since: { readonly year: number; readonly text: string } | null;
+}
+type SystemRow = RowText & {
+  readonly id: LunisolarCalendar;
+  readonly source: "system";
+};
+type CalendricalRow = RowText & {
+  readonly id: LunisolarMonthId;
+  readonly source: "calendrical";
+};
+type LunarCalendarRow = SystemRow | CalendricalRow;
+
+export const LUNAR_CALENDARS = [
+  {
+    id: "chinese",
+    label: "Chinese",
+    newYear: "Chinese New Year",
+    source: "system",
+    since: null,
+  },
+  {
+    id: "dangi",
+    label: "Korean",
+    newYear: "Seollal",
+    source: "system",
+    since: null,
+  },
+  {
+    id: "vietnamese",
+    label: "Vietnamese",
+    newYear: "Tết",
+    source: "calendrical",
+    since: {
+      year: 1968,
+      text: "Before 1968 the library gives China's dates. Calendars printed at the time can differ.",
+    },
+  },
+] as const satisfies readonly LunarCalendarRow[];
+
+/** Two calendars set side by side, in the order a tool draws them. */
+export type LunarPair = readonly [LunarCalendarId, LunarCalendarId];
+
+/**
+ * The line each calendar shows for a year before its rule starts, each line once; `null` for none.
+ * A year of `-Infinity` gives every line, the widest a reserved slot must hold.
+ */
+export function sinceNote(
+  ids: readonly LunarCalendarId[],
+  year: number,
+): string | null {
+  const lines = ids.flatMap((id) => {
+    const since = lunarRow(id).since;
+    return since !== null && year < since.year ? [since.text] : [];
+  });
+  return lines.length === 0 ? null : [...new Set(lines)].join(" ");
+}
+
+/** The row of an id. */
+export function lunarRow(id: LunarCalendarId): LunarCalendarRow {
+  const row = LUNAR_CALENDARS.find((r) => r.id === id);
+  if (row === undefined) throw new Error(`No lunar calendar row for ${id}`);
+  return row;
+}

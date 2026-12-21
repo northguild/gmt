@@ -37,9 +37,6 @@ export interface MonthStrip {
   lanes: readonly StripLane[];
 }
 
-/** The day of the year as a position along the axis, from 0 to 1. */
-export const along = (index: number, days: number): number => index / days;
-
 /** A strip with its lanes and no runs: the date was refused, or the page is drawn before the library. */
 export function emptyStrip(): readonly StripLane[] {
   return [
@@ -72,6 +69,7 @@ function runLabel(
     case "gregoryMonth":
       return adapter.format(iso, locale, SHORT_MONTH).result;
     case "fixedMonth":
+    case "lunisolarMonth":
       return monthCodeOf(adapter, iso);
     default:
       return unhandledKind(adapter);

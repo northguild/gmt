@@ -6,6 +6,7 @@
 import { addDate, getDaysInMonth } from "@northguild/gmt/plain/calculate";
 import { formatDate } from "@northguild/gmt/plain/format";
 import { parseDayOfWeekFromDate } from "@northguild/gmt/plain/parse";
+import { monthWeeks } from "../month-weeks";
 
 interface MonthGrid {
   /** "February 2027". */
@@ -33,14 +34,15 @@ export function monthGrid(yearMonth: string): MonthGrid {
       long: formatDate(d, "en", { weekday: "long" }),
     };
   });
-  const cells: (number | null)[] = [
-    ...Array.from({ length: weekday - 1 }, () => null),
-    ...Array.from({ length: days }, (_, i) => i + 1),
-  ];
-  while (cells.length % 7 !== 0) cells.push(null);
-  const weeks = Array.from({ length: cells.length / 7 }, (_, w) =>
-    cells.slice(w * 7, w * 7 + 7),
+  const dates = Array.from({ length: days }, (_, i) =>
+    addDate(first, { days: i }),
   );
+  // The page draws only the weeks the month needs: the layout's empty last rows are dropped.
+  const weeks = monthWeeks(dates, weekday)
+    .filter((week) => week.some((date) => date !== null))
+    .map((week) =>
+      week.map((date) => (date === null ? null : Number(date.slice(8, 10)))),
+    );
   return {
     title: formatDate(first, "en", { month: "long", year: "numeric" }),
     month: formatDate(first, "en", { month: "long" }),

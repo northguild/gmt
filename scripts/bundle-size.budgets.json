@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 559600
+      "minified": 561600
     },
     "isValidDate": {
       "minified": 67000
@@ -32,6 +32,9 @@
     },
     "convertDateToArmenianCalendar": {
       "minified": 67200
+    },
+    "convertDateToVietnameseCalendar": {
+      "minified": 71000
     }
   },
   "absent": {
@@ -57,6 +60,10 @@
     ],
     "convertDateToArmenianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts"
+    ],
+    "convertDateToVietnameseCalendar": [
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts"
     ]

@@ -638,6 +638,30 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // vi-VN
+  it.each`
+    value           | options                                                                         | expected             | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 ngày trước"}    | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"sau 3 ngày nữa"}  | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 ngày trước"}    | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 ngày trước"}    | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"sau 3 ngày nữa"}  | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"tuần trước"}      | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"tuần sau"}        | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 tháng trước"}   | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"sau 2 tháng nữa"} | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"năm ngoái"}       | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"năm sau"}         | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 tuần trước"}    | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for vi-VN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.viVN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

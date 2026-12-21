@@ -47,7 +47,7 @@ const NEW_MOON_EPOCH_MILLI = 947_182_440_000;
 const BEIJING_UTC_OFFSET_MILLI = (1397 * MILLI_IN_HOUR) / 180;
 
 /** The days from ISO January 19 to New Year are 6 bits at bit 17 of a packed year. */
-function unpackYearData(
+export function unpackYearData(
   yearData: string,
   startYear: number,
   year: number,
@@ -90,7 +90,7 @@ export function countDaysBeforeMonth(
  * near 2000. Ported from fullcalendar/temporal-polyfill#132. The loops run once per month of one
  * year (at most 14 steps).
  */
-function computeMeanYearData(
+export function computeMeanYearData(
   utcOffsetMilli: number,
   year: number,
 ): LunisolarYear {
@@ -172,36 +172,75 @@ function milliToEpochDays(milli: number): number {
   return Math.floor(milli / MILLI_IN_UTC_DAY);
 }
 
-function computeYear(calendar: Lunisolar, year: number): LunisolarYear {
-  const modernYearData = calendar === "chinese" ? chinaYearData : koreaYearData;
-  const modernUtcOffsetMilli = (calendar === "chinese" ? 8 : 9) * MILLI_IN_HOUR;
-  const fromTable = unpackYearData(
-    modernYearData,
-    MODERN_YEAR_DATA_START,
-    year,
-  );
-  if (fromTable !== undefined) {
-    return fromTable;
-  }
-  if (year < MODERN_YEAR_DATA_START) {
-    return (
-      unpackYearData(qingYearData, QING_YEAR_DATA_START, year) ??
-      computeMeanYearData(BEIJING_UTC_OFFSET_MILLI, year)
-    );
-  }
-  return computeMeanYearData(modernUtcOffsetMilli, year);
+/** A calendar's year data: the related ISO year to that year's New Year, month lengths and leap month. */
+export type LunisolarYearSource = (year: number) => LunisolarYear;
+
+/**
+ * Wraps `compute` in the year check and the caches. Years `firstTableYear` to `LAST_TABLE_YEAR`
+ * are kept for good; the others are kept in a small, bounded cache.
+ *
+ * @throws RangeError (from the returned source) for a year outside Temporal's date range plus a margin
+ */
+export function cachedYearSource(
+  compute: LunisolarYearSource,
+  firstTableYear: number,
+): LunisolarYearSource {
+  const tableCache = new Map<number, LunisolarYear>();
+  const outsideCache = new Map<number, LunisolarYear>();
+  const outsideCacheLimit = 512;
+  return (year) => {
+    if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+      throw new RangeError("year outside Temporal's date range");
+    }
+    const inTable = year >= firstTableYear && year <= LAST_TABLE_YEAR;
+    const cache = inTable ? tableCache : outsideCache;
+    const cached = cache.get(year);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const computed = compute(year);
+    if (!inTable && cache.size >= outsideCacheLimit) {
+      cache.clear();
+    }
+    cache.set(year, computed);
+    return computed;
+  };
 }
 
-/** Years inside 1900-2102 are kept for good; the others are kept in a small, bounded cache. */
-const TABLE_CACHE: Record<Lunisolar, Map<number, LunisolarYear>> = {
-  chinese: new Map(),
-  dangi: new Map(),
-};
-const OUTSIDE_CACHE: Record<Lunisolar, Map<number, LunisolarYear>> = {
-  chinese: new Map(),
-  dangi: new Map(),
-};
-const OUTSIDE_CACHE_LIMIT = 512;
+/** The year source of an East Asian calendar: its modern table, the Qing table, then mean motion. */
+function eastAsianYears(
+  modernYearData: string,
+  modernUtcOffsetHours: number,
+): LunisolarYearSource {
+  return cachedYearSource((year) => {
+    const fromTable = unpackYearData(
+      modernYearData,
+      MODERN_YEAR_DATA_START,
+      year,
+    );
+    if (fromTable !== undefined) {
+      return fromTable;
+    }
+    if (year < MODERN_YEAR_DATA_START) {
+      return (
+        unpackYearData(qingYearData, QING_YEAR_DATA_START, year) ??
+        computeMeanYearData(BEIJING_UTC_OFFSET_MILLI, year)
+      );
+    }
+    return computeMeanYearData(modernUtcOffsetHours * MILLI_IN_HOUR, year);
+  }, QING_YEAR_DATA_START);
+}
+
+/** The year data of `chinese`: Purple Mountain Observatory table at UTC+8. */
+export const chineseYear: LunisolarYearSource = /* @__PURE__ */ eastAsianYears(
+  chinaYearData,
+  8,
+);
+/** The year data of `dangi`: KASI table at UTC+9. */
+export const dangiYear: LunisolarYearSource = /* @__PURE__ */ eastAsianYears(
+  koreaYearData,
+  9,
+);
 
 /**
  * The year data of `year` (the related ISO year, Intl era/monthCode §1.1 Table 1) in `calendar`.
@@ -213,24 +252,10 @@ export function lunisolarYear(
   calendar: Lunisolar,
   year: number,
 ): LunisolarYear {
-  if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
-    throw new RangeError("year outside Temporal's date range");
-  }
-  const inTable = year >= QING_YEAR_DATA_START && year <= LAST_TABLE_YEAR;
-  const cache = inTable ? TABLE_CACHE[calendar] : OUTSIDE_CACHE[calendar];
-  const cached = cache.get(year);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const computed = computeYear(calendar, year);
-  if (!inTable && cache.size >= OUTSIDE_CACHE_LIMIT) {
-    cache.clear();
-  }
-  cache.set(year, computed);
-  return computed;
+  return (calendar === "chinese" ? chineseYear : dangiYear)(year);
 }
 
-/** Months in `year`: 13 with a leap month, else 12. */
-export function monthsInYearOf(calendar: Lunisolar, year: number): number {
-  return lunisolarYear(calendar, year).leapMonth === 0 ? 12 : 13;
+/** Months in a year: 13 with a leap month, else 12. */
+export function monthsInYearOf(data: LunisolarYear): number {
+  return data.leapMonth === 0 ? 12 : 13;
 }

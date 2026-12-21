@@ -166,6 +166,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.fiFI} | ${"lokakuu 2026"}      | ${"MMMM yyyy"}
       ${MustTestLocales.ptBR} | ${"outubro de 2026"}   | ${"MMMM 'de' yyyy"}
       ${MustTestLocales.hyAM} | ${"2026 թ․ հոկտեմբեր"} | ${"yyyy 'թ․' MMMM"}
+      ${MustTestLocales.viVN} | ${"tháng 10 2026"}     | ${"MMMM yyyy"}
     `(
       "reads the long October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -203,6 +204,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.fiFI} | ${"loka 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.ptBR} | ${"out. de 2026"} | ${"MMM 'de' yyyy"}
       ${MustTestLocales.hyAM} | ${"2026 թ. հոկ"}  | ${"yyyy 'թ.' MMM"}
+      ${MustTestLocales.viVN} | ${"thg 10 2026"}  | ${"MMM yyyy"}
     `(
       "reads the short October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -216,20 +218,23 @@ describe("parseYearMonthWithPattern", () => {
   describe("months whose format and stand-alone names differ", () => {
     // ru-RU long: genitive (format) and nominative (stand-alone), UTS #35 Part 4.
     it.each`
-      locale     | value           | pattern        | expected
-      ${"ru-RU"} | ${"марта 2026"} | ${"MMMM yyyy"} | ${"2026-03"}
-      ${"ru-RU"} | ${"март 2026"}  | ${"MMMM yyyy"} | ${"2026-03"}
-      ${"ru-RU"} | ${"мая 2026"}   | ${"MMMM yyyy"} | ${"2026-05"}
-      ${"ru-RU"} | ${"май 2026"}   | ${"MMMM yyyy"} | ${"2026-05"}
-      ${"ru-RU"} | ${"июня 2026"}  | ${"MMMM yyyy"} | ${"2026-06"}
-      ${"ru-RU"} | ${"июнь 2026"}  | ${"MMMM yyyy"} | ${"2026-06"}
-      ${"ru-RU"} | ${"июля 2026"}  | ${"MMMM yyyy"} | ${"2026-07"}
-      ${"ru-RU"} | ${"июль 2026"}  | ${"MMMM yyyy"} | ${"2026-07"}
-      ${"ru-RU"} | ${"марта 2026"} | ${"LLLL yyyy"} | ${"2026-03"}
-      ${"ru-RU"} | ${"март 2026"}  | ${"LLLL yyyy"} | ${"2026-03"}
-      ${"de-DE"} | ${"März 2026"}  | ${"MMM yyyy"}  | ${"2026-03"}
-      ${"de-DE"} | ${"Mär 2026"}   | ${"MMM yyyy"}  | ${"2026-03"}
-      ${"de-DE"} | ${"März 2026"}  | ${"MMMM yyyy"} | ${"2026-03"}
+      locale     | value              | pattern        | expected
+      ${"ru-RU"} | ${"марта 2026"}    | ${"MMMM yyyy"} | ${"2026-03"}
+      ${"ru-RU"} | ${"март 2026"}     | ${"MMMM yyyy"} | ${"2026-03"}
+      ${"ru-RU"} | ${"мая 2026"}      | ${"MMMM yyyy"} | ${"2026-05"}
+      ${"ru-RU"} | ${"май 2026"}      | ${"MMMM yyyy"} | ${"2026-05"}
+      ${"ru-RU"} | ${"июня 2026"}     | ${"MMMM yyyy"} | ${"2026-06"}
+      ${"ru-RU"} | ${"июнь 2026"}     | ${"MMMM yyyy"} | ${"2026-06"}
+      ${"ru-RU"} | ${"июля 2026"}     | ${"MMMM yyyy"} | ${"2026-07"}
+      ${"ru-RU"} | ${"июль 2026"}     | ${"MMMM yyyy"} | ${"2026-07"}
+      ${"ru-RU"} | ${"марта 2026"}    | ${"LLLL yyyy"} | ${"2026-03"}
+      ${"ru-RU"} | ${"март 2026"}     | ${"LLLL yyyy"} | ${"2026-03"}
+      ${"de-DE"} | ${"März 2026"}     | ${"MMM yyyy"}  | ${"2026-03"}
+      ${"de-DE"} | ${"Mär 2026"}      | ${"MMM yyyy"}  | ${"2026-03"}
+      ${"de-DE"} | ${"März 2026"}     | ${"MMMM yyyy"} | ${"2026-03"}
+      ${"vi-VN"} | ${"tháng 1 2024"}  | ${"MMMM yyyy"} | ${"2024-01"}
+      ${"vi-VN"} | ${"tháng 10 2024"} | ${"MMMM yyyy"} | ${"2024-10"}
+      ${"vi-VN"} | ${"tháng 12 2024"} | ${"MMMM yyyy"} | ${"2024-12"}
     `(
       "reads '$value' against '$pattern' in $locale to '$expected'",
       ({ value, pattern, locale, expected }) => {

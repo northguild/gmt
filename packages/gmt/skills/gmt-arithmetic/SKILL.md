@@ -240,6 +240,14 @@ operations.
       function). It has 12 months of 30 days and `M13` of 5 days, no leap year
       and no era: `convertDateToArmenianCalendar("2026-12-18")` is year 1476,
       `M06`, day 1.
+    - The Vietnamese lunar calendar has no Temporal id, so it lives in
+      `@northguild/gmt/calendrical/vietnamese` (the same five functions; no
+      format function). Do not use `chinese` for Tết: months start on the new
+      moon at UTC+7, not UTC+8, so some dates differ. Tết 1985 was
+      `1985-01-21`, 30 days before the Chinese New Year. A leap month repeats
+      the number before it with `L`. Adding one year to `1985-03-21` (`M02L`
+      day 1) gives `1986-03-10` (`M02` day 1), or `""` with
+      `overflow: "reject"`, because 1986 has no `M02L`.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:

@@ -3,6 +3,7 @@ import {
   expectDateTimeEqual,
   expectOneOfDateTimeIcu,
   expectOneOfIcu,
+  viNgayVariants,
   localeZonedDateTimeInputByLocale,
   MustTestLocales,
   oneOfIcu,
@@ -617,6 +618,30 @@ describe("formatZonedDateTime", () => {
     ({ value, options, expected }) => {
       expect(formatZonedDateTime(value, MustTestLocales.hyAM, options)).toBe(
         expected,
+      );
+    },
+  );
+
+  // vi-VN
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"lúc 14:30:45 Giờ Đông Dương Thứ Bảy, 3 tháng 2, 2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"lúc 14:30:45 GMT+7 3 tháng 2, 2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"14:30:45 3 thg 2, 2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"14:30 3/2/24"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"lúc 14:30:45 3 tháng 2, 2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"14:30 3 thg 2, 2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"14:30:45 03/02/2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"14:30 03/02/2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02:30:45 CH 03/02/2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14:30:45 3/2/2024"}
+    ${valueByLocale[MustTestLocales.viVN]} | ${undefined}                                                                                                                   | ${"14:30:45 GMT+7 3/2/2024"}
+  `(
+    "formats valid zoned datetime $value for vi-VN with options $options to $expected",
+    ({ value, options, expected }) => {
+      expectOneOfIcu(
+        formatZonedDateTime(value, MustTestLocales.viVN, options),
+        viNgayVariants(expected),
       );
     },
   );

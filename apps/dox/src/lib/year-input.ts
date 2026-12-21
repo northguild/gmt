@@ -24,6 +24,11 @@ export function readersYear(): number {
   return Temporal.Now.plainDateISO().year;
 }
 
+/** The date the clock shows, as an ISO date: the page a month tool opens on. */
+export function readersDate(): string {
+  return Temporal.Now.plainDateISO().toString();
+}
+
 /** The text typed as a number the library is asked about. Text that is no
  *  integer is `NaN`, which the library answers with `""`. */
 export function yearNumber(text: string): number {
@@ -40,3 +45,10 @@ export function integerText(value: unknown): string | null {
   }
   return null;
 }
+
+/** A number or text from a seed kept as typed, so a link can carry what it was copied from. */
+export const typedText = (value: unknown, fallback: string): string => {
+  const whole = integerText(value);
+  if (whole !== null) return whole;
+  return typeof value === "string" && value.trim() !== "" ? value : fallback;
+};

@@ -22,6 +22,8 @@ export interface SelectOptions extends GateOption {
   value?: string;
   /** The hint's id from `field()`. */
   describedBy?: string | undefined;
+  /** The control takes no input, as while the options it will offer are still being read. */
+  disabled?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export function select(o: SelectOptions): SafeHtml {
     id="${o.id}"
     ${o.describedBy === undefined ? "" : html`aria-describedby="${o.describedBy}"`}
     ${gateAttr(o.gate)}
+    ${o.disabled === true ? html`disabled` : ""}
     >${selectOptions(o.options, o.value)}</select
   >`;
 }

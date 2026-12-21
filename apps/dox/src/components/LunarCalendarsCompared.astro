@@ -1,0 +1,54 @@
+---
+/**
+ * Lunar Calendars Compared widget.
+ *
+ * One ISO year in the Vietnamese and the Chinese lunar calendars side by side: the day each New
+ * Year falls on, how far apart they are, each calendar's leap month, the days the two read
+ * differently, and a strip of years with a button to the nearest year that differs, all computed
+ * by the library.
+ *
+ * **The markup and the wiring both live in `lib/lunar-calendars-compared-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLunarCalendarsComparedTemplate } from "../lib/lunar-calendars-compared-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLunarCalendarsComparedTemplate("lunar-calendars-compared", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLunarCalendarsCompared } from "../lib/lunar-calendars-compared-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("lunar-calendars-compared");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="lunar-calendars-compared"]')
+      .forEach((el) => {
+        mountLunarCalendarsCompared(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "lunar-calendars-compared",
+      () => import("../lib/webmcp/tools/lunar-calendars-compared"),
+    );
+  }
+</script>

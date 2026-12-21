@@ -16,10 +16,10 @@ import {
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
 import type {
-  LaneMark,
   LaneSpec,
   PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
+import { along, monthLane } from "~/widgets/families/calendrical/month-lane";
 import {
   heldDate,
   verdictCell,
@@ -37,7 +37,6 @@ import type { CalendricalLib, FieldReading } from "./calendrical-lib";
 import { NO_DATE_TEXT } from "./calendar-converter";
 import type { CalendarFacts, ConverterFacts } from "./calendrical-converter";
 import {
-  along,
   ISO_LANE_LABEL,
   ISO_ROW,
   type MonthStrip,
@@ -175,6 +174,7 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
     case "gregoryMonth":
       return facts.text.result;
     case "fixedMonth":
+    case "lunisolarMonth":
       return NO_LOCALE_TEXT;
     default:
       return unhandledKind(facts);
@@ -295,41 +295,6 @@ export function pageSpecs(
 // The strip
 // ---------------------------------------------------------------------------
 
-const DAYS = (from: number, to: number): string =>
-  `day ${from + 1} to ${to + 1} of the year`;
-
-function laneOf(lane: StripLane, days: number, at: number | null): LaneSpec {
-  const runs = lane.runs;
-  const marks: LaneMark[] = runs.map((run, i) => ({
-    label:
-      run.text === ""
-        ? DAYS(run.from, run.to)
-        : `${run.text}, ${DAYS(run.from, run.to)}`,
-    at: along(run.from, days),
-    span: along(run.to - run.from + 1, days),
-    series: ((i % 4) + 1) as 1 | 2 | 3 | 4,
-    pattern: i % 2 === 0 ? "solid" : "hatch",
-    empty: run.empty,
-  }));
-  if (at !== null) {
-    marks.push({
-      label: `The date, ${DAYS(at, at)}`,
-      at: along(at + 0.5, days),
-      emphasis: true,
-    });
-  }
-  return {
-    row: lane.row,
-    label: lane.label,
-    marks,
-    values: runs.flatMap((run) =>
-      run.empty || run.text === ""
-        ? []
-        : [{ text: run.text, at: along((run.from + run.to + 1) / 2, days) }],
-    ),
-  };
-}
-
 /** The lanes and the axis for a strip; `null` draws the lanes with no marks. */
 export function stripContent(
   strip: MonthStrip | null,
@@ -337,13 +302,17 @@ export function stripContent(
 ): { lanes: LaneSpec[]; axis: SafeHtml } {
   if (strip === null) {
     return {
-      lanes: emptyLanes.map((lane) => laneOf(lane, 1, null)),
+      lanes: emptyLanes.map((lane) =>
+        monthLane({ ...lane, days: 1, at: null }),
+      ),
       axis: html``,
     };
   }
   const iso = strip.lanes.find((l) => l.row === ISO_ROW);
   return {
-    lanes: strip.lanes.map((lane) => laneOf(lane, strip.days, strip.at)),
+    lanes: strip.lanes.map((lane) =>
+      monthLane({ ...lane, days: strip.days, at: strip.at }),
+    ),
     axis: html`${(iso?.runs ?? []).map((run) =>
       tick({ at: along(run.from, strip.days), label: run.text }),
     )}`,

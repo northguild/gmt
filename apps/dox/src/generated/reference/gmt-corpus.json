@@ -2218,6 +2218,191 @@
     ]
   },
   {
+    "url": "/reference/calendrical/vietnamese/addDateInVietnameseCalendar",
+    "page": "/reference/calendrical/vietnamese/addDateInVietnameseCalendar",
+    "name": "addDateInVietnameseCalendar",
+    "namespace": "calendrical",
+    "module": "vietnamese",
+    "kind": "function",
+    "signature": "addDateInVietnameseCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Vietnamese lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/vietnamese/calculate/addDateInVietnameseCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInVietnameseCalendar(\"1985-03-21\", { months: 1 })",
+        "result": "\"1985-04-20\" (1985 M02L 1 -> M03 1)"
+      },
+      {
+        "call": "addDateInVietnameseCalendar(\"1985-03-21\", { years: 1 })",
+        "result": "\"1986-03-10\" (M02L 1 -> 1986 M02 1)"
+      },
+      {
+        "call": "addDateInVietnameseCalendar(\"1985-03-21\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInVietnameseCalendar(\"1985-01-21\", { months: 13 })",
+        "result": "\"1986-02-09\""
+      },
+      {
+        "call": "addDateInVietnameseCalendar(\"2026-12-20\", { years: 1, months: 2, weeks: 3, days: 4 })",
+        "result": "\"2028-03-02\""
+      },
+      {
+        "call": "addDateInVietnameseCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/vietnamese/diffDateAsDurationInVietnameseCalendar",
+    "page": "/reference/calendrical/vietnamese/diffDateAsDurationInVietnameseCalendar",
+    "name": "diffDateAsDurationInVietnameseCalendar",
+    "namespace": "calendrical",
+    "module": "vietnamese",
+    "kind": "function",
+    "signature": "diffDateAsDurationInVietnameseCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Vietnamese lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/vietnamese/calculate/diffDateAsDurationInVietnameseCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"1985-01-21\", \"1986-02-09\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"1985-01-21\", \"1986-02-09\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"2025-07-25\", \"2026-07-14\", \"years\")",
+        "result": "\"P12M\" (2025 M06L 1 -> 2026 M06 1)"
+      },
+      {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"1985-01-21\", \"1985-04-20\", \"weeks\")",
+        "result": "\"P12W5D\""
+      },
+      {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"1985-03-21\", \"1985-01-21\", \"months\")",
+        "result": "\"-P2M\""
+      },
+      {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"2024-02-30\", \"2026-12-20\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/vietnamese/subtractDateInVietnameseCalendar",
+    "page": "/reference/calendrical/vietnamese/subtractDateInVietnameseCalendar",
+    "name": "subtractDateInVietnameseCalendar",
+    "namespace": "calendrical",
+    "module": "vietnamese",
+    "kind": "function",
+    "signature": "subtractDateInVietnameseCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Vietnamese lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/vietnamese/calculate/subtractDateInVietnameseCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInVietnameseCalendar(\"1985-04-20\", { months: 1 })",
+        "result": "\"1985-03-21\" (M03 1 -> M02L 1)"
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"2025-07-25\", { years: 2 })",
+        "result": "\"2023-07-18\" (2023 has no M06L, constrained)"
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"2025-07-25\", { years: 2 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"1968-01-29\", { months: 1 })",
+        "result": "\"1967-12-31\""
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"2026-12-20\", { days: 1 })",
+        "result": "\"2026-12-19\""
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/vietnamese/buildDateFromVietnameseCalendarYear",
+    "page": "/reference/calendrical/vietnamese/buildDateFromVietnameseCalendarYear",
+    "name": "buildDateFromVietnameseCalendarYear",
+    "namespace": "calendrical",
+    "module": "vietnamese",
+    "kind": "function",
+    "signature": "buildDateFromVietnameseCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a Vietnamese lunar calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/vietnamese/convert/buildDateFromVietnameseCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromVietnameseCalendarYear(2026, \"M01\", 1)",
+        "result": "\"2026-02-17\""
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(1985, \"M01\", 1)",
+        "result": "\"1985-01-21\""
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(1985, \"M02L\", 1)",
+        "result": "\"1985-03-21\""
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(1967, \"M12\", 29)",
+        "result": "\"1968-01-28\""
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(1967, \"M12\", 30)",
+        "result": "\"\" (that month has 29 days)"
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(2026, \"M06L\", 1)",
+        "result": "\"\" (2026 has no leap month)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/vietnamese/convertDateToVietnameseCalendar",
+    "page": "/reference/calendrical/vietnamese/convertDateToVietnameseCalendar",
+    "name": "convertDateToVietnameseCalendar",
+    "namespace": "calendrical",
+    "module": "vietnamese",
+    "kind": "function",
+    "signature": "convertDateToVietnameseCalendar(value: string): VietnameseCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Vietnamese lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/vietnamese/convert/convertDateToVietnameseCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToVietnameseCalendar(\"2026-12-20\")",
+        "result": "{ year: 2026, month: 11, monthCode: \"M11\", day: 12, dayOfYear: 307, daysInMonth: 30, daysInYear: 354, monthsInYear: 12, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"1985-01-21\")?.monthCode",
+        "result": "\"M01\""
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"1985-03-21\")?.monthCode",
+        "result": "\"M02L\""
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"1985-01-20\")?.year",
+        "result": "1984"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"2024-02-30\")",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"2024-01-07T00:00\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/duration/calculate/absDuration",
     "page": "/reference/duration/calculate/absDuration",
     "name": "absDuration",
@@ -25427,6 +25612,57 @@
     "sourcePath": "packages/gmt/src/types/utc-now-unit.ts",
     "examples": [],
     "inlineOn": "getUtcNowUnit"
+  },
+  {
+    "url": "/reference/calendrical/vietnamese/convertDateToVietnameseCalendar#vietnamesecalendardate",
+    "page": "/reference/calendrical/vietnamese/convertDateToVietnameseCalendar",
+    "name": "VietnameseCalendarDate",
+    "namespace": "types",
+    "module": "vietnamese-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Vietnamese lunar calendar (months of 29 or 30 days, 12 or 13 a year, leap months).",
+    "sourcePath": "packages/gmt/src/types/vietnamese-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToVietnameseCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Related ISO year: the ISO year in which the lunar year begins. Year 0 exists. There is no era."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After a leap month it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`, or `M01L` to `M12L` for a leap month, which follows the month it repeats."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30."
+      },
+      {
+        "name": "daysInYear",
+        "description": "353 to 355, or 383 to 385 in a leap year."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a leap year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has a leap month."
+      }
+    ]
   },
   {
     "url": "/reference/types/ZoneBucketUnit",

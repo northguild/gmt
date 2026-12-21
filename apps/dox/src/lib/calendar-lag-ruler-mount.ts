@@ -37,17 +37,14 @@ import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {
-  presetCell,
+  presetYearCells,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
 import {
   callsFrame,
   callsSection,
 } from "~/widgets/families/yearly/calls-frame";
-import {
-  wireYearControl,
-  yearControl,
-} from "~/widgets/families/yearly/year-control";
+import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/calendar-lag-ruler.module.css";
 import {
@@ -122,15 +119,11 @@ export function renderCalendarLagRulerTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. A year", level: 3 },
-    html`<div class="${styles.controls}">${presetCell({
+    html`<div class="${styles.controls}">${presetYearCells({
       id,
       cellClass: styles.wide,
       value: matchPreset(state),
       options: PRESET_OPTIONS,
-    })}${yearControl({
-      id,
-      label: "Year",
-      sliderLabel: "Year slider",
       year: state.year,
       span: WINDOW_SPAN,
     })}</div>`,

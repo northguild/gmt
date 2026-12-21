@@ -1,6 +1,6 @@
 ---
 title: Calendrical Converter
-description: Pick an ISO date and a locale and see it in the Julian, Revised Julian and Armenian calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
+description: Pick an ISO date and a locale and see it in the Julian, Revised Julian, Armenian and Vietnamese calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
 industries: [core]
 ---
 
@@ -11,13 +11,13 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-Temporal has no calendar id for the Julian, Revised Julian and Armenian calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
+Temporal has no calendar id for the Julian, Revised Julian, Armenian and Vietnamese calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
 
 </Fragment>
 
 <Fragment slot="intro">
 
-[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/) and [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
+[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/), [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/) and [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
 
 Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO year as a strip with one lane per calendar, each cut into that calendar's months, and a page for each lane with its fields, its text and the date built back from them. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -35,9 +35,11 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 
 **Built back.** [`buildDateFromJulianCalendarYear`](/reference/calendrical/julian/buildDateFromJulianCalendarYear/) takes a year, month code and day and returns the ISO date, and [`buildDateFromJulianCalendarEra`](/reference/calendrical/julian/buildDateFromJulianCalendarEra/) does the same from an era. Each result is compared with the date you gave, and a result that differs is marked with a word, a hatch and a bottom edge.
 
-**No era, no text.** The Armenian calendar has no era, so its page builds the date back from year, month code and day only. It has no text in a locale, because locale data has no names for its months.
+**No era, no text.** The Armenian and Vietnamese calendars have no era, so their pages build the date back from year, month code and day only. They have no text in a locale, because locale data has no names for their months.
 
-**What the lanes show.** The Julian calendar adds a leap day every fourth year without exception, so it has a 29 February in 2100 and the Gregorian calendar does not. The Revised Julian calendar follows the Gregorian rule for most years and parts from it later, which the strip shows for the year 2800. See also the [Calendar Converter](/tools/calendar-converter/), the [Moving Feasts](/tools/moving-feasts/) tool and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+**Leap month codes.** A Vietnamese year has 12 or 13 months. A month added to make 13 carries the code of the month it follows with an `L` after it, such as `M02L`, and its lane shows that code. The page also reads the number of months in the year.
+
+**What the lanes show.** The Julian calendar adds a leap day every fourth year without exception, so it has a 29 February in 2100 and the Gregorian calendar does not. The Revised Julian calendar follows the Gregorian rule for most years and parts from it later, which the strip shows for the year 2800. See also the [Lunar Calendars Compared](/tools/lunar-calendars-compared/) tool for the Vietnamese and Chinese calendars side by side, the [Calendar Converter](/tools/calendar-converter/), the [Moving Feasts](/tools/moving-feasts/) tool and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
 
 **Worth trying:**
 
@@ -48,6 +50,8 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 - [1 January in the year 1 BCE](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22year-zero%22%7D) — era bce and a year of era 1.
 - [13 July 552](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22armenian-epoch%22%7D) — the first day of year 1 in the Armenian calendar.
 - [16 July 2026](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22armenian-m13%22%7D) — day 1 of month M13, the short month that ends the Armenian year.
+- [21 January 1985](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22vietnamese-new-year-1985%22%7D) — New Year's Day in the Vietnamese calendar, 30 days before the Chinese New Year.
+- [21 March 1985](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22vietnamese-leap-month%22%7D) — day 1 of month code M02L, a leap month, in a year of 13 months.
 - [1 January this year](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22this-year%22%7D) — the first day of the year your clock shows.
 
 </Fragment>

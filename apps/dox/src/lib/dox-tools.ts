@@ -73,6 +73,9 @@ import {
   showLunarBirthdayInput,
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
+  showLunarCalendarsComparedInput,
+  showLunarAnniversaryDatesInput,
+  showLunarWallCalendarInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -368,6 +371,18 @@ export const DOX_TOOLS = {
   showFixedFeastFinder: tool({
     description: DOX_TOOL_DOCS[67].purpose,
     inputSchema: showFixedFeastFinderInput,
+  }),
+  showLunarCalendarsCompared: tool({
+    description: DOX_TOOL_DOCS[68].purpose,
+    inputSchema: showLunarCalendarsComparedInput,
+  }),
+  showLunarAnniversaryDates: tool({
+    description: DOX_TOOL_DOCS[69].purpose,
+    inputSchema: showLunarAnniversaryDatesInput,
+  }),
+  showLunarWallCalendar: tool({
+    description: DOX_TOOL_DOCS[70].purpose,
+    inputSchema: showLunarWallCalendarInput,
   }),
 } as const;
 

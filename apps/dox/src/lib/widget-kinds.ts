@@ -53,6 +53,9 @@ export type WidgetKind =
   | "calendrical-bench"
   | "calendar-lag-ruler"
   | "fixed-feast-finder"
+  | "lunar-calendars-compared"
+  | "lunar-anniversary-dates"
+  | "lunar-wall-calendar"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -142,6 +145,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "calendrical-bench": "/tools/calendrical-arithmetic-bench/",
   "calendar-lag-ruler": "/tools/calendar-lag-ruler/",
   "fixed-feast-finder": "/tools/fixed-feast-finder/",
+  "lunar-calendars-compared": "/tools/lunar-calendars-compared/",
+  "lunar-anniversary-dates": "/tools/lunar-anniversary-dates/",
+  "lunar-wall-calendar": "/tools/lunar-wall-calendar/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

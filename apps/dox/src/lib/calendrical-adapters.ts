@@ -14,12 +14,23 @@ import {
   type CalendricalKind,
   type FixedMonthId,
   type GregoryMonthId,
+  type LunisolarMonthId,
 } from "./calendrical-calendars";
 import { pickFunctions } from "./gmt-pick";
 import { literal } from "./literal";
 
 /** The two ends of the range the library reads, as ISO dates. */
 export const RANGE_ENDS = ["-271821-04-19", "+275760-09-13"] as const;
+
+/**
+ * Dates read after the range ends when `samples()` picks the widest value, per kind. Both ends
+ * of the range are common months, so a leap month code such as `M02L` would be missed.
+ */
+const EXTRA_SAMPLE_DATES: Record<CalendricalKind, readonly string[]> = {
+  gregoryMonth: [],
+  fixedMonth: [],
+  lunisolarMonth: ["1985-03-21"],
+};
 
 /** One library call as printed, and what it returned (`""` is the library's own sentinel). */
 export interface CalendricalCall {
@@ -66,9 +77,13 @@ export interface GregoryMonthAdapter extends CalendarReader, MonthArithmetic {
 interface FixedMonthAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "fixedMonth";
 }
+interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
+  readonly kind: "lunisolarMonth";
+}
 export interface AdapterByKind {
   gregoryMonth: GregoryMonthAdapter;
   fixedMonth: FixedMonthAdapter;
+  lunisolarMonth: LunisolarMonthAdapter;
 }
 export type CalendricalAdapter = AdapterByKind[CalendricalKind];
 
@@ -173,7 +188,7 @@ function readerOf(
       ];
     },
     samples() {
-      const reads = RANGE_ENDS.map(read);
+      const reads = [...RANGE_ENDS, ...EXTRA_SAMPLE_DATES[kind]].map(read);
       return fields.map(({ key, label }) => {
         const values = reads.flatMap((r) =>
           r.kind === "read"
@@ -268,21 +283,40 @@ export function gregoryMonthAdapter(
   };
 }
 
-/** A `fixedMonth` calendar: the shared parts and nothing more. */
-export function fixedMonthAdapter(
-  id: FixedMonthId,
+/** A calendar with no era and no format function: the shared parts and nothing more. */
+function plainMonthAdapterOf<K extends "fixedMonth" | "lunisolarMonth">(
+  kind: K,
+  id: CalendricalId,
   module: Record<string, unknown>,
   names: MonthNames,
-): FixedMonthAdapter {
+) {
   const fn = pickedBy<MonthFunctions>(module, names);
   const arithmetic = monthArithmeticOf(fn, names);
   const reader = readerOf(
     id,
-    "fixedMonth",
+    kind,
     names.convert,
     fn("convert"),
     arithmetic.buildFromYear,
     () => [],
   );
-  return { kind: "fixedMonth", ...reader, ...arithmetic };
+  return { kind, ...reader, ...arithmetic };
+}
+
+/** A `fixedMonth` calendar. */
+export function fixedMonthAdapter(
+  id: FixedMonthId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): FixedMonthAdapter {
+  return plainMonthAdapterOf("fixedMonth", id, module, names);
+}
+
+/** A `lunisolarMonth` calendar. */
+export function lunisolarMonthAdapter(
+  id: LunisolarMonthId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): LunisolarMonthAdapter {
+  return plainMonthAdapterOf("lunisolarMonth", id, module, names);
 }

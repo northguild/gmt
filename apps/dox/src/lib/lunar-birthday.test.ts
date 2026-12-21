@@ -1,19 +1,21 @@
-import { calendarLib as lib } from "~/test/calendar-lib";
-import { LUNISOLAR_CALENDARS } from "./calendar-systems";
+import { lunarLib as lib } from "~/test/lunar-lib";
 import {
   BIRTHDAY_PRESETS,
-  BLANK_ROW,
-  buildModel,
-  callsSizerText,
-  isLeapCode,
   isSeeded,
   matchPreset,
   permalinkOf,
   presetState,
   readArgs,
-  readsSamples,
   type BirthdayState,
 } from "./lunar-birthday";
+import {
+  BLANK_ROW,
+  buildModel,
+  callsSizerText,
+  readsSamples,
+} from "./lunar-birthday-model";
+import { LUNAR_CALENDARS } from "./lunar-calendars";
+import { isLeapCode } from "./lunar-reader";
 import { ROW_COUNT } from "./year-rows";
 
 const THIS_YEAR = 2026;
@@ -27,12 +29,17 @@ const state = (over: Partial<BirthdayState> = {}): BirthdayState => ({
 });
 
 describe("the presets", () => {
-  it("name two leap-month births, a thirtieth, a dangi leap month and a common month", () => {
+  it("name two leap-month births, a thirtieth, a dangi leap month, a common month and a Vietnamese one", () => {
     const facts = (id: string) => {
       const p = BIRTHDAY_PRESETS.find((x) => x.id === id)!;
       return buildModel(lib, presetState(p, THIS_YEAR));
     };
-    for (const id of ["leap-fourth", "leap-second", "dangi-leap"]) {
+    for (const id of [
+      "leap-fourth",
+      "leap-second",
+      "dangi-leap",
+      "vietnamese-leap",
+    ]) {
       expect(isLeapCode(facts(id).facts!.monthCode)).toBe(true);
     }
     expect(facts("day-thirty").facts!.day).toBe(30);
@@ -73,7 +80,10 @@ describe("readArgs and permalinkOf", () => {
     });
   });
 
-  it("ignores a calendar that is not lunisolar", () => {
+  it("reads each calendar of the registry and ignores any other", () => {
+    for (const { id } of LUNAR_CALENDARS) {
+      expect(readArgs({ calendar: id }, THIS_YEAR).calendar).toBe(id);
+    }
     expect(readArgs({ calendar: "hebrew" }, THIS_YEAR).calendar).toBe(
       "chinese",
     );
@@ -146,9 +156,9 @@ describe("buildModel", () => {
 });
 
 describe("readsSamples", () => {
-  it("reads each preset's birth date in each lunisolar calendar", () => {
+  it("reads each preset's birth date in each calendar", () => {
     expect(readsSamples(lib, "zh")).toHaveLength(
-      BIRTHDAY_PRESETS.length * LUNISOLAR_CALENDARS.length,
+      BIRTHDAY_PRESETS.length * LUNAR_CALENDARS.length,
     );
   });
 });

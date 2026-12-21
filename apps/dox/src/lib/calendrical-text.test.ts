@@ -1,4 +1,5 @@
 /** The shared text helpers of the calendrical tools, against the real library. */
+import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { isoText, printCalls, sampleTexts } from "./calendrical-text";
 
@@ -30,12 +31,16 @@ describe("calendrical text", () => {
       "iso",
       "julian",
       "revised-julian",
+      "vietnamese",
     ]);
     for (const [row, list] of Object.entries(texts)) {
       expect(list).not.toContain("");
       expect(new Set(list).size).toBe(list.length);
-      // The Armenian calendar has no format function, so it has no text to reserve.
-      expect(list.length > 1).toBe(row !== "armenian");
+      // A kind with no format function has no text to reserve.
+      const kind = CALENDRICAL_CALENDARS.find((r) => r.id === row)?.kind;
+      expect(list.length > 1).toBe(
+        kind === undefined || kind === "gregoryMonth",
+      );
     }
   });
 });

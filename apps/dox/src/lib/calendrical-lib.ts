@@ -14,6 +14,7 @@ import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import {
   fixedMonthAdapter,
   gregoryMonthAdapter,
+  lunisolarMonthAdapter,
   type AdapterByKind,
   type GregoryMonthNames,
   type MonthNames,
@@ -36,6 +37,7 @@ type JulianModule = typeof import("@northguild/gmt/calendrical/julian");
 type RevisedModule =
   typeof import("@northguild/gmt/calendrical/revised-julian");
 type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
+type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
 
 export interface CalendricalLib {
   /** `lib.adapters.julian` is a `GregoryMonthAdapter`: each row's id maps to its kind's adapter. */
@@ -90,6 +92,14 @@ const ARMENIAN_NAMES = {
   diff: "diffDateAsDurationInArmenianCalendar",
 } as const satisfies Record<keyof MonthNames, keyof ArmenianModule & string>;
 
+const VIETNAMESE_NAMES = {
+  convert: "convertDateToVietnameseCalendar",
+  buildYear: "buildDateFromVietnameseCalendarYear",
+  add: "addDateInVietnameseCalendar",
+  subtract: "subtractDateInVietnameseCalendar",
+  diff: "diffDateAsDurationInVietnameseCalendar",
+} as const satisfies Record<keyof MonthNames, keyof VietnameseModule & string>;
+
 /** One line per registry row, typed by the row's kind, so a row with no line fails the typecheck. */
 const ADAPTERS: {
   [R in CalendricalRow as R["id"]]: () => Promise<AdapterByKind[R["kind"]]>;
@@ -111,6 +121,12 @@ const ADAPTERS: {
       "armenian",
       await GMT_MODULES["calendrical/armenian"](),
       ARMENIAN_NAMES,
+    ),
+  vietnamese: async () =>
+    lunisolarMonthAdapter(
+      "vietnamese",
+      await GMT_MODULES["calendrical/vietnamese"](),
+      VIETNAMESE_NAMES,
     ),
 };
 

@@ -68,6 +68,19 @@ describe("monthStrip", () => {
     expect(codes.size).toBe(13);
   });
 
+  it("cuts the Vietnamese lane at its leap month: 1985 has an M02L run of 30 days", () => {
+    const lane = monthStrip(lib, "1985-03-21", "en")!.lanes.find(
+      (l) => l.row === "vietnamese",
+    )!;
+    const leap = lane.runs.filter((r) => r.key === "M02L");
+    expect(leap).toHaveLength(1);
+    expect(leap[0]!.to - leap[0]!.from + 1).toBe(30);
+    expect(leap[0]!.text).toBe("M02L");
+    expect(lane.runs.every((r) => r.text === r.key)).toBe(true);
+    expect(lane.runs.length).toBeGreaterThanOrEqual(13);
+    expect(lane.runs.length).toBeLessThanOrEqual(14);
+  });
+
   it("is null for a date the library does not take and for a year past its range", () => {
     expect(monthStrip(lib, "2024-02-30", "en")).toBeNull();
     expect(monthStrip(lib, "", "en")).toBeNull();
