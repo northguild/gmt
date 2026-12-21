@@ -108,6 +108,8 @@ export function revisedJulianFieldsAt(epochDay: number): JulianFamilyFields {
 /** The Revised Julian calendar for the shared add and until algorithms; every member is O(1). */
 export const REVISED_JULIAN_CALENDAR: JulianFamilyCalendar =
   /* @__PURE__ */ Object.freeze({
+    firstEpochDay: MIN_EPOCH_DAY,
+    lastEpochDay: MAX_EPOCH_DAY,
     fullFieldsAt: revisedJulianFieldsAt,
     isLeapYear: isRevisedJulianLeapYear,
     fieldsAt(epochDay: number) {

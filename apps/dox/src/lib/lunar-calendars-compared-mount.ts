@@ -221,7 +221,7 @@ function setupWidget(
       state.year = year;
       draw();
     },
-    STRIP_SPAN,
+    { span: STRIP_SPAN },
   );
   const range = yearInput.bounds;
   wireLanesPager(widgetEl, signal);

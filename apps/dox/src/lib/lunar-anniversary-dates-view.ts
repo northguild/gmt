@@ -259,14 +259,14 @@ function laneOf(
     );
     return lane(
       { label: String(row.year) },
-      html`${parts}${valueLabel(NO_DATE_TEXT, 0.02)}`,
+      html`${parts}${valueLabel({ text: NO_DATE_TEXT, at: 0.02 })}`,
     );
   }
   if (a != null && b != null && row.apart === 0) {
     const centre = at(a + 0.5);
     return lane(
       { label: String(row.year) },
-      html`${mark({ label: `${row.year}: both calendars on one day`, at: centre, emphasis: true })}${valueLabel(apartText(0), centre + day)}`,
+      html`${mark({ label: `${row.year}: both calendars on one day`, at: centre, emphasis: true })}${valueLabel({ text: apartText(0), at: centre + day })}`,
     );
   }
   const lo = Math.min(a ?? Infinity, b ?? Infinity);
@@ -300,7 +300,7 @@ function laneOf(
       : apartText(row.apart);
   return lane(
     { label: String(row.year) },
-    html`${parts}${valueLabel(text, at(hi + 1))}`,
+    html`${parts}${valueLabel({ text, at: at(hi + 1) })}`,
   );
 }
 

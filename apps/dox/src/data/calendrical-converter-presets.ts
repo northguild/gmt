@@ -96,4 +96,36 @@ export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
     date: null,
     locale: "en",
   },
+  {
+    id: "bahai-day",
+    label: "20 December 2026",
+    description:
+      "An ordinary day in the Baháʼí calendar: year 183, month code M15, day 9.",
+    date: "2026-12-20",
+    locale: "en",
+  },
+  {
+    id: "bahai-extra-days",
+    label: "1 March 2018",
+    description:
+      "Day 5 of month code M18L, the extra days before M19, in a year of 366 days.",
+    date: "2018-03-01",
+    locale: "en",
+  },
+  {
+    id: "bahai-computed",
+    label: "20 March 2065",
+    description:
+      "The first day the library computes: year 222, month code M01, day 1. The day before it is the last published day.",
+    date: "2065-03-20",
+    locale: "en",
+  },
+  {
+    id: "bahai-before",
+    label: "20 March 2015",
+    description:
+      "One day before the Baháʼí range, which starts on 21 March 2015. The Baháʼí calendar has no date here and the other calendars still read.",
+    date: "2015-03-20",
+    locale: "en",
+  },
 ];

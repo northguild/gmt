@@ -1772,6 +1772,253 @@
     ]
   },
   {
+    "url": "/reference/calendrical/bahai/addDateInBahaiCalendar",
+    "page": "/reference/calendrical/bahai/addDateInBahaiCalendar",
+    "name": "addDateInBahaiCalendar",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "addDateInBahaiCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Baháʼí (Badíʿ) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/calculate/addDateInBahaiCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInBahaiCalendar(\"2016-02-08\", { months: 1 })",
+        "result": "\"2016-02-27\" (172 M18 2 -> M18L 2, Ayyám-i-Há counts as a month)"
+      },
+      {
+        "call": "addDateInBahaiCalendar(\"2016-02-25\", { months: 1 })",
+        "result": "\"2016-02-29\" (M18 19 -> M18L 4, clamped)"
+      },
+      {
+        "call": "addDateInBahaiCalendar(\"2016-02-25\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInBahaiCalendar(\"2026-12-20\", { years: 1, months: 1, days: 1 })",
+        "result": "\"2028-01-09\""
+      },
+      {
+        "call": "addDateInBahaiCalendar(\"2205-03-20\", { days: 1 })",
+        "result": "\"\" (after 361 BE)"
+      },
+      {
+        "call": "addDateInBahaiCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/diffDateAsDurationInBahaiCalendar",
+    "page": "/reference/calendrical/bahai/diffDateAsDurationInBahaiCalendar",
+    "name": "diffDateAsDurationInBahaiCalendar",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "diffDateAsDurationInBahaiCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Baháʼí (Badíʿ) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/calculate/diffDateAsDurationInBahaiCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInBahaiCalendar(\"2026-03-21\", \"2026-12-20\", \"months\")",
+        "result": "\"P14M8D\""
+      },
+      {
+        "call": "diffDateAsDurationInBahaiCalendar(\"2016-02-25\", \"2016-03-01\", \"months\")",
+        "result": "\"P1M1D\" (M18 19 -> M19 1, through Ayyám-i-Há)"
+      },
+      {
+        "call": "diffDateAsDurationInBahaiCalendar(\"2018-03-01\", \"2019-03-02\", \"years\")",
+        "result": "\"P1Y1D\""
+      },
+      {
+        "call": "diffDateAsDurationInBahaiCalendar(\"2018-03-01\", \"2019-03-01\", \"years\")",
+        "result": "\"P19M18D\""
+      },
+      {
+        "call": "diffDateAsDurationInBahaiCalendar(\"2018-03-02\", \"2018-02-25\", \"months\")",
+        "result": "\"-P1M\""
+      },
+      {
+        "call": "diffDateAsDurationInBahaiCalendar(\"2014-06-01\", \"2014-06-01\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/subtractDateInBahaiCalendar",
+    "page": "/reference/calendrical/bahai/subtractDateInBahaiCalendar",
+    "name": "subtractDateInBahaiCalendar",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "subtractDateInBahaiCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Baháʼí (Badíʿ) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/calculate/subtractDateInBahaiCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInBahaiCalendar(\"2016-02-29\", { months: 1 })",
+        "result": "\"2016-02-10\" (172 M18L 4 -> M18 4)"
+      },
+      {
+        "call": "subtractDateInBahaiCalendar(\"2018-03-01\", { years: 1 })",
+        "result": "\"2017-02-28\" (174 M18L 5 -> 173 M18L 4, clamped)"
+      },
+      {
+        "call": "subtractDateInBahaiCalendar(\"2018-03-01\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInBahaiCalendar(\"2015-03-21\", { days: 1 })",
+        "result": "\"\" (before 172 BE)"
+      },
+      {
+        "call": "subtractDateInBahaiCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/buildDateFromBahaiCalendarYear",
+    "page": "/reference/calendrical/bahai/buildDateFromBahaiCalendarYear",
+    "name": "buildDateFromBahaiCalendarYear",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "buildDateFromBahaiCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a Baháʼí (Badíʿ) calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/convert/buildDateFromBahaiCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromBahaiCalendarYear(183, \"M01\", 1)",
+        "result": "\"2026-03-21\""
+      },
+      {
+        "call": "buildDateFromBahaiCalendarYear(183, \"M02\", 13)",
+        "result": "\"2026-04-21\" (the first day of Riḍván)"
+      },
+      {
+        "call": "buildDateFromBahaiCalendarYear(174, \"M18L\", 5)",
+        "result": "\"2018-03-01\""
+      },
+      {
+        "call": "buildDateFromBahaiCalendarYear(172, \"M18L\", 5)",
+        "result": "\"\" (Ayyám-i-Há has 4 days in 172 BE)"
+      },
+      {
+        "call": "buildDateFromBahaiCalendarYear(183, \"M01\", 20)",
+        "result": "\"\" (a month has 19 days)"
+      },
+      {
+        "call": "buildDateFromBahaiCalendarYear(171, \"M01\", 1)",
+        "result": "\"\" (before 172 BE)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/convertDateToBahaiCalendar",
+    "page": "/reference/calendrical/bahai/convertDateToBahaiCalendar",
+    "name": "convertDateToBahaiCalendar",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "convertDateToBahaiCalendar(value: string): BahaiCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Baháʼí (Badíʿ) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/convert/convertDateToBahaiCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToBahaiCalendar(\"2026-03-21\")",
+        "result": "{ year: 183, month: 1, monthCode: \"M01\", day: 1, dayOfYear: 1, daysInMonth: 19, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToBahaiCalendar(\"2016-02-26\")?.monthCode",
+        "result": "\"M18L\" (Ayyám-i-Há)"
+      },
+      {
+        "call": "convertDateToBahaiCalendar(\"2016-03-01\")?.month",
+        "result": "20 (ʿAláʾ, code \"M19\")"
+      },
+      {
+        "call": "convertDateToBahaiCalendar(\"2015-03-20\")",
+        "result": "null (before 172 BE)"
+      },
+      {
+        "call": "convertDateToBahaiCalendar(\"2024-02-30\")",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToBahaiCalendar(\"2026-03-21T10:00\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/birthOfBahaullah",
+    "page": "/reference/calendrical/bahai/birthOfBahaullah",
+    "name": "birthOfBahaullah",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "birthOfBahaullah(year: number): string",
+    "description": "The Birth of Baháʼu'lláh in a Badíʿ year as an ISO date: the second day after the eighth new moon after Naw-Rúz, judged at Tehran (Universal House of Justice, message of 10 July 2014). It is always the day after `birthOfTheBab`.",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/rules/birthOfBahaullah.ts",
+    "examples": [
+      {
+        "call": "birthOfBahaullah(183)",
+        "result": "\"2026-11-11\""
+      },
+      {
+        "call": "birthOfBahaullah(181)",
+        "result": "\"2024-11-03\" (the Birth of the Báb is the last day of the Badíʿ month before)"
+      },
+      {
+        "call": "birthOfBahaullah(222)",
+        "result": "\"2065-10-31\" (computed, not yet published)"
+      },
+      {
+        "call": "birthOfBahaullah(362)",
+        "result": "\"\""
+      },
+      {
+        "call": "birthOfBahaullah(NaN)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/birthOfTheBab",
+    "page": "/reference/calendrical/bahai/birthOfTheBab",
+    "name": "birthOfTheBab",
+    "namespace": "calendrical",
+    "module": "bahai",
+    "kind": "function",
+    "signature": "birthOfTheBab(year: number): string",
+    "description": "The Birth of the Báb in a Badíʿ year as an ISO date: the first day after the eighth new moon after Naw-Rúz, judged at Tehran (Universal House of Justice, message of 10 July 2014).",
+    "sourcePath": "packages/gmt/src/calendrical/bahai/rules/birthOfTheBab.ts",
+    "examples": [
+      {
+        "call": "birthOfTheBab(183)",
+        "result": "\"2026-11-10\""
+      },
+      {
+        "call": "birthOfTheBab(172)",
+        "result": "\"2015-11-13\""
+      },
+      {
+        "call": "birthOfTheBab(222)",
+        "result": "\"2065-10-30\" (computed, not yet published)"
+      },
+      {
+        "call": "birthOfTheBab(171)",
+        "result": "\"\""
+      },
+      {
+        "call": "birthOfTheBab(183.5)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/julian/addDateInJulianCalendar",
     "page": "/reference/calendrical/julian/addDateInJulianCalendar",
     "name": "addDateInJulianCalendar",
@@ -22444,6 +22691,53 @@
       {
         "name": "inLeapYear",
         "description": "Always false."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bahai/convertDateToBahaiCalendar#bahaicalendardate",
+    "page": "/reference/calendrical/bahai/convertDateToBahaiCalendar",
+    "name": "BahaiCalendarDate",
+    "namespace": "types",
+    "module": "bahai-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Baháʼí (Badíʿ) calendar, 172 to 361 BE.",
+    "sourcePath": "packages/gmt/src/types/bahai-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToBahaiCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Badíʿ year (BE), 172 to 361."
+      },
+      {
+        "name": "month",
+        "description": "Ordinal month, 1 to 20. Ordinal 19 is Ayyám-i-Há and ordinal 20 is ʿAláʾ, the nineteenth named month, so `monthCode` carries the number people use: `\"M19\"` is ordinal 20."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M18\"`, `\"M18L\"` for Ayyám-i-Há, `\"M19\"` for ʿAláʾ."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 365 or 366."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "19, except in `\"M18L\"` (Ayyám-i-Há), which has 4 or 5."
+      },
+      {
+        "name": "daysInYear",
+        "description": "365 or 366."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "True when Ayyám-i-Há has 5 days."
       }
     ]
   },

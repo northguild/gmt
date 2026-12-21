@@ -3,4 +3,5 @@ export { Intl, Temporal, toTemporalInstant } from "../internal/temporal";
 export * from "./julian";
 export * from "./revised-julian";
 export * from "./armenian";
+export * from "./bahai";
 export * from "./vietnamese";

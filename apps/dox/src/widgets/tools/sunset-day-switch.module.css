@@ -1,0 +1,56 @@
+/*
+ * Sunset Day Switch: what only this tool needs. The sections, fields, preset, plates, published
+ * note, lane, links and code frame are the kit's; this sheet lays the controls out, reserves the
+ * lane label's room and sets the verdict and the rule.
+ *
+ * Amber is the sentinel's alone: a moment or a sunset the library cannot read is NO SIGNAL on the
+ * plates and the verdict. A date the library has no Baháʼí date for is words, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset, and the moment, whose zone name is long. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The lane keeps room for "Local clock time" so no mark moves when the text changes. */
+.lanes {
+  --gmt-timeline-label-w: 7rem;
+
+  display: grid;
+  gap: var(--gmt-space-1);
+  min-inline-size: 0;
+  margin-block: var(--gmt-space-3);
+}
+
+.caption,
+.verdict,
+.rule {
+  margin: var(--gmt-space-2) 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+.verdict {
+  margin-block: var(--gmt-space-3);
+}
+
+@media (prefers-contrast: more) {
+  .caption,
+  .verdict,
+  .rule {
+    color: var(--gmt-ice);
+  }
+}

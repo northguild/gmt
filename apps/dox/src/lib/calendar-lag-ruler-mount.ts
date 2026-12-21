@@ -181,7 +181,7 @@ function setupWidget(
       state.year = year;
       draw();
     },
-    WINDOW_SPAN,
+    { span: WINDOW_SPAN },
   );
   wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
     signal,

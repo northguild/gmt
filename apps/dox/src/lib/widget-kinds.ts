@@ -53,6 +53,9 @@ export type WidgetKind =
   | "calendrical-bench"
   | "calendar-lag-ruler"
   | "fixed-feast-finder"
+  | "nineteen-day-year"
+  | "twin-birthdays-finder"
+  | "sunset-day-switch"
   | "lunar-calendars-compared"
   | "lunar-anniversary-dates"
   | "lunar-wall-calendar"
@@ -145,6 +148,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "calendrical-bench": "/tools/calendrical-arithmetic-bench/",
   "calendar-lag-ruler": "/tools/calendar-lag-ruler/",
   "fixed-feast-finder": "/tools/fixed-feast-finder/",
+  "nineteen-day-year": "/tools/nineteen-day-year/",
+  "twin-birthdays-finder": "/tools/twin-birthdays-finder/",
+  "sunset-day-switch": "/tools/sunset-day-switch/",
   "lunar-calendars-compared": "/tools/lunar-calendars-compared/",
   "lunar-anniversary-dates": "/tools/lunar-anniversary-dates/",
   "lunar-wall-calendar": "/tools/lunar-wall-calendar/",

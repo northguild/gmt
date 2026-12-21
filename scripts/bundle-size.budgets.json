@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 561600
+      "minified": 573539
     },
     "isValidDate": {
       "minified": 67000
@@ -33,6 +33,9 @@
     "convertDateToArmenianCalendar": {
       "minified": 67200
     },
+    "convertDateToBahaiCalendar": {
+      "minified": 75800
+    },
     "convertDateToVietnameseCalendar": {
       "minified": 71000
     }
@@ -51,17 +54,26 @@
     "convertDateToJulianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
-      "src/internal/lunisolarText.ts"
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts"
     ],
     "convertDateToRevisedJulianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
-      "src/internal/lunisolarText.ts"
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts"
     ],
     "convertDateToArmenianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
-      "src/internal/lunisolarText.ts"
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts"
+    ],
+    "convertDateToBahaiCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/newMoon.ts"
     ],
     "convertDateToVietnameseCalendar": [
       "src/internal/formatterCache.ts",

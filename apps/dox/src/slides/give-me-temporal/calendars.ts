@@ -136,7 +136,6 @@ const NEXT_CALENDARS = [
   "Tibetan",
   "Mongolian",
   "Burmese",
-  "Baháʼí",
   "Maya",
 ] as const;
 

@@ -125,6 +125,7 @@ const KNOWN_REPOS: Readonly<Record<string, string>> = {
   "fullcalendar/temporal-polyfill": "fullcalendar",
   "tc39/ecma402": "ecma402",
   "nodejs/node": "node",
+  "unicode-org/icu4x": "icu4x",
 };
 
 /**

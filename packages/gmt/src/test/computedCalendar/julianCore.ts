@@ -3,7 +3,11 @@ import {
   JULIAN_CALENDAR,
   julianEpochDayOf,
 } from "../../internal/computedCalendar/julian";
-import { epochDayOfIso, type CalendarOracleCore } from "./oracle";
+import {
+  epochDayOfIso,
+  TEMPORAL_RANGE,
+  type CalendarOracleCore,
+} from "./oracle";
 import type { JulianOracleFields } from "./julianRows";
 
 /**
@@ -12,6 +16,7 @@ import type { JulianOracleFields } from "./julianRows";
  * core's own, so the harness's range test covers shipped code.
  */
 export const julianOracleCore: CalendarOracleCore<JulianOracleFields> = {
+  range: TEMPORAL_RANGE,
   toFields: (iso) => julianOracleCore.fieldsAt(epochDayOfIso(iso)),
   fromFields: (fields) => isoDateString(julianOracleCore.epochDayOf(fields)),
   fieldsAt(epochDay) {

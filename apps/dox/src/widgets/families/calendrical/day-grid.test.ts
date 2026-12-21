@@ -1,0 +1,120 @@
+// @vitest-environment jsdom
+import { screen, within } from "@testing-library/dom";
+import { expectNoAxeViolations } from "~/test/render-widget";
+import { renderHtml } from "../../test-fixture";
+import {
+  dayGrid,
+  paintDayGrid,
+  thinDayNumbers,
+  type DayGridOptions,
+  type DayGridRow,
+} from "./day-grid";
+
+const row = (
+  label: string,
+  days: number,
+  marks: DayGridRow["marks"] = [],
+): DayGridRow => ({ label, days, marks });
+
+const grid = (rows: DayGridRow[], columns = 19): DayGridOptions => ({
+  part: "grid",
+  label: "A year",
+  columns,
+  rows,
+});
+
+const marked = (): string[] =>
+  within(screen.getByRole("list", { name: "Marked days" }))
+    .queryAllByRole("listitem")
+    .map((li) => li.textContent ?? "");
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("dayGrid", () => {
+  it("is one picture with its label, and the marks follow as a list", async () => {
+    const { host } = renderHtml(
+      dayGrid(
+        grid([
+          row("A1", 19, [
+            { day: 1, key: "first", word: "first day" },
+            { day: 9, key: "chosen", word: "the chosen day" },
+          ]),
+          row("A2", 4, [{ day: 3, key: "marked", word: "an extra day" }]),
+        ]),
+      ),
+    );
+    expect(screen.getByRole("img", { name: "A year" })).toBeInTheDocument();
+    expect(marked()).toEqual([
+      "A1, day 1: first day",
+      "A1, day 9: the chosen day",
+      "A2, day 3: an extra day",
+    ]);
+    await expectNoAxeViolations(host);
+  });
+
+  it("draws rows of 30 and 5 from the same data shape", () => {
+    renderHtml(
+      dayGrid(
+        grid(
+          [
+            row("B1", 30, [{ day: 30, key: "marked", word: "last day" }]),
+            row("B2", 5),
+          ],
+          30,
+        ),
+      ),
+    );
+    expect(marked()).toEqual(["B1, day 30: last day"]);
+  });
+
+  it("lists no mark for a grid with none", () => {
+    renderHtml(dayGrid(grid([row("A1", 19)])));
+    expect(marked()).toEqual([]);
+  });
+});
+
+describe("paintDayGrid", () => {
+  const picture = () => screen.getByRole("img", { name: /^A year/ });
+
+  it("repaints a row that goes from 4 to 5 days without adding or removing a node", () => {
+    renderHtml(dayGrid(grid([row("A1", 4)])));
+    const watch = new MutationObserver(() => {});
+    watch.observe(picture(), { childList: true, subtree: true });
+    paintDayGrid(picture(), {
+      label: "A year, again",
+      rows: [row("A1", 5, [{ day: 5, key: "chosen", word: "chosen" }])],
+    });
+    expect(watch.takeRecords()).toEqual([]);
+    watch.disconnect();
+    expect(screen.getByRole("img", { name: "A year, again" })).toBeVisible();
+    expect(marked()).toEqual(["A1, day 5: chosen"]);
+  });
+
+  it("clears a mark that moved away", () => {
+    renderHtml(
+      dayGrid(grid([row("A1", 19, [{ day: 2, key: "chosen", word: "here" }])])),
+    );
+    paintDayGrid(picture(), { label: "A year", rows: [row("A1", 19)] });
+    expect(marked()).toEqual([]);
+  });
+});
+
+describe("thinDayNumbers", () => {
+  // jsdom has no layout: each number is 30 px wide and 20 px apart, so neighbours collide.
+  it("hides the numbers that collide and keeps day 1", () => {
+    renderHtml(dayGrid(grid([row("A1", 19)])));
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const n = Number(this.textContent);
+        return this.hasAttribute("data-number")
+          ? DOMRect.fromRect({ x: n * 20, y: 0, width: 30, height: 10 })
+          : DOMRect.fromRect({ x: 0, y: 0, width: 400, height: 10 });
+      },
+    );
+    const shown = thinDayNumbers(screen.getByRole("img"))!;
+    expect(shown[0]).toBe(true);
+    expect(shown[1]).toBe(false);
+    expect(shown.filter(Boolean).length).toBeLessThan(shown.length);
+  });
+});

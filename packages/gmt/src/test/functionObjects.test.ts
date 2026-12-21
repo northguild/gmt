@@ -3,6 +3,7 @@ import { setFakeSystemTime } from "./setFakeSystemTime";
 import {
   addDate,
   addDateInArmenianCalendar,
+  addDateInBahaiCalendar,
   addDateInJulianCalendar,
   addDateInRevisedJulianCalendar,
   addDateInVietnameseCalendar,
@@ -52,6 +53,7 @@ import {
   scheduleDelivery,
   subtractDate,
   subtractDateInArmenianCalendar,
+  subtractDateInBahaiCalendar,
   subtractDateInJulianCalendar,
   subtractDateInRevisedJulianCalendar,
   subtractDateInVietnameseCalendar,
@@ -123,6 +125,8 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInArmenianCalendar units"}           | ${(w: Wrap) => addDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInVietnameseCalendar units"}         | ${(w: Wrap) => addDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInArmenianCalendar units"}      | ${(w: Wrap) => subtractDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInBahaiCalendar units"}              | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInBahaiCalendar units"}         | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInVietnameseCalendar units"}    | ${(w: Wrap) => subtractDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInJulianCalendar units"}             | ${(w: Wrap) => addDateInJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"addDateInRevisedJulianCalendar units"}      | ${(w: Wrap) => addDateInRevisedJulianCalendar("2024-01-31", w({ months: 1 }))}

@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   epochDayOf as isoEpochDayOf,
   isoDateString,
-  MAX_EPOCH_DAY,
-  MIN_EPOCH_DAY,
 } from "../../internal/epochDay";
 import { monthCodeKey } from "../../internal/computedCalendar/monthCode";
 
@@ -47,13 +45,21 @@ export interface ScanFields {
   day: number;
 }
 
+/** The first and last ISO date a calendar reads. */
+export interface OracleRange {
+  first: string;
+  last: string;
+}
+
 /** What a calendar's internal core exposes to the harness. */
 export interface CalendarOracleCore<Fields extends ScanFields> {
+  /** The dates this calendar reads; `TEMPORAL_RANGE` when it has no range of its own. */
+  range: OracleRange;
   /** The fields of an ISO date string. */
   toFields(iso: string): Fields;
   /** The ISO date string of a set of fields. */
   fromFields(fields: Fields): string;
-  /** The fields of the day `epochDay` days from 1970-01-01; throws RangeError outside Temporal's range. */
+  /** The fields of the day `epochDay` days from 1970-01-01; throws RangeError outside `range`. */
   fieldsAt(epochDay: number): Fields;
   /** The epoch day of a set of fields. */
   epochDayOf(fields: Fields): number;
@@ -73,13 +79,18 @@ export interface CalendarOracleInput<
 /** Consecutive days read from each anchor in the continuity scan. */
 export const SCAN_STEP = 400;
 /** Random anchors in the continuity scan. */
-export const SCAN_RANDOM_ANCHORS = 5000;
+const SCAN_RANDOM_ANCHORS = 5000;
 /** Anchors per registered test, so each stays small. */
 const ANCHORS_PER_TEST = 500;
 const SCAN_SEED = 118;
 /** TC39 `ISODateWithinLimits`. */
 export const FIRST_ISO_DATE = "-271821-04-19";
 export const LAST_ISO_DATE = "+275760-09-13";
+/** The range of a calendar that reads every date Temporal holds. */
+export const TEMPORAL_RANGE: OracleRange = {
+  first: FIRST_ISO_DATE,
+  last: LAST_ISO_DATE,
+};
 
 /** mulberry32: a fixed-seed generator, so a failing anchor reproduces. */
 function mulberry32(seed: number): () => number {
@@ -94,14 +105,31 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** The 5,000 epoch days the scan starts from besides the rows and range ends. */
-export function randomAnchors(): number[] {
+/** 5,000 epoch days drawn from `range` with a fixed seed. */
+export function randomAnchors(range: OracleRange = TEMPORAL_RANGE): number[] {
   const next = mulberry32(SCAN_SEED);
-  const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1;
+  const first = epochDayOfIso(range.first);
+  const span = epochDayOfIso(range.last) - first + 1;
 
   return Array.from(
     { length: SCAN_RANDOM_ANCHORS },
-    () => MIN_EPOCH_DAY + Math.floor(next() * span),
+    () => first + Math.floor(next() * span),
+  );
+}
+
+/**
+ * The epoch days the scan starts from besides the rows and range ends: the random draw, or, for a
+ * range with fewer days than that draw reads, steps that read every day. Each scan then ends on the
+ * day the next one starts, so every day-to-day step is read too.
+ */
+export function scanAnchors(range: OracleRange): number[] {
+  const first = epochDayOfIso(range.first);
+  const days = epochDayOfIso(range.last) - first + 1;
+  if (days >= SCAN_RANDOM_ANCHORS * SCAN_STEP) return randomAnchors(range);
+
+  return Array.from(
+    { length: Math.ceil(days / (SCAN_STEP - 1)) },
+    (_, index) => first + index * (SCAN_STEP - 1),
   );
 }
 
@@ -114,7 +142,7 @@ export function epochDayOfIso(iso: string): number {
 }
 
 /** `year-month-day` of a set of fields, the month from its code: `1582-10-04`. */
-export function fieldsLabel(fields: ScanFields): string {
+function fieldsLabel(fields: ScanFields): string {
   const month = fields.monthCode.slice(1).padStart(2, "0");
   const year =
     fields.year < 0 || fields.year > 9999
@@ -196,7 +224,7 @@ function isSuccessor(previous: ScanFields, next: ScanFields): boolean {
 }
 
 /**
- * Continuity from one anchor: `SCAN_STEP` consecutive days, fewer at the last Temporal date. Each
+ * Continuity from one anchor: `SCAN_STEP` consecutive days, fewer at the last date of the core's range. Each
  * day follows the one before it, and its fields map back to its epoch day.
  */
 export function scanProblems<Fields extends ScanFields>(
@@ -204,7 +232,7 @@ export function scanProblems<Fields extends ScanFields>(
   anchor: number,
 ): string[] {
   const problems: string[] = [];
-  const last = Math.min(anchor + SCAN_STEP - 1, MAX_EPOCH_DAY);
+  const last = Math.min(anchor + SCAN_STEP - 1, epochDayOfIso(core.range.last));
   let previous: Fields | undefined;
   for (let day = anchor; day <= last; day++) {
     const fields = core.fieldsAt(day);
@@ -226,16 +254,17 @@ export function scanProblems<Fields extends ScanFields>(
   return problems;
 }
 
-/** Temporal's two range ends map and map back; one day past each throws RangeError. */
+/** The two ends of the core's range map and map back; one day past each throws RangeError. */
 export function rangeProblems<Fields extends ScanFields>(
   core: CalendarOracleCore<Fields>,
 ): string[] {
   const problems: string[] = [];
-  for (const iso of [FIRST_ISO_DATE, LAST_ISO_DATE]) {
+  const { first, last } = core.range;
+  for (const iso of [first, last]) {
     const back = core.fromFields(core.toFields(iso));
     if (back !== iso) problems.push(`${iso} came back as ${back}`);
   }
-  for (const day of [MIN_EPOCH_DAY - 1, MAX_EPOCH_DAY + 1]) {
+  for (const day of [epochDayOfIso(first) - 1, epochDayOfIso(last) + 1]) {
     try {
       core.fieldsAt(day);
       problems.push(`${isoDateString(day)} did not throw`);
@@ -249,25 +278,28 @@ export function rangeProblems<Fields extends ScanFields>(
   return problems;
 }
 
-/** The scan's anchors in test-sized chunks: every row and both range ends first, then the random draw. */
+/** The scan's anchors in test-sized chunks: every row and both range ends first, then `scanAnchors`. */
 function anchorChunks<Fields>(
   rows: readonly OracleRow<Fields>[],
+  range: OracleRange,
 ): { title: string; anchors: number[] }[] {
-  const random = randomAnchors();
+  const scanned = scanAnchors(range);
+  const kind = scanned.length === SCAN_RANDOM_ANCHORS ? "random" : "stepped";
+  const first = epochDayOfIso(range.first);
   const chunks = [
     {
       title: "rows and range ends",
       anchors: [
-        MIN_EPOCH_DAY,
-        MAX_EPOCH_DAY - SCAN_STEP + 1,
+        first,
+        Math.max(first, epochDayOfIso(range.last) - SCAN_STEP + 1),
         ...rows.map((row) => epochDayOfIso(row.iso)),
       ],
     },
   ];
-  for (let start = 0; start < random.length; start += ANCHORS_PER_TEST) {
+  for (let start = 0; start < scanned.length; start += ANCHORS_PER_TEST) {
     chunks.push({
-      title: `random anchors ${start + 1} to ${start + ANCHORS_PER_TEST}`,
-      anchors: random.slice(start, start + ANCHORS_PER_TEST),
+      title: `${kind} anchors ${start + 1} to ${Math.min(start + ANCHORS_PER_TEST, scanned.length)}`,
+      anchors: scanned.slice(start, start + ANCHORS_PER_TEST),
     });
   }
 
@@ -302,16 +334,15 @@ export function describeCalendarOracle<Fields extends ScanFields>(
       });
     }
 
-    it.each(anchorChunks(rows).map((chunk) => ({ name, ...chunk })))(
-      "$name oracle: scan $title",
-      ({ anchors }) => {
-        expect(
-          anchors.flatMap((anchor) => scanProblems(input, anchor)),
-        ).toEqual([]);
-      },
-    );
+    it.each(
+      anchorChunks(rows, input.range).map((chunk) => ({ name, ...chunk })),
+    )("$name oracle: scan $title", ({ anchors }) => {
+      expect(anchors.flatMap((anchor) => scanProblems(input, anchor))).toEqual(
+        [],
+      );
+    });
 
-    it(`${name} oracle: the Temporal range ends map and one day past throws`, () => {
+    it(`${name} oracle: the range ends map and one day past throws`, () => {
       expect(rangeProblems(input)).toEqual([]);
     });
   });

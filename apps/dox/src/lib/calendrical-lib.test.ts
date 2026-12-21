@@ -1,4 +1,5 @@
 /** The adapters against the real library, for every registry row. */
+import { BAHAI_RANGE } from "~/data/bahai-calendar";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
@@ -17,6 +18,16 @@ describe("loadCalendricalLib", () => {
     );
     for (const row of CALENDRICAL_CALENDARS) {
       expect(lib.adapters[row.id].kind).toBe(row.kind);
+    }
+  });
+
+  it("reads every sample of every row, and diffs the first two", () => {
+    for (const row of CALENDRICAL_CALENDARS) {
+      for (const date of row.samples) {
+        expect(lib.adapters[row.id].read(date).kind).toBe("read");
+      }
+      const [from, to] = row.samples;
+      expect(lib.adapters[row.id].diff(from, to, "days").result).not.toBe("");
     }
   });
 
@@ -58,6 +69,14 @@ describe("loadCalendricalLib", () => {
     },
   );
 
+  it("reads the Baháʼí range ends and refuses the day on either side", () => {
+    const bahai = lib.adapters.bahai;
+    expect(bahai.read(BAHAI_RANGE.first).kind).toBe("read");
+    expect(bahai.read(BAHAI_RANGE.last).kind).toBe("read");
+    expect(bahai.read("2015-03-20").kind).toBe("refused");
+    expect(bahai.read("2205-03-21").kind).toBe("refused");
+  });
+
   it.each(CALENDRICAL_CALENDARS.map((r) => r.id))(
     "%s prints each call with the name the library exports",
     (id) => {
@@ -76,6 +95,7 @@ describe("loadCalendricalLib", () => {
         julian: "JulianCalendar",
         "revised-julian": "RevisedJulianCalendar",
         armenian: "ArmenianCalendar",
+        bahai: "BahaiCalendar",
         vietnamese: "VietnameseCalendar",
       }[id];
       for (const call of calls) expect(call).toContain(suffix);

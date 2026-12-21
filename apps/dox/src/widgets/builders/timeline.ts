@@ -88,12 +88,24 @@ export function mark(o: MarkOptions): SafeHtml {
   ></span>`;
 }
 
+/** Text written in a lane: `valueLabel` draws it. */
+export interface LaneValue {
+  text: string;
+  at: number;
+  /** Thinned last where labels collide. */
+  keep?: true;
+  /** Written from `at` on, not centred on it. */
+  from?: true;
+}
+
 /**
- * A value written in a lane at a position, such as the number at a bar's end. Drawn text only
- * (`aria-hidden`): the mark beside it carries the same fact in its name.
+ * A value written in a lane, centred on a position, such as a month's code on its band. Drawn text
+ * only (`aria-hidden`): the mark beside it carries the same fact in its name. A `from` label is
+ * written from the position on instead, for text longer than its bar. A `keep` label is the last to
+ * be thinned away where labels collide (`label-fit.ts`).
  */
-export function valueLabel(text: string, at: number): SafeHtml {
-  return html`<span class="${styles.value}" aria-hidden="true" style="--gmt-at: ${unit(at)}">${text}</span>`;
+export function valueLabel({ text, at, keep, from }: LaneValue): SafeHtml {
+  return html`<span class="${styles.value}" aria-hidden="true"${keep ? html` data-keep` : ""}${from ? html` data-from` : ""} style="--gmt-at: ${unit(at)}">${text}</span>`;
 }
 
 /** A labelled position on the axis. */

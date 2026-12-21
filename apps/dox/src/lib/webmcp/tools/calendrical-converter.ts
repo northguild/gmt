@@ -4,6 +4,7 @@
  * The printed calls are not part of it.
  */
 import { loadCalendricalLib } from "../../calendrical-lib";
+import { publishedStatus, yearOfFields } from "../../calendrical-published";
 import {
   CALENDRICAL_PRESETS,
   converterFacts,
@@ -25,7 +26,7 @@ export const def = definePageTool({
   title: "Calendrical Converter",
   doxTool: "showCalendricalConverter",
   returns:
-    "kind (read, or refused when the library did not accept the date), reference (the ISO date as text in the locale) and calendars (one per calendar: its fields, the date as text, the date built back from the year and from the era, and whether each equals the date given; or refused when the calendar has no date for it)",
+    "kind (read, or refused when the library did not accept the date), reference (the ISO date as text in the locale) and calendars (one per calendar: its fields, the date as text, the date built back from the year and from the era, and whether each equals the date given; or refused when the calendar has no date for it; Baháʼí adds status)",
   calls: [
     "formatDate",
     "convertDateToJulianCalendar",
@@ -45,7 +46,15 @@ export const def = definePageTool({
     const facts = converterFacts(lib, state);
     const result =
       facts.kind === "read"
-        ? { kind: facts.kind, reference: facts.iso, calendars: facts.calendars }
+        ? {
+            kind: facts.kind,
+            reference: facts.iso,
+            calendars: facts.calendars.map((c) =>
+              c.kind === "read"
+                ? { ...c, ...publishedStatus(c.id, yearOfFields(c.fields)) }
+                : c,
+            ),
+          }
         : { kind: facts.kind };
     return {
       input: { ...args, ...state },

@@ -1,0 +1,40 @@
+/* The published note: plain text with a dotted bottom edge. No colour carries the state: it is
+   shown or kept as blank room. Never amber (the sentinel's) and never a one-edge side accent. */
+
+.note {
+  margin: var(--gmt-space-3) 0 0;
+  padding-block-end: 0.125rem;
+  border-block-end: 1px dotted var(--gmt-hairline);
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+.source {
+  display: inline-block;
+  min-block-size: var(--gmt-target-min);
+  color: var(--gmt-cyan-ink);
+  text-underline-offset: 0.2em;
+
+  &:focus-visible {
+    outline: 2px solid var(--gmt-cyan);
+    outline-offset: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .note {
+    border-block-end-color: CanvasText;
+  }
+
+  .source {
+    color: LinkText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .note {
+    border-block-end-color: var(--gmt-ice);
+    color: var(--gmt-ice);
+  }
+}

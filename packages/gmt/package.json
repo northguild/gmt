@@ -103,6 +103,9 @@
       "calendrical/armenian": [
         "./dist/calendrical/armenian/index.d.ts"
       ],
+      "calendrical/bahai": [
+        "./dist/calendrical/bahai/index.d.ts"
+      ],
       "calendrical/vietnamese": [
         "./dist/calendrical/vietnamese/index.d.ts"
       ],
@@ -495,6 +498,10 @@
     "./calendrical/armenian": {
       "types": "./dist/calendrical/armenian/index.d.ts",
       "default": "./dist/calendrical/armenian/index.js"
+    },
+    "./calendrical/bahai": {
+      "types": "./dist/calendrical/bahai/index.d.ts",
+      "default": "./dist/calendrical/bahai/index.js"
     },
     "./calendrical/vietnamese": {
       "types": "./dist/calendrical/vietnamese/index.d.ts",

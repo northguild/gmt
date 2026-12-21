@@ -6,6 +6,11 @@
  *
  * A mark takes its series, pattern and label from `markOf`; the default alternates series and
  * pattern run by run and names the days it covers.
+ *
+ * Where labels collide, the label of a short run stays: an interior run that is not empty and is
+ * shorter than half the longest interior run. The first and last runs are cut by the window, so
+ * their length says nothing about the month. A short block of extra days keeps its label this
+ * way, and no month code or calendar is named.
  */
 import type { MarkOptions } from "../../builders/timeline";
 import type { LaneMark, LaneSpec } from "./lanes-pager";
@@ -35,6 +40,15 @@ const defaultMarkOf = (run: LaneRun, index: number): RunMark => ({
   pattern: index % 2 === 0 ? "solid" : "hatch",
 });
 
+const runLength = (run: LaneRun): number => run.to - run.from + 1;
+
+/** The runs whose label stays where labels collide. */
+function keptRuns<R extends LaneRun>(runs: readonly R[]): ReadonlySet<R> {
+  const interior = runs.slice(1, -1).filter((run) => run.empty !== true);
+  const longest = Math.max(0, ...interior.map(runLength));
+  return new Set(interior.filter((run) => runLength(run) * 2 < longest));
+}
+
 interface MonthLaneOptions<R extends LaneRun> {
   row: string;
   label: string;
@@ -48,6 +62,7 @@ interface MonthLaneOptions<R extends LaneRun> {
 
 export function monthLane<R extends LaneRun>(o: MonthLaneOptions<R>): LaneSpec {
   const markOf = o.markOf ?? defaultMarkOf;
+  const kept = keptRuns(o.runs);
   const marks: LaneMark[] = o.runs.map((run, i) => ({
     ...markOf(run, i),
     at: along(run.from, o.days),
@@ -68,7 +83,13 @@ export function monthLane<R extends LaneRun>(o: MonthLaneOptions<R>): LaneSpec {
     values: o.runs.flatMap((run) =>
       run.empty === true || run.text === ""
         ? []
-        : [{ text: run.text, at: along((run.from + run.to + 1) / 2, o.days) }],
+        : [
+            {
+              text: run.text,
+              at: along((run.from + run.to + 1) / 2, o.days),
+              ...(kept.has(run) ? { keep: true as const } : {}),
+            },
+          ],
     ),
   };
 }

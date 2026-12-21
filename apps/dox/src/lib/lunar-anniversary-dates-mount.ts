@@ -206,7 +206,7 @@ function setupWidget(
       state.year = year;
       draw();
     },
-    FIRST_YEAR_SPAN,
+    { span: FIRST_YEAR_SPAN },
   );
   wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
     signal,

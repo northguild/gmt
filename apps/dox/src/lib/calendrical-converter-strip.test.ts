@@ -1,6 +1,7 @@
 /** The month strip against the real library. */
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import { stripContent } from "./calendrical-converter-pages";
 import { emptyStrip, ISO_ROW, monthStrip } from "./calendrical-converter-strip";
 
 let lib: CalendricalLib;
@@ -68,6 +69,17 @@ describe("monthStrip", () => {
     expect(codes.size).toBe(13);
   });
 
+  it("draws the days of 2015 before the Baháʼí range as empty runs, and the rest as months", () => {
+    const lane = monthStrip(lib, "2015-03-20", "en")!.lanes.find(
+      (l) => l.row === "bahai",
+    )!;
+    const empty = lane.runs.filter((r) => r.empty);
+    // 1 January to 20 March is 79 days, and the range starts the day after.
+    expect(empty.reduce((n, r) => n + r.to - r.from + 1, 0)).toBe(79);
+    expect(empty.every((r) => r.from < 79)).toBe(true);
+    expect(lane.runs.filter((r) => !r.empty).length).toBeGreaterThan(0);
+  });
+
   it("cuts the Vietnamese lane at its leap month: 1985 has an M02L run of 30 days", () => {
     const lane = monthStrip(lib, "1985-03-21", "en")!.lanes.find(
       (l) => l.row === "vietnamese",
@@ -85,5 +97,26 @@ describe("monthStrip", () => {
     expect(monthStrip(lib, "2024-02-30", "en")).toBeNull();
     expect(monthStrip(lib, "", "en")).toBeNull();
     expect(monthStrip(lib, "+275760-09-13", "en")).toBeNull();
+  });
+});
+
+describe("the value labels that stay where labels collide", () => {
+  const kept = (date: string, row: string): string[] => {
+    const strip = monthStrip(lib, date, "en")!;
+    const lane = stripContent(strip, []).lanes.find((l) => l.row === row)!;
+    return lane.values.filter((v) => v.keep === true).map((v) => v.text);
+  };
+
+  it("keeps the short block of extra days of a year", () => {
+    expect(kept("2024-03-14", "armenian")).toEqual(["M13"]);
+  });
+
+  it("keeps the extra days of the Baháʼí lane, and no other run", () => {
+    expect(kept("2026-12-20", "bahai")).toEqual(["M18L"]);
+  });
+
+  it("keeps no month of an ordinary calendar", () => {
+    expect(kept("2024-03-14", "julian")).toEqual([]);
+    expect(kept("2024-03-14", ISO_ROW)).toEqual([]);
   });
 });

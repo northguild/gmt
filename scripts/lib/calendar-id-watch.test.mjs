@@ -121,6 +121,16 @@ test("armenian accepted by Temporal gives one line naming CORE-123 and watch id 
   assert.match(lines[0], /CORE-123, watch id `armenian`/);
 });
 
+test("bahai or badi accepted by Temporal gives one line naming CORE-124 and watch id bahai", () => {
+  for (const id of ["bahai", "badi"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-124, watch id `bahai`/);
+  }
+});
+
 test("vietnam accepted by Temporal gives one line naming CORE-119 and watch id vietnamese", () => {
   const probe = withProbe((p) => (p.candidates.vietnam.from = "accepted"));
   const { lines } = calendarIdReport(verdictsOf(node(probe)));
@@ -245,6 +255,36 @@ test("CLDR and ICU4X gaining Armenian each name CORE-123 and watch id armenian",
   assert.match(
     lines[1],
     /ICU4X calendar algorithms changed.*added `Armenian` \(CORE-123, watch id `armenian`\)/,
+  );
+});
+
+test("CLDR and ICU4X gaining Bahai each name CORE-124 and watch id bahai", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="bahai" description="Baháʼí"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(
+            ICU4X_RS('        ("bahai" => Bahai),\n'),
+          ),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `bahai` \(CORE-124, watch id `bahai`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Bahai` \(CORE-124, watch id `bahai`\)/,
   );
 });
 

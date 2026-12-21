@@ -3,7 +3,11 @@ import {
   VIETNAMESE_CALENDAR,
   vietnameseFieldsAt,
 } from "../../internal/computedCalendar/vietnamese";
-import { epochDayOfIso, type CalendarOracleCore } from "./oracle";
+import {
+  epochDayOfIso,
+  TEMPORAL_RANGE,
+  type CalendarOracleCore,
+} from "./oracle";
 import type { VietnameseOracleFields } from "./vietnameseRows";
 
 /**
@@ -13,6 +17,7 @@ import type { VietnameseOracleFields } from "./vietnameseRows";
  */
 export const vietnameseOracleCore: CalendarOracleCore<VietnameseOracleFields> =
   {
+    range: TEMPORAL_RANGE,
     toFields: (iso) => vietnameseOracleCore.fieldsAt(epochDayOfIso(iso)),
     fromFields: (fields) =>
       isoDateString(vietnameseOracleCore.epochDayOf(fields)),

@@ -26,20 +26,15 @@ describe("calendrical text", () => {
 
   it("samples every row's texts with no empty text and no repeat", () => {
     const texts = sampleTexts(lib, ["en", "de"], ["2024-01-07", "2024-01-07"]);
-    expect(Object.keys(texts).sort()).toEqual([
-      "armenian",
-      "iso",
-      "julian",
-      "revised-julian",
-      "vietnamese",
-    ]);
+    expect(Object.keys(texts).sort()).toEqual(
+      ["iso", ...CALENDRICAL_CALENDARS.map((r) => r.id)].sort(),
+    );
     for (const [row, list] of Object.entries(texts)) {
       expect(list).not.toContain("");
       expect(new Set(list).size).toBe(list.length);
-      // A kind with no format function has no text to reserve.
-      const kind = CALENDRICAL_CALENDARS.find((r) => r.id === row)?.kind;
+      // A calendar with no format function has no text to reserve.
       expect(list.length > 1).toBe(
-        kind === undefined || kind === "gregoryMonth",
+        row === "iso" || lib.adapters[row as "julian"].kind === "gregoryMonth",
       );
     }
   });

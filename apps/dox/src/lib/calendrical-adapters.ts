@@ -9,6 +9,7 @@ import type {
   RevisedJulianCalendarFormatOptions,
 } from "@northguild/gmt";
 import {
+  CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
   type CalendricalId,
   type CalendricalKind,
@@ -19,23 +20,10 @@ import {
 import { pickFunctions } from "./gmt-pick";
 import { literal } from "./literal";
 
-/** The two ends of the range the library reads, as ISO dates. */
-export const RANGE_ENDS = ["-271821-04-19", "+275760-09-13"] as const;
-
-/**
- * Dates read after the range ends when `samples()` picks the widest value, per kind. Both ends
- * of the range are common months, so a leap month code such as `M02L` would be missed.
- */
-const EXTRA_SAMPLE_DATES: Record<CalendricalKind, readonly string[]> = {
-  gregoryMonth: [],
-  fixedMonth: [],
-  lunisolarMonth: ["1985-03-21"],
-};
-
 /** One library call as printed, and what it returned (`""` is the library's own sentinel). */
-export interface CalendricalCall {
+export interface CalendricalCall<Result extends string | boolean = string> {
   call: string;
-  result: string;
+  result: Result;
 }
 export interface FieldReading {
   key: string;
@@ -56,7 +44,7 @@ interface CalendarReader {
   read(iso: string): CalendricalReading;
   /** The date built again from its own fields, one per label of its kind's `back`. Empty when refused. */
   buildBack(iso: string): readonly CalendricalCall[];
-  /** Widest value of each field across the range ends, for the hold ghosts. */
+  /** Widest value of each field across the row's `samples`, for the hold ghosts. */
   samples(): readonly FieldReading[];
 }
 /** The kinds that have a year, a month code and a day. */
@@ -162,6 +150,7 @@ function readerOf(
   extraBack: (date: MonthDate) => readonly CalendricalCall[],
 ): CalendarReader {
   const { fields } = CALENDRICAL_KINDS[kind];
+  const { samples } = CALENDRICAL_CALENDARS.find((row) => row.id === id)!;
   const read = (iso: string): CalendricalReading => {
     const call = callOf(convertName, iso);
     const date = convert(iso);
@@ -188,7 +177,7 @@ function readerOf(
       ];
     },
     samples() {
-      const reads = [...RANGE_ENDS, ...EXTRA_SAMPLE_DATES[kind]].map(read);
+      const reads = samples.map(read);
       return fields.map(({ key, label }) => {
         const values = reads.flatMap((r) =>
           r.kind === "read"

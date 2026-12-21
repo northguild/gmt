@@ -270,6 +270,7 @@ skills:
       - Move a holiday off a weekend with an observance policy
       - Convert, build, add, diff and format dates in the Julian and Revised Julian calendars, carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Armenian calendar (12 months of 30 days and M13 of 5 days, no era), carried as ISO dates
+      - Convert, build, add, subtract and diff dates in the Baháʼí (Badíʿ) calendar, 172 to 361 BE (19 months of 19 days plus Ayyám-i-Há as M18L), carried as the ISO date on which the Badíʿ day ends; find the Twin Holy Birthdays with birthOfTheBab and birthOfBahaullah
       - Convert, build, add, subtract and diff dates in the Vietnamese lunar calendar (Tết, leap months such as M02L, months dated at UTC+7), carried as ISO dates
       - Roll a date onto a working day (following, modifiedFollowing, preceding, modifiedPreceding, endOfMonth, none)
       - Merge two jurisdictions' calendars into the working days they share

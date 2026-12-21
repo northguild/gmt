@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { zoneProbe } from "~/data/zone-probe";
+import { CALENDRICAL_CALENDARS } from "~/lib/calendrical-calendars";
 import {
   CALENDARS,
   assertCalendarRecord,
@@ -134,8 +135,14 @@ describe("experiment 5, calendars", () => {
   it("makes the footnote the calendars GMT adds next", () => {
     expect(view.footnote).toBe(nextCalendars);
     expect(nextCalendars).toBe(
-      "Coming to GMT: calendars Temporal does not cover, such as Hindu, Tibetan, Mongolian, Burmese, Baháʼí and Maya.",
+      "Coming to GMT: calendars Temporal does not cover, such as Hindu, Tibetan, Mongolian, Burmese and Maya.",
     );
+  });
+
+  it("lists no calendar the library already ships", () => {
+    for (const { label } of CALENDRICAL_CALENDARS) {
+      expect(nextCalendars).not.toContain(label);
+    }
   });
 
   it("puts each sweep's size in its column header", () => {

@@ -23,7 +23,6 @@ import { GMT_MODULES } from "./gmt-modules";
 import { pickTyped } from "./gmt-pick";
 import { WidgetLoadError } from "./widget-mount";
 
-export { RANGE_ENDS } from "./calendrical-adapters";
 export type {
   CalendricalAdapter,
   CalendricalCall,
@@ -37,6 +36,7 @@ type JulianModule = typeof import("@northguild/gmt/calendrical/julian");
 type RevisedModule =
   typeof import("@northguild/gmt/calendrical/revised-julian");
 type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
+type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
 type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
 
 export interface CalendricalLib {
@@ -92,6 +92,14 @@ const ARMENIAN_NAMES = {
   diff: "diffDateAsDurationInArmenianCalendar",
 } as const satisfies Record<keyof MonthNames, keyof ArmenianModule & string>;
 
+const BAHAI_NAMES = {
+  convert: "convertDateToBahaiCalendar",
+  buildYear: "buildDateFromBahaiCalendarYear",
+  add: "addDateInBahaiCalendar",
+  subtract: "subtractDateInBahaiCalendar",
+  diff: "diffDateAsDurationInBahaiCalendar",
+} as const satisfies Record<keyof MonthNames, keyof BahaiModule & string>;
+
 const VIETNAMESE_NAMES = {
   convert: "convertDateToVietnameseCalendar",
   buildYear: "buildDateFromVietnameseCalendarYear",
@@ -121,6 +129,12 @@ const ADAPTERS: {
       "armenian",
       await GMT_MODULES["calendrical/armenian"](),
       ARMENIAN_NAMES,
+    ),
+  bahai: async () =>
+    fixedMonthAdapter(
+      "bahai",
+      await GMT_MODULES["calendrical/bahai"](),
+      BAHAI_NAMES,
     ),
   vietnamese: async () =>
     lunisolarMonthAdapter(

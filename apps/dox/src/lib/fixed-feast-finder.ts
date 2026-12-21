@@ -21,12 +21,10 @@ import {
   type FixedKindId,
 } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
-import { formatRuleLine } from "./holiday-codec";
+import { holidayBuilderLink } from "./holiday-builder-link";
 import { loadHolidayLib, type HolidayLib } from "./holiday-lib";
-import { YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
 import { datesIn } from "./fixed-feast-scan";
 import { literal } from "./literal";
-import { encodeWidgetPermalink } from "./widget-permalink";
 import { typedText, yearNumber } from "./year-input";
 
 export { FEAST_PRESETS } from "~/data/fixed-feast-finder-presets";
@@ -275,10 +273,5 @@ export function builderLink(
   lane: FeastLane,
   year: number | null,
 ): string | null {
-  if (!lane.valid) return null;
-  const inRange = year !== null && year >= YEAR_MIN && year <= YEAR_MAX;
-  return encodeWidgetPermalink("holidays", {
-    rules: formatRuleLine(lane.rule),
-    ...(inRange ? { year } : {}),
-  });
+  return lane.valid ? holidayBuilderLink([lane.rule], year) : null;
 }

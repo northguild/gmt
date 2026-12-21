@@ -166,6 +166,7 @@ describe("temporal compat snapshot", () => {
       ${"fullcalendar/temporal-polyfill"} | ${126}   | ${"fullcalendar #126"}
       ${"tc39/ecma402"}                   | ${1116}  | ${"ecma402 #1116"}
       ${"nodejs/node"}                    | ${67076} | ${"node #67076"}
+      ${"unicode-org/icu4x"}              | ${9013}  | ${"icu4x #9013"}
       ${"whatwg/html"}                    | ${12}    | ${"whatwg/html #12"}
     `("labels $repo#$number as '$label'", ({ repo, number, label }) => {
       expect(shortRef(repo, number)).toBe(label);

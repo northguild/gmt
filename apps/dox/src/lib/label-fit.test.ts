@@ -60,6 +60,50 @@ describe("thinSpans", () => {
   it("is empty for no spans", () => {
     expect(thinSpans([])).toEqual([]);
   });
+
+  describe("kept spans", () => {
+    const row = [
+      { left: 0, right: 40 },
+      { left: 44, right: 84 },
+      { left: 90, right: 130 },
+    ];
+
+    it("is the same as before when none is kept", () => {
+      expect(thinSpans(row, 8, 200, [false, false, false])).toEqual(
+        thinSpans(row, 8, 200),
+      );
+    });
+
+    it("keeps a span the greedy pass would drop, and drops its neighbours", () => {
+      expect(thinSpans(row, 8, Infinity, [false, true, false])).toEqual([
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    it("keeps two kept spans that stand apart", () => {
+      expect(thinSpans(row, 8, Infinity, [true, false, true])).toEqual([
+        true,
+        false,
+        true,
+      ]);
+    });
+
+    it("keeps the first of two kept spans that overlap", () => {
+      expect(thinSpans(row, 8, Infinity, [true, true, false])).toEqual([
+        true,
+        false,
+        true,
+      ]);
+    });
+
+    it("hides a kept span wider than the row", () => {
+      expect(thinSpans([{ left: 0, right: 300 }], 8, 200, [true])).toEqual([
+        false,
+      ]);
+    });
+  });
 });
 
 describe("placeLabel", () => {
@@ -144,6 +188,7 @@ describe("thinTickLabels while an entrance scales the row", () => {
   function row(scale: number, width: number, lefts: number[], tickPx: number) {
     const ticks = lefts.map((left) => ({
       hidden: false,
+      hasAttribute: () => false,
       getBoundingClientRect: () => ({
         left: left * scale,
         right: (left + tickPx) * scale,

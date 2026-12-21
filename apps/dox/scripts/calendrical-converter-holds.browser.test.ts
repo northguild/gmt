@@ -1,5 +1,19 @@
 import { describeBoxHolds } from "./lib/box-holds";
-import { combobox, optionsOf } from "./lib/holds-kit";
+import { distDirOrSkip } from "./dist-dir";
+import { testEngines } from "./lib/browser-launch.mjs";
+import {
+  builtSite,
+  combobox,
+  engineBrowser,
+  entered,
+  openPage,
+  optionsOf,
+  settle,
+  wired,
+} from "./lib/holds-kit";
+
+const PATH = "/tools/calendrical-converter/";
+const SLUG = "calendrical-converter";
 
 /**
  * The Calendrical Converter keeps its boxes still through every preset and locale and a cleared
@@ -7,8 +21,8 @@ import { combobox, optionsOf } from "./lib/holds-kit";
  */
 describeBoxHolds({
   title: "Calendrical Converter holds",
-  path: "/tools/calendrical-converter/",
-  slug: "calendrical-converter",
+  path: PATH,
+  slug: SLUG,
   async visits(page, visit) {
     for (const value of await optionsOf(page, "Preset")) {
       if (value === "custom") continue;
@@ -24,6 +38,8 @@ describeBoxHolds({
     for (const iso of [
       "2026-07-15",
       "2026-07-20",
+      "2065-03-19",
+      "2065-03-20",
       "1985-03-21",
       "2023-03-22",
     ]) {
@@ -33,4 +49,50 @@ describeBoxHolds({
     }
     await visit("a cleared date", () => page.getByLabel("ISO date").fill(""));
   },
+});
+
+describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
+  const dist = distDirOrSkip();
+  const site = builtSite(dist);
+  const engine = engineBrowser(dist, type);
+
+  it.for([375, 1280])(
+    "and the scale never draw one over another at %i px, and keeps the chosen month",
+    { timeout: 60_000 },
+    async (width, { expect }) => {
+      const page = await openPage(engine, site, PATH, {
+        viewport: { width, height: 900 },
+      });
+      if (page === undefined) return;
+      try {
+        await combobox(page, "Preset").waitFor({ state: "visible" });
+        await wired(page, SLUG);
+        await entered(page);
+        // 1 March 2018 is day 5 of the shortest month any lane draws.
+        await combobox(page, "Preset").selectOption("bahai-extra-days");
+        await settle(page);
+        // The six lanes, Vietnamese last, then the scale under them.
+        const lanes = await page.evaluate(() =>
+          [...document.querySelectorAll("[data-rows] > *")].map((lane) =>
+            [...lane.querySelectorAll("[aria-hidden='true'][style]")]
+              .filter((el) => el.getClientRects().length > 0)
+              .map((el) => {
+                const { left, right } = el.getBoundingClientRect();
+                return { text: el.textContent, left, right };
+              }),
+          ),
+        );
+        expect(lanes).toHaveLength(7);
+        for (const labels of lanes) {
+          expect(labels.length).toBeGreaterThan(2);
+          for (const [i, label] of labels.slice(1).entries()) {
+            expect(label.left).toBeGreaterThanOrEqual(labels[i]!.right);
+          }
+        }
+        expect(lanes.at(-3)?.map((l) => l.text)).toContain("M18L");
+      } finally {
+        await page.close();
+      }
+    },
+  );
 });

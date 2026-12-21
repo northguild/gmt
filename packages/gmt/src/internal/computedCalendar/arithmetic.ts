@@ -2,8 +2,16 @@ import type {
   CalendarDateUnit,
   DateDurationFields,
 } from "../temporalCompat/calendarDateArithmetic";
-import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
 import type { ComputedCalendar } from "./contract";
+
+/** Throws RangeError unless `calendar` can read `epochDay`; `NaN` throws too. */
+function assertInRange(calendar: ComputedCalendar, epochDay: number): void {
+  if (
+    !(epochDay >= calendar.firstEpochDay && epochDay <= calendar.lastEpochDay)
+  ) {
+    throw new RangeError("date outside the calendar's range");
+  }
+}
 
 /**
  * `epochDay` plus a date duration in `calendar` (Intl era/monthCode §4.1.18 `NonISODateAdd`): the
@@ -13,7 +21,7 @@ import type { ComputedCalendar } from "./contract";
  *
  * Cost: O(1) contract calls plus what each member costs.
  *
- * @throws RangeError for a result outside Temporal's range, or a refused overflow
+ * @throws RangeError for a result outside the calendar's range, or a refused overflow
  */
 export function computedDateAdd(
   calendar: ComputedCalendar,
@@ -37,9 +45,7 @@ export function computedDateAdd(
     ) +
     7 * duration.weeks +
     duration.days;
-  if (!(result >= MIN_EPOCH_DAY && result <= MAX_EPOCH_DAY)) {
-    throw new RangeError("date outside Temporal's range");
-  }
+  assertInRange(calendar, result);
   return result;
 }
 
@@ -81,7 +87,7 @@ function normalize(value: number): number {
  * The year count is read off the two years and corrected once; the month count is read off
  * `monthsBetween` and corrected once. Cost: O(1) contract calls plus what each member costs.
  *
- * @throws RangeError for a date the calendar cannot read
+ * @throws RangeError for a date outside the calendar's range
  */
 export function computedDateUntil(
   calendar: ComputedCalendar,
@@ -89,6 +95,8 @@ export function computedDateUntil(
   epochTwo: number,
   largestUnit: CalendarDateUnit,
 ): DateDurationFields {
+  assertInRange(calendar, epochOne);
+  assertInRange(calendar, epochTwo);
   if (epochOne === epochTwo) {
     return { years: 0, months: 0, weeks: 0, days: 0 };
   }

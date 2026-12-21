@@ -301,12 +301,15 @@ export function scrolled(target: Element): void {
 /**
  * Fails with every violation's rule id, node role and name, and help text.
  * `color-contrast` and `target-size` are off: jsdom has no layout, and the Chromium
- * `a11y-axe` gate owns those two rules.
+ * `a11y-axe` gate owns those two rules. Only violations are read, so axe reports only those
+ * in full: writing a selector for every passing node took seconds on a widget with a thousand
+ * hidden width-holders.
  */
 export async function expectNoAxeViolations(
   container: HTMLElement,
 ): Promise<void> {
   const results = await axe.run(container, {
+    resultTypes: ["violations"],
     rules: {
       "color-contrast": { enabled: false },
       "target-size": { enabled: false },

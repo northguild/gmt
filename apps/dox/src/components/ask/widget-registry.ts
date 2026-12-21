@@ -90,6 +90,9 @@ import type { LeapDayArgs } from "~/lib/leap-day-birthday-mount";
 import type { LunarNewYearArgs } from "~/lib/lunar-new-year-finder-mount";
 import type { CalendarConverterArgs } from "~/lib/calendar-converter-mount";
 import type { CalendarLagRulerArgs } from "~/lib/calendar-lag-ruler";
+import type { NineteenDayYearArgs } from "~/lib/nineteen-day-year";
+import type { TwinBirthdaysFinderArgs } from "~/lib/twin-birthdays-finder";
+import type { SunsetDaySwitchArgs } from "~/lib/sunset-day-switch";
 import type { FixedFeastFinderArgs } from "~/lib/fixed-feast-finder";
 import type { LunarCalendarsComparedArgs } from "~/lib/lunar-calendars-compared";
 import type { LunarAnniversaryDatesArgs } from "~/lib/lunar-anniversary-dates";
@@ -189,6 +192,9 @@ import {
   showTimetableReaderInput,
   showX12TimeReaderInput,
   showZonePlannerInput,
+  showNineteenDayYearInput,
+  showTwinBirthdaysFinderInput,
+  showSunsetDaySwitchInput,
 } from "~/lib/dox-tools";
 import type { MountFn } from "~/lib/widget-mount";
 import type { WidgetKind } from "~/lib/widget-permalink";
@@ -1461,6 +1467,45 @@ const fixedFeastFinderEntry = defineWidget<FixedFeastFinderArgs>({
     })),
 });
 
+const nineteenDayYearEntry = defineWidget<NineteenDayYearArgs>({
+  title: "Nineteen-Day Year",
+  kind: "nineteen-day-year",
+  parse: parseWith(showNineteenDayYearInput),
+  /* A year and a day are control values; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/nineteen-day-year-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderNineteenDayYearTemplate(idPrefix, args),
+      mount: m.mountNineteenDayYear,
+    })),
+});
+
+const twinBirthdaysFinderEntry = defineWidget<TwinBirthdaysFinderArgs>({
+  title: "Twin Birthdays Finder",
+  kind: "twin-birthdays-finder",
+  parse: parseWith(showTwinBirthdaysFinderInput),
+  /* A year is a control value; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/twin-birthdays-finder-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderTwinBirthdaysFinderTemplate(idPrefix, args),
+      mount: m.mountTwinBirthdaysFinder,
+    })),
+});
+
+const sunsetDaySwitchEntry = defineWidget<SunsetDaySwitchArgs>({
+  title: "Sunset Day Switch",
+  kind: "sunset-day-switch",
+  parse: parseWith(showSunsetDaySwitchInput),
+  /* A moment or sunset the library cannot read is the widget's own NO SIGNAL; no sunset opens it awaiting. */
+  load: () =>
+    import("~/lib/sunset-day-switch-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderSunsetDaySwitchTemplate(idPrefix, args),
+      mount: m.mountSunsetDaySwitch,
+    })),
+});
+
 const lunarCalendarsComparedEntry = defineWidget<LunarCalendarsComparedArgs>({
   title: "Lunar Calendars Compared",
   kind: "lunar-calendars-compared",
@@ -1636,6 +1681,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showCalendricalBench: calendricalBenchEntry,
   showCalendarLagRuler: calendarLagRulerEntry,
   showFixedFeastFinder: fixedFeastFinderEntry,
+  showNineteenDayYear: nineteenDayYearEntry,
+  showTwinBirthdaysFinder: twinBirthdaysFinderEntry,
+  showSunsetDaySwitch: sunsetDaySwitchEntry,
   showLunarCalendarsCompared: lunarCalendarsComparedEntry,
   showLunarAnniversaryDates: lunarAnniversaryDatesEntry,
   showLunarWallCalendar: lunarWallCalendarEntry,

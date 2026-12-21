@@ -15,6 +15,7 @@ import {
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
+import { publishedNote } from "~/widgets/families/calendrical/published-note";
 import type {
   LaneSpec,
   PageSpec,
@@ -42,6 +43,7 @@ import {
   type MonthStrip,
   type StripLane,
 } from "./calendrical-converter-strip";
+import { yearOfFields } from "./calendrical-published";
 import { NO_LOCALE_TEXT, siteWordsOfKind } from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 
@@ -107,6 +109,8 @@ interface PageContent {
   textSamples: readonly string[];
   /** `null` for the ISO page: it builds nothing back. */
   back: readonly BackRow[] | null;
+  /** The note about the calendar's published dates: it draws nothing when it has none. */
+  note: SafeHtml;
 }
 
 const COLUMNS = [
@@ -140,7 +144,7 @@ function backTable(calendar: string, rows: readonly BackRow[]): SafeHtml {
 
 function pageBody(c: PageContent): SafeHtml {
   return html`<div class="${styles.page}"
-    ><div class="${styles.fields}">${signalPlates(c.plates)}</div
+    ><div class="${styles.fields}">${signalPlates(c.plates)}${c.note}</div
     ><div class="${styles.reading}"
       ><p class="${styles.text}">${reservedText({
         text: c.text,
@@ -191,6 +195,8 @@ function calendarPage(
   const row = CALENDRICAL_CALENDARS.find((r) => r.id === id)!;
   const calendar = row.label;
   const backLabels = CALENDRICAL_KINDS[row.kind].back;
+  const noteOf = (year: number | null): SafeHtml =>
+    publishedNote({ limit: row.published, year });
   const textSamples = [
     ...samples.text[id],
     ...siteWordsOfKind(row.kind),
@@ -204,6 +210,7 @@ function calendarPage(
       textState: "signal",
       textSamples,
       back: backLabels.map((label) => ({ label, date: null, differs: null })),
+      note: noteOf(null),
     });
   }
   if (facts.kind === "refused") {
@@ -218,6 +225,7 @@ function calendarPage(
         date: NO_DATE_TEXT,
         differs: null,
       })),
+      note: noteOf(null),
     });
   }
   return pageBody({
@@ -237,6 +245,7 @@ function calendarPage(
         differs: built === undefined ? null : built.result !== date,
       };
     }),
+    note: noteOf(yearOfFields(facts.fields)),
   });
 }
 
@@ -260,6 +269,7 @@ function isoPage(
     textState: iso === null ? "signal" : "live",
     textSamples: samples.text.iso,
     back: null,
+    note: html``,
   });
 }
 

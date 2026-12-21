@@ -252,6 +252,18 @@ import {
   renderFixedFeastFinderTemplate,
 } from "./fixed-feast-finder-mount";
 import {
+  mountNineteenDayYear,
+  renderNineteenDayYearTemplate,
+} from "./nineteen-day-year-mount";
+import {
+  mountTwinBirthdaysFinder,
+  renderTwinBirthdaysFinderTemplate,
+} from "./twin-birthdays-finder-mount";
+import {
+  mountSunsetDaySwitch,
+  renderSunsetDaySwitchTemplate,
+} from "./sunset-day-switch-mount";
+import {
   mountLunarCalendarsCompared,
   renderLunarCalendarsComparedTemplate,
 } from "./lunar-calendars-compared-mount";
@@ -602,6 +614,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "fixed feast finder",
     () => renderFixedFeastFinderTemplate("test"),
     mountFixedFeastFinder as MountFn<never>,
+  ],
+  [
+    "nineteen-day-year",
+    () => renderNineteenDayYearTemplate("test"),
+    mountNineteenDayYear as MountFn<never>,
+  ],
+  [
+    "twin-birthdays-finder",
+    () => renderTwinBirthdaysFinderTemplate("test"),
+    mountTwinBirthdaysFinder as MountFn<never>,
+  ],
+  [
+    "sunset-day-switch",
+    () => renderSunsetDaySwitchTemplate("test"),
+    mountSunsetDaySwitch as MountFn<never>,
   ],
   [
     "lunar calendars compared",

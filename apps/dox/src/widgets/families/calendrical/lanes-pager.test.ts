@@ -181,6 +181,21 @@ describe("lanesPager", () => {
       expect(rects).not.toHaveBeenCalled();
     });
 
+    it("keeps a kept label where it collides, and hides the one it would have hidden", () => {
+      const { host } = mount();
+      paint(
+        host,
+        lanes().map((l) => ({
+          ...l,
+          values: [
+            { text: "first", at: 0.1 },
+            { text: "second", at: 0.15, keep: true as const },
+          ],
+        })),
+      );
+      expectShown({ first: false, second: true });
+    });
+
     it("measures again when the labels change", () => {
       const { host } = mount();
       paint(host, colliding(["first", "second"]));

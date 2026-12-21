@@ -136,6 +136,54 @@ export const BENCH_PRESETS: readonly BenchPreset[] = [
     locale: "en",
   },
   {
+    id: "bahai-into-extra-days",
+    label:
+      "Month code M18, day 19, year 172 in the Baháʼí calendar, + 1 month, constrain",
+    description:
+      "25 February 2016 is month code M18, day 19 in the Baháʼí calendar. The month after M18 is M18L, which has 4 days that year, so the day is clamped to day 4 and the Baháʼí result is 29 February 2016, while ISO reaches 25 March 2016.",
+    start: "2016-02-25",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "bahai-into-extra-days-reject",
+    label:
+      "Month code M18, day 19, year 172 in the Baháʼí calendar, + 1 month, reject",
+    description:
+      "The same sum with reject: month code M18L has no day 19, so the Baháʼí calendar has no date.",
+    start: "2016-02-25",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "bahai-extra-day-plus-year",
+    label:
+      "Month code M18L, day 5, year 174 in the Baháʼí calendar, + 1 year, constrain",
+    description:
+      "1 March 2018 is day 5 of M18L, a month of 5 days. Year 175 has 4 extra days, so adding a year clamps the day to day 4, and the result is 1 March 2019, the same day ISO reaches.",
+    start: "2018-03-01",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
     id: "vietnamese-leap-month-plus-year",
     label:
       "First day of leap month M02L, 1985 in the Vietnamese calendar, + 1 year, constrain",

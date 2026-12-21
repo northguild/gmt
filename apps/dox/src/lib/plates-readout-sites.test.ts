@@ -2,6 +2,9 @@
 import { renderCalendarConverterTemplate } from "./calendar-converter-mount";
 import { renderCalendarLagRulerTemplate } from "./calendar-lag-ruler-mount";
 import { renderFixedFeastFinderTemplate } from "./fixed-feast-finder-mount";
+import { renderNineteenDayYearTemplate } from "./nineteen-day-year-mount";
+import { renderTwinBirthdaysFinderTemplate } from "./twin-birthdays-finder-mount";
+import { renderSunsetDaySwitchTemplate } from "./sunset-day-switch-mount";
 import { renderHolidayRuleBuilderTemplate } from "./holiday-rule-builder-mount";
 import { renderLeapDayBirthdayTemplate } from "./leap-day-birthday-mount";
 import { renderLunarAnniversaryDatesTemplate } from "./lunar-anniversary-dates-mount";
@@ -46,6 +49,18 @@ describe("every tool's plates readout", () => {
       ),
       "fixed-feast-finder": readReadouts(
         renderFixedFeastFinderTemplate("t", {}),
+        sites(),
+      ),
+      "nineteen-day-year": readReadouts(
+        renderNineteenDayYearTemplate("t", {}),
+        sites(),
+      ),
+      "twin-birthdays-finder": readReadouts(
+        renderTwinBirthdaysFinderTemplate("t", {}),
+        sites(),
+      ),
+      "sunset-day-switch": readReadouts(
+        renderSunsetDaySwitchTemplate("t", {}),
         sites(),
       ),
       "lunar-calendars-compared": readReadouts(
@@ -351,6 +366,30 @@ describe("every tool's plates readout", () => {
             ],
           },
         ],
+        "nineteen-day-year": [
+          {
+            "captions": [
+              "Badíʿ day",
+              "ISO date",
+              "Extra days",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
         "observance-comparator": [
           {
             "captions": [
@@ -363,6 +402,48 @@ describe("every tool's plates readout", () => {
             "slotId": "t-plates",
             "statusId": "t-year-sentence",
             "statusLabel": "Year summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "sunset-day-switch": [
+          {
+            "captions": [
+              "Badíʿ day",
+              "Ends at sunset on",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "twin-birthdays-finder": [
+          {
+            "captions": [
+              "Birth of the Báb",
+              "Birth of Baháʼu'lláh",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
             "statusNext": true,
             "values": [
               "⟨ NO SIGNAL ⟩",

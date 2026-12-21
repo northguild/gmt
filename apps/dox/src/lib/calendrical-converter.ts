@@ -14,12 +14,12 @@
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
+  SAMPLE_DATES,
   unhandledKind,
   type CalendricalId,
   type CalendricalKind,
 } from "./calendrical-calendars";
 import {
-  RANGE_ENDS,
   type CalendricalCall,
   type CalendricalLib,
   type FieldReading,
@@ -212,8 +212,8 @@ export const MAX_CALL_LINES =
   CALENDRICAL_CALENDARS.reduce((sum, row) => sum + callsOfKind(row.kind), 0);
 
 /**
- * The widest text each calendar can write in each locale for this tool's dates: the range ends
- * and the presets' dates (`sampleTexts`). The set does not depend on the date typed, so a text
+ * The widest text each calendar can write in each locale for this tool's dates: the rows' sample
+ * dates and the presets' dates (`sampleTexts`). The set does not depend on the date typed, so a text
  * slot never resizes while the reader types.
  */
 export function textSamples(
@@ -221,7 +221,7 @@ export function textSamples(
   locales: readonly string[],
 ): Record<"iso" | CalendricalId, string[]> {
   return sampleTexts(lib, locales, [
-    ...RANGE_ENDS,
+    ...SAMPLE_DATES,
     ...CALENDRICAL_PRESETS.map(presetDate),
   ]);
 }

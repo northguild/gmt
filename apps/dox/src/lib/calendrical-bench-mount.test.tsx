@@ -48,7 +48,7 @@ describe("the bench", () => {
     const rendered = await mount({ preset: "month-end-plus-month" });
     await settled();
     expect(summary()).toHaveTextContent("2024-03-02");
-    expect(verdict()).toHaveTextContent("3 of 4 calendars differ from ISO");
+    expect(verdict()).toHaveTextContent("4 of 5 calendars differ from ISO");
     await expectNoAxeViolations(rendered.root);
   });
 
@@ -58,6 +58,25 @@ describe("the bench", () => {
     expect(summary()).toHaveTextContent("julian no date");
     expect(verdict()).not.toHaveTextContent("NO SIGNAL");
     await expectNoAxeViolations(rendered.root);
+  });
+
+  it("says the Baháʼí result is computed when it falls in a computed year", async () => {
+    await mount({ start: "2065-03-19", days: "1" });
+    await settled();
+    const note = screen.getByRole("note", {
+      name: "Published dates",
+      hidden: true,
+    });
+    expect(note).not.toHaveAttribute("inert");
+    expect(note).toHaveTextContent("Computed by the library");
+  });
+
+  it("keeps the note off for a published year", async () => {
+    await mount({ start: "2026-12-20", days: "1" });
+    await settled();
+    expect(
+      screen.getByRole("note", { name: "Published dates", hidden: true }),
+    ).toHaveAttribute("inert");
   });
 
   it("reads NO SIGNAL for a start the library refuses", async () => {

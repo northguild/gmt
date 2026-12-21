@@ -240,6 +240,14 @@ operations.
       function). It has 12 months of 30 days and `M13` of 5 days, no leap year
       and no era: `convertDateToArmenianCalendar("2026-12-18")` is year 1476,
       `M06`, day 1.
+    - The Baháʼí (Badíʿ) calendar lives in `@northguild/gmt/calendrical/bahai`
+      (`convertDateTo…`, `buildDateFrom…`, `addDateIn…`, `subtractDateIn…`,
+      `diffDateAsDurationIn…`; no format function), for years 172 to 361 BE;
+      outside that range every function returns its sentinel. It has 19
+      months of 19 days plus Ayyám-i-Há (`M18L`, 4 or 5 days) before the last
+      month (`M19`). A Badíʿ day starts at sunset, so the ISO date is the one on
+      which the day ends. `birthOfTheBab(year)` and `birthOfBahaullah(year)` give
+      the Twin Holy Birthdays as ISO dates.
     - The Vietnamese lunar calendar has no Temporal id, so it lives in
       `@northguild/gmt/calendrical/vietnamese` (the same five functions; no
       format function). Do not use `chinese` for Tết: months start on the new

@@ -22,6 +22,7 @@ import { setFakeSystemTime } from "./setFakeSystemTime";
 import {
   addDate,
   addDateInArmenianCalendar,
+  addDateInBahaiCalendar,
   addDateInJulianCalendar,
   addDateInRevisedJulianCalendar,
   addDateInVietnameseCalendar,
@@ -46,6 +47,7 @@ import {
   formatHttpDateFromNow,
   subtractDate,
   subtractDateInArmenianCalendar,
+  subtractDateInBahaiCalendar,
   subtractDateInJulianCalendar,
   subtractDateInRevisedJulianCalendar,
   subtractDateInVietnameseCalendar,
@@ -145,6 +147,8 @@ const everyRestrictedFunction = (
     ${"addDateInArmenianCalendar"}           | ${(u: never) => addDateInArmenianCalendar("2026-12-18", u)}           | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInVietnameseCalendar"}         | ${(u: never) => addDateInVietnameseCalendar("2026-12-18", u)}         | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInArmenianCalendar"}      | ${(u: never) => subtractDateInArmenianCalendar("2026-12-18", u)}      | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInBahaiCalendar"}              | ${(u: never) => addDateInBahaiCalendar("2026-12-18", u)}              | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInBahaiCalendar"}         | ${(u: never) => subtractDateInBahaiCalendar("2026-12-18", u)}         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInVietnameseCalendar"}    | ${(u: never) => subtractDateInVietnameseCalendar("2026-12-18", u)}    | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInJulianCalendar"}             | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInRevisedJulianCalendar"}      | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}      | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}

@@ -121,6 +121,7 @@ const KIND_STRING_CAPS: Readonly<Partial<Record<WidgetKind, number>>> = {
   iddecode: 96,
   colbridge: 96,
   dbstamp: 96,
+  "sunset-day-switch": 96,
 };
 
 /**
@@ -141,6 +142,10 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "calendar-lag-ruler": new Set(["year"]),
   // A cleared day or year is the NO SIGNAL state: the link must open on it, not the default.
   "fixed-feast-finder": new Set(["day", "year"]),
+  "nineteen-day-year": new Set(["year"]),
+  "twin-birthdays-finder": new Set(["year"]),
+  // A cleared moment or sunset is a state of its own: awaiting or NO SIGNAL, not the default.
+  "sunset-day-switch": new Set(["moment", "sunset"]),
   "lunar-calendars-compared": new Set(["year"]),
   "lunar-anniversary-dates": new Set(["day", "year"]),
   // A cleared or refused date is the NO SIGNAL state: the link must open on it, not the default.

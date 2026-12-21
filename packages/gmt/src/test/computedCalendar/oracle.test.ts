@@ -15,7 +15,10 @@ import {
   randomAnchors,
   rowConversionProblems,
   rowSourceProblems,
+  SCAN_STEP,
+  scanAnchors,
   scanProblems,
+  TEMPORAL_RANGE,
   type CalendarOracleCore,
   type OracleRow,
 } from "./oracle";
@@ -96,6 +99,75 @@ describe("the oracle harness catches a wrong calendar or row set", () => {
     expect(rangeProblems(lax)).toHaveLength(2);
   });
 
+  // The Julian core reads every Temporal date, so it accepts the days around a smaller range.
+  it("fails a core that accepts the day before and the day after its range", () => {
+    const narrow: CalendarOracleCore<JulianOracleFields> = {
+      ...julianCore,
+      range: { first: "2015-03-21", last: "2205-03-20" },
+    };
+    expect(rangeProblems(narrow)).toEqual([
+      "2015-03-20 did not throw",
+      "2205-03-21 did not throw",
+    ]);
+  });
+
+  it("fails a core that accepts only the day before its range", () => {
+    const lastDay = epochDayOfIso("2205-03-20");
+    const lax: CalendarOracleCore<JulianOracleFields> = {
+      ...julianCore,
+      range: { first: "2015-03-21", last: "2205-03-20" },
+      fieldsAt(epochDay) {
+        if (epochDay > lastDay) throw new RangeError("past the range");
+
+        return julianCore.fieldsAt(epochDay);
+      },
+    };
+    expect(rangeProblems(lax)).toEqual(["2015-03-20 did not throw"]);
+  });
+
+  it("stops the scan at the last day of the core's range", () => {
+    const lastDay = epochDayOfIso("2205-03-20");
+    const narrow: CalendarOracleCore<JulianOracleFields> = {
+      ...julianCore,
+      range: { first: "2015-03-21", last: "2205-03-20" },
+      fieldsAt(epochDay) {
+        if (epochDay > lastDay) throw new RangeError("past the range");
+
+        return julianCore.fieldsAt(epochDay);
+      },
+    };
+    expect(scanProblems(narrow, lastDay - 5)).toEqual([]);
+  });
+
+  it("draws the same 5,000 anchors from Temporal's range on every run", () => {
+    const anchors = randomAnchors();
+    expect(anchors.slice(0, 4)).toEqual([
+      -87_653_497, -31_401_733, -99_898_672, 76_371_725,
+    ]);
+    expect(anchors.at(-1)).toBe(58_400_664);
+    expect(anchors.reduce((total, anchor) => total + anchor, 0)).toBe(
+      -498_221_889,
+    );
+    expect(scanAnchors(TEMPORAL_RANGE)).toEqual(anchors);
+  });
+
+  it("steps through a small range so that no day and no day-to-day step is missed", () => {
+    // 69,396 days: 174 anchors 399 days apart, each scan of 400 days ending on the next anchor.
+    const range = { first: "2015-03-21", last: "2205-03-20" };
+    const anchors = scanAnchors(range);
+    expect(anchors).toHaveLength(174);
+    expect(anchors[0]).toBe(epochDayOfIso(range.first));
+    expect(
+      anchors.every(
+        (anchor, index) =>
+          index === 0 || anchor === anchors[index - 1] + SCAN_STEP - 1,
+      ),
+    ).toBe(true);
+    expect(anchors[173] + SCAN_STEP - 1).toBeGreaterThanOrEqual(
+      epochDayOfIso(range.last),
+    );
+  });
+
   it("holds the range ends and the fixed-seed draw", () => {
     expect(epochDayOfIso(FIRST_ISO_DATE)).toBe(MIN_EPOCH_DAY);
     expect(epochDayOfIso(LAST_ISO_DATE)).toBe(MAX_EPOCH_DAY);
@@ -112,6 +184,7 @@ function toyCore(
   const yearLength = months.length * 2;
 
   return {
+    range: TEMPORAL_RANGE,
     toFields: () => {
       throw new Error("unused");
     },
