@@ -93,3 +93,36 @@ export function setHtml(el: Element, value: SafeHtml): void {
   }
   el.innerHTML = value.value;
 }
+
+/** The parts `patchHtml` last wrote into each element. */
+const patched = new WeakMap<Element, readonly string[]>();
+
+/**
+ * Writes `parts`, one element each, into `el`, and on a later call rewrites only the parts that
+ * changed. A slider step that moves one mark of a hundred then parses and lays out that mark
+ * alone: rewriting them all each step costs WebKit more than a frame. Markup the same as the last
+ * write is left alone. Otherwise, when the count of parts or of `el`'s children differs from the
+ * last write, it writes them all, as `setHtml` does.
+ */
+export function patchHtml(el: Element, parts: readonly SafeHtml[]): void {
+  const next = parts.map((part) => {
+    if (!(part instanceof SafeHtml)) {
+      throw new TypeError("patchHtml takes SafeHtml from a builder");
+    }
+    return part.value;
+  });
+  const was = patched.get(el);
+  if (was !== undefined && was.join("") === next.join("")) return;
+  if (
+    was !== undefined &&
+    was.length === next.length &&
+    el.children.length === next.length
+  ) {
+    next.forEach((part, i) => {
+      if (part !== was[i]) el.children[i]!.outerHTML = part;
+    });
+  } else {
+    el.innerHTML = next.join("");
+  }
+  patched.set(el, next);
+}

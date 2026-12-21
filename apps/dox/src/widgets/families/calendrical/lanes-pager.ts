@@ -9,7 +9,7 @@
  * "no date", never as a gap or as NO SIGNAL (the answer is correct). The panel is as tall as its
  * lanes plus its tallest page, so a page change never moves the lanes.
  */
-import { html, setHtml, type SafeHtml } from "../../builders/html";
+import { html, patchHtml, type SafeHtml } from "../../builders/html";
 import {
   axis,
   lane,
@@ -54,9 +54,11 @@ const drawn = (m: LaneMark): SafeHtml => {
   );
 };
 
-/** What a lane draws on its track: its marks, then the text written along it. */
-const trackOf = (spec: LaneSpec): SafeHtml =>
-  html`${spec.marks.map(drawn)}${spec.values.map((v) => valueLabel(v))}`;
+/** What a lane draws on its track, one element each: its marks, then the text written along it. */
+const trackOf = (spec: LaneSpec): SafeHtml[] => [
+  ...spec.marks.map(drawn),
+  ...spec.values.map((v) => valueLabel(v)),
+];
 
 export interface LanesPagerContent {
   axis: SafeHtml;
@@ -117,15 +119,15 @@ function thinLanes(scope: ParentNode): void {
 }
 
 /**
- * Draws `content` into `track` and hides the labels a measure of the same labels (`key`) hid.
+ * Draws `content` into `track`, rewriting only the parts that changed, and hides the labels a measure of the same labels (`key`) hid.
  * Returns `true` when there is no such measure, so the caller measures once every track is written.
  */
 function paintTrack(
   track: HTMLElement,
-  content: SafeHtml,
+  content: readonly SafeHtml[],
   key: string,
 ): boolean {
-  setHtml(track, content);
+  patchHtml(track, content);
   const fit = fits.get(track);
   if (fit?.key === key && fit.keep !== null) {
     const keep = fit.keep;
@@ -159,14 +161,14 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
     }
   }
   const scale = axisOf(scope);
-  if (scale !== null && paintTrack(scale, o.axis, o.axis.value)) {
+  if (scale !== null && paintTrack(scale, [o.axis], o.axis.value)) {
     unmeasured.push(scale);
   }
   for (const page of o.pages) {
     const el = scope.querySelector<HTMLElement>(
       `[data-pager-row="${page.row}"]`,
     );
-    if (el !== null) setHtml(el, page.body);
+    if (el !== null) patchHtml(el, [page.body]);
   }
   for (const track of unmeasured) thinTrack(track);
 }
