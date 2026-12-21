@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { epochDayOf } from "../epochDay";
 import { isLunisolar } from "./index";
-import { lunisolarYear } from "./yearData";
+import { chineseYear, dangiYear, lunisolarYear } from "./yearData";
 import { chinaYearData, koreaYearData, qingYearData } from "./yearTables";
 
 const CALENDARS = ["chinese", "dangi"] as const;
@@ -108,4 +108,18 @@ describe("isLunisolar", () => {
   ])("is $expected for '$calendar'", ({ calendar, expected }) => {
     expect(isLunisolar(calendar)).toBe(expected);
   });
+});
+
+describe("chineseYear and dangiYear", () => {
+  it.each([
+    { calendar: "chinese" as const, source: chineseYear },
+    { calendar: "dangi" as const, source: dangiYear },
+  ])(
+    "$calendar source equals lunisolarYear for 1890 to 2110",
+    ({ calendar, source }) => {
+      for (let year = 1890; year <= 2110; year++) {
+        expect(source(year)).toEqual(lunisolarYear(calendar, year));
+      }
+    },
+  );
 });

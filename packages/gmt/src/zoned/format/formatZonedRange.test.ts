@@ -2,6 +2,8 @@ import { normalizeDateTime } from "../../internal";
 import { hostRangeText } from "../../test/hostIntl";
 import {
   expectDateTimeEqual,
+  expectOneOfIcu,
+  viNgayVariants,
   localeZonedRangeInputByLocale,
   MustTestLocales,
 } from "../../test";
@@ -422,6 +424,22 @@ describe("formatZonedRange", () => {
     ({ from, to, options, expected }) => {
       expect(formatZonedRange(from, to, MustTestLocales.hyAM, options)).toBe(
         expected,
+      );
+    },
+  );
+
+  // vi-VN
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.viVN].start} | ${rangeByLocale[MustTestLocales.viVN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"14:30:45 GMT+7 - 16:46:15 GMT+7 3 tháng 2, 2024"}
+    ${rangeByLocale[MustTestLocales.viVN].start} | ${rangeByLocale[MustTestLocales.viVN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"14:30-16:46 3/2/24"}
+    ${rangeByLocale[MustTestLocales.viVN].start} | ${rangeByLocale[MustTestLocales.viVN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30-16:46 GMT+7"}
+  `(
+    "formats valid zoned datetime range for vi-VN with $options",
+    ({ from, to, options, expected }) => {
+      expectOneOfIcu(
+        formatZonedRange(from, to, MustTestLocales.viVN, options),
+        viNgayVariants(expected),
       );
     },
   );

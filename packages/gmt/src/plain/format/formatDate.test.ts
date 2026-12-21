@@ -1,5 +1,5 @@
 import { clearFormatterCache } from "../../internal/formatterCache";
-import { MustTestLocales } from "../../test";
+import { MustTestLocales, expectOneOfIcu, viNgayVariants } from "../../test";
 import { mockTemporalPlainDateFromThrow } from "../../test/mocks";
 import { countIntlConstructions } from "../../test/countIntlConstructions";
 import { hostDateText } from "../../test/hostIntl";
@@ -507,6 +507,29 @@ describe("formatDate", () => {
     ({ value, options, expected }) => {
       expect(formatDate(value, MustTestLocales.hyAM, options)).toEqual(
         expected,
+      );
+    },
+  );
+
+  // vi-VN
+  it.each`
+    value           | options                                                  | expected                      | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"Thứ Bảy, 3 tháng 2, 2024"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"3 tháng 2, 2024"}          | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"3 thg 2, 2024"}            | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"3/2/24"}                   | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3 tháng 2, 2024"}          | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3 thg 2, 2024"}            | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03/02/2024"}               | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"3/2/2024"}                 | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"3/2/24"}                   | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03/02/24"}                 | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for vi-VN with options $label to $expected",
+    ({ value, options, expected }) => {
+      expectOneOfIcu(
+        formatDate(value, MustTestLocales.viVN, options),
+        viNgayVariants(expected),
       );
     },
   );

@@ -3,14 +3,14 @@
  * in, the year the rows start at (`null` is the reader's year, so a preset never ages) and a
  * regionless locale. A description names no host, engine or ICU version.
  */
-import type { LunisolarCalendar } from "./calendar-systems";
+import type { LunarCalendarId } from "./lunar-calendars";
 
 export interface BirthdayPreset {
   id: string;
   label: string;
   description: string;
   birth: string;
-  calendar: LunisolarCalendar;
+  calendar: LunarCalendarId;
   /** `null` is the reader's year. */
   year: number | null;
   locale: string;
@@ -64,5 +64,15 @@ export const BIRTHDAY_PRESETS: readonly BirthdayPreset[] = [
     calendar: "chinese",
     year: null,
     locale: "zh",
+  },
+  {
+    id: "vietnamese-leap",
+    label: "A Vietnamese leap month",
+    description:
+      "A leap second month that the Chinese calendar did not have that year. It comes back in 2023.",
+    birth: "1985-03-21",
+    calendar: "vietnamese",
+    year: 2020,
+    locale: "vi",
   },
 ];

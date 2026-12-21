@@ -25,7 +25,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import type {
@@ -97,6 +97,7 @@ import {
   uniqueDescriptions,
   valueKind,
 } from "./build-utils/unique-descriptions";
+import { importClosure } from "./build-utils/import-closure";
 import { MOVED_PAGES } from "./build-utils/moved-pages";
 import { RENAMED_FUNCTIONS } from "./build-utils/renamed-functions";
 import {
@@ -3081,35 +3082,19 @@ export function generateReference() {
 /**
  * Every file whose content can change the generated output: all non-test gmt source
  * outside `src/test/` (internal modules included — the checker resolves the types they declare), the
- * `exports` map `publicDeclarations` reads, and the generator itself, so changing how a
- * page is emitted invalidates the output just as changing the source does.
+ * `exports` map `publicDeclarations` reads, and the generator with every app file it
+ * imports, so changing how a page is emitted invalidates the output just as changing the
+ * source does. The app files are found by following the imports, not listed by hand, so a
+ * new import can never be missed. Files this run writes are left out: hashing an output
+ * would change the stamp on every run.
  */
-function referenceInputs(): string[] {
-  const source = allSourceFiles(gmtSrc);
+export function referenceInputs(): string[] {
   return [
-    ...source,
+    ...allSourceFiles(gmtSrc),
     resolve(gmtSrc, "..", "package.json"),
-    fileURLToPath(import.meta.url),
-    resolve(appRoot, "scripts", "build-utils", "build-utils.ts"),
-    resolve(appRoot, "scripts", "build-utils", "commit-dates.mjs"),
-    resolve(appRoot, "scripts", "build-utils", "doc-gate.ts"),
-    resolve(appRoot, "scripts", "build-utils", "index-pages.ts"),
-    resolve(appRoot, "scripts", "build-utils", "null-is-empty.ts"),
-    resolve(appRoot, "scripts", "build-utils", "redirects.ts"),
-    resolve(appRoot, "scripts", "build-utils", "reference-title.ts"),
-    resolve(appRoot, "src", "lib", "head-tags.ts"),
-    resolve(appRoot, "scripts", "build-utils", "renamed-functions.ts"),
-    resolve(appRoot, "scripts", "build-utils", "reference-urls.ts"),
-    resolve(appRoot, "scripts", "build-utils", "released-exports.ts"),
-    resolve(appRoot, "scripts", "build-utils", "render-table.ts"),
-    resolve(appRoot, "scripts", "build-utils", "type-usage.ts"),
-    resolve(appRoot, "src", "lib", "playground-parsers.ts"),
-    // The industries: their declarations, the namespaces they own and the pages that say what
-    // they are. The hub pages' text is `industry-overview.ts`, read by `build-industry-pages.ts`.
-    resolve(appRoot, "src", "data", "industries.json"),
-    resolve(appRoot, "src", "lib", "industry-tags.ts"),
-    resolve(appRoot, "scripts", "build-utils", "moved-pages.ts"),
-    resolve(appRoot, "src", "data", "gmt-stats.json"),
+    ...importClosure(fileURLToPath(import.meta.url), appRoot).filter(
+      (path) => !path.startsWith(outGen + sep),
+    ),
   ];
 }
 

@@ -12,36 +12,40 @@ import type {
 import { assertMonthsInRange } from "../temporalCompat/monthRange";
 import {
   epochDayOfIso,
+  fieldsInYears,
   type IsoDate,
   isoOfEpochDay,
-  lunisolarFieldsOf,
   ordinalOfMonthCode,
 } from "./fields";
 import {
+  chineseYear,
   computeDaysInMonth,
   countDaysBeforeMonth,
+  dangiYear,
   type Lunisolar,
-  lunisolarYear,
+  type LunisolarYearSource,
   monthsInYearOf,
 } from "./yearData";
 
 /**
- * The contract of `computedCalendar/contract.ts` for `chinese` or `dangi`: year, month and day
- * come from the year data. Built once per calendar.
+ * The contract of `computedCalendar/contract.ts` for the calendar whose years `yearOf` gives:
+ * year, month and day come from the year data. Built once per calendar.
  */
-function lunisolarCalendar(calendar: Lunisolar): ComputedCalendar {
+export function lunisolarCalendar(
+  yearOf: LunisolarYearSource,
+): ComputedCalendar {
   return {
     firstEpochDay: MIN_EPOCH_DAY,
     lastEpochDay: MAX_EPOCH_DAY,
     fieldsAt: (epochDay) =>
-      lunisolarFieldsOf(isoOfEpochDay(epochDay), calendar),
+      fieldsInYears(epochDay, isoOfEpochDay(epochDay).year, yearOf),
     ordinalOfMonthCode: (year, monthCode, overflow) =>
-      ordinalOfMonthCode(lunisolarYear(calendar, year), monthCode, overflow),
+      ordinalOfMonthCode(yearOf(year), monthCode, overflow),
     monthCodeKey,
     daysInMonth: (year, month) =>
-      computeDaysInMonth(lunisolarYear(calendar, year).monthLengths, month),
+      computeDaysInMonth(yearOf(year).monthLengths, month),
     epochDayOf: (year, month, day) => {
-      const data = lunisolarYear(calendar, year);
+      const data = yearOf(year);
       return (
         data.newYearEpochDays +
         countDaysBeforeMonth(data.monthLengths, month) +
@@ -55,46 +59,46 @@ function lunisolarCalendar(calendar: Lunisolar): ComputedCalendar {
       let resolvedMonth = month;
       while (resolvedMonth <= 0) {
         resolvedYear--;
-        resolvedMonth += monthsInYearOf(calendar, resolvedYear);
+        resolvedMonth += monthsInYearOf(yearOf(resolvedYear));
       }
-      let monthsInYear = monthsInYearOf(calendar, resolvedYear);
+      let monthsInYear = monthsInYearOf(yearOf(resolvedYear));
       while (resolvedMonth > monthsInYear) {
         resolvedMonth -= monthsInYear;
         resolvedYear++;
-        monthsInYear = monthsInYearOf(calendar, resolvedYear);
+        monthsInYear = monthsInYearOf(yearOf(resolvedYear));
       }
       return { year: resolvedYear, month: resolvedMonth };
     },
     monthsBetween: (year0, month0, year1, month1) =>
-      lunisolarMonthsBetween(calendar, year0, month0, year1, month1),
+      lunisolarMonthsBetween(yearOf, year0, month0, year1, month1),
   };
 }
 
 /** Months from `(year0, month0)` to `(year1, month1)`, negative when the second is earlier. */
 function lunisolarMonthsBetween(
-  calendar: Lunisolar,
+  yearOf: LunisolarYearSource,
   year0: number,
   month0: number,
   year1: number,
   month1: number,
 ): number {
   if (year1 < year0 || (year1 === year0 && month1 < month0)) {
-    return -lunisolarMonthsBetween(calendar, year1, month1, year0, month0);
+    return -lunisolarMonthsBetween(yearOf, year1, month1, year0, month0);
   }
   if (year1 === year0) {
     return month1 - month0;
   }
   // No closed form: each year's month count comes from its own table or mean-motion data.
-  let total = monthsInYearOf(calendar, year0) - month0 + month1;
+  let total = monthsInYearOf(yearOf(year0)) - month0 + month1;
   for (let year = year0 + 1; year < year1; year++) {
-    total += monthsInYearOf(calendar, year);
+    total += monthsInYearOf(yearOf(year));
   }
   return total;
 }
 
 const CALENDARS: Record<Lunisolar, ComputedCalendar> = {
-  chinese: /* @__PURE__ */ lunisolarCalendar("chinese"),
-  dangi: /* @__PURE__ */ lunisolarCalendar("dangi"),
+  chinese: /* @__PURE__ */ lunisolarCalendar(chineseYear),
+  dangi: /* @__PURE__ */ lunisolarCalendar(dangiYear),
 };
 
 function assertWholeNumbers(duration: DateDurationFields): void {

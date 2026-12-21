@@ -165,6 +165,7 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
       case "gregoryMonth":
         return `${label}: ${c.text.result}.`;
       case "fixedMonth":
+      case "lunisolarMonth":
         return `${label}: ${["year", "monthCode", "day"]
           .map((key) => c.fields.find((f) => f.key === key))
           .map((f) => `${f?.label.toLowerCase()} ${f?.value}`)

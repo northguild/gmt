@@ -3,7 +3,9 @@
  * of the slider, both calendars, both directions, GMT's date against the browser's. No DOM.
  */
 import type { CalendarLib } from "./calendar-lib";
-import { CALENDAR_NAMES, firstOf, nativeIso } from "./lunar-new-year-finder";
+import { nativeIso } from "./lunar-new-year-finder";
+import { lunarRow } from "./lunar-calendars";
+import { firstOf } from "./lunar-reader";
 import {
   LUNISOLAR_CALENDARS,
   type LunisolarCalendar,
@@ -181,7 +183,7 @@ export function differencesText(result: ScanResult): string {
     .slice(0, DIFFERENCES_SHOWN)
     .map(
       (d) =>
-        `${d.year} ${CALENDAR_NAMES[d.calendar]}, ${DIRECTION_NAMES[d.direction].toLowerCase()}${d.outcome === "differs" ? "" : ` (${d.outcome})`}`,
+        `${d.year} ${lunarRow(d.calendar).newYear}, ${DIRECTION_NAMES[d.direction].toLowerCase()}${d.outcome === "differs" ? "" : ` (${d.outcome})`}`,
     )
     .join("; ");
   const more = result.differences.length - DIFFERENCES_SHOWN;

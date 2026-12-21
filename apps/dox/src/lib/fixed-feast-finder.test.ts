@@ -90,6 +90,7 @@ describe("feastFacts", () => {
     expect(rows).toEqual(["gregory", ...FIXED_KIND_CALENDARS.map((c) => c.id)]);
     expect(rows).not.toContain("armenian");
     expect(rows).not.toContain("bahai");
+    expect(rows).not.toContain("vietnamese");
   });
 
   it("marks a lane the library refuses and keeps the others", () => {

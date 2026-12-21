@@ -1,4 +1,6 @@
 import {
+  expectOneOfDateTimeIcu,
+  viNgayVariants,
   expectDateTimeEqual,
   localeZonedDateTimeInputByLocale,
   MustTestLocales,
@@ -36,6 +38,7 @@ describe("formatZonedToParts", () => {
       ${MustTestLocales.fiFI} | ${[{ type: "day", value: "3" }, { type: "literal", value: "." }, { type: "month", value: "2" }, { type: "literal", value: "." }, { type: "year", value: "2024" }, { type: "literal", value: " klo " }, { type: "hour", value: "14" }, { type: "literal", value: "." }, { type: "minute", value: "30" }]}
       ${MustTestLocales.ptBR} | ${[{ type: "day", value: "3" }, { type: "literal", value: " de " }, { type: "month", value: "fev." }, { type: "literal", value: " de " }, { type: "year", value: "2024" }, { type: "literal", value: ", " }, { type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }]}
       ${MustTestLocales.hyAM} | ${[{ type: "day", value: "03" }, { type: "literal", value: " " }, { type: "month", value: "փտվ" }, { type: "literal", value: ", " }, { type: "year", value: "2024" }, { type: "literal", value: " թ., " }, { type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }]}
+      ${MustTestLocales.viVN} | ${[{ type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }, { type: "literal", value: " " }, { type: "day", value: "3" }, { type: "literal", value: " " }, { type: "month", value: "thg 2" }, { type: "literal", value: ", " }, { type: "year", value: "2024" }]}
     `("returns exact parts for $locale", ({ locale, expected }) => {
       const actual = formatZonedToParts(
         valueByLocale[locale as keyof typeof valueByLocale],
@@ -46,7 +49,10 @@ describe("formatZonedToParts", () => {
       // ASCII "AM"/"PM" instead of the native-script word (see
       // test/icuVariants.ts) — compare through expectDateTimeEqual, which
       // canonicalizes that variance, instead of a strict deep-equal.
-      expectDateTimeEqual(JSON.stringify(actual), JSON.stringify(expected));
+      expectOneOfDateTimeIcu(
+        JSON.stringify(actual),
+        viNgayVariants(JSON.stringify(expected)),
+      );
     });
   });
 

@@ -22,6 +22,24 @@ describe("timeline", () => {
     ).toBeInTheDocument();
   });
 
+  it("names a bare lane by its label alone, with no label text drawn beside it", () => {
+    renderHtml(
+      lane({ label: "Years", bare: true }, mark({ label: "Same", at: 0.5 })),
+    );
+    const group = screen.getByRole("group", { name: "Years" });
+    expect(group).not.toHaveTextContent("Years");
+    expect(
+      within(group).getByRole("img", { name: "Same" }),
+    ).toBeInTheDocument();
+  });
+
+  it("draws a bare axis under a bare lane", () => {
+    const { host } = renderHtml(
+      axis(tick({ at: 0, label: "2000" }), { bare: true }),
+    );
+    expect(host).toHaveTextContent("2000");
+  });
+
   it("clamps a position to 0..1 and reads a non-finite one as the start", () => {
     expect(unit(0.25)).toBe("0.25");
     expect(unit(-3)).toBe("0");

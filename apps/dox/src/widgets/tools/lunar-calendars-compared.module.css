@@ -1,0 +1,39 @@
+/*
+ * Lunar Calendars Compared: what only this tool needs. The sections, fields, preset, year
+ * control, plates, pager, lanes, strip, steps box, table and code frame are the kit's; this sheet
+ * lays the controls out and sets the held lines of text.
+ *
+ * Amber is the sentinel's alone: a year the library refuses is NO SIGNAL. Two calendars that agree
+ * all year are an answer in words, never amber and never a gap.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset, the strip and the lead sentence. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* A jump button over the line that says where it goes. */
+.jump {
+  display: grid;
+  gap: var(--gmt-space-1);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* A held line: a ghost sets in the live line's own type. */
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.slot {
+  min-inline-size: 0;
+}

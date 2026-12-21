@@ -14,6 +14,7 @@
  * page, so nothing moves when the script wires up. Where scripting is off every page reads in
  * order (`pager.module.css`).
  */
+import { chevron } from "./chevron";
 import { wireCarousel, type CarouselPage } from "./carousel";
 import { html, type SafeHtml } from "./html";
 import styles from "./pager.module.css";
@@ -33,9 +34,6 @@ interface PagerOptions {
   named?: boolean;
 }
 
-const CHEVRON = (d: string): SafeHtml =>
-  html`<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
 export function pager(
   label: string,
   pages: readonly PagerPage[],
@@ -46,9 +44,9 @@ export function pager(
       html`<div class="${styles.page}" data-pager-page data-label="${page.label}"${page.row === undefined ? "" : html` data-pager-row="${page.row}"`}${i === 0 ? html` data-shown` : ""}>${page.body}</div>`,
   )}</div>`;
   const bar = html`<div class="${styles.bar}">
-      <button type="button" class="${styles.step}" data-pager-step="-1" aria-label="Previous page">${CHEVRON("M12.5 4 6.5 10l6 6")}</button>
+      <button type="button" class="${styles.step}" data-pager-step="-1" aria-label="Previous page">${chevron("previous")}</button>
       <div class="${styles.dots}" data-pager-dots></div>
-      <button type="button" class="${styles.step}" data-pager-step="1" aria-label="Next page">${CHEVRON("m7.5 4 6 6-6 6")}</button>
+      <button type="button" class="${styles.step}" data-pager-step="1" aria-label="Next page">${chevron("next")}</button>
     </div>`;
   return html`<div class="${styles.pager}" data-pager data-pager-label="${label}"${o.drives === undefined ? "" : html` data-pager-drives="${o.drives}"`}${o.named ? html` data-pager-named` : ""}>
     ${o.named ? html`${bar}${body}` : html`${body}${bar}`}

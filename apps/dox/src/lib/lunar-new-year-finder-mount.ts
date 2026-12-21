@@ -42,12 +42,12 @@ import styles from "~/widgets/tools/lunar-new-year-finder.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
 import { LUNISOLAR_CALENDARS } from "./calendar-systems";
+import { lunarRow } from "./lunar-calendars";
 import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import {
-  CALENDAR_NAMES,
   CUSTOM_PRESET_ID,
   LUNAR_PRESETS,
   buildModel,
@@ -160,7 +160,7 @@ export function renderLunarNewYearFinderTemplate(
       name: id("calendar"),
       items: LUNISOLAR_CALENDARS.map((c) => ({
         value: c,
-        label: CALENDAR_NAMES[c],
+        label: lunarRow(c).newYear,
         checked: state.calendar === c,
       })),
     })}</div></div>${holidayFrame(

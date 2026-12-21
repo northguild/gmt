@@ -15,6 +15,7 @@ import {
   type CalendricalKind,
   type FixedMonthId,
   type GregoryMonthId,
+  type LunisolarMonthId,
 } from "./calendrical-calendars";
 import { pickFunctions } from "./gmt-pick";
 import { literal } from "./literal";
@@ -64,9 +65,13 @@ export interface GregoryMonthAdapter extends CalendarReader, MonthArithmetic {
 interface FixedMonthAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "fixedMonth";
 }
+interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
+  readonly kind: "lunisolarMonth";
+}
 export interface AdapterByKind {
   gregoryMonth: GregoryMonthAdapter;
   fixedMonth: FixedMonthAdapter;
+  lunisolarMonth: LunisolarMonthAdapter;
 }
 export type CalendricalAdapter = AdapterByKind[CalendricalKind];
 
@@ -267,21 +272,40 @@ export function gregoryMonthAdapter(
   };
 }
 
-/** A `fixedMonth` calendar: the shared parts and nothing more. */
-export function fixedMonthAdapter(
-  id: FixedMonthId,
+/** A calendar with no era and no format function: the shared parts and nothing more. */
+function plainMonthAdapterOf<K extends "fixedMonth" | "lunisolarMonth">(
+  kind: K,
+  id: CalendricalId,
   module: Record<string, unknown>,
   names: MonthNames,
-): FixedMonthAdapter {
+) {
   const fn = pickedBy<MonthFunctions>(module, names);
   const arithmetic = monthArithmeticOf(fn, names);
   const reader = readerOf(
     id,
-    "fixedMonth",
+    kind,
     names.convert,
     fn("convert"),
     arithmetic.buildFromYear,
     () => [],
   );
-  return { kind: "fixedMonth", ...reader, ...arithmetic };
+  return { kind, ...reader, ...arithmetic };
+}
+
+/** A `fixedMonth` calendar. */
+export function fixedMonthAdapter(
+  id: FixedMonthId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): FixedMonthAdapter {
+  return plainMonthAdapterOf("fixedMonth", id, module, names);
+}
+
+/** A `lunisolarMonth` calendar. */
+export function lunisolarMonthAdapter(
+  id: LunisolarMonthId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): LunisolarMonthAdapter {
+  return plainMonthAdapterOf("lunisolarMonth", id, module, names);
 }

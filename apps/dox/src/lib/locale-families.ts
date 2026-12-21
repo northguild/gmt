@@ -39,6 +39,7 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "fi-FI": { family: "Latin", name: "Finnish" },
   "pt-BR": { family: "Latin", name: "Portuguese (Brazil)" },
   "hy-AM": { family: "Armenian", name: "Armenian" },
+  "vi-VN": { family: "Latin", name: "Vietnamese" },
 };
 
 /** One row per locale in `locales`, in order, with its row index within its family. */
@@ -76,7 +77,7 @@ export function familyCounts(
   return [...counts.entries()].map(([family, count]) => ({ family, count }));
 }
 
-/** "Latin (11), CJK (4), Arabic/Hebrew (4), Cyrillic (1), Turkic (1), Thai (1), Armenian (1)" */
+/** "Latin (12), CJK (4), Arabic/Hebrew (4), Cyrillic (1), Turkic (1), Thai (1), Armenian (1)" */
 export function formatFamilyCounts(
   counts: readonly { family: string; count: number }[],
 ): string {

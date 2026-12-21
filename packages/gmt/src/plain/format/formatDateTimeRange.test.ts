@@ -4,6 +4,7 @@ import {
   localeDateTimeRangeInputByLocale,
   MustTestLocales,
   oneOfIcu,
+  viNgayVariants,
 } from "../../test";
 import { hostPlainRangeText } from "../../test/hostIntl";
 import { formatDateTimeRange } from "./formatDateTimeRange";
@@ -89,14 +90,20 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.ptBR} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03/02/2024 14:30 - 16:46"}
     ${MustTestLocales.ptBR} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30 - 16:46"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 փետրվարի, 2024 թ., 14:30:45 - 16:46:15"}
+    ${MustTestLocales.viVN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"14:30:45 - 16:46:15 3 tháng 2, 2024"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
+    ${MustTestLocales.viVN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"14:30-16:46 3/2/24"}
     ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
+    ${MustTestLocales.viVN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {
       const { start, end } =
         rangeByLocale[locale as keyof typeof rangeByLocale];
-      expect(formatDateTimeRange(start, end, locale, options)).toBe(expected);
+      expectOneOfIcu(
+        formatDateTimeRange(start, end, locale, options),
+        viNgayVariants(expected),
+      );
     },
   );
 

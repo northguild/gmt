@@ -10,8 +10,8 @@
  * seed, the model, the whole-slider scan and the printed calls.
  *
  * No DOM. Anything that reads the library takes a `CalendarLib` first and a `NativeTemporal |
- * null` second. The module holds no month-code grammar and no leap rule: the leap month is the
- * code the walk found that ends in `L`, compared as a string.
+ * null` second. The module holds no month-code grammar and no leap rule: the months and the leap
+ * month come from the calendar's reader (`lunar-reader.ts`).
  */
 import type { CalendarLib } from "./calendar-lib";
 import {
@@ -19,6 +19,13 @@ import {
   type LunisolarCalendar,
 } from "./calendar-systems";
 import { literal } from "./literal";
+import {
+  firstOf,
+  leapOf,
+  SLOT_COUNT,
+  systemReader,
+  type MonthRow,
+} from "./lunar-reader";
 import { NATIVE_REFUSED_TEXT, type NativeTemporal } from "./native-temporal";
 import {
   LOCALE_OF,
@@ -29,17 +36,6 @@ import { WIDEST_DATE } from "./widest-date";
 import { integerText, readersYear, yearNumber } from "./year-input";
 
 export { LUNAR_PRESETS } from "./lunar-new-year-finder-presets";
-
-/** The rows the month strip always draws: the most months a lunisolar year has. */
-export const SLOT_COUNT = 13;
-
-/** The walk stops here even if a year kept going, so a bad library cannot loop it. */
-const WALK_LIMIT = 24;
-
-export const CALENDAR_NAMES: Record<LunisolarCalendar, string> = {
-  chinese: "Chinese New Year",
-  dangi: "Seollal",
-};
 
 export const NO_YEAR_TEXT = "Type a whole year";
 
@@ -136,14 +132,6 @@ interface NewYear {
   weekday: string | null;
 }
 
-export interface MonthRow {
-  code: string;
-  /** The ISO date of the month's first day. */
-  first: string;
-  /** The month's length, or `null` where the library gave no number. */
-  days: number | null;
-}
-
 type NativeKind = "none" | "idle" | "refused" | "same" | "differs";
 
 /** The browser's reading of one New Year. */
@@ -162,15 +150,6 @@ export interface LunarModel {
   native: Record<LunisolarCalendar, NativeRow>;
   /** The calls to print, in the order they ran. */
   calls: string[];
-}
-
-/** GMT's field date for the first day of a year's first month: `""` when it places nothing. */
-export function firstOf(
-  lib: CalendarLib,
-  year: number,
-  calendar: LunisolarCalendar,
-): string {
-  return lib.buildCalendarDateFromYear(year, "M01", 1, calendar);
 }
 
 const NATIVE_CALL = (calendar: LunisolarCalendar, year: number): string =>
@@ -219,57 +198,6 @@ function newYearOf(
   return { iso, weekday: weekday === "" ? null : weekday };
 }
 
-/**
- * The calendar's months of one year: from `M01` day 1, stepping a month at a time while the
- * year stays the same. A row's days run to the next month's first day, which for the last
- * month is the next year's first.
- */
-export function walkYear(
-  lib: CalendarLib,
-  year: number,
-  calendar: LunisolarCalendar,
-  calls: string[],
-): MonthRow[] {
-  const rows: MonthRow[] = [];
-  let first = firstOf(lib, year, calendar);
-  if (first === "") return rows;
-  for (let step = 0; step < WALK_LIMIT; step += 1) {
-    const next = lib.addDate(first, { months: 1 });
-    calls.push(
-      `addDate(${literal(first)}, { months: 1 }); // ${literal(next)}`,
-    );
-    const code = lib.parseMonthCodeFromCalendarDate(first);
-    calls.push(
-      `parseMonthCodeFromCalendarDate(${literal(first)}); // ${literal(code)}`,
-    );
-    const iso = lib.convertDateToCalendar(first, "iso8601");
-    calls.push(
-      `convertDateToCalendar(${literal(first)}, "iso8601"); // ${literal(iso)}`,
-    );
-    let days: number | null = null;
-    if (next !== "") {
-      days = lib.diffDate(first, next, "days") as number | null;
-      calls.push(
-        `diffDate(${literal(first)}, ${literal(next)}, "days"); // ${literal(days)}`,
-      );
-    }
-    rows.push({ code, first: iso, days });
-    if (next === "") break;
-    const nextYear = lib.parseYearFromCalendarDate(next);
-    calls.push(
-      `parseYearFromCalendarDate(${literal(next)}); // ${literal(nextYear)}`,
-    );
-    if (nextYear !== String(year)) break;
-    first = next;
-  }
-  return rows;
-}
-
-/** The leap month: the code the walk found that ends in `L`, as a string. */
-export function leapOf(months: readonly MonthRow[]): string | null {
-  return months.find((m) => m.code.endsWith("L"))?.code ?? null;
-}
-
 function nativeRowOf(
   native: NativeTemporal | null,
   year: number,
@@ -313,7 +241,7 @@ export function buildModel(
     chinese: newYearOf(lib, year, "chinese", calls),
     dangi: newYearOf(lib, year, "dangi", calls),
   };
-  const months = walkYear(lib, year, state.calendar, calls);
+  const months = systemReader(lib, state.calendar).months(year, calls);
   return {
     years,
     months,

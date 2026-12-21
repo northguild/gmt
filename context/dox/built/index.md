@@ -80,6 +80,7 @@ change.
 | [tier-2-platform.md](tier-2-platform.md) | Component kit, global sheets, widget tests, test isolation, element identity, playground, Escape |
 | [tier-2-tools.md](tier-2-tools.md) | Rules for every tool, registering a tool, industry tags, permalinks, traps |
 | [tier-2-calendrical.md](tier-2-calendrical.md) | Calendrical tools: the calendar registry, adapters, `lanesPager`, the Lag Ruler scan, the Feast Finder scope, the Baháʼí tools and their shared blocks |
+| [tier-2-lunar.md](tier-2-lunar.md) | Lunar tools: the shared registry, reader and year scan, dates printed from fields, which tool answers which question |
 | [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker and offer, shared facts, schemas, links, the gate, the origin-trial token |
 | [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract, the three gates |
 | [tier-2-runner-and-ci.md](tier-2-runner-and-ci.md) | The gate runner, sharding, CI jobs for Dox |

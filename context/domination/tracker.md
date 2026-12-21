@@ -113,7 +113,7 @@ close to npm. A Core primitive ships with the realm that first uses it.
 | 65  | CORE-116 | Core       | Build and read a date's calendar fields<br>(era, year, month, day)                  | —          | #609  | —       | Done        |
 | 66  | CORE-117 | Core       | Chinese and Korean (dangi) dates that<br>match Temporal on every machine            | —          | #610  | Cut     | Done        |
 | 67  | CORE-118 | Core       | Calendars Temporal has no id for:<br>a shared base, with Julian first               | —          | #614  | —       | Done        |
-| 68  | CORE-119 | Core       | Vietnamese lunar calendar dates                                                     | —          | #615  | —       | Not started |
+| 68  | CORE-119 | Core       | Vietnamese lunar calendar dates                                                     | —          | #615  | —       | Done        |
 | 69  | CORE-120 | Core       | Hindu calendar dates<br>(lunisolar and solar)                                       | —          | #616  | —       | Not started |
 | 70  | CORE-121 | Core       | Tibetan and Mongolian calendar dates                                                | —          | #617  | —       | Not started |
 | 71  | CORE-122 | Core       | Burmese calendar dates                                                              | —          | #618  | —       | Not started |

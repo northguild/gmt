@@ -73,7 +73,9 @@ describe("formatDateRange", () => {
     ${MustTestLocales.ptBR} | ${{ dateStyle: "long" }}  | ${"3 - 5 de fevereiro de 2024"}
     ${MustTestLocales.ptBR} | ${{ dateStyle: "short" }} | ${"03/02/2024 - 05/02/2024"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "long" }}  | ${"03-05 փետրվարի, 2024 թ."}
+    ${MustTestLocales.viVN} | ${{ dateStyle: "long" }}  | ${"3 - 5 tháng 2, 2024"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short" }} | ${"03.02.24 - 05.02.24"}
+    ${MustTestLocales.viVN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
   `(
     "formats a valid date range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

@@ -22,6 +22,7 @@ export const MustTestLocales = {
   fiFI: "fi-FI",
   ptBR: "pt-BR",
   hyAM: "hy-AM",
+  viVN: "vi-VN",
 } as const;
 
 /**
@@ -66,6 +67,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.ptBR]: "America/Sao_Paulo",
   // Armenia's only zone (tzdb asia); no DST since 2012, +04:00 all year
   [MustTestLocales.hyAM]: "Asia/Yerevan",
+  // Vietnam's only zone (tzdb asia); UTC+7 all year
+  [MustTestLocales.viVN]: "Asia/Ho_Chi_Minh",
 } as const;
 
 type LocaleKey = keyof typeof MustTestLocaleTimezones;
@@ -94,6 +97,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.fiFI]: "2024-02-03T14:30:45+02:00[Europe/Helsinki]",
   [MustTestLocales.ptBR]: "2024-02-03T14:30:45-03:00[America/Sao_Paulo]",
   [MustTestLocales.hyAM]: "2024-02-03T14:30:45+04:00[Asia/Yerevan]",
+  [MustTestLocales.viVN]: "2024-02-03T14:30:45+07:00[Asia/Ho_Chi_Minh]",
 };
 
 export const localeZonedRangeInputByLocale: Record<
@@ -191,6 +195,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.hyAM]: {
     start: "2024-02-03T14:30:45+04:00[Asia/Yerevan]",
     end: "2024-02-03T16:46:15+04:00[Asia/Yerevan]",
+  },
+  [MustTestLocales.viVN]: {
+    start: "2024-02-03T14:30:45+07:00[Asia/Ho_Chi_Minh]",
+    end: "2024-02-03T16:46:15+07:00[Asia/Ho_Chi_Minh]",
   },
 };
 

@@ -7,7 +7,10 @@ import { renderTwinBirthdaysFinderTemplate } from "./twin-birthdays-finder-mount
 import { renderSunsetDaySwitchTemplate } from "./sunset-day-switch-mount";
 import { renderHolidayRuleBuilderTemplate } from "./holiday-rule-builder-mount";
 import { renderLeapDayBirthdayTemplate } from "./leap-day-birthday-mount";
+import { renderLunarAnniversaryDatesTemplate } from "./lunar-anniversary-dates-mount";
 import { renderLunarBirthdayTemplate } from "./lunar-birthday-mount";
+import { renderLunarCalendarsComparedTemplate } from "./lunar-calendars-compared-mount";
+import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
 import { renderLunarNewYearFinderTemplate } from "./lunar-new-year-finder-mount";
 import { renderMovingFeastsTemplate } from "./moving-feasts-mount";
 import { renderObservanceComparatorTemplate } from "./observance-comparator-mount";
@@ -58,6 +61,18 @@ describe("every tool's plates readout", () => {
       ),
       "sunset-day-switch": readReadouts(
         renderSunsetDaySwitchTemplate("t", {}),
+        sites(),
+      ),
+      "lunar-calendars-compared": readReadouts(
+        renderLunarCalendarsComparedTemplate("t", {}),
+        sites(),
+      ),
+      "lunar-anniversary-dates": readReadouts(
+        renderLunarAnniversaryDatesTemplate("t", {}),
+        sites(),
+      ),
+      "lunar-wall-calendar": readReadouts(
+        renderLunarWallCalendarTemplate("t", {}),
         sites(),
       ),
       "observance-comparator": readReadouts(
@@ -191,6 +206,30 @@ describe("every tool's plates readout", () => {
             ],
           },
         ],
+        "lunar-anniversary-dates": [
+          {
+            "captions": [
+              "Vietnamese",
+              "Chinese",
+              "Days apart",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
         "lunar-birthday": [
           {
             "captions": [
@@ -215,6 +254,30 @@ describe("every tool's plates readout", () => {
             ],
           },
         ],
+        "lunar-calendars-compared": [
+          {
+            "captions": [
+              "Tết",
+              "Chinese New Year",
+              "Days apart",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
         "lunar-new-year-finder": [
           {
             "captions": [
@@ -223,6 +286,30 @@ describe("every tool's plates readout", () => {
               "Leap month",
             ],
             "gate": null,
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "lunar-wall-calendar": [
+          {
+            "captions": [
+              "Vietnamese",
+              "Chinese",
+              "Calendars",
+            ],
+            "gate": "hold",
             "grows": true,
             "lead": false,
             "slotId": "t-plates",

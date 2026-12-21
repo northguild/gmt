@@ -1,7 +1,7 @@
 /**
  * The Lunar Birthday, mountable on its tool page and in the chat rail.
  *
- * The reader gives an ISO birth date, the calendar the birthday is kept in (Chinese or dangi), a
+ * The reader gives an ISO birth date, the calendar the birthday is kept in (Chinese, dangi or Vietnamese), a
  * first year and a locale. Three plates read the birth date as GMT writes it, its month and the
  * first year's date; a table of eight consecutive years sets the exact date beside what `addDate`
  * gives when it constrains and when it rejects. Every date on screen is a library call; the
@@ -18,6 +18,7 @@ import {
   disclosure,
   field,
   findWidget,
+  hold,
   html,
   idScope,
   section,
@@ -45,8 +46,6 @@ import {
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
 import styles from "~/widgets/tools/lunar-birthday.module.css";
-import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
-import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -54,20 +53,24 @@ import {
 import {
   BIRTHDAY_PRESETS,
   CUSTOM_PRESET_ID,
-  buildModel,
-  callsSizerText,
   isSeeded,
   localeOptions,
   matchPreset,
   permalinkOf,
   presetState,
   readArgs,
-  readsSamples,
-  type BirthModel,
   type BirthdayState,
   type LunarBirthdayArgs,
 } from "./lunar-birthday";
+import {
+  buildModel,
+  callsSizerText,
+  readsSamples,
+  type BirthModel,
+} from "./lunar-birthday-model";
 import { blankModel, platesOf, tableOf } from "./lunar-birthday-tables";
+import { LUNAR_CALENDARS, sinceNote } from "./lunar-calendars";
+import { loadLunarLib, type LunarLib } from "./lunar-lib";
 import type { MountFn } from "./widget-mount";
 
 export type { LunarBirthdayArgs } from "./lunar-birthday";
@@ -86,6 +89,19 @@ const SIZER_LINES = callsSizerText().split("\n").length;
 function callsOf(text: string): SafeHtml {
   return callsFrame(text, SIZER_LINES);
 }
+
+/** The widest line any calendar can show for a year before its rule starts. */
+const WIDEST_NOTE =
+  sinceNote(
+    LUNAR_CALENDARS.map((c) => c.id),
+    Number.NEGATIVE_INFINITY,
+  ) ?? "";
+
+/** The line under the plates. Its slot is always reserved, so the page never moves. */
+const noteOf = (text: string): SafeHtml =>
+  hold(html`<span class="${styles.note}">${text}</span>`, [WIDEST_NOTE], {
+    ghostClass: styles.note,
+  });
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, BIRTHDAY_PRESETS);
 
@@ -136,13 +152,13 @@ export function renderLunarBirthdayTemplate(
       legend: "Calendar the birthday is kept in",
       kind: "radio",
       name: id("calendar"),
-      items: LUNISOLAR_CALENDARS.map((c) => ({
-        value: c,
-        label: c,
-        checked: state.calendar === c,
+      items: LUNAR_CALENDARS.map(({ id: calendar }) => ({
+        value: calendar,
+        label: calendar,
+        checked: state.calendar === calendar,
       })),
     })}</div></div>${holidayFrame(
-      html`${platesReadout({ platesId: id("plates"), plates: platesOf(blank, FALLBACK_READS), sentenceId: id("sentence") })}<div class="${styles.rows}" id="${id("rows")}">${tableOf(blank.rows)}</div>`,
+      html`${platesReadout({ platesId: id("plates"), plates: platesOf(blank, FALLBACK_READS), sentenceId: id("sentence") })}<div id="${id("note")}">${noteOf("")}</div><div class="${styles.rows}" id="${id("rows")}">${tableOf(blank.rows)}</div>`,
       { gate: "frame" },
     )}`,
   );
@@ -186,7 +202,7 @@ function sentenceOf(model: BirthModel, state: BirthdayState): string {
 
 function setupWidget(
   root: HTMLElement,
-  lib: CalendarLib,
+  lib: LunarLib,
   signal: AbortSignal,
 ): CalendarToolController<BirthdayState> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
@@ -229,6 +245,7 @@ function setupWidget(
     sizeReads();
     const model = buildModel(lib, state);
     setHtml(el("plates"), platesOf(model, reads));
+    setHtml(el("note"), noteOf(model.note ?? ""));
     setHtml(el("rows"), tableOf(model.rows));
     setHtml(el("sentence"), srOnly(sentenceOf(model, state)));
     setHtml(el("calls-slot"), callsOf(model.calls.join("\n")));
@@ -252,9 +269,9 @@ function setupWidget(
         const chosen = BIRTHDAY_PRESETS.find((p) => p.id === presetEl.value);
         if (chosen) apply(presetState(chosen));
       } else if (e.target === chipsEl) {
-        const next = LUNISOLAR_CALENDARS.find((c) => c === chipsEl.value);
+        const next = LUNAR_CALENDARS.find((c) => c.id === chipsEl.value);
         if (next) {
-          state.calendar = next;
+          state.calendar = next.id;
           draw();
         }
       } else if (e.target === localeEl) {
@@ -279,7 +296,7 @@ function setupWidget(
 export const mountLunarBirthday: MountFn<LunarBirthdayArgs> = calendarToolMount(
   {
     widget: WIDGET_NAME,
-    load: loadCalendarLib,
+    load: loadLunarLib,
     isSeeded,
     readArgs,
     permalinkOf,

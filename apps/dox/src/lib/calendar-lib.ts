@@ -28,13 +28,14 @@ const PARSE = [
   "parseDayFromCalendarDate",
   "parseEraFromCalendarDate",
   "parseEraYearFromCalendarDate",
+  "parseDayOfWeekFromDate",
 ] as const;
 const CONVERT = [
   "buildCalendarDateFromYear",
   "buildCalendarDateFromEra",
   "convertDateToCalendar",
 ] as const;
-const CALCULATE = ["addDate", "diffDate"] as const;
+const CALCULATE = ["addDate", "diffDate", "getDaysInMonth"] as const;
 const VALIDATE = ["isValidCalendarDate", "isValidDate"] as const;
 const FORMAT = ["formatDate", "formatDateToParts"] as const;
 

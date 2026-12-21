@@ -94,6 +94,9 @@ import type { NineteenDayYearArgs } from "~/lib/nineteen-day-year";
 import type { TwinBirthdaysFinderArgs } from "~/lib/twin-birthdays-finder";
 import type { SunsetDaySwitchArgs } from "~/lib/sunset-day-switch";
 import type { FixedFeastFinderArgs } from "~/lib/fixed-feast-finder";
+import type { LunarCalendarsComparedArgs } from "~/lib/lunar-calendars-compared";
+import type { LunarAnniversaryDatesArgs } from "~/lib/lunar-anniversary-dates";
+import type { LunarWallCalendarArgs } from "~/lib/lunar-wall-calendar";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -170,8 +173,11 @@ import {
   showLunarBirthdayInput,
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
+  showLunarAnniversaryDatesInput,
+  showLunarWallCalendarInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
+  showLunarCalendarsComparedInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
   showUsSunshineProtectionActInput,
@@ -1500,6 +1506,45 @@ const sunsetDaySwitchEntry = defineWidget<SunsetDaySwitchArgs>({
     })),
 });
 
+const lunarCalendarsComparedEntry = defineWidget<LunarCalendarsComparedArgs>({
+  title: "Lunar Calendars Compared",
+  kind: "lunar-calendars-compared",
+  parse: parseWith(showLunarCalendarsComparedInput),
+  /* A year is a control value; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/lunar-calendars-compared-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLunarCalendarsComparedTemplate(idPrefix, args),
+      mount: m.mountLunarCalendarsCompared,
+    })),
+});
+
+const lunarAnniversaryDatesEntry = defineWidget<LunarAnniversaryDatesArgs>({
+  title: "Lunar Anniversary Dates",
+  kind: "lunar-anniversary-dates",
+  parse: parseWith(showLunarAnniversaryDatesInput),
+  /* A month, day or year is a control value; text the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/lunar-anniversary-dates-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLunarAnniversaryDatesTemplate(idPrefix, args),
+      mount: m.mountLunarAnniversaryDates,
+    })),
+});
+
+const lunarWallCalendarEntry = defineWidget<LunarWallCalendarArgs>({
+  title: "Lunar Wall Calendar",
+  kind: "lunar-wall-calendar",
+  parse: parseWith(showLunarWallCalendarInput),
+  /* A date is a control value; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/lunar-wall-calendar-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLunarWallCalendarTemplate(idPrefix, args),
+      mount: m.mountLunarWallCalendar,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1639,6 +1684,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showNineteenDayYear: nineteenDayYearEntry,
   showTwinBirthdaysFinder: twinBirthdaysFinderEntry,
   showSunsetDaySwitch: sunsetDaySwitchEntry,
+  showLunarCalendarsCompared: lunarCalendarsComparedEntry,
+  showLunarAnniversaryDates: lunarAnniversaryDatesEntry,
+  showLunarWallCalendar: lunarWallCalendarEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

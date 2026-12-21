@@ -25,6 +25,12 @@
   min-inline-size: 0;
 }
 
+/* The line for a year before a calendar's rule starts: a ghost sets in the live line's own type. */
+.note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .rows {
   min-inline-size: 0;
 

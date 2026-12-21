@@ -14,6 +14,7 @@
 import { Temporal } from "@northguild/gmt";
 import { gateAttr } from "../../builders/gate";
 import { html, type SafeHtml } from "../../builders/html";
+import { monthCell, monthSection } from "../../builders/month-page";
 import {
   cellKinds,
   isMarked,
@@ -23,31 +24,10 @@ import {
   weekdayShort,
   type MonthGridOptions,
 } from "~/lib/holiday-widgets";
+import { monthWeeks } from "~/lib/month-weeks";
 import styles from "./month-grid.module.css";
 
 export type { MonthGridOptions };
-
-const WEEKDAY_NAMES = [
-  "Mon",
-  "Tue",
-  "Wed",
-  "Thu",
-  "Fri",
-  "Sat",
-  "Sun",
-] as const;
-
-export function weekdayHeader(): SafeHtml {
-  return html`<div class="${styles.weekdays}" aria-hidden="true"
-    >${WEEKDAY_NAMES.map(
-      (name) =>
-        html`<span class="${styles.wd}"
-          ><span class="${styles.long}">${name}</span
-          ><span class="${styles.short}">${name.slice(0, 1)}</span></span
-        >`,
-    )}</div
-  >`;
-}
 
 const MONTH_SHORT = [
   "Jan",
@@ -94,7 +74,7 @@ export function cell(
       : html`<span class="${styles.chip}" data-chip="from">↩ ${weekdayShort(mark.movedTo)}</span>`,
   ];
   return html`<div
-    class="${styles.cell}"
+    class="${monthCell} ${styles.cell}"
     data-date="${key}"
     data-kinds="${kinds.join(" ")}"
     ${isWeekend ? html`data-weekend` : ""}
@@ -137,35 +117,19 @@ export function monthGrid(
   const months: SafeHtml[] = [];
   for (let month = from; month <= to; month++) {
     const first = Temporal.PlainDate.from({ year: o.year, month, day: 1 });
-    const lead = first.dayOfWeek - 1;
-    const monthDates: string[] = [];
-    const weeks: SafeHtml[] = [];
-    for (let week = 0; week < 6; week++) {
-      const cells: SafeHtml[] = [];
-      for (let col = 0; col < 7; col++) {
-        const dayNumber = week * 7 + col - lead + 1;
-        if (dayNumber < 1 || dayNumber > first.daysInMonth) {
-          cells.push(html`<div class="${styles.cell}" data-blank></div>`);
-        } else {
-          const date = first.with({ day: dayNumber });
-          monthDates.push(date.toString());
-          cells.push(cell(date, o));
-        }
-      }
-      weeks.push(html`<div class="${styles.week}">${cells}</div>`);
-    }
+    const monthDates = Array.from({ length: first.daysInMonth }, (_, i) =>
+      first.with({ day: i + 1 }).toString(),
+    );
     dates.push(...monthDates);
     const empty = !monthDates.some((date) => isMarked(o.marks[date]));
     months.push(
-      html`<section
-        class="${styles.month}"
-        data-month="${String(month)}"
-        ${empty ? html`data-empty="true"` : ""}
-      >
-        <h4 class="${styles.name}">${monthName(month)}</h4>
-        ${weekdayHeader()}${weeks}
-        <p class="${styles.none}">No holidays in ${monthName(month)}</p>
-      </section>`,
+      monthSection({
+        title: monthName(month),
+        weeks: monthWeeks(monthDates, first.dayOfWeek),
+        cell: (iso) => cell(Temporal.PlainDate.from(iso), o),
+        footer: html`<p class="${styles.none}">No holidays in ${monthName(month)}</p>`,
+        attrs: html`data-month="${String(month)}" ${empty ? html`data-empty="true"` : ""}`,
+      }),
     );
   }
   const span =

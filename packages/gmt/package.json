@@ -106,6 +106,9 @@
       "calendrical/bahai": [
         "./dist/calendrical/bahai/index.d.ts"
       ],
+      "calendrical/vietnamese": [
+        "./dist/calendrical/vietnamese/index.d.ts"
+      ],
       "duration": [
         "./dist/duration/index.d.ts"
       ],
@@ -499,6 +502,10 @@
     "./calendrical/bahai": {
       "types": "./dist/calendrical/bahai/index.d.ts",
       "default": "./dist/calendrical/bahai/index.js"
+    },
+    "./calendrical/vietnamese": {
+      "types": "./dist/calendrical/vietnamese/index.d.ts",
+      "default": "./dist/calendrical/vietnamese/index.js"
     },
     "./duration": {
       "types": "./dist/duration/index.d.ts",

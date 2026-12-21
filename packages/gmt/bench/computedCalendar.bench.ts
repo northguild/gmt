@@ -22,6 +22,10 @@ import {
   REVISED_JULIAN_CALENDAR,
   revisedJulianFieldsAt,
 } from "../src/internal/computedCalendar/revisedJulian";
+import {
+  VIETNAMESE_CALENDAR,
+  vietnameseFieldsAt,
+} from "../src/internal/computedCalendar/vietnamese";
 import { bench } from "./fixtures";
 
 /* Every Julian contract member is O(1), so every row below must be flat. */
@@ -227,6 +231,61 @@ describe("Baháʼí core", () => {
     "birthOfTheBab, 1 year",
     () => {
       birthOfTheBabEpochDay(200);
+    },
+    { time: 500 },
+  );
+});
+
+/*
+ * Vietnamese years come from a table or from mean motion. The three field rows and the year row are
+ * flat. The two month rows grow with the years crossed, as they do for `chinese`.
+ */
+const VIETNAMESE: ComputedCalendar = VIETNAMESE_CALENDAR;
+const VIETNAMESE_START = VIETNAMESE.epochDayOf(2026, 11, 12);
+
+describe("Vietnamese core", () => {
+  // Loop bound: the month rows read each year between the two dates once.
+  for (const [label, day] of [
+    ["1970", 0],
+    ["-271821", MIN_EPOCH_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `vietnameseFieldsAt, ${label}`,
+      () => {
+        vietnameseFieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Vietnamese computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        VIETNAMESE,
+        VIETNAMESE_START,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Vietnamese computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        VIETNAMESE,
+        VIETNAMESE_START,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Vietnamese computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(VIETNAMESE, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
     },
     { time: 500 },
   );

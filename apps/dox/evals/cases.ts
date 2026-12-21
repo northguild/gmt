@@ -371,6 +371,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "It is 11 pm in London on 20 December 2026. Which Baháʼí day is it, and is it the same day the date alone gives?",
     "Does the Baháʼí day change at sunset, and which day is it a minute after sunset at 15:53 in London?",
   ],
+  showLunarCalendarsCompared: [
+    "Do Tết and Chinese New Year fall on the same day in 1985?",
+    "Which years since 1985 have the Vietnamese and Chinese calendars on different New Year days?",
+  ],
+  showLunarAnniversaryDates: [
+    "Which dates is day 20 of the eighth lunar month from 2026 on, in the Vietnamese and the Chinese calendars?",
+    "On which dates does day 1 of the leap sixth lunar month fall in 2025, and in which later year does that month come back?",
+  ],
+  showLunarWallCalendar: [
+    "Which days of February 2030 are new moon days in the Vietnamese calendar?",
+    "Show me a wall calendar of March 1985 with the Vietnamese and the Chinese lunar date on each day.",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

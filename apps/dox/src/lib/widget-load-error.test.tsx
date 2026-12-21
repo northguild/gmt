@@ -264,6 +264,18 @@ import {
   renderSunsetDaySwitchTemplate,
 } from "./sunset-day-switch-mount";
 import {
+  mountLunarCalendarsCompared,
+  renderLunarCalendarsComparedTemplate,
+} from "./lunar-calendars-compared-mount";
+import {
+  mountLunarAnniversaryDates,
+  renderLunarAnniversaryDatesTemplate,
+} from "./lunar-anniversary-dates-mount";
+import {
+  mountLunarWallCalendar,
+  renderLunarWallCalendarTemplate,
+} from "./lunar-wall-calendar-mount";
+import {
   mountCalendarLagRuler,
   renderCalendarLagRulerTemplate,
 } from "./calendar-lag-ruler-mount";
@@ -617,6 +629,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "sunset-day-switch",
     () => renderSunsetDaySwitchTemplate("test"),
     mountSunsetDaySwitch as MountFn<never>,
+  ],
+  [
+    "lunar calendars compared",
+    () => renderLunarCalendarsComparedTemplate("test"),
+    mountLunarCalendarsCompared as MountFn<never>,
+  ],
+  [
+    "lunar anniversary dates",
+    () => renderLunarAnniversaryDatesTemplate("test"),
+    mountLunarAnniversaryDates as MountFn<never>,
+  ],
+  [
+    "lunar wall calendar",
+    () => renderLunarWallCalendarTemplate("test"),
+    mountLunarWallCalendar as MountFn<never>,
   ],
   [
     "expiry calculator",

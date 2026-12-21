@@ -50,3 +50,10 @@ export function integerText(value: unknown): string | null {
   }
   return null;
 }
+
+/** A number or text from a seed kept as typed, so a link can carry what it was copied from. */
+export const typedText = (value: unknown, fallback: string): string => {
+  const whole = integerText(value);
+  if (whole !== null) return whole;
+  return typeof value === "string" && value.trim() !== "" ? value : fallback;
+};

@@ -35,6 +35,21 @@ describe("joinDateTimeConnector", () => {
     },
   );
 
+  // CLDR writes vi-VN with the time first ("lúc 14:30 Thứ Sáu, 15 tháng 3, 2024"), so the day label
+  // takes the place of the date and the time and its connector stay where the pattern puts them.
+  it.each`
+    timeStyle   | expected
+    ${"short"}  | ${"lúc 14:30 Ngày mai"}
+    ${"medium"} | ${"lúc 14:30:00 Ngày mai"}
+  `(
+    "puts the day label where the date was when vi-VN writes the time first ($timeStyle)",
+    ({ timeStyle, expected }) => {
+      expect(join(EPOCH_MS, "UTC", "vi-VN", "Ngày mai", timeStyle)).toBe(
+        expected,
+      );
+    },
+  );
+
   it("strips ru-RU's date-side ' г.' suffix out of the connector instead of leaking it", () => {
     expect(join(EPOCH_MS, "UTC", "ru-RU", "Завтра", "short")).toBe(
       "Завтра в 14:30",

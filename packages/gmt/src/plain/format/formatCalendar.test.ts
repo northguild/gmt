@@ -1,6 +1,11 @@
 import { normalizeDateTime } from "../../internal";
 import { Temporal } from "../../internal/temporal";
-import { MustTestLocales, expectDateTimeEqual } from "../../test";
+import {
+  MustTestLocales,
+  expectDateTimeEqual,
+  expectOneOfIcu,
+  viNgayVariants,
+} from "../../test";
 import { mockTemporalNowPlainDateTimeISOThrow } from "../../test/mocks";
 import { formatCalendar } from "./formatCalendar";
 
@@ -103,6 +108,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.fiFI} | ${"huomenna klo 14.30"}
       ${MustTestLocales.ptBR} | ${"amanh\u00e3 \u00e0s 14:30"}
       ${MustTestLocales.hyAM} | ${"վաղը, 14:30"}
+      ${MustTestLocales.viVN} | ${"lúc 14:30 Ngày mai"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendar("2024-03-16T14:30:00", locale, { reference: REF }),
@@ -124,12 +130,14 @@ describe("formatCalendar", () => {
       ${MustTestLocales.fiFI} | ${"22. maaliskuuta 2024 klo 14.30"}
       ${MustTestLocales.ptBR} | ${"22 de mar\u00e7o de 2024 \u00e0s 14:30"}
       ${MustTestLocales.hyAM} | ${"22 մարտի, 2024 թ., 14:30"}
+      ${MustTestLocales.viVN} | ${"lúc 14:30 22 tháng 3, 2024"}
     `(
       "beyond-threshold absolute fallback for $locale as $expected",
       ({ locale, expected }) => {
-        expect(
+        expectOneOfIcu(
           formatCalendar("2024-03-22T14:30:00", locale, { reference: REF }),
-        ).toBe(expected);
+          viNgayVariants(expected),
+        );
       },
     );
   });
@@ -158,6 +166,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.fiFI} | ${"klo"}
       ${MustTestLocales.ptBR} | ${"às"}
       ${MustTestLocales.hyAM} | ${", "}
+      ${MustTestLocales.viVN} | ${"lúc "}
     `(
       "$locale's connector contains '$mustContain', not English 'at'",
       ({ locale, mustContain }) => {

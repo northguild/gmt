@@ -1,0 +1,53 @@
+---
+/**
+ * Lunar Anniversary Dates widget.
+ *
+ * For one lunar month and day, the ISO date it falls on in the Vietnamese and Chinese calendars in
+ * eight consecutive years, how many days apart the two are, and a year without the day as "no
+ * date", all computed by the library.
+ *
+ * **The markup and the wiring both live in `lib/lunar-anniversary-dates-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLunarAnniversaryDatesTemplate } from "../lib/lunar-anniversary-dates-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLunarAnniversaryDatesTemplate("lunar-anniversary-dates", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLunarAnniversaryDates } from "../lib/lunar-anniversary-dates-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("lunar-anniversary-dates");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="lunar-anniversary-dates"]')
+      .forEach((el) => {
+        mountLunarAnniversaryDates(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "lunar-anniversary-dates",
+      () => import("../lib/webmcp/tools/lunar-anniversary-dates"),
+    );
+  }
+</script>

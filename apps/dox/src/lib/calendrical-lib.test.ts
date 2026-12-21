@@ -96,6 +96,7 @@ describe("loadCalendricalLib", () => {
         "revised-julian": "RevisedJulianCalendar",
         armenian: "ArmenianCalendar",
         bahai: "BahaiCalendar",
+        vietnamese: "VietnameseCalendar",
       }[id];
       for (const call of calls) expect(call).toContain(suffix);
     },
@@ -116,6 +117,29 @@ describe("loadCalendricalLib", () => {
     expect(lib.adapters.armenian.read("2026-07-20")).toMatchObject({
       fields: CALENDRICAL_KINDS.fixedMonth.fields.map(({ key }) => ({ key })),
     });
+  });
+
+  it("reads the Vietnamese calendar's leap month with its eight fields", () => {
+    const reading = lib.adapters.vietnamese.read("1985-03-21");
+    if (reading.kind !== "read") throw new Error(reading.kind);
+    expect(reading.fields.map((f) => f.key)).toEqual(
+      CALENDRICAL_KINDS.lunisolarMonth.fields.map(({ key }) => key),
+    );
+    expect(reading.fields).toHaveLength(8);
+    const value = (key: string) =>
+      reading.fields.find((f) => f.key === key)?.value;
+    expect(["year", "monthCode", "day", "monthsInYear"].map(value)).toEqual([
+      "1985",
+      "M02L",
+      "1",
+      "13",
+    ]);
+  });
+
+  it("holds the width of a leap month code in the Vietnamese samples", () => {
+    const samples = lib.adapters.vietnamese.samples();
+    expect(samples.find((s) => s.key === "monthCode")?.value).toBe("M02L");
+    expect(samples.every((s) => s.value !== "")).toBe(true);
   });
 
   it("passes the library's empty text on for a rejected add", () => {

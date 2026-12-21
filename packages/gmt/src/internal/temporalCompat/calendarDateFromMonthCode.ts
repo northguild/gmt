@@ -171,7 +171,7 @@ function lunisolarLongestByCode(
   const longest = new Map<string, number>();
   for (let year = LUNISOLAR_FIRST_YEAR; year <= LUNISOLAR_LAST_YEAR; year++) {
     const data = lunisolarYear(calendar, year);
-    for (let month = 1; month <= monthsInYearOf(calendar, year); month++) {
+    for (let month = 1; month <= monthsInYearOf(data); month++) {
       const code = monthCodeOfOrdinal(month, data.leapMonth);
       const days = computeDaysInMonth(data.monthLengths, month);
       if (days > (longest.get(code) ?? 0)) {

@@ -43,7 +43,8 @@ vi.mock("./calendar-lib", () => ({
   },
 }));
 
-const { LUNAR_PRESETS, SLOT_COUNT } = await import("./lunar-new-year-finder");
+const { LUNAR_PRESETS } = await import("./lunar-new-year-finder");
+const { SLOT_COUNT } = await import("./lunar-reader");
 const { NO_NATIVE_TEXT } = await import("./native-temporal");
 const { scanRangeOf } = await import("./lunar-new-year-finder-scan");
 

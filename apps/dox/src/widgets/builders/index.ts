@@ -5,6 +5,7 @@
 export { aside, type AsideOptions } from "./aside";
 export { badge, type BadgeOptions, type BadgeTone } from "./badge";
 export { button, buttonRow, type ButtonOptions } from "./button";
+export { chevron } from "./chevron";
 export {
   carouselDots,
   wireCarousel,
@@ -55,6 +56,7 @@ export {
   type HtmlValue,
 } from "./html";
 export { idScope } from "./ids";
+export { monthPage, type MonthPageOptions } from "./month-page";
 export { nobreak } from "./nobreak";
 export { instant } from "./instant";
 export { link, type LinkOptions } from "./link";

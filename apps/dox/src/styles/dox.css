@@ -40,6 +40,16 @@ html:not([data-has-sidebar]) .sl-container {
   padding-block: 0;
 }
 
+/* A 300 px phone: Starlight's 1rem of side padding, the section's and the frame's would leave a
+ * seven-column month 216 px wide, 29 px a day. The page gives back half its side padding, and
+ * `layout.module.css` and `holiday-frame.module.css` shrink theirs under the same width, so a
+ * day stays 36 px wide (WCAG 2.2 SC 2.5.8 asks 24). The hero sets its own padding, so it is left. */
+@media (width <= 20rem) {
+  :root:not([data-has-hero]) .content-panel {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* The hero's layers are grid cells and absolute layers, not prose: the markdown column's 1rem
    sibling spacing would push each one after the first below the hero's top. */
 .gmt-herostage > * {

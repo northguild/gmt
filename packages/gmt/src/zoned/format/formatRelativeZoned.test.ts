@@ -96,6 +96,7 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.fiFI} | ${"30 minuuttia sitten"}
       ${MustTestLocales.ptBR} | ${"há 30 minutos"}
       ${MustTestLocales.hyAM} | ${"30 րոպե առաջ"}
+      ${MustTestLocales.viVN} | ${"30 phút trước"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeZoned(value, locale, { reference: REF })).toBe(
         expected,
@@ -134,6 +135,7 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.fiFI} | ${"30 minuutin päästä"}
       ${MustTestLocales.ptBR} | ${"em 30 minutos"}
       ${MustTestLocales.hyAM} | ${"30 րոպեից"}
+      ${MustTestLocales.viVN} | ${"sau 30 phút nữa"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeZoned(value, locale, { reference: REF })).toBe(
         expected,

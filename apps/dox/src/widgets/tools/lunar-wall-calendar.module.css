@@ -1,0 +1,159 @@
+/*
+ * Lunar Wall Calendar: what only this tool needs. The sections, fields, preset, switch, buttons,
+ * plates, month page, key and code frame are the kit's; this sheet lays the controls out, draws
+ * what a day's cell holds and marks it (the same three marks the key shows).
+ *
+ * Amber is the sentinel's alone: a date the library refuses is NO SIGNAL. Two calendars that
+ * agree on every day are an answer in words, never amber and never a gap.
+ */
+
+/*
+ * The preset takes the first row. Under it the date, between its two month arrows, and the
+ * switch share a row, each on one line; on a narrow column the switch drops under the date.
+ */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gmt-space-3) var(--gmt-space-6);
+  align-items: end;
+  min-inline-size: 0;
+}
+
+/* The preset and the line that says what the page holds. */
+.wide {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+/* The month arrows either side of the date, each a square the height of the field. */
+.steps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+
+  & > button {
+    block-size: 100%;
+    aspect-ratio: 1;
+  }
+}
+
+/* A held line: a ghost sets in the live line's own type. */
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/*
+ * The month's cell holds the day and two lunar dates of two lines each, with its padding and the
+ * face's border: the page's empty cells are that tall too.
+ */
+.month {
+  --gmt-month-cell-min: calc(5 * 1.2 * var(--gmt-text-xs) + 12px);
+}
+
+/* What a day holds, drawn inside the month page's cell and filling it, so a mark covers it all. */
+.face {
+  --series: var(--gmt-series-1);
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 1px 1px 3px;
+  border: 1px solid transparent;
+
+  /*
+   * The heavier foot is an inset shadow over the 2px of extra bottom padding, the same on every
+   * day, so a marked day never grows its row and the bevel keeps one border width.
+   */
+  --foot: transparent;
+
+  box-shadow: inset 0 var(--gmt-under-edge) 0 0 var(--foot);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  /* Lunar day 1: a solid plate with a heavier foot. */
+  &[data-first] {
+    --series: var(--gmt-series-1);
+    --foot: var(--series);
+
+    border-color: var(--series);
+    background-color: color-mix(in srgb, var(--series) 45%, transparent);
+  }
+
+  /* Lunar day 15: only its edge. */
+  &[data-middle] {
+    --series: var(--gmt-series-2);
+    --foot: var(--series);
+
+    border-color: var(--series);
+  }
+
+  /* A day the calendars read differently: the family hatch. */
+  &[data-differs] {
+    --hatch: color-mix(in srgb, var(--gmt-series-3) 60%, transparent);
+    --hatch-line: 3px;
+    --hatch-pitch: 7px;
+
+    background-image: var(--gmt-hatch);
+  }
+}
+
+/* One line that fits its cell: it narrows with the page so `M02L` never wraps or is cut. */
+.code {
+  font-size: min(var(--gmt-text-xs), 4.5cqi);
+  white-space: nowrap;
+}
+
+.solar {
+  font-weight: 600;
+}
+
+/*
+ * A lunar date is two lines tall in every cell, the day at the foot and the month code above it
+ * where one is shown, so no cell changes height with its words.
+ */
+.lunar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: calc(2 * 1.2 * var(--gmt-text-xs));
+  line-height: 1.2;
+
+  /* The second calendar's line keeps its room when the switch is off. */
+  &[data-off] {
+    visibility: hidden;
+  }
+}
+
+@media (forced-colors: active) {
+  .face {
+    &[data-first],
+    &[data-middle],
+    &[data-differs] {
+      border-color: CanvasText;
+    }
+
+    &[data-first] {
+      background-color: Canvas;
+    }
+
+    &[data-middle] {
+      border-style: dashed;
+    }
+
+    &[data-differs] {
+      background-image: none;
+      border-style: dotted;
+    }
+  }
+}

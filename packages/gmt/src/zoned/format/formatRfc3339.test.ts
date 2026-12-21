@@ -94,6 +94,7 @@ describe("formatRfc3339", () => {
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
+      ${MustTestLocales.viVN}
     `(
       "matches the strict RFC 3339 grammar for $locale",
       ({ locale }: { locale: keyof typeof valueByLocale }) => {

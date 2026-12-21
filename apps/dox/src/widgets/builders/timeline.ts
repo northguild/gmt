@@ -32,13 +32,17 @@ export interface LaneOptions extends GateOption {
    * that are not the active one fade, so the shown row reads as the chosen one.
    */
   row?: string;
+  /**
+   * A lane with no label column: the track takes the whole width, so it lines up with a control
+   * above it. The label still names the group for assistive technology.
+   */
+  bare?: boolean;
 }
 
 /** `children` are `mark` and `tick` results. */
 export function lane(o: LaneOptions, children: HtmlValue): SafeHtml {
-  return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"${o.row === undefined ? "" : html` data-row="${o.row}"`}
-    ><span class="${styles.label}" aria-hidden="true">${o.label}</span
-    ><div class="${styles.track}">${children}</div></div
+  return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"${o.row === undefined ? "" : html` data-row="${o.row}"`}${o.bare === true ? html` data-bare` : ""}
+    >${o.bare === true ? "" : html`<span class="${styles.label}" aria-hidden="true">${o.label}</span>`}<div class="${styles.track}">${children}</div></div
   >`;
 }
 
@@ -118,7 +122,13 @@ export function tick(o: TickOptions): SafeHtml {
   return html`<span class="${o.end ? `${styles.tick} ${styles.tickEnd}` : styles.tick}" aria-hidden="true" style="--gmt-at: ${unit(o.at)}">${o.label}</span>`;
 }
 
-/** The scale under a lane. `children` are `tick` results. Drawn text only. */
-export function axis(children: HtmlValue): SafeHtml {
-  return html`<div class="${styles.axis}" aria-hidden="true">${children}</div>`;
+/**
+ * The scale under a lane. `children` are `tick` results. Drawn text only. `bare` goes under a bare
+ * lane: it starts at the left edge, where that lane's track does.
+ */
+export function axis(
+  children: HtmlValue,
+  o: { bare?: boolean } = {},
+): SafeHtml {
+  return html`<div class="${styles.axis}" aria-hidden="true"${o.bare === true ? html` data-bare` : ""}>${children}</div>`;
 }

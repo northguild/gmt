@@ -99,6 +99,9 @@ import {
   showNineteenDayYearInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
+  showLunarCalendarsComparedInput,
+  showLunarAnniversaryDatesInput,
+  showLunarWallCalendarInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showUsSunshineProtectionActInput,
@@ -194,8 +197,7 @@ function reject(widget: string, note: string) {
  * A function rather than a constant so the Worker builds them per request —
  * they close over nothing today, but a tool that ever needs request context
  * should not require restructuring this.
- */
-/**
+ *
  * @param names Which tools to return, from `ENABLED_TOOL_NAMES`. Production
  *   passes the set `select-tools.ts` chose for the question; the default (every
  *   enabled tool) serves tests. A name outside `ENABLED_TOOL_NAMES` would offer
@@ -850,6 +852,21 @@ export function buildWorkerTools(
       description: docFor("showSunsetDaySwitch"),
       inputSchema: showSunsetDaySwitchInput,
       execute: () => accept("sunset-day-switch"),
+    }),
+    showLunarCalendarsCompared: tool({
+      description: docFor("showLunarCalendarsCompared"),
+      inputSchema: showLunarCalendarsComparedInput,
+      execute: () => accept("lunar-calendars-compared"),
+    }),
+    showLunarAnniversaryDates: tool({
+      description: docFor("showLunarAnniversaryDates"),
+      inputSchema: showLunarAnniversaryDatesInput,
+      execute: () => accept("lunar-anniversary-dates"),
+    }),
+    showLunarWallCalendar: tool({
+      description: docFor("showLunarWallCalendar"),
+      inputSchema: showLunarWallCalendarInput,
+      execute: () => accept("lunar-wall-calendar"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

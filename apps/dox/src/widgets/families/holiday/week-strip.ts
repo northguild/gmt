@@ -9,8 +9,9 @@
 import { Temporal } from "@northguild/gmt";
 import { gateAttr } from "../../builders/gate";
 import { html, type SafeHtml } from "../../builders/html";
+import { weekdayHeader } from "../../builders/month-page";
 import { weekdayList, type CellMark } from "~/lib/holiday-widgets";
-import { cell, markedList, weekdayHeader } from "./month-grid";
+import { cell, markedList } from "./month-grid";
 import styles from "./week-strip.module.css";
 
 export interface WeekStripOptions {

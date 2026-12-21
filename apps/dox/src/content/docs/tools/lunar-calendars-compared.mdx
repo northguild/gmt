@@ -1,0 +1,49 @@
+---
+title: Lunar Calendars Compared
+description: Pick an ISO year and see the Vietnamese and Chinese lunar calendars side by side - the day each New Year falls on, each leap month and the days they read differently - and jump to the nearest year where they differ.
+industries: [core]
+---
+
+import LunarCalendarsCompared from "../../../components/LunarCalendarsCompared.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Where the Vietnamese and Chinese lunar calendars differ">
+
+<Fragment slot="keypoint">
+
+Tết and Chinese New Year are the same day in most years, but not in all of them: in 1985 Tết fell on 21 January and Chinese New Year on 20 February.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Vietnamese and the Chinese calendars both count lunar months from the new moon. They place the new moon on a different day when it falls near midnight, because each reads it in its own time zone. When that happens the months start a day apart, and once in a while the two calendars put a leap month in different places or give the New Year to different new moons.
+
+Pick a preset, type a year, drag the slider or press a jump button. The plates show each calendar's New Year with its weekday and leap month, and how many days apart the two New Years are. The two lanes cut the ISO year into each calendar's months, with the New Year marked and leap months crossed. A third lane hatches the days the calendars read differently. The strip above the buttons marks the years of the slider where the calendars differ, and the buttons go to the nearest one before and after the shown year. Section 3 prints every call made. Every date on the page is a library result.
+
+To see any date in these or other calendars, use the [Calendar Converter](/tools/calendar-converter/).
+
+</Fragment>
+
+<LunarCalendarsCompared fullbleed />
+
+<Fragment slot="after">
+
+**Why they differ.** Each calendar starts a month on the day of the astronomical new moon, in its own time zone: the Vietnamese calendar counts the new moon at UTC+7 and the Chinese calendar counts it at UTC+8. A new moon between 23:00 and 24:00 at UTC+7 falls on the next day at UTC+8, so the Chinese month starts a day later. The page does not work this out: each month start is a call to [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) or to [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/), and [`diffDate`](/reference/plain/calculate/diffDate/) counts the days between.
+
+**Years before the calendar's rule.** The Vietnamese calendar's rule starts in a year the page names under the plates. Before it the library gives the Chinese dates, so the page claims no difference for those years.
+
+**Scan.** The page reads the fifty years each side of the current year once, when it opens, and the strip and the jump buttons fill when it finishes. Moving the slider or choosing a preset reads nothing more; a typed year outside the slider is read on its own and has no jump buttons.
+
+See also the [Lunar New Year Finder](/tools/lunar-new-year-finder/), the [Lunar Anniversary Dates](/tools/lunar-anniversary-dates/) tool, the [Lunar Wall Calendar](/tools/lunar-wall-calendar/), the [Lunar Birthday](/tools/lunar-birthday/) tool and the [Calendar Converter](/tools/calendar-converter/).
+
+**Worth trying:**
+
+- [1985](/tools/lunar-calendars-compared/?w=lunar-calendars-compared&wa=%7B%22year%22%3A%221985%22%7D) — Tết falls on 21 January and Chinese New Year on 20 February, and the Vietnamese calendar has a leap month from 21 March.
+- [1987](/tools/lunar-calendars-compared/?w=lunar-calendars-compared&wa=%7B%22year%22%3A%221987%22%7D) — both New Years fall on 29 January, but the leap months differ: Chinese M06L from 26 July, Vietnamese M07L from 24 August.
+- [2007](/tools/lunar-calendars-compared/?w=lunar-calendars-compared&wa=%7B%22year%22%3A%222007%22%7D) — Tết falls on 17 February and Chinese New Year on 18 February.
+- [2030](/tools/lunar-calendars-compared/?w=lunar-calendars-compared&wa=%7B%22year%22%3A%222030%22%7D) — Tết falls on 2 February and Chinese New Year on 3 February.
+
+</Fragment>
+
+</ToolLayout>

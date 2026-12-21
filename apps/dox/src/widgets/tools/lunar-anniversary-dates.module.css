@@ -1,0 +1,42 @@
+/*
+ * Lunar Anniversary Dates: what only this tool needs. The sections, fields, preset, year
+ * control, plates, timeline lanes, table and code frame are the kit's; this sheet lays the
+ * controls out and holds the reserved lines still.
+ *
+ * Amber is the sentinel's alone: a first year the library cannot read is NO SIGNAL. A year with no
+ * date is the words "no date", drawn dotted, never amber and never a gap.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The lines under the chart: reserved by the reserved-text builder, so a redraw never moves them. */
+.line {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  min-inline-size: 0;
+}
+
+/* Four fixed columns need room for a year in the display face and "N days apart"; below that the
+   table's own keyboard-scrollable box scrolls, so no column edge ever overlaps the next. */
+.rows table {
+  min-inline-size: 30rem;
+}

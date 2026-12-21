@@ -8,9 +8,12 @@ import { readMonthCode } from "../computedCalendar";
 import {
   computeDaysInMonth,
   countDaysBeforeMonth,
+  chineseYear,
+  dangiYear,
   type Lunisolar,
   lunisolarYear,
   type LunisolarYear,
+  type LunisolarYearSource,
 } from "./yearData";
 
 /** An ISO calendar date. */
@@ -117,24 +120,21 @@ export function ordinalOfMonthCode(
 }
 
 /**
- * The fields of an ISO date in `calendar` (Intl era/monthCode §4.1.20 in reverse). The year is the
- * ISO year, or the year before it when the date falls before that ISO year's New Year.
+ * The fields of an ISO date in the calendar whose years `yearOf` gives. `isoYear` is the ISO year of
+ * `epoch`; the year is that, or the year before it when the date falls before its New Year.
  *
- * @throws RangeError for a date outside Temporal's range
+ * @throws RangeError for a year `yearOf` refuses
  */
-export function lunisolarFieldsOf(
-  iso: IsoDate,
-  calendar: Lunisolar,
+export function fieldsInYears(
+  epoch: number,
+  isoYear: number,
+  yearOf: LunisolarYearSource,
 ): LunisolarFields {
-  const epoch = epochDayOfIso(iso);
-  let year = iso.year;
-  if (epoch < lunisolarYear(calendar, year).newYearEpochDays) {
+  let year = isoYear;
+  if (epoch < yearOf(year).newYearEpochDays) {
     year--;
   }
-  const { newYearEpochDays, monthLengths, leapMonth } = lunisolarYear(
-    calendar,
-    year,
-  );
+  const { newYearEpochDays, monthLengths, leapMonth } = yearOf(year);
   let day = epoch - newYearEpochDays + 1;
   let month = 1;
   let daysInMonth = computeDaysInMonth(monthLengths, month);
@@ -154,6 +154,23 @@ export function lunisolarFieldsOf(
     monthsInYear,
     inLeapYear: leapMonth !== 0,
   };
+}
+
+/**
+ * The fields of an ISO date in `calendar` (Intl era/monthCode §4.1.20 in reverse). The year is the
+ * ISO year, or the year before it when the date falls before that ISO year's New Year.
+ *
+ * @throws RangeError for a date outside Temporal's range
+ */
+export function lunisolarFieldsOf(
+  iso: IsoDate,
+  calendar: Lunisolar,
+): LunisolarFields {
+  return fieldsInYears(
+    epochDayOfIso(iso),
+    iso.year,
+    calendar === "chinese" ? chineseYear : dangiYear,
+  );
 }
 
 /**

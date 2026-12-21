@@ -56,6 +56,9 @@ export type WidgetKind =
   | "nineteen-day-year"
   | "twin-birthdays-finder"
   | "sunset-day-switch"
+  | "lunar-calendars-compared"
+  | "lunar-anniversary-dates"
+  | "lunar-wall-calendar"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -148,6 +151,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "nineteen-day-year": "/tools/nineteen-day-year/",
   "twin-birthdays-finder": "/tools/twin-birthdays-finder/",
   "sunset-day-switch": "/tools/sunset-day-switch/",
+  "lunar-calendars-compared": "/tools/lunar-calendars-compared/",
+  "lunar-anniversary-dates": "/tools/lunar-anniversary-dates/",
+  "lunar-wall-calendar": "/tools/lunar-wall-calendar/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

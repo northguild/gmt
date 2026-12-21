@@ -41,15 +41,21 @@ const STEP: Readonly<Record<string, 1 | -1>> = {
   ArrowLeft: -1,
 };
 
+/** Make `item` the one tab stop of `items` (`tabindex` 0, the rest -1), and focus it when `focus` is true. */
+export function tabStop(
+  items: readonly HTMLElement[],
+  item: HTMLElement,
+  focus = false,
+): void {
+  for (const other of items) other.tabIndex = other === item ? 0 : -1;
+  if (focus) item.focus();
+}
+
 export function roving(list: HTMLElement, options: RovingOptions): Roving {
   const { items, signal } = options;
 
-  const set = (item: HTMLElement, focus = false): void => {
-    for (const other of items()) {
-      other.tabIndex = other === item ? 0 : -1;
-    }
-    if (focus) item.focus();
-  };
+  const set = (item: HTMLElement, focus = false): void =>
+    tabStop(items(), item, focus);
 
   const current = (): HTMLElement | null =>
     items().find((item) => item.tabIndex === 0) ?? null;

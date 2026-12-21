@@ -2,6 +2,11 @@
    `--gmt-span`, read with `inset-inline-start`, so no transform places anything and
    right-to-left mirrors itself. */
 
+/* A bare lane has no label column: its track runs the full width. */
+.lane[data-bare] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .lane {
   display: grid;
   grid-template-columns: var(--gmt-timeline-label-w, 6rem) minmax(0, 1fr);
@@ -131,6 +136,10 @@
   @container (inline-size < 30rem) {
     margin-inline-start: 0;
   }
+}
+
+.axis[data-bare] {
+  margin-inline-start: 0;
 }
 
 .tick {

@@ -261,6 +261,11 @@ describe("affected: which checks a change runs", () => {
       ],
     },
     {
+      name: "the Vietnamese year-table generator runs only the Dox tests, which copy scripts/",
+      changes: [{ path: "scripts/vietnam-years.py", status: "M" }],
+      checks: ["build:gmt-oxlint", "build:gmt", "test:dox"],
+    },
+    {
       name: "a deleted script skips the format check",
       changes: [{ path: "scripts/deps.mjs", status: "D" }],
       checks: ["deps", "build:gmt-oxlint", "build:gmt", "test:dox"],

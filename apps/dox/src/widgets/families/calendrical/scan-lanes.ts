@@ -13,15 +13,19 @@ export const SCANNING_TEXT = "Reading years…";
 export const scannedText = (w: { min: number; max: number }): string =>
   `Read every year from ${w.min} to ${w.max}.`;
 
+/** The line a scan writes into: "Reading years…" until the scan sets what it read. */
+export function scanLine(id: string): SafeHtml {
+  return html`<p class="${styles.scan}" id="${id}">${SCANNING_TEXT}</p>`;
+}
+
 export function scanLanes(
   o: LanesPagerContent & { scanId: string; lanesId: string },
 ): SafeHtml {
-  return html`<p class="${styles.scan}" id="${o.scanId}">${SCANNING_TEXT}</p
-    >${lanesPager({
-      id: o.lanesId,
-      label: "Calendars",
-      axis: o.axis,
-      lanes: o.lanes,
-      pages: o.pages,
-    })}`;
+  return html`${scanLine(o.scanId)}${lanesPager({
+    id: o.lanesId,
+    label: "Calendars",
+    axis: o.axis,
+    lanes: o.lanes,
+    pages: o.pages,
+  })}`;
 }

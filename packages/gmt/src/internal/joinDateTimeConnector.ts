@@ -22,11 +22,13 @@ const DATE_PART_TYPES = new Set<string>([
  *   CLDR's locale-correct date/time part sequence and its connector, then
  *   discards every date-labeled part (weekday/era/year/month/day) in favor of
  *   `dayLabel` — keeping only the connector and the time-side parts.
- * - The connector is whatever literal part immediately follows the last
- *   date-labeled part — a space for locales with none (e.g. tr-TR), a word
- *   for others (" at " / " um " / " à " / "في " / …). This works for every
- *   locale because it reads CLDR's own combined-pattern output rather than
+ * - When the locale writes the date first, the connector is whatever literal
+ *   part immediately follows the last date-labeled part — a space for locales with none (e.g. tr-TR), a word
+ *   for others (" at " / " um " / " à " / "في " / …). This works because it reads CLDR's own combined-pattern output rather than
  *   assuming a fixed word or position.
+ * - When the locale writes the time before the date, the day label replaces the date in place and
+ *   the time, with whatever the pattern puts around it, stays on its side of it (vi-VN
+ *   "lúc 14:30 Ngày mai"). No such locale in CLDR 48 adds a suffix to the date, so none is stripped.
  * - This is why the day/time split cannot be done by formatting the date and
  *   time halves separately and concatenating with a hardcoded joiner: the
  *   joiner itself, and even the ordering of the day-period relative to the
@@ -65,9 +67,13 @@ export function joinDateTimeConnector(
     false,
   ).formatToParts(epochMilliseconds);
 
+  let firstDateIdx = -1;
   let lastDateIdx = -1;
   parts.forEach((part, i) => {
-    if (DATE_PART_TYPES.has(part.type)) lastDateIdx = i;
+    if (DATE_PART_TYPES.has(part.type)) {
+      if (firstDateIdx === -1) firstDateIdx = i;
+      lastDateIdx = i;
+    }
   });
 
   // Detect a date-side trailing literal (e.g. ru-RU's " г.") that a
@@ -82,6 +88,25 @@ export function joinDateTimeConnector(
   ).formatToParts(epochMilliseconds);
   const dateOnlyLast = dateOnlyParts[dateOnlyParts.length - 1];
   const dateSuffix = dateOnlyLast?.type === "literal" ? dateOnlyLast.value : "";
+
+  // A locale whose pattern writes the time before the date (vi-VN: "lúc 14:30 Thứ Bảy, 3 tháng 2,
+  // 2024") has a time-side part ahead of the first date part. The day label then takes the place of
+  // the date span and everything before and after it stays where the pattern puts it.
+  const timeFirst = parts
+    .slice(0, Math.max(firstDateIdx, 0))
+    .some((part) => part.type !== "literal");
+  if (timeFirst) {
+    const before = parts
+      .slice(0, firstDateIdx)
+      .map((part) => part.value)
+      .join("");
+    const after = parts
+      .slice(lastDateIdx + 1)
+      .map((part) => part.value)
+      .join("");
+
+    return `${before}${dayLabel}${after}`;
+  }
 
   let cursor = lastDateIdx + 1;
   let connector = " ";

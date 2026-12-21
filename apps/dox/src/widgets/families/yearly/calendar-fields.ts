@@ -11,6 +11,7 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { preset } from "~/widgets/primitives/preset/preset";
+import { yearControl } from "./year-control";
 
 interface PresetLike {
   id: string;
@@ -46,6 +47,25 @@ export function presetCell(opts: {
     value: opts.value,
     options: opts.options,
   })}</div>`;
+}
+
+/** The Preset cell and the Year control with its slider: the two controls a one-year tool opens on. */
+export function presetYearCells(opts: {
+  id: (name: string) => string;
+  cellClass: string;
+  value: string;
+  options: ReturnType<typeof presetChoices>;
+  year: string;
+  /** How far the slider's ends are from the reader's year. */
+  span: number;
+}): SafeHtml {
+  return html`${presetCell(opts)}${yearControl({
+    id: opts.id,
+    label: "Year",
+    sliderLabel: "Year slider",
+    year: opts.year,
+    span: opts.span,
+  })}`;
 }
 
 /** Locale ids as select options. */

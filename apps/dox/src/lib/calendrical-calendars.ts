@@ -44,7 +44,9 @@ const BACK_BY_YEAR = "Year, month code and day";
  * What each kind of calendar reads, in the order the tools show it. `gregoryMonth`: months and
  * days numbered as the Gregorian calendar's, with an era and a library format function.
  * `fixedMonth`: months of fixed length with one shorter block of extra days, which may sit
- * before the last month, with no era and no format function. A kind with no era or format function has no member for either.
+ * before the last month, with no era and no format function. `lunisolarMonth`: months that
+ * start at the new moon, 12 or 13 a year, with leap codes such as `M02L`, no era and no format
+ * function. A kind with no era or format function has no member for either.
  */
 export const CALENDRICAL_KINDS = {
   gregoryMonth: {
@@ -56,6 +58,10 @@ export const CALENDRICAL_KINDS = {
     back: [BACK_BY_YEAR, "Era, year of era, month code and day"],
   },
   fixedMonth: { fields: YEAR_FIELDS, back: [BACK_BY_YEAR] },
+  lunisolarMonth: {
+    fields: [...YEAR_FIELDS, { key: "monthsInYear", label: "Months in year" }],
+    back: [BACK_BY_YEAR],
+  },
 } as const satisfies Record<
   string,
   { fields: readonly KindField[]; back: readonly string[] }
@@ -117,6 +123,16 @@ export const CALENDRICAL_CALENDARS = [
     samples: [BAHAI_RANGE.first, BAHAI_RANGE.last, "2016-02-26", "2018-03-01"],
     published: BAHAI_PUBLISHED,
   },
+  {
+    id: "vietnamese",
+    label: "Vietnamese",
+    module: "calendrical/vietnamese",
+    kind: "lunisolarMonth",
+    fixedKind: null,
+    // The ends of the range are common months, so a day of the leap month M02L follows them.
+    samples: [RANGE_ENDS[0], RANGE_ENDS[1], "1985-03-21"],
+    published: null,
+  },
 ] as const satisfies readonly RowShape[];
 
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */
@@ -136,6 +152,7 @@ type RowOfKind<K extends CalendricalKind> = Extract<
 >;
 export type GregoryMonthId = RowOfKind<"gregoryMonth">["id"];
 export type FixedMonthId = RowOfKind<"fixedMonth">["id"];
+export type LunisolarMonthId = RowOfKind<"lunisolarMonth">["id"];
 
 const isGregoryMonth = (
   row: CalendricalRow,
@@ -163,7 +180,7 @@ export function unhandledKind(value: never): never {
   throw new Error(`Unhandled calendar kind: ${JSON.stringify(value)}`);
 }
 
-/** The row labels as one English list, such as "Julian, Revised Julian and Armenian". */
+/** The row labels as one English list, such as "Julian, Revised Julian, Armenian, Baháʼí and Vietnamese". */
 export function calendarNames(): string {
   const labels: string[] = CALENDRICAL_CALENDARS.map((row) => row.label);
   const last = labels.pop();

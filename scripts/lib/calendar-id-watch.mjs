@@ -1,6 +1,6 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
- * Armenian, Baháʼí, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
+ * Armenian, Baháʼí, Vietnamese, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
  * or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
@@ -18,6 +18,8 @@
  * and its word-order twin; both stay until CLDR settles one. The Armenian candidate follows how CLDR
  * names its other types, after the calendar (`coptic`, `ethiopic`, `persian`). CLDR-7710 asks for a
  * "Badí" calendar and CLDR-10071 calls it "Wondrous/Badi", so `bahai` and `badi` are both watched.
+ * `vietnamese` itself can never be an id: each part of a Unicode calendar type has 3 to 8 letters or digits (UTS #35) and
+ * the word has 10, so its candidates are the two short forms.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -28,6 +30,7 @@ export const WATCHED = Object.freeze([
   },
   { id: "armenian", story: "CORE-123", candidates: ["armenian"] },
   { id: "bahai", story: "CORE-124", candidates: ["bahai", "badi"] },
+  { id: "vietnamese", story: "CORE-119", candidates: ["vietnam", "viet"] },
 ]);
 
 /** Every watched candidate id, in watch order. */

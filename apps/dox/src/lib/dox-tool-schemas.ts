@@ -30,6 +30,7 @@ import {
   GNSS_WEEK_COUNTERS,
   RINEX_WEEK_SYSTEMS,
 } from "./gnss-names";
+import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { SCHEDULE_TEXT_MAX } from "./schedule-text-max";
 
 /**
@@ -1624,7 +1625,10 @@ export type DoxToolName =
   | "showFixedFeastFinder"
   | "showNineteenDayYear"
   | "showTwinBirthdaysFinder"
-  | "showSunsetDaySwitch";
+  | "showSunsetDaySwitch"
+  | "showLunarCalendarsCompared"
+  | "showLunarAnniversaryDates"
+  | "showLunarWallCalendar";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1842,6 +1846,73 @@ export const showFixedFeastFinderInput = z.object({
     .describe("A preset id the tool page lists. Send it only when it fits."),
 });
 
+/**
+ * Lunar Calendars Compared: an optional ISO year and an optional preset id. Every key is the
+ * permalink key. The widget judges the year itself, so the schema checks shape only.
+ */
+export const showLunarCalendarsComparedInput = z.object({
+  year: z
+    .number()
+    .int()
+    .min(-271821)
+    .max(275760)
+    .optional()
+    .describe(
+      "The ISO year to compare. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Lunar Anniversary Dates: an optional month code, day and first year, and an optional preset id.
+ * Every key is the permalink key. Text is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showLunarAnniversaryDatesInput = z.object({
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The lunar month code, such as M08 or the leap month M06L, as the reader gave it. Send it only when the reader named a month.",
+    ),
+  day: z
+    .union([z.number().int().min(1).max(30), z.string().max(8)])
+    .optional()
+    .describe(
+      "The day of the lunar month, as the reader gave it. Send it only when the reader named a day.",
+    ),
+  year: z
+    .union([z.number().int().min(-271821).max(275760), z.string().max(16)])
+    .optional()
+    .describe(
+      "The first of the eight lunar years, as the reader gave it. Send it only when the reader named a year; the tool starts on the reader's current year otherwise.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Lunar Wall Calendar: an optional ISO date, a switch for the second calendar and an optional
+ * preset id. Every key is the permalink key. The date is passed as typed and the library judges
+ * it, so the schema checks shape only.
+ */
+export const showLunarWallCalendarInput = z.object({
+  date: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "The ISO date, YYYY-MM-DD, whose month to show, as the reader gave it. Send it only when the reader named a date; the tool starts on the reader's current month otherwise.",
+    ),
+  compare: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether to draw the Chinese date as well and hatch the days the two calendars read differently. Send true when the reader asks how the calendars differ.",
+    ),
+  preset: presetArg,
+});
+
 export const showCalendricalBenchInput = z.object({
   start: z
     .string()
@@ -1904,10 +1975,15 @@ export const showLunarBirthdayInput = z.object({
       "The ISO birth date, YYYY-MM-DD, as the reader gave it. Send it only when the reader named a date.",
     ),
   calendar: z
-    .enum(["chinese", "dangi"])
+    .enum(
+      LUNAR_CALENDARS.map((c) => c.id) as [
+        LunarCalendarId,
+        ...LunarCalendarId[],
+      ],
+    )
     .optional()
     .describe(
-      "The calendar the birthday is kept in: chinese, or dangi for the Korean calendar. Send it only when the reader named one; never guess it from a name or a place.",
+      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, or vietnamese for the Vietnamese calendar. Send it only when the reader named one; never guess it from a name or a place.",
     ),
   year: z
     .number()
@@ -2374,26 +2450,26 @@ export const DOX_TOOL_DOCS: {
     name: "showCalendarConverter",
     purpose:
       "Converts an ISO date to another calendar and shows the string GMT writes, the year, month code, day and era in that calendar, the date as text in a locale, and the date built back from its fields, beside the browser's own Temporal.",
-    when: "the reader asks what a date is in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese or Korean calendar, or asks for a date's month code or era",
+    when: "the reader asks what a date is, or which date it falls on, in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese, Korean or Vietnamese calendar, or asks for a date's month code or era",
     args: "date (an ISO date, as given), calendar (one calendar id, as given), locale or preset. Never supply a calendar the reader did not name.",
   },
   {
     name: "showLunarBirthday",
     purpose:
-      "Shows a birthday kept in the Chinese or Korean calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
-    when: "the reader asks for a lunar birthday, a birthday in a leap month, a Chinese or Korean calendar birthday, or which day a lunar date falls on each year",
-    args: "birth (an ISO date, as given), calendar (chinese or dangi, as given), year (the first of the eight years), locale or preset. Never guess the calendar from a name or a place, and never default a birth date the reader did not name.",
+      "Shows a birthday kept in the Chinese, Korean or Vietnamese calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
+    when: "the reader gives a birth date and asks for a lunar or leap-month birthday (Chinese, Korean or Vietnamese), or what adding years does when a month or day is missing",
+    args: "birth (an ISO date, as given), calendar (chinese, dangi or vietnamese), year (the first of eight), locale or preset. Never guess the calendar from a name or place, or default a birth date the reader did not name.",
   },
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a strip of its ISO year with a lane per calendar, and per calendar the date's fields, its text in a locale where the library has one and the date built back from its fields, all computed by GMT.`,
-    when: "the reader asks what a date is in the Julian or Revised Julian calendar, when Orthodox Christmas falls, which day the Julian calendar's 29 February is, an Armenian date, a Baháʼí date, or names convertDateTo{Julian,RevisedJulian,Armenian,Bahai}Calendar",
+    when: "the reader asks for a date in the Julian or Revised Julian calendar, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí or Vietnamese date, Tết or a leap month, or names convertDateTo{Julian,RevisedJulian,Armenian,Bahai,Vietnamese}Calendar",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
     purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: lanes show where each lands, and per calendar its result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks what adding a year, a month or days does in the Julian calendar, a month end or 29 February, what overflow reject changes, a month added at the end of the Armenian year, a month before the Baháʼí extra days, or names addDateIn{Julian,Armenian,Bahai}Calendar or diffDateAsDurationInJulianCalendar",
+    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese leap month, or names addDateIn{Julian,Armenian,Bahai,Vietnamese}Calendar or diffDateAsDurationInJulianCalendar",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -2430,6 +2506,27 @@ export const DOX_TOOL_DOCS: {
       "Shows which Baháʼí (Badíʿ) day a local moment is in, given the sunset time of that day: a figure of two civil days split at sunset, the day and the date it ends at sunset on, and a comparison with reading the local date alone, all computed by GMT.",
     when: "the reader asks which Baháʼí day a moment is in, whether the Baháʼí day has changed after sunset, or what the Baháʼí date is in the evening, or names isBeforeTime with convertDateToBahaiCalendar. The reader must give the sunset time for their place: ask for it, never supply or guess one.",
     args: "moment (a date, time and zone as given), sunset (HH:MM as given) or preset. Never default a moment or a sunset time the reader did not name; with no sunset the tool opens waiting for one.",
+  },
+  {
+    name: "showLunarCalendarsCompared",
+    purpose:
+      "Shows the Vietnamese and the Chinese lunar calendars side by side for one ISO year: the day each calendar's New Year falls on, how many days apart they are, each calendar's leap month, the days they read differently, and the nearest years where they differ.",
+    when: "the reader asks whether Tết and Chinese New Year are the same day, why the Vietnamese and Chinese calendars differ, which year the New Years fall on different days, or when the two calendars last had different leap months.",
+    args: "year (as given) or preset. Never default a year the reader did not name.",
+  },
+  {
+    name: "showLunarAnniversaryDates",
+    purpose:
+      "Starts from a lunar month and day and shows the ISO date each of the Vietnamese and the Chinese calendars gives it in eight consecutive years, how many days apart the two are, and a year without that day as no date.",
+    when: "the reader asks which day a lunar date falls on each year, when the 20th of the eighth lunar month is, a lunar anniversary or death anniversary date, whether a leap month or day 30 exists in a year, or why the two calendars give different days. A question that starts from a birth date stays with showLunarBirthday.",
+    args: "monthCode, day, year (as given) or preset. Never default a month, day or year the reader did not name.",
+  },
+  {
+    name: "showLunarWallCalendar",
+    purpose:
+      "Shows one month as a wall calendar with the Vietnamese lunar date on every day, marks lunar day 1 and day 15, and can add the Chinese date and hatch the days the two calendars read differently.",
+    when: "the reader asks what the lunar date is on each day of a month, which day of a month is the new moon or near the full moon, a month of Vietnamese or Chinese lunar dates, or which days of a month the two calendars disagree on. A single date stays with showCalendricalConverter.",
+    args: "date (as given), compare or preset. Never default a date the reader did not name.",
   },
 ];
 
@@ -2523,6 +2620,9 @@ export const ENABLED_TOOL_NAMES = [
   "showNineteenDayYear",
   "showTwinBirthdaysFinder",
   "showSunsetDaySwitch",
+  "showLunarCalendarsCompared",
+  "showLunarAnniversaryDates",
+  "showLunarWallCalendar",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

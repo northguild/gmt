@@ -74,11 +74,14 @@ describe("converterFacts", () => {
   it.each([
     ["armenian-epoch", ["1", "M01", "1"]],
     ["armenian-m13", ["1475", "M13", "1"]],
+    ["vietnamese-new-year-1985", ["1985", "M01", "1"]],
+    ["vietnamese-leap-month", ["1985", "M02L", "1"]],
   ] as const)("reads the preset %s as the library does", (id, want) => {
     const preset = CALENDRICAL_PRESETS.find((p) => p.id === id)!;
     const facts = converterFacts(lib, presetState(preset));
+    const row = id.startsWith("vietnamese") ? "vietnamese" : "armenian";
     expect(
-      ["year", "monthCode", "day"].map((k) => fieldOf(facts, "armenian", k)),
+      ["year", "monthCode", "day"].map((k) => fieldOf(facts, row, k)),
     ).toEqual(want);
   });
 
@@ -170,6 +173,21 @@ describe("converterFacts", () => {
   });
 });
 
+describe("converterFacts, lunisolar", () => {
+  it("reads the Vietnamese calendar as a lunisolarMonth calendar: eight fields, one build back equal to the date, no text", () => {
+    const facts = converterFacts(lib, { date: "1985-03-21", locale: "en" });
+    if (facts.kind !== "read") throw new Error(facts.kind);
+    const vietnamese = facts.calendars.find((c) => c.id === "vietnamese")!;
+    if (vietnamese.kind !== "read") throw new Error(vietnamese.kind);
+    expect(vietnamese.calendarKind).toBe("lunisolarMonth");
+    expect(vietnamese.fields).toHaveLength(8);
+    expect(vietnamese.back).toHaveLength(1);
+    expect(vietnamese.back[0]!.result).toBe("1985-03-21");
+    expect(vietnamese.backMatches).toBe(true);
+    expect("text" in vietnamese).toBe(false);
+  });
+});
+
 describe("state and arguments", () => {
   it("resolves the this-year preset from the reader's year, never a stored one", () => {
     const preset = CALENDRICAL_PRESETS.find((p) => p.date === null)!;
@@ -253,10 +271,25 @@ describe("the readers a date change calls", () => {
     return counted.reads;
   };
 
-  it("reads each calendar the same number of times, whatever the date", () => {
-    const first = change("2026-12-20");
-    const second = change("2065-03-19");
-    expect(second).toEqual(first);
+  it("reads each calendar the same number of times, whatever the date, but for one more month", () => {
+    // A lunisolar year can hold a thirteenth month, so its lane can cross one more run; that run
+    // is the only extra read a date may cost.
+    const runsOf = (date: string): Record<string, number> =>
+      Object.fromEntries(
+        monthStrip(lib, date, "en")!.lanes.map((l) => [l.row, l.runs.length]),
+      );
+    const [a, b] = ["2026-12-20", "2065-03-19"];
+    const first = change(a);
+    const second = change(b);
+    const [runsA, runsB] = [runsOf(a), runsOf(b)];
+    for (const { id } of CALENDRICAL_CALENDARS) {
+      expect(second[id]! - first[id]!, id).toBe(
+        CALENDRICAL_CALENDARS.find((c) => c.id === id)!.kind === "gregoryMonth"
+          ? 0
+          : runsB[id]! - runsA[id]!,
+      );
+    }
+    expect(second.vietnamese).not.toBe(first.vietnamese);
   });
 
   it("reads the registry's calendars and no more, one pass over the year each", () => {
@@ -294,6 +327,7 @@ describe("a date at the edge of a calendar's range", () => {
       ["revised-julian", "read"],
       ["armenian", "read"],
       ["bahai", "refused"],
+      ["vietnamese", "read"],
     ]);
   });
 

@@ -146,6 +146,10 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "twin-birthdays-finder": new Set(["year"]),
   // A cleared moment or sunset is a state of its own: awaiting or NO SIGNAL, not the default.
   "sunset-day-switch": new Set(["moment", "sunset"]),
+  "lunar-calendars-compared": new Set(["year"]),
+  "lunar-anniversary-dates": new Set(["day", "year"]),
+  // A cleared or refused date is the NO SIGNAL state: the link must open on it, not the default.
+  "lunar-wall-calendar": new Set(["date"]),
   // A cleared amount or start is the `no result` state, not a missing value.
   expiry: new Set(["amount", "start"]),
   // A cleared field or zone is a state of its own: the form reads it, not the default.
