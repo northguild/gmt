@@ -1,0 +1,47 @@
+---
+title: Lent Window Across Years
+description: Read the window between two Burmese lunar dates in eight years, see the ISO dates move while the window keeps its length, and see why the extra month makes M04 read as month 5.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import LentWindowAcrossYears from "../../../components/LentWindowAcrossYears.astro";
+
+<ToolLayout useCase="Storing a yearly Burmese observance, such as the Buddhist Lent that runs from the Waso full moon to the Thadingyut full moon, and listing its dates for many years">
+
+<Fragment slot="keypoint">
+
+Key a yearly observance by `monthCode`, never by `month`.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A Burmese lunar date is a year, a month code and a day. Buddhist Lent, also called Vassa, runs from the full moon of Waso, month code `M04`, to the full moon of Thadingyut, month code `M07`. The window from `M04` day 15 to `M07` day 15 is the same number of days in every year, and its ISO dates move by weeks from one year to the next. A year with the extra month has a second month before `M04`, so the library's `month` for `M04` is 5 in that year and 4 in the others. A date keyed by `month` then lands a month away. A date keyed by `monthCode` does not.
+
+Pick a preset, or choose the first year and the two lunar dates. Section 2 draws the same window in eight years as lanes on one axis of ISO months, with the extra month hatched in the years that have it. Pick a year with the slider or press its lane to read its two dates, its length in days and months, whether adding those months to the start lands on the end, and the place and the code of the start. Section 3 prints the calls made. [`buildDateFromBurmeseCalendarYear`](/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear/) builds each date, [`diffDateAsDurationInBurmeseCalendar`](/reference/calendrical/burmese/diffDateAsDurationInBurmeseCalendar/) measures the window and [`addDateInBurmeseCalendar`](/reference/calendrical/burmese/addDateInBurmeseCalendar/) adds its months to the start.
+
+</Fragment>
+
+<LentWindowAcrossYears fullbleed />
+
+<Fragment slot="after">
+
+**Which tool to use.** To follow one lunar day, such as a birthday, across years, use [Lunar Anniversary Dates](/tools/lunar-anniversary-dates/). To write a rule on the ISO calendar, such as the first Monday of a month, use the [Holiday Rule Builder](/tools/holiday-rule-builder/). This tool is for a window between two lunar dates, where the lunar months are the point.
+
+**Why `M03L` sits before `M04`.** The extra month repeats Waso, and the library gives it the code `M03L`, the third month with an `L` for leap. It comes after `M03` and before `M04`. Every month after it moves one place later in the year, so `M04` is month 5, `M07` is month 8 and the place in the year no longer says which month it is. The code does.
+
+**A window can be empty in a year.** A window that starts in `M03L` has no start in a year without that month. The library gives no date, and the page shows it as no date. That is a correct answer, and it is not NO SIGNAL. Text the library cannot read, such as a first year that is no whole number, is NO SIGNAL.
+
+See also [Watat Year Map](/tools/watat-year-map/), which marks the years with the extra month, and [Waxing and Waning Dates](/tools/waxing-and-waning-dates/), which reads a day by its fortnight.
+
+**Worth trying:**
+
+- [From 1374](/tools/lent-window-across-years/?w=lent-window&wa=%7B%22preset%22%3A%22from-1374%22%7D) — 1377 has the extra month, and `M04` reads as month 5 there.
+- [From 1384](/tools/lent-window-across-years/?w=lent-window&wa=%7B%22preset%22%3A%22from-1384%22%7D) — 1386 is chosen, a year without the extra month.
+- [From 1385](/tools/lent-window-across-years/?w=lent-window&wa=%7B%22preset%22%3A%22from-1385%22%7D) — 1388 has the extra month and the extra day.
+- [Starting in the extra month](/tools/lent-window-across-years/?w=lent-window&wa=%7B%22preset%22%3A%22extra-month%22%7D) — years without `M03L` have no date to start from.
+
+</Fragment>
+
+</ToolLayout>

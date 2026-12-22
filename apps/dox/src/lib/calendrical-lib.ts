@@ -14,6 +14,7 @@ import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import {
   fixedMonthAdapter,
   gregoryMonthAdapter,
+  lunisolarFortnightAdapter,
   lunisolarMonthAdapter,
   type AdapterByKind,
   type GregoryMonthNames,
@@ -38,6 +39,7 @@ type RevisedModule =
 type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
 type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
 type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
+type BurmeseModule = typeof import("@northguild/gmt/calendrical/burmese");
 
 export interface CalendricalLib {
   /** `lib.adapters.julian` is a `GregoryMonthAdapter`: each row's id maps to its kind's adapter. */
@@ -47,7 +49,11 @@ export interface CalendricalLib {
   plain: Pick<PlainFormat, "formatDate"> &
     Pick<
       PlainCalculate,
-      "addDate" | "subtractDate" | "diffDate" | "diffDateAsDuration"
+      | "addDate"
+      | "subtractDate"
+      | "diffDate"
+      | "diffDateAsDuration"
+      | "startOfDate"
     > &
     Pick<
       PlainParse,
@@ -108,6 +114,14 @@ const VIETNAMESE_NAMES = {
   diff: "diffDateAsDurationInVietnameseCalendar",
 } as const satisfies Record<keyof MonthNames, keyof VietnameseModule & string>;
 
+const BURMESE_NAMES = {
+  convert: "convertDateToBurmeseCalendar",
+  buildYear: "buildDateFromBurmeseCalendarYear",
+  add: "addDateInBurmeseCalendar",
+  subtract: "subtractDateInBurmeseCalendar",
+  diff: "diffDateAsDurationInBurmeseCalendar",
+} as const satisfies Record<keyof MonthNames, keyof BurmeseModule & string>;
+
 /** One line per registry row, typed by the row's kind, so a row with no line fails the typecheck. */
 const ADAPTERS: {
   [R in CalendricalRow as R["id"]]: () => Promise<AdapterByKind[R["kind"]]>;
@@ -142,6 +156,12 @@ const ADAPTERS: {
       await GMT_MODULES["calendrical/vietnamese"](),
       VIETNAMESE_NAMES,
     ),
+  burmese: async () =>
+    lunisolarFortnightAdapter(
+      "burmese",
+      await GMT_MODULES["calendrical/burmese"](),
+      BURMESE_NAMES,
+    ),
 };
 
 export async function loadCalendricalLib(): Promise<CalendricalLib> {
@@ -164,12 +184,17 @@ export async function loadCalendricalLib(): Promise<CalendricalLib> {
         ...pickTyped<PlainFormat, "formatDate">(format, ["formatDate"]),
         ...pickTyped<
           PlainCalculate,
-          "addDate" | "subtractDate" | "diffDate" | "diffDateAsDuration"
+          | "addDate"
+          | "subtractDate"
+          | "diffDate"
+          | "diffDateAsDuration"
+          | "startOfDate"
         >(calculate, [
           "addDate",
           "subtractDate",
           "diffDate",
           "diffDateAsDuration",
+          "startOfDate",
         ]),
         ...pickTyped<
           PlainParse,

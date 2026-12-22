@@ -1,0 +1,45 @@
+---
+title: Watat Year Map
+description: Lay Burmese years out in rows of nineteen, see which have the extra month and which also have the extra day, and pick a year to read its month lengths.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import WatatYearMap from "../../../components/WatatYearMap.astro";
+
+<ToolLayout useCase="Planning a Burmese calendar that spans many years, or checking which years are 354, 384 or 385 days long">
+
+<Fragment slot="keypoint">
+
+`inLeapYear` is the extra month. A `daysInYear` of 385 is the extra day too.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A Burmese lunar year has twelve months, or thirteen in a watat year, which adds a second Waso month. A year of thirteen months can also add one day, to the month of Nayon. [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/) reads a date inside such a year as the month code `M03L`, and [`buildDateFromBurmeseCalendarYear`](/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear/) builds a date in it. A year is common when it has no `M03L`, watat when it has one, and big watat when it also has a thirtieth day in Nayon.
+
+Pick a preset, or type the first year of the window, or choose a year. Section 2 draws ten rows of nineteen years. Watat years are filled, big watat years are filled with a ring, and years the library does not read are left blank. A year that is chosen has a frame. Rows of nineteen are a layout choice, so that a pattern can line up. The site applies no rule from them: every year is a library result. Section 2 also draws the months of the chosen year as a lane, with the extra month hatched, and lists them on a second page. Section 3 prints the calls made. The [Lunar Calendars Compared](/tools/lunar-calendars-compared/) page reads one year of several calendars side by side.
+
+</Fragment>
+
+<WatatYearMap fullbleed />
+
+<Fragment slot="after">
+
+**The rule changed by era.** The calendar followed different rules at different times. Years since 1312 follow the rule that has been in use since 1950. Earlier years reconstruct the calendar of their own era from that era's rule, and a calendar printed at the time can differ from the reconstruction. Years after today follow the current rule, and an exception can still be announced for a year.
+
+**Rows of nineteen.** The rows show a pattern the eye can follow. They are not a rule: no year on this page is worked out from its position in a row.
+
+**Years the library does not read.** A year before 1218 is outside the calendar the library reads. It is a correct answer, shown as a blank cell, and it is not NO SIGNAL. Text that is not a whole number is NO SIGNAL.
+
+See also [New Year Inside Tagu](/tools/new-year-inside-tagu/), which reads the first two months of one year, and the [month codes](/tools/waxing-and-waning-dates/#month-codes), with `M03L` among them. [Lent Window Across Years](/tools/lent-window-across-years/) shows what the extra month does to a window of two lunar dates.
+
+**Worth trying:**
+
+- [Years from 1292](/tools/watat-year-map/?w=watat-year-map&wa=%7B%22preset%22%3A%22since-1312%22%7D) — the window holds 1312, where the rule in use since 1950 starts, and 1377, a year with the extra month and the extra day.
+- [The first whole years](/tools/watat-year-map/?w=watat-year-map&wa=%7B%22preset%22%3A%22first-years%22%7D) — the first years the library reads, with 1221 chosen.
+
+</Fragment>
+
+</ToolLayout>

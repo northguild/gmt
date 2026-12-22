@@ -27,6 +27,10 @@ export const def = definePageTool({
   doxTool: "showLunarBirthday",
   returns:
     "facts (the birth date as written in the calendar, its month code and day, locale text where there is one, and whether it is a leap month) and rows (per year of eight: the exact date, a verdict of kept, month moved, day moved or no date, and the addDate date with constrain, with its month code, and with reject; no date is an answer)",
+  argsSwaps: [
+    ["a birth date the reader did not name", "a birth date"],
+    ["(an ISO date, as given)", "(an ISO date)"],
+  ],
   calls: [
     "isValidDate",
     "convertDateToCalendar",

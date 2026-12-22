@@ -16,6 +16,7 @@ import {
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
 import { NO_DATE_TEXT } from "./calendar-converter";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import {
   BLANK_ROW,
   MONTH_SAMPLES,
@@ -31,6 +32,7 @@ import { ROW_COUNT } from "./year-rows";
 export function blankModel(): BirthModel {
   return {
     facts: null,
+    outOfRange: false,
     rows: blankRows(ROW_COUNT, BLANK_ROW),
     calls: [],
     note: null,
@@ -47,7 +49,7 @@ export function platesOf(
   const list: SignalPlate[] = [
     {
       caption: "Born on",
-      value: facts?.written ?? null,
+      value: facts?.written ?? (model.outOfRange ? NO_CALENDAR_DATE : null),
       line: facts?.reads ?? "",
       lineSamples: reads,
       series: 1,
@@ -55,7 +57,7 @@ export function platesOf(
     },
     {
       caption: "Month",
-      value: facts?.monthCode ?? null,
+      value: facts?.monthCode ?? (model.outOfRange ? NO_CALENDAR_DATE : null),
       line: facts === null ? "" : facts.leap ? "leap month" : "common month",
       lineSamples: ["common month"],
       series: 2,

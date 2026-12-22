@@ -109,6 +109,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.ptBR} | ${"amanh\u00e3 \u00e0s 14:30"}
       ${MustTestLocales.hyAM} | ${"վաղը, 14:30"}
       ${MustTestLocales.viVN} | ${"lúc 14:30 Ngày mai"}
+      ${MustTestLocales.myMM} | ${"မနက်ဖြန် ၁၄:၃၀"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendar("2024-03-16T14:30:00", locale, { reference: REF }),
@@ -131,6 +132,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.ptBR} | ${"22 de mar\u00e7o de 2024 \u00e0s 14:30"}
       ${MustTestLocales.hyAM} | ${"22 մարտի, 2024 թ., 14:30"}
       ${MustTestLocales.viVN} | ${"lúc 14:30 22 tháng 3, 2024"}
+      ${MustTestLocales.myMM} | ${"၂၀၂၄ မတ် ၂၂ ၁၄:၃၀"}
     `(
       "beyond-threshold absolute fallback for $locale as $expected",
       ({ locale, expected }) => {
@@ -167,6 +169,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.ptBR} | ${"às"}
       ${MustTestLocales.hyAM} | ${", "}
       ${MustTestLocales.viVN} | ${"lúc "}
+      ${MustTestLocales.myMM} | ${" "}
     `(
       "$locale's connector contains '$mustContain', not English 'at'",
       ({ locale, mustContain }) => {

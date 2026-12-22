@@ -1,5 +1,6 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
 import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
@@ -68,6 +69,8 @@ const EXPECTED = [
 /** The calendars whose library range is narrower than the plain one, as ISO ends. */
 const RANGES: Record<string, readonly [string, string]> = {
   bahai: [BAHAI_RANGE.first, BAHAI_RANGE.last],
+  // The preset dates are four-digit years, which sort before the last day's extended year as text.
+  burmese: [BURMESE_RANGE.first, "9999-12-31"],
 };
 
 describe("converterFacts", () => {
@@ -83,6 +86,20 @@ describe("converterFacts", () => {
     expect(
       ["year", "monthCode", "day"].map((k) => fieldOf(facts, row, k)),
     ).toEqual(want);
+  });
+
+  it("reads the Burmese year, printed year, moon phase and fortnight day", () => {
+    const facts = converterFacts(lib, { date: "2024-04-16", locale: "en" });
+    expect(
+      [
+        "year",
+        "solarYear",
+        "monthCode",
+        "day",
+        "moonPhase",
+        "fortnightDay",
+      ].map((k) => fieldOf(facts, "burmese", k)),
+    ).toEqual(["1386", "1385", "M01", "8", "waxing", "8"]);
   });
 
   it("reads a date in every calendar of the registry", () => {
@@ -328,6 +345,7 @@ describe("a date at the edge of a calendar's range", () => {
       ["armenian", "read"],
       ["bahai", "refused"],
       ["vietnamese", "read"],
+      ["burmese", "read"],
     ]);
   });
 

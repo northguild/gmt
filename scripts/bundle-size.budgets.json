@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 573539
+      "minified": 575000
     },
     "isValidDate": {
       "minified": 67000
@@ -38,6 +38,9 @@
     },
     "convertDateToVietnameseCalendar": {
       "minified": 71000
+    },
+    "convertDateToBurmeseCalendar": {
+      "minified": 69200
     }
   },
   "absent": {
@@ -76,6 +79,10 @@
       "src/internal/astronomy/newMoon.ts"
     ],
     "convertDateToVietnameseCalendar": [
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts"
+    ],
+    "convertDateToBurmeseCalendar": [
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts"
     ]

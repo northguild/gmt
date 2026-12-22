@@ -7,6 +7,7 @@
  * The heavy half, the adapters that call the library, is `calendrical-lib.ts`.
  */
 import type { HolidayRule } from "@northguild/gmt";
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   BAHAI_PUBLISHED,
   BAHAI_RANGE,
@@ -46,7 +47,8 @@ const BACK_BY_YEAR = "Year, month code and day";
  * `fixedMonth`: months of fixed length with one shorter block of extra days, which may sit
  * before the last month, with no era and no format function. `lunisolarMonth`: months that
  * start at the new moon, 12 or 13 a year, with leap codes such as `M02L`, no era and no format
- * function. A kind with no era or format function has no member for either.
+ * function. `lunisolarFortnight`: a `lunisolarMonth` whose months also split into a waxing and a
+ * waning fortnight, with a printed year beside the lunar one. A kind with no era or format function has no member for either.
  */
 export const CALENDRICAL_KINDS = {
   gregoryMonth: {
@@ -60,6 +62,16 @@ export const CALENDRICAL_KINDS = {
   fixedMonth: { fields: YEAR_FIELDS, back: [BACK_BY_YEAR] },
   lunisolarMonth: {
     fields: [...YEAR_FIELDS, { key: "monthsInYear", label: "Months in year" }],
+    back: [BACK_BY_YEAR],
+  },
+  lunisolarFortnight: {
+    fields: [
+      ...YEAR_FIELDS,
+      { key: "monthsInYear", label: "Months in year" },
+      { key: "solarYear", label: "Printed year" },
+      { key: "moonPhase", label: "Moon phase" },
+      { key: "fortnightDay", label: "Fortnight day" },
+    ],
     back: [BACK_BY_YEAR],
   },
 } as const satisfies Record<
@@ -133,6 +145,21 @@ export const CALENDRICAL_CALENDARS = [
     samples: [RANGE_ENDS[0], RANGE_ENDS[1], "1985-03-21"],
     published: null,
   },
+  {
+    id: "burmese",
+    label: "Burmese",
+    module: "calendrical/burmese",
+    kind: "lunisolarFortnight",
+    fixedKind: null,
+    // The ends of the range, then a day of the leap month M03L and a day of a waning fortnight.
+    samples: [
+      BURMESE_RANGE.first,
+      BURMESE_RANGE.last,
+      "2015-07-01",
+      "2015-07-02",
+    ],
+    published: null,
+  },
 ] as const satisfies readonly RowShape[];
 
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */
@@ -143,6 +170,13 @@ export const SAMPLE_DATES: readonly string[] = [
 export type CalendricalRow = (typeof CALENDRICAL_CALENDARS)[number];
 export type CalendricalId = CalendricalRow["id"];
 
+/** The row of an id. */
+export function calendricalRow(id: CalendricalId): CalendricalRow {
+  const row = CALENDRICAL_CALENDARS.find((r) => r.id === id);
+  if (row === undefined) throw new Error(`No calendrical row for ${id}`);
+  return row;
+}
+
 export const CALENDRICAL_IDS: readonly CalendricalId[] =
   CALENDRICAL_CALENDARS.map((row) => row.id);
 
@@ -152,7 +186,10 @@ type RowOfKind<K extends CalendricalKind> = Extract<
 >;
 export type GregoryMonthId = RowOfKind<"gregoryMonth">["id"];
 export type FixedMonthId = RowOfKind<"fixedMonth">["id"];
-export type LunisolarMonthId = RowOfKind<"lunisolarMonth">["id"];
+/** The rows of both lunisolar kinds: the calendars the lunar tools can read. */
+export type LunisolarId =
+  | RowOfKind<"lunisolarMonth">["id"]
+  | RowOfKind<"lunisolarFortnight">["id"];
 
 const isGregoryMonth = (
   row: CalendricalRow,
@@ -180,7 +217,7 @@ export function unhandledKind(value: never): never {
   throw new Error(`Unhandled calendar kind: ${JSON.stringify(value)}`);
 }
 
-/** The row labels as one English list, such as "Julian, Revised Julian, Armenian, Baháʼí and Vietnamese". */
+/** The row labels as one English list, such as "Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese". */
 export function calendarNames(): string {
   const labels: string[] = CALENDRICAL_CALENDARS.map((row) => row.label);
   const last = labels.pop();

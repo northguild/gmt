@@ -3,6 +3,7 @@
  * Counts are derived from the package's exports map, never typed.
  */
 
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 import {
   CALENDRICAL_CALENDARS,
@@ -34,6 +35,15 @@ describe("CALENDRICAL_CALENDARS", () => {
     for (const row of CALENDRICAL_CALENDARS) {
       expect(Object.keys(CALENDRICAL_KINDS)).toContain(row.kind);
     }
+  });
+
+  it("gives the Burmese row its own kind and its range's ends as samples", () => {
+    const row = CALENDRICAL_CALENDARS.find((r) => r.id === "burmese")!;
+    expect(row.kind).toBe("lunisolarFortnight");
+    expect(row.samples).toEqual(
+      expect.arrayContaining([BURMESE_RANGE.first, BURMESE_RANGE.last]),
+    );
+    expect(calendarNames()).toMatch(/Vietnamese and Burmese$/);
   });
 
   it("lists exactly the gregoryMonth rows as Gregorian-month calendars", () => {

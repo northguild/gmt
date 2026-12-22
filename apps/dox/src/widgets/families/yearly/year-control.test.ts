@@ -127,6 +127,38 @@ describe("yearControl", () => {
     });
   });
 
+  it("steps one year unless the tool names a step", () => {
+    mount("2030");
+    expect(screen.getByRole("slider", { name: "Year slider" })).toHaveAttribute(
+      "step",
+      "1",
+    );
+  });
+
+  it("steps by the years the tool names, on the slider and the stepper", () => {
+    renderHtml(
+      widget(
+        { name: "year-demo", label: "Year demo", scope: "t" },
+        html`<div>${yearControl({
+          id,
+          label: "Year",
+          sliderLabel: "Year slider",
+          year: "1387",
+          stepper: { min: 1216, max: 1900 },
+          step: 19,
+        })}</div>`,
+      ),
+    );
+    expect(screen.getByRole("slider", { name: "Year slider" })).toHaveAttribute(
+      "step",
+      "19",
+    );
+    expect(screen.getByRole("spinbutton", { name: "Year" })).toHaveAttribute(
+      "step",
+      "19",
+    );
+  });
+
   it("sets both without reporting a year", () => {
     const { control, years } = mount("2030");
     control.set("2031");

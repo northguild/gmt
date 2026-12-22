@@ -1,6 +1,6 @@
 ---
 title: Calendrical Converter
-description: Pick an ISO date and a locale and see it in the Julian, Revised Julian, Armenian, Baháʼí and Vietnamese calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
+description: Pick an ISO date and a locale and see it in the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
 industries: [core]
 ---
 
@@ -11,13 +11,13 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-Temporal has no calendar id for the Julian, Revised Julian, Armenian, Baháʼí and Vietnamese calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
+Temporal has no calendar id for the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
 
 </Fragment>
 
 <Fragment slot="intro">
 
-[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/), [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/), [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) and [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
+[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/), [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/), [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/), [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) and [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
 
 Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO year as a strip with one lane per calendar, each cut into that calendar's months, and a page for each lane with its fields, its text and the date built back from them. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -35,11 +35,13 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 
 **Built back.** [`buildDateFromJulianCalendarYear`](/reference/calendrical/julian/buildDateFromJulianCalendarYear/) takes a year, month code and day and returns the ISO date, and [`buildDateFromJulianCalendarEra`](/reference/calendrical/julian/buildDateFromJulianCalendarEra/) does the same from an era. Each result is compared with the date you gave, and a result that differs is marked with a word, a hatch and a bottom edge.
 
-**No era, no text.** The Armenian, Baháʼí and Vietnamese calendars have no era, so their pages build the date back from year, month code and day only. They have no text in a locale, because locale data has no names for their months.
+**No era, no text.** The Armenian, Baháʼí, Vietnamese and Burmese calendars have no era, so their pages build the date back from year, month code and day only. They have no text in a locale, because locale data has no names for their months.
 
 **The Baháʼí extra days.** The Baháʼí year has 19 months, `M01` to `M19`, with 4 or 5 extra days between `M18` and `M19` that carry month code `M18L`. `M18L` is Ayyám-i-Há, and `M19` is ʿAláʾ, the last month. The day starts at sunset, and the date shown is the Badíʿ day that ends on that date. The library reads 21 March 2015 to 20 March 2205, so an earlier date reads "no date in this calendar" while the others still read. A date after the last year a source has published reads "Computed by the library", with a link to the rule. The [Nineteen-Day Year](/tools/nineteen-day-year/) draws a whole Baháʼí year as rows of month codes.
 
 **Leap month codes.** A Vietnamese year has 12 or 13 months. A month added to make 13 carries the code of the month it follows with an `L` after it, such as `M02L`, and its lane shows that code. The page also reads the number of months in the year.
+
+**The Burmese calendar.** Its year is a lunar year, and a leap month is `M03L`. The page also reads the printed year, which is the year the Burmese year starts in, the moon phase and the day of the fortnight. The calendar has a first and a last day, and a date outside them has no Burmese date.
 
 **What the lanes show.** The Julian calendar adds a leap day every fourth year without exception, so it has a 29 February in 2100 and the Gregorian calendar does not. The Revised Julian calendar follows the Gregorian rule for most years and parts from it later, which the strip shows for the year 2800. See also the [Lunar Calendars Compared](/tools/lunar-calendars-compared/) tool for the Vietnamese and Chinese calendars side by side, the [Calendar Converter](/tools/calendar-converter/), the [Moving Feasts](/tools/moving-feasts/) tool and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
 

@@ -25,7 +25,7 @@ interface StripRange {
 
 /** The words for what differs in a year, strongest first. */
 export const KIND_WORDS: Record<Exclude<StripKind, "none">, string> = {
-  newYear: "New Year differs",
+  newYear: "Year start differs",
   leap: "leap month differs",
   month: "a month start differs",
 };
@@ -37,7 +37,7 @@ const WIDEST_YEAR = "-275760";
 
 const aDay = (n: number): string => (n === 1 ? "a day" : `${n} days`);
 
-/** "2030: New Year differs", or the none text; blank while the scan runs. */
+/** "2030: Year start differs", or the none text; blank while the scan runs. */
 export function captionOf(near: NearYear | null, scanned: boolean): string {
   if (!scanned) return "";
   return near === null ? NO_NEAR : `${near.year}: ${KIND_WORDS[near.kind]}`;

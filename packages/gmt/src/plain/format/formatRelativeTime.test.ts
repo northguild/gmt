@@ -627,6 +627,29 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  // my-MM
+  it.each`
+    value         | options                                                                           | expected            | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"၃၀ မိနစ်အတွင်း"}     | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"၃၀ မိနစ်အတွင်း"}     | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"ပြီးခဲ့သည့် ၄၅ စက္ကန့်"} | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"၄၅ စက္ကန့်အတွင်း"}    | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"ပြီးခဲ့သည့် ၂ နာရီ"}   | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"၂ နာရီအတွင်း"}      | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"ပြီးခဲ့သည့် ၉၀ စက္ကန့်"} | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"ပြီးခဲ့သည့် ၁၂၀ မိနစ်"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for my-MM with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.myMM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

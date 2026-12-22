@@ -156,6 +156,7 @@ export const GMT_MODULES: Record<
   // --- calendrical ---
   "calendrical/armenian": () => import("@northguild/gmt/calendrical/armenian"),
   "calendrical/bahai": () => import("@northguild/gmt/calendrical/bahai"),
+  "calendrical/burmese": () => import("@northguild/gmt/calendrical/burmese"),
   "calendrical/vietnamese": () =>
     import("@northguild/gmt/calendrical/vietnamese"),
   "calendrical/julian": () => import("@northguild/gmt/calendrical/julian"),

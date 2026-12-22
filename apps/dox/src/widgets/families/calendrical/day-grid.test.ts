@@ -21,6 +21,12 @@ const grid = (rows: DayGridRow[], columns = 19): DayGridOptions => ({
   label: "A year",
   columns,
   rows,
+  legend: [
+    ["chosen", "Chosen day"],
+    ["first", "First day of the year"],
+    ["marked", "Marked day"],
+  ],
+  unit: "day",
 });
 
 const marked = (): string[] =>
@@ -83,6 +89,7 @@ describe("paintDayGrid", () => {
     paintDayGrid(picture(), {
       label: "A year, again",
       rows: [row("A1", 5, [{ day: 5, key: "chosen", word: "chosen" }])],
+      unit: "day",
     });
     expect(watch.takeRecords()).toEqual([]);
     watch.disconnect();
@@ -90,11 +97,50 @@ describe("paintDayGrid", () => {
     expect(marked()).toEqual(["A1, day 5: chosen"]);
   });
 
+  it("lists the marks with the unit the tool names, and draws only the legend it is given", () => {
+    renderHtml(
+      dayGrid({
+        ...grid([
+          row("Row 1350", 12, [{ day: 5, key: "chosen", word: "chosen" }]),
+        ]),
+        legend: [["chosen", "Chosen year"]],
+        unit: "year",
+      }),
+    );
+    expect(marked()).toEqual(["Row 1350, year 5: chosen"]);
+    expect(screen.getByText("Chosen year")).toBeInTheDocument();
+    expect(screen.queryByText("Marked day")).not.toBeInTheDocument();
+  });
+
+  it("names a year row by its base, blanks the cells before from, and keeps an unlisted mark off the list", () => {
+    renderHtml(
+      dayGrid({
+        ...grid([
+          {
+            ...row("1349", 19, [
+              { day: 7, key: "first", word: "Watat year" },
+              { day: 7, key: "marked", word: "Big watat year", listed: false },
+            ]),
+            base: 1348,
+            from: 3,
+            since: true,
+          },
+        ]),
+        unit: "year",
+      }),
+    );
+    expect(marked()).toEqual(["1349, year 1355: Watat year"]);
+  });
+
   it("clears a mark that moved away", () => {
     renderHtml(
       dayGrid(grid([row("A1", 19, [{ day: 2, key: "chosen", word: "here" }])])),
     );
-    paintDayGrid(picture(), { label: "A year", rows: [row("A1", 19)] });
+    paintDayGrid(picture(), {
+      label: "A year",
+      rows: [row("A1", 19)],
+      unit: "day",
+    });
     expect(marked()).toEqual([]);
   });
 });

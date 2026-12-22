@@ -21,6 +21,21 @@ export function sliderRange(
   return { min: thisYear - span, max: thisYear + span };
 }
 
+/**
+ * The slider's ends for a calendar with a range: `span` either side of `anchor`, clipped to the
+ * years `outer` holds.
+ */
+export function slidingBounds(
+  anchor: number,
+  span: number,
+  outer: { min: number; max: number },
+): { min: number; max: number } {
+  return {
+    min: Math.max(outer.min, anchor - span),
+    max: Math.min(outer.max, anchor + span),
+  };
+}
+
 /** The year the clock shows, for the slider only. */
 export function readersYear(): number {
   return Number.parseInt(readersDate(), 10);

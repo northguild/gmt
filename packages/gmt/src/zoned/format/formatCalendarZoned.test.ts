@@ -136,6 +136,7 @@ describe("formatCalendarZoned", () => {
       ${MustTestLocales.ptBR} | ${"amanhã às 14:30"}
       ${MustTestLocales.hyAM} | ${"վաղը, 14:30"}
       ${MustTestLocales.viVN} | ${"lúc 14:30 Ngày mai"}
+      ${MustTestLocales.myMM} | ${"မနက်ဖြန် ၁၄:၃၀"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarZoned(

@@ -146,12 +146,22 @@ export function gridLabel(reading: Reading | null): string {
     : "Baháʼí year, no reading";
 }
 
+/** The patterns this tool draws, and what a cell is called. */
+const GRID_LEGEND = [
+  ["chosen", "Chosen day"],
+  ["first", "First day of the year"],
+  ["marked", "Marked day"],
+] as const;
+export const GRID_UNIT = "day";
+
 export function yearGrid(part: string, reading: Reading | null): SafeHtml {
   return dayGrid({
     part,
     label: gridLabel(reading),
     columns: BAHAI_RANGE.longestMonth,
     rows: gridRows(reading),
+    legend: GRID_LEGEND,
+    unit: GRID_UNIT,
   });
 }
 

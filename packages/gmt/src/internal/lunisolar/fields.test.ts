@@ -4,7 +4,11 @@ import {
   LUNISOLAR_FIELD_ROWS,
   type LunisolarId,
 } from "../../test/lunisolarRows";
-import { lunisolarDateFromFields, lunisolarFieldsOf } from "./fields";
+import {
+  fieldsInYears,
+  lunisolarDateFromFields,
+  lunisolarFieldsOf,
+} from "./fields";
 import { isoOfString, stringOfIso } from "./testHelpers";
 import { lunisolarYear } from "./yearData";
 
@@ -35,6 +39,26 @@ describe("lunisolarFieldsOf", () => {
     expect(() => lunisolarFieldsOf(isoOfString(iso), "chinese")).toThrow(
       RangeError,
     );
+  });
+});
+
+describe("fieldsInYears", () => {
+  // A toy calendar of 12 months of 30 days whose year `n` starts on epoch day 360·n + 400: the
+  // date's guessed year can be two years past its own, which no in-range caller passes but the loop must still handle.
+  const toyYear = (year: number) => ({
+    newYearEpochDays: 360 * year + 400,
+    monthLengths: 0xfff,
+    leapMonth: 0,
+  });
+
+  it("steps back two years when the date is before the guessed year's start and the one before it", () => {
+    // Epoch day 50 is day 11 of toy year -1 (starts at 40); years 1 (760) and 0 (400) start after it.
+    expect(fieldsInYears(50, 1, toyYear)).toMatchObject({
+      year: -1,
+      month: 1,
+      monthCode: "M01",
+      day: 11,
+    });
   });
 });
 

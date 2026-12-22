@@ -126,7 +126,9 @@ export type CalendarFacts =
       calendarKind: "gregoryMonth";
       text: CalendricalCall;
     })
-  | (ReadFacts & { calendarKind: "fixedMonth" | "lunisolarMonth" })
+  | (ReadFacts & {
+      calendarKind: "fixedMonth" | "lunisolarMonth" | "lunisolarFortnight";
+    })
   | {
       id: CalendricalId;
       /** In range for the ISO calendar, out of range for this one: a correct answer. */
@@ -183,6 +185,7 @@ export function converterFacts(
       }
       case "fixedMonth":
       case "lunisolarMonth":
+      case "lunisolarFortnight":
         calls.push(...back);
         return { ...read, calendarKind: adapter.kind };
       default:
@@ -200,6 +203,7 @@ function callsOfKind(kind: CalendricalKind): number {
       return 2 + back;
     case "fixedMonth":
     case "lunisolarMonth":
+    case "lunisolarFortnight":
       return 1 + back;
     default:
       return unhandledKind(kind);

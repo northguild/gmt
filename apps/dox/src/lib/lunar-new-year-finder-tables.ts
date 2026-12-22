@@ -43,7 +43,7 @@ export function platesOf(model: LunarModel): SignalPlate[] {
   const placed = (c: LunisolarCalendar): SignalPlate => {
     const year = model.years[c];
     return {
-      caption: lunarRow(c).newYear,
+      caption: lunarRow(c).yearStart,
       value: year.iso,
       line: year.weekday ?? "",
       lineSamples: WEEKDAY_SAMPLES,
@@ -165,7 +165,7 @@ export function nativeTableOf(
     const row = native[c];
     const verdict = nativeVerdict(row);
     return {
-      calendar: lunarRow(c).newYear,
+      calendar: lunarRow(c).yearStart,
       date: html`<span class="${verdictStyles.date}"
         >${reservedText({
           text: nativeCellText(row),
@@ -224,7 +224,7 @@ export function scanTableOf(result: ScanResult | null): SafeHtml {
     caption: "Years that match this browser",
     columns: SCAN_COLUMNS,
     rows: LUNISOLAR_CALENDARS.map((c) => ({
-      calendar: lunarRow(c).newYear,
+      calendar: lunarRow(c).yearStart,
       forward: cell(c, "forward"),
       back: cell(c, "back"),
     })),

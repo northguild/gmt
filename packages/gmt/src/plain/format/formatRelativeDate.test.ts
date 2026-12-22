@@ -662,6 +662,30 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // my-MM
+  it.each`
+    value           | options                                                                         | expected           | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"ပြီးခဲ့သည့် ၃ ရက်"}   | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"၃ ရက်အတွင်း"}      | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"ပြီးခဲ့သည့် ၃ ရက်"}   | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"ပြီးခဲ့သည့် ၃ ရက်"}   | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"၃ ရက်အတွင်း"}      | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"ပြီးခဲ့သည့် သီတင်းပတ်"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"လာမည့် သီတင်းပတ်"}   | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"ပြီးခဲ့သည့် ၂ လ"}    | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"၂ လအတွင်း"}       | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"ယမန်နှစ်"}         | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"လာမည့်နှစ်"}        | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"ပြီးခဲ့သည့် ၃ ပတ်"}   | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for my-MM with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.myMM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

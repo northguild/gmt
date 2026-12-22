@@ -120,6 +120,7 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.ptBR} | ${"25 de dezembro"}  | ${"d 'de' MMMM"}
       ${MustTestLocales.hyAM} | ${"դեկտեմբերի 25"}   | ${"MMMM d"}
       ${MustTestLocales.viVN} | ${"25 tháng 12"}     | ${"d MMMM"}
+      ${MustTestLocales.myMM} | ${"25 ဒီဇင်ဘာ"}        | ${"d MMMM"}
     `(
       "reads the long December '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -157,6 +158,7 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.ptBR} | ${"25 de dez."} | ${"d 'de' MMM"}
       ${MustTestLocales.hyAM} | ${"25 դեկ"}     | ${"d MMM"}
       ${MustTestLocales.viVN} | ${"25 thg 12"}  | ${"d MMM"}
+      ${MustTestLocales.myMM} | ${"25 ဒီ"}       | ${"d MMM"}
     `(
       "reads the short December '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {

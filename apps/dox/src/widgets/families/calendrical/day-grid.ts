@@ -7,7 +7,7 @@
  * The grid is `role="img"` with a label, and a list of every mark follows it (row, day and word)
  * because the image hides the cells from a screen reader. A mark is a pattern and a word, never a
  * colour alone: solid for the chosen day, a ring for the first day of the year, hatch for a
- * marked day. The legend always lists all three, so it never changes a box.
+ * marked day. The legend lists the patterns the tool passes, so it never changes a box.
  *
  * `paintDayGrid` repaints the same elements, so a drag costs no layout beyond the panel.
  */
@@ -24,12 +24,20 @@ interface DayGridMark {
   readonly key: DayGridKey;
   /** What the mark is, in words, for the list a screen reader steps through. */
   readonly word: string;
+  /** `false` keeps the mark off the screen-reader list, for a day whose other mark already names it. */
+  readonly listed?: false;
 }
 
 export interface DayGridRow {
   readonly label: string;
   /** How many of the row's cells are days; the rest are blank. */
   readonly days: number;
+  /** The first cell that is a day, counted from 1: the cells before it are blank. */
+  readonly from?: number;
+  /** The number a cell is called in the list is its column plus this, so a row of years names its years. */
+  readonly base?: number;
+  /** The first row on the far side of an edge the tool names: it draws a thin divider above it. */
+  readonly since?: boolean;
   readonly marks: readonly DayGridMark[];
 }
 
@@ -40,13 +48,11 @@ export interface DayGridOptions {
   /** The cells in every row: the longest row's days. */
   readonly columns: number;
   readonly rows: readonly DayGridRow[];
+  /** The patterns this tool uses, one to three, each with its word. */
+  readonly legend: readonly (readonly [DayGridKey, string])[];
+  /** What a cell is, for the screen-reader list: "day" or "year". */
+  readonly unit: string;
 }
-
-const LEGEND: ReadonlyArray<readonly [DayGridKey, string]> = [
-  ["chosen", "Chosen day"],
-  ["first", "First day of the year"],
-  ["marked", "Marked day"],
-];
 
 const marksOf = (row: DayGridRow, day: number): string =>
   row.marks
@@ -54,24 +60,32 @@ const marksOf = (row: DayGridRow, day: number): string =>
     .map((m) => m.key)
     .join(" ");
 
+/** Whether the cell is no day of its row: before `from` or past `days`. */
+const isBlank = (row: DayGridRow, day: number): boolean =>
+  day > row.days || day < (row.from ?? 1);
+
 const cell = (row: DayGridRow, day: number): SafeHtml => {
   const marks = marksOf(row, day);
   return html`<span class="${styles.cell}"
     ><span
       class="${styles.face}"
       data-face
-      ${day > row.days ? html`data-blank` : ""}
+      ${isBlank(row, day) ? html`data-blank` : ""}
       ${marks === "" ? "" : html`data-marks="${marks}"`}
     ></span
   ></span>`;
 };
 
-const listText = (row: DayGridRow, mark: DayGridMark): string =>
-  `${row.label}, day ${mark.day}: ${mark.word}`;
+const listText = (row: DayGridRow, mark: DayGridMark, unit: string): string =>
+  `${row.label}, ${unit} ${mark.day + (row.base ?? 0)}: ${mark.word}`;
 
-const markedList = (rows: readonly DayGridRow[]): SafeHtml =>
+/** The marks the list names: a mark that says `listed: false` leaves the list. */
+const listedMarks = (row: DayGridRow): DayGridMark[] =>
+  row.marks.filter((mark) => mark.listed !== false);
+
+const markedList = (rows: readonly DayGridRow[], unit: string): SafeHtml =>
   html`${rows.flatMap((row) =>
-    row.marks.map((mark) => html`<li>${listText(row, mark)}</li>`),
+    listedMarks(row).map((mark) => html`<li>${listText(row, mark, unit)}</li>`),
   )}`;
 
 export function dayGrid(o: DayGridOptions): SafeHtml {
@@ -96,7 +110,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
       </div>
       ${o.rows.map(
         (row) =>
-          html`<div class="${styles.row}" data-row>
+          html`<div class="${styles.row}" data-row${row.since === true ? html` data-since` : ""}>
             <span class="${styles.name}">${row.label}</span
             ><span class="${styles.cells}"
               >${days.map((n) => cell(row, n))}</span
@@ -104,7 +118,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
           </div>`,
       )}
       <ul class="${styles.legend}" aria-hidden="true">
-        ${LEGEND.map(
+        ${o.legend.map(
           ([key, word]) =>
             html`<li class="${styles.item}">
               <span class="${styles.swatch}" data-marks="${key}"></span>${word}
@@ -113,7 +127,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
       </ul>
     </div>
     <ul class="${styles.marked}" aria-label="Marked days" data-marked>
-      ${markedList(o.rows)}
+      ${markedList(o.rows, o.unit)}
     </ul>
   </div>`;
 }
@@ -131,7 +145,7 @@ const gridOf = (el: Element): HTMLElement | null =>
  */
 export function paintDayGrid(
   root: Element,
-  o: Pick<DayGridOptions, "label" | "rows">,
+  o: Pick<DayGridOptions, "label" | "rows" | "unit">,
 ): void {
   const grid = gridOf(root);
   if (grid === null) return;
@@ -142,8 +156,9 @@ export function paintDayGrid(
     if (el === undefined) return;
     const name = el.firstElementChild!;
     if (name.textContent !== row.label) name.textContent = row.label;
+    el.toggleAttribute("data-since", row.since === true);
     el.querySelectorAll("[data-face]").forEach((face, d) => {
-      face.toggleAttribute("data-blank", d + 1 > row.days);
+      face.toggleAttribute("data-blank", isBlank(row, d + 1));
       const marks = marksOf(row, d + 1);
       if (marks === "") face.removeAttribute("data-marks");
       else face.setAttribute("data-marks", marks);
@@ -152,9 +167,9 @@ export function paintDayGrid(
   const list = grid.querySelector("[data-marked]")!;
   list.replaceChildren(
     ...o.rows.flatMap((row) =>
-      row.marks.map((mark) => {
+      listedMarks(row).map((mark) => {
         const item = document.createElement("li");
-        item.textContent = listText(row, mark);
+        item.textContent = listText(row, mark, o.unit);
         return item;
       }),
     ),
@@ -169,4 +184,39 @@ export function thinDayNumbers(root: Element): boolean[] | null {
   const header =
     gridOf(root)?.querySelector<HTMLElement>("[data-numbers]") ?? null;
   return header === null ? null : thinTickLabels(header, "[data-number]");
+}
+
+/**
+ * Make a grid `dayGrid` drew pressable: a press on a day calls `onCell` with the cell's row and
+ * column (from 0), a blank cell calls nothing, and the day numbers are thinned now and whenever the
+ * grid's width changes. Every listener ends with `signal`. Returns the thinning, to call after a
+ * paint.
+ */
+export function wireDayGrid(
+  grid: HTMLElement,
+  signal: AbortSignal,
+  onCell: (row: number, column: number) => void,
+): () => void {
+  grid.setAttribute("data-pressable", "");
+  const thin = (): void => void thinDayNumbers(grid);
+  const resizing = new ResizeObserver(thin);
+  resizing.observe(grid);
+  signal.addEventListener("abort", () => resizing.disconnect(), { once: true });
+  grid.addEventListener(
+    "click",
+    (e) => {
+      if (!(e.target instanceof Element)) return;
+      const face = e.target.closest<HTMLElement>("[data-face]");
+      const rowEl = e.target.closest<HTMLElement>("[data-row]");
+      if (face === null || rowEl === null || face.hasAttribute("data-blank")) {
+        return;
+      }
+      onCell(
+        [...grid.querySelectorAll("[data-row]")].indexOf(rowEl),
+        [...rowEl.querySelectorAll("[data-face]")].indexOf(face),
+      );
+    },
+    { signal },
+  );
+  return thin;
 }

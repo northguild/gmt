@@ -11,7 +11,7 @@
  * no row again, and the WebMCP tool calls the same functions.
  */
 import { BAHAI_RANGE } from "~/data/bahai-calendar";
-import { addDays, fieldOf, readCall, todaysFields } from "./bahai-calls";
+import { addDays, fieldOf, readCall, todaysFields } from "./calendrical-calls";
 import type { BahaiLib } from "./bahai-lib";
 import type { CalendricalCall } from "./calendrical-lib";
 import { isoText } from "./calendrical-text";
@@ -269,7 +269,7 @@ export function callsOf(reading: Reading): readonly CalendricalCall[] {
 
 /** Today's year and day of the year, or `null` when today is outside the library's range. */
 export function todayState(lib: BahaiLib, locale: string): YearState | null {
-  const fields = todaysFields(lib);
+  const fields = todaysFields(lib.adapters.bahai);
   if (fields === null) return null;
   return {
     year: fieldOf(fields, "year"),

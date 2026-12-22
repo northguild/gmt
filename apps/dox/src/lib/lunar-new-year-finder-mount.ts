@@ -160,7 +160,7 @@ export function renderLunarNewYearFinderTemplate(
       name: id("calendar"),
       items: LUNISOLAR_CALENDARS.map((c) => ({
         value: c,
-        label: lunarRow(c).newYear,
+        label: lunarRow(c).yearStart,
         checked: state.calendar === c,
       })),
     })}</div></div>${holidayFrame(

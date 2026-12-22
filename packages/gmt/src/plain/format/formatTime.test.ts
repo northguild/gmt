@@ -553,6 +553,28 @@ describe("formatTime", () => {
     },
   );
 
+  // my-MM
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"၁၄:၃၀:၄၅"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"၁၄:၃၀:၄၅"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"၁၄:၃၀:၄၅"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"၁၄:၃၀"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"၁၄:၃၀:၄၅"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"၁၄:၃၀"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"၁၄:၃၀:၄၅"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"၁၄:၃၀"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"ညနေ ၀၂:၃၀:၄၅"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"၁၄:၃၀:၄၅"}
+  `(
+    "formats valid time $value for my-MM with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.myMM, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
   it.each`
     value             | locale     | options
     ${"14:30:45.123"} | ${"en-GB"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }}

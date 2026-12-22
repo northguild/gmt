@@ -328,7 +328,11 @@ describe("the examples rail on /dox", () => {
     );
 
     const seen: number[] = [];
-    for (let i = 0; i < 80 && seen.length < expected.length; i++) {
+    for (
+      let i = 0;
+      i < expected.length * 2 && seen.length < expected.length;
+      i++
+    ) {
       await user.tab();
       const at = expected.findIndex((c) => c.matches(":focus"));
       if (at >= 0) seen.push(at);

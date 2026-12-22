@@ -120,8 +120,9 @@ export function ordinalOfMonthCode(
 }
 
 /**
- * The fields of an ISO date in the calendar whose years `yearOf` gives. `isoYear` is the ISO year of
- * `epoch`; the year is that, or the year before it when the date falls before its New Year.
+ * The fields of an ISO date in the calendar whose years `yearOf` gives. The year is `isoYear`, or an
+ * earlier one when the date falls before that year's first day. Callers pass the ISO year of
+ * `epoch`, so `chinese`, `dangi` and the Vietnamese calendar step back at most once.
  *
  * @throws RangeError for a year `yearOf` refuses
  */
@@ -131,7 +132,8 @@ export function fieldsInYears(
   yearOf: LunisolarYearSource,
 ): LunisolarFields {
   let year = isoYear;
-  if (epoch < yearOf(year).newYearEpochDays) {
+  // Loop bound: every in-range caller passes a year at most one past the date's, so this steps back at most once; the loop only guards a guess further off.
+  while (epoch < yearOf(year).newYearEpochDays) {
     year--;
   }
   const { newYearEpochDays, monthLengths, leapMonth } = yearOf(year);

@@ -65,10 +65,12 @@ import {
 import {
   buildModel,
   callsSizerText,
+  carryYear,
   readsSamples,
   type BirthModel,
 } from "./lunar-birthday-model";
 import { blankModel, platesOf, tableOf } from "./lunar-birthday-tables";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import { LUNAR_CALENDARS, sinceNote } from "./lunar-calendars";
 import { loadLunarLib, type LunarLib } from "./lunar-lib";
 import type { MountFn } from "./widget-mount";
@@ -186,6 +188,7 @@ export function renderLunarBirthdayTemplate(
 // ---------------------------------------------------------------------------
 
 function sentenceOf(model: BirthModel, state: BirthdayState): string {
+  if (model.outOfRange) return `${state.birth}: ${NO_CALENDAR_DATE}.`;
   if (model.facts === null) {
     return `${state.birth === "" ? "No birth date" : state.birth}: NO SIGNAL, the library did not accept this date.`;
   }
@@ -271,7 +274,9 @@ function setupWidget(
       } else if (e.target === chipsEl) {
         const next = LUNAR_CALENDARS.find((c) => c.id === chipsEl.value);
         if (next) {
+          state.year = carryYear(lib, state, next.id);
           state.calendar = next.id;
+          syncControls();
           draw();
         }
       } else if (e.target === localeEl) {
