@@ -152,7 +152,7 @@ function setupWidget(
 
   /** Writes the lanes and pages for the reading, wires them and opens the chosen year's page. */
   function drawLanes(): void {
-    lanes?.abort();
+    const previous = lanes;
     const control = new AbortController();
     lanes = control;
     const stop = AbortSignal.any([signal, control.signal]);
@@ -167,6 +167,10 @@ function setupWidget(
           ? `[data-dot="${held.dataset["dot"]}"]`
           : null;
     setHtml(slot, lanesMarkup(id, state, facts));
+    // The old wiring lets go after its pager has left the page: its teardown resets every page,
+    // and on a pager still in the page each reset forces a layout, which a slider drag pays on
+    // every step.
+    previous?.abort();
     wireLanesPager(slot, stop);
     if (place !== null) slot.querySelector<HTMLElement>(place)?.focus();
     const watch = new MutationObserver(() => {
