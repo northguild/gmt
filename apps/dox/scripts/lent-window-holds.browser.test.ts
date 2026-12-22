@@ -53,6 +53,8 @@ defineSliderHolds(distDirOrSkip(), testEngines(), {
   ...shared,
   title: "Lent Window Across Years, first year",
   slider: "Year slider",
+  // The three M04 presets share one window, so a full first-year sweep repeats the same states.
+  sweeps: ["from-1374", "extra-month"],
   after: keepsFocus("Year slider"),
 });
 
