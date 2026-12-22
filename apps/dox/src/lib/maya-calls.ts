@@ -20,8 +20,9 @@ type NumberText =
 /** A correlation or an ordinal typed in a field. A fraction passes: the library refuses it. */
 export function numberOf(text: string): NumberText {
   if (text === "") return { kind: "blank" };
+  // `+ 0` turns -0 into 0, so the call passes the number it prints.
   return /^-?\d+(\.\d+)?$/.test(text)
-    ? { kind: "number", value: Number(text) }
+    ? { kind: "number", value: Number(text) + 0 }
     : { kind: "not-a-number" };
 }
 
