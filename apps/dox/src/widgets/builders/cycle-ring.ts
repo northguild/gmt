@@ -48,6 +48,35 @@ const NO_SIGNAL = "⟨ NO SIGNAL ⟩";
 const f1 = (n: number) => n.toFixed(1);
 const fix = (n: number) => String(Math.round(n * 1e6) / 1e6);
 
+/**
+ * The plate behind a ring's name: 18 high, its right edge `right`, centred on `y`, with 45°
+ * bevelled corners (never rounded). `gnssRing` draws its era plate with this too.
+ */
+export function ringPlate(
+  cls: string,
+  right: number,
+  y: number,
+  width: number,
+): SafeHtml {
+  const l = right - width;
+  const t = y - 9;
+  const b = y + 9;
+  const k = 3;
+  const points = [
+    [l + k, t],
+    [right - k, t],
+    [right, t + k],
+    [right, b - k],
+    [right - k, b],
+    [l + k, b],
+    [l, b - k],
+    [l, t + k],
+  ]
+    .map(([x, yy]) => `${x},${yy}`)
+    .join(" ");
+  return html`<polygon class="${cls}" points="${points}"/>`;
+}
+
 /** A point `turns` of a revolution clockwise from the top, `r` out from `centre`. */
 export function ringPoint(
   turns: number,
@@ -116,10 +145,12 @@ function track(t: RingTrack, i: number, idle: boolean): SafeHtml {
   return html`<g class="${styles.track}" data-series="${String(t.series)}" data-idle="${String(idle || t.at === null)}" data-positions="${String(marks)}" style="--turn: ${fix(turnOf(marks, t.at))}turn">
     <g class="${styles.wheel}">
       <circle class="${styles.rim}" cx="${c}" cy="${c}" r="${r}"/>
-      <circle class="${styles.places}" cx="${c}" cy="${c}" r="${r}" pathLength="${String(marks)}" style="stroke-dasharray: 0.12 ${fix(0.88)}"/>
+      <!-- A circle's stroke starts at 3 o'clock; ringPoint starts at 12. Turned a quarter back and
+        offset half a dash, dash k sits on label k's angle (365 places do not divide by 4). -->
+      <circle class="${styles.places}" cx="${c}" cy="${c}" r="${r}" pathLength="${String(marks)}" transform="rotate(-90 ${c} ${c})" style="stroke-dasharray: 0.12 ${fix(0.88)}; stroke-dashoffset: 0.06"/>
       ${labelled}
     </g>
-    <rect class="${styles.plate}" x="${c - 8 - LABEL_PLATE_W}" y="${c - r - 9}" width="${LABEL_PLATE_W + 4}" height="18" rx="3"/>
+    ${ringPlate(styles.plate, c - 4, c - r, LABEL_PLATE_W + 4)}
     <text class="${styles.name}" x="${c - 8}" y="${c - r + 4.5}" text-anchor="end">${t.label}</text>
   </g>`;
 }

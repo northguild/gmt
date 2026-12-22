@@ -121,6 +121,10 @@ function setupWidget(
     const ready = wheels.kind === "ready" ? wheels : null;
     const facts = ready === null ? null : dayFacts(lib, ready, day);
     state.day = day;
+    // At the window's end there is nothing left to turn: say so, and keep focus on the button.
+    const atEnd = ready !== null && day >= ready.span;
+    for (const b of Object.values(playButtons))
+      b.setAttribute("aria-disabled", String(atEnd));
     shown = facts;
     const status = statusOf(wheels, facts, day);
     const places = placesOf(wheels, facts);

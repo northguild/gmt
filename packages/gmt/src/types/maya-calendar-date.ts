@@ -2,7 +2,10 @@
 export interface MayaTzolkinDate {
   /** Day number, 1 to 13. */
   number: number;
-  /** Day name as an ordinal, 1 to 20: 1 is Imix, 20 is Ajaw. */
+  /**
+   * The day name, given as a number, 1 to 20: 1 is Imix, 20 is Ajaw. It is not a string; the field
+   * follows `tzolkin-name` in _Calendrical Calculations_.
+   */
   name: number;
 }
 

@@ -25,9 +25,11 @@ already supports.
   one for approval and record it with our other upstream filings.
 - **Size:** variants that use true positions use the shared Sun, ΔT, sunset and new-moon
   modules in `packages/gmt/src/internal/astronomy/`, and add no second series for any of them.
+  Sunrise, which starts the Hindu day, extends `sunset.ts`; it gets no module of its own.
   The Moon's longitude at any instant has no module yet: if CORE-131 has not added
   `moonPosition.ts` (longitude, latitude and distance), add it here for CORE-131 to reuse.
-  Variants that follow a written arithmetic rule import no astronomy.
+  Variants that follow a written arithmetic rule import no astronomy, and their convert entries
+  list every astronomy module under `absent`.
   Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)

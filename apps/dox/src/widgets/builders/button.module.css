@@ -40,7 +40,8 @@
     outline-offset: 2px;
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     opacity: 0.6;
     cursor: not-allowed;
   }
@@ -84,7 +85,8 @@
       outline-color: Highlight;
     }
 
-    &:disabled {
+    &:disabled,
+    &[aria-disabled="true"] {
       border-color: GrayText;
       color: GrayText;
     }

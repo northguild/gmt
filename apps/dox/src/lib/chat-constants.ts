@@ -1116,7 +1116,7 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "end-of-13th-baktun" },
   },
   {
-    text: "When did Tzolkʼin 4 · 20 with Haabʼ 18 · 8 last fall before today, under correlation 584283?",
+    text: "When did Tzolkʼin 4 · 20 with Haabʼ 18 · 8 last fall on or before 2026-12-22, under correlation 584283?",
     widget: "showCalendarRoundFinder",
     area: "core",
     args: { preset: "long-count-zero-pair" },

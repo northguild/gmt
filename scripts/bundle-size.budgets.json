@@ -62,21 +62,30 @@
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",
-      "src/internal/astronomy/newMoon.ts"
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToRevisedJulianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",
-      "src/internal/astronomy/newMoon.ts"
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToArmenianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",
-      "src/internal/astronomy/newMoon.ts"
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToBahaiCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -86,20 +95,31 @@
     ],
     "convertDateToVietnameseCalendar": [
       "src/internal/formatterCache.ts",
-      "src/internal/lunisolarText.ts"
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToBurmeseCalendar": [
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",
-      "src/internal/astronomy/newMoon.ts"
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToMayaLongCount": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",
-      "src/internal/astronomy/newMoon.ts"
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
     ]
   }
 }

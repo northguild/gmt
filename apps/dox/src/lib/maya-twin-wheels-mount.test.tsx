@@ -75,6 +75,22 @@ describe("maya twin wheels", () => {
     expect(root).toHaveTextContent("13.0.0.0.0");
   });
 
+  it("marks both Play buttons unavailable at the window's end, and live again off it", async () => {
+    await mount(THIRTEEN);
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Day 0"));
+    const plays = [
+      screen.getByRole("button", { name: "Play one Tzolkʼin round" }),
+      screen.getByRole("button", { name: "Play one Haabʼ round" }),
+    ];
+    for (const b of plays) expect(b).toHaveAttribute("aria-disabled", "false");
+    setRange(slider(), 18980);
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Day 18,980"));
+    for (const b of plays) expect(b).toHaveAttribute("aria-disabled", "true");
+    setRange(slider(), 100);
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Day 100"));
+    for (const b of plays) expect(b).toHaveAttribute("aria-disabled", "false");
+  });
+
   it("says where the pair last fell for a day inside the window", async () => {
     await mount(THIRTEEN);
     await vi.waitFor(() => expect(status()).toHaveTextContent("Day 0"));

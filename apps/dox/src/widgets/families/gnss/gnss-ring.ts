@@ -11,7 +11,7 @@
  * The tick labels divide the modulus evenly: a drawing, not a library calculation.
  */
 import { html, raw, type SafeHtml } from "../../builders/html";
-import { ringHub, ringTicks } from "../../builders/cycle-ring";
+import { ringHub, ringPlate, ringTicks } from "../../builders/cycle-ring";
 import styles from "./gnss-ring.module.css";
 
 export type RingState = "live" | "lost" | "idle";
@@ -76,7 +76,7 @@ function lap(r: number, l: RingLap | null): SafeHtml {
     <circle class="${styles.fill}" cx="${C}" cy="${C}" r="${r}" pathLength="100" transform="rotate(-90 ${C} ${C})" style="stroke-dasharray: ${share} ${100 - share}"/>
     ${l.today === null ? "" : html`<g class="${styles.spin}" style="${turn(l.today)}"><line class="${styles.todayMark}" x1="${C}" y1="${C - r - 8}" x2="${C}" y2="${C - r + 8}"/></g>`}
     <g class="${styles.spin}" style="${turn(l.pin ?? 0)}"><circle class="${styles.dot}" cx="${C}" cy="${C - r}" r="5.5"/></g>
-    ${l.label === null ? "" : html`<rect class="${styles.eraPlate}" x="${C - 8 - ERA_PLATE_W}" y="${C - r - 9}" width="${ERA_PLATE_W + 4}" height="18" rx="3"/><text class="${styles.era}" x="${C - 8}" y="${C - r + 4.5}" text-anchor="end">${l.label}</text>`}
+    ${l.label === null ? "" : html`${ringPlate(styles.eraPlate, C - 4, C - r, ERA_PLATE_W + 4)}<text class="${styles.era}" x="${C - 8}" y="${C - r + 4.5}" text-anchor="end">${l.label}</text>`}
   </g>`;
 }
 

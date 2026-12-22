@@ -1,12 +1,11 @@
-import { HOME_HEADING, stripFrontmatter, stripMdx } from "~/lib/page-markdown";
-import { docsRelativePath } from "~/lib/top-level-pages";
-import { pageExpressionValues } from "~/lib/page-expression-values";
-import type { LlmsLink } from "~/lib/llms";
-
 /**
  * The docs pages the root `llms.txt` and its subpath files list, and how each becomes one line.
  * One home for both, so `tools/llms.txt` lists the tools exactly that the root file links to.
  */
+import { HOME_HEADING, stripFrontmatter, stripMdx } from "~/lib/page-markdown";
+import { docsRelativePath } from "~/lib/top-level-pages";
+import { pageExpressionValues } from "~/lib/page-expression-values";
+import type { LlmsLink } from "~/lib/llms";
 
 /** The splash pages' figures, evaluated once per build. */
 const values = pageExpressionValues();

@@ -21,7 +21,7 @@
  * `vietnamese` itself can never be an id: each part of a Unicode calendar type has 3 to 8 letters or digits (UTS #35) and
  * the word has 10, so its candidates are the two short forms. `myanmar` is the type cldr PR #3806
  * proposes; `burmese` is the English name CLDR gives the `my` language.
- * the word has 10, so its candidates are the two short forms. `maya` and `mayan` are both 4 to 8 letters, so either
+ * `maya` and `mayan` are both 4 to 8 letters, so either
  * is a valid type: `maya` follows CLDR's habit of naming a type after the calendar, `mayan` is the adjective.
  */
 export const WATCHED = Object.freeze([

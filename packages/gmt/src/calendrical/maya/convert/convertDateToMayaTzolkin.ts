@@ -24,7 +24,7 @@ import type { MayaTzolkinDate } from "../../../types/maya-calendar-date";
  *
  * @param value ISO 8601 calendar date, such as "2012-12-21"
  * @param correlation Julian Day Number of Long Count 0.0.0.0.0, such as 584283
- * @returns the day's Tzolkʼin number and name, or null on invalid input
+ * @returns the day's Tzolkʼin number and day-name number, or null on invalid input
  *
  * @example convertDateToMayaTzolkin("2012-12-21", 584283) // { number: 4, name: 20 } (4 Ajaw)
  * @example convertDateToMayaTzolkin("2012-12-21", 584285) // { number: 2, name: 18 }

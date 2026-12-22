@@ -28,13 +28,14 @@ id for this calendar. It shares what it can with CORE-122.
   matrix's first Lao-script and Khmer-script locales. Every locale-driven test then runs them, with
   expected values checked on every engine.
 - **Size:** fixed arithmetic only. Import nothing from `packages/gmt/src/internal/astronomy/`,
-  and list `vsop87Earth.ts` and `newMoon.ts` under `absent` for the convert entry in
+  and list every astronomy module under `absent` for the convert entry in
   `scripts/bundle-size.budgets.json`.
   Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)
 
 - The shared base for calendars Temporal has no id for, its oracle harness and canary (`CORE-118`)
+- The Burmese arithmetic it shares, in `calendrical/burmese/` (`CORE-122`)
 
 ## Verification
 
