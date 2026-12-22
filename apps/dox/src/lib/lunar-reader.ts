@@ -222,7 +222,10 @@ export function systemReader(
 // calendrical: the adapter, whose ISO date is the calendar's own form
 // ---------------------------------------------------------------------------
 
-type LunisolarAdapter = Extract<CalendricalAdapter, { kind: "lunisolarMonth" }>;
+type LunisolarAdapter = Extract<
+  CalendricalAdapter,
+  { kind: "lunisolarMonth" | "lunisolarFortnight" }
+>;
 
 /** The fields of a date as the adapter read them, and the call that read them. */
 interface Read {
@@ -290,7 +293,8 @@ function calendricalSteps(
   };
 }
 
-function calendricalReader(
+/** The reader of a calendrical calendar; a tool that has only the calendrical library calls this. */
+export function calendricalReader(
   id: LunarCalendarId,
   adapter: LunisolarAdapter,
   plain: CalendricalLib["plain"],

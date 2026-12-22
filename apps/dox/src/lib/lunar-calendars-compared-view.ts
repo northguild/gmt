@@ -34,6 +34,7 @@ import {
   type ComparedYear,
   type KnownYears,
 } from "./lunar-calendars-compared";
+import { monthRowsPage } from "./month-rows-page";
 import { isLeapCode } from "./lunar-reader";
 import { NEW_YEAR_CODE } from "./lunar-scan";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
@@ -93,7 +94,7 @@ export function comparedPlates(view: ComparedView): SignalPlate[] {
         ? missing(view)
         : (c.newYear ?? NO_DATE);
     return {
-      caption: lunarRow(id).newYear,
+      caption: lunarRow(id).yearStart,
       value,
       line:
         c === undefined || c.newYear === null
@@ -121,10 +122,10 @@ export function comparedPlates(view: ComparedView): SignalPlate[] {
         ? ""
         : apart === 0
           ? "on the same day"
-          : `${lunarRow(apart > 0 ? first! : second!).newYear} first`,
+          : `${lunarRow(apart > 0 ? first! : second!).yearStart} first`,
     lineSamples: [
       ...SAMPLES.line,
-      ...view.pair.map((id) => `${lunarRow(id).newYear} first`),
+      ...view.pair.map((id) => `${lunarRow(id).yearStart} first`),
     ],
     series: 3,
     samples: SAMPLES.value,
@@ -136,7 +137,7 @@ export function comparedPlates(view: ComparedView): SignalPlate[] {
 export function newYearsSentence(view: ComparedView): string {
   const { model } = view;
   if (model === null) return "NO SIGNAL, the library read no such year.";
-  const [first, second] = view.pair.map((id) => lunarRow(id).newYear) as [
+  const [first, second] = view.pair.map((id) => lunarRow(id).yearStart) as [
     string,
     string,
   ];
@@ -224,7 +225,7 @@ export function comparedLanes(view: ComparedView): {
           marks: [
             ...spec.marks,
             {
-              label: `${lunarRow(id).newYear}, ${start.row.first}`,
+              label: `${lunarRow(id).yearStart}, ${start.row.first}`,
               at: along(start.run.from + 0.5, total),
               emphasis: true,
             },
@@ -270,31 +271,15 @@ export const lanesKey = (): SafeHtml =>
 // Pages
 // ---------------------------------------------------------------------------
 
-const MONTH_COLUMNS = [
-  { key: "code", header: "Month", align: "start", numeric: false },
-  { key: "first", header: "First day", align: "start", numeric: false },
-  { key: "length", header: "Days", align: "start", numeric: true },
-] as const;
-
 const STRETCH_COLUMNS = [
   { key: "span", header: "Days", align: "start", numeric: false },
   { key: "reading", header: "Months", align: "start", numeric: false },
 ] as const;
 
 const monthsPage = (c: ComparedCalendar, caption: string): SafeHtml =>
-  stepsPage(
-    table({
-      caption,
-      columns: MONTH_COLUMNS,
-      rows: c.months.map(({ row }) => ({
-        code: row.code,
-        first: row.first,
-        length: row.days === null ? NO_DATE : String(row.days),
-      })),
-      rowHeader: "code",
-      layout: "fixed",
-      stack: true,
-    }),
+  monthRowsPage(
+    caption,
+    c.months.map(({ row }) => row),
   );
 
 const differencePage = (model: ComparedYear | null, pair: LunarPair) =>

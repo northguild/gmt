@@ -91,10 +91,13 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.ptBR} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30 - 16:46"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 փետրվարի, 2024 թ., 14:30:45 - 16:46:15"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"14:30:45 - 16:46:15 3 tháng 2, 2024"}
+    ${MustTestLocales.myMM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ ၁၄:၃၀:၄၅ - ၁၆:၄၆:၁၅"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"14:30-16:46 3/2/24"}
+    ${MustTestLocales.myMM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"၃/၂/၂၄ ၁၄:၃၀ - ၁၆:၄၆"}
     ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
+    ${MustTestLocales.myMM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"၁၄:၃၀ - ၁၆:၄၆"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

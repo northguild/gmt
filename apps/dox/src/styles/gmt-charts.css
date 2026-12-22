@@ -24,6 +24,7 @@
   --gmt-family-turkic: #67e8f9;
   --gmt-family-thai: #a78bfa;
   --gmt-family-armenian: #3b82f6;
+  --gmt-family-burmese: #f472b6;
 
   /* ---- Surface tokens — keep charts legible over glass ---- */
   --ts-chart-tooltip-background: var(--gmt-surface);

@@ -97,6 +97,7 @@ describe("loadCalendricalLib", () => {
         armenian: "ArmenianCalendar",
         bahai: "BahaiCalendar",
         vietnamese: "VietnameseCalendar",
+        burmese: "BurmeseCalendar",
       }[id];
       for (const call of calls) expect(call).toContain(suffix);
     },
@@ -134,6 +135,26 @@ describe("loadCalendricalLib", () => {
       "1",
       "13",
     ]);
+  });
+
+  it("reads the Burmese year, printed year, moon phase and fortnight day", () => {
+    const reading = lib.adapters.burmese.read("2024-04-16");
+    if (reading.kind !== "read") throw new Error(reading.kind);
+    const value = (key: string) =>
+      reading.fields.find((f) => f.key === key)?.value;
+    expect(
+      [
+        "year",
+        "solarYear",
+        "monthCode",
+        "day",
+        "moonPhase",
+        "fortnightDay",
+      ].map(value),
+    ).toEqual(["1386", "1385", "M01", "8", "waxing", "8"]);
+    expect(reading.fields).toHaveLength(
+      CALENDRICAL_KINDS.lunisolarFortnight.fields.length,
+    );
   });
 
   it("holds the width of a leap month code in the Vietnamese samples", () => {

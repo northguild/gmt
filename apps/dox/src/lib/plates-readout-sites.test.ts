@@ -11,6 +11,10 @@ import { renderLunarAnniversaryDatesTemplate } from "./lunar-anniversary-dates-m
 import { renderLunarBirthdayTemplate } from "./lunar-birthday-mount";
 import { renderLunarCalendarsComparedTemplate } from "./lunar-calendars-compared-mount";
 import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
+import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
+import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
+import { renderLentWindowTemplate } from "./lent-window-mount";
+import { renderWaxingAndWaningDatesTemplate } from "./waxing-and-waning-dates-mount";
 import { renderLunarNewYearFinderTemplate } from "./lunar-new-year-finder-mount";
 import { renderMovingFeastsTemplate } from "./moving-feasts-mount";
 import { renderObservanceComparatorTemplate } from "./observance-comparator-mount";
@@ -75,6 +79,19 @@ describe("every tool's plates readout", () => {
         renderLunarWallCalendarTemplate("t", {}),
         sites(),
       ),
+      "new-year-inside-tagu": readReadouts(
+        renderNewYearInsideTaguTemplate("t", {}),
+        sites(),
+      ),
+      "watat-year-map": readReadouts(
+        renderWatatYearMapTemplate("t", {}),
+        sites(),
+      ),
+      "waxing-and-waning-dates": readReadouts(
+        renderWaxingAndWaningDatesTemplate("t", {}),
+        sites(),
+      ),
+      "lent-window": readReadouts(renderLentWindowTemplate("t", {}), sites()),
       "observance-comparator": readReadouts(
         renderObservanceComparatorTemplate("t", {}),
         sites("t-plates", "t-year-sentence"),
@@ -202,6 +219,30 @@ describe("every tool's plates readout", () => {
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "lent-window": [
+          {
+            "captions": [
+              "Years with the extra month",
+              "Fewest days",
+              "Most days",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
               "",
             ],
           },
@@ -366,6 +407,30 @@ describe("every tool's plates readout", () => {
             ],
           },
         ],
+        "new-year-inside-tagu": [
+          {
+            "captions": [
+              "Cursor day",
+              "M01 1",
+              "New Year's Day",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
         "nineteen-day-year": [
           {
             "captions": [
@@ -446,6 +511,57 @@ describe("every tool's plates readout", () => {
             "statusLabel": "Summary",
             "statusNext": true,
             "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "watat-year-map": [
+          {
+            "captions": [
+              "Common",
+              "Watat",
+              "Big watat",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
+        "waxing-and-waning-dates": [
+          {
+            "captions": [
+              "Written",
+              "ISO date",
+              "Moon phase",
+              "Day of month",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",

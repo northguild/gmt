@@ -119,7 +119,7 @@ export const PULSE_CHECKS = Object.freeze([
       kind: "condition",
       until:
         "every calendar GMT computes without an id has a CLDR id that every engine accepts, and GMT uses it",
-      waitsOn: ["CLDR-17059", "CLDR-19966", "CLDR-7710"],
+      waitsOn: ["CLDR-17059", "CLDR-19966", "CLDR-7710", "CLDR-8081"],
     },
     story: "CORE-118",
   },

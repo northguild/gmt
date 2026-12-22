@@ -131,13 +131,7 @@ const sentence = (text: string): string =>
  * of them, so no library on the slide can be asked about them. A calendar leaves the list when it
  * ships. The footnote and the speaker note both read this line.
  */
-const NEXT_CALENDARS = [
-  "Hindu",
-  "Tibetan",
-  "Mongolian",
-  "Burmese",
-  "Maya",
-] as const;
+const NEXT_CALENDARS = ["Hindu", "Tibetan", "Mongolian", "Maya"] as const;
 
 /** The calendars GMT adds next, said to the audience. */
 export const nextCalendars = `Coming to GMT: calendars Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(NEXT_CALENDARS)}.`;

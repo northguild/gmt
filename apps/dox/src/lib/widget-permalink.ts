@@ -150,6 +150,20 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "lunar-anniversary-dates": new Set(["day", "year"]),
   // A cleared or refused date is the NO SIGNAL state: the link must open on it, not the default.
   "lunar-wall-calendar": new Set(["date"]),
+  // A cleared year is the NO SIGNAL state: the link must open on it, not the default.
+  "new-year-inside-tagu": new Set(["year"]),
+  // A cleared year is the NO SIGNAL state: the link must open on it, not the default.
+  "watat-year-map": new Set(["firstYear", "year"]),
+  // A cleared year, fortnight day or date is the NO SIGNAL state: the link must open on it, not the default.
+  "waxing-and-waning-dates": new Set(["year", "fortnightDay", "date"]),
+  "lent-window": new Set([
+    "firstYear",
+    "year",
+    "startMonth",
+    "startDay",
+    "endMonth",
+    "endDay",
+  ]),
   // A cleared amount or start is the `no result` state, not a missing value.
   expiry: new Set(["amount", "start"]),
   // A cleared field or zone is a state of its own: the form reads it, not the default.

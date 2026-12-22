@@ -383,6 +383,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Which days of February 2030 are new moon days in the Vietnamese calendar?",
     "Show me a wall calendar of March 1985 with the Vietnamese and the Chinese lunar date on each day.",
   ],
+  showNewYearInsideTagu: [
+    "The library gives Burmese year 1386 for 16 April 2024, but a printed calendar says 1385. Which should I store?",
+    "When does the printed Burmese year change in year 1380, and how many days of M01 and M02 print the old year?",
+  ],
+  showWatatYearMap: [
+    "Which Burmese years since 1312 have the extra month, and which of those also get an extra day?",
+    "Is Burmese year 1377 a leap year, and how many days does it have?",
+  ],
+  showWaxingAndWaningDates: [
+    "Which ISO date is the fifth day of the waxing moon in Burmese month M12 of year 1386?",
+    "How is 31 July 2015 written in the Burmese calendar by fortnight: which phase and which fortnight day?",
+  ],
+  showLentWindow: [
+    "How long is the window from the 15th day of Burmese month M04 to the 15th day of M07, and which ISO dates does it cover in the years from 1374?",
+    "In a Burmese year with the extra month, why does M04 read as month 5, and should I key a yearly observance by month or monthCode?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

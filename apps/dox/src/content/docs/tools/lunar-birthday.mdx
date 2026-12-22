@@ -1,6 +1,6 @@
 ---
 title: Lunar Birthday
-description: Pick a birth date and the Chinese, Korean or Vietnamese calendar and see the birthday in eight consecutive years - the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects - all computed by the library.
+description: Pick a birth date and the Chinese, Korean, Vietnamese or Burmese calendar and see the birthday in eight consecutive years - the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects - all computed by the library.
 industries: [core]
 ---
 
@@ -17,7 +17,7 @@ A leap month is missing from most years, and a month does not always have a thir
 
 <Fragment slot="intro">
 
-A birth date in the Chinese, Korean or Vietnamese calendar has a month code and a day. A month code that ends in `L` is a leap month. Pick a birth date and a calendar, or press a preset. The plates show how the library writes the birth date, its month, and the first year's date. The table sets eight consecutive years side by side: the exact date, and what `addDate` gives with `overflow: "constrain"` and `overflow: "reject"`. Section 2 prints the calls. Every date on the page is a library result.
+A birth date in the Chinese, Korean, Vietnamese or Burmese calendar has a month code and a day. A month code that ends in `L` is a leap month. Pick a birth date and a calendar, or press a preset. The plates show how the library writes the birth date, its month, and the first year's date. The table sets eight consecutive years side by side: the exact date, and what `addDate` gives with `overflow: "constrain"` and `overflow: "reject"`. Section 2 prints the calls. Every date on the page is a library result.
 
 </Fragment>
 
@@ -25,15 +25,15 @@ A birth date in the Chinese, Korean or Vietnamese calendar has a month code and 
 
 <Fragment slot="after">
 
-**Born on.** [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/) writes the ISO birth date in the Chinese or Korean calendar, [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) writes it in the Vietnamese one, and [`parseMonthCodeFromCalendarDate`](/reference/plain/parse/parseMonthCodeFromCalendarDate/) and [`parseDayFromCalendarDate`](/reference/plain/parse/parseDayFromCalendarDate/) read its month code and day. A birth date the library does not read leaves every plate and cell at NO SIGNAL.
+**Born on.** [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/) writes the ISO birth date in the Chinese or Korean calendar, [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) writes it in the Vietnamese one, [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/) writes it in the Burmese one, and [`parseMonthCodeFromCalendarDate`](/reference/plain/parse/parseMonthCodeFromCalendarDate/) and [`parseDayFromCalendarDate`](/reference/plain/parse/parseDayFromCalendarDate/) read its month code and day. A birth date before the Burmese calendar's first day reads "no date in this calendar". A birth date the library does not read leaves every plate and cell at NO SIGNAL.
 
-**Exact date.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) takes the year, the month code and the day and returns the date in that year, or an empty string when the year has no such date. [`buildDateFromVietnameseCalendarYear`](/reference/calendrical/vietnamese/buildDateFromVietnameseCalendarYear/) does the same in the Vietnamese calendar. The page then reads "no date", which is an answer and not a lost signal.
+**Exact date.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) takes the year, the month code and the day and returns the date in that year, or an empty string when the year has no such date. [`buildDateFromVietnameseCalendarYear`](/reference/calendrical/vietnamese/buildDateFromVietnameseCalendarYear/) and [`buildDateFromBurmeseCalendarYear`](/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear/) do the same in the Vietnamese and Burmese calendars. The page then reads "no date", which is an answer and not a lost signal.
 
-**Constrain and reject.** [`addDate`](/reference/plain/calculate/addDate/) and [`addDateInVietnameseCalendar`](/reference/calendrical/vietnamese/addDateInVietnameseCalendar/) add the years between the birth year and each row's year. With `overflow: "constrain"` a missing leap month falls to the common month of the same number, and a missing day falls to the last day of the month. With `overflow: "reject"` it returns an empty string. The month code beside the constrained date shows which month it landed in. The [Intl Era and Month Code proposal](https://tc39.es/proposal-intl-era-monthcode/) defines how a month code that a year lacks is constrained.
+**Constrain and reject.** [`addDate`](/reference/plain/calculate/addDate/), [`addDateInVietnameseCalendar`](/reference/calendrical/vietnamese/addDateInVietnameseCalendar/) and [`addDateInBurmeseCalendar`](/reference/calendrical/burmese/addDateInBurmeseCalendar/) add the years between the birth year and each row's year. With `overflow: "constrain"` a missing leap month falls to the common month of the same number, and a missing day falls to the last day of the month. With `overflow: "reject"` it returns an empty string. The month code beside the constrained date shows which month it landed in. The [Intl Era and Month Code proposal](https://tc39.es/proposal-intl-era-monthcode/) defines how a month code that a year lacks is constrained.
 
 **Verdict.** The page compares what the library returned: "kept" when the exact date exists, "month moved" when the constrained date is in a different month, and "day moved" when it is in the same month on a different day.
 
-**As text.** [`formatDate`](/reference/plain/format/formatDate/) writes the birth date in the locale and calendar you choose, such as the leap month and day in Chinese. The Vietnamese calendar has no locale text, so its birth date reads as the month code and the day.
+**As text.** [`formatDate`](/reference/plain/format/formatDate/) writes the birth date in the locale and calendar you choose, such as the leap month and day in Chinese. The Vietnamese and Burmese calendars have no locale text, so a birth date there reads as the month code and the day.
 
 The Gregorian twin of this tool is [Leap-Day Birthday](/tools/leap-day-birthday/), where a 29 February birth has no date in most years. See also the [Calendar Converter](/tools/calendar-converter/), the [Lunar New Year Finder](/tools/lunar-new-year-finder/) and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
 
@@ -45,6 +45,7 @@ The Gregorian twin of this tool is [Leap-Day Birthday](/tools/leap-day-birthday/
 - [Born in a leap second month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22leap-second%22%7D) — another leap month.
 - [Born on the thirtieth](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22day-thirty%22%7D) — a year whose month has 29 days has no thirtieth.
 - [A Korean leap month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22dangi-leap%22%7D) — the same birth date in the dangi calendar.
+- [A Burmese leap month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22burmese-leap%22%7D) — a leap month, M03L, which only some years have; in a year without it the birthday has to move.
 - [A Vietnamese leap month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22vietnamese-leap%22%7D) — a leap second month that the Chinese calendar did not have that year.
 - [A common month](/tools/lunar-birthday/?w=lunar-birthday&wa=%7B%22preset%22%3A%22common%22%7D) — kept in every year.
 

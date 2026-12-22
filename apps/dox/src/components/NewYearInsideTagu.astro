@@ -1,0 +1,52 @@
+---
+/**
+ * New Year Inside Tagu widget.
+ *
+ * The first two months of a Burmese lunar year, with the days that still print the old year marked: the
+ * library reads the stretch once and the page draws it.
+ *
+ * **The markup and the wiring both live in `lib/new-year-inside-tagu-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderNewYearInsideTaguTemplate } from "../lib/new-year-inside-tagu-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderNewYearInsideTaguTemplate("new-year-inside-tagu", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountNewYearInsideTagu } from "../lib/new-year-inside-tagu-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("new-year-inside-tagu");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="new-year-inside-tagu"]')
+      .forEach((el) => {
+        mountNewYearInsideTagu(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "new-year-inside-tagu",
+      () => import("../lib/webmcp/tools/new-year-inside-tagu"),
+    );
+  }
+</script>

@@ -1,8 +1,11 @@
 import { lunarLib as lib } from "~/test/lunar-lib";
 import { rerunMatches } from "~/test/rerun-call";
 import { BIRTHDAY_PRESETS, presetState } from "./lunar-birthday";
+import { NO_DATE_TEXT } from "./calendar-converter";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import {
   buildModel,
+  carryYear,
   callsSizerText,
   readsSamples,
   WRITTEN_SAMPLES,
@@ -96,21 +99,74 @@ describe("the printed calls", () => {
 });
 
 describe("the line before a calendar's rule starts", () => {
-  const since = lunarRow("vietnamese").since!;
+  const vietnameseSince = lunarRow("vietnamese").since!;
+  const burmeseSince = lunarRow("burmese").since!;
+  /** A birth before and after each rule starts, and a row year well after it, in that calendar's own years. */
+  const CASES = {
+    vietnamese: { early: "1950-05-05", late: "1985-03-21", lateYear: "2020" },
+    burmese: { early: "1900-05-05", late: "1985-03-21", lateYear: "1400" },
+  } as const;
 
-  it("shows for the Vietnamese calendar only, and only for an earlier birth or row year", () => {
-    const early = { birth: "1950-05-05", year: "2026" };
-    const late = { birth: "1985-03-21", year: "2020" };
-    const earlyRows = { birth: "1985-03-21", year: String(since.year - 2) };
+  it("shows only for a calendar with a start, and only for an earlier birth or row year", () => {
     for (const { id } of LUNAR_CALENDARS) {
       const note = (over: object) =>
         buildModel(lib, state({ calendar: id, ...over })).note;
-      const has = lunarRow(id).since !== null;
-      expect(note(early) !== null).toBe(has);
-      expect(note(earlyRows) !== null).toBe(has);
-      expect(note(late)).toBeNull();
+      const since = lunarRow(id).since;
+      if (since === null) {
+        expect(note({ birth: "1950-05-05", year: "2026" })).toBeNull();
+        continue;
+      }
+      const c = CASES[id as keyof typeof CASES];
+      expect(note({ birth: c.early, year: c.lateYear })).toBe(since.text);
+      expect(note({ birth: c.late, year: String(since.year - 2) })).toBe(
+        since.text,
+      );
+      expect(note({ birth: c.late, year: c.lateYear })).toBeNull();
     }
-    expect(buildModel(lib, state({ ...early })).note).toBe(since.text);
+    expect(vietnameseSince.text).not.toBe(burmeseSince.text);
+  });
+});
+
+describe("the year a calendar change opens on", () => {
+  it("moves the typed year by the difference between the two reads of the birth", () => {
+    const burmese = state({
+      birth: "2015-07-01",
+      calendar: "burmese",
+      year: "1377",
+    });
+    const there = carryYear(lib, burmese, "vietnamese");
+    expect(there).toBe("2015");
+    const back = carryYear(
+      lib,
+      { ...burmese, calendar: "vietnamese", year: there },
+      "burmese",
+    );
+    expect(back).toBe("1377");
+  });
+
+  it("leaves the year as typed when the year is no integer, the calendar is the same, or the date has no read", () => {
+    const s = state({ birth: "2015-07-01", calendar: "burmese", year: "13x" });
+    expect(carryYear(lib, s, "vietnamese")).toBe("13x");
+    expect(carryYear(lib, { ...s, year: "1377" }, "burmese")).toBe("1377");
+    expect(
+      carryYear(lib, { ...s, birth: "1800-01-01", year: "1377" }, "vietnamese"),
+    ).toBe("1377");
+  });
+});
+
+describe("a birth before the Burmese range", () => {
+  it("has no date in that calendar, and no rows to compute", () => {
+    const model = buildModel(
+      lib,
+      state({ birth: "1800-01-01", calendar: "burmese", year: "1200" }),
+    );
+    expect(model.outOfRange).toBe(true);
+    expect(model.facts).toBeNull();
+    expect(
+      model.rows.every(
+        (r) => r.exact === NO_DATE_TEXT && r.reject === NO_DATE_TEXT,
+      ),
+    ).toBe(true);
   });
 });
 
@@ -132,6 +188,11 @@ describe("the width samples", () => {
     const samples = readsSamples(lib, "zh");
     expect(samples).toContain("M02L, day 1");
     expect(samples.some((s) => s.includes("闰"))).toBe(true);
-    expect(WRITTEN_SAMPLES.every((s) => s.includes("[u-ca="))).toBe(true);
+    expect(WRITTEN_SAMPLES).toContain(NO_CALENDAR_DATE);
+    expect(
+      WRITTEN_SAMPLES.filter((s) => s !== NO_CALENDAR_DATE).every((s) =>
+        s.includes("[u-ca="),
+      ),
+    ).toBe(true);
   });
 });

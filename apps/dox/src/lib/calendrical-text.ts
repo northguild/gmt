@@ -13,6 +13,9 @@ import {
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { literal } from "./literal";
 
+/** What a date reads in a calendar whose range does not hold it: a correct answer, not an alarm. */
+export const NO_CALENDAR_DATE = "no date in this calendar";
+
 /** What a text slot reads for a calendar the library has no format function for. */
 export const NO_LOCALE_TEXT = "no locale text";
 
@@ -23,6 +26,7 @@ export function siteWordsOfKind(kind: CalendricalKind): readonly string[] {
       return [];
     case "fixedMonth":
     case "lunisolarMonth":
+    case "lunisolarFortnight":
       return [NO_LOCALE_TEXT];
     default:
       return unhandledKind(kind);
@@ -74,6 +78,7 @@ export function sampleTexts(
             break;
           case "fixedMonth":
           case "lunisolarMonth":
+          case "lunisolarFortnight":
             break;
           default:
             unhandledKind(adapter);

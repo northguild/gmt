@@ -31,11 +31,6 @@
   line-height: 1.4;
 }
 
-/* A day of the grid moves the day slider. The slider is the keyboard path. */
-[data-day-grid] [data-face]:not([data-blank]) {
-  cursor: pointer;
-}
-
 @media (prefers-contrast: more) {
   .sunset {
     color: var(--gmt-ice);

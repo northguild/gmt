@@ -26,6 +26,7 @@ import { valueLabel } from "~/widgets/builders/timeline";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/sunset-day-switch.module.css";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import type {
   BadiDay,
   Phase,
@@ -35,7 +36,6 @@ import type {
 import { encodeWidgetPermalink } from "./widget-permalink";
 
 /** The words the plates and the verdict use. */
-const NO_DATE = "no date in this calendar";
 const ENTER_SUNSET = "enter sunset";
 const NO_DATE_YET = "no date yet";
 const ENTER_TEXT = "Enter the sunset time.";
@@ -86,7 +86,7 @@ export function sunsetPlates(
       ? null
       : read === null
         ? ENTER_SUNSET
-        : (read.shown?.code ?? NO_DATE);
+        : (read.shown?.code ?? NO_CALENDAR_DATE);
   const second =
     live === null ? null : read === null ? NO_DATE_YET : read.endsOn;
   return [
@@ -96,7 +96,7 @@ export function sunsetPlates(
       line: read === null ? "" : PHASE_WORDS[read.phase],
       lineSamples: PHASES,
       series: 1,
-      samples: [ghosts.code, NO_DATE, ENTER_SUNSET],
+      samples: [ghosts.code, NO_CALENDAR_DATE, ENTER_SUNSET],
     },
     {
       caption: "Ends at sunset on",
@@ -130,11 +130,14 @@ function verdictText(facts: SunsetFacts | null): {
   if (facts.kind === "awaiting") return { text: ENTER_TEXT, state: "live" };
   const { local, shown } = facts;
   if (local === null) {
-    return { text: comparison(NO_DATE, "."), state: "live" };
+    return { text: comparison(NO_CALENDAR_DATE, "."), state: "live" };
   }
   if (shown === null) {
     return {
-      text: comparison(local.code, `, but the day it is has ${NO_DATE}.`),
+      text: comparison(
+        local.code,
+        `, but the day it is has ${NO_CALENDAR_DATE}.`,
+      ),
       state: "live",
     };
   }
@@ -161,8 +164,8 @@ export function verdictLine(
       SIGNAL_MOMENT,
       SIGNAL_SUNSET,
       ENTER_TEXT,
-      comparison(NO_DATE, "."),
-      comparison(ghosts.code, `, but the day it is has ${NO_DATE}.`),
+      comparison(NO_CALENDAR_DATE, "."),
+      comparison(ghosts.code, `, but the day it is has ${NO_CALENDAR_DATE}.`),
       comparison(ghosts.code, ", one day behind."),
     ],
   });
@@ -210,7 +213,7 @@ function dayMark(
   }`;
 }
 
-const codeOf = (day: BadiDay | null): string => day?.code ?? NO_DATE;
+const codeOf = (day: BadiDay | null): string => day?.code ?? NO_CALENDAR_DATE;
 
 /** The lane of two civil days split at sunset, with the moment on it. The two days stay drawn when there is no split. */
 export function figure(facts: SunsetFacts | null): SafeHtml {
@@ -298,6 +301,6 @@ export function sentenceOf(facts: SunsetFacts): string {
       : "";
   const verdict = verdictText(facts).text;
   return shown === null
-    ? `The moment is ${PHASE_WORDS[phase]}. The day it is in has ${NO_DATE}. ${verdict}`
+    ? `The moment is ${PHASE_WORDS[phase]}. The day it is in has ${NO_CALENDAR_DATE}. ${verdict}`
     : `The moment is ${PHASE_WORDS[phase]}, in Badíʿ day ${shown.code}, which ends at sunset on ${facts.endsOn}.${computed} ${verdict}`;
 }

@@ -12,7 +12,7 @@
  * widget with the mount's `signal`. The years read are kept for the life of the mount, so a step of
  * the year slider reads one new lane.
  */
-import { BAHAI_PUBLISHED } from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_YEAR_BOUNDS } from "~/data/bahai-calendar";
 import {
   field,
   findWidget,
@@ -30,6 +30,7 @@ import {
   paintPublishedNote,
   publishedNote,
 } from "~/widgets/families/calendrical/published-note";
+import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
@@ -51,8 +52,7 @@ import {
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/twin-birthdays-finder.module.css";
-import { fieldOf, todaysFields } from "./bahai-calls";
-import { BAHAI_YEAR_BOUNDS, bahaiYearCells } from "./bahai-controls";
+import { fieldOf, todaysFields } from "./calendrical-calls";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -143,8 +143,10 @@ export function renderTwinBirthdaysFinderTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. A year and a weekend", level: 3 },
-    html`<div class="${styles.controls}">${bahaiYearCells({
+    html`<div class="${styles.controls}">${calendarYearCells({
       id,
+      label: "Baháʼí year (BE)",
+      bounds: BAHAI_YEAR_BOUNDS,
       cellClass: styles.wide,
       preset: matchPreset(state),
       options: PRESET_OPTIONS,
@@ -214,7 +216,7 @@ function setupWidget(
   const ghosts = plateGhosts(lib);
   setHtml(el("plates"), signalPlates(twinPlates(null, ghosts)));
 
-  const today = todaysFields(lib);
+  const today = todaysFields(lib.adapters.bahai);
   let state: TwinState = {
     ...presetState(TWIN_PRESETS[0]!),
     ...(today === null ? {} : { year: fieldOf(today, "year") }),

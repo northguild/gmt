@@ -1628,7 +1628,11 @@ export type DoxToolName =
   | "showSunsetDaySwitch"
   | "showLunarCalendarsCompared"
   | "showLunarAnniversaryDates"
-  | "showLunarWallCalendar";
+  | "showLunarWallCalendar"
+  | "showNewYearInsideTagu"
+  | "showWatatYearMap"
+  | "showWaxingAndWaningDates"
+  | "showLentWindow";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1983,7 +1987,7 @@ export const showLunarBirthdayInput = z.object({
     )
     .optional()
     .describe(
-      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, or vietnamese for the Vietnamese calendar. Send it only when the reader named one; never guess it from a name or a place.",
+      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, vietnamese for the Vietnamese calendar, or burmese for the Burmese calendar. Send it only when the reader named one; never guess it from a name or a place.",
     ),
   year: z
     .number()
@@ -2001,6 +2005,154 @@ export const showLunarBirthdayInput = z.object({
     .optional()
     .describe(
       "A BCP 47 locale for the written date, such as zh or ko. Send it only when the reader named a language.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * New Year Inside Tagu: an optional Burmese lunar year and a day counted from M01 1, and an
+ * optional preset id. Every key is the permalink key. Text is passed as typed and the library
+ * judges it, so the schema checks shape only.
+ */
+export const showNewYearInsideTaguInput = z.object({
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The Burmese lunar year, as the reader gave it. Send it only when the reader named a year; the tool starts on today's lunar year otherwise.",
+    ),
+  day: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The cursor day, counted from M01 1 of the year, as the reader gave it. Send it only when the reader named a day.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Watat Year Map: an optional first year of the window, an optional chosen year, and an
+ * optional preset id. Every key is the permalink key. Text is passed as typed and the library
+ * judges it, so the schema checks shape only.
+ */
+export const showWatatYearMapInput = z.object({
+  firstYear: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The first Burmese year of the window, as the reader gave it. Send it only when the reader named a starting year.",
+    ),
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The chosen Burmese year, as the reader gave it. Send it only when the reader named a year.",
+    ),
+  preset: presetArg,
+});
+
+const lentDateArg = z.object({
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe("The month code, such as M04 or M03L, as the reader gave it."),
+  day: z
+    .string()
+    .max(8)
+    .optional()
+    .describe("The day of that month, as the reader gave it."),
+});
+
+/**
+ * Lent Window Across Years: a first year, a chosen year, two lunar dates (a month code and a day
+ * each) and an optional preset id. The dates are given as `start` and `end`, or as the flat
+ * permalink keys. Text is passed as typed and the library judges it, so the schema checks shape
+ * only.
+ */
+export const showLentWindowInput = z.object({
+  firstYear: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The first of the eight Burmese years, as the reader gave it. Send it only when the reader named a starting year.",
+    ),
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The chosen Burmese year, as the reader gave it. Send it only when the reader named a year.",
+    ),
+  start: lentDateArg
+    .optional()
+    .describe(
+      "The lunar date the window starts on. Send it only when the reader named one.",
+    ),
+  end: lentDateArg
+    .optional()
+    .describe(
+      "The lunar date the window ends on. Send it only when the reader named one.",
+    ),
+  startMonth: z.string().max(8).optional(),
+  startDay: z.string().max(8).optional(),
+  endMonth: z.string().max(8).optional(),
+  endDay: z.string().max(8).optional(),
+  preset: presetArg,
+});
+
+/**
+ * Waxing and Waning Dates: a Burmese day written by its fortnight (year, month code, waxing or
+ * waning, fortnight day) or an ISO date, and an optional preset id. Every key is the permalink
+ * key. The schema is one object, not a union, so the tool's input schema keeps a root `type:
+ * "object"` and a call that carries only a preset is valid; `from` says which fields count. Text
+ * is passed as typed and the library judges it, so the schema checks shape only.
+ */
+export const showWaxingAndWaningDatesInput = z.object({
+  from: z
+    .enum(["fortnight", "iso"])
+    .optional()
+    .describe(
+      "Which way to read: fortnight (year, monthCode, half and fortnightDay give the ISO date) or iso (date gives how the day is written). Send it only when the reader named a direction.",
+    ),
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The Burmese lunar year, as the reader gave it. Send it only when the reader named a year.",
+    ),
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The month code, such as M12 or M03L, as the reader gave it. Send it only when the reader named a month.",
+    ),
+  half: z
+    .enum(["waxing", "waning"])
+    .optional()
+    .describe(
+      "waxing or waning. A full moon day is waxing 15 and a new moon day is waning 14 or 15. Send it only when the reader named a half.",
+    ),
+  fortnightDay: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The day within the half, as the reader gave it. Send it only when the reader named one.",
+    ),
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "An ISO date, YYYY-MM-DD, to write by its fortnight. Send it only when the reader named a date.",
     ),
   preset: presetArg,
 });
@@ -2450,26 +2602,26 @@ export const DOX_TOOL_DOCS: {
     name: "showCalendarConverter",
     purpose:
       "Converts an ISO date to another calendar and shows the string GMT writes, the year, month code, day and era in that calendar, the date as text in a locale, and the date built back from its fields, beside the browser's own Temporal.",
-    when: "the reader asks what a date is, or which date it falls on, in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese, Korean or Vietnamese calendar, or asks for a date's month code or era",
+    when: "the reader asks what a date is, or which date it falls on, in the Hebrew, Persian, Islamic, Japanese era, Buddhist, Ethiopic, Chinese, Korean, Vietnamese or Burmese calendar, or asks for a date's month code or era",
     args: "date (an ISO date, as given), calendar (one calendar id, as given), locale or preset. Never supply a calendar the reader did not name.",
   },
   {
     name: "showLunarBirthday",
     purpose:
-      "Shows a birthday kept in the Chinese, Korean or Vietnamese calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
-    when: "the reader gives a birth date and asks for a lunar or leap-month birthday (Chinese, Korean or Vietnamese), or what adding years does when a month or day is missing",
-    args: "birth (an ISO date, as given), calendar (chinese, dangi or vietnamese), year (the first of eight), locale or preset. Never guess the calendar from a name or place, or default a birth date the reader did not name.",
+      "Shows a birthday kept in the Chinese, Korean, Vietnamese or Burmese calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
+    when: "the reader gives a birth date and asks for a lunar or leap-month birthday (Chinese, Korean, Vietnamese or Burmese), or what adding years does when a month or day is missing",
+    args: "birth (an ISO date, as given), calendar (chinese, dangi, vietnamese or burmese), year (the first of eight), locale or preset. Never guess the calendar from a name or place, or default a birth date the reader did not name.",
   },
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a strip of its ISO year with a lane per calendar, and per calendar the date's fields, its text in a locale where the library has one and the date built back from its fields, all computed by GMT.`,
-    when: "the reader asks for a date in the Julian or Revised Julian calendar, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí or Vietnamese date, Tết or a leap month, or names convertDateTo{Julian,RevisedJulian,Armenian,Bahai,Vietnamese}Calendar",
+    when: "the reader asks for a date in the Julian or Revised Julian calendar, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese or Burmese date, Tết or a leap month, or names convertDateTo{Julian,RevisedJulian,Armenian,Bahai,Vietnamese,Burmese}Calendar",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
     purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: lanes show where each lands, and per calendar its result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese leap month, or names addDateIn{Julian,Armenian,Bahai,Vietnamese}Calendar or diffDateAsDurationInJulianCalendar",
+    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese or Burmese leap month, or names addDateIn{Julian,Armenian,Bahai,Vietnamese,Burmese}Calendar or diffDateAsDurationInJulianCalendar",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -2527,6 +2679,34 @@ export const DOX_TOOL_DOCS: {
       "Shows one month as a wall calendar with the Vietnamese lunar date on every day, marks lunar day 1 and day 15, and can add the Chinese date and hatch the days the two calendars read differently.",
     when: "the reader asks what the lunar date is on each day of a month, which day of a month is the new moon or near the full moon, a month of Vietnamese or Chinese lunar dates, or which days of a month the two calendars disagree on. A single date stays with showCalendricalConverter.",
     args: "date (as given), compare or preset. Never default a date the reader did not name.",
+  },
+  {
+    name: "showNewYearInsideTagu",
+    purpose:
+      "Shows the first two months of a Burmese lunar year as two rows of days, with the days that still print the old year marked, the day the printed year changes, and for a cursor day its lunar year, its printed year (solarYear) and its ISO date, all computed by GMT.",
+    when: "the reader asks which Burmese or Myanmar year to store or print for a date, why year and solarYear differ, what year is printed on a day in M01 or M02, when the printed year changes, or names convertDateToBurmeseCalendar, buildDateFromBurmeseCalendarYear or solarYear.",
+    args: "year (a lunar year, as given), day (counted from M01 1, as given) or preset. Never default a year or a day the reader did not name.",
+  },
+  {
+    name: "showWatatYearMap",
+    purpose:
+      "Shows a window of Burmese years as rows of nineteen, each marked common, watat (the extra month) or big watat (the extra month and the extra day), and for a chosen year its month lengths and days in the year, all computed by GMT.",
+    when: "the reader asks which Burmese or Myanmar years have the extra month or the extra day, which years are watat or leap, how long a Burmese year is, where the intercalary Waso month falls, or how the leap years run.",
+    args: "firstYear (the first year of the window, as given), year (the chosen year, as given) or preset. Never default a year the reader did not name.",
+  },
+  {
+    name: "showWaxingAndWaningDates",
+    purpose:
+      "Finds the ISO date of a Burmese day written by its fortnight (month code, waxing or waning, fortnight day, in a lunar year), or writes an ISO date by its fortnight, and draws the month as a waxing row and a waning row with the full and new moon days marked, all computed by GMT.",
+    when: "the reader asks what date a Burmese or Myanmar day like waxing 5 or waning 14 is, which ISO date is a full moon day or a new moon day, how an ISO date is written by fortnight, or says waxing, waning, full moon day, fortnight day, lazan or lagwe.",
+    args: "from (fortnight or iso), year, monthCode, half, fortnightDay, date (all as given) or preset. Never default a year, month, half, day or date the reader did not name.",
+  },
+  {
+    name: "showLentWindow",
+    purpose:
+      "Shows the window between two Burmese lunar dates, such as M04 day 15 to M07 day 15, in eight years: the ISO dates move, the length stays, and a year with the extra month M03L reads M04 as month 5. All computed by GMT.",
+    when: "the reader asks for the dates of Buddhist Lent or Vassa in several years, the Waso or Thadingyut full moon, how long a window between two Burmese dates is, or whether to key a Burmese date by month or monthCode.",
+    args: "firstYear, year (as given), start and end (monthCode and day, as given) or preset. Never default a year, month or day the reader did not name.",
   },
 ];
 
@@ -2623,6 +2803,10 @@ export const ENABLED_TOOL_NAMES = [
   "showLunarCalendarsCompared",
   "showLunarAnniversaryDates",
   "showLunarWallCalendar",
+  "showNewYearInsideTagu",
+  "showWatatYearMap",
+  "showWaxingAndWaningDates",
+  "showLentWindow",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

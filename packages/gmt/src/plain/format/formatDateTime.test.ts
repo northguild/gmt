@@ -588,6 +588,28 @@ describe("formatDateTime", () => {
     },
   );
 
+  // my-MM
+  it.each`
+    value                    | options                                                                                                                        | expected
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ စနေ ၁၄:၃၀:၄၅"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ ၁၄:၃၀:၄၅"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"၂၀၂၄ ဖေ ၃ ၁၄:၃၀:၄၅"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"၃/၂/၂၄ ၁၄:၃၀"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ ၁၄:၃၀:၄၅"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"၂၀၂၄ ဖေ ၃ ၁၄:၃၀"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"၀၃/၀၂/၂၀၂၄ ၁၄:၃၀:၄၅"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"၀၃/၀၂/၂၀၂၄ ၁၄:၃၀"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"၀၃/၀၂/၂၀၂၄ ညနေ ၀၂:၃၀:၄၅"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"၃/၂/၂၀၂၄ ၁၄:၃၀:၄၅"}
+  `(
+    "formats valid datetime $value for my-MM with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDateTime(value, MustTestLocales.myMM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   it.each`
     value                        | locale     | options
     ${"2024-02-29T14:30:45.123"} | ${"en-GB"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }}

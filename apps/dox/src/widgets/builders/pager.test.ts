@@ -67,6 +67,16 @@ describe("pager", () => {
     expect(fixture.host).toBeVisible();
   });
 
+  it("offers no step buttons for a single page, which has nowhere to go", () => {
+    const fixture = renderHtml(
+      pager("Places", PAGES.slice(0, 1), { hideLone: true }),
+    );
+    control = new AbortController();
+    wirePagers(fixture.host, control.signal);
+    expect(screen.getByText("Alpha body")).toBeVisible();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("names the dots by place and has no accessibility violations", async () => {
     const fixture = mount();
     expect(

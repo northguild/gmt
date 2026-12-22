@@ -9,6 +9,7 @@ import {
   selectOptions,
   setHtml,
   type SafeHtml,
+  type SelectOption,
 } from "~/widgets/builders";
 import { preset } from "~/widgets/primitives/preset/preset";
 import { yearControl } from "./year-control";
@@ -17,6 +18,16 @@ interface PresetLike {
   id: string;
   label: string;
   description: string;
+}
+
+/** The month codes a select offers: the year's own, with the chosen code kept so the select shows it. */
+export function monthCodeOptions(
+  codes: readonly string[],
+  chosen: string,
+): SelectOption[] {
+  const all =
+    codes.includes(chosen) || chosen === "" ? codes : [...codes, chosen];
+  return all.map((code) => ({ value: code, label: code }));
 }
 
 /** The preset options: a Custom entry first, then each preset. */

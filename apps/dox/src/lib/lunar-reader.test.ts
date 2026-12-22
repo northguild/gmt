@@ -58,6 +58,17 @@ describe("the months of a year", () => {
     expect(leapOf(months)).toBe("M02L");
   });
 
+  it("reads the Burmese 1377 with its leap month before the fourth", () => {
+    const months = lunarReader(lunarLib, "burmese").months(1377, []);
+    expect(months).toHaveLength(13);
+    expect(months.map((m) => m.code).slice(2, 5)).toEqual([
+      "M03",
+      "M03L",
+      "M04",
+    ]);
+    expect(leapOf(months)).toBe("M03L");
+  });
+
   it("reads the Chinese 1985 from 20 February, with no leap month", () => {
     const months = lunarReader(lunarLib, "chinese").months(1985, []);
     expect(months[0]).toMatchObject({ code: "M01", first: "1985-02-20" });

@@ -70,6 +70,7 @@ function runLabel(
       return adapter.format(iso, locale, SHORT_MONTH).result;
     case "fixedMonth":
     case "lunisolarMonth":
+    case "lunisolarFortnight":
       return monthCodeOf(adapter, iso);
     default:
       return unhandledKind(adapter);

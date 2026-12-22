@@ -26,6 +26,11 @@ import {
   VIETNAMESE_CALENDAR,
   vietnameseFieldsAt,
 } from "../src/internal/computedCalendar/vietnamese";
+import {
+  BURMESE_CALENDAR,
+  BURMESE_FIRST_EPOCH_DAY,
+  burmeseFieldsAt,
+} from "../src/internal/computedCalendar/burmese";
 import { bench } from "./fixtures";
 
 /* Every Julian contract member is O(1), so every row below must be flat. */
@@ -286,6 +291,67 @@ describe("Vietnamese core", () => {
     "Vietnamese computedDateUntil, month, full range",
     () => {
       computedDateUntil(VIETNAMESE, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
+    },
+    { time: 500 },
+  );
+});
+
+/*
+ * Burmese years come from closed formulas: a year reads at most four watat checks, a date at most
+ * three years, and the month members read a fixed number of years whatever the span. Every row
+ * below must be flat, the month rows included.
+ */
+const BURMESE: ComputedCalendar = BURMESE_CALENDAR;
+const BURMESE_START = BURMESE.epochDayOf(1388, 10, 12);
+
+describe("Burmese core", () => {
+  // Loop bound: three years back at most to the previous watat year; one correction each way in balanceMonth.
+  for (const [label, day] of [
+    ["1970", 0],
+    ["1855-04-15", BURMESE_FIRST_EPOCH_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `burmeseFieldsAt, ${label}`,
+      () => {
+        burmeseFieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Burmese computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        BURMESE,
+        BURMESE_START,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Burmese computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        BURMESE,
+        BURMESE_START,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Burmese computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(
+        BURMESE,
+        BURMESE_FIRST_EPOCH_DAY,
+        MAX_EPOCH_DAY,
+        "month",
+      );
     },
     { time: 500 },
   );

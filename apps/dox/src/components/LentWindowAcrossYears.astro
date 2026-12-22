@@ -1,0 +1,52 @@
+---
+/**
+ * Lent Window Across Years widget.
+ *
+ * The window between two Burmese lunar dates in eight years, drawn as lanes on one axis of ISO
+ * months: the dates move, and the library keeps the window's length.
+ *
+ * **The markup and the wiring both live in `lib/lent-window-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLentWindowTemplate } from "../lib/lent-window-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLentWindowTemplate("lent-window", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLentWindow } from "../lib/lent-window-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("lent-window");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="lent-window"]')
+      .forEach((el) => {
+        mountLentWindow(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "lent-window-across-years",
+      () => import("../lib/webmcp/tools/lent-window-across-years"),
+    );
+  }
+</script>

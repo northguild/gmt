@@ -15,7 +15,7 @@ import {
   type CalendricalKind,
   type FixedMonthId,
   type GregoryMonthId,
-  type LunisolarMonthId,
+  type LunisolarId,
 } from "./calendrical-calendars";
 import { pickFunctions } from "./gmt-pick";
 import { literal } from "./literal";
@@ -68,10 +68,14 @@ interface FixedMonthAdapter extends CalendarReader, MonthArithmetic {
 interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "lunisolarMonth";
 }
+interface LunisolarFortnightAdapter extends CalendarReader, MonthArithmetic {
+  readonly kind: "lunisolarFortnight";
+}
 export interface AdapterByKind {
   gregoryMonth: GregoryMonthAdapter;
   fixedMonth: FixedMonthAdapter;
   lunisolarMonth: LunisolarMonthAdapter;
+  lunisolarFortnight: LunisolarFortnightAdapter;
 }
 export type CalendricalAdapter = AdapterByKind[CalendricalKind];
 
@@ -273,7 +277,9 @@ export function gregoryMonthAdapter(
 }
 
 /** A calendar with no era and no format function: the shared parts and nothing more. */
-function plainMonthAdapterOf<K extends "fixedMonth" | "lunisolarMonth">(
+function plainMonthAdapterOf<
+  K extends "fixedMonth" | "lunisolarMonth" | "lunisolarFortnight",
+>(
   kind: K,
   id: CalendricalId,
   module: Record<string, unknown>,
@@ -303,9 +309,18 @@ export function fixedMonthAdapter(
 
 /** A `lunisolarMonth` calendar. */
 export function lunisolarMonthAdapter(
-  id: LunisolarMonthId,
+  id: LunisolarId,
   module: Record<string, unknown>,
   names: MonthNames,
 ): LunisolarMonthAdapter {
   return plainMonthAdapterOf("lunisolarMonth", id, module, names);
+}
+
+/** A `lunisolarFortnight` calendar: a `lunisolarMonth` whose date also reads its printed year and fortnight. */
+export function lunisolarFortnightAdapter(
+  id: LunisolarId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): LunisolarFortnightAdapter {
+  return plainMonthAdapterOf("lunisolarFortnight", id, module, names);
 }

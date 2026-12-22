@@ -32,6 +32,8 @@ interface PagerOptions {
   drives?: string;
   /** Tabs that show each page's label as text. */
   named?: boolean;
+  /** A pager of one page draws no buttons and no dots: it has nowhere to step to. */
+  hideLone?: boolean;
 }
 
 export function pager(
@@ -43,7 +45,10 @@ export function pager(
     (page, i) =>
       html`<div class="${styles.page}" data-pager-page data-label="${page.label}"${page.row === undefined ? "" : html` data-pager-row="${page.row}"`}${i === 0 ? html` data-shown` : ""}>${page.body}</div>`,
   )}</div>`;
-  const bar = html`<div class="${styles.bar}">
+  const bar =
+    o.hideLone && pages.length < 2
+      ? html``
+      : html`<div class="${styles.bar}">
       <button type="button" class="${styles.step}" data-pager-step="-1" aria-label="Previous page">${chevron("previous")}</button>
       <div class="${styles.dots}" data-pager-dots></div>
       <button type="button" class="${styles.step}" data-pager-step="1" aria-label="Next page">${chevron("next")}</button>

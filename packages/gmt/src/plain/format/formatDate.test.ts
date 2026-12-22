@@ -534,6 +534,26 @@ describe("formatDate", () => {
     },
   );
 
+  // my-MM
+  it.each`
+    value           | options                                                  | expected                 | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ စနေ"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃"}     | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"၂၀၂၄ ဖေ ၃"}           | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"၃/၂/၂၄"}              | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃"}     | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"၂၀၂၄ ဖေ ၃"}           | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"၀၃/၀၂/၂၀၂၄"}          | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"၃/၂/၂၀၂၄"}            | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"၃/၂/၂၄"}              | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"၀၃/၀၂/၂၄"}            | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for my-MM with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.myMM, options)).toBe(expected);
+    },
+  );
+
   // Temporal ECMA-402 PlainDate format (CreateDateTimeFormat ~date~, ~date~;
   // GetDateTimeFormat inherit ~relevant~): the requested fields and widths are
   // kept, `timeZoneName` is not inherited, and a `timeStyle` is a TypeError.

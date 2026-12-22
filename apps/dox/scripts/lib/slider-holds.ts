@@ -70,7 +70,9 @@ const sweepSlider = (
       const moved: string[] = [];
       const badKeys: string[] = [];
       const firstKeys = first.map((b) => b.key).join("|");
-      for (let step = min; step <= max; step += 1) {
+      // The slider's own step: a tool whose slider moves a row at a time is swept row by row.
+      const by = Number(input.step) || 1;
+      for (let step = min; step <= max; step += by) {
         input.value = String(step);
         input.dispatchEvent(new Event("input", { bubbles: true }));
         await frame();
@@ -160,6 +162,8 @@ interface SliderHolds {
   title: string;
   /** The tool's slug: its page is `/tools/<slug>/` and its widget is `data-widget="<slug>"`. */
   slug: string;
+  /** The widget's `data-widget` name when it differs from the slug; default the slug. */
+  widget?: string;
   /** The slider's accessible name. */
   slider: string;
   /** What one step of the slider is, for the messages: `day`, `year`. */
@@ -203,8 +207,9 @@ export function defineSliderHolds(
 ): void {
   const site = builtSite(dist);
   // The comparison line is a status region with no hook of its own.
+  const widget = o.widget ?? o.slug;
   const measure = measureSource(
-    o.slug,
+    widget,
     `
   const line = root.querySelector("[role='status']");
   if (line !== null) {
@@ -231,7 +236,7 @@ export function defineSliderHolds(
           exact: true,
         });
         await select.waitFor({ state: "visible" });
-        if (o.wiredMark) await wired(page, o.slug);
+        if (o.wiredMark) await wired(page, widget);
         await entered(page);
         await installMeasure(page, measure);
         const slider = page.getByRole("slider", { name: o.slider });
@@ -247,6 +252,7 @@ export function defineSliderHolds(
           // year's length).
           const min = Number(await slider.getAttribute("min"));
           const max = Number(await slider.getAttribute("max"));
+          const by = Number((await slider.getAttribute("step")) ?? 1) || 1;
           const first = await measured(page, o.gates);
           expect(first.length).toBeGreaterThan(o.minBoxes);
 
@@ -273,7 +279,7 @@ export function defineSliderHolds(
             ["Home", min],
             ...Array.from({ length: o.arrows }, (_, i): [string, number] => [
               "ArrowRight",
-              min + i + 1,
+              min + (i + 1) * by,
             ]),
             ["End", max],
           ];

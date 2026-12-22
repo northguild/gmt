@@ -168,6 +168,7 @@ describe("parseNotamValidity", () => {
       ${MustTestLocales.ptBR}
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
+      ${MustTestLocales.myMM}
     `(
       "gives the fixed answers under the ambient locale $locale",
       ({ locale }) => {
