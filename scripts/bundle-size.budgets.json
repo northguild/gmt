@@ -61,19 +61,22 @@
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
-      "src/internal/astronomy/vsop87Earth.ts"
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts"
     ],
     "convertDateToRevisedJulianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
-      "src/internal/astronomy/vsop87Earth.ts"
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts"
     ],
     "convertDateToArmenianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
-      "src/internal/astronomy/vsop87Earth.ts"
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts"
     ],
     "convertDateToBahaiCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -87,7 +90,9 @@
     ],
     "convertDateToBurmeseCalendar": [
       "src/internal/formatterCache.ts",
-      "src/internal/lunisolarText.ts"
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts"
     ],
     "convertDateToMayaLongCount": [
       "src/internal/lunisolar/yearTables.ts",

@@ -34,8 +34,7 @@ Julian, Revised Julian, Armenian, Maya, Tibetan and Mongolian, Burmese, Thai, La
 the revised Bangla calendar, as well as Hindu variants that follow a written arithmetic rule
 rather than true positions. Its convert entry in `scripts/bundle-size.budgets.json` lists
 `src/internal/astronomy/vsop87Earth.ts` and `src/internal/astronomy/newMoon.ts` under `absent`, so
-the gate fails if either is pulled in. The Julian, Revised Julian and Armenian entries list
-`vsop87Earth.ts`; a new arithmetic entry lists both.
+the gate fails if either is pulled in.
 
 ## Size gate
 
