@@ -25652,7 +25652,7 @@
       },
       {
         "name": "name",
-        "description": "Day name as an ordinal, 1 to 20: 1 is Imix, 20 is Ajaw."
+        "description": "The day name, given as a number, 1 to 20: 1 is Imix, 20 is Ajaw. It is not a string; the field follows `tzolkin-name` in _Calendrical Calculations_."
       }
     ]
   },
