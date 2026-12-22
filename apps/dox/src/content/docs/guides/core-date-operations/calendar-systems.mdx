@@ -252,12 +252,17 @@ import {
   convertDateToBurmeseCalendar,
 } from "@northguild/gmt/calendrical/burmese";
 
-convertDateToBurmeseCalendar("1855-04-14"); // null: before 1217 ME
-buildDateFromBurmeseCalendarYear(1377, "M03L", 1); // "2015-06-17": 1377 is a watat year
-buildDateFromBurmeseCalendarYear(1378, "M03L", 1); // "": 1378 has no extra month
+// The day before 1217 ME begins
+convertDateToBurmeseCalendar("1855-04-14"); // null
+// 1377 is a watat year, so it has the extra month M03L; 1378 does not
+buildDateFromBurmeseCalendarYear(1377, "M03L", 1); // "2015-06-17"
+buildDateFromBurmeseCalendarYear(1378, "M03L", 1); // ""
+// The lunar year has moved on; the solar year has not
 convertDateToBurmeseCalendar("2024-04-16")?.year; // 1386
-convertDateToBurmeseCalendar("2024-04-16")?.solarYear; // 1385: the lunar year has moved on
-convertDateToBurmeseCalendar("2015-08-05"); // moonPhase: "waning", fortnightDay: 5 (day 20)
+convertDateToBurmeseCalendar("2024-04-16")?.solarYear; // 1385
+// Day 20 of the month is the 5th day of the waning fortnight
+convertDateToBurmeseCalendar("2015-08-05")?.moonPhase; // "waning"
+convertDateToBurmeseCalendar("2015-08-05")?.fortnightDay; // 5
 ```
 
 ## Calendar-aware arithmetic
