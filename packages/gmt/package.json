@@ -112,6 +112,9 @@
       "calendrical/vietnamese": [
         "./dist/calendrical/vietnamese/index.d.ts"
       ],
+      "calendrical/maya": [
+        "./dist/calendrical/maya/index.d.ts"
+      ],
       "duration": [
         "./dist/duration/index.d.ts"
       ],
@@ -513,6 +516,10 @@
     "./calendrical/vietnamese": {
       "types": "./dist/calendrical/vietnamese/index.d.ts",
       "default": "./dist/calendrical/vietnamese/index.js"
+    },
+    "./calendrical/maya": {
+      "types": "./dist/calendrical/maya/index.d.ts",
+      "default": "./dist/calendrical/maya/index.js"
     },
     "./duration": {
       "types": "./dist/duration/index.d.ts",

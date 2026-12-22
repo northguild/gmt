@@ -29,6 +29,11 @@ congress. Temporal and CLDR have no id for these.
 - **Locale matrix:** add `ms-MY` and `id-ID` to `MustTestLocales` in
   `packages/gmt/src/test/localeMatrix.ts`. `tr-TR` is already there. Every locale-driven test
   then runs them, with expected values checked on every engine.
+- **Size:** use the shared Sun, ΔT, sunset and new-moon modules in
+  `packages/gmt/src/internal/astronomy/`, and add no second series for any of them. The
+  crescent needs the Moon's longitude, latitude and distance, which have no module yet: if
+  CORE-120 has not added `moonPosition.ts`, add it here for CORE-120 to reuse.
+  Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)
 

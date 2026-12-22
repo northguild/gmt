@@ -1,0 +1,45 @@
+---
+title: Maya Correlation Split
+description: Read one date or one Long Count under two correlation constants and see how many days apart the two answers fall.
+industries: [core]
+---
+
+import MayaCorrelationSplit from "../../../components/MayaCorrelationSplit.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Showing a Maya date in a product, or checking which correlation a source used">
+
+<Fragment slot="keypoint">
+
+A Maya date without its correlation names two days.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A Maya Long Count counts days from a fixed zero, and a correlation is the number that says which ISO date that zero falls on. Scholars use more than one, so the same Long Count reads as two different ISO dates, and the same ISO date reads as two different Long Counts. [`convertDateToMayaLongCount`](/reference/calendrical/maya/convertDateToMayaLongCount/) reads an ISO date as a Long Count under a correlation you name, and [`buildDateFromMayaLongCount`](/reference/calendrical/maya/buildDateFromMayaLongCount/) builds the ISO date back. The library has no default correlation, so every call names one.
+
+Pick a preset, or choose whether to start from an ISO date or a Long Count, type it, and type two correlations. Section 2 reads the day under each and says how many days apart the two readings fall. Section 3 prints the calls made. Every date and count on the page is a library result. The other Maya tools are the [Calendar Round Finder](/tools/calendar-round-finder/), the [Long Count Odometer](/tools/long-count-odometer/) and [Maya Twin Wheels](/tools/maya-twin-wheels/), and the [Maya dates](/guides/core-date-operations/calendar-systems/#maya-dates) guide says what the library reads.
+
+</Fragment>
+
+<MayaCorrelationSplit fullbleed />
+
+<Fragment slot="after">
+
+**The shift is a number of days.** Two correlations differ by a whole number of days, so a date stored with one correlation and read with the other lands that many days off. A store that keeps only the Long Count, or only the ISO date, loses which one it used.
+
+**Starting from a date or from a Long Count.** From an ISO date, the page reads that day's Long Count under each correlation. From a Long Count, it builds the ISO date under each. The shift is the number of days between the two answers.
+
+**Not a valid value.** Text that is not a Long Count, an ISO date or a correlation the library accepts reads as NO SIGNAL: the library answers an empty string and nothing is drawn. A correlation that is not a number is named as such and no call is made. A Long Count that is valid but has no day under a correlation says so, and that is not NO SIGNAL.
+
+**Worth trying:**
+
+- [Long Count 13.0.0.0.0](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22end-of-13th-baktun%22%7D) — correlations 584283 and 584285 name 21 and 23 December 2012.
+- [Long Count 9.12.11.5.18](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22classic-period%22%7D) — the same two correlations on a Long Count from the Classic period.
+- [Long Count 0.0.0.0.0](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22zero-day%22%7D) — the day each correlation names for the zero of the count.
+- [Today](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22today%22%7D) — the date on your clock, read as a Long Count under both.
+
+</Fragment>
+
+</ToolLayout>

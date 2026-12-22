@@ -273,6 +273,7 @@ skills:
       - Convert, build, add, subtract and diff dates in the Baháʼí (Badíʿ) calendar, 172 to 361 BE (19 months of 19 days plus Ayyám-i-Há as M18L), carried as the ISO date on which the Badíʿ day ends; find the Twin Holy Birthdays with birthOfTheBab and birthOfBahaullah
       - Convert, build, add, subtract and diff dates in the Vietnamese lunar calendar (Tết, leap months such as M02L, months dated at UTC+7), carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Burmese (Myanmar) calendar, from 1217 ME (lunar months, watat leap year with M03L, solarYear, moonPhase and fortnightDay), carried as ISO dates
+      - Read the Maya Long Count, Tzolkʼin and Haabʼ of an ISO date, and build the ISO date of a Long Count or the latest date with a given Tzolkʼin, Haabʼ or Calendar Round, for a correlation the caller names
       - Roll a date onto a working day (following, modifiedFollowing, preceding, modifiedPreceding, endOfMonth, none)
       - Merge two jurisdictions' calendars into the working days they share
       - Clamp a date to a range, find nearest candidate

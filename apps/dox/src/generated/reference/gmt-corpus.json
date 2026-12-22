@@ -2443,6 +2443,257 @@
     ]
   },
   {
+    "url": "/reference/calendrical/maya/buildDateFromMayaCalendarRound",
+    "page": "/reference/calendrical/maya/buildDateFromMayaCalendarRound",
+    "name": "buildDateFromMayaCalendarRound",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "buildDateFromMayaCalendarRound(tzolkin: MayaTzolkinDate, haab: MayaHaabDate, onOrBefore: string, correlation: number): string",
+    "description": "Find the latest ISO 8601 date on or before `onOrBefore` that has a given Tzolkʼin and Haabʼ position together, the Calendar Round.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/buildDateFromMayaCalendarRound.ts",
+    "examples": [
+      {
+        "call": "buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 14, day: 3 }, \"2012-12-21\", 584283)",
+        "result": "\"2012-12-21\""
+      },
+      {
+        "call": "buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 14, day: 3 }, \"2012-12-20\", 584283)",
+        "result": "\"1961-01-03\" (18,980 days earlier)"
+      },
+      {
+        "call": "buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 18, day: 8 }, \"2026-12-22\", 584285)",
+        "result": "\"1980-03-26\""
+      },
+      {
+        "call": "buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 18, day: 9 }, \"2026-12-22\", 584283)",
+        "result": "\"\" (pair never occurs)"
+      },
+      {
+        "call": "buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 19, day: 5 }, \"2026-12-22\", 584283)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/maya/buildDateFromMayaHaab",
+    "page": "/reference/calendrical/maya/buildDateFromMayaHaab",
+    "name": "buildDateFromMayaHaab",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "buildDateFromMayaHaab(haab: MayaHaabDate, onOrBefore: string, correlation: number): string",
+    "description": "Find the latest ISO 8601 date on or before `onOrBefore` that has a given Haabʼ position.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/buildDateFromMayaHaab.ts",
+    "examples": [
+      {
+        "call": "buildDateFromMayaHaab({ month: 1, day: 0 }, \"2026-12-22\", 584283)",
+        "result": "\"2026-03-30\" (0 Pop)"
+      },
+      {
+        "call": "buildDateFromMayaHaab({ month: 1, day: 0 }, \"2026-12-22\", 584285)",
+        "result": "\"2026-04-01\""
+      },
+      {
+        "call": "buildDateFromMayaHaab({ month: 14, day: 3 }, \"2012-12-21\", 584283)",
+        "result": "\"2012-12-21\" (the day counts)"
+      },
+      {
+        "call": "buildDateFromMayaHaab({ month: 14, day: 3 }, \"2012-12-20\", 584283)",
+        "result": "\"2011-12-22\" (365 days earlier)"
+      },
+      {
+        "call": "buildDateFromMayaHaab({ month: 19, day: 5 }, \"2012-12-21\", 584283)",
+        "result": "\"\" (Wayebʼ has days 0 to 4)"
+      },
+      {
+        "call": "buildDateFromMayaHaab({ month: 3, day: 1 }, \"-271821-04-19\", 584283)",
+        "result": "\"\" (match is out of range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/maya/buildDateFromMayaLongCount",
+    "page": "/reference/calendrical/maya/buildDateFromMayaLongCount",
+    "name": "buildDateFromMayaLongCount",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "buildDateFromMayaLongCount(longCount: string, correlation: number): string",
+    "description": "Build the ISO 8601 date of a Maya Long Count.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/buildDateFromMayaLongCount.ts",
+    "examples": [
+      {
+        "call": "buildDateFromMayaLongCount(\"13.0.0.0.0\", 584283)",
+        "result": "\"2012-12-21\""
+      },
+      {
+        "call": "buildDateFromMayaLongCount(\"13.0.0.0.0\", 584285)",
+        "result": "\"2012-12-23\""
+      },
+      {
+        "call": "buildDateFromMayaLongCount(\"-1.19.19.17.19\", 584283)",
+        "result": "\"-003113-08-10\""
+      },
+      {
+        "call": "buildDateFromMayaLongCount(\"707.6.14.3.6\", 584283)",
+        "result": "\"\" (past Temporal's range)"
+      },
+      {
+        "call": "buildDateFromMayaLongCount(\"9.12.11.18.0\", 584283)",
+        "result": "\"\" (winal 18)"
+      },
+      {
+        "call": "buildDateFromMayaLongCount(\"09.12.11.05.18\", 584283)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/maya/buildDateFromMayaTzolkin",
+    "page": "/reference/calendrical/maya/buildDateFromMayaTzolkin",
+    "name": "buildDateFromMayaTzolkin",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "buildDateFromMayaTzolkin(tzolkin: MayaTzolkinDate, onOrBefore: string, correlation: number): string",
+    "description": "Find the latest ISO 8601 date on or before `onOrBefore` that has a given Tzolkʼin position.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/buildDateFromMayaTzolkin.ts",
+    "examples": [
+      {
+        "call": "buildDateFromMayaTzolkin({ number: 8, name: 11 }, \"2026-12-22\", 584283)",
+        "result": "\"2026-06-22\""
+      },
+      {
+        "call": "buildDateFromMayaTzolkin({ number: 8, name: 11 }, \"2026-12-22\", 584285)",
+        "result": "\"2026-06-24\""
+      },
+      {
+        "call": "buildDateFromMayaTzolkin({ number: 4, name: 20 }, \"2012-12-21\", 584283)",
+        "result": "\"2012-12-21\" (the day counts)"
+      },
+      {
+        "call": "buildDateFromMayaTzolkin({ number: 4, name: 20 }, \"2012-12-20\", 584283)",
+        "result": "\"2012-04-05\" (260 days earlier)"
+      },
+      {
+        "call": "buildDateFromMayaTzolkin({ number: 14, name: 20 }, \"2012-12-21\", 584283)",
+        "result": "\"\""
+      },
+      {
+        "call": "buildDateFromMayaTzolkin({ number: 3, name: 3 }, \"-271821-04-19\", 584283)",
+        "result": "\"\" (match is out of range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/maya/convertDateToMayaHaab",
+    "page": "/reference/calendrical/maya/convertDateToMayaHaab",
+    "name": "convertDateToMayaHaab",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "convertDateToMayaHaab(value: string, correlation: number): MayaHaabDate | null",
+    "description": "Read an ISO 8601 date as a day of the Maya Haabʼ.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/convertDateToMayaHaab.ts",
+    "examples": [
+      {
+        "call": "convertDateToMayaHaab(\"2012-12-21\", 584283)",
+        "result": "{ month: 14, day: 3 } (3 Kʼankʼin)"
+      },
+      {
+        "call": "convertDateToMayaHaab(\"2026-12-22\", 584285)",
+        "result": "{ month: 14, day: 5 }"
+      },
+      {
+        "call": "convertDateToMayaHaab(\"2026-03-29\", 584283)",
+        "result": "{ month: 19, day: 4 } (last day of Wayebʼ)"
+      },
+      {
+        "call": "convertDateToMayaHaab(\"2026-03-30\", 584283)",
+        "result": "{ month: 1, day: 0 } (0 Pop)"
+      },
+      {
+        "call": "convertDateToMayaHaab(\"2024-02-30\", 584283)",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToMayaHaab(\"2012-12-21\", NaN)",
+        "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/maya/convertDateToMayaLongCount",
+    "page": "/reference/calendrical/maya/convertDateToMayaLongCount",
+    "name": "convertDateToMayaLongCount",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "convertDateToMayaLongCount(value: string, correlation: number): string",
+    "description": "Read an ISO 8601 date as a Maya Long Count.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/convertDateToMayaLongCount.ts",
+    "examples": [
+      {
+        "call": "convertDateToMayaLongCount(\"2012-12-21\", 584283)",
+        "result": "\"13.0.0.0.0\""
+      },
+      {
+        "call": "convertDateToMayaLongCount(\"2012-12-21\", 584285)",
+        "result": "\"12.19.19.17.18\""
+      },
+      {
+        "call": "convertDateToMayaLongCount(\"2026-12-22\", 584283)",
+        "result": "\"13.0.14.3.14\""
+      },
+      {
+        "call": "convertDateToMayaLongCount(\"-003113-08-10\", 584283)",
+        "result": "\"-1.19.19.17.19\""
+      },
+      {
+        "call": "convertDateToMayaLongCount(\"2024-02-30\", 584283)",
+        "result": "\"\""
+      },
+      {
+        "call": "convertDateToMayaLongCount(\"2012-12-21\", 584283.5)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/maya/convertDateToMayaTzolkin",
+    "page": "/reference/calendrical/maya/convertDateToMayaTzolkin",
+    "name": "convertDateToMayaTzolkin",
+    "namespace": "calendrical",
+    "module": "maya",
+    "kind": "function",
+    "signature": "convertDateToMayaTzolkin(value: string, correlation: number): MayaTzolkinDate | null",
+    "description": "Read an ISO 8601 date as a day of the Maya Tzolkʼin.",
+    "sourcePath": "packages/gmt/src/calendrical/maya/convert/convertDateToMayaTzolkin.ts",
+    "examples": [
+      {
+        "call": "convertDateToMayaTzolkin(\"2012-12-21\", 584283)",
+        "result": "{ number: 4, name: 20 } (4 Ajaw)"
+      },
+      {
+        "call": "convertDateToMayaTzolkin(\"2012-12-21\", 584285)",
+        "result": "{ number: 2, name: 18 }"
+      },
+      {
+        "call": "convertDateToMayaTzolkin(\"2026-12-22\", 584283)",
+        "result": "{ number: 9, name: 14 }"
+      },
+      {
+        "call": "convertDateToMayaTzolkin(\"2024-02-30\", 584283)",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToMayaTzolkin(\"2012-12-21\", 584283.5)",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar",
     "page": "/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar",
     "name": "addDateInRevisedJulianCalendar",
@@ -25382,6 +25633,50 @@
     "sourcePath": "packages/gmt/src/types/julian-calendar-date.ts",
     "examples": [],
     "inlineOn": "formatDateInJulianCalendar"
+  },
+  {
+    "url": "/reference/types/MayaTzolkinDate",
+    "page": "/reference/types/MayaTzolkinDate",
+    "name": "MayaTzolkinDate",
+    "namespace": "types",
+    "module": "maya-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A day's place in the Tzolkʼin, the 260-day count.",
+    "sourcePath": "packages/gmt/src/types/maya-calendar-date.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "number",
+        "description": "Day number, 1 to 13."
+      },
+      {
+        "name": "name",
+        "description": "Day name as an ordinal, 1 to 20: 1 is Imix, 20 is Ajaw."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/MayaHaabDate",
+    "page": "/reference/types/MayaHaabDate",
+    "name": "MayaHaabDate",
+    "namespace": "types",
+    "module": "maya-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A day's place in the Haabʼ, the 365-day count.",
+    "sourcePath": "packages/gmt/src/types/maya-calendar-date.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "month",
+        "description": "Month as an ordinal, 1 to 19: 1 is Pop, 18 is Kumkʼu, 19 is Wayebʼ (5 days)."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month from 0 (the month's seating), 0 to 19; 0 to 4 in month 19."
+      }
+    ]
   },
   {
     "url": "/reference/aviation/parse/parseNotamValidity#notamvalidity",

@@ -1,0 +1,52 @@
+---
+/**
+ * Correlation Split widget.
+ *
+ * One ISO date or Long Count read under two correlations, side by side, with the days between the
+ * two answers.
+ *
+ * **The markup and the wiring both live in `lib/maya-correlation-split-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderMayaCorrelationSplitTemplate } from "../lib/maya-correlation-split-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderMayaCorrelationSplitTemplate("maya-correlation-split", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountMayaCorrelationSplit } from "../lib/maya-correlation-split-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("maya-correlation-split");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="maya-correlation-split"]')
+      .forEach((el) => {
+        mountMayaCorrelationSplit(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "maya-correlation-split",
+      () => import("../lib/webmcp/tools/maya-correlation-split"),
+    );
+  }
+</script>

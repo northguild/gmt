@@ -162,6 +162,13 @@ export const CALENDRICAL_CALENDARS = [
   },
 ] as const satisfies readonly RowShape[];
 
+/**
+ * Calendrical modules with no row above, by module id and the name a reader knows them by. A row
+ * describes a calendar with a year, a month and a day to browse; the Maya counts have none of
+ * those, so their tools sit outside the registry. The registry test reads this list.
+ */
+export const CALENDRICAL_OUTSIDE_REGISTRY = { maya: "Maya" } as const;
+
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */
 export const SAMPLE_DATES: readonly string[] = [
   ...new Set(CALENDRICAL_CALENDARS.flatMap((row) => row.samples)),

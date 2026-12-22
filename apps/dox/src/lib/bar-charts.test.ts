@@ -1,13 +1,15 @@
 import { BAR_CHARTS, isBarChartId, type BarChartId } from "./bar-charts";
+import { CALENDAR_CHARTS } from "./calendar-coverage-charts";
 import { BUNDLE_SIZE_CHARTS } from "./bundle-size-charts";
 import { WHY_GMT_CHARTS } from "./why-gmt-charts";
 
 describe("the joined bar-chart registry", () => {
-  it("holds every /why-gmt chart and every /bundle-size chart, each once", () => {
+  it("holds every /why-gmt chart, the calendar chart and every /bundle-size chart, each once", () => {
     const ids = Object.keys(BAR_CHARTS).sort();
     expect(ids).toEqual(
       [
         ...Object.keys(WHY_GMT_CHARTS),
+        ...Object.keys(CALENDAR_CHARTS),
         ...Object.keys(BUNDLE_SIZE_CHARTS),
       ].sort(),
     );

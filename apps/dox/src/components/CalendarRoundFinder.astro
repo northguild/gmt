@@ -1,0 +1,52 @@
+---
+/**
+ * Calendar Round Finder widget.
+ *
+ * The latest Tzolkʼin, Haabʼ and Calendar Round on or before a date, and every match in the one
+ * Calendar Round that ends on it: the library finds each date, and the page draws them.
+ *
+ * **The markup and the wiring both live in `lib/calendar-round-finder-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderCalendarRoundFinderTemplate } from "../lib/calendar-round-finder-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderCalendarRoundFinderTemplate("calendar-round-finder", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountCalendarRoundFinder } from "../lib/calendar-round-finder-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("calendar-round-finder");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="calendar-round-finder"]')
+      .forEach((el) => {
+        mountCalendarRoundFinder(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "calendar-round-finder",
+      () => import("../lib/webmcp/tools/calendar-round-finder"),
+    );
+  }
+</script>

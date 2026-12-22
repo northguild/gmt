@@ -97,6 +97,10 @@ import {
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
   showNineteenDayYearInput,
+  showMayaCorrelationSplitInput,
+  showCalendarRoundFinderInput,
+  showLongCountOdometerInput,
+  showMayaTwinWheelsInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
   showLunarCalendarsComparedInput,
@@ -891,6 +895,26 @@ export function buildWorkerTools(
       description: docFor("showLentWindow"),
       inputSchema: showLentWindowInput,
       execute: () => accept("lent-window"),
+    }),
+    showMayaCorrelationSplit: tool({
+      description: docFor("showMayaCorrelationSplit"),
+      inputSchema: showMayaCorrelationSplitInput,
+      execute: () => accept("maya-correlation-split"),
+    }),
+    showCalendarRoundFinder: tool({
+      description: docFor("showCalendarRoundFinder"),
+      inputSchema: showCalendarRoundFinderInput,
+      execute: () => accept("calendar-round-finder"),
+    }),
+    showLongCountOdometer: tool({
+      description: docFor("showLongCountOdometer"),
+      inputSchema: showLongCountOdometerInput,
+      execute: () => accept("long-count-odometer"),
+    }),
+    showMayaTwinWheels: tool({
+      description: docFor("showMayaTwinWheels"),
+      inputSchema: showMayaTwinWheelsInput,
+      execute: () => accept("maya-twin-wheels"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

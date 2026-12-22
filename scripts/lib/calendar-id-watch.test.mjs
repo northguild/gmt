@@ -179,9 +179,24 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds ten candidates, two of them for Burmese", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 10);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-2), ["myanmar", "burmese"]);
+test("the watch list holds twelve candidates, the last two for Maya", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 12);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-4), [
+    "myanmar",
+    "burmese",
+    "maya",
+    "mayan",
+  ]);
+});
+
+test("maya or mayan accepted by Temporal gives one line naming CORE-125 and watch id maya", () => {
+  for (const id of ["maya", "mayan"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-125, watch id `maya`/);
+  }
 });
 
 test("every watched candidate is a well-formed Unicode calendar type", () => {
@@ -360,6 +375,34 @@ test("CLDR and ICU4X gaining Vietnam each name CORE-119 and watch id vietnamese"
   assert.match(
     lines[1],
     /ICU4X calendar algorithms changed.*added `Vietnam` \(CORE-119, watch id `vietnamese`\)/,
+  );
+});
+
+test("CLDR and ICU4X gaining Maya each name CORE-125 and watch id maya", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="maya" description="Maya"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(ICU4X_RS('        ("maya" => Maya),\n')),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `maya` \(CORE-125, watch id `maya`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Maya` \(CORE-125, watch id `maya`\)/,
   );
 });
 

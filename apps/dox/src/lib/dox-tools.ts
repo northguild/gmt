@@ -74,6 +74,10 @@ import {
   showCalendarLagRulerInput,
   showFixedFeastFinderInput,
   showNineteenDayYearInput,
+  showMayaCorrelationSplitInput,
+  showCalendarRoundFinderInput,
+  showLongCountOdometerInput,
+  showMayaTwinWheelsInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
   showLunarCalendarsComparedInput,
@@ -190,6 +194,10 @@ export const DOX_TOOLS = {
   showWatatYearMap: docTool(75, showWatatYearMapInput),
   showWaxingAndWaningDates: docTool(76, showWaxingAndWaningDatesInput),
   showLentWindow: docTool(77, showLentWindowInput),
+  showMayaCorrelationSplit: docTool(78, showMayaCorrelationSplitInput),
+  showCalendarRoundFinder: docTool(79, showCalendarRoundFinderInput),
+  showLongCountOdometer: docTool(80, showLongCountOdometerInput),
+  showMayaTwinWheels: docTool(81, showMayaTwinWheelsInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

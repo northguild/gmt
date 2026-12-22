@@ -264,6 +264,20 @@ operations.
       `solarYear` (the printed year, which changes on New Year's Day),
       `moonPhase` and `fortnightDay`: `convertDateToBurmeseCalendar("2026-04-17")`
       is year 1388, `M02`, day 2, waxing, fortnight day 2.
+    - The Maya calendar lives in `@northguild/gmt/calendrical/maya`: seven
+      functions, and every one needs `correlation`, the Julian Day Number of
+      Long Count `0.0.0.0.0`, which the caller names (584283 and 584285 are
+      the most cited; GMT has no default). `convertDateToMayaLongCount`,
+      `convertDateToMayaTzolkin` and `convertDateToMayaHaab` read an ISO
+      date; `buildDateFromMayaLongCount` builds one. The Tzolkʼin and Haabʼ
+      repeat, so `buildDateFromMayaTzolkin`, `buildDateFromMayaHaab` and
+      `buildDateFromMayaCalendarRound` return the latest date on or before
+      the `onOrBefore` date. Fields are numbers (Tzolkʼin name 20 is Ajaw,
+      Haabʼ month 18 is Kumkʼu, month 19 is Wayebʼ), with no name tables.
+      Long Count arithmetic is `addDate` and `diffDate` in days.
+      `convertDateToMayaLongCount("2012-12-21", 584283)` is `"13.0.0.0.0"`;
+      its Tzolkʼin is `{ number: 4, name: 20 }` and its Haabʼ is
+      `{ month: 14, day: 3 }`.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:

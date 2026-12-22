@@ -1,0 +1,50 @@
+---
+title: Maya Twin Wheels
+description: Turn the Tzolkʼin and Haabʼ rings across one Calendar Round and see why a pair of names comes back only once in 18,980 days.
+industries: [core]
+---
+
+import MayaTwinWheels from "../../../components/MayaTwinWheels.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Explaining why a Maya Calendar Round date is not a unique key, or checking a date that is stored as only a Tzolkʼin and Haabʼ pair">
+
+<Fragment slot="keypoint">
+
+A Tzolkʼin and Haabʼ pair names a day only within a window of 18,980 days, so a date stored as that pair alone is ambiguous after about 52 years.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Maya Calendar Round pairs two cycles. The Tzolkʼin has 260 days and the Haabʼ has 365, and they turn together one day at a time. The pair of names a day carries, such as a number and name in the Tzolkʼin with a month and day in the Haabʼ, comes back only when both rings return to those places on the same day. [`buildDateFromMayaCalendarRound`](/reference/calendrical/maya/buildDateFromMayaCalendarRound/) finds the latest date on or before a day that carries a given pair, and [`buildDateFromMayaTzolkin`](/reference/calendrical/maya/buildDateFromMayaTzolkin/) and [`buildDateFromMayaHaab`](/reference/calendrical/maya/buildDateFromMayaHaab/) do the same for one ring alone. This tool asks all three. It shows the span between two days that carry the same pair, and where each ring is on every day between them.
+
+Pick a preset, or type an end date and a correlation. A correlation is the number that places the Maya count against the day count, and the page has no default: name one. Section 2 turns the Tzolkʼin ring (inner) and the Haabʼ ring (outer) across the window that ends on your date and starts on the day the same pair last fell. Slide the day, or press a Play button to turn one round of that ring. Page Up and Page Down on the slider move it by one Tzolkʼin round. Section 3 prints the calls made. Every date and place on the page is a library result. The [Calendar Round Finder](/tools/calendar-round-finder/) lists the dates a pair falls on.
+
+</Fragment>
+
+<MayaTwinWheels fullbleed />
+
+<Fragment slot="after">
+
+**A pair repeats only when both rings do.** A ring is a whole number of days long, and the pair is back at its first place when both have turned a whole number of times together. The first day that happens is the least common multiple of the two ring sizes. The page reads each size as the days between a ring's two latest visits to one place, and reads the span the same way, so nothing on the page is typed in.
+
+**A date stored as a pair is ambiguous.** Within one window each pair names one day. Across windows it names many, one for every 18,980 days. A system that keeps only the Tzolkʼin and Haabʼ names of a day also needs a Long Count, an ISO date or an era to say which one.
+
+**The correlation moves the pair.** The same ISO date under another correlation reads as a different pair, so the rings stop at other places. The window is the same length under every correlation the library accepts.
+
+**The start of the range.** The first day the library reads has no earlier Calendar Round inside the range. The page then says so and idles the rings. That is a correct answer, not NO SIGNAL.
+
+**Not a valid date.** An end date the library refuses reads as NO SIGNAL, and nothing is drawn. A correlation that is not a number reads as not a number, and one the library refuses reads as NO SIGNAL on its field.
+
+See also the [Calendar Round Finder](/tools/calendar-round-finder/) for the dates a pair falls on, and the [Long Count Odometer](/tools/long-count-odometer/) for the count that tells the windows apart.
+
+**Worth trying:**
+
+- [13.0.0.0.0](/tools/maya-twin-wheels/?w=maya-twin-wheels&wa=%7B%22preset%22%3A%22thirteen-baktun%22%7D) — 21 December 2012 under correlation 584283, and the window of 18,980 days before it.
+- [Another correlation](/tools/maya-twin-wheels/?w=maya-twin-wheels&wa=%7B%22preset%22%3A%22other-correlation%22%7D) — the same day under correlation 584285 reads as a different pair.
+- [Start of the range](/tools/maya-twin-wheels/?w=maya-twin-wheels&wa=%7B%22preset%22%3A%22range-start%22%7D) — no earlier round, so the rings idle.
+
+</Fragment>
+
+</ToolLayout>

@@ -8,6 +8,7 @@ import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_IDS,
+  CALENDRICAL_OUTSIDE_REGISTRY,
   CALENDRICAL_KINDS,
   FIXED_KIND_CALENDARS,
   GREGORY_MONTH_CALENDARS,
@@ -16,14 +17,18 @@ import {
 } from "./calendrical-calendars";
 
 describe("CALENDRICAL_CALENDARS", () => {
-  it("has a row for every calendrical module subpath, and no other", () => {
+  it("has a row for every calendrical module subpath, bar the named exclusions, and no other", () => {
     const exported = subpaths
       .filter((sub) => /^\.\/calendrical\/[^/]+$/.test(sub))
       .map((sub) => sub.slice(2))
       .sort();
-    expect(CALENDRICAL_CALENDARS.map((row) => row.module).sort()).toEqual(
-      exported,
-    );
+    const registered = [
+      ...CALENDRICAL_CALENDARS.map((row) => row.module),
+      ...Object.keys(CALENDRICAL_OUTSIDE_REGISTRY).map(
+        (id) => `calendrical/${id}`,
+      ),
+    ].sort();
+    expect(registered).toEqual(exported);
   });
 
   it("derives the id list from the rows, each id once", () => {

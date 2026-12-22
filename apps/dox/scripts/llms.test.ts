@@ -690,11 +690,29 @@ Body text here.`;
       );
     });
 
-    it("every link in llms.txt and in each namespace llms.txt resolves to a file in dist/gmt", () => {
+    it("tools/llms.txt lists every tool page, links back to the root, and the root links it", () => {
+      const distDir = distDirOrSkip();
+      if (distDir === null) return;
+      const tools = readFileSync(resolve(distDir, "tools", "llms.txt"), "utf8");
+      expect(tools).toMatch(/^# @northguild\/gmt tools$/m);
+      expect(tools).toContain(`(${BASE}/llms.txt)`);
+      const pages = readdirSync(
+        resolve(import.meta.dirname, "..", "src", "content", "docs", "tools"),
+      )
+        .filter((name) => /\.mdx?$/.test(name))
+        .map((name) => `${BASE}/tools/${name.replace(/\.mdx?$/, "")}.md`);
+      expect(pages.length).toBeGreaterThan(1);
+      expect(pages.filter((url) => !tools.includes(`(${url})`))).toEqual([]);
+      const root = readFileSync(resolve(distDir, "llms.txt"), "utf8");
+      expect(root).toContain(`(${BASE}/tools/llms.txt)`);
+    });
+
+    it("every link in llms.txt, tools/llms.txt and each namespace llms.txt resolves to a file in dist/gmt", () => {
       const distDir = distDirOrSkip();
       if (distDir === null) return;
       const files = [
         resolve(distDir, "llms.txt"),
+        resolve(distDir, "tools", "llms.txt"),
         ...namespaceEntries(readCorpus()).map(({ namespace }) =>
           resolve(distDir, "reference", namespace, "llms.txt"),
         ),

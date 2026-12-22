@@ -10,6 +10,7 @@
  * `page-expression-values.test.ts` fails when a page grows an expression this table doesn't
  * resolve, so the two cannot drift apart silently.
  */
+import { calendarFigures } from "../data/calendar-coverage";
 import { BAHAI_PUBLISHED } from "../data/bahai-calendar";
 import { LIBRARY_IDS, checkedLine, matrix } from "../data/behaviour-matrix";
 import {
@@ -80,6 +81,13 @@ export function pageExpressionValues(): Record<string, string> {
 
   return {
     ...checkedLines,
+    // The /why-gmt calendar section: one entry per key, so a new key cannot be forgotten.
+    ...Object.fromEntries(
+      Object.entries(calendarFigures()).map(([key, value]) => [
+        `calendars.${key}`,
+        value,
+      ]),
+    ),
     // The /bundle-size figures: one entry per key, so a new key cannot be forgotten.
     ...Object.fromEntries(
       Object.entries(polyfillFigures).map(([key, value]) => [

@@ -1632,7 +1632,11 @@ export type DoxToolName =
   | "showNewYearInsideTagu"
   | "showWatatYearMap"
   | "showWaxingAndWaningDates"
-  | "showLentWindow";
+  | "showLentWindow"
+  | "showMayaCorrelationSplit"
+  | "showCalendarRoundFinder"
+  | "showLongCountOdometer"
+  | "showMayaTwinWheels";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1913,6 +1917,147 @@ export const showLunarWallCalendarInput = z.object({
     .optional()
     .describe(
       "Whether to draw the Chinese date as well and hatch the days the two calendars read differently. Send true when the reader asks how the calendars differ.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Maya Correlation Split: an optional ISO date or Long Count, two correlation constants and an
+ * optional preset id. Every key is the permalink key. Text is passed as typed and the library
+ * judges it, so the schema checks shape only.
+ */
+export const showMayaCorrelationSplitInput = z.object({
+  preset: presetArg,
+  from: z
+    .enum(["date", "long-count"])
+    .optional()
+    .describe(
+      "Whether value is an ISO date or a Maya Long Count. Send it only when the reader named one.",
+    ),
+  value: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date or Long Count, as the reader gave it. Send it only when the reader named one.",
+    ),
+  a: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The first correlation constant, as the reader gave it. Never supply one the reader did not name.",
+    ),
+  b: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The second correlation constant, as the reader gave it. Never supply one the reader did not name.",
+    ),
+});
+
+/**
+ * Calendar Round Finder: an optional Tzolkʼin and Haabʼ pair, a date and a correlation, and an
+ * optional preset id. Every key is the permalink key. Text is passed as typed and the library
+ * judges it, so the schema checks shape only.
+ */
+export const showCalendarRoundFinderInput = z.object({
+  tzNumber: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The Tzolkʼin number, as the reader gave it. Send it only when the reader named one.",
+    ),
+  tzName: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The Tzolkʼin day name by its number in the cycle, as the reader gave it. Send it only when the reader named one.",
+    ),
+  haabMonth: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The Haabʼ month by its number in the cycle, as the reader gave it. Send it only when the reader named one.",
+    ),
+  haabDay: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The Haabʼ day of the month, as the reader gave it. Send it only when the reader named one.",
+    ),
+  onOrBefore: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date to search back from, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  correlation: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The correlation constant, as the reader gave it. Never supply one the reader did not name.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Long Count Odometer: an optional Long Count and correlation, and an optional preset id. Every
+ * key is the permalink key. Text is passed as typed and the library judges it, so the schema
+ * checks shape only.
+ */
+export const showLongCountOdometerInput = z.object({
+  preset: presetArg,
+  longCount: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "A Long Count as typed, for example 13.0.0.0.0. The library judges it. Send it only when the reader gave one.",
+    ),
+  correlation: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The correlation as typed: the Julian Day Number of Long Count 0.0.0.0.0. Never invent one; send it only when the reader named it.",
+    ),
+});
+
+/**
+ * Maya Twin Wheels: an optional end date, correlation and day of the window, and an optional
+ * preset id. Every key is the permalink key. Text is passed as typed and the library judges it,
+ * so the schema checks shape only.
+ */
+export const showMayaTwinWheelsInput = z.object({
+  end: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The end date of the window, ISO, as the reader gave it. Send it only when the reader named a date; the tool starts on today otherwise.",
+    ),
+  correlation: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The correlation number, as the reader gave it. Send it only when the reader named one.",
+    ),
+  day: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      "The day of the window to show, from 0. Send it only when the reader named one.",
     ),
   preset: presetArg,
 });
@@ -2708,6 +2853,34 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks for the dates of Buddhist Lent or Vassa in several years, the Waso or Thadingyut full moon, how long a window between two Burmese dates is, or whether to key a Burmese date by month or monthCode.",
     args: "firstYear, year (as given), start and end (monthCode and day, as given) or preset. Never default a year, month or day the reader did not name.",
   },
+  {
+    name: "showMayaCorrelationSplit",
+    purpose:
+      "Shows one ISO date or Maya Long Count read under two correlation constants, with the day shift between the two readings, all computed by GMT.",
+    when: "the reader asks how two Maya correlations differ, what ISO date a Long Count is under a correlation, or names convertDateToMayaLongCount or buildDateFromMayaLongCount",
+    args: "from (date or long-count), value, a, b (as given) or preset. Never default a correlation or a value the reader did not name.",
+  },
+  {
+    name: "showCalendarRoundFinder",
+    purpose:
+      "Finds the latest Tzolkʼin, Haabʼ and Calendar Round on or before a date, and shows every date that carries the same pair in one Calendar Round, all computed by GMT.",
+    when: "the reader asks when a Tzolkʼin and Haabʼ pair last fell, which date carries a Calendar Round, or names buildDateFromMayaTzolkin, buildDateFromMayaHaab or buildDateFromMayaCalendarRound",
+    args: "tzNumber, tzName, haabMonth, haabDay, onOrBefore, correlation (as given) or preset. Never default a pair, a date or a correlation the reader did not name.",
+  },
+  {
+    name: "showLongCountOdometer",
+    purpose:
+      "Five Maya Long Count drums. Each place steps up or down by the days it is worth, and the library does the arithmetic.",
+    when: "a reader asks to add or subtract a baktun, katun, tun, winal or kin, or how places carry",
+    args: "preset, longCount, correlation (as given). Never default a Long Count or a correlation the reader did not name.",
+  },
+  {
+    name: "showMayaTwinWheels",
+    purpose:
+      "Turns the Tzolkʼin and Haabʼ rings across one Calendar Round to show why a pair repeats, all computed by GMT.",
+    when: "the reader asks why a Tzolkʼin and Haabʼ pair repeats only every 18,980 days, or how the two Maya cycles turn together",
+    args: "end, correlation (as given), day (from 0) or preset. Never default a correlation the reader did not name.",
+  },
 ];
 
 /**
@@ -2807,6 +2980,10 @@ export const ENABLED_TOOL_NAMES = [
   "showWatatYearMap",
   "showWaxingAndWaningDates",
   "showLentWindow",
+  "showMayaCorrelationSplit",
+  "showCalendarRoundFinder",
+  "showLongCountOdometer",
+  "showMayaTwinWheels",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

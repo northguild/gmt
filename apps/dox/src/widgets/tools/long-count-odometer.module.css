@@ -1,0 +1,125 @@
+/*
+ * Long Count Odometer: what only this tool needs. The sections, fields, preset, plates, hold,
+ * code frame and links are the kit's; this sheet lays the controls out and draws the five drums.
+ *
+ * The drums are decoration: each is a window over a strip of two cells, and a step moves the
+ * strip with one custom property (`--roll`, 0 to 1) that the mount sets on the shared frame loop.
+ * Each window's width comes from a ghost in the flow, so nothing moves while a count changes.
+ * Amber is the sentinel's alone; a carried drum is marked by its bottom edge in the ice colour.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The five places sit side by side, and wrap whole columns on a narrow screen. */
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.place {
+  display: grid;
+  align-content: start;
+  justify-items: stretch;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+}
+
+.name {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  text-align: center;
+}
+
+.drum {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--gmt-border);
+  border-radius: var(--gmt-radius-md);
+  corner-shape: bevel;
+  background: var(--gmt-glass-tint);
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.drum[data-carried="true"] {
+  box-shadow: inset 0 var(--gmt-under-edge) 0 var(--gmt-cyan);
+}
+
+/* Holds the window's width and height: the widest text a place can show, never seen. */
+.ghost {
+  display: block;
+  padding: var(--gmt-space-2) var(--gmt-space-3);
+  visibility: hidden;
+}
+
+.strip {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  display: grid;
+  translate: 0 calc(var(--roll, 0) * -50%);
+}
+
+.cell {
+  display: block;
+  padding: var(--gmt-space-2) var(--gmt-space-3);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gmt-space-1);
+}
+
+.days {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (prefers-contrast: more) {
+  .name,
+  .days {
+    color: var(--gmt-ice);
+  }
+}
+
+@media (forced-colors: active) {
+  .drum {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .drum[data-carried="true"] {
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

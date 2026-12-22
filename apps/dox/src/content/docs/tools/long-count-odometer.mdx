@@ -1,0 +1,51 @@
+---
+title: Long Count Odometer
+description: Step a Maya Long Count one baktun, katun, tun, winal or kin up or down, and watch the library carry the places.
+industries: [core]
+---
+
+import LongCountOdometer from "../../../components/LongCountOdometer.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Showing Maya Long Count dates in a product, or checking that a stored count adds and carries the way the calendar does">
+
+<Fragment slot="keypoint">
+
+Each place is a number of days; the library counts them.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A Maya Long Count is five numbers separated by dots, from the baktun down to the kin, and this tool turns them like an odometer. [`convertDateToMayaLongCount`](/reference/calendrical/maya/convertDateToMayaLongCount/) reads an ISO date as a Long Count under a correlation, and [`buildDateFromMayaLongCount`](/reference/calendrical/maya/buildDateFromMayaLongCount/) builds the ISO date back. A step is plain date arithmetic: the tool builds the date, calls [`addDate`](/reference/plain/calculate/addDate/) or [`subtractDate`](/reference/plain/calculate/subtractDate/) with the days one of that place is worth, and reads the Long Count back. The tool does no Maya arithmetic of its own. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use the Maya functions.
+
+Pick a preset, or type a Long Count and a correlation. Section 2 shows five drums with a step up and a step down under each, and under each the days that place is worth, as the library counts them. A step rolls the drums, and the places that carried are marked at the foot of their drum. A screen reader hears the new count and where it carried. Section 3 prints the calls made. Every number on the page is a library result.
+
+The [Correlation Split](/tools/maya-correlation-split/) reads one count under two correlations.
+
+</Fragment>
+
+<LongCountOdometer fullbleed />
+
+<Fragment slot="after">
+
+**A place is a number of days.** A kin is one day, a winal 20, a tun 360, a katun 7,200 and a baktun 144,000. A tun is 18 winals, not 20, which is why the winal carries at 18 and the other places at 20. The page does not know these numbers: it asks the library how many days lie between `0.0.0.0.0` and one of each place, and prints the answer.
+
+**The correlation is yours to name.** The Long Count counts days from a start, and scholars place that start on a day in different ways. The library takes the correlation as the Julian Day Number of `0.0.0.0.0` and never picks one. The presets use 584283. Change it and every date changes while every count stays.
+
+**Before the zero count.** One kin before `0.0.0.0.0` is `-1.19.19.17.19`. The library writes a count before the start with a negative baktun.
+
+**The end of the range.** The library reads a date range, so a Long Count has a last day under each correlation. A step past it has no day: the page says so and shows the calls that found out.
+
+**Not a valid count.** Text that is not a Long Count, and a count whose places are out of order, read as NO SIGNAL: the library answers an empty string and nothing is drawn. A count that is well formed but has no day under the correlation is a plain answer, not an error.
+
+**Worth trying:**
+
+- [13.0.0.0.0](/tools/long-count-odometer/?w=long-count-odometer&wa=%7B%22preset%22%3A%22thirteen-baktun%22%7D) — a whole-baktun count. Step the katun and see the count change.
+- [0.0.0.0.0](/tools/long-count-odometer/?w=long-count-odometer&wa=%7B%22preset%22%3A%22zero%22%7D) — step the kin down and the count goes negative.
+- [707.6.14.3.5](/tools/long-count-odometer/?w=long-count-odometer&wa=%7B%22preset%22%3A%22range-end%22%7D) — the last count the library reads. Step the kin up.
+- [Today](/tools/long-count-odometer/?w=long-count-odometer&wa=%7B%22preset%22%3A%22today%22%7D) — today's count, read from the clock.
+
+</Fragment>
+
+</ToolLayout>

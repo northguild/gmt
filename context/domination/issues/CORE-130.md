@@ -27,6 +27,10 @@ give different dates for the same day: Pohela Boishakh is always 14 April in Ban
   `packages/gmt/src/test/localeMatrix.ts`, and to the Dox script families. It is the matrix's
   first Bengali-script locale. Every locale-driven test then runs it, with expected values checked
   on every engine.
+- **Size:** fixed arithmetic only. Import nothing from `packages/gmt/src/internal/astronomy/`,
+  and list `vsop87Earth.ts` and `newMoon.ts` under `absent` for the convert entry in
+  `scripts/bundle-size.budgets.json`.
+  Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)
 

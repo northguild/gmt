@@ -16,6 +16,10 @@ import {
   polyfillSummaryHtml,
   type BundleSizeChartId,
 } from "../src/lib/bundle-size-charts";
+import {
+  calendarCoverageLegend,
+  calendarCoverageSummary,
+} from "../src/lib/calendar-coverage-charts";
 import { industryLegend, industrySummary } from "../src/lib/why-gmt-charts";
 
 // The static SVG is the no-JS fallback; ChartContainer.astro mounts the same
@@ -39,6 +43,11 @@ export function renderTestExecutionChart(): string {
 /** One run of each suite, without CI matrix re-runs — the /why-gmt toggle's other view. */
 export function renderSuiteTestChart(): string {
   return renderBarChart("ci-suite");
+}
+
+/** Calendar systems each library works in, for the /why-gmt calendar section. */
+function renderCalendarCoverageChart(): string {
+  return renderBarChart("calendar-coverage");
 }
 
 export function renderNamespaceChart(): string {
@@ -176,6 +185,10 @@ export const industryDistributionSvg = renderIndustryChart();
 /** The key under the stacked chart, and its counts in words for a reader who cannot see the bars. */
 export const industryLegendHtml = industryLegend();
 export const industrySummaryHtml = industrySummary();
+/** The calendar chart, its key and its counts in words. */
+export const calendarCoverageSvg = renderCalendarCoverageChart();
+export const calendarCoverageLegendHtml = calendarCoverageLegend();
+export const calendarCoverageSummaryHtml = calendarCoverageSummary();
 export const localeMatrixSvg = renderLocaleMatrixChart();
 /** The /bundle-size charts, their keys and their counts in words. */
 export const bundleSizeSvgs = renderBundleSizeCharts();

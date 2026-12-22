@@ -24,6 +24,7 @@ import {
   barGradientId,
   barHatch,
   barHatchId,
+  horizontalBarScales,
   withTooltip,
   type BarChart,
   type BarHue,
@@ -164,10 +165,7 @@ function ciBarsDefinition(
         maxThickness: 40,
       }),
     ],
-    scales: {
-      x: { scale: scaleLinear, nice: true, grid: true },
-      y: { scale: scaleBand, padding: 0.2 },
-    },
+    scales: horizontalBarScales,
     ...withTooltip(tooltip, (datum) =>
       ciExecutionTooltip(datum as CiExecutionRow | undefined),
     ),

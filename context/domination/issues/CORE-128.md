@@ -26,6 +26,10 @@ problem"). Temporal and CLDR have no id for this calendar.
 - **Upstream:** search CLDR and ICU4X for a request to add this calendar. If there is none, draft
   one for approval and record it with our other upstream filings.
 - **Locale matrix:** `ja-JP` is already in `MustTestLocales`; no new locale.
+- **Size:** use `newMoon.ts` and `sunLongitude.ts` in `packages/gmt/src/internal/astronomy/` for
+  the new moons and solar terms, and add no series of its own. The `chinese` year tables are
+  for UTC+8, so they do not apply.
+  Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)
 

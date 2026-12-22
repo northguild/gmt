@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 575000
+      "minified": 578500
     },
     "isValidDate": {
       "minified": 67000
@@ -41,6 +41,9 @@
     },
     "convertDateToBurmeseCalendar": {
       "minified": 69200
+    },
+    "convertDateToMayaLongCount": {
+      "minified": 67000
     }
   },
   "absent": {
@@ -85,6 +88,13 @@
     "convertDateToBurmeseCalendar": [
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts"
+    ],
+    "convertDateToMayaLongCount": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts"
     ]
   }
 }

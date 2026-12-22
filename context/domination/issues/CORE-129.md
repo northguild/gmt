@@ -27,6 +27,10 @@ id for this calendar. It shares what it can with CORE-122.
   `packages/gmt/src/test/localeMatrix.ts`, and to the Dox script families. They are the
   matrix's first Lao-script and Khmer-script locales. Every locale-driven test then runs them, with
   expected values checked on every engine.
+- **Size:** fixed arithmetic only. Import nothing from `packages/gmt/src/internal/astronomy/`,
+  and list `vsop87Earth.ts` and `newMoon.ts` under `absent` for the convert entry in
+  `scripts/bundle-size.budgets.json`.
+  Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)
 

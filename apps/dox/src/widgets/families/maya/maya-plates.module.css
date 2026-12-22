@@ -1,0 +1,11 @@
+/* mayaPlates: values keep tabular figures and never wrap mid-reading, so a paired row can space
+   two of these to opposite edges and neither moves while a reader drags. */
+
+.root {
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+
+  & dd {
+    white-space: nowrap;
+  }
+}

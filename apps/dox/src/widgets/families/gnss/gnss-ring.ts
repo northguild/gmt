@@ -11,6 +11,7 @@
  * The tick labels divide the modulus evenly: a drawing, not a library calculation.
  */
 import { html, raw, type SafeHtml } from "../../builders/html";
+import { ringHub, ringTicks } from "../../builders/cycle-ring";
 import styles from "./gnss-ring.module.css";
 
 export type RingState = "live" | "lost" | "idle";
@@ -54,30 +55,17 @@ const LABEL_AT = 151;
 const TICKS = 32;
 const LABEL_EVERY = 4;
 
-const at = (turns: number, r: number): [number, number] => [
-  C + r * Math.sin(turns * 2 * Math.PI),
-  C - r * Math.cos(turns * 2 * Math.PI),
-];
-const f1 = (n: number) => n.toFixed(1);
 const turn = (percent: number) => `--turn: ${(percent * 3.6).toFixed(2)}deg`;
 
 function ticks(modulus: number): SafeHtml {
-  const out: SafeHtml[] = [];
-  for (let k = 0; k < TICKS; k++) {
-    const major = k % LABEL_EVERY === 0;
-    const [x1, y1] = at(k / TICKS, TICK_FROM);
-    const [x2, y2] = at(k / TICKS, TICK_FROM + (major ? 9 : 5));
-    out.push(
-      html`<line class="${styles.tick}" data-major="${String(major)}" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/>`,
-    );
-    if (major) {
-      const [lx, ly] = at(k / TICKS, LABEL_AT);
-      out.push(
-        html`<text class="${styles.tickLabel}" x="${f1(lx)}" y="${f1(ly + 3.5)}" text-anchor="middle">${String(Math.round((k / TICKS) * modulus))}</text>`,
-      );
-    }
-  }
-  return html`${out}`;
+  return ringTicks({
+    count: TICKS,
+    from: TICK_FROM,
+    majorEvery: LABEL_EVERY,
+    labelAt: LABEL_AT,
+    centre: C,
+    label: (k) => String(Math.round((k / TICKS) * modulus)),
+  });
 }
 
 function lap(r: number, l: RingLap | null): SafeHtml {
@@ -96,11 +84,7 @@ export function gnssRing(o: GnssRingOptions): SafeHtml {
   return html`<div class="${styles.ring}" data-state="${o.state}" aria-hidden="true"
     ><svg viewBox="0 0 ${2 * C} ${2 * C}" focusable="false"
       ><g>${ticks(o.modulus)}</g
-      >${o.hand === null ? "" : html`<g class="${styles.spin} ${styles.hand}" style="${turn(o.hand)}"><line x1="${C}" y1="${C - 50}" x2="${C}" y2="${C - RING_RADII[0] - 9}"/></g>`}${RING_RADII.map((r, i) => lap(r, o.laps[i] ?? null))}<g
-        ><text class="${styles.cap}" x="${C}" y="${C - 16}" text-anchor="middle">${o.cap}</text
-        ><text class="${styles.week}" x="${C}" y="${C + 10}" text-anchor="middle">${o.week}</text
-        ><text class="${styles.sub}" x="${C}" y="${C + 28}" text-anchor="middle">${o.sub}</text></g
-      ></svg
+      >${o.hand === null ? "" : html`<g class="${styles.spin} ${styles.hand}" style="${turn(o.hand)}"><line x1="${C}" y1="${C - 50}" x2="${C}" y2="${C - RING_RADII[0] - 9}"/></g>`}${RING_RADII.map((r, i) => lap(r, o.laps[i] ?? null))}${ringHub({ cap: o.cap, value: o.week, sub: o.sub }, o.state === "lost")}</svg
     ></div
   >`;
 }

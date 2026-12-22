@@ -19,6 +19,10 @@ are doubled. Temporal and CLDR have no id for them.
   does for `chinese`.
 - **Upstream:** search CLDR and ICU4X for a request to add this calendar. If there is none, draft
   one for approval and record it with our other upstream filings.
+- **Size:** fixed arithmetic only. Import nothing from `packages/gmt/src/internal/astronomy/`,
+  and list `vsop87Earth.ts` and `newMoon.ts` under `absent` for the convert entry in
+  `scripts/bundle-size.budgets.json`.
+  Rules: `context/coding-standards/calendrical-astronomy.md`.
 
 ## What gmt provides (do not re-implement)
 

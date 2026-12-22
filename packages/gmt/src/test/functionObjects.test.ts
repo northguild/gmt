@@ -14,6 +14,9 @@ import {
   addUtc,
   addZoned,
   billingTimeline,
+  buildDateFromMayaCalendarRound,
+  buildDateFromMayaHaab,
+  buildDateFromMayaTzolkin,
   cutoffSchedule,
   durationFromUnits,
   formatEpcisEvent,
@@ -81,8 +84,13 @@ import {
  */
 type Wrap = <T extends object>(value: T) => T;
 const asIs: Wrap = (value) => value;
+// Defined, not assigned: a function's own `name` is read-only, so `Object.assign` cannot carry a
+// `name` member (the Tzolkʼin has one).
 const asFunction: Wrap = (value) =>
-  Object.assign(() => undefined, value) as unknown as typeof value;
+  Object.defineProperties(
+    () => undefined,
+    Object.getOwnPropertyDescriptors(value),
+  ) as unknown as typeof value;
 
 const date = { start: "2024-01-01", end: "2024-01-05" };
 const dateLater = { start: "2024-01-03", end: "2024-01-08" };
@@ -132,6 +140,9 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"subtractDateInBahaiCalendar units"}         | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInVietnameseCalendar units"}    | ${(w: Wrap) => subtractDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBurmeseCalendar units"}       | ${(w: Wrap) => subtractDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"buildDateFromMayaTzolkin tzolkin"}          | ${(w: Wrap) => buildDateFromMayaTzolkin(w({ number: 4, name: 20 }), "2012-12-21", 584283)}
+    ${"buildDateFromMayaHaab haab"}                | ${(w: Wrap) => buildDateFromMayaHaab(w({ month: 14, day: 3 }), "2012-12-21", 584283)}
+    ${"buildDateFromMayaCalendarRound both"}       | ${(w: Wrap) => buildDateFromMayaCalendarRound(w({ number: 4, name: 20 }), w({ month: 14, day: 3 }), "2012-12-21", 584283)}
     ${"addDateInJulianCalendar units"}             | ${(w: Wrap) => addDateInJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"addDateInRevisedJulianCalendar units"}      | ${(w: Wrap) => addDateInRevisedJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"subtractDateInJulianCalendar units"}        | ${(w: Wrap) => subtractDateInJulianCalendar("2024-03-31", w({ months: 1 }))}

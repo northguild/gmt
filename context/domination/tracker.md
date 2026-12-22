@@ -119,7 +119,7 @@ close to npm. A Core primitive ships with the realm that first uses it.
 | 71  | CORE-122 | Core       | Burmese calendar dates                                                              | —          | #618  | —       | Done        |
 | 72  | CORE-123 | Core       | Armenian calendar dates                                                             | —          | #619  | —       | Done        |
 | 73  | CORE-124 | Core       | Baháʼí calendar dates                                                               | —          | #620  | —       | Done        |
-| 74  | CORE-125 | Core       | Maya calendar dates                                                                 | —          | #621  | —       | Not started |
+| 74  | CORE-125 | Core       | Maya calendar dates                                                                 | —          | #621  | —       | Done        |
 | 75  | CORE-127 | Core       | The lowest Node version GMT allows is<br>untested and prints the wrong zone name    | —          | #625  | —       | Done        |
 | 76  | CORE-126 | Core       | Locale matrix: add fa-IR, th-TH, ar-EG,<br>fi-FI and pt-BR                          | —          | #624  | —       | Done        |
 | 77  | CORE-128 | Core       | Japanese lunisolar (kyūreki) dates<br>and rokuyō                                    | —          | #654  | —       | Not started |

@@ -265,6 +265,44 @@ convertDateToBurmeseCalendar("2015-08-05")?.moonPhase; // "waning"
 convertDateToBurmeseCalendar("2015-08-05")?.fortnightDay; // 5
 ```
 
+## Maya dates
+
+The Maya calendar has no Temporal id, so a day in it is carried as its ISO 8601 date and read
+through `@northguild/gmt/calendrical/maya`. A day reads as three counts. The Long Count has five
+places, written `13.0.0.0.0`. The Tzolkʼin is a number and a name number, and the Haabʼ is a month
+number and a day. The library keeps no name tables, so every field is a number. Name number 1 is
+Imix and 20 is Ajaw; Haabʼ month 1 is Pop, 18 is Kumkʼu and 19 is Wayebʼ.
+
+The correlation is yours. Every function takes `correlation`, the Julian Day Number of Long Count
+`0.0.0.0.0`, and there is no default. Sources differ: 584283 and 584285 are the two most cited, and
+they put the same Long Count two days apart. Name a correlation by its number. The
+[Maya Correlation Split](/tools/maya-correlation-split/) shows one day under two correlations.
+
+Before `0.0.0.0.0` the Long Count keeps counting down with a negative baktun, so `-1.19.19.17.19`
+is the day before `0.0.0.0.0`. The [Long Count Odometer](/tools/long-count-odometer/) steps each
+place and prints the `addDate` call.
+
+To find a date from a pair, note that only one Tzolkʼin and Haabʼ pair in five ever occurs. Each
+lookup returns the latest matching ISO date on or before a date you give. It returns `""` when the
+pair never occurs, or when the match falls before the range. The
+[Calendar Round Finder](/tools/calendar-round-finder/) draws the three lookups as lanes, and the
+[Maya Twin Wheels](/tools/maya-twin-wheels/) turn the two cycles to show why a pair repeats.
+
+```ts
+import {
+  convertDateToMayaLongCount,
+  buildDateFromMayaLongCount,
+  convertDateToMayaTzolkin,
+  buildDateFromMayaCalendarRound,
+} from "@northguild/gmt/calendrical/maya";
+
+convertDateToMayaLongCount("2012-12-21", 584283); // "13.0.0.0.0"
+buildDateFromMayaLongCount("13.0.0.0.0", 584285); // "2012-12-23"
+convertDateToMayaTzolkin("2012-12-21", 584283); // { number: 4, name: 20 }
+buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 18, day: 8 }, "2026-12-22", 584283); // "1980-03-24"
+buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 18, day: 9 }, "2026-12-22", 584283); // "" (the pair never occurs)
+```
+
 ## Calendar-aware arithmetic
 
 A calendar-annotated date feeds `addDate`/`subtractDate`/`diffDate`/`diffDateAsDuration` and

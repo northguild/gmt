@@ -399,6 +399,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "How long is the window from the 15th day of Burmese month M04 to the 15th day of M07, and which ISO dates does it cover in the years from 1374?",
     "In a Burmese year with the extra month, why does M04 read as month 5, and should I key a yearly observance by month or monthCode?",
   ],
+  showMayaCorrelationSplit: [
+    "What ISO date is Long Count 13.0.0.0.0 if I read it with correlation 584283, and what if I use 584285?",
+    "How many days apart are the 584283 and 584285 readings of Long Count 13.0.0.0.0?",
+  ],
+  showCalendarRoundFinder: [
+    "What is the latest date before today that carried Tzolkʼin 4 · 20 and Haabʼ 18 · 8, with correlation 584283?",
+    "Which date on or before 2012-12-21 carries the same Tzolkʼin and Haabʼ pair as 2012-12-21, under correlation 584283?",
+  ],
+  showLongCountOdometer: [
+    "If I add one katun to Long Count 13.0.0.0.0, which Long Count and which day do I get under correlation 584283?",
+    "What Long Count is one baktun before 13.0.0.0.0, and which places carry?",
+  ],
+  showMayaTwinWheels: [
+    "Why does a Maya Calendar Round repeat only every 18,980 days?",
+    "Show the Tzolkʼin and Haabʼ wheels turning to 13.0.0.0.0 under correlation 584283.",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

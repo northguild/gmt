@@ -5,73 +5,19 @@ import {
   namespaceEntries,
   namespaceIndexLinks,
   renderLlmsTxt,
-  type LlmsLink,
   type LlmsSection,
 } from "~/lib/llms";
-import { HOME_HEADING, stripFrontmatter, stripMdx } from "~/lib/page-markdown";
 import {
-  docsRelativePath,
   industryPages,
   migratePages,
   topLevelPages,
 } from "~/lib/top-level-pages";
 import { namespaceSummary } from "~/lib/namespace-summary";
-import { pageExpressionValues } from "~/lib/page-expression-values";
-
-/** The splash pages' figures, evaluated once per build. */
-const values = pageExpressionValues();
-
-const RAW = import.meta.glob("../content/docs/**/*.{md,mdx}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
+import { RAW, directoryLinks, linkTo } from "~/lib/llms-pages";
 
 /** What the first line under the title says the package is. */
 const SUMMARY =
   'GMT (`@northguild/gmt`) is a date and time library for JavaScript and TypeScript built on TC39 Temporal. Functions take ISO 8601 strings and return ISO 8601 strings or plain values; invalid input returns a typed fallback (`""`, `null`, `false` or `[]`) instead of throwing.';
-
-/** One list entry for a page: its title, its `.md` twin and its description on one line. */
-function linkTo(base: string, slug: string, source: string): LlmsLink {
-  const { data, body } = stripFrontmatter(source);
-  const md = stripMdx(body, { gmtVersion: "", values });
-  const description = data.description ?? md.split("\n")[0] ?? "";
-  return {
-    title: slug === "index" ? HOME_HEADING : (data.title ?? slug),
-    url: `${base}/${slug}.md`,
-    description: String(description).replace(/\s+/g, " ").trim(),
-  };
-}
-
-/**
- * The pages of one directory of `content/docs/`, index page first, the rest by title.
- * `indexPagesOnly` keeps only the pages named `index` at any depth: the changelog has a page per
- * release line next to each package's index, and that index lists them.
- */
-function directoryLinks(
-  base: string,
-  directory: string,
-  {
-    indexFirst,
-    indexPagesOnly = false,
-  }: { indexFirst: boolean; indexPagesOnly?: boolean },
-): LlmsLink[] {
-  const pages = Object.entries(RAW)
-    .map(([path, source]) => ({ slug: docsRelativePath(path), source }))
-    .filter(({ slug }) => slug.startsWith(`${directory}/`))
-    .filter(({ slug }) => !indexPagesOnly || slug.endsWith("/index"));
-  const index = pages.filter(({ slug }) => slug === `${directory}/index`);
-  const rest = pages
-    .filter(({ slug }) => slug !== `${directory}/index`)
-    .map(({ slug, source }) => linkTo(base, slug, source))
-    .sort((a, b) => a.title.localeCompare(b.title));
-  return [
-    ...(indexFirst
-      ? index.map(({ slug, source }) => linkTo(base, slug, source))
-      : []),
-    ...rest,
-  ];
-}
 
 export const GET: APIRoute = () => {
   const base = SITE_URL;
@@ -111,9 +57,18 @@ export const GET: APIRoute = () => {
       ),
     },
     { heading: "Industries", links: industryLinks },
+    // One subpath file lists every tool, so the root file stays inside its 64 KiB budget as tools are added.
     {
       heading: "Tools",
-      links: directoryLinks(base, "tools", { indexFirst: true }),
+      links: [
+        ...directoryLinks(base, "tools", { indexFirst: true }).slice(0, 1),
+        {
+          title: "Every tool",
+          url: `${base}/tools/llms.txt`,
+          description:
+            "One line per interactive tool on the site: what it shows and which GMT functions it calls.",
+        },
+      ],
     },
     {
       heading: "Scenarios",
