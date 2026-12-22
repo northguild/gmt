@@ -1,0 +1,53 @@
+---
+/**
+ * Maya Twin Wheels widget.
+ *
+ * The Tzolkʼin and Haabʼ rings turned across one Calendar Round, so a pair is seen to come back
+ * only when both have turned together: the library reads every date, place and ring size, and the
+ * page draws them.
+ *
+ * **The markup and the wiring both live in `lib/maya-twin-wheels-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderMayaTwinWheelsTemplate } from "../lib/maya-twin-wheels-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderMayaTwinWheelsTemplate("maya-twin-wheels", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountMayaTwinWheels } from "../lib/maya-twin-wheels-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("maya-twin-wheels");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="maya-twin-wheels"]')
+      .forEach((el) => {
+        mountMayaTwinWheels(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "maya-twin-wheels",
+      () => import("../lib/webmcp/tools/maya-twin-wheels"),
+    );
+  }
+</script>

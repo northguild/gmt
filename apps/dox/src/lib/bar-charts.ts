@@ -8,15 +8,20 @@ import {
   BUNDLE_SIZE_CHARTS,
   type BundleSizeChartId,
 } from "./bundle-size-charts";
+import {
+  CALENDAR_CHARTS,
+  type CalendarChartId,
+} from "./calendar-coverage-charts";
 import { WHY_GMT_CHARTS, type WhyGmtChartId } from "./why-gmt-charts";
 
 export type { BarGradient, BarPattern } from "./bar-chart-kit";
 
-export type BarChartId = WhyGmtChartId | BundleSizeChartId;
+export type BarChartId = WhyGmtChartId | BundleSizeChartId | CalendarChartId;
 
 export const BAR_CHARTS: Record<BarChartId, BarChart> = {
   ...WHY_GMT_CHARTS,
   ...BUNDLE_SIZE_CHARTS,
+  ...CALENDAR_CHARTS,
 };
 
 export function isBarChartId(id: string | undefined): id is BarChartId {

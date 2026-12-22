@@ -1,0 +1,181 @@
+/* cycleRing: concentric cycles under a fixed index. SVG classes cannot use a container query,
+   so the drawing fills its box (up to 21.25rem) and the frame decides how wide that box is. */
+
+.ring {
+  inline-size: 100%;
+  max-inline-size: 21.25rem;
+  justify-self: center;
+
+  & svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+}
+
+.tick {
+  stroke: var(--gmt-border-strong);
+  stroke-width: 1;
+
+  &[data-major="true"] {
+    stroke: var(--gmt-ice-dim);
+    stroke-width: 1.5;
+  }
+}
+
+.tickLabel {
+  fill: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel {
+  transform-origin: 170px 170px;
+  transform: rotate(var(--turn, 0turn));
+}
+
+.rim {
+  fill: none;
+  stroke: var(--gmt-border-strong);
+  stroke-width: 12;
+  opacity: 0.3;
+}
+
+.places {
+  fill: none;
+  stroke: var(--gmt-series-1);
+  stroke-width: 12;
+}
+
+.track {
+  &[data-series="2"] {
+    & .places {
+      stroke: var(--gmt-series-2);
+    }
+
+    & .rim {
+      stroke-dasharray: 6 3;
+    }
+  }
+
+  &[data-series="3"] {
+    & .places {
+      stroke: var(--gmt-series-3);
+    }
+
+    & .rim {
+      stroke-dasharray: 2 3;
+    }
+  }
+
+  &[data-series="4"] {
+    & .places {
+      stroke: var(--gmt-series-4);
+    }
+
+    & .rim {
+      stroke-dasharray: 10 3 2 3;
+    }
+  }
+
+  &[data-idle="true"] .places {
+    opacity: 0.4;
+  }
+}
+
+/* Place numbers turn with the wheel but stay upright. */
+.place {
+  fill: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(calc(-1 * var(--turn, 0turn)));
+}
+
+.plate {
+  fill: var(--gmt-surface);
+}
+
+.name {
+  fill: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.8125rem;
+}
+
+.index {
+  stroke: var(--gmt-ice);
+  stroke-width: 2.5;
+}
+
+.cap {
+  fill: var(--gmt-ice-dim);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: var(--gmt-tracking-wider);
+}
+
+.value {
+  fill: var(--gmt-ice);
+  font-family: var(--gmt-font-display);
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  fill: var(--gmt-ice-dim);
+  font-family: var(--gmt-font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signal lost: faint tracks and the amber words in the hub. */
+.ring:is([data-state="lost"], [data-state="idle"]) .track {
+  opacity: 0.55;
+}
+
+.ring[data-state="lost"] :is(.cap, .value),
+.hub[data-lost="true"] :is(.cap, .value) {
+  fill: var(--gmt-signal-ink);
+}
+
+@media (forced-colors: active) {
+  .ring svg {
+    forced-color-adjust: none;
+  }
+
+  .tick,
+  .rim,
+  .index {
+    stroke: CanvasText;
+  }
+
+  .places {
+    stroke: Highlight;
+  }
+
+  .tickLabel,
+  .place,
+  .name,
+  .cap,
+  .value,
+  .sub,
+  .ring[data-state="lost"] :is(.cap, .value),
+  .hub[data-lost="true"] :is(.cap, .value) {
+    fill: CanvasText;
+    stroke: none;
+  }
+
+  .plate {
+    fill: Canvas;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .rim {
+    opacity: 0.6;
+  }
+}

@@ -63,6 +63,10 @@ export type WidgetKind =
   | "watat-year-map"
   | "waxing-and-waning-dates"
   | "lent-window"
+  | "maya-correlation-split"
+  | "calendar-round-finder"
+  | "long-count-odometer"
+  | "maya-twin-wheels"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -162,6 +166,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "watat-year-map": "/tools/watat-year-map/",
   "waxing-and-waning-dates": "/tools/waxing-and-waning-dates/",
   "lent-window": "/tools/lent-window-across-years/",
+  "maya-correlation-split": "/tools/maya-correlation-split/",
+  "calendar-round-finder": "/tools/calendar-round-finder/",
+  "long-count-odometer": "/tools/long-count-odometer/",
+  "maya-twin-wheels": "/tools/maya-twin-wheels/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

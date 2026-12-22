@@ -1,0 +1,50 @@
+---
+title: Calendar Round Finder
+description: Find the latest Tzolkʼin, Haabʼ and Maya Calendar Round on or before a date, and see every date that carries the same pair in one Calendar Round.
+industries: [core]
+---
+
+import CalendarRoundFinder from "../../../components/CalendarRoundFinder.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Dating an inscription or a record that gives only a Tzolkʼin and Haabʼ pair, by listing the dates on which that pair fell before a known date">
+
+<Fragment slot="keypoint">
+
+Only one pair in five ever occurs, so a pair that is written down can be one that no day ever carried.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A Maya date written as a Tzolkʼin and a Haabʼ gives a place in each of two cycles, not a day. [`buildDateFromMayaTzolkin`](/reference/calendrical/maya/buildDateFromMayaTzolkin/), [`buildDateFromMayaHaab`](/reference/calendrical/maya/buildDateFromMayaHaab/) and [`buildDateFromMayaCalendarRound`](/reference/calendrical/maya/buildDateFromMayaCalendarRound/) each find the latest date on or before a day that carries the place, or the pair. This tool asks all three and shows what they return.
+
+Pick a preset, or type the four numbers of a pair, a date and a correlation. A correlation is the number that places the Maya count against the day count, and the page has no default: name one. Section 2 shows the latest date of each, and a lane of every date in the one Calendar Round that ends on your date: the Tzolkʼin repeats often, the Haabʼ less often, and the pair once. Pick a lane to read its latest date as a Long Count. Section 3 prints the calls made. Every date on the page is a library result.
+
+</Fragment>
+
+<CalendarRoundFinder fullbleed />
+
+<Fragment slot="after">
+
+**A pair can be one that never occurs.** The Tzolkʼin has 260 places and the Haabʼ has 365, so there are 94,900 pairs of them. A Calendar Round is 18,980 days, and the two cycles turn together, so only 18,980 of the 94,900 pairs ever come up: one in five. Both lanes can hold dates and the pair can still have none. The page then says "No date: this pair never occurs", in plain ink, because the library has answered correctly.
+
+**The latest date, and no date at all.** Each lookup finds the latest date on or before yours. Near the first date the library reads, there may be none. The page says "No date: before the range" and draws a dotted mark.
+
+**The window.** Each lane shows the dates in the one Calendar Round that ends on your date and starts the day after the same pair last fell. In that window every pair that occurs falls exactly once. The button "One Calendar Round earlier" moves your date to the day before the window and asks again.
+
+**Read from the On or before date.** The button fills the four pair fields with the pair the library reads for the date you typed, so each lookup returns that date.
+
+**Not a valid pair.** A number the library refuses for a field reads as NO SIGNAL, and the status line names the field. When only one field of a cycle is refused, only that one is named. A field that is not a number reads as not a number, and a date or correlation the library refuses reads as NO SIGNAL on its field.
+
+See also the [Maya Twin Wheels](/tools/maya-twin-wheels/) for the window of 18,980 days a pair repeats in.
+
+**Worth trying:**
+
+- [A pair that occurs](/tools/calendar-round-finder/?w=calendar-round-finder&wa=%7B%22preset%22%3A%22long-count-zero-pair%22%7D) — Tzolkʼin 4 · 20 with Haabʼ 18 · 8, which falls once in the window.
+- [A pair that never occurs](/tools/calendar-round-finder/?w=calendar-round-finder&wa=%7B%22preset%22%3A%22never-pair%22%7D) — both single lookups find dates, the pair finds none.
+- [The first date](/tools/calendar-round-finder/?w=calendar-round-finder&wa=%7B%22preset%22%3A%22range-start%22%7D) — nothing is earlier.
+
+</Fragment>
+
+</ToolLayout>

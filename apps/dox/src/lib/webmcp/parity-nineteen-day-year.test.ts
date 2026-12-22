@@ -10,6 +10,7 @@ import {
   WIDGET_REGISTRY,
   type AnyWidgetEntry,
 } from "~/components/ask/widget-registry";
+import { expectCallsShown } from "~/test/webmcp-parity";
 import { installJsdomShims } from "~/test/jsdom-shims";
 import { widgetFixture } from "~/test/render-widget";
 
@@ -71,16 +72,10 @@ describe("read_bahai_year against the Nineteen-Day Year", () => {
     }
     expect(result.status).toBe("published");
 
-    await view.user.click(
-      screen.getByRole("button", {
-        name: "Every call behind the lanes and the pages",
-      }),
+    await expectCallsShown(
+      view,
+      result.calls.map((c) => c.call),
     );
-    const frame = screen.getByRole("group", { name: "Calls made" });
-    expect(result.calls.length).toBeGreaterThan(0);
-    for (const { call } of result.calls) {
-      expect(frame).toHaveTextContent(call);
-    }
   });
 
   it("marks a computed year", async () => {

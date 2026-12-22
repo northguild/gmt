@@ -14,23 +14,6 @@
   }
 }
 
-.tick {
-  stroke: var(--gmt-border-strong);
-  stroke-width: 1;
-
-  &[data-major="true"] {
-    stroke: var(--gmt-ice-dim);
-    stroke-width: 1.5;
-  }
-}
-
-.tickLabel {
-  fill: var(--gmt-ice);
-  font-family: var(--gmt-font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .spin {
   transform-origin: 170px 170px;
   transform: rotate(var(--turn, 0deg));
@@ -104,36 +87,9 @@
   }
 }
 
-.cap {
-  fill: var(--gmt-ice-dim);
-  font-family: var(--gmt-font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: var(--gmt-tracking-wider);
-}
-
-.week {
-  fill: var(--gmt-ice);
-  font-family: var(--gmt-font-display);
-  font-size: 1.625rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.sub {
-  fill: var(--gmt-ice-dim);
-  font-family: var(--gmt-font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Signal lost: faint laps, no hand, and the amber words in the hub. */
 .ring:is([data-state="lost"], [data-state="idle"]) .lap {
   opacity: 0.55;
-}
-
-.ring[data-state="lost"] :is(.cap, .week) {
-  fill: var(--gmt-signal-ink);
-  font-family: var(--gmt-font-mono);
-  font-size: 0.8125rem;
 }
 
 @media (forced-colors: active) {
@@ -141,7 +97,6 @@
     forced-color-adjust: none;
   }
 
-  .tick,
   .track,
   .hand line,
   .todayMark {
@@ -152,12 +107,7 @@
     stroke: Highlight;
   }
 
-  .tickLabel,
-  .cap,
-  .week,
-  .sub,
-  .era,
-  .ring[data-state="lost"] :is(.cap, .week) {
+  .era {
     fill: CanvasText;
     stroke: none;
   }

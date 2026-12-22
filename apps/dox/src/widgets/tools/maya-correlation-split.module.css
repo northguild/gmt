@@ -1,0 +1,76 @@
+/*
+ * Correlation Split: what only this tool needs. The sections, fields, preset, plates, hold, code
+ * frame and links are the kit's; this sheet lays the controls and the two columns out.
+ *
+ * Amber is the sentinel's alone: a refused correlation is NO SIGNAL on its field and in its
+ * column's status line, a refused value is NO SIGNAL once on the value field. A Long Count with
+ * no date under a correlation, a blank field and "Same day" are plain answers, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The two readings sit at opposite edges of the frame, and stack, A above B, on a narrow one. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-2);
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.columnHeading {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-size: var(--gmt-text-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+.strip {
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.valueError {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+}
+
+@media (prefers-contrast: more) {
+  .status,
+  .valueError {
+    color: var(--gmt-ice);
+  }
+}

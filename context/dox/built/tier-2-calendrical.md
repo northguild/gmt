@@ -2,7 +2,7 @@
 
 Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.md).
 
-The Calendrical Converter, the Calendrical Arithmetic Bench, the Calendar Lag Ruler and the Fixed Feast Finder, three tools for the Baháʼí calendar: Nineteen-Day Year, Twin Birthdays Finder and Sunset Day Switch, and four for the Burmese calendar: New Year Inside Tagu, Watat Year Map, Waxing and Waning Dates and Lent Window Across Years.
+The Calendrical Converter, the Calendrical Arithmetic Bench, the Calendar Lag Ruler and the Fixed Feast Finder, three tools for the Baháʼí calendar: Nineteen-Day Year, Twin Birthdays Finder and Sunset Day Switch, and four for the Burmese calendar: New Year Inside Tagu, Watat Year Map, Waxing and Waning Dates and Lent Window Across Years. The four Maya tools are in [tier-2-maya.md](tier-2-maya.md).
 
 - The four registry tools show calendars that have no Temporal id (`calendrical/julian`, `calendrical/revised-julian`, `calendrical/armenian`, `calendrical/bahai`, `calendrical/vietnamese`, `calendrical/burmese`). A date in them is an ISO date, so none writes `[u-ca=...]` or compares with the browser; that is why they are not the Calendar Converter.
 - One registry feeds all four. `lib/calendrical-calendars.ts` holds the light half, with a type-only gmt import, so chat schemas load without the polyfill:

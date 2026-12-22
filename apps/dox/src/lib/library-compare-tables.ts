@@ -8,6 +8,7 @@
  *
  * Kept free of Astro globals so vitest can import it directly.
  */
+import { calendarCoversLine } from "../data/calendar-coverage";
 import { formatCount, gmtStats, runsPerTest } from "../data/gmt-stats";
 import {
   combinedCompetitorExecutions,
@@ -282,7 +283,7 @@ function coversTable(): CompareTable {
       ),
       row(
         "Non-Gregorian calendar systems (conversion and calendar-aware interval and duration math)",
-        "`@internationalized/date`'s `toCalendar`",
+        calendarCoversLine(),
       ),
     ],
   };

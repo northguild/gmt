@@ -1,0 +1,71 @@
+/*
+ * Calendar Round Finder: what only this tool needs. The sections, fields, preset, plates, pager,
+ * lanes, buttons, disclosure and code frame are the kit's; this sheet lays the controls and the
+ * pages out. A page is two staggered columns when its panel is wide and one column when it is
+ * narrow (the converter's `.page`), so no page is a wall of cards.
+ *
+ * Amber is the sentinel's alone: text the library refused is NO SIGNAL on the status line and
+ * on its plate. "No date" (before the range, a pair that never occurs) is a correct answer in
+ * muted ink with a dotted mark, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset, the buttons. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* The two fields of one cycle stay side by side, each at half the group. */
+.group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.status,
+.hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+.headline {
+  min-inline-size: 0;
+}
+
+/* A page is the converter's two staggered columns: the wide one first, the narrow one after. */
+.page {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: page from "./calendrical-converter.module.css";
+}
+
+/* A reason in words, beside the link that has nowhere to go. */
+.reason {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-sm);
+  line-height: 1.5;
+}
+
+@media (prefers-contrast: more) {
+  .status,
+  .hint,
+  .reason {
+    color: var(--gmt-ice);
+  }
+}

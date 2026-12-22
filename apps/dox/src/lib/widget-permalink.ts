@@ -164,6 +164,19 @@ const EMPTY_KEYS_BY_KIND: Readonly<
     "endMonth",
     "endDay",
   ]),
+  // A cleared correlation or value is the empty state: the link must open on it, not the default.
+  "maya-correlation-split": new Set(["a", "b", "value"]),
+  // A cleared field is a state of its own: blank or NO SIGNAL, not the preset.
+  "calendar-round-finder": new Set([
+    "tzNumber",
+    "tzName",
+    "haabMonth",
+    "haabDay",
+    "onOrBefore",
+    "correlation",
+  ]),
+  "long-count-odometer": new Set(["longCount", "correlation"]),
+  "maya-twin-wheels": new Set(["end", "correlation"]),
   // A cleared amount or start is the `no result` state, not a missing value.
   expiry: new Set(["amount", "start"]),
   // A cleared field or zone is a state of its own: the form reads it, not the default.

@@ -4,6 +4,8 @@ This file is a progressive-disclosure entry point. Read what you need:
 
 - [tracker.md](tracker.md) — The stories in build order, the `Blocked by` column, and
   the Definition of Done binding every story.
+- [tracker-guide.md](tracker-guide.md) — What the tracker's build order, `Blocked by` and
+  `Release` columns mean, and who edits them.
 - [issues/index.md](issues/index.md) — Full specs, one file per story, named by story ID.
 - [definition-of-done.md](definition-of-done.md) — The checklist binding every story.
 - [docs-site.md](docs-site.md) — The guide, scenarios and mistakes page every realm story ships on

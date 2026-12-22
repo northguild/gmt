@@ -101,6 +101,10 @@ import type { NewYearInsideTaguArgs } from "~/lib/new-year-inside-tagu";
 import type { WatatYearMapArgs } from "~/lib/watat-year-map-state";
 import type { LentWindowArgs } from "~/lib/lent-window-state";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
+import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
+import type { CalendarRoundFinderArgs } from "~/lib/calendar-round-finder";
+import type { LongCountOdometerArgs } from "~/lib/long-count-odometer";
+import type { MayaTwinWheelsArgs } from "~/lib/maya-twin-wheels";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -203,6 +207,10 @@ import {
   showNineteenDayYearInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
+  showMayaCorrelationSplitInput,
+  showCalendarRoundFinderInput,
+  showLongCountOdometerInput,
+  showMayaTwinWheelsInput,
 } from "~/lib/dox-tools";
 import type { MountFn } from "~/lib/widget-mount";
 import type { WidgetKind } from "~/lib/widget-permalink";
@@ -1604,6 +1612,58 @@ const lentWindowEntry = defineWidget<LentWindowArgs>({
     })),
 });
 
+const mayaCorrelationSplitEntry = defineWidget<MayaCorrelationSplitArgs>({
+  title: "Maya Correlation Split",
+  kind: "maya-correlation-split",
+  parse: parseWith(showMayaCorrelationSplitInput),
+  /* A value and the two correlations are control text; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/maya-correlation-split-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderMayaCorrelationSplitTemplate(idPrefix, args),
+      mount: m.mountMayaCorrelationSplit,
+    })),
+});
+
+const calendarRoundFinderEntry = defineWidget<CalendarRoundFinderArgs>({
+  title: "Calendar Round Finder",
+  kind: "calendar-round-finder",
+  parse: parseWith(showCalendarRoundFinderInput),
+  /* The pair, the date and the correlation are control text; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/calendar-round-finder-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCalendarRoundFinderTemplate(idPrefix, args),
+      mount: m.mountCalendarRoundFinder,
+    })),
+});
+
+const longCountOdometerEntry = defineWidget<LongCountOdometerArgs>({
+  title: "Long Count Odometer",
+  kind: "long-count-odometer",
+  parse: parseWith(showLongCountOdometerInput),
+  /* A Long Count and a correlation are control text; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/long-count-odometer-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLongCountOdometerTemplate(idPrefix, args),
+      mount: m.mountLongCountOdometer,
+    })),
+});
+
+const mayaTwinWheelsEntry = defineWidget<MayaTwinWheelsArgs>({
+  title: "Maya Twin Wheels",
+  kind: "maya-twin-wheels",
+  parse: parseWith(showMayaTwinWheelsInput),
+  /* An end date and a correlation are control text; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/maya-twin-wheels-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderMayaTwinWheelsTemplate(idPrefix, args),
+      mount: m.mountMayaTwinWheels,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1750,6 +1810,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showWatatYearMap: watatYearMapEntry,
   showWaxingAndWaningDates: waxingAndWaningDatesEntry,
   showLentWindow: lentWindowEntry,
+  showMayaCorrelationSplit: mayaCorrelationSplitEntry,
+  showCalendarRoundFinder: calendarRoundFinderEntry,
+  showLongCountOdometer: longCountOdometerEntry,
+  showMayaTwinWheels: mayaTwinWheelsEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

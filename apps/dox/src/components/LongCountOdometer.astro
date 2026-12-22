@@ -1,0 +1,52 @@
+---
+/**
+ * Long Count Odometer widget.
+ *
+ * A Long Count as five drums with a step up and down on each place: the library does the
+ * date arithmetic and reads the counts back, and the page rolls the drums to them.
+ *
+ * **The markup and the wiring both live in `lib/long-count-odometer-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLongCountOdometerTemplate } from "../lib/long-count-odometer-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLongCountOdometerTemplate("long-count-odometer", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLongCountOdometer } from "../lib/long-count-odometer-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("long-count-odometer");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="long-count-odometer"]')
+      .forEach((el) => {
+        mountLongCountOdometer(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "long-count-odometer",
+      () => import("../lib/webmcp/tools/long-count-odometer"),
+    );
+  }
+</script>

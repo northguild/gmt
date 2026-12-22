@@ -1,0 +1,33 @@
+/* correlationField: the error slot keeps its line; a refused correlation is the signal-lost
+   amber, and a malformed one is plain text. */
+
+.root {
+  min-inline-size: 0;
+}
+
+.error {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+  overflow-wrap: anywhere;
+
+  &[data-error="not-a-number"] {
+    color: var(--gmt-ice);
+  }
+
+  &[data-error="refused"] {
+    color: var(--gmt-signal-ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .error {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .error {
+    color: var(--gmt-ice);
+  }
+}

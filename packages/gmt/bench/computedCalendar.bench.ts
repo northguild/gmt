@@ -23,6 +23,17 @@ import {
   revisedJulianFieldsAt,
 } from "../src/internal/computedCalendar/revisedJulian";
 import {
+  formatMayaLongCount,
+  mayaCalendarRoundOnOrBefore,
+  mayaEpochDayOf,
+  mayaHaabAt,
+  mayaHaabOnOrBefore,
+  mayaLongCountAt,
+  mayaTzolkinAt,
+  mayaTzolkinOnOrBefore,
+  parseMayaLongCount,
+} from "../src/internal/computedCalendar/maya";
+import {
   VIETNAMESE_CALENDAR,
   vietnameseFieldsAt,
 } from "../src/internal/computedCalendar/vietnamese";
@@ -355,4 +366,42 @@ describe("Burmese core", () => {
     },
     { time: 500 },
   );
+});
+
+/* Maya members are closed formulas: every row below must be flat, the three lookups included. */
+const MAYA_EPOCH_DAY = mayaEpochDayOf(584_283) ?? 0;
+const MAYA_TZOLKIN = { number: 4, name: 20 };
+const MAYA_HAAB = { month: 18, day: 8 };
+
+describe("Maya core", () => {
+  // Loop bound: none; every member is O(1).
+  for (const [label, day] of [
+    ["1970", 0],
+    ["-271821", MIN_EPOCH_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    const n = day - MAYA_EPOCH_DAY;
+    const longCount = formatMayaLongCount(mayaLongCountAt(n));
+    const rows: [string, () => unknown][] = [
+      ["mayaLongCountAt", () => mayaLongCountAt(n)],
+      ["parseMayaLongCount", () => parseMayaLongCount(longCount)],
+      ["mayaTzolkinAt", () => mayaTzolkinAt(n)],
+      ["mayaHaabAt", () => mayaHaabAt(n)],
+      ["mayaTzolkinOnOrBefore", () => mayaTzolkinOnOrBefore(MAYA_TZOLKIN, n)],
+      ["mayaHaabOnOrBefore", () => mayaHaabOnOrBefore(MAYA_HAAB, n)],
+      [
+        "mayaCalendarRoundOnOrBefore",
+        () => mayaCalendarRoundOnOrBefore(MAYA_TZOLKIN, MAYA_HAAB, n),
+      ],
+    ];
+    for (const [name, run] of rows) {
+      bench(
+        `${name}, ${label}`,
+        () => {
+          run();
+        },
+        { time: 500 },
+      );
+    }
+  }
 });

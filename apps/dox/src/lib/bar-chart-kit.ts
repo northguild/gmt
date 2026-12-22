@@ -21,6 +21,8 @@ import type {
   ChartTooltipContent,
   ChartTooltipExtension,
 } from "@tanstack/charts/tooltip";
+import { scaleBand } from "@tanstack/charts/scales/band";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { chartTooltipMotion } from "./chart-motion";
 
 type TooltipOption = Parameters<typeof defineChart>[0]["tooltip"];
@@ -90,6 +92,12 @@ export function barHatch(
     ...overrides,
   };
 }
+
+/** The axes of a horizontal bar chart: a linear count with a grid, one band per library. */
+export const horizontalBarScales = {
+  x: { scale: scaleLinear, nice: true, grid: true },
+  y: { scale: scaleBand, padding: 0.2 },
+};
 
 export function withTooltip(
   extension: ChartTooltipExtension | undefined,

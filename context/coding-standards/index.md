@@ -6,6 +6,7 @@ Rules for source in `packages/gmt/`. Load the one file the task touches.
 | --- | --- |
 | [api-contract.md](./api-contract.md) | Always for source: the sentinel table, option-reading rules, `get/` accessors, try-catch, the UTC clock-reader exception |
 | [calendar-and-zones.md](./calendar-and-zones.md) | A function does calendar arithmetic, zoned boundaries, repeated steps or intervals (rules 1 to 8) |
+| [calendrical-astronomy.md](./calendrical-astronomy.md) | Adding a calendar on the `calendrical/` base: the shared Sun and Moon modules, arithmetic calendars' `absent` list, the size gate |
 | [calendar-strings.md](./calendar-strings.md) | A string carries a `[u-ca=...]` annotation, or a function reads or writes one |
 | [runtime-workarounds.md](./runtime-workarounds.md) | Always for a change that makes GMT answer differently from the polyfill or a runtime (`temporalCompat`, compat entries, refusals): the frozen approach |
 | [design-rules.md](./design-rules.md) | Writing a loop, choosing a namespace, citing an authority; lint packages |

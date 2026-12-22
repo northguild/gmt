@@ -1404,6 +1404,14 @@ function fieldForParam(
     const unitKeys = p.options ?? [];
     if (!unitKeys.length) return null;
     if (raw !== undefined && !raw.startsWith("{")) return null;
+    // A units field holds one key. An example that writes two (`{ month: 1, day: 0 }`) stays a
+    // typed expression, or the form would seed a smaller object than the page shows.
+    if (
+      raw !== undefined &&
+      !BU.parseUnitsArg(raw).unit &&
+      EXPRESSION_ARG.test(raw)
+    )
+      return { name: p.name, kind: "expr", seed: raw, ...opt };
     return {
       name: p.name,
       kind: "units",

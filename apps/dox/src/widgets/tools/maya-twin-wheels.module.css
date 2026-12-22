@@ -1,0 +1,50 @@
+/*
+ * Maya Twin Wheels: what only this tool needs. The sections, fields, preset, day slider, buttons,
+ * ring, plates, held lines, links and code frame are the kit's; this sheet lays the controls and
+ * the stage out.
+ *
+ * Amber is the sentinel's alone: a refused end date is NO SIGNAL in the status line and a refused
+ * correlation is NO SIGNAL on its field. A window with no earlier round and a blank field are plain
+ * answers, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset, the day slider and the buttons. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+/* The ring and the readings sit at opposite edges of the frame, and stack on a narrow one. */
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gmt-space-4);
+  min-inline-size: 0;
+}
+
+.ringSlot {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.facts {
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-3);
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}

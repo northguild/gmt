@@ -110,8 +110,9 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
 
 - `llms.txt`, `llms-full.txt` and a `.md` twin for every page come from the corpus. The root
   `llms.txt` stays **at or under 64 KiB** (`scripts/llms.test.ts`); fix a failure by moving detail
-  into a per-namespace file (`src/pages/reference/[namespace]/llms.txt.ts`), never by raising the
-  budget. `namespaceSummary` (`src/lib/namespace-summary.ts`) is the one summary text, also the
+  into a subpath file — one per namespace (`src/pages/reference/[namespace]/llms.txt.ts`), one for
+  the tools (`src/pages/tools/llms.txt.ts`) — never by raising the budget. Shared page lines:
+  `src/lib/llms-pages.ts`. `namespaceSummary` (`src/lib/namespace-summary.ts`) is the one summary text, also the
   namespace index description; a namespace without a line throws.
 - Twin routes: `src/pages/[...slug].md.ts`, path rule `src/lib/md-twin.ts`. `llms.test.ts` checks
   every link resolves in `dist/gmt`.

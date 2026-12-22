@@ -289,6 +289,22 @@ import {
 } from "./waxing-and-waning-dates-mount";
 import { mountLentWindow, renderLentWindowTemplate } from "./lent-window-mount";
 import {
+  mountMayaCorrelationSplit,
+  renderMayaCorrelationSplitTemplate,
+} from "./maya-correlation-split-mount";
+import {
+  mountCalendarRoundFinder,
+  renderCalendarRoundFinderTemplate,
+} from "./calendar-round-finder-mount";
+import {
+  mountLongCountOdometer,
+  renderLongCountOdometerTemplate,
+} from "./long-count-odometer-mount";
+import {
+  mountMayaTwinWheels,
+  renderMayaTwinWheelsTemplate,
+} from "./maya-twin-wheels-mount";
+import {
   mountCalendarLagRuler,
   renderCalendarLagRulerTemplate,
 } from "./calendar-lag-ruler-mount";
@@ -677,6 +693,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "lent window",
     () => renderLentWindowTemplate("test"),
     mountLentWindow as MountFn<never>,
+  ],
+  [
+    "maya correlation split",
+    () => renderMayaCorrelationSplitTemplate("test"),
+    mountMayaCorrelationSplit as MountFn<never>,
+  ],
+  [
+    "calendar round finder",
+    () => renderCalendarRoundFinderTemplate("test"),
+    mountCalendarRoundFinder as MountFn<never>,
+  ],
+  [
+    "long count odometer",
+    () => renderLongCountOdometerTemplate("test"),
+    mountLongCountOdometer as MountFn<never>,
+  ],
+  [
+    "maya twin wheels",
+    () => renderMayaTwinWheelsTemplate("test"),
+    mountMayaTwinWheels as MountFn<never>,
   ],
   [
     "expiry calculator",

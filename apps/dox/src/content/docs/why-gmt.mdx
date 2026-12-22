@@ -5,6 +5,9 @@ industries: [core]
 ---
 
 import {
+  calendarCoverageLegendHtml,
+  calendarCoverageSummaryHtml,
+  calendarCoverageSvg,
   industryDistributionSvg,
   industryLegendHtml,
   industrySummaryHtml,
@@ -17,6 +20,7 @@ import ChartContainer from "../../components/ChartContainer.astro";
 import TimezoneMap from "../../components/TimezoneMap.astro";
 import WhyDateBug from "../../components/WhyDateBug.astro";
 import WhyGmtFigures from "../../components/WhyGmtFigures.astro";
+import { calendarFigures } from "../../data/calendar-coverage";
 import {
   coreFunctions,
   coreNamespaces,
@@ -46,6 +50,7 @@ import {
 
 {/* Every GMT figure on this page comes from gmt-stats.json, written by `pnpm stats:sync` from packages/gmt, and every competitor range from library-comparison.ts. Never type one in. */}
 
+export const calendars = calendarFigures();
 export const executionRange = competitorExecutionRange();
 export const localeRange = competitorStatRange("locales");
 export const timezoneRange = competitorStatRange("timezones");
@@ -177,6 +182,29 @@ GMT does not test every locale — there are hundreds, and most differ only in f
   title="Locale matrix by script family"
   caption={`${gmtStats.locales} locales across ${localeFamilyCounts.length} script families. ${formatFamilyCounts(localeFamilyCounts)}. Each cell shows the locale code and English name.`}
 />
+
+## Calendars beyond Temporal
+
+Give GMT a date and it works in {calendars.total} calendar systems besides the Gregorian: it converts the date to them and back, and adds and subtracts in them, with the same strings in and out and the same plain failure value as the rest of GMT. Of these, {calendars.temporal} come from Temporal and {calendars.computed} are computed by GMT itself because no JavaScript engine has them: {calendars.computedNames}. Each follows a published reference and is tested against it. The Gregorian and ISO 8601 calendars are not counted, because every library has them.
+
+<ChartContainer
+  title="Calendar systems each library works in"
+  views={[
+    {
+      id: "calendars",
+      label: "Calendars",
+      chart: "calendar-coverage",
+      svg: calendarCoverageSvg,
+      legend: calendarCoverageLegendHtml,
+      summary: calendarCoverageSummaryHtml,
+      caption: `Each library's core package, without plugins, probed on ${calendars.measuredOn}. Solid: it converts to the calendar and adds in it. Hatched: it can only write a date in the calendar.`,
+    },
+  ]}
+/>
+
+The most any other library manages is {calendars.bestOther} ({calendars.bestOtherName}). {calendars.noneNames} cannot convert a date to any of them or add in one. A library that only writes dates in a calendar ({calendars.formatOnlyNote}) changes how the date prints, not how it adds. {calendars.onlyCount} calendars have no other library that converts to them or adds in them: {calendars.onlyNames}.
+
+[See every calendar and how to convert between them →](/guides/core-date-operations/calendar-systems/)
 
 ## Correct at the edges
 

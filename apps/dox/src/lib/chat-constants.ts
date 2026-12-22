@@ -1109,6 +1109,30 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "from-1374" },
   },
+  {
+    text: "Which day was Long Count 13.0.0.0.0 under correlations 584283 and 584285?",
+    widget: "showMayaCorrelationSplit",
+    area: "core",
+    args: { preset: "end-of-13th-baktun" },
+  },
+  {
+    text: "When did Tzolkʼin 4 · 20 with Haabʼ 18 · 8 last fall on or before 2026-12-22, under correlation 584283?",
+    widget: "showCalendarRoundFinder",
+    area: "core",
+    args: { preset: "long-count-zero-pair" },
+  },
+  {
+    text: "Step Long Count 13.0.0.0.0 forward one katun. Which day is that under correlation 584283?",
+    widget: "showLongCountOdometer",
+    area: "core",
+    args: { preset: "thirteen-baktun" },
+  },
+  {
+    text: "Why does a Tzolkʼin and Haabʼ pair repeat only about every 52 years? Show me today under correlation 584283.",
+    widget: "showMayaTwinWheels",
+    area: "core",
+    args: { preset: "today" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

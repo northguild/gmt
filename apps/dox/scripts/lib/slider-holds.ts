@@ -41,7 +41,8 @@ interface SweepResult {
  * Steps a slider through `min` to `max` inside the page: set the value, send `input`, wait one
  * frame (a rAF callback posts to a MessageChannel, so ResizeObserver callbacks, which run after
  * the frame's rAF callbacks, have run before the next task measures), then measure and compare
- * with `first`. `noun` names a step in the labels.
+ * with `first`. `noun` names a step in the labels. `at`, when given, is the list of values to visit
+ * instead of every step.
  */
 const sweepSlider = (
   page: Page,
@@ -53,10 +54,11 @@ const sweepSlider = (
     names: string[];
     min: number;
     max: number;
+    at?: number[];
   },
 ): Promise<SweepResult> =>
   page.evaluate(
-    async ({ input, id, noun, first, epsilon, names, min, max }) => {
+    async ({ input, id, noun, first, epsilon, names, min, max, at }) => {
       const measure = (window as unknown as PageWithMeasure).__measure;
       const frame = () =>
         new Promise<void>((done) => {
@@ -72,7 +74,9 @@ const sweepSlider = (
       const firstKeys = first.map((b) => b.key).join("|");
       // The slider's own step: a tool whose slider moves a row at a time is swept row by row.
       const by = Number(input.step) || 1;
-      for (let step = min; step <= max; step += by) {
+      const steps: number[] = [];
+      if (at === undefined) for (let v = min; v <= max; v += by) steps.push(v);
+      for (const step of at ?? steps) {
         input.value = String(step);
         input.dispatchEvent(new Event("input", { bubbles: true }));
         await frame();
@@ -191,6 +195,9 @@ interface SliderHolds {
   /** Presets whose sweep reaches a state no other sweep does; default every preset. Keys and
    *  drag still run for every preset. */
   sweeps?: readonly string[];
+  /** The slider values a sweep visits, from the slider's ends; default every step. For a slider
+   *  too long to step through, the values where the boxes' text can change width. */
+  sweepAt?: (min: number, max: number) => number[];
 }
 
 /**
@@ -264,6 +271,7 @@ export function defineSliderHolds(
               names: o.gates,
               min,
               max,
+              at: o.sweepAt?.(min, max),
             });
             expect(
               swept.badKeys,
