@@ -1,0 +1,48 @@
+---
+title: New Year Inside Tagu
+description: Pick a Burmese lunar year and see its first two months as days, with the days that still print the old year marked and the day the printed year changes.
+industries: [core]
+---
+
+import NewYearInsideTagu from "../../../components/NewYearInsideTagu.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Storing or printing a Burmese year, or checking which of two year fields a data model keeps">
+
+<Fragment slot="keypoint">
+
+Store `year`, print `solarYear`: for the first days of a lunar year the two differ by one.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+[`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/) reads an ISO date as a Burmese year, month code and day. It returns two years. `year` counts whole lunar years, and it changes on M01 1. `solarYear` is the year a printed calendar shows, and it changes on New Year's Day, which can be days or weeks later. Between the two, the library gives one year and a printed calendar gives the one before. [`buildDateFromBurmeseCalendarYear`](/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear/) builds an ISO date from `year`, not from `solarYear`.
+
+Pick a preset, or type a lunar year, or move the day. Section 2 draws M01 and M02 as two rows of days. The cursor day is marked, New Year's Day has a ring, and the days that print the old year are hatched. The plates give the ISO date of M01 1 and of New Year's Day and how many days lie between them. Section 3 prints the calls made. Every date on the page is a library result. The [Calendrical Converter](/tools/calendrical-converter/) converts one date at a time.
+
+</Fragment>
+
+<NewYearInsideTagu fullbleed />
+
+<Fragment slot="after">
+
+**Which year to store.** Store `year`. It is the one that goes back into `buildDateFromBurmeseCalendarYear`, and it never changes in the middle of a month. Print `solarYear`, because that is the year a reader of a printed calendar expects. A record that stores only the printed year cannot say which lunar year a day in the stretch belongs to.
+
+**Building a day from a printed year.** A day that prints 1385 in the hatched part of year 1386 is built with 1386, not 1385. Passing the printed year builds the day a year earlier.
+
+**The stretch is M01 and M02.** New Year's Day falls in M01 or M02. The page reads both months, day by day, and the length of the stretch is what the library reported. Most years, New Year's Day is in M01. In some years, such as 1380, it falls in M02.
+
+**Not a valid year.** Text that is not a whole number reads as NO SIGNAL. A whole number the library does not read, such as a year before 1218, reads as "no date in this calendar": that is a correct answer, and nothing is drawn.
+
+See also the [Calendrical Converter](/tools/calendrical-converter/), and [Waxing and Waning Dates](/tools/waxing-and-waning-dates/) for the month codes and for reading a day by its fortnight, and [Lent Window Across Years](/tools/lent-window-across-years/), where a window between two lunar dates is read in eight years.
+
+**Worth trying:**
+
+- [16 April 2024](/tools/new-year-inside-tagu/?w=new-year-inside-tagu&wa=%7B%22preset%22%3A%22printed-1385%22%7D) — year 1386, M01 8, which prints 1385.
+- [New Year in M02](/tools/new-year-inside-tagu/?w=new-year-inside-tagu&wa=%7B%22preset%22%3A%22new-year-in-m02%22%7D) — year 1380, where the printed year changes on 2018-04-17.
+- [A 385-day year](/tools/new-year-inside-tagu/?w=new-year-inside-tagu&wa=%7B%22preset%22%3A%22long-year%22%7D) — year 1388, where the first 30 days print the old year.
+
+</Fragment>
+
+</ToolLayout>

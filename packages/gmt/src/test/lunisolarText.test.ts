@@ -412,6 +412,7 @@ describe("formatted text of a chinese or dangi date", () => {
         ${MustTestLocales.ptBR}
         ${MustTestLocales.hyAM}
         ${MustTestLocales.viVN}
+        ${MustTestLocales.myMM}
       `(
         "prints GMT's fields in $locale for every option set and every row",
         ({ locale }: { locale: string }) => {

@@ -71,7 +71,7 @@ import {
   type PageSamples,
 } from "./calendrical-converter-pages";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
-import { printCalls } from "./calendrical-text";
+import { NO_CALENDAR_DATE, printCalls } from "./calendrical-text";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -160,12 +160,13 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
   }
   const each = facts.calendars.map((c) => {
     const label = CALENDRICAL_CALENDARS.find((r) => r.id === c.id)!.label;
-    if (c.kind === "refused") return `${label}: no date in this calendar.`;
+    if (c.kind === "refused") return `${label}: ${NO_CALENDAR_DATE}.`;
     switch (c.calendarKind) {
       case "gregoryMonth":
         return `${label}: ${c.text.result}.`;
       case "fixedMonth":
       case "lunisolarMonth":
+      case "lunisolarFortnight":
         return `${label}: ${["year", "monthCode", "day"]
           .map((key) => c.fields.find((f) => f.key === key))
           .map((f) => `${f?.label.toLowerCase()} ${f?.value}`)

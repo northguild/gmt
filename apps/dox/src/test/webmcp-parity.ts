@@ -9,6 +9,7 @@
  *
  * Import it only from a `@vitest-environment jsdom` file.
  */
+import { screen } from "@testing-library/dom";
 import type { AnyWidgetEntry } from "~/components/ask/widget-registry";
 import type {
   ModelContextLike,
@@ -109,4 +110,22 @@ export async function expectParity({
     page.destroy();
     controller.abort();
   }
+}
+
+/**
+ * Opens the page's calls disclosure and expects the "Calls made" frame to show every call the
+ * tool returned. The calendrical tools' parity tests all end on this check.
+ */
+export async function expectCallsShown(
+  view: Pick<RenderedWidget, "user">,
+  calls: readonly string[],
+): Promise<void> {
+  await view.user.click(
+    screen.getByRole("button", {
+      name: "Every call behind the lanes and the pages",
+    }),
+  );
+  const frame = screen.getByRole("group", { name: "Calls made" });
+  expect(calls.length).toBeGreaterThan(0);
+  for (const call of calls) expect(frame).toHaveTextContent(call);
 }

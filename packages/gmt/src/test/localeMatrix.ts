@@ -23,6 +23,7 @@ export const MustTestLocales = {
   ptBR: "pt-BR",
   hyAM: "hy-AM",
   viVN: "vi-VN",
+  myMM: "my-MM",
 } as const;
 
 /**
@@ -69,6 +70,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.hyAM]: "Asia/Yerevan",
   // Vietnam's only zone (tzdb asia); UTC+7 all year
   [MustTestLocales.viVN]: "Asia/Ho_Chi_Minh",
+  // Myanmar's only zone (tzdb asia); +06:30 all year
+  [MustTestLocales.myMM]: "Asia/Yangon",
 } as const;
 
 type LocaleKey = keyof typeof MustTestLocaleTimezones;
@@ -98,6 +101,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.ptBR]: "2024-02-03T14:30:45-03:00[America/Sao_Paulo]",
   [MustTestLocales.hyAM]: "2024-02-03T14:30:45+04:00[Asia/Yerevan]",
   [MustTestLocales.viVN]: "2024-02-03T14:30:45+07:00[Asia/Ho_Chi_Minh]",
+  [MustTestLocales.myMM]: "2024-02-03T14:30:45+06:30[Asia/Yangon]",
 };
 
 export const localeZonedRangeInputByLocale: Record<
@@ -199,6 +203,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.viVN]: {
     start: "2024-02-03T14:30:45+07:00[Asia/Ho_Chi_Minh]",
     end: "2024-02-03T16:46:15+07:00[Asia/Ho_Chi_Minh]",
+  },
+  [MustTestLocales.myMM]: {
+    start: "2024-02-03T14:30:45+06:30[Asia/Yangon]",
+    end: "2024-02-03T16:46:15+06:30[Asia/Yangon]",
   },
 };
 

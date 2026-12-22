@@ -35,6 +35,8 @@ type YearControlOptions = YearRange & {
   year: string;
   /** A field the arrow keys step, within these bounds (`bounds` wins); without it, a typed text field. */
   stepper?: { min: number; max: number };
+  /** The years one slider step or arrow press moves, counted from the slider's low end; 1 when omitted. */
+  step?: number;
 };
 
 /** The ends a control uses: the given `bounds`, else the span around the reader's year. */
@@ -65,14 +67,14 @@ export function yearControl(o: YearControlOptions): SafeHtml {
             value: o.year,
             min: (o.bounds ?? o.stepper).min,
             max: (o.bounds ?? o.stepper).max,
-            step: 1,
+            step: o.step ?? 1,
           }),
   })}<div class="${styles.wide}">${range({
     id: o.id("year-slider"),
     label: o.sliderLabel,
     min: bounds.min,
     max: bounds.max,
-    step: 1,
+    step: o.step ?? 1,
     value,
     valueText: String(value),
     ends: [String(bounds.min), String(bounds.max)],

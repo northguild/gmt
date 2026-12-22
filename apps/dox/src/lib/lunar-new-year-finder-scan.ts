@@ -183,7 +183,7 @@ export function differencesText(result: ScanResult): string {
     .slice(0, DIFFERENCES_SHOWN)
     .map(
       (d) =>
-        `${d.year} ${lunarRow(d.calendar).newYear}, ${DIRECTION_NAMES[d.direction].toLowerCase()}${d.outcome === "differs" ? "" : ` (${d.outcome})`}`,
+        `${d.year} ${lunarRow(d.calendar).yearStart}, ${DIRECTION_NAMES[d.direction].toLowerCase()}${d.outcome === "differs" ? "" : ` (${d.outcome})`}`,
     )
     .join("; ");
   const more = result.differences.length - DIFFERENCES_SHOWN;

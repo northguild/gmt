@@ -97,6 +97,10 @@ import type { FixedFeastFinderArgs } from "~/lib/fixed-feast-finder";
 import type { LunarCalendarsComparedArgs } from "~/lib/lunar-calendars-compared";
 import type { LunarAnniversaryDatesArgs } from "~/lib/lunar-anniversary-dates";
 import type { LunarWallCalendarArgs } from "~/lib/lunar-wall-calendar";
+import type { NewYearInsideTaguArgs } from "~/lib/new-year-inside-tagu";
+import type { WatatYearMapArgs } from "~/lib/watat-year-map-state";
+import type { LentWindowArgs } from "~/lib/lent-window-state";
+import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -172,9 +176,13 @@ import {
   showOpeningHoursBoardInput,
   showLunarBirthdayInput,
   showCalendarLagRulerInput,
+  showWatatYearMapInput,
+  showWaxingAndWaningDatesInput,
+  showLentWindowInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
+  showNewYearInsideTaguInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showLunarCalendarsComparedInput,
@@ -1545,6 +1553,57 @@ const lunarWallCalendarEntry = defineWidget<LunarWallCalendarArgs>({
     })),
 });
 
+const newYearInsideTaguEntry = defineWidget<NewYearInsideTaguArgs>({
+  title: "New Year Inside Tagu",
+  kind: "new-year-inside-tagu",
+  parse: parseWith(showNewYearInsideTaguInput),
+  /* A year and a day are control values; text the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/new-year-inside-tagu-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderNewYearInsideTaguTemplate(idPrefix, args),
+      mount: m.mountNewYearInsideTagu,
+    })),
+});
+
+const watatYearMapEntry = defineWidget<WatatYearMapArgs>({
+  title: "Watat Year Map",
+  kind: "watat-year-map",
+  parse: parseWith(showWatatYearMapInput),
+  /* A year is a control value; text the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/watat-year-map-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderWatatYearMapTemplate(idPrefix, args),
+      mount: m.mountWatatYearMap,
+    })),
+});
+
+const waxingAndWaningDatesEntry = defineWidget<WaxingAndWaningDatesArgs>({
+  title: "Waxing and Waning Dates",
+  kind: "waxing-and-waning-dates",
+  parse: parseWith(showWaxingAndWaningDatesInput),
+  /* Typed text is a control value; text the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/waxing-and-waning-dates-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderWaxingAndWaningDatesTemplate(idPrefix, args),
+      mount: m.mountWaxingAndWaningDates,
+    })),
+});
+
+const lentWindowEntry = defineWidget<LentWindowArgs>({
+  title: "Lent Window Across Years",
+  kind: "lent-window",
+  parse: parseWith(showLentWindowInput),
+  load: () =>
+    import("~/lib/lent-window-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLentWindowTemplate(idPrefix, args),
+      mount: m.mountLentWindow,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1687,6 +1746,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showLunarCalendarsCompared: lunarCalendarsComparedEntry,
   showLunarAnniversaryDates: lunarAnniversaryDatesEntry,
   showLunarWallCalendar: lunarWallCalendarEntry,
+  showNewYearInsideTagu: newYearInsideTaguEntry,
+  showWatatYearMap: watatYearMapEntry,
+  showWaxingAndWaningDates: waxingAndWaningDatesEntry,
+  showLentWindow: lentWindowEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

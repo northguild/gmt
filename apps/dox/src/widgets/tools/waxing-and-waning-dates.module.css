@@ -1,0 +1,60 @@
+/*
+ * Waxing and Waning Dates: what only this tool needs. The sections, fields, preset, year control,
+ * selects, plates, dial, links and code frame are the kit's; this sheet lays the controls out and
+ * stacks the two input sets in one place, so the tool is as tall as the taller of them whichever
+ * direction is chosen.
+ *
+ * Amber is the sentinel's alone: text the library refused is NO SIGNAL, drawn in the plates and
+ * the note. A year the library does not read, or a day the month lacks, is a correct answer in
+ * words, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset and the stack of input sets. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* Both input sets share one grid cell. The inactive one keeps its room and is neither seen nor reached. */
+.stack {
+  display: grid;
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.set {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  align-content: start;
+  min-inline-size: 0;
+
+  &[data-active="false"] {
+    visibility: hidden;
+  }
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.line {
+  margin: var(--gmt-space-3) 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+@media (prefers-contrast: more) {
+  .line {
+    color: var(--gmt-ice);
+  }
+}

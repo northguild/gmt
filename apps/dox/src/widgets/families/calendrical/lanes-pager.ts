@@ -67,7 +67,12 @@ export interface LanesPagerContent {
 }
 
 export function lanesPager(
-  o: LanesPagerContent & { id: string; label: string },
+  o: LanesPagerContent & {
+    id: string;
+    label: string;
+    /** A reading with one page draws no step buttons. */
+    hideLone?: boolean;
+  },
 ): SafeHtml {
   if (import.meta.env.DEV) {
     const rows = (list: readonly { row: string }[]) =>
@@ -85,7 +90,11 @@ export function lanesPager(
     <div id="${o.id}" data-rows>${o.lanes.map((spec) =>
       lane({ label: spec.label, row: spec.row }, trackOf(spec)),
     )}${axis(o.axis)}</div>
-    ${pager(o.label, o.pages, { drives: o.id, named: true })}
+    ${pager(o.label, o.pages, {
+      drives: o.id,
+      named: true,
+      ...(o.hideLone ? { hideLone: true } : {}),
+    })}
   </div>`;
 }
 

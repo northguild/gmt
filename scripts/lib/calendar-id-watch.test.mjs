@@ -139,6 +139,51 @@ test("vietnam accepted by Temporal gives one line naming CORE-119 and watch id v
   assert.match(lines[0], /CORE-119, watch id `vietnamese`/);
 });
 
+test("myanmar and burmese accepted by Temporal each give one line naming CORE-122 and watch id burmese", () => {
+  for (const id of ["myanmar", "burmese"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-122, watch id `burmese`/);
+  }
+});
+
+test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="myanmar" description="Myanmar"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(
+            ICU4X_RS('        ("myanmar" => Myanmar),\n'),
+          ),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `myanmar` \(CORE-122, watch id `burmese`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Myanmar` \(CORE-122, watch id `burmese`\)/,
+  );
+});
+
+test("the watch list holds ten candidates, two of them for Burmese", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 10);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-2), ["myanmar", "burmese"]);
+});
+
 test("every watched candidate is a well-formed Unicode calendar type", () => {
   for (const candidate of WATCHED_CANDIDATES) {
     assert.match(candidate, /^[a-z0-9]{3,8}(-[a-z0-9]{3,8})*$/);

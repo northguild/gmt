@@ -11,11 +11,16 @@
  */
 import type { CalendarLib } from "./calendar-lib";
 import { NO_DATE_TEXT } from "./calendar-converter";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import { literal } from "./literal";
 import { birthPath, type LaterDate } from "./lunar-birthday-paths";
 import { BIRTHDAY_PRESETS } from "./lunar-birthday-presets";
 import type { BirthdayState } from "./lunar-birthday";
-import { LUNAR_CALENDARS, sinceNote } from "./lunar-calendars";
+import {
+  LUNAR_CALENDARS,
+  sinceNote,
+  type LunarCalendarId,
+} from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
 import { isLeapCode, printed } from "./lunar-reader";
 import { WIDEST_DATE, WIDEST_MONTH_CODE, widestWritten } from "./widest-date";
@@ -60,8 +65,10 @@ export interface BirthRow {
 }
 
 export interface BirthModel {
-  /** `null` when the library refused the birth date: no plate has a result. */
+  /** `null` when the library refused the birth date, or the calendar does not hold it: no plate has a result. */
   facts: BirthFacts | null;
+  /** True when the date is a valid ISO date that the calendar's range does not hold: a correct answer, not NO SIGNAL. */
+  outOfRange: boolean;
   rows: BirthRow[];
   /** The calls to print, in the order they ran. */
   calls: string[];
@@ -79,20 +86,59 @@ export const BLANK_ROW: BirthRow = {
   reject: null,
 };
 
-/** Read the birth date in the calendar, or `null` when the library refuses it. */
+/** The birth date read in the calendar: its facts, or why there are none. */
+type BirthRead =
+  | { kind: "read"; facts: BirthFacts }
+  | { kind: "refused" }
+  | { kind: "out of range" };
+
+/**
+ * Read the birth date in the calendar. A text the library refuses is `refused`; a valid ISO date
+ * the calendar's range does not hold is `out of range`.
+ */
 function readFacts(
   lib: LunarLib,
   state: BirthdayState,
   calls: string[],
-): BirthFacts | null {
+): BirthRead {
   const valid = lib.calendar.isValidDate(state.birth);
   printed(calls, `isValidDate(${literal(state.birth)})`, valid);
-  if (!valid) return null;
+  if (!valid) return { kind: "refused" };
   const path = birthPath(lib, state.calendar);
   const reading = path.read(state.birth, calls);
-  if (reading === null) return null;
+  if (reading === null) return { kind: "out of range" };
   const reads = path.text(reading, state.birth, state.locale, calls);
-  return { ...reading, reads, leap: isLeapCode(reading.monthCode) };
+  return {
+    kind: "read",
+    facts: { ...reading, reads, leap: isLeapCode(reading.monthCode) },
+  };
+}
+
+/** A row for a birth date the calendar does not hold: every date is a correct "no date". */
+const outOfRangeRow = (year: number): BirthRow => ({
+  ...BLANK_ROW,
+  year: Number.isInteger(year) ? year : null,
+  exact: NO_DATE_TEXT,
+  constrain: NO_DATE_TEXT,
+  reject: NO_DATE_TEXT,
+});
+
+/**
+ * The year to open the rows on after the calendar changes, so the same birthday stays on screen:
+ * the typed year moved by the difference between the two calendars' reads of the birth date. A
+ * read that is `null`, or a typed year that is no integer, leaves the year as typed.
+ */
+export function carryYear(
+  lib: LunarLib,
+  state: BirthdayState,
+  next: LunarCalendarId,
+): string {
+  const typed = yearNumber(state.year);
+  if (!Number.isInteger(typed) || state.calendar === next) return state.year;
+  const before = birthPath(lib, state.calendar).read(state.birth, null);
+  const after = birthPath(lib, next).read(state.birth, null);
+  if (before === null || after === null) return state.year;
+  return String(typed + (after.year - before.year));
 }
 
 /** One row of the table, with the calls it made when `calls` is given. */
@@ -136,16 +182,23 @@ function verdictOf(
 /** Build everything the page draws for one state. */
 export function buildModel(lib: LunarLib, state: BirthdayState): BirthModel {
   const calls: string[] = [];
-  const facts = readFacts(lib, state, calls);
+  const birth = readFacts(lib, state, calls);
+  const facts = birth.kind === "read" ? birth.facts : null;
+  const outOfRange = birth.kind === "out of range";
   const start = yearNumber(state.year);
-  const rows = yearSpan(start, ROW_COUNT, (year) =>
-    facts === null
-      ? BLANK_ROW
-      : birthRow(lib, facts, state, year, year === start ? calls : null),
-  );
+  const rows = yearSpan(start, ROW_COUNT, (year) => {
+    if (facts === null) return outOfRange ? outOfRangeRow(year) : BLANK_ROW;
+    return birthRow(lib, facts, state, year, year === start ? calls : null);
+  });
   const years = rows.flatMap((r) => (r.year === null ? [] : [r.year]));
   const earliest = Math.min(facts?.year ?? Infinity, ...years);
-  return { facts, rows, calls, note: sinceNote([state.calendar], earliest) };
+  return {
+    facts,
+    outOfRange,
+    rows,
+    calls,
+    note: sinceNote([state.calendar], earliest),
+  };
 }
 
 /**
@@ -164,11 +217,14 @@ export function readsSamples(lib: LunarLib, locale: string): string[] {
 }
 
 /** The widest text each Born-on plate value can take: the annotated form of each calendar that has one. */
-export const WRITTEN_SAMPLES = LUNAR_CALENDARS.flatMap((row) =>
-  row.source === "system" ? [widestWritten(row.id)] : [],
-);
+export const WRITTEN_SAMPLES = [
+  ...LUNAR_CALENDARS.flatMap((row) =>
+    row.source === "system" ? [widestWritten(row.id)] : [],
+  ),
+  NO_CALENDAR_DATE,
+];
 
-export const MONTH_SAMPLES = [WIDEST_MONTH_CODE];
+export const MONTH_SAMPLES = [WIDEST_MONTH_CODE, NO_CALENDAR_DATE];
 
 /**
  * The printed calls at their widest: the lines the mount prints, built by the same function over

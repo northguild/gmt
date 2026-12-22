@@ -29,7 +29,7 @@
 
 .name {
   flex: none;
-  inline-size: 5ch;
+  inline-size: 6ch;
   line-height: 1.4;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -217,4 +217,17 @@
   .swatch {
     border-color: var(--gmt-ice-dim);
   }
+}
+
+/* A day of a pressable grid moves its tool's slider. The slider is the keyboard path. */
+[data-pressable] .face:not([data-blank]) {
+  cursor: pointer;
+}
+
+/*
+ * The row the tool marks `since` draws one thin divider above it. A shadow takes no room, so a
+ * window with no such edge is as tall as one with it.
+ */
+.row[data-since] {
+  box-shadow: 0 -1px 0 var(--gmt-hairline);
 }

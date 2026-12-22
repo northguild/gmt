@@ -31,7 +31,7 @@ export const def = definePageTool({
   argsSwaps: [
     ["start (an ISO date, as given)", "start (an ISO date)"],
     ["days (as typed)", "days"],
-    ["a start date or an amount", "a start or amount"],
+    ["a start date or an amount the reader did not name", "a start or amount"],
   ],
   whenSwaps: [
     [

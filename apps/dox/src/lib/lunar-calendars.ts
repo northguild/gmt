@@ -1,6 +1,6 @@
 /**
  * Every lunisolar calendar the lunar tools read, one row each: the calendar's label, what its
- * New Year is called, where its dates come from and, for a calendar whose rule has a start year,
+ * year start is called, where its dates come from and, for a calendar whose rule has a start year,
  * the line a reader sees before it. The one list the lunar tools' chips, lanes and readers share.
  *
  * `source` says how the site reaches the calendar: `system` calendars take an RFC 9557 string
@@ -11,14 +11,14 @@
  * Type-only imports: the module stays off the polyfill.
  */
 import type { LunisolarCalendar } from "./calendar-systems";
-import type { LunisolarMonthId } from "./calendrical-calendars";
+import type { LunisolarId } from "./calendrical-calendars";
 
-export type LunarCalendarId = LunisolarCalendar | LunisolarMonthId;
+export type LunarCalendarId = LunisolarCalendar | LunisolarId;
 
 interface RowText {
   readonly label: string;
-  /** What the calendar calls its New Year, as the tools print it. */
-  readonly newYear: string;
+  /** What the tools call the first day of `M01`. */
+  readonly yearStart: string;
   /** The year the library's rule starts, and the line shown for earlier years; `null` for none. */
   readonly since: { readonly year: number; readonly text: string } | null;
 }
@@ -27,7 +27,7 @@ type SystemRow = RowText & {
   readonly source: "system";
 };
 type CalendricalRow = RowText & {
-  readonly id: LunisolarMonthId;
+  readonly id: LunisolarId;
   readonly source: "calendrical";
 };
 type LunarCalendarRow = SystemRow | CalendricalRow;
@@ -36,25 +36,35 @@ export const LUNAR_CALENDARS = [
   {
     id: "chinese",
     label: "Chinese",
-    newYear: "Chinese New Year",
+    yearStart: "Chinese New Year",
     source: "system",
     since: null,
   },
   {
     id: "dangi",
     label: "Korean",
-    newYear: "Seollal",
+    yearStart: "Seollal",
     source: "system",
     since: null,
   },
   {
     id: "vietnamese",
     label: "Vietnamese",
-    newYear: "Tết",
+    yearStart: "Tết",
     source: "calendrical",
     since: {
       year: 1968,
       text: "Before 1968 the library gives China's dates. Calendars printed at the time can differ.",
+    },
+  },
+  {
+    id: "burmese",
+    label: "Burmese",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: {
+      year: 1312,
+      text: "Before 1312 ME (1950) the library follows each era's reconstructed rule. Calendars printed at the time can differ.",
     },
   },
 ] as const satisfies readonly LunarCalendarRow[];

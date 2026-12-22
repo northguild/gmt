@@ -11,7 +11,11 @@
  * widget with the mount's `signal`. The year's rows are read once per year for the life of the
  * mount, so a day that moves inside a year reads no row again.
  */
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import {
+  BAHAI_PUBLISHED,
+  BAHAI_RANGE,
+  BAHAI_YEAR_BOUNDS,
+} from "~/data/bahai-calendar";
 import {
   field,
   findWidget,
@@ -28,12 +32,13 @@ import { numberInput } from "~/widgets/families/timescale/number-input";
 import { range, type GmtRange } from "~/widgets/primitives/range/range";
 import {
   paintDayGrid,
-  thinDayNumbers,
+  wireDayGrid,
 } from "~/widgets/families/calendrical/day-grid";
 import {
   paintPublishedNote,
   publishedNote,
 } from "~/widgets/families/calendrical/published-note";
+import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import {
@@ -53,7 +58,6 @@ import {
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/nineteen-day-year.module.css";
-import { BAHAI_YEAR_BOUNDS, bahaiYearCells } from "./bahai-controls";
 import { loadBahaiLib, type BahaiLib } from "./bahai-lib";
 import {
   calendarToolMount,
@@ -88,6 +92,7 @@ import {
   BLANK_GHOSTS,
   dayPlates,
   dayValueText,
+  GRID_UNIT,
   gridLabel,
   gridRows,
   linksOf,
@@ -122,15 +127,19 @@ export function renderNineteenDayYearTemplate(
   const state = readArgs(args);
   const yearLength = BAHAI_RANGE.longestMonth * BAHAI_RANGE.rows;
 
+  // ui-standards-ok: two Baháʼí tools call the one shared year-cells builder with the same label and bounds; each passes its own style module, presets and year
+  const yearCells = calendarYearCells({
+    id,
+    label: "Baháʼí year (BE)",
+    bounds: BAHAI_YEAR_BOUNDS,
+    cellClass: styles.wide,
+    preset: matchPreset(state),
+    options: PRESET_OPTIONS,
+    year: state.year,
+  });
   const inputs = section(
     { id: id("input"), heading: "1. A year and a day", level: 3 },
-    html`<div class="${styles.controls}">${bahaiYearCells({
-      id,
-      cellClass: styles.wide,
-      preset: matchPreset(state),
-      options: PRESET_OPTIONS,
-      year: state.year,
-    })}${field({
+    html`<div class="${styles.controls}">${yearCells}${field({
       id: id("day"),
       label: "Day of the year",
       control: ({ id: cid }) =>
@@ -237,10 +246,14 @@ function setupWidget(
     signal,
   });
 
-  const thin = (): void => void thinDayNumbers(widgetEl);
-  const resizing = new ResizeObserver(thin);
-  resizing.observe(gridEl);
-  signal.addEventListener("abort", () => resizing.disconnect(), { once: true });
+  // A press on a day of the grid moves the slider to it. The slider is the keyboard path.
+  const thin = wireDayGrid(gridEl, signal, (row, column) => {
+    if (lastReading?.kind !== "ok") return;
+    const day = dayOfCell(lastReading.facts.rows, row, column);
+    if (day === null) return;
+    state.day = String(day);
+    draw();
+  });
 
   function draw(): void {
     presetEl.value = matchPreset(state);
@@ -268,6 +281,7 @@ function setupWidget(
     paintDayGrid(gridEl, {
       label: gridLabel(reading),
       rows: gridRows(reading),
+      unit: GRID_UNIT,
     });
     thin();
     setHtml(el("links"), linksOf(reading, state.locale));
@@ -331,27 +345,6 @@ function setupWidget(
     },
     { signal },
   );
-  // A press on a day of the grid moves the slider to it. The slider is the keyboard path.
-  gridEl.addEventListener(
-    "click",
-    (e) => {
-      if (lastReading?.kind !== "ok" || !(e.target instanceof Element)) return;
-      const face = e.target.closest<HTMLElement>("[data-face]");
-      const rowEl = e.target.closest<HTMLElement>("[data-row]");
-      if (face === null || rowEl === null || face.hasAttribute("data-blank")) {
-        return;
-      }
-      const rows = [...gridEl.querySelectorAll("[data-row]")];
-      const row = rows.indexOf(rowEl);
-      const column = [...rowEl.querySelectorAll("[data-face]")].indexOf(face);
-      const day = dayOfCell(lastReading.facts.rows, row, column);
-      if (day === null) return;
-      state.day = String(day);
-      draw();
-    },
-    { signal },
-  );
-
   apply(state);
 
   return { readState: () => state, apply };

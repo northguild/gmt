@@ -1,6 +1,6 @@
 ---
 title: Calendrical Arithmetic Bench
-description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian, Revised Julian, Armenian, Baháʼí and Vietnamese calendars, which Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
+description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese calendars, which Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
 industries: [core]
 ---
 
@@ -17,7 +17,7 @@ A month is not the same length in every calendar, so one sum can land on differe
 
 <Fragment slot="intro">
 
-[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/), [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/), [`addDateInArmenianCalendar`](/reference/calendrical/armenian/addDateInArmenianCalendar/), [`addDateInBahaiCalendar`](/reference/calendrical/bahai/addDateInBahaiCalendar/) and [`addDateInVietnameseCalendar`](/reference/calendrical/vietnamese/addDateInVietnameseCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
+[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/), [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/), [`addDateInArmenianCalendar`](/reference/calendrical/armenian/addDateInArmenianCalendar/), [`addDateInBahaiCalendar`](/reference/calendrical/bahai/addDateInBahaiCalendar/) [`addDateInVietnameseCalendar`](/reference/calendrical/vietnamese/addDateInVietnameseCalendar/) and [`addDateInBurmeseCalendar`](/reference/calendrical/burmese/addDateInBurmeseCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
 
 Pick a start date, an operation and amounts, or press a preset. Section 2 draws one lane per row, ISO first, and a page for each lane with its result, how it reads in the locale and the difference measured back. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -37,7 +37,7 @@ Pick a start date, an operation and amounts, or press a preset. Section 2 draws 
 
 **Against ISO.** Each calendar's result is compared with the ISO row as a string, so the verdict says only whether the two ISO dates are the same. A calendar can read the same ISO date in different words, and the page shows both.
 
-**Diff back.** The last plate measures the start to the result in the unit you pick, with [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) and its Revised Julian, Armenian and Vietnamese twins, so a month in one calendar can be a different number of days from a month in another.
+**Diff back.** The last plate measures the start to the result in the unit you pick, with [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) and its Revised Julian, Armenian, Vietnamese and Burmese twins, so a month in one calendar can be a different number of days from a month in another.
 
 **Blank amounts.** A blank box is left out of the call. An amount the library does not take, such as 1.5, gives no date, and so does a sum with no amounts.
 

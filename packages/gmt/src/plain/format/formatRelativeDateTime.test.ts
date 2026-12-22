@@ -614,6 +614,29 @@ describe("formatRelativeDateTime", () => {
     },
   );
 
+  // my-MM
+  it.each`
+    value                    | options                                         | expected            | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}  | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"၃၀ မိနစ်အတွင်း"}     | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}  | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}  | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"၃၀ မိနစ်အတွင်း"}     | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"ပြီးခဲ့သည့် ၄၅ စက္ကန့်"} | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"၄၅ စက္ကန့်အတွင်း"}    | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"ပြီးခဲ့သည့် ၃ နာရီ"}   | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"၃ နာရီအတွင်း"}      | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"ပြီးခဲ့သည့် ၃ ရက်"}    | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"၃ ရက်အတွင်း"}       | ${"default options"}
+  `(
+    "formats $value for my-MM with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.myMM, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

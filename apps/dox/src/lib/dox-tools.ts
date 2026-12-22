@@ -79,6 +79,10 @@ import {
   showLunarCalendarsComparedInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
+  showNewYearInsideTaguInput,
+  showWatatYearMapInput,
+  showWaxingAndWaningDatesInput,
+  showLentWindowInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -182,6 +186,10 @@ export const DOX_TOOLS = {
   showLunarCalendarsCompared: docTool(71, showLunarCalendarsComparedInput),
   showLunarAnniversaryDates: docTool(72, showLunarAnniversaryDatesInput),
   showLunarWallCalendar: docTool(73, showLunarWallCalendarInput),
+  showNewYearInsideTagu: docTool(74, showNewYearInsideTaguInput),
+  showWatatYearMap: docTool(75, showWatatYearMapInput),
+  showWaxingAndWaningDates: docTool(76, showWaxingAndWaningDatesInput),
+  showLentWindow: docTool(77, showLentWindowInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

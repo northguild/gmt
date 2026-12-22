@@ -2019,6 +2019,195 @@
     ]
   },
   {
+    "url": "/reference/calendrical/burmese/addDateInBurmeseCalendar",
+    "page": "/reference/calendrical/burmese/addDateInBurmeseCalendar",
+    "name": "addDateInBurmeseCalendar",
+    "namespace": "calendrical",
+    "module": "burmese",
+    "kind": "function",
+    "signature": "addDateInBurmeseCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Burmese calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/burmese/calculate/addDateInBurmeseCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInBurmeseCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2027-07-18\" (1388 M03L 15 -> 1389 M04 15)"
+      },
+      {
+        "call": "addDateInBurmeseCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInBurmeseCalendar(\"2026-06-14\", { years: 1 })",
+        "result": "\"2027-07-03\" (Nayon 30 -> Nayon 29)"
+      },
+      {
+        "call": "addDateInBurmeseCalendar(\"2026-03-18\", { months: 13 })",
+        "result": "\"2027-04-07\" (1388 M01 1 -> 1389 M01 1)"
+      },
+      {
+        "call": "addDateInBurmeseCalendar(\"1855-04-15\", { months: -1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "addDateInBurmeseCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/burmese/diffDateAsDurationInBurmeseCalendar",
+    "page": "/reference/calendrical/burmese/diffDateAsDurationInBurmeseCalendar",
+    "name": "diffDateAsDurationInBurmeseCalendar",
+    "namespace": "calendrical",
+    "module": "burmese",
+    "kind": "function",
+    "signature": "diffDateAsDurationInBurmeseCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Burmese calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/burmese/calculate/diffDateAsDurationInBurmeseCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInBurmeseCalendar(\"2026-03-18\", \"2027-04-07\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInBurmeseCalendar(\"2026-03-18\", \"2027-04-07\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInBurmeseCalendar(\"2026-06-29\", \"2027-07-18\", \"years\")",
+        "result": "\"P1Y\" (1388 M03L 15 -> 1389 M04 15)"
+      },
+      {
+        "call": "diffDateAsDurationInBurmeseCalendar(\"2026-06-14\", \"2026-06-30\", \"weeks\")",
+        "result": "\"P2W2D\""
+      },
+      {
+        "call": "diffDateAsDurationInBurmeseCalendar(\"2027-04-07\", \"2026-03-18\", \"months\")",
+        "result": "\"-P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInBurmeseCalendar(\"1855-04-14\", \"1855-04-16\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/burmese/subtractDateInBurmeseCalendar",
+    "page": "/reference/calendrical/burmese/subtractDateInBurmeseCalendar",
+    "name": "subtractDateInBurmeseCalendar",
+    "namespace": "calendrical",
+    "module": "burmese",
+    "kind": "function",
+    "signature": "subtractDateInBurmeseCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Burmese calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/burmese/calculate/subtractDateInBurmeseCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInBurmeseCalendar(\"2027-04-07\", { years: 1 })",
+        "result": "\"2026-03-18\" (1389 M01 1 -> 1388 M01 1)"
+      },
+      {
+        "call": "subtractDateInBurmeseCalendar(\"2026-07-15\", { months: 1 })",
+        "result": "\"2026-06-15\" (M04 1 -> M03L 1)"
+      },
+      {
+        "call": "subtractDateInBurmeseCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2025-07-09\" (1387 has no M03L: 1387 M04 15, constrained)"
+      },
+      {
+        "call": "subtractDateInBurmeseCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInBurmeseCalendar(\"1855-04-15\", { days: 1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "subtractDateInBurmeseCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear",
+    "page": "/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear",
+    "name": "buildDateFromBurmeseCalendarYear",
+    "namespace": "calendrical",
+    "module": "burmese",
+    "kind": "function",
+    "signature": "buildDateFromBurmeseCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a Burmese calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/burmese/convert/buildDateFromBurmeseCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1388, \"M09\", 12)",
+        "result": "\"2026-12-21\""
+      },
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1386, \"M01\", 8)",
+        "result": "\"2024-04-16\""
+      },
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1377, \"M03L\", 15)",
+        "result": "\"2015-07-01\""
+      },
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1388, \"M03\", 30)",
+        "result": "\"2026-06-14\""
+      },
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1386, \"M03\", 30)",
+        "result": "\"\" (Nayon has 29 days)"
+      },
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1386, \"M03L\", 1)",
+        "result": "\"\" (1386 is a common year)"
+      },
+      {
+        "call": "buildDateFromBurmeseCalendarYear(1217, \"M01\", 28)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/burmese/convertDateToBurmeseCalendar",
+    "page": "/reference/calendrical/burmese/convertDateToBurmeseCalendar",
+    "name": "convertDateToBurmeseCalendar",
+    "namespace": "calendrical",
+    "module": "burmese",
+    "kind": "function",
+    "signature": "convertDateToBurmeseCalendar(value: string): BurmeseCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Burmese (Myanmar) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/burmese/convert/convertDateToBurmeseCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToBurmeseCalendar(\"2026-12-21\")",
+        "result": "{ year: 1388, month: 10, monthCode: \"M09\", day: 12, dayOfYear: 279, daysInMonth: 29, daysInYear: 385, monthsInYear: 13, inLeapYear: true, solarYear: 1388, moonPhase: \"waxing\", fortnightDay: 12 }"
+      },
+      {
+        "call": "convertDateToBurmeseCalendar(\"2024-04-16\")?.solarYear",
+        "result": "1385 (year 1386: late Tagu)"
+      },
+      {
+        "call": "convertDateToBurmeseCalendar(\"2015-07-01\")?.monthCode",
+        "result": "\"M03L\""
+      },
+      {
+        "call": "convertDateToBurmeseCalendar(\"2015-07-31\")?.moonPhase",
+        "result": "\"full\" (Waso, M04)"
+      },
+      {
+        "call": "convertDateToBurmeseCalendar(\"1855-04-14\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToBurmeseCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/julian/addDateInJulianCalendar",
     "page": "/reference/calendrical/julian/addDateInJulianCalendar",
     "name": "addDateInJulianCalendar",
@@ -22738,6 +22927,69 @@
       {
         "name": "inLeapYear",
         "description": "True when Ayyám-i-Há has 5 days."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/burmese/convertDateToBurmeseCalendar#burmesecalendardate",
+    "page": "/reference/calendrical/burmese/convertDateToBurmeseCalendar",
+    "name": "BurmeseCalendarDate",
+    "namespace": "types",
+    "module": "burmese-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Burmese (Myanmar) calendar: lunar months of 29 or 30 days, 12 or 13 a year.",
+    "sourcePath": "packages/gmt/src/types/burmese-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToBurmeseCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Lunar year, from 1 Tagu to the end of Tabaung, numbered as the Myanmar Era (ME) year that begins in it."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After the intercalary month it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` (Tagu) to `M12` (Tabaung); `M03L` is the intercalary 1st Waso, before Waso (`M04`)."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 30."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the lunar year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30. Nayon (`M03`) has 30 in a big watat year."
+      },
+      {
+        "name": "daysInYear",
+        "description": "354, or 384 (watat) or 385 (big watat)."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a watat year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year is watat (has the intercalary month)."
+      },
+      {
+        "name": "solarYear",
+        "description": "The ME year as printed, which changes on New Year's Day (the day after Atat). One less than `year` in the late Tagu or Kason days before it."
+      },
+      {
+        "name": "moonPhase",
+        "description": "`\"waxing\"` (days 1–14), `\"full\"` (15), `\"waning\"`, or `\"new\"` (the last day)."
+      },
+      {
+        "name": "fortnightDay",
+        "description": "Day within the waxing or waning fortnight, 1 to 15: how Myanmar writes the day."
       }
     ]
   },

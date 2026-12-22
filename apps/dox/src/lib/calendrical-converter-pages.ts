@@ -44,7 +44,11 @@ import {
   type StripLane,
 } from "./calendrical-converter-strip";
 import { yearOfFields } from "./calendrical-published";
-import { NO_LOCALE_TEXT, siteWordsOfKind } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  NO_LOCALE_TEXT,
+  siteWordsOfKind,
+} from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 
 // ---------------------------------------------------------------------------
@@ -87,7 +91,6 @@ export function placeholderSamples(): PageSamples {
 
 /** The pages' own words: what each can read. */
 const VERDICT_WORDS = ["same", "differs"] as const;
-const NO_DATE_IN_CALENDAR = "no date in this calendar";
 
 // ---------------------------------------------------------------------------
 // One page
@@ -179,6 +182,7 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
       return facts.text.result;
     case "fixedMonth":
     case "lunisolarMonth":
+    case "lunisolarFortnight":
       return NO_LOCALE_TEXT;
     default:
       return unhandledKind(facts);
@@ -200,7 +204,7 @@ function calendarPage(
   const textSamples = [
     ...samples.text[id],
     ...siteWordsOfKind(row.kind),
-    NO_DATE_IN_CALENDAR,
+    NO_CALENDAR_DATE,
   ];
   if (facts === null) {
     return pageBody({
@@ -217,7 +221,7 @@ function calendarPage(
     return pageBody({
       calendar,
       plates: fieldPlates(fields, () => NO_DATE_TEXT),
-      text: NO_DATE_IN_CALENDAR,
+      text: NO_CALENDAR_DATE,
       textState: "live",
       textSamples,
       back: backLabels.map((label) => ({

@@ -59,6 +59,10 @@ export type WidgetKind =
   | "lunar-calendars-compared"
   | "lunar-anniversary-dates"
   | "lunar-wall-calendar"
+  | "new-year-inside-tagu"
+  | "watat-year-map"
+  | "waxing-and-waning-dates"
+  | "lent-window"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -154,6 +158,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "lunar-calendars-compared": "/tools/lunar-calendars-compared/",
   "lunar-anniversary-dates": "/tools/lunar-anniversary-dates/",
   "lunar-wall-calendar": "/tools/lunar-wall-calendar/",
+  "new-year-inside-tagu": "/tools/new-year-inside-tagu/",
+  "watat-year-map": "/tools/watat-year-map/",
+  "waxing-and-waning-dates": "/tools/waxing-and-waning-dates/",
+  "lent-window": "/tools/lent-window-across-years/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

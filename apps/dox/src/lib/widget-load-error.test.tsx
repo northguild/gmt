@@ -276,6 +276,19 @@ import {
   renderLunarWallCalendarTemplate,
 } from "./lunar-wall-calendar-mount";
 import {
+  mountNewYearInsideTagu,
+  renderNewYearInsideTaguTemplate,
+} from "./new-year-inside-tagu-mount";
+import {
+  mountWatatYearMap,
+  renderWatatYearMapTemplate,
+} from "./watat-year-map-mount";
+import {
+  mountWaxingAndWaningDates,
+  renderWaxingAndWaningDatesTemplate,
+} from "./waxing-and-waning-dates-mount";
+import { mountLentWindow, renderLentWindowTemplate } from "./lent-window-mount";
+import {
   mountCalendarLagRuler,
   renderCalendarLagRulerTemplate,
 } from "./calendar-lag-ruler-mount";
@@ -644,6 +657,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "lunar wall calendar",
     () => renderLunarWallCalendarTemplate("test"),
     mountLunarWallCalendar as MountFn<never>,
+  ],
+  [
+    "new year inside tagu",
+    () => renderNewYearInsideTaguTemplate("test"),
+    mountNewYearInsideTagu as MountFn<never>,
+  ],
+  [
+    "watat year map",
+    () => renderWatatYearMapTemplate("test"),
+    mountWatatYearMap as MountFn<never>,
+  ],
+  [
+    "waxing and waning dates",
+    () => renderWaxingAndWaningDatesTemplate("test"),
+    mountWaxingAndWaningDates as MountFn<never>,
+  ],
+  [
+    "lent window",
+    () => renderLentWindowTemplate("test"),
+    mountLentWindow as MountFn<never>,
   ],
   [
     "expiry calculator",

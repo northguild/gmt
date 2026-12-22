@@ -45,3 +45,9 @@ export const BAHAI_RANGE = {
   rows: 20,
   longestMonth: 19,
 } as const;
+
+/** The ends of the year slider: the years the library reads. */
+export const BAHAI_YEAR_BOUNDS = {
+  min: BAHAI_RANGE.firstYear,
+  max: BAHAI_RANGE.lastYear,
+};

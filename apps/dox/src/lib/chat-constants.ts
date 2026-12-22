@@ -1085,6 +1085,30 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { date: "2030-02-02" },
   },
+  {
+    text: "For 16 April 2024 the library gives Burmese year 1386, but printed calendars say 1385. Which do I store?",
+    widget: "showNewYearInsideTagu",
+    area: "core",
+    args: { preset: "printed-1385" },
+  },
+  {
+    text: "Which Myanmar years since 1300 ME have the extra month, and which also get an extra day?",
+    widget: "showWatatYearMap",
+    area: "core",
+    args: { preset: "since-1312" },
+  },
+  {
+    text: "In the Burmese calendar, which ISO date is month M12, waxing 5, in year 1386?",
+    widget: "showWaxingAndWaningDates",
+    area: "core",
+    args: { preset: "m12-waxing-5" },
+  },
+  {
+    text: "In the Burmese calendar, why does M04 day 15 to M07 day 15 keep its length while its ISO dates move?",
+    widget: "showLentWindow",
+    area: "core",
+    args: { preset: "from-1374" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

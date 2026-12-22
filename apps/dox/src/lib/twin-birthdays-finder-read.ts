@@ -16,7 +16,7 @@ import {
   TWIN_AXIS,
   TWIN_LANES_EACH_SIDE,
 } from "~/data/twin-birthdays-finder-presets";
-import { addDays, fieldOf, readCall } from "./bahai-calls";
+import { addDays, fieldOf, readCall } from "./calendrical-calls";
 import { loadBahaiLib, type BahaiLib } from "./bahai-lib";
 import type { CalendricalCall } from "./calendrical-lib";
 import { GMT_MODULES } from "./gmt-modules";

@@ -71,7 +71,7 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
         // 1 March 2018 is day 5 of the shortest month any lane draws.
         await combobox(page, "Preset").selectOption("bahai-extra-days");
         await settle(page);
-        // The six lanes, Vietnamese last, then the scale under them.
+        // The seven lanes, Burmese last, then the scale under them.
         const lanes = await page.evaluate(() =>
           [...document.querySelectorAll("[data-rows] > *")].map((lane) =>
             [...lane.querySelectorAll("[aria-hidden='true'][style]")]
@@ -82,14 +82,14 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
               }),
           ),
         );
-        expect(lanes).toHaveLength(7);
+        expect(lanes).toHaveLength(8);
         for (const labels of lanes) {
           expect(labels.length).toBeGreaterThan(2);
           for (const [i, label] of labels.slice(1).entries()) {
             expect(label.left).toBeGreaterThanOrEqual(labels[i]!.right);
           }
         }
-        expect(lanes.at(-3)?.map((l) => l.text)).toContain("M18L");
+        expect(lanes.at(-4)?.map((l) => l.text)).toContain("M18L");
       } finally {
         await page.close();
       }

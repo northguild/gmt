@@ -102,6 +102,10 @@ import {
   showLunarCalendarsComparedInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
+  showNewYearInsideTaguInput,
+  showWatatYearMapInput,
+  showWaxingAndWaningDatesInput,
+  showLentWindowInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showUsSunshineProtectionActInput,
@@ -867,6 +871,26 @@ export function buildWorkerTools(
       description: docFor("showLunarWallCalendar"),
       inputSchema: showLunarWallCalendarInput,
       execute: () => accept("lunar-wall-calendar"),
+    }),
+    showNewYearInsideTagu: tool({
+      description: docFor("showNewYearInsideTagu"),
+      inputSchema: showNewYearInsideTaguInput,
+      execute: () => accept("new-year-inside-tagu"),
+    }),
+    showWatatYearMap: tool({
+      description: docFor("showWatatYearMap"),
+      inputSchema: showWatatYearMapInput,
+      execute: () => accept("watat-year-map"),
+    }),
+    showWaxingAndWaningDates: tool({
+      description: docFor("showWaxingAndWaningDates"),
+      inputSchema: showWaxingAndWaningDatesInput,
+      execute: () => accept("waxing-and-waning-dates"),
+    }),
+    showLentWindow: tool({
+      description: docFor("showLentWindow"),
+      inputSchema: showLentWindowInput,
+      execute: () => accept("lent-window"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

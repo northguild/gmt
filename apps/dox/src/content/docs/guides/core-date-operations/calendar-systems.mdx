@@ -128,7 +128,7 @@ and read through its own subpath: `@northguild/gmt/calendrical/julian` and
 fields, builds an ISO date back from a year and month code, adds, subtracts, diffs and
 formats. To close a day on a fixed date in one of these calendars, use a
 [`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
-For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí and Vietnamese calendars, see the
+For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese calendars, see the
 [Calendrical Converter](/tools/calendrical-converter/).
 
 ```ts
@@ -226,6 +226,43 @@ import { convertDateToVietnameseCalendar } from "@northguild/gmt/calendrical/vie
 convertDateToVietnameseCalendar("1985-01-21"); // { year: 1985, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 384, monthsInYear: 13, inLeapYear: true }
 // The same day is still in month 12 in China: its New Year came 30 days later.
 parseMonthCodeFromCalendarDate(convertDateToCalendar("1985-01-21", "chinese")); // "M12"
+```
+
+## Burmese dates
+
+The Burmese (Myanmar) calendar has no Temporal id, so a date in it is carried as its ISO 8601 date
+and read through `@northguild/gmt/calendrical/burmese`. Each month starts at a new moon and has 29
+or 30 days. A common year has 12 months, and a watat year has 13: it adds a second Waso month,
+which takes the code `M03L`. The library reads dates from 1217 ME, which starts on `1855-04-15`,
+so an earlier date gives `null`, and a year before the range builds `""`. A date in a year with no
+such month builds `""` too: 1378 has no `M03L`.
+
+`year` is the lunar year, and `solarYear` is the year printed on calendars. They differ in the
+days of Tagu before New Year, when the lunar year has moved on and the printed year has not.
+`moonPhase` is `"waxing"`, `"full"`, `"waning"` or `"new"` for the last day of the month, and
+`fortnightDay` counts 1 to 15 within the waxing or waning half, the way Myanmar writes the day.
+CLDR has no Myanmar calendar, so there is no format function. Four tools read the calendar:
+[Watat Year Map](/tools/watat-year-map/), [Lent Window Across Years](/tools/lent-window-across-years/),
+[New Year Inside Tagu](/tools/new-year-inside-tagu/) and
+[Waxing and Waning Dates](/tools/waxing-and-waning-dates/).
+
+```ts
+import {
+  buildDateFromBurmeseCalendarYear,
+  convertDateToBurmeseCalendar,
+} from "@northguild/gmt/calendrical/burmese";
+
+// The day before 1217 ME begins
+convertDateToBurmeseCalendar("1855-04-14"); // null
+// 1377 is a watat year, so it has the extra month M03L; 1378 does not
+buildDateFromBurmeseCalendarYear(1377, "M03L", 1); // "2015-06-17"
+buildDateFromBurmeseCalendarYear(1378, "M03L", 1); // ""
+// The lunar year has moved on; the solar year has not
+convertDateToBurmeseCalendar("2024-04-16")?.year; // 1386
+convertDateToBurmeseCalendar("2024-04-16")?.solarYear; // 1385
+// Day 20 of the month is the 5th day of the waning fortnight
+convertDateToBurmeseCalendar("2015-08-05")?.moonPhase; // "waning"
+convertDateToBurmeseCalendar("2015-08-05")?.fortnightDay; // 5
 ```
 
 ## Calendar-aware arithmetic

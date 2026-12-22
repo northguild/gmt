@@ -9,7 +9,7 @@
  */
 import type { Overflow } from "@northguild/gmt";
 import type { LunisolarCalendar } from "./calendar-systems";
-import { unhandledKind, type LunisolarMonthId } from "./calendrical-calendars";
+import { unhandledKind, type LunisolarId } from "./calendrical-calendars";
 import { literal } from "./literal";
 import { lunarRow, type LunarCalendarId } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
@@ -96,7 +96,7 @@ function systemPath(lib: LunarLib, id: LunisolarCalendar): BirthPath {
   };
 }
 
-function calendricalPath(lib: LunarLib, id: LunisolarMonthId): BirthPath {
+function calendricalPath(lib: LunarLib, id: LunisolarId): BirthPath {
   const reader = lunarReader(lib, id);
   const adapter = lib.calendrical.adapters[id];
   return {

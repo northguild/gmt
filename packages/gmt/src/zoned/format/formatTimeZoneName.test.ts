@@ -49,6 +49,7 @@ describe("formatTimeZoneName", () => {
       ${MustTestLocales.ptBR} | ${"Horário Nova York"}     | ${"Horário do Leste"}
       ${MustTestLocales.hyAM} | ${"Նյու Յորք"}             | ${"Արևելյան Ամերիկայի ժամանակ"}
       ${MustTestLocales.viVN} | ${"ET"}                    | ${"Giờ miền Đông"}
+      ${MustTestLocales.myMM} | ${"နယူးယောက် အချိန်"}          | ${"အရှေ့ပိုင်းအချိန်"}
     `(
       "returns the same name in January and July for $locale",
       ({ locale, shortGeneric, longGeneric }) => {
@@ -130,7 +131,7 @@ describe("formatTimeZoneName", () => {
   });
 
   // Long standard names of each matrix locale's own zone (Iran, Indochina (also Vietnam), Europe_Eastern,
-  // Europe_Eastern, Brasilia, Armenia metazones), from each locale file's <metazone> entries in CLDR 48,
+  // Europe_Eastern, Brasilia, Armenia, Myanmar metazones), from each locale file's <metazone> entries in CLDR 48,
   // read in January (standard time).
   it.each`
     locale                  | timeZone                                         | expected
@@ -141,6 +142,7 @@ describe("formatTimeZoneName", () => {
     ${MustTestLocales.ptBR} | ${MustTestLocaleTimezones[MustTestLocales.ptBR]} | ${"Horário Padrão de Brasília"}
     ${MustTestLocales.hyAM} | ${MustTestLocaleTimezones[MustTestLocales.hyAM]} | ${"Հայաստանի ստանդարտ ժամանակ"}
     ${MustTestLocales.viVN} | ${MustTestLocaleTimezones[MustTestLocales.viVN]} | ${"Giờ Đông Dương"}
+    ${MustTestLocales.myMM} | ${MustTestLocaleTimezones[MustTestLocales.myMM]} | ${"မြန်မာ အချိန်"}
   `(
     "returns the long standard name '$expected' of the zone of $locale",
     ({ locale, timeZone, expected }) => {

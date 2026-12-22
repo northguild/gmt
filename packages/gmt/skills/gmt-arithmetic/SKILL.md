@@ -256,6 +256,14 @@ operations.
       the number before it with `L`. Adding one year to `1985-03-21` (`M02L`
       day 1) gives `1986-03-10` (`M02` day 1), or `""` with
       `overflow: "reject"`, because 1986 has no `M02L`.
+    - The Burmese (Myanmar) calendar lives in `@northguild/gmt/calendrical/burmese`
+      (the same five functions; no format function), for ISO `1855-04-15`
+      (1217 ME) on; earlier dates return the sentinel. It has 12 lunar months
+      (`M01` Tagu to `M12` Tabaung); a watat year adds `M03L` (the second
+      Waso) and a big watat year gives Nayon 30 days. The result also has
+      `solarYear` (the printed year, which changes on New Year's Day),
+      `moonPhase` and `fortnightDay`: `convertDateToBurmeseCalendar("2026-04-17")`
+      is year 1388, `M02`, day 2, waxing, fortnight day 2.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:

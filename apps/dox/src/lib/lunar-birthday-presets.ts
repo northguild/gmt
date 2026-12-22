@@ -75,4 +75,14 @@ export const BIRTHDAY_PRESETS: readonly BirthdayPreset[] = [
     year: 2020,
     locale: "vi",
   },
+  {
+    id: "burmese-leap",
+    label: "A Burmese leap month",
+    description:
+      "A leap month, M03L, which only some years have: in a year without it the birthday has to move.",
+    birth: "2015-07-01",
+    calendar: "burmese",
+    year: 1377,
+    locale: "my",
+  },
 ];

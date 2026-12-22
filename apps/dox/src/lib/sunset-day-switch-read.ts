@@ -13,7 +13,7 @@
  */
 import type { CalendricalCall } from "./calendrical-adapters";
 import type { BahaiLib } from "./bahai-lib";
-import { fieldOf, readCall } from "./bahai-calls";
+import { fieldOf, readCall } from "./calendrical-calls";
 import { loadBahaiLib } from "./bahai-lib";
 import { GMT_MODULES } from "./gmt-modules";
 import { pickTyped } from "./gmt-pick";
