@@ -10,6 +10,7 @@
 import type { Overflow } from "@northguild/gmt";
 import type { LunisolarCalendar } from "./calendar-systems";
 import { unhandledKind, type LunisolarId } from "./calendrical-calendars";
+import { repeatedDayText } from "./calendrical-field-text";
 import { literal } from "./literal";
 import { lunarRow, type LunarCalendarId } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
@@ -101,8 +102,20 @@ function calendricalPath(lib: LunarLib, id: LunisolarId): BirthPath {
   const adapter = lib.calendrical.adapters[id];
   return {
     read: (iso, calls) => reader.fieldsOf(iso, calls),
-    text: (reading) => `${reading.monthCode}, day ${reading.day}`,
-    exact: (fields, calls) => reader.dateOf(fields, calls),
+    text({ monthCode, day, repeatedDay }) {
+      const text = `${monthCode}, day ${day}`;
+      // The second of two days with one number has to say so: the first is the plain reading.
+      return repeatedDay === "second"
+        ? `${text}, ${repeatedDayText(repeatedDay)}`
+        : text;
+    },
+    exact(fields, calls) {
+      const built = reader.dateOf(fields, calls);
+      // A year that prints a repeated number once has no second of it: the one day is the date.
+      if (built !== "" || fields.repeatedDay !== "second") return built;
+      const { year, monthCode, day } = fields;
+      return reader.dateOf({ year, monthCode, day }, calls);
+    },
     later(reading, years, overflow, calls) {
       const { call, result } = adapter.add(
         reading.written,

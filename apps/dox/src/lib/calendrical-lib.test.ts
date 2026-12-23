@@ -98,6 +98,8 @@ describe("loadCalendricalLib", () => {
         bahai: "BahaiCalendar",
         vietnamese: "VietnameseCalendar",
         burmese: "BurmeseCalendar",
+        tibetan: "TibetanCalendar",
+        mongolian: "MongolianCalendar",
       }[id];
       for (const call of calls) expect(call).toContain(suffix);
     },

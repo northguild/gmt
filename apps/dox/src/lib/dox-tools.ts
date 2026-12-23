@@ -89,7 +89,10 @@ import {
   showNewYearInsideTaguInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
+  showSkippedAndRepeatedDaysInput,
   showLentWindowInput,
+  showSameLunarDayInput,
+  showLosarAndTsagaanSarInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -204,6 +207,9 @@ export const DOX_TOOLS = {
   showWinter2033Split: docTool(82, showWinter2033SplitInput),
   showRokuyoDayFinder: docTool(83, showRokuyoDayFinderInput),
   showRokuyoCalendar: docTool(84, showRokuyoCalendarInput),
+  showSameLunarDay: docTool(85, showSameLunarDayInput),
+  showSkippedAndRepeatedDays: docTool(86, showSkippedAndRepeatedDaysInput),
+  showLosarAndTsagaanSar: docTool(87, showLosarAndTsagaanSarInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

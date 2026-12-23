@@ -78,6 +78,8 @@ describe("formatDateRange", () => {
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short" }} | ${"03.02.24 - 05.02.24"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short" }} | ${"၃/၂/၂၄ - ၅/၂/၂၄"}
+    ${MustTestLocales.boCN} | ${{ dateStyle: "long" }}  | ${"2024 ཟླ་བ་གཉིས་པ 3-5"}
+    ${MustTestLocales.boCN} | ${{ dateStyle: "short" }} | ${"2024-02-03 - 2024-02-05"}
   `(
     "formats a valid date range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

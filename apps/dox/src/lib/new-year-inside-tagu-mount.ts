@@ -10,6 +10,7 @@
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`. A year's stretch is read once for the life of the mount.
  */
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   paintDayGrid,
   wireDayGrid,
@@ -47,7 +48,7 @@ import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { burmeseYearBoundsAround } from "./burmese-year-bounds";
+import { yearBoundsAround } from "./calendar-year-bounds";
 import { printCalls } from "./calendrical-text";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
@@ -93,7 +94,7 @@ const WIDGET_NAME = "new-year-inside-tagu";
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, YEAR_PRESETS);
 
 /** The slider's ends before the library has said which year is today's: around the first preset. */
-const FIRST_BOUNDS = burmeseYearBoundsAround(YEAR_PRESETS[0]!.year);
+const FIRST_BOUNDS = yearBoundsAround(BURMESE_RANGE, YEAR_PRESETS[0]!.year);
 
 // ---------------------------------------------------------------------------
 // Markup
@@ -206,7 +207,8 @@ function setupWidget(
       draw();
     },
     {
-      bounds: burmeseYearBoundsAround(
+      bounds: yearBoundsAround(
+        BURMESE_RANGE,
         yearNumber(state.year) || FIRST_BOUNDS.min,
       ),
     },

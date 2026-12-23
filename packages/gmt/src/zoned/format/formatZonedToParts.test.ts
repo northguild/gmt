@@ -40,6 +40,7 @@ describe("formatZonedToParts", () => {
       ${MustTestLocales.hyAM} | ${[{ type: "day", value: "03" }, { type: "literal", value: " " }, { type: "month", value: "փտվ" }, { type: "literal", value: ", " }, { type: "year", value: "2024" }, { type: "literal", value: " թ., " }, { type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }]}
       ${MustTestLocales.viVN} | ${[{ type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }, { type: "literal", value: " " }, { type: "day", value: "3" }, { type: "literal", value: " " }, { type: "month", value: "thg 2" }, { type: "literal", value: ", " }, { type: "year", value: "2024" }]}
       ${MustTestLocales.myMM} | ${[{ type: "year", value: "၂၀၂၄" }, { type: "literal", value: " " }, { type: "month", value: "ဖေ" }, { type: "literal", value: " " }, { type: "day", value: "၃" }, { type: "literal", value: " " }, { type: "hour", value: "၁၄" }, { type: "literal", value: ":" }, { type: "minute", value: "၃၀" }]}
+      ${MustTestLocales.boCN} | ${[{ type: "year", value: "2024" }, { type: "literal", value: " ལོའི་" }, { type: "month", value: "ཟླ་༢" }, { type: "literal", value: "ཚེས་" }, { type: "day", value: "3" }, { type: "literal", value: " " }, { type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }]}
     `("returns exact parts for $locale", ({ locale, expected }) => {
       const actual = formatZonedToParts(
         valueByLocale[locale as keyof typeof valueByLocale],

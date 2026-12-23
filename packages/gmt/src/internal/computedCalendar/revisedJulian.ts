@@ -25,6 +25,7 @@ import {
   type JulianFamilyFields,
 } from "./julianFamily";
 import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
+import { clampDay } from "./clampDay";
 import { monthCodeKey } from "./monthCode";
 
 const floor = Math.floor;
@@ -121,6 +122,7 @@ export const REVISED_JULIAN_CALENDAR: JulianFamilyCalendar =
       ordinalOfJulianFamilyMonthCode("Revised Julian", monthCode),
     monthCodeKey,
     daysInMonth: revisedJulianDaysInMonth,
+    regulateDay: /* @__PURE__ */ clampDay(revisedJulianDaysInMonth),
     epochDayOf: revisedJulianEpochDayOf,
     balanceMonth: balanceJulianFamilyMonth,
     monthsBetween: julianFamilyMonthsBetween,

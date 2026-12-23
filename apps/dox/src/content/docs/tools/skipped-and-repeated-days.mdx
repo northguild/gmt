@@ -1,0 +1,48 @@
+---
+title: Skipped and Repeated Days
+description: See which day numbers a Tibetan or Mongolian lunar month leaves out or prints twice, and the date of each, from 1 to 30 against the month's civil days.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import SkippedAndRepeatedDays from "../../../components/SkippedAndRepeatedDays.astro";
+
+<ToolLayout useCase="Finding why a day number of a Tibetan or Mongolian lunar month is missing, or which of two dates a doubled number means">
+
+<Fragment slot="keypoint">
+
+A day number can name no date, one date or two dates, so a number alone does not fix a day.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The calendars here count a lunar month in 30 lunar days, and each civil day takes the number of the lunar day in force at dawn. A lunar day that begins and ends between two dawns gives its number to no civil day, so the number is left out. A lunar day that is in force at two dawns gives its number to two civil days, so the number is printed twice.
+
+"Tibetan" on this page means the Phugpa calendar, and "Mongolian" means New Genden. A printed almanac can differ by one number when a lunar day ends close to dawn.
+
+Choose a calendar, a year and a month code, then drag through the month's civil days. Section 2 shows the number printed on the day and joins the numbers 1 to 30 to the days of the month: an empty, hatched number joins no day, and a double-bordered number joins two. Section 3 prints the calls: [`convertDateToTibetanCalendar`](/reference/calendrical/tibetan/convertDateToTibetanCalendar/) and [`buildDateFromTibetanCalendarYear`](/reference/calendrical/tibetan/buildDateFromTibetanCalendarYear/), or their [Mongolian](/reference/calendrical/mongolian/buildDateFromMongolianCalendarYear/) pair. Building a left out number gives `""`.
+
+</Fragment>
+
+<SkippedAndRepeatedDays fullbleed />
+
+<Fragment slot="after">
+
+**A year the calendar does not reach.** The page says "no date in this calendar", which is a correct answer and not NO SIGNAL. Text that is not a whole number is NO SIGNAL.
+
+**A leap month the year lacks.** If the year you move to has no `M06L`, the page shows `M06` of that year and says so.
+
+See also the [Calendrical Converter](/tools/calendrical-converter/), which converts one date at a time.
+
+**Worth trying:**
+
+- [Tibetan 2025, M09](/tools/skipped-and-repeated-days/?w=skipped-and-repeated-days&wa=%7B%22preset%22%3A%22tibetan-2025-m09%22%7D) — 20 is left out and 30 is printed twice.
+- [Mongolian 2025, M01](/tools/skipped-and-repeated-days/?w=skipped-and-repeated-days&wa=%7B%22preset%22%3A%22mongolian-2025-m01%22%7D) — the year starts on day 2.
+- [Tibetan 2003, M09](/tools/skipped-and-repeated-days/?w=skipped-and-repeated-days&wa=%7B%22preset%22%3A%22tibetan-2003-m09%22%7D) — two numbers left out, one printed twice.
+- [Tibetan 2012, M02](/tools/skipped-and-repeated-days/?w=skipped-and-repeated-days&wa=%7B%22preset%22%3A%22tibetan-2012-m02%22%7D) — two left out and two printed twice in one month.
+- [Tibetan 2012, M10](/tools/skipped-and-repeated-days/?w=skipped-and-repeated-days&wa=%7B%22preset%22%3A%22tibetan-2012-m10%22%7D) — a month that prints every number once.
+
+</Fragment>
+
+</ToolLayout>

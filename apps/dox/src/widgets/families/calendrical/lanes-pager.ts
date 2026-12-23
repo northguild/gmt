@@ -66,12 +66,36 @@ export interface LanesPagerContent {
   pages: readonly PageSpec[];
 }
 
+/** The lanes and the scale under them. */
+const rowsBlock = (
+  id: string,
+  lanes: readonly LaneSpec[],
+  scale: SafeHtml,
+): SafeHtml =>
+  html`<div id="${id}" data-rows>${lanes.map((spec) =>
+    lane({ label: spec.label, row: spec.row }, trackOf(spec)),
+  )}${axis(scale)}</div>`;
+
+/**
+ * The panel of a `lanesPager` with no pages, for lanes a tool only draws. Redraw it by writing a
+ * new one; `wireLaneLabels` keeps its labels apart.
+ */
+export function laneChart(o: {
+  id: string;
+  lanes: readonly LaneSpec[];
+  axis: SafeHtml;
+}): SafeHtml {
+  return html`<div class="${styles.panel}" data-gate="grid">${rowsBlock(o.id, o.lanes, o.axis)}</div>`;
+}
+
 export function lanesPager(
   o: LanesPagerContent & {
     id: string;
     label: string;
     /** A reading with one page draws no step buttons. */
     hideLone?: boolean;
+    /** Thinner lanes, for a chart of many rows. */
+    compact?: boolean;
   },
 ): SafeHtml {
   if (import.meta.env.DEV) {
@@ -86,10 +110,8 @@ export function lanesPager(
       );
     }
   }
-  return html`<div class="${styles.panel}" data-gate="grid">
-    <div id="${o.id}" data-rows>${o.lanes.map((spec) =>
-      lane({ label: spec.label, row: spec.row }, trackOf(spec)),
-    )}${axis(o.axis)}</div>
+  return html`<div class="${styles.panel}" data-gate="grid"${o.compact ? html` data-compact` : ""}>
+    ${rowsBlock(o.id, o.lanes, o.axis)}
     ${pager(o.label, o.pages, {
       drives: o.id,
       named: true,
@@ -149,9 +171,17 @@ function paintTrack(
   return true;
 }
 
+/** A lane's name, in its group's label and in the text beside its track. */
+function nameLane(el: Element, label: string): void {
+  if (el.getAttribute("aria-label") === label) return;
+  el.setAttribute("aria-label", label);
+  const text = el.firstElementChild;
+  if (text !== null && text !== el.lastElementChild) text.textContent = label;
+}
+
 /**
- * Draws new content into a `lanesPager` that is already wired: each lane's track, the axis and
- * each page's body, found by `row`. The lanes, the pages and the pager's wiring are the same
+ * Draws new content into a `lanesPager` that is already wired: each lane's name and track, the
+ * axis and each page's body, found by `row`. The lanes, the pages and the pager's wiring are the same
  * elements, so the page shown, the lit lane and the focus stay where they are.
  */
 export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
@@ -159,9 +189,9 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
   if (rows === null) return;
   const unmeasured: HTMLElement[] = [];
   for (const spec of o.lanes) {
-    const track = rows.querySelector<HTMLElement>(
-      `[data-row="${spec.row}"]`,
-    )?.lastElementChild;
+    const row = rows.querySelector<HTMLElement>(`[data-row="${spec.row}"]`);
+    if (row !== null) nameLane(row, spec.label);
+    const track = row?.lastElementChild;
     if (
       track instanceof HTMLElement &&
       paintTrack(track, trackOf(spec), JSON.stringify(spec.values))
@@ -183,8 +213,17 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
 }
 
 /** Wires the pager and keeps each lane's value labels from colliding; both let go on `signal`. */
-export function wireLanesPager(scope: ParentNode, signal: AbortSignal): void {
-  wirePagers(scope, signal);
+export function wireLanesPager(
+  scope: ParentNode,
+  signal: AbortSignal,
+  o?: Parameters<typeof wirePagers>[2],
+): void {
+  wirePagers(scope, signal, o);
+  wireLaneLabels(scope, signal);
+}
+
+/** Keeps each lane's value labels from colliding, until `signal` aborts. */
+export function wireLaneLabels(scope: ParentNode, signal: AbortSignal): void {
   const lanes = [...scope.querySelectorAll<HTMLElement>("[data-row]")];
   const thin = (): void => thinLanes(scope);
   thin();

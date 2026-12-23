@@ -176,6 +176,7 @@ describe("isValidSsimDate", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.boCN}
     `(
       "agrees on every shared row under the ambient locale $locale",
       ({ locale }) => {

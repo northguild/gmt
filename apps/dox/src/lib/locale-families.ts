@@ -41,6 +41,7 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "hy-AM": { family: "Armenian", name: "Armenian" },
   "vi-VN": { family: "Latin", name: "Vietnamese" },
   "my-MM": { family: "Burmese", name: "Burmese" },
+  "bo-CN": { family: "Tibetan", name: "Tibetan" },
 };
 
 /** One row per locale in `locales`, in order, with its row index within its family. */

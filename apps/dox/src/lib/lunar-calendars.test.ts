@@ -9,7 +9,10 @@ import {
 describe("the lunar calendars", () => {
   it("has one row for every lunisolar calendar and every lunisolar-month calendar, once", () => {
     const monthIds = CALENDRICAL_CALENDARS.filter(
-      (c) => c.kind === "lunisolarMonth" || c.kind === "lunisolarFortnight",
+      (c) =>
+        c.kind === "lunisolarMonth" ||
+        c.kind === "lunisolarFortnight" ||
+        c.kind === "lunisolarPrintedDay",
     ).map((c) => c.id);
     const ids = LUNAR_CALENDARS.map((r) => r.id);
     expect([...ids].sort()).toEqual(
@@ -34,21 +37,27 @@ describe("the lunar calendars", () => {
       ["dangi", "system"],
       ["vietnamese", "calendrical"],
       ["burmese", "calendrical"],
+      ["tibetan", "calendrical"],
+      ["mongolian", "calendrical"],
     ]);
   });
 
-  it("names each year start and gives the Vietnamese and Burmese calendars a start year", () => {
+  it("names each year start and gives the calendrical calendars a start year", () => {
     expect(LUNAR_CALENDARS.map((r) => r.yearStart)).toEqual([
       "Chinese New Year",
       "Seollal",
       "Tết",
       "Lunar year start",
+      "Losar",
+      "Tsagaan Sar",
     ]);
     expect(LUNAR_CALENDARS.map((r) => r.since?.year ?? null)).toEqual([
       null,
       null,
       1968,
       1312,
+      1927,
+      1989,
     ]);
   });
 

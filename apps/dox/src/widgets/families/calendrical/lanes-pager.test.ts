@@ -126,6 +126,20 @@ describe("lanesPager", () => {
     await expectNoAxeViolations(host);
   });
 
+  it("renames a lane whose label changed", () => {
+    const { host } = mount();
+    paintLanesPager(host, {
+      axis: html``,
+      lanes: lanes().map((l) => ({ ...l, label: `Month ${l.row}` })),
+      pages: pages(),
+    });
+    expect(
+      screen.getByRole("group", { name: "Month one" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Month two")).toBeInTheDocument();
+    expect(screen.queryByText("Calendar one")).not.toBeInTheDocument();
+  });
+
   describe("thinning the value labels", () => {
     // jsdom has no layout: every track is 200 px wide from x 0, and each label 40 px wide at the
     // x given here, so the second label of a pair starts inside the first.

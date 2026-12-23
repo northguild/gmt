@@ -12,6 +12,7 @@
  * widget with the mount's `signal`. The years are read in slices under a scan controller chained
  * to the mount's signal; the lanes are written again for each reading and wired under their own.
  */
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   findWidget,
   html,
@@ -31,7 +32,7 @@ import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import { type GmtRange } from "~/widgets/primitives/range/range";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
-import { burmeseYearBoundsAround } from "./burmese-year-bounds";
+import { yearBoundsAround } from "./calendar-year-bounds";
 import {
   FIRST_BOUNDS,
   WIDGET_NAME,
@@ -109,7 +110,8 @@ function setupWidget(
       void readWindow();
     },
     {
-      bounds: burmeseYearBoundsAround(
+      bounds: yearBoundsAround(
+        BURMESE_RANGE,
         yearNumber(state.firstYear) || FIRST_BOUNDS.min,
       ),
     },

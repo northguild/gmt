@@ -17,7 +17,7 @@ function assertInRange(calendar: ComputedCalendar, epochDay: number): void {
  * `epochDay` plus a date duration in `calendar` (Intl era/monthCode §4.1.18 `NonISODateAdd`): the
  * years first, keeping the month code (a leap month the target year lacks constrains to the common
  * month or throws); then the months by ordinal across years (§4.1.16); then `weeks × 7 + days`. A
- * day clamped to the target month's length throws under `reject`.
+ * day the target month lacks moves as `regulateDay` says, and throws under `reject`.
  *
  * Cost: O(1) contract calls plus what each member costs.
  *
@@ -33,15 +33,11 @@ export function computedDateAdd(
   const year = parts.year + duration.years;
   const month0 = calendar.ordinalOfMonthCode(year, parts.monthCode, overflow);
   const target = calendar.balanceMonth(year, month0 + duration.months);
-  const daysInMonth = calendar.daysInMonth(target.year, target.month);
-  if (parts.day > daysInMonth && overflow === "reject") {
-    throw new RangeError("day out of range");
-  }
   const result =
     calendar.epochDayOf(
       target.year,
       target.month,
-      Math.min(parts.day, daysInMonth),
+      calendar.regulateDay(target.year, target.month, parts.day, overflow),
     ) +
     7 * duration.weeks +
     duration.days;
@@ -57,7 +53,7 @@ function passes(sign: 1 | -1, a: number, b: number): number {
 /**
  * Temporal §3.5.5 `CompareSurpasses` on a (year, month, day) against the target: whether
  * the first is past the second in the direction of `sign`. A month is an ordinal or a (number,
- * leap) pair; a leap month sorts after the common month of its number.
+ * leap) pair, whose order the calendar decides (`monthCodeKey`).
  */
 function surpassesLexicographic(
   sign: 1 | -1,
@@ -154,9 +150,11 @@ export function computedDateUntil(
     base = calendar.balanceMonth(year0, month0 + months);
   }
 
-  const baseDay = Math.min(
+  const baseDay = calendar.regulateDay(
+    base.year,
+    base.month,
     from.day,
-    calendar.daysInMonth(base.year, base.month),
+    "constrain",
   );
   const days = epochTwo - calendar.epochDayOf(base.year, base.month, baseDay);
   if (largestUnit === "week") {

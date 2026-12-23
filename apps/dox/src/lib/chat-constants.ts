@@ -1151,6 +1151,18 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "cycle-break-2017" },
   },
+  {
+    text: "Which days does a Tibetan month skip?",
+    widget: "showSkippedAndRepeatedDays",
+    area: "core",
+    args: { preset: "tibetan-2025-m09" },
+  },
+  {
+    text: "When do Losar and Tsagaan Sar differ?",
+    widget: "showLosarAndTsagaanSar",
+    area: "core",
+    args: { preset: "month-apart" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

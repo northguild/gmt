@@ -29,6 +29,7 @@ describe("getLocaleEraNames", () => {
     ${MustTestLocales.hyAM} | ${["Քրիստոսից առաջ", "Քրիստոսից հետո"]}                         | ${["մ.թ.ա.", "մ.թ."]}         | ${["մ.թ.ա.", "մ.թ."]}
     ${MustTestLocales.viVN} | ${["Trước Chúa Giáng Sinh", "Sau Công Nguyên"]}                 | ${["TCN", "SCN"]}             | ${["TCN", "CN"]}
     ${MustTestLocales.myMM} | ${["ခရစ်တော် မပေါ်မီနှစ်", "ခရစ်နှစ်"]}                                  | ${["ဘီစီ", "အဒေီ"]}              | ${["ဘီစီ", "အဒေီ"]}
+    ${MustTestLocales.boCN} | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}                                          | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}        | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}
   `(
     "returns Gregorian era names (long/short/narrow) for $locale",
     ({ locale, long, short, narrow }) => {

@@ -10,7 +10,6 @@
  * and states no fact about a year.
  */
 import { html, table, type SafeHtml } from "~/widgets/builders";
-import { chartKey } from "~/widgets/builders/chart-key";
 import { tick } from "~/widgets/builders/timeline";
 import {
   stepsPage,
@@ -19,10 +18,12 @@ import {
   type YearWindow,
 } from "~/widgets/families/calendrical/lanes-pager";
 import {
-  along,
-  monthLane,
-  type LaneRun,
-} from "~/widgets/families/calendrical/month-lane";
+  comparedMonthLanes,
+  DIFFERENCE_ROW,
+  type ComparedMonth,
+  type ComparedSide,
+} from "~/widgets/families/calendrical/compared-months";
+import { along } from "~/widgets/families/calendrical/month-lane";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   lunarRow,
@@ -36,7 +37,6 @@ import {
 } from "./lunar-calendars-compared";
 import { monthRowsPage } from "./month-rows-page";
 import { isLeapCode } from "./lunar-reader";
-import { NEW_YEAR_CODE } from "./lunar-scan";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
 
 export const NO_DATE = "no date";
@@ -155,24 +155,15 @@ export function newYearsSentence(view: ComparedView): string {
 // Lanes
 // ---------------------------------------------------------------------------
 
-const DIFFERENCE_ROW = "difference";
-const MONTH_SERIES = { 0: 1, 1: 2 } as const;
-
-/** A month of a lane: the run on the year, and the facts its mark and page name. */
-interface MonthLaneRun extends LaneRun {
-  first: string;
-  length: number | null;
-  leap: boolean;
-}
-
-const monthRuns = (c: ComparedCalendar): MonthLaneRun[] =>
-  c.months.map(({ row, run }) => ({
+const comparedMonths = (c: ComparedCalendar | undefined): ComparedMonth[] =>
+  (c?.months ?? []).map(({ row, run }) => ({
     from: run.from,
     to: run.to,
-    text: row.code,
+    code: row.code,
     first: row.first,
     length: row.days,
     leap: isLeapCode(row.code),
+    opensYear: run.startsYear && !run.startsBefore,
   }));
 
 /** The day of the year as the ISO month and day, from the library's own month offsets. */
@@ -200,72 +191,23 @@ export function comparedLanes(view: ComparedView): {
   axis: SafeHtml;
 } {
   const { model } = view;
-  const total = model?.days ?? 1;
-  const lanes = view.pair.map((id, i): LaneSpec => {
-    const c = model?.calendars[i];
-    const spec = monthLane<MonthLaneRun>({
-      row: id,
-      label: label(id),
-      runs: c === undefined ? [] : monthRuns(c),
-      days: total,
-      at: null,
-      markOf: (run, n) => ({
-        label: `${label(id)} ${run.text}${run.leap ? ", leap month" : ""}, from ${run.first}${run.length === null ? "" : `, ${days(run.length)}`}`,
-        series: MONTH_SERIES[i as 0 | 1],
-        pattern: run.leap ? "cross" : n % 2 === 0 ? "solid" : "outline",
-      }),
-    });
-    const start = c?.months.find(
-      (m) => m.run.code === NEW_YEAR_CODE && !m.run.startsBefore,
-    );
-    return start === undefined
-      ? spec
-      : {
-          ...spec,
-          marks: [
-            ...spec.marks,
-            {
-              label: `${lunarRow(id).yearStart}, ${start.row.first}`,
-              at: along(start.run.from + 0.5, total),
-              emphasis: true,
-            },
-          ],
-        };
+  const sides = view.pair.map((id, i): ComparedSide => ({
+    row: id,
+    label: label(id),
+    yearStart: lunarRow(id).yearStart,
+    months: comparedMonths(model?.calendars[i]),
+  })) as [ComparedSide, ComparedSide];
+  const lanes = comparedMonthLanes({
+    sides,
+    stretches: (model?.stretches ?? []).map((s) => ({
+      from: s.from,
+      to: s.to,
+      words: spanText(model!, s),
+    })),
+    days: model?.days ?? 1,
   });
-  const differing: (LaneRun & { words: string })[] =
-    model === null
-      ? []
-      : model.stretches.map((s) => ({
-          from: s.from,
-          to: s.to,
-          text: "",
-          words: spanText(model, s),
-        }));
-  lanes.push(
-    monthLane({
-      row: DIFFERENCE_ROW,
-      label: "Differs",
-      runs: differing,
-      days: total,
-      at: null,
-      markOf: (run) => ({
-        label: `The calendars differ, ${run.words}`,
-        series: 3,
-        pattern: "hatch",
-      }),
-    }),
-  );
   return { lanes, axis: monthAxis(model) };
 }
-
-/** The key under the lanes: what a month's pattern and the hatch mean. */
-export const lanesKey = (): SafeHtml =>
-  chartKey([
-    { series: 1, pattern: "solid", words: "A month" },
-    { series: 1, pattern: "outline", words: "The next month" },
-    { series: 1, pattern: "cross", words: "A leap month" },
-    { series: 3, pattern: "hatch", words: "Days the calendars differ" },
-  ]);
 
 // ---------------------------------------------------------------------------
 // Pages

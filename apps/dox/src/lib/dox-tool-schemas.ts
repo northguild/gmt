@@ -1640,7 +1640,10 @@ export type DoxToolName =
   | "showMayaTwinWheels"
   | "showWinter2033Split"
   | "showRokuyoDayFinder"
-  | "showRokuyoCalendar";
+  | "showRokuyoCalendar"
+  | "showSameLunarDay"
+  | "showSkippedAndRepeatedDays"
+  | "showLosarAndTsagaanSar";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2201,7 +2204,7 @@ export const showLunarBirthdayInput = z.object({
     )
     .optional()
     .describe(
-      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, vietnamese for the Vietnamese calendar, or burmese for the Burmese calendar. Send it only when the reader named one; never guess it from a name or a place.",
+      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, vietnamese for the Vietnamese calendar, burmese for the Burmese calendar, tibetan for the Tibetan calendar, or mongolian for the Mongolian calendar. Send it only when the reader named one; never guess it from a name or a place.",
     ),
   year: z
     .number()
@@ -2321,6 +2324,23 @@ export const showLentWindowInput = z.object({
 });
 
 /**
+ * Same Lunar Day Every Month: a calendar, a start date as typed, what to do with a month that
+ * lacks the number, and an optional preset id.
+ */
+export const showSameLunarDayInput = z.object({
+  calendar: z.enum(["tibetan", "mongolian"]).optional(),
+  start: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date to start from, as the reader gave it. Send it only when the reader named a date.",
+    ),
+  overflow: z.enum(["constrain", "reject"]).optional(),
+  preset: presetArg,
+});
+
+/**
  * Waxing and Waning Dates: a Burmese day written by its fortnight (year, month code, waxing or
  * waning, fortnight day) or an ISO date, and an optional preset id. Every key is the permalink
  * key. The schema is one object, not a union, so the tool's input schema keeps a root `type:
@@ -2367,6 +2387,61 @@ export const showWaxingAndWaningDatesInput = z.object({
     .optional()
     .describe(
       "An ISO date, YYYY-MM-DD, to write by its fortnight. Send it only when the reader named a date.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Losar and Tsagaan Sar: an optional chosen year and an optional preset id. Every key is the
+ * permalink key; `from` is the first of the 24 years shown, when a link moved it. Text is passed
+ * as typed and the tool judges it, so the schema checks shape only.
+ */
+export const showLosarAndTsagaanSarInput = z.object({
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("The year to open, as the reader gave it. Never default one."),
+  from: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("The first of the 24 years shown. Send it only when asked."),
+  preset: presetArg
+    .optional()
+    .describe("same-day, one-day-apart, month-apart or leap-first."),
+});
+
+/**
+ * Skipped and Repeated Days: a calendar, a year, a month code and a civil day of the month, and an
+ * optional preset id. Every key is the permalink key. Text is passed as typed and the library
+ * judges it, so the schema checks shape only.
+ */
+export const showSkippedAndRepeatedDaysInput = z.object({
+  calendar: z
+    .enum(["tibetan", "mongolian"])
+    .optional()
+    .describe(
+      "tibetan (the Phugpa calendar) or mongolian (New Genden). Send it only when the reader named one.",
+    ),
+  year: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("The year, as the reader gave it. Never default one."),
+  month: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The month code, such as M09 or M06L, as the reader gave it. Never default one.",
+    ),
+  day: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The civil day of the month by count from 1, not the printed number. Send it only when the reader named one.",
     ),
   preset: presetArg,
 });
@@ -2822,20 +2897,20 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showLunarBirthday",
     purpose:
-      "Shows a birthday kept in the Chinese, Korean, Vietnamese or Burmese calendar across eight years: the exact date, and what addDate gives when it constrains a missing leap month or day and when it rejects, all computed by GMT.",
-    when: "the reader gives a birth date and asks for a lunar or leap-month birthday (Chinese, Korean, Vietnamese or Burmese), or what adding years does when a month or day is missing",
-    args: "birth (an ISO date, as given), calendar (chinese, dangi, vietnamese or burmese), year (the first of eight), locale or preset. Never guess the calendar from a name or place, or default a birth date the reader did not name.",
+      "Shows a birthday kept in the Chinese, Korean, Vietnamese, Burmese, Tibetan or Mongolian calendar across eight years: the exact date, and addDate's constrain and reject answers for a missing leap month or day, all computed by GMT.",
+    when: "the reader gives a birth date and asks for a lunar or leap-month birthday (Chinese, Korean, Vietnamese, Burmese, Tibetan or Mongolian), or what adding years does to a missing month or day",
+    args: "birth (an ISO date, as given), calendar (chinese, dangi, vietnamese, burmese, tibetan or mongolian), year (the first of eight), locale or preset. Never guess the calendar, or default a birth date the reader did not name.",
   },
   {
     name: "showCalendricalConverter",
-    purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a strip of its ISO year with a lane per calendar, and per calendar the date's fields, its text in a locale where the library has one and the date built back from its fields, all computed by GMT.`,
-    when: "the reader asks for a date in the Julian or Revised Julian calendar, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese or Burmese date, Tết or a leap month, or names convertDateTo{Julian,RevisedJulian,Armenian,Bahai,Vietnamese,Burmese}Calendar",
+    purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a lane per calendar across its ISO year, and each one's fields, locale text where there is one and date built back, all computed by GMT.`,
+    when: "the reader asks for a Julian or Revised Julian date, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese, Burmese, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
-    purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: lanes show where each lands, and per calendar its result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese or Burmese leap month, or names addDateIn{Julian,Armenian,Bahai,Vietnamese,Burmese}Calendar or diffDateAsDurationInJulianCalendar",
+    purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: each result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
+    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese or Burmese leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -2971,6 +3046,27 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks for the rokuyō of a date or a month",
     args: "date or preset. Pass only a date the reader gave. Report the name only. Never say that a day is lucky or unlucky. Where the answers differ, report every one with its resolution.",
   },
+  {
+    name: "showSameLunarDay",
+    purpose:
+      "Adds one to twelve months to a Tibetan or Mongolian lunar date and shows where each lands: the day number kept, printed twice, or skipped and moved, all computed by GMT.",
+    when: "the reader keeps the same Tibetan or Mongolian lunar day every month (such as day 10 or day 25), asks for those dates across a year, or what happens in a month that skips or repeats the number.",
+    args: "calendar, start (an ISO date, as given), overflow (only when the reader wants a month without the number refused) or preset. Never default a date or a calendar the reader did not name.",
+  },
+  {
+    name: "showSkippedAndRepeatedDays",
+    purpose:
+      "Shows which day numbers a Tibetan or Mongolian lunar month leaves out or prints twice, and the date of each, with the numbers 1 to 30 drawn against the month's civil days, all computed by GMT.",
+    when: "the reader asks why a Tibetan or Mongolian lunar day number does not exist or appears twice, which date a day number of a month is, or which numbers a month skips.",
+    args: "calendar, year, month (a code), day (civil day by count) as given, or preset. Never default a calendar, year or month the reader did not name.",
+  },
+  {
+    name: "showLosarAndTsagaanSar",
+    purpose:
+      "Shows in which years Losar (the Tibetan Phugpa calendar) and Tsagaan Sar (the Mongolian New Genden calendar) fall on different days and how far apart, 24 years at a time, all computed by GMT.",
+    when: "the reader asks whether Losar and Tsagaan Sar are the same day, how far apart they are in a year, or in which years they differ.",
+    args: "year (as given) or preset. Never default a year the reader did not name.",
+  },
 ];
 
 /**
@@ -3077,6 +3173,9 @@ export const ENABLED_TOOL_NAMES = [
   "showWinter2033Split",
   "showRokuyoDayFinder",
   "showRokuyoCalendar",
+  "showSameLunarDay",
+  "showSkippedAndRepeatedDays",
+  "showLosarAndTsagaanSar",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

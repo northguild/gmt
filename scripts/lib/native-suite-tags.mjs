@@ -693,11 +693,14 @@ export const KNOWN_HOST_FAILURES = [
     // where Node 26.15.0 (ICU 78.3, CLDR 48.0) and Mac WebKit 26.6 print `2024 թ. փետրվարի 3, շաբաթ`.
     // my-MM (Burmese) is the same case: Chromium 153.0.8010.12's `supportedLocalesOf(["my-MM"])` is `[]` and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26 (ICU 78.3, CLDR 48.0) prints Burmese text with `mymr` digits.
+    // bo-CN (Tibetan) is the same case: Chromium 153.0.8010.12's `supportedLocalesOf(["bo-CN"])` is `[]` and it prints
+    // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.15.0 (ICU 78.3, CLDR 48.0)
+    // and Mac WebKit 26.6 print `2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་`.
     id: "chromium-reduced-locale-data",
     legs: ["chromium"],
     reason:
-      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\b(?:is-IS|hy-AM|my-MM)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Tibetan (bo), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
+    test: /\b(?:is-IS|hy-AM|my-MM|bo-CN)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the
@@ -841,13 +844,14 @@ export const KNOWN_HOST_FAILURES = [
     // Evidence, Mac WebKit 26.6 and Node 26.12.1 (CLDR 48.0): `new Intl.Locale("zh-CN").getWeekInfo()` is
     // `{ firstDay: 7, weekend: [6, 7] }` on Mac WebKit and `{ firstDay: 1, weekend: [6, 7] }` in Node.
     // CLDR 48 supplementalData.xml lists CN in `<firstDay day="mon" territories="001 AD AE ... CH CL CM CN CR ...">`,
-    // so weeks in zh-CN start on Monday.
+    // so weeks in zh-CN start on Monday. bo-CN is the same territory: Mac WebKit 26.6 gives it `firstDay: 7`
+    // and Node 26.15.0 gives `firstDay: 1`.
     id: "webkit-macos-zh-cn-week-start",
     legs: ["webkit-macos"],
     reason:
-      "Mac WebKit starts the week on Sunday for zh-CN where CLDR 48 starts it on Monday.",
-    file: /\/(getLocaleFirstDayOfWeek|getLocaleStartOfWeek|getLocaleEndOfWeek|getLocaleZonedStartOfWeek|getLocaleZonedEndOfWeek|getLocaleWeekdayNames|isThisUnit|isZonedThisUnit|getWeekOfMonth|getWeeksInMonth)\.test\.ts$/,
-    test: /(\bin zh-CN( \(locale matrix\)| -> false)?|for locale zh-CN|for zh-CN in locale-first-day order)$/,
+      "Mac WebKit starts the week on Sunday for zh-CN and bo-CN where CLDR 48 starts it on Monday.",
+    file: /\/(getLocaleFirstDayOfWeek|getLocaleDayOfWeek|getLocaleStartOfWeek|getLocaleEndOfWeek|getLocaleZonedStartOfWeek|getLocaleZonedEndOfWeek|getLocaleWeekdayNames|isThisUnit|isZonedThisUnit|getWeekOfMonth|getWeeksInMonth)\.test\.ts$/,
+    test: /(\bin (?:zh|bo)-CN( \(locale matrix\)| \(explicit firstDay\)| -> false)?|for locale (?:zh|bo)-CN|for (?:zh|bo)-CN in locale-first-day order)$/,
   },
   {
     // Evidence, Mac WebKit 26.6 against Node 26.12.1 (CLDR 48.0): ru-RU abbreviated weekdays print "Пн"

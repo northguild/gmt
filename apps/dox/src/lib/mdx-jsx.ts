@@ -859,6 +859,8 @@ export function renderMdxComponents(body: string): string {
     "LunarWallCalendar",
     "NewYearInsideTagu",
     "WatatYearMap",
+    "SkippedAndRepeatedDays",
+    "LosarAndTsagaanSar",
     "WaxingAndWaningDates",
     "LentWindowAcrossYears",
     "MayaCorrelationSplit",

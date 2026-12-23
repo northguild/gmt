@@ -71,6 +71,7 @@ function runLabel(
     case "fixedMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
+    case "lunisolarPrintedDay":
       return monthCodeOf(adapter, iso);
     default:
       return unhandledKind(adapter);

@@ -44,6 +44,7 @@ describe("getLocaleMeridiems", () => {
     ${MustTestLocales.hyAM} | ${"AM"}   | ${"PM"}
     ${MustTestLocales.viVN} | ${"SA"}   | ${"CH"}
     ${MustTestLocales.myMM} | ${"နံနက်"}  | ${"ညနေ"}
+    ${MustTestLocales.boCN} | ${"སྔ་དྲོ་"} | ${"ཕྱི་དྲོ་"}
   `("returns [$am, $pm] for $locale", ({ locale, am, pm }) => {
     const [actualAm, actualPm] = getLocaleMeridiems(locale);
     expectDateTimeEqual(actualAm, am);

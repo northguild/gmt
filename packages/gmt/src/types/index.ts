@@ -59,6 +59,8 @@ export * from "./two-digit-year";
 export * from "./unix-now-unit";
 export * from "./utc-now-unit";
 export * from "./burmese-calendar-date";
+export * from "./tibetan-calendar-date";
+export * from "./mongolian-calendar-date";
 export * from "./vietnamese-calendar-date";
 export * from "./zone-bucket-unit";
 // `UnixUnit` is declared beside its guard `isValidUnixUnit`; re-exported so `/types` carries every shared signature type

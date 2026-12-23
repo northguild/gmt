@@ -105,6 +105,8 @@ describe("the line before a calendar's rule starts", () => {
   const CASES = {
     vietnamese: { early: "1950-05-05", late: "1985-03-21", lateYear: "2020" },
     burmese: { early: "1900-05-05", late: "1985-03-21", lateYear: "1400" },
+    tibetan: { early: "1900-05-05", late: "1985-03-21", lateYear: "2020" },
+    mongolian: { early: "1950-05-05", late: "1995-03-21", lateYear: "2020" },
   } as const;
 
   it("shows only for a calendar with a start, and only for an earlier birth or row year", () => {
@@ -183,10 +185,22 @@ describe("the path of each calendar", () => {
   });
 });
 
+describe("a birth on the second of two days with one number", () => {
+  const born = (birth: string) =>
+    buildModel(lib, state({ birth, calendar: "tibetan", year: "2025" })).facts
+      ?.reads;
+
+  it("says it is the second, and says nothing for the first", () => {
+    expect(born("2025-11-20")).toBe("M09, day 30, second of two");
+    expect(born("2025-11-19")).toBe("M09, day 30");
+  });
+});
+
 describe("the width samples", () => {
   it("size the Born-on line from every calendar, and the written value from the annotated forms", () => {
     const samples = readsSamples(lib, "zh");
     expect(samples).toContain("M02L, day 1");
+    expect(samples.some((s) => s.endsWith(", second of two"))).toBe(true);
     expect(samples.some((s) => s.includes("闰"))).toBe(true);
     expect(WRITTEN_SAMPLES).toContain(NO_CALENDAR_DATE);
     expect(

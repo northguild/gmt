@@ -5,6 +5,7 @@ import {
   MIN_EPOCH_DAY,
 } from "../../internal/epochDay";
 import { julianOracleCore } from "./julianCore";
+import { isKalacakraSuccessor } from "./kalacakraCore";
 import { julianRows, type JulianOracleFields } from "./julianRows";
 import {
   epochDayOfIso,
@@ -21,6 +22,7 @@ import {
   TEMPORAL_RANGE,
   type CalendarOracleCore,
   type OracleRow,
+  type ScanFields,
 } from "./oracle";
 
 const julianCore = julianOracleCore;
@@ -224,5 +226,92 @@ describe("the continuity scan reads leap month codes", () => {
     ${"M01 jumping to M03"}   | ${["M01", "M03", "M04"]}
   `("rejects a year that goes $label", ({ months }) => {
     expect(scanProblems(toyCore(months), 0).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the continuity scan takes a calendar's own successor", () => {
+  // A toy lunar calendar: month M01 runs day 1, day 3 (day 2 is skipped), then M02 does the same.
+  const skippingDays: CalendarOracleCore<{
+    year: number;
+    monthCode: string;
+    day: number;
+  }> = {
+    ...toyCore(["M01", "M02"]),
+    fieldsAt(epochDay) {
+      const fields = toyCore(["M01", "M02"]).fieldsAt(epochDay);
+
+      return { ...fields, day: fields.day === 2 ? 3 : 1 };
+    },
+    epochDayOf: ({ year, monthCode, day }) =>
+      year * 4 + (monthCode === "M02" ? 2 : 0) + (day === 3 ? 1 : 0),
+  };
+
+  it("rejects a skipped day under the default successor", () => {
+    expect(scanProblems(skippingDays, 0).length).toBeGreaterThan(0);
+  });
+
+  it("accepts a skipped day that the calendar's successor allows", () => {
+    const core = {
+      ...skippingDays,
+      isSuccessor: (previous: ScanFields, next: ScanFields) =>
+        next.day === (previous.day === 1 ? 3 : 1),
+    };
+    expect(scanProblems(core, 0)).toEqual([]);
+  });
+
+  it("reports a day that the calendar's successor refuses", () => {
+    const core = {
+      ...toyCore(["M01", "M02"]),
+      isSuccessor: () => false,
+    };
+    expect(scanProblems(core, 0)).toEqual([
+      'epoch day 1: {"year":0,"monthCode":"M01","day":2} does not follow {"year":0,"monthCode":"M01","day":1}',
+    ]);
+  });
+});
+
+describe("the Kalacakra successor", () => {
+  const at = (
+    year: number,
+    monthCode: string,
+    day: number,
+    repeatedDay: "first" | "second" | null = null,
+  ) => ({ year, monthCode, day, repeatedDay });
+
+  it.each`
+    label                                 | previous                         | next
+    ${"the next day"}                     | ${at(2003, "M09", 4)}            | ${at(2003, "M09", 5)}
+    ${"a skipped day"}                    | ${at(2003, "M09", 4)}            | ${at(2003, "M09", 6)}
+    ${"into the first of a repeated day"} | ${at(2003, "M09", 16)}           | ${at(2003, "M09", 17, "first")}
+    ${"a skip onto a repeated day"}       | ${at(2003, "M09", 15)}           | ${at(2003, "M09", 17, "first")}
+    ${"first to second"}                  | ${at(2003, "M09", 17, "first")}  | ${at(2003, "M09", 17, "second")}
+    ${"past a second day"}                | ${at(2003, "M09", 17, "second")} | ${at(2003, "M09", 18)}
+    ${"day 30 to the next month"}         | ${at(2003, "M09", 30)}           | ${at(2003, "M10", 1)}
+    ${"day 29 to a month starting at 2"}  | ${at(2003, "M09", 29)}           | ${at(2003, "M10", 2)}
+    ${"into a leap month"}                | ${at(2002, "M09", 30)}           | ${at(2002, "M10L", 1)}
+    ${"a leap month to its namesake"}     | ${at(2002, "M10L", 30)}          | ${at(2002, "M10", 1)}
+    ${"a new year"}                       | ${at(2003, "M12", 30)}           | ${at(2004, "M01", 1)}
+    ${"a new year in a leap month"}       | ${at(1999, "M12", 30)}           | ${at(2000, "M01L", 1)}
+  `("accepts $label", ({ previous, next }) => {
+    expect(isKalacakraSuccessor(previous, next)).toBe(true);
+  });
+
+  it.each`
+    label                                 | previous                        | next
+    ${"two skipped days"}                 | ${at(2003, "M09", 4)}           | ${at(2003, "M09", 7)}
+    ${"the same day twice, not repeated"} | ${at(2003, "M09", 4)}           | ${at(2003, "M09", 4)}
+    ${"a day going back"}                 | ${at(2003, "M09", 4)}           | ${at(2003, "M09", 3)}
+    ${"a second day with no first"}       | ${at(2003, "M09", 16)}          | ${at(2003, "M09", 17, "second")}
+    ${"a first day with no second"}       | ${at(2003, "M09", 17, "first")} | ${at(2003, "M09", 18)}
+    ${"a month ending at 28"}             | ${at(2003, "M09", 28)}          | ${at(2003, "M10", 1)}
+    ${"a month ending on a first day"}    | ${at(2025, "M09", 30, "first")} | ${at(2025, "M10", 1)}
+    ${"a month starting at 3"}            | ${at(2003, "M09", 30)}          | ${at(2003, "M10", 3)}
+    ${"a skipped month"}                  | ${at(2003, "M09", 30)}          | ${at(2003, "M11", 1)}
+    ${"a leap month after its namesake"}  | ${at(2002, "M10", 30)}          | ${at(2002, "M10L", 1)}
+    ${"a leap month to the next number"}  | ${at(2002, "M10L", 30)}         | ${at(2002, "M11", 1)}
+    ${"a new year before month 12"}       | ${at(2003, "M11", 30)}          | ${at(2004, "M01", 1)}
+    ${"a new year two years on"}          | ${at(2003, "M12", 30)}          | ${at(2005, "M01", 1)}
+  `("rejects $label", ({ previous, next }) => {
+    expect(isKalacakraSuccessor(previous, next)).toBe(false);
   });
 });

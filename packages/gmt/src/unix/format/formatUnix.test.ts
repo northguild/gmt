@@ -72,6 +72,7 @@ describe("formatUnix", () => {
       ${MustTestLocales.hyAM} | ${"29 փտվ, 2024 թ., 00:00"}
       ${MustTestLocales.viVN} | ${"00:00 29 thg 2, 2024"}
       ${MustTestLocales.myMM} | ${"၂၀၂၄ ဖေ ၂၉ ၀:၀၀"}
+      ${MustTestLocales.boCN} | ${"2024 ལོའི་ཟླ་༢ཚེས་29 00:00"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,

@@ -143,4 +143,27 @@ describe("pager", () => {
     ).toBeTruthy();
     await expectNoAxeViolations(fixture.host);
   });
+
+  it("opens on the row it is given, and tells the caller only what the reader opens", async () => {
+    renderHtml(
+      html`<div id="chart">${["r-0", "r-1", "r-2"].map(
+        (row) =>
+          html`<div data-row="${row}" role="group" aria-label="Lane ${row}"></div>`,
+      )}</div>${pager("Places", ROWS, { drives: "chart" })}`,
+    );
+    const opened: string[] = [];
+    control = new AbortController();
+    wirePagers(document.body, control.signal, {
+      start: "r-1",
+      onRow: (row) => opened.push(row),
+    });
+    expect(
+      screen.getByRole("tabpanel", { name: "Beta, 2 of 3" }),
+    ).toBeVisible();
+    expect(opened).toEqual([]);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Next: Gamma" }));
+    await user.click(screen.getByRole("group", { name: "Lane r-0" }));
+    expect(opened).toEqual(["r-2", "r-0"]);
+  });
 });

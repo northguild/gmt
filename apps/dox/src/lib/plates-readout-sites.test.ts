@@ -13,8 +13,10 @@ import { renderLunarBirthdayTemplate } from "./lunar-birthday-mount";
 import { renderLunarCalendarsComparedTemplate } from "./lunar-calendars-compared-mount";
 import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
 import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
+import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
 import { renderLentWindowTemplate } from "./lent-window-mount";
+import { renderSkippedAndRepeatedDaysTemplate } from "./skipped-and-repeated-days-mount";
 import { renderWaxingAndWaningDatesTemplate } from "./waxing-and-waning-dates-mount";
 import { renderLunarNewYearFinderTemplate } from "./lunar-new-year-finder-mount";
 import { renderMovingFeastsTemplate } from "./moving-feasts-mount";
@@ -88,8 +90,16 @@ describe("every tool's plates readout", () => {
         renderNewYearInsideTaguTemplate("t", {}),
         sites(),
       ),
+      "losar-and-tsagaan-sar": readReadouts(
+        renderLosarAndTsagaanSarTemplate("t", {}),
+        sites(),
+      ),
       "watat-year-map": readReadouts(
         renderWatatYearMapTemplate("t", {}),
+        sites(),
+      ),
+      "skipped-and-repeated-days": readReadouts(
+        renderSkippedAndRepeatedDaysTemplate("t", {}),
         sites(),
       ),
       "waxing-and-waning-dates": readReadouts(
@@ -407,6 +417,27 @@ describe("every tool's plates readout", () => {
             "statusLabel": "Date summary",
             "statusNext": true,
             "values": [
+              "",
+              "",
+            ],
+          },
+        ],
+        "losar-and-tsagaan-sar": [
+          {
+            "captions": [
+              "Losar",
+              "Days apart",
+              "Tsagaan Sar",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
               "",
               "",
             ],

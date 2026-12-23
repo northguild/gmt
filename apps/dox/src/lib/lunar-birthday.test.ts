@@ -157,8 +157,9 @@ describe("buildModel", () => {
 
 describe("readsSamples", () => {
   it("reads each preset's birth date in each calendar", () => {
+    // One more a calendar than the presets: the second of two days with one number, the longest.
     expect(readsSamples(lib, "zh")).toHaveLength(
-      BIRTHDAY_PRESETS.length * LUNAR_CALENDARS.length,
+      (BIRTHDAY_PRESETS.length + 1) * LUNAR_CALENDARS.length,
     );
   });
 });

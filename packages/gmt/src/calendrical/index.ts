@@ -5,6 +5,8 @@ export * from "./revised-julian";
 export * from "./armenian";
 export * from "./bahai";
 export * from "./burmese";
+export * from "./tibetan";
+export * from "./mongolian";
 export * from "./vietnamese";
 export * from "./japanese-lunisolar";
 export * from "./maya";

@@ -141,8 +141,19 @@ function pickRows(
   );
 }
 
+interface PagerWiring {
+  /** The row whose page is shown first, in a pager that drives a chart. */
+  start?: string;
+  /** Called with a page's row when the reader opens it. */
+  onRow?: (row: string) => void;
+}
+
 /** Wires every pager under `scope`; they let go when `signal` aborts. */
-export function wirePagers(scope: ParentNode, signal: AbortSignal): void {
+export function wirePagers(
+  scope: ParentNode,
+  signal: AbortSignal,
+  o: PagerWiring = {},
+): void {
   scope.querySelectorAll<HTMLElement>("[data-pager]").forEach((root, n) => {
     const pages: CarouselPage[] = Array.from(
       root.querySelectorAll<HTMLElement>("[data-pager-page]"),
@@ -159,7 +170,16 @@ export function wirePagers(scope: ParentNode, signal: AbortSignal): void {
       pages.map((page) => page.el),
       signal,
     );
-    show?.(0);
+    const start = Math.max(
+      0,
+      pages.findIndex((page) => page.el.dataset.pagerRow === o.start),
+    );
+    show?.(start);
+    const onSelect = (index: number): void => {
+      show?.(index);
+      const row = pages[index]?.el.dataset.pagerRow;
+      if (row !== undefined) o.onRow?.(row);
+    };
     const carousel = wireCarousel(root, {
       signal,
       pages,
@@ -171,7 +191,8 @@ export function wirePagers(scope: ParentNode, signal: AbortSignal): void {
       label: root.dataset.pagerLabel ?? "Pages",
       idPrefix: `pager-${n + 1}`,
       named: root.hasAttribute("data-pager-named"),
-      ...(show ? { onSelect: show } : {}),
+      start,
+      onSelect,
     });
     if (show)
       pickRows(

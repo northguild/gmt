@@ -69,6 +69,7 @@ describe("isThisUnit", () => {
     ${MustTestLocales.hyAM} | ${false}
     ${MustTestLocales.viVN} | ${false}
     ${MustTestLocales.myMM} | ${true}
+    ${MustTestLocales.boCN} | ${false}
   `(
     "week + locale: 2024-02-25 vs today 2024-02-29 in $locale -> $expected",
     ({ locale, expected }) => {

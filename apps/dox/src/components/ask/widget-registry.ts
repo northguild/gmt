@@ -100,6 +100,7 @@ import type { LunarWallCalendarArgs } from "~/lib/lunar-wall-calendar";
 import type { NewYearInsideTaguArgs } from "~/lib/new-year-inside-tagu";
 import type { WatatYearMapArgs } from "~/lib/watat-year-map-state";
 import type { LentWindowArgs } from "~/lib/lent-window-state";
+import type { SkippedAndRepeatedDaysArgs } from "~/lib/skipped-and-repeated-days-state";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
 import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
 import type { CalendarRoundFinderArgs } from "~/lib/calendar-round-finder";
@@ -108,6 +109,8 @@ import type { MayaTwinWheelsArgs } from "~/lib/maya-twin-wheels";
 import type { Winter2033SplitArgs } from "~/lib/winter-2033-split";
 import type { RokuyoDayFinderArgs } from "~/lib/rokuyo-day-finder";
 import type { RokuyoCalendarArgs } from "~/lib/rokuyo-calendar";
+import type { SameLunarDayArgs } from "~/lib/same-lunar-day-state";
+import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -185,7 +188,10 @@ import {
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
+  showSkippedAndRepeatedDaysInput,
   showLentWindowInput,
+  showSameLunarDayInput,
+  showLosarAndTsagaanSarInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
@@ -1593,6 +1599,18 @@ const watatYearMapEntry = defineWidget<WatatYearMapArgs>({
     })),
 });
 
+const skippedAndRepeatedDaysEntry = defineWidget<SkippedAndRepeatedDaysArgs>({
+  title: "Skipped and Repeated Days",
+  kind: "skipped-and-repeated-days",
+  parse: parseWith(showSkippedAndRepeatedDaysInput),
+  load: () =>
+    import("~/lib/skipped-and-repeated-days-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderSkippedAndRepeatedDaysTemplate(idPrefix, args),
+      mount: m.mountSkippedAndRepeatedDays,
+    })),
+});
+
 const waxingAndWaningDatesEntry = defineWidget<WaxingAndWaningDatesArgs>({
   title: "Waxing and Waning Dates",
   kind: "waxing-and-waning-dates",
@@ -1706,6 +1724,30 @@ const rokuyoCalendarEntry = defineWidget<RokuyoCalendarArgs>({
       renderTemplate: (idPrefix, args) =>
         m.renderRokuyoCalendarTemplate(idPrefix, args),
       mount: m.mountRokuyoCalendar,
+    })),
+});
+
+const sameLunarDayEntry = defineWidget<SameLunarDayArgs>({
+  title: "Same Lunar Day Every Month",
+  kind: "same-lunar-day",
+  parse: parseWith(showSameLunarDayInput),
+  load: () =>
+    import("~/lib/same-lunar-day-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderSameLunarDayTemplate(idPrefix, args),
+      mount: m.mountSameLunarDay,
+    })),
+});
+
+const losarAndTsagaanSarEntry = defineWidget<LosarArgs>({
+  title: "Losar and Tsagaan Sar",
+  kind: "losar-and-tsagaan-sar",
+  parse: parseWith(showLosarAndTsagaanSarInput),
+  load: () =>
+    import("~/lib/losar-and-tsagaan-sar-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLosarAndTsagaanSarTemplate(idPrefix, args),
+      mount: m.mountLosarAndTsagaanSar,
     })),
 });
 
@@ -1854,6 +1896,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showNewYearInsideTagu: newYearInsideTaguEntry,
   showWatatYearMap: watatYearMapEntry,
   showWaxingAndWaningDates: waxingAndWaningDatesEntry,
+  showSkippedAndRepeatedDays: skippedAndRepeatedDaysEntry,
   showLentWindow: lentWindowEntry,
   showMayaCorrelationSplit: mayaCorrelationSplitEntry,
   showCalendarRoundFinder: calendarRoundFinderEntry,
@@ -1862,6 +1905,8 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showWinter2033Split: winter2033SplitEntry,
   showRokuyoDayFinder: rokuyoDayFinderEntry,
   showRokuyoCalendar: rokuyoCalendarEntry,
+  showSameLunarDay: sameLunarDayEntry,
+  showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

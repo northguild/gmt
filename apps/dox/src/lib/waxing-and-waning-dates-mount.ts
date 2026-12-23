@@ -11,6 +11,7 @@
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`.
  */
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   paintDayGrid,
   wireDayGrid,
@@ -57,7 +58,7 @@ import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { burmeseYearBoundsAround } from "./burmese-year-bounds";
+import { yearBoundsAround } from "./calendar-year-bounds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { printCalls } from "./calendrical-text";
 import { calendricalReader } from "./lunar-reader";
@@ -105,7 +106,10 @@ const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, FORTNIGHT_PRESETS);
 
 const FIRST_STATE = presetState(FORTNIGHT_PRESETS[0]!);
 /** The slider's ends before the library has said anything: around the first preset's year. */
-const FIRST_BOUNDS = burmeseYearBoundsAround(yearNumber(FIRST_STATE.year));
+const FIRST_BOUNDS = yearBoundsAround(
+  BURMESE_RANGE,
+  yearNumber(FIRST_STATE.year),
+);
 
 const DIRECTIONS: readonly { value: Direction; label: string }[] = [
   { value: "fortnight", label: "From the fortnight" },
@@ -274,7 +278,8 @@ function setupWidget(
       draw();
     },
     {
-      bounds: burmeseYearBoundsAround(
+      bounds: yearBoundsAround(
+        BURMESE_RANGE,
         yearNumber(state.year) || FIRST_BOUNDS.min,
       ),
     },

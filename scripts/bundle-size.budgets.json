@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 581700
+      "minified": 585700
     },
     "isValidDate": {
       "minified": 67000
@@ -42,11 +42,17 @@
     "convertDateToBurmeseCalendar": {
       "minified": 69200
     },
+    "convertDateToTibetanCalendar": {
+      "minified": 70100
+    },
+    "convertDateToMongolianCalendar": {
+      "minified": 70100
+    },
     "convertDateToMayaLongCount": {
       "minified": 67000
     },
     "convertDateToJapaneseLunisolarCalendar": {
-      "minified": 71000
+      "minified": 71200
     }
   },
   "absent": {
@@ -106,6 +112,26 @@
       "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToBurmeseCalendar": [
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToTibetanCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToMongolianCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",

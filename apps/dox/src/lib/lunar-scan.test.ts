@@ -134,6 +134,7 @@ describe("runsIn", () => {
     code,
     first,
     days,
+    startsYear: false,
   });
   const window: DayWindow = { first: "2026-01-01", days: 365 };
 
@@ -147,6 +148,7 @@ describe("runsIn", () => {
         to: 39,
         start: 10,
         startsBefore: false,
+        startsYear: false,
       },
     ]);
   });
@@ -238,6 +240,7 @@ describe("compareRuns", () => {
         to: 79,
         start: 50,
         startsBefore: false,
+        startsYear: false,
       },
     ];
     const b: MonthRun[] = [
@@ -248,6 +251,7 @@ describe("compareRuns", () => {
         to: 80,
         start: 51,
         startsBefore: false,
+        startsYear: false,
       },
     ];
     const { stretches, kinds } = compareRuns(a, b);
@@ -271,6 +275,7 @@ describe("compareRuns", () => {
         to: 9,
         start: 0,
         startsBefore: false,
+        startsYear: false,
       },
     ];
     expect(compareRuns(a, []).stretches).toEqual([]);

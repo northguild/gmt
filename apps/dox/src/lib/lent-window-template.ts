@@ -2,6 +2,7 @@
  * Lent Window Across Years' markup: the controls, the reading section and the calls frame, from
  * kit builders only, with ids from `idScope(idPrefix)`. `lent-window-mount.ts` wires it.
  */
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   field,
   html,
@@ -11,7 +12,6 @@ import {
   textInput,
   widget,
   type SafeHtml,
-  type SelectOption,
 } from "~/widgets/builders";
 import { lanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { scanLine } from "~/widgets/families/calendrical/scan-lanes";
@@ -26,7 +26,7 @@ import {
 import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/lent-window.module.css";
-import { burmeseYearBoundsAround } from "./burmese-year-bounds";
+import { yearBoundsAround } from "./calendar-year-bounds";
 import { MAX_CALL_LINES, YEAR_COUNT, type LentFacts } from "./lent-window";
 import {
   CUSTOM_PRESET_ID,
@@ -51,7 +51,10 @@ export const WIDGET_NAME = "lent-window";
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, LENT_PRESETS);
 
 /** The first-year control's ends before the library has said anything: around the first preset. */
-export const FIRST_BOUNDS = burmeseYearBoundsAround(LENT_PRESETS[0]!.firstYear);
+export const FIRST_BOUNDS = yearBoundsAround(
+  BURMESE_RANGE,
+  LENT_PRESETS[0]!.firstYear,
+);
 
 /** The ends of the chosen-year slider: the eight years from `first`, or 0 to 7 for none. */
 export function chosenEnds(firstYear: string): { min: number; max: number } {

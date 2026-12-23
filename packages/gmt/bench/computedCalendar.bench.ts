@@ -43,6 +43,10 @@ import {
   burmeseFieldsAt,
 } from "../src/internal/computedCalendar/burmese";
 import { japaneseLunisolarCalendarOf } from "../src/internal/computedCalendar/japaneseLunisolar";
+import {
+  TIBETAN_CALENDAR,
+  tibetanFieldsAt,
+} from "../src/internal/computedCalendar/tibetan";
 import { bench } from "./fixtures";
 
 /* Every Julian contract member is O(1), so every row below must be flat. */
@@ -367,6 +371,56 @@ describe("Burmese core", () => {
     },
     { time: 500 },
   );
+});
+
+/*
+ * Tibetan and Mongolian share one core, so one of them is enough here. Months come from a closed
+ * formula and a day from the true dates of a few lunar days: every row below must be flat.
+ */
+const TIBETAN: ComputedCalendar = TIBETAN_CALENDAR;
+/** 2025-02-28, New Year of 2025: ordinal month 1, day key 2. */
+const TIBETAN_START = TIBETAN.epochDayOf(2025, 1, 2);
+
+describe("Tibetan core", () => {
+  // Loop bound: a month skips two day numbers and repeats two at most, so two corrections each way.
+  for (const [label, day] of [
+    ["2025", TIBETAN_START],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `tibetanFieldsAt, ${label}`,
+      () => {
+        tibetanFieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  for (const [label, duration] of [
+    ["1 month", { ...ZERO, months: 1 }],
+    ["10 years", { ...ZERO, years: 10 }],
+  ] as const) {
+    bench(
+      `Tibetan computedDateAdd, ${label}`,
+      () => {
+        computedDateAdd(TIBETAN, TIBETAN_START, duration, "constrain");
+      },
+      { time: 500 },
+    );
+  }
+  for (const [label, from, to] of [
+    ["1 day", TIBETAN_START, TIBETAN_START + 1],
+    ["1 year", TIBETAN_START, TIBETAN_START + 365],
+    ["10 years", TIBETAN_START, TIBETAN_START + 3650],
+    ["full range", TIBETAN.firstEpochDay, MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `Tibetan computedDateUntil, year, ${label}`,
+      () => {
+        computedDateUntil(TIBETAN, from, to, "year");
+      },
+      { time: 500 },
+    );
+  }
 });
 
 /* Maya members are closed formulas: every row below must be flat, the three lookups included. */

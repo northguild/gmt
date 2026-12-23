@@ -15,6 +15,7 @@ import {
   fixedMonthAdapter,
   gregoryMonthAdapter,
   lunisolarFortnightAdapter,
+  lunisolarPrintedDayAdapter,
   lunisolarMonthAdapter,
   type AdapterByKind,
   type GregoryMonthNames,
@@ -40,6 +41,8 @@ type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
 type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
 type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
 type BurmeseModule = typeof import("@northguild/gmt/calendrical/burmese");
+type TibetanModule = typeof import("@northguild/gmt/calendrical/tibetan");
+type MongolianModule = typeof import("@northguild/gmt/calendrical/mongolian");
 
 export interface CalendricalLib {
   /** `lib.adapters.julian` is a `GregoryMonthAdapter`: each row's id maps to its kind's adapter. */
@@ -122,6 +125,22 @@ const BURMESE_NAMES = {
   diff: "diffDateAsDurationInBurmeseCalendar",
 } as const satisfies Record<keyof MonthNames, keyof BurmeseModule & string>;
 
+const TIBETAN_NAMES = {
+  convert: "convertDateToTibetanCalendar",
+  buildYear: "buildDateFromTibetanCalendarYear",
+  add: "addDateInTibetanCalendar",
+  subtract: "subtractDateInTibetanCalendar",
+  diff: "diffDateAsDurationInTibetanCalendar",
+} as const satisfies Record<keyof MonthNames, keyof TibetanModule & string>;
+
+const MONGOLIAN_NAMES = {
+  convert: "convertDateToMongolianCalendar",
+  buildYear: "buildDateFromMongolianCalendarYear",
+  add: "addDateInMongolianCalendar",
+  subtract: "subtractDateInMongolianCalendar",
+  diff: "diffDateAsDurationInMongolianCalendar",
+} as const satisfies Record<keyof MonthNames, keyof MongolianModule & string>;
+
 /** One line per registry row, typed by the row's kind, so a row with no line fails the typecheck. */
 const ADAPTERS: {
   [R in CalendricalRow as R["id"]]: () => Promise<AdapterByKind[R["kind"]]>;
@@ -161,6 +180,18 @@ const ADAPTERS: {
       "burmese",
       await GMT_MODULES["calendrical/burmese"](),
       BURMESE_NAMES,
+    ),
+  tibetan: async () =>
+    lunisolarPrintedDayAdapter(
+      "tibetan",
+      await GMT_MODULES["calendrical/tibetan"](),
+      TIBETAN_NAMES,
+    ),
+  mongolian: async () =>
+    lunisolarPrintedDayAdapter(
+      "mongolian",
+      await GMT_MODULES["calendrical/mongolian"](),
+      MONGOLIAN_NAMES,
     ),
 };
 

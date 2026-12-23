@@ -23,3 +23,12 @@ export function literal(value: unknown): string {
     )
     .join(", ")} }`;
 }
+
+/** Adds the line one call prints, `call; // result`, to `calls`; `null` prints nothing. */
+export const printed = (
+  calls: string[] | null,
+  call: string,
+  result: unknown,
+) => {
+  calls?.push(`${call}; // ${literal(result)}`);
+};

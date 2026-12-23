@@ -17,18 +17,21 @@ import {
   type ComparedPreset,
 } from "~/data/lunar-calendars-compared-presets";
 import { isoJan1 } from "./calendar-lag-ruler";
+import { calendricalRow } from "./calendrical-calendars";
 import { literal } from "./literal";
 import {
   type LunarCalendarId,
   type LunarPair,
+  lunarRow,
   sinceNote,
 } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
+import { printedDayAt } from "./lunar-printed-steps";
 import { isLeapCode, lunarReader, type MonthRow } from "./lunar-reader";
 import {
   compareRuns,
-  NEW_YEAR_CODE,
   runsIn,
+  type DayAt,
   type Kinds,
   type KnownLunarYears,
   type MonthRun,
@@ -153,11 +156,14 @@ export interface ComparedYear {
 export interface KnownYears {
   lunar: KnownLunarYears;
   kinds: Map<number, Kinds>;
+  /** The printed day numbers read so far, by calendar and ISO date. */
+  days: Map<LunarCalendarId, Map<string, number>>;
 }
 
 export const newKnown = (): KnownYears => ({
   lunar: new Map(),
   kinds: new Map(),
+  days: new Map(),
 });
 
 const NO_KINDS: Kinds = { newYear: false, leap: false, month: false };
@@ -220,9 +226,7 @@ function readCalendar(
     if (lunar >= year && months.some((m) => m.run.to === window.days - 1))
       break;
   }
-  const start = months.find(
-    (m) => m.run.code === NEW_YEAR_CODE && !m.run.startsBefore,
-  );
+  const start = months.find((m) => m.run.startsYear && !m.run.startsBefore);
   const newYear = start?.row.first ?? null;
   const weekday =
     newYear === null
@@ -245,6 +249,28 @@ function readCalendar(
     ],
     months,
   };
+}
+
+/** A side's day numbers, for a calendar that prints them; `undefined` where months count from 1. */
+function dayAtOf(
+  lib: LunarLib,
+  id: LunarCalendarId,
+  first: string,
+  known: KnownYears | null,
+): DayAt | undefined {
+  const row = lunarRow(id);
+  if (
+    row.source !== "calendrical" ||
+    calendricalRow(row.id).kind !== "lunisolarPrintedDay"
+  )
+    return undefined;
+  const kept = known?.days.get(id) ?? new Map<string, number>();
+  known?.days.set(id, kept);
+  return printedDayAt(
+    lunarReader(lib, id),
+    (days) => lib.calendrical.plain.addDate(first, { days }),
+    kept,
+  );
 }
 
 /** Every line the registry holds for the calendars of a pair, as the note joins them: its widest. */
@@ -278,10 +304,13 @@ function readYear(
   const { stretches, kinds } = compareRuns(
     a.months.map((m) => m.run),
     b.months.map((m) => m.run),
+    {
+      a: dayAtOf(lib, a.id, from, known),
+      b: dayAtOf(lib, b.id, from, known),
+    },
   );
   const startOf = (c: ComparedCalendar) =>
-    c.months.find((m) => m.run.code === NEW_YEAR_CODE && !m.run.startsBefore)
-      ?.run.start;
+    c.months.find((m) => m.run.startsYear && !m.run.startsBefore)?.run.start;
   const [from1, from2] = [startOf(a), startOf(b)];
   return {
     year,
