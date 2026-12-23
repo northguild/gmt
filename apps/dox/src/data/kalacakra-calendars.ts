@@ -2,7 +2,7 @@
  * The Tibetan and Mongolian calendars' facts the tools share: the range the library reads. No
  * value import from the library, so a server template can read it before the library loads.
  */
-import type { CalendarRange } from "~/lib/calendar-year-bounds";
+import type { CalendarRange } from "~/lib/lunar-year-bounds";
 
 const LAST = "+275760-09-13";
 

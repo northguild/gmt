@@ -11,6 +11,7 @@ import {
   settle,
   wired,
 } from "./lib/holds-kit";
+import { cutChoices } from "./lib/lane-checks";
 
 const PATH = "/tools/calendrical-converter/";
 const SLUG = "calendrical-converter";
@@ -71,7 +72,7 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
         // 1 March 2018 is day 5 of the shortest month any lane draws.
         await combobox(page, "Preset").selectOption("bahai-extra-days");
         await settle(page);
-        // The seven lanes, Burmese last, then the scale under them.
+        // The ISO lane, the nine calendars' lanes, then the scale under them.
         const lanes = await page.evaluate(() =>
           [...document.querySelectorAll("[data-rows] > *")].map((lane) =>
             [...lane.querySelectorAll("[aria-hidden='true'][style]")]
@@ -82,14 +83,15 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
               }),
           ),
         );
-        expect(lanes).toHaveLength(8);
+        expect(lanes).toHaveLength(11);
         for (const labels of lanes) {
           expect(labels.length).toBeGreaterThan(2);
           for (const [i, label] of labels.slice(1).entries()) {
             expect(label.left).toBeGreaterThanOrEqual(labels[i]!.right);
           }
         }
-        expect(lanes.at(-4)?.map((l) => l.text)).toContain("M18L");
+        expect(lanes.at(4)?.map((l) => l.text)).toContain("M18L");
+        expect(await cutChoices(page, SLUG)).toEqual([]);
       } finally {
         await page.close();
       }

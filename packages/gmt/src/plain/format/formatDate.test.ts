@@ -554,6 +554,46 @@ describe("formatDate", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    value           | options                                                  | expected                | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"ວັນເສົາ, 3 ກຸມພາ 2024"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"3 ກຸມພາ 2024"}        | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"3 ກ.ພ. 2024"}        | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"3/2/2024"}           | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3 ກຸມພາ 2024"}        | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3 ກ.ພ. 2024"}        | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03/02/2024"}         | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"3/2/2024"}           | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"3/2/24"}             | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03/02/24"}           | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for lo-LA with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.loLA, options)).toBe(expected);
+    },
+  );
+
+  // km-KH
+  it.each`
+    value           | options                                                  | expected            | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"សៅរ៍ 3 កុម្ភៈ 2024"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"3 កុម្ភៈ 2024"}     | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"3 កុម្ភៈ 2024"}     | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"3/2/24"}         | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"3 កុម្ភៈ 2024"}     | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"3 កុម្ភៈ 2024"}     | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"03/02/2024"}     | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"3/2/2024"}       | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"3/2/24"}         | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"03/02/24"}       | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for km-KH with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.kmKH, options)).toBe(expected);
+    },
+  );
+
   // bo-CN
   it.each`
     value           | options                                                  | expected                             | label

@@ -85,4 +85,33 @@ export const BIRTHDAY_PRESETS: readonly BirthdayPreset[] = [
     year: 1377,
     locale: "my",
   },
+  {
+    id: "khmer-leap",
+    label: "A Khmer leap month",
+    description:
+      "Born in M07L, a leap month that only some years have: in a year without it the birthday has to move.",
+    birth: "2018-06-27",
+    calendar: "khmer-lunar",
+    year: 2562,
+    locale: "km",
+  },
+  {
+    id: "lao-leap-day",
+    label: "A Lao leap day",
+    description:
+      "Born on day 30 of M07, which only a year with a leap day has.",
+    birth: "2025-06-25",
+    calendar: "lao-lunar",
+    year: 2568,
+    locale: "lo",
+  },
+  {
+    id: "thai-common",
+    label: "A Thai common month",
+    description: "An ordinary month and day: the birthday is kept every year.",
+    birth: "2025-02-20",
+    calendar: "thai-lunar",
+    year: 2568,
+    locale: "th",
+  },
 ];

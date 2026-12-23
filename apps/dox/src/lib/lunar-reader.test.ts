@@ -1,6 +1,11 @@
+import {
+  KHMER_LUNAR_RANGE,
+  LAO_LUNAR_RANGE,
+  THAI_LUNAR_RANGE,
+} from "~/data/southeast-asian-lunar";
 import { lunarLib } from "~/test/lunar-lib";
 import { LUNISOLAR_CALENDARS } from "./calendar-systems";
-import { LUNAR_CALENDARS } from "./lunar-calendars";
+import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { scanRangeOf } from "./lunar-new-year-finder-scan";
 import {
   isLeapCode,
@@ -11,6 +16,12 @@ import {
 } from "./lunar-reader";
 
 const THIS_YEAR = 2026;
+
+const FIRST_WHOLE_YEAR: Partial<Record<LunarCalendarId, number>> = {
+  "khmer-lunar": KHMER_LUNAR_RANGE.firstWholeYear,
+  "lao-lunar": LAO_LUNAR_RANGE.firstWholeYear,
+  "thai-lunar": THAI_LUNAR_RANGE.firstWholeYear,
+};
 
 describe("the months of a year", () => {
   it("finds 2023's Chinese leap month by the code the library gave, ending in L", () => {
@@ -30,7 +41,9 @@ describe("the months of a year", () => {
     const { min, max } = scanRangeOf(THIS_YEAR);
     for (const { id } of LUNAR_CALENDARS) {
       const reader = lunarReader(lunarLib, id);
-      for (let year = min; year <= max; year += 1) {
+      // A calendar counted in Buddhist years is read over as many years from its first whole one.
+      const shift = Math.max(0, (FIRST_WHOLE_YEAR[id] ?? min) - min);
+      for (let year = min + shift; year <= max + shift; year += 1) {
         const months = reader.months(year, []);
         expect(months.length).toBeLessThanOrEqual(SLOT_COUNT);
         expect(months.length).toBeGreaterThanOrEqual(12);

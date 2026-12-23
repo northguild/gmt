@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 585700
+      "minified": 590000
     },
     "isValidDate": {
       "minified": 67000
@@ -53,6 +53,15 @@
     },
     "convertDateToJapaneseLunisolarCalendar": {
       "minified": 71200
+    },
+    "convertDateToThaiLunarCalendar": {
+      "minified": 69600
+    },
+    "convertDateToLaoLunarCalendar": {
+      "minified": 69300
+    },
+    "convertDateToKhmerLunarCalendar": {
+      "minified": 69500
     }
   },
   "absent": {
@@ -112,6 +121,7 @@
       "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToBurmeseCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",
@@ -151,6 +161,36 @@
       "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToJapaneseLunisolarCalendar": [
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToThaiLunarCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToLaoLunarCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToKhmerLunarCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",

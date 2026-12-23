@@ -637,6 +637,52 @@ describe("formatRelativeDateTime", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    value                    | options                                         | expected          | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"30 ນາທີກ່ອນ"}    | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"ໃນອີກ 30 ນາທີ"}  | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"30 ນທ. ກ່ອນ"}   | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 ນທ. ກ່ອນ"}   | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"ໃນ 30 ນທ."}    | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"45 ວິນາທີກ່ອນ"}   | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"ໃນອີກ 45 ວິນາທີ"} | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"3 ຊົ່ວໂມງກ່ອນ"}   | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"ໃນອີກ 3 ຊົ່ວໂມງ"} | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"3 ມື້ກ່ອນ"}       | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"ໃນອີກ 3 ມື້"}     | ${"default options"}
+  `(
+    "formats $value for lo-LA with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.loLA, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // km-KH
+  it.each`
+    value                    | options                                         | expected            | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"30 នាទីមុន"}       | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"30 នាទីទៀត"}      | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"30 នាទីមុន"}       | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 នាទីមុន"}       | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 នាទីទៀត"}      | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"45 វិនាទីមុន"}      | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"45 វិនាទីទៀត"}     | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"3 ម៉ោងមុន"}        | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"ក្នុងរយៈពេល 3 ម៉ោង"} | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"3 ថ្ងៃមុន"}         | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"3 ថ្ងៃទៀត"}        | ${"default options"}
+  `(
+    "formats $value for km-KH with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.kmKH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // bo-CN
   it.each`
     value                    | options                                         | expected     | label

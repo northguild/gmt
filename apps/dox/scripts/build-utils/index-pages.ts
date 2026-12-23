@@ -14,6 +14,8 @@ import {
   namespaceSummary,
   TYPES_DESCRIPTION,
 } from "../../src/lib/namespace-summary";
+import { calendarIntroduction } from "../../src/lib/calendar-introductions";
+import { orderModules } from "../../src/lib/module-order";
 
 /** One function or regex page. */
 export interface IndexedPage {
@@ -302,7 +304,7 @@ export function renderIndexPages(input: IndexInput): IndexPage[] {
 
   for (const ns of namespaces) {
     const mods = modules.get(ns)!;
-    const modNames = [...mods.keys()].sort();
+    const modNames = orderModules(ns, [...mods.keys()]);
 
     const industry = input.industries?.find((i) => i.namespace === ns);
 
@@ -317,6 +319,9 @@ export function renderIndexPages(input: IndexInput): IndexPage[] {
       if (industry) lines.push(hubPointer(industry), "");
       for (const mod of modNames) {
         lines.push(`## [${mod}](/reference/${ns}/${mod})`, "");
+        if (ns === "calendrical") {
+          lines.push(mdText(calendarIntroduction(mod)), "");
+        }
         for (const p of byName(mods.get(mod)!)) lines.push(listItem(p));
         lines.push("");
       }

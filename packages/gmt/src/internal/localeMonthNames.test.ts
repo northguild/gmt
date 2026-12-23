@@ -69,9 +69,13 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.hyAM} | ${"long"}  | ${"մարտի"}       | ${"մարտ"}       | ${""}
     ${MustTestLocales.viVN} | ${"long"}  | ${"tháng 3"}     | ${"Tháng 3"}    | ${""}
     ${MustTestLocales.myMM} | ${"long"}  | ${"မတ်"}          | ${"မတ်"}         | ${""}
+    ${MustTestLocales.loLA} | ${"long"}  | ${"ມີນາ"}         | ${"ມີນາ"}        | ${""}
+    ${MustTestLocales.kmKH} | ${"long"}  | ${"មីនា"}         | ${"មីនា"}        | ${""}
     ${MustTestLocales.hyAM} | ${"short"} | ${"մրտ"}         | ${"մրտ"}        | ${""}
     ${MustTestLocales.viVN} | ${"short"} | ${"thg 3"}       | ${"Tháng 3"}    | ${""}
     ${MustTestLocales.myMM} | ${"short"} | ${"မတ်"}          | ${"မတ်"}         | ${""}
+    ${MustTestLocales.loLA} | ${"short"} | ${"ມ.ນ."}        | ${"ມ.ນ."}       | ${""}
+    ${MustTestLocales.kmKH} | ${"short"} | ${"មីនា"}         | ${"មីនា"}        | ${""}
     ${MustTestLocales.boCN} | ${"long"}  | ${"ཟླ་བ་གསུམ་པ"}   | ${"ཟླ་བ་གསུམ་པ་"} | ${""}
     ${MustTestLocales.boCN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
   `(

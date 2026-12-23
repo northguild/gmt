@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import * as mayaInternals from "../../../internal/computedCalendar/maya";
 import {
   mayaEpochDayOf,
   mayaHaabAt,
 } from "../../../internal/computedCalendar/maya";
 import { epochDayOf, isoDateString } from "../../../internal/epochDay";
 import { buildDateFromMayaHaab } from "./buildDateFromMayaHaab";
+
+vi.mock("../../../internal/computedCalendar/maya", { spy: true });
 
 const CORRELATIONS = [584_283, 584_285];
 
@@ -164,11 +165,9 @@ describe("buildDateFromMayaHaab", () => {
   });
 
   it("returns the failure value when the internal count throws", () => {
-    const spy = vi
-      .spyOn(mayaInternals, "mayaEpochDayOf")
-      .mockImplementation(() => {
-        throw new Error("forced");
-      });
+    const spy = vi.mocked(mayaEpochDayOf).mockImplementation(() => {
+      throw new Error("forced");
+    });
     try {
       expect(
         buildDateFromMayaHaab({ month: 14, day: 3 }, "2012-12-21", 584283),

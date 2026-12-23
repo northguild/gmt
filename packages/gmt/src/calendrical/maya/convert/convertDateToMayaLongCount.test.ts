@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import * as mayaInternals from "../../../internal/computedCalendar/maya";
+import { mayaEpochDayOf } from "../../../internal/computedCalendar/maya";
 import {
   isoDateString,
   MAX_EPOCH_DAY,
@@ -8,6 +8,8 @@ import {
 import { NON_STRINGS } from "../../../test/nonStrings";
 import { buildDateFromMayaLongCount } from "./buildDateFromMayaLongCount";
 import { convertDateToMayaLongCount } from "./convertDateToMayaLongCount";
+
+vi.mock("../../../internal/computedCalendar/maya", { spy: true });
 
 describe("convertDateToMayaLongCount", () => {
   it.each`
@@ -71,11 +73,9 @@ describe("convertDateToMayaLongCount", () => {
   );
 
   it("returns '' when the internal count throws", () => {
-    const spy = vi
-      .spyOn(mayaInternals, "mayaEpochDayOf")
-      .mockImplementation(() => {
-        throw new Error("forced");
-      });
+    const spy = vi.mocked(mayaEpochDayOf).mockImplementation(() => {
+      throw new Error("forced");
+    });
     try {
       expect(convertDateToMayaLongCount("2012-12-21", 584283)).toBe("");
     } finally {

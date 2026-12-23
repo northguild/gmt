@@ -12,6 +12,10 @@
  * `client-graph.test.ts`.
  */
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
+import {
+  FORTNIGHT_CALENDARS,
+  type FortnightCalendarId,
+} from "../data/fortnight-calendars";
 import type { IsoWeekday } from "@northguild/gmt";
 import { z } from "zod";
 import {
@@ -1641,6 +1645,9 @@ export type DoxToolName =
   | "showWinter2033Split"
   | "showRokuyoDayFinder"
   | "showRokuyoCalendar"
+  | "showHolyDayAcrossThreeCalendars"
+  | "showFourMoonDaysPlanner"
+  | "showBuddhistYearCheck"
   | "showSameLunarDay"
   | "showSkippedAndRepeatedDays"
   | "showLosarAndTsagaanSar";
@@ -2204,7 +2211,7 @@ export const showLunarBirthdayInput = z.object({
     )
     .optional()
     .describe(
-      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, vietnamese for the Vietnamese calendar, burmese for the Burmese calendar, tibetan for the Tibetan calendar, or mongolian for the Mongolian calendar. Send it only when the reader named one; never guess it from a name or a place.",
+      "The calendar the birthday is kept in: chinese, dangi for the Korean calendar, vietnamese for the Vietnamese calendar, burmese for the Burmese calendar, khmer-lunar, lao-lunar or thai-lunar for the Khmer, Lao or Thai lunar calendar, tibetan for the Tibetan calendar, or mongolian for the Mongolian calendar. Send it only when the reader named one; never guess it from a name or a place.",
     ),
   year: z
     .number()
@@ -2341,13 +2348,101 @@ export const showSameLunarDayInput = z.object({
 });
 
 /**
- * Waxing and Waning Dates: a Burmese day written by its fortnight (year, month code, waxing or
- * waning, fortnight day) or an ISO date, and an optional preset id. Every key is the permalink
+ * Holy Day Across Three Calendars: a holy day, an ISO year and an optional preset id; a month code
+ * and a day of the month only with `other`. The year is passed as typed and the library judges it.
+ */
+export const showHolyDayAcrossThreeCalendarsInput = z
+  .object({
+    day: z
+      .enum(["makha", "visakha", "asalha", "other"])
+      .optional()
+      .describe(
+        "The holy day the reader named, or other for a lunar day given by month code and day.",
+      ),
+    year: z
+      .string()
+      .max(16)
+      .optional()
+      .describe(
+        "The ISO year, as the reader gave it. Send it only when the reader named a year.",
+      ),
+    monthCode: z
+      .string()
+      .max(8)
+      .optional()
+      .describe("The month code, such as M07L. Only with day other."),
+    dayOfMonth: z
+      .string()
+      .max(8)
+      .optional()
+      .describe("The day of the lunar month. Only with day other."),
+    preset: presetArg,
+  })
+  .refine(
+    (a) =>
+      a.day === "other" ||
+      (a.monthCode === undefined && a.dayOfMonth === undefined),
+    { message: 'Send monthCode and dayOfMonth only with day "other".' },
+  );
+
+/**
+ * Four Moon Days Planner: a calendar and its lunar year, or a preset id. The year is passed as
+ * typed and the library judges it.
+ */
+export const showFourMoonDaysPlannerInput = z
+  .object({
+    calendar: z
+      .enum(["khmer-lunar", "lao-lunar", "thai-lunar"])
+      .optional()
+      .describe("The calendar of the country the reader named."),
+    year: z
+      .string()
+      .max(16)
+      .optional()
+      .describe("The lunar year of that calendar, not an ISO year."),
+    preset: presetArg,
+  })
+  .refine(
+    (a) =>
+      a.preset !== undefined ||
+      (a.calendar !== undefined && a.year !== undefined),
+    { message: "Send calendar and year, or a preset." },
+  );
+
+/**
+ * Buddhist Year Check: an optional ISO date and an optional preset id. Every key is the permalink
+ * key. With neither, the widget reads today.
+ */
+export const showBuddhistYearCheckInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Waxing and Waning Dates: a calendar and a day written by its fortnight (year, month code,
+ * waxing or waning, fortnight day) or an ISO date, and an optional preset id. Every key is the permalink
  * key. The schema is one object, not a union, so the tool's input schema keeps a root `type:
  * "object"` and a call that carries only a preset is valid; `from` says which fields count. Text
  * is passed as typed and the library judges it, so the schema checks shape only.
  */
 export const showWaxingAndWaningDatesInput = z.object({
+  calendar: z
+    .enum(
+      FORTNIGHT_CALENDARS.map((c) => c.id) as [
+        FortnightCalendarId,
+        ...FortnightCalendarId[],
+      ],
+    )
+    .optional()
+    .describe(
+      "The calendar: burmese, khmer-lunar, lao-lunar or thai-lunar. Send it only when the reader named one; never guess it from a name or a place.",
+    ),
   from: z
     .enum(["fortnight", "iso"])
     .optional()
@@ -2359,7 +2454,7 @@ export const showWaxingAndWaningDatesInput = z.object({
     .max(16)
     .optional()
     .describe(
-      "The Burmese lunar year, as the reader gave it. Send it only when the reader named a year.",
+      "The lunar year of the chosen calendar, as the reader gave it. Send it only when the reader named a year.",
     ),
   monthCode: z
     .string()
@@ -2897,20 +2992,20 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showLunarBirthday",
     purpose:
-      "Shows a birthday kept in the Chinese, Korean, Vietnamese, Burmese, Tibetan or Mongolian calendar across eight years: the exact date, and addDate's constrain and reject answers for a missing leap month or day, all computed by GMT.",
-    when: "the reader gives a birth date and asks for a lunar or leap-month birthday (Chinese, Korean, Vietnamese, Burmese, Tibetan or Mongolian), or what adding years does to a missing month or day",
-    args: "birth (an ISO date, as given), calendar (chinese, dangi, vietnamese, burmese, tibetan or mongolian), year (the first of eight), locale or preset. Never guess the calendar, or default a birth date the reader did not name.",
+      "Shows a birthday kept in the Chinese, Korean, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian calendar across eight years: the exact date, and addDate's constrain and reject answers for a missing leap month or day, all computed by GMT.",
+    when: "the reader gives a birth date and asks for a lunar or leap-month birthday, or what adding years does to a missing month or day",
+    args: "birth (an ISO date, as given), calendar (chinese, dangi, vietnamese, burmese, khmer-lunar, lao-lunar, thai-lunar, tibetan or mongolian), year (the first of eight), locale or preset. Never guess the calendar, or default a birth date the reader did not name.",
   },
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a lane per calendar across its ISO year, and each one's fields, locale text where there is one and date built back, all computed by GMT.`,
-    when: "the reader asks for a Julian or Revised Julian date, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese, Burmese, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
+    when: "the reader asks for a Julian or Revised Julian date, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
     purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: each result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese or Burmese leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
+    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese, Burmese, Khmer, Lao or Thai leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -2986,9 +3081,9 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showWaxingAndWaningDates",
     purpose:
-      "Finds the ISO date of a Burmese day written by its fortnight (month code, waxing or waning, fortnight day, in a lunar year), or writes an ISO date by its fortnight, and draws the month as a waxing row and a waning row with the full and new moon days marked, all computed by GMT.",
-    when: "the reader asks what date a Burmese or Myanmar day like waxing 5 or waning 14 is, which ISO date is a full moon day or a new moon day, how an ISO date is written by fortnight, or says waxing, waning, full moon day, fortnight day, lazan or lagwe.",
-    args: "from (fortnight or iso), year, monthCode, half, fortnightDay, date (all as given) or preset. Never default a year, month, half, day or date the reader did not name.",
+      "Finds the ISO date of a Burmese, Khmer, Lao or Thai day written by its fortnight (month code, waxing or waning, fortnight day, in a lunar year), or writes an ISO date by its fortnight, and draws the month as a waxing row and a waning row with the full and new moon days marked, all computed by GMT.",
+    when: "the reader asks which date a Burmese (Myanmar), Khmer, Lao or Thai lunar day like waxing 5 is, which day is a full or new moon, or how a date is written by fortnight, lazan or lagwe.",
+    args: "calendar (burmese, khmer-lunar, lao-lunar or thai-lunar), from (fortnight or iso), year, monthCode, half, fortnightDay, date (as given) or preset. Never default one the reader did not name.",
   },
   {
     name: "showLentWindow",
@@ -3045,6 +3140,27 @@ export const DOX_TOOL_DOCS: {
       "Shows the rokuyō of every day of one ISO month, under all three resolutions of the 2033 leap-month question.",
     when: "the reader asks for the rokuyō of a date or a month",
     args: "date or preset. Pass only a date the reader gave. Report the name only. Never say that a day is lucky or unlucky. Where the answers differ, report every one with its resolution.",
+  },
+  {
+    name: "showHolyDayAcrossThreeCalendars",
+    purpose:
+      "Shows the date of Makha, Visakha, Asalha or another lunar day of one year in Cambodia (Khmer calendar), Laos (Lao) and Thailand (Thai), with the days between them, all computed by GMT. An answer names all three countries and says: Each country announces its own holy days. This is not an official calendar.",
+    when: "the reader asks when Makha, Visakha, Asalha, Meak Bochea, Visak Bochea, Makha Bucha, Visakha Bucha or Asalha Bucha is in Cambodia, Laos or Thailand, or whether they share the date. Never pick a country from a name or a place.",
+    args: "day (makha, visakha, asalha or other), year (the ISO year, as given) or preset; monthCode and dayOfMonth only with day other. Never default a day or a year the reader did not name.",
+  },
+  {
+    name: "showFourMoonDaysPlanner",
+    purpose:
+      "Lists the waxing 8, full moon, waning 8 and last day of every month of one Khmer, Lao or Thai lunar year as ISO dates, all computed by GMT. An answer says: Each country announces its own holy days. This is not an official calendar.",
+    when: "the reader asks for the full moon, half moon or four moon days of a Khmer, Lao or Thai lunar year. A question that names no country is answered by asking which one.",
+    args: "calendar (khmer-lunar, lao-lunar or thai-lunar) and year, the lunar year, or preset. A Khmer year number is one more than the Thai or Lao number for the same days. Never default a calendar or a year the reader did not name.",
+  },
+  {
+    name: "showBuddhistYearCheck",
+    purpose:
+      "Reads the Buddhist year number of one day in Cambodia (Khmer lunar calendar), Laos (Lao lunar calendar) and Thailand (Thai lunar calendar) and in the software calendar id buddhist, all computed by GMT. Cambodia's number changes the day after the full moon of the sixth month, Laos's at the mid-April solar New Year, Thailand's on 1 January. An answer states the country beside each number.",
+    when: "the reader asks which Buddhist year a day or today is in Cambodia, Laos or Thailand, or why two Buddhist year numbers differ.",
+    args: "date (ISO) when the reader named a day, or preset. With neither the tool reads today.",
   },
   {
     name: "showSameLunarDay",
@@ -3173,6 +3289,9 @@ export const ENABLED_TOOL_NAMES = [
   "showWinter2033Split",
   "showRokuyoDayFinder",
   "showRokuyoCalendar",
+  "showHolyDayAcrossThreeCalendars",
+  "showFourMoonDaysPlanner",
+  "showBuddhistYearCheck",
   "showSameLunarDay",
   "showSkippedAndRepeatedDays",
   "showLosarAndTsagaanSar",

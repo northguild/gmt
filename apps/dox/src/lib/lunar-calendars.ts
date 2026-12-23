@@ -68,6 +68,27 @@ export const LUNAR_CALENDARS = [
     },
   },
   {
+    id: "khmer-lunar",
+    label: "Khmer",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: null,
+  },
+  {
+    id: "lao-lunar",
+    label: "Lao",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: null,
+  },
+  {
+    id: "thai-lunar",
+    label: "Thai",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: null,
+  },
+  {
     id: "tibetan",
     label: "Tibetan",
     yearStart: "Losar",

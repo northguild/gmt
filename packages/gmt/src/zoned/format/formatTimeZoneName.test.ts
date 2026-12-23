@@ -50,6 +50,8 @@ describe("formatTimeZoneName", () => {
       ${MustTestLocales.hyAM} | ${"Նյու Յորք"}             | ${"Արևելյան Ամերիկայի ժամանակ"}
       ${MustTestLocales.viVN} | ${"ET"}                    | ${"Giờ miền Đông"}
       ${MustTestLocales.myMM} | ${"နယူးယောက် အချိန်"}          | ${"အရှေ့ပိုင်းအချိန်"}
+      ${MustTestLocales.loLA} | ${"ເວລາ ນິວຢອກ"}            | ${"ເວລາຕາເວັນອອກ"}
+      ${MustTestLocales.kmKH} | ${"ម៉ោង​នៅ​ ញូវយ៉ក"}            | ${"ម៉ោងនៅទ្វីបអាមរិកខាងជើងភាគខាងកើត"}
       ${MustTestLocales.boCN} | ${"New York"}              | ${"New York"}
     `(
       "returns the same name in January and July for $locale",
@@ -144,6 +146,8 @@ describe("formatTimeZoneName", () => {
     ${MustTestLocales.hyAM} | ${MustTestLocaleTimezones[MustTestLocales.hyAM]} | ${"Հայաստանի ստանդարտ ժամանակ"}
     ${MustTestLocales.viVN} | ${MustTestLocaleTimezones[MustTestLocales.viVN]} | ${"Giờ Đông Dương"}
     ${MustTestLocales.myMM} | ${MustTestLocaleTimezones[MustTestLocales.myMM]} | ${"မြန်မာ အချိန်"}
+    ${MustTestLocales.loLA} | ${MustTestLocaleTimezones[MustTestLocales.loLA]} | ${"ເວລາອິນດູຈີນ"}
+    ${MustTestLocales.kmKH} | ${MustTestLocaleTimezones[MustTestLocales.kmKH]} | ${"ម៉ោង​នៅ​ឥណ្ឌូចិន"}
     ${MustTestLocales.boCN} | ${MustTestLocaleTimezones[MustTestLocales.boCN]} | ${"GMT+08:00"}
   `(
     "returns the long standard name '$expected' of the zone of $locale",

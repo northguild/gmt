@@ -7,7 +7,7 @@
  * as an argument. No DOM: the chart, the plates and the page tool read the same facts.
  */
 import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
-import type { CalendarRange } from "./calendar-year-bounds";
+import type { CalendarRange } from "./lunar-year-bounds";
 import { isoJan1 } from "./calendar-lag-ruler";
 import type { CalendricalLib } from "./calendrical-lib";
 import { literal } from "./literal";

@@ -276,6 +276,7 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
         case "fixedMonth":
         case "lunisolarMonth":
         case "lunisolarFortnight":
+        case "buddhistFortnight":
         case "lunisolarPrintedDay":
           return { ...base, kind: "no-locale-text" };
         default:

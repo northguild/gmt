@@ -3073,6 +3073,27 @@ describe("buildSidebar", () => {
     expect(out).not.toMatch(/label: "calendar",\n\s+badge:/);
   });
 
+  it("puts the Revised Julian group directly after the Julian one", () => {
+    const module = (name: string) =>
+      [
+        `calendrical/${name}`,
+        ["a", "b"].map((fn) => ({
+          name: fn,
+          slug: `reference/calendrical/${name}/${fn}`,
+        })),
+      ] as const;
+    const out = BR.buildSidebar(
+      new Map(["revised-julian", "khmer-lunar", "julian"].map(module)),
+    );
+    const labels = [...out.matchAll(/label: "([a-z-]+)"/g)].map((m) => m[1]);
+    expect(labels).toEqual([
+      "calendrical",
+      "julian",
+      "revised-julian",
+      "khmer-lunar",
+    ]);
+  });
+
   it("lists the shared types as one flat group, alphabetical, sorted among the namespaces", () => {
     const out = BR.buildSidebar(
       new Map([

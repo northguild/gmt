@@ -26,7 +26,7 @@ import {
 import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/lent-window.module.css";
-import { yearBoundsAround } from "./calendar-year-bounds";
+import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import { MAX_CALL_LINES, YEAR_COUNT, type LentFacts } from "./lent-window";
 import {
   CUSTOM_PRESET_ID,
@@ -51,7 +51,7 @@ export const WIDGET_NAME = "lent-window";
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, LENT_PRESETS);
 
 /** The first-year control's ends before the library has said anything: around the first preset. */
-export const FIRST_BOUNDS = yearBoundsAround(
+export const FIRST_BOUNDS = lunarYearBoundsAround(
   BURMESE_RANGE,
   LENT_PRESETS[0]!.firstYear,
 );

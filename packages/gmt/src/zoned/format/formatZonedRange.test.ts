@@ -459,6 +459,36 @@ describe("formatZonedRange", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.loLA].start} | ${rangeByLocale[MustTestLocales.loLA].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 ກຸມພາ 2024, 14 ໂມງ 30 ນາທີ 45 ວິນາທີ GMT+7 - 16 ໂມງ 46 ນາທີ 15 ວິນາທີ GMT+7"}
+    ${rangeByLocale[MustTestLocales.loLA].start} | ${rangeByLocale[MustTestLocales.loLA].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/2024, 14:30-16:46"}
+    ${rangeByLocale[MustTestLocales.loLA].start} | ${rangeByLocale[MustTestLocales.loLA].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30-16:46 GMT+7"}
+  `(
+    "formats valid zoned datetime range for lo-LA with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.loLA, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // km-KH
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.kmKH].start} | ${rangeByLocale[MustTestLocales.kmKH].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 កុម្ភៈ 2024, 2:30:45 PM ម៉ោងសកល +7 - 4:46:15 PM ម៉ោងសកល +7"}
+    ${rangeByLocale[MustTestLocales.kmKH].start} | ${rangeByLocale[MustTestLocales.kmKH].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/24, 2:30 - 4:46 PM"}
+    ${rangeByLocale[MustTestLocales.kmKH].start} | ${rangeByLocale[MustTestLocales.kmKH].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30 - 4:46 PM ម៉ោងសកល +7"}
+  `(
+    "formats valid zoned datetime range for km-KH with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.kmKH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // bo-CN
   it.each`
     from                                         | to                                         | options                                                                | expected

@@ -50,6 +50,8 @@ describe("getWeeksInMonth", () => {
     ${MustTestLocales.hyAM} | ${5}
     ${MustTestLocales.viVN} | ${5}
     ${MustTestLocales.myMM} | ${4}
+    ${MustTestLocales.loLA} | ${4}
+    ${MustTestLocales.kmKH} | ${4}
     ${MustTestLocales.boCN} | ${5}
   `(
     "returns $expected week-rows for 2026-02-15 in $locale (locale matrix)",

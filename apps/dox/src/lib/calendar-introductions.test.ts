@@ -1,0 +1,178 @@
+/**
+ * The paragraphs on `/reference/calendrical`: one per calendar, their wording, and the numbers
+ * they state, checked against the library.
+ *
+ * Sources for the paragraphs, beside the JSDoc of each calendar's `convert…` function:
+ * - Baháʼí: https://www.bahai.org/action/devotional-life/calendar
+ * - Burmese: https://cool-emerald.blogspot.com/2013/06/algorithm-program-and-calculation-of.html
+ *   and https://theculturalatlas.org/myanmar-burmese-culture/burmese-myanmar-culture-dates-of-significance
+ * - Japanese lunisolar: https://eco.mtk.nao.ac.jp/koyomi/wiki/C2C0B1A2C2C0CDDBCEF12F2033C7AFCCE4C2EA.html
+ *   and https://www.ndl.go.jp/koyomi/chapter1/s3.html
+ * - Julian and Revised Julian: https://webspace.science.uu.nl/~gent0113/easter/easter_text5d.htm
+ *   and https://orthodoxwiki.org/Revised_Julian_Calendar
+ * - Maya: https://www.penn.museum/sites/expedition/maya-calendars
+ * - Tibetan and Mongolian: https://arxiv.org/abs/1401.6285
+ * - Vietnamese: https://theculturalatlas.org/vietnamese-culture/vietnamese-culture-dates-of-significance
+ * - Lao holy days (never linked on a page: the second page's title names a temple):
+ *   https://vientianetimes.org.la/freeContent/FreeConten2023_VesakDay90.php and
+ *   https://www.tourismlaos.org/2026/02/03/vat-phou-festival-2026-mark-25-years-as-unesco-world-heritage-site/
+ */
+import { corpus } from "../generated/reference/corpus";
+import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armenian";
+import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
+import { convertDateToBurmeseCalendar } from "@northguild/gmt/calendrical/burmese";
+import { buildDateFromJapaneseLunisolarCalendarYear } from "@northguild/gmt/calendrical/japanese-lunisolar";
+import { convertDateToJulianCalendar } from "@northguild/gmt/calendrical/julian";
+import { convertDateToKhmerLunarCalendar } from "@northguild/gmt/calendrical/khmer-lunar";
+import { convertDateToLaoLunarCalendar } from "@northguild/gmt/calendrical/lao-lunar";
+import { convertDateToMongolianCalendar } from "@northguild/gmt/calendrical/mongolian";
+import { convertDateToRevisedJulianCalendar } from "@northguild/gmt/calendrical/revised-julian";
+import { convertDateToThaiLunarCalendar } from "@northguild/gmt/calendrical/thai-lunar";
+import { convertDateToTibetanCalendar } from "@northguild/gmt/calendrical/tibetan";
+import { convertDateToVietnameseCalendar } from "@northguild/gmt/calendrical/vietnamese";
+import { subtractDate } from "@northguild/gmt/plain/calculate";
+import {
+  CALENDAR_INTRODUCTIONS,
+  calendarIntroduction,
+} from "./calendar-introductions";
+
+describe("calendar introductions", () => {
+  it("has one for every calendrical module, and no other", () => {
+    const modules = new Set(
+      corpus.filter((e) => e.namespace === "calendrical").map((e) => e.module),
+    );
+    expect(Object.keys(CALENDAR_INTRODUCTIONS).sort()).toEqual(
+      [...modules].sort(),
+    );
+  });
+
+  it("fails for a calendar with none", () => {
+    expect(() => calendarIntroduction("coptic")).toThrow(
+      'calendar "coptic" has no introduction: add one to CALENDAR_INTRODUCTIONS in src/lib/calendar-introductions.ts',
+    );
+  });
+
+  it.each(Object.entries(CALENDAR_INTRODUCTIONS))(
+    "writes %s in two to four plain, neutral sentences",
+    (_, text) => {
+      const sentences = text.split(/(?<=[.!?])\s+/);
+      expect(sentences.length).toBeGreaterThanOrEqual(2);
+      expect(sentences.length).toBeLessThanOrEqual(4);
+      expect(text).not.toContain("GMT");
+      expect(text).not.toMatch(
+        /\b(wrong|late|corrected|erratic|royal|king|queen|flag|temple)\b/i,
+      );
+    },
+  );
+});
+
+describe("the numbers the introductions state", () => {
+  it("Armenian: year 1 began on 13 July 552, and every year has 365 days", () => {
+    expect(convertDateToArmenianCalendar("0552-07-13")).toMatchObject({
+      year: 1,
+      dayOfYear: 1,
+    });
+    for (const date of ["0552-07-13", "1900-01-01", "2024-02-29"]) {
+      expect(convertDateToArmenianCalendar(date)?.daysInYear, date).toBe(365);
+    }
+  });
+
+  it("Baháʼí: year 183 starts on 21 March 2026", () => {
+    expect(convertDateToBahaiCalendar("2026-03-20")?.year).toBe(182);
+    expect(convertDateToBahaiCalendar("2026-03-21")).toMatchObject({
+      year: 183,
+      dayOfYear: 1,
+    });
+  });
+
+  it("Burmese: 21 December 2026 is in year 1388, 638 less", () => {
+    expect(convertDateToBurmeseCalendar("2026-12-21")?.year).toBe(2026 - 638);
+  });
+
+  it.each`
+    date            | month | day
+    ${"1900-03-14"} | ${3}  | ${1}
+    ${"2100-02-28"} | ${2}  | ${15}
+    ${"2100-03-15"} | ${3}  | ${1}
+  `("Julian: $date is month $month, day $day", ({ date, month, day }) => {
+    expect(convertDateToJulianCalendar(date)).toMatchObject({ month, day });
+  });
+
+  it.each`
+    date            | month | day
+    ${"1600-03-01"} | ${3}  | ${1}
+    ${"2800-02-28"} | ${2}  | ${28}
+    ${"2800-02-29"} | ${3}  | ${1}
+  `(
+    "Revised Julian: $date is month $month, day $day",
+    ({ date, month, day }) => {
+      expect(convertDateToRevisedJulianCalendar(date)).toMatchObject({
+        month,
+        day,
+      });
+    },
+  );
+
+  it.each`
+    calendar   | convert                            | january | december
+    ${"Khmer"} | ${convertDateToKhmerLunarCalendar} | ${543}  | ${544}
+    ${"Lao"}   | ${convertDateToLaoLunarCalendar}   | ${542}  | ${543}
+    ${"Thai"}  | ${convertDateToThaiLunarCalendar}  | ${543}  | ${543}
+  `(
+    "$calendar: the Buddhist year is $january more in January and $december more in December",
+    ({ convert, january, december }) => {
+      expect(convert("2026-01-15")?.buddhistYear).toBe(2026 + january);
+      expect(convert("2026-12-22")?.buddhistYear).toBe(2026 + december);
+    },
+  );
+
+  it("Japanese lunisolar: every year begins in January or February", () => {
+    for (let year = 1888; year <= 2102; year++) {
+      expect(
+        buildDateFromJapaneseLunisolarCalendarYear(
+          year,
+          "M01",
+          1,
+          "leap-month-11",
+        ),
+      ).toMatch(/^\d{4}-0[12]-/);
+    }
+  });
+
+  it.each`
+    calendar       | convert                           | months
+    ${"Mongolian"} | ${convertDateToMongolianCalendar} | ${["01", "02", "03"]}
+    ${"Tibetan"}   | ${convertDateToTibetanCalendar}   | ${["02", "03"]}
+  `(
+    "$calendar: a year from 1900 to 2100 begins in one of the Gregorian months $months",
+    ({ convert, months }) => {
+      const seen = new Set<string>();
+      for (let year = 1900; year <= 2100; year++) {
+        // Counted back from a day inside the year: M01 can be missing its 1, or follow a leap M01L.
+        const inside = `${year}-07-01`;
+        const start = subtractDate(inside, {
+          days: convert(inside).dayOfYear - 1,
+        });
+        expect(convert(start).dayOfYear, String(year)).toBe(1);
+        expect(start.slice(0, 4)).toBe(String(year));
+        seen.add(start.slice(5, 7));
+      }
+      expect([...seen].sort()).toEqual(months);
+    },
+  );
+
+  it("Tibetan: the printed count is 127 more than the year", () => {
+    expect(convertDateToTibetanCalendar("2026-06-01")).toMatchObject({
+      year: 2026,
+      royalYear: 2026 + 127,
+    });
+  });
+
+  it("Vietnamese: the 2026 year begins in February 2026", () => {
+    expect(convertDateToVietnameseCalendar("2026-02-17")).toMatchObject({
+      year: 2026,
+      monthCode: "M01",
+      day: 1,
+    });
+  });
+});

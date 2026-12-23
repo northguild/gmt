@@ -162,6 +162,12 @@ export const GMT_MODULES: Record<
     import("@northguild/gmt/calendrical/mongolian"),
   "calendrical/vietnamese": () =>
     import("@northguild/gmt/calendrical/vietnamese"),
+  "calendrical/khmer-lunar": () =>
+    import("@northguild/gmt/calendrical/khmer-lunar"),
+  "calendrical/lao-lunar": () =>
+    import("@northguild/gmt/calendrical/lao-lunar"),
+  "calendrical/thai-lunar": () =>
+    import("@northguild/gmt/calendrical/thai-lunar"),
   "calendrical/maya": () => import("@northguild/gmt/calendrical/maya"),
   "calendrical/japanese-lunisolar": () =>
     import("@northguild/gmt/calendrical/japanese-lunisolar"),

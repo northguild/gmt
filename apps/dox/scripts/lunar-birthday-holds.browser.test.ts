@@ -1,5 +1,6 @@
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
+import { cutChoices } from "./lib/lane-checks";
 import { defineSliderHolds } from "./lib/slider-holds";
 
 /**
@@ -27,6 +28,8 @@ defineSliderHolds(distDirOrSkip(), testEngines(), {
   minBoxes: 3,
   arrows: 1,
   after: async (page, _width, expect) => {
+    expect(await cutChoices(page, "lunar-birthday")).toEqual([]);
+
     // Pressing each calendar chip in turn leaves the width of every gated box where it was.
     const widths = async () =>
       page.evaluate(() =>

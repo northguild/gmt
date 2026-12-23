@@ -22,6 +22,11 @@ interface ReservedTextOptions extends GateOption {
    * through it, so the held cell wraps where a plate does and keeps the tallest sample's height.
    */
   format?: (text: string) => SafeHtml;
+  /**
+   * For a sentence: it breaks between words, and the cell keeps the height of the sample that
+   * takes the most lines, so it is never cut off and never moves what is under it.
+   */
+  wrap?: boolean;
 }
 
 export function reservedText(o: ReservedTextOptions): SafeHtml {
@@ -30,7 +35,8 @@ export function reservedText(o: ReservedTextOptions): SafeHtml {
   // An empty live text has no baseline, so the cell's line box grows a few pixels beside a row
   // that has text. A no-break space keeps the baseline and shows nothing.
   const live = o.text === "" ? "\u00a0" : o.text;
-  const held = o.format ? `${styles.held} ${styles.wraps}` : styles.held;
+  const held =
+    o.format || o.wrap ? `${styles.held} ${styles.wraps}` : styles.held;
   return html`<span class="${held}" ${gateAttr(o.gate)}
     ><span class="${styles.shown}" data-state="${state}">${write(live)}</span
     >${[...new Set(o.samples)].map(

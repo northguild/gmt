@@ -224,7 +224,11 @@ export function systemReader(
 export type LunisolarAdapter = Extract<
   CalendricalAdapter,
   {
-    kind: "lunisolarMonth" | "lunisolarFortnight" | "lunisolarPrintedDay";
+    kind:
+      | "lunisolarMonth"
+      | "lunisolarFortnight"
+      | "buddhistFortnight"
+      | "lunisolarPrintedDay";
   }
 >;
 

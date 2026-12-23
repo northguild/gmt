@@ -669,6 +669,52 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"ວັນເສົາ, 3 ກຸມພາ 2024, 14 ໂມງ 30 ນາທີ 45 ວິນາທີ ເວລາອິນດູຈີນ"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 ກຸມພາ 2024, 14 ໂມງ 30 ນາທີ 45 ວິນາທີ GMT+7"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 ກ.ພ. 2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3/2/2024, 14:30"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 ກຸມພາ 2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 ກ.ພ. 2024, 14:30"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024, 14:30"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024, 02:30:45 ຫຼັງທ່ຽງ"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.loLA]} | ${undefined}                                                                                                                   | ${"3/2/2024, 14 ໂມງ 30 ນາທີ 45 ວິນາທີ GMT+7"}
+  `(
+    "formats valid zoned datetime $value for lo-LA with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.loLA, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // km-KH
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"សៅរ៍ 3 កុម្ភៈ 2024 នៅម៉ោង 2:30:45 PM ម៉ោងនៅឥណ្ឌូចិន"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 កុម្ភៈ 2024 នៅម៉ោង 2:30:45 PM ម៉ោងសកល +7"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 កុម្ភៈ 2024, 2:30:45 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3/2/24, 2:30 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 កុម្ភៈ 2024 នៅម៉ោង 2:30:45 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 កុម្ភៈ 2024, 2:30 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024, 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024, 02:30 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024, 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.kmKH]} | ${undefined}                                                                                                                   | ${"3/2/2024, 2:30:45 PM ម៉ោងសកល +7"}
+  `(
+    "formats valid zoned datetime $value for km-KH with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.kmKH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // bo-CN
   it.each`
     value                                  | options                                                                                                                        | expected

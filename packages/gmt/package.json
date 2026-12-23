@@ -124,6 +124,15 @@
       "calendrical/maya": [
         "./dist/calendrical/maya/index.d.ts"
       ],
+      "calendrical/thai-lunar": [
+        "./dist/calendrical/thai-lunar/index.d.ts"
+      ],
+      "calendrical/lao-lunar": [
+        "./dist/calendrical/lao-lunar/index.d.ts"
+      ],
+      "calendrical/khmer-lunar": [
+        "./dist/calendrical/khmer-lunar/index.d.ts"
+      ],
       "duration": [
         "./dist/duration/index.d.ts"
       ],
@@ -541,6 +550,18 @@
     "./calendrical/maya": {
       "types": "./dist/calendrical/maya/index.d.ts",
       "default": "./dist/calendrical/maya/index.js"
+    },
+    "./calendrical/thai-lunar": {
+      "types": "./dist/calendrical/thai-lunar/index.d.ts",
+      "default": "./dist/calendrical/thai-lunar/index.js"
+    },
+    "./calendrical/lao-lunar": {
+      "types": "./dist/calendrical/lao-lunar/index.d.ts",
+      "default": "./dist/calendrical/lao-lunar/index.js"
+    },
+    "./calendrical/khmer-lunar": {
+      "types": "./dist/calendrical/khmer-lunar/index.d.ts",
+      "default": "./dist/calendrical/khmer-lunar/index.js"
     },
     "./duration": {
       "types": "./dist/duration/index.d.ts",

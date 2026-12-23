@@ -55,6 +55,8 @@ interface MonthLaneOptions<R extends LaneRun> {
   days: number;
   /** The offset of the chosen day, or `null` for none. */
   at: number | null;
+  /** The name of the chosen day's mark; without it the mark names its day of the year. */
+  atLabel?: string;
   /** `name` is the label the default would give: the run's text, then its days. */
   markOf?: (run: R, index: number, name: string) => RunMark;
   /** What one day of the window is called, where "day N of the year" is wrong. */
@@ -83,7 +85,7 @@ export function monthLane<R extends LaneRun>(o: MonthLaneOptions<R>): LaneSpec {
   }));
   if (o.at !== null) {
     marks.push({
-      label: `The date, ${days(o.at, o.at)}`,
+      label: o.atLabel ?? `The date, ${days(o.at, o.at)}`,
       at: along(o.at + 0.5, o.days),
       emphasis: true,
     });

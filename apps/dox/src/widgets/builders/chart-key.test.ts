@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../test-fixture";
 import { chartKey, chartSummary } from "./chart-key";
+import { html } from "./html";
 
 describe("chartKey", () => {
   it("is a list named Key whose items say what each swatch stands for", async () => {
@@ -58,6 +59,19 @@ describe("chartKey", () => {
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(
       ["Decision to release", "Release to clocks"],
     );
+    await expectNoAxeViolations(host);
+  });
+
+  it("lists a drawn mark beside its words", async () => {
+    const { host } = renderHtml(
+      chartKey([
+        {
+          mark: html`<span aria-hidden="true">o</span>`,
+          words: "Full moon",
+        },
+      ]),
+    );
+    expect(screen.getByRole("listitem")).toHaveTextContent("Full moon");
     await expectNoAxeViolations(host);
   });
 

@@ -179,11 +179,17 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds seventeen candidates, the last three for Tibetan and Mongolian", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 17);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-5), [
+test("the watch list holds twenty-three candidates, the last eleven for the Japanese, Thai, Lao, Khmer, Tibetan and Mongolian calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 23);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-11), [
     "kyureki",
     "tenpo",
+    "thai",
+    "thai-lunar",
+    "lao",
+    "lao-lunar",
+    "khmer",
+    "khmer-lunar",
     "tibetan",
     "tibetan-phugpa",
     "mongol",
@@ -198,6 +204,50 @@ test("kyureki or tenpo accepted by Temporal gives one line naming CORE-128 and w
     assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
     assert.match(lines[0], /CORE-128, watch id `japanese-lunisolar`/);
   }
+});
+
+test("thai, lao and khmer candidates accepted by Temporal each give one line naming CORE-129 and their watch id", () => {
+  for (const [id, watch] of [
+    ["thai", "thai-lunar"],
+    ["thai-lunar", "thai-lunar"],
+    ["lao", "lao-lunar"],
+    ["lao-lunar", "lao-lunar"],
+    ["khmer", "khmer-lunar"],
+    ["khmer-lunar", "khmer-lunar"],
+  ]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], new RegExp(`CORE-129, watch id \`${watch}\``));
+  }
+});
+
+test("CLDR gaining khmer and ICU4X gaining Thai each name CORE-129 and their watch id", () => {
+  const read = (xml, rust) =>
+    calendarIdReport(
+      verdictsOf({
+        "calendar-ids-sources": sourcesVerdict(
+          { status: "ran", values: parseCldrTypes(xml) },
+          { status: "ran", values: parseIcu4xAlgorithms(rust) },
+        ),
+      }),
+    ).lines;
+  const cldr = read(
+    CLDR_XML('<type name="khmer" description="Khmer"/>'),
+    ICU4X_RS(),
+  );
+  assert.equal(cldr.length, 1);
+  assert.match(
+    cldr[0],
+    /CLDR calendar types changed.*added `khmer` \(CORE-129, watch id `khmer-lunar`\)/,
+  );
+  const icu4x = read(CLDR_XML(), ICU4X_RS('        ("thai" => Thai),\n'));
+  assert.equal(icu4x.length, 1);
+  assert.match(
+    icu4x[0],
+    /ICU4X calendar algorithms changed.*added `Thai` \(CORE-129, watch id `thai-lunar`\)/,
+  );
 });
 
 test("tibetan, tibetan-phugpa and mongol accepted by Temporal each give one line naming CORE-121", () => {

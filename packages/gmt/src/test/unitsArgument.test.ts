@@ -25,6 +25,9 @@ import {
   addDateInBahaiCalendar,
   addDateInBurmeseCalendar,
   addDateInJapaneseLunisolarCalendar,
+  addDateInThaiLunarCalendar,
+  addDateInLaoLunarCalendar,
+  addDateInKhmerLunarCalendar,
   addDateInMongolianCalendar,
   addDateInTibetanCalendar,
   addDateInJulianCalendar,
@@ -54,6 +57,9 @@ import {
   subtractDateInBahaiCalendar,
   subtractDateInBurmeseCalendar,
   subtractDateInJapaneseLunisolarCalendar,
+  subtractDateInThaiLunarCalendar,
+  subtractDateInLaoLunarCalendar,
+  subtractDateInKhmerLunarCalendar,
   subtractDateInMongolianCalendar,
   subtractDateInTibetanCalendar,
   subtractDateInJulianCalendar,
@@ -168,6 +174,12 @@ const everyRestrictedFunction = (
     ${"addDateInJulianCalendar"}                 | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}                                  | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInRevisedJulianCalendar"}          | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}                           | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInJapaneseLunisolarCalendar"} | ${(u: never) => subtractDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")} | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInThaiLunarCalendar"}              | ${(u: never) => addDateInThaiLunarCalendar("2026-12-18", u)}                               | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInThaiLunarCalendar"}         | ${(u: never) => subtractDateInThaiLunarCalendar("2026-12-18", u)}                          | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInLaoLunarCalendar"}               | ${(u: never) => addDateInLaoLunarCalendar("2026-12-18", u)}                                | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInLaoLunarCalendar"}          | ${(u: never) => subtractDateInLaoLunarCalendar("2026-12-18", u)}                           | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInKhmerLunarCalendar"}             | ${(u: never) => addDateInKhmerLunarCalendar("2026-12-18", u)}                              | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInKhmerLunarCalendar"}        | ${(u: never) => subtractDateInKhmerLunarCalendar("2026-12-18", u)}                         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInJulianCalendar"}            | ${(u: never) => subtractDateInJulianCalendar("2024-01-31", u)}                             | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInRevisedJulianCalendar"}     | ${(u: never) => subtractDateInRevisedJulianCalendar("2024-01-31", u)}                      | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addTime"}                                 | ${(u: never) => addTime("14:30:00", u)}                                                    | ${"hours"} | ${"15:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}

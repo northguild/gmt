@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { calendarIntroduction } from "../../src/lib/calendar-introductions";
+import { mdText } from "./render-table";
 import {
   firstSentence,
   renderIndexPages,
@@ -419,5 +421,43 @@ describe("renderIndexPages with industries", () => {
       "industries:",
     );
     expect(pageAt("/reference").mdx).not.toContain("industries:");
+  });
+});
+
+describe("renderIndexPages for the calendrical namespace", () => {
+  const calendar = (module: string) =>
+    page("calendrical", module, `convert-${module}`);
+  const CALENDARS: IndexInput = {
+    pages: ["revised-julian", "khmer-lunar", "julian"].map(calendar),
+    sharedTypes: [],
+    inlineTypes: [],
+  };
+
+  it("writes each calendar's introduction between its heading and its list, Revised Julian after Julian", () => {
+    const item = (module: string) =>
+      `- [\`convert-${module}\`](/reference/calendrical/${module}/convert-${module}): The convert-${module} function.`;
+    expect(body(pageAt("/reference/calendrical", CALENDARS).mdx)).toEqual(
+      ["julian", "revised-julian", "khmer-lunar"].flatMap((module) => [
+        `## [${module}](/reference/calendrical/${module})`,
+        mdText(calendarIntroduction(module)),
+        item(module),
+      ]),
+    );
+  });
+
+  it("does not repeat an introduction on a calendar's own index", () => {
+    expect(
+      pageAt("/reference/calendrical/julian", CALENDARS).mdx,
+    ).not.toContain(calendarIntroduction("julian"));
+  });
+
+  it("stops for a calendar with no introduction", () => {
+    expect(() =>
+      renderIndexPages({
+        pages: [calendar("coptic")],
+        sharedTypes: [],
+        inlineTypes: [],
+      }),
+    ).toThrow('calendar "coptic" has no introduction');
   });
 });

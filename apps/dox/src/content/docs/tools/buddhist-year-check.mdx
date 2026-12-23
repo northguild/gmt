@@ -1,0 +1,42 @@
+---
+title: Buddhist Year Check
+description: Read the Buddhist year number of one day in Cambodia, Laos and Thailand, and in the software calendar buddhist.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import BuddhistYearCheck from "../../../components/BuddhistYearCheck.astro";
+
+<ToolLayout useCase="Printing the right Buddhist year on a form, a receipt or a ticket in Cambodia, Laos or Thailand">
+
+<Fragment slot="keypoint">
+
+The same day can carry two Buddhist year numbers. Name the country beside the number.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Pick a day. The page reads its Buddhist year number in the Khmer, Lao and Thai calendars and in the software calendar `buddhist`, then draws each calendar's year over the ISO year. The calls show [`convertDateToKhmerLunarCalendar`](/reference/calendrical/khmer-lunar/convertDateToKhmerLunarCalendar/) and its Lao and Thai forms, and [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/) with `"buddhist"`.
+
+</Fragment>
+
+<BuddhistYearCheck fullbleed />
+
+<Fragment slot="after">
+
+**When the number changes.**
+
+- Cambodia: the day after the full moon of the sixth month.
+- Laos: the solar New Year, in the middle of April.
+- Thailand: 1 January.
+
+**What `buddhist` is.** It is a calendar id that software uses, with one rule: the number changes on 1 January and is 543 more than the Gregorian year. It is not the reference for any country's calendar.
+
+**Which field to use.** Print `buddhistYear`. Build a date with `year`, which is the lunar year that `buildDateFromKhmerLunarCalendarYear`, `buildDateFromLaoLunarCalendarYear` and `buildDateFromThaiLunarCalendarYear` take.
+
+The [calendar systems guide](/guides/core-date-operations/calendar-systems/) describes these calendars, and the [Calendrical Converter](/tools/calendrical-converter/) reads one date in each of them.
+
+</Fragment>
+
+</ToolLayout>

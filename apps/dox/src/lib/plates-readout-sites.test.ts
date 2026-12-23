@@ -16,6 +16,9 @@ import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
 import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
 import { renderLentWindowTemplate } from "./lent-window-mount";
+import { renderHolyDayTemplate } from "./holy-day-across-three-calendars-mount";
+import { renderMoonDaysTemplate } from "./four-moon-days-planner-mount";
+import { renderBuddhistYearTemplate } from "./buddhist-year-check-mount";
 import { renderSkippedAndRepeatedDaysTemplate } from "./skipped-and-repeated-days-mount";
 import { renderWaxingAndWaningDatesTemplate } from "./waxing-and-waning-dates-mount";
 import { renderLunarNewYearFinderTemplate } from "./lunar-new-year-finder-mount";
@@ -107,6 +110,18 @@ describe("every tool's plates readout", () => {
         sites(),
       ),
       "lent-window": readReadouts(renderLentWindowTemplate("t", {}), sites()),
+      "holy-day-across-three-calendars": readReadouts(
+        renderHolyDayTemplate("t", {}),
+        sites(),
+      ),
+      "four-moon-days-planner": readReadouts(
+        renderMoonDaysTemplate("t", {}),
+        sites(),
+      ),
+      "buddhist-year-check": readReadouts(
+        renderBuddhistYearTemplate("t", {}),
+        sites(),
+      ),
       "observance-comparator": readReadouts(
         renderObservanceComparatorTemplate("t", {}),
         sites("t-plates", "t-year-sentence"),
@@ -118,6 +133,33 @@ describe("every tool's plates readout", () => {
     };
     expect(all).toMatchInlineSnapshot(`
       {
+        "buddhist-year-check": [
+          {
+            "captions": [
+              "Cambodia",
+              "Laos",
+              "Thailand",
+              "Software calendar buddhist",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
         "calendar-converter": [
           {
             "captions": [
@@ -190,6 +232,36 @@ describe("every tool's plates readout", () => {
             ],
           },
         ],
+        "four-moon-days-planner": [
+          {
+            "captions": [
+              "Moon days",
+              "Months in the year",
+              "Days in the year",
+              "First moon day",
+              "Last moon day",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
         "holiday-rule-builder": [
           {
             "captions": [
@@ -211,6 +283,30 @@ describe("every tool's plates readout", () => {
               "observed on another day",
               "Sat, Sun",
               "closed every week",
+            ],
+          },
+        ],
+        "holy-day-across-three-calendars": [
+          {
+            "captions": [
+              "Cambodia",
+              "Laos",
+              "Thailand",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
             ],
           },
         ],

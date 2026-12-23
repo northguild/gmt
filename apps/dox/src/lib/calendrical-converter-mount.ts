@@ -13,6 +13,8 @@
  * place: the lanes and the pages keep their elements, and every text reserves the widest answer
  * the library gave, so nothing changes size.
  */
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
+import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import { fieldText } from "./calendrical-field-text";
 import {
   dateInput,
@@ -126,7 +128,7 @@ export function renderCalendricalConverterTemplate(
   const strip = stripContent(null, emptyStrip());
   const reading = section(
     { id: id("reading"), heading: "2. The date in each calendar", level: 3 },
-    holidayFrame(
+    html`${holidayFrame(
       html`${lanesPager({
         id: id("strip"),
         label: "Calendars",
@@ -135,7 +137,7 @@ export function renderCalendricalConverterTemplate(
         pages: pageSpecs(null, state.date, placeholderSamples()),
       })}<p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p>`,
       { gate: "frame" },
-    ),
+    )}${quietNote(HOLY_DAY_NOTE)}`,
   );
 
   const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
@@ -168,6 +170,7 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
       case "fixedMonth":
       case "lunisolarMonth":
       case "lunisolarFortnight":
+      case "buddhistFortnight":
       case "lunisolarPrintedDay": {
         const parts = ["year", "monthCode", "day"]
           .map((key) => c.fields.find((f) => f.key === key))

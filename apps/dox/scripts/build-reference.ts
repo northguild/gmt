@@ -92,6 +92,7 @@ import {
 } from "./build-utils/render-table";
 import { buildRedirects } from "./build-utils/redirects";
 import { SITE_BASE } from "../src/lib/site";
+import { orderModules } from "../src/lib/module-order";
 import { plainText, referenceHeadTitle } from "./build-utils/reference-title";
 import {
   uniqueDescriptions,
@@ -2899,7 +2900,11 @@ export function buildSidebar(
       }
     }
 
-    multiMod.sort((a, b) => a.mod.localeCompare(b.mod));
+    const modOrder = orderModules(
+      ns,
+      multiMod.map((m) => m.mod),
+    );
+    multiMod.sort((a, b) => modOrder.indexOf(a.mod) - modOrder.indexOf(b.mod));
     singleSyms.sort((a, b) => a.name.localeCompare(b.name));
 
     lines.push(`${pad(0)}{`);

@@ -1,13 +1,13 @@
 ---
 title: Waxing and Waning Dates
-description: Find the ISO date of a Burmese day written by its fortnight, such as M12 waxing 5, or write an ISO date by its fortnight, with the whole month drawn as a waxing row and a waning row.
+description: Find the ISO date of a Burmese, Khmer, Lao or Thai day written by its fortnight, such as M12 waxing 5, or write an ISO date by its fortnight, with the whole month drawn as a waxing row and a waning row.
 industries: [core]
 ---
 
 import ToolLayout from "../../../components/ToolLayout.astro";
 import WaxingAndWaningDates from "../../../components/WaxingAndWaningDates.astro";
 
-<ToolLayout useCase="Reading a Burmese date given as a month, waxing or waning and a fortnight day, or writing an ISO date the way a Burmese calendar prints it">
+<ToolLayout useCase="Reading a Burmese, Khmer, Lao or Thai date given as a month, waxing or waning and a fortnight day, or writing an ISO date by its fortnight">
 
 <Fragment slot="keypoint">
 
@@ -17,9 +17,9 @@ Phase and fortnight day are read, never derived: a 29-day month ends on waning 1
 
 <Fragment slot="intro">
 
-A Burmese day is written by its fortnight: waxing 1 to 14, the full moon day, waning 1 to 14 and the new moon day, which is waning 15 in a 30-day month and waning 14 in a 29-day month. [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/) reads any ISO date as a year, a month code and a day, and also returns its `moonPhase` and its `fortnightDay`. [`buildDateFromBurmeseCalendarYear`](/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear/) builds a date from a year, a month code and a day of the month, but it takes no phase and no fortnight day.
+A day in these calendars is written by its fortnight. Choose a calendar: Burmese, Khmer, Lao or Thai, listed alphabetically. In the Burmese calendar the days of a month are waxing 1 to 14, the full moon day, waning 1 to 14 and the new moon day, which is waning 15 in a 30-day month and waning 14 in a 29-day month. [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/) reads any ISO date as a year, a month code and a day, and also returns its `moonPhase` and its `fortnightDay`. [`buildDateFromBurmeseCalendarYear`](/reference/calendrical/burmese/buildDateFromBurmeseCalendarYear/) builds a date from a year, a month code and a day of the month, but it takes no phase and no fortnight day.
 
-So the tool finds a day by reading the whole month. It builds each day of the month, reads each one, and picks the day whose half and fortnight day are the ones you typed. It never turns a fortnight day into a day of the month by arithmetic: the number of days in each half is the number of days the library read. Pick a preset, or choose a direction. From the fortnight, give a lunar year, a month code, waxing or waning and a fortnight day. From an ISO date, give the date. Section 2 draws the month as two rows, waxing and waning, with the day marked and the full moon and new moon days ringed. Section 3 prints the calls made. The [Calendrical Converter](/tools/calendrical-converter/) converts one date at a time.
+So the tool finds a day by reading the whole month. It builds each day of the month, reads each one, and picks the day whose half and fortnight day are the ones you typed. It never turns a fortnight day into a day of the month by arithmetic: the number of days in each half is the number of days the library read. Pick a preset, or choose a direction. From the fortnight, give a calendar, a lunar year, a month code, waxing or waning and a fortnight day. From an ISO date, give the date. Section 2 draws the month as two rows, waxing and waning, with the day marked and the full moon and new moon days ringed. Section 3 prints the calls made. The [Calendrical Converter](/tools/calendrical-converter/) converts one date at a time.
 
 </Fragment>
 
@@ -31,9 +31,11 @@ So the tool finds a day by reading the whole month. It builds each day of the mo
 
 **The full moon and the new moon.** The library reads `full` on day 15 of the waxing half, and `new` on the last day of the waning half. Both belong to the half they end, so M01 waning 14 in a 29-day month is the new moon day.
 
-**Which month codes the year has.** The month list offers the months of the chosen year, as the library places them. `M03L` is in the list in watat years only.
+**Which month codes the year has.** The month list offers the months of the chosen year, as the library places them. A Burmese year has `M03L` in watat years only.
 
 ## Month codes
+
+In Thailand, Laos and Cambodia a leap-month year has month 8 twice, `M07L` then `M08`, and a leap-day year gives month 7 a 30th day. The month codes are numbers: see [calendar systems](/guides/core-date-operations/calendar-systems/).
 
 The library writes a Burmese month as a code. In order of the year:
 
@@ -42,7 +44,7 @@ The library writes a Burmese month as a code. In order of the year:
 - `M05` Wagaung, `M06` Tawthalin, `M07` Thadingyut, `M08` Tazaungmon, `M09` Nadaw;
 - `M10` Pyatho, `M11` Tabodwe, `M12` Tabaung.
 
-See also [New Year Inside Tagu](/tools/new-year-inside-tagu/) [Watat Year Map](/tools/watat-year-map/) and [Lent Window Across Years](/tools/lent-window-across-years/).
+See also [New Year Inside Tagu](/tools/new-year-inside-tagu/), [Watat Year Map](/tools/watat-year-map/) and [Lent Window Across Years](/tools/lent-window-across-years/).
 
 **Worth trying:**
 
@@ -51,6 +53,9 @@ See also [New Year Inside Tagu](/tools/new-year-inside-tagu/) [Watat Year Map](/
 - [M01 waning 15, year 1386](/tools/waxing-and-waning-dates/?w=waxing-and-waning-dates&wa=%7B%22preset%22%3A%22m01-waning-15%22%7D) — a day the month does not have.
 - [M03 waning 15, year 1388](/tools/waxing-and-waning-dates/?w=waxing-and-waning-dates&wa=%7B%22preset%22%3A%22m03-waning-15%22%7D) — the new moon day of a 30-day M03.
 - [ISO date 2015-07-31](/tools/waxing-and-waning-dates/?w=waxing-and-waning-dates&wa=%7B%22preset%22%3A%22iso-2015-07-31%22%7D) — written by its fortnight.
+- [Thai M07L waxing 15, year 2569](/tools/waxing-and-waning-dates/?w=waxing-and-waning-dates&wa=%7B%22preset%22%3A%22thai-extra-month-full%22%7D) — the full moon of the month after M07 in a leap-month year: 2026-06-29.
+- [Lao M08 waning 8, year 2569](/tools/waxing-and-waning-dates/?w=waxing-and-waning-dates&wa=%7B%22preset%22%3A%22lao-m08-waning-8%22%7D) — the eighth day of the waning fortnight: 2026-08-06.
+- [Khmer M07 waning 15, year 2569](/tools/waxing-and-waning-dates/?w=waxing-and-waning-dates&wa=%7B%22preset%22%3A%22khmer-leap-day%22%7D) — the 30th day of M07 in a leap-day year: 2025-06-25.
 
 </Fragment>
 

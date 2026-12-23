@@ -3,7 +3,11 @@ import {
   computedDateAdd,
   computedDateUntil,
 } from "../src/internal/computedCalendar";
-import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../src/internal/epochDay";
+import {
+  MAX_EPOCH_DAY,
+  MIN_EPOCH_DAY,
+  epochDayOf,
+} from "../src/internal/epochDay";
 import {
   ARMENIAN_CALENDAR,
   armenianFieldsAt,
@@ -43,6 +47,18 @@ import {
   burmeseFieldsAt,
 } from "../src/internal/computedCalendar/burmese";
 import { japaneseLunisolarCalendarOf } from "../src/internal/computedCalendar/japaneseLunisolar";
+import {
+  THAI_LUNAR_CALENDAR,
+  THAI_LUNAR_FIRST_EPOCH_DAY,
+} from "../src/internal/computedCalendar/thaiLunar";
+import {
+  LAO_LUNAR_CALENDAR,
+  LAO_LUNAR_FIRST_EPOCH_DAY,
+} from "../src/internal/computedCalendar/laoLunar";
+import {
+  KHMER_LUNAR_CALENDAR,
+  KHMER_LUNAR_FIRST_EPOCH_DAY,
+} from "../src/internal/computedCalendar/khmerLunar";
 import {
   TIBETAN_CALENDAR,
   tibetanFieldsAt,
@@ -517,6 +533,73 @@ describe("Japanese lunisolar core", () => {
     "Japanese lunisolar computedDateUntil, month, full range",
     () => {
       computedDateUntil(KYUREKI, KYUREKI_FIRST, KYUREKI.lastEpochDay, "month");
+    },
+    { time: 500 },
+  );
+});
+
+/*
+ * The Thai, Lao and Khmer years come from closed formulas and share one core: a date steps back at
+ * most one year in `fieldsInYears`, and `balanceMonth` corrects its estimate by at most one step.
+ * Every row below must be flat. The long spans run on the Khmer calendar alone.
+ */
+const SOUTHEAST_ASIAN_DAY = epochDayOf(2026, 12, 22);
+const KHMER: ComputedCalendar = KHMER_LUNAR_CALENDAR;
+
+describe("Southeast Asian lunar core", () => {
+  // Loop bound: one step back in fieldsInYears, one step in balanceMonth.
+  for (const [name, calendar, firstDay] of [
+    ["Thai", THAI_LUNAR_CALENDAR, THAI_LUNAR_FIRST_EPOCH_DAY],
+    ["Lao", LAO_LUNAR_CALENDAR, LAO_LUNAR_FIRST_EPOCH_DAY],
+    ["Khmer", KHMER_LUNAR_CALENDAR, KHMER_LUNAR_FIRST_EPOCH_DAY],
+  ] as const) {
+    for (const [label, day] of [
+      ["first day", firstDay],
+      ["2026-12-22", SOUTHEAST_ASIAN_DAY],
+      ["+275760", MAX_EPOCH_DAY],
+    ] as const) {
+      bench(
+        `${name} lunar fieldsAt, ${label}`,
+        () => {
+          calendar.fieldsAt(day);
+        },
+        { time: 500 },
+      );
+    }
+  }
+  bench(
+    "Khmer computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        KHMER,
+        SOUTHEAST_ASIAN_DAY,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Khmer computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        KHMER,
+        SOUTHEAST_ASIAN_DAY,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Khmer computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(
+        KHMER,
+        KHMER_LUNAR_FIRST_EPOCH_DAY,
+        MAX_EPOCH_DAY,
+        "month",
+      );
     },
     { time: 500 },
   );

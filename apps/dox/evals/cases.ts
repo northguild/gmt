@@ -431,6 +431,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Why does a Maya Calendar Round repeat only every 18,980 days?",
     "Show the Tzolkʼin and Haabʼ wheels turning to 13.0.0.0.0 under correlation 584283.",
   ],
+  showHolyDayAcrossThreeCalendars: [
+    "Give me the 2026 Visakha date for Cambodia, for Laos and for Thailand.",
+    "Is Asalha the same day in Laos and Thailand this year?",
+  ],
+  showFourMoonDaysPlanner: [
+    "Which days of Thai lunar year 2569 are waxing 8, full, waning 8 or the last day of a month?",
+    "I need the four moon days of every month in the Lao lunar year 2571.",
+  ],
+  showBuddhistYearCheck: [
+    "What Buddhist year is it in Cambodia today?",
+    "What Buddhist year number does a receipt dated 15 January 2026 carry in Vientiane, and in Bangkok?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

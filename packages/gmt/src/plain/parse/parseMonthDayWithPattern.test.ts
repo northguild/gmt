@@ -121,6 +121,8 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.hyAM} | ${"դեկտեմբերի 25"}    | ${"MMMM d"}
       ${MustTestLocales.viVN} | ${"25 tháng 12"}      | ${"d MMMM"}
       ${MustTestLocales.myMM} | ${"25 ဒီဇင်ဘာ"}         | ${"d MMMM"}
+      ${MustTestLocales.loLA} | ${"25 ທັນວາ"}          | ${"d MMMM"}
+      ${MustTestLocales.kmKH} | ${"25 ធ្នូ"}             | ${"d MMMM"}
       ${MustTestLocales.boCN} | ${"25 ཟླ་བ་བཅུ་གཉིས་པ་"} | ${"d MMMM"}
     `(
       "reads the long December '$value' against '$pattern' in '$locale'",
@@ -160,6 +162,8 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.hyAM} | ${"25 դեկ"}     | ${"d MMM"}
       ${MustTestLocales.viVN} | ${"25 thg 12"}  | ${"d MMM"}
       ${MustTestLocales.myMM} | ${"25 ဒီ"}       | ${"d MMM"}
+      ${MustTestLocales.loLA} | ${"25 ທ.ວ."}    | ${"d MMM"}
+      ${MustTestLocales.kmKH} | ${"25 ធ្នូ"}       | ${"d MMM"}
       ${MustTestLocales.boCN} | ${"25 ཟླ་༡༢"}    | ${"d MMM"}
     `(
       "reads the short December '$value' against '$pattern' in '$locale'",

@@ -12,6 +12,8 @@
  * widget with the mount's `signal`. Changing a control redraws in place, and every slot reserves
  * the widest answer the library gave, so nothing changes size.
  */
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
+import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import {
   dateInput,
   field,
@@ -176,7 +178,7 @@ export function renderCalendricalBenchTemplate(
   const lanes = emptyLanes();
   const reading = section(
     { id: id("reading"), heading: "2. Where the sum lands", level: 3 },
-    holidayFrame(
+    html`${holidayFrame(
       html`<div id="${id("verdict")}" role="status" aria-label="Verdict">${verdictBlock(verdictText(null))}</div>${lanesPager(
         {
           id: id("lanes"),
@@ -187,7 +189,7 @@ export function renderCalendricalBenchTemplate(
         },
       )}<p role="status" aria-label="Summary" id="${id("sentence")}">${srOnly("")}</p>`,
       { gate: "frame" },
-    ),
+    )}${quietNote(HOLY_DAY_NOTE)}`,
   );
 
   const calls = callsSection(id, styles.slot, MAX_CALL_LINES);

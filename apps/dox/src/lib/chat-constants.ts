@@ -1152,6 +1152,24 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "cycle-break-2017" },
   },
   {
+    text: "When is Visakha in Thailand, Laos and Cambodia in 2026?",
+    widget: "showHolyDayAcrossThreeCalendars",
+    area: "core",
+    args: { preset: "visakha-2026" },
+  },
+  {
+    text: "List the full moon and half moon days of the Thai lunar year 2569",
+    widget: "showFourMoonDaysPlanner",
+    area: "core",
+    args: { preset: "thai-2569" },
+  },
+  {
+    text: "Which Buddhist year is 15 January 2026 in Laos and in Thailand?",
+    widget: "showBuddhistYearCheck",
+    area: "core",
+    args: { date: "2026-01-15" },
+  },
+  {
     text: "Which days does a Tibetan month skip?",
     widget: "showSkippedAndRepeatedDays",
     area: "core",

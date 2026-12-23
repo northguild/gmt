@@ -371,6 +371,14 @@ describe("llms.txt surface", () => {
     }
   });
 
+  it("namespaceEntries puts Revised Julian directly after Julian", () => {
+    const [calendrical] = namespaceEntries(
+      readCorpus().filter((e) => e.namespace === "calendrical"),
+    );
+    const modules = calendrical.modules.map((m) => m.module);
+    expect(modules[modules.indexOf("julian") + 1]).toBe("revised-julian");
+  });
+
   it("namespaceEntries skips an inline type and groups a shared one under Types", () => {
     const entry = (over: Partial<CorpusEntry>): CorpusEntry => ({
       url: "",

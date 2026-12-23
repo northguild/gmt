@@ -16,6 +16,15 @@ import { readersDate } from "./year-input";
 export const fieldOf = (fields: readonly FieldReading[], key: string): string =>
   fields.find((f) => f.key === key)?.value ?? "";
 
+/** The month code a calendar reads for `iso`, or `""` where it has no date. */
+export function monthCodeOf(
+  adapter: Pick<CalendricalAdapter, "read">,
+  iso: string,
+): string {
+  const read = adapter.read(iso);
+  return read.kind === "refused" ? "" : fieldOf(read.fields, "monthCode");
+}
+
 /** A read of a date, as printed. */
 export function readCall(read: {
   call: string;
@@ -26,6 +35,12 @@ export function readCall(read: {
     result: read.fields.map((f) => `${f.key}: ${f.value}`).join(", "),
   };
 }
+
+/**
+ * As wide as the longest line a read in the three Southeast Asian calendars prints: a code
+ * frame's `sizer`, so its sideways scrollbar, and the height it takes, never comes and goes.
+ */
+export const WIDEST_LUNAR_READ = "0".repeat(240);
 
 /** A call of the plain `addDate` by `days` (negative days call `subtractDate`), as printed and as answered. */
 export function addDays(

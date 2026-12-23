@@ -32,7 +32,7 @@ import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import { type GmtRange } from "~/widgets/primitives/range/range";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
-import { yearBoundsAround } from "./calendar-year-bounds";
+import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import {
   FIRST_BOUNDS,
   WIDGET_NAME,
@@ -110,7 +110,7 @@ function setupWidget(
       void readWindow();
     },
     {
-      bounds: yearBoundsAround(
+      bounds: lunarYearBoundsAround(
         BURMESE_RANGE,
         yearNumber(state.firstYear) || FIRST_BOUNDS.min,
       ),

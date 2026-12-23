@@ -127,6 +127,8 @@ describe("getLocaleZonedStartOfWeek", () => {
     ${MustTestLocales.hyAM} | ${"2024-01-29T00:00:00+04:00[Asia/Yerevan]"}
     ${MustTestLocales.viVN} | ${"2024-01-29T00:00:00+07:00[Asia/Ho_Chi_Minh]"}
     ${MustTestLocales.myMM} | ${"2024-01-28T00:00:00+06:30[Asia/Yangon]"}
+    ${MustTestLocales.loLA} | ${"2024-01-28T00:00:00+07:00[Asia/Vientiane]"}
+    ${MustTestLocales.kmKH} | ${"2024-01-28T00:00:00+07:00[Asia/Phnom_Penh]"}
     ${MustTestLocales.boCN} | ${"2024-01-29T00:00:00+08:00[Asia/Shanghai]"}
   `(
     "returns $expected for the shared locale fixture in $locale",

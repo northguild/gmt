@@ -166,3 +166,8 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
   `PolyfillCompare.astro` is the table and the charts' text alternative; the charts are
   `bundle-size-charts.ts`, joined with `why-gmt-charts.ts` in `bar-charts.ts` through
   `bar-chart-kit.ts`.
+
+## Calendrical reference page
+
+- **Calendar introductions.** `src/lib/calendar-introductions.ts` holds one paragraph for each module of `calendrical`, printed under its heading on that namespace's index page only. A module with no paragraph stops the build; `calendar-introductions.test.ts` checks the numbers against the library.
+- **Module order** is `orderModules` (`src/lib/module-order.ts`): alphabetical, with the modules listed after another one as data (`revised-julian` after `julian`). The index page, the sidebar and the namespace's `llms.txt` read it; `llms-full.txt`, the industry pages and the tools' selects do not.

@@ -25,6 +25,8 @@
   --gmt-family-thai: #a78bfa;
   --gmt-family-armenian: #3b82f6;
   --gmt-family-burmese: #f472b6;
+  --gmt-family-lao: #fbbf24;
+  --gmt-family-khmer: #f87171;
   --gmt-family-tibetan: #f59e0b;
 
   /* ---- Surface tokens — keep charts legible over glass ---- */
@@ -77,6 +79,13 @@
   inline-size: 100%;
   block-size: auto;
   max-inline-size: 100%;
+}
+
+/* The locale matrix is drawn narrow so its tags are still read on a phone; on a wide page it
+ * stops here rather than growing its type. */
+.gmt-chart svg[data-locale-matrix] {
+  max-inline-size: 36rem;
+  margin-inline: auto;
 }
 
 /* Bars — painted like the locale matrix tiles. The fill is a diagonal gradient

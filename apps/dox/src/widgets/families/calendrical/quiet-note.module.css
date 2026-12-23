@@ -1,0 +1,20 @@
+/* quietNote: small print under a tool's reading. */
+
+.note {
+  margin: var(--gmt-space-2) 0 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+@media (forced-colors: active) {
+  .note {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .note {
+    color: var(--gmt-ice);
+  }
+}

@@ -32,6 +32,8 @@ export interface LaneSpec {
   marks: readonly LaneMark[];
   /** Text written in the lane at a position, thinned where it would collide; `keep` thins it last. */
   values: readonly LaneValue[];
+  /** The lane has a second row, for the marks and values flagged `under`. */
+  under?: boolean;
 }
 export interface PageSpec {
   row: string;
@@ -39,7 +41,9 @@ export interface PageSpec {
   body: SafeHtml;
 }
 
-const VALUE = '[aria-hidden="true"][style*="--gmt-at"]';
+/* The text a lane thins where it collides. What is written in the second row collides with none
+   of it, and never hides a band's label. */
+const VALUE = '[aria-hidden="true"][style*="--gmt-at"]:not([data-under])';
 
 const drawn = (m: LaneMark): SafeHtml => {
   const { empty, ...options } = m;
@@ -73,7 +77,10 @@ const rowsBlock = (
   scale: SafeHtml,
 ): SafeHtml =>
   html`<div id="${id}" data-rows>${lanes.map((spec) =>
-    lane({ label: spec.label, row: spec.row }, trackOf(spec)),
+    lane(
+      { label: spec.label, row: spec.row, under: spec.under },
+      trackOf(spec),
+    ),
   )}${axis(scale)}</div>`;
 
 /**
@@ -96,6 +103,8 @@ export function lanesPager(
     hideLone?: boolean;
     /** Thinner lanes, for a chart of many rows. */
     compact?: boolean;
+    /** The row whose page is shown first. */
+    start?: string;
   },
 ): SafeHtml {
   if (import.meta.env.DEV) {
@@ -110,11 +119,13 @@ export function lanesPager(
       );
     }
   }
+  const start = o.pages.findIndex((page) => page.row === o.start);
   return html`<div class="${styles.panel}" data-gate="grid"${o.compact ? html` data-compact` : ""}>
     ${rowsBlock(o.id, o.lanes, o.axis)}
     ${pager(o.label, o.pages, {
       drives: o.id,
       named: true,
+      ...(start > 0 ? { start } : {}),
       ...(o.hideLone ? { hideLone: true } : {}),
     })}
   </div>`;

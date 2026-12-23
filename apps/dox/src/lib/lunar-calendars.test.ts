@@ -12,6 +12,7 @@ describe("the lunar calendars", () => {
       (c) =>
         c.kind === "lunisolarMonth" ||
         c.kind === "lunisolarFortnight" ||
+        c.kind === "buddhistFortnight" ||
         c.kind === "lunisolarPrintedDay",
     ).map((c) => c.id);
     const ids = LUNAR_CALENDARS.map((r) => r.id);
@@ -31,12 +32,15 @@ describe("the lunar calendars", () => {
     ]);
   });
 
-  it("reaches the two Temporal calendars through the plain functions and the third through its module", () => {
+  it("reaches the two Temporal calendars through the plain functions and the others through their modules", () => {
     expect(LUNAR_CALENDARS.map((r) => [r.id, r.source])).toEqual([
       ["chinese", "system"],
       ["dangi", "system"],
       ["vietnamese", "calendrical"],
       ["burmese", "calendrical"],
+      ["khmer-lunar", "calendrical"],
+      ["lao-lunar", "calendrical"],
+      ["thai-lunar", "calendrical"],
       ["tibetan", "calendrical"],
       ["mongolian", "calendrical"],
     ]);
@@ -48,6 +52,9 @@ describe("the lunar calendars", () => {
       "Seollal",
       "Tết",
       "Lunar year start",
+      "Lunar year start",
+      "Lunar year start",
+      "Lunar year start",
       "Losar",
       "Tsagaan Sar",
     ]);
@@ -56,6 +63,9 @@ describe("the lunar calendars", () => {
       null,
       1968,
       1312,
+      null,
+      null,
+      null,
       1927,
       1989,
     ]);

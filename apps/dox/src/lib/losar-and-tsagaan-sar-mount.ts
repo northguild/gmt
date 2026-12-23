@@ -123,6 +123,7 @@ const yearsChart = (id: string, view: LosarView): SafeHtml =>
     id,
     label: "Years",
     compact: true,
+    start: view.from === null ? undefined : rowOfYear(view.from, view.year),
     axis: yearsAxis(view),
     lanes: yearLanes(view),
     pages: yearPages(view),
@@ -281,9 +282,6 @@ function setupWidget(
     const box = el("chart");
     setHtml(box, yearsChart(el("lanes").id, view));
     wireLanesPager(box, chart.signal, {
-      ...(view.from === null
-        ? {}
-        : { start: rowOfYear(view.from, state.year) }),
       onRow: (row) => {
         const from = yearNumber(state.from);
         if (Number.isNaN(from)) return;

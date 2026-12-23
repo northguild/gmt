@@ -131,6 +131,7 @@ export type CalendarFacts =
         | "fixedMonth"
         | "lunisolarMonth"
         | "lunisolarFortnight"
+        | "buddhistFortnight"
         | "lunisolarPrintedDay";
     })
   | {
@@ -190,6 +191,7 @@ export function converterFacts(
       case "fixedMonth":
       case "lunisolarMonth":
       case "lunisolarFortnight":
+      case "buddhistFortnight":
       case "lunisolarPrintedDay":
         calls.push(...back);
         return { ...read, calendarKind: adapter.kind };
@@ -209,6 +211,7 @@ function callsOfKind(kind: CalendricalKind): number {
     case "fixedMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
+    case "buddhistFortnight":
     case "lunisolarPrintedDay":
       return 1 + back;
     default:

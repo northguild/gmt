@@ -10,6 +10,11 @@ import type { HolidayRule } from "@northguild/gmt";
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import {
+  KHMER_LUNAR_RANGE,
+  LAO_LUNAR_RANGE,
+  THAI_LUNAR_RANGE,
+} from "~/data/southeast-asian-lunar";
+import {
   BAHAI_PUBLISHED,
   BAHAI_RANGE,
   type PublishedLimit,
@@ -42,6 +47,18 @@ const YEAR_FIELDS = [
 
 const BACK_BY_YEAR = "Year, month code and day";
 
+/** The year fields and the month count, which both fortnight kinds read before their printed year. */
+const FORTNIGHT_HEAD = [
+  ...YEAR_FIELDS,
+  { key: "monthsInYear", label: "Months in year" },
+] as const satisfies readonly KindField[];
+
+/** The fields that split a month into fortnights, which both fortnight kinds read last. */
+const FORTNIGHT_TAIL = [
+  { key: "moonPhase", label: "Moon phase" },
+  { key: "fortnightDay", label: "Fortnight day" },
+] as const satisfies readonly KindField[];
+
 /**
  * What each kind of calendar reads, in the order the tools show it. `gregoryMonth`: months and
  * days numbered as the Gregorian calendar's, with an era and a library format function.
@@ -49,9 +66,10 @@ const BACK_BY_YEAR = "Year, month code and day";
  * before the last month, with no era and no format function. `lunisolarMonth`: months that
  * start at the new moon, 12 or 13 a year, with leap codes such as `M02L`, no era and no format
  * function. `lunisolarFortnight`: a `lunisolarMonth` whose months also split into a waxing and a
- * waning fortnight, with a printed year beside the lunar one. `lunisolarPrintedDay`: a
- * `lunisolarMonth` whose day numbers are printed ones, so a month can skip a number or print it
- * twice, and whose years are also counted in 60-year cycles. A kind with no era or format function has no member for either.
+ * waning fortnight, with a printed year beside the lunar one. `buddhistFortnight`: the same, whose
+ * second year is a Buddhist year. `lunisolarPrintedDay`: a `lunisolarMonth` whose day numbers are
+ * printed ones, so a month can skip a number or print it twice, and whose years are also counted in
+ * 60-year cycles. A kind with no era or format function has no member for either.
  */
 export const CALENDRICAL_KINDS = {
   gregoryMonth: {
@@ -69,11 +87,17 @@ export const CALENDRICAL_KINDS = {
   },
   lunisolarFortnight: {
     fields: [
-      ...YEAR_FIELDS,
-      { key: "monthsInYear", label: "Months in year" },
+      ...FORTNIGHT_HEAD,
       { key: "solarYear", label: "Printed year" },
-      { key: "moonPhase", label: "Moon phase" },
-      { key: "fortnightDay", label: "Fortnight day" },
+      ...FORTNIGHT_TAIL,
+    ],
+    back: [BACK_BY_YEAR],
+  },
+  buddhistFortnight: {
+    fields: [
+      ...FORTNIGHT_HEAD,
+      { key: "buddhistYear", label: "Buddhist year" },
+      ...FORTNIGHT_TAIL,
     ],
     back: [BACK_BY_YEAR],
   },
@@ -182,6 +206,54 @@ export const CALENDRICAL_CALENDARS = [
     published: null,
   },
   {
+    id: "khmer-lunar",
+    label: "Khmer lunar",
+    module: "calendrical/khmer-lunar",
+    kind: "buddhistFortnight",
+    extraFields: [],
+    fixedKind: null,
+    // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
+    samples: [
+      KHMER_LUNAR_RANGE.first,
+      KHMER_LUNAR_RANGE.last,
+      "2026-06-29",
+      "2025-06-25",
+    ],
+    published: null,
+  },
+  {
+    id: "lao-lunar",
+    label: "Lao lunar",
+    module: "calendrical/lao-lunar",
+    kind: "buddhistFortnight",
+    extraFields: [],
+    fixedKind: null,
+    // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
+    samples: [
+      LAO_LUNAR_RANGE.first,
+      LAO_LUNAR_RANGE.last,
+      "2026-06-29",
+      "2025-06-25",
+    ],
+    published: null,
+  },
+  {
+    id: "thai-lunar",
+    label: "Thai lunar",
+    module: "calendrical/thai-lunar",
+    kind: "buddhistFortnight",
+    extraFields: [],
+    fixedKind: null,
+    // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
+    samples: [
+      THAI_LUNAR_RANGE.first,
+      THAI_LUNAR_RANGE.last,
+      "2026-06-29",
+      "2025-06-25",
+    ],
+    published: null,
+  },
+  {
     id: "tibetan",
     label: "Tibetan",
     module: "calendrical/tibetan",
@@ -254,6 +326,7 @@ export type FixedMonthId = RowOfKind<"fixedMonth">["id"];
 export type LunisolarId =
   | RowOfKind<"lunisolarMonth">["id"]
   | RowOfKind<"lunisolarFortnight">["id"]
+  | RowOfKind<"buddhistFortnight">["id"]
   | RowOfKind<"lunisolarPrintedDay">["id"];
 
 const isGregoryMonth = (

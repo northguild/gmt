@@ -1,7 +1,6 @@
 /**
- * The year slider's ends for a calendar tool: a span each side of the year it opens on, kept
- * inside the lunar years the library reads whole. One home for the tools that slide through a
- * computed calendar's years.
+ * The year slider's ends for a tool that slides through lunar years: a span each side of the year
+ * it opens on, kept inside the years the library reads whole.
  */
 import { slidingBounds } from "./year-input";
 
@@ -18,12 +17,13 @@ export interface CalendarRange {
 /** The slider spans this many years each side of the year it opens on. */
 const SLIDER_SPAN = 300;
 
-/** The year slider's ends around `anchor`, inside the years `range` holds whole. */
-export const yearBoundsAround = (
-  range: CalendarRange,
+/** The slider's ends around `anchor`, inside the whole years of `range`. */
+export const lunarYearBoundsAround = (
+  range: Pick<CalendarRange, "firstWholeYear" | "lastWholeYear">,
   anchor: number,
 ): { min: number; max: number } =>
-  slidingBounds(anchor, SLIDER_SPAN, {
-    min: range.firstWholeYear,
-    max: range.lastWholeYear,
-  });
+  slidingBounds(
+    Math.min(range.lastWholeYear, Math.max(range.firstWholeYear, anchor)),
+    SLIDER_SPAN,
+    { min: range.firstWholeYear, max: range.lastWholeYear },
+  );

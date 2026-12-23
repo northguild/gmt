@@ -34,3 +34,27 @@ export function sampleRuns(samples: readonly RunSample[]): Run[] {
   }
   return runs;
 }
+
+/** A run of a calendar's days: `empty` says the calendar read no key for them. */
+export interface KeyedRun extends Run {
+  empty: boolean;
+}
+
+/**
+ * The runs of `dates` by `keyOf`, each at its index in `dates`. `textOf` is asked only for the
+ * first day of a run.
+ */
+export function keyedRuns(
+  dates: readonly string[],
+  keyOf: (iso: string) => string,
+  textOf: (iso: string, key: string) => string,
+): KeyedRun[] {
+  let last: string | null = null;
+  const samples: RunSample[] = dates.map((iso, at) => {
+    const key = keyOf(iso);
+    const text = key === last ? "" : textOf(iso, key);
+    last = key;
+    return { at, key, text };
+  });
+  return sampleRuns(samples).map((run) => ({ ...run, empty: run.key === "" }));
+}

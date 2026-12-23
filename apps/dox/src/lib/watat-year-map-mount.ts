@@ -54,7 +54,7 @@ import {
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/watat-year-map.module.css";
-import { yearBoundsAround } from "./calendar-year-bounds";
+import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -115,7 +115,7 @@ const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, [
 
 /** The year control's ends before the library has said which year is today's: around the first preset. */
 const FIRST_BOUNDS = rowAligned(
-  yearBoundsAround(BURMESE_RANGE, WATAT_PRESETS[0]!.firstYear),
+  lunarYearBoundsAround(BURMESE_RANGE, WATAT_PRESETS[0]!.firstYear),
 );
 
 /** Where the rule changes: the first year of the rows that are drawn past the divider. */
@@ -232,7 +232,7 @@ function setupWidget(
     },
     {
       bounds: rowAligned(
-        yearBoundsAround(
+        lunarYearBoundsAround(
           BURMESE_RANGE,
           yearNumber(state.firstYear) || FIRST_BOUNDS.min,
         ),

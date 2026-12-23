@@ -56,7 +56,7 @@ import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { yearBoundsAround } from "./calendar-year-bounds";
+import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import { calendricalRow } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { printCalls } from "./calendrical-text";
@@ -105,7 +105,7 @@ const rangeOf = (calendar: string) =>
 const FIRST_STATE = presetState(SKIP_PRESETS[0]!);
 /** The slider's ends before the library has said anything: around the first preset's year. */
 const boundsOf = (state: DayInput) =>
-  yearBoundsAround(
+  lunarYearBoundsAround(
     rangeOf(state.calendar),
     yearNumber(state.year) || yearNumber(FIRST_STATE.year),
   );

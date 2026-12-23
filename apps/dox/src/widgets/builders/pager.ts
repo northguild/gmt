@@ -10,7 +10,7 @@
  * path to every page is the pager's own buttons and dots, so a lane stays a picture, not a
  * control. Pages can also be `named`: tabs that show each page's label as text, above the pages.
  *
- * The first page is shown (`data-shown`) in the markup, and the place is as tall as its tallest
+ * The first page, or `start`, is shown (`data-shown`) in the markup, and the place is as tall as its tallest
  * page, so nothing moves when the script wires up. Where scripting is off every page reads in
  * order (`pager.module.css`).
  */
@@ -32,6 +32,8 @@ interface PagerOptions {
   drives?: string;
   /** Tabs that show each page's label as text. */
   named?: boolean;
+  /** The page shown first, from 0. */
+  start?: number;
   /** A pager of one page draws no buttons and no dots: it has nowhere to step to. */
   hideLone?: boolean;
 }
@@ -43,7 +45,7 @@ export function pager(
 ): SafeHtml {
   const body = html`<div class="${styles.pages}">${pages.map(
     (page, i) =>
-      html`<div class="${styles.page}" data-pager-page data-label="${page.label}"${page.row === undefined ? "" : html` data-pager-row="${page.row}"`}${i === 0 ? html` data-shown` : ""}>${page.body}</div>`,
+      html`<div class="${styles.page}" data-pager-page data-label="${page.label}"${page.row === undefined ? "" : html` data-pager-row="${page.row}"`}${i === (o.start ?? 0) ? html` data-shown` : ""}>${page.body}</div>`,
   )}</div>`;
   const bar =
     o.hideLone && pages.length < 2
@@ -53,7 +55,7 @@ export function pager(
       <div class="${styles.dots}" data-pager-dots></div>
       <button type="button" class="${styles.step}" data-pager-step="1" aria-label="Next page">${chevron("next")}</button>
     </div>`;
-  return html`<div class="${styles.pager}" data-pager data-pager-label="${label}"${o.drives === undefined ? "" : html` data-pager-drives="${o.drives}"`}${o.named ? html` data-pager-named` : ""}>
+  return html`<div class="${styles.pager}" data-pager data-pager-label="${label}"${o.drives === undefined ? "" : html` data-pager-drives="${o.drives}"`}${o.named ? html` data-pager-named` : ""}${o.start === undefined ? "" : html` data-pager-start="${String(o.start)}"`}>
     ${o.named ? html`${bar}${body}` : html`${body}${bar}`}
     <p class="gmt-sr-only" data-pager-live aria-live="polite" aria-atomic="true"></p>
   </div>`;
@@ -142,8 +144,6 @@ function pickRows(
 }
 
 interface PagerWiring {
-  /** The row whose page is shown first, in a pager that drives a chart. */
-  start?: string;
   /** Called with a page's row when the reader opens it. */
   onRow?: (row: string) => void;
 }
@@ -170,10 +170,7 @@ export function wirePagers(
       pages.map((page) => page.el),
       signal,
     );
-    const start = Math.max(
-      0,
-      pages.findIndex((page) => page.el.dataset.pagerRow === o.start),
-    );
+    const start = Number(root.dataset.pagerStart ?? 0);
     show?.(start);
     const onSelect = (index: number): void => {
       show?.(index);
@@ -183,6 +180,7 @@ export function wirePagers(
     const carousel = wireCarousel(root, {
       signal,
       pages,
+      start,
       prev,
       next,
       dots,
@@ -191,7 +189,6 @@ export function wirePagers(
       label: root.dataset.pagerLabel ?? "Pages",
       idPrefix: `pager-${n + 1}`,
       named: root.hasAttribute("data-pager-named"),
-      start,
       onSelect,
     });
     if (show)

@@ -39,11 +39,16 @@ export interface LaneOptions extends GateOption {
    * above it. The label still names the group for assistive technology.
    */
   bare?: boolean;
+  /**
+   * A second row under the track's marks, for what is marked `under`: a chosen point and its
+   * text, which then cover no band and no band's label.
+   */
+  under?: boolean;
 }
 
 /** `children` are `mark` and `tick` results. */
 export function lane(o: LaneOptions, children: HtmlValue): SafeHtml {
-  return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"${o.row === undefined ? "" : html` data-row="${o.row}"`}${o.bare === true ? html` data-bare` : ""}
+  return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"${o.row === undefined ? "" : html` data-row="${o.row}"`}${o.bare === true ? html` data-bare` : ""}${o.under === true ? html` data-under` : ""}
     >${o.bare === true ? "" : html`<span class="${styles.label}" aria-hidden="true">${o.shown ?? o.label}</span>`}<div class="${styles.track}">${children}</div></div
   >`;
 }
@@ -68,6 +73,8 @@ export interface MarkOptions {
    * empty box with only its edge; `dotted` is a box of dots, for a gap where nothing happened.
    */
   pattern?: TimelinePattern;
+  /** Drawn in the lane's second row (`under`). */
+  under?: boolean;
   /**
    * A point's or a join's outline, so two series read apart by shape (WCAG 1.4.1): `disc` is a
    * filled circle, `frame` an open square wide enough to sit round a disc on the same spot, and
@@ -90,7 +97,7 @@ export function mark(o: MarkOptions): SafeHtml {
     role="img"
     aria-label="${o.label}"
     data-kind="${o.span === undefined ? "point" : "range"}"
-    data-series="${o.series ?? 1}"${o.shape === undefined ? "" : html` data-shape="${o.shape}"`}${o.emphasis === true ? html` aria-current="true"` : ""}
+    data-series="${o.series ?? 1}"${o.shape === undefined ? "" : html` data-shape="${o.shape}"`}${o.emphasis === true ? html` aria-current="true"` : ""}${o.under === true ? html` data-under` : ""}
     ${o.pattern === undefined || o.pattern === "solid" ? "" : html`data-pattern="${o.pattern}"`}
     style="--gmt-at: ${unit(o.at)}${span}"
   ></span>`;
@@ -104,6 +111,10 @@ export interface LaneValue {
   keep?: true;
   /** Written from `at` on, not centred on it. */
   from?: true;
+  /** Written up to `at`, so a text near the lane's end stays inside it. */
+  to?: true;
+  /** Written in the lane's second row (`under`). */
+  under?: true;
 }
 
 /**
@@ -112,8 +123,9 @@ export interface LaneValue {
  * written from the position on instead, for text longer than its bar. A `keep` label is the last to
  * be thinned away where labels collide (`label-fit.ts`).
  */
-export function valueLabel({ text, at, keep, from }: LaneValue): SafeHtml {
-  return html`<span class="${styles.value}" aria-hidden="true"${keep ? html` data-keep` : ""}${from ? html` data-from` : ""} style="--gmt-at: ${unit(at)}">${text}</span>`;
+export function valueLabel(v: LaneValue): SafeHtml {
+  const { text, at, keep, from, to, under } = v;
+  return html`<span class="${styles.value}" aria-hidden="true"${keep ? html` data-keep` : ""}${from ? html` data-from` : ""}${to ? html` data-to` : ""}${under ? html` data-under` : ""} style="--gmt-at: ${unit(at)}">${text}</span>`;
 }
 
 /** A labelled position on the axis. */

@@ -20,31 +20,33 @@ describe("getLocaleMeridiems", () => {
   // `expectDateTimeEqual`, which tolerates the ASCII "AM"/"PM" some CI ICU
   // builds render (see `test/icuVariants.ts`).
   it.each`
-    locale                  | am        | pm
-    ${MustTestLocales.enUS} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.enGB} | ${"am"}   | ${"pm"}
-    ${MustTestLocales.deDE} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.frFR} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.itIT} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.svSE} | ${"fm"}   | ${"em"}
-    ${MustTestLocales.isIS} | ${"f.h."} | ${"e.h."}
-    ${MustTestLocales.zhCN} | ${"上午"} | ${"下午"}
-    ${MustTestLocales.zhTW} | ${"上午"} | ${"下午"}
-    ${MustTestLocales.jaJP} | ${"午前"} | ${"午後"}
-    ${MustTestLocales.koKR} | ${"오전"} | ${"오후"}
-    ${MustTestLocales.arSA} | ${"ص"}    | ${"م"}
-    ${MustTestLocales.heIL} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.ruRU} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.trTR} | ${"ÖÖ"}   | ${"ÖS"}
-    ${MustTestLocales.faIR} | ${"ق.ظ."} | ${"ب.ظ."}
-    ${MustTestLocales.thTH} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.arEG} | ${"ص"}    | ${"م"}
-    ${MustTestLocales.fiFI} | ${"ap."}  | ${"ip."}
-    ${MustTestLocales.ptBR} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.hyAM} | ${"AM"}   | ${"PM"}
-    ${MustTestLocales.viVN} | ${"SA"}   | ${"CH"}
-    ${MustTestLocales.myMM} | ${"နံနက်"}  | ${"ညနေ"}
-    ${MustTestLocales.boCN} | ${"སྔ་དྲོ་"} | ${"ཕྱི་དྲོ་"}
+    locale                  | am          | pm
+    ${MustTestLocales.enUS} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.enGB} | ${"am"}     | ${"pm"}
+    ${MustTestLocales.deDE} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.frFR} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.itIT} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.svSE} | ${"fm"}     | ${"em"}
+    ${MustTestLocales.isIS} | ${"f.h."}   | ${"e.h."}
+    ${MustTestLocales.zhCN} | ${"上午"}   | ${"下午"}
+    ${MustTestLocales.zhTW} | ${"上午"}   | ${"下午"}
+    ${MustTestLocales.jaJP} | ${"午前"}   | ${"午後"}
+    ${MustTestLocales.koKR} | ${"오전"}   | ${"오후"}
+    ${MustTestLocales.arSA} | ${"ص"}      | ${"م"}
+    ${MustTestLocales.heIL} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.ruRU} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.trTR} | ${"ÖÖ"}     | ${"ÖS"}
+    ${MustTestLocales.faIR} | ${"ق.ظ."}   | ${"ب.ظ."}
+    ${MustTestLocales.thTH} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.arEG} | ${"ص"}      | ${"م"}
+    ${MustTestLocales.fiFI} | ${"ap."}    | ${"ip."}
+    ${MustTestLocales.ptBR} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.hyAM} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.viVN} | ${"SA"}     | ${"CH"}
+    ${MustTestLocales.myMM} | ${"နံနက်"}    | ${"ညနေ"}
+    ${MustTestLocales.loLA} | ${"ກ່ອນທ່ຽງ"} | ${"ຫຼັງທ່ຽງ"}
+    ${MustTestLocales.kmKH} | ${"AM"}     | ${"PM"}
+    ${MustTestLocales.boCN} | ${"སྔ་དྲོ་"}   | ${"ཕྱི་དྲོ་"}
   `("returns [$am, $pm] for $locale", ({ locale, am, pm }) => {
     const [actualAm, actualPm] = getLocaleMeridiems(locale);
     expectDateTimeEqual(actualAm, am);

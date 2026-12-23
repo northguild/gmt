@@ -84,6 +84,8 @@ describe("getWeeksInLocaleWeekYear", () => {
     ${MustTestLocales.hyAM}
     ${MustTestLocales.viVN}
     ${MustTestLocales.myMM}
+    ${MustTestLocales.loLA}
+    ${MustTestLocales.kmKH}
     ${MustTestLocales.boCN}
   `(
     "matches the reference for 2022-06-15 in $locale, under the ISO default and minimalDays 1",
@@ -211,6 +213,8 @@ describe("getWeeksInLocaleWeekYear", () => {
     ${MustTestLocales.hyAM} | ${52}
     ${MustTestLocales.viVN} | ${52}
     ${MustTestLocales.myMM} | ${52}
+    ${MustTestLocales.loLA} | ${52}
+    ${MustTestLocales.kmKH} | ${52}
     ${MustTestLocales.boCN} | ${52}
   `(
     "returns $expected for 2024-06-15 in $locale (explicit firstDay)",

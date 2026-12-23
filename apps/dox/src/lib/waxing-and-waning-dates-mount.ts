@@ -7,69 +7,45 @@
  * calls. Every date, phase and day count is a library call; the widget computes none
  * (`waxing-and-waning-dates.ts` reads them, `-view.ts` writes them).
  *
- * `renderWaxingAndWaningDatesTemplate` writes the markup from kit builders only, with ids from
- * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
+ * `renderWaxingAndWaningDatesTemplate` (`-template.ts`) writes the markup; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`.
  */
+import type { FortnightCalendarId } from "~/data/fortnight-calendars";
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   paintDayGrid,
   wireDayGrid,
 } from "~/widgets/families/calendrical/day-grid";
 import {
-  dateInput,
-  field,
   findWidget,
-  html,
-  idScope,
-  section,
-  select,
   selectOptions,
   setHtml,
   srOnly,
-  textInput,
-  widget,
   wireDisclosure,
-  type SafeHtml,
-  type SelectOption,
 } from "~/widgets/builders";
-import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
-import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import {
   paintSignalPlates,
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
-import {
-  monthCodeOptions,
-  presetCell,
-  presetChoices,
-} from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
-import {
-  wireYearControl,
-  yearControl,
-} from "~/widgets/families/yearly/year-control";
+import { monthCodeOptions } from "~/widgets/families/yearly/calendar-fields";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
-import styles from "~/widgets/tools/waxing-and-waning-dates.module.css";
 import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { yearBoundsAround } from "./calendar-year-bounds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { printCalls } from "./calendrical-text";
+import { fieldOf } from "./calendrical-calls";
+import { halfOf } from "./fortnight-month";
 import { calendricalReader } from "./lunar-reader";
 import {
   MAX_CALL_LINES,
   fortnightFacts,
-  halfOf,
   type FortnightFacts,
 } from "./waxing-and-waning-dates";
 import {
-  CUSTOM_PRESET_ID,
   FORTNIGHT_PRESETS,
   inputOf,
   isSeeded,
@@ -77,151 +53,32 @@ import {
   permalinkOf,
   presetState,
   readArgs,
-  type Direction,
   type FortnightState,
   type WaxingAndWaningDatesArgs,
 } from "./waxing-and-waning-dates-state";
 import {
-  BLANK_GHOSTS,
   DIAL_UNIT,
   HALVES,
   dayPlates,
   dialLabel,
   dialOf,
   dialRows,
+  holyDayNote,
   linksOf,
-  monthDial,
   noteLine,
   plateGhosts,
   sentenceOf,
 } from "./waxing-and-waning-dates-view";
+import {
+  WIDGET_NAME,
+  boundsOf,
+  calendarOf,
+} from "./waxing-and-waning-dates-template";
 import type { MountFn } from "./widget-mount";
 import { yearNumber } from "./year-input";
 
 export type { WaxingAndWaningDatesArgs } from "./waxing-and-waning-dates-state";
-
-const WIDGET_NAME = "waxing-and-waning-dates";
-
-const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, FORTNIGHT_PRESETS);
-
-const FIRST_STATE = presetState(FORTNIGHT_PRESETS[0]!);
-/** The slider's ends before the library has said anything: around the first preset's year. */
-const FIRST_BOUNDS = yearBoundsAround(
-  BURMESE_RANGE,
-  yearNumber(FIRST_STATE.year),
-);
-
-const DIRECTIONS: readonly { value: Direction; label: string }[] = [
-  { value: "fortnight", label: "From the fortnight" },
-  { value: "iso", label: "From an ISO date" },
-];
-const HALF_OPTIONS: readonly SelectOption[] = HALVES.map(({ half, label }) => ({
-  value: half,
-  label,
-}));
-
-// ---------------------------------------------------------------------------
-// Markup
-// ---------------------------------------------------------------------------
-
-const setAttrs = (active: boolean): SafeHtml =>
-  html`data-active="${String(active)}" ${active ? "" : html`inert`}`;
-
-/**
- * The widget's chrome, seeded with `args` so the first paint shows them. With no args it shows
- * the first preset. The plates and the dial are drawn with no reading here, without the library;
- * `mount` draws every result.
- */
-export function renderWaxingAndWaningDatesTemplate(
-  idPrefix: string,
-  args: WaxingAndWaningDatesArgs = {},
-): SafeHtml {
-  const id = idScope(idPrefix);
-  const state = readArgs(args);
-
-  const inputs = section(
-    { id: id("input"), heading: "1. A day, written two ways", level: 3 },
-    html`<div class="${styles.controls}">${presetCell({
-      id,
-      cellClass: styles.wide,
-      value: matchPreset(state),
-      options: PRESET_OPTIONS,
-    })}${field({
-      id: id("from"),
-      label: "Direction",
-      control: ({ id: cid }) =>
-        select({ id: cid, options: DIRECTIONS, value: state.from }),
-    })}<div class="${styles.stack}"
-      ><div class="${styles.set}" data-set="fortnight" ${setAttrs(state.from === "fortnight")}
-        >${yearControl({
-          id,
-          label: "Lunar year (ME)",
-          sliderLabel: "Year slider",
-          year: state.year,
-          bounds: FIRST_BOUNDS,
-        })}${field({
-          id: id("month"),
-          label: "Month code",
-          control: ({ id: cid }) =>
-            select({
-              id: cid,
-              options: monthCodeOptions([], state.monthCode),
-              value: state.monthCode,
-            }),
-        })}${field({
-          id: id("half"),
-          label: "Half",
-          control: ({ id: cid }) =>
-            select({ id: cid, options: HALF_OPTIONS, value: state.half }),
-        })}${field({
-          id: id("fortnight-day"),
-          label: "Fortnight day",
-          control: ({ id: cid }) =>
-            textInput({
-              id: cid,
-              value: state.fortnightDay,
-              inputMode: "numeric",
-              autocomplete: "off",
-              spellcheck: false,
-            }),
-        })}</div
-      ><div class="${styles.set}" data-set="iso" ${setAttrs(state.from === "iso")}
-        >${field({
-          id: id("date"),
-          label: "ISO date",
-          control: ({ id: cid }) => dateInput({ id: cid, value: state.date }),
-        })}</div
-      ></div
-    ></div>`,
-  );
-
-  const reading = section(
-    {
-      id: id("reading"),
-      heading: "2. The month, a cell for each day",
-      level: 3,
-    },
-    holidayFrame(
-      html`${platesReadout({
-        platesId: id("plates"),
-        plates: signalPlates(dayPlates(null, BLANK_GHOSTS)),
-        sentenceId: id("sentence"),
-        gate: "hold",
-      })}<p class="${styles.line}" id="${id("note")}">${noteLine(null, BLANK_GHOSTS, state.monthCode)}</p>${monthDial(
-        id("dial"),
-        null,
-      )}<div id="${id("links")}">${linksOf(null)}</div>`,
-      { gate: "frame" },
-    ),
-  );
-
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
-
-  return widget(
-    { name: WIDGET_NAME, label: "Waxing and Waning Dates", scope: idPrefix },
-    html`${inputs}${reading}${calls}`,
-  );
-}
+export { renderWaxingAndWaningDatesTemplate } from "./waxing-and-waning-dates-template";
 
 // ---------------------------------------------------------------------------
 // Wiring
@@ -242,7 +99,6 @@ function setupWidget(
   const dialEl = el("dial");
   const sets = widgetEl.querySelectorAll<HTMLElement>("[data-set]");
 
-  const reader = calendricalReader("burmese", lib.adapters.burmese, lib.plain);
   const ghosts = plateGhosts(lib);
   setHtml(el("plates"), signalPlates(dayPlates(null, ghosts)));
 
@@ -250,16 +106,23 @@ function setupWidget(
   let lastFacts: FortnightFacts | null = null;
   /** The month codes of the last year the library placed months in; a year it does not read keeps them. */
   let codes: readonly string[] = [];
-  let codesOf: number | null = null;
+  let codesOf = "";
+  const calendarEl = el<HTMLSelectElement>("calendar");
+  const yearLabelEl = el<HTMLInputElement>("year").labels![0]!;
 
   /** Offers the months of the year in the state, when the library reads that year. */
   function refreshMonths(): void {
     const year = yearNumber(state.year);
-    if (Number.isInteger(year) && year !== codesOf) {
-      const months = reader.months(year, []);
+    const key = `${state.calendar} ${year}`;
+    if (Number.isInteger(year) && key !== codesOf) {
+      const months = calendricalReader(
+        state.calendar,
+        lib.adapters[state.calendar],
+        lib.plain,
+      ).months(year, []);
       if (months.length > 0) {
         codes = months.map((m) => m.code);
-        codesOf = year;
+        codesOf = key;
       }
     }
     setHtml(
@@ -268,22 +131,48 @@ function setupWidget(
     );
   }
 
-  const yearInput = wireYearControl(
-    widgetEl,
-    el,
-    signal,
-    (year) => {
-      state.year = year;
-      refreshMonths();
-      draw();
-    },
-    {
-      bounds: yearBoundsAround(
-        BURMESE_RANGE,
-        yearNumber(state.year) || FIRST_BOUNDS.min,
-      ),
-    },
-  );
+  let yearInput: ReturnType<typeof wireYearControl> | null = null;
+  let yearWiring: AbortController | null = null;
+  let boundsFor: FortnightCalendarId | null = null;
+  /** Wires the slider again when the calendar changes: its ends are the calendar's years. */
+  function wireYear(): void {
+    if (boundsFor === state.calendar) return;
+    boundsFor = state.calendar;
+    yearWiring?.abort();
+    yearWiring = new AbortController();
+    yearLabelEl.textContent = calendarOf(state.calendar).yearLabel;
+    yearInput = wireYearControl(
+      widgetEl,
+      el,
+      AbortSignal.any([signal, yearWiring.signal]),
+      (year) => {
+        state.year = year;
+        refreshMonths();
+        draw();
+      },
+      { bounds: boundsOf(state) },
+    );
+  }
+  /** Keeps the ISO date on screen and writes it as the new calendar reads it. */
+  function changeCalendar(next: FortnightCalendarId): void {
+    const iso = lastFacts?.kind === "found" ? lastFacts.iso : state.date;
+    state.calendar = next;
+    if (iso !== "") {
+      state.date = iso;
+      const read = lib.adapters[next].read(iso);
+      if (read.kind === "read") {
+        const half = halfOf(fieldOf(read.fields, "moonPhase"));
+        state.year = fieldOf(read.fields, "year");
+        state.monthCode = fieldOf(read.fields, "monthCode");
+        state.half = half ?? state.half;
+        state.fortnightDay = fieldOf(read.fields, "fortnightDay");
+      } else {
+        // The new calendar has no date for it, which the ISO direction says.
+        state.from = "iso";
+      }
+    }
+    apply(state);
+  }
   wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
     signal,
   });
@@ -330,12 +219,15 @@ function setupWidget(
       el("calls-slot"),
       callsFrame(printCalls(facts.calls), MAX_CALL_LINES),
     );
-    setHtml(el("sentence"), srOnly(sentenceOf(facts)));
+    setHtml(el("holy"), holyDayNote(state.calendar));
+    setHtml(el("sentence"), srOnly(sentenceOf(facts, state.calendar)));
   }
 
   function apply(next: FortnightState): void {
     state = next;
-    yearInput.set(state.year);
+    calendarEl.value = state.calendar;
+    wireYear();
+    yearInput!.set(state.year);
     refreshMonths();
     fromEl.value = state.from;
     halfEl.value = state.half;
@@ -360,6 +252,8 @@ function setupWidget(
       if (e.target === presetEl) {
         const chosen = FORTNIGHT_PRESETS.find((p) => p.id === presetEl.value);
         if (chosen) apply(presetState(chosen));
+      } else if (e.target === calendarEl) {
+        changeCalendar(calendarOf(calendarEl.value as FortnightCalendarId).id);
       } else if (e.target === fromEl) {
         state.from = fromEl.value === "iso" ? "iso" : "fortnight";
         draw();

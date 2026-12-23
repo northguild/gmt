@@ -29,18 +29,21 @@ interface Props {
   caption?: string;
   /** A bar chart to mount live over the static `svg`, adding the hover tooltip. */
   chart?: BarChartId;
+  /** Single-view charts: the chart in words, as visually hidden HTML. */
+  summary?: string;
   /** Two or more views behind a toggle. The first is shown by default; each keeps its caption. */
   views?: readonly ChartView[];
   /** Accessible name for the toggle group. */
   toggleLabel?: string;
 }
 
-const { svg, title, caption, chart, views, toggleLabel } = Astro.props;
+const { svg, title, caption, chart, summary, views, toggleLabel } =
+  Astro.props;
 
 const panels: readonly ChartView[] =
   views && views.length > 0
     ? views
-    : [{ id: "default", label: "", svg: svg ?? "", chart, caption }];
+    : [{ id: "default", label: "", svg: svg ?? "", chart, caption, summary }];
 const hasToggle = panels.length > 1;
 
 const afterSlots = await Promise.all(

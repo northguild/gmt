@@ -292,6 +292,18 @@ operations.
       `convertDateToMayaLongCount("2012-12-21", 584283)` is `"13.0.0.0.0"`;
       its Tzolkʼin is `{ number: 4, name: 20 }` and its Haabʼ is
       `{ month: 14, day: 3 }`.
+    - The Thai, Lao and Khmer lunar calendars live in
+      `@northguild/gmt/calendrical/thai-lunar`, `calendrical/lao-lunar` and
+      `calendrical/khmer-lunar` (the same five functions each, named
+      `convertDateToThaiLunarCalendar` and so on; no format function), from
+      ISO `1991-12-07`, `1954-11-26` and `1912-12-10`; earlier dates return
+      the sentinel. A leap-month year has 13 months: `M07L`, then `M08`. A
+      leap-day year gives month 7 a 30th day, and its `inLeapYear` is
+      `false`. `year` is the lunar year; `buddhistYear` is the printed one,
+      which changes on 1 January (Thai), solar New Year's Day (Lao) or `M06`
+      day 16 (Khmer). `convertDateToThaiLunarCalendar("2026-07-29")` is year
+      2569, `M08`, day 15, `moonPhase` `"full"`. Each country announces its
+      own holy days; these results are not an official calendar.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:

@@ -48,7 +48,7 @@ import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { yearBoundsAround } from "./calendar-year-bounds";
+import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import { printCalls } from "./calendrical-text";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
@@ -94,7 +94,10 @@ const WIDGET_NAME = "new-year-inside-tagu";
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, YEAR_PRESETS);
 
 /** The slider's ends before the library has said which year is today's: around the first preset. */
-const FIRST_BOUNDS = yearBoundsAround(BURMESE_RANGE, YEAR_PRESETS[0]!.year);
+const FIRST_BOUNDS = lunarYearBoundsAround(
+  BURMESE_RANGE,
+  YEAR_PRESETS[0]!.year,
+);
 
 // ---------------------------------------------------------------------------
 // Markup
@@ -207,7 +210,7 @@ function setupWidget(
       draw();
     },
     {
-      bounds: yearBoundsAround(
+      bounds: lunarYearBoundsAround(
         BURMESE_RANGE,
         yearNumber(state.year) || FIRST_BOUNDS.min,
       ),

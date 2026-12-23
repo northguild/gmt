@@ -297,6 +297,18 @@ import {
 } from "./waxing-and-waning-dates-mount";
 import { mountLentWindow, renderLentWindowTemplate } from "./lent-window-mount";
 import {
+  mountHolyDay,
+  renderHolyDayTemplate,
+} from "./holy-day-across-three-calendars-mount";
+import {
+  mountMoonDays,
+  renderMoonDaysTemplate,
+} from "./four-moon-days-planner-mount";
+import {
+  mountBuddhistYear,
+  renderBuddhistYearTemplate,
+} from "./buddhist-year-check-mount";
+import {
   mountMayaCorrelationSplit,
   renderMayaCorrelationSplitTemplate,
 } from "./maya-correlation-split-mount";
@@ -723,6 +735,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "lent window",
     () => renderLentWindowTemplate("test"),
     mountLentWindow as MountFn<never>,
+  ],
+  [
+    "holy day across three calendars",
+    () => renderHolyDayTemplate("test"),
+    mountHolyDay as MountFn<never>,
+  ],
+  [
+    "four moon days planner",
+    () => renderMoonDaysTemplate("test"),
+    mountMoonDays as MountFn<never>,
+  ],
+  [
+    "buddhist year check",
+    () => renderBuddhistYearTemplate("test"),
+    mountBuddhistYear as MountFn<never>,
   ],
   [
     "maya correlation split",

@@ -75,9 +75,13 @@ describe("formatDateRange", () => {
     ${MustTestLocales.hyAM} | ${{ dateStyle: "long" }}  | ${"03-05 փետրվարի, 2024 թ."}
     ${MustTestLocales.viVN} | ${{ dateStyle: "long" }}  | ${"3 - 5 tháng 2, 2024"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "long" }}  | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ - ၅"}
+    ${MustTestLocales.loLA} | ${{ dateStyle: "long" }}  | ${"3/02/2024 - 5/02/2024"}
+    ${MustTestLocales.kmKH} | ${{ dateStyle: "long" }}  | ${"3 - 5 កុម្ភៈ 2024"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short" }} | ${"03.02.24 - 05.02.24"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short" }} | ${"၃/၂/၂၄ - ၅/၂/၂၄"}
+    ${MustTestLocales.loLA} | ${{ dateStyle: "short" }} | ${"03/02/2024 - 05/02/2024"}
+    ${MustTestLocales.kmKH} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "long" }}  | ${"2024 ཟླ་བ་གཉིས་པ 3-5"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "short" }} | ${"2024-02-03 - 2024-02-05"}
   `(

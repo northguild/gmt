@@ -1,4 +1,5 @@
 /** The Calendrical Arithmetic Bench's facts against the real library, one test per fact kind. */
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
   BENCH_PRESETS,
@@ -33,7 +34,7 @@ const resultsOf = (input: BenchInput): string[] => {
 };
 
 // Expected values pasted from the built library: ISO, Julian, Revised Julian, Armenian, Baháʼí,
-// Vietnamese, Burmese, Tibetan, Mongolian.
+// Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan, Mongolian.
 const EXPECTED = [
   [
     "leap-day-plus-year",
@@ -43,6 +44,9 @@ const EXPECTED = [
       "2101-03-14",
       "2101-03-14",
       "2101-03-15",
+      "2101-03-03",
+      "2101-03-03",
+      "2101-03-03",
       "2101-03-03",
       "2101-03-03",
       "2101-04-02",
@@ -57,6 +61,9 @@ const EXPECTED = [
       "2101-03-14",
       "2101-03-14",
       "2101-03-15",
+      "2101-03-03",
+      "2101-03-03",
+      "2101-03-03",
       "2101-03-03",
       "2101-03-03",
       "2101-04-02",
@@ -75,6 +82,9 @@ const EXPECTED = [
       "2024-03-01",
       "2024-03-01",
       "2024-03-01",
+      "2024-03-01",
+      "2024-03-01",
+      "2024-03-01",
     ],
   ],
   [
@@ -85,6 +95,9 @@ const EXPECTED = [
       "2800-02-29",
       "2800-02-29",
       "",
+      "2800-02-29",
+      "2800-02-29",
+      "2800-02-29",
       "2800-02-29",
       "2800-02-29",
       "2800-02-29",
@@ -101,6 +114,9 @@ const EXPECTED = [
       "2025-03-04",
       "2025-03-14",
       "2025-03-14",
+      "2025-03-14",
+      "2025-03-14",
+      "2025-03-14",
       "2025-04-13",
       "2025-03-14",
     ],
@@ -113,6 +129,9 @@ const EXPECTED = [
       "2026-08-15",
       "2026-07-20",
       "2026-08-03",
+      "2026-08-14",
+      "2026-08-14",
+      "2026-08-14",
       "2026-08-14",
       "2026-08-14",
       "2026-08-13",
@@ -129,6 +148,9 @@ const EXPECTED = [
       "2026-08-03",
       "2026-08-14",
       "2026-08-14",
+      "2026-08-14",
+      "2026-08-14",
+      "2026-08-14",
       "2026-08-13",
       "2026-08-13",
     ],
@@ -143,6 +165,9 @@ const EXPECTED = [
       "2016-02-29",
       "2016-03-26",
       "2016-03-25",
+      "2016-03-25",
+      "2016-03-25",
+      "2016-03-25",
       "2016-03-26",
       "2016-03-26",
     ],
@@ -156,6 +181,9 @@ const EXPECTED = [
       "2016-03-26",
       "",
       "2016-03-26",
+      "2016-03-25",
+      "2016-03-25",
+      "2016-03-25",
       "2016-03-25",
       "2016-03-26",
       "2016-03-26",
@@ -172,6 +200,9 @@ const EXPECTED = [
       "2019-02-18",
       "2019-03-20",
       "2019-03-20",
+      "2019-03-20",
+      "2019-03-20",
+      "2019-03-20",
       "2019-02-18",
     ],
   ],
@@ -185,6 +216,9 @@ const EXPECTED = [
       "",
       "1986-03-10",
       "1986-04-10",
+      "1986-04-09",
+      "1986-04-09",
+      "",
       "1986-03-10",
       "1986-03-10",
     ],
@@ -199,8 +233,113 @@ const EXPECTED = [
       "",
       "",
       "1986-04-10",
+      "1986-04-09",
+      "1986-04-09",
+      "",
       "1986-03-10",
       "1986-03-10",
+    ],
+  ],
+  [
+    "khmer-leap-day-plus-year",
+    [
+      "2026-06-25",
+      "2026-06-25",
+      "2026-06-25",
+      "2026-06-25",
+      "2026-06-26",
+      "2026-07-14",
+      "2026-07-15",
+      "2026-06-14",
+      "2026-06-14",
+      "2026-06-14",
+      "2026-06-15",
+      "2026-06-15",
+    ],
+  ],
+  [
+    "lao-leap-month-plus-year",
+    [
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-19",
+      "2027-07-18",
+      "2027-07-18",
+      "2027-07-18",
+      "2027-07-18",
+      "2027-07-18",
+      "2027-06-18",
+    ],
+  ],
+  [
+    "thai-full-moon-plus-month",
+    [
+      "2026-08-29",
+      "2026-08-29",
+      "2026-08-29",
+      "2026-08-28",
+      "2026-08-17",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+    ],
+  ],
+  [
+    "khmer-leap-day-plus-year-reject",
+    [
+      "2026-06-25",
+      "2026-06-25",
+      "2026-06-25",
+      "2026-06-25",
+      "2026-06-26",
+      "2026-07-14",
+      "2026-07-15",
+      "",
+      "",
+      "",
+      "2026-06-15",
+      "2026-06-15",
+    ],
+  ],
+  [
+    "lao-leap-month-plus-year-reject",
+    [
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-29",
+      "2027-06-19",
+      "",
+      "",
+      "",
+      "",
+      "2027-07-18",
+      "2027-06-18",
+    ],
+  ],
+  [
+    "thai-full-moon-plus-month-reject",
+    [
+      "2026-08-29",
+      "2026-08-29",
+      "2026-08-29",
+      "2026-08-28",
+      "2026-08-17",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
     ],
   ],
 ] as const;
@@ -222,6 +361,9 @@ describe("benchFacts", () => {
       "bahai",
       "vietnamese",
       "burmese",
+      "khmer-lunar",
+      "lao-lunar",
+      "thai-lunar",
       "tibetan",
       "mongolian",
     ]);
@@ -240,6 +382,9 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "differs",
+      "differs",
+      "differs",
       "no date",
     ]);
     const month = benchFacts(lib, preset("month-end-plus-month"));
@@ -254,8 +399,11 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "differs",
+      "differs",
+      "differs",
     ]);
-    expect(differingRows(month.rows)).toBe(7);
+    expect(differingRows(month.rows)).toBe(10);
   });
 
   it("has no readAs and no back for a row with no date", () => {
@@ -283,6 +431,9 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "differs",
+      "differs",
+      "differs",
     ]);
   });
 
@@ -294,6 +445,9 @@ describe("benchFacts", () => {
       "same",
       "same",
       "no date",
+      "differs",
+      "differs",
+      "differs",
       "differs",
       "differs",
       "differs",
@@ -322,6 +476,9 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "no date",
+      "differs",
+      "differs",
     ]);
     const reject = benchFacts(
       lib,
@@ -338,6 +495,9 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "no date",
+      "differs",
+      "differs",
     ]);
     expect(reject.rows[5]!.back).toBeNull();
   });
@@ -351,6 +511,9 @@ describe("benchFacts", () => {
       "P29D",
       "P30D",
       "P19D",
+      "P30D",
+      "P30D",
+      "P30D",
       "P30D",
       "P30D",
       "P30D",
@@ -436,6 +599,9 @@ describe("the year the published note reads", () => {
       null,
       null,
       null,
+      null,
+      null,
+      null,
     ]);
     // Going back from 222 ends in 221: the start is still the later year.
     expect(yearFor({ ...base, start: "2065-03-20", op: "subtract" })).toEqual([
@@ -444,6 +610,9 @@ describe("the year the published note reads", () => {
       null,
       null,
       222,
+      null,
+      null,
+      null,
       null,
       null,
       null,
@@ -469,7 +638,7 @@ describe("verdictText", () => {
 
   it("counts the calendars that differ from ISO", () => {
     const text = verdictText(benchFacts(lib, preset("month-end-plus-month")));
-    expect(text.title).toBe("7 of 8 calendars differ from ISO");
+    expect(text.title).toBe("10 of 11 calendars differ from ISO");
     expect(text.tone).toBe("neutral");
   });
 
@@ -546,5 +715,17 @@ describe("state and arguments", () => {
     expect(permalinkOf(preset("every-unit"))).toEqual({ preset: "every-unit" });
     const custom = { ...preset("every-unit"), days: "5" };
     expect(permalinkOf(custom)).toEqual({ ...custom });
+  });
+});
+
+describe("the words on the page", () => {
+  it("uses no judging or ceremonial word in a preset or a note", () => {
+    const said = [
+      ...BENCH_PRESETS.flatMap((p) => [p.label, p.description]),
+      HOLY_DAY_NOTE,
+    ].join(" ");
+    expect(said).not.toMatch(
+      /\b(wrong|late|corrected|erratic|royal|king|queen|flag|temple)\b/i,
+    );
   });
 });

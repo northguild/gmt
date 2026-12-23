@@ -208,6 +208,8 @@ describe("formatSsimDate", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.loLA}
+      ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
     `(
       "gives the fixed answers under the ambient locale $locale",

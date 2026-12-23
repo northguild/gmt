@@ -87,11 +87,13 @@ function dayOn(id: LunarCalendarId, offset: number, iso: string): number {
 
 describe("every lunar calendar", () => {
   const cases = LUNAR_CALENDARS.flatMap(({ id }) =>
-    [2000, 2006, 2025].map((year) => [id, year] as const),
+    [2000, 2006, 2025].map((july) => [id, july] as const),
   );
 
-  it.each(cases)("fills the %s year %i with its months", (id, year) => {
+  it.each(cases)("fills the %s year of July %i with its months", (id, july) => {
     const reader = lunarReader(lib, id);
+    // The calendar's own number for the year: the Southeast Asian three count Buddhist years.
+    const { year } = reader.fieldsOf(`${july}-07-01`, null)!;
     const rows = reader.months(year, []);
     const next = reader.months(year + 1, [])[0]!.first;
     let filled = 0;

@@ -9,6 +9,7 @@ import { monthCodeKey } from "../../internal/computedCalendar/monthCode";
 /*
  * Test-only harness for the calendars Temporal has no id for (Julian and Revised Julian
  * first; later calendars reuse it). Nothing here ships and no shipped module imports it.
+ * A row holds a date and its source, never an event or a person.
  */
 
 /** Where one claim about a date pair comes from, precise enough to open. */

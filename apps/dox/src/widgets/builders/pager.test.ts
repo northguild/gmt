@@ -52,6 +52,25 @@ describe("pager", () => {
     expect(screen.getByText("Gamma body")).toBeInTheDocument();
   });
 
+  it("opens on the page it is told to start on, and marks that lane", () => {
+    const fixture = renderHtml(
+      html`<div id="chart">${["r-0", "r-1", "r-2"].map(
+        (row) =>
+          html`<div data-row="${row}" role="group" aria-label="Lane ${row}"></div>`,
+      )}</div>${pager("Places", ROWS, { drives: "chart", start: 2 })}`,
+    );
+    control = new AbortController();
+    wirePagers(fixture.host, control.signal);
+    expect(screen.getByRole("tab", { name: "Gamma" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    // oxlint-disable-next-line dox-test/no-implementation-assert -- the marked lane is a visual state with no role, name or text; the attribute is the pager's only output
+    expect(screen.getByRole("group", { name: "Lane r-2" })).toHaveAttribute(
+      "data-row-active",
+    );
+  });
+
   it("shows the first page, and the next button opens the next, with a live message", async () => {
     const fixture = mount();
     const region = screen.getByRole("region", { name: "Places" });
@@ -149,12 +168,11 @@ describe("pager", () => {
       html`<div id="chart">${["r-0", "r-1", "r-2"].map(
         (row) =>
           html`<div data-row="${row}" role="group" aria-label="Lane ${row}"></div>`,
-      )}</div>${pager("Places", ROWS, { drives: "chart" })}`,
+      )}</div>${pager("Places", ROWS, { drives: "chart", start: 1 })}`,
     );
     const opened: string[] = [];
     control = new AbortController();
     wirePagers(document.body, control.signal, {
-      start: "r-1",
       onRow: (row) => opened.push(row),
     });
     expect(

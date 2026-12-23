@@ -14,6 +14,7 @@ import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import {
   fixedMonthAdapter,
   gregoryMonthAdapter,
+  buddhistFortnightAdapter,
   lunisolarFortnightAdapter,
   lunisolarPrintedDayAdapter,
   lunisolarMonthAdapter,
@@ -41,6 +42,10 @@ type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
 type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
 type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
 type BurmeseModule = typeof import("@northguild/gmt/calendrical/burmese");
+type KhmerLunarModule =
+  typeof import("@northguild/gmt/calendrical/khmer-lunar");
+type LaoLunarModule = typeof import("@northguild/gmt/calendrical/lao-lunar");
+type ThaiLunarModule = typeof import("@northguild/gmt/calendrical/thai-lunar");
 type TibetanModule = typeof import("@northguild/gmt/calendrical/tibetan");
 type MongolianModule = typeof import("@northguild/gmt/calendrical/mongolian");
 
@@ -125,6 +130,30 @@ const BURMESE_NAMES = {
   diff: "diffDateAsDurationInBurmeseCalendar",
 } as const satisfies Record<keyof MonthNames, keyof BurmeseModule & string>;
 
+const KHMER_NAMES = {
+  convert: "convertDateToKhmerLunarCalendar",
+  buildYear: "buildDateFromKhmerLunarCalendarYear",
+  add: "addDateInKhmerLunarCalendar",
+  subtract: "subtractDateInKhmerLunarCalendar",
+  diff: "diffDateAsDurationInKhmerLunarCalendar",
+} as const satisfies Record<keyof MonthNames, keyof KhmerLunarModule & string>;
+
+const LAO_NAMES = {
+  convert: "convertDateToLaoLunarCalendar",
+  buildYear: "buildDateFromLaoLunarCalendarYear",
+  add: "addDateInLaoLunarCalendar",
+  subtract: "subtractDateInLaoLunarCalendar",
+  diff: "diffDateAsDurationInLaoLunarCalendar",
+} as const satisfies Record<keyof MonthNames, keyof LaoLunarModule & string>;
+
+const THAI_NAMES = {
+  convert: "convertDateToThaiLunarCalendar",
+  buildYear: "buildDateFromThaiLunarCalendarYear",
+  add: "addDateInThaiLunarCalendar",
+  subtract: "subtractDateInThaiLunarCalendar",
+  diff: "diffDateAsDurationInThaiLunarCalendar",
+} as const satisfies Record<keyof MonthNames, keyof ThaiLunarModule & string>;
+
 const TIBETAN_NAMES = {
   convert: "convertDateToTibetanCalendar",
   buildYear: "buildDateFromTibetanCalendarYear",
@@ -180,6 +209,24 @@ const ADAPTERS: {
       "burmese",
       await GMT_MODULES["calendrical/burmese"](),
       BURMESE_NAMES,
+    ),
+  "khmer-lunar": async () =>
+    buddhistFortnightAdapter(
+      "khmer-lunar",
+      await GMT_MODULES["calendrical/khmer-lunar"](),
+      KHMER_NAMES,
+    ),
+  "lao-lunar": async () =>
+    buddhistFortnightAdapter(
+      "lao-lunar",
+      await GMT_MODULES["calendrical/lao-lunar"](),
+      LAO_NAMES,
+    ),
+  "thai-lunar": async () =>
+    buddhistFortnightAdapter(
+      "thai-lunar",
+      await GMT_MODULES["calendrical/thai-lunar"](),
+      THAI_NAMES,
     ),
   tibetan: async () =>
     lunisolarPrintedDayAdapter(

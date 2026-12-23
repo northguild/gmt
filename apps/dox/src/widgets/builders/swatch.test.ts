@@ -25,6 +25,16 @@ describe("swatch", () => {
     }
   });
 
+  it("stays hidden from assistive technology inside its ring", async () => {
+    const { host } = renderHtml(
+      html`<button type="button">${swatch({ series: 1, ringed: true })} Chosen day</button>`,
+    );
+    expect(
+      screen.getByRole("button", { name: "Chosen day" }),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(host);
+  });
+
   it("has no axe violations for every series", async () => {
     for (const series of [1, 2, 3, 4] as const) {
       const r = renderHtml(html`<p>${swatch({ series })} Series ${series}</p>`);

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import * as mayaInternals from "../../../internal/computedCalendar/maya";
+import { mayaEpochDayOf } from "../../../internal/computedCalendar/maya";
 import { NON_STRINGS } from "../../../test/nonStrings";
 import { buildDateFromMayaLongCount } from "./buildDateFromMayaLongCount";
+
+vi.mock("../../../internal/computedCalendar/maya", { spy: true });
 
 describe("buildDateFromMayaLongCount", () => {
   it.each`
@@ -77,11 +79,9 @@ describe("buildDateFromMayaLongCount", () => {
   });
 
   it("returns the failure value when the internal count throws", () => {
-    const spy = vi
-      .spyOn(mayaInternals, "mayaEpochDayOf")
-      .mockImplementation(() => {
-        throw new Error("forced");
-      });
+    const spy = vi.mocked(mayaEpochDayOf).mockImplementation(() => {
+      throw new Error("forced");
+    });
     try {
       expect(buildDateFromMayaLongCount("13.0.0.0.0", 584283)).toBe("");
     } finally {

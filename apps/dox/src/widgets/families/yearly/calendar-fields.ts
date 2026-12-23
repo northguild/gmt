@@ -79,6 +79,28 @@ export function presetYearCells(opts: {
   })}`;
 }
 
+/**
+ * The two controls a by-calendar tool opens on, bound once to the tool's cell class and options:
+ * the Preset cell and the Calendar control.
+ */
+export function presetCalendarCells(
+  cellClass: string,
+  options: ReturnType<typeof presetChoices>,
+  calendars: readonly SelectOption[],
+) {
+  return (
+    id: (name: string) => string,
+    value: string,
+    calendar: string,
+  ): SafeHtml =>
+    html`${presetCell({ id, cellClass, value, options })}${field({
+      id: id("calendar"),
+      label: "Calendar",
+      control: ({ id: cid }) =>
+        select({ id: cid, value: calendar, options: calendars }),
+    })}`;
+}
+
 /** Locale ids as select options. */
 export function localeChoices(
   locales: readonly string[],

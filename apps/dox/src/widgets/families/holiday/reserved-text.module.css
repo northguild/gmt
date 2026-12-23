@@ -22,8 +22,8 @@
   }
 }
 
-/* An instant breaks between its pieces (`format: instant`), so the held cell wraps where a plate
-   would and the ghost still fixes its width and height. */
+/* A sentence (`wrap`) breaks between words, and an instant between its pieces (`format:
+   instant`); every ghost wraps with it, so the cell is as tall as the longest needs. */
 .wraps .shown,
 .wraps .ghost {
   white-space: normal;

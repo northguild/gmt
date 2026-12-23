@@ -1,0 +1,35 @@
+/* moonMark: a disc drawn by gradient, so it scales with its box and needs no image. The four
+   differ by shape, never by colour alone. */
+
+.moon {
+  --lit: var(--gmt-ice);
+
+  position: absolute;
+  inset: 8%;
+  box-sizing: border-box;
+  border: 1px solid var(--lit);
+  border-radius: 50%;
+  forced-color-adjust: none;
+
+  &[data-moon="full"] {
+    background: var(--lit);
+  }
+
+  &[data-moon="waxing"] {
+    background: linear-gradient(to right, transparent 50%, var(--lit) 50%);
+  }
+
+  &[data-moon="waning"] {
+    background: linear-gradient(to right, var(--lit) 50%, transparent 50%);
+  }
+
+  &[data-moon="new"] {
+    border-width: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .moon {
+    --lit: CanvasText;
+  }
+}

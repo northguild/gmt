@@ -2661,6 +2661,388 @@
     ]
   },
   {
+    "url": "/reference/calendrical/khmer-lunar/addDateInKhmerLunarCalendar",
+    "page": "/reference/calendrical/khmer-lunar/addDateInKhmerLunarCalendar",
+    "name": "addDateInKhmerLunarCalendar",
+    "namespace": "calendrical",
+    "module": "khmer-lunar",
+    "kind": "function",
+    "signature": "addDateInKhmerLunarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Khmer lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/khmer-lunar/calculate/addDateInKhmerLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInKhmerLunarCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2027-07-18\" (M07L 15 -> M08 15)"
+      },
+      {
+        "call": "addDateInKhmerLunarCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInKhmerLunarCalendar(\"2025-06-25\", { years: 1 })",
+        "result": "\"2026-06-14\" (M07 30 -> M07 29)"
+      },
+      {
+        "call": "addDateInKhmerLunarCalendar(\"2025-11-21\", { months: 13 })",
+        "result": "\"2026-12-10\""
+      },
+      {
+        "call": "addDateInKhmerLunarCalendar(\"1912-12-10\", { days: -1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "addDateInKhmerLunarCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/khmer-lunar/diffDateAsDurationInKhmerLunarCalendar",
+    "page": "/reference/calendrical/khmer-lunar/diffDateAsDurationInKhmerLunarCalendar",
+    "name": "diffDateAsDurationInKhmerLunarCalendar",
+    "namespace": "calendrical",
+    "module": "khmer-lunar",
+    "kind": "function",
+    "signature": "diffDateAsDurationInKhmerLunarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Khmer lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/khmer-lunar/calculate/diffDateAsDurationInKhmerLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInKhmerLunarCalendar(\"2025-11-21\", \"2026-12-10\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInKhmerLunarCalendar(\"2025-11-21\", \"2026-12-10\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInKhmerLunarCalendar(\"2026-12-10\", \"2025-11-21\", \"months\")",
+        "result": "\"-P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInKhmerLunarCalendar(\"2026-06-29\", \"2027-07-18\", \"years\")",
+        "result": "\"P1Y\" (M07L 15 -> M08 15)"
+      },
+      {
+        "call": "diffDateAsDurationInKhmerLunarCalendar(\"2026-06-14\", \"2026-06-30\", \"weeks\")",
+        "result": "\"P2W2D\""
+      },
+      {
+        "call": "diffDateAsDurationInKhmerLunarCalendar(\"2024-02-30\", \"2026-12-22\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/khmer-lunar/subtractDateInKhmerLunarCalendar",
+    "page": "/reference/calendrical/khmer-lunar/subtractDateInKhmerLunarCalendar",
+    "name": "subtractDateInKhmerLunarCalendar",
+    "namespace": "calendrical",
+    "module": "khmer-lunar",
+    "kind": "function",
+    "signature": "subtractDateInKhmerLunarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Khmer lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/khmer-lunar/calculate/subtractDateInKhmerLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"2027-07-18\", { years: 1 })",
+        "result": "\"2026-07-29\" (M08 15 -> M08 15)"
+      },
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"2026-06-29\", { months: 1 })",
+        "result": "\"2026-05-31\" (M07L 15 -> M07 15)"
+      },
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2025-07-10\" (no M07L that year: M08 15)"
+      },
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"2025-06-25\", { years: 1 })",
+        "result": "\"2024-07-05\" (M07 30 -> M07 29)"
+      },
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"1912-12-10\", { days: 1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "subtractDateInKhmerLunarCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/khmer-lunar/buildDateFromKhmerLunarCalendarYear",
+    "page": "/reference/calendrical/khmer-lunar/buildDateFromKhmerLunarCalendarYear",
+    "name": "buildDateFromKhmerLunarCalendarYear",
+    "namespace": "calendrical",
+    "module": "khmer-lunar",
+    "kind": "function",
+    "signature": "buildDateFromKhmerLunarCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a Khmer lunar calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/khmer-lunar/convert/buildDateFromKhmerLunarCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2570, \"M07L\", 15)",
+        "result": "\"2026-06-29\""
+      },
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2570, \"M08\", 15)",
+        "result": "\"2026-07-29\""
+      },
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2569, \"M07\", 30)",
+        "result": "\"2025-06-25\""
+      },
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2568, \"M07\", 30)",
+        "result": "\"\" (month 7 has 29 days that year)"
+      },
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2568, \"M07L\", 1)",
+        "result": "\"\" (no leap month that year)"
+      },
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2457, \"M01\", 1)",
+        "result": "\"1912-12-10\""
+      },
+      {
+        "call": "buildDateFromKhmerLunarCalendarYear(2456, \"M12\", 30)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/khmer-lunar/convertDateToKhmerLunarCalendar",
+    "page": "/reference/calendrical/khmer-lunar/convertDateToKhmerLunarCalendar",
+    "name": "convertDateToKhmerLunarCalendar",
+    "namespace": "calendrical",
+    "module": "khmer-lunar",
+    "kind": "function",
+    "signature": "convertDateToKhmerLunarCalendar(value: string): KhmerLunarCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Khmer lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/khmer-lunar/convert/convertDateToKhmerLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToKhmerLunarCalendar(\"2026-12-22\")",
+        "result": "{ year: 2571, month: 1, monthCode: \"M01\", day: 13, dayOfYear: 13, daysInMonth: 29, daysInYear: 354, monthsInYear: 12, inLeapYear: false, moonPhase: \"waxing\", fortnightDay: 13, buddhistYear: 2570 }"
+      },
+      {
+        "call": "convertDateToKhmerLunarCalendar(\"2026-06-29\")?.monthCode",
+        "result": "\"M07L\""
+      },
+      {
+        "call": "convertDateToKhmerLunarCalendar(\"2024-05-23\")?.buddhistYear",
+        "result": "2568 (M06 16)"
+      },
+      {
+        "call": "convertDateToKhmerLunarCalendar(\"1912-12-09\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToKhmerLunarCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/lao-lunar/addDateInLaoLunarCalendar",
+    "page": "/reference/calendrical/lao-lunar/addDateInLaoLunarCalendar",
+    "name": "addDateInLaoLunarCalendar",
+    "namespace": "calendrical",
+    "module": "lao-lunar",
+    "kind": "function",
+    "signature": "addDateInLaoLunarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Lao lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/lao-lunar/calculate/addDateInLaoLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInLaoLunarCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2027-07-18\" (M07L 15 -> M08 15)"
+      },
+      {
+        "call": "addDateInLaoLunarCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInLaoLunarCalendar(\"2025-06-25\", { years: 1 })",
+        "result": "\"2026-06-14\" (M07 30 -> M07 29)"
+      },
+      {
+        "call": "addDateInLaoLunarCalendar(\"2025-11-21\", { months: 13 })",
+        "result": "\"2026-12-10\""
+      },
+      {
+        "call": "addDateInLaoLunarCalendar(\"1954-11-26\", { days: -1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "addDateInLaoLunarCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/lao-lunar/diffDateAsDurationInLaoLunarCalendar",
+    "page": "/reference/calendrical/lao-lunar/diffDateAsDurationInLaoLunarCalendar",
+    "name": "diffDateAsDurationInLaoLunarCalendar",
+    "namespace": "calendrical",
+    "module": "lao-lunar",
+    "kind": "function",
+    "signature": "diffDateAsDurationInLaoLunarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Lao lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/lao-lunar/calculate/diffDateAsDurationInLaoLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInLaoLunarCalendar(\"2025-11-21\", \"2026-12-10\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInLaoLunarCalendar(\"2025-11-21\", \"2026-12-10\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInLaoLunarCalendar(\"2026-12-10\", \"2025-11-21\", \"months\")",
+        "result": "\"-P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInLaoLunarCalendar(\"2026-06-29\", \"2027-07-18\", \"years\")",
+        "result": "\"P1Y\" (M07L 15 -> M08 15)"
+      },
+      {
+        "call": "diffDateAsDurationInLaoLunarCalendar(\"2026-06-14\", \"2026-06-30\", \"weeks\")",
+        "result": "\"P2W2D\""
+      },
+      {
+        "call": "diffDateAsDurationInLaoLunarCalendar(\"2024-02-30\", \"2026-12-22\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/lao-lunar/subtractDateInLaoLunarCalendar",
+    "page": "/reference/calendrical/lao-lunar/subtractDateInLaoLunarCalendar",
+    "name": "subtractDateInLaoLunarCalendar",
+    "namespace": "calendrical",
+    "module": "lao-lunar",
+    "kind": "function",
+    "signature": "subtractDateInLaoLunarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Lao lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/lao-lunar/calculate/subtractDateInLaoLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"2027-07-18\", { years: 1 })",
+        "result": "\"2026-07-29\" (M08 15 -> M08 15)"
+      },
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"2026-06-29\", { months: 1 })",
+        "result": "\"2026-05-31\" (M07L 15 -> M07 15)"
+      },
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2025-07-10\" (no M07L that year: M08 15)"
+      },
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"2025-06-25\", { years: 1 })",
+        "result": "\"2024-07-05\" (M07 30 -> M07 29)"
+      },
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"1954-11-26\", { days: 1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "subtractDateInLaoLunarCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/lao-lunar/buildDateFromLaoLunarCalendarYear",
+    "page": "/reference/calendrical/lao-lunar/buildDateFromLaoLunarCalendarYear",
+    "name": "buildDateFromLaoLunarCalendarYear",
+    "namespace": "calendrical",
+    "module": "lao-lunar",
+    "kind": "function",
+    "signature": "buildDateFromLaoLunarCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a Lao lunar calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/lao-lunar/convert/buildDateFromLaoLunarCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2569, \"M07L\", 15)",
+        "result": "\"2026-06-29\""
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2569, \"M08\", 15)",
+        "result": "\"2026-07-29\""
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2568, \"M07\", 30)",
+        "result": "\"2025-06-25\""
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2567, \"M07\", 30)",
+        "result": "\"\" (month 7 has 29 days that year)"
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2567, \"M07L\", 1)",
+        "result": "\"\" (no leap month that year)"
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2498, \"M01\", 1)",
+        "result": "\"1954-11-26\""
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2540, \"M07\", 30)",
+        "result": "\"\" (29 days)"
+      },
+      {
+        "call": "buildDateFromLaoLunarCalendarYear(2497, \"M12\", 30)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/lao-lunar/convertDateToLaoLunarCalendar",
+    "page": "/reference/calendrical/lao-lunar/convertDateToLaoLunarCalendar",
+    "name": "convertDateToLaoLunarCalendar",
+    "namespace": "calendrical",
+    "module": "lao-lunar",
+    "kind": "function",
+    "signature": "convertDateToLaoLunarCalendar(value: string): LaoLunarCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Lao lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/lao-lunar/convert/convertDateToLaoLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToLaoLunarCalendar(\"2026-12-22\")",
+        "result": "{ year: 2570, month: 1, monthCode: \"M01\", day: 13, dayOfYear: 13, daysInMonth: 29, daysInYear: 354, monthsInYear: 12, inLeapYear: false, moonPhase: \"waxing\", fortnightDay: 13, buddhistYear: 2569 }"
+      },
+      {
+        "call": "convertDateToLaoLunarCalendar(\"2026-06-29\")?.monthCode",
+        "result": "\"M07L\""
+      },
+      {
+        "call": "convertDateToLaoLunarCalendar(\"2024-04-15\")?.buddhistYear",
+        "result": "2566 (year 2567)"
+      },
+      {
+        "call": "convertDateToLaoLunarCalendar(\"1954-11-25\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToLaoLunarCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/maya/buildDateFromMayaCalendarRound",
     "page": "/reference/calendrical/maya/buildDateFromMayaCalendarRound",
     "name": "buildDateFromMayaCalendarRound",
@@ -3292,6 +3674,203 @@
       {
         "call": "formatDateInRevisedJulianCalendar(\"2024-12-25T00:00\")",
         "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/thai-lunar/addDateInThaiLunarCalendar",
+    "page": "/reference/calendrical/thai-lunar/addDateInThaiLunarCalendar",
+    "name": "addDateInThaiLunarCalendar",
+    "namespace": "calendrical",
+    "module": "thai-lunar",
+    "kind": "function",
+    "signature": "addDateInThaiLunarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Thai lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/thai-lunar/calculate/addDateInThaiLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInThaiLunarCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2027-07-18\" (M07L 15 -> M08 15)"
+      },
+      {
+        "call": "addDateInThaiLunarCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInThaiLunarCalendar(\"2025-06-25\", { years: 1 })",
+        "result": "\"2026-06-14\" (M07 30 -> M07 29)"
+      },
+      {
+        "call": "addDateInThaiLunarCalendar(\"2025-11-21\", { months: 13 })",
+        "result": "\"2026-12-10\""
+      },
+      {
+        "call": "addDateInThaiLunarCalendar(\"1994-07-22\", { years: 1 })",
+        "result": "\"1995-07-11\""
+      },
+      {
+        "call": "addDateInThaiLunarCalendar(\"1991-12-07\", { days: -1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "addDateInThaiLunarCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/thai-lunar/diffDateAsDurationInThaiLunarCalendar",
+    "page": "/reference/calendrical/thai-lunar/diffDateAsDurationInThaiLunarCalendar",
+    "name": "diffDateAsDurationInThaiLunarCalendar",
+    "namespace": "calendrical",
+    "module": "thai-lunar",
+    "kind": "function",
+    "signature": "diffDateAsDurationInThaiLunarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Thai lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/thai-lunar/calculate/diffDateAsDurationInThaiLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInThaiLunarCalendar(\"2025-11-21\", \"2026-12-10\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInThaiLunarCalendar(\"2025-11-21\", \"2026-12-10\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInThaiLunarCalendar(\"2026-12-10\", \"2025-11-21\", \"months\")",
+        "result": "\"-P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInThaiLunarCalendar(\"2026-06-29\", \"2027-07-18\", \"years\")",
+        "result": "\"P1Y\" (M07L 15 -> M08 15)"
+      },
+      {
+        "call": "diffDateAsDurationInThaiLunarCalendar(\"2026-06-14\", \"2026-06-30\", \"weeks\")",
+        "result": "\"P2W2D\""
+      },
+      {
+        "call": "diffDateAsDurationInThaiLunarCalendar(\"2024-02-30\", \"2026-12-22\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/thai-lunar/subtractDateInThaiLunarCalendar",
+    "page": "/reference/calendrical/thai-lunar/subtractDateInThaiLunarCalendar",
+    "name": "subtractDateInThaiLunarCalendar",
+    "namespace": "calendrical",
+    "module": "thai-lunar",
+    "kind": "function",
+    "signature": "subtractDateInThaiLunarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Thai lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/thai-lunar/calculate/subtractDateInThaiLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"2027-07-18\", { years: 1 })",
+        "result": "\"2026-07-29\" (M08 15 -> M08 15)"
+      },
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"2026-06-29\", { months: 1 })",
+        "result": "\"2026-05-31\" (M07L 15 -> M07 15)"
+      },
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"2026-06-29\", { years: 1 })",
+        "result": "\"2025-07-10\" (no M07L that year: M08 15)"
+      },
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"2026-06-29\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"2025-06-25\", { years: 1 })",
+        "result": "\"2024-07-05\" (M07 30 -> M07 29)"
+      },
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"1991-12-07\", { days: 1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "subtractDateInThaiLunarCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/thai-lunar/buildDateFromThaiLunarCalendarYear",
+    "page": "/reference/calendrical/thai-lunar/buildDateFromThaiLunarCalendarYear",
+    "name": "buildDateFromThaiLunarCalendarYear",
+    "namespace": "calendrical",
+    "module": "thai-lunar",
+    "kind": "function",
+    "signature": "buildDateFromThaiLunarCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a Thai lunar calendar year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/thai-lunar/convert/buildDateFromThaiLunarCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2569, \"M07L\", 15)",
+        "result": "\"2026-06-29\""
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2569, \"M08\", 15)",
+        "result": "\"2026-07-29\""
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2568, \"M07\", 30)",
+        "result": "\"2025-06-25\""
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2567, \"M07\", 30)",
+        "result": "\"\" (month 7 has 29 days that year)"
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2567, \"M07L\", 1)",
+        "result": "\"\" (no leap month that year)"
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2538, \"M08\", 15)",
+        "result": "\"1995-07-11\""
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2535, \"M01\", 1)",
+        "result": "\"1991-12-07\""
+      },
+      {
+        "call": "buildDateFromThaiLunarCalendarYear(2534, \"M12\", 30)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/thai-lunar/convertDateToThaiLunarCalendar",
+    "page": "/reference/calendrical/thai-lunar/convertDateToThaiLunarCalendar",
+    "name": "convertDateToThaiLunarCalendar",
+    "namespace": "calendrical",
+    "module": "thai-lunar",
+    "kind": "function",
+    "signature": "convertDateToThaiLunarCalendar(value: string): ThaiLunarCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Thai lunar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/thai-lunar/convert/convertDateToThaiLunarCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToThaiLunarCalendar(\"2026-12-22\")",
+        "result": "{ year: 2570, month: 1, monthCode: \"M01\", day: 13, dayOfYear: 13, daysInMonth: 29, daysInYear: 354, monthsInYear: 12, inLeapYear: false, moonPhase: \"waxing\", fortnightDay: 13, buddhistYear: 2569 }"
+      },
+      {
+        "call": "convertDateToThaiLunarCalendar(\"2026-06-29\")?.monthCode",
+        "result": "\"M07L\""
+      },
+      {
+        "call": "convertDateToThaiLunarCalendar(\"2025-01-01\")?.buddhistYear",
+        "result": "2568 (year 2568)"
+      },
+      {
+        "call": "convertDateToThaiLunarCalendar(\"1991-12-06\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToThaiLunarCalendar(\"2024-02-30\")",
+        "result": "null"
       }
     ]
   },
@@ -26978,6 +27557,253 @@
       {
         "name": "roundingMode",
         "description": "Which way a value between two steps goes. `\"trunc\"` rounds toward zero and `\"halfExpand\"` to the nearest step, a half going away from zero; the other modes are those of Temporal's `roundingMode` option."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/SoutheastAsianLunarDate",
+    "page": "/reference/types/SoutheastAsianLunarDate",
+    "name": "SoutheastAsianLunarDate",
+    "namespace": "types",
+    "module": "southeast-asian-lunar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "The fields the Thai, Lao and Khmer lunar dates share: months of 29 or 30 days, 12 or 13 a year.",
+    "sourcePath": "packages/gmt/src/types/southeast-asian-lunar-date.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "year",
+        "description": "Lunar year, from day 1 of month 1, numbered by the solar New Year it contains. For years near the present that is the Buddhist year that begins in it."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After `M07L` it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`; `M07L` is the first month 8 of a leap-month year, before `M08`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 30."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the lunar year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30. Month 7 (`M07`) has 30 in a leap-day year."
+      },
+      {
+        "name": "daysInYear",
+        "description": "354, 355 (leap day) or 384 (leap month)."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a leap-month year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has the leap month. A leap-day year without it answers `false`."
+      },
+      {
+        "name": "moonPhase",
+        "description": "`\"waxing\"` (days 1–14), `\"full\"` (15), `\"waning\"`, or `\"new\"` (the last day)."
+      },
+      {
+        "name": "fortnightDay",
+        "description": "Day within the waxing or waning fortnight, 1 to 15."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/thai-lunar/convertDateToThaiLunarCalendar#thailunarcalendardate",
+    "page": "/reference/calendrical/thai-lunar/convertDateToThaiLunarCalendar",
+    "name": "ThaiLunarCalendarDate",
+    "namespace": "types",
+    "module": "southeast-asian-lunar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Thai lunar calendar.",
+    "sourcePath": "packages/gmt/src/types/southeast-asian-lunar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToThaiLunarCalendar",
+    "members": [
+      {
+        "name": "buddhistYear",
+        "description": "The Buddhist year printed on the day: CE + 543, changing on 1 January."
+      },
+      {
+        "name": "year",
+        "description": "Lunar year, from day 1 of month 1, numbered by the solar New Year it contains. For years near the present that is the Buddhist year that begins in it."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After `M07L` it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`; `M07L` is the first month 8 of a leap-month year, before `M08`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 30."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the lunar year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30. Month 7 (`M07`) has 30 in a leap-day year."
+      },
+      {
+        "name": "daysInYear",
+        "description": "354, 355 (leap day) or 384 (leap month)."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a leap-month year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has the leap month. A leap-day year without it answers `false`."
+      },
+      {
+        "name": "moonPhase",
+        "description": "`\"waxing\"` (days 1–14), `\"full\"` (15), `\"waning\"`, or `\"new\"` (the last day)."
+      },
+      {
+        "name": "fortnightDay",
+        "description": "Day within the waxing or waning fortnight, 1 to 15."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/lao-lunar/convertDateToLaoLunarCalendar#laolunarcalendardate",
+    "page": "/reference/calendrical/lao-lunar/convertDateToLaoLunarCalendar",
+    "name": "LaoLunarCalendarDate",
+    "namespace": "types",
+    "module": "southeast-asian-lunar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Lao lunar calendar.",
+    "sourcePath": "packages/gmt/src/types/southeast-asian-lunar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToLaoLunarCalendar",
+    "members": [
+      {
+        "name": "buddhistYear",
+        "description": "The Buddhist year printed on the day. It changes on solar New Year's Day. For years near the present that is in mid-April: CE + 543 from that day to 31 December, and CE + 542 before it."
+      },
+      {
+        "name": "year",
+        "description": "Lunar year, from day 1 of month 1, numbered by the solar New Year it contains. For years near the present that is the Buddhist year that begins in it."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After `M07L` it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`; `M07L` is the first month 8 of a leap-month year, before `M08`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 30."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the lunar year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30. Month 7 (`M07`) has 30 in a leap-day year."
+      },
+      {
+        "name": "daysInYear",
+        "description": "354, 355 (leap day) or 384 (leap month)."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a leap-month year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has the leap month. A leap-day year without it answers `false`."
+      },
+      {
+        "name": "moonPhase",
+        "description": "`\"waxing\"` (days 1–14), `\"full\"` (15), `\"waning\"`, or `\"new\"` (the last day)."
+      },
+      {
+        "name": "fortnightDay",
+        "description": "Day within the waxing or waning fortnight, 1 to 15."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/khmer-lunar/convertDateToKhmerLunarCalendar#khmerlunarcalendardate",
+    "page": "/reference/calendrical/khmer-lunar/convertDateToKhmerLunarCalendar",
+    "name": "KhmerLunarCalendarDate",
+    "namespace": "types",
+    "module": "southeast-asian-lunar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Khmer lunar calendar.",
+    "sourcePath": "packages/gmt/src/types/southeast-asian-lunar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToKhmerLunarCalendar",
+    "members": [
+      {
+        "name": "buddhistYear",
+        "description": "The Buddhist year printed on the day. It changes on the day after the full moon of Pisakh (`M06` day 16). For years near the present it is CE + 544 from that day to 31 December, and CE + 543 before it."
+      },
+      {
+        "name": "year",
+        "description": "Lunar year, from day 1 of month 1, numbered by the solar New Year it contains. For years near the present that is the Buddhist year that begins in it."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After `M07L` it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`; `M07L` is the first month 8 of a leap-month year, before `M08`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 30."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the lunar year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30. Month 7 (`M07`) has 30 in a leap-day year."
+      },
+      {
+        "name": "daysInYear",
+        "description": "354, 355 (leap day) or 384 (leap month)."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a leap-month year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has the leap month. A leap-day year without it answers `false`."
+      },
+      {
+        "name": "moonPhase",
+        "description": "`\"waxing\"` (days 1–14), `\"full\"` (15), `\"waning\"`, or `\"new\"` (the last day)."
+      },
+      {
+        "name": "fortnightDay",
+        "description": "Day within the waxing or waning fortnight, 1 to 15."
       }
     ]
   },

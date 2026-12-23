@@ -52,6 +52,8 @@ interface CalendarReader {
 }
 /** The kinds that have a year, a month code and a day. */
 interface MonthArithmetic {
+  /** The library's name for `buildFromYear`, for printing a call the library was never made with. */
+  readonly buildYearName: string;
   /** `repeatedDay` is read by a `lunisolarPrintedDay` calendar only. */
   buildFromYear(
     year: number,
@@ -80,6 +82,9 @@ interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
 interface LunisolarFortnightAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "lunisolarFortnight";
 }
+interface BuddhistFortnightAdapter extends CalendarReader, MonthArithmetic {
+  readonly kind: "buddhistFortnight";
+}
 interface LunisolarPrintedDayAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "lunisolarPrintedDay";
 }
@@ -88,6 +93,7 @@ export interface AdapterByKind {
   fixedMonth: FixedMonthAdapter;
   lunisolarMonth: LunisolarMonthAdapter;
   lunisolarFortnight: LunisolarFortnightAdapter;
+  buddhistFortnight: BuddhistFortnightAdapter;
   lunisolarPrintedDay: LunisolarPrintedDayAdapter;
 }
 export type CalendricalAdapter = AdapterByKind[CalendricalKind];
@@ -245,6 +251,7 @@ function monthArithmeticOf(
   const subtract = fn("subtract");
   const diff = fn("diff");
   return {
+    buildYearName: names.buildYear,
     buildFromYear: yearBuild(buildYear, names),
     add: (iso, units, overflow) => ({
       call: callOf(names.add, iso, units, { overflow }),
@@ -312,7 +319,11 @@ export function gregoryMonthAdapter(
 
 /** A calendar with no era and no format function: the shared parts and nothing more. */
 function plainMonthAdapterOf<
-  K extends "fixedMonth" | "lunisolarMonth" | "lunisolarFortnight",
+  K extends
+    | "fixedMonth"
+    | "lunisolarMonth"
+    | "lunisolarFortnight"
+    | "buddhistFortnight",
 >(
   kind: K,
   id: CalendricalId,
@@ -357,6 +368,15 @@ export function lunisolarFortnightAdapter(
   names: MonthNames,
 ): LunisolarFortnightAdapter {
   return plainMonthAdapterOf("lunisolarFortnight", id, module, names);
+}
+
+/** A `buddhistFortnight` calendar: a `lunisolarMonth` whose date also reads its Buddhist year and fortnight. */
+export function buddhistFortnightAdapter(
+  id: LunisolarId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): BuddhistFortnightAdapter {
+  return plainMonthAdapterOf("buddhistFortnight", id, module, names);
 }
 
 /**

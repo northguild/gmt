@@ -92,12 +92,18 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.hyAM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 փետրվարի, 2024 թ., 14:30:45 - 16:46:15"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"14:30:45 - 16:46:15 3 tháng 2, 2024"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ ၁၄:၃၀:၄၅ - ၁၆:၄၆:၁၅"}
+    ${MustTestLocales.loLA} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 ກຸມພາ 2024, 14:30:45 - 16:46:15"}
+    ${MustTestLocales.kmKH} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 កុម្ភៈ 2024, 2:30:45 PM - 4:46:15 PM"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"14:30-16:46 3/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"၃/၂/၂၄ ၁၄:၃၀ - ၁၆:၄၆"}
+    ${MustTestLocales.loLA} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/2024, 14:30-16:46"}
+    ${MustTestLocales.kmKH} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24, 2:30 - 4:46 PM"}
     ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.myMM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"၁၄:၃၀ - ၁၆:၄၆"}
+    ${MustTestLocales.loLA} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
+    ${MustTestLocales.kmKH} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30 - 4:46 PM"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 14:30:45 - 16:46:15"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"2024-02-03 14:30-16:46"}
     ${MustTestLocales.boCN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}

@@ -215,4 +215,100 @@ export const BENCH_PRESETS: readonly BenchPreset[] = [
     unit: "days",
     locale: "en",
   },
+  {
+    id: "khmer-leap-day-plus-year",
+    label:
+      "Month code M07, day 30, year 2569 in the Khmer lunar calendar, + 1 year, constrain",
+    description:
+      "2025-06-25 is M07, day 30 in the Khmer lunar calendar. A year later M07 has no day 30, so the day is clamped and the result is 2026-06-14.",
+    start: "2025-06-25",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "lao-leap-month-plus-year",
+    label:
+      "Month code M07L, day 15, year 2569 in the Lao lunar calendar, + 1 year, constrain",
+    description:
+      "2026-06-29 is M07L, day 15 in the Lao lunar calendar. The next year has no M07L, and the result is 2027-07-18.",
+    start: "2026-06-29",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "thai-full-moon-plus-month",
+    label:
+      "Month code M08, day 15, year 2569 in the Thai lunar calendar, + 1 month, constrain",
+    description:
+      "2026-07-29 is M08, day 15 in the Thai lunar calendar. One month later is 2026-08-28.",
+    start: "2026-07-29",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "khmer-leap-day-plus-year-reject",
+    label:
+      "Month code M07, day 30, year 2569 in the Khmer lunar calendar, + 1 year, reject",
+    description:
+      "The same sum with reject: M07 has no day 30 a year later, so the Khmer lunar calendar has no date.",
+    start: "2025-06-25",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "lao-leap-month-plus-year-reject",
+    label:
+      "Month code M07L, day 15, year 2569 in the Lao lunar calendar, + 1 year, reject",
+    description:
+      "The same sum with reject: the next year has no M07L, so the Lao lunar calendar has no date.",
+    start: "2026-06-29",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
+  {
+    id: "thai-full-moon-plus-month-reject",
+    label:
+      "Month code M08, day 15, year 2569 in the Thai lunar calendar, + 1 month, reject",
+    description:
+      "The same sum with reject: M09 has a day 15, so the Thai lunar calendar still answers 2026-08-28.",
+    start: "2026-07-29",
+    op: "add",
+    years: "",
+    months: "1",
+    weeks: "",
+    days: "",
+    overflow: "reject",
+    unit: "days",
+    locale: "en",
+  },
 ];

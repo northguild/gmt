@@ -156,6 +156,12 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "watat-year-map": new Set(["firstYear", "year"]),
   // A cleared year, fortnight day or date is the NO SIGNAL state: the link must open on it, not the default.
   "waxing-and-waning-dates": new Set(["year", "fortnightDay", "date"]),
+  // A cleared year or day is the NO SIGNAL state: the link must open on it, not the default.
+  "holy-day-across-three-calendars": new Set(["year", "dayOfMonth"]),
+  // A cleared year is the NO SIGNAL state: the link must open on it, not the default.
+  "four-moon-days-planner": new Set(["year"]),
+  // A cleared date is the NO SIGNAL state: the link must open on it, not on today.
+  "buddhist-year-check": new Set(["date"]),
   // A cleared start is the NO SIGNAL state: the link must open on it, not the default.
   "same-lunar-day": new Set(["start"]),
   // A cleared year is the NO SIGNAL state: the link must open on it, not the default.

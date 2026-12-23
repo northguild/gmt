@@ -1,5 +1,5 @@
 /**
- * WebMCP tool for `/tools/waxing-and-waning-dates/`: a Burmese day written by its fortnight and
+ * WebMCP tool for `/tools/waxing-and-waning-dates/`: a day written by its fortnight and
  * the ISO date it is, read the way the page reads it, from the same `fortnightFacts` the page's
  * redraw calls. Its `calls` are the lines the page's calls frame prints.
  */
@@ -23,14 +23,20 @@ if (FORTNIGHT_PRESETS[0] === undefined) {
 
 export const def = definePageTool({
   page: "waxing-and-waning-dates",
-  name: "read_burmese_fortnight_date",
+  name: "read_fortnight_date",
   title: "Waxing and Waning Dates",
   doxTool: "showWaxingAndWaningDates",
   returns:
-    "status (found, no-date for a day the month or year lacks, out-of-range for a year the library does not read, or refused for text it refuses), iso (the ISO date, when found), written (month code, moon phase and fortnight day, when found), day (the day of the month, when found), moonPhase, fortnightDay, monthDays (every day of the month as the library read it: day, ISO date, moonPhase, fortnightDay) and calls (every call made, in order)",
+    "status (found, no-date, out-of-range or refused), and when found iso, written, day, moonPhase and fortnightDay; monthDays (each day of the month: day, ISO date, moonPhase, fortnightDay) and calls",
   calls: [
     "buildDateFromBurmeseCalendarYear",
     "convertDateToBurmeseCalendar",
+    "buildDateFromKhmerLunarCalendarYear",
+    "convertDateToKhmerLunarCalendar",
+    "buildDateFromLaoLunarCalendarYear",
+    "convertDateToLaoLunarCalendar",
+    "buildDateFromThaiLunarCalendarYear",
+    "convertDateToThaiLunarCalendar",
     "formatDate",
   ],
   input: showWaxingAndWaningDatesInput,
