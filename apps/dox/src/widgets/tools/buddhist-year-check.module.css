@@ -1,0 +1,40 @@
+/*
+ * Buddhist Year Check: what only this tool needs. The sections, fields, preset, year stepper,
+ * slider, plates, lanes pager, key, links and code frame are the kit's; this sheet lays the
+ * controls out and sets the lines under the plates.
+ *
+ * Amber is the sentinel's alone: a calendar with no date is a correct answer in words and a dotted
+ * lane, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset, the slider and the change buttons. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.line,
+.numbers,
+.note {
+  margin-block: var(--gmt-space-2) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+}
+
+@media (prefers-contrast: more) {
+  .note {
+    color: var(--gmt-ice);
+  }
+}

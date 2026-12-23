@@ -375,6 +375,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.loLA}
+      ${MustTestLocales.kmKH}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -453,6 +455,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.loLA}
+      ${MustTestLocales.kmKH}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -535,6 +539,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.loLA}
+      ${MustTestLocales.kmKH}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -600,6 +606,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.loLA}
+      ${MustTestLocales.kmKH}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -874,6 +882,22 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.myMM} | ${"0044-01-01 အဒေီ"}                       | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.myMM} | ${"၃ ဇန်နဝါရီ ၂၀၂၄"}                        | ${"d MMMM yyyy"}           | ${"2024-01-03"}
     ${MustTestLocales.myMM} | ${"၂၀၂၄ ဖေ ၃"}                            | ${"yyyy MMM d"}            | ${"2024-02-03"}
+    ${MustTestLocales.loLA} | ${"3 ມັງກອນ, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.loLA} | ${"3 ຕຸລາ, 2024"}                          | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.loLA} | ${"3 ພະຈິກ 2024"}                          | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.loLA} | ${"3 ທ.ວ., 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.loLA} | ${"3 ກ.ພ., 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.loLA} | ${"0044-01-01 ກ່ອນຄຣິດສັກກະລາດ"}             | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.loLA} | ${"0044-01-01 ກ່ອນ ຄ.ສ."}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.loLA} | ${"0044-01-01 ຄ.ສ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.kmKH} | ${"3 មករា, 2024"}                         | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.kmKH} | ${"3 តុលា, 2024"}                          | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.kmKH} | ${"3 វិច្ឆិកា 2024"}                          | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.kmKH} | ${"3 ធ្នូ, 2024"}                            | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.kmKH} | ${"3 កុម្ភៈ, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.kmKH} | ${"0044-01-01 មុន​គ្រិស្តសករាជ"}                | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.kmKH} | ${"0044-01-01 មុន គ.ស."}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.kmKH} | ${"0044-01-01 គ.ស."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

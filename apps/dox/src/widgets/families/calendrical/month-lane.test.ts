@@ -40,6 +40,25 @@ describe("monthLane", () => {
     await expectNoAxeViolations(host);
   });
 
+  it("names the chosen day's mark as the caller says", () => {
+    draw(
+      monthLane({
+        row: "r",
+        label: "Calendar r",
+        runs,
+        days: 100,
+        at: 4,
+        atLabel: "Visakha, 2026-05-31",
+      }),
+    );
+    expect(
+      screen.getByRole("img", { name: "Visakha, 2026-05-31" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: /^The date/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("marks the chosen day and writes the text of each run that has any, not the empty one", () => {
     const { host } = draw(
       monthLane({ row: "r", label: "Calendar r", runs, days: 100, at: 40 }),

@@ -107,6 +107,8 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.hyAM}
       ${MustTestLocales.viVN}
       ${MustTestLocales.myMM}
+      ${MustTestLocales.loLA}
+      ${MustTestLocales.kmKH}
     `("resolves 12-hour PM label for $locale to hour + 12", ({ locale }) => {
       const [am, pm] = getLocaleMeridiems(locale);
       expect(parseTimeWithPattern(`02:30:45 ${pm}`, "hh:mm:ss a", locale)).toBe(
@@ -120,24 +122,28 @@ describe("parseTimeWithPattern", () => {
 
   describe("meridiems and separators of the locales added to the matrix", () => {
     it.each`
-      locale                  | value          | pattern       | expected
-      ${MustTestLocales.faIR} | ${"2:30 ب.ظ."} | ${"h:mm a"}   | ${"14:30:00"}
-      ${MustTestLocales.faIR} | ${"2:30 ق.ظ."} | ${"h:mm a"}   | ${"02:30:00"}
-      ${MustTestLocales.thTH} | ${"2:30 PM"}   | ${"h:mm a"}   | ${"14:30:00"}
-      ${MustTestLocales.thTH} | ${"2:30 AM"}   | ${"h:mm a"}   | ${"02:30:00"}
-      ${MustTestLocales.arEG} | ${"2:30 م"}    | ${"h:mm a"}   | ${"14:30:00"}
-      ${MustTestLocales.arEG} | ${"2:30 ص"}    | ${"h:mm a"}   | ${"02:30:00"}
-      ${MustTestLocales.fiFI} | ${"2.30 ip."}  | ${"h.mm a"}   | ${"14:30:00"}
-      ${MustTestLocales.fiFI} | ${"2.30 ap."}  | ${"h.mm a"}   | ${"02:30:00"}
-      ${MustTestLocales.fiFI} | ${"14.30.45"}  | ${"HH.mm.ss"} | ${"14:30:45"}
-      ${MustTestLocales.ptBR} | ${"2:30 PM"}   | ${"h:mm a"}   | ${"14:30:00"}
-      ${MustTestLocales.ptBR} | ${"2:30 AM"}   | ${"h:mm a"}   | ${"02:30:00"}
-      ${MustTestLocales.hyAM} | ${"2:30 PM"}   | ${"h:mm a"}   | ${"14:30:00"}
-      ${MustTestLocales.viVN} | ${"02:30 CH"}  | ${"hh:mm a"}  | ${"14:30:00"}
-      ${MustTestLocales.myMM} | ${"02:30 ညနေ"} | ${"hh:mm a"}  | ${"14:30:00"}
-      ${MustTestLocales.hyAM} | ${"2:30 AM"}   | ${"h:mm a"}   | ${"02:30:00"}
-      ${MustTestLocales.viVN} | ${"02:30 SA"}  | ${"hh:mm a"}  | ${"02:30:00"}
-      ${MustTestLocales.myMM} | ${"02:30 နံနက်"} | ${"hh:mm a"}  | ${"02:30:00"}
+      locale                  | value             | pattern       | expected
+      ${MustTestLocales.faIR} | ${"2:30 ب.ظ."}    | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.faIR} | ${"2:30 ق.ظ."}    | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.thTH} | ${"2:30 PM"}      | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.thTH} | ${"2:30 AM"}      | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.arEG} | ${"2:30 م"}       | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.arEG} | ${"2:30 ص"}       | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.fiFI} | ${"2.30 ip."}     | ${"h.mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.fiFI} | ${"2.30 ap."}     | ${"h.mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.fiFI} | ${"14.30.45"}     | ${"HH.mm.ss"} | ${"14:30:45"}
+      ${MustTestLocales.ptBR} | ${"2:30 PM"}      | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.ptBR} | ${"2:30 AM"}      | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.hyAM} | ${"2:30 PM"}      | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.viVN} | ${"02:30 CH"}     | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.myMM} | ${"02:30 ညနေ"}    | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.loLA} | ${"02:30 ຫຼັງທ່ຽງ"}  | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.kmKH} | ${"02:30 PM"}     | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.hyAM} | ${"2:30 AM"}      | ${"h:mm a"}   | ${"02:30:00"}
+      ${MustTestLocales.viVN} | ${"02:30 SA"}     | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.myMM} | ${"02:30 နံနက်"}    | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.loLA} | ${"02:30 ກ່ອນທ່ຽງ"} | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.kmKH} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",
       ({ locale, value, pattern, expected }) => {

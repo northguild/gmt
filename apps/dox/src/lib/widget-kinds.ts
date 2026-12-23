@@ -63,6 +63,9 @@ export type WidgetKind =
   | "watat-year-map"
   | "waxing-and-waning-dates"
   | "lent-window"
+  | "holy-day-across-three-calendars"
+  | "four-moon-days-planner"
+  | "buddhist-year-check"
   | "maya-correlation-split"
   | "calendar-round-finder"
   | "long-count-odometer"
@@ -169,6 +172,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "watat-year-map": "/tools/watat-year-map/",
   "waxing-and-waning-dates": "/tools/waxing-and-waning-dates/",
   "lent-window": "/tools/lent-window-across-years/",
+  "holy-day-across-three-calendars": "/tools/holy-day-across-three-calendars/",
+  "four-moon-days-planner": "/tools/four-moon-days-planner/",
+  "buddhist-year-check": "/tools/buddhist-year-check/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",

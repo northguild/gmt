@@ -184,6 +184,38 @@
   }
 }
 
+/* A lane with a second row: the bands and their labels keep the first, and what is marked
+   `under` has the second to itself. */
+:where(.lane[data-under]) {
+  & .track {
+    block-size: calc(var(--gmt-timeline-h, 2.5rem) + 1.25rem);
+  }
+
+  & .mark,
+  & .value {
+    inset-block-end: 1.25rem;
+  }
+
+  & .mark[data-under] {
+    inset-block: auto 0.25rem;
+    block-size: 0.75rem;
+  }
+
+  & .value[data-under] {
+    inset-block: auto 0;
+    block-size: 1.25rem;
+
+    /* Clear of the chosen point and its ring. */
+    &[data-from] {
+      margin-inline-start: 0.75rem;
+    }
+
+    &[data-to] {
+      translate: calc(-100% - 0.75rem) 0;
+    }
+  }
+}
+
 .tickEnd {
   translate: -100% 0;
 }

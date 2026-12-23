@@ -343,6 +343,20 @@ describe("carousel", () => {
     expect(s.steps).toHaveLength(1);
   });
 
+  it("resets scrolling only after every page is put back", () => {
+    const s = setup();
+    // Reading or setting `scrollTop` makes a browser lay the page out, so one set between the
+    // writes that put pages back lays out once a page.
+    const stillInertAtReset: boolean[] = [];
+    Object.defineProperty(s.intro, "scrollTop", {
+      configurable: true,
+      get: () => 0,
+      set: () => stillInertAtReset.push(s.about.inert),
+    });
+    s.signal.abort();
+    expect(stillInertAtReset).toEqual([false]);
+  });
+
   it("lets no fade still running at teardown hide its page afterwards", () => {
     const held: (() => void)[] = [];
     const s = setup({ leave: (_el, hide) => held.push(hide) });

@@ -11,6 +11,7 @@
  * widget with the mount's `signal`. The window is read in slices under a scan controller that is
  * chained to the mount's signal, and a year is read once for the life of the mount.
  */
+import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   paintDayGrid,
   wireDayGrid,
@@ -53,7 +54,7 @@ import {
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/watat-year-map.module.css";
-import { burmeseYearBoundsAround } from "./burmese-year-bounds";
+import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -114,7 +115,7 @@ const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, [
 
 /** The year control's ends before the library has said which year is today's: around the first preset. */
 const FIRST_BOUNDS = rowAligned(
-  burmeseYearBoundsAround(WATAT_PRESETS[0]!.firstYear),
+  lunarYearBoundsAround(BURMESE_RANGE, WATAT_PRESETS[0]!.firstYear),
 );
 
 /** Where the rule changes: the first year of the rows that are drawn past the divider. */
@@ -231,7 +232,8 @@ function setupWidget(
     },
     {
       bounds: rowAligned(
-        burmeseYearBoundsAround(
+        lunarYearBoundsAround(
+          BURMESE_RANGE,
           yearNumber(state.firstYear) || FIRST_BOUNDS.min,
         ),
       ),

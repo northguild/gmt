@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
+import { html } from "../../builders/html";
 import { renderHtml } from "../../test-fixture";
 import {
   dayGrid,
+  daySwatch,
   paintDayGrid,
   thinDayNumbers,
   type DayGridOptions,
@@ -173,6 +175,44 @@ describe("dayGrid's row value and partial key", () => {
     });
     // oxlint-disable-next-line dox-test/no-class-query, testing-library/no-node-access -- as above
     expect(picture().querySelector('[data-row="02"]')).not.toBeNull();
+  });
+});
+
+describe("a shaped mark", () => {
+  const shaped = (day: number, word: string) =>
+    row("M01", 30, [
+      {
+        day,
+        key: "shape",
+        shape: html`<span aria-hidden="true">o</span>`,
+        word,
+      },
+    ]);
+
+  it("is listed by its word, keeps the drawing out of the tree and repaints", async () => {
+    const { host } = renderHtml(
+      dayGrid({
+        part: "grid",
+        label: "A year",
+        columns: 30,
+        rows: [{ ...shaped(8, "Waxing 8"), row: "m1" }],
+        unit: "day",
+      }),
+    );
+    expect(marked()).toEqual(["M01, day 8: Waxing 8"]);
+    paintDayGrid(screen.getByRole("img"), {
+      label: "A year",
+      rows: [shaped(15, "Full moon")],
+      unit: "day",
+    });
+    expect(marked()).toEqual(["M01, day 15: Full moon"]);
+    await expectNoAxeViolations(host);
+  });
+
+  it("keeps a swatch for a tool's own key out of the tree", () => {
+    const { host } = renderHtml(html`<p>${daySwatch("absent")}No day</p>`);
+    expect(host).toHaveTextContent("No day");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });
 

@@ -686,6 +686,54 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    value           | options                                                                         | expected         | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 ມື້ກ່ອນ"}      | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"ໃນອີກ 3 ມື້"}    | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 ມື້ກ່ອນ"}      | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 ມື້ກ່ອນ"}      | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"ໃນອີກ 3 ມື້"}    | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"ອາທິດແລ້ວ"}     | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"ອາທິດໜ້າ"}      | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 ເດືອນກ່ອນ"}   | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"ໃນອີກ 2 ເດືອນ"} | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"ປີກາຍ"}        | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"ປີໜ້າ"}         | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 ອາທິດກ່ອນ"}   | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for lo-LA with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.loLA, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // km-KH
+  it.each`
+    value           | options                                                                         | expected      | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 ថ្ងៃមុន"}   | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"3 ថ្ងៃទៀត"}  | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 ថ្ងៃមុន"}   | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 ថ្ងៃមុន"}   | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 ថ្ងៃទៀត"}  | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"សប្ដាហ៍មុន"}   | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"សប្ដាហ៍ក្រោយ"} | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 ខែមុន"}   | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"2 ខែទៀត"}  | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"ឆ្នាំមុន"}     | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"ឆ្នាំក្រោយ"}   | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 សប្ដាហ៍មុន"} | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for km-KH with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.kmKH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

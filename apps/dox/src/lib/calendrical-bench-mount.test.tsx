@@ -5,6 +5,7 @@
  * meets the page. The loader hands the widget the real library. Each test mounts through
  * `renderWidget`, which owns the mount's abort signal and tears it down after the test.
  */
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { screen, within } from "@testing-library/dom";
 import {
   WIDGET_REGISTRY,
@@ -44,11 +45,16 @@ async function settled(): Promise<void> {
 }
 
 describe("the bench", () => {
+  it("says that a date is not a ruling on any observance", async () => {
+    await mount();
+    expect(screen.getByText(HOLY_DAY_NOTE)).toBeInTheDocument();
+  });
+
   it("runs the first preset in every row", async () => {
     const rendered = await mount({ preset: "month-end-plus-month" });
     await settled();
     expect(summary()).toHaveTextContent("2024-03-02");
-    expect(verdict()).toHaveTextContent("5 of 6 calendars differ from ISO");
+    expect(verdict()).toHaveTextContent("8 of 9 calendars differ from ISO");
     await expectNoAxeViolations(rendered.root);
   });
 

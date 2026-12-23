@@ -29,19 +29,31 @@ interface ChartKeyFill {
 interface ChartKeySeries {
   series: SwatchSeries;
   pattern?: TimelinePattern;
+  /** The timeline's singled-out point, in its ring. */
+  ringed?: boolean;
   /** What the swatch stands for. Required. */
   words: string;
 }
 
-export type ChartKeyItem = ChartKeyFill | ChartKeySeries;
+/** A mark the chart draws itself, shown as it is drawn. */
+interface ChartKeyMark {
+  /** The mark, hidden from assistive technology by the caller's own drawing. */
+  mark: SafeHtml;
+  /** What the mark stands for. Required. */
+  words: string;
+}
+
+export type ChartKeyItem = ChartKeyFill | ChartKeySeries | ChartKeyMark;
 
 export function chartKey(items: readonly ChartKeyItem[]): SafeHtml {
   // Page prose draws a dash before each list item; Starlight's opt-out works only on an ancestor.
   return html`<div class="not-content"><ul class="${styles.key}" aria-label="Key">${items.map(
     (item) =>
-      "series" in item
-        ? html`<li>${swatch({ series: item.series, ...(item.pattern === undefined ? {} : { pattern: item.pattern }) })}<span>${item.words}</span></li>`
-        : html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`,
+      "mark" in item
+        ? html`<li><span class="${styles.mark}" aria-hidden="true">${item.mark}</span><span>${item.words}</span></li>`
+        : "series" in item
+          ? html`<li>${swatch({ series: item.series, ...(item.pattern === undefined ? {} : { pattern: item.pattern }), ringed: item.ringed === true })}<span>${item.words}</span></li>`
+          : html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`,
   )}</ul></div>`;
 }
 

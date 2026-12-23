@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 86167,
-  "files": 1126,
-  "executions": 2585010,
+  "tests": 87615,
+  "files": 1146,
+  "executions": 2628450,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [
@@ -17,7 +17,7 @@
     "Pacific/Chatham",
     "Pacific/Apia"
   ],
-  "locales": 25,
+  "locales": 27,
   "localeList": [
     "en-US",
     "en-GB",
@@ -43,9 +43,11 @@
     "pt-BR",
     "hy-AM",
     "vi-VN",
-    "my-MM"
+    "my-MM",
+    "lo-LA",
+    "km-KH"
   ],
-  "functions": 837,
+  "functions": 852,
   "patterns": 33,
   "byNamespace": [
     {
@@ -65,12 +67,12 @@
       "count": 76
     },
     {
-      "namespace": "intermodal",
-      "count": 55
+      "namespace": "calendrical",
+      "count": 64
     },
     {
-      "namespace": "calendrical",
-      "count": 49
+      "namespace": "intermodal",
+      "count": 55
     },
     {
       "namespace": "precision",

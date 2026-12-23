@@ -56,6 +56,8 @@ describe("getLocaleEndOfWeek", () => {
     ${MustTestLocales.hyAM} | ${"2024-03-03"}
     ${MustTestLocales.viVN} | ${"2024-03-03"}
     ${MustTestLocales.myMM} | ${"2024-03-02"}
+    ${MustTestLocales.loLA} | ${"2024-03-02"}
+    ${MustTestLocales.kmKH} | ${"2024-03-02"}
   `(
     "returns $expected for Thursday 2024-02-29 in $locale",
     ({ locale, expected }) => {

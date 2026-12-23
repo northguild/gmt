@@ -1,12 +1,13 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
- * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
- * or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
+ * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, later
+ * others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X or an engine
+ * names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
- * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972 and
- * CLDR-19974).
+ * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974
+ * and CLDR-19975).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -26,6 +27,10 @@
  * is a valid type: `maya` follows CLDR's habit of naming a type after the calendar, `mayan` is the adjective.
  * `lunisolar` has 9 letters, so the Japanese lunisolar calendar's candidates are `kyureki`, its
  * Japanese name, and `tenpo`, the era of its last official rule.
+ * The Thai, Lao and Khmer lunar calendars each have two candidates: the bare name, after CLDR's habit,
+ * and the `-lunar` form. `chhankitek` has 10 letters, so it can never be one part of a type, and
+ * `buddhist` already names a solar calendar. CLDR may instead give one id to all three; the report
+ * switches nothing, so the owner decides then.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -43,6 +48,13 @@ export const WATCHED = Object.freeze([
     id: "japanese-lunisolar",
     story: "CORE-128",
     candidates: ["kyureki", "tenpo"],
+  },
+  { id: "thai-lunar", story: "CORE-129", candidates: ["thai", "thai-lunar"] },
+  { id: "lao-lunar", story: "CORE-129", candidates: ["lao", "lao-lunar"] },
+  {
+    id: "khmer-lunar",
+    story: "CORE-129",
+    candidates: ["khmer", "khmer-lunar"],
   },
 ]);
 

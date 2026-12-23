@@ -127,7 +127,11 @@ export type CalendarFacts =
       text: CalendricalCall;
     })
   | (ReadFacts & {
-      calendarKind: "fixedMonth" | "lunisolarMonth" | "lunisolarFortnight";
+      calendarKind:
+        | "fixedMonth"
+        | "lunisolarMonth"
+        | "lunisolarFortnight"
+        | "buddhistFortnight";
     })
   | {
       id: CalendricalId;
@@ -186,6 +190,7 @@ export function converterFacts(
       case "fixedMonth":
       case "lunisolarMonth":
       case "lunisolarFortnight":
+      case "buddhistFortnight":
         calls.push(...back);
         return { ...read, calendarKind: adapter.kind };
       default:
@@ -204,6 +209,7 @@ function callsOfKind(kind: CalendricalKind): number {
     case "fixedMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
+    case "buddhistFortnight":
       return 1 + back;
     default:
       return unhandledKind(kind);

@@ -183,6 +183,7 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
     case "fixedMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
+    case "buddhistFortnight":
       return NO_LOCALE_TEXT;
     default:
       return unhandledKind(facts);

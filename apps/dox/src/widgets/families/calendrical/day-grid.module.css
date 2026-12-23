@@ -31,6 +31,9 @@
   flex: none;
   inline-size: 6ch;
   line-height: 1.4;
+
+  /* A row with no label keeps its line, so it is as tall as the others. */
+  min-block-size: 1lh;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -121,6 +124,21 @@
     background-color: var(--series);
     background-image: none;
   }
+
+  &[data-marks~="absent"] {
+    border: 1px dashed var(--gmt-ice-dim);
+    background: none;
+  }
+}
+
+/* The row a driving pager shows: its name in the accent, underlined, so it is never colour alone. */
+.row[data-row-active] .name {
+  color: var(--gmt-cyan);
+  text-decoration: underline;
+}
+
+.row[data-row-pick] {
+  cursor: pointer;
 }
 
 .legend {
@@ -146,6 +164,8 @@
   --series: var(--gmt-series-1);
 
   position: relative;
+  display: inline-block;
+  flex: none;
   box-sizing: border-box;
   inline-size: 1rem;
   block-size: 1rem;
@@ -178,6 +198,11 @@
   &[data-marks="chosen"] {
     border-color: var(--series);
     background-color: var(--series);
+  }
+
+  &[data-marks="absent"] {
+    border: 1px dashed var(--gmt-ice-dim);
+    background: none;
   }
 }
 
@@ -231,6 +256,10 @@
     &[data-marks~="chosen"] {
       border-color: Highlight;
       background: Highlight;
+    }
+
+    &[data-marks~="absent"] {
+      border-color: GrayText;
     }
   }
 }

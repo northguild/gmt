@@ -1,0 +1,48 @@
+/**
+ * What each calendar of the `calendrical` namespace is: the paragraph under its heading on the
+ * namespace's reference index page. The text is for a reader who does not know the calendar; how
+ * its functions and fields work is in the JSDoc and the calendar-systems guide.
+ *
+ * A module with no paragraph makes `calendarIntroduction` throw, so the build stops; nothing
+ * stands in for it. `calendar-introductions.test.ts` checks the numbers against the library.
+ */
+
+/** The introduction of every calendar, keyed by module name, in the page's order. */
+export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
+  armenian:
+    "The Armenian calendar dates manuscripts, chronicles and inscriptions written in Armenian. Every year has 365 days: twelve months of 30 days, then five more days. The Gregorian calendar adds a leap day in some years and this calendar never does, so its new year moves one day earlier about every four years. Year 1 began in July 552.",
+  bahai:
+    "The Baháʼí calendar, also called the Badíʿ calendar, is the solar calendar that Baháʼí communities use for their holy days. A year has 19 months of 19 days, with four or five extra days before the last month. The Gregorian year begins on 1 January; this year begins on the day of the March equinox in Tehran, and each day runs from sunset to sunset. Year 1 began in 1844.",
+  burmese:
+    "The Burmese calendar is the lunisolar calendar of Myanmar, used for traditional festivals and religious days: its months follow the Moon, and extra months keep its years near the seasons. A month has 29 or 30 days, counted as waxing and then waning, where a Gregorian month has 28 to 31 days counted straight through. A year has 12 months, or 13 with the extra month, and some of the longer years also have one extra day. The printed year changes at the new year in mid-April, and from then to 31 December it is 638 less than the Gregorian year.",
+  julian:
+    "The Julian calendar is a solar calendar with the same twelve months and month lengths as the Gregorian calendar. It dates historical records from before 1582, and several Orthodox churches use it for their fixed feasts. Every fourth year is a leap year, century years included, so 1900 was a leap year here and not in the Gregorian calendar. The gap between the two grows by a day at most century years; it is 13 days from March 1900 to March 2100.",
+  "revised-julian":
+    "The Revised Julian calendar is a solar calendar adopted in 1923, and several Orthodox churches use it for their fixed feasts. Its months are the Gregorian months, and every date from 1 March 1600 to 28 February 2800 is the same in both calendars. The only difference is which century years are leap years: here, those that leave 200 or 600 when divided by 900.",
+  "japanese-lunisolar":
+    "The Japanese lunisolar calendar (kyūreki) was Japan's official calendar until the end of 1872. Some customs still follow it, and it gives each day its rokuyō, one of six day names. Its months begin on the day of the new moon at UTC+9 and have 29 or 30 days, and a year has 12 months, or 13 with a leap month, and begins in January or February. No public body decides the calendar now, and its rule does not settle which month is the leap month in the winter of 2033-34.",
+  "khmer-lunar":
+    "The Khmer lunar calendar is the lunisolar calendar used in Cambodia for Buddhist holy days, which the country announces. Its months follow the Moon and have 29 or 30 days, counted as waxing and then waning. Some years have a second month 8 and others have one extra day, so a year has 354, 355 or 384 days, and it begins in November or December, not on 1 January. The printed Buddhist year is 544 more than the Gregorian year from the day after the full moon of month 6 to 31 December, and 543 more before that day.",
+  "lao-lunar":
+    "The Lao lunar calendar is the lunisolar calendar used in Laos for Buddhist holy days, which the country announces. Its months follow the Moon and have 29 or 30 days, counted as waxing and then waning. Some years have a second month 8 and others have one extra day, so a year has 354, 355 or 384 days, and it begins in November or December, not on 1 January. The printed Buddhist year is 543 more than the Gregorian year from the new year in mid-April to 31 December, and 542 more before that day.",
+  maya: "The Maya calendars are counts of days kept side by side, not one calendar of months and years that follows the seasons. The Long Count is the number of days since a fixed start, written in five places. The Tzolkʼin joins 13 numbers with 20 day names in a cycle of 260 days, and the Haabʼ has 18 months of 20 days and five more days, 365 in all, with no leap day. Inscriptions give a date in all three, and the 260-day count is still used for ceremonies in some Maya communities.",
+  "thai-lunar":
+    "The Thai lunar calendar is the lunisolar calendar used in Thailand for Buddhist holy days, which the country announces. Its months follow the Moon and have 29 or 30 days, counted as waxing and then waning. Some years have a second month 8 and others have one extra day, so a year has 354, 355 or 384 days, and it begins in November or December, not on 1 January. The printed Buddhist year is 543 more than the Gregorian year and changes with it, on 1 January.",
+  vietnamese:
+    "The Vietnamese calendar (âm lịch) is a lunisolar calendar that sets the dates of Tết and other traditional festivals in Vietnam. Each month begins on the day of the new moon at UTC+7 and has 29 or 30 days, where a Gregorian month has 28 to 31. A year has 12 months, or 13 with a leap month that repeats the number of the month before it. The year begins at Tết, in January or February, and has the number of the Gregorian year it begins in.",
+};
+
+/**
+ * The introduction of one calendar.
+ *
+ * @throws When the calendar has no paragraph in `CALENDAR_INTRODUCTIONS`.
+ */
+export function calendarIntroduction(module: string): string {
+  const introduction = CALENDAR_INTRODUCTIONS[module];
+  if (introduction === undefined) {
+    throw new Error(
+      `calendar "${module}" has no introduction: add one to CALENDAR_INTRODUCTIONS in src/lib/calendar-introductions.ts`,
+    );
+  }
+  return introduction;
+}

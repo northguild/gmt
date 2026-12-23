@@ -1,3 +1,9 @@
+import {
+  KHMER_LUNAR_RANGE,
+  LAO_LUNAR_RANGE,
+  THAI_LUNAR_RANGE,
+  HOLY_DAY_NOTE,
+} from "~/data/southeast-asian-lunar";
 import { lunarLib as lib } from "~/test/lunar-lib";
 import {
   BIRTHDAY_PRESETS,
@@ -14,7 +20,7 @@ import {
   callsSizerText,
   readsSamples,
 } from "./lunar-birthday-model";
-import { LUNAR_CALENDARS } from "./lunar-calendars";
+import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { isLeapCode } from "./lunar-reader";
 import { ROW_COUNT } from "./year-rows";
 
@@ -155,10 +161,51 @@ describe("buildModel", () => {
   });
 });
 
+const FIRST_DAY: Partial<Record<LunarCalendarId, string>> = {
+  "khmer-lunar": KHMER_LUNAR_RANGE.first,
+  "lao-lunar": LAO_LUNAR_RANGE.first,
+  "thai-lunar": THAI_LUNAR_RANGE.first,
+};
+
+describe("the Khmer, Lao and Thai presets", () => {
+  it.each([
+    ["khmer-leap", "M07L", 15],
+    ["lao-leap-day", "M07", 30],
+    ["thai-common", "M03", 23],
+  ])("reads %s as born in %s, day %i", (id, monthCode, day) => {
+    const preset = BIRTHDAY_PRESETS.find((p) => p.id === id)!;
+    const model = buildModel(lib, presetState(preset, THIS_YEAR));
+    expect(model.facts).toMatchObject({ monthCode, day });
+    // Eight years from the birth year hold both a leap year and a common one.
+    const kept = model.rows.map((r) => r.verdict === "kept");
+    expect(model.rows).toHaveLength(ROW_COUNT);
+    if (monthCode !== "M03") {
+      expect(kept).toContain(true);
+      expect(kept).toContain(false);
+    } else {
+      expect(kept).not.toContain(false);
+    }
+  });
+});
+
 describe("readsSamples", () => {
   it("reads each preset's birth date in each calendar", () => {
-    expect(readsSamples(lib, "zh")).toHaveLength(
-      BIRTHDAY_PRESETS.length * LUNAR_CALENDARS.length,
+    // A birth date before a calendar's first day has no reading there, so it gives no line.
+    const readable = LUNAR_CALENDARS.flatMap(({ id }) =>
+      BIRTHDAY_PRESETS.filter((p) => p.birth >= (FIRST_DAY[id] ?? "")),
+    );
+    expect(readsSamples(lib, "zh")).toHaveLength(readable.length);
+  });
+});
+
+describe("the words on the page", () => {
+  it("uses no judging or ceremonial word in a preset or a note", () => {
+    const said = [
+      ...BIRTHDAY_PRESETS.flatMap((p) => [p.label, p.description]),
+      HOLY_DAY_NOTE,
+    ].join(" ");
+    expect(said).not.toMatch(
+      /\b(wrong|late|corrected|erratic|royal|king|queen|flag|temple)\b/i,
     );
   });
 });

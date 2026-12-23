@@ -4,6 +4,9 @@
  * attributes of a cell and nothing else. The cells carry no number: a header of day numbers is
  * thinned by `thinDayNumbers`, and every row keeps its label.
  *
+ * A mark can carry a `shape`, drawn inside its cell, for a tool that keys its days by shape; a
+ * row can carry a `row` name, which a pager that drives the grid reads.
+ *
  * The grid is `role="img"` with a label, and a list of every mark follows it (row, day and word)
  * because the image hides the cells from a screen reader. A mark is a pattern and a word, never a
  * colour alone: solid for the chosen day, a ring for the first day of the year, hatch for a
@@ -11,12 +14,21 @@
  *
  * `paintDayGrid` repaints the same elements, so a drag costs no layout beyond the panel.
  */
-import { html, type SafeHtml } from "../../builders/html";
+import { html, setHtml, type SafeHtml } from "../../builders/html";
 import { thinTickLabels } from "~/lib/label-fit";
 import styles from "./day-grid.module.css";
 
-/** Which pattern a mark takes. */
-type DayGridKey = "chosen" | "first" | "marked" | "partial";
+/**
+ * Which pattern a mark takes. `absent` dashes a cell that is no day of its row but keeps its
+ * room; `shape` adds no pattern and is read by the mark's `shape`.
+ */
+type DayGridKey =
+  | "chosen"
+  | "first"
+  | "marked"
+  | "partial"
+  | "absent"
+  | "shape";
 
 interface DayGridMark {
   /** The day in its row, counted from 1. */
@@ -24,6 +36,8 @@ interface DayGridMark {
   readonly key: DayGridKey;
   /** What the mark is, in words, for the list a screen reader steps through. */
   readonly word: string;
+  /** A drawing inside the cell, hidden with it from assistive technology. */
+  readonly shape?: SafeHtml;
   /** `false` keeps the mark off the screen-reader list, for a day whose other mark already names it. */
   readonly listed?: false;
 }
@@ -50,8 +64,8 @@ export interface DayGridOptions {
   /** The cells in every row: the longest row's days. */
   readonly columns: number;
   readonly rows: readonly DayGridRow[];
-  /** The patterns this tool uses, one to four, each with its word. */
-  readonly legend: readonly (readonly [DayGridKey, string])[];
+  /** The patterns this tool uses, one to four, each with its word; a tool with its own key omits it. */
+  readonly legend?: readonly (readonly [DayGridKey, string])[];
   /** What a cell is, for the screen-reader list: "day" or "year". */
   readonly unit: string;
 }
@@ -61,6 +75,13 @@ const marksOf = (row: DayGridRow, day: number): string =>
     .filter((m) => m.day === day)
     .map((m) => m.key)
     .join(" ");
+
+const shapeOf = (row: DayGridRow, day: number): SafeHtml | undefined =>
+  row.marks.find((m) => m.day === day && m.shape !== undefined)?.shape;
+
+/** A mark's pattern as a swatch, for a tool that writes its own key. */
+export const daySwatch = (key: DayGridKey): SafeHtml =>
+  html`<span class="${styles.swatch}" data-marks="${key}" aria-hidden="true"></span>`;
 
 /** Whether the cell is no day of its row: before `from` or past `days`. */
 const isBlank = (row: DayGridRow, day: number): boolean =>
@@ -74,8 +95,9 @@ const cell = (row: DayGridRow, day: number): SafeHtml => {
       data-face
       ${isBlank(row, day) ? html`data-blank` : ""}
       ${marks === "" ? "" : html`data-marks="${marks}"`}
+      >${shapeOf(row, day) ?? ""}</span
     ></span
-  ></span>`;
+  >`;
 };
 
 const listText = (row: DayGridRow, mark: DayGridMark, unit: string): string =>
@@ -119,14 +141,16 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
             >
           </div>`,
       )}
-      <ul class="${styles.legend}" aria-hidden="true">
-        ${o.legend.map(
-          ([key, word]) =>
-            html`<li class="${styles.item}">
-              <span class="${styles.swatch}" data-marks="${key}"></span>${word}
-            </li>`,
-        )}
-      </ul>
+      ${
+        o.legend === undefined
+          ? ""
+          : html`<ul class="${styles.legend}" aria-hidden="true">
+            ${o.legend.map(
+              ([key, word]) =>
+                html`<li class="${styles.item}">${daySwatch(key)}${word}</li>`,
+            )}
+          </ul>`
+      }
     </div>
     <ul class="${styles.marked}" aria-label="Marked days" data-marked>
       ${markedList(o.rows, o.unit)}
@@ -165,6 +189,8 @@ export function paintDayGrid(
       const marks = marksOf(row, d + 1);
       if (marks === "") face.removeAttribute("data-marks");
       else face.setAttribute("data-marks", marks);
+      const shape = shapeOf(row, d + 1) ?? html``;
+      if (face.innerHTML !== shape.value) setHtml(face as HTMLElement, shape);
     });
   });
   const list = grid.querySelector("[data-marked]")!;

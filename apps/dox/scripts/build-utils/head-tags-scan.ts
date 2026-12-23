@@ -8,7 +8,7 @@
 
 /** What a page's `<head>` says, and any edit link in its body. */
 export type HeadScan = {
-  /** Every `<title>` element's text; a page has exactly one. */
+  /** Every HTML `<title>` element's text; a page has exactly one. A `<title>` in an SVG names a shape. */
   titles: string[];
   description: string | undefined;
   canonical: string | undefined;
@@ -82,7 +82,10 @@ export function scanHead(html: string): HeadScan {
     editLinks: [],
   };
 
-  for (const match of html.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/g)) {
+  const withoutSvg = html.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+  for (const match of withoutSvg.matchAll(
+    /<title\b[^>]*>([\s\S]*?)<\/title>/g,
+  )) {
     scan.titles.push(decodeEntities(match[1]).trim());
   }
 

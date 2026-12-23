@@ -1,0 +1,36 @@
+---
+title: Holy Day Across Three Calendars
+description: Read Makha, Visakha or Asalha of one year in the Khmer, Lao and Thai calendars, and see how many days apart the three dates are.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import HolyDayAcrossThreeCalendars from "../../../components/HolyDayAcrossThreeCalendars.astro";
+
+<ToolLayout useCase="Showing one Buddhist holy day to readers in Cambodia, Laos and Thailand without copying one country's date to the other two">
+
+<Fragment slot="keypoint">
+
+One holy day can fall on a different date in each country. Ask each country's calendar.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Pick a holy day and an ISO year. The page shows its date and weekday in Cambodia, Laos and Thailand, how many days apart the dates are, and each calendar's months on one axis of ISO dates. The lanes are in alphabetical order: Khmer, Lao, Thai. Each country's page under the lanes prints the calls made and says where the month it uses can be read. [`buildDateFromThaiLunarCalendarYear`](/reference/calendrical/thai-lunar/buildDateFromThaiLunarCalendarYear/) and its Khmer and Lao forms build each date.
+
+</Fragment>
+
+<HolyDayAcrossThreeCalendars fullbleed />
+
+<Fragment slot="after">
+
+**Why a holy day can be a month apart.** All three holy days are day 15 of a month. In some years month 8 comes twice, with the codes `M07L` and `M08`. In those years Thailand counts Makha in `M04` and Visakha in `M07`, one month number later than in other years. Cambodia and Laos keep Makha in `M03` and Visakha in `M06`. All three keep Asalha in `M08`.
+
+**Each country's spelling.** In Cambodia: Meak Bochea and Visak Bochea. In Laos: Makha Bouxa and Visakha Bouxa. In Thailand: Makha Bucha, Visakha Bucha and Asalha Bucha.
+
+The [month codes](/tools/waxing-and-waning-dates/#month-codes) are explained on the Waxing and Waning Dates page, and the [Four Moon Days Planner](/tools/four-moon-days-planner/) lists the moon days of a year.
+
+</Fragment>
+
+</ToolLayout>

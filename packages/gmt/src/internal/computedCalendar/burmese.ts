@@ -24,19 +24,16 @@
  * every engine accepts would retire it; the calendar-id canary watches.
  */
 import type { ComputedCalendar } from "./contract";
-import { MAX_EPOCH_DAY, epochDayOfDate, isoDateString } from "../epochDay";
-import { plainDateOf } from "../inputChecks";
 import {
-  fieldsInYears,
-  ordinalOfMonthCode,
-  type LunisolarFields,
-} from "../lunisolar/fields";
-import { lunisolarCalendar } from "../lunisolar/arithmetic";
-import {
-  computeDaysInMonth,
-  type LunisolarYear,
-  monthsInYearOf,
-} from "../lunisolar/yearData";
+  buildMoonMonthsDate,
+  moonDayOf,
+  moonMonthsCalendar,
+  type MoonPhase,
+  readMoonMonthsDate,
+} from "./moonMonths";
+import { MAX_EPOCH_DAY } from "../epochDay";
+import { fieldsInYears, type LunisolarFields } from "../lunisolar/fields";
+import type { LunisolarYear } from "../lunisolar/yearData";
 
 /** Every field of a Burmese date. */
 export interface BurmeseFields extends LunisolarFields {
@@ -45,7 +42,7 @@ export interface BurmeseFields extends LunisolarFields {
   /** The printed ME year, which changes on New Year's Day. */
   solarYear: number;
   /** Days 1 to 14 wax, 15 is the full moon, the month's last day is the new moon, the rest wane. */
-  moonPhase: "waxing" | "full" | "waning" | "new";
+  moonPhase: MoonPhase;
   /** The day within the waxing or waning fortnight: 1 to 15. */
   fortnightDay: number;
 }
@@ -218,15 +215,7 @@ export function burmeseFieldsAt(epochDay: number): BurmeseFields {
     monthsInYear: fields.monthsInYear,
     inLeapYear: fields.inLeapYear,
     solarYear,
-    moonPhase:
-      day < 15
-        ? "waxing"
-        : day === 15
-          ? "full"
-          : day === daysInMonth
-            ? "new"
-            : "waning",
-    fortnightDay: day - 15 * Math.floor(day / 16),
+    ...moonDayOf(day, daysInMonth),
   };
 }
 
@@ -242,82 +231,27 @@ function monthsFromYear(year0: number, year1: number): number {
   );
 }
 
-/**
- * The ordinal month of `monthCode`. `M03L` (first Waso) is the only valid leap code (Intl era/monthCode
- * §4.1.4 `IsValidMonthCodeForCalendar`), so any other leap code throws whatever the overflow (§4.1.24
- * `NonISOResolveFields` validates before it constrains). First Waso in a year without it constrains
- * forward to Waso.
- *
- * @throws RangeError for an invalid code, or a missing `M03L` with `reject`
- */
-function burmeseOrdinalOfMonthCode(
-  year: number,
-  monthCode: string,
-  overflow: "constrain" | "reject",
-): number {
-  const data = burmeseYear(year);
-  if (monthCode.endsWith("L") && monthCode !== "M03L") {
-    throw new RangeError("invalid month code");
-  }
-  if (
-    monthCode === "M03L" &&
-    data.leapMonth === 0 &&
-    overflow === "constrain"
-  ) {
-    return WATAT_LEAP_MONTH;
-  }
-
-  return ordinalOfMonthCode(data, monthCode, overflow);
-}
-
-/** `(year, month)` with an ordinal month out of the year's range carried into the right year. */
-function burmeseBalanceMonth(
-  year: number,
-  month: number,
-): { year: number; month: number } {
-  let target = year + Math.floor((month - 1) / (SY / BURMESE_LUNAR_MONTH));
-  let inYear = month - monthsFromYear(year, target);
-  // Loop bound: the mean-year estimate is at most one year off, so each loop runs at most once.
-  while (inYear < 1) {
-    target--;
-    inYear = month - monthsFromYear(year, target);
-  }
-  while (inYear > monthsInYearOf(burmeseYear(target))) {
-    target++;
-    inYear = month - monthsFromYear(year, target);
-  }
-
-  return { year: target, month: inYear };
-}
-
-function burmeseCalendar(): ComputedCalendar {
-  return {
-    ...lunisolarCalendar(burmeseYear),
-    firstEpochDay: BURMESE_FIRST_EPOCH_DAY,
-    fieldsAt: burmeseFieldsAt,
-    ordinalOfMonthCode: burmeseOrdinalOfMonthCode,
-    balanceMonth: burmeseBalanceMonth,
-    monthsBetween: (year0, month0, year1, month1) =>
-      monthsFromYear(year0, year1) + month1 - month0,
-  };
-}
+// Kept out of the call below: a division inside it would stop bundlers dropping an unused calendar.
+const MEAN_MONTHS_IN_YEAR = SY / BURMESE_LUNAR_MONTH;
 
 /** The Burmese calendar for the shared add and until algorithms. */
 export const BURMESE_CALENDAR: ComputedCalendar =
-  /* @__PURE__ */ burmeseCalendar();
+  /* @__PURE__ */ moonMonthsCalendar({
+    yearOf: burmeseYear,
+    leapCode: "M03L",
+    leapMonth: WATAT_LEAP_MONTH,
+    firstEpochDay: BURMESE_FIRST_EPOCH_DAY,
+    fieldsAt: burmeseFieldsAt,
+    monthsFromYear,
+    meanMonthsInYear: MEAN_MONTHS_IN_YEAR,
+  });
 
 /**
  * Read an ISO date string (`plainDateOf`) as a Burmese date; `null` for anything `plainDateOf`
  * refuses or a date outside the calendar's range.
  */
 export function readBurmeseDate(value: unknown): BurmeseFields | null {
-  const date = plainDateOf(value);
-  if (date === null) {
-    return null;
-  }
-  const epochDay = epochDayOfDate(date);
-
-  return epochDay < BURMESE_FIRST_EPOCH_DAY ? null : burmeseFieldsAt(epochDay);
+  return readMoonMonthsDate(value, BURMESE_FIRST_EPOCH_DAY, burmeseFieldsAt);
 }
 
 /**
@@ -333,25 +267,5 @@ export function buildBurmeseDateFromYear(
   monthCode: unknown,
   day: unknown,
 ): string {
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(day) ||
-    typeof monthCode !== "string"
-  ) {
-    return "";
-  }
-  const month = burmeseOrdinalOfMonthCode(year as number, monthCode, "reject");
-  const d = day as number;
-  if (
-    d < 1 ||
-    d > computeDaysInMonth(burmeseYear(year as number).monthLengths, month)
-  ) {
-    return "";
-  }
-  const epochDay = BURMESE_CALENDAR.epochDayOf(year as number, month, d);
-  if (epochDay < BURMESE_FIRST_EPOCH_DAY || epochDay > MAX_EPOCH_DAY) {
-    return "";
-  }
-
-  return isoDateString(epochDay);
+  return buildMoonMonthsDate(BURMESE_CALENDAR, year, monthCode, day);
 }

@@ -26,6 +26,16 @@
   &[data-series="4"] {
     --series: var(--gmt-series-4);
   }
+
+  /* The ring is an outline in the text colour, as on the timeline's own point. */
+  &[data-ringed] {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin: 4px;
+    background: var(--series);
+    outline: 2px solid var(--gmt-ice);
+    outline-offset: 2px;
+  }
 }
 
 @media (forced-colors: active) {

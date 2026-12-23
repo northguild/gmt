@@ -5,6 +5,7 @@
  * The loader hands the widget the real library. Each test mounts through `renderWidget`, which
  * owns the mount's abort signal and tears it down after the test.
  */
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { screen, within } from "@testing-library/dom";
 import {
   WIDGET_REGISTRY,
@@ -42,6 +43,11 @@ const table = () =>
 const bodyRows = () => within(table()).getAllByRole("row").slice(1);
 
 describe("the plates and the table", () => {
+  it("says that a date is not a ruling on any observance", async () => {
+    await mount();
+    expect(screen.getByText(HOLY_DAY_NOTE)).toBeInTheDocument();
+  });
+
   it("reads a leap-month birth and moves it in a year without that month", async () => {
     const rendered = await mount({ preset: "leap-fourth", year: 2026 });
     expect(summary()).toHaveTextContent("month M04L, a leap month");

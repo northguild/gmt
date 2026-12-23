@@ -21,6 +21,14 @@
   }
 }
 
+/* A chart's own mark, in a square box of its own. */
+.mark {
+  position: relative;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
 .swatch {
   flex: none;
   inline-size: 1.25rem;

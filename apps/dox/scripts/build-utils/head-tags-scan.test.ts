@@ -32,6 +32,19 @@ describe("scanHead", () => {
     ]);
   });
 
+  it("reads a second page title, but not the title of a shape in an SVG", () => {
+    const body = (inside: string) =>
+      PAGE.replace("</body>", `${inside}</body>`);
+    expect(
+      scanHead(body("<svg><rect><title>lo-LA: Lao</title></rect></svg>"))
+        .titles,
+    ).toHaveLength(1);
+    expect(scanHead(body("<title>Second</title>")).titles).toEqual([
+      "addDate(): add units & more · GMT",
+      "Second",
+    ]);
+  });
+
   it("reads the description, the robots hint and the share tags in any attribute order", () => {
     const scan = scanHead(PAGE);
     expect(scan.description).toBe('Adds "units" to a date.');

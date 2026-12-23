@@ -13,6 +13,19 @@ const SLIDER_SPAN = 100;
 /** A whole number as typed, with an optional minus sign. */
 export const INTEGER = /^-?\d+$/;
 
+/**
+ * A day of `year` as ISO date text: four digits for a year from 0 to 9999, else a sign and six.
+ * `""` for a year that is no integer. `monthDay` is `MM-DD`.
+ */
+export function isoDateOfYear(year: number, monthDay: string): string {
+  if (!Number.isInteger(year)) return "";
+  const digits =
+    year >= 0 && year <= 9999
+      ? String(year).padStart(4, "0")
+      : `${year < 0 ? "-" : "+"}${String(Math.abs(year)).padStart(6, "0")}`;
+  return `${digits}-${monthDay}`;
+}
+
 /** The slider's ends from the reader's year; `span` is how far each end is from it. */
 export function sliderRange(
   thisYear: number,

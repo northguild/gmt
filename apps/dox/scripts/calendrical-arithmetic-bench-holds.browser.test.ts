@@ -1,5 +1,6 @@
 import { describeBoxHolds } from "./lib/box-holds";
 import { combobox, optionsOf } from "./lib/holds-kit";
+import { cutChoices } from "./lib/lane-checks";
 
 /**
  * The Calendrical Arithmetic Bench keeps its boxes still through every preset, operation,
@@ -10,6 +11,7 @@ describeBoxHolds({
   path: "/tools/calendrical-arithmetic-bench/",
   slug: "calendrical-bench",
   async visits(page, visit) {
+    expect(await cutChoices(page, "calendrical-bench")).toEqual([]);
     for (const value of await optionsOf(page, "Preset")) {
       if (value === "custom") continue;
       await visit(`preset ${value}`, () =>

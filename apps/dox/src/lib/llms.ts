@@ -8,6 +8,7 @@
  */
 
 import type { CorpusEntry } from "~/reference-types";
+import { orderModules } from "./module-order";
 
 export type LlmsLink = {
   title: string;
@@ -60,7 +61,7 @@ export function namespaceEntries(
   }
   return [...byNs].map(([namespace, mods]) => ({
     namespace,
-    modules: [...mods.keys()].sort().map((module) => ({
+    modules: orderModules(namespace, [...mods.keys()]).map((module) => ({
       module,
       entries: mods.get(module)!.sort((a, b) => a.name.localeCompare(b.name)),
     })),

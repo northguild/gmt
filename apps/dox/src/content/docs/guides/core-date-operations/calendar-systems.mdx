@@ -128,7 +128,7 @@ and read through its own subpath: `@northguild/gmt/calendrical/julian` and
 fields, builds an ISO date back from a year and month code, adds, subtracts, diffs and
 formats. To close a day on a fixed date in one of these calendars, use a
 [`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
-For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese calendars, see the
+For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Thai lunar, Lao lunar and Khmer lunar calendars, see the
 [Calendrical Converter](/tools/calendrical-converter/). For the Japanese lunisolar calendar, see the
 [Rokuyō Calendar](/tools/rokuyo-calendar/).
 
@@ -346,6 +346,65 @@ convertDateToRokuyo("1888-02-11", "leap-month-11"); // ""
 The [Rokuyō Calendar](/tools/rokuyo-calendar/) shows a month with the rokuyō on every day,
 [Winter 2033 Split](/tools/winter-2033-split/) reads one day under all three resolutions, and the
 [Rokuyō Day Finder](/tools/rokuyo-day-finder/) lists the days of a year that have one name.
+
+## Thai, Lao and Khmer lunar dates
+
+Three lunar calendars have no Temporal id, so a date in one of them is carried as its ISO 8601 date
+and read through its own subpath: `@northguild/gmt/calendrical/thai-lunar`,
+`@northguild/gmt/calendrical/lao-lunar` or `@northguild/gmt/calendrical/khmer-lunar`. Each converts
+an ISO date to the calendar's fields, builds an ISO date from a year, month code and day, adds,
+subtracts and diffs. CLDR has no month names for them, so there is no format function.
+
+Each country announces its own holy days. GMT's results are not an official calendar.
+
+Months have 29 and 30 days in turn, and day 15 is the full moon. A year has one of three lengths:
+
+- **354 days** in a common year of 12 months.
+- **355 days** in a leap-day year, when month 7 has 30 days.
+- **384 days** in a leap-month year of 13 months. The first month 8 is `M07L` and the second is `M08`.
+
+`inLeapYear` is `true` only for a leap-month year. `moonPhase` and `fortnightDay` read as they do in
+the Burmese calendar.
+
+`year` is the lunar year, from day 1 of month 1. `buddhistYear` is the number printed on the day, and
+each country changes it on its own day. For years near the present:
+
+| Calendar | Changes on | From that day to 31 December | Before that day |
+| --- | --- | --- | --- |
+| Thai | 1 January | CE + 543 | None: the year starts that day |
+| Lao | Solar New Year's Day, in mid-April | CE + 543 | CE + 542 |
+| Khmer | The day after the full moon of Pisakh, `M06` day 16 | CE + 544 | CE + 543 |
+
+```ts
+import {
+  buildDateFromThaiLunarCalendarYear,
+  convertDateToThaiLunarCalendar,
+} from "@northguild/gmt/calendrical/thai-lunar";
+import { convertDateToLaoLunarCalendar } from "@northguild/gmt/calendrical/lao-lunar";
+import { convertDateToKhmerLunarCalendar } from "@northguild/gmt/calendrical/khmer-lunar";
+
+// 2569 has two months 8; 2570 has one
+buildDateFromThaiLunarCalendarYear(2569, "M07L", 15); // "2026-06-29"
+buildDateFromThaiLunarCalendarYear(2569, "M08", 15); // "2026-07-29"
+buildDateFromThaiLunarCalendarYear(2570, "M07L", 15); // ""
+// The printed year changes on a different day in each country
+convertDateToThaiLunarCalendar("2026-12-31")?.buddhistYear; // 2569
+convertDateToThaiLunarCalendar("2027-01-01")?.buddhistYear; // 2570
+convertDateToLaoLunarCalendar("2026-04-15")?.buddhistYear; // 2568
+convertDateToLaoLunarCalendar("2026-04-16")?.buddhistYear; // 2569
+convertDateToKhmerLunarCalendar("2026-05-01")?.buddhistYear; // 2569
+convertDateToKhmerLunarCalendar("2026-05-02")?.buddhistYear; // 2570
+```
+
+Each range starts with the lunar year of the first published date the calendar was checked against,
+and ends at `+275760-09-13`. Thai dates start at `1991-12-07`, Lao dates at `1954-11-26` and Khmer
+dates at `1912-12-10`. An earlier date gives `null`. The Thai range starts later because no official
+holiday list was found for the years before 1992, and the general rule does not give every date in
+the older records that were found.
+
+In 1995, 1996 and 1997 the published Thai calendar starts the lunar year one day before the general
+rule, and GMT follows the published calendar. Future years follow the rule. If a country announces a
+date that differs, matching it needs a new release of the library.
 
 ## Calendar-aware arithmetic
 

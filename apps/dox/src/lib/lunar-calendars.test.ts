@@ -9,7 +9,10 @@ import {
 describe("the lunar calendars", () => {
   it("has one row for every lunisolar calendar and every lunisolar-month calendar, once", () => {
     const monthIds = CALENDRICAL_CALENDARS.filter(
-      (c) => c.kind === "lunisolarMonth" || c.kind === "lunisolarFortnight",
+      (c) =>
+        c.kind === "lunisolarMonth" ||
+        c.kind === "lunisolarFortnight" ||
+        c.kind === "buddhistFortnight",
     ).map((c) => c.id);
     const ids = LUNAR_CALENDARS.map((r) => r.id);
     expect([...ids].sort()).toEqual(
@@ -28,12 +31,15 @@ describe("the lunar calendars", () => {
     ]);
   });
 
-  it("reaches the two Temporal calendars through the plain functions and the third through its module", () => {
+  it("reaches the two Temporal calendars through the plain functions and the others through their modules", () => {
     expect(LUNAR_CALENDARS.map((r) => [r.id, r.source])).toEqual([
       ["chinese", "system"],
       ["dangi", "system"],
       ["vietnamese", "calendrical"],
       ["burmese", "calendrical"],
+      ["khmer-lunar", "calendrical"],
+      ["lao-lunar", "calendrical"],
+      ["thai-lunar", "calendrical"],
     ]);
   });
 
@@ -43,12 +49,18 @@ describe("the lunar calendars", () => {
       "Seollal",
       "Tết",
       "Lunar year start",
+      "Lunar year start",
+      "Lunar year start",
+      "Lunar year start",
     ]);
     expect(LUNAR_CALENDARS.map((r) => r.since?.year ?? null)).toEqual([
       null,
       null,
       1968,
       1312,
+      null,
+      null,
+      null,
     ]);
   });
 

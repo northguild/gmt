@@ -14,8 +14,10 @@ export interface SwatchOptions {
   series: SwatchSeries;
   /** The fill, drawn as a timeline mark draws it. Default `solid`. */
   pattern?: TimelinePattern;
+  /** Drawn as a timeline draws its singled-out point: a full fill inside a ring. */
+  ringed?: boolean;
 }
 
 export function swatch(o: SwatchOptions): SafeHtml {
-  return html`<span class="${styles.root}" data-series="${o.series}"${o.pattern === undefined || o.pattern === "solid" ? "" : html` data-pattern="${o.pattern}"`} aria-hidden="true"></span>`;
+  return html`<span class="${styles.root}" data-series="${o.series}"${o.pattern === undefined || o.pattern === "solid" ? "" : html` data-pattern="${o.pattern}"`}${o.ringed === true ? html` data-ringed` : ""} aria-hidden="true"></span>`;
 }

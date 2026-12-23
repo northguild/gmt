@@ -21,7 +21,6 @@ const { mount } = widgetFixture(entry);
 
 const preset = () => screen.getByRole("combobox", { name: "Preset" });
 const direction = () => screen.getByRole("combobox", { name: "Direction" });
-const month = () => screen.getByRole("combobox", { name: "Month code" });
 const half = () => screen.getByRole("combobox", { name: "Half" });
 const dayBox = () => screen.getByRole("textbox", { name: "Fortnight day" });
 const yearBox = () => screen.getByRole("textbox", { name: "Lunar year (ME)" });
@@ -141,6 +140,41 @@ describe("waxing and waning dates", () => {
     const frame = screen.getByRole("group", { name: "Calls made" });
     expect(frame).toHaveTextContent(/buildDateFromBurmeseCalendarYear\(/);
     expect(frame).toHaveTextContent(/convertDateToBurmeseCalendar\(/);
+  });
+
+  it("keeps the ISO date when the calendar changes, and shows the holy-day line", async () => {
+    const view = await mount({ preset: "m12-waxing-5" });
+    await vi.waitFor(() => expect(summary()).toHaveTextContent("2025-03-03"));
+    const calendar = screen.getByRole("combobox", { name: "Calendar" });
+    for (const id of ["khmer-lunar", "lao-lunar", "thai-lunar", "burmese"]) {
+      await view.user.selectOptions(calendar, id);
+      await vi.waitFor(() =>
+        expect(summary()).toHaveTextContent("is 2025-03-03"),
+      );
+    }
+  });
+
+  it("names the year for the calendar, and says when a date is outside it", async () => {
+    const view = await mount({
+      calendar: "thai-lunar",
+      preset: "thai-extra-month-full",
+    });
+    await vi.waitFor(() => expect(summary()).toHaveTextContent("2026-06-29"));
+    expect(screen.getByRole("textbox", { name: "Lunar year" })).toHaveValue(
+      "2569",
+    );
+    expect(
+      screen.getByText(/not an official calendar/, { ignore: "[aria-hidden]" }),
+    ).toBeVisible();
+    await view.user.selectOptions(direction(), "iso");
+    const date = screen.getByLabelText("ISO date");
+    await view.user.clear(date);
+    await view.user.type(date, "1900-01-01");
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("no date in this calendar"),
+    );
+    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    await expectNoAxeViolations(view.root);
   });
 
   it("links the day to the Calendrical Converter", async () => {

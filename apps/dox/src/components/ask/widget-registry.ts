@@ -100,6 +100,9 @@ import type { LunarWallCalendarArgs } from "~/lib/lunar-wall-calendar";
 import type { NewYearInsideTaguArgs } from "~/lib/new-year-inside-tagu";
 import type { WatatYearMapArgs } from "~/lib/watat-year-map-state";
 import type { LentWindowArgs } from "~/lib/lent-window-state";
+import type { HolyDayArgs } from "~/lib/holy-day-across-three-calendars-state";
+import type { MoonDayArgs } from "~/lib/four-moon-days-planner-state";
+import type { BuddhistYearArgs } from "~/lib/buddhist-year-check-state";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
 import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
 import type { CalendarRoundFinderArgs } from "~/lib/calendar-round-finder";
@@ -186,6 +189,9 @@ import {
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
   showLentWindowInput,
+  showHolyDayAcrossThreeCalendarsInput,
+  showFourMoonDaysPlannerInput,
+  showBuddhistYearCheckInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
@@ -1618,6 +1624,43 @@ const lentWindowEntry = defineWidget<LentWindowArgs>({
     })),
 });
 
+const holyDayEntry = defineWidget<HolyDayArgs>({
+  title: "Holy Day Across Three Calendars",
+  kind: "holy-day-across-three-calendars",
+  parse: parseWith(showHolyDayAcrossThreeCalendarsInput),
+  load: () =>
+    import("~/lib/holy-day-across-three-calendars-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderHolyDayTemplate(idPrefix, args),
+      mount: m.mountHolyDay,
+    })),
+});
+
+const moonDaysEntry = defineWidget<MoonDayArgs>({
+  title: "Four Moon Days Planner",
+  kind: "four-moon-days-planner",
+  parse: parseWith(showFourMoonDaysPlannerInput),
+  load: () =>
+    import("~/lib/four-moon-days-planner-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderMoonDaysTemplate(idPrefix, args),
+      mount: m.mountMoonDays,
+    })),
+});
+
+const buddhistYearEntry = defineWidget<BuddhistYearArgs>({
+  title: "Buddhist Year Check",
+  kind: "buddhist-year-check",
+  parse: parseWith(showBuddhistYearCheckInput),
+  /* A date is control text; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/buddhist-year-check-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderBuddhistYearTemplate(idPrefix, args),
+      mount: m.mountBuddhistYear,
+    })),
+});
+
 const mayaCorrelationSplitEntry = defineWidget<MayaCorrelationSplitArgs>({
   title: "Maya Correlation Split",
   kind: "maya-correlation-split",
@@ -1862,6 +1905,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showWinter2033Split: winter2033SplitEntry,
   showRokuyoDayFinder: rokuyoDayFinderEntry,
   showRokuyoCalendar: rokuyoCalendarEntry,
+  showHolyDayAcrossThreeCalendars: holyDayEntry,
+  showFourMoonDaysPlanner: moonDaysEntry,
+  showBuddhistYearCheck: buddhistYearEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

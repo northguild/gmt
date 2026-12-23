@@ -20,7 +20,7 @@ import {
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { LONG_OPTIONS } from "./calendrical-text";
 import { literal } from "./literal";
-import { integerText, readersYear } from "./year-input";
+import { integerText, readersYear, isoDateOfYear } from "./year-input";
 
 export { LAG_PRESETS } from "~/data/calendar-lag-ruler-presets";
 
@@ -172,14 +172,7 @@ export function lagAt(
 }
 
 /** 1 January of `year` as an ISO date text; `""` for a year that is no integer. */
-export function isoJan1(year: number): string {
-  if (!Number.isInteger(year)) return "";
-  const digits =
-    year >= 0 && year <= 9999
-      ? String(year).padStart(4, "0")
-      : `${year < 0 ? "-" : "+"}${String(Math.abs(year)).padStart(6, "0")}`;
-  return `${digits}-01-01`;
-}
+export const isoJan1 = (year: number): string => isoDateOfYear(year, "01-01");
 
 // ---------------------------------------------------------------------------
 // Steps

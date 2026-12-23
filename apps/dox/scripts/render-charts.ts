@@ -77,6 +77,8 @@ const localeFamilyStyle: Record<string, { key: string; base: number }> = {
   Thai: { key: "thai", base: 0.2 },
   Armenian: { key: "armenian", base: 0.2 },
   Burmese: { key: "burmese", base: 0.2 },
+  Lao: { key: "lao", base: 0.2 },
+  Khmer: { key: "khmer", base: 0.2 },
 };
 
 function familyStyle(family: string): { key: string; base: number } {
@@ -89,15 +91,36 @@ function familyStyle(family: string): { key: string; base: number } {
   return style;
 }
 
+/**
+ * Locales in one line of the matrix: a longer family takes a second line, so a tile stays wide
+ * enough for its tag when the chart is drawn at a phone's width.
+ */
+const LOCALES_PER_LINE = 6;
+
 function styleLocaleMatrixCells(
   svg: string,
-  cells: readonly { family: string; row: number }[],
+  cells: readonly {
+    family: string;
+    row: number;
+    locale: string;
+    name: string;
+  }[],
 ): string {
   const clamp = (n: number) => Math.max(0.03, Math.round(n * 1000) / 1000);
   const defs: string[] = [];
   let index = 0;
 
-  const styled = svg.replace(
+  // A tile and its tag print the locale code only; the English name is their title.
+  let tag = 0;
+  const titled = svg.replace(
+    /(<text\b[^>]*>)([a-z]{2}-[A-Z]{2})(<\/text>)/g,
+    (_match, open: string, locale: string, close: string) => {
+      const cell = cells[tag++];
+      return `${open}<title>${locale}: ${cell?.name}</title>${locale}${close}`;
+    },
+  );
+
+  const styled = titled.replace(
     /<rect data-ts-key="rect-0:[^"]*"[^>]*\/>/g,
     (rect) => {
       const cell = cells[index];
@@ -115,7 +138,11 @@ function styleLocaleMatrixCells(
       index += 1;
       return rect
         .replace(/ fill="[^"]*"/, ` fill="url(#${id})"`)
-        .replace(/ fill-opacity="[^"]*"/, "");
+        .replace(/ fill-opacity="[^"]*"/, "")
+        .replace(
+          /\s*\/>$/,
+          `><title>${cell.locale}: ${cell.name}</title></rect>`,
+        );
     },
   );
 
@@ -129,16 +156,27 @@ function styleLocaleMatrixCells(
 export function renderLocaleMatrixChart(): string {
   // Built from the published locale matrix (gmtStats.localeList), not a typed
   // literal — locale-families.ts only supplies the family/name presentation.
-  const data = localeMatrixRows(gmtStats.localeList).map((row) => ({
-    ...row,
-    fill: `var(--gmt-family-${familyStyle(row.family).key})`,
-  }));
+  const rows = localeMatrixRows(gmtStats.localeList);
+  const families = [...new Set(rows.map((row) => row.family))];
+  // A family's lines are one band each. A later line's band is the family's name with a space
+  // for each line before it, so it is its own band, and its label is not drawn twice.
+  const data = rows
+    .toSorted((a, b) => families.indexOf(a.family) - families.indexOf(b.family))
+    .map((row) => ({
+      ...row,
+      column: String(row.row % LOCALES_PER_LINE),
+      line: row.family + " ".repeat(Math.floor(row.row / LOCALES_PER_LINE)),
+      fill: `var(--gmt-family-${familyStyle(row.family).key})`,
+    }));
 
   const definition = defineChart({
+    // Room for the longest family name in the site's monospaced face, which is wider than the
+    // library's estimate.
+    margin: { left: 108 },
     marks: [
       cell(data, {
-        x: "family",
-        y: "row",
+        x: "column",
+        y: "line",
         fill: "var(--gmt-cyan)",
         fillOpacity: 0.05,
         stroke: "var(--gmt-border-strong)",
@@ -154,28 +192,48 @@ export function renderLocaleMatrixChart(): string {
         ],
       }),
       text(data, {
-        x: "family",
-        y: "row",
-        text: (d) => `${d.locale}  ${d.name}`,
+        x: "column",
+        y: "line",
+        text: "locale",
         fill: "var(--gmt-ice)",
         fontSize: 12,
         anchor: "middle",
       }),
     ],
     scales: {
-      x: { scale: scaleBand, padding: 0.3 },
-      y: { scale: scaleBand, padding: 0.3 },
+      x: { scale: scaleBand, padding: 0.12, axis: false },
+      y: {
+        scale: scaleBand,
+        padding: 0.18,
+        grid: false,
+        axis: {
+          line: false,
+          // No tick marks: `false` would drop the family names with them.
+          ticks: { size: 0 },
+          tickLabels: {
+            thin: false,
+            opacity: ({ value }) => (String(value).endsWith(" ") ? 0 : 1),
+          },
+        },
+      },
     },
   });
 
   const runtime = createChartRuntime();
-  const scene = runtime.render(definition, { width: 1200, height: 420 });
+  const lines = new Set(data.map((row) => row.line)).size;
+  const scene = runtime.render(definition, {
+    width: 460,
+    height: lines * 32,
+  });
   const svg = renderChartSvg(scene, {
     ariaLabel: "Locale matrix grouped by script family",
     idPrefix: "locale-matrix",
   });
   runtime.destroy();
-  return styleLocaleMatrixCells(svg, data);
+  return styleLocaleMatrixCells(svg, data).replace(
+    "<svg ",
+    "<svg data-locale-matrix ",
+  );
 }
 
 export const testExecutionSvg = renderTestExecutionChart();

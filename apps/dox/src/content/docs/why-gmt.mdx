@@ -17,6 +17,7 @@ import {
   testExecutionSvg,
 } from "../../../scripts/render-charts";
 import ChartContainer from "../../components/ChartContainer.astro";
+import { chartSummary } from "../../widgets/builders/chart-key";
 import TimezoneMap from "../../components/TimezoneMap.astro";
 import WhyDateBug from "../../components/WhyDateBug.astro";
 import WhyGmtFigures from "../../components/WhyGmtFigures.astro";
@@ -42,7 +43,11 @@ import {
   largestCompetitorSuite,
   publicApiTotal,
 } from "../../data/library-comparison";
-import { familyCounts, formatFamilyCounts } from "../../lib/locale-families";
+import {
+  familyCounts,
+  formatFamilyCounts,
+  localeNameLines,
+} from "../../lib/locale-families";
 import {
   formatOffset,
   zoneOffsetRange,
@@ -180,7 +185,8 @@ GMT does not test every locale — there are hundreds, and most differ only in f
 <ChartContainer
   svg={localeMatrixSvg}
   title="Locale matrix by script family"
-  caption={`${gmtStats.locales} locales across ${localeFamilyCounts.length} script families. ${formatFamilyCounts(localeFamilyCounts)}. Each cell shows the locale code and English name.`}
+  caption={`${gmtStats.locales} locales across ${localeFamilyCounts.length} script families. ${formatFamilyCounts(localeFamilyCounts)}. Each cell shows the locale code; point at one for its English name.`}
+  summary={chartSummary(localeNameLines(gmtStats.localeList)).toString()}
 />
 
 ## Calendars beyond Temporal
