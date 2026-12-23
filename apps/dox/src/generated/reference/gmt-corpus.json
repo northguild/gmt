@@ -27263,7 +27263,7 @@
     "members": [
       {
         "name": "buddhistYear",
-        "description": "The Buddhist year printed on the day: CE + 543, changing on solar New Year's Day, which is in mid-April for years near the present."
+        "description": "The Buddhist year printed on the day. It changes on solar New Year's Day. For years near the present that is in mid-April: CE + 543 from that day to 31 December, and CE + 542 before it."
       },
       {
         "name": "year",
@@ -27326,7 +27326,7 @@
     "members": [
       {
         "name": "buddhistYear",
-        "description": "The Buddhist year printed on the day: CE + 544, changing on the day after the full moon of Pisakh (`M06` day 16)."
+        "description": "The Buddhist year printed on the day. It changes on the day after the full moon of Pisakh (`M06` day 16). For years near the present it is CE + 544 from that day to 31 December, and CE + 543 before it."
       },
       {
         "name": "year",

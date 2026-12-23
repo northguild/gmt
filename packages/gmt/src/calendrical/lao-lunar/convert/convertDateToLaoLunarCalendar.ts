@@ -17,8 +17,8 @@ import type { LaoLunarCalendarDate } from "../../../types/southeast-asian-lunar-
  * - `inLeapYear` is about the leap month only, so a 355-day year answers `false`.
  * - `year` is the lunar year, from day 1 of month 1, numbered by the solar New Year it contains;
  *   for years near the present that is the Buddhist year that begins in it. `buddhistYear` is the
- *   year number printed on that day: CE + 543, changing on solar New Year's Day, which is in
- *   mid-April for years near the present.
+ *   year number printed on that day. It changes on solar New Year's Day. For years near the
+ *   present that is in mid-April: CE + 543 from that day to 31 December, and CE + 542 before it.
  * - Range: from 1954-11-26 (day 1 of month 1 of 2498) to `+275760-09-13`; outside it,
  *   `null`. The range starts with the lunar year that holds the first published date checked.
  * - Each country announces its own holy days. This result is not an official calendar.

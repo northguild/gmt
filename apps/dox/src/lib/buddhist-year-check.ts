@@ -215,11 +215,15 @@ const numberKey = (lib: BuddhistLib, c: HolyCalendar, iso: string): string => {
   return read.kind === "refused" ? "" : fieldOf(read.fields, "buddhistYear");
 };
 
+/** Whether a number changed. The first day of a range has no number before it, so it is no change. */
+const isNewNumber = (before: string, now: string): boolean =>
+  before !== "" && now !== "" && before !== now;
+
 /** The numbers that are new on `iso`, against the day before; `undefined` when none is. */
 function changeOn(lib: BuddhistLib, iso: string): YearChange | undefined {
   const before = lib.plain.subtractDate(iso, { days: 1 });
-  const names: string[] = HOLY_CALENDARS.filter(
-    (c) => numberKey(lib, c, before) !== numberKey(lib, c, iso),
+  const names: string[] = HOLY_CALENDARS.filter((c) =>
+    isNewNumber(numberKey(lib, c, before), numberKey(lib, c, iso)),
   ).map((c) => c.calendar);
   if (softwareYear(lib, before).number !== softwareYear(lib, iso).number) {
     names.push(SOFTWARE_NAME);
@@ -267,9 +271,12 @@ export async function buddhistYearRuns(
   };
   for (const name of changeOn(lib, first)?.names ?? []) change(first, name);
   for (const c of HOLY_CALENDARS) {
-    for (const run of runs.get(c.id)!.slice(1)) {
-      change(window.dates[run.from]!, c.calendar);
-    }
+    const own = runs.get(c.id)!;
+    own.forEach((run, i) => {
+      if (i > 0 && isNewNumber(own[i - 1]!.key, run.key)) {
+        change(window.dates[run.from]!, c.calendar);
+      }
+    });
   }
   return {
     year,

@@ -141,6 +141,24 @@ describe("the four year numbers", () => {
     expect(changeFrom(read, khmer.iso, -1)).toEqual(lao);
   });
 
+  it.each([
+    [1912, "Khmer", "1912-12-10", 1913],
+    [1954, "Lao", "1954-11-26", 1955],
+    [1991, "Thai", "1991-12-07", 1992],
+  ])(
+    "does not count the first day of a range as a change: %i, %s",
+    async (year, name, start, next) => {
+      const read = await runsOf(year);
+      expect(read.changes.flatMap((c) => c.names)).not.toContain(name);
+      expect(read.changes.map((c) => c.iso)).not.toContain(start);
+      expect(nextChange(lib, read, `${year}-12-01`)?.iso).toBe(`${next}-01-01`);
+      expect(changeFrom(read, `${year}-12-31`, -1)?.iso).not.toBe(start);
+      // The calendar's first real change is in the next year.
+      const names = (await runsOf(next)).changes.flatMap((c) => c.names);
+      expect(names.filter((n) => n === name)).toEqual([name]);
+    },
+  );
+
   it("looks into the next year when this one holds no later change", async () => {
     const read = await runsOf(2026);
     expect(nextChange(lib, read, "2026-12-23")).toEqual({

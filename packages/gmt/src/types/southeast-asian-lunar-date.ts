@@ -36,14 +36,18 @@ export interface ThaiLunarCalendarDate extends SoutheastAsianLunarDate {
 /** A date's fields in the Lao lunar calendar. */
 export interface LaoLunarCalendarDate extends SoutheastAsianLunarDate {
   /**
-   * The Buddhist year printed on the day: CE + 543, changing on solar New Year's Day, which is in
-   * mid-April for years near the present.
+   * The Buddhist year printed on the day. It changes on solar New Year's Day. For years near the
+   * present that is in mid-April: CE + 543 from that day to 31 December, and CE + 542 before it.
    */
   buddhistYear: number;
 }
 
 /** A date's fields in the Khmer lunar calendar. */
 export interface KhmerLunarCalendarDate extends SoutheastAsianLunarDate {
-  /** The Buddhist year printed on the day: CE + 544, changing on the day after the full moon of Pisakh (`M06` day 16). */
+  /**
+   * The Buddhist year printed on the day. It changes on the day after the full moon of Pisakh
+   * (`M06` day 16). For years near the present it is CE + 544 from that day to 31 December, and
+   * CE + 543 before it.
+   */
   buddhistYear: number;
 }

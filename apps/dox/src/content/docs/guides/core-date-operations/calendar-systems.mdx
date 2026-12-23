@@ -367,13 +367,13 @@ Months have 29 and 30 days in turn, and day 15 is the full moon. A year has one 
 the Burmese calendar.
 
 `year` is the lunar year, from day 1 of month 1. `buddhistYear` is the number printed on the day, and
-each country changes it on its own day:
+each country changes it on its own day. For years near the present:
 
-| Calendar | `buddhistYear` | Changes on |
-| --- | --- | --- |
-| Thai | CE + 543 | 1 January |
-| Lao | CE + 543 | Solar New Year's Day, in mid-April for years near the present |
-| Khmer | CE + 544 | The day after the full moon of Pisakh, `M06` day 16 |
+| Calendar | Changes on | From that day to 31 December | Before that day |
+| --- | --- | --- | --- |
+| Thai | 1 January | CE + 543 | None: the year starts that day |
+| Lao | Solar New Year's Day, in mid-April | CE + 543 | CE + 542 |
+| Khmer | The day after the full moon of Pisakh, `M06` day 16 | CE + 544 | CE + 543 |
 
 ```ts
 import {

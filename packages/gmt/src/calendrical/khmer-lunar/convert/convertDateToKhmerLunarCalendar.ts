@@ -18,8 +18,9 @@ import type { KhmerLunarCalendarDate } from "../../../types/southeast-asian-luna
  * - `inLeapYear` is about the leap month only, so a 355-day year answers `false`.
  * - `year` is the lunar year, from day 1 of month 1, numbered by the solar New Year it contains;
  *   for years near the present that is the Buddhist year that begins in it. `buddhistYear` is the
- *   year number printed on that day: CE + 544, changing on the day after the full moon of Pisakh
- *   (`M06` day 16).
+ *   year number printed on that day. It changes on the day after the full moon of Pisakh (`M06`
+ *   day 16). For years near the present it is CE + 544 from that day to 31 December, and CE + 543
+ *   before it.
  * - Range: from 1912-12-10 (day 1 of month 1 of 2457) to `+275760-09-13`; outside it,
  *   `null`. The range starts with the lunar year that holds the first published date checked.
  * - Some printed calendars start lunar years 2540 and 2541 one day before the rule. No official
