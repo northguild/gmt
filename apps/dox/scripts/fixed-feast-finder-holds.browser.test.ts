@@ -20,6 +20,8 @@ defineSliderHolds(distDirOrSkip(), testEngines(), {
   through: "the years",
   gates: ["frame", "grid", "hold", "codeframe"],
   presets: [...FEAST_PRESET_IDS, "custom"],
+  // The three 25 December presets share one date, so a full year sweep repeats the same states.
+  sweeps: ["dec-25-2024", "feb-29-2100", "mar-25-2024"],
   minBoxes: 4,
   arrows: 1,
 });
