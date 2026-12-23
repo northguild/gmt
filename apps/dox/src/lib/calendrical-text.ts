@@ -16,6 +16,9 @@ import { literal } from "./literal";
 /** What a date reads in a calendar whose range does not hold it: a correct answer, not an alarm. */
 export const NO_CALENDAR_DATE = "no date in this calendar";
 
+/** The short form, for a slot too narrow for the sentence; a line beside it says the rest. */
+export const NO_DATE = "no date";
+
 /** What a text slot reads for a calendar the library has no format function for. */
 export const NO_LOCALE_TEXT = "no locale text";
 

@@ -32,12 +32,13 @@ export function callsSection(
   id: (name: string) => string,
   slotClass: string,
   minLines: number,
+  label = "Every call behind the lanes and the pages",
 ): SafeHtml {
   return section(
     { id: id("calls"), heading: "3. The calls", level: 3 },
     disclosure({
       id: id("calls-toggle"),
-      label: "Every call behind the lanes and the pages",
+      label,
       flow: true,
       children: grow(
         html`<div class="${slotClass}" id="${id("calls-slot")}">${callsFrame("", minLines)}</div>`,

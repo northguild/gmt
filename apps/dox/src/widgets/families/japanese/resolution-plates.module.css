@@ -1,0 +1,116 @@
+/*
+ * resolutionPlates: three plates and a line. They sit side by side where all three fit and stack
+ * in order where they do not. A value that differs has a hatched edge; the sentinel is amber.
+ */
+
+.root {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gmt-space-2);
+  margin: 0;
+  padding: 0;
+
+  /* Three or one, never two and one: the plates are read against each other. */
+  @container (inline-size >= 34rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.plate {
+  display: grid;
+  gap: var(--gmt-space-1);
+  align-content: start;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gmt-hairline);
+  border-radius: var(--gmt-radius-md);
+  corner-shape: bevel;
+  background: var(--gmt-surface-widget);
+
+  &[data-state="signal"] {
+    border-color: var(--gmt-signal-border);
+    background: var(--gmt-signal-fill);
+  }
+}
+
+.caption {
+  color: var(--gmt-ice-dim);
+  font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The edge under a value is always there and clear, so marking it moves nothing. */
+.value {
+  --hatch: var(--gmt-series-2);
+  --hatch-line: 2px;
+  --hatch-pitch: 5px;
+
+  margin: 0;
+  padding-block-end: 2px;
+  border-block-end: 3px solid transparent;
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-md);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  &[data-differs] {
+    background: var(--gmt-hatch) bottom / 100% 3px no-repeat border-box;
+  }
+
+  .plate[data-state="muted"] & {
+    color: var(--gmt-ice-dim);
+  }
+
+  .plate[data-state="signal"] & {
+    color: var(--gmt-signal-ink);
+  }
+}
+
+.line {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+}
+
+@media (forced-colors: active) {
+  .plate {
+    border-color: CanvasText;
+    background: Canvas;
+
+    &[data-state="signal"] {
+      border-style: dashed;
+    }
+  }
+
+  .caption,
+  .value,
+  .line,
+  .plate[data-state="muted"] .value,
+  .plate[data-state="signal"] .value {
+    color: CanvasText;
+  }
+
+  .value[data-differs] {
+    border-block-end: 3px dashed CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .plate {
+    border-color: var(--gmt-ice);
+  }
+
+  .caption {
+    color: var(--gmt-ice);
+  }
+}

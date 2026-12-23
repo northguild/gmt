@@ -5,7 +5,7 @@
  * knows no calendar.
  *
  * A mark takes its series, pattern and label from `markOf`; the default alternates series and
- * pattern run by run and names the days it covers.
+ * pattern run by run and names the days it covers, as days of a year or by `dayName`.
  *
  * Where labels collide, the label of a short run stays: an interior run that is not empty and is
  * shorter than half the longest interior run. The first and last runs are cut by the window, so
@@ -18,6 +18,7 @@ import type { LaneMark, LaneSpec } from "./lanes-pager";
 /** The day of the window as a position along the axis, from 0 to 1. */
 export const along = (index: number, days: number): number => index / days;
 
+/** The default names of a run's days and of the chosen day: days of a year. */
 const DAYS = (from: number, to: number): string =>
   `day ${from + 1} to ${to + 1} of the year`;
 
@@ -31,11 +32,8 @@ export interface LaneRun {
 
 type RunMark = Pick<MarkOptions, "label" | "series" | "pattern">;
 
-const defaultMarkOf = (run: LaneRun, index: number): RunMark => ({
-  label:
-    run.text === ""
-      ? DAYS(run.from, run.to)
-      : `${run.text}, ${DAYS(run.from, run.to)}`,
+const defaultMarkOf = (run: LaneRun, index: number, name: string): RunMark => ({
+  label: name,
   series: ((index % 4) + 1) as 1 | 2 | 3 | 4,
   pattern: index % 2 === 0 ? "solid" : "hatch",
 });
@@ -57,21 +55,35 @@ interface MonthLaneOptions<R extends LaneRun> {
   days: number;
   /** The offset of the chosen day, or `null` for none. */
   at: number | null;
-  markOf?: (run: R, index: number) => RunMark;
+  /** `name` is the label the default would give: the run's text, then its days. */
+  markOf?: (run: R, index: number, name: string) => RunMark;
+  /** What one day of the window is called, where "day N of the year" is wrong. */
+  dayName?: (offset: number) => string;
 }
 
 export function monthLane<R extends LaneRun>(o: MonthLaneOptions<R>): LaneSpec {
   const markOf = o.markOf ?? defaultMarkOf;
+  const { dayName } = o;
+  const days = (from: number, to: number): string =>
+    dayName === undefined
+      ? DAYS(from, to)
+      : from === to
+        ? dayName(from)
+        : `${dayName(from)} to ${dayName(to)}`;
+  const nameOf = (run: LaneRun): string =>
+    run.text === ""
+      ? days(run.from, run.to)
+      : `${run.text}, ${days(run.from, run.to)}`;
   const kept = keptRuns(o.runs);
   const marks: LaneMark[] = o.runs.map((run, i) => ({
-    ...markOf(run, i),
+    ...markOf(run, i, nameOf(run)),
     at: along(run.from, o.days),
     span: along(run.to - run.from + 1, o.days),
     empty: run.empty,
   }));
   if (o.at !== null) {
     marks.push({
-      label: `The date, ${DAYS(o.at, o.at)}`,
+      label: `The date, ${days(o.at, o.at)}`,
       at: along(o.at + 0.5, o.days),
       emphasis: true,
     });

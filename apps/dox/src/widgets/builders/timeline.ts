@@ -27,6 +27,8 @@ export function unit(n: number): string {
 export interface LaneOptions extends GateOption {
   /** The lane's name, read by the group and shown beside it. Required. */
   label: string;
+  /** What is shown instead of `label`, where that is more than text; the group keeps `label`. */
+  shown?: HtmlValue;
   /**
    * A name for this lane that a pager can point at. Under an ancestor that is linked, the lanes
    * that are not the active one fade, so the shown row reads as the chosen one.
@@ -42,7 +44,7 @@ export interface LaneOptions extends GateOption {
 /** `children` are `mark` and `tick` results. */
 export function lane(o: LaneOptions, children: HtmlValue): SafeHtml {
   return html`<div class="${styles.lane}" role="group" ${gateAttr(o.gate)} aria-label="${o.label}"${o.row === undefined ? "" : html` data-row="${o.row}"`}${o.bare === true ? html` data-bare` : ""}
-    >${o.bare === true ? "" : html`<span class="${styles.label}" aria-hidden="true">${o.label}</span>`}<div class="${styles.track}">${children}</div></div
+    >${o.bare === true ? "" : html`<span class="${styles.label}" aria-hidden="true">${o.shown ?? o.label}</span>`}<div class="${styles.track}">${children}</div></div
   >`;
 }
 

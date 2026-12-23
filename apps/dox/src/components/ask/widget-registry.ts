@@ -105,6 +105,9 @@ import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
 import type { CalendarRoundFinderArgs } from "~/lib/calendar-round-finder";
 import type { LongCountOdometerArgs } from "~/lib/long-count-odometer";
 import type { MayaTwinWheelsArgs } from "~/lib/maya-twin-wheels";
+import type { Winter2033SplitArgs } from "~/lib/winter-2033-split";
+import type { RokuyoDayFinderArgs } from "~/lib/rokuyo-day-finder";
+import type { RokuyoCalendarArgs } from "~/lib/rokuyo-calendar";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -211,6 +214,9 @@ import {
   showCalendarRoundFinderInput,
   showLongCountOdometerInput,
   showMayaTwinWheelsInput,
+  showWinter2033SplitInput,
+  showRokuyoDayFinderInput,
+  showRokuyoCalendarInput,
 } from "~/lib/dox-tools";
 import type { MountFn } from "~/lib/widget-mount";
 import type { WidgetKind } from "~/lib/widget-permalink";
@@ -1664,6 +1670,45 @@ const mayaTwinWheelsEntry = defineWidget<MayaTwinWheelsArgs>({
     })),
 });
 
+const winter2033SplitEntry = defineWidget<Winter2033SplitArgs>({
+  title: "Winter 2033 Split",
+  kind: "winter-2033-split",
+  parse: parseWith(showWinter2033SplitInput),
+  /* A date or a lunar field is control text; what the library refuses is the widget's own readout. */
+  load: () =>
+    import("~/lib/winter-2033-split-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderWinter2033SplitTemplate(idPrefix, args),
+      mount: m.mountWinter2033Split,
+    })),
+});
+
+const rokuyoDayFinderEntry = defineWidget<RokuyoDayFinderArgs>({
+  title: "Rokuyō Day Finder",
+  kind: "rokuyo-day-finder",
+  parse: parseWith(showRokuyoDayFinderInput),
+  /* A year is control text; one that is no year is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/rokuyo-day-finder-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderRokuyoDayFinderTemplate(idPrefix, args),
+      mount: m.mountRokuyoDayFinder,
+    })),
+});
+
+const rokuyoCalendarEntry = defineWidget<RokuyoCalendarArgs>({
+  title: "Rokuyō Calendar",
+  kind: "rokuyo-calendar",
+  parse: parseWith(showRokuyoCalendarInput),
+  /* A date is control text; what the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/rokuyo-calendar-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderRokuyoCalendarTemplate(idPrefix, args),
+      mount: m.mountRokuyoCalendar,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1814,6 +1859,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showCalendarRoundFinder: calendarRoundFinderEntry,
   showLongCountOdometer: longCountOdometerEntry,
   showMayaTwinWheels: mayaTwinWheelsEntry,
+  showWinter2033Split: winter2033SplitEntry,
+  showRokuyoDayFinder: rokuyoDayFinderEntry,
+  showRokuyoCalendar: rokuyoCalendarEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

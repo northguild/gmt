@@ -7,7 +7,7 @@
  * The grid is `role="img"` with a label, and a list of every mark follows it (row, day and word)
  * because the image hides the cells from a screen reader. A mark is a pattern and a word, never a
  * colour alone: solid for the chosen day, a ring for the first day of the year, hatch for a
- * marked day. The legend lists the patterns the tool passes, so it never changes a box.
+ * marked day, a diagonal half fill for a partial one, which reads in the smallest cell. The legend lists the patterns the tool passes, so it never changes a box.
  *
  * `paintDayGrid` repaints the same elements, so a drag costs no layout beyond the panel.
  */
@@ -16,7 +16,7 @@ import { thinTickLabels } from "~/lib/label-fit";
 import styles from "./day-grid.module.css";
 
 /** Which pattern a mark takes. */
-type DayGridKey = "chosen" | "first" | "marked";
+type DayGridKey = "chosen" | "first" | "marked" | "partial";
 
 interface DayGridMark {
   /** The day in its row, counted from 1. */
@@ -30,6 +30,8 @@ interface DayGridMark {
 
 export interface DayGridRow {
   readonly label: string;
+  /** The `data-row` value a pager lights the row by; none where no pager does. */
+  readonly row?: string;
   /** How many of the row's cells are days; the rest are blank. */
   readonly days: number;
   /** The first cell that is a day, counted from 1: the cells before it are blank. */
@@ -48,7 +50,7 @@ export interface DayGridOptions {
   /** The cells in every row: the longest row's days. */
   readonly columns: number;
   readonly rows: readonly DayGridRow[];
-  /** The patterns this tool uses, one to three, each with its word. */
+  /** The patterns this tool uses, one to four, each with its word. */
   readonly legend: readonly (readonly [DayGridKey, string])[];
   /** What a cell is, for the screen-reader list: "day" or "year". */
   readonly unit: string;
@@ -110,7 +112,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
       </div>
       ${o.rows.map(
         (row) =>
-          html`<div class="${styles.row}" data-row${row.since === true ? html` data-since` : ""}>
+          html`<div class="${styles.row}" data-row${row.row === undefined ? "" : html`="${row.row}"`}${row.since === true ? html` data-since` : ""}>
             <span class="${styles.name}">${row.label}</span
             ><span class="${styles.cells}"
               >${days.map((n) => cell(row, n))}</span
@@ -156,6 +158,7 @@ export function paintDayGrid(
     if (el === undefined) return;
     const name = el.firstElementChild!;
     if (name.textContent !== row.label) name.textContent = row.label;
+    el.setAttribute("data-row", row.row ?? "");
     el.toggleAttribute("data-since", row.since === true);
     el.querySelectorAll("[data-face]").forEach((face, d) => {
       face.toggleAttribute("data-blank", isBlank(row, d + 1));

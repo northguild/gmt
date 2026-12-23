@@ -386,8 +386,12 @@ export const RULES = [
   { test: /^scripts\/licences\.mjs$/, checks: ["licences", ...SCRIPT_TESTS] },
   // The behaviour matrix runner is run by hand; the Dox tests walk and copy scripts/.
   { test: /^scripts\/behaviour-matrix\//, checks: SCRIPT_TESTS },
-  // The Vietnamese year-table generator is run by hand; the Dox tests walk and copy scripts/.
-  { test: /^scripts\/vietnam-years\.py$/, checks: SCRIPT_TESTS },
+  // The year-table generators and their shared module are run by hand; the Dox tests walk and
+  // copy scripts/.
+  {
+    test: /^scripts\/((vietnam|japan)-years|lib\/lunisolar_years)\.py$/,
+    checks: SCRIPT_TESTS,
+  },
   // The zone matrix runner is run by hand; its clones live in .work/, which git ignores. Its
   // own tests run only when it changes.
   {

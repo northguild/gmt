@@ -5,6 +5,7 @@ import {
   addDateInArmenianCalendar,
   addDateInBahaiCalendar,
   addDateInBurmeseCalendar,
+  addDateInJapaneseLunisolarCalendar,
   addDateInJulianCalendar,
   addDateInRevisedJulianCalendar,
   addDateInVietnameseCalendar,
@@ -59,6 +60,7 @@ import {
   subtractDateInArmenianCalendar,
   subtractDateInBahaiCalendar,
   subtractDateInBurmeseCalendar,
+  subtractDateInJapaneseLunisolarCalendar,
   subtractDateInJulianCalendar,
   subtractDateInRevisedJulianCalendar,
   subtractDateInVietnameseCalendar,
@@ -129,75 +131,77 @@ afterEach(() => {
 
 describe("an Object argument that is a function is read as the object it is", () => {
   it.each`
-    name                                           | call
-    ${"addDate units"}                             | ${(w: Wrap) => addDate("2024-01-31", w({ months: 1 }))}
-    ${"subtractDate units"}                        | ${(w: Wrap) => subtractDate("2024-03-31", w({ months: 1 }))}
-    ${"addDateInArmenianCalendar units"}           | ${(w: Wrap) => addDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
-    ${"addDateInVietnameseCalendar units"}         | ${(w: Wrap) => addDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
-    ${"addDateInBurmeseCalendar units"}            | ${(w: Wrap) => addDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
-    ${"subtractDateInArmenianCalendar units"}      | ${(w: Wrap) => subtractDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
-    ${"addDateInBahaiCalendar units"}              | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
-    ${"subtractDateInBahaiCalendar units"}         | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
-    ${"subtractDateInVietnameseCalendar units"}    | ${(w: Wrap) => subtractDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
-    ${"subtractDateInBurmeseCalendar units"}       | ${(w: Wrap) => subtractDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
-    ${"buildDateFromMayaTzolkin tzolkin"}          | ${(w: Wrap) => buildDateFromMayaTzolkin(w({ number: 4, name: 20 }), "2012-12-21", 584283)}
-    ${"buildDateFromMayaHaab haab"}                | ${(w: Wrap) => buildDateFromMayaHaab(w({ month: 14, day: 3 }), "2012-12-21", 584283)}
-    ${"buildDateFromMayaCalendarRound both"}       | ${(w: Wrap) => buildDateFromMayaCalendarRound(w({ number: 4, name: 20 }), w({ month: 14, day: 3 }), "2012-12-21", 584283)}
-    ${"addDateInJulianCalendar units"}             | ${(w: Wrap) => addDateInJulianCalendar("2024-01-31", w({ months: 1 }))}
-    ${"addDateInRevisedJulianCalendar units"}      | ${(w: Wrap) => addDateInRevisedJulianCalendar("2024-01-31", w({ months: 1 }))}
-    ${"subtractDateInJulianCalendar units"}        | ${(w: Wrap) => subtractDateInJulianCalendar("2024-03-31", w({ months: 1 }))}
-    ${"subtractDateInRevisedJulianCalendar units"} | ${(w: Wrap) => subtractDateInRevisedJulianCalendar("2024-03-31", w({ months: 1 }))}
-    ${"addDateTime units"}                         | ${(w: Wrap) => addDateTime("2024-01-31T10:00:00", w({ hours: 1 }))}
-    ${"subtractDateTime units"}                    | ${(w: Wrap) => subtractDateTime("2024-01-31T10:00:00", w({ hours: 1 }))}
-    ${"addTime units"}                             | ${(w: Wrap) => addTime("14:30:00", w({ hours: 1 }))}
-    ${"subtractTime units"}                        | ${(w: Wrap) => subtractTime("14:30:00", w({ hours: 1 }))}
-    ${"addUnix units"}                             | ${(w: Wrap) => addUnix(1706659200000, w({ days: 1 }))}
-    ${"subtractUnix units"}                        | ${(w: Wrap) => subtractUnix(1706659200000, w({ days: 1 }))}
-    ${"getDateIn units"}                           | ${(w: Wrap) => getDateIn(w({ days: 1 }))}
-    ${"getDateAgo units"}                          | ${(w: Wrap) => getDateAgo(w({ days: 1 }))}
-    ${"getDateTimeIn units"}                       | ${(w: Wrap) => getDateTimeIn(w({ days: 1 }))}
-    ${"getDateTimeAgo units"}                      | ${(w: Wrap) => getDateTimeAgo(w({ days: 1 }))}
-    ${"getTimeIn units"}                           | ${(w: Wrap) => getTimeIn(w({ hours: 1 }))}
-    ${"getTimeAgo units"}                          | ${(w: Wrap) => getTimeAgo(w({ hours: 1 }))}
-    ${"getUnixIn units"}                           | ${(w: Wrap) => getUnixIn(w({ days: 1 }))}
-    ${"getUnixAgo units"}                          | ${(w: Wrap) => getUnixAgo(w({ days: 1 }))}
-    ${"getUtcIn units"}                            | ${(w: Wrap) => getUtcIn(w({ days: 1 }))}
-    ${"getUtcAgo units"}                           | ${(w: Wrap) => getUtcAgo(w({ days: 1 }))}
-    ${"formatHttpDateFromNow units"}               | ${(w: Wrap) => formatHttpDateFromNow(w({ days: 1 }))}
-    ${"getZonedIn units"}                          | ${(w: Wrap) => getZonedIn("UTC", w({ days: 1 }))}
-    ${"getZonedAgo units"}                         | ${(w: Wrap) => getZonedAgo("UTC", w({ days: 1 }))}
-    ${"addUtc units"}                              | ${(w: Wrap) => addUtc("2024-06-15T10:00:00Z", w({ hours: 1 }))}
-    ${"subtractUtc units"}                         | ${(w: Wrap) => subtractUtc("2024-06-15T10:00:00Z", w({ hours: 1 }))}
-    ${"addZoned units"}                            | ${(w: Wrap) => addZoned("2024-06-15T10:00:00+00:00[UTC]", w({ hours: 1 }))}
-    ${"subtractZoned units"}                       | ${(w: Wrap) => subtractZoned("2024-06-15T10:00:00+00:00[UTC]", w({ hours: 1 }))}
-    ${"totalUnits units"}                          | ${(w: Wrap) => totalUnits(w({ minutes: 15 }), "seconds")}
-    ${"totalUnitsFromNow units"}                   | ${(w: Wrap) => totalUnitsFromNow(w({ minutes: 15 }), "seconds")}
-    ${"ttlFromNow units"}                          | ${(w: Wrap) => ttlFromNow(w({ days: 1 }))}
-    ${"durationFromUnits units"}                   | ${(w: Wrap) => durationFromUnits(w({ minutes: 15 }))}
-    ${"mergeIntervalsDate"}                        | ${(w: Wrap) => mergeIntervalsDate([w(date), w(dateLater)])}
-    ${"mergeIntervalsTime"}                        | ${(w: Wrap) => mergeIntervalsTime([w(time), w(timeLater)])}
-    ${"mergeIntervalsDateTime"}                    | ${(w: Wrap) => mergeIntervalsDateTime([w(dateTime), w(dateTimeLater)])}
-    ${"mergeIntervalsUtc"}                         | ${(w: Wrap) => mergeIntervalsUtc([w(utc), w(utcLater)])}
-    ${"mergeIntervalsZoned"}                       | ${(w: Wrap) => mergeIntervalsZoned([w(zoned), w(zonedLater)])}
-    ${"intervalXorAllDate"}                        | ${(w: Wrap) => intervalXorAllDate([w(date), w(dateLater)])}
-    ${"intervalXorAllTime"}                        | ${(w: Wrap) => intervalXorAllTime([w(time), w(timeLater)])}
-    ${"intervalXorAllDateTime"}                    | ${(w: Wrap) => intervalXorAllDateTime([w(dateTime), w(dateTimeLater)])}
-    ${"intervalXorAllUtc"}                         | ${(w: Wrap) => intervalXorAllUtc([w(utc), w(utcLater)])}
-    ${"intervalXorAllZoned"}                       | ${(w: Wrap) => intervalXorAllZoned([w(zoned), w(zonedLater)])}
-    ${"intervalsOverlap"}                          | ${(w: Wrap) => intervalsOverlap(w(utc), w(utcLater))}
-    ${"isValidDateRange props"}                    | ${(w: Wrap) => isValidDateRange(w({ value1: "2024-01-01", value2: "2024-01-02" }))}
-    ${"fromOffsetInstant"}                         | ${(w: Wrap) => fromOffsetInstant(w({ instant: "2024-06-15T12:00:00Z", offset: "+02:00" }))}
-    ${"parseEpcisEvent event"}                     | ${(w: Wrap) => parseEpcisEvent(w({ eventTime: "2024-06-15T14:30:00Z", eventTimeZoneOffset: "-05:00" }))}
-    ${"formatEpcisEvent pair"}                     | ${(w: Wrap) => formatEpcisEvent(w({ instant: "2024-06-15T14:30:00Z", offset: "-05:00" }))}
-    ${"isValidEpcisEvent event"}                   | ${(w: Wrap) => isValidEpcisEvent(w({ eventTime: "2024-06-15T14:30:00Z", eventTimeZoneOffset: "-05:00" }))}
-    ${"nextBusinessDay"}                           | ${(w: Wrap) => nextBusinessDay("2024-07-05", w({ weekend: [6, 7], holidays: [], timeZone: "UTC" }))}
-    ${"operatingIntervals"}                        | ${(w: Wrap) => operatingIntervals(w({ timeZone: "UTC", weekly: w({ 1: [w({ from: "09:00", to: "17:00" })] }) }), w({ start: "2024-06-10T00:00:00Z", end: "2024-06-11T00:00:00Z" }))}
-    ${"punctualityRate"}                           | ${(w: Wrap) => punctualityRate([w({ planned: "2024-06-15T12:00:00Z", actual: "2024-06-15T12:05:00Z" })], w({ late: "PT15M" }))}
-    ${"billingTimeline"}                           | ${(w: Wrap) => billingTimeline(w({ anchorOn: "2026-03-01", invoiceIssuedOn: "2026-03-31" }), w({ issueDays: 30, disputeDays: 30, resolutionDays: 30 }))}
-    ${"scheduleDelivery leg"}                      | ${(w: Wrap) => scheduleDelivery([w(leg)])}
-    ${"multimodalETA leg"}                         | ${(w: Wrap) => multimodalETA([w(leg)])}
-    ${"parseDateWithPattern yearWindow"}           | ${(w: Wrap) => parseDateWithPattern("24-03-15", "yy-MM-dd", undefined, w({ yearWindow: 2000 }))}
-    ${"parseDateTimeWithPattern yearWindow"}       | ${(w: Wrap) => parseDateTimeWithPattern("24-03-15 14:30", "yy-MM-dd HH:mm", undefined, w({ yearWindow: 2000 }))}
+    name                                               | call
+    ${"addDate units"}                                 | ${(w: Wrap) => addDate("2024-01-31", w({ months: 1 }))}
+    ${"subtractDate units"}                            | ${(w: Wrap) => subtractDate("2024-03-31", w({ months: 1 }))}
+    ${"addDateInArmenianCalendar units"}               | ${(w: Wrap) => addDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInVietnameseCalendar units"}             | ${(w: Wrap) => addDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInJapaneseLunisolarCalendar units"}      | ${(w: Wrap) => addDateInJapaneseLunisolarCalendar("2026-12-18", w({ months: 1 }), "leap-month-11")}
+    ${"addDateInBurmeseCalendar units"}                | ${(w: Wrap) => addDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInArmenianCalendar units"}          | ${(w: Wrap) => subtractDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInBahaiCalendar units"}                  | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInBahaiCalendar units"}             | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInVietnameseCalendar units"}        | ${(w: Wrap) => subtractDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInJapaneseLunisolarCalendar units"} | ${(w: Wrap) => subtractDateInJapaneseLunisolarCalendar("2026-12-18", w({ months: 1 }), "leap-month-11")}
+    ${"subtractDateInBurmeseCalendar units"}           | ${(w: Wrap) => subtractDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"buildDateFromMayaTzolkin tzolkin"}              | ${(w: Wrap) => buildDateFromMayaTzolkin(w({ number: 4, name: 20 }), "2012-12-21", 584283)}
+    ${"buildDateFromMayaHaab haab"}                    | ${(w: Wrap) => buildDateFromMayaHaab(w({ month: 14, day: 3 }), "2012-12-21", 584283)}
+    ${"buildDateFromMayaCalendarRound both"}           | ${(w: Wrap) => buildDateFromMayaCalendarRound(w({ number: 4, name: 20 }), w({ month: 14, day: 3 }), "2012-12-21", 584283)}
+    ${"addDateInJulianCalendar units"}                 | ${(w: Wrap) => addDateInJulianCalendar("2024-01-31", w({ months: 1 }))}
+    ${"addDateInRevisedJulianCalendar units"}          | ${(w: Wrap) => addDateInRevisedJulianCalendar("2024-01-31", w({ months: 1 }))}
+    ${"subtractDateInJulianCalendar units"}            | ${(w: Wrap) => subtractDateInJulianCalendar("2024-03-31", w({ months: 1 }))}
+    ${"subtractDateInRevisedJulianCalendar units"}     | ${(w: Wrap) => subtractDateInRevisedJulianCalendar("2024-03-31", w({ months: 1 }))}
+    ${"addDateTime units"}                             | ${(w: Wrap) => addDateTime("2024-01-31T10:00:00", w({ hours: 1 }))}
+    ${"subtractDateTime units"}                        | ${(w: Wrap) => subtractDateTime("2024-01-31T10:00:00", w({ hours: 1 }))}
+    ${"addTime units"}                                 | ${(w: Wrap) => addTime("14:30:00", w({ hours: 1 }))}
+    ${"subtractTime units"}                            | ${(w: Wrap) => subtractTime("14:30:00", w({ hours: 1 }))}
+    ${"addUnix units"}                                 | ${(w: Wrap) => addUnix(1706659200000, w({ days: 1 }))}
+    ${"subtractUnix units"}                            | ${(w: Wrap) => subtractUnix(1706659200000, w({ days: 1 }))}
+    ${"getDateIn units"}                               | ${(w: Wrap) => getDateIn(w({ days: 1 }))}
+    ${"getDateAgo units"}                              | ${(w: Wrap) => getDateAgo(w({ days: 1 }))}
+    ${"getDateTimeIn units"}                           | ${(w: Wrap) => getDateTimeIn(w({ days: 1 }))}
+    ${"getDateTimeAgo units"}                          | ${(w: Wrap) => getDateTimeAgo(w({ days: 1 }))}
+    ${"getTimeIn units"}                               | ${(w: Wrap) => getTimeIn(w({ hours: 1 }))}
+    ${"getTimeAgo units"}                              | ${(w: Wrap) => getTimeAgo(w({ hours: 1 }))}
+    ${"getUnixIn units"}                               | ${(w: Wrap) => getUnixIn(w({ days: 1 }))}
+    ${"getUnixAgo units"}                              | ${(w: Wrap) => getUnixAgo(w({ days: 1 }))}
+    ${"getUtcIn units"}                                | ${(w: Wrap) => getUtcIn(w({ days: 1 }))}
+    ${"getUtcAgo units"}                               | ${(w: Wrap) => getUtcAgo(w({ days: 1 }))}
+    ${"formatHttpDateFromNow units"}                   | ${(w: Wrap) => formatHttpDateFromNow(w({ days: 1 }))}
+    ${"getZonedIn units"}                              | ${(w: Wrap) => getZonedIn("UTC", w({ days: 1 }))}
+    ${"getZonedAgo units"}                             | ${(w: Wrap) => getZonedAgo("UTC", w({ days: 1 }))}
+    ${"addUtc units"}                                  | ${(w: Wrap) => addUtc("2024-06-15T10:00:00Z", w({ hours: 1 }))}
+    ${"subtractUtc units"}                             | ${(w: Wrap) => subtractUtc("2024-06-15T10:00:00Z", w({ hours: 1 }))}
+    ${"addZoned units"}                                | ${(w: Wrap) => addZoned("2024-06-15T10:00:00+00:00[UTC]", w({ hours: 1 }))}
+    ${"subtractZoned units"}                           | ${(w: Wrap) => subtractZoned("2024-06-15T10:00:00+00:00[UTC]", w({ hours: 1 }))}
+    ${"totalUnits units"}                              | ${(w: Wrap) => totalUnits(w({ minutes: 15 }), "seconds")}
+    ${"totalUnitsFromNow units"}                       | ${(w: Wrap) => totalUnitsFromNow(w({ minutes: 15 }), "seconds")}
+    ${"ttlFromNow units"}                              | ${(w: Wrap) => ttlFromNow(w({ days: 1 }))}
+    ${"durationFromUnits units"}                       | ${(w: Wrap) => durationFromUnits(w({ minutes: 15 }))}
+    ${"mergeIntervalsDate"}                            | ${(w: Wrap) => mergeIntervalsDate([w(date), w(dateLater)])}
+    ${"mergeIntervalsTime"}                            | ${(w: Wrap) => mergeIntervalsTime([w(time), w(timeLater)])}
+    ${"mergeIntervalsDateTime"}                        | ${(w: Wrap) => mergeIntervalsDateTime([w(dateTime), w(dateTimeLater)])}
+    ${"mergeIntervalsUtc"}                             | ${(w: Wrap) => mergeIntervalsUtc([w(utc), w(utcLater)])}
+    ${"mergeIntervalsZoned"}                           | ${(w: Wrap) => mergeIntervalsZoned([w(zoned), w(zonedLater)])}
+    ${"intervalXorAllDate"}                            | ${(w: Wrap) => intervalXorAllDate([w(date), w(dateLater)])}
+    ${"intervalXorAllTime"}                            | ${(w: Wrap) => intervalXorAllTime([w(time), w(timeLater)])}
+    ${"intervalXorAllDateTime"}                        | ${(w: Wrap) => intervalXorAllDateTime([w(dateTime), w(dateTimeLater)])}
+    ${"intervalXorAllUtc"}                             | ${(w: Wrap) => intervalXorAllUtc([w(utc), w(utcLater)])}
+    ${"intervalXorAllZoned"}                           | ${(w: Wrap) => intervalXorAllZoned([w(zoned), w(zonedLater)])}
+    ${"intervalsOverlap"}                              | ${(w: Wrap) => intervalsOverlap(w(utc), w(utcLater))}
+    ${"isValidDateRange props"}                        | ${(w: Wrap) => isValidDateRange(w({ value1: "2024-01-01", value2: "2024-01-02" }))}
+    ${"fromOffsetInstant"}                             | ${(w: Wrap) => fromOffsetInstant(w({ instant: "2024-06-15T12:00:00Z", offset: "+02:00" }))}
+    ${"parseEpcisEvent event"}                         | ${(w: Wrap) => parseEpcisEvent(w({ eventTime: "2024-06-15T14:30:00Z", eventTimeZoneOffset: "-05:00" }))}
+    ${"formatEpcisEvent pair"}                         | ${(w: Wrap) => formatEpcisEvent(w({ instant: "2024-06-15T14:30:00Z", offset: "-05:00" }))}
+    ${"isValidEpcisEvent event"}                       | ${(w: Wrap) => isValidEpcisEvent(w({ eventTime: "2024-06-15T14:30:00Z", eventTimeZoneOffset: "-05:00" }))}
+    ${"nextBusinessDay"}                               | ${(w: Wrap) => nextBusinessDay("2024-07-05", w({ weekend: [6, 7], holidays: [], timeZone: "UTC" }))}
+    ${"operatingIntervals"}                            | ${(w: Wrap) => operatingIntervals(w({ timeZone: "UTC", weekly: w({ 1: [w({ from: "09:00", to: "17:00" })] }) }), w({ start: "2024-06-10T00:00:00Z", end: "2024-06-11T00:00:00Z" }))}
+    ${"punctualityRate"}                               | ${(w: Wrap) => punctualityRate([w({ planned: "2024-06-15T12:00:00Z", actual: "2024-06-15T12:05:00Z" })], w({ late: "PT15M" }))}
+    ${"billingTimeline"}                               | ${(w: Wrap) => billingTimeline(w({ anchorOn: "2026-03-01", invoiceIssuedOn: "2026-03-31" }), w({ issueDays: 30, disputeDays: 30, resolutionDays: 30 }))}
+    ${"scheduleDelivery leg"}                          | ${(w: Wrap) => scheduleDelivery([w(leg)])}
+    ${"multimodalETA leg"}                             | ${(w: Wrap) => multimodalETA([w(leg)])}
+    ${"parseDateWithPattern yearWindow"}               | ${(w: Wrap) => parseDateWithPattern("24-03-15", "yy-MM-dd", undefined, w({ yearWindow: 2000 }))}
+    ${"parseDateTimeWithPattern yearWindow"}           | ${(w: Wrap) => parseDateTimeWithPattern("24-03-15 14:30", "yy-MM-dd HH:mm", undefined, w({ yearWindow: 2000 }))}
   `("$name reads a function as the object", ({ call }) => {
     const plain = (call as (w: Wrap) => unknown)(asIs);
     expect(

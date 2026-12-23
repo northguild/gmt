@@ -1,0 +1,47 @@
+---
+title: Rokuyō Day Finder
+description: List the days of a year that have the rokuyō you name, on a year grid and month by month, with every day that depends on the 2033 leap month marked.
+industries: [core]
+---
+
+import RokuyoDayFinder from "../../../components/RokuyoDayFinder.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Listing the days of one rokuyō for a calendar, a booking screen or a printed schedule">
+
+<Fragment slot="keypoint">
+
+A list of one rokuyō's days cannot be complete for 2033 unless it says which leap month it used.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The rokuyō are six day names that follow the Japanese lunisolar calendar: sensho <span lang="ja">先勝</span>, tomobiki <span lang="ja">友引</span>, senbu <span lang="ja">先負</span>, butsumetsu <span lang="ja">仏滅</span>, taian <span lang="ja">大安</span> and shakko <span lang="ja">赤口</span>. [`convertDateToRokuyo`](/reference/calendrical/japanese-lunisolar/convertDateToRokuyo/) reads an ISO date as one of them. This tool reads a whole year that way and keeps the days that have the name you pick. It does not pick a name, and it says nothing about what a day is good for.
+
+Choose a day name, then a year from 1888 to 2103, and a weekday if you want only one. Section 2 counts the days, marks them on a grid of the year and lists them month by month. Press a day in a list or on the grid to see it under all three resolutions of the 2033 leap month. Section 3 prints the calls made. Every date and name on the page is a library result.
+
+</Fragment>
+
+<RokuyoDayFinder fullbleed />
+
+<Fragment slot="after">
+
+**Two counts, not one.** From August 2033 to March 2034 the month numbering has more than one reading, and the library asks you to name one of three: `leap-month-11`, `leap-month-7` or `leap-month-1`. A day all three give the name is counted on every resolution. A day only some give it is counted apart, with the ones that do. None of the three is preferred.
+
+**Days the calendar does not have.** The library reads 12 February 1888 to 6 February 2103. A month outside that range has no days on the grid. A year outside it reads "no date in this calendar".
+
+**Not a valid year.** Text that is no year reads as NO SIGNAL.
+
+See also the [Rokuyō Calendar](/tools/rokuyo-calendar/), for a month of dates with their rokuyō, and [Winter 2033 Split](/tools/winter-2033-split/), for why one day can have three answers.
+
+**Worth trying:**
+
+- [Tomobiki in 2033, Sundays](/tools/rokuyo-day-finder/?w=rokuyo-day-finder&wa=%7B%22rokuyo%22%3A%22tomobiki%22%2C%22year%22%3A%222033%22%2C%22weekday%22%3A%227%22%7D) — the days all three resolutions agree on, and the days only some give.
+- [23 September 2033](/tools/rokuyo-day-finder/?w=rokuyo-day-finder&wa=%7B%22rokuyo%22%3A%22senbu%22%2C%22year%22%3A%222033%22%2C%22date%22%3A%222033-09-23%22%7D) — senbu under two resolutions and tomobiki under the third.
+- [Taian in 1888](/tools/rokuyo-day-finder/?w=rokuyo-day-finder&wa=%7B%22rokuyo%22%3A%22taian%22%2C%22year%22%3A%221888%22%7D) — a year that starts on 12 February.
+- [Butsumetsu in 2103](/tools/rokuyo-day-finder/?w=rokuyo-day-finder&wa=%7B%22rokuyo%22%3A%22butsumetsu%22%2C%22year%22%3A%222103%22%7D) — the range ends on 6 February.
+
+</Fragment>
+
+</ToolLayout>

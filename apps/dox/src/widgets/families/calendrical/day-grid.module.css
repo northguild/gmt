@@ -102,6 +102,15 @@
     background-image: var(--gmt-hatch);
   }
 
+  /* Half the cell, corner to corner: it reads where the hatch's pitch does not fit. */
+  &[data-marks~="partial"] {
+    background-image: linear-gradient(
+      135deg,
+      var(--series) 50%,
+      transparent 50%
+    );
+  }
+
   &[data-marks~="first"] {
     outline: 2px solid var(--gmt-ice);
     outline-offset: -2px;
@@ -153,6 +162,14 @@
     background-image: var(--gmt-hatch);
   }
 
+  &[data-marks="partial"] {
+    background-image: linear-gradient(
+      135deg,
+      var(--series) 50%,
+      transparent 50%
+    );
+  }
+
   &[data-marks="first"] {
     outline: 2px solid var(--gmt-ice);
     outline-offset: -2px;
@@ -201,6 +218,12 @@
       border-color: CanvasText;
     }
 
+    &[data-marks~="partial"] {
+      forced-color-adjust: none;
+      background: linear-gradient(135deg, CanvasText 50%, Canvas 50%);
+      border-color: CanvasText;
+    }
+
     &[data-marks~="first"] {
       outline-color: CanvasText;
     }
@@ -230,4 +253,18 @@
  */
 .row[data-since] {
   box-shadow: 0 -1px 0 var(--gmt-hairline);
+}
+
+/* The row a pager lights: a hairline above and below that takes no room. */
+.row[data-row-active] {
+  box-shadow:
+    0 -1px 0 var(--gmt-cyan),
+    0 1px 0 var(--gmt-cyan);
+}
+
+/* Forced colours drop shadows. */
+@media (forced-colors: active) {
+  .row[data-row-active] {
+    outline: 1px solid Highlight;
+  }
 }

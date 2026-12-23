@@ -1,0 +1,12 @@
+/* The month arrows either side of the date, each a square the height of the field. */
+.steps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+
+  & > button {
+    block-size: 100%;
+    aspect-ratio: 1;
+  }
+}

@@ -78,6 +78,9 @@ import {
   showCalendarRoundFinderInput,
   showLongCountOdometerInput,
   showMayaTwinWheelsInput,
+  showRokuyoCalendarInput,
+  showWinter2033SplitInput,
+  showRokuyoDayFinderInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
   showLunarCalendarsComparedInput,
@@ -198,6 +201,9 @@ export const DOX_TOOLS = {
   showCalendarRoundFinder: docTool(79, showCalendarRoundFinderInput),
   showLongCountOdometer: docTool(80, showLongCountOdometerInput),
   showMayaTwinWheels: docTool(81, showMayaTwinWheelsInput),
+  showWinter2033Split: docTool(82, showWinter2033SplitInput),
+  showRokuyoDayFinder: docTool(83, showRokuyoDayFinderInput),
+  showRokuyoCalendar: docTool(84, showRokuyoCalendarInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

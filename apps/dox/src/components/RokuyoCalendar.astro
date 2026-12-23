@@ -1,0 +1,50 @@
+---
+/**
+ * Rokuyō Calendar widget.
+ *
+ * A month page for one date: each day shows its rokuyō, with a step figure of the six-day cycle
+ * and the picked day under all three resolutions of the 2033 leap-month question.
+ *
+ * **The markup and the wiring both live in `lib/rokuyo-calendar-mount.ts`**, so the chat rail
+ * mounts the same widget this page server-renders.
+ */
+import { renderRokuyoCalendarTemplate } from "../lib/rokuyo-calendar-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderRokuyoCalendarTemplate("rokuyo-calendar", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountRokuyoCalendar } from "../lib/rokuyo-calendar-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("rokuyo-calendar");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="rokuyo-calendar"]')
+      .forEach((el) => {
+        mountRokuyoCalendar(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "rokuyo-calendar",
+      () => import("../lib/webmcp/tools/rokuyo-calendar"),
+    );
+  }
+</script>

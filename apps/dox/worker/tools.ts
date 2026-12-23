@@ -101,6 +101,9 @@ import {
   showCalendarRoundFinderInput,
   showLongCountOdometerInput,
   showMayaTwinWheelsInput,
+  showWinter2033SplitInput,
+  showRokuyoDayFinderInput,
+  showRokuyoCalendarInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
   showLunarCalendarsComparedInput,
@@ -915,6 +918,21 @@ export function buildWorkerTools(
       description: docFor("showMayaTwinWheels"),
       inputSchema: showMayaTwinWheelsInput,
       execute: () => accept("maya-twin-wheels"),
+    }),
+    showWinter2033Split: tool({
+      description: docFor("showWinter2033Split"),
+      inputSchema: showWinter2033SplitInput,
+      execute: () => accept("winter-2033-split"),
+    }),
+    showRokuyoDayFinder: tool({
+      description: docFor("showRokuyoDayFinder"),
+      inputSchema: showRokuyoDayFinderInput,
+      execute: () => accept("rokuyo-day-finder"),
+    }),
+    showRokuyoCalendar: tool({
+      description: docFor("showRokuyoCalendar"),
+      inputSchema: showRokuyoCalendarInput,
+      execute: () => accept("rokuyo-calendar"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

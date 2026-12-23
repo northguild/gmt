@@ -122,7 +122,7 @@ export async function expectCallsShown(
 ): Promise<void> {
   await view.user.click(
     screen.getByRole("button", {
-      name: "Every call behind the lanes and the pages",
+      name: /^Every call behind/,
     }),
   );
   const frame = screen.getByRole("group", { name: "Calls made" });

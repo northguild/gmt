@@ -305,6 +305,18 @@ import {
   renderMayaTwinWheelsTemplate,
 } from "./maya-twin-wheels-mount";
 import {
+  renderWinter2033SplitTemplate,
+  mountWinter2033Split,
+} from "./winter-2033-split-mount";
+import {
+  mountRokuyoDayFinder,
+  renderRokuyoDayFinderTemplate,
+} from "./rokuyo-day-finder-mount";
+import {
+  mountRokuyoCalendar,
+  renderRokuyoCalendarTemplate,
+} from "./rokuyo-calendar-mount";
+import {
   mountCalendarLagRuler,
   renderCalendarLagRulerTemplate,
 } from "./calendar-lag-ruler-mount";
@@ -713,6 +725,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "maya twin wheels",
     () => renderMayaTwinWheelsTemplate("test"),
     mountMayaTwinWheels as MountFn<never>,
+  ],
+  [
+    "Winter 2033 Split",
+    () => renderWinter2033SplitTemplate("test"),
+    mountWinter2033Split as MountFn<never>,
+  ],
+  [
+    "Rokuyō Day Finder",
+    () => renderRokuyoDayFinderTemplate("test"),
+    mountRokuyoDayFinder as MountFn<never>,
+  ],
+  [
+    "rokuyo calendar",
+    () => renderRokuyoCalendarTemplate("test"),
+    mountRokuyoCalendar as MountFn<never>,
   ],
   [
     "expiry calculator",

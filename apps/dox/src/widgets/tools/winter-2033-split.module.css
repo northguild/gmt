@@ -1,0 +1,91 @@
+/*
+ * Winter 2033 Split: what only this tool needs. The lanes, the pager, the plates, the slider and
+ * the links are the kit's; this sheet lays out the controls, lines the slider up with the lane
+ * tracks and reserves the line under it. Nothing here is amber.
+ */
+
+.controls {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* Both modes' fields share one cell, so a change of mode moves nothing below. */
+.groups {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.group {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  align-content: start;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+
+  &[hidden] {
+    display: grid;
+    visibility: hidden;
+  }
+}
+
+/* The slider's frame is the lane panel's inside: the same inset on both sides and the same label
+   width, so its track starts and ends where the lane tracks do. */
+.sliderFrame {
+  --gmt-timeline-label-w: 8rem;
+
+  container-type: inline-size;
+  min-inline-size: 0;
+  padding-inline: calc(var(--gmt-space-4) + 1px);
+}
+
+.sliderRow {
+  display: grid;
+  grid-template-columns: var(--gmt-timeline-label-w) minmax(0, 1fr);
+  align-items: end;
+  column-gap: 0.5rem;
+  min-inline-size: 0;
+
+  @container (inline-size < 30rem) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+}
+
+.sliderLabel {
+  align-self: end;
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.75rem;
+  text-align: end;
+
+  @container (inline-size < 30rem) {
+    text-align: start;
+  }
+}
+
+.outside {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+  overflow-wrap: anywhere;
+}
+
+.results {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+@media (forced-colors: active) {
+  .sliderLabel,
+  .outside {
+    color: CanvasText;
+  }
+}

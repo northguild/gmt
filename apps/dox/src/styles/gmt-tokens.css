@@ -256,6 +256,11 @@
     ui-monospace, "SF Mono", "Cascadia Code", menlo, consolas, monospace;
   --gmt-font-display: "Michroma", "Display Fallback", var(--gmt-font-mono);
 
+  /* Japanese text, from system fonts: the stacks above name no Japanese face. */
+  --gmt-font-ja:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP",
+    "Noto Sans CJK JP", sans-serif;
+
   /* ---- Spacing ---- */
   --gmt-space-1: 4px;
   --gmt-space-2: 8px;

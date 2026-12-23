@@ -6,4 +6,5 @@ export * from "./armenian";
 export * from "./bahai";
 export * from "./burmese";
 export * from "./vietnamese";
+export * from "./japanese-lunisolar";
 export * from "./maya";

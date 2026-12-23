@@ -34,6 +34,8 @@ const marked = (): string[] =>
     .queryAllByRole("listitem")
     .map((li) => li.textContent ?? "");
 
+const picture = () => screen.getByRole("img", { name: /^A year/ });
+
 afterEach(() => vi.restoreAllMocks());
 
 describe("dayGrid", () => {
@@ -80,8 +82,6 @@ describe("dayGrid", () => {
 });
 
 describe("paintDayGrid", () => {
-  const picture = () => screen.getByRole("img", { name: /^A year/ });
-
   it("repaints a row that goes from 4 to 5 days without adding or removing a node", () => {
     renderHtml(dayGrid(grid([row("A1", 4)])));
     const watch = new MutationObserver(() => {});
@@ -142,6 +142,37 @@ describe("paintDayGrid", () => {
       unit: "day",
     });
     expect(marked()).toEqual([]);
+  });
+});
+
+describe("dayGrid's row value and partial key", () => {
+  const partial = [
+    { day: 2, key: "partial" as const, word: "part of the day" },
+  ];
+
+  it("lists a partial mark and shows its legend word", async () => {
+    const { host } = renderHtml(
+      dayGrid({
+        ...grid([{ ...row("Jan", 31, partial), row: "01" }], 31),
+        legend: [["partial", "Part of the day"]],
+      }),
+    );
+    expect(marked()).toEqual(["Jan, day 2: part of the day"]);
+    expect(host).toHaveTextContent("Part of the day");
+    await expectNoAxeViolations(host);
+  });
+
+  it("gives a row the value a pager lights it by, and repaints it", () => {
+    renderHtml(dayGrid(grid([{ ...row("Jan", 19), row: "01" }])));
+    // oxlint-disable-next-line dox-test/no-class-query, testing-library/no-node-access -- the row value is the hook a pager points at; no role or text shows it
+    expect(picture().querySelector('[data-row="01"]')).not.toBeNull();
+    paintDayGrid(picture(), {
+      label: "A year",
+      rows: [{ ...row("Feb", 19), row: "02" }],
+      unit: "day",
+    });
+    // oxlint-disable-next-line dox-test/no-class-query, testing-library/no-node-access -- as above
+    expect(picture().querySelector('[data-row="02"]')).not.toBeNull();
   });
 });
 

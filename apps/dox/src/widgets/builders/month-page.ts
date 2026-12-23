@@ -144,6 +144,16 @@ export type MonthPageOptions = MonthPageBase &
     | { select: DaySelect; label?: undefined; list?: undefined }
   );
 
+/** The page of days to pick before there is a month: six blank rows, no date and no tab stop. */
+export const blankMonthPage = (gate: GateOption["gate"]): SafeHtml =>
+  monthPage({
+    title: "Month",
+    weeks: Array.from({ length: 6 }, () => Array<null>(7).fill(null)),
+    cell: () => html``,
+    select: { selected: null, name: () => "" },
+    gate,
+  });
+
 export function monthPage(o: MonthPageOptions): SafeHtml {
   const { label, list, gate, ...section } = o;
   if (section.select !== undefined) {

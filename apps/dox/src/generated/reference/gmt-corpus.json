@@ -2208,6 +2208,224 @@
     ]
   },
   {
+    "url": "/reference/calendrical/japanese-lunisolar/addDateInJapaneseLunisolarCalendar",
+    "page": "/reference/calendrical/japanese-lunisolar/addDateInJapaneseLunisolarCalendar",
+    "name": "addDateInJapaneseLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "japanese-lunisolar",
+    "kind": "function",
+    "signature": "addDateInJapaneseLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, resolution: JapaneseLunisolarResolution, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Japanese lunisolar calendar (kyūreki).",
+    "sourcePath": "packages/gmt/src/calendrical/japanese-lunisolar/calculate/addDateInJapaneseLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInJapaneseLunisolarCalendar(\"2026-12-23\", { months: 1 }, \"leap-month-11\")",
+        "result": "\"2027-01-22\""
+      },
+      {
+        "call": "addDateInJapaneseLunisolarCalendar(\"2025-07-25\", { years: 1 }, \"leap-month-11\")",
+        "result": "\"2026-07-14\" (M06L 1 -> 2026 M06 1)"
+      },
+      {
+        "call": "addDateInJapaneseLunisolarCalendar(\"2025-07-25\", { years: 1 }, \"leap-month-11\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInJapaneseLunisolarCalendar(\"2033-12-22\", { years: 1 }, \"leap-month-11\")",
+        "result": "\"2034-12-11\""
+      },
+      {
+        "call": "addDateInJapaneseLunisolarCalendar(\"2033-12-22\", { years: 1 }, \"leap-month-1\")",
+        "result": "\"2035-01-10\""
+      },
+      {
+        "call": "addDateInJapaneseLunisolarCalendar(\"2103-02-06\", { days: 1 }, \"leap-month-11\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/diffDateAsDurationInJapaneseLunisolarCalendar",
+    "page": "/reference/calendrical/japanese-lunisolar/diffDateAsDurationInJapaneseLunisolarCalendar",
+    "name": "diffDateAsDurationInJapaneseLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "japanese-lunisolar",
+    "kind": "function",
+    "signature": "diffDateAsDurationInJapaneseLunisolarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, resolution: JapaneseLunisolarResolution): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Japanese lunisolar calendar (kyūreki).",
+    "sourcePath": "packages/gmt/src/calendrical/japanese-lunisolar/calculate/diffDateAsDurationInJapaneseLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInJapaneseLunisolarCalendar(\"2025-01-29\", \"2026-02-17\", \"years\", \"leap-month-11\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInJapaneseLunisolarCalendar(\"2025-01-29\", \"2026-02-17\", \"months\", \"leap-month-11\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInJapaneseLunisolarCalendar(\"2025-07-25\", \"2026-07-14\", \"years\", \"leap-month-11\")",
+        "result": "\"P12M\" (2025 M06L 1 -> 2026 M06 1)"
+      },
+      {
+        "call": "diffDateAsDurationInJapaneseLunisolarCalendar(\"2033-12-22\", \"2034-12-11\", \"years\", \"leap-month-7\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInJapaneseLunisolarCalendar(\"2034-03-20\", \"2033-08-25\", \"months\", \"leap-month-11\")",
+        "result": "\"-P7M\""
+      },
+      {
+        "call": "diffDateAsDurationInJapaneseLunisolarCalendar(\"1888-02-11\", \"2026-12-23\", \"days\", \"leap-month-11\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/subtractDateInJapaneseLunisolarCalendar",
+    "page": "/reference/calendrical/japanese-lunisolar/subtractDateInJapaneseLunisolarCalendar",
+    "name": "subtractDateInJapaneseLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "japanese-lunisolar",
+    "kind": "function",
+    "signature": "subtractDateInJapaneseLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, resolution: JapaneseLunisolarResolution, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Japanese lunisolar calendar (kyūreki).",
+    "sourcePath": "packages/gmt/src/calendrical/japanese-lunisolar/calculate/subtractDateInJapaneseLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInJapaneseLunisolarCalendar(\"2034-01-20\", { months: 1 }, \"leap-month-11\")",
+        "result": "\"2033-12-22\""
+      },
+      {
+        "call": "subtractDateInJapaneseLunisolarCalendar(\"2036-07-23\", { years: 3 }, \"leap-month-11\")",
+        "result": "\"2033-06-27\" (2033 has no M06L, constrained)"
+      },
+      {
+        "call": "subtractDateInJapaneseLunisolarCalendar(\"2036-07-23\", { years: 3 }, \"leap-month-11\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInJapaneseLunisolarCalendar(\"2034-03-20\", { months: 7 }, \"leap-month-7\")",
+        "result": "\"2033-08-25\""
+      },
+      {
+        "call": "subtractDateInJapaneseLunisolarCalendar(\"1888-02-12\", { days: 1 }, \"leap-month-11\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/buildDateFromJapaneseLunisolarCalendarYear",
+    "page": "/reference/calendrical/japanese-lunisolar/buildDateFromJapaneseLunisolarCalendarYear",
+    "name": "buildDateFromJapaneseLunisolarCalendarYear",
+    "namespace": "calendrical",
+    "module": "japanese-lunisolar",
+    "kind": "function",
+    "signature": "buildDateFromJapaneseLunisolarCalendarYear(year: number, monthCode: string, day: number, resolution: JapaneseLunisolarResolution): string",
+    "description": "Build the ISO 8601 date of a Japanese lunisolar (kyūreki) year, month code and day.",
+    "sourcePath": "packages/gmt/src/calendrical/japanese-lunisolar/convert/buildDateFromJapaneseLunisolarCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromJapaneseLunisolarCalendarYear(2026, \"M01\", 1, \"leap-month-11\")",
+        "result": "\"2026-02-17\""
+      },
+      {
+        "call": "buildDateFromJapaneseLunisolarCalendarYear(2025, \"M06L\", 29, \"leap-month-11\")",
+        "result": "\"2025-08-22\""
+      },
+      {
+        "call": "buildDateFromJapaneseLunisolarCalendarYear(2033, \"M11\", 1, \"leap-month-11\")",
+        "result": "\"2033-11-22\""
+      },
+      {
+        "call": "buildDateFromJapaneseLunisolarCalendarYear(2033, \"M11\", 1, \"leap-month-7\")",
+        "result": "\"2033-12-22\""
+      },
+      {
+        "call": "buildDateFromJapaneseLunisolarCalendarYear(2025, \"M06L\", 30, \"leap-month-11\")",
+        "result": "\"\" (that month has 29 days)"
+      },
+      {
+        "call": "buildDateFromJapaneseLunisolarCalendarYear(1887, \"M01\", 1, \"leap-month-11\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/convertDateToJapaneseLunisolarCalendar",
+    "page": "/reference/calendrical/japanese-lunisolar/convertDateToJapaneseLunisolarCalendar",
+    "name": "convertDateToJapaneseLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "japanese-lunisolar",
+    "kind": "function",
+    "signature": "convertDateToJapaneseLunisolarCalendar(value: string, resolution: JapaneseLunisolarResolution): JapaneseLunisolarCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Japanese lunisolar calendar (kyūreki).",
+    "sourcePath": "packages/gmt/src/calendrical/japanese-lunisolar/convert/convertDateToJapaneseLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToJapaneseLunisolarCalendar(\"2026-12-23\", \"leap-month-11\")",
+        "result": "{ year: 2026, month: 11, monthCode: \"M11\", day: 15, dayOfYear: 310, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToJapaneseLunisolarCalendar(\"2025-07-25\", \"leap-month-11\")?.monthCode",
+        "result": "\"M06L\""
+      },
+      {
+        "call": "convertDateToJapaneseLunisolarCalendar(\"2033-08-25\", \"leap-month-7\")?.monthCode",
+        "result": "\"M07L\""
+      },
+      {
+        "call": "convertDateToJapaneseLunisolarCalendar(\"2033-08-25\", \"leap-month-11\")?.monthCode",
+        "result": "\"M08\""
+      },
+      {
+        "call": "convertDateToJapaneseLunisolarCalendar(\"1888-02-11\", \"leap-month-11\")",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToJapaneseLunisolarCalendar(\"2026-02-17T00:00\", \"leap-month-11\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/convertDateToRokuyo",
+    "page": "/reference/calendrical/japanese-lunisolar/convertDateToRokuyo",
+    "name": "convertDateToRokuyo",
+    "namespace": "calendrical",
+    "module": "japanese-lunisolar",
+    "kind": "function",
+    "signature": "convertDateToRokuyo(value: string, resolution: JapaneseLunisolarResolution): \"\" | Rokuyo",
+    "description": "Read the rokuyo (六曜) of an ISO 8601 date: one of six day names printed on Japanese calendars.",
+    "sourcePath": "packages/gmt/src/calendrical/japanese-lunisolar/convert/convertDateToRokuyo.ts",
+    "examples": [
+      {
+        "call": "convertDateToRokuyo(\"2026-12-23\", \"leap-month-11\")",
+        "result": "\"sensho\""
+      },
+      {
+        "call": "convertDateToRokuyo(\"2025-07-25\", \"leap-month-11\")",
+        "result": "\"shakko\""
+      },
+      {
+        "call": "convertDateToRokuyo(\"2033-08-25\", \"leap-month-11\")",
+        "result": "\"tomobiki\""
+      },
+      {
+        "call": "convertDateToRokuyo(\"2033-08-25\", \"leap-month-7\")",
+        "result": "\"sensho\""
+      },
+      {
+        "call": "convertDateToRokuyo(\"1888-02-11\", \"leap-month-11\")",
+        "result": "\"\""
+      },
+      {
+        "call": "convertDateToRokuyo(\"2026-02-17T00:00\", \"leap-month-11\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/julian/addDateInJulianCalendar",
     "page": "/reference/calendrical/julian/addDateInJulianCalendar",
     "name": "addDateInJulianCalendar",
@@ -25554,6 +25772,69 @@
     ]
   },
   {
+    "url": "/reference/types/JapaneseLunisolarResolution",
+    "page": "/reference/types/JapaneseLunisolarResolution",
+    "name": "JapaneseLunisolarResolution",
+    "namespace": "types",
+    "module": "japanese-lunisolar-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "Which month of the winter of 2033-34 is the leap month. The calendar's rule cannot name the months from 2033-08-25 to 2034-03-19, and the National Astronomical Observatory of Japan (NAOJ) gives three ways to name them and chooses none. The Japan Association for Calendars and Culture Promotion, a private body, recommends leap month 11.",
+    "sourcePath": "packages/gmt/src/types/japanese-lunisolar-calendar-date.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/convertDateToJapaneseLunisolarCalendar#japaneselunisolarcalendardate",
+    "page": "/reference/calendrical/japanese-lunisolar/convertDateToJapaneseLunisolarCalendar",
+    "name": "JapaneseLunisolarCalendarDate",
+    "namespace": "types",
+    "module": "japanese-lunisolar-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Japanese lunisolar calendar (months of 29 or 30 days, 12 or 13 a year, leap months).",
+    "sourcePath": "packages/gmt/src/types/japanese-lunisolar-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToJapaneseLunisolarCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Related ISO year: the ISO year in which the lunar year begins. There is no era."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After a leap month it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`, or `M01L` to `M12L` for a leap month, which follows the month it repeats."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30."
+      },
+      {
+        "name": "daysInYear",
+        "description": "353 to 355, or 383 to 385 in a leap year."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a leap year."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has a leap month."
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/julian/convertDateToJulianCalendar#juliancalendarera",
     "page": "/reference/calendrical/julian/convertDateToJulianCalendar",
     "name": "JulianCalendarEra",
@@ -26215,6 +26496,19 @@
     "sourcePath": "packages/gmt/src/types/revised-julian-calendar-date.ts",
     "examples": [],
     "inlineOn": "formatDateInRevisedJulianCalendar"
+  },
+  {
+    "url": "/reference/calendrical/japanese-lunisolar/convertDateToRokuyo#rokuyo",
+    "page": "/reference/calendrical/japanese-lunisolar/convertDateToRokuyo",
+    "name": "Rokuyo",
+    "namespace": "types",
+    "module": "rokuyo",
+    "kind": "type",
+    "signature": "",
+    "description": "The six day names of rokuyo (六曜), a folk cycle printed on Japanese calendars. No public body publishes it. Each code is one romanized reading in ASCII, used as an identifier: the readings vary and none is the official one. To show text, map each code to the written form beside it.",
+    "sourcePath": "packages/gmt/src/types/rokuyo.ts",
+    "examples": [],
+    "inlineOn": "convertDateToRokuyo"
   },
   {
     "url": "/reference/types/RollConvention",

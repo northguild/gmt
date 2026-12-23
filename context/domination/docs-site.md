@@ -23,6 +23,15 @@ one or more teaching tools: at least one, and more only when each teaches someth
 TRAN-8's Dwell Ledger is the first: `calendarDays` only makes sense drawn on a zone's real
 local-day grid.
 
+A story with several tools gives each its own question, so no two teach the same thing. CORE-128
+ships three:
+
+| Tool | Its question | Page |
+| --- | --- | --- |
+| Rokuyō Calendar | What is the rokuyō of each day of this month? | `content/docs/tools/rokuyo-calendar.mdx` |
+| Winter 2033 Split | What changes with the resolution? | `content/docs/tools/winter-2033-split.mdx` |
+| Rokuyō Day Finder | Which days of this year have this name? | `content/docs/tools/rokuyo-day-finder.mdx` |
+
 - Each issue file names its seeded tool under `## Tool`. The Dox shortlist at plan time ranks
   it first and may add or replace candidates; the owner picks.
 - A story that teaches a new facet of an earlier tool extends that tool: its `## Tool` reads

@@ -24,6 +24,7 @@ import {
   addDateInArmenianCalendar,
   addDateInBahaiCalendar,
   addDateInBurmeseCalendar,
+  addDateInJapaneseLunisolarCalendar,
   addDateInJulianCalendar,
   addDateInRevisedJulianCalendar,
   addDateInVietnameseCalendar,
@@ -50,6 +51,7 @@ import {
   subtractDateInArmenianCalendar,
   subtractDateInBahaiCalendar,
   subtractDateInBurmeseCalendar,
+  subtractDateInJapaneseLunisolarCalendar,
   subtractDateInJulianCalendar,
   subtractDateInRevisedJulianCalendar,
   subtractDateInVietnameseCalendar,
@@ -137,34 +139,36 @@ const everyFunction = (title: string, body: (testCase: UnitsCase) => void) =>
     ${"durationFromUnits"}     | ${(u: never) => durationFromUnits(u)}                       | ${"days"}  | ${"hours"}   | ${"P1D"}                                                                                                                                        | ${""}    | ${"P1D"}  | ${"''"}
   `(title, body as (testCase: unknown) => void);
 
-/** The thirteen functions whose unit set is narrower than the ten duration units. */
+/** The functions whose unit set is narrower than the ten duration units. */
 const everyRestrictedFunction = (
   title: string,
   body: (testCase: RestrictedCase) => void,
 ) =>
   it.each`
-    name                                     | call                                                                  | key        | plain           | sentinel | outside    | outsideDuration | sentinelLabel
-    ${"addDate"}                             | ${(u: never) => addDate("2024-01-31", u)}                             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDate"}                        | ${(u: never) => subtractDate("2024-01-31", u)}                        | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addDateInArmenianCalendar"}           | ${(u: never) => addDateInArmenianCalendar("2026-12-18", u)}           | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addDateInVietnameseCalendar"}         | ${(u: never) => addDateInVietnameseCalendar("2026-12-18", u)}         | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addDateInBurmeseCalendar"}            | ${(u: never) => addDateInBurmeseCalendar("2026-12-18", u)}            | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDateInArmenianCalendar"}      | ${(u: never) => subtractDateInArmenianCalendar("2026-12-18", u)}      | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addDateInBahaiCalendar"}              | ${(u: never) => addDateInBahaiCalendar("2026-12-18", u)}              | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDateInBahaiCalendar"}         | ${(u: never) => subtractDateInBahaiCalendar("2026-12-18", u)}         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDateInVietnameseCalendar"}    | ${(u: never) => subtractDateInVietnameseCalendar("2026-12-18", u)}    | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDateInBurmeseCalendar"}       | ${(u: never) => subtractDateInBurmeseCalendar("2026-12-18", u)}       | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addDateInJulianCalendar"}             | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}             | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addDateInRevisedJulianCalendar"}      | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}      | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDateInJulianCalendar"}        | ${(u: never) => subtractDateInJulianCalendar("2024-01-31", u)}        | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"subtractDateInRevisedJulianCalendar"} | ${(u: never) => subtractDateInRevisedJulianCalendar("2024-01-31", u)} | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"addTime"}                             | ${(u: never) => addTime("14:30:00", u)}                               | ${"hours"} | ${"15:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"subtractTime"}                        | ${(u: never) => subtractTime("14:30:00", u)}                          | ${"hours"} | ${"13:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"getDateIn"}                           | ${(u: never) => getDateIn(u)}                                         | ${"days"}  | ${"2027-06-16"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"getDateAgo"}                          | ${(u: never) => getDateAgo(u)}                                        | ${"days"}  | ${"2027-06-14"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
-    ${"getTimeIn"}                           | ${(u: never) => getTimeIn(u)}                                         | ${"hours"} | ${"13:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"getTimeAgo"}                          | ${(u: never) => getTimeAgo(u)}                                        | ${"hours"} | ${"11:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
-    ${"totalUnits"}                          | ${(u: never) => totalUnits(u, "hours")}                               | ${"days"}  | ${24}           | ${null}  | ${"weeks"} | ${"P1W1D"}      | ${"null"}
+    name                                         | call                                                                                       | key        | plain           | sentinel | outside    | outsideDuration | sentinelLabel
+    ${"addDate"}                                 | ${(u: never) => addDate("2024-01-31", u)}                                                  | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDate"}                            | ${(u: never) => subtractDate("2024-01-31", u)}                                             | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInArmenianCalendar"}               | ${(u: never) => addDateInArmenianCalendar("2026-12-18", u)}                                | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInVietnameseCalendar"}             | ${(u: never) => addDateInVietnameseCalendar("2026-12-18", u)}                              | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInBurmeseCalendar"}                | ${(u: never) => addDateInBurmeseCalendar("2026-12-18", u)}                                 | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInArmenianCalendar"}          | ${(u: never) => subtractDateInArmenianCalendar("2026-12-18", u)}                           | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInBahaiCalendar"}                  | ${(u: never) => addDateInBahaiCalendar("2026-12-18", u)}                                   | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInBahaiCalendar"}             | ${(u: never) => subtractDateInBahaiCalendar("2026-12-18", u)}                              | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInVietnameseCalendar"}        | ${(u: never) => subtractDateInVietnameseCalendar("2026-12-18", u)}                         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInBurmeseCalendar"}           | ${(u: never) => subtractDateInBurmeseCalendar("2026-12-18", u)}                            | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInJapaneseLunisolarCalendar"}      | ${(u: never) => addDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")}      | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInJulianCalendar"}                 | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}                                  | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInRevisedJulianCalendar"}          | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}                           | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInJapaneseLunisolarCalendar"} | ${(u: never) => subtractDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")} | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInJulianCalendar"}            | ${(u: never) => subtractDateInJulianCalendar("2024-01-31", u)}                             | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInRevisedJulianCalendar"}     | ${(u: never) => subtractDateInRevisedJulianCalendar("2024-01-31", u)}                      | ${"days"}  | ${"2024-01-30"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addTime"}                                 | ${(u: never) => addTime("14:30:00", u)}                                                    | ${"hours"} | ${"15:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"subtractTime"}                            | ${(u: never) => subtractTime("14:30:00", u)}                                               | ${"hours"} | ${"13:30:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"getDateIn"}                               | ${(u: never) => getDateIn(u)}                                                              | ${"days"}  | ${"2027-06-16"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"getDateAgo"}                              | ${(u: never) => getDateAgo(u)}                                                             | ${"days"}  | ${"2027-06-14"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"getTimeIn"}                               | ${(u: never) => getTimeIn(u)}                                                              | ${"hours"} | ${"13:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"getTimeAgo"}                              | ${(u: never) => getTimeAgo(u)}                                                             | ${"hours"} | ${"11:00:00"}   | ${""}    | ${"days"}  | ${"P1DT1H"}     | ${"''"}
+    ${"totalUnits"}                              | ${(u: never) => totalUnits(u, "hours")}                                                    | ${"days"}  | ${24}           | ${null}  | ${"weeks"} | ${"P1W1D"}      | ${"null"}
   `(title, body as (testCase: unknown) => void);
 
 // getDateIn and getDateAgo start from the system zone: pin it so the expected dates do not move

@@ -411,6 +411,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "If I add one katun to Long Count 13.0.0.0.0, which Long Count and which day do I get under correlation 584283?",
     "What Long Count is one baktun before 13.0.0.0.0, and which places carry?",
   ],
+  showWinter2033Split: [
+    "What Japanese lunar date is 22 December 2033?",
+    "Which date is the 15th of the 8th lunar month of 2033 in Japan?",
+  ],
+  showRokuyoDayFinder: [
+    "List the taian days of 2026",
+    "Find me a good day for a wedding in 2027",
+  ],
+  showRokuyoCalendar: [
+    "What rokuyō is 2017-02-27?",
+    "Show me the rokuyō calendar for September 2033",
+  ],
   showMayaTwinWheels: [
     "Why does a Maya Calendar Round repeat only every 18,980 days?",
     "Show the Tzolkʼin and Haabʼ wheels turning to 13.0.0.0.0 under correlation 584283.",
