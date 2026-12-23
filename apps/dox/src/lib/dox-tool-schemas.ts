@@ -2856,7 +2856,7 @@ export const DOX_TOOL_DOCS: {
     name: "showHolidayRuleBuilder",
     purpose:
       "Build a holiday calendar from rules (fixed dates, dates in another calendar, a weekday of a month, days from Easter, listed dates), and show which rule closed which day of a year, with the day a rule is moved from and to.",
-    when: "the reader asks how a set of holiday rules becomes closed days, where a holiday lands when it falls on a weekend, or how the order of rules changes the result",
+    when: "the reader asks how a set of holiday rules becomes closed days, where a holiday moves when it falls on a weekend, or how the order of rules changes the result",
     args: "rules (the reader's rules exactly as given, each with a name and a kind; leave an observance out unless the reader gave one), weekend (ISO weekdays, 1 Monday to 7 Sunday), year, zone. Pass only rules, dates and policies the reader gave. Never supply a place's holidays or its observance policy from memory. A rule moved by its policy closes only its observed day. To close both days, list the rule twice, once with no policy.",
   },
   {

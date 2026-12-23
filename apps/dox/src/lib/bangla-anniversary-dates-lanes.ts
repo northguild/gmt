@@ -10,7 +10,11 @@ import {
   type LaneSpec,
   type PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
-import { along, monthLane } from "~/widgets/families/calendrical/month-lane";
+import {
+  along,
+  alternateMarkOf,
+  monthLane,
+} from "~/widgets/families/calendrical/month-lane";
 import {
   blankRows,
   heldDate,
@@ -19,19 +23,20 @@ import {
 } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/bangla-anniversary-dates.module.css";
 import type { YearsFacts } from "./bangla-anniversary-dates";
-import { RULES } from "./bangla-reader";
+import { ruleRow, RULES } from "./bangla-reader";
 import { NO_DATE } from "./calendrical-text";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
 import { ROW_COUNT } from "./year-rows";
 
 export const KEY_ITEMS = [
-  { series: 1, words: "Years with one ISO month and day" },
+  {
+    series: 1,
+    words: "Years with one ISO month and day, in two colours by turns",
+  },
   { series: 1, ringed: true, words: "The first year" },
   { series: 1, pattern: "dotted", words: "No date that year" },
 ] as const;
-
-const rowOf = (rule: string): string => `rule-${rule}`;
 
 /** The month and day of the library's ISO date, `""` for none. */
 const monthDayOf = (iso: string): string => iso.slice(-"MM-DD".length);
@@ -41,17 +46,13 @@ function ruleLane(i: number, facts: YearsFacts | null): LaneSpec {
   const isos = facts?.isos[i] ?? [];
   const first = isos[0];
   return monthLane<KeyedRun>({
-    row: rowOf(rule),
+    row: ruleRow(rule),
     label: RULE_LABELS[rule],
     runs: keyedRuns(isos, monthDayOf, (_, key) => key),
     days: ROW_COUNT,
     at: first ? 0 : null,
     atLabel: first ? `The first year, ${facts!.years[0]}` : "",
-    markOf: (_, index, name) => ({
-      label: name,
-      series: index % 2 === 0 ? 1 : 3,
-      pattern: index % 2 === 0 ? "solid" : "hatch",
-    }),
+    markOf: alternateMarkOf,
     dayName: (offset) => `${facts!.years[offset]}`,
     under: true,
   });
@@ -100,7 +101,7 @@ function rulePage(i: number, facts: YearsFacts | null): PageSpec {
     currentRow: 0,
   });
   return {
-    row: rowOf(rule),
+    row: ruleRow(rule),
     label: RULE_LABELS[rule],
     body: stepsPage(html`<div class="${styles.readings}">${table}</div>`),
   };

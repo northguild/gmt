@@ -15,7 +15,7 @@ import {
   CUSTOM_PRESET_ID,
 } from "~/data/bangla-anniversary-dates-presets";
 import type { BanglaLib } from "./bangla-lib";
-import { buildDay, readDay, RULES } from "./bangla-reader";
+import { buildDay, readDay, RULES, type Call } from "./bangla-reader";
 import { literal } from "./literal";
 import { ROW_COUNT, yearSpan } from "./year-rows";
 import { yearNumber } from "./year-input";
@@ -36,7 +36,7 @@ export const LATER_CHOICES = [1, 2, 3, 4] as const;
 type Later = (typeof LATER_CHOICES)[number];
 
 export const OVERFLOW_CHOICES: readonly { value: Overflow; label: string }[] = [
-  { value: "constrain", label: "Use the month's last day" },
+  { value: "constrain", label: "Use the last day" },
   { value: "reject", label: "Give no date" },
 ];
 
@@ -46,11 +46,6 @@ export interface AnniversaryState {
   day: string;
   later: Later;
   overflow: Overflow;
-}
-
-interface Call {
-  readonly call: string;
-  readonly result: unknown;
 }
 
 export interface YearsFacts {

@@ -6,7 +6,7 @@ import { ANNIVERSARY_PRESETS } from "../src/data/bangla-anniversary-dates-preset
  * Bangla Anniversary Dates keeps its boxes still through every answer: each preset, the year
  * slider end to end, every value of the two later selects and a year that is no number. The
  * plates, the lanes with their tables and the calls keep their width and height to within
- * 0.5 px.
+ * 0.5 px. The later selects show their longest option in full.
  */
 describeBoxHolds({
   title: "Bangla Anniversary Dates holds",
@@ -45,6 +45,25 @@ describeBoxHolds({
     await visit("a year that is no number", () =>
       page.getByRole("textbox", { name: "First Bangla year" }).fill("14x"),
     );
+    const cut = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLSelectElement>(
+          'select[id$="later"], select[id$="overflow"]',
+        ),
+      ].flatMap((select) => {
+        const style = getComputedStyle(select);
+        const pen = document.createElement("canvas").getContext("2d")!;
+        pen.font = style.font;
+        const room =
+          select.clientWidth -
+          Number.parseFloat(style.paddingInlineStart) -
+          Number.parseFloat(style.paddingInlineEnd);
+        return [...select.options]
+          .map((option) => option.text)
+          .filter((text) => pen.measureText(text).width > room);
+      }),
+    );
+    expect(cut, "options the select cuts off").toEqual([]);
     const sideways = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -

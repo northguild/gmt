@@ -22,7 +22,7 @@ const UNLISTED: Record<
 void UNLISTED;
 
 /** A call as printed, and what it returned. */
-interface Call {
+export interface Call {
   readonly call: string;
   readonly result: unknown;
 }
@@ -53,6 +53,16 @@ type DayReading =
       answers: number;
       calls: readonly Call[];
     };
+
+/** The month code `rule` gives an ISO date, or `""` where it has none. */
+export const monthCodeOf = (
+  lib: BanglaLib,
+  iso: string,
+  rule: BanglaCalendarRule,
+): string => lib.bangla.convertDateToBanglaCalendar(iso, rule)?.monthCode ?? "";
+
+/** The lane, page and pager row of a rule. */
+export const ruleRow = (rule: BanglaCalendarRule): string => `rule-${rule}`;
 
 /** A Bangla date as the tools write it: `1433 M09 8`. */
 export const banglaDateText = (

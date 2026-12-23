@@ -113,6 +113,9 @@ import {
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
   showSkippedAndRepeatedDaysInput,
+  showSameLunarDayInput,
+  showLosarAndTsagaanSarInput,
+  showAlmanacYearGridInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
   showLentWindowInput,
@@ -900,6 +903,21 @@ export function buildWorkerTools(
       description: docFor("showSkippedAndRepeatedDays"),
       inputSchema: showSkippedAndRepeatedDaysInput,
       execute: () => accept("skipped-and-repeated-days"),
+    }),
+    showSameLunarDay: tool({
+      description: docFor("showSameLunarDay"),
+      inputSchema: showSameLunarDayInput,
+      execute: () => accept("same-lunar-day"),
+    }),
+    showLosarAndTsagaanSar: tool({
+      description: docFor("showLosarAndTsagaanSar"),
+      inputSchema: showLosarAndTsagaanSarInput,
+      execute: () => accept("losar-and-tsagaan-sar"),
+    }),
+    showAlmanacYearGrid: tool({
+      description: docFor("showAlmanacYearGrid"),
+      inputSchema: showAlmanacYearGridInput,
+      execute: () => accept("almanac-year-grid"),
     }),
     showFourMoonDaysPlanner: tool({
       description: docFor("showFourMoonDaysPlanner"),

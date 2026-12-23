@@ -5,7 +5,7 @@
  */
 import { RULE_LABELS, RULE_YEARS } from "~/data/bangla-calendar";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
-import { RULES } from "~/lib/bangla-reader";
+import { ruleRow, RULES } from "~/lib/bangla-reader";
 import styles from "~/widgets/tools/bangla-rule-split.module.css";
 import { banglaPlates } from "~/widgets/families/bangla/rule-plates";
 import { isoMonthAxis } from "~/widgets/families/calendrical/iso-month-axis";
@@ -50,8 +50,6 @@ export function platesOf(
   };
 }
 
-const rowOf = (rule: BanglaCalendarRule): string => `rule-${rule}`;
-
 const RUN_MARKS = {
   agree: { series: 1, pattern: "outline" },
   alone: { series: 2, pattern: "hatch" },
@@ -79,7 +77,7 @@ function laneOf(
   const dates = standing?.window.dates ?? [];
   const at = shown === null ? -1 : dates.indexOf(shown);
   return monthLane<KeyedRun>({
-    row: rowOf(rule),
+    row: ruleRow(rule),
     label: RULE_LABELS[rule],
     runs: standing?.runs[rule] ?? [],
     days: dates.length,
@@ -137,7 +135,11 @@ function pageOf(
     rowHeader: "from",
     widths: ["38%", "38%", null],
   })}</div><p class="${styles.use}">${inUse(rule)}</p>`;
-  return { row: rowOf(rule), label: RULE_LABELS[rule], body: stepsPage(body) };
+  return {
+    row: ruleRow(rule),
+    label: RULE_LABELS[rule],
+    body: stepsPage(body),
+  };
 }
 
 /**
@@ -192,9 +194,9 @@ export function linksOf(facts: SplitFacts | null): SafeHtml {
 /** The status sentence: the day, each rule's date and how they stand. */
 export function summaryOf(facts: SplitFacts): string {
   if (facts.reading === null) {
-    return `No signal. The library gives no Bangla date for ${
-      facts.date === "" ? "an empty date" : facts.date
-    }.`;
+    return facts.date === ""
+      ? "No signal. There is no ISO date to read."
+      : `No signal. The library gives no Bangla date for ${facts.date}.`;
   }
   const answers = RULES.map(
     (rule, i) =>

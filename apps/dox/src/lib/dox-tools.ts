@@ -224,9 +224,9 @@ export const DOX_TOOLS = {
   showSkippedAndRepeatedDays: docTool(89, showSkippedAndRepeatedDaysInput),
   showLosarAndTsagaanSar: docTool(90, showLosarAndTsagaanSarInput),
   showAlmanacYearGrid: docTool(91, showAlmanacYearGridInput),
-  showBanglaRuleSplit: docTool(88, showBanglaRuleSplitInput),
-  showPrintedBanglaDateCheck: docTool(89, showPrintedBanglaDateCheckInput),
-  showBanglaAnniversaryDates: docTool(90, showBanglaAnniversaryDatesInput),
+  showBanglaRuleSplit: docTool(92, showBanglaRuleSplitInput),
+  showPrintedBanglaDateCheck: docTool(93, showPrintedBanglaDateCheckInput),
+  showBanglaAnniversaryDates: docTool(94, showBanglaAnniversaryDatesInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

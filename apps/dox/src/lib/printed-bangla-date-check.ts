@@ -12,7 +12,7 @@ import {
   PRINTED_PRESETS,
 } from "~/data/printed-bangla-date-check-presets";
 import type { BanglaLib } from "./bangla-lib";
-import { buildDay, readDay, RULES } from "./bangla-reader";
+import { buildDay, monthCodeOf, readDay, RULES } from "./bangla-reader";
 import { printCalls } from "./calendrical-text";
 import { isoDayWindow, type IsoDayWindow } from "./iso-day-window";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
@@ -158,8 +158,7 @@ function stripOf(
       {
         runs: keyedRuns(
           window.dates,
-          (iso) =>
-            lib.bangla.convertDateToBanglaCalendar(iso, rule)?.monthCode ?? "",
+          (iso) => monthCodeOf(lib, iso, rule),
           (_, code) => code,
         ),
         at: at(isos[index]!),

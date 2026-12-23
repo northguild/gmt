@@ -41,6 +41,17 @@ const defaultMarkOf = (run: LaneRun, index: number, name: string): RunMark => ({
   pattern: index % 2 === 0 ? "solid" : "hatch",
 });
 
+/** Neighbouring runs told apart by two marks in turn, for a lane whose colours carry no meaning. */
+export const alternateMarkOf = (
+  _run: LaneRun,
+  index: number,
+  name: string,
+): RunMark => ({
+  label: name,
+  series: index % 2 === 0 ? 1 : 3,
+  pattern: index % 2 === 0 ? "solid" : "hatch",
+});
+
 const runLength = (run: LaneRun): number => run.to - run.from + 1;
 
 /** The runs whose label stays where labels collide. */

@@ -403,6 +403,7 @@ describe("the chat island's static import graph", () => {
       "lib/bangla-reader.ts",
       "lib/bangla-rule-split.ts",
       "lib/bangla-rule-split-view.ts",
+      "lib/bangla-rule-split-template.ts",
       "lib/bangla-rule-split-mount.ts",
       "lib/printed-bangla-date-check.ts",
       "lib/printed-bangla-date-check-view.ts",

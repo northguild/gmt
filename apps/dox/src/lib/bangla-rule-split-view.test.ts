@@ -73,7 +73,9 @@ describe("the plates and the status sentence", () => {
     expect(summaryOf(facts)).toBe(
       "No signal. The library gives no Bangla date for 2024-02-30.",
     );
-    expect(summaryOf(splitFacts(lib, ""))).toContain("an empty date");
+    expect(summaryOf(splitFacts(lib, ""))).toContain(
+      "There is no ISO date to read",
+    );
   });
 
   it("read all three rules and how they stand", () => {

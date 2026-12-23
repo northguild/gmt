@@ -127,14 +127,19 @@ function setupWidget(
     draw();
   }
 
-  /** The same day in another year, as the library adds years; from a refused date, 1 January. */
+  /**
+   * The same day in another year, as the library adds years; from a refused date, 1 January. Text
+   * that is no year, and a year the library has no date in, leave no date to read.
+   */
   function moveToYear(year: number, fromSlider: boolean): void {
-    if (!Number.isInteger(year)) return;
-    if (splitFacts(lib, anchor).reading === null) {
+    const isYear = Number.isInteger(year);
+    if (isYear && splitFacts(lib, anchor).reading === null) {
       anchor = isoDateOfYear(year, "01-01");
     }
     state = {
-      date: lib.calendar.addDate(anchor, { years: year - yearOf(anchor) }),
+      date: isYear
+        ? lib.calendar.addDate(anchor, { years: year - yearOf(anchor) })
+        : "",
     };
     if (!fromSlider) {
       draw();

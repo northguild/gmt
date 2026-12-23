@@ -112,7 +112,7 @@ describe("the Bangla Rule Split", () => {
     const { user } = await mount({ date: "2026-03-15" });
     await user.clear(date());
     expect(screen.getAllByText(/NO SIGNAL/).length).toBeGreaterThan(0);
-    expect(status()).toHaveTextContent("an empty date");
+    expect(status()).toHaveTextContent("There is no ISO date to read");
     expect(year()).toHaveValue("2026");
     const lane = screen.getByRole("group", { name: "1988 rule" });
     expect(
@@ -123,6 +123,23 @@ describe("the Bangla Rule Split", () => {
     await user.type(year(), "2025");
     expectDay("2025-01-01");
   });
+
+  it.each(["abcd", "999999", "-"])(
+    "reads NO SIGNAL for the year %s, then the same day in the next year typed",
+    async (typed) => {
+      const { user } = await mount({ date: "2026-03-15" });
+      await user.clear(year());
+      await user.type(year(), typed);
+      expect(year()).toHaveValue(typed);
+      expect(date()).toHaveValue("");
+      expect(screen.getAllByText(/NO SIGNAL/).length).toBeGreaterThan(0);
+      expect(status()).toHaveTextContent("There is no ISO date to read");
+
+      await user.clear(year());
+      await user.type(year(), "2025");
+      expectDay("2025-03-15");
+    },
+  );
 
   it("links to the printed date check with the Bangla date only when the rules agree", async () => {
     const { user } = await mount({ date: "2019-10-16" });

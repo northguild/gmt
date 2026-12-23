@@ -14,7 +14,11 @@ import {
   type LaneSpec,
   type PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
-import { along, monthLane } from "~/widgets/families/calendrical/month-lane";
+import {
+  along,
+  alternateMarkOf,
+  monthLane,
+} from "~/widgets/families/calendrical/month-lane";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
@@ -23,7 +27,7 @@ import {
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/printed-bangla-date-check.module.css";
-import { banglaDateText, RULES } from "./bangla-reader";
+import { banglaDateText, ruleRow, RULES } from "./bangla-reader";
 import { NO_DATE } from "./calendrical-text";
 import type { KeyedRun } from "./sample-runs";
 import { encodeWidgetPermalink } from "./widget-permalink";
@@ -66,12 +70,11 @@ export function answerLine(facts: PrintedFacts | null): SafeHtml {
   });
 }
 
-const rowOf = (rule: string): string => `rule-${rule}`;
 const PAPER_ROW = "paper";
 const PAPER_LABEL = "On the paper";
 
 export const KEY_ITEMS = [
-  { series: 1, words: "A month of the rule" },
+  { series: 1, words: "A month of the rule, in two colours by turns" },
   { series: 1, ringed: true, words: "The printed date" },
   { series: 1, pattern: "dotted", words: "No ISO date to mark" },
 ] as const;
@@ -84,17 +87,13 @@ function ruleLane(
   const lane = facts?.strip?.lanes[rule];
   const at = lane?.at ?? null;
   return monthLane<KeyedRun>({
-    row: rowOf(rule),
+    row: ruleRow(rule),
     label: RULE_LABELS[rule],
     runs: lane?.runs ?? [],
     days: dates.length || 1,
     at,
     atLabel: at === null ? "" : `The printed date, ${dates[at]}`,
-    markOf: (_, index, name) => ({
-      label: name,
-      series: index % 2 === 0 ? 1 : 3,
-      pattern: index % 2 === 0 ? "solid" : "hatch",
-    }),
+    markOf: alternateMarkOf,
     dayName: (offset) => dates[offset]!,
     under: true,
   });
@@ -174,7 +173,11 @@ function rulePage(
       value: value(facts, date && `${date.daysInYear} days`),
     },
   ]);
-  return { row: rowOf(rule), label: RULE_LABELS[rule], body: stepsPage(table) };
+  return {
+    row: ruleRow(rule),
+    label: RULE_LABELS[rule],
+    body: stepsPage(table),
+  };
 }
 
 function paperPage(facts: PrintedFacts | null): PageSpec {
