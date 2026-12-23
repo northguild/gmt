@@ -42,6 +42,7 @@ import {
   BURMESE_FIRST_EPOCH_DAY,
   burmeseFieldsAt,
 } from "../src/internal/computedCalendar/burmese";
+import { japaneseLunisolarCalendarOf } from "../src/internal/computedCalendar/japaneseLunisolar";
 import { bench } from "./fixtures";
 
 /* Every Julian contract member is O(1), so every row below must be flat. */
@@ -404,4 +405,65 @@ describe("Maya core", () => {
       );
     }
   }
+});
+
+/*
+ * Japanese lunisolar years are table reads. A field row costs at most 13 steps, by the date's month
+ * in its year and never by the year itself; the year row is flat. The two month rows grow with the
+ * years crossed. A month count past the table is refused where the table ends, after at most 215
+ * year reads.
+ */
+const KYUREKI = japaneseLunisolarCalendarOf("leap-month-11")!;
+const KYUREKI_FIRST = KYUREKI.firstEpochDay;
+
+describe("Japanese lunisolar core", () => {
+  // Loop bound: the month rows read each table year between the two dates once, 215 at most.
+  for (const [label, day] of [
+    ["1888-02-12", KYUREKI_FIRST],
+    ["2026-12-23", KYUREKI.epochDayOf(2026, 11, 15)],
+    ["2103-02-06", KYUREKI.lastEpochDay],
+  ] as const) {
+    bench(
+      `Japanese lunisolar fieldsAt, ${label}`,
+      () => {
+        KYUREKI.fieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  for (const [label, duration] of [
+    ["200 years", { ...ZERO, years: 200 }],
+    ["2400 months", { ...ZERO, months: 2400 }],
+  ] as const) {
+    bench(
+      `Japanese lunisolar computedDateAdd, ${label}`,
+      () => {
+        computedDateAdd(KYUREKI, KYUREKI_FIRST, duration, "constrain");
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Japanese lunisolar computedDateAdd, 1e9 months, refused",
+    () => {
+      try {
+        computedDateAdd(
+          KYUREKI,
+          KYUREKI_FIRST,
+          { ...ZERO, months: 1_000_000_000 },
+          "constrain",
+        );
+      } catch {
+        // Past the end of the table.
+      }
+    },
+    { time: 500 },
+  );
+  bench(
+    "Japanese lunisolar computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(KYUREKI, KYUREKI_FIRST, KYUREKI.lastEpochDay, "month");
+    },
+    { time: 500 },
+  );
 });

@@ -256,6 +256,20 @@ operations.
       the number before it with `L`. Adding one year to `1985-03-21` (`M02L`
       day 1) gives `1986-03-10` (`M02` day 1), or `""` with
       `overflow: "reject"`, because 1986 has no `M02L`.
+    - The Japanese lunisolar calendar (kyūreki, 旧暦) lives in
+      `@northguild/gmt/calendrical/japanese-lunisolar`, six functions for ISO
+      `1888-02-12` to `2103-02-06`: `convertDateToJapaneseLunisolarCalendar`,
+      `buildDateFromJapaneseLunisolarCalendarYear`,
+      `addDateInJapaneseLunisolarCalendar`,
+      `subtractDateInJapaneseLunisolarCalendar`,
+      `diffDateAsDurationInJapaneseLunisolarCalendar` and `convertDateToRokuyo`.
+      Every one needs `resolution`, one of `"leap-month-11"`, `"leap-month-7"`
+      or `"leap-month-1"`, which says how to name the months of the 2033 to
+      2034 winter. The caller chooses it; GMT has no default, and a missing one
+      returns the sentinel for every date. Do not use `japanese` (the Gregorian
+      calendar with eras) or `chinese` (UTC+8) for these dates.
+      `convertDateToJapaneseLunisolarCalendar("2025-07-25", "leap-month-11")`
+      is year 2025, `M06L`, day 1.
     - The Burmese (Myanmar) calendar lives in `@northguild/gmt/calendrical/burmese`
       (the same five functions; no format function), for ISO `1855-04-15`
       (1217 ME) on; earlier dates return the sentinel. It has 12 lunar months

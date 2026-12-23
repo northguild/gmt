@@ -1,0 +1,50 @@
+---
+/**
+ * Winter 2033 Split widget.
+ *
+ * One ISO date, or one lunar date, of the Japanese lunisolar calendar read under all three ways of
+ * numbering the winter of 2033-34, with a lane per resolution over the days they differ.
+ *
+ * **The markup and the wiring both live in `lib/winter-2033-split-mount.ts`**, so the chat rail
+ * mounts the same widget this page server-renders.
+ */
+import { renderWinter2033SplitTemplate } from "../lib/winter-2033-split-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderWinter2033SplitTemplate("winter-2033-split", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountWinter2033Split } from "../lib/winter-2033-split-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("winter-2033-split");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="winter-2033-split"]')
+      .forEach((el) => {
+        mountWinter2033Split(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "winter-2033-split",
+      () => import("../lib/webmcp/tools/winter-2033-split"),
+    );
+  }
+</script>

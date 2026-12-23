@@ -13,10 +13,6 @@
  * month reselects a cell and reads nothing; a move into another month draws that month.
  */
 import {
-  button,
-  chevron,
-  dateInput,
-  field,
   findWidget,
   hold,
   html,
@@ -33,9 +29,10 @@ import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {
-  presetCell,
-  presetChoices,
-} from "~/widgets/families/yearly/calendar-fields";
+  monthInputs,
+  wireMonthStepper,
+} from "~/widgets/families/calendrical/month-stepper";
+import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import {
   callsFrame,
   callsSection,
@@ -90,19 +87,7 @@ const MAX_CALL_LINES = maxCallLines(COMPARED);
 /** The widest note any calendar of the pair can show, so the held line keeps its box. */
 const WIDEST_NOTE = sinceNote(COMPARED, Number.NEGATIVE_INFINITY) ?? "";
 
-/**
- * The dates a date field can hold. The field blanks any other value (a year past four digits
- * with its sign, or text), and the early-input replay would then take that blank as the reader's
- * own, so a date the field cannot show is left off the server's markup and seeded by `mount`.
- */
-const FIELD_DATE = /^\d{4,6}-\d{2}-\d{2}$/;
-
 const SECOND_LABEL = lunarRow(COMPARED[1]).label;
-
-const STEPS = [
-  { name: "previous", label: "Previous month", months: -1 },
-  { name: "next", label: "Next month", months: 1 },
-] as const;
 
 /** A line of text that keeps the box of the longest thing it can say. */
 const held = (text: string): SafeHtml =>
@@ -123,37 +108,18 @@ export function renderLunarWallCalendarTemplate(
 ): SafeHtml {
   const id = idScope(idPrefix);
   const state = readArgs(args, "");
-  /** A month button either side of the date: an arrow, named by its label. */
-  const stepButton = (step: (typeof STEPS)[number]): SafeHtml =>
-    button({
-      id: id(step.name),
-      label: step.label,
-      icon: chevron(step.name),
-      labelHidden: true,
-    });
-
-  const inputs = section(
-    { id: id("input"), heading: "1. Choose a date", level: 3 },
-    html`<div class="${styles.controls}">${presetCell({
-      id,
-      cellClass: styles.wide,
-      value: matchPreset(state, ""),
-      options: PRESET_OPTIONS,
-    })}${field({
-      id: id("date"),
-      label: "Date",
-      control: ({ id: cid, describedBy }) =>
-        html`<div class="${styles.steps}">${stepButton(STEPS[0])}${dateInput({
-          id: cid,
-          value: FIELD_DATE.test(state.date) ? state.date : "",
-          describedBy,
-        })}${stepButton(STEPS[1])}</div>`,
-    })}${switchField({
+  const inputs = monthInputs({
+    id,
+    styles,
+    preset: matchPreset(state, ""),
+    options: PRESET_OPTIONS,
+    date: state.date,
+    more: switchField({
       id: id("compare"),
       label: `Also show the ${SECOND_LABEL} date`,
       checked: state.compare,
-    })}</div>`,
-  );
+    }),
+  });
 
   const reading = section(
     { id: id("reading"), heading: "2. The month", level: 3 },
@@ -189,13 +155,8 @@ function setupWidget(
 ): CalendarToolController<WallState> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-  const dateEl = el<HTMLInputElement>("date");
   const compareEl = el<HTMLInputElement>("compare");
   const monthEl = el("month");
-  const buttons = {
-    previous: el<HTMLButtonElement>("previous"),
-    next: el<HTMLButtonElement>("next"),
-  };
 
   let state: WallState = presetState(WALL_PRESETS[0], today);
   let model: WallMonth | null = null;
@@ -214,9 +175,6 @@ function setupWidget(
       : wallMonth(lib, COMPARED, date);
   }
 
-  const stepped = (months: number): string =>
-    lib.calendar.addDate(state.date, { months });
-
   function drawMonth(): void {
     setHtml(monthEl, pageOf(model, COMPARED, state.compare));
   }
@@ -224,16 +182,10 @@ function setupWidget(
   /** Everything but the grid and the status: the controls, plates, note, buttons and calls. */
   function drawReading(): void {
     presetEl.value = matchPreset(state, today);
-    if (dateEl.value !== state.date) dateEl.value = state.date;
+    paintStepper(state.date);
     compareEl.checked = state.compare;
     setHtml(el("plates"), signalPlates(wallPlates(model, COMPARED)));
     setHtml(el("note"), held(model?.note ?? ""));
-    for (const step of STEPS) {
-      buttons[step.name].setAttribute(
-        "aria-disabled",
-        String(stepped(step.months) === ""),
-      );
-    }
     setHtml(
       el("calls-slot"),
       callsFrame(
@@ -291,6 +243,13 @@ function setupWidget(
     draw();
   }
 
+  const paintStepper = wireMonthStepper(
+    widgetEl,
+    signal,
+    (date) => apply({ ...state, date }),
+    (date, months) => lib.calendar.addDate(date, { months }),
+  );
+
   widgetEl.addEventListener(
     "change",
     (e) => {
@@ -308,30 +267,6 @@ function setupWidget(
     },
     { signal },
   );
-  widgetEl.addEventListener(
-    "input",
-    (e) => {
-      if (e.target !== dateEl) return;
-      state.date = dateEl.value;
-      draw();
-    },
-    { signal },
-  );
-  widgetEl.addEventListener(
-    "click",
-    (e) => {
-      const target = e.target instanceof Element ? e.target : null;
-      for (const step of STEPS) {
-        if (target?.closest(`#${CSS.escape(buttons[step.name].id)}`) === null) {
-          continue;
-        }
-        const to = stepped(step.months);
-        if (to !== "") apply({ ...state, date: to });
-      }
-    },
-    { signal },
-  );
-
   apply(state);
 
   return { readState: () => state, apply };

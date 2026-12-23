@@ -1,0 +1,42 @@
+---
+title: Winter 2033 Split
+description: Read one day of the winter of 2033-34 in the Japanese lunisolar calendar under all three ways of numbering its months, side by side.
+industries: [core]
+---
+
+import Winter2033Split from "../../../components/Winter2033Split.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Printing, storing or checking a Japanese lunisolar date or a rokuyō between August 2033 and March 2034">
+
+<Fragment slot="keypoint">
+
+From 25 August 2033, one day has up to three Japanese lunar dates.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The calendar's rule names each month by a solar point that falls in it: certain points must fall in certain months, and a month with none can be a leap month. In the winter of 2033-34 the points fall so that no naming of the months satisfies every part of the rule. Three published namings exist, and a caller names the one they follow. Each is a [`JapaneseLunisolarResolution`](/reference/types/JapaneseLunisolarResolution/), and the library has no default.
+
+This page reads all three side by side and prefers none. Pick a preset, type an ISO date or slide along the days, or choose "From a lunar date" and name a year, a month code and a day. On 25 August 2033 the answers part. From 19 February 2034 the rokuyō is the same again while the month codes still differ, and from 20 March 2034 all three agree. Every date on the page is a library result.
+
+</Fragment>
+
+<Winter2033Split fullbleed />
+
+<Fragment slot="after">
+
+**The rokuyō follows the month number.** The day name comes from the month and the day, so two namings of the months can give one ISO date two day names.
+
+**No date is an answer.** A lunar date with a leap month exists only under the resolution that has that leap month. The others read "no date", which is correct and is not NO SIGNAL.
+
+**Worth trying:**
+
+- [22 December 2033](/tools/winter-2033-split/?w=winter-2033-split&wa=%7B%22preset%22%3A%22three-codes%22%7D): one day in three months.
+- [15th of the 8th month, 2033](/tools/winter-2033-split/?w=winter-2033-split&wa=%7B%22preset%22%3A%22autumn-moon%22%7D): one lunar date on two ISO days.
+- [A leap month one resolution has](/tools/winter-2033-split/?w=winter-2033-split&wa=%7B%22preset%22%3A%22leap-11-only%22%7D): the 1st of M11L, 2033.
+
+</Fragment>
+
+</ToolLayout>

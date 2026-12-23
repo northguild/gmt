@@ -20,6 +20,13 @@
   }
 }
 
+/* A stacked lane starts with its label, so it keeps clear of the outline of the lane above. */
+:where(.lane[data-row]) + .lane[data-row] {
+  @container (inline-size < 30rem) {
+    margin-block-start: 0.5rem;
+  }
+}
+
 /* A lane a pager points at: while its chart is linked, only the active lane's marks stay at full
    strength and it gets an outline. Labels and axis keep their contrast, so nothing changes size
    or moves. */
@@ -28,6 +35,9 @@
 }
 
 .lane[data-row-active] {
+  /* The next lane's track is positioned, so it would paint over the outline's bottom edge. */
+  position: relative;
+  z-index: 1;
   outline: 2px solid var(--gmt-cyan);
   outline-offset: 2px;
 

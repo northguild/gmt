@@ -71,6 +71,30 @@ describe("monthLane", () => {
     ).toBeInTheDocument();
   });
 
+  it("names the days by the caller's dayName, and hands that name to markOf", () => {
+    draw(
+      monthLane({
+        row: "r",
+        label: "Calendar r",
+        runs: runs.slice(0, 2),
+        days: 100,
+        at: 40,
+        dayName: (offset) => `date ${offset}`,
+        markOf: (run, index, name) => ({
+          label: `${name} (${index})`,
+          series: 1,
+          pattern: "solid",
+        }),
+      }),
+    );
+    expect(
+      screen.getByRole("img", { name: "M01, date 0 to date 29 (0)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "The date, date 40" }),
+    ).toBeInTheDocument();
+  });
+
   it("draws no marks for no runs and no day", () => {
     const lane = monthLane({
       row: "r",

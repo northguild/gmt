@@ -10,15 +10,13 @@
  */
 import { html, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
-import { monthPage } from "~/widgets/builders/month-page";
+import { blankMonthPage, monthPage } from "~/widgets/builders/month-page";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/lunar-wall-calendar.module.css";
 import { lunarRow, type LunarPair } from "./lunar-calendars";
 import type { LunarFields, WallDay, WallMonth } from "./lunar-wall-calendar";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
 
-/** What the grid is called before it holds a month. */
-const BLANK_TITLE = "Month";
 const NO_READING = "no reading";
 const DASH = "–";
 
@@ -125,18 +123,7 @@ export function pageOf(
   pair: LunarPair,
   compare: boolean,
 ): SafeHtml {
-  if (month === null) {
-    const blank = Array.from({ length: 6 }, () =>
-      Array<string | null>(7).fill(null),
-    );
-    return monthPage({
-      title: BLANK_TITLE,
-      weeks: blank,
-      cell: () => html``,
-      select: { selected: null, name: () => "" },
-      gate: "grid",
-    });
-  }
+  if (month === null) return blankMonthPage("grid");
   const byIso = new Map(month.days.map((d) => [d.iso, d]));
   const start = month.days[0]?.iso;
   return monthPage({

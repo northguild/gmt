@@ -3,6 +3,7 @@ import { renderCalendarConverterTemplate } from "./calendar-converter-mount";
 import { renderCalendarLagRulerTemplate } from "./calendar-lag-ruler-mount";
 import { renderFixedFeastFinderTemplate } from "./fixed-feast-finder-mount";
 import { renderNineteenDayYearTemplate } from "./nineteen-day-year-mount";
+import { renderRokuyoDayFinderTemplate } from "./rokuyo-day-finder-mount";
 import { renderTwinBirthdaysFinderTemplate } from "./twin-birthdays-finder-mount";
 import { renderSunsetDaySwitchTemplate } from "./sunset-day-switch-mount";
 import { renderHolidayRuleBuilderTemplate } from "./holiday-rule-builder-mount";
@@ -58,6 +59,10 @@ describe("every tool's plates readout", () => {
       "nineteen-day-year": readReadouts(
         renderNineteenDayYearTemplate("t", {}),
         sites(),
+      ),
+      "rokuyo-day-finder": readReadouts(
+        renderRokuyoDayFinderTemplate("t", {}),
+        sites("t-counts"),
       ),
       "twin-birthdays-finder": readReadouts(
         renderTwinBirthdaysFinderTemplate("t", {}),
@@ -467,6 +472,27 @@ describe("every tool's plates readout", () => {
             "slotId": "t-plates",
             "statusId": "t-year-sentence",
             "statusLabel": "Year summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "rokuyo-day-finder": [
+          {
+            "captions": [
+              "On every resolution",
+              "On some resolutions",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-counts",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
             "statusNext": true,
             "values": [
               "⟨ NO SIGNAL ⟩",

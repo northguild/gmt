@@ -33,6 +33,19 @@ describe("timeline", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows what the caller passes as shown, and keeps the label as the name", async () => {
+    const { host } = renderHtml(
+      lane(
+        { label: "Taian", shown: html`taian <span lang="ja">大安</span>` },
+        mark({ label: "Day 1", at: 0.5 }),
+      ),
+    );
+    expect(screen.getByRole("group", { name: "Taian" })).toHaveTextContent(
+      "taian 大安",
+    );
+    await expectNoAxeViolations(host);
+  });
+
   it("draws a bare axis under a bare lane", () => {
     const { host } = renderHtml(
       axis(tick({ at: 0, label: "2000" }), { bare: true }),

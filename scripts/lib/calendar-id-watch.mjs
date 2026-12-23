@@ -1,11 +1,12 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
- * Armenian, Baháʼí, Vietnamese, Burmese, Maya, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
+ * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
  * or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
- * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081 and CLDR-19972).
+ * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972 and
+ * CLDR-19974).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -23,6 +24,8 @@
  * proposes; `burmese` is the English name CLDR gives the `my` language.
  * `maya` and `mayan` are both 4 to 8 letters, so either
  * is a valid type: `maya` follows CLDR's habit of naming a type after the calendar, `mayan` is the adjective.
+ * `lunisolar` has 9 letters, so the Japanese lunisolar calendar's candidates are `kyureki`, its
+ * Japanese name, and `tenpo`, the era of its last official rule.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -36,6 +39,11 @@ export const WATCHED = Object.freeze([
   { id: "vietnamese", story: "CORE-119", candidates: ["vietnam", "viet"] },
   { id: "burmese", story: "CORE-122", candidates: ["myanmar", "burmese"] },
   { id: "maya", story: "CORE-125", candidates: ["maya", "mayan"] },
+  {
+    id: "japanese-lunisolar",
+    story: "CORE-128",
+    candidates: ["kyureki", "tenpo"],
+  },
 ]);
 
 /** Every watched candidate id, in watch order. */

@@ -1,0 +1,145 @@
+/*
+ * Rokuyō Calendar: what only this tool needs. The sections, preset, stepper, month page, lanes,
+ * plates, links and code frame are the kit's; this sheet lays the controls out, draws what a
+ * day's cell holds and sizes the step figure.
+ *
+ * Amber is the sentinel's alone: typed text the library refuses is NO SIGNAL in the plates. A day
+ * outside the calendar and a split day are answers, never amber.
+ */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gmt-space-3) var(--gmt-space-6);
+  align-items: end;
+  min-inline-size: 0;
+}
+
+/* The preset takes the first row. */
+.wide {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.calls {
+  min-inline-size: 0;
+}
+
+/* The cell holds the day and two names a line each, with the face's padding. */
+.month {
+  --gmt-month-cell-min: calc(3 * 1.4 * var(--gmt-text-xs) + 12px);
+}
+
+.face {
+  container-type: inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 1px;
+  border: 1px solid transparent;
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  text-align: center;
+
+  /* A split day: the family hatch, behind the plate that holds the names. */
+  &[data-differs] {
+    --hatch: color-mix(in srgb, var(--gmt-series-3) 60%, transparent);
+    --hatch-line: 3px;
+    --hatch-pitch: 7px;
+
+    border-color: var(--gmt-series-3);
+    background-image: var(--gmt-hatch);
+  }
+
+  &[data-outside] {
+    color: var(--gmt-ice-dim);
+  }
+}
+
+.solar {
+  align-self: start;
+  padding-inline: 2px;
+  font-weight: 600;
+}
+
+.names {
+  display: grid;
+}
+
+/* A reserved line each, so a split month is no taller than a plain one. */
+.slot {
+  display: block;
+  min-block-size: 1.4em;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.face[data-differs] :is(.solar, .names) {
+  background: var(--gmt-surface-widget);
+}
+
+/* A cell too narrow for a code and its two characters shows the characters; the code is in its name. */
+@container (max-width: 7rem) {
+  .slot > span > span:first-child {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.figure {
+  --gmt-timeline-label-w: 8rem;
+  --gmt-timeline-h: 1.5rem;
+
+  container-type: inline-size;
+  display: grid;
+  gap: var(--gmt-space-1);
+  min-inline-size: 0;
+
+  /* A 31-day month on a phone gives a day a few pixels, so a hatched mark takes the whole lane. */
+  @container (inline-size < 30rem) {
+    & [data-pattern="hatch"] {
+      inset-block: 0;
+    }
+  }
+}
+
+.caption {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-size: var(--gmt-text-sm);
+}
+
+/* A held line: a ghost sets in the live line's own type. */
+.line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .face {
+    &[data-differs] {
+      border-color: CanvasText;
+      border-style: dotted;
+      background-image: none;
+    }
+
+    &[data-outside] {
+      color: GrayText;
+    }
+  }
+
+  .face[data-differs] :is(.solar, .names) {
+    background: none;
+  }
+
+  .caption {
+    color: CanvasText;
+  }
+}

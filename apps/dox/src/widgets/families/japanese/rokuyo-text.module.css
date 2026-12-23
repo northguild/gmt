@@ -1,0 +1,28 @@
+/* rokuyoText: the code in the mono face, then the written name in a Japanese system face. */
+
+.text {
+  white-space: nowrap;
+}
+
+.code {
+  font-family: var(--gmt-font-mono);
+}
+
+/* Two characters wide whatever face draws them, so a fallback face changes no width. */
+.written {
+  display: inline-block;
+  min-inline-size: 2em;
+  font-family: var(--gmt-font-ja);
+}
+
+/* In a narrow container the code is read and not seen. */
+@container (max-width: 5.5rem) {
+  .narrow {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

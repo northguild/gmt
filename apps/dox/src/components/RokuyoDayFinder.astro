@@ -1,0 +1,51 @@
+---
+/**
+ * Rokuyō Day Finder widget.
+ *
+ * The days of one ISO year that have the day name the reader picked, on a year grid and month by
+ * month, with one day under the three resolutions: the library reads every day and the page draws
+ * them.
+ *
+ * **The markup and the wiring both live in `lib/rokuyo-day-finder-mount.ts`**, so the chat rail
+ * mounts the same widget this page server-renders.
+ */
+import { renderRokuyoDayFinderTemplate } from "../lib/rokuyo-day-finder-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderRokuyoDayFinderTemplate("rokuyo-day-finder", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountRokuyoDayFinder } from "../lib/rokuyo-day-finder-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("rokuyo-day-finder");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="rokuyo-day-finder"]')
+      .forEach((el) => {
+        mountRokuyoDayFinder(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "rokuyo-day-finder",
+      () => import("../lib/webmcp/tools/rokuyo-day-finder"),
+    );
+  }
+</script>

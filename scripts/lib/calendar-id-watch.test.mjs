@@ -179,14 +179,24 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twelve candidates, the last two for Maya", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 12);
+test("the watch list holds fourteen candidates, the last two for Japanese lunisolar", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 14);
   assert.deepEqual(WATCHED_CANDIDATES.slice(-4), [
-    "myanmar",
-    "burmese",
     "maya",
     "mayan",
+    "kyureki",
+    "tenpo",
   ]);
+});
+
+test("kyureki or tenpo accepted by Temporal gives one line naming CORE-128 and watch id japanese-lunisolar", () => {
+  for (const id of ["kyureki", "tenpo"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-128, watch id `japanese-lunisolar`/);
+  }
 });
 
 test("maya or mayan accepted by Temporal gives one line naming CORE-125 and watch id maya", () => {
@@ -403,6 +413,36 @@ test("CLDR and ICU4X gaining Maya each name CORE-125 and watch id maya", () => {
   assert.match(
     lines[1],
     /ICU4X calendar algorithms changed.*added `Maya` \(CORE-125, watch id `maya`\)/,
+  );
+});
+
+test("CLDR and ICU4X gaining Kyureki each name CORE-128 and watch id japanese-lunisolar", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="kyureki" description="Kyureki"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(
+            ICU4X_RS('        ("kyureki" => Kyureki),\n'),
+          ),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `kyureki` \(CORE-128, watch id `japanese-lunisolar`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Kyureki` \(CORE-128, watch id `japanese-lunisolar`\)/,
   );
 });
 

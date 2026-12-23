@@ -251,9 +251,14 @@ textarea::selection {
 }
 
 /* ---- Scrollbar ---- */
-::-webkit-scrollbar {
-  inline-size: 20px;
-  block-size: 20px;
+
+/* This rule is what switches a browser to the styled bar. A 300 px phone keeps the browser's own,
+   drawn over the page, because 20px less width would undo the month's room (see `dox.css`). */
+@media (width > 20rem) {
+  ::-webkit-scrollbar {
+    inline-size: 20px;
+    block-size: 20px;
+  }
 }
 
 ::-webkit-scrollbar-track {

@@ -1,0 +1,44 @@
+---
+title: Rokuyō Calendar
+description: Open a month and see the rokuyō of every day, a step figure of the six-day cycle and where a new lunar month breaks it, with all three resolutions of the 2033 leap-month question.
+industries: [core]
+---
+
+import RokuyoCalendar from "../../../components/RokuyoCalendar.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="What the rokuyō is on every day of a month">
+
+<Fragment slot="keypoint">
+
+Rokuyō is a six-day cycle that restarts from the lunar month and day, so a solar date needs a lunisolar date first: on 25 February 2017 the name is taian, and on the 26th, the first day of a new lunar month, the cycle does not step to the next name.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The six names are sensho, tomobiki, senbu, butsumetsu, taian and shakko. Readings of the written names vary; each name here is one romanized reading used as an identifier. Rokuyō is a traditional calendar note, and this page says nothing about what a name means for a day.
+
+Pick a preset, type a date or press the arrows either side of it. The page shows the month that holds the date, with the date selected. The figure under the month draws one lane for each name and one for the lunar month, so you can see the cycle step one day at a time and break where a month starts. Arrow keys move one day or one week, Page Up and Page Down move one month, and Home and End move to the first and last day of the month in the row.
+
+The three ways of numbering the winter of 2033-34 give a type called [`JapaneseLunisolarResolution`](/reference/types/JapaneseLunisolarResolution/). Its three values name different rokuyō on 178 days of 2033 and 2034; [Winter 2033 Split](/tools/winter-2033-split/) shows why.
+
+</Fragment>
+
+<RokuyoCalendar fullbleed />
+
+<Fragment slot="after">
+
+**What the page asks the library.** [`getDaysInMonth`](/reference/plain/calculate/getDaysInMonth/) gives the length of the month, [`addDate`](/reference/plain/calculate/addDate/) steps to each day, and [`parseDayOfWeekFromDate`](/reference/plain/parse/parseDayOfWeekFromDate/) says which weekday it starts on. For each day, [`convertDateToJapaneseLunisolarCalendar`](/reference/calendrical/japanese-lunisolar/convertDateToJapaneseLunisolarCalendar/) and [`convertDateToRokuyo`](/reference/calendrical/japanese-lunisolar/convertDateToRokuyo/) are called once for each resolution. The page holds no month length, no lunar table and no rule for the names.
+
+**The range.** The library reads 12 February 1888 to 6 February 2103. A day outside it has no date in this calendar, and typed text that is no date reads NO SIGNAL.
+
+**Worth trying:**
+
+- [February 2017](/tools/rokuyo-calendar/?w=rokuyo-calendar&wa=%7B%22preset%22%3A%22cycle-break-2017%22%7D) — a lunar month starts on 26 February.
+- [September 2033](/tools/rokuyo-calendar/?w=rokuyo-calendar&wa=%7B%22preset%22%3A%22split-2033%22%7D) — every day of the month has two names.
+- [February 2034](/tools/rokuyo-calendar/?w=rokuyo-calendar&wa=%7B%22preset%22%3A%22codes-only-2034%22%7D) — from the 19th the names agree while the month codes still differ.
+
+</Fragment>
+
+</ToolLayout>

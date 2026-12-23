@@ -8,6 +8,9 @@
 const WEEK = 7;
 const ROWS = 6;
 
+/** A month page: six rows of seven ISO dates, Monday first, `null` where it has no day. */
+export type MonthWeeks = readonly (readonly (string | null)[])[];
+
 /** `firstWeekday` is the ISO weekday of the first date, 1 (Monday) to 7 (Sunday). */
 export function monthWeeks(
   dates: readonly string[],

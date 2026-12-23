@@ -67,6 +67,9 @@ export type WidgetKind =
   | "calendar-round-finder"
   | "long-count-odometer"
   | "maya-twin-wheels"
+  | "winter-2033-split"
+  | "rokuyo-day-finder"
+  | "rokuyo-calendar"
   | "expiry"
   | "dbstamp"
   | "tai64n"
@@ -170,6 +173,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",
   "maya-twin-wheels": "/tools/maya-twin-wheels/",
+  "winter-2033-split": "/tools/winter-2033-split/",
+  "rokuyo-day-finder": "/tools/rokuyo-day-finder/",
+  "rokuyo-calendar": "/tools/rokuyo-calendar/",
   expiry: "/tools/expiry-calculator/",
   dbstamp: "/tools/database-timestamp-reader/",
   tai64n: "/tools/tai64n-log-reader/",

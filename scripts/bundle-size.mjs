@@ -67,6 +67,7 @@ const FUNCTIONS = [
   "convertDateToVietnameseCalendar",
   "convertDateToBurmeseCalendar",
   "convertDateToMayaLongCount",
+  "convertDateToJapaneseLunisolarCalendar",
 ];
 const FLOOR = "polyfill";
 

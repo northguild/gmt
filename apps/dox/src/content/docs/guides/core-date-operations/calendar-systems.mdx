@@ -129,7 +129,8 @@ fields, builds an ISO date back from a year and month code, adds, subtracts, dif
 formats. To close a day on a fixed date in one of these calendars, use a
 [`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
 For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese and Burmese calendars, see the
-[Calendrical Converter](/tools/calendrical-converter/).
+[Calendrical Converter](/tools/calendrical-converter/). For the Japanese lunisolar calendar, see the
+[Rokuyō Calendar](/tools/rokuyo-calendar/).
 
 ```ts
 import { holidayDates } from "@northguild/gmt/calendar/rules";
@@ -302,6 +303,49 @@ convertDateToMayaTzolkin("2012-12-21", 584283); // { number: 4, name: 20 }
 buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 18, day: 8 }, "2026-12-22", 584283); // "1980-03-24"
 buildDateFromMayaCalendarRound({ number: 4, name: 20 }, { month: 18, day: 9 }, "2026-12-22", 584283); // "" (the pair never occurs)
 ```
+
+## Japanese lunisolar dates and rokuyō
+
+The Japanese lunisolar calendar (kyūreki) has no Temporal id, so a day in it is carried as its
+ISO 8601 date and read through `@northguild/gmt/calendrical/japanese-lunisolar`. A date reads as
+numbers: `year` (the ISO year in which the lunar year begins), `month`, `monthCode` and `day`. A
+leap month repeats the number of the month before it, with an `L`: `M06L` follows `M06`. There is
+no format function and there are no month names.
+
+Every call takes a `resolution`, and there is no default. The calendar's rule cannot number the
+months of the winter of 2033-34, and three readings of it exist: `"leap-month-11"`,
+`"leap-month-7"` and `"leap-month-1"`. The reference page of
+[`JapaneseLunisolarResolution`](/reference/types/JapaneseLunisolarResolution/) says what each one
+does and where they come from. Only lunar 2033 and 2034 depend on the choice.
+
+The library reads `1888-02-12` to `2103-02-06`. A date outside the range, a month or day the year
+does not have, and a missing resolution give `null` from the read and `""` from the build and from
+the rokuyō call.
+
+The rokuyō are six day names that follow from the lunar month and day. The library returns a code:
+`sensho`, `tomobiki`, `senbu`, `butsumetsu`, `taian` or `shakko`. It has no display names, so the
+written forms (<span lang="ja">先勝, 友引, 先負, 仏滅, 大安, 赤口</span>) are yours to print.
+
+```ts
+import {
+  convertDateToJapaneseLunisolarCalendar,
+  buildDateFromJapaneseLunisolarCalendarYear,
+  convertDateToRokuyo,
+} from "@northguild/gmt/calendrical/japanese-lunisolar";
+
+convertDateToJapaneseLunisolarCalendar("2025-07-25", "leap-month-11")?.monthCode; // "M06L"
+convertDateToJapaneseLunisolarCalendar("2033-08-25", "leap-month-7")?.monthCode; // "M07L"
+convertDateToJapaneseLunisolarCalendar("2033-08-25", "leap-month-11")?.monthCode; // "M08"
+buildDateFromJapaneseLunisolarCalendarYear(2026, "M01", 1, "leap-month-11"); // "2026-02-17"
+buildDateFromJapaneseLunisolarCalendarYear(2033, "M11", 1, "leap-month-7"); // "2033-12-22"
+convertDateToRokuyo("2033-08-25", "leap-month-11"); // "tomobiki"
+convertDateToRokuyo("2033-08-25", "leap-month-7"); // "sensho"
+convertDateToRokuyo("1888-02-11", "leap-month-11"); // ""
+```
+
+The [Rokuyō Calendar](/tools/rokuyo-calendar/) shows a month with the rokuyō on every day,
+[Winter 2033 Split](/tools/winter-2033-split/) reads one day under all three resolutions, and the
+[Rokuyō Day Finder](/tools/rokuyo-day-finder/) lists the days of a year that have one name.
 
 ## Calendar-aware arithmetic
 

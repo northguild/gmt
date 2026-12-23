@@ -1,9 +1,8 @@
 /**
  * Pure facts for the Lunar Wall Calendar.
  *
- * One ISO date, kept as typed, is a month page with the date selected. The library names the
- * month's length (`getDaysInMonth`), steps to each day (`addDate`) and places the first on its
- * weekday; each day is read in both calendars by the lunar readers. The tool holds no month
+ * One ISO date, kept as typed, is a month page with the date selected. `isoMonth` places the
+ * month with the library; each day is read in both calendars by the lunar readers. The tool holds no month
  * length, no leap rule and no lunar table: a day's lunar date is the library's answer, and a day
  * the two calendars read differently is found by comparing those answers.
  *
@@ -17,10 +16,9 @@ import {
   WALL_PRESETS,
   type WallPreset,
 } from "~/data/lunar-wall-calendar-presets";
-import { monthWeeks } from "./month-weeks";
+import { isoMonth, SETUP_LINES } from "./iso-month";
 import { lunarRow, sinceNote, type LunarPair } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
-import { literal } from "./literal";
 import { lunarReader, type LunarFields } from "./lunar-reader";
 import { encodeWidgetPermalink } from "./widget-permalink";
 import { yearNumber } from "./year-input";
@@ -28,8 +26,6 @@ import { yearNumber } from "./year-input";
 export type { LunarFields };
 
 export const CUSTOM_PRESET_ID = "custom";
-/** The locale the month's name is written in: regionless, so no region is chosen. */
-const TEXT_LOCALE = "en";
 /** The lunar days the page marks: the new moon, and the day near the full moon. */
 const NEW_MOON_DAY = 1;
 const FULL_MOON_DAY = 15;
@@ -139,31 +135,11 @@ export interface WallMonth {
   setup: readonly string[];
 }
 
-const stepCall = (date: string, days: number, result: string): string =>
-  `addDate(${literal(date)}, { days: ${days} }); // ${literal(result)}`;
-
 /** The first reading of a day with the lunar fields compared; `null` for a calendar it lacks. */
 function differsIn(lunar: readonly (LunarFields | null)[]): boolean {
   const [a, b] = lunar;
   if (!a || !b) return false;
   return a.monthCode !== b.monthCode || a.day !== b.day;
-}
-
-/** The dates of the month the library places, as `[iso, day of month]`, from the first. */
-function monthDates(
-  lib: LunarLib,
-  date: string,
-  day: number,
-  length: number,
-): { iso: string; solar: number }[] {
-  const dates: { iso: string; solar: number }[] = [];
-  for (let solar = 1; solar <= length; solar += 1) {
-    const iso =
-      solar === day ? date : lib.calendar.addDate(date, { days: solar - day });
-    // A day outside the library's range has no date: the page simply holds fewer days.
-    if (iso !== "") dates.push({ iso, solar });
-  }
-  return dates;
 }
 
 /**
@@ -177,25 +153,11 @@ export function wallMonth(
   date: string,
 ): WallMonth | null {
   const { calendar } = lib;
-  if (!calendar.isValidDate(date)) return null;
-  const day = yearNumber(calendar.parseDayFromCalendarDate(date));
-  const length = calendar.getDaysInMonth(date);
-  if (!Number.isInteger(day) || typeof length !== "number") return null;
-  const dates = monthDates(lib, date, day, length);
-  const first = dates[0];
-  if (first === undefined) return null;
-  const weekday = calendar.parseDayOfWeekFromDate(first.iso);
-  if (typeof weekday !== "number") return null;
+  const month = isoMonth(calendar, date);
+  if (month === null) return null;
 
-  const setup = [
-    `getDaysInMonth(${literal(date)}); // ${length}`,
-    ...(first.iso === date
-      ? []
-      : [stepCall(date, first.solar - day, first.iso)]),
-    `parseDayOfWeekFromDate(${literal(first.iso)}); // ${weekday}`,
-  ];
   const readers = pair.map((id) => lunarReader(lib, id));
-  const days = dates.map(({ iso, solar }): WallDay => {
+  const days = month.dates.map(({ iso, solar }): WallDay => {
     const calls = readers.map((): string[] => []);
     const lunar = readers.map((reader, i) => reader.fieldsOf(iso, calls[i]!));
     const primary = lunar[0];
@@ -212,23 +174,15 @@ export function wallMonth(
   const selected = days.find((d) => d.iso === date);
   if (selected === undefined) return null;
 
-  const title =
-    calendar.formatDate(first.iso, TEXT_LOCALE, {
-      month: "long",
-      year: "numeric",
-    }) || first.iso.slice(0, first.iso.lastIndexOf("-"));
   const year = yearNumber(calendar.parseYearFromCalendarDate(date));
   return {
-    title,
-    weeks: monthWeeks(
-      days.map((d) => d.iso),
-      weekday,
-    ),
+    title: month.title,
+    weeks: month.weeks,
     days,
     selected,
     differing: days.filter((d) => d.differs).length,
     note: Number.isInteger(year) ? sinceNote(pair, year) : null,
-    setup,
+    setup: month.setup,
   };
 }
 
@@ -240,8 +194,6 @@ export function wallMonth(
 const LINES_PER_READ = { system: 4, calendrical: 1 } as const;
 /** The dates a calendar prints for: the first day, the selected day, and lunar days 1 and 15. */
 const READ_DATES = 2 + 2 * 2;
-/** The setup lines: the month's length, its first day and that day's weekday. */
-const SETUP_LINES = 3;
 
 /** The most call lines a month prints, with both calendars shown. */
 export const maxCallLines = (pair: LunarPair): number =>

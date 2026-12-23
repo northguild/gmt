@@ -1,0 +1,125 @@
+/*
+ * Rokuyō Day Finder: what only this tool needs. The sections, fields, preset, year control, count
+ * plates, day grid, pager, resolution plates, links and code frame are the kit's; this sheet lays
+ * the controls out and sets the month lists.
+ *
+ * Amber is the sentinel's alone: text that is no year is NO SIGNAL. A month with no matching day
+ * is a sentence, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* The options are a code and a Japanese written name. */
+.names {
+  min-inline-size: 0;
+
+  & select {
+    font-family: var(--gmt-font-mono), var(--gmt-font-ja);
+  }
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  align-content: start;
+  gap: var(--gmt-space-1) var(--gmt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    margin: 0;
+    min-inline-size: 0;
+  }
+}
+
+/* The date and which resolutions: side by side where both fit on a line, else one under the
+   other. Each entry is at least two targets tall, so none changes height with its words. */
+.entry {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  place-content: center space-between;
+  gap: 0 var(--gmt-space-3);
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: var(--gmt-space-1) var(--gmt-space-3);
+  border: 1px solid var(--gmt-hairline-faint);
+  border-radius: 8px;
+  corner-shape: bevel;
+  background: var(--gmt-fill-subtle);
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+  text-align: start;
+}
+
+.entry[type="button"] {
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    border-color: var(--gmt-cyan);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gmt-cyan);
+    outline-offset: 2px;
+  }
+}
+
+.date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.which {
+  color: var(--gmt-ice-dim);
+}
+
+.note,
+.signal {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+.signal {
+  color: var(--gmt-amber);
+}
+
+@media (forced-colors: active) {
+  .entry[type="button"][aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .entry {
+    border-color: var(--gmt-ice-dim);
+  }
+
+  .which,
+  .note {
+    color: var(--gmt-ice);
+  }
+}

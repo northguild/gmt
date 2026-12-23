@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 578500
+      "minified": 581700
     },
     "isValidDate": {
       "minified": 67000
@@ -44,6 +44,9 @@
     },
     "convertDateToMayaLongCount": {
       "minified": 67000
+    },
+    "convertDateToJapaneseLunisolarCalendar": {
+      "minified": 71000
     }
   },
   "absent": {
@@ -113,6 +116,15 @@
     ],
     "convertDateToMayaLongCount": [
       "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToJapaneseLunisolarCalendar": [
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/vsop87Earth.ts",

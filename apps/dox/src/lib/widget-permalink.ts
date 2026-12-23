@@ -177,6 +177,12 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   ]),
   "long-count-odometer": new Set(["longCount", "correlation"]),
   "maya-twin-wheels": new Set(["end", "correlation"]),
+  // A cleared date or lunar field is NO SIGNAL: the link must open cleared, not on the default.
+  "winter-2033-split": new Set(["date", "year", "monthCode", "day"]),
+  // A cleared year is NO SIGNAL: the link must open cleared, not on the reader's year.
+  "rokuyo-day-finder": new Set(["year"]),
+  // A cleared date is NO SIGNAL: the link must open cleared, not on today.
+  "rokuyo-calendar": new Set(["date"]),
   // A cleared amount or start is the `no result` state, not a missing value.
   expiry: new Set(["amount", "start"]),
   // A cleared field or zone is a state of its own: the form reads it, not the default.

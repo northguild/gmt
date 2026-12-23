@@ -11,6 +11,7 @@
  * island already bundles. It must not reach `scripts/` — see
  * `client-graph.test.ts`.
  */
+import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import type { IsoWeekday } from "@northguild/gmt";
 import { z } from "zod";
 import {
@@ -1636,7 +1637,10 @@ export type DoxToolName =
   | "showMayaCorrelationSplit"
   | "showCalendarRoundFinder"
   | "showLongCountOdometer"
-  | "showMayaTwinWheels";
+  | "showMayaTwinWheels"
+  | "showWinter2033Split"
+  | "showRokuyoDayFinder"
+  | "showRokuyoCalendar";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2036,6 +2040,60 @@ export const showLongCountOdometerInput = z.object({
  * preset id. Every key is the permalink key. Text is passed as typed and the library judges it,
  * so the schema checks shape only.
  */
+export const showWinter2033SplitInput = z.object({
+  preset: presetArg,
+  mode: z
+    .enum(["date", "lunar"])
+    .optional()
+    .describe(
+      "date to read one ISO date, lunar to find the ISO date of a lunar date.",
+    ),
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe("The ISO date to read, as the reader gave it."),
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The lunar year: the ISO year in which it begins."),
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe("The lunar month code, M01 to M12, or with L for a leap month."),
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The lunar day of the month."),
+});
+
+/**
+ * Rokuyō Day Finder: an optional day name, ISO year, ISO weekday, day to show and preset. Every
+ * key is the permalink key. The name is optional so that the tool opens without one; nothing
+ * supplies it.
+ */
+export const showRokuyoDayFinderInput = z.object({
+  preset: presetArg,
+  rokuyo: z
+    .enum(Object.keys(ROKUYO_NAMES) as [string, ...string[]])
+    .optional()
+    .describe(
+      "The rokuyō code, only when the reader named it. Never suggest one.",
+    ),
+  year: z.number().int().optional().describe("The ISO year."),
+  weekday: z
+    .number()
+    .int()
+    .min(1)
+    .max(7)
+    .optional()
+    .describe(
+      "ISO weekday, 1 for Monday to 7 for Sunday, only when the reader named one.",
+    ),
+  date: z.string().max(32).optional().describe("The ISO date of one day."),
+});
+
 export const showMayaTwinWheelsInput = z.object({
   end: z
     .string()
@@ -2107,6 +2165,17 @@ export const showCalendricalBenchInput = z.object({
       "The unit each result is measured back in. Send it only when the reader named one.",
     ),
   locale: localeArg,
+  preset: presetArg,
+});
+
+export const showRokuyoCalendarInput = z.object({
+  date: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "An ISO date the reader gave. Send it only when the reader gave one; the tool opens on today otherwise.",
+    ),
   preset: presetArg,
 });
 
@@ -2881,6 +2950,27 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks why a Tzolkʼin and Haabʼ pair repeats only every 18,980 days, or how the two Maya cycles turn together",
     args: "end, correlation (as given), day (from 0) or preset. Never default a correlation the reader did not name.",
   },
+  {
+    name: "showWinter2033Split",
+    purpose:
+      "Shows one day, or one lunar date, of the Japanese lunisolar calendar under the three resolutions of the 2033 leap month.",
+    when: "Use for the date of a Japanese lunar month (kyūreki) or its rokuyō between August 2033 and March 2034, such as the 15th of the 8th month of 2033, or for why Japan has more than one answer.",
+    args: "Report all three answers. Never recommend a resolution and never say one is official.",
+  },
+  {
+    name: "showRokuyoDayFinder",
+    purpose:
+      "Lists the days of one ISO year that have a rokuyō the reader names.",
+    when: "the reader wants every taian, butsumetsu, tomobiki, sensho, senbu or shakko day of a year, or those on one weekday",
+    args: "Pass rokuyo only when the reader named it; otherwise open the tool without it. Do not suggest a name, a weekday or a date. Never call a day lucky, unlucky, good or bad.",
+  },
+  {
+    name: "showRokuyoCalendar",
+    purpose:
+      "Shows the rokuyō of every day of one ISO month, under all three resolutions of the 2033 leap-month question.",
+    when: "the reader asks for the rokuyō of a date or a month",
+    args: "date or preset. Pass only a date the reader gave. Report the name only. Never say that a day is lucky or unlucky. Where the answers differ, report every one with its resolution.",
+  },
 ];
 
 /**
@@ -2984,6 +3074,9 @@ export const ENABLED_TOOL_NAMES = [
   "showCalendarRoundFinder",
   "showLongCountOdometer",
   "showMayaTwinWheels",
+  "showWinter2033Split",
+  "showRokuyoDayFinder",
+  "showRokuyoCalendar",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

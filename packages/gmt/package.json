@@ -112,6 +112,9 @@
       "calendrical/vietnamese": [
         "./dist/calendrical/vietnamese/index.d.ts"
       ],
+      "calendrical/japanese-lunisolar": [
+        "./dist/calendrical/japanese-lunisolar/index.d.ts"
+      ],
       "calendrical/maya": [
         "./dist/calendrical/maya/index.d.ts"
       ],
@@ -516,6 +519,10 @@
     "./calendrical/vietnamese": {
       "types": "./dist/calendrical/vietnamese/index.d.ts",
       "default": "./dist/calendrical/vietnamese/index.js"
+    },
+    "./calendrical/japanese-lunisolar": {
+      "types": "./dist/calendrical/japanese-lunisolar/index.d.ts",
+      "default": "./dist/calendrical/japanese-lunisolar/index.js"
     },
     "./calendrical/maya": {
       "types": "./dist/calendrical/maya/index.d.ts",

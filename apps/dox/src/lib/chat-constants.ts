@@ -1133,6 +1133,24 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "today" },
   },
+  {
+    text: "Why do three answers exist for December 2033 in the Japanese lunisolar calendar?",
+    widget: "showWinter2033Split",
+    area: "core",
+    args: { preset: "three-codes" },
+  },
+  {
+    text: "Which Sundays of 2033 are tomobiki?",
+    widget: "showRokuyoDayFinder",
+    area: "core",
+    args: { rokuyo: "tomobiki", year: 2033, weekday: 7 },
+  },
+  {
+    text: "Show the rokuyō for February 2017",
+    widget: "showRokuyoCalendar",
+    area: "core",
+    args: { preset: "cycle-break-2017" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a
