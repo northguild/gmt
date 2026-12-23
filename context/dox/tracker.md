@@ -55,6 +55,7 @@ builds it.
 | 39    | DOX-G20                                     | —          | #592         | Done   |
 | 40    | DOX-G21                                     | —          | #606         | Done   |
 | 41    | DOX-G23                                     | —          | #613         | Done   |
+| 42    | DOX-G24                                     | —          | #664         | Done   |
 
 Owed verification, not work:
 

@@ -100,6 +100,7 @@ describe("upstream filings", () => {
     ${"fullcalendar/temporal-polyfill#132"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
     ${"fullcalendar/temporal-polyfill#134"} | ${"temporal-polyfill"} | ${"1.0.9"}   | ${"2026-11-29"}
     ${"nodejs/node#67457"}                  | ${"node"}              | ${"26.14.0"} | ${"2026-11-30"}
+    ${"CLDR-19873"}                         | ${"CLDR"}              | ${"49.1"}    | ${"2026-12-23"}
   `(
     "records the release that fixed $key as $pkg $version on $date",
     ({ key, pkg, version, date }) => {
@@ -121,7 +122,7 @@ describe("upstream filings", () => {
     expect(f?.fixedIn).toBeNull();
   });
 
-  it("sets fixedIn on exactly the twelve fixed filings and no other", () => {
+  it("sets fixedIn on exactly the thirteen fixed filings and no other", () => {
     expect(
       filings
         .filter((f) => f.fixedIn !== null)
@@ -133,6 +134,7 @@ describe("upstream filings", () => {
           (n) => `fullcalendar/temporal-polyfill#${n}`,
         ),
         "nodejs/node#67457",
+        "CLDR-19873",
       ].sort(),
     );
   });

@@ -131,7 +131,8 @@ The built-in engines have a few bugs of their own. We report each one we find. T
   2569. Node, Chromium and Safari all print it. Someone else reported two of these languages as
   [CLDR-19873](https://unicode-org.atlassian.net/browse/CLDR-19873), and
   [our comment there](https://unicode-org.atlassian.net/browse/CLDR-19873?focusedCommentId=213171)
-  adds the rest.
+  adds the rest. CLDR 49.1, published on 23 December 2026, has the fix; an engine prints the right
+  year once it ships that data.
 - Node, Chromium and Safari print a few other years wrong. Japanese calendar dates before 1873
   come out in a Japanese era such as Meiji 5, where the standard gives the Gregorian era;
   [`ICU-23341`](https://unicode-org.atlassian.net/browse/ICU-23341) fixes the years before Meiji
