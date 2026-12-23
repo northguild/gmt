@@ -2,30 +2,15 @@
  * No text a reader sees on the three rokuyō tools calls a day lucky or unlucky, or picks one.
  * The chat tool docs are left out: they state the rule to the model in those words.
  */
-import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { readerFiles, readerText } from "~/test/reader-text";
 import { CHAT_STARTERS } from "./chat-constants";
 
-const SRC = path.resolve(import.meta.dirname, "..");
-const TOOL = /rokuyo|winter-?2033|resolution-plates|japanese-lunisolar/i;
 const BANNED = /\b(un)?lucky\b|\bauspicious\b|\bbest day\b/i;
 
-const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
-  .filter(
-    (file) =>
-      TOOL.test(file) &&
-      /\.(ts|astro|mdx)$/.test(file) &&
-      !file.includes(".test.") &&
-      !file.startsWith("content/docs/reference") &&
-      !file.startsWith("generated"),
-  )
-  .sort();
-
-/** A source file without its comments: what is left holds every string it puts on screen. */
-const readerText = (file: string): string =>
-  readFileSync(path.join(SRC, file), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
+const files = readerFiles(
+  /rokuyo|winter-?2033|resolution-plates|japanese-lunisolar/i,
+);
 
 describe("the words of the rokuyō tools", () => {
   it.each(["rokuyo-calendar", "rokuyo-day-finder", "winter-2033-split"])(

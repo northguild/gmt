@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twenty candidates, the last eight for the Japanese, Thai, Lao and Khmer calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 20);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-8), [
+test("the watch list holds twenty-two candidates, the last ten for the Japanese, Thai, Lao, Khmer and Bangla calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 22);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-10), [
     "kyureki",
     "tenpo",
     "thai",
@@ -190,6 +190,8 @@ test("the watch list holds twenty candidates, the last eight for the Japanese, T
     "lao-lunar",
     "khmer",
     "khmer-lunar",
+    "bangla",
+    "bengali",
   ]);
 });
 
@@ -492,6 +494,51 @@ test("CLDR and ICU4X gaining Kyureki each name CORE-128 and watch id japanese-lu
     lines[1],
     /ICU4X calendar algorithms changed.*added `Kyureki` \(CORE-128, watch id `japanese-lunisolar`\)/,
   );
+});
+
+test("bangla or bengali accepted by Temporal gives one line naming CORE-130 and watch id bangla", () => {
+  for (const id of ["bangla", "bengali"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-130, watch id `bangla`/);
+  }
+});
+
+test("CLDR and ICU4X gaining Bangla or Bengali each name CORE-130 and watch id bangla", () => {
+  for (const [id, variant] of [
+    ["bangla", "Bangla"],
+    ["bengali", "Bengali"],
+  ]) {
+    const { lines } = calendarIdReport(
+      verdictsOf({
+        "calendar-ids-sources": sourcesVerdict(
+          {
+            status: "ran",
+            values: parseCldrTypes(
+              CLDR_XML(`<type name="${id}" description="${variant}"/>`),
+            ),
+          },
+          {
+            status: "ran",
+            values: parseIcu4xAlgorithms(
+              ICU4X_RS(`        ("${id}" => ${variant}),\n`),
+            ),
+          },
+        ),
+      }),
+    );
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /CLDR calendar types changed/);
+    assert.ok(
+      lines[0].includes(`added \`${id}\` (CORE-130, watch id \`bangla\`)`),
+    );
+    assert.match(lines[1], /ICU4X calendar algorithms changed/);
+    assert.ok(
+      lines[1].includes(`added \`${variant}\` (CORE-130, watch id \`bangla\`)`),
+    );
+  }
 });
 
 test("a missing verdict, a fetch error and an unparseable file are did-not-run, never clean", async () => {

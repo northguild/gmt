@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 585400
+      "minified": 587400
     },
     "isValidDate": {
       "minified": 67000
@@ -56,6 +56,9 @@
     },
     "convertDateToKhmerLunarCalendar": {
       "minified": 69500
+    },
+    "convertDateToBanglaCalendar": {
+      "minified": 69200
     }
   },
   "absent": {
@@ -164,6 +167,16 @@
       "src/internal/astronomy/sunset.ts"
     ],
     "convertDateToKhmerLunarCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts"
+    ],
+    "convertDateToBanglaCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",

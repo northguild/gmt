@@ -112,8 +112,13 @@ import {
   showNewYearInsideTaguInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
+  showFourMoonDaysPlannerInput,
+  showBuddhistYearCheckInput,
   showLentWindowInput,
   showHolyDayAcrossThreeCalendarsInput,
+  showBanglaRuleSplitInput,
+  showPrintedBanglaDateCheckInput,
+  showBanglaAnniversaryDatesInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showUsSunshineProtectionActInput,
@@ -890,6 +895,16 @@ export function buildWorkerTools(
       inputSchema: showWatatYearMapInput,
       execute: () => accept("watat-year-map"),
     }),
+    showFourMoonDaysPlanner: tool({
+      description: docFor("showFourMoonDaysPlanner"),
+      inputSchema: showFourMoonDaysPlannerInput,
+      execute: () => accept("four-moon-days-planner"),
+    }),
+    showBuddhistYearCheck: tool({
+      description: docFor("showBuddhistYearCheck"),
+      inputSchema: showBuddhistYearCheckInput,
+      execute: () => accept("buddhist-year-check"),
+    }),
     showWaxingAndWaningDates: tool({
       description: docFor("showWaxingAndWaningDates"),
       inputSchema: showWaxingAndWaningDatesInput,
@@ -934,6 +949,21 @@ export function buildWorkerTools(
       description: docFor("showRokuyoCalendar"),
       inputSchema: showRokuyoCalendarInput,
       execute: () => accept("rokuyo-calendar"),
+    }),
+    showBanglaRuleSplit: tool({
+      description: docFor("showBanglaRuleSplit"),
+      inputSchema: showBanglaRuleSplitInput,
+      execute: () => accept("bangla-rule-split"),
+    }),
+    showPrintedBanglaDateCheck: tool({
+      description: docFor("showPrintedBanglaDateCheck"),
+      inputSchema: showPrintedBanglaDateCheckInput,
+      execute: () => accept("printed-bangla-date-check"),
+    }),
+    showBanglaAnniversaryDates: tool({
+      description: docFor("showBanglaAnniversaryDates"),
+      inputSchema: showBanglaAnniversaryDatesInput,
+      execute: () => accept("bangla-anniversary-dates"),
     }),
     showHolyDayAcrossThreeCalendars: tool({
       description: docFor("showHolyDayAcrossThreeCalendars"),

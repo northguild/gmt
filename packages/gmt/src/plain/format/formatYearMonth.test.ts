@@ -66,6 +66,7 @@ describe("formatYearMonth", () => {
     ${MustTestLocales.myMM} | ${"၂၀၂၆-၁၀"}                               | ${"၂၆-၁၀"}                                 | ${"၂၀၂၆ အောက်"}                                               | ${"၂၀၂၆ အောက်တိုဘာ"}                                                  | ${"၂၀၂၆ အောက်တိုဘာ"}
     ${MustTestLocales.loLA} | ${"10/2026"}                               | ${"10/2026"}                               | ${"ຕ.ລ. 2026"}                                               | ${"ຕຸລາ 2026"}                                                      | ${"ຕຸລາ 2026"}
     ${MustTestLocales.kmKH} | ${"10/2026"}                               | ${"10/26"}                                 | ${"តុលា 2026"}                                                | ${"តុលា 2026"}                                                      | ${"តុលា 2026"}
+    ${MustTestLocales.bnBD} | ${"১০/২০২৬"}                               | ${"১০/২৬"}                                 | ${"অক্টো ২০২৬"}                                               | ${"অক্টোবর ২০২৬"}                                                   | ${"অক্টোবর ২০২৬"}
   `(
     "formats 2026-10 for $locale as $none with no options, $short for short, $medium for medium, $long for full and long and $yearMonthLong for month long",
     ({ locale, none, short, medium, long, yearMonthLong }) => {

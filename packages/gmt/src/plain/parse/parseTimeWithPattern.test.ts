@@ -139,11 +139,14 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.myMM} | ${"02:30 ညနေ"}    | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.loLA} | ${"02:30 ຫຼັງທ່ຽງ"}  | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.kmKH} | ${"02:30 PM"}     | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.bnBD} | ${"02:30 PM"}     | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.bnBD} | ${"০২:৩০ PM"}     | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.hyAM} | ${"2:30 AM"}      | ${"h:mm a"}   | ${"02:30:00"}
       ${MustTestLocales.viVN} | ${"02:30 SA"}     | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.myMM} | ${"02:30 နံနက်"}    | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.loLA} | ${"02:30 ກ່ອນທ່ຽງ"} | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.kmKH} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.bnBD} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",
       ({ locale, value, pattern, expected }) => {

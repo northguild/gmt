@@ -1,4 +1,11 @@
 /**
+ * A dash between decimal digits (Unicode Nd), less U+06F0-06F9. Han numerals are not in it: the
+ * same characters end weekday and lunar day names (星期六, 廿九), which take the spaced form.
+ */
+const COMPACT_DASH =
+  /(?<=(?![\u06F0-\u06F9])\p{Nd})[\u2010-\u2015\u2212](?=(?![\u06F0-\u06F9])\p{Nd})/gu;
+
+/**
  * Normalize formatted date/time strings for stable comparisons.
  *
  * - Removes bidi control characters (the Unicode `Bidi_Control` property, UAX #9:
@@ -30,21 +37,17 @@ export function normalizeDateTime(
   s = s.replace(/[\p{Bidi_Control}\u200B\uFEFF]/gu, "");
 
   // Normalize various space characters to ordinary space
-  s = s.replace(
-    /[\u00A0\u202F\u2009\u2007\u2002\u2003\u2004\u2005\u2006\u2008\u200A]/g,
-    " ",
-  );
+  s = s.replace(/[\u00A0\u2002-\u200A\u202F]/g, " ");
 
   // Treat dash/minus characters specially:
-  // - If the dash sits between digits (e.g. dates like 2024–02–03), keep a
+  // - If the dash sits between decimal digits of any script (2024–02–03, ৩–৫), keep a
   //   compact hyphen (no added spaces).
+  // - Extended Arabic digits (۰-۹: Urdu, Pashto) take the spaced form: UAX #9 rule W4 reads
+  //   "۳-۵" as one left-to-right number, which shows a right-to-left range backwards.
   // - Otherwise convert dash-like characters to a spaced " - " so ranges like
   //   "AM- 12:00" become "AM - 12:00".
-  s = s.replace(
-    /(?<=\d)[\u2010\u2011\u2012\u2013\u2014\u2015\u2212](?=\d)/g,
-    "-",
-  );
-  s = s.replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]/g, " - ");
+  s = s.replace(COMPACT_DASH, "-");
+  s = s.replace(/[\u2010-\u2015\u2212]/g, " - ");
 
   // Collapse whitespace and trim
   s = s.replace(/\s+/g, " ").trim();

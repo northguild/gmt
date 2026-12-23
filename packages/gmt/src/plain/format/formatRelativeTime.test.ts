@@ -696,6 +696,28 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  it.each`
+    value         | options                                                                           | expected            | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"৩০ মিনিট আগে"}   | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"৩০ মিনিটে"}      | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"৩০ মিনিট আগে"}   | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"৩০ মিনিট আগে"}   | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"৩০ মিনিটে"}      | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"৪৫ সেকেন্ড পূর্বে"} | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"৪৫ সেকেন্ডে"}     | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"২ ঘণ্টা আগে"}      | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"২ ঘণ্টায়"}         | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"৯০ সেকেন্ড পূর্বে"} | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"১২০ মিনিট আগে"}  | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for bn-BD with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.bnBD, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

@@ -71,11 +71,13 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.myMM} | ${"long"}  | ${"မတ်"}          | ${"မတ်"}        | ${""}
     ${MustTestLocales.loLA} | ${"long"}  | ${"ມີນາ"}         | ${"ມີນາ"}       | ${""}
     ${MustTestLocales.kmKH} | ${"long"}  | ${"មីនា"}         | ${"មីនា"}       | ${""}
+    ${MustTestLocales.bnBD} | ${"long"}  | ${"মার্চ"}         | ${"মার্চ"}       | ${""}
     ${MustTestLocales.hyAM} | ${"short"} | ${"մրտ"}         | ${"մրտ"}       | ${""}
     ${MustTestLocales.viVN} | ${"short"} | ${"thg 3"}       | ${"Tháng 3"}   | ${""}
     ${MustTestLocales.myMM} | ${"short"} | ${"မတ်"}          | ${"မတ်"}        | ${""}
     ${MustTestLocales.loLA} | ${"short"} | ${"ມ.ນ."}        | ${"ມ.ນ."}      | ${""}
     ${MustTestLocales.kmKH} | ${"short"} | ${"មីនា"}         | ${"មីនា"}       | ${""}
+    ${MustTestLocales.bnBD} | ${"short"} | ${"মার্চ"}         | ${"মার্চ"}       | ${""}
   `(
     "names March for $locale at width $width: format $format, stand-alone $standAlone",
     ({ locale, width, format, standAlone, formatIcuVariant }) => {

@@ -112,6 +112,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.myMM} | ${"မနက်ဖြန် ၁၄:၃၀"}
       ${MustTestLocales.loLA} | ${"ມື້ອື່ນ, 14:30"}
       ${MustTestLocales.kmKH} | ${"ថ្ងៃស្អែក នៅម៉ោង 2:30 PM"}
+      ${MustTestLocales.bnBD} | ${"আগামীকাল এ ২:৩০ PM"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendar("2024-03-16T14:30:00", locale, { reference: REF }),
@@ -137,6 +138,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.myMM} | ${"၂၀၂၄ မတ် ၂၂ ၁၄:၃၀"}
       ${MustTestLocales.loLA} | ${"22 ມີນາ 2024, 14:30"}
       ${MustTestLocales.kmKH} | ${"22 មីនា 2024 នៅម៉ោង 2:30 PM"}
+      ${MustTestLocales.bnBD} | ${"২২ মার্চ, ২০২৪ এ ২:৩০ PM"}
     `(
       "beyond-threshold absolute fallback for $locale as $expected",
       ({ locale, expected }) => {
@@ -176,6 +178,7 @@ describe("formatCalendar", () => {
       ${MustTestLocales.myMM} | ${" "}
       ${MustTestLocales.loLA} | ${","}
       ${MustTestLocales.kmKH} | ${"នៅ"}
+      ${MustTestLocales.bnBD} | ${"এ"}
     `(
       "$locale's connector contains '$mustContain', not English 'at'",
       ({ locale, mustContain }) => {

@@ -142,6 +142,7 @@ describe("formatCalendarUtc", () => {
       ${MustTestLocales.myMM} | ${"မနက်ဖြန် ၁၄:၃၀"}
       ${MustTestLocales.loLA} | ${"ມື້ອື່ນ, 14:30"}
       ${MustTestLocales.kmKH} | ${"ថ្ងៃស្អែក នៅម៉ោង 2:30 PM"}
+      ${MustTestLocales.bnBD} | ${"আগামীকাল এ ২:৩০ PM"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarUtc(VAL, locale, {

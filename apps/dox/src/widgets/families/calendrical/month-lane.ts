@@ -11,6 +11,9 @@
  * shorter than half the longest interior run. The first and last runs are cut by the window, so
  * their length says nothing about the month. A short block of extra days keeps its label this
  * way, and no month code or calendar is named.
+ *
+ * With `under` the lane has a second row and the chosen day's mark sits in it, clear of the text
+ * written along the runs.
  */
 import type { MarkOptions } from "../../builders/timeline";
 import type { LaneMark, LaneSpec } from "./lanes-pager";
@@ -61,6 +64,8 @@ interface MonthLaneOptions<R extends LaneRun> {
   markOf?: (run: R, index: number, name: string) => RunMark;
   /** What one day of the window is called, where "day N of the year" is wrong. */
   dayName?: (offset: number) => string;
+  /** Draws the chosen day's mark in a second row, so it covers no run's text. */
+  under?: boolean;
 }
 
 export function monthLane<R extends LaneRun>(o: MonthLaneOptions<R>): LaneSpec {
@@ -88,11 +93,13 @@ export function monthLane<R extends LaneRun>(o: MonthLaneOptions<R>): LaneSpec {
       label: o.atLabel ?? `The date, ${days(o.at, o.at)}`,
       at: along(o.at + 0.5, o.days),
       emphasis: true,
+      ...(o.under ? { under: true } : {}),
     });
   }
   return {
     row: o.row,
     label: o.label,
+    ...(o.under ? { under: true } : {}),
     marks,
     values: o.runs.flatMap((run) =>
       run.empty === true || run.text === ""

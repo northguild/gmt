@@ -32,6 +32,7 @@ describe("formatDuration", () => {
     ${MustTestLocales.myMM} | ${"၁ ရက် - ၂ နာရီနှင့် ၃၀ မိနစ်"}
     ${MustTestLocales.loLA} | ${"1 ມື້, 2 ຊົ່ວໂມງ, 30 ນາທີ"}
     ${MustTestLocales.kmKH} | ${"1 ថ្ងៃ, 2 ម៉ោង និង 30 នាទី"}
+    ${MustTestLocales.bnBD} | ${"১ দিন, ২ ঘণ্টা এবং ৩০ মিনিট"}
   `("renders P1DT2H30M for locale $locale", ({ locale, expected }) => {
     expect(formatDuration("P1DT2H30M", locale)).toBe(expected);
   });

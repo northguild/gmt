@@ -106,6 +106,9 @@
       "calendrical/bahai": [
         "./dist/calendrical/bahai/index.d.ts"
       ],
+      "calendrical/bangla": [
+        "./dist/calendrical/bangla/index.d.ts"
+      ],
       "calendrical/burmese": [
         "./dist/calendrical/burmese/index.d.ts"
       ],
@@ -520,6 +523,10 @@
     "./calendrical/bahai": {
       "types": "./dist/calendrical/bahai/index.d.ts",
       "default": "./dist/calendrical/bahai/index.js"
+    },
+    "./calendrical/bangla": {
+      "types": "./dist/calendrical/bangla/index.d.ts",
+      "default": "./dist/calendrical/bangla/index.js"
     },
     "./calendrical/burmese": {
       "types": "./dist/calendrical/burmese/index.d.ts",

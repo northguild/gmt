@@ -148,6 +148,7 @@ function laneOf(
     days: dates.length || 1,
     at: at < 0 ? null : at,
     atLabel: `${name}, ${day?.iso ?? ""}`,
+    under: true,
     markOf: (run, index) => ({
       label: `${run.empty ? "" : `${run.text}, `}${dates[run.from]} to ${dates[run.to]}`,
       series: isExtraMonth(run) ? 2 : index % 2 === 0 ? 1 : 3,
@@ -175,12 +176,7 @@ function laneOf(
         : day?.iso && dates.length > 0
           ? [{ ...note("outside this year", 0.5), under: true }]
           : [];
-  return {
-    ...lane,
-    under: true,
-    marks: lane.marks.map((m) => (m.emphasis ? { ...m, under: true } : m)),
-    values: [...lane.values, ...extra],
-  };
+  return { ...lane, values: [...lane.values, ...extra] };
 }
 
 function pageOf(

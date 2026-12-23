@@ -57,6 +57,7 @@ describe("formatMonthDay", () => {
     ${MustTestLocales.myMM} | ${"၂၅/၁၂"}                     | ${"ဒီ ၂၅"}                                              | ${"ဒီဇင်ဘာ ၂၅"}                                          | ${"ဒီဇင်ဘာ ၂၅"}
     ${MustTestLocales.loLA} | ${"25/12"}                     | ${"25 ທ.ວ."}                                           | ${"25 ທັນວາ"}                                           | ${"25 ທັນວາ"}
     ${MustTestLocales.kmKH} | ${"25/12"}                     | ${"25 ធ្នូ"}                                              | ${"25 ធ្នូ"}                                              | ${"25 ធ្នូ"}
+    ${MustTestLocales.bnBD} | ${"২৫/১২"}                     | ${"২৫ ডিসে"}                                           | ${"২৫ ডিসেম্বর"}                                        | ${"২৫ ডিসেম্বর"}
   `(
     "formats --12-25 for $locale as $short with no options and short, $medium for medium, $long for full and long and $monthLong for month long",
     ({ locale, short, medium, long, monthLong }) => {

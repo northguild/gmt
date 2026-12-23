@@ -12,6 +12,7 @@ import { convertToModelMessages, type UIMessage } from "ai";
 import {
   DOX_TOOL_DOCS,
   DOX_TOOL_NAMES,
+  ENABLED_TOOL_NAMES,
   showCronInAZoneInput,
   showLeapDayBirthdayInput,
   showLunarNewYearFinderInput,
@@ -38,6 +39,14 @@ async function run(name: keyof typeof tools, input: unknown) {
 }
 
 describe("worker tool execute", () => {
+  // A name with no entry is silently never offered to the model.
+  it("has an entry for every enabled tool", () => {
+    const offered = Object.keys(buildWorkerTools(ENABLED_TOOL_NAMES));
+    expect(
+      ENABLED_TOOL_NAMES.filter((name) => !offered.includes(name)),
+    ).toEqual([]);
+  });
+
   it("accepts a real globe call", async () => {
     const result = await run("showGlobe", { zone: "Asia/Tokyo" });
     expect(result.ok).toBe(true);

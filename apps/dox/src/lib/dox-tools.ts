@@ -84,6 +84,9 @@ import {
   showHolyDayAcrossThreeCalendarsInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
+  showBanglaRuleSplitInput,
+  showPrintedBanglaDateCheckInput,
+  showBanglaAnniversaryDatesInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
   showLunarCalendarsComparedInput,
@@ -213,6 +216,9 @@ export const DOX_TOOLS = {
   ),
   showFourMoonDaysPlanner: docTool(86, showFourMoonDaysPlannerInput),
   showBuddhistYearCheck: docTool(87, showBuddhistYearCheckInput),
+  showBanglaRuleSplit: docTool(88, showBanglaRuleSplitInput),
+  showPrintedBanglaDateCheck: docTool(89, showPrintedBanglaDateCheckInput),
+  showBanglaAnniversaryDates: docTool(90, showBanglaAnniversaryDatesInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

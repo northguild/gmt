@@ -162,6 +162,11 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "four-moon-days-planner": new Set(["year"]),
   // A cleared date is the NO SIGNAL state: the link must open on it, not on today.
   "buddhist-year-check": new Set(["date"]),
+  // A cleared date is NO SIGNAL: the link must open cleared, not on today.
+  "bangla-rule-split": new Set(["date"]),
+  "printed-bangla-date-check": new Set(["year", "day", "date"]),
+  // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
+  "bangla-anniversary-dates": new Set(["year", "day"]),
   "lent-window": new Set([
     "firstYear",
     "year",

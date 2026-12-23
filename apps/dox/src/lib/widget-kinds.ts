@@ -66,6 +66,9 @@ export type WidgetKind =
   | "holy-day-across-three-calendars"
   | "four-moon-days-planner"
   | "buddhist-year-check"
+  | "bangla-rule-split"
+  | "printed-bangla-date-check"
+  | "bangla-anniversary-dates"
   | "maya-correlation-split"
   | "calendar-round-finder"
   | "long-count-odometer"
@@ -175,6 +178,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "holy-day-across-three-calendars": "/tools/holy-day-across-three-calendars/",
   "four-moon-days-planner": "/tools/four-moon-days-planner/",
   "buddhist-year-check": "/tools/buddhist-year-check/",
+  "bangla-rule-split": "/tools/bangla-rule-split/",
+  "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
+  "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",

@@ -79,6 +79,7 @@ const localeFamilyStyle: Record<string, { key: string; base: number }> = {
   Burmese: { key: "burmese", base: 0.2 },
   Lao: { key: "lao", base: 0.2 },
   Khmer: { key: "khmer", base: 0.2 },
+  Bengali: { key: "bengali", base: 0.2 },
 };
 
 function familyStyle(family: string): { key: string; base: number } {

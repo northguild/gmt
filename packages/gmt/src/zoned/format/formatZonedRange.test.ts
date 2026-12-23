@@ -372,8 +372,8 @@ describe("formatZonedRange", () => {
   it.each`
     from                                         | to                                         | options                                                                | expected
     ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"٣ فبراير ٢٠٢٤، ٢:٣٠:٤٥ م غرينتش+٢ - ٤:٤٦:١٥ م غرينتش+٢"}
-    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"٣/٢/٢٠٢٤، ٢:٣٠ - ٤:٤٦ م"}
-    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"٢:٣٠ - ٤:٤٦ م غرينتش+٢"}
+    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"٣/٢/٢٠٢٤، ٢:٣٠-٤:٤٦ م"}
+    ${rangeByLocale[MustTestLocales.arEG].start} | ${rangeByLocale[MustTestLocales.arEG].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"٢:٣٠-٤:٤٦ م غرينتش+٢"}
   `(
     "formats valid zoned datetime range for ar-EG with $options",
     ({ from, to, options, expected }) => {
@@ -484,6 +484,20 @@ describe("formatZonedRange", () => {
     "formats valid zoned datetime range for km-KH with $options",
     ({ from, to, options, expected }) => {
       expect(formatZonedRange(from, to, MustTestLocales.kmKH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.bnBD].start} | ${rangeByLocale[MustTestLocales.bnBD].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM GMT +৬ - ৪:৪৬:১৫ PM GMT +৬"}
+    ${rangeByLocale[MustTestLocales.bnBD].start} | ${rangeByLocale[MustTestLocales.bnBD].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"৩/২/২৪ ২:৩০-৪:৪৬ PM"}
+    ${rangeByLocale[MustTestLocales.bnBD].start} | ${rangeByLocale[MustTestLocales.bnBD].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"২:৩০-৪:৪৬ PM GMT +৬"}
+  `(
+    "formats valid zoned datetime range for bn-BD with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.bnBD, options)).toBe(
         expected,
       );
     },

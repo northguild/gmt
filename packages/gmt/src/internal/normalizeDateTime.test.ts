@@ -58,6 +58,35 @@ describe("normalizeDateTime", () => {
     expect(normalizeDateTime(input)).toBe(expected);
   });
 
+  // A dash between two decimal digits joins them, whatever the script; a letter on either side
+  // leaves the dash spaced. Extended Arabic digits keep the spaces: UAX #9 W4 would otherwise
+  // read "\u06F3-\u06F5" as one left-to-right number and show a right-to-left range backwards.
+  it.each`
+    digits                 | input                   | expected
+    ${"ASCII"}             | ${"3\u20135"}           | ${"3-5"}
+    ${"Bengali"}           | ${"\u09E9\u2013\u09EB"} | ${"\u09E9-\u09EB"}
+    ${"Arabic-Indic"}      | ${"\u0663\u2013\u0665"} | ${"\u0663-\u0665"}
+    ${"Extended Arabic"}   | ${"\u06F3\u2013\u06F5"} | ${"\u06F3 - \u06F5"}
+    ${"Extended, ASCII"}   | ${"\u06F3\u20135"}      | ${"\u06F3 - 5"}
+    ${"ASCII, Extended"}   | ${"3\u2013\u06F5"}      | ${"3 - \u06F5"}
+    ${"hanidec"}           | ${"\u4E09\u2013\u4E94"} | ${"\u4E09 - \u4E94"}
+    ${"hanidec zero"}      | ${"\u3007\u2013\u4E00"} | ${"\u3007 - \u4E00"}
+    ${"lunar day 29"}      | ${"廿九–二月"}          | ${"廿九 - 二月"}
+    ${"weekday, digit"}    | ${"星期六–2017"}        | ${"星期六 - 2017"}
+    ${"narrow weekdays"}   | ${"六–一"}              | ${"六 - 一"}
+    ${"Han, not a digit"}  | ${"\u65E5\u2013\u4E94"} | ${"\u65E5 - \u4E94"}
+    ${"Myanmar"}           | ${"\u1043\u2013\u1045"} | ${"\u1043-\u1045"}
+    ${"mixed ASCII"}       | ${"3\u2013\u09EB"}      | ${"3-\u09EB"}
+    ${"Bengali, then not"} | ${"\u09E9\u2013a"}      | ${"\u09E9 - a"}
+    ${"not, then Bengali"} | ${"a\u2013\u09EB"}      | ${"a - \u09EB"}
+    ${"not, then ASCII"}   | ${"a\u20135"}           | ${"a - 5"}
+  `(
+    "spaces a dash by what it touches ($digits): '$input' -> '$expected'",
+    ({ input, expected }) => {
+      expect(normalizeDateTime(input)).toBe(expected);
+    },
+  );
+
   it("applies lowercase when requested", () => {
     expect(normalizeDateTime("Hello WORLD", { lower: true })).toBe(
       "hello world",

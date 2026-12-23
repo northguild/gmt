@@ -2,7 +2,9 @@
  * The mount every calendar tool shares. Kept apart from `calendar-lib` because it
  * pulls in the widget elements, which the WebMCP tools (they import `calendar-lib`) must not.
  */
+import { wireDisclosure } from "~/widgets/builders";
 import { defineElements } from "~/widgets/define";
+import { wireLanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { findWidget } from "~/widgets/root";
 import { onceDestroy, type MountFn } from "./widget-mount";
 
@@ -10,6 +12,37 @@ import { onceDestroy, type MountFn } from "./widget-mount";
 export interface CalendarToolController<State> {
   readState(): State;
   apply(state: State): void;
+}
+
+/** Wires what a calendar tool draws its answers into: its calls disclosure and its paged chart. */
+export function wireResults(
+  widgetEl: HTMLElement,
+  chart: HTMLElement,
+  signal: AbortSignal,
+): void {
+  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
+    signal,
+  });
+  wireLanesPager(chart, signal);
+}
+
+/** Applies the state of the preset the reader picks. */
+export function wirePresetChange<State>(
+  widgetEl: HTMLElement,
+  presetEl: HTMLElement & { value: string },
+  stateOf: (value: string) => State | undefined,
+  apply: (state: State) => void,
+  signal: AbortSignal,
+): void {
+  widgetEl.addEventListener(
+    "change",
+    (e) => {
+      if (e.target !== presetEl) return;
+      const next = stateOf(presetEl.value);
+      if (next !== undefined) apply(next);
+    },
+    { signal },
+  );
 }
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;

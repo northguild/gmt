@@ -66,7 +66,7 @@ describe("formatDateRange", () => {
     ${MustTestLocales.faIR} | ${{ dateStyle: "short" }} | ${"\u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f4 \u062a\u0627 \u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f6"}
     ${MustTestLocales.thTH} | ${{ dateStyle: "long" }}  | ${"3-5 \u0e01\u0e38\u0e21\u0e20\u0e32\u0e1e\u0e31\u0e19\u0e18\u0e4c 2567"}
     ${MustTestLocales.thTH} | ${{ dateStyle: "short" }} | ${"3-5/2/67"}
-    ${MustTestLocales.arEG} | ${{ dateStyle: "long" }}  | ${"\u0663 - \u0665 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "long" }}  | ${"\u0663-\u0665 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664"}
     ${MustTestLocales.arEG} | ${{ dateStyle: "short" }} | ${"\u0663/\u0662/\u0662\u0660\u0662\u0664 - \u0665/\u0662/\u0662\u0660\u0662\u0664"}
     ${MustTestLocales.fiFI} | ${{ dateStyle: "long" }}  | ${"3. - 5. helmikuuta 2024"}
     ${MustTestLocales.fiFI} | ${{ dateStyle: "short" }} | ${"3. - 5.2.2024"}
@@ -77,11 +77,13 @@ describe("formatDateRange", () => {
     ${MustTestLocales.myMM} | ${{ dateStyle: "long" }}  | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ - ၅"}
     ${MustTestLocales.loLA} | ${{ dateStyle: "long" }}  | ${"3/02/2024 - 5/02/2024"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "long" }}  | ${"3 - 5 កុម្ភៈ 2024"}
+    ${MustTestLocales.bnBD} | ${{ dateStyle: "long" }}  | ${"৩-৫ ফেব্রুয়ারি, ২০২৪"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short" }} | ${"03.02.24 - 05.02.24"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short" }} | ${"၃/၂/၂၄ - ၅/၂/၂၄"}
     ${MustTestLocales.loLA} | ${{ dateStyle: "short" }} | ${"03/02/2024 - 05/02/2024"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
+    ${MustTestLocales.bnBD} | ${{ dateStyle: "short" }} | ${"৩/২/২৪ - ৫/২/২৪"}
   `(
     "formats a valid date range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

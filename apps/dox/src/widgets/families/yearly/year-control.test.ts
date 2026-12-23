@@ -165,4 +165,41 @@ describe("yearControl", () => {
     expect(screen.getByRole("textbox", { name: "Year" })).toHaveValue("2031");
     expect(years).toEqual([]);
   });
+
+  it("moves the slider's ends when re-centred, without reporting a year", () => {
+    const { control, years } = mount("2030");
+    control.set("2500");
+    control.recentre({ min: 2450, max: 2550 });
+    expect(control.bounds).toEqual({ min: 2450, max: 2550 });
+    expect(screen.getByRole("slider", { name: "Year slider" })).toHaveValue(
+      "2500",
+    );
+    expect(years).toEqual([]);
+  });
+
+  it("says whether the slider or the typed year moved", async () => {
+    const page = renderHtml(
+      widget(
+        { name: "year-demo", label: "Year demo", scope: "t" },
+        html`<div>${yearControl({
+          id,
+          label: "Year",
+          sliderLabel: "Year slider",
+          year: "2030",
+        })}</div>`,
+      ),
+    );
+    const found = findWidget(page.host, "year-demo");
+    const abort = new AbortController();
+    controls.push(abort);
+    const sources: boolean[] = [];
+    wireYearControl(found.el, found.part, abort.signal, (_, fromSlider) =>
+      sources.push(fromSlider),
+    );
+    setRange(screen.getByRole("slider", { name: "Year slider" }), 2040);
+    const field = screen.getByRole("textbox", { name: "Year" });
+    await userEvent.setup().type(field, "{Backspace}1");
+    expect(sources).toContain(true);
+    expect(sources.at(-1)).toBe(false);
+  });
 });

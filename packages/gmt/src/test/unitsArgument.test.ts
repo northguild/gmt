@@ -22,6 +22,7 @@ import { setFakeSystemTime } from "./setFakeSystemTime";
 import {
   addDate,
   addDateInArmenianCalendar,
+  addDateInBanglaCalendar,
   addDateInBahaiCalendar,
   addDateInBurmeseCalendar,
   addDateInJapaneseLunisolarCalendar,
@@ -52,6 +53,7 @@ import {
   formatHttpDateFromNow,
   subtractDate,
   subtractDateInArmenianCalendar,
+  subtractDateInBanglaCalendar,
   subtractDateInBahaiCalendar,
   subtractDateInBurmeseCalendar,
   subtractDateInJapaneseLunisolarCalendar,
@@ -163,6 +165,8 @@ const everyRestrictedFunction = (
     ${"subtractDateInVietnameseCalendar"}        | ${(u: never) => subtractDateInVietnameseCalendar("2026-12-18", u)}                         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInBurmeseCalendar"}           | ${(u: never) => subtractDateInBurmeseCalendar("2026-12-18", u)}                            | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInJapaneseLunisolarCalendar"}      | ${(u: never) => addDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")}      | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInBanglaCalendar"}                 | ${(u: never) => addDateInBanglaCalendar("2026-12-18", u, "2019")}                          | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInBanglaCalendar"}            | ${(u: never) => subtractDateInBanglaCalendar("2026-12-18", u, "2019")}                     | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInJulianCalendar"}                 | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}                                  | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInRevisedJulianCalendar"}          | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}                           | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInJapaneseLunisolarCalendar"} | ${(u: never) => subtractDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")} | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}

@@ -1,0 +1,42 @@
+---
+title: Bangla Anniversary Dates
+description: Find the ISO date of a Bangla month and day in eight years, under each of the calendar's three rules, and see what a leap day becomes a year later.
+industries: [core]
+---
+
+import BanglaAnniversaryDates from "../../../components/BanglaAnniversaryDates.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Planning a yearly date, a renewal or a birthday kept in Bangladesh's Bangla calendar">
+
+<Fragment slot="keypoint">
+
+From the 1994 rule on, 1 Boishakh is always 14 April.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A day kept by the Bangla calendar of Bangladesh does not always fall on the same ISO date. Which date it falls on depends on the calendar's rule, 1988, 1994 or 2019, and on whether that year has the day at all. The 1988 rule came into use on 14 April 1988, the 1994 rule on 14 April 1994 and the 2019 rule on 14 April 2019. Each also answers for years outside its use. Give a month, a day and a first year: the tool shows eight years under all three rules.
+
+Then ask for one to four years later. A leap day has no twin in most years, so you choose what happens: the month's last day, or no date.
+
+</Fragment>
+
+<BanglaAnniversaryDates fullbleed />
+
+<Fragment slot="after">
+
+**Other tools for other calendars.** [Lunar Anniversary Dates](/tools/lunar-anniversary-dates/) follows a lunar month and day, where this one follows the Bangla calendar of Bangladesh, which is a solar calendar. [Fixed Feast Finder](/tools/fixed-feast-finder/) finds a feast on a fixed month and day of the Julian, Coptic or Ethiopian calendar, not of this one.
+
+**One rule reads both dates.** A duration between two dates reads each of them by the same rule, the one you pass to [`diffDateAsDurationInBanglaCalendar`](/reference/calendrical/bangla/diffDateAsDurationInBanglaCalendar/). West Bengal's Bengali calendar is astronomical, a different calculation, so its dates can differ. No tool here computes it.
+
+**Worth trying:**
+
+- [30 Falgun 1430](/tools/bangla-anniversary-dates/?w=bangla-anniversary-dates&wa=%7B%22preset%22%3A%22leap-falgun-2019%22%7D): a leap day of the 2019 rule, and one year later.
+- [31 Choitro 1396](/tools/bangla-anniversary-dates/?w=bangla-anniversary-dates&wa=%7B%22preset%22%3A%22leap-choitro%22%7D): the leap day that only the 1988 rule has, and four years later.
+- [30 Falgun 1430, with no replacement day](/tools/bangla-anniversary-dates/?w=bangla-anniversary-dates&wa=%7B%22preset%22%3A%22no-clamp%22%7D): the year after has no such day, so there is no date.
+
+</Fragment>
+
+</ToolLayout>

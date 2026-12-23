@@ -434,3 +434,19 @@ export function growRegionOf(element: Element): HTMLElement | null {
 export function sharesStyling(a: Element, b: Element): boolean {
   return a.className === b.className;
 }
+
+/** The arguments a tool link or permalink carries. */
+export const argsOfLink = (href: string): unknown =>
+  JSON.parse(new URL(href, "https://x.test").searchParams.get("wa")!);
+
+/** Picks a preset, then checks that each control shows its value and the preset keeps its name. */
+export async function expectPresetKept(
+  user: { selectOptions(el: Element, value: string): Promise<void> },
+  preset: Element,
+  id: string,
+  controls: readonly (readonly [Element, string])[],
+): Promise<void> {
+  await user.selectOptions(preset, id);
+  for (const [control, value] of controls) expect(control).toHaveValue(value);
+  expect(preset).toHaveValue(id);
+}

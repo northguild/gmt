@@ -1,0 +1,45 @@
+/*
+ * Bangla Rule Split: what only this tool needs. The sections, fields, preset, year control,
+ * slider, plates, lanes pager, table, key and code frame are the kit's; this sheet lays the
+ * controls out and sets the line under a page's table.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset and the day slider. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.use {
+  margin-block: var(--gmt-space-2) 0;
+  margin-inline: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The row header is a date, so it is set as one: the header face is too wide for a phone. */
+.stretches tbody th {
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  letter-spacing: 0;
+}
+
+@media (prefers-contrast: more) {
+  .use {
+    color: var(--gmt-ice);
+  }
+}

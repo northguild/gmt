@@ -1,7 +1,7 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
- * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, later
- * others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X or an engine
+ * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Bangla,
+ * later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X or an engine
  * names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
@@ -31,6 +31,9 @@
  * and the `-lunar` form. `chhankitek` has 10 letters, so it can never be one part of a type, and
  * `buddhist` already names a solar calendar. CLDR may instead give one id to all three; the report
  * switches nothing, so the owner decides then.
+ * `bangla` is that calendar's own name, after CLDR's habit. `bengali` is the English name CLDR gives the `bn`
+ * language and could also name the astronomical calendar of West Bengal, so read a report on it before GMT
+ * uses the id. `bangladesh` has 10 letters, so it can never be one part of a type.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -56,6 +59,7 @@ export const WATCHED = Object.freeze([
     story: "CORE-129",
     candidates: ["khmer", "khmer-lunar"],
   },
+  { id: "bangla", story: "CORE-130", candidates: ["bangla", "bengali"] },
 ]);
 
 /** Every watched candidate id, in watch order. */

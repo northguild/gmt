@@ -1,0 +1,25 @@
+/*
+ * Printed Bangla Date Check: what only this tool needs. The sections, fields, preset, plates,
+ * lanes pager, table, key, links and code frame are the kit's; this sheet places the two lines
+ * the tool writes.
+ */
+
+.error {
+  margin-block: var(--gmt-space-1) 0;
+  margin-inline: 0;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+}
+
+.answer {
+  min-inline-size: 0;
+  color: var(--gmt-ice);
+}
+
+/* The row header is a label of the reading, set as text: the header face is too wide for a phone. */
+.readings tbody th {
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  letter-spacing: 0;
+}

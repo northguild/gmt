@@ -1035,6 +1035,33 @@ export const KNOWN_HOST_FAILURES = [
     test: /\[Europe\/London\] for en-GB with options \{ dateStyle: '(full|long)', timeStyle: '(full|long)' \}|D16 alone writes each endpoint's long zone name/,
   },
   {
+    // Evidence, Mac WebKit 26.6 (macOS 27.0.1) against Node 26.15.0:
+    // `new Intl.DateTimeFormat("bn-BD").resolvedOptions().numberingSystem` is "latn" on Mac WebKit and "beng" in
+    // Node, so 2024-02-03 as `{ dateStyle: "long" }` prints "3 ফেব্রুয়ারি, 2024" where Node prints "৩ ফেব্রুয়ারি, ২০২৪";
+    // the words are the same, and `bn-BD-u-nu-beng` gives the Bengali digits on both. `bn`, `bn-IN` and `mr-IN`
+    // also resolve to "latn" there. The parsers read a locale's own digits, so they return "" for text in
+    // Bengali digits. CLDR 48 bn.xml gives `defaultNumberingSystem` beng.
+    id: "webkit-macos-bn-bd-latin-digits",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit uses Latin digits by default for Bangla (bn-BD), where CLDR 48 uses Bengali digits: formatted text prints Latin digits and the parsers do not read Bengali ones.",
+    // The files are those whose bn-BD rows failed on this digit default; the other bn-BD rows pass there.
+    file: /\/(formatCalendar|formatCalendarUnix|formatCalendarUtc|formatCalendarZoned|formatDate|formatDateRange|formatDateTime|formatDateTimeRange|formatDuration|formatMonthDay|formatRelativeDate|formatRelativeDateTime|formatRelativeTime|formatRelativeUnix|formatRelativeUtc|formatRelativeZoned|formatTime|formatUnix|formatYearMonth|formatZonedDateTime|formatZonedRange|formatZonedToParts|parseDateTimeWithPattern|parseDateWithPattern|parseTimeWithPattern)\.test\.ts$/,
+    test: /^(?=.*\bbn-BD\b)(?=.*[০-৯])|^formatDuration renders P1DT2H30M for locale bn-BD$|^formatZonedRange formats valid zoned datetime range for bn-BD with |^formatZonedToParts .* returns exact parts for bn-BD$/,
+  },
+  {
+    // Evidence, Mac WebKit 26.6 (macOS 27.0.1) against Node 26.15.0: the `weekend` of
+    // `new Intl.Locale("bn-BD").getWeekInfo()` is [5, 6] (Friday and Saturday) on Mac WebKit and [6, 7] in
+    // Node. Friday and Saturday is Bangladesh's weekend, so the host is right and the matrix rows state the
+    // answer of the other engines. Reported as CLDR-19917.
+    id: "webkit-macos-bn-bd-weekend",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit gives Friday and Saturday as the bn-BD weekend, where CLDR 48 gives Saturday and Sunday (CLDR-19917).",
+    file: /\/(getLocaleWeekendDays|isWeekend|isZonedWeekend)\.test\.ts$/,
+    test: /^(getLocaleWeekendDays returns expected weekend days for locale|isWeekend returns (false for Friday 2024-02-02|true for Sunday 2024-02-04) in|isZonedWeekend returns false for Friday 2024-02-02T10:00:00\+06:00\[Asia\/Dhaka\] in) bn-BD$/,
+  },
+  {
     // Evidence, CI run 50014980949, both engines, zh and ja rows: Linux WebKit 26.6 and
     // Mac WebKit 26.6 on macOS 26.7.3 print the day of a chinese or dangi date in Latin digits
     // (`2017丁酉年二月1星期日`, `丁酉年二月1日 10:30`) where Node 26.12.1 (ICU 78.3, CLDR 48) prints the traditional

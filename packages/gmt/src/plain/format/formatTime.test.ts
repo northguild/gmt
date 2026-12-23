@@ -620,6 +620,27 @@ describe("formatTime", () => {
   );
 
   it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"২:৩০:৪৫ PM"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"২:৩০:৪৫ PM"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"২:৩০:৪৫ PM"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"২:৩০ PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"২:৩০:৪৫ PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"২:৩০ PM"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"০২:৩০:৪৫ PM"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"০২:৩০ PM"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"০২:৩০:৪৫ PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"১৪:৩০:৪৫"}
+  `(
+    "formats valid time $value for bn-BD with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.bnBD, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  it.each`
     value             | locale     | options
     ${"14:30:45.123"} | ${"en-GB"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }}
   `("formats edge case time $value", ({ value, locale, options }) => {
