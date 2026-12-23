@@ -13,6 +13,8 @@
  * nothing changes size: the table always has eight rows, and each date and word reserves its
  * widest text.
  */
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
+import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import {
   dateInput,
   disclosure,
@@ -159,7 +161,7 @@ export function renderLunarBirthdayTemplate(
         label: calendar,
         checked: state.calendar === calendar,
       })),
-    })}</div></div>${holidayFrame(
+    })}${quietNote(HOLY_DAY_NOTE)}</div></div>${holidayFrame(
       html`${platesReadout({ platesId: id("plates"), plates: platesOf(blank, FALLBACK_READS), sentenceId: id("sentence") })}<div id="${id("note")}">${noteOf("")}</div><div class="${styles.rows}" id="${id("rows")}">${tableOf(blank.rows)}</div>`,
       { gate: "frame" },
     )}`,

@@ -9,7 +9,11 @@
  * refused is NO SIGNAL; a year it does not read and a day the month lacks are correct answers in
  * words, never amber.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import {
+  FORTNIGHT_CALENDARS,
+  type FortnightCalendarId,
+} from "~/data/fortnight-calendars";
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import {
   dayGrid,
@@ -27,13 +31,18 @@ import {
   MOON_DAY_PHASES,
   PHASE_WORDS,
   halfOf,
-  type FortnightFacts,
   type Half,
   type MonthDial,
-} from "./waxing-and-waning-dates";
+} from "./fortnight-month";
+import type { FortnightFacts } from "./waxing-and-waning-dates";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
-const ROW = calendricalRow("burmese");
+const calendarOf = (id: FortnightCalendarId) =>
+  FORTNIGHT_CALENDARS.find((c) => c.id === id)!;
+/** The longest month of any of the calendars: the dial and the plates reserve room for it. */
+const LONGEST_MONTH = Math.max(
+  ...FORTNIGHT_CALENDARS.map((c) => c.range.longestMonth),
+);
 type Mark = DayGridRow["marks"][number];
 
 /** The texts each plate can read, asked of the library: its widest fields and sample dates. */
@@ -66,18 +75,25 @@ const noMonthNote = (code: string): string =>
 
 /** What each plate can read, from the registry row's sample dates; needs the library. */
 export function plateGhosts(lib: CalendricalLib): PlateGhosts {
-  const widest = Object.fromEntries(
-    lib.adapters.burmese.samples().map((f) => [f.key, f.value]),
+  const reads = FORTNIGHT_CALENDARS.flatMap(({ id }) =>
+    lib.adapters[id].samples(),
   );
-  const code = String(widest["monthCode"]);
-  const fortnight = String(widest["fortnightDay"]);
-  const length = String(BURMESE_RANGE.longestMonth);
+  const widest = (key: string): string =>
+    reads
+      .filter((f) => f.key === key)
+      .reduce((a, f) => (f.value.length > a.length ? f.value : a), "");
+  const code = widest("monthCode");
+  const fortnight = widest("fortnightDay");
+  const length = String(LONGEST_MONTH);
   return {
     written: [
       ...PHASE_WORDS.map((phase) => `${code} ${phase} ${fortnight}`),
       NO_CALENDAR_DATE,
     ],
-    iso: [...ROW.samples, NO_CALENDAR_DATE],
+    iso: [
+      ...FORTNIGHT_CALENDARS.flatMap(({ id }) => calendricalRow(id).samples),
+      NO_CALENDAR_DATE,
+    ],
     phase: [...PHASE_WORDS, NO_CALENDAR_DATE],
     phaseLine: [fortnightLine(fortnight)],
     day: [length, NO_CALENDAR_DATE],
@@ -137,7 +153,7 @@ export function dayPlates(
 // ---------------------------------------------------------------------------
 
 /** The cells in a half: the most a half of the longest month holds. */
-const HALF_COLUMNS = Math.ceil(BURMESE_RANGE.longestMonth / 2);
+const HALF_COLUMNS = Math.ceil(LONGEST_MONTH / 2);
 
 export const HALVES: readonly { half: Half; label: string }[] = [
   { half: "waxing", label: "Waxing" },
@@ -239,17 +255,31 @@ export function noteLine(
 }
 
 /** The sentence a screen reader hears for the reading. */
-export function sentenceOf(facts: FortnightFacts): string {
+export function sentenceOf(
+  facts: FortnightFacts,
+  calendar: FortnightCalendarId,
+): string {
+  const { range } = calendarOf(calendar);
   switch (facts.kind) {
     case "refused":
       return "NO SIGNAL, the library refused what was typed.";
     case "out-of-range":
-      return `That year has no date in this calendar: the library reads whole lunar years ${BURMESE_RANGE.firstWholeYear} to ${BURMESE_RANGE.lastWholeYear}.`;
+      return `That year has no date in this calendar: the library reads whole lunar years ${range.firstWholeYear} to ${range.lastWholeYear}.`;
     case "no-date":
       return `${facts.month.monthCode} of year ${facts.month.year} has no such day: ${facts.month.days.length} days read.`;
     case "found":
       return `${facts.written} is ${facts.iso}, day ${facts.reading.day} of ${facts.month.days.length} in ${facts.month.monthCode} of year ${facts.month.year}.`;
   }
+}
+
+/** The holy-day line, held in its room for every calendar and shown for those it is about. */
+export function holyDayNote(calendar: FortnightCalendarId): SafeHtml {
+  return reservedText({
+    text: calendar === "burmese" ? "" : HOLY_DAY_NOTE,
+    state: calendar === "burmese" ? "off" : "live",
+    samples: [HOLY_DAY_NOTE],
+    format: (line) => html`${line}`,
+  });
 }
 
 /** The links from the day to the other tools. The converter has no address while there is no day. */

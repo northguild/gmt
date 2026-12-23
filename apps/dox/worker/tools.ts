@@ -113,6 +113,7 @@ import {
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
   showLentWindowInput,
+  showHolyDayAcrossThreeCalendarsInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showUsSunshineProtectionActInput,
@@ -933,6 +934,11 @@ export function buildWorkerTools(
       description: docFor("showRokuyoCalendar"),
       inputSchema: showRokuyoCalendarInput,
       execute: () => accept("rokuyo-calendar"),
+    }),
+    showHolyDayAcrossThreeCalendars: tool({
+      description: docFor("showHolyDayAcrossThreeCalendars"),
+      inputSchema: showHolyDayAcrossThreeCalendarsInput,
+      execute: () => accept("holy-day-across-three-calendars"),
     }),
     showTerrestrialTimeStack: tool({
       description: docFor("showTerrestrialTimeStack"),

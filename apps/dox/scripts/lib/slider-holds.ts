@@ -23,8 +23,8 @@ type PageWithMeasure = Window & { __measure: (names: string[]) => Box[] };
 const installMeasure = (page: Page, source: string) =>
   page.evaluate(`window.__measure = ${source}; undefined`);
 
-/** The boxes the installed function finds for `names`. */
-const measured = (page: Page, names: string[]): Promise<Box[]> =>
+/** The boxes the installed function finds for `names`, the status line with them. */
+export const measured = (page: Page, names: string[]): Promise<Box[]> =>
   page.evaluate(
     (gates) => (window as unknown as PageWithMeasure).__measure(gates),
     names,
@@ -132,7 +132,7 @@ async function pressOnSlider(
 }
 
 /** Drags the slider's thumb to both ends and back to the middle, comparing at every stop. */
-async function dragSlider(
+export async function dragSlider(
   page: Page,
   expect: ExpectStatic,
   slider: ReturnType<Page["getByRole"]>,

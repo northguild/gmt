@@ -12,8 +12,15 @@ import {
 } from "../../builders";
 import { grow } from "../../primitives/grow/grow";
 
-/** The frame for `text`, reserving `minLines` lines (the sizer text's line count). */
-export function callsFrame(text: string, minLines: number): SafeHtml {
+/**
+ * The frame for `text`, reserving `minLines` lines (the sizer text's line count). `sizer` is the
+ * widest line, for a tool whose calls can all go: the frame then keeps its sideways scrollbar.
+ */
+export function callsFrame(
+  text: string,
+  minLines: number,
+  sizer?: string,
+): SafeHtml {
   return codeFrame({
     label: "Calls made",
     copyLabel: "Copy calls",
@@ -21,6 +28,7 @@ export function callsFrame(text: string, minLines: number): SafeHtml {
     code: html`${text}`,
     gate: "codeframe",
     minLines,
+    ...(sizer === undefined ? {} : { sizer }),
   });
 }
 

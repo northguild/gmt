@@ -1,0 +1,38 @@
+---
+title: Four Moon Days Planner
+description: List the four moon days of every month of a Khmer, Lao or Thai lunar year, as ISO dates with their weekdays.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import FourMoonDaysPlanner from "../../../components/FourMoonDaysPlanner.astro";
+
+<ToolLayout useCase="Planning a year of moon days for a Khmer, Lao or Thai lunar year">
+
+<Fragment slot="keypoint">
+
+The last day of a month is day 29 or day 30. Ask the calendar; do not count from the month before.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Pick a calendar and a lunar year. The page lists four days of each month: waxing 8, the full moon, waning 8 and the last day. Each has its ISO date and weekday. The calls under the list show how [`buildDateFromThaiLunarCalendarYear`](/reference/calendrical/thai-lunar/buildDateFromThaiLunarCalendarYear/) and its Khmer and Lao forms place a month, and how each day is read back.
+
+</Fragment>
+
+<FourMoonDaysPlanner fullbleed />
+
+<Fragment slot="after">
+
+**What the four days are.** Waxing 8 is the eighth day as the moon grows. The full moon is day 15. Waning 8 is the eighth day after the full moon. The last day is day 29 or day 30 of the month.
+
+**Why the list crosses two years.** A lunar year starts in November or December, so its list runs across two Gregorian years.
+
+**A printed calendar can differ.** A community may keep a day by its own printed calendar.
+
+The [Waxing and Waning Dates](/tools/waxing-and-waning-dates/) page reads any one date, and [Holy Day Across Three Calendars](/tools/holy-day-across-three-calendars/) compares a holy day in the three calendars.
+
+</Fragment>
+
+</ToolLayout>

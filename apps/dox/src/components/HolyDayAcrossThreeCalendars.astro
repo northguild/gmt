@@ -1,0 +1,52 @@
+---
+/**
+ * Holy Day Across Three Calendars widget.
+ *
+ * One holy day of an ISO year in the Khmer, Lao and Thai calendars: three dates, the days apart
+ * and one lane per calendar on one axis of ISO months.
+ *
+ * **The markup and the wiring both live in `lib/holy-day-across-three-calendars-mount.ts`**, so
+ * the chat rail mounts the same widget this page server-renders.
+ */
+import { renderHolyDayTemplate } from "../lib/holy-day-across-three-calendars-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderHolyDayTemplate("holy-day-across-three-calendars", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountHolyDay } from "../lib/holy-day-across-three-calendars-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("holy-day-across-three-calendars");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="holy-day-across-three-calendars"]')
+      .forEach((el) => {
+        mountHolyDay(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "holy-day-across-three-calendars",
+      () => import("../lib/webmcp/tools/holy-day-across-three-calendars"),
+    );
+  }
+</script>

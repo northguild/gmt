@@ -650,6 +650,52 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    value         | options                                                                           | expected          | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 ນາທີກ່ອນ"}    | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"ໃນອີກ 30 ນາທີ"}  | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 ນທ. ກ່ອນ"}   | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 ນທ. ກ່ອນ"}   | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"ໃນ 30 ນທ."}    | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 ວິນາທີກ່ອນ"}   | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"ໃນອີກ 45 ວິນາທີ"} | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 ຊົ່ວໂມງກ່ອນ"}   | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"ໃນອີກ 2 ຊົ່ວໂມງ"} | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 ວິນາທີກ່ອນ"}   | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 ນາທີກ່ອນ"}   | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for lo-LA with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.loLA, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // km-KH
+  it.each`
+    value         | options                                                                           | expected            | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 នាទីមុន"}       | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"30 នាទីទៀត"}      | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 នាទីមុន"}       | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 នាទីមុន"}       | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 នាទីទៀត"}      | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 វិនាទីមុន"}      | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"45 វិនាទីទៀត"}     | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 ម៉ោងមុន"}        | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"ក្នុងរយៈពេល 2 ម៉ោង"} | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 វិនាទីមុន"}      | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 នាទីមុន"}      | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for km-KH with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.kmKH, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

@@ -1,0 +1,62 @@
+/*
+ * Holy Day Across Three Calendars: what only this tool needs. The sections, fields, preset, year
+ * stepper, plates, lanes pager, key, links and code frame are the kit's; this sheet lays the
+ * controls out and sets the line of days apart and the source under each country's calls.
+ *
+ * Amber is the sentinel's alone: a calendar with no date is a correct answer in words and a dotted
+ * lane, never amber.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row: the preset and the two search buttons. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+/* "Another day"'s two fields, which take cells of the controls grid. */
+.other {
+  display: contents;
+}
+
+.other[hidden] {
+  display: none;
+}
+
+.apart,
+.sentence,
+.note {
+  margin-block: var(--gmt-space-2) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.apartLabel,
+.note,
+.source {
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+}
+
+.apartCount {
+  font-weight: 700;
+}
+
+.source {
+  margin-block: var(--gmt-space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-contrast: more) {
+  .apartLabel,
+  .note,
+  .source {
+    color: var(--gmt-ice);
+  }
+}

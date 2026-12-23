@@ -1,0 +1,50 @@
+---
+/**
+ * Four Moon Days Planner widget.
+ *
+ * The four moon days of every month of a Khmer, Lao or Thai lunar year: a year grid, one page a
+ * month and a list to copy.
+ *
+ * **The markup and the wiring both live in `lib/four-moon-days-planner-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderMoonDaysTemplate } from "../lib/four-moon-days-planner-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderMoonDaysTemplate("four-moon-days-planner", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountMoonDays } from "../lib/four-moon-days-planner-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("four-moon-days-planner");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="four-moon-days-planner"]')
+      .forEach((el) => {
+        mountMoonDays(el, seed, new AbortController().signal).catch((error) =>
+          showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "four-moon-days-planner",
+      () => import("../lib/webmcp/tools/four-moon-days-planner"),
+    );
+  }
+</script>

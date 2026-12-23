@@ -121,6 +121,30 @@ export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
     locale: "en",
   },
   {
+    id: "khmer-extra-month",
+    label: "29 July 2026, Khmer lunar calendar",
+    description:
+      "A full moon after an extra month: the Khmer lunar calendar reads M08, day 15, in year 2570.",
+    date: "2026-07-29",
+    locale: "km",
+  },
+  {
+    id: "lao-extra-month",
+    label: "29 July 2026, Lao lunar calendar",
+    description:
+      "A full moon after an extra month: the Lao lunar calendar reads M08, day 15, in year 2569.",
+    date: "2026-07-29",
+    locale: "lo",
+  },
+  {
+    id: "thai-extra-month",
+    label: "29 July 2026, Thai lunar calendar",
+    description:
+      "A full moon after an extra month: the Thai lunar calendar reads M08, day 15, in year 2569.",
+    date: "2026-07-29",
+    locale: "th",
+  },
+  {
     id: "bahai-before",
     label: "20 March 2015",
     description:

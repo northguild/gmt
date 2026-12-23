@@ -30,6 +30,7 @@ export function siteWordsOfKind(kind: CalendricalKind): readonly string[] {
     case "fixedMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
+    case "buddhistFortnight":
       return [NO_LOCALE_TEXT];
     default:
       return unhandledKind(kind);
@@ -82,6 +83,7 @@ export function sampleTexts(
           case "fixedMonth":
           case "lunisolarMonth":
           case "lunisolarFortnight":
+          case "buddhistFortnight":
             break;
           default:
             unhandledKind(adapter);

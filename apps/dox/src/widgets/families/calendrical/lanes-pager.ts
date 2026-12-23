@@ -32,6 +32,8 @@ export interface LaneSpec {
   marks: readonly LaneMark[];
   /** Text written in the lane at a position, thinned where it would collide; `keep` thins it last. */
   values: readonly LaneValue[];
+  /** The lane has a second row, for the marks and values flagged `under`. */
+  under?: boolean;
 }
 export interface PageSpec {
   row: string;
@@ -39,7 +41,9 @@ export interface PageSpec {
   body: SafeHtml;
 }
 
-const VALUE = '[aria-hidden="true"][style*="--gmt-at"]';
+/* The text a lane thins where it collides. What is written in the second row collides with none
+   of it, and never hides a band's label. */
+const VALUE = '[aria-hidden="true"][style*="--gmt-at"]:not([data-under])';
 
 const drawn = (m: LaneMark): SafeHtml => {
   const { empty, ...options } = m;
@@ -88,7 +92,10 @@ export function lanesPager(
   }
   return html`<div class="${styles.panel}" data-gate="grid">
     <div id="${o.id}" data-rows>${o.lanes.map((spec) =>
-      lane({ label: spec.label, row: spec.row }, trackOf(spec)),
+      lane(
+        { label: spec.label, row: spec.row, under: spec.under },
+        trackOf(spec),
+      ),
     )}${axis(o.axis)}</div>
     ${pager(o.label, o.pages, {
       drives: o.id,

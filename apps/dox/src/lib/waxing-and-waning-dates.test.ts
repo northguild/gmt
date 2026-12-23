@@ -3,13 +3,11 @@ import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
   MAX_CALL_LINES,
-  PHASE_WORDS,
   fortnightFacts,
-  halfOf,
   type FortnightFacts,
   type FortnightInput,
-  type Half,
 } from "./waxing-and-waning-dates";
+import { PHASE_WORDS, halfOf, type Half } from "./fortnight-month";
 import {
   CUSTOM_PRESET_ID,
   FORTNIGHT_PRESETS,
@@ -32,6 +30,7 @@ const fortnight = (
   half: Half,
   day: number,
 ): Extract<FortnightInput, { from: "fortnight" }> => ({
+  calendar: "burmese",
   from: "fortnight",
   year: String(year),
   monthCode,
@@ -101,7 +100,11 @@ describe("the round trip", () => {
         const half = halfOf(day.moonPhase)!;
         const there = found(fortnight(year, code, half, day.fortnightDay));
         expect(there.iso).toBe(day.iso);
-        const back = found({ from: "iso", date: there.iso });
+        const back = found({
+          calendar: "burmese",
+          from: "iso",
+          date: there.iso,
+        });
         expect(back.month.monthCode).toBe(code);
         expect(back.reading).toEqual(day);
         expect(back.written).toBe(there.written);
@@ -162,15 +165,19 @@ describe("the kinds of reading", () => {
   });
 
   it("refuses an ISO date the library refuses", () => {
-    expect(facts({ from: "iso", date: "2024-02-30" }).kind).toBe("refused");
-    expect(facts({ from: "iso", date: "" }).kind).toBe("refused");
+    expect(
+      facts({ calendar: "burmese", from: "iso", date: "2024-02-30" }).kind,
+    ).toBe("refused");
+    expect(facts({ calendar: "burmese", from: "iso", date: "" }).kind).toBe(
+      "refused",
+    );
   });
 
   it("reads a year before the range as out of range, not refused", () => {
     expect(facts(fortnight(5, "M01", "waxing", 1)).kind).toBe("out-of-range");
-    expect(facts({ from: "iso", date: "1800-01-01" }).kind).toBe(
-      "out-of-range",
-    );
+    expect(
+      facts({ calendar: "burmese", from: "iso", date: "1800-01-01" }).kind,
+    ).toBe("out-of-range");
   });
 
   it("places no M03L in a common year", () => {
@@ -197,7 +204,7 @@ describe("the printed calls", () => {
   });
 
   it("prints the month's first day and the read for an ISO date", () => {
-    const f = found({ from: "iso", date: "2015-07-31" });
+    const f = found({ calendar: "burmese", from: "iso", date: "2015-07-31" });
     expect(f.calls.map((c) => c.call)).toEqual([
       expect.stringContaining('"M04", 1)'),
       'convertDateToBurmeseCalendar("2015-07-31")',
@@ -242,5 +249,47 @@ describe("the state", () => {
     expect(readArgs({ year: "abc" }).year).toBe("abc");
     expect(isSeeded({})).toBe(false);
     expect(isSeeded({ preset: "m12-waxing-5" })).toBe(true);
+  });
+});
+
+describe("the other fortnight calendars", () => {
+  it.each([
+    ["thai-extra-month-full", "2026-06-29", "M07L full 15"],
+    ["lao-m08-waning-8", "2026-08-06", "M08 waning 8"],
+    ["khmer-leap-day", "2025-06-25", "M07 new 15"],
+  ])("finds the date of the %s preset", (id, iso, written) => {
+    const preset = FORTNIGHT_PRESETS.find((p) => p.id === id)!;
+    const f = found(inputOf(presetState(preset)));
+    expect([f.iso, f.written]).toEqual([iso, written]);
+    expect(f.calls.every((c) => !c.call.includes("Burmese"))).toBe(true);
+  });
+
+  it("names the chosen calendar's build in a refused call", () => {
+    const f = facts({
+      ...fortnight(2569, "M01", "waxing", 1),
+      calendar: "thai-lunar",
+      year: "abc",
+    });
+    expect(f.calls[0]!.call).toBe("buildDateFromThaiLunarCalendarYear(abc)");
+  });
+
+  it("opens an old link with no calendar on the Burmese date", () => {
+    const state = readArgs({ year: "1386", monthCode: "M12" });
+    expect(state.calendar).toBe("burmese");
+    expect(permalinkOf({ ...state, fortnightDay: "6" })).not.toHaveProperty(
+      "calendar",
+    );
+    expect(
+      permalinkOf({ ...state, calendar: "lao-lunar", year: "2569" }),
+    ).toMatchObject({ calendar: "lao-lunar" });
+  });
+
+  it("uses no word that judges a calendar or names a body", () => {
+    const text = FORTNIGHT_PRESETS.map(
+      (p) => `${p.label} ${p.description}`,
+    ).join(" ");
+    expect(text).not.toMatch(
+      /\b(wrong|late|corrected|erratic|royal|king|queen|flag|temple)\b/i,
+    );
   });
 });

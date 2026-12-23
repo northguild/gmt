@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Waxing and Waning Dates against its page: the ISO date, the written form and the calls the page
- * shows come back from `read_burmese_fortnight_date`, and a refusal reads the way the page reads
+ * shows come back from `read_fortnight_date`, and a refusal reads the way the page reads
  * it.
  */
 import { screen } from "@testing-library/dom";
@@ -38,7 +38,7 @@ async function callTool(args: Record<string, unknown>) {
   return { ...result, result: result.result as Read };
 }
 
-describe("read_burmese_fortnight_date against Waxing and Waning Dates", () => {
+describe("read_fortnight_date against Waxing and Waning Dates", () => {
   it("returns the date and the written form the page shows for M12 waxing 5", async () => {
     const view = await mount({ preset: "m12-waxing-5" });
     await vi.waitFor(() => expect(summary()).toHaveTextContent("2025-03-03"));

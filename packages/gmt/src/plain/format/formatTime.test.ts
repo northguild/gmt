@@ -575,6 +575,50 @@ describe("formatTime", () => {
     },
   );
 
+  // lo-LA
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"14:30:45"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"14:30:45"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"14:30:45"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"14:30"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02:30:45 ຫຼັງທ່ຽງ"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14:30:45"}
+  `(
+    "formats valid time $value for lo-LA with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.loLA, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
+  // km-KH
+  it.each`
+    value         | options                                                                     | expected
+    ${"14:30:45"} | ${{ timeStyle: "full" }}                                                    | ${"2:30:45 PM"}
+    ${"14:30:45"} | ${{ timeStyle: "long" }}                                                    | ${"2:30:45 PM"}
+    ${"14:30:45"} | ${{ timeStyle: "medium" }}                                                  | ${"2:30:45 PM"}
+    ${"14:30:45"} | ${{ timeStyle: "short" }}                                                   | ${"2:30 PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric" }}                | ${"2:30:45 PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric" }}                                   | ${"2:30 PM"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"02:30:45 PM"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit" }}                                   | ${"02:30 PM"}
+    ${"14:30:45"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"02:30:45 PM"}
+    ${"14:30:45"} | ${{ hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"14:30:45"}
+  `(
+    "formats valid time $value for km-KH with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatTime(value, MustTestLocales.kmKH, options)).toEqual(
+        expected,
+      );
+    },
+  );
+
   it.each`
     value             | locale     | options
     ${"14:30:45.123"} | ${"en-GB"} | ${{ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }}

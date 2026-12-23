@@ -1,4 +1,10 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
+import {
+  KHMER_LUNAR_RANGE,
+  LAO_LUNAR_RANGE,
+  THAI_LUNAR_RANGE,
+  HOLY_DAY_NOTE,
+} from "~/data/southeast-asian-lunar";
 import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
@@ -71,6 +77,9 @@ const RANGES: Record<string, readonly [string, string]> = {
   bahai: [BAHAI_RANGE.first, BAHAI_RANGE.last],
   // The preset dates are four-digit years, which sort before the last day's extended year as text.
   burmese: [BURMESE_RANGE.first, "9999-12-31"],
+  "khmer-lunar": [KHMER_LUNAR_RANGE.first, "9999-12-31"],
+  "lao-lunar": [LAO_LUNAR_RANGE.first, "9999-12-31"],
+  "thai-lunar": [THAI_LUNAR_RANGE.first, "9999-12-31"],
 };
 
 describe("converterFacts", () => {
@@ -346,6 +355,9 @@ describe("a date at the edge of a calendar's range", () => {
       ["bahai", "refused"],
       ["vietnamese", "read"],
       ["burmese", "read"],
+      ["khmer-lunar", "read"],
+      ["lao-lunar", "read"],
+      ["thai-lunar", "read"],
     ]);
   });
 
@@ -368,6 +380,18 @@ describe("a date at the edge of a calendar's range", () => {
     });
     expect(fieldOf(before, "bahai", "year")).toBe(
       String(BAHAI_PUBLISHED.lastYear),
+    );
+  });
+});
+
+describe("the words on the page", () => {
+  it("uses no judging or ceremonial word in a preset or a note", () => {
+    const said = [
+      ...CALENDRICAL_PRESETS.flatMap((p) => [p.label, p.description]),
+      HOLY_DAY_NOTE,
+    ].join(" ");
+    expect(said).not.toMatch(
+      /\b(wrong|late|corrected|erratic|royal|king|queen|flag|temple)\b/i,
     );
   });
 });

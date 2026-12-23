@@ -41,6 +41,8 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "hy-AM": { family: "Armenian", name: "Armenian" },
   "vi-VN": { family: "Latin", name: "Vietnamese" },
   "my-MM": { family: "Burmese", name: "Burmese" },
+  "lo-LA": { family: "Lao", name: "Lao" },
+  "km-KH": { family: "Khmer", name: "Khmer" },
 };
 
 /** One row per locale in `locales`, in order, with its row index within its family. */
@@ -58,6 +60,17 @@ export function localeMatrixRows(
     const row = rowByFamily.get(info.family) ?? 0;
     rowByFamily.set(info.family, row + 1);
     return { locale, family: info.family, name: info.name, row };
+  });
+}
+
+/** The matrix in words: one line a family, each code with its English name. */
+export function localeNameLines(locales: readonly string[]): string[] {
+  const rows = localeMatrixRows(locales);
+  return familyCounts(locales).map(({ family }) => {
+    const named = rows
+      .filter((row) => row.family === family)
+      .map((row) => `${row.locale} ${row.name}`);
+    return `${family}: ${named.join("; ")}.`;
   });
 }
 

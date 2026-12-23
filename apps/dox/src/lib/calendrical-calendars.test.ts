@@ -48,7 +48,9 @@ describe("CALENDRICAL_CALENDARS", () => {
     expect(row.samples).toEqual(
       expect.arrayContaining([BURMESE_RANGE.first, BURMESE_RANGE.last]),
     );
-    expect(calendarNames()).toMatch(/Vietnamese and Burmese$/);
+    expect(calendarNames()).toMatch(
+      /Vietnamese, Burmese, Khmer lunar, Lao lunar and Thai lunar$/,
+    );
   });
 
   it("lists exactly the gregoryMonth rows as Gregorian-month calendars", () => {

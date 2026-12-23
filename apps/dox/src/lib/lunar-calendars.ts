@@ -67,6 +67,27 @@ export const LUNAR_CALENDARS = [
       text: "Before 1312 ME (1950) the library follows each era's reconstructed rule. Calendars printed at the time can differ.",
     },
   },
+  {
+    id: "khmer-lunar",
+    label: "Khmer",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: null,
+  },
+  {
+    id: "lao-lunar",
+    label: "Lao",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: null,
+  },
+  {
+    id: "thai-lunar",
+    label: "Thai",
+    yearStart: "Lunar year start",
+    source: "calendrical",
+    since: null,
+  },
 ] as const satisfies readonly LunarCalendarRow[];
 
 /** Two calendars set side by side, in the order a tool draws them. */

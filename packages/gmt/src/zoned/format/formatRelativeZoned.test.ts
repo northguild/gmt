@@ -98,6 +98,8 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.hyAM} | ${"30 րոպե առաջ"}
       ${MustTestLocales.viVN} | ${"30 phút trước"}
       ${MustTestLocales.myMM} | ${"ပြီးခဲ့သည့် ၃၀ မိနစ်"}
+      ${MustTestLocales.loLA} | ${"30 ນາທີກ່ອນ"}
+      ${MustTestLocales.kmKH} | ${"30 នាទីមុន"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeZoned(value, locale, { reference: REF })).toBe(
         expected,
@@ -138,6 +140,8 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.hyAM} | ${"30 րոպեից"}
       ${MustTestLocales.viVN} | ${"sau 30 phút nữa"}
       ${MustTestLocales.myMM} | ${"၃၀ မိနစ်အတွင်း"}
+      ${MustTestLocales.loLA} | ${"ໃນອີກ 30 ນາທີ"}
+      ${MustTestLocales.kmKH} | ${"30 នាទីទៀត"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeZoned(value, locale, { reference: REF })).toBe(
         expected,

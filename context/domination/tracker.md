@@ -93,7 +93,7 @@ story to build. What the `Blocked by` and `Release` columns mean, and who edits 
 | 75  | CORE-127 | Core       | The lowest Node GMT allows is<br>untested and prints the wrong zone      | —          | #625  | —       | Done        |
 | 76  | CORE-126 | Core       | Locale matrix: add fa-IR, th-TH, ar-EG,<br>fi-FI and pt-BR               | —          | #624  | —       | Done        |
 | 77  | CORE-128 | Core       | Japanese lunisolar (kyūreki) dates<br>and rokuyō                         | —          | #654  | —       | Done        |
-| 78  | CORE-129 | Core       | Thai, Lao and Khmer lunar calendar dates                                 | —          | #655  | —       | Not started |
+| 78  | CORE-129 | Core       | Thai, Lao and Khmer lunar calendar dates                                 | —          | #655  | —       | Done        |
 | 79  | CORE-130 | Core       | Bangladesh's Bangla calendar dates                                       | —          | #656  | —       | Not started |
 | 80  | CORE-131 | Core       | Islamic dates by crescent-visibility<br>criteria                         | —          | #657  | —       | Not started |
 

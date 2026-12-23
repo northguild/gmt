@@ -507,8 +507,10 @@ export function wireCarousel(
         p.el.removeAttribute("data-shown");
         p.el.removeAttribute("data-quiet-focus");
         p.el.inert = false;
-        p.el.scrollTop = 0;
       });
+      // A loop of its own: `scrollTop` makes the browser lay the page out, so set between the
+      // writes above it lays out once a page, which a redraw on every slider step feels.
+      for (const p of pages) p.el.scrollTop = 0;
     },
     { once: true },
   );

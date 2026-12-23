@@ -1,0 +1,50 @@
+---
+/**
+ * Buddhist Year Check widget.
+ *
+ * The Buddhist year number of one day in Cambodia, Laos and Thailand and in the software calendar
+ * `buddhist`, with one lane per calendar over the day's ISO year.
+ *
+ * **The markup and the wiring both live in `lib/buddhist-year-check-mount.ts`**, so the chat rail
+ * mounts the same widget this page server-renders.
+ */
+import { renderBuddhistYearTemplate } from "../lib/buddhist-year-check-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderBuddhistYearTemplate("buddhist-year-check", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountBuddhistYear } from "../lib/buddhist-year-check-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("buddhist-year-check");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="buddhist-year-check"]')
+      .forEach((el) => {
+        mountBuddhistYear(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "buddhist-year-check",
+      () => import("../lib/webmcp/tools/buddhist-year-check"),
+    );
+  }
+</script>

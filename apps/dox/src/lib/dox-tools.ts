@@ -81,6 +81,9 @@ import {
   showRokuyoCalendarInput,
   showWinter2033SplitInput,
   showRokuyoDayFinderInput,
+  showHolyDayAcrossThreeCalendarsInput,
+  showFourMoonDaysPlannerInput,
+  showBuddhistYearCheckInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
   showLunarCalendarsComparedInput,
@@ -204,6 +207,12 @@ export const DOX_TOOLS = {
   showWinter2033Split: docTool(82, showWinter2033SplitInput),
   showRokuyoDayFinder: docTool(83, showRokuyoDayFinderInput),
   showRokuyoCalendar: docTool(84, showRokuyoCalendarInput),
+  showHolyDayAcrossThreeCalendars: docTool(
+    85,
+    showHolyDayAcrossThreeCalendarsInput,
+  ),
+  showFourMoonDaysPlanner: docTool(86, showFourMoonDaysPlannerInput),
+  showBuddhistYearCheck: docTool(87, showBuddhistYearCheckInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

@@ -224,7 +224,7 @@ export function systemReader(
 
 type LunisolarAdapter = Extract<
   CalendricalAdapter,
-  { kind: "lunisolarMonth" | "lunisolarFortnight" }
+  { kind: "lunisolarMonth" | "lunisolarFortnight" | "buddhistFortnight" }
 >;
 
 /** The fields of a date as the adapter read them, and the call that read them. */
