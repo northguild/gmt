@@ -64,6 +64,12 @@ export interface CalendarOracleCore<Fields extends ScanFields> {
   fieldsAt(epochDay: number): Fields;
   /** The epoch day of a set of fields. */
   epochDayOf(fields: Fields): number;
+  /**
+   * Whether `next` follows `previous` by one day, for a calendar whose days or months do not run in
+   * the usual order.
+   * @defaultValue `isSuccessor`: day plus one, or day 1 of the next month or year
+   */
+  isSuccessor?(previous: Fields, next: Fields): boolean;
 }
 
 export interface CalendarOracleInput<
@@ -237,7 +243,10 @@ export function scanProblems<Fields extends ScanFields>(
   let previous: Fields | undefined;
   for (let day = anchor; day <= last; day++) {
     const fields = core.fieldsAt(day);
-    if (previous !== undefined && !isSuccessor(previous, fields)) {
+    if (
+      previous !== undefined &&
+      !(core.isSuccessor ?? isSuccessor)(previous, fields)
+    ) {
       problems.push(
         `epoch day ${day}: ${JSON.stringify(fields)} does not follow ${JSON.stringify(previous)}`,
       );

@@ -99,6 +99,7 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.myMM}
     ${MustTestLocales.loLA}
     ${MustTestLocales.kmKH}
+    ${MustTestLocales.boCN}
     ${MustTestLocales.bnBD}
   `(
     "returns the computed locale-relative day-of-week for Monday 2024-02-26 in $locale",
@@ -177,6 +178,7 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.myMM} | ${1}
     ${MustTestLocales.loLA} | ${1}
     ${MustTestLocales.kmKH} | ${1}
+    ${MustTestLocales.boCN} | ${0}
     ${MustTestLocales.bnBD} | ${1}
   `(
     "returns $expected for Monday 2024-02-26 in $locale (explicit firstDay)",

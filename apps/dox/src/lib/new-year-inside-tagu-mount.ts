@@ -48,7 +48,10 @@ import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { lunarYearBoundsAround } from "./lunar-year-bounds";
+import {
+  lunarYearBoundsAround,
+  lunarYearBoundsAroundTyped,
+} from "./lunar-year-bounds";
 import { printCalls } from "./calendrical-text";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
@@ -85,7 +88,7 @@ import {
   stretchGrid,
 } from "./new-year-inside-tagu-view";
 import type { MountFn } from "./widget-mount";
-import { readersDate, yearNumber } from "./year-input";
+import { readersDate } from "./year-input";
 
 export type { NewYearInsideTaguArgs } from "./new-year-inside-tagu";
 
@@ -210,9 +213,10 @@ function setupWidget(
       draw();
     },
     {
-      bounds: lunarYearBoundsAround(
+      bounds: lunarYearBoundsAroundTyped(
         BURMESE_RANGE,
-        yearNumber(state.year) || FIRST_BOUNDS.min,
+        state.year,
+        FIRST_BOUNDS.min,
       ),
     },
   );

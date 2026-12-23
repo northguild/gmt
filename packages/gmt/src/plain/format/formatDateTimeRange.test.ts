@@ -106,6 +106,9 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.myMM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"၁၄:၃၀ - ၁၆:၄၆"}
     ${MustTestLocales.loLA} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.kmKH} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30 - 4:46 PM"}
+    ${MustTestLocales.boCN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 14:30:45 - 16:46:15"}
+    ${MustTestLocales.boCN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"2024-02-03 14:30-16:46"}
+    ${MustTestLocales.boCN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.bnBD} | ${{ hour: "numeric", minute: "numeric" }}     | ${"২:৩০-৪:৪৬ PM"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",

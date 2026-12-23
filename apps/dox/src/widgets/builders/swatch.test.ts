@@ -35,6 +35,15 @@ describe("swatch", () => {
     await expectNoAxeViolations(host);
   });
 
+  it("draws a point's shape only when it is given one", () => {
+    expect(String(swatch({ series: 1 }))).not.toContain("data-shape");
+    for (const shape of ["disc", "frame"] as const) {
+      expect(String(swatch({ series: 1, shape }))).toContain(
+        `data-shape="${shape}"`,
+      );
+    }
+  });
+
   it("has no axe violations for every series", async () => {
     for (const series of [1, 2, 3, 4] as const) {
       const r = renderHtml(html`<p>${swatch({ series })} Series ${series}</p>`);

@@ -158,6 +158,9 @@ export const GMT_MODULES: Record<
   "calendrical/bahai": () => import("@northguild/gmt/calendrical/bahai"),
   "calendrical/bangla": () => import("@northguild/gmt/calendrical/bangla"),
   "calendrical/burmese": () => import("@northguild/gmt/calendrical/burmese"),
+  "calendrical/tibetan": () => import("@northguild/gmt/calendrical/tibetan"),
+  "calendrical/mongolian": () =>
+    import("@northguild/gmt/calendrical/mongolian"),
   "calendrical/vietnamese": () =>
     import("@northguild/gmt/calendrical/vietnamese"),
   "calendrical/khmer-lunar": () =>

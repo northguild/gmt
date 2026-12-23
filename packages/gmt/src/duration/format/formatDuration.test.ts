@@ -37,6 +37,13 @@ describe("formatDuration", () => {
     expect(formatDuration("P1DT2H30M", locale)).toBe(expected);
   });
 
+  // V8 (Node, Chromium) has no bo list data, so there Intl.ListFormat joins two
+  // or more units the way the host's default locale does. WebKit's
+  // JavaScriptCore has it and joins as "1, 2, 3". One unit is never joined.
+  it("renders the single unit PT30M for locale bo-CN", () => {
+    expect(formatDuration("PT30M", MustTestLocales.boCN)).toBe("30 min");
+  });
+
   it.each`
     style       | expected
     ${"long"}   | ${"1 day, 2 hours, and 30 minutes"}

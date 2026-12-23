@@ -112,6 +112,7 @@ import {
   showNewYearInsideTaguInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
+  showSkippedAndRepeatedDaysInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
   showLentWindowInput,
@@ -894,6 +895,11 @@ export function buildWorkerTools(
       description: docFor("showWatatYearMap"),
       inputSchema: showWatatYearMapInput,
       execute: () => accept("watat-year-map"),
+    }),
+    showSkippedAndRepeatedDays: tool({
+      description: docFor("showSkippedAndRepeatedDays"),
+      inputSchema: showSkippedAndRepeatedDaysInput,
+      execute: () => accept("skipped-and-repeated-days"),
     }),
     showFourMoonDaysPlanner: tool({
       description: docFor("showFourMoonDaysPlanner"),

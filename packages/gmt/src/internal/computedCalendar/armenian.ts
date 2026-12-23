@@ -22,6 +22,7 @@ import {
 } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
 import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
+import { clampDay } from "./clampDay";
 import { monthCodeKey, readMonthCode } from "./monthCode";
 
 const floor = Math.floor;
@@ -119,6 +120,7 @@ export const ARMENIAN_CALENDAR: ComputedCalendar & {
     ordinalOfArmenianMonthCode(monthCode),
   monthCodeKey,
   daysInMonth: armenianDaysInMonth,
+  regulateDay: /* @__PURE__ */ clampDay(armenianDaysInMonth),
   epochDayOf: armenianEpochDayOf,
   balanceMonth: (year: number, month: number) =>
     balanceFixedMonth(MONTHS_IN_YEAR, year, month),

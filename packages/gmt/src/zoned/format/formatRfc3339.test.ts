@@ -98,6 +98,7 @@ describe("formatRfc3339", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
       ${MustTestLocales.bnBD}
     `(
       "matches the strict RFC 3339 grammar for $locale",

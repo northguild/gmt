@@ -27,6 +27,7 @@
  * to the rule that GMT does not compute dates CLDR names). A CLDR type that every engine accepts
  * would retire it; the calendar-id canary watches for that.
  */
+import { clampDay } from "./clampDay";
 import type {
   BanglaCalendarDate,
   BanglaCalendarRule,
@@ -160,6 +161,7 @@ function banglaCalendar(data: BanglaRuleData): BanglaCalendar {
     },
     monthCodeKey,
     daysInMonth,
+    regulateDay: clampDay(daysInMonth),
     epochDayOf: (year: number, month: number, day: number) =>
       yearStart(year) + daysBeforeMonth(year, month) + day - 1,
     // fallow-ignore-next-line code-duplication -- the same two bindings as armenian.ts and bahai.ts; only the month count differs

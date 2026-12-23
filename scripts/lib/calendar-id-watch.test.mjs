@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twenty-two candidates, the last ten for the Japanese, Thai, Lao, Khmer and Bangla calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 22);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-10), [
+test("the watch list holds twenty-five candidates, the last thirteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian and Bangla calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 25);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-13), [
     "kyureki",
     "tenpo",
     "thai",
@@ -190,6 +190,9 @@ test("the watch list holds twenty-two candidates, the last ten for the Japanese,
     "lao-lunar",
     "khmer",
     "khmer-lunar",
+    "tibetan",
+    "tibetan-phugpa",
+    "mongol",
     "bangla",
     "bengali",
   ]);
@@ -247,6 +250,20 @@ test("CLDR gaining khmer and ICU4X gaining Thai each name CORE-129 and their wat
     icu4x[0],
     /ICU4X calendar algorithms changed.*added `Thai` \(CORE-129, watch id `thai-lunar`\)/,
   );
+});
+
+test("tibetan, tibetan-phugpa and mongol accepted by Temporal each give one line naming CORE-121", () => {
+  for (const [id, watchId] of [
+    ["tibetan", "tibetan"],
+    ["tibetan-phugpa", "tibetan"],
+    ["mongol", "mongolian"],
+  ]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], new RegExp(`CORE-121, watch id \`${watchId}\``));
+  }
 });
 
 test("maya or mayan accepted by Temporal gives one line naming CORE-125 and watch id maya", () => {
@@ -494,6 +511,43 @@ test("CLDR and ICU4X gaining Kyureki each name CORE-128 and watch id japanese-lu
     lines[1],
     /ICU4X calendar algorithms changed.*added `Kyureki` \(CORE-128, watch id `japanese-lunisolar`\)/,
   );
+});
+
+test("CLDR and ICU4X gaining Tibetan and Mongol each name CORE-121 and their watch ids", () => {
+  for (const [type, variant, watchId] of [
+    ["tibetan", "Tibetan", "tibetan"],
+    ["mongol", "Mongol", "mongolian"],
+  ]) {
+    const { lines } = calendarIdReport(
+      verdictsOf({
+        "calendar-ids-sources": sourcesVerdict(
+          {
+            status: "ran",
+            values: parseCldrTypes(
+              CLDR_XML(`<type name="${type}" description="${variant}"/>`),
+            ),
+          },
+          {
+            status: "ran",
+            values: parseIcu4xAlgorithms(
+              ICU4X_RS(`        ("${type}" => ${variant}),\n`),
+            ),
+          },
+        ),
+      }),
+    );
+    assert.equal(lines.length, 2);
+    assert.match(
+      lines[0],
+      new RegExp(`added \`${type}\` \\(CORE-121, watch id \`${watchId}\`\\)`),
+    );
+    assert.match(
+      lines[1],
+      new RegExp(
+        `added \`${variant}\` \\(CORE-121, watch id \`${watchId}\`\\)`,
+      ),
+    );
+  }
 });
 
 test("bangla or bengali accepted by Temporal gives one line naming CORE-130 and watch id bangla", () => {

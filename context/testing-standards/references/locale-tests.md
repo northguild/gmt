@@ -4,7 +4,7 @@
 
 Any function that accepts a `locale` argument must test every locale in `MustTestLocales` using named constants from `MustTestLocales`:
 
-`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bn-BD`
+`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bn-BD`
 
 Each of these eleven covers a case the rest of the matrix misses:
 
@@ -18,6 +18,7 @@ Each of these eleven covers a case the rest of the matrix misses:
 - `my-MM`: Myanmar script and `mymr` digits (၀–၉).
 - `lo-LA`: Lao script.
 - `km-KH`: Khmer script, with day periods in Latin letters.
+- `bo-CN`: Tibetan script, a genitive particle after the month name inside a date, and in V8 (Node, Chromium) no `Intl.ListFormat` data, so a list is joined in the host's default locale; WebKit's JavaScriptCore has the data and joins it as "1, 2, 3".
 - `bn-BD`: Bengali script and digits (০–৯), with AM and PM in Latin letters.
 
 Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a generic array that hides locale names. Explicit rows make coverage visible and auditable.

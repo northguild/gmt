@@ -159,6 +159,7 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
     `(
       "resolves month name + weekday (consumed) + meridiem + era together for $locale",
       ({ locale }) => {
@@ -212,6 +213,7 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.myMM} | ${"၂၀၂၄ မတ် ၁၅ ၁၄:၃၀"}           | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.loLA} | ${"2024 ມີນາ 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.kmKH} | ${"2024 មីនា 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གསུམ་པ་ 15 14:30"}   | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.bnBD} | ${"2024 মার্চ 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.bnBD} | ${"১৫ মার্চ ২০২৪ ১৪:৩০"}          | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
     `(

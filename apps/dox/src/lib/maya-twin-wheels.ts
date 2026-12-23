@@ -12,7 +12,7 @@ import {
   WHEELS_PRESETS,
   type WheelsPreset,
 } from "~/data/maya-twin-wheels-presets";
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import {
   daysBetween,
   numberOf,

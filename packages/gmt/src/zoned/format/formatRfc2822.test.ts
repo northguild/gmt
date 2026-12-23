@@ -113,6 +113,7 @@ describe("formatRfc2822", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
       ${MustTestLocales.bnBD}
     `(
       "matches the fixed English RFC 5322 grammar for $locale",

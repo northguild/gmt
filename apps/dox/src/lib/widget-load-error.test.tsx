@@ -280,9 +280,25 @@ import {
   renderNewYearInsideTaguTemplate,
 } from "./new-year-inside-tagu-mount";
 import {
+  mountAlmanacYearGrid,
+  renderAlmanacYearGridTemplate,
+} from "./almanac-year-grid-mount";
+import {
+  mountLosarAndTsagaanSar,
+  renderLosarAndTsagaanSarTemplate,
+} from "./losar-and-tsagaan-sar-mount";
+import {
   mountWatatYearMap,
   renderWatatYearMapTemplate,
 } from "./watat-year-map-mount";
+import {
+  mountSkippedAndRepeatedDays,
+  renderSkippedAndRepeatedDaysTemplate,
+} from "./skipped-and-repeated-days-mount";
+import {
+  mountSameLunarDay,
+  renderSameLunarDayTemplate,
+} from "./same-lunar-day-mount";
 import {
   mountWaxingAndWaningDates,
   renderWaxingAndWaningDatesTemplate,
@@ -716,9 +732,29 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     mountNewYearInsideTagu as MountFn<never>,
   ],
   [
+    "losar and tsagaan sar",
+    () => renderLosarAndTsagaanSarTemplate("test"),
+    mountLosarAndTsagaanSar as MountFn<never>,
+  ],
+  [
     "watat year map",
     () => renderWatatYearMapTemplate("test"),
     mountWatatYearMap as MountFn<never>,
+  ],
+  [
+    "skipped and repeated days",
+    () => renderSkippedAndRepeatedDaysTemplate("test"),
+    mountSkippedAndRepeatedDays as MountFn<never>,
+  ],
+  [
+    "same lunar day every month",
+    () => renderSameLunarDayTemplate("test"),
+    mountSameLunarDay as MountFn<never>,
+  ],
+  [
+    "almanac year grid",
+    () => renderAlmanacYearGridTemplate("test"),
+    mountAlmanacYearGrid as MountFn<never>,
   ],
   [
     "waxing and waning dates",

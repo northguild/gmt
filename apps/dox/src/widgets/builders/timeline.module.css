@@ -135,6 +135,36 @@
   }
 }
 
+/* The shapes sit centred on the track's middle line, whatever its height. */
+.mark[data-shape] {
+  inset-block: auto;
+  inset-block-start: calc(50% - var(--shape) / 2);
+  block-size: var(--shape);
+}
+
+.mark[data-kind="point"][data-shape="disc"] {
+  --shape: 0.5rem;
+
+  border-radius: 50%;
+}
+
+.mark[data-kind="point"][data-shape="frame"] {
+  --shape: 0.875rem;
+
+  inline-size: var(--shape);
+  inset-inline-start: calc(var(--gmt-at) * 100% - var(--shape) / 2);
+  border-width: 2px;
+  background: transparent;
+}
+
+.mark[data-kind="range"][data-shape="link"] {
+  --shape: 2px;
+
+  min-inline-size: 0;
+  border-width: 0;
+  background: var(--series);
+}
+
 .axis {
   position: relative;
   block-size: 1.25rem;
@@ -272,6 +302,19 @@
 
     &[data-kind="point"][aria-current="true"] {
       outline-color: CanvasText;
+    }
+
+    &[data-kind="point"][data-shape="frame"] {
+      background: transparent;
+    }
+
+    &[data-kind="point"][data-shape="foot"] {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    &[data-kind="range"][data-shape="link"] {
+      background: CanvasText;
     }
 
     &:where([data-series="2"]) {

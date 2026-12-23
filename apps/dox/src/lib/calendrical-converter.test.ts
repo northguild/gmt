@@ -6,6 +6,7 @@ import {
   HOLY_DAY_NOTE,
 } from "~/data/southeast-asian-lunar";
 import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   CALENDRICAL_CALENDARS,
@@ -80,6 +81,8 @@ const RANGES: Record<string, readonly [string, string]> = {
   "khmer-lunar": [KHMER_LUNAR_RANGE.first, "9999-12-31"],
   "lao-lunar": [LAO_LUNAR_RANGE.first, "9999-12-31"],
   "thai-lunar": [THAI_LUNAR_RANGE.first, "9999-12-31"],
+  tibetan: [KALACAKRA_RANGE.tibetan.first, "9999-12-31"],
+  mongolian: [KALACAKRA_RANGE.mongolian.first, "9999-12-31"],
 };
 
 describe("converterFacts", () => {
@@ -358,6 +361,8 @@ describe("a date at the edge of a calendar's range", () => {
       ["khmer-lunar", "read"],
       ["lao-lunar", "read"],
       ["thai-lunar", "read"],
+      ["tibetan", "read"],
+      ["mongolian", "read"],
     ]);
   });
 

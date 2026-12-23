@@ -51,6 +51,7 @@ describe("formatDateTimeToParts", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
       ${MustTestLocales.bnBD}
     `(
       "returns parts for $locale that join to the host's text and carry 2024-02-03 14:30",

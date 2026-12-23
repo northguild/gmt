@@ -72,6 +72,14 @@
   }
 }
 
+/* A number wider than the last cell ends at the cell's edge, so it never leaves the grid. */
+.cell:last-child .number {
+  @container (inline-size < 2ch) {
+    inset-inline: auto 0;
+    translate: none;
+  }
+}
+
 .row[data-numbers] .cell {
   aspect-ratio: auto;
   block-size: 1.4em;
@@ -233,8 +241,9 @@
     border-color: GrayText;
     background: Canvas;
 
+    /* A transparent border is painted here, so a cell that is no day is hidden whole. */
     &[data-blank] {
-      border-color: transparent;
+      visibility: hidden;
     }
 
     &[data-marks~="marked"] {

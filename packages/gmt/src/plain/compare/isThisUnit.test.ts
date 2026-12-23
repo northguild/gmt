@@ -71,6 +71,7 @@ describe("isThisUnit", () => {
     ${MustTestLocales.myMM} | ${true}
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
+    ${MustTestLocales.boCN} | ${false}
     ${MustTestLocales.bnBD} | ${true}
   `(
     "week + locale: 2024-02-25 vs today 2024-02-29 in $locale -> $expected",

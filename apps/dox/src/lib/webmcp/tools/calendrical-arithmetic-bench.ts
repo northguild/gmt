@@ -27,7 +27,7 @@ export const def = definePageTool({
   title: "Calendrical Arithmetic Bench",
   doxTool: "showCalendricalBench",
   returns:
-    "kind (done, start-refused or units-refused) and rows (ISO first: the result as an ISO date (empty for no date), its reading, the difference back, and same as, differs from or no date against ISO; Baháʼí adds status)",
+    "kind (done, start-refused or units-refused) and rows (ISO first: the ISO result (empty for no date), its reading, the difference back, and same as, differs from or no date against ISO; Baháʼí adds status)",
   argsSwaps: [
     ["start (an ISO date, as given)", "start (an ISO date)"],
     ["days (as typed)", "days"],

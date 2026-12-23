@@ -1,0 +1,55 @@
+---
+/**
+ * Losar and Tsagaan Sar widget.
+ *
+ * The New Years of the Tibetan Phugpa and Mongolian New Genden calendars, 24 years at a time,
+ * with one chosen year cut into both calendars' months: every date is a library call.
+ *
+ * **The markup and the wiring both live in `lib/losar-and-tsagaan-sar-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderLosarAndTsagaanSarTemplate } from "../lib/losar-and-tsagaan-sar-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderLosarAndTsagaanSarTemplate(
+  "losar-and-tsagaan-sar",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountLosarAndTsagaanSar } from "../lib/losar-and-tsagaan-sar-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("losar-and-tsagaan-sar");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="losar-and-tsagaan-sar"]')
+      .forEach((el) => {
+        mountLosarAndTsagaanSar(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "losar-and-tsagaan-sar",
+      () => import("../lib/webmcp/tools/losar-and-tsagaan-sar"),
+    );
+  }
+</script>

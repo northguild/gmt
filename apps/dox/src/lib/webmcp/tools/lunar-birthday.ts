@@ -26,10 +26,14 @@ export const def = definePageTool({
   title: "Lunar Birthday",
   doxTool: "showLunarBirthday",
   returns:
-    "facts (the birth date as written in the calendar, its month code and day, locale text where there is one, and whether it is a leap month) and rows (per year of eight: the exact date, a verdict of kept, month moved, day moved or no date, and the addDate date with constrain, with its month code, and with reject; no date is an answer)",
+    "facts (the birth date as written, month code, day, leap or not) and rows (eight years: exact date, verdict, and the addDate answers with constrain and reject)",
   argsSwaps: [
     ["a birth date the reader did not name", "a birth date"],
-    ["(an ISO date, as given)", "(an ISO date)"],
+    // The input schema lists the calendars.
+    [
+      " (chinese, dangi, vietnamese, burmese, khmer-lunar, lao-lunar, thai-lunar, tibetan or mongolian)",
+      "",
+    ],
   ],
   calls: [
     "isValidDate",
@@ -43,6 +47,15 @@ export const def = definePageTool({
     "convertDateToVietnameseCalendar",
     "buildDateFromVietnameseCalendarYear",
     "addDateInVietnameseCalendar",
+    "convertDateToBurmeseCalendar",
+    "buildDateFromBurmeseCalendarYear",
+    "addDateInBurmeseCalendar",
+    "convertDateToTibetanCalendar",
+    "buildDateFromTibetanCalendarYear",
+    "addDateInTibetanCalendar",
+    "convertDateToMongolianCalendar",
+    "buildDateFromMongolianCalendarYear",
+    "addDateInMongolianCalendar",
   ],
   input: showLunarBirthdayInput,
   example: { birth: "2020-06-07", calendar: "chinese", year: 2033 },

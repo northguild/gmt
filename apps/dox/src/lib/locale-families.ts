@@ -43,6 +43,7 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "my-MM": { family: "Burmese", name: "Burmese" },
   "lo-LA": { family: "Lao", name: "Lao" },
   "km-KH": { family: "Khmer", name: "Khmer" },
+  "bo-CN": { family: "Tibetan", name: "Tibetan" },
   "bn-BD": { family: "Bengali", name: "Bengali" },
 };
 

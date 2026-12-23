@@ -1,0 +1,52 @@
+---
+/**
+ * Same Lunar Day Every Month widget.
+ *
+ * A Tibetan or Mongolian lunar date and the twelve months after it: where each date lands, and
+ * whether its month keeps the day number, prints it twice or leaves it out.
+ *
+ * **The markup and the wiring both live in `lib/same-lunar-day-mount.ts`**, so the chat rail
+ * mounts the same widget this page server-renders.
+ */
+import { renderSameLunarDayTemplate } from "../lib/same-lunar-day-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderSameLunarDayTemplate("same-lunar-day", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountSameLunarDay } from "../lib/same-lunar-day-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("same-lunar-day");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="same-lunar-day"]')
+      .forEach((el) => {
+        mountSameLunarDay(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "same-lunar-day",
+      () => import("../lib/webmcp/tools/same-lunar-day"),
+    );
+  }
+</script>

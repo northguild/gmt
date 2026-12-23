@@ -170,6 +170,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.myMM} | ${"အောက်တိုဘာ 2026"}      | ${"MMMM yyyy"}
       ${MustTestLocales.loLA} | ${"ຕຸລາ 2026"}          | ${"MMMM yyyy"}
       ${MustTestLocales.kmKH} | ${"តុលា 2026"}          | ${"MMMM yyyy"}
+      ${MustTestLocales.boCN} | ${"ཟླ་བ་བཅུ་པ་ 2026"}    | ${"MMMM yyyy"}
       ${MustTestLocales.bnBD} | ${"অক্টোবর 2026"}       | ${"MMMM yyyy"}
     `(
       "reads the long October '$value' against '$pattern' in '$locale'",
@@ -212,6 +213,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.myMM} | ${"အောက် 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.loLA} | ${"ຕ.ລ. 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.kmKH} | ${"តុលា 2026"}     | ${"MMM yyyy"}
+      ${MustTestLocales.boCN} | ${"ཟླ་༡༠ 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.bnBD} | ${"অক্টো 2026"}    | ${"MMM yyyy"}
     `(
       "reads the short October '$value' against '$pattern' in '$locale'",

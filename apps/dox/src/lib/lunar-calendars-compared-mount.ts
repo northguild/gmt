@@ -33,6 +33,7 @@ import {
   wireLanesPager,
   wireStepsPages,
 } from "~/widgets/families/calendrical/lanes-pager";
+import { comparedMonthsKey } from "~/widgets/families/calendrical/compared-months";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
@@ -82,7 +83,6 @@ import {
   comparedLanes,
   comparedPages,
   comparedPlates,
-  lanesKey,
   newYearsSentence,
   type ComparedView,
 } from "./lunar-calendars-compared-view";
@@ -176,7 +176,7 @@ export function renderLunarCalendarsComparedTemplate(
           lanes: lanes.lanes,
           pages: comparedPages(view),
         },
-      )}${lanesKey()}`,
+      )}${comparedMonthsKey()}`,
       { gate: "frame" },
     ),
   );

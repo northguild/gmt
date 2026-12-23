@@ -109,6 +109,7 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
     `("resolves 12-hour PM label for $locale to hour + 12", ({ locale }) => {
       const [am, pm] = getLocaleMeridiems(locale);
       expect(parseTimeWithPattern(`02:30:45 ${pm}`, "hh:mm:ss a", locale)).toBe(
@@ -146,6 +147,8 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.myMM} | ${"02:30 နံနက်"}    | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.loLA} | ${"02:30 ກ່ອນທ່ຽງ"} | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.kmKH} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.boCN} | ${"02:30 ཕྱི་དྲོ་"}   | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.boCN} | ${"02:30 སྔ་དྲོ་"}   | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.bnBD} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",

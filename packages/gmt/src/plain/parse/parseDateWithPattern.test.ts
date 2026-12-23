@@ -377,6 +377,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -457,6 +458,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -541,6 +543,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -608,6 +611,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -905,6 +909,19 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.kmKH} | ${"0044-01-01 មុន គ.ស."}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.bnBD} | ${"0044-01-01 খ্রিস্টপূর্ব"}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.kmKH} | ${"0044-01-01 គ.ស."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་བ་དང་པོ་, 2024"}                    | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་བ་བཅུ་པ་, 2024"}                    | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་བ་བཅུ་གཅིག་པ་, 2024"}                | ${"d MMMM, yyyy"}          | ${"2024-11-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་བ་བཅུ་གཉིས་པ་, 2024"}                | ${"d MMMM, yyyy"}          | ${"2024-12-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་༡, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-01-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་༡༠, 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-10-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་༡༢, 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.boCN} | ${"3 ཟླ་༢, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.boCN} | ${"0044-01-01 སྤྱི་ལོ་སྔོན་"}                   | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.boCN} | ${"0044-01-01 སྤྱི་ལོ་སྔོན་"}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.boCN} | ${"0044-01-01 སྤྱི་ལོ་"}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}                 | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-02-03"}
+    ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་3"}              | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-12-03"}
     ${MustTestLocales.bnBD} | ${"0044-01-01 খৃষ্টাব্দ"}                     | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.bnBD} | ${"৩ জানুয়ারি ২০২৪"}                         | ${"d MMMM yyyy"}           | ${"2024-01-03"}
     ${MustTestLocales.bnBD} | ${"২০২৪ ফেব ৩"}                           | ${"yyyy MMM d"}            | ${"2024-02-03"}

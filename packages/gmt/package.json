@@ -112,6 +112,12 @@
       "calendrical/burmese": [
         "./dist/calendrical/burmese/index.d.ts"
       ],
+      "calendrical/tibetan": [
+        "./dist/calendrical/tibetan/index.d.ts"
+      ],
+      "calendrical/mongolian": [
+        "./dist/calendrical/mongolian/index.d.ts"
+      ],
       "calendrical/vietnamese": [
         "./dist/calendrical/vietnamese/index.d.ts"
       ],
@@ -531,6 +537,14 @@
     "./calendrical/burmese": {
       "types": "./dist/calendrical/burmese/index.d.ts",
       "default": "./dist/calendrical/burmese/index.js"
+    },
+    "./calendrical/tibetan": {
+      "types": "./dist/calendrical/tibetan/index.d.ts",
+      "default": "./dist/calendrical/tibetan/index.js"
+    },
+    "./calendrical/mongolian": {
+      "types": "./dist/calendrical/mongolian/index.d.ts",
+      "default": "./dist/calendrical/mongolian/index.js"
     },
     "./calendrical/vietnamese": {
       "types": "./dist/calendrical/vietnamese/index.d.ts",

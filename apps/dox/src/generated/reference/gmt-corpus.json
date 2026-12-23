@@ -3463,6 +3463,179 @@
     ]
   },
   {
+    "url": "/reference/calendrical/mongolian/addDateInMongolianCalendar",
+    "page": "/reference/calendrical/mongolian/addDateInMongolianCalendar",
+    "name": "addDateInMongolianCalendar",
+    "namespace": "calendrical",
+    "module": "mongolian",
+    "kind": "function",
+    "signature": "addDateInMongolianCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Mongolian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/mongolian/calculate/addDateInMongolianCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInMongolianCalendar(\"2024-02-10\", { years: 1 })",
+        "result": "\"2025-03-01\" (2025 M01 skips 1: day 2)"
+      },
+      {
+        "call": "addDateInMongolianCalendar(\"2024-02-10\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInMongolianCalendar(\"2024-12-31\", { months: 1 })",
+        "result": "\"2025-01-30\" (M12L 1 -> M12 1)"
+      },
+      {
+        "call": "addDateInMongolianCalendar(\"2025-02-22\", { years: 1 })",
+        "result": "\"2026-02-11\" (a second 24 stays second)"
+      },
+      {
+        "call": "addDateInMongolianCalendar(\"1747-02-10\", { days: -1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "addDateInMongolianCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/mongolian/diffDateAsDurationInMongolianCalendar",
+    "page": "/reference/calendrical/mongolian/diffDateAsDurationInMongolianCalendar",
+    "name": "diffDateAsDurationInMongolianCalendar",
+    "namespace": "calendrical",
+    "module": "mongolian",
+    "kind": "function",
+    "signature": "diffDateAsDurationInMongolianCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Mongolian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/mongolian/calculate/diffDateAsDurationInMongolianCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInMongolianCalendar(\"2024-02-10\", \"2025-03-01\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInMongolianCalendar(\"2024-02-10\", \"2025-03-01\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInMongolianCalendar(\"2025-03-01\", \"2026-02-18\", \"years\")",
+        "result": "\"P11M29D\""
+      },
+      {
+        "call": "diffDateAsDurationInMongolianCalendar(\"2025-03-01\", \"2024-02-10\", \"months\")",
+        "result": "\"-P13M1D\""
+      },
+      {
+        "call": "diffDateAsDurationInMongolianCalendar(\"1747-02-09\", \"1747-02-11\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/mongolian/subtractDateInMongolianCalendar",
+    "page": "/reference/calendrical/mongolian/subtractDateInMongolianCalendar",
+    "name": "subtractDateInMongolianCalendar",
+    "namespace": "calendrical",
+    "module": "mongolian",
+    "kind": "function",
+    "signature": "subtractDateInMongolianCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Mongolian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/mongolian/calculate/subtractDateInMongolianCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInMongolianCalendar(\"2025-01-30\", { months: 1 })",
+        "result": "\"2024-12-31\" (M12 1 -> M12L 1)"
+      },
+      {
+        "call": "subtractDateInMongolianCalendar(\"2026-02-11\", { years: 1 })",
+        "result": "\"2025-02-22\" (a second 24 stays second)"
+      },
+      {
+        "call": "subtractDateInMongolianCalendar(\"1747-02-10\", { days: 1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "subtractDateInMongolianCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/mongolian/buildDateFromMongolianCalendarYear",
+    "page": "/reference/calendrical/mongolian/buildDateFromMongolianCalendarYear",
+    "name": "buildDateFromMongolianCalendarYear",
+    "namespace": "calendrical",
+    "module": "mongolian",
+    "kind": "function",
+    "signature": "buildDateFromMongolianCalendarYear(year: number, monthCode: string, day: number, options?: { repeatedDay?: \"first\" | \"second\" | null; }): string",
+    "description": "Build the ISO 8601 date of a Mongolian calendar year, month code and printed day.",
+    "sourcePath": "packages/gmt/src/calendrical/mongolian/convert/buildDateFromMongolianCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromMongolianCalendarYear(2025, \"M01\", 2)",
+        "result": "\"2025-03-01\" (New Year 2025)"
+      },
+      {
+        "call": "buildDateFromMongolianCalendarYear(2025, \"M01\", 1)",
+        "result": "\"\" (1 is skipped)"
+      },
+      {
+        "call": "buildDateFromMongolianCalendarYear(2024, \"M12L\", 24)",
+        "result": "\"2025-01-23\""
+      },
+      {
+        "call": "buildDateFromMongolianCalendarYear(2024, \"M12\", 24)",
+        "result": "\"2025-02-21\""
+      },
+      {
+        "call": "buildDateFromMongolianCalendarYear(2024, \"M12\", 24, { repeatedDay: \"second\" })",
+        "result": "\"2025-02-22\""
+      },
+      {
+        "call": "buildDateFromMongolianCalendarYear(2025, \"M01L\", 1)",
+        "result": "\"\" (no such leap month)"
+      },
+      {
+        "call": "buildDateFromMongolianCalendarYear(1746, \"M12\", 1)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/mongolian/convertDateToMongolianCalendar",
+    "page": "/reference/calendrical/mongolian/convertDateToMongolianCalendar",
+    "name": "convertDateToMongolianCalendar",
+    "namespace": "calendrical",
+    "module": "mongolian",
+    "kind": "function",
+    "signature": "convertDateToMongolianCalendar(value: string): MongolianCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Mongolian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/mongolian/convert/convertDateToMongolianCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToMongolianCalendar(\"2025-02-22\")",
+        "result": "{ year: 2024, month: 13, monthCode: \"M12\", day: 24, repeatedDay: \"second\", dayOfYear: 379, daysInMonth: 30, daysInYear: 385, monthsInYear: 13, inLeapYear: true, rabjung: 17, yearInRabjung: 38 }"
+      },
+      {
+        "call": "convertDateToMongolianCalendar(\"2025-03-01\")?.day",
+        "result": "2 (New Year 2025; 1 is skipped)"
+      },
+      {
+        "call": "convertDateToMongolianCalendar(\"2024-11-02\")?.monthCode",
+        "result": "\"M10\""
+      },
+      {
+        "call": "convertDateToMongolianCalendar(\"1747-02-09\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToMongolianCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar",
     "page": "/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar",
     "name": "addDateInRevisedJulianCalendar",
@@ -3866,6 +4039,203 @@
       },
       {
         "call": "convertDateToThaiLunarCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/tibetan/addDateInTibetanCalendar",
+    "page": "/reference/calendrical/tibetan/addDateInTibetanCalendar",
+    "name": "addDateInTibetanCalendar",
+    "namespace": "calendrical",
+    "module": "tibetan",
+    "kind": "function",
+    "signature": "addDateInTibetanCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Tibetan calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/tibetan/calculate/addDateInTibetanCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInTibetanCalendar(\"2025-02-28\", { years: 1 })",
+        "result": "\"2026-02-18\" (2025 M01 1 -> 2026 M01 1)"
+      },
+      {
+        "call": "addDateInTibetanCalendar(\"2024-02-13\", { months: 1 })",
+        "result": "\"2024-03-13\" (M02 skips 4: day 3)"
+      },
+      {
+        "call": "addDateInTibetanCalendar(\"2024-02-13\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInTibetanCalendar(\"2024-12-01\", { years: 1 })",
+        "result": "\"2025-11-20\" (a second 30 stays second)"
+      },
+      {
+        "call": "addDateInTibetanCalendar(\"2024-07-06\", { years: 1 })",
+        "result": "\"2025-07-25\" (2025 has no M06L: M06)"
+      },
+      {
+        "call": "addDateInTibetanCalendar(\"1447-01-26\", { days: -1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "addDateInTibetanCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/tibetan/diffDateAsDurationInTibetanCalendar",
+    "page": "/reference/calendrical/tibetan/diffDateAsDurationInTibetanCalendar",
+    "name": "diffDateAsDurationInTibetanCalendar",
+    "namespace": "calendrical",
+    "module": "tibetan",
+    "kind": "function",
+    "signature": "diffDateAsDurationInTibetanCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Tibetan calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/tibetan/calculate/diffDateAsDurationInTibetanCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"2024-02-10\", \"2025-02-28\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"2024-02-10\", \"2025-02-28\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"2024-07-06\", \"2024-08-05\", \"years\")",
+        "result": "\"P1M\" (M06L -> M06)"
+      },
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"2024-02-23\", \"2024-03-24\", \"years\")",
+        "result": "\"P1M1D\" (to the second 14)"
+      },
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"2024-02-13\", \"2024-03-13\", \"months\")",
+        "result": "\"P29D\""
+      },
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"2025-02-28\", \"2024-02-10\", \"years\")",
+        "result": "\"-P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInTibetanCalendar(\"1447-01-25\", \"1447-01-27\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/tibetan/subtractDateInTibetanCalendar",
+    "page": "/reference/calendrical/tibetan/subtractDateInTibetanCalendar",
+    "name": "subtractDateInTibetanCalendar",
+    "namespace": "calendrical",
+    "module": "tibetan",
+    "kind": "function",
+    "signature": "subtractDateInTibetanCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Tibetan calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/tibetan/calculate/subtractDateInTibetanCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInTibetanCalendar(\"2026-02-18\", { years: 1 })",
+        "result": "\"2025-02-28\" (2026 M01 1 -> 2025 M01 1)"
+      },
+      {
+        "call": "subtractDateInTibetanCalendar(\"2025-11-20\", { months: 1 })",
+        "result": "\"2025-10-21\" (M08 has one 30)"
+      },
+      {
+        "call": "subtractDateInTibetanCalendar(\"2025-11-20\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInTibetanCalendar(\"1447-01-26\", { days: 1 })",
+        "result": "\"\" (before the first day)"
+      },
+      {
+        "call": "subtractDateInTibetanCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/tibetan/buildDateFromTibetanCalendarYear",
+    "page": "/reference/calendrical/tibetan/buildDateFromTibetanCalendarYear",
+    "name": "buildDateFromTibetanCalendarYear",
+    "namespace": "calendrical",
+    "module": "tibetan",
+    "kind": "function",
+    "signature": "buildDateFromTibetanCalendarYear(year: number, monthCode: string, day: number, options?: { repeatedDay?: \"first\" | \"second\" | null; }): string",
+    "description": "Build the ISO 8601 date of a Tibetan calendar year, month code and printed day.",
+    "sourcePath": "packages/gmt/src/calendrical/tibetan/convert/buildDateFromTibetanCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M01\", 1)",
+        "result": "\"2025-02-28\""
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M09\", 30)",
+        "result": "\"2025-11-19\""
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M09\", 30, { repeatedDay: \"second\" })",
+        "result": "\"2025-11-20\""
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(2000, \"M01L\", 1)",
+        "result": "\"2000-02-06\""
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M09\", 20)",
+        "result": "\"\" (20 is skipped)"
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M09\", 19, { repeatedDay: \"second\" })",
+        "result": "\"\" (19 is not repeated)"
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M01L\", 1)",
+        "result": "\"\" (no such leap month)"
+      },
+      {
+        "call": "buildDateFromTibetanCalendarYear(1446, \"M12\", 1)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/tibetan/convertDateToTibetanCalendar",
+    "page": "/reference/calendrical/tibetan/convertDateToTibetanCalendar",
+    "name": "convertDateToTibetanCalendar",
+    "namespace": "calendrical",
+    "module": "tibetan",
+    "kind": "function",
+    "signature": "convertDateToTibetanCalendar(value: string): TibetanCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Tibetan calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/tibetan/convert/convertDateToTibetanCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToTibetanCalendar(\"2025-11-20\")",
+        "result": "{ year: 2025, month: 9, monthCode: \"M09\", day: 30, repeatedDay: \"second\", dayOfYear: 266, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: false, rabjung: 17, yearInRabjung: 39, royalYear: 2152 }"
+      },
+      {
+        "call": "convertDateToTibetanCalendar(\"2024-02-10\")?.royalYear",
+        "result": "2151 (Losar, New Year of 2024)"
+      },
+      {
+        "call": "convertDateToTibetanCalendar(\"2000-02-06\")?.monthCode",
+        "result": "\"M01L\" (New Year in a leap month)"
+      },
+      {
+        "call": "convertDateToTibetanCalendar(\"2025-11-10\")?.day",
+        "result": "21 (20 is skipped)"
+      },
+      {
+        "call": "convertDateToTibetanCalendar(\"1447-01-25\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToTibetanCalendar(\"2024-02-30\")",
         "result": "null"
       }
     ]
@@ -26767,6 +27137,69 @@
     ]
   },
   {
+    "url": "/reference/calendrical/mongolian/convertDateToMongolianCalendar#mongoliancalendardate",
+    "page": "/reference/calendrical/mongolian/convertDateToMongolianCalendar",
+    "name": "MongolianCalendarDate",
+    "namespace": "types",
+    "module": "mongolian-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Mongolian (New Genden) calendar: lunar months of 29 or 30 days, 12 or 13 a year.",
+    "sourcePath": "packages/gmt/src/types/mongolian-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToMongolianCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Gregorian year in which the calendar year starts."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After the leap month, it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`; `MnnL` is the leap month, which comes before `Mnn`."
+      },
+      {
+        "name": "day",
+        "description": "The printed lunar day, 1 to 30. A number can be missing or printed twice, so this is not the count of days into the month; use `dayOfYear` or date arithmetic to count days."
+      },
+      {
+        "name": "repeatedDay",
+        "description": "Which of the two days this is when the number is printed twice, else `null`."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Civil days into the year, 1 to 385."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "Civil days in the month, 29 or 30. It is not the last printed number."
+      },
+      {
+        "name": "daysInYear",
+        "description": "Civil days in the year: 354, 355, 383, 384 or 385."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a year with a leap month."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has a leap month."
+      },
+      {
+        "name": "rabjung",
+        "description": "The 60-year cycle (Mongolian: jaran); cycle 1 began in 1027."
+      },
+      {
+        "name": "yearInRabjung",
+        "description": "Place of the year in its cycle, 1 to 60."
+      }
+    ]
+  },
+  {
     "url": "/reference/aviation/parse/parseNotamValidity#notamvalidity",
     "page": "/reference/aviation/parse/parseNotamValidity",
     "name": "NotamValidity",
@@ -27614,6 +28047,73 @@
     "sourcePath": "packages/gmt/src/types/stored-zoned-classification.ts",
     "examples": [],
     "inlineOn": "classifyStoredZoned"
+  },
+  {
+    "url": "/reference/calendrical/tibetan/convertDateToTibetanCalendar#tibetancalendardate",
+    "page": "/reference/calendrical/tibetan/convertDateToTibetanCalendar",
+    "name": "TibetanCalendarDate",
+    "namespace": "types",
+    "module": "tibetan-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Tibetan (Phugpa) calendar: lunar months of 29 or 30 days, 12 or 13 a year.",
+    "sourcePath": "packages/gmt/src/types/tibetan-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToTibetanCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Gregorian year in which the calendar year starts."
+      },
+      {
+        "name": "month",
+        "description": "Place of the month in its year, 1 to 13. After the leap month, it is one more than the number in `monthCode`."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` to `M12`; `MnnL` is the leap month, which comes before `Mnn`."
+      },
+      {
+        "name": "day",
+        "description": "The printed lunar day, 1 to 30. A number can be missing or printed twice, so this is not the count of days into the month; use `dayOfYear` or date arithmetic to count days."
+      },
+      {
+        "name": "repeatedDay",
+        "description": "Which of the two days this is when the number is printed twice, else `null`."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Civil days into the year, 1 to 385."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "Civil days in the month, 29 or 30. It is not the last printed number."
+      },
+      {
+        "name": "daysInYear",
+        "description": "Civil days in the year: 354, 355, 383, 384 or 385."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12, or 13 in a year with a leap month."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has a leap month."
+      },
+      {
+        "name": "rabjung",
+        "description": "The 60-year cycle; cycle 1 began in 1027."
+      },
+      {
+        "name": "yearInRabjung",
+        "description": "Place of the year in its cycle, 1 to 60."
+      },
+      {
+        "name": "royalYear",
+        "description": "The year count printed on Tibetan calendars: `year` plus 127."
+      }
+    ]
   },
   {
     "url": "/reference/types/TimeCycleField",

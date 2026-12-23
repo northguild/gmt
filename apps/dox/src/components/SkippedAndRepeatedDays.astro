@@ -1,0 +1,52 @@
+---
+/**
+ * Skipped and Repeated Days widget.
+ *
+ * The day numbers a lunar month of the Tibetan or Mongolian calendar leaves out or prints twice,
+ * and the date of each: drag through the month's civil days and watch the printed number.
+ *
+ * **The markup and the wiring both live in `lib/skipped-and-repeated-days-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderSkippedAndRepeatedDaysTemplate } from "../lib/skipped-and-repeated-days-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderSkippedAndRepeatedDaysTemplate("skipped-and-repeated-days", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountSkippedAndRepeatedDays } from "../lib/skipped-and-repeated-days-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("skipped-and-repeated-days");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="skipped-and-repeated-days"]')
+      .forEach((el) => {
+        mountSkippedAndRepeatedDays(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "skipped-and-repeated-days",
+      () => import("../lib/webmcp/tools/skipped-and-repeated-days"),
+    );
+  }
+</script>

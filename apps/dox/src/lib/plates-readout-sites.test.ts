@@ -13,11 +13,15 @@ import { renderLunarBirthdayTemplate } from "./lunar-birthday-mount";
 import { renderLunarCalendarsComparedTemplate } from "./lunar-calendars-compared-mount";
 import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
 import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
+import { renderAlmanacYearGridTemplate } from "./almanac-year-grid-mount";
+import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
 import { renderLentWindowTemplate } from "./lent-window-mount";
 import { renderHolyDayTemplate } from "./holy-day-across-three-calendars-mount";
 import { renderMoonDaysTemplate } from "./four-moon-days-planner-mount";
 import { renderBuddhistYearTemplate } from "./buddhist-year-check-mount";
+import { renderSkippedAndRepeatedDaysTemplate } from "./skipped-and-repeated-days-mount";
+import { renderSameLunarDayTemplate } from "./same-lunar-day-mount";
 import { renderWaxingAndWaningDatesTemplate } from "./waxing-and-waning-dates-mount";
 import { renderLunarNewYearFinderTemplate } from "./lunar-new-year-finder-mount";
 import { renderMovingFeastsTemplate } from "./moving-feasts-mount";
@@ -91,8 +95,24 @@ describe("every tool's plates readout", () => {
         renderNewYearInsideTaguTemplate("t", {}),
         sites(),
       ),
+      "losar-and-tsagaan-sar": readReadouts(
+        renderLosarAndTsagaanSarTemplate("t", {}),
+        sites(),
+      ),
       "watat-year-map": readReadouts(
         renderWatatYearMapTemplate("t", {}),
+        sites(),
+      ),
+      "skipped-and-repeated-days": readReadouts(
+        renderSkippedAndRepeatedDaysTemplate("t", {}),
+        sites(),
+      ),
+      "same-lunar-day": readReadouts(
+        renderSameLunarDayTemplate("t", {}),
+        sites(),
+      ),
+      "almanac-year-grid": readReadouts(
+        renderAlmanacYearGridTemplate("t", {}),
         sites(),
       ),
       "waxing-and-waning-dates": readReadouts(
@@ -123,6 +143,30 @@ describe("every tool's plates readout", () => {
     };
     expect(all).toMatchInlineSnapshot(`
       {
+        "almanac-year-grid": [
+          {
+            "captions": [
+              "First date",
+              "Month and number",
+              "Second date",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
         "buddhist-year-check": [
           {
             "captions": [
@@ -330,6 +374,30 @@ describe("every tool's plates readout", () => {
               "Years with the extra month",
               "Fewest days",
               "Most days",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
+        "losar-and-tsagaan-sar": [
+          {
+            "captions": [
+              "Losar",
+              "Days apart",
+              "Tsagaan Sar",
             ],
             "gate": "hold",
             "grows": true,
@@ -591,6 +659,57 @@ describe("every tool's plates readout", () => {
             "statusLabel": "Summary",
             "statusNext": true,
             "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "same-lunar-day": [
+          {
+            "captions": [
+              "Date",
+              "Month and number",
+              "What happened",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "Step +0",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
+        "skipped-and-repeated-days": [
+          {
+            "captions": [
+              "Printed number",
+              "ISO date",
+              "Which of two",
+              "Day of the month by count",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "⟨ NO SIGNAL ⟩",
+              "",
+              "⟨ NO SIGNAL ⟩",
+              "",
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",

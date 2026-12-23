@@ -11,13 +11,14 @@
  */
 import type { CalendricalRow } from "./calendrical-calendars";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import type { AdapterByKind } from "./calendrical-adapter-types";
 import {
   fixedMonthAdapter,
   gregoryMonthAdapter,
   buddhistFortnightAdapter,
   lunisolarFortnightAdapter,
+  lunisolarPrintedDayAdapter,
   lunisolarMonthAdapter,
-  type AdapterByKind,
   type GregoryMonthNames,
   type MonthNames,
 } from "./calendrical-adapters";
@@ -29,7 +30,7 @@ export type {
   CalendricalAdapter,
   CalendricalCall,
   FieldReading,
-} from "./calendrical-adapters";
+} from "./calendrical-adapter-types";
 
 type PlainFormat = typeof import("@northguild/gmt/plain/format");
 type PlainCalculate = typeof import("@northguild/gmt/plain/calculate");
@@ -45,6 +46,8 @@ type KhmerLunarModule =
   typeof import("@northguild/gmt/calendrical/khmer-lunar");
 type LaoLunarModule = typeof import("@northguild/gmt/calendrical/lao-lunar");
 type ThaiLunarModule = typeof import("@northguild/gmt/calendrical/thai-lunar");
+type TibetanModule = typeof import("@northguild/gmt/calendrical/tibetan");
+type MongolianModule = typeof import("@northguild/gmt/calendrical/mongolian");
 
 export interface CalendricalLib {
   /** `lib.adapters.julian` is a `GregoryMonthAdapter`: each row's id maps to its kind's adapter. */
@@ -151,6 +154,22 @@ const THAI_NAMES = {
   diff: "diffDateAsDurationInThaiLunarCalendar",
 } as const satisfies Record<keyof MonthNames, keyof ThaiLunarModule & string>;
 
+const TIBETAN_NAMES = {
+  convert: "convertDateToTibetanCalendar",
+  buildYear: "buildDateFromTibetanCalendarYear",
+  add: "addDateInTibetanCalendar",
+  subtract: "subtractDateInTibetanCalendar",
+  diff: "diffDateAsDurationInTibetanCalendar",
+} as const satisfies Record<keyof MonthNames, keyof TibetanModule & string>;
+
+const MONGOLIAN_NAMES = {
+  convert: "convertDateToMongolianCalendar",
+  buildYear: "buildDateFromMongolianCalendarYear",
+  add: "addDateInMongolianCalendar",
+  subtract: "subtractDateInMongolianCalendar",
+  diff: "diffDateAsDurationInMongolianCalendar",
+} as const satisfies Record<keyof MonthNames, keyof MongolianModule & string>;
+
 /** One line per registry row, typed by the row's kind, so a row with no line fails the typecheck. */
 const ADAPTERS: {
   [R in CalendricalRow as R["id"]]: () => Promise<AdapterByKind[R["kind"]]>;
@@ -208,6 +227,18 @@ const ADAPTERS: {
       "thai-lunar",
       await GMT_MODULES["calendrical/thai-lunar"](),
       THAI_NAMES,
+    ),
+  tibetan: async () =>
+    lunisolarPrintedDayAdapter(
+      "tibetan",
+      await GMT_MODULES["calendrical/tibetan"](),
+      TIBETAN_NAMES,
+    ),
+  mongolian: async () =>
+    lunisolarPrintedDayAdapter(
+      "mongolian",
+      await GMT_MODULES["calendrical/mongolian"](),
+      MONGOLIAN_NAMES,
     ),
 };
 

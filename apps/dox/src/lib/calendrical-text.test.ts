@@ -1,6 +1,7 @@
 /** The shared text helpers of the calendrical tools, against the real library. */
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import { repeatedDayText } from "./calendrical-field-text";
 import { isoText, printCalls, sampleTexts } from "./calendrical-text";
 
 let lib: CalendricalLib;
@@ -37,5 +38,16 @@ describe("calendrical text", () => {
         row === "iso" || lib.adapters[row as "julian"].kind === "gregoryMonth",
       );
     }
+  });
+});
+
+describe("repeatedDayText", () => {
+  it.each([
+    ["first", "first of two"],
+    ["second", "second of two"],
+    ["null", "printed once"],
+    ["", ""],
+  ])("writes the library's %j as %j", (value, text) => {
+    expect(repeatedDayText(value)).toBe(text);
   });
 });

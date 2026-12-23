@@ -72,7 +72,7 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
         // 1 March 2018 is day 5 of the shortest month any lane draws.
         await combobox(page, "Preset").selectOption("bahai-extra-days");
         await settle(page);
-        // The ISO lane, the nine calendars' lanes, then the scale under them.
+        // The ISO lane, the eleven calendars' lanes, then the scale under them.
         const lanes = await page.evaluate(() =>
           [...document.querySelectorAll("[data-rows] > *")].map((lane) =>
             [...lane.querySelectorAll("[aria-hidden='true'][style]")]
@@ -83,7 +83,7 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
               }),
           ),
         );
-        expect(lanes).toHaveLength(11);
+        expect(lanes).toHaveLength(13);
         for (const labels of lanes) {
           expect(labels.length).toBeGreaterThan(2);
           for (const [i, label] of labels.slice(1).entries()) {

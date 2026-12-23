@@ -89,6 +89,7 @@ describe("formatHttpDate", () => {
       ${MustTestLocales.myMM}
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
+      ${MustTestLocales.boCN}
       ${MustTestLocales.bnBD}
     `(
       "matches the fixed English IMF-fixdate grammar for $locale",

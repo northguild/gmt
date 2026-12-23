@@ -304,6 +304,22 @@ operations.
       day 16 (Khmer). `convertDateToThaiLunarCalendar("2026-07-29")` is year
       2569, `M08`, day 15, `moonPhase` `"full"`. Each country announces its
       own holy days; these results are not an official calendar.
+    - The Tibetan (Phugpa) and Mongolian (New Genden) calendars live in
+      `@northguild/gmt/calendrical/tibetan` and `…/calendrical/mongolian` (the
+      same five functions; no format function), from ISO `1447-01-26`
+      (Tibetan) and `1747-02-10` (Mongolian) on; earlier dates return the
+      sentinel. A day number can be skipped or printed on two days, so `day`
+      is not a count of days into the month: count with `dayOfYear` or date
+      arithmetic. `repeatedDay` is `"first"`, `"second"` or `null`. Building a
+      skipped number returns `""`; the second of two needs
+      `{ repeatedDay: "second" }`. Arithmetic keeps the printed number: a
+      number the target month skips becomes the day before it (or the month's
+      first day), or `""` with `overflow: "reject"`. A leap month comes before
+      the month of its number (`M06L`, then `M06`). Do not use `chinese` for
+      Losar or Tsagaan Sar.
+      `convertDateToTibetanCalendar("2025-11-20")` is year 2025, `M09`, day
+      30, `repeatedDay: "second"`;
+      `buildDateFromTibetanCalendarYear(2025, "M09", 20)` is `""`.
     - Bangladesh's Bangla calendar lives in `@northguild/gmt/calendrical/bangla`
       (the same five functions; no format function). Every one needs `rule`,
       `"1988"`, `"1994"` or `"2019"`, which the caller names; GMT has no

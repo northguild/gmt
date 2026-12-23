@@ -85,7 +85,7 @@ story to build. What the `Blocked by` and `Release` columns mean, and who edits 
 | 67  | CORE-118 | Core       | Calendars Temporal has no id for:<br>a shared base, with Julian first    | —          | #614  | —       | Done        |
 | 68  | CORE-119 | Core       | Vietnamese lunar calendar dates                                          | —          | #615  | —       | Done        |
 | 69  | CORE-120 | Core       | Hindu calendar dates<br>(lunisolar and solar)                            | —          | #616  | —       | Not started |
-| 70  | CORE-121 | Core       | Tibetan and Mongolian calendar dates                                     | —          | #617  | —       | Not started |
+| 70  | CORE-121 | Core       | Tibetan and Mongolian calendar dates                                     | —          | #617  | —       | Done        |
 | 71  | CORE-122 | Core       | Burmese calendar dates                                                   | —          | #618  | —       | Done        |
 | 72  | CORE-123 | Core       | Armenian calendar dates                                                  | —          | #619  | —       | Done        |
 | 73  | CORE-124 | Core       | Baháʼí calendar dates                                                    | —          | #620  | —       | Done        |

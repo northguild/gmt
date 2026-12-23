@@ -594,6 +594,26 @@ describe("formatDate", () => {
     },
   );
 
+  // bo-CN
+  it.each`
+    value           | options                                                  | expected                             | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}        | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"2024 ལོའི་ཟླ་༢ཚེས་3"}                 | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"2024-02-03"}                      | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}        | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"2024 ལོའི་ཟླ་༢ཚེས་3"}                 | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"2024-02-03"}                      | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"2024-02-03"}                      | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"24-02-03"}                        | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"24-02-03"}                        | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for bo-CN with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.boCN, options)).toBe(expected);
+    },
+  );
+
   it.each`
     value           | options                                                  | expected                    | label
     ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"শনিবার, ৩ ফেব্রুয়ারি, ২০২৪"} | ${"dateStyle full"}

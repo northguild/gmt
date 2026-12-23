@@ -489,6 +489,21 @@ describe("formatZonedRange", () => {
     },
   );
 
+  // bo-CN
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.boCN].start} | ${rangeByLocale[MustTestLocales.boCN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 14:30:45 GMT+8 - 16:46:15 GMT+8"}
+    ${rangeByLocale[MustTestLocales.boCN].start} | ${rangeByLocale[MustTestLocales.boCN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"2024-02-03 14:30-16:46"}
+    ${rangeByLocale[MustTestLocales.boCN].start} | ${rangeByLocale[MustTestLocales.boCN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30-16:46 GMT+8"}
+  `(
+    "formats valid zoned datetime range for bo-CN with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.boCN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   it.each`
     from                                         | to                                         | options                                                                | expected
     ${rangeByLocale[MustTestLocales.bnBD].start} | ${rangeByLocale[MustTestLocales.bnBD].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM GMT +৬ - ৪:৪৬:১৫ PM GMT +৬"}

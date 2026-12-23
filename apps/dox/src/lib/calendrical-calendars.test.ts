@@ -49,7 +49,7 @@ describe("CALENDRICAL_CALENDARS", () => {
       expect.arrayContaining([BURMESE_RANGE.first, BURMESE_RANGE.last]),
     );
     expect(calendarNames()).toMatch(
-      /Vietnamese, Burmese, Khmer lunar, Lao lunar and Thai lunar$/,
+      /Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan and Mongolian$/,
     );
   });
 

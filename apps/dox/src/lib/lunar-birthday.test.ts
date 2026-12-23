@@ -190,11 +190,14 @@ describe("the Khmer, Lao and Thai presets", () => {
 
 describe("readsSamples", () => {
   it("reads each preset's birth date in each calendar", () => {
+    // One more a calendar than the presets: the second of two days with one number, the longest.
     // A birth date before a calendar's first day has no reading there, so it gives no line.
     const readable = LUNAR_CALENDARS.flatMap(({ id }) =>
       BIRTHDAY_PRESETS.filter((p) => p.birth >= (FIRST_DAY[id] ?? "")),
     );
-    expect(readsSamples(lib, "zh")).toHaveLength(readable.length);
+    expect(readsSamples(lib, "zh")).toHaveLength(
+      readable.length + LUNAR_CALENDARS.length,
+    );
   });
 });
 
