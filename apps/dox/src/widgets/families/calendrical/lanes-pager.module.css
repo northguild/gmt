@@ -11,6 +11,11 @@
   container: gmt-lanes-panel / inline-size;
 }
 
+/* A chart of many rows: thinner lanes, so it stays near a screen tall. */
+.panel[data-compact] {
+  --gmt-timeline-h: 1.25rem;
+}
+
 /* One page is as tall as every page: a list scrolls in its own box. */
 .steps {
   block-size: 15rem;

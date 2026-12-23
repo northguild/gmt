@@ -2,12 +2,7 @@
  * The adapter factories behind `calendrical-lib.ts`: one per kind, each built from the same
  * shared parts (`readerOf`, `monthArithmeticOf`). A new kind adds one factory here.
  */
-import type {
-  DateDurationUnit,
-  JulianCalendarFormatOptions,
-  Overflow,
-  RevisedJulianCalendarFormatOptions,
-} from "@northguild/gmt";
+import type { DateDurationUnit, Overflow } from "@northguild/gmt";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
@@ -17,73 +12,25 @@ import {
   type GregoryMonthId,
   type LunisolarId,
 } from "./calendrical-calendars";
+import type {
+  BuddhistFortnightAdapter,
+  CalendarReader,
+  CalendricalCall,
+  CalendricalFormatOptions,
+  CalendricalReading,
+  DateUnits,
+  FieldReading,
+  FixedMonthAdapter,
+  GregoryMonthAdapter,
+  LunisolarFortnightAdapter,
+  LunisolarMonthAdapter,
+  LunisolarPrintedDayAdapter,
+  MonthArithmetic,
+  RepeatedDay,
+} from "./calendrical-adapter-types";
 import { pickFunctions } from "./gmt-pick";
+import { fieldText } from "./calendrical-field-text";
 import { literal } from "./literal";
-
-/** One library call as printed, and what it returned (`""` is the library's own sentinel). */
-export interface CalendricalCall<Result extends string | boolean = string> {
-  call: string;
-  result: Result;
-}
-export interface FieldReading {
-  key: string;
-  label: string;
-  value: string;
-}
-type CalendricalReading =
-  | { kind: "read"; fields: readonly FieldReading[]; call: string }
-  | { kind: "refused"; call: string };
-/** The format options both `gregoryMonth` calendars share. */
-type CalendricalFormatOptions = JulianCalendarFormatOptions &
-  RevisedJulianCalendarFormatOptions;
-type DateUnits = Partial<Record<DateDurationUnit, number>>;
-
-/** What every kind reads. */
-interface CalendarReader {
-  readonly id: CalendricalId;
-  read(iso: string): CalendricalReading;
-  /** The date built again from its own fields, one per label of its kind's `back`. Empty when refused. */
-  buildBack(iso: string): readonly CalendricalCall[];
-  /** Widest value of each field across the row's `samples`, for the hold ghosts. */
-  samples(): readonly FieldReading[];
-}
-/** The kinds that have a year, a month code and a day. */
-interface MonthArithmetic {
-  /** The library's name for `buildFromYear`, for printing a call the library was never made with. */
-  readonly buildYearName: string;
-  buildFromYear(year: number, monthCode: string, day: number): CalendricalCall;
-  add(iso: string, units: DateUnits, overflow: Overflow): CalendricalCall;
-  subtract(iso: string, units: DateUnits, overflow: Overflow): CalendricalCall;
-  diff(from: string, to: string, unit: DateDurationUnit): CalendricalCall;
-}
-export interface GregoryMonthAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "gregoryMonth";
-  format(
-    iso: string,
-    locale: string,
-    options: CalendricalFormatOptions,
-  ): CalendricalCall;
-}
-interface FixedMonthAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "fixedMonth";
-}
-interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "lunisolarMonth";
-}
-interface LunisolarFortnightAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "lunisolarFortnight";
-}
-interface BuddhistFortnightAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "buddhistFortnight";
-}
-export interface AdapterByKind {
-  gregoryMonth: GregoryMonthAdapter;
-  fixedMonth: FixedMonthAdapter;
-  lunisolarMonth: LunisolarMonthAdapter;
-  lunisolarFortnight: LunisolarFortnightAdapter;
-  buddhistFortnight: BuddhistFortnightAdapter;
-}
-export type CalendricalAdapter = AdapterByKind[CalendricalKind];
 
 // ---------------------------------------------------------------------------
 // Shared parts: every kind is built from these
@@ -104,7 +51,7 @@ export type GregoryMonthNames = MonthNames & {
 };
 
 /** The fields every date with a year, a month code and a day carries; a kind adds its own. */
-type MonthDate = Readonly<Record<string, string | number | boolean>> & {
+type MonthDate = Readonly<Record<string, string | number | boolean | null>> & {
   year: number;
   monthCode: string;
   day: number;
@@ -112,7 +59,12 @@ type MonthDate = Readonly<Record<string, string | number | boolean>> & {
 
 interface MonthFunctions {
   convert(iso: string): MonthDate | null;
-  buildYear(year: number, monthCode: string, day: number): string;
+  buildYear(
+    year: number,
+    monthCode: string,
+    day: number,
+    options?: { repeatedDay: RepeatedDay | null },
+  ): string;
   add(iso: string, units: DateUnits, options: { overflow: Overflow }): string;
   subtract(
     iso: string,
@@ -148,8 +100,8 @@ function pickedBy<F>(
 }
 
 /**
- * The reader of a kind: `read`, `buildBack` and `samples` over the kind's own fields. `extraBack`
- * adds the builds a kind has beyond the year build.
+ * The reader of a calendar: `read`, `buildBack` and `samples` over the kind's fields and the
+ * row's. `extraBack` adds the builds a kind has beyond the year build.
  */
 function readerOf(
   id: CalendricalId,
@@ -159,8 +111,10 @@ function readerOf(
   buildFromYear: MonthArithmetic["buildFromYear"],
   extraBack: (date: MonthDate) => readonly CalendricalCall[],
 ): CalendarReader {
-  const { fields } = CALENDRICAL_KINDS[kind];
-  const { samples } = CALENDRICAL_CALENDARS.find((row) => row.id === id)!;
+  const { samples, extraFields } = CALENDRICAL_CALENDARS.find(
+    (row) => row.id === id,
+  )!;
+  const fields = [...CALENDRICAL_KINDS[kind].fields, ...extraFields];
   const read = (iso: string): CalendricalReading => {
     const call = callOf(convertName, iso);
     const date = convert(iso);
@@ -182,7 +136,12 @@ function readerOf(
       const date = convert(iso);
       if (date === null) return [];
       return [
-        buildFromYear(date.year, date.monthCode, date.day),
+        buildFromYear(
+          date.year,
+          date.monthCode,
+          date.day,
+          date["repeatedDay"] as RepeatedDay | null | undefined,
+        ),
         ...extraBack(date),
       ];
     },
@@ -194,8 +153,9 @@ function readerOf(
             ? [r.fields.find((f) => f.key === key)?.value ?? ""]
             : [],
         );
+        const width = (value: string) => fieldText({ key, value }).length;
         const widest = values.reduce(
-          (a, b) => (b.length > a.length ? b : a),
+          (a, b) => (width(b) > width(a) ? b : a),
           "",
         );
         return { key, label, value: widest };
@@ -203,6 +163,17 @@ function readerOf(
     },
   };
 }
+
+/** The year build of a calendar that takes a year, a month code and a day. */
+const yearBuild =
+  (
+    buildYear: MonthFunctions["buildYear"],
+    names: MonthNames,
+  ): MonthArithmetic["buildFromYear"] =>
+  (year, monthCode, day) => ({
+    call: callOf(names.buildYear, year, monthCode, day),
+    result: buildYear(year, monthCode, day),
+  });
 
 /** The month arithmetic of a kind: the year build and the three calls that move or measure a date. */
 function monthArithmeticOf(
@@ -215,10 +186,7 @@ function monthArithmeticOf(
   const diff = fn("diff");
   return {
     buildYearName: names.buildYear,
-    buildFromYear: (year, monthCode, day) => ({
-      call: callOf(names.buildYear, year, monthCode, day),
-      result: buildYear(year, monthCode, day),
-    }),
+    buildFromYear: yearBuild(buildYear, names),
     add: (iso, units, overflow) => ({
       call: callOf(names.add, iso, units, { overflow }),
       result: add(iso, units, { overflow }),
@@ -343,4 +311,41 @@ export function buddhistFortnightAdapter(
   names: MonthNames,
 ): BuddhistFortnightAdapter {
   return plainMonthAdapterOf("buddhistFortnight", id, module, names);
+}
+
+/**
+ * A `lunisolarPrintedDay` calendar: a `lunisolarMonth` whose year build also takes which of two
+ * days with one number, passed on only when the caller gave it.
+ */
+export function lunisolarPrintedDayAdapter(
+  id: LunisolarId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): LunisolarPrintedDayAdapter {
+  const fn = pickedBy<MonthFunctions>(module, names);
+  const buildYear = fn("buildYear");
+  const buildFromYear: MonthArithmetic["buildFromYear"] = (
+    year,
+    monthCode,
+    day,
+    repeatedDay,
+  ) => {
+    if (repeatedDay === undefined)
+      return yearBuild(buildYear, names)(year, monthCode, day);
+    const options = { repeatedDay };
+    return {
+      call: callOf(names.buildYear, year, monthCode, day, options),
+      result: buildYear(year, monthCode, day, options),
+    };
+  };
+  const arithmetic = { ...monthArithmeticOf(fn, names), buildFromYear };
+  const reader = readerOf(
+    id,
+    "lunisolarPrintedDay",
+    names.convert,
+    fn("convert"),
+    buildFromYear,
+    () => [],
+  );
+  return { kind: "lunisolarPrintedDay", ...reader, ...arithmetic };
 }

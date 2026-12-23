@@ -9,6 +9,8 @@ import {
   addDateInThaiLunarCalendar,
   addDateInLaoLunarCalendar,
   addDateInKhmerLunarCalendar,
+  addDateInMongolianCalendar,
+  addDateInTibetanCalendar,
   addDateInJulianCalendar,
   addDateInRevisedJulianCalendar,
   addDateInVietnameseCalendar,
@@ -67,6 +69,8 @@ import {
   subtractDateInThaiLunarCalendar,
   subtractDateInLaoLunarCalendar,
   subtractDateInKhmerLunarCalendar,
+  subtractDateInMongolianCalendar,
+  subtractDateInTibetanCalendar,
   subtractDateInJulianCalendar,
   subtractDateInRevisedJulianCalendar,
   subtractDateInVietnameseCalendar,
@@ -144,6 +148,8 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInVietnameseCalendar units"}             | ${(w: Wrap) => addDateInVietnameseCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInJapaneseLunisolarCalendar units"}      | ${(w: Wrap) => addDateInJapaneseLunisolarCalendar("2026-12-18", w({ months: 1 }), "leap-month-11")}
     ${"addDateInBurmeseCalendar units"}                | ${(w: Wrap) => addDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInTibetanCalendar units"}                | ${(w: Wrap) => addDateInTibetanCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInMongolianCalendar units"}              | ${(w: Wrap) => addDateInMongolianCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInArmenianCalendar units"}          | ${(w: Wrap) => subtractDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInBahaiCalendar units"}                  | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBahaiCalendar units"}             | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
@@ -156,6 +162,8 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInKhmerLunarCalendar units"}             | ${(w: Wrap) => addDateInKhmerLunarCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInKhmerLunarCalendar units"}        | ${(w: Wrap) => subtractDateInKhmerLunarCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBurmeseCalendar units"}           | ${(w: Wrap) => subtractDateInBurmeseCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInTibetanCalendar units"}           | ${(w: Wrap) => subtractDateInTibetanCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInMongolianCalendar units"}         | ${(w: Wrap) => subtractDateInMongolianCalendar("2026-12-18", w({ months: 1 }))}
     ${"buildDateFromMayaTzolkin tzolkin"}              | ${(w: Wrap) => buildDateFromMayaTzolkin(w({ number: 4, name: 20 }), "2012-12-21", 584283)}
     ${"buildDateFromMayaHaab haab"}                    | ${(w: Wrap) => buildDateFromMayaHaab(w({ month: 14, day: 3 }), "2012-12-21", 584283)}
     ${"buildDateFromMayaCalendarRound both"}           | ${(w: Wrap) => buildDateFromMayaCalendarRound(w({ number: 4, name: 20 }), w({ month: 14, day: 3 }), "2012-12-21", 584283)}

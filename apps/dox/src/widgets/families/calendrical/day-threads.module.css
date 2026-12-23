@@ -1,0 +1,171 @@
+/*
+ * dayThreads: two rails joined by threads. From 37.5rem of box the rails run across and the
+ * threads run down between them; under it the rails run down the sides, so nothing scrolls
+ * sideways at 300 px. A rail has one length whatever it holds, so a shorter rail spreads its
+ * nodes and the box never resizes. State is a pattern, a border or a weight, never a colour
+ * alone. Amber is the sentinel's alone.
+ */
+
+.root {
+  container-type: inline-size;
+  min-inline-size: 0;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--gmt-ice);
+}
+
+.plot {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.rail {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.cell {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.node {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 1.75rem;
+  margin: 0 1px;
+  overflow: hidden;
+  border: 1px solid var(--gmt-hairline);
+  border-radius: 4px;
+  corner-shape: bevel;
+  background-color: var(--gmt-fill-subtle);
+  line-height: 1;
+
+  &[data-state="empty"] {
+    --hatch: var(--gmt-ice-dim);
+    --hatch-line: 1px;
+    --hatch-pitch: 5px;
+
+    border: 1px dashed var(--gmt-ice-dim);
+    background-color: transparent;
+    background-image: var(--gmt-hatch);
+  }
+
+  /* The ring of a node with two threads. */
+  &[data-state="forked"] {
+    border: 3px double var(--gmt-ice);
+  }
+
+  &[data-chosen] {
+    outline: 2px solid var(--gmt-series-1);
+    outline-offset: -1px;
+    font-weight: 700;
+  }
+}
+
+.across,
+.down {
+  display: block;
+  overflow: visible;
+}
+
+.across {
+  inline-size: 100%;
+  block-size: 6rem;
+}
+
+.down {
+  display: none;
+}
+
+.thread {
+  stroke: var(--gmt-ice-dim);
+  stroke-width: 1;
+
+  &[data-chosen] {
+    stroke: var(--gmt-series-1);
+    stroke-width: 3;
+  }
+}
+
+@container (max-width: 37.5rem) {
+  .plot {
+    flex-direction: row;
+    block-size: 37.5rem;
+  }
+
+  .rail {
+    flex: none;
+    flex-direction: column;
+    inline-size: 3.5rem;
+  }
+
+  .node {
+    align-self: stretch;
+    block-size: auto;
+    margin: 1px 0;
+  }
+
+  .across {
+    display: none;
+  }
+
+  .down {
+    display: block;
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    color: CanvasText;
+  }
+
+  /* Forced colours drop the hatch: the dashed edge and the missing thread still say "left out". */
+  .node {
+    border-color: CanvasText;
+    background: Canvas;
+
+    &[data-state="empty"] {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    &[data-state="forked"] {
+      border-color: CanvasText;
+    }
+
+    &[data-chosen] {
+      outline-color: Highlight;
+    }
+  }
+
+  .thread {
+    stroke: CanvasText;
+
+    &[data-chosen] {
+      stroke: Highlight;
+    }
+  }
+}
+
+@media (prefers-contrast: more) {
+  .node {
+    border-color: var(--gmt-ice-dim);
+  }
+
+  .thread {
+    stroke: var(--gmt-ice);
+  }
+}

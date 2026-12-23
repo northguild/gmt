@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
 import { computedDateAdd, computedDateUntil } from "./arithmetic";
+import { clampDay } from "./clampDay";
 import type { ComputedCalendar } from "./contract";
 import { ARMENIAN_CALENDAR } from "./armenian";
 import { JULIAN_CALENDAR } from "./julian";
@@ -34,6 +35,7 @@ const FIXED: ComputedCalendar = {
   },
   monthCodeKey,
   daysInMonth: () => 30,
+  regulateDay: clampDay(() => 30),
   epochDayOf: (year, month, day) => (year * 12 + month - 1) * 30 + day - 1,
   balanceMonth(year, month) {
     const index = year * 12 + month - 1;
@@ -114,6 +116,46 @@ const NARROW: ComputedCalendar = {
   firstEpochDay: 1000,
   lastEpochDay: 2000,
 };
+
+/** The same calendar with no day 15 in any month; it moves to day 14. */
+const GAPPED: ComputedCalendar = {
+  ...FIXED,
+  regulateDay(_year, _month, day, overflow) {
+    if (day !== 15) {
+      return day;
+    }
+    if (overflow === "reject") {
+      throw new RangeError("no day 15");
+    }
+    return 14;
+  },
+};
+
+describe("a calendar that decides its own days", () => {
+  it("add moves a missing day to the day the calendar names", () => {
+    expect(
+      computedDateAdd(
+        GAPPED,
+        at(1, 1, 15),
+        { ...ZERO, months: 1 },
+        "constrain",
+      ),
+    ).toBe(at(1, 2, 14));
+  });
+
+  it("add refuses a missing day under reject", () => {
+    expect(() =>
+      computedDateAdd(GAPPED, at(1, 1, 15), { ...ZERO, months: 1 }, "reject"),
+    ).toThrow(RangeError);
+  });
+
+  // One month from day 15 lands on day 14, so day 20 is six days further.
+  it("until counts its days from the day the calendar names", () => {
+    expect(
+      computedDateUntil(GAPPED, at(1, 1, 15), at(1, 2, 20), "month"),
+    ).toEqual({ ...ZERO, months: 1, days: 6 });
+  });
+});
 
 describe("a calendar with a range of its own", () => {
   it.each`

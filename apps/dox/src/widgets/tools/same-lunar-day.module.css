@@ -1,0 +1,81 @@
+/*
+ * Same Lunar Day Every Month: what only this tool needs. The sections, fields, preset, range,
+ * switch, plates, lanes pager, key, table, code frame and links are the kit's; this sheet lays the
+ * controls out and stands the thirteen lanes up as columns where there is room.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.chart {
+  container: gmt-same-day / inline-size;
+  min-inline-size: 0;
+}
+
+/* A lane's label is a month code, and the rails share no scale, so the axis is not drawn. */
+.chart [data-row] {
+  --gmt-timeline-label-w: 3rem;
+}
+
+.chart [data-rows] > :last-child {
+  display: none;
+}
+
+.chart p {
+  margin-block: var(--gmt-space-2);
+  color: var(--gmt-ice);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* From a 900 px window, thirteen rails stand side by side: each lane is a column, its code above
+   its rail. The container query keeps a narrow host there, such as the chat rail, in rows. */
+@media (width >= 900px) {
+  @container gmt-same-day (min-inline-size: 30rem) {
+    .chart [data-rows] {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: var(--gmt-space-1);
+    }
+
+    .chart [data-row] {
+      --gmt-timeline-h: 4rem;
+
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--gmt-space-1);
+    }
+
+    .chart [data-row] > :first-child {
+      text-align: center;
+    }
+  }
+}
+
+/* The list never scrolls sideways: in a narrow box its words and the no-signal text wrap between
+   words. A date stays whole, because its column is wider than it. */
+.list td span {
+  white-space: normal;
+}
+
+/* The display font is wide: in a narrow box the headers drop their tracking and take the small
+   size, so each word stays in its own column. */
+.list thead th {
+  letter-spacing: 0;
+
+  @container (inline-size < 20rem) {
+    font-size: var(--gmt-text-xs);
+  }
+}

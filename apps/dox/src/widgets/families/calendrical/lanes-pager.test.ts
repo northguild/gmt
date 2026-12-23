@@ -76,6 +76,24 @@ describe("lanesPager", () => {
     expect(screen.getByText("About one")).toBeVisible();
   });
 
+  it("thins its lanes only when the chart is compact", () => {
+    const chart = (compact?: boolean) =>
+      lanesPager({
+        id: compact ? "thin" : "tall",
+        label: "Calendars",
+        compact,
+        axis: html``,
+        lanes: lanes(),
+        pages: pages(),
+      });
+    const { host } = renderHtml(html`${chart()}${chart(true)}`);
+    // oxlint-disable-next-line testing-library/no-node-access -- the lane height is set from this hook; jsdom has no layout to measure
+    const panels = [...host.children].map((p) =>
+      p.hasAttribute("data-compact"),
+    );
+    expect(panels).toEqual([false, true]);
+  });
+
   it("reads every page in order before the script runs", () => {
     renderHtml(
       lanesPager({
@@ -124,6 +142,20 @@ describe("lanesPager", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("About two")).not.toBeInTheDocument();
     await expectNoAxeViolations(host);
+  });
+
+  it("renames a lane whose label changed", () => {
+    const { host } = mount();
+    paintLanesPager(host, {
+      axis: html``,
+      lanes: lanes().map((l) => ({ ...l, label: `Month ${l.row}` })),
+      pages: pages(),
+    });
+    expect(
+      screen.getByRole("group", { name: "Month one" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Month two")).toBeInTheDocument();
+    expect(screen.queryByText("Calendar one")).not.toBeInTheDocument();
   });
 
   describe("thinning the value labels", () => {

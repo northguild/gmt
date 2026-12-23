@@ -1,0 +1,50 @@
+---
+title: Almanac Year Grid
+description: See a whole Tibetan or Mongolian lunar year as one grid, with every day number it leaves out or prints twice and the date or dates of each.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import AlmanacYearGrid from "../../../components/AlmanacYearGrid.astro";
+
+<ToolLayout useCase="Seeing at once which numbers a Tibetan or Mongolian lunar year skips or prints twice, and where its leap month falls">
+
+<Fragment slot="keypoint">
+
+A lunar year is not 12 or 13 full runs of 1 to 30. Some numbers name no date and some name two.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The grid has a row for each month of the year and a column for each number from 1 to 30. A hatched cell is a skipped number and a ringed cell is a number printed twice.
+
+A lunar day is on average a little shorter than a civil day, and a civil day takes the number of the lunar day current at dawn. So now and then a number never reaches a dawn and is skipped, and now and then one is current at two dawns and is printed twice. The marks slant across the grid because skips and repeats return at a steady pace, so they move along the numbers from month to month.
+
+"Tibetan" on this page means the Phugpa calendar, and "Mongolian" means New Genden. A printed almanac can differ by one number when a lunar day ends close to dawn. For Mongolian dates, single day numbers are less well tested than the New Years.
+
+Choose a calendar and drag the year. Choose a cell, or a month code and a number, for its date or dates, from [`buildDateFromTibetanCalendarYear`](/reference/calendrical/tibetan/buildDateFromTibetanCalendarYear/) or its [Mongolian](/reference/calendrical/mongolian/buildDateFromMongolianCalendarYear/) pair.
+
+</Fragment>
+
+<AlmanacYearGrid fullbleed />
+
+<Fragment slot="after">
+
+**A year the calendar does not hold.** The page says "no date in this calendar", which is a correct answer and not NO SIGNAL. Text that is not a whole number is NO SIGNAL.
+
+**A leap month the year lacks.** If the year you move to has no `M06L`, `M06` is chosen and the page says so.
+
+See also [Skipped and Repeated Days](/tools/skipped-and-repeated-days/), which shows one month against its civil days.
+
+**Worth trying:**
+
+- [Tibetan 2012](/tools/almanac-year-grid/?w=almanac-year-grid&wa=%7B%22preset%22%3A%22tibetan-2012%22%7D) — a year of 12 months, with `M02` day 12 left out.
+- [Mongolian 2012](/tools/almanac-year-grid/?w=almanac-year-grid&wa=%7B%22preset%22%3A%22mongolian-2012%22%7D) — the same year, where several marks fall a day apart.
+- [Tibetan 2024](/tools/almanac-year-grid/?w=almanac-year-grid&wa=%7B%22preset%22%3A%22tibetan-2024%22%7D) — 13 months, with `M06L` above `M06`, and 384 days.
+- [Mongolian 2025](/tools/almanac-year-grid/?w=almanac-year-grid&wa=%7B%22preset%22%3A%22mongolian-2025%22%7D) — the first cell is skipped, so the year starts on day 2.
+- [Tibetan 2000](/tools/almanac-year-grid/?w=almanac-year-grid&wa=%7B%22preset%22%3A%22tibetan-2000%22%7D) — the year starts with its leap month, `M01L`.
+
+</Fragment>
+
+</ToolLayout>

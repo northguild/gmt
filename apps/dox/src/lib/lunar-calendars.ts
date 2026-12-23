@@ -17,7 +17,7 @@ export type LunarCalendarId = LunisolarCalendar | LunisolarId;
 
 interface RowText {
   readonly label: string;
-  /** What the tools call the first day of `M01`. */
+  /** What the tools call the first day of the year. */
   readonly yearStart: string;
   /** The year the library's rule starts, and the line shown for earlier years; `null` for none. */
   readonly since: { readonly year: number; readonly text: string } | null;
@@ -87,6 +87,26 @@ export const LUNAR_CALENDARS = [
     yearStart: "Lunar year start",
     source: "calendrical",
     since: null,
+  },
+  {
+    id: "tibetan",
+    label: "Tibetan",
+    yearStart: "Losar",
+    source: "calendrical",
+    since: {
+      year: 1927,
+      text: "Before 1927 the library follows the rule alone. Calendars printed at the time can differ.",
+    },
+  },
+  {
+    id: "mongolian",
+    label: "Mongolian",
+    yearStart: "Tsagaan Sar",
+    source: "calendrical",
+    since: {
+      year: 1989,
+      text: "Before 1989 the library follows the rule alone. Calendars printed at the time can differ.",
+    },
   },
 ] as const satisfies readonly LunarCalendarRow[];
 

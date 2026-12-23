@@ -8,6 +8,7 @@
  */
 import type { HolidayRule } from "@northguild/gmt";
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import {
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
@@ -66,7 +67,9 @@ const FORTNIGHT_TAIL = [
  * start at the new moon, 12 or 13 a year, with leap codes such as `M02L`, no era and no format
  * function. `lunisolarFortnight`: a `lunisolarMonth` whose months also split into a waxing and a
  * waning fortnight, with a printed year beside the lunar one. `buddhistFortnight`: the same, whose
- * second year is a Buddhist year. A kind with no era or format function has no member for either.
+ * second year is a Buddhist year. `lunisolarPrintedDay`: a `lunisolarMonth` whose day numbers are
+ * printed ones, so a month can skip a number or print it twice, and whose years are also counted in
+ * 60-year cycles. A kind with no era or format function has no member for either.
  */
 export const CALENDRICAL_KINDS = {
   gregoryMonth: {
@@ -98,6 +101,16 @@ export const CALENDRICAL_KINDS = {
     ],
     back: [BACK_BY_YEAR],
   },
+  lunisolarPrintedDay: {
+    fields: [
+      ...YEAR_FIELDS,
+      { key: "monthsInYear", label: "Months in year" },
+      { key: "repeatedDay", label: "Repeated day" },
+      { key: "rabjung", label: "Rabjung cycle" },
+      { key: "yearInRabjung", label: "Year of cycle" },
+    ],
+    back: [BACK_BY_YEAR],
+  },
 } as const satisfies Record<
   string,
   { fields: readonly KindField[]; back: readonly string[] }
@@ -110,6 +123,8 @@ interface RowShape {
   /** The `GMT_MODULES` key of the calendar's module. */
   readonly module: string;
   readonly kind: CalendricalKind;
+  /** Fields this calendar reads beyond its kind's. */
+  readonly extraFields: readonly KindField[];
   /** The holiday kind that names a month code and day here, or `null` when the library has none. */
   readonly fixedKind: CalendricalFixedKind | null;
   /**
@@ -127,6 +142,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Julian",
     module: "calendrical/julian",
     kind: "gregoryMonth",
+    extraFields: [],
     fixedKind: "julianFixed",
     samples: RANGE_ENDS,
     published: null,
@@ -136,6 +152,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Revised Julian",
     module: "calendrical/revised-julian",
     kind: "gregoryMonth",
+    extraFields: [],
     fixedKind: "revisedJulianFixed",
     samples: RANGE_ENDS,
     published: null,
@@ -145,6 +162,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Armenian",
     module: "calendrical/armenian",
     kind: "fixedMonth",
+    extraFields: [],
     fixedKind: null,
     samples: RANGE_ENDS,
     published: null,
@@ -154,6 +172,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Baháʼí",
     module: "calendrical/bahai",
     kind: "fixedMonth",
+    extraFields: [],
     fixedKind: null,
     // The ends of the range, then a day in a year of 4 extra days and one in a year of 5.
     samples: [BAHAI_RANGE.first, BAHAI_RANGE.last, "2016-02-26", "2018-03-01"],
@@ -164,6 +183,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Vietnamese",
     module: "calendrical/vietnamese",
     kind: "lunisolarMonth",
+    extraFields: [],
     fixedKind: null,
     // The ends of the range are common months, so a day of the leap month M02L follows them.
     samples: [RANGE_ENDS[0], RANGE_ENDS[1], "1985-03-21"],
@@ -174,6 +194,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Burmese",
     module: "calendrical/burmese",
     kind: "lunisolarFortnight",
+    extraFields: [],
     fixedKind: null,
     // The ends of the range, then a day of the leap month M03L and a day of a waning fortnight.
     samples: [
@@ -189,6 +210,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Khmer lunar",
     module: "calendrical/khmer-lunar",
     kind: "buddhistFortnight",
+    extraFields: [],
     fixedKind: null,
     // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
     samples: [
@@ -204,6 +226,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Lao lunar",
     module: "calendrical/lao-lunar",
     kind: "buddhistFortnight",
+    extraFields: [],
     fixedKind: null,
     // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
     samples: [
@@ -219,6 +242,7 @@ export const CALENDRICAL_CALENDARS = [
     label: "Thai lunar",
     module: "calendrical/thai-lunar",
     kind: "buddhistFortnight",
+    extraFields: [],
     fixedKind: null,
     // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
     samples: [
@@ -226,6 +250,38 @@ export const CALENDRICAL_CALENDARS = [
       THAI_LUNAR_RANGE.last,
       "2026-06-29",
       "2025-06-25",
+    ],
+    published: null,
+  },
+  {
+    id: "tibetan",
+    label: "Tibetan",
+    module: "calendrical/tibetan",
+    kind: "lunisolarPrintedDay",
+    extraFields: [{ key: "royalYear", label: "Royal year" }],
+    fixedKind: null,
+    // The ends of the range, then a second of two and a day of the leap month M06L.
+    samples: [
+      KALACAKRA_RANGE.tibetan.first,
+      KALACAKRA_RANGE.tibetan.last,
+      "2025-11-20",
+      "2024-07-16",
+    ],
+    published: null,
+  },
+  {
+    id: "mongolian",
+    label: "Mongolian",
+    module: "calendrical/mongolian",
+    kind: "lunisolarPrintedDay",
+    extraFields: [],
+    fixedKind: null,
+    // The ends of the range, then a day of the leap month M12L and a second of two.
+    samples: [
+      KALACAKRA_RANGE.mongolian.first,
+      KALACAKRA_RANGE.mongolian.last,
+      "2025-01-23",
+      "2025-02-22",
     ],
     published: null,
   },
@@ -270,7 +326,8 @@ export type FixedMonthId = RowOfKind<"fixedMonth">["id"];
 export type LunisolarId =
   | RowOfKind<"lunisolarMonth">["id"]
   | RowOfKind<"lunisolarFortnight">["id"]
-  | RowOfKind<"buddhistFortnight">["id"];
+  | RowOfKind<"buddhistFortnight">["id"]
+  | RowOfKind<"lunisolarPrintedDay">["id"];
 
 const isGregoryMonth = (
   row: CalendricalRow,

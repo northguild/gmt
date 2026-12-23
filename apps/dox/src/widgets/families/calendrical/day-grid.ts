@@ -68,6 +68,9 @@ export interface DayGridOptions {
   readonly legend?: readonly (readonly [DayGridKey, string])[];
   /** What a cell is, for the screen-reader list: "day" or "year". */
   readonly unit: string;
+  /** The only day numbers to show once they cannot all fit, such as 1, 10, 20 and 30. Without
+   *  them the numbers are thinned to as many as fit. */
+  readonly anchors?: readonly number[];
 }
 
 const marksOf = (row: DayGridRow, day: number): string =>
@@ -126,6 +129,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
                   class="${styles.number}"
                   data-number
                   ${n === 1 ? html`data-keep` : ""}
+                  ${o.anchors?.includes(n) === true ? html`data-anchor` : ""}
                   >${String(n)}</span
                 ></span
               >`,
@@ -206,13 +210,27 @@ export function paintDayGrid(
 }
 
 /**
- * Hide the day numbers that would collide, keeping day 1. Call it after a paint and when the
- * grid's width changes. Returns what `thinTickLabels` returns.
+ * Hide the day numbers that would collide, keeping day 1. A grid with `anchors` shows exactly
+ * those once any number would collide. Call it after a paint and when the grid's width changes.
+ * Returns which numbers stayed, or `null` when the grid has no layout.
  */
 export function thinDayNumbers(root: Element): boolean[] | null {
   const header =
     gridOf(root)?.querySelector<HTMLElement>("[data-numbers]") ?? null;
-  return header === null ? null : thinTickLabels(header, "[data-number]");
+  if (header === null) return null;
+  const fitted = thinTickLabels(header, "[data-number]");
+  const numbers = [...header.querySelectorAll<HTMLElement>("[data-number]")];
+  if (
+    fitted === null ||
+    fitted.every(Boolean) ||
+    !numbers.some((n) => n.hasAttribute("data-anchor"))
+  ) {
+    return fitted;
+  }
+  return numbers.map((n) => {
+    n.hidden = !n.hasAttribute("data-anchor");
+    return !n.hidden;
+  });
 }
 
 /**

@@ -8,7 +8,7 @@
  */
 import { html, type SafeHtml } from "./html";
 import styles from "./chart-key.module.css";
-import { swatch, type SwatchSeries } from "./swatch";
+import { swatch, type SwatchOptions, type SwatchSeries } from "./swatch";
 import type { TimelinePattern } from "./timeline";
 
 export type ChartKeyKind = "own" | "shared";
@@ -31,6 +31,8 @@ interface ChartKeySeries {
   pattern?: TimelinePattern;
   /** The timeline's singled-out point, in its ring. */
   ringed?: boolean;
+  /** The shape of the point marks it keys. */
+  shape?: SwatchOptions["shape"];
   /** What the swatch stands for. Required. */
   words: string;
 }
@@ -52,7 +54,7 @@ export function chartKey(items: readonly ChartKeyItem[]): SafeHtml {
       "mark" in item
         ? html`<li><span class="${styles.mark}" aria-hidden="true">${item.mark}</span><span>${item.words}</span></li>`
         : "series" in item
-          ? html`<li>${swatch({ series: item.series, ...(item.pattern === undefined ? {} : { pattern: item.pattern }), ringed: item.ringed === true })}<span>${item.words}</span></li>`
+          ? html`<li>${swatch({ series: item.series, ...(item.pattern === undefined ? {} : { pattern: item.pattern }), ...(item.shape === undefined ? {} : { shape: item.shape }), ringed: item.ringed === true })}<span>${item.words}</span></li>`
           : html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`,
   )}</ul></div>`;
 }

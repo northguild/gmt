@@ -7,6 +7,7 @@
  * ISO page is the same body with one plate and no build-back rows. A calendar with no date for
  * the day reads "no date" (a correct answer, lit); only a date the library refused is NO SIGNAL.
  */
+import { fieldText } from "./calendrical-field-text";
 import { html, type SafeHtml } from "~/widgets/builders";
 import { tick } from "~/widgets/builders/timeline";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
@@ -32,7 +33,7 @@ import {
   CALENDRICAL_KINDS,
   unhandledKind,
   type CalendricalId,
-  type CalendricalKind,
+  type CalendricalRow,
 } from "./calendrical-calendars";
 import type { CalendricalLib, FieldReading } from "./calendrical-lib";
 import { NO_DATE_TEXT } from "./calendar-converter";
@@ -73,17 +74,15 @@ export function measureFieldSamples(
 
 /** The samples before the library is loaded (the server's drawing): the fields, with no value. */
 export function placeholderSamples(): PageSamples {
-  const each = <T>(of: (kind: CalendricalKind) => T) =>
+  const each = <T>(of: (row: CalendricalRow) => T) =>
     Object.fromEntries(
-      CALENDRICAL_CALENDARS.map(({ id, kind }) => [id, of(kind)]),
+      CALENDRICAL_CALENDARS.map((row) => [row.id, of(row)]),
     ) as Record<CalendricalId, T>;
   return {
-    fields: each((kind) =>
-      CALENDRICAL_KINDS[kind].fields.map(({ key, label }): FieldReading => ({
-        key,
-        label,
-        value: "",
-      })),
+    fields: each(({ kind, extraFields }) =>
+      [...CALENDRICAL_KINDS[kind].fields, ...extraFields].map(
+        ({ key, label }): FieldReading => ({ key, label, value: "" }),
+      ),
     ),
     text: { iso: [], ...each(() => []) },
   };
@@ -171,7 +170,7 @@ function fieldPlates(
     value: value(f),
     line: "",
     series: SERIES[i % SERIES.length]!,
-    samples: [f.value, NO_DATE_TEXT],
+    samples: [fieldText(f), NO_DATE_TEXT],
   }));
 }
 
@@ -184,6 +183,7 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
     case "lunisolarMonth":
     case "lunisolarFortnight":
     case "buddhistFortnight":
+    case "lunisolarPrintedDay":
       return NO_LOCALE_TEXT;
     default:
       return unhandledKind(facts);
@@ -235,10 +235,10 @@ function calendarPage(
   }
   return pageBody({
     calendar,
-    plates: fieldPlates(
-      fields,
-      (f) => facts.fields.find((r) => r.key === f.key)?.value ?? NO_DATE_TEXT,
-    ),
+    plates: fieldPlates(fields, (f) => {
+      const read = facts.fields.find((r) => r.key === f.key);
+      return read === undefined ? NO_DATE_TEXT : fieldText(read);
+    }),
     text: textOf(facts),
     textState: "live",
     textSamples,

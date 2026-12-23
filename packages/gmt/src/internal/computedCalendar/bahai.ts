@@ -33,6 +33,7 @@ import {
 import { plainDateOf } from "../inputChecks";
 import type { ComputedCalendar } from "./contract";
 import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
+import { clampDay } from "./clampDay";
 import { monthCodeKey, readMonthCode } from "./monthCode";
 
 const floor = Math.floor;
@@ -256,6 +257,7 @@ export const BAHAI_CALENDAR: ComputedCalendar & {
   },
   monthCodeKey,
   daysInMonth: bahaiDaysInMonth,
+  regulateDay: /* @__PURE__ */ clampDay(bahaiDaysInMonth),
   epochDayOf: bahaiEpochDayOf,
   balanceMonth: (year: number, month: number) =>
     balanceFixedMonth(MONTHS_IN_YEAR, year, month),

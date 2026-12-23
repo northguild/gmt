@@ -15,6 +15,7 @@
  */
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { quietNote } from "~/widgets/families/calendrical/quiet-note";
+import { fieldText } from "./calendrical-field-text";
 import {
   dateInput,
   field,
@@ -170,10 +171,16 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
       case "lunisolarMonth":
       case "lunisolarFortnight":
       case "buddhistFortnight":
-        return `${label}: ${["year", "monthCode", "day"]
+      case "lunisolarPrintedDay": {
+        const parts = ["year", "monthCode", "day"]
           .map((key) => c.fields.find((f) => f.key === key))
-          .map((f) => `${f?.label.toLowerCase()} ${f?.value}`)
-          .join(", ")}.`;
+          .map((f) => `${f?.label.toLowerCase()} ${f?.value}`);
+        // Which of two days with one number, said only where there are two.
+        const which = c.fields.find((f) => f.key === "repeatedDay");
+        if (which !== undefined && which.value !== "null")
+          parts.push(fieldText(which));
+        return `${label}: ${parts.join(", ")}.`;
+      }
       default:
         return unhandledKind(c);
     }

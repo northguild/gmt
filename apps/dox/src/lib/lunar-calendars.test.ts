@@ -12,7 +12,8 @@ describe("the lunar calendars", () => {
       (c) =>
         c.kind === "lunisolarMonth" ||
         c.kind === "lunisolarFortnight" ||
-        c.kind === "buddhistFortnight",
+        c.kind === "buddhistFortnight" ||
+        c.kind === "lunisolarPrintedDay",
     ).map((c) => c.id);
     const ids = LUNAR_CALENDARS.map((r) => r.id);
     expect([...ids].sort()).toEqual(
@@ -40,10 +41,12 @@ describe("the lunar calendars", () => {
       ["khmer-lunar", "calendrical"],
       ["lao-lunar", "calendrical"],
       ["thai-lunar", "calendrical"],
+      ["tibetan", "calendrical"],
+      ["mongolian", "calendrical"],
     ]);
   });
 
-  it("names each year start and gives the Vietnamese and Burmese calendars a start year", () => {
+  it("names each year start and gives the calendrical calendars a start year", () => {
     expect(LUNAR_CALENDARS.map((r) => r.yearStart)).toEqual([
       "Chinese New Year",
       "Seollal",
@@ -52,6 +55,8 @@ describe("the lunar calendars", () => {
       "Lunar year start",
       "Lunar year start",
       "Lunar year start",
+      "Losar",
+      "Tsagaan Sar",
     ]);
     expect(LUNAR_CALENDARS.map((r) => r.since?.year ?? null)).toEqual([
       null,
@@ -61,6 +66,8 @@ describe("the lunar calendars", () => {
       null,
       null,
       null,
+      1927,
+      1989,
     ]);
   });
 

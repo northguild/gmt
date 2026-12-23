@@ -11,6 +11,7 @@
  * - Julian and Revised Julian: https://webspace.science.uu.nl/~gent0113/easter/easter_text5d.htm
  *   and https://orthodoxwiki.org/Revised_Julian_Calendar
  * - Maya: https://www.penn.museum/sites/expedition/maya-calendars
+ * - Tibetan and Mongolian: https://arxiv.org/abs/1401.6285
  * - Vietnamese: https://theculturalatlas.org/vietnamese-culture/vietnamese-culture-dates-of-significance
  * - Lao holy days (never linked on a page: the second page's title names a temple):
  *   https://vientianetimes.org.la/freeContent/FreeConten2023_VesakDay90.php and
@@ -24,9 +25,12 @@ import { buildDateFromJapaneseLunisolarCalendarYear } from "@northguild/gmt/cale
 import { convertDateToJulianCalendar } from "@northguild/gmt/calendrical/julian";
 import { convertDateToKhmerLunarCalendar } from "@northguild/gmt/calendrical/khmer-lunar";
 import { convertDateToLaoLunarCalendar } from "@northguild/gmt/calendrical/lao-lunar";
+import { convertDateToMongolianCalendar } from "@northguild/gmt/calendrical/mongolian";
 import { convertDateToRevisedJulianCalendar } from "@northguild/gmt/calendrical/revised-julian";
 import { convertDateToThaiLunarCalendar } from "@northguild/gmt/calendrical/thai-lunar";
+import { convertDateToTibetanCalendar } from "@northguild/gmt/calendrical/tibetan";
 import { convertDateToVietnameseCalendar } from "@northguild/gmt/calendrical/vietnamese";
+import { subtractDate } from "@northguild/gmt/plain/calculate";
 import {
   CALENDAR_INTRODUCTIONS,
   calendarIntroduction,
@@ -133,6 +137,35 @@ describe("the numbers the introductions state", () => {
         ),
       ).toMatch(/^\d{4}-0[12]-/);
     }
+  });
+
+  it.each`
+    calendar       | convert                           | months
+    ${"Mongolian"} | ${convertDateToMongolianCalendar} | ${["01", "02", "03"]}
+    ${"Tibetan"}   | ${convertDateToTibetanCalendar}   | ${["02", "03"]}
+  `(
+    "$calendar: a year from 1900 to 2100 begins in one of the Gregorian months $months",
+    ({ convert, months }) => {
+      const seen = new Set<string>();
+      for (let year = 1900; year <= 2100; year++) {
+        // Counted back from a day inside the year: M01 can be missing its 1, or follow a leap M01L.
+        const inside = `${year}-07-01`;
+        const start = subtractDate(inside, {
+          days: convert(inside).dayOfYear - 1,
+        });
+        expect(convert(start).dayOfYear, String(year)).toBe(1);
+        expect(start.slice(0, 4)).toBe(String(year));
+        seen.add(start.slice(5, 7));
+      }
+      expect([...seen].sort()).toEqual(months);
+    },
+  );
+
+  it("Tibetan: the printed count is 127 more than the year", () => {
+    expect(convertDateToTibetanCalendar("2026-06-01")).toMatchObject({
+      year: 2026,
+      royalYear: 2026 + 127,
+    });
   });
 
   it("Vietnamese: the 2026 year begins in February 2026", () => {

@@ -5,7 +5,7 @@
  *
  * `runsIn` puts month rows on a window of days, and `compareRuns` finds where two calendars
  * disagree on it. Both work in whole-day offsets from the window's first day; `compareRuns` makes
- * no library call, and nothing here compares ISO strings with `<`.
+ * no library call of its own, and nothing here compares ISO strings with `<`.
  */
 import { isLeapCode, type LunarReader, type MonthRow } from "./lunar-reader";
 import type { LunarCalendarId } from "./lunar-calendars";
@@ -61,6 +61,8 @@ export interface MonthRun {
   /** The offset of the month's own first day: below 0 where it began before the window. */
   start: number;
   startsBefore: boolean;
+  /** The first month of its year, leap or not: it starts on the calendar's New Year. */
+  startsYear: boolean;
 }
 
 /**
@@ -87,6 +89,7 @@ export function runsIn(
       to,
       start,
       startsBefore: start < 0,
+      startsYear: row.startsYear,
     });
   }
   return runs;
@@ -117,22 +120,24 @@ export interface Kinds {
   month: boolean;
 }
 
-export const NEW_YEAR_CODE = "M01";
+/** The day number a calendar writes on the day `offset` days into the window, inside `run`. */
+export type DayAt = (run: MonthRun, offset: number) => number;
 
-const reading = (run: MonthRun, offset: number): DayReading => ({
+/** The number of a calendar whose months count their days from 1, skipping none. */
+const countedDay: DayAt = (run, offset) => offset - run.start + 1;
+
+const reading = (run: MonthRun, offset: number, dayAt: DayAt): DayReading => ({
   year: run.year,
   code: run.code,
-  day: offset - run.start + 1,
+  day: dayAt(run, offset),
 });
 
 const differs = (a: DayReading, b: DayReading) =>
   a.year !== b.year || a.code !== b.code || a.day !== b.day;
 
-/** The offsets a calendar's first month starts on, inside the window, in order. */
+/** The offsets a calendar's years start on, inside the window, in order. */
 const newYearStarts = (runs: readonly MonthRun[]) =>
-  runs
-    .filter((r) => r.code === NEW_YEAR_CODE && !r.startsBefore)
-    .map((r) => r.start);
+  runs.filter((r) => r.startsYear && !r.startsBefore).map((r) => r.start);
 
 /** The leap months a calendar has in the window, as year and code, in order. */
 const leapCodes = (runs: readonly MonthRun[]) =>
@@ -143,20 +148,36 @@ const sameList = (a: readonly unknown[], b: readonly unknown[]) =>
 
 /**
  * Where two calendars' months disagree, day by day, in order. A day one calendar does not cover is
- * not compared. Neighbouring days with the same two readings of the month form one stretch.
+ * not compared. Each longest run of differing days of two months forms one stretch. `dayAt` gives
+ * a side's day numbers where its calendar does not count them from 1.
  */
 export function compareRuns(
   a: readonly MonthRun[],
   b: readonly MonthRun[],
+  dayAt: { a?: DayAt; b?: DayAt } = {},
 ): { stretches: Stretch[]; kinds: Kinds } {
+  const dayA = dayAt.a ?? countedDay;
+  const dayB = dayAt.b ?? countedDay;
   const stretches: Stretch[] = [];
   for (const left of a) {
     for (const right of b) {
       const from = Math.max(left.from, right.from);
       const to = Math.min(left.to, right.to);
-      if (from > to) continue;
-      const first = { a: reading(left, from), b: reading(right, from) };
-      if (differs(first.a, first.b)) stretches.push({ from, to, ...first });
+      let open: Stretch | null = null;
+      for (let offset = from; offset <= to; offset += 1) {
+        const pair = {
+          a: reading(left, offset, dayA),
+          b: reading(right, offset, dayB),
+        };
+        if (!differs(pair.a, pair.b)) {
+          open = null;
+        } else if (open === null) {
+          open = { from: offset, to: offset, ...pair };
+          stretches.push(open);
+        } else {
+          open.to = offset;
+        }
+      }
     }
   }
   stretches.sort((x, y) => x.from - y.from);

@@ -22,7 +22,7 @@ import {
   type LunarCalendarId,
 } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
-import { isLeapCode, printed } from "./lunar-reader";
+import { isLeapCode, printed, type LunarFields } from "./lunar-reader";
 import { WIDEST_DATE, WIDEST_MONTH_CODE, widestWritten } from "./widest-date";
 import { yearNumber } from "./year-input";
 import { ROW_COUNT, yearSpan } from "./year-rows";
@@ -48,6 +48,7 @@ interface BirthFacts {
   /** The date as text in the locale (a calendar with no locale text gives its month code and day), `""` when none. */
   reads: string;
   leap: boolean;
+  repeatedDay?: LunarFields["repeatedDay"];
 }
 
 /** A date cell: an ISO date, `NO_DATE_TEXT` for a date the library does not have, `null` for no signal. */
@@ -151,10 +152,8 @@ function birthRow(
 ): BirthRow {
   if (!Number.isInteger(year)) return BLANK_ROW;
   const path = birthPath(lib, state.calendar);
-  const exact = path.exact(
-    { year, monthCode: facts.monthCode, day: facts.day },
-    calls,
-  );
+  const { monthCode, day, repeatedDay } = facts;
+  const exact = path.exact({ year, monthCode, day, repeatedDay }, calls);
   const years = year - facts.year;
   const constrained = path.later(facts, years, "constrain", calls);
   const rejected = path.later(facts, years, "reject", calls);
@@ -201,6 +200,9 @@ export function buildModel(lib: LunarLib, state: BirthdayState): BirthModel {
   };
 }
 
+/** A day that a printed-day calendar numbers twice, the second time: its line is the longest. */
+const SECOND_OF_TWO = "2025-11-20";
+
 /**
  * The text of each preset's birth date in each calendar, the Born-on plate's line width. The
  * widest ISO date is outside the years the calendars are computed for, so the presets, which hold
@@ -209,9 +211,10 @@ export function buildModel(lib: LunarLib, state: BirthdayState): BirthModel {
 export function readsSamples(lib: LunarLib, locale: string): string[] {
   return LUNAR_CALENDARS.flatMap(({ id }) => {
     const path = birthPath(lib, id);
-    return BIRTHDAY_PRESETS.map((p) => {
-      const reading = path.read(p.birth, null);
-      return reading === null ? "" : path.text(reading, p.birth, locale, null);
+    const births = [...BIRTHDAY_PRESETS.map((p) => p.birth), SECOND_OF_TWO];
+    return births.map((birth) => {
+      const reading = path.read(birth, null);
+      return reading === null ? "" : path.text(reading, birth, locale, null);
     });
   }).filter((text) => text !== "");
 }

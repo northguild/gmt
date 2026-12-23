@@ -75,6 +75,12 @@ export interface MarkOptions {
   pattern?: TimelinePattern;
   /** Drawn in the lane's second row (`under`). */
   under?: boolean;
+  /**
+   * A point's or a join's outline, so two series read apart by shape (WCAG 1.4.1): `disc` is a
+   * filled circle, `frame` an open square wide enough to sit round a disc on the same spot, and
+   * `link` a thin bar that joins two points.
+   */
+  shape?: "disc" | "frame" | "link";
 }
 
 export type TimelinePattern =
@@ -91,7 +97,7 @@ export function mark(o: MarkOptions): SafeHtml {
     role="img"
     aria-label="${o.label}"
     data-kind="${o.span === undefined ? "point" : "range"}"
-    data-series="${o.series ?? 1}"${o.emphasis === true ? html` aria-current="true"` : ""}${o.under === true ? html` data-under` : ""}
+    data-series="${o.series ?? 1}"${o.shape === undefined ? "" : html` data-shape="${o.shape}"`}${o.emphasis === true ? html` aria-current="true"` : ""}${o.under === true ? html` data-under` : ""}
     ${o.pattern === undefined || o.pattern === "solid" ? "" : html`data-pattern="${o.pattern}"`}
     style="--gmt-at: ${unit(o.at)}${span}"
   ></span>`;

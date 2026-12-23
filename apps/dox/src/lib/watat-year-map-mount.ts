@@ -54,7 +54,10 @@ import {
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/watat-year-map.module.css";
-import { lunarYearBoundsAround } from "./lunar-year-bounds";
+import {
+  lunarYearBoundsAround,
+  lunarYearBoundsAroundTyped,
+} from "./lunar-year-bounds";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -232,9 +235,10 @@ function setupWidget(
     },
     {
       bounds: rowAligned(
-        lunarYearBoundsAround(
+        lunarYearBoundsAroundTyped(
           BURMESE_RANGE,
-          yearNumber(state.firstYear) || FIRST_BOUNDS.min,
+          state.firstYear,
+          FIRST_BOUNDS.min,
         ),
       ),
     },

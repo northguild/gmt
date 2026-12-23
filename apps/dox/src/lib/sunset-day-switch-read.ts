@@ -11,7 +11,7 @@
  *
  * No DOM. The WebMCP tool calls the same functions as the mount.
  */
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import type { BahaiLib } from "./bahai-lib";
 import { fieldOf, readCall } from "./calendrical-calls";
 import { loadBahaiLib } from "./bahai-lib";

@@ -127,6 +127,7 @@ describe("getLocaleZonedEndOfWeek", () => {
     ${MustTestLocales.myMM} | ${"2024-02-03T23:59:59.999999999+06:30[Asia/Yangon]"}
     ${MustTestLocales.loLA} | ${"2024-02-03T23:59:59.999999999+07:00[Asia/Vientiane]"}
     ${MustTestLocales.kmKH} | ${"2024-02-03T23:59:59.999999999+07:00[Asia/Phnom_Penh]"}
+    ${MustTestLocales.boCN} | ${"2024-02-04T23:59:59.999999999+08:00[Asia/Shanghai]"}
   `(
     "returns $expected for the shared locale fixture in $locale",
     ({ locale, expected }) => {

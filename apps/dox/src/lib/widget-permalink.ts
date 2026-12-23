@@ -162,6 +162,13 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "four-moon-days-planner": new Set(["year"]),
   // A cleared date is the NO SIGNAL state: the link must open on it, not on today.
   "buddhist-year-check": new Set(["date"]),
+  // A cleared start is the NO SIGNAL state: the link must open on it, not the default.
+  "same-lunar-day": new Set(["start"]),
+  // A cleared year is the NO SIGNAL state: the link must open on it, not the default.
+  "skipped-and-repeated-days": new Set(["year"]),
+  // A cleared first year is the NO SIGNAL state: the link must open on it, not the default.
+  "losar-and-tsagaan-sar": new Set(["from"]),
+  "almanac-year-grid": new Set(["year"]),
   "lent-window": new Set([
     "firstYear",
     "year",

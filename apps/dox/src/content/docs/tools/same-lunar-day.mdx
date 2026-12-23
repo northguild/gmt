@@ -1,0 +1,50 @@
+---
+title: Same Lunar Day Every Month
+description: Keep one Tibetan or Mongolian lunar day month after month and see where each date lands, with the months that skip or double the day number marked.
+industries: [core]
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import SameLunarDay from "../../../components/SameLunarDay.astro";
+
+<ToolLayout useCase="Listing the dates of a monthly observance kept on one Tibetan or Mongolian lunar day, such as day 10 or day 25">
+
+<Fragment slot="keypoint">
+
+The same day number every month is not the same day every month: some months leave the number out, and some print it twice.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The calendars here count a lunar month in 30 lunar days, and each civil day takes the number of the lunar day in force at dawn. A month can therefore have no day with your number, or two of them. The tool starts from one date and adds one month, two months, and so on up to twelve, each time from the start, so a month that moves your date does not move the months after it.
+
+"Tibetan" on this page means the Phugpa calendar, and "Mongolian" means New Genden. A printed almanac can differ by one number when a lunar day ends close to dawn.
+
+Pick a preset, or choose the calendar and a start date. Section 2 shows the thirteen months in order, the date of the month you choose and the list of all the dates, ready to copy. Section 3 prints the calls: [`addDateInTibetanCalendar`](/reference/calendrical/tibetan/addDateInTibetanCalendar/) or [`addDateInMongolianCalendar`](/reference/calendrical/mongolian/addDateInMongolianCalendar/).
+
+</Fragment>
+
+<SameLunarDay fullbleed />
+
+<Fragment slot="after">
+
+**A month without your number.** By default the library constrains: it gives the day before the number that is left out. That follows the practice the library cites, and a community can choose otherwise. Turn on reject to get no date instead, which marks the months someone has to decide by hand.
+
+**A month that prints your number twice.** The library returns the first of the two, and the page shows the second.
+
+**A month with no date.** It is a correct answer, and it is not NO SIGNAL. Text the library cannot read is NO SIGNAL.
+
+To find the date one birthday falls on year after year, use [Lunar Birthday](/tools/lunar-birthday/). To see all the numbers one month leaves out or prints twice, use [Skipped and Repeated Days](/tools/skipped-and-repeated-days/). The [Calendrical Converter](/tools/calendrical-converter/) reads one date at a time.
+
+**Worth trying:**
+
+- [Tibetan day 25 from 2012](/tools/same-lunar-day/?w=same-lunar-day&wa=%7B%22preset%22%3A%22tibetan-25-2012%22%7D) — one month leaves 25 out and one prints it twice.
+- [Tibetan day 20 from 2025](/tools/same-lunar-day/?w=same-lunar-day&wa=%7B%22preset%22%3A%22tibetan-20-2025%22%7D) — M09 leaves 20 out.
+- [Tibetan day 30 from 2025](/tools/same-lunar-day/?w=same-lunar-day&wa=%7B%22preset%22%3A%22tibetan-30-2025%22%7D) — M09 prints 30 twice.
+- [Mongolian day 28 from 2012](/tools/same-lunar-day/?w=same-lunar-day&wa=%7B%22preset%22%3A%22mongolian-28-2012%22%7D) — doubled in M05, left out in M11.
+- [A start on the second of two](/tools/same-lunar-day/?w=same-lunar-day&wa=%7B%22preset%22%3A%22tibetan-5-second-2012%22%7D) — turn on reject, and only a month that prints 5 twice has a date.
+
+</Fragment>
+
+</ToolLayout>

@@ -21,7 +21,7 @@ import {
 import styles from "~/widgets/tools/long-count-odometer.module.css";
 import { type CorrelationError } from "~/widgets/families/maya/correlation-field";
 import type { MayaPlatesReading } from "~/widgets/families/maya/maya-plates";
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import { printCalls } from "./calendrical-text";
 import { encodeWidgetPermalink } from "./widget-permalink";
 import type {

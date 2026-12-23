@@ -15,10 +15,12 @@
 import type { CalendarLib } from "./calendar-lib";
 import type { LunisolarCalendar } from "./calendar-systems";
 import { unhandledKind } from "./calendrical-calendars";
+import type { RepeatedDay } from "./calendrical-adapter-types";
 import type { CalendricalAdapter, CalendricalLib } from "./calendrical-lib";
-import { literal } from "./literal";
+import { literal, printed } from "./literal";
 import { lunarRow, type LunarCalendarId } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
+import { civilDays, printedDaySteps } from "./lunar-printed-steps";
 import { yearNumber } from "./year-input";
 
 /** The rows a month strip always draws: the most months a lunisolar year has. */
@@ -31,6 +33,8 @@ export interface LunarFields {
   year: number;
   monthCode: string;
   day: number;
+  /** Which of two days with this number, in a calendar that prints a number twice. */
+  repeatedDay?: RepeatedDay | null;
 }
 /** `written` is the calendar's own form: an RFC 9557 string for "system", the ISO date for "calendrical". */
 export interface LunarReading extends LunarFields {
@@ -43,6 +47,8 @@ export interface MonthRow {
   first: string;
   /** The month's length, or `null` where the library gave no number. */
   days: number | null;
+  /** True for the year's first month, leap or not. */
+  startsYear: boolean;
 }
 export interface LunarReader {
   readonly id: LunarCalendarId;
@@ -54,6 +60,8 @@ export interface LunarReader {
   dateOf(fields: LunarFields, calls: string[] | null): string;
 }
 
+export { printed };
+
 /** The leap marker, as the library writes it: the month code ends in `L`. */
 export function isLeapCode(code: string): boolean {
   return code.endsWith("L");
@@ -64,17 +72,8 @@ export function leapOf(months: readonly MonthRow[]): string | null {
   return months.find((m) => isLeapCode(m.code))?.code ?? null;
 }
 
-/** The calls one step prints: `call; // result`. */
-export const printed = (
-  calls: string[] | null,
-  call: string,
-  result: unknown,
-) => {
-  calls?.push(`${call}; // ${literal(result)}`);
-};
-
 /** What a calendar does at each step of the walk; every date is in the calendar's own form. */
-interface WalkSteps {
+export interface WalkSteps {
   first(year: number, calls: string[]): string;
   next(from: string, calls: string[]): string;
   code(date: string, calls: string[]): string;
@@ -85,7 +84,7 @@ interface WalkSteps {
 }
 
 /**
- * The calendar's months of one year: from `M01` day 1, stepping a month at a time while the year
+ * The calendar's months of one year: from the year's first day, stepping a month at a time while the year
  * stays the same. A row's days run to the next month's first day, which for the last month is the
  * next year's first.
  */
@@ -102,7 +101,7 @@ function walkMonths(
     const code = steps.code(first, calls);
     const iso = steps.iso(first, calls);
     const days = next === "" ? null : steps.days(first, next, calls);
-    rows.push({ year, code, first: iso, days });
+    rows.push({ year, code, first: iso, days, startsYear: step === 0 });
     if (next === "") break;
     if (steps.yearOf(next, calls) !== String(year)) break;
     first = next;
@@ -222,9 +221,15 @@ export function systemReader(
 // calendrical: the adapter, whose ISO date is the calendar's own form
 // ---------------------------------------------------------------------------
 
-type LunisolarAdapter = Extract<
+export type LunisolarAdapter = Extract<
   CalendricalAdapter,
-  { kind: "lunisolarMonth" | "lunisolarFortnight" | "buddhistFortnight" }
+  {
+    kind:
+      | "lunisolarMonth"
+      | "lunisolarFortnight"
+      | "buddhistFortnight"
+      | "lunisolarPrintedDay";
+  }
 >;
 
 /** The fields of a date as the adapter read them, and the call that read them. */
@@ -232,6 +237,7 @@ interface Read {
   year: string;
   monthCode: string;
   day: string;
+  repeatedDay?: RepeatedDay | null;
 }
 
 /** The adapter's reading of a date, or `null` where it refused. */
@@ -247,11 +253,15 @@ function readOf(
   }
   const value = (key: string) =>
     reading.fields.find((f) => f.key === key)?.value ?? "";
-  const read = {
+  const read: Read = {
     year: value("year"),
     monthCode: value("monthCode"),
     day: value("day"),
   };
+  if (adapter.kind === "lunisolarPrintedDay") {
+    const which = value("repeatedDay");
+    read.repeatedDay = which === "first" || which === "second" ? which : null;
+  }
   printed(calls, reading.call, read);
   return read;
 }
@@ -280,15 +290,7 @@ function calendricalSteps(
     },
     code: (date, calls) => readOnce(date, calls)?.monthCode ?? "",
     iso: (date) => date,
-    days(from, next, calls) {
-      const days = plain.diffDate(from, next, "days");
-      printed(
-        calls,
-        `diffDate(${literal(from)}, ${literal(next)}, "days")`,
-        days,
-      );
-      return typeof days === "number" ? days : null;
-    },
+    days: (from, next, calls) => civilDays(plain, from, next, calls),
     yearOf: (date, calls) => readOnce(date, calls)?.year ?? "",
   };
 }
@@ -299,7 +301,10 @@ export function calendricalReader(
   adapter: LunisolarAdapter,
   plain: CalendricalLib["plain"],
 ): LunarReader {
-  const steps = calendricalSteps(adapter, plain);
+  const steps =
+    adapter.kind === "lunisolarPrintedDay"
+      ? printedDaySteps(adapter, plain)
+      : calendricalSteps(adapter, plain);
   return {
     id,
     months: (year, calls) => walkMonths(steps, year, calls),
@@ -309,13 +314,21 @@ export function calendricalReader(
       const year = yearNumber(read.year);
       const day = yearNumber(read.day);
       if (!Number.isInteger(year) || !Number.isInteger(day)) return null;
-      return { written: iso, year, monthCode: read.monthCode, day };
+      const { monthCode, repeatedDay } = read;
+      return {
+        written: iso,
+        year,
+        monthCode,
+        day,
+        ...(repeatedDay === undefined ? {} : { repeatedDay }),
+      };
     },
     dateOf(fields, calls) {
       const { call, result } = adapter.buildFromYear(
         fields.year,
         fields.monthCode,
         fields.day,
+        fields.repeatedDay,
       );
       printed(calls, call, result);
       return result;

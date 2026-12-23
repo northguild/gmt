@@ -113,6 +113,19 @@ export async function expectParity({
 }
 
 /**
+ * Calls the tool with `args` and returns its result, typed as `Read`. An argument the schema
+ * refuses fails the test.
+ */
+export async function callPageTool<Read>(
+  tool: ModelContextToolInit,
+  args: Record<string, unknown>,
+) {
+  const result = await tool.execute(args, {});
+  if (!result.ok) throw new Error(`refused: ${result.error}`);
+  return { ...result, result: result.result as Read };
+}
+
+/**
  * Opens the page's calls disclosure and expects the "Calls made" frame to show every call the
  * tool returned. The calendrical tools' parity tests all end on this check.
  */
@@ -128,4 +141,34 @@ export async function expectCallsShown(
   const frame = screen.getByRole("group", { name: "Calls made" });
   expect(calls.length).toBeGreaterThan(0);
   for (const call of calls) expect(frame).toHaveTextContent(call);
+}
+
+/**
+ * The three answers every tool of one printed month or year shares: a year out of reach apart
+ * from refused text, the note for a leap month the year lacks, and a calendar the schema refuses.
+ */
+export function itAnswersForPrintedMonth(o: {
+  load: () => Promise<{ default: ModelContextToolInit }>;
+  /** A 2025 leap month the year lacks, the note the tool gives and what it reads in its place. */
+  leap: { month: string; note: string; reads?: Record<string, unknown> };
+}): void {
+  const call = async (args: Record<string, unknown>) =>
+    callPageTool<{ status: string }>((await o.load()).default, args);
+
+  it("separates a year out of reach from text the library refuses", async () => {
+    expect((await call({ year: "5" })).result.status).toBe("outside");
+    expect((await call({ year: "abc" })).result.status).toBe("refused");
+  });
+
+  it("says when the year lacks the chosen leap month", async () => {
+    const read = await call({ year: "2025", month: o.leap.month });
+    expect(read.result).toMatchObject(o.leap.reads ?? {});
+    expect(read.notes).toEqual([o.leap.note]);
+  });
+
+  it("resolves invalid-input for arguments the schema refuses", async () => {
+    const { default: tool } = await o.load();
+    const result = await tool.execute({ calendar: "islamic" }, {});
+    expect(result.ok).toBe(false);
+  });
 }

@@ -13,7 +13,7 @@ import {
   PLACE_ZERO,
   type OdometerPreset,
 } from "~/data/long-count-odometer-presets";
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import { literal } from "./literal";
 import {
   correlationRefused,

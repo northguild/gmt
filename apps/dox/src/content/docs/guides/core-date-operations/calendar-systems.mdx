@@ -128,7 +128,7 @@ and read through its own subpath: `@northguild/gmt/calendrical/julian` and
 fields, builds an ISO date back from a year and month code, adds, subtracts, diffs and
 formats. To close a day on a fixed date in one of these calendars, use a
 [`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
-For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Thai lunar, Lao lunar and Khmer lunar calendars, see the
+For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Thai lunar, Lao lunar, Khmer lunar, Tibetan and Mongolian calendars, see the
 [Calendrical Converter](/tools/calendrical-converter/). For the Japanese lunisolar calendar, see the
 [Rokuyō Calendar](/tools/rokuyo-calendar/).
 
@@ -264,6 +264,55 @@ convertDateToBurmeseCalendar("2024-04-16")?.solarYear; // 1385
 // Day 20 of the month is the 5th day of the waning fortnight
 convertDateToBurmeseCalendar("2015-08-05")?.moonPhase; // "waning"
 convertDateToBurmeseCalendar("2015-08-05")?.fortnightDay; // 5
+```
+
+## Tibetan and Mongolian dates
+
+Neither calendar has a Temporal id, so a date in either one is carried as its ISO 8601 date and
+read through `@northguild/gmt/calendrical/tibetan` or `@northguild/gmt/calendrical/mongolian`.
+Here Tibetan means the Phugpa calendar and Mongolian the New Genden calendar.
+
+A day number follows the lunar day, not the count of civil days in the month. So a month can
+skip a number or print it twice. `repeatedDay` is `"first"` or `"second"` for a number printed
+twice and `null` otherwise, and a build takes it as an option. A skipped number builds `""`.
+With `overflow: "constrain"`, the default, a sum that lands on a skipped number gives the day
+before, or the month's first day when the number is 1; `"reject"` returns `""`. A leap month
+`MnnL` comes before the month `Mnn`. A printed almanac can differ by one day number when a lunar
+day ends close to dawn. [Skipped and Repeated Days](/tools/skipped-and-repeated-days/) draws the
+numbers a month skips or prints twice. [Losar and Tsagaan Sar](/tools/losar-and-tsagaan-sar/)
+shows in which years the two New Years differ. [Almanac Year Grid](/tools/almanac-year-grid/) shows a whole year
+with all its marks.
+[Same Lunar Day Every Month](/tools/same-lunar-day/) lists one day number across thirteen months.
+
+```ts
+import {
+  addDateInTibetanCalendar,
+  buildDateFromTibetanCalendarYear,
+  convertDateToTibetanCalendar,
+} from "@northguild/gmt/calendrical/tibetan";
+
+// M09 30 is printed twice in 2025
+convertDateToTibetanCalendar("2025-11-20")?.repeatedDay; // "second"
+buildDateFromTibetanCalendarYear(2025, "M09", 30); // "2025-11-19"
+buildDateFromTibetanCalendarYear(2025, "M09", 30, { repeatedDay: "second" }); // "2025-11-20"
+// M09 has no 20 in 2025
+buildDateFromTibetanCalendarYear(2025, "M09", 20); // ""
+// A year after M09 20, 2024, constrain gives M09 19
+addDateInTibetanCalendar("2024-11-20", { years: 1 }); // "2025-11-09"
+addDateInTibetanCalendar("2024-11-20", { years: 1 }, { overflow: "reject" }); // ""
+```
+
+```ts
+import {
+  addDateInMongolianCalendar,
+  buildDateFromMongolianCalendarYear,
+  convertDateToMongolianCalendar,
+} from "@northguild/gmt/calendrical/mongolian";
+
+// The year 2025 has no M01 1, so it opens on day 2
+buildDateFromMongolianCalendarYear(2025, "M01", 1); // ""
+convertDateToMongolianCalendar("2025-03-01")?.day; // 2
+addDateInMongolianCalendar("2024-02-10", { years: 1 }); // "2025-03-01"
 ```
 
 ## Maya dates

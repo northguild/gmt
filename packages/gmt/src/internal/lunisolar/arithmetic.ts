@@ -1,4 +1,5 @@
 import {
+  clampDay,
   computedDateAdd,
   computedDateUntil,
   type ComputedCalendar,
@@ -34,6 +35,9 @@ import {
 export function lunisolarCalendar(
   yearOf: LunisolarYearSource,
 ): ComputedCalendar {
+  const daysInMonth = (year: number, month: number): number =>
+    computeDaysInMonth(yearOf(year).monthLengths, month);
+
   return {
     firstEpochDay: MIN_EPOCH_DAY,
     lastEpochDay: MAX_EPOCH_DAY,
@@ -42,8 +46,8 @@ export function lunisolarCalendar(
     ordinalOfMonthCode: (year, monthCode, overflow) =>
       ordinalOfMonthCode(yearOf(year), monthCode, overflow),
     monthCodeKey,
-    daysInMonth: (year, month) =>
-      computeDaysInMonth(yearOf(year).monthLengths, month),
+    daysInMonth,
+    regulateDay: clampDay(daysInMonth),
     epochDayOf: (year, month, day) => {
       const data = yearOf(year);
       return (

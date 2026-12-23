@@ -101,6 +101,8 @@ describe("loadCalendricalLib", () => {
         "khmer-lunar": "KhmerLunarCalendar",
         "lao-lunar": "LaoLunarCalendar",
         "thai-lunar": "ThaiLunarCalendar",
+        tibetan: "TibetanCalendar",
+        mongolian: "MongolianCalendar",
       }[id];
       for (const call of calls) expect(call).toContain(suffix);
     },

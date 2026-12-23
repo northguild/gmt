@@ -382,12 +382,13 @@ jobs:
 
   # The checks that open the built site in a browser, on the artifact `dox-site` uploaded. A failed
   # `dox-site` skips this job, so its failure shows once, on `dox-site`.
-  # Four shards: `vitest.browser.config.ts` caps the pages in flight at the cores, so a 4-vCPU
-  # runner runs one browser file at a time, and the files take over 40 minutes in all. Vitest deals
-  # the files out by a hash of their path, not by their length, and the first shard also runs the
-  # Node tests, so three shards leave the first past the 20-minute limit.
+  # Seven shards: `vitest.browser.config.ts` caps the pages in flight at the cores, so a 4-vCPU
+  # runner runs one browser file at a time, and the files take about 50 minutes in all. Vitest deals
+  # the files out by a hash of their path, not by their length, and four of the longest fall next to
+  # each other: with six shards or fewer they share one, which comes too close to the 20-minute limit
+  # or passes it.
   dox-browser:
-    name: Dox browser tests (Chromium, ${{ matrix.shard }}/4)
+    name: Dox browser tests (Chromium, ${{ matrix.shard }}/7)
     runs-on: ubuntu-latest
     needs: [determine-affected, dox-site]
     if: contains(fromJSON(needs.determine-affected.outputs.checks), 'dox-dist') || contains(fromJSON(needs.determine-affected.outputs.checks), 'dox-tables')
@@ -395,7 +396,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7]
     env:
       CHECKS: ${{ needs.determine-affected.outputs.checks }}
     steps:
@@ -470,7 +471,7 @@ jobs:
         if: contains(fromJSON(env.CHECKS), 'dox-tables')
         env:
           DOX_DIST_REQUIRED: "1"
-        run: pnpm --filter dox exec vitest run --config vitest.browser.config.ts --shard ${{ matrix.shard }}/4
+        run: pnpm --filter dox exec vitest run --config vitest.browser.config.ts --shard ${{ matrix.shard }}/7
 
   # Packs the tarballs a release PR will publish, the way the `publish` job in release.yml packs
   # them, so a package that cannot be packed fails here and not after the merge (#453). 1.21.0

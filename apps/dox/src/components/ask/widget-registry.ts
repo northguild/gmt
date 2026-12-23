@@ -103,6 +103,7 @@ import type { LentWindowArgs } from "~/lib/lent-window-state";
 import type { HolyDayArgs } from "~/lib/holy-day-across-three-calendars-state";
 import type { MoonDayArgs } from "~/lib/four-moon-days-planner-state";
 import type { BuddhistYearArgs } from "~/lib/buddhist-year-check-state";
+import type { SkippedAndRepeatedDaysArgs } from "~/lib/skipped-and-repeated-days-state";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
 import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
 import type { CalendarRoundFinderArgs } from "~/lib/calendar-round-finder";
@@ -111,6 +112,9 @@ import type { MayaTwinWheelsArgs } from "~/lib/maya-twin-wheels";
 import type { Winter2033SplitArgs } from "~/lib/winter-2033-split";
 import type { RokuyoDayFinderArgs } from "~/lib/rokuyo-day-finder";
 import type { RokuyoCalendarArgs } from "~/lib/rokuyo-calendar";
+import type { SameLunarDayArgs } from "~/lib/same-lunar-day-state";
+import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
+import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -185,6 +189,10 @@ import {
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
   showLunarBirthdayInput,
+  showSkippedAndRepeatedDaysInput,
+  showSameLunarDayInput,
+  showLosarAndTsagaanSarInput,
+  showAlmanacYearGridInput,
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
@@ -1599,6 +1607,18 @@ const watatYearMapEntry = defineWidget<WatatYearMapArgs>({
     })),
 });
 
+const skippedAndRepeatedDaysEntry = defineWidget<SkippedAndRepeatedDaysArgs>({
+  title: "Skipped and Repeated Days",
+  kind: "skipped-and-repeated-days",
+  parse: parseWith(showSkippedAndRepeatedDaysInput),
+  load: () =>
+    import("~/lib/skipped-and-repeated-days-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderSkippedAndRepeatedDaysTemplate(idPrefix, args),
+      mount: m.mountSkippedAndRepeatedDays,
+    })),
+});
+
 const waxingAndWaningDatesEntry = defineWidget<WaxingAndWaningDatesArgs>({
   title: "Waxing and Waning Dates",
   kind: "waxing-and-waning-dates",
@@ -1752,6 +1772,42 @@ const rokuyoCalendarEntry = defineWidget<RokuyoCalendarArgs>({
     })),
 });
 
+const sameLunarDayEntry = defineWidget<SameLunarDayArgs>({
+  title: "Same Lunar Day Every Month",
+  kind: "same-lunar-day",
+  parse: parseWith(showSameLunarDayInput),
+  load: () =>
+    import("~/lib/same-lunar-day-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderSameLunarDayTemplate(idPrefix, args),
+      mount: m.mountSameLunarDay,
+    })),
+});
+
+const losarAndTsagaanSarEntry = defineWidget<LosarArgs>({
+  title: "Losar and Tsagaan Sar",
+  kind: "losar-and-tsagaan-sar",
+  parse: parseWith(showLosarAndTsagaanSarInput),
+  load: () =>
+    import("~/lib/losar-and-tsagaan-sar-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderLosarAndTsagaanSarTemplate(idPrefix, args),
+      mount: m.mountLosarAndTsagaanSar,
+    })),
+});
+
+const almanacYearGridEntry = defineWidget<AlmanacYearGridArgs>({
+  title: "Almanac Year Grid",
+  kind: "almanac-year-grid",
+  parse: parseWith(showAlmanacYearGridInput),
+  load: () =>
+    import("~/lib/almanac-year-grid-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderAlmanacYearGridTemplate(idPrefix, args),
+      mount: m.mountAlmanacYearGrid,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1897,6 +1953,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showNewYearInsideTagu: newYearInsideTaguEntry,
   showWatatYearMap: watatYearMapEntry,
   showWaxingAndWaningDates: waxingAndWaningDatesEntry,
+  showSkippedAndRepeatedDays: skippedAndRepeatedDaysEntry,
   showLentWindow: lentWindowEntry,
   showMayaCorrelationSplit: mayaCorrelationSplitEntry,
   showCalendarRoundFinder: calendarRoundFinderEntry,
@@ -1908,6 +1965,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showHolyDayAcrossThreeCalendars: holyDayEntry,
   showFourMoonDaysPlanner: moonDaysEntry,
   showBuddhistYearCheck: buddhistYearEntry,
+  showSameLunarDay: sameLunarDayEntry,
+  showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
+  showAlmanacYearGrid: almanacYearGridEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,
