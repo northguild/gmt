@@ -126,6 +126,7 @@ export const PULSE_CHECKS = Object.freeze([
         "CLDR-8081",
         "CLDR-19972",
         "CLDR-19974",
+        "CLDR-19976",
         "CLDR-11440",
       ],
     },

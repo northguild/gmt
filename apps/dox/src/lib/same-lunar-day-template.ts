@@ -27,9 +27,9 @@ import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/same-lunar-day.module.css";
 import { MAX_CALL_LINES, STEP_COUNT } from "./same-lunar-day";
+import { PRINTED_DAY_CHOICES } from "./printed-days";
 import {
   CUSTOM_PRESET_ID,
-  PRINTED_DAY_CHOICES,
   SAME_LUNAR_DAY_PRESETS,
   readArgs,
   type SameLunarDayArgs,
@@ -46,7 +46,7 @@ import {
 export const WIDGET_NAME = "same-lunar-day";
 
 /** The slider's last day before the library has read the start's year. */
-export const FIRST_YEAR_DAYS = 354;
+const FIRST_YEAR_DAYS = 354;
 
 export const dayValueText = (day: number, days: number): string =>
   `Day ${day} of ${days}`;
@@ -118,7 +118,7 @@ export function renderSameLunarDayTemplate(
         axis: html``,
         lanes: stepLanes(null),
         pages: stepPages(null),
-      })}</div>${stepKey()}<div id="${id("list")}">${stepTable(null)}</div><div id="${id("dates")}">${codeFrame(
+      })}</div>${stepKey()}<div class="${styles.list}" id="${id("list")}">${stepTable(null)}</div><div id="${id("dates")}">${codeFrame(
         {
           label: "Dates",
           copyLabel: "Copy dates",
@@ -126,7 +126,7 @@ export function renderSameLunarDayTemplate(
           minLines: STEP_COUNT,
           scrollable: false,
         },
-      )}</div>${linksOf()}`,
+      )}</div><div id="${id("links")}">${linksOf()}</div>`,
       { gate: "frame" },
     ),
   );

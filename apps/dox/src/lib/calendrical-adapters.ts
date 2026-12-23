@@ -2,12 +2,7 @@
  * The adapter factories behind `calendrical-lib.ts`: one per kind, each built from the same
  * shared parts (`readerOf`, `monthArithmeticOf`). A new kind adds one factory here.
  */
-import type {
-  DateDurationUnit,
-  JulianCalendarFormatOptions,
-  Overflow,
-  RevisedJulianCalendarFormatOptions,
-} from "@northguild/gmt";
+import type { DateDurationUnit, Overflow } from "@northguild/gmt";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_KINDS,
@@ -17,86 +12,25 @@ import {
   type GregoryMonthId,
   type LunisolarId,
 } from "./calendrical-calendars";
+import type {
+  BuddhistFortnightAdapter,
+  CalendarReader,
+  CalendricalCall,
+  CalendricalFormatOptions,
+  CalendricalReading,
+  DateUnits,
+  FieldReading,
+  FixedMonthAdapter,
+  GregoryMonthAdapter,
+  LunisolarFortnightAdapter,
+  LunisolarMonthAdapter,
+  LunisolarPrintedDayAdapter,
+  MonthArithmetic,
+  RepeatedDay,
+} from "./calendrical-adapter-types";
 import { pickFunctions } from "./gmt-pick";
 import { fieldText } from "./calendrical-field-text";
 import { literal } from "./literal";
-
-/** One library call as printed, and what it returned (`""` is the library's own sentinel). */
-export interface CalendricalCall<Result extends string | boolean = string> {
-  call: string;
-  result: Result;
-}
-export interface FieldReading {
-  key: string;
-  label: string;
-  value: string;
-}
-type CalendricalReading =
-  | { kind: "read"; fields: readonly FieldReading[]; call: string }
-  | { kind: "refused"; call: string };
-/** The format options both `gregoryMonth` calendars share. */
-type CalendricalFormatOptions = JulianCalendarFormatOptions &
-  RevisedJulianCalendarFormatOptions;
-type DateUnits = Partial<Record<DateDurationUnit, number>>;
-/** Which of two days that print one number, as the library names them. */
-export type RepeatedDay = "first" | "second";
-
-/** What every kind reads. */
-interface CalendarReader {
-  readonly id: CalendricalId;
-  read(iso: string): CalendricalReading;
-  /** The date built again from its own fields, one per label of its kind's `back`. Empty when refused. */
-  buildBack(iso: string): readonly CalendricalCall[];
-  /** Widest value of each field across the row's `samples`, for the hold ghosts. */
-  samples(): readonly FieldReading[];
-}
-/** The kinds that have a year, a month code and a day. */
-interface MonthArithmetic {
-  /** The library's name for `buildFromYear`, for printing a call the library was never made with. */
-  readonly buildYearName: string;
-  /** `repeatedDay` is read by a `lunisolarPrintedDay` calendar only. */
-  buildFromYear(
-    year: number,
-    monthCode: string,
-    day: number,
-    repeatedDay?: RepeatedDay | null,
-  ): CalendricalCall;
-  add(iso: string, units: DateUnits, overflow: Overflow): CalendricalCall;
-  subtract(iso: string, units: DateUnits, overflow: Overflow): CalendricalCall;
-  diff(from: string, to: string, unit: DateDurationUnit): CalendricalCall;
-}
-export interface GregoryMonthAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "gregoryMonth";
-  format(
-    iso: string,
-    locale: string,
-    options: CalendricalFormatOptions,
-  ): CalendricalCall;
-}
-interface FixedMonthAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "fixedMonth";
-}
-interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "lunisolarMonth";
-}
-interface LunisolarFortnightAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "lunisolarFortnight";
-}
-interface BuddhistFortnightAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "buddhistFortnight";
-}
-interface LunisolarPrintedDayAdapter extends CalendarReader, MonthArithmetic {
-  readonly kind: "lunisolarPrintedDay";
-}
-export interface AdapterByKind {
-  gregoryMonth: GregoryMonthAdapter;
-  fixedMonth: FixedMonthAdapter;
-  lunisolarMonth: LunisolarMonthAdapter;
-  lunisolarFortnight: LunisolarFortnightAdapter;
-  buddhistFortnight: BuddhistFortnightAdapter;
-  lunisolarPrintedDay: LunisolarPrintedDayAdapter;
-}
-export type CalendricalAdapter = AdapterByKind[CalendricalKind];
 
 // ---------------------------------------------------------------------------
 // Shared parts: every kind is built from these

@@ -1170,16 +1170,28 @@ export const CHAT_STARTERS: readonly {
     args: { date: "2026-01-15" },
   },
   {
-    text: "Which days does a Tibetan month skip?",
+    text: "Which days does Tibetan month 9 of 2025 skip?",
     widget: "showSkippedAndRepeatedDays",
     area: "core",
     args: { preset: "tibetan-2025-m09" },
   },
   {
-    text: "When do Losar and Tsagaan Sar differ?",
+    text: "When do Losar and Tsagaan Sar differ around 2022?",
     widget: "showLosarAndTsagaanSar",
     area: "core",
     args: { preset: "month-apart" },
+  },
+  {
+    text: "Which dates were Tibetan day 25 in 2012?",
+    widget: "showSameLunarDay",
+    area: "core",
+    args: { preset: "tibetan-25-2012" },
+  },
+  {
+    text: "Show Tibetan 2024 with its skipped days",
+    widget: "showAlmanacYearGrid",
+    area: "core",
+    args: { preset: "tibetan-2024" },
   },
 ];
 

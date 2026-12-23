@@ -8,23 +8,19 @@
  */
 import { readCall } from "./calendrical-calls";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
-import { calendricalReader, isLeapCode } from "./lunar-reader";
+import { calendricalReader } from "./lunar-reader";
 import {
   civilDaysOf,
+  codeIn,
   printedMonth,
   type CivilDay,
   type PrintedDayId,
   type PrintedMonth,
 } from "./printed-days";
+import type { PrintedMonthInput } from "./printed-month-state";
 import { INTEGER } from "./year-input";
 
-export interface DayInput {
-  calendar: PrintedDayId;
-  /** The year, the month code and the civil day of the month by count, each as typed. */
-  year: string;
-  month: string;
-  day: string;
-}
+export type DayInput = PrintedMonthInput;
 
 export type DayFacts =
   | {
@@ -52,13 +48,6 @@ export function monthCodesOf(
   return calendricalReader(calendar, lib.adapters[calendar], lib.plain)
     .months(year, [])
     .map((m) => m.code);
-}
-
-/** The code the year has for `code`: a leap month it lacks reads as the common one of that number. */
-function codeIn(codes: readonly string[], code: string): string | null {
-  if (codes.includes(code)) return code;
-  const common = code.slice(0, -1);
-  return isLeapCode(code) && codes.includes(common) ? common : null;
 }
 
 function callsOf(

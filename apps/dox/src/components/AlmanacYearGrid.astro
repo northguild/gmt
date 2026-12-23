@@ -1,0 +1,52 @@
+---
+/**
+ * Almanac Year Grid widget.
+ *
+ * A whole Tibetan or Mongolian lunar year, month by month, with every day number it leaves out or
+ * prints twice: drag the year and watch the marks move.
+ *
+ * **The markup and the wiring both live in `lib/almanac-year-grid-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderAlmanacYearGridTemplate } from "../lib/almanac-year-grid-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderAlmanacYearGridTemplate("almanac-year-grid", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountAlmanacYearGrid } from "../lib/almanac-year-grid-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("almanac-year-grid");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="almanac-year-grid"]')
+      .forEach((el) => {
+        mountAlmanacYearGrid(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "almanac-year-grid",
+      () => import("../lib/webmcp/tools/almanac-year-grid"),
+    );
+  }
+</script>

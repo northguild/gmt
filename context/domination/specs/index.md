@@ -6,4 +6,3 @@ decisions into `issues/<ID>.md` under `## Decisions` and deletes the spec.
 
 - [CORE-90](CORE-90/index.md) — phase 2, the US clock-change checker (Waiting on a tz release).
 - [CORE-115](CORE-115/index.md) — `isValidOperatingSchedule`, a validator for `OperatingSchedule`.
-- [CORE-121](CORE-121/index.md) — Tibetan (Phugpa) and Mongolian calendar dates, and `bo-CN`.

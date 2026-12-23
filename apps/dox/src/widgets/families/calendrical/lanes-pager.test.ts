@@ -76,6 +76,24 @@ describe("lanesPager", () => {
     expect(screen.getByText("About one")).toBeVisible();
   });
 
+  it("thins its lanes only when the chart is compact", () => {
+    const chart = (compact?: boolean) =>
+      lanesPager({
+        id: compact ? "thin" : "tall",
+        label: "Calendars",
+        compact,
+        axis: html``,
+        lanes: lanes(),
+        pages: pages(),
+      });
+    const { host } = renderHtml(html`${chart()}${chart(true)}`);
+    // oxlint-disable-next-line testing-library/no-node-access -- the lane height is set from this hook; jsdom has no layout to measure
+    const panels = [...host.children].map((p) =>
+      p.hasAttribute("data-compact"),
+    );
+    expect(panels).toEqual([false, true]);
+  });
+
   it("reads every page in order before the script runs", () => {
     renderHtml(
       lanesPager({

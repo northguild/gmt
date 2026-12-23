@@ -51,7 +51,7 @@ export const SAME_LUNAR_DAY_PRESETS: readonly SameLunarDayPreset[] = [
     id: "tibetan-5-second-2012",
     label: "Tibetan second day 5 from 2012",
     description:
-      "A start on the second of two, where reject drops most months.",
+      "A start on the second of two, where reject drops every later month.",
     calendar: "tibetan",
     start: { year: 2012, monthCode: "M01", day: 5, repeatedDay: "second" },
   },

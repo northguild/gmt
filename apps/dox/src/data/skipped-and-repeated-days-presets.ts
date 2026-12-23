@@ -1,25 +1,13 @@
+import type { PrintedMonthPreset } from "~/lib/printed-month-state";
+
 /**
  * Skipped and Repeated Days' presets: a calendar, a year, a month code and a civil day of that
  * month by count, never an ISO date (the library builds it). Every number and date a description
  * names was read from the library (the facts test checks each). A description names no body,
  * country or feast, and uses month codes, not names.
  */
-import type { PrintedDayId } from "~/lib/printed-days";
 
-export interface SkipPreset {
-  id: string;
-  label: string;
-  description: string;
-  input: {
-    calendar: PrintedDayId;
-    year: number;
-    month: string;
-    /** The civil day of the month, counted from 1. */
-    day: number;
-  };
-}
-
-export const SKIP_PRESETS: readonly SkipPreset[] = [
+export const SKIP_PRESETS: readonly PrintedMonthPreset[] = [
   {
     id: "tibetan-2025-m09",
     label: "Tibetan 2025, M09",

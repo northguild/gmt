@@ -11,6 +11,7 @@
  */
 import type { CalendricalRow } from "./calendrical-calendars";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import type { AdapterByKind } from "./calendrical-adapter-types";
 import {
   fixedMonthAdapter,
   gregoryMonthAdapter,
@@ -18,7 +19,6 @@ import {
   lunisolarFortnightAdapter,
   lunisolarPrintedDayAdapter,
   lunisolarMonthAdapter,
-  type AdapterByKind,
   type GregoryMonthNames,
   type MonthNames,
 } from "./calendrical-adapters";
@@ -30,7 +30,7 @@ export type {
   CalendricalAdapter,
   CalendricalCall,
   FieldReading,
-} from "./calendrical-adapters";
+} from "./calendrical-adapter-types";
 
 type PlainFormat = typeof import("@northguild/gmt/plain/format");
 type PlainCalculate = typeof import("@northguild/gmt/plain/calculate");

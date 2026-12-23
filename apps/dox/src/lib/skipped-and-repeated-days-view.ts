@@ -6,7 +6,8 @@
  * Text the library refused is NO SIGNAL. A year the calendar does not reach is a correct answer in
  * words, never amber.
  */
-import { html, table, type SafeHtml } from "~/widgets/builders";
+import { table, type SafeHtml } from "~/widgets/builders";
+import { valueText } from "~/widgets/builders/value-text";
 import { dayThreads } from "~/widgets/families/calendrical/day-threads";
 import {
   SIGNAL_TEXT,
@@ -14,7 +15,17 @@ import {
 } from "~/widgets/families/holiday/signal-plates";
 import { repeatedDayText } from "./calendrical-field-text";
 import { NO_CALENDAR_DATE } from "./calendrical-text";
-import { LAST_NUMBER, civilDaysOf, type PrintedMonth } from "./printed-days";
+import {
+  LAST_NUMBER,
+  civilDaysOf,
+  substitutedNote,
+  type PrintedMonth,
+} from "./printed-days";
+import {
+  OUTSIDE_SENTENCE,
+  printedMonthLine,
+  type PrintedMonthLine,
+} from "./printed-month-line";
 import type { DayFacts } from "./skipped-and-repeated-days";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
 
@@ -84,36 +95,16 @@ export function monthSentence(month: PrintedMonth): string {
   }`;
 }
 
-const substituted = (asked: string, shown: string): string =>
-  `This year has no ${asked}, so ${shown} is shown. `;
-
-const OUTSIDE_SENTENCE = `${NO_CALENDAR_DATE} for that year.`;
-const REFUSED_SENTENCE = SIGNAL_TEXT;
-
 /** Every length the summary line can take, so it holds its room. */
 export const SENTENCE_SIZERS: readonly string[] = [
-  `${substituted(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped: 30, 30. Printed twice: 30, 30.`,
+  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped: 30, 30. Printed twice: 30, 30.`,
   OUTSIDE_SENTENCE,
-  REFUSED_SENTENCE,
+  SIGNAL_TEXT,
 ];
 
 /** The summary line. `asked` is the month code the reader had chosen. */
-export function summaryOf(
-  facts: DayFacts,
-  asked: string,
-): { text: string; state: "ok" | "note" | "sentinel" } {
-  switch (facts.kind) {
-    case "refused":
-      return { text: REFUSED_SENTENCE, state: "sentinel" };
-    case "outside":
-      return { text: OUTSIDE_SENTENCE, state: "note" };
-    case "ok": {
-      const note =
-        asked === facts.month.code ? "" : substituted(asked, facts.month.code);
-      return { text: `${note}${monthSentence(facts.month)}`, state: "ok" };
-    }
-  }
-}
+export const summaryOf = (facts: DayFacts, asked: string): PrintedMonthLine =>
+  printedMonthLine(facts, asked, ({ month }) => monthSentence(month));
 
 /** The sentence a screen reader hears. */
 export function sentenceOf(facts: DayFacts, asked: string): string {
@@ -163,15 +154,15 @@ export function monthTable(month: PrintedMonth | null): SafeHtml {
     caption: "The month, number by number",
     columns: [
       { key: "number", header: "Number", align: "end", numeric: true },
-      { key: "dates", header: "Dates", align: "start", numeric: true },
+      { key: "dates", header: "Dates", align: "start", numeric: false },
     ],
     rows: (month?.numbers ?? []).map((n) => ({
       number: String(n.number),
       dates:
         n.kind === "once"
-          ? n.date
+          ? valueText(n.date)
           : n.kind === "twice"
-            ? html`${n.first} and ${n.second}`
+            ? valueText(`${n.first} and ${n.second}`)
             : "left out, no date",
     })),
     rowHeader: "number",

@@ -9,24 +9,16 @@
  * `renderSkippedAndRepeatedDaysTemplate` writes the markup from kit builders only, with ids from
  * `idScope(idPrefix)`; `mount` finds its parts by those ids.
  */
-import {
-  KALACAKRA_RANGE,
-  type KalacakraCalendarId,
-} from "~/data/kalacakra-calendars";
+import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import { paintDayThreads } from "~/widgets/families/calendrical/day-threads";
 import {
   disclosure,
-  field,
-  findWidget,
   html,
   idScope,
   section,
-  select,
-  selectOptions,
   setHtml,
   srOnly,
   widget,
-  wireDisclosure,
   type SafeHtml,
 } from "~/widgets/builders";
 import { heldText, paintHeldText } from "~/widgets/families/holiday/held-text";
@@ -37,43 +29,28 @@ import {
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
 import {
-  monthCodeOptions,
-  presetCell,
-  presetChoices,
-} from "~/widgets/families/yearly/calendar-fields";
-import {
   callsFrame,
   callsSection,
 } from "~/widgets/families/yearly/calls-frame";
-import {
-  wireYearControl,
-  yearControl,
-} from "~/widgets/families/yearly/year-control";
-import type { GmtPreset } from "~/widgets/primitives/preset/preset";
-import { range, type GmtRange } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/skipped-and-repeated-days.module.css";
 import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { lunarYearBoundsAround } from "./lunar-year-bounds";
-import { calendricalRow } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { printCalls } from "./calendrical-text";
-import { PRINTED_DAY_IDS, type PrintedMonth } from "./printed-days";
+import { type PrintedDayId, type PrintedMonth } from "./printed-days";
 import {
   MAX_CALL_LINES,
   dayFacts,
   monthCodesOf,
   type DayInput,
 } from "./skipped-and-repeated-days";
+import { printedMonthFields, wirePrintedMonth } from "./printed-month-controls";
 import {
-  CUSTOM_PRESET_ID,
   SKIP_PRESETS,
   isSeeded,
-  matchPreset,
   permalinkOf,
-  presetState,
   readArgs,
   type SkippedAndRepeatedDaysArgs,
 } from "./skipped-and-repeated-days-state";
@@ -93,22 +70,7 @@ export type { SkippedAndRepeatedDaysArgs } from "./skipped-and-repeated-days-sta
 
 const WIDGET_NAME = "skipped-and-repeated-days";
 
-const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, SKIP_PRESETS);
-const CALENDAR_OPTIONS = PRINTED_DAY_IDS.map((id) => ({
-  value: id,
-  label: calendricalRow(id).label,
-}));
-
-const rangeOf = (calendar: string) =>
-  KALACAKRA_RANGE[calendar as KalacakraCalendarId];
-
-const FIRST_STATE = presetState(SKIP_PRESETS[0]!);
-/** The slider's ends before the library has said anything: around the first preset's year. */
-const boundsOf = (state: DayInput) =>
-  lunarYearBoundsAround(
-    rangeOf(state.calendar),
-    yearNumber(state.year) || yearNumber(FIRST_STATE.year),
-  );
+const rangeOf = (calendar: PrintedDayId) => KALACAKRA_RANGE[calendar];
 
 // ---------------------------------------------------------------------------
 // Markup
@@ -124,46 +86,19 @@ export function renderSkippedAndRepeatedDaysTemplate(
 ): SafeHtml {
   const id = idScope(idPrefix);
   const state = readArgs(args);
-  const day = Number(state.day) || 1;
 
   const inputs = section(
     { id: id("input"), heading: "1. A lunar month", level: 3 },
-    html`<div class="${styles.controls}">${presetCell({
+    printedMonthFields({
       id,
-      cellClass: styles.wide,
-      value: matchPreset(state),
-      options: PRESET_OPTIONS,
-    })}${field({
-      id: id("calendar"),
-      label: "Calendar",
-      control: ({ id: cid }) =>
-        select({ id: cid, options: CALENDAR_OPTIONS, value: state.calendar }),
-    })}${yearControl({
-      id,
-      label: "Year",
-      sliderLabel: "Year slider",
-      year: state.year,
-      bounds: boundsOf(state),
-    })}${field({
-      id: id("month"),
-      label: "Month code",
-      control: ({ id: cid }) =>
-        select({
-          id: cid,
-          options: monthCodeOptions([], state.month),
-          value: state.month,
-        }),
-    })}<div class="${styles.wide}">${range({
-      id: id("day"),
-      label: "Day of the month, by count",
-      min: 1,
-      max: rangeOf(state.calendar).longestMonth,
-      step: 1,
-      value: day,
-      valueText: String(day),
-      ends: ["1", String(rangeOf(state.calendar).longestMonth)],
-      gate: "hold",
-    })}</div></div>`,
+      classes: { controls: styles.controls, wide: styles.wide },
+      presets: SKIP_PRESETS,
+      state,
+      day: {
+        label: "Day of the month, by count",
+        max: rangeOf(state.calendar).longestMonth,
+      },
+    }),
   );
 
   const reading = section(
@@ -207,60 +142,23 @@ function setupWidget(
   lib: CalendricalLib,
   signal: AbortSignal,
 ): CalendarToolController<DayInput> {
-  const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
-  const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-  const calendarEl = el<HTMLSelectElement>("calendar");
-  const yearEl = el<HTMLInputElement>("year");
-  const yearSlider = el("year-slider").closest<GmtRange>("gmt-range")!;
-  const monthEl = el<HTMLSelectElement>("month");
-  const daySlider = el("day").closest<GmtRange>("gmt-range")!;
-
-  let state: DayInput = presetState(SKIP_PRESETS[0]!);
+  const controls = wirePrintedMonth(root, {
+    widget: WIDGET_NAME,
+    signal,
+    presets: SKIP_PRESETS,
+    dayMax: (state) => rangeOf(state.calendar).longestMonth,
+    draw,
+  });
+  const { el, daySlider } = controls;
   /** The month the drawing and the table show, so a drag only moves the mark. */
   let drawn: string | null = null;
 
-  const yearInput = wireYearControl(
-    widgetEl,
-    el,
-    signal,
-    (year) => {
-      state.year = year;
-      draw();
-    },
-    { bounds: boundsOf(state) },
-  );
-  for (const toggle of widgetEl.querySelectorAll<HTMLElement>(
-    "[data-disclosure]",
-  )) {
-    wireDisclosure(toggle, { signal });
-  }
-
-  /** The year slider's ends are the calendar's own. */
-  function refreshBounds(): void {
-    const { min, max } = boundsOf(state);
-    yearSlider.max = max;
-    yearSlider.min = min;
-    yearSlider.ends = [String(min), String(max)];
-    yearInput.set(state.year);
-  }
-
-  function refreshMonths(): void {
-    const year = yearNumber(state.year);
-    const codes = Number.isInteger(year)
-      ? monthCodesOf(lib, state.calendar, year)
-      : [];
-    // A year with no months keeps the list it had.
-    if (codes.length === 0) return;
-    setHtml(
-      monthEl,
-      selectOptions(monthCodeOptions(codes, state.month), state.month),
-    );
-    monthEl.value = state.month;
-  }
-
-  function drawMonth(month: PrintedMonth | null, count: number): void {
-    const key =
-      month === null ? "" : `${state.calendar} ${month.year} ${month.code}`;
+  function drawMonth(
+    calendar: PrintedDayId,
+    month: PrintedMonth | null,
+    count: number,
+  ): void {
+    const key = month === null ? "" : `${calendar} ${month.year} ${month.code}`;
     if (key === drawn) {
       if (month !== null) paintDayThreads(el("drawing"), String(count));
       return;
@@ -270,13 +168,15 @@ function setupWidget(
     setHtml(el("rows"), monthTable(month));
   }
 
-  function draw(): void {
+  function draw(state: DayInput): void {
     const asked = state.month;
     const facts = dayFacts(lib, state);
     const ok = facts.kind === "ok" ? facts : null;
     if (ok !== null) state.month = ok.month.code;
-    refreshMonths();
-    presetEl.value = matchPreset(state);
+    const year = yearNumber(state.year);
+    controls.offerMonths(
+      Number.isInteger(year) ? monthCodesOf(lib, state.calendar, year) : [],
+    );
     if (ok !== null) {
       daySlider.formatValue = () => valueTextOf(ok);
       daySlider.max = ok.month.days;
@@ -286,7 +186,7 @@ function setupWidget(
     paintSignalPlates(el("plates"), dayPlates(facts));
     const line = summaryOf(facts, asked);
     paintHeldText(el("summary"), line.text, line.state);
-    drawMonth(ok?.month ?? null, ok?.count ?? 1);
+    drawMonth(state.calendar, ok?.month ?? null, ok?.count ?? 1);
     setHtml(
       el("calls-slot"),
       callsFrame(printCalls(ok?.calls ?? []), MAX_CALL_LINES),
@@ -294,49 +194,9 @@ function setupWidget(
     setHtml(el("sentence"), srOnly(sentenceOf(facts, asked)));
   }
 
-  function apply(next: DayInput): void {
-    state = next;
-    calendarEl.value = state.calendar;
-    refreshBounds();
-    yearEl.value = state.year;
-    refreshMonths();
-    // The month's length sets the slider's end, so the day is read before the slider is moved.
-    daySlider.max = rangeOf(state.calendar).longestMonth;
-    daySlider.value = Number(state.day) || 1;
-    draw();
-  }
+  controls.apply(controls.state());
 
-  widgetEl.addEventListener(
-    "input",
-    (e) => {
-      if (e.target !== daySlider) return;
-      state.day = String(daySlider.value);
-      draw();
-    },
-    { signal },
-  );
-  widgetEl.addEventListener(
-    "change",
-    (e) => {
-      if (e.target === presetEl) {
-        const chosen = SKIP_PRESETS.find((p) => p.id === presetEl.value);
-        if (chosen) apply(presetState(chosen));
-      } else if (e.target === calendarEl) {
-        state.calendar =
-          PRINTED_DAY_IDS.find((id) => id === calendarEl.value) ??
-          state.calendar;
-        refreshBounds();
-        draw();
-      } else if (e.target === monthEl) {
-        state.month = monthEl.value;
-        draw();
-      }
-    },
-    { signal },
-  );
-  apply(state);
-
-  return { readState: () => state, apply };
+  return { readState: controls.state, apply: controls.apply };
 }
 
 export const mountSkippedAndRepeatedDays: MountFn<SkippedAndRepeatedDaysArgs> =

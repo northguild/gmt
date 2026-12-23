@@ -8,4 +8,6 @@ In these calendars a month can skip a day number or print one twice. `repeatedDa
 
 The Tibetan range starts at ISO `1447-01-26` and the Mongolian range at `1747-02-10`. Both end at `+275760-09-13`. A published almanac can differ by one day number when a lunar day ends close to dawn. There is no format function, because GMT computes these calendars itself: Temporal has no id for them. A weekly canary checks whether a host starts to accept one.
 
-`bo-CN` is now tested in every locale suite, taking the locale matrix from 25 to 26 locales.
+`bo-CN` is now tested in every locale suite, taking the locale matrix from 27 to 28 locales.
+
+The docs site adds four tools for both calendars: [Skipped and Repeated Days](https://northguild.dev/tools/skipped-and-repeated-days/) shows which day numbers a month leaves out or prints twice, [Losar and Tsagaan Sar](https://northguild.dev/tools/losar-and-tsagaan-sar/) compares the two New Years, [Same Lunar Day Every Month](https://northguild.dev/tools/same-lunar-day/) follows one day number from month to month, and [Almanac Year Grid](https://northguild.dev/tools/almanac-year-grid/) shows a whole lunar year. The Calendrical Converter, the Calendrical Arithmetic Bench and Lunar Birthday also take both calendars. Lunar Calendars Compared now marks where each calendar's year starts, below its months.

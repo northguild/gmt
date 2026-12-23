@@ -15,12 +15,12 @@
 import type { CalendarLib } from "./calendar-lib";
 import type { LunisolarCalendar } from "./calendar-systems";
 import { unhandledKind } from "./calendrical-calendars";
-import type { RepeatedDay } from "./calendrical-adapters";
+import type { RepeatedDay } from "./calendrical-adapter-types";
 import type { CalendricalAdapter, CalendricalLib } from "./calendrical-lib";
 import { literal, printed } from "./literal";
 import { lunarRow, type LunarCalendarId } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
-import { printedDaySteps } from "./lunar-printed-steps";
+import { civilDays, printedDaySteps } from "./lunar-printed-steps";
 import { yearNumber } from "./year-input";
 
 /** The rows a month strip always draws: the most months a lunisolar year has. */
@@ -290,15 +290,7 @@ function calendricalSteps(
     },
     code: (date, calls) => readOnce(date, calls)?.monthCode ?? "",
     iso: (date) => date,
-    days(from, next, calls) {
-      const days = plain.diffDate(from, next, "days");
-      printed(
-        calls,
-        `diffDate(${literal(from)}, ${literal(next)}, "days")`,
-        days,
-      );
-      return typeof days === "number" ? days : null;
-    },
+    days: (from, next, calls) => civilDays(plain, from, next, calls),
     yearOf: (date, calls) => readOnce(date, calls)?.year ?? "",
   };
 }

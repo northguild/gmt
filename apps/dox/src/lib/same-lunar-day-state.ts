@@ -7,30 +7,18 @@
  * state holds `null` until the reader, a link or the chat names a date of their own. No DOM. The
  * WebMCP tool and the mount call the same functions.
  */
+import type { Overflow } from "@northguild/gmt";
 import {
   SAME_LUNAR_DAY_PRESETS,
   type SameLunarDayPreset,
 } from "~/data/same-lunar-day-presets";
-import {
-  CALENDRICAL_CALENDARS,
-  type CalendricalRow,
-} from "./calendrical-calendars";
-import type { CalendricalLib, Overflow } from "./calendrical-lib";
+import type { CalendricalLib } from "./calendrical-lib";
+import { PRINTED_DAY_IDS } from "./printed-days";
 import type { PrintedDayId, SameDayInput } from "./same-lunar-day";
 
 export { SAME_LUNAR_DAY_PRESETS } from "~/data/same-lunar-day-presets";
 
 export const CUSTOM_PRESET_ID = "custom";
-
-const PRINTED_DAY_ROWS = CALENDRICAL_CALENDARS.filter(
-  (row): row is Extract<CalendricalRow, { id: PrintedDayId }> =>
-    row.kind === "lunisolarPrintedDay",
-);
-
-export const PRINTED_DAY_CHOICES = PRINTED_DAY_ROWS.map(({ id, label }) => ({
-  value: id,
-  label,
-}));
 
 export interface SameDayState {
   preset: string;
@@ -65,7 +53,7 @@ export const presetState = (
 });
 
 export const printedDayId = (value: unknown): PrintedDayId | undefined =>
-  PRINTED_DAY_ROWS.find((row) => row.id === value)?.id;
+  PRINTED_DAY_IDS.find((id) => id === value);
 
 /** Whether the args seed anything. */
 export function isSeeded(args: SameLunarDayArgs): boolean {

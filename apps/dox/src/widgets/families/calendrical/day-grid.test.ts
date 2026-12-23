@@ -217,21 +217,40 @@ describe("a shaped mark", () => {
 });
 
 describe("thinDayNumbers", () => {
-  // jsdom has no layout: each number is 30 px wide and 20 px apart, so neighbours collide.
-  it("hides the numbers that collide and keeps day 1", () => {
-    renderHtml(dayGrid(grid([row("A1", 19)])));
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+  // jsdom has no layout: each number is 30 px wide and `step` px apart.
+  const layOut = (step: number) => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(2000);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
       function (this: HTMLElement) {
         const n = Number(this.textContent);
         return this.hasAttribute("data-number")
-          ? DOMRect.fromRect({ x: n * 20, y: 0, width: 30, height: 10 })
-          : DOMRect.fromRect({ x: 0, y: 0, width: 400, height: 10 });
+          ? DOMRect.fromRect({ x: n * step, y: 0, width: 30, height: 10 })
+          : DOMRect.fromRect({ x: 0, y: 0, width: 2000, height: 10 });
       },
     );
-    const shown = thinDayNumbers(screen.getByRole("img"))!;
-    expect(shown[0]).toBe(true);
-    expect(shown[1]).toBe(false);
-    expect(shown.filter(Boolean).length).toBeLessThan(shown.length);
+  };
+  const shownNumbers = (options: DayGridOptions): number[] => {
+    renderHtml(dayGrid(options));
+    return thinDayNumbers(screen.getByRole("img"))!.flatMap((shown, i) =>
+      shown ? [i + 1] : [],
+    );
+  };
+  const anchored = { ...grid([row("A1", 19)]), anchors: [1, 10] };
+
+  it("hides the numbers that collide and keeps day 1", () => {
+    layOut(20);
+    const shown = shownNumbers(grid([row("A1", 19)]));
+    expect(shown).toContain(1);
+    expect(shown).not.toContain(2);
+  });
+
+  it("shows only the anchors once the numbers cannot all fit", () => {
+    layOut(20);
+    expect(shownNumbers(anchored)).toEqual([1, 10]);
+  });
+
+  it("shows every number where all fit, anchors or not", () => {
+    layOut(50);
+    expect(shownNumbers(anchored)).toHaveLength(anchored.columns);
   });
 });

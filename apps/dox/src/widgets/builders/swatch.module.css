@@ -36,6 +36,16 @@
     outline: 2px solid var(--gmt-ice);
     outline-offset: 2px;
   }
+
+  &[data-shape="disc"] {
+    border-radius: 50%;
+    background: var(--series);
+  }
+
+  &[data-shape="frame"] {
+    border-width: 2px;
+    background: transparent;
+  }
 }
 
 @media (forced-colors: active) {
@@ -55,6 +65,14 @@
 
     &:where([data-series="4"]) {
       background: CanvasText;
+    }
+
+    &[data-shape="disc"] {
+      background: CanvasText;
+    }
+
+    &[data-shape="frame"] {
+      background: Canvas;
     }
   }
 }

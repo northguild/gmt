@@ -30,10 +30,10 @@ export const def = definePageTool({
   argsSwaps: [
     ["a birth date the reader did not name", "a birth date"],
     // The input schema lists the calendars.
-    [" (chinese, dangi, vietnamese, burmese, tibetan or mongolian)", ""],
-  ],
-  whenSwaps: [
-    [" (Chinese, Korean, Vietnamese, Burmese, Tibetan or Mongolian)", ""],
+    [
+      " (chinese, dangi, vietnamese, burmese, khmer-lunar, lao-lunar, thai-lunar, tibetan or mongolian)",
+      "",
+    ],
   ],
   calls: [
     "isValidDate",

@@ -306,6 +306,16 @@ function show(value: unknown): string {
   return JSON.stringify(value) ?? String(value);
 }
 
+/**
+ * Members whose documented type includes `null`, with the value `null` means. A date read out of
+ * the Tibetan or Mongolian calendar carries `repeatedDay: null` when its day is printed once, and
+ * the build functions take that field back, so `null` there is a valid value and names the only day.
+ */
+const NULL_VALUES: Record<string, Record<string, unknown>> = {
+  buildDateFromMongolianCalendarYear: { repeatedDay: "first" },
+  buildDateFromTibetanCalendarYear: { repeatedDay: "first" },
+};
+
 describe("option members: an explicit null is a value to validate, not an omission", () => {
   it("resolves the documented members of every options-taking function", () => {
     expect(
@@ -327,7 +337,12 @@ describe("option members: an explicit null is a value to validate, not an omissi
         const bogus = callWith(testCase, { [member]: "zzbogus" });
         if (!deepEqual(bogus, testCase.sentinel)) continue;
         const explicitNull = callWith(testCase, { [member]: null });
-        if (deepEqual(explicitNull, testCase.sentinel)) continue;
+        const documented = NULL_VALUES[testCase.name]?.[member];
+        const expected =
+          documented === undefined
+            ? testCase.sentinel
+            : callWith(testCase, { [member]: documented });
+        if (deepEqual(explicitNull, expected)) continue;
         disagreed.push(`${member}: null gave ${show(explicitNull)}`);
       }
       expect(disagreed).toEqual([]);

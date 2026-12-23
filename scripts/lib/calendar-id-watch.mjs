@@ -7,7 +7,7 @@
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975 and CLDR-11440).
+ * CLDR-19975, CLDR-19976 and CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -33,7 +33,7 @@
  * switches nothing, so the owner decides then.
  * CLDR-11440 and cldr PR #1280 propose `tibetan` for the Phugpa calendar, and `tibetan-tsurphu` for the
  * Tsurphu one, which GMT does not compute. `mongolian` has nine letters, so it can never be a type;
- * `mongol` is a guess until CLDR names one.
+ * `mongol` is the one CLDR-19976 suggests.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },

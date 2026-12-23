@@ -168,6 +168,7 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "skipped-and-repeated-days": new Set(["year"]),
   // A cleared first year is the NO SIGNAL state: the link must open on it, not the default.
   "losar-and-tsagaan-sar": new Set(["from"]),
+  "almanac-year-grid": new Set(["year"]),
   "lent-window": new Set([
     "firstYear",
     "year",

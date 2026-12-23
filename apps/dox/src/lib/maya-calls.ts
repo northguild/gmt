@@ -8,7 +8,7 @@
  * the calls it made as `CalendricalCall`s, printed with `literal`.
  */
 import type { MayaHaabDate, MayaTzolkinDate } from "@northguild/gmt/types";
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import { literal } from "./literal";
 import type { MayaLib } from "./maya-lib";
 

@@ -11,7 +11,6 @@
  * widget with the mount's `signal`.
  */
 import type { FortnightCalendarId } from "~/data/fortnight-calendars";
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
   paintDayGrid,
   wireDayGrid,

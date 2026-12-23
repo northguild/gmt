@@ -18,6 +18,18 @@ type PrintedDayAdapter = Extract<
 /** One read of a date: its fields by key, or `null` where the library refused it. */
 type Fields = Readonly<Record<string, string>> | null;
 
+/** The civil days from one ISO date to another, `null` where the library gives no number. */
+export function civilDays(
+  plain: CalendricalLib["plain"],
+  from: string,
+  next: string,
+  calls: string[],
+): number | null {
+  const days = plain.diffDate(from, next, "days");
+  printed(calls, `diffDate(${literal(from)}, ${literal(next)}, "days")`, days);
+  return typeof days === "number" ? days : null;
+}
+
 export function printedDaySteps(
   adapter: PrintedDayAdapter,
   plain: CalendricalLib["plain"],
@@ -69,15 +81,7 @@ export function printedDaySteps(
     },
     code: (date, calls) => readOnce(date, calls)?.["monthCode"] ?? "",
     iso: (date) => date,
-    days(from, next, calls) {
-      const days = plain.diffDate(from, next, "days");
-      printed(
-        calls,
-        `diffDate(${literal(from)}, ${literal(next)}, "days")`,
-        days,
-      );
-      return typeof days === "number" ? days : null;
-    },
+    days: (from, next, calls) => civilDays(plain, from, next, calls),
     yearOf: (date, calls) => readOnce(date, calls)?.["year"] ?? "",
   };
 }

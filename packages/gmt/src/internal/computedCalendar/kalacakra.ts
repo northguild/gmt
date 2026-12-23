@@ -16,7 +16,8 @@
  *
  * GMT computes these calendars itself because neither Temporal nor CLDR has an id for them (an
  * owner-approved exception to the rule that GMT does not compute dates CLDR names). A CLDR id that
- * every engine accepts would retire each; the calendar-id canary watches.
+ * every engine accepts would retire each (requested in CLDR-11440 and CLDR-19976); the calendar-id
+ * canary watches.
  */
 import type { MongolianCalendarDate } from "../../types/mongolian-calendar-date";
 import { MAX_EPOCH_DAY } from "../epochDay";

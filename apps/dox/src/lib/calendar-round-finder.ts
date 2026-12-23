@@ -10,7 +10,7 @@
  * refused, and a pair that matches nowhere says "never". Text is passed as typed.
  */
 import type { MayaHaabDate, MayaTzolkinDate } from "@northguild/gmt/types";
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import {
   PROBE_DATE,
   correlationRefused,

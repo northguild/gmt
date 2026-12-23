@@ -77,6 +77,17 @@ describe("losar and tsagaan sar", () => {
     ).toBeVisible();
   });
 
+  it("draws Losar as a disc and Tsagaan Sar as a square", async () => {
+    await mount({ preset: "month-apart" });
+    await ready();
+    const row = within(lane(2022));
+    const shapeOf = (name: RegExp) =>
+      // oxlint-disable-next-line testing-library/no-node-access -- the outline is drawn from this hook; no role or text shows a shape
+      row.getByRole("img", { name }).getAttribute("data-shape");
+    expect(shapeOf(/^Losar /)).toBe("disc");
+    expect(shapeOf(/^Tsagaan Sar /)).toBe("frame");
+  });
+
   it("keeps 24 rows where the window starts before a calendar does", async () => {
     await mount({ from: "1740", year: "1747" });
     await ready();
@@ -111,14 +122,21 @@ describe("losar and tsagaan sar", () => {
     await mount({ preset: "one-day-apart" });
     await ready();
     const user = userEvent.setup();
+    const said = (year: number) =>
+      screen
+        .getAllByRole("status")
+        .flatMap((region) => region.textContent?.match(/In \d{4}/g) ?? [])
+        .filter((words) => words === `In ${year}`);
     await user.click(previous());
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent(
         "In 2022 Losar is 2022-03-03 and Tsagaan Sar 2022-02-02, 29 days apart.",
       ),
     );
+    expect(said(2022)).toHaveLength(1);
     await user.click(next());
     await vi.waitFor(() => expect(summary()).toHaveTextContent("In 2025"));
+    expect(said(2025)).toHaveLength(1);
   });
 
   it("moves the window with the slider and keeps the chosen year inside it", async () => {

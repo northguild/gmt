@@ -1,8 +1,8 @@
 /** Same Lunar Day Every Month's state: the seed arguments, the built start and the permalink. */
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import { PRINTED_DAY_CHOICES } from "./printed-days";
 import {
   CUSTOM_PRESET_ID,
-  PRINTED_DAY_CHOICES,
   SAME_LUNAR_DAY_PRESETS,
   inputOf,
   isSeeded,

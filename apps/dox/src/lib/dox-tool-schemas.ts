@@ -1650,7 +1650,8 @@ export type DoxToolName =
   | "showBuddhistYearCheck"
   | "showSameLunarDay"
   | "showSkippedAndRepeatedDays"
-  | "showLosarAndTsagaanSar";
+  | "showLosarAndTsagaanSar"
+  | "showAlmanacYearGrid";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2502,43 +2503,53 @@ export const showLosarAndTsagaanSarInput = z.object({
     .max(16)
     .optional()
     .describe("The first of the 24 years shown. Send it only when asked."),
+  to: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "The last year of a span the reader asks about, at most 23 after from.",
+    ),
   preset: presetArg
     .optional()
     .describe("same-day, one-day-apart, month-apart or leap-first."),
 });
 
 /**
- * Skipped and Repeated Days: a calendar, a year, a month code and a civil day of the month, and an
- * optional preset id. Every key is the permalink key. Text is passed as typed and the library
- * judges it, so the schema checks shape only.
+ * The shape of a tool on one printed month: a calendar, a year, a month code and a number for the
+ * day, and an optional preset id. Every key is the permalink key. Text is passed as typed and the
+ * library judges it, so the schema checks shape only.
  */
-export const showSkippedAndRepeatedDaysInput = z.object({
-  calendar: z
-    .enum(["tibetan", "mongolian"])
-    .optional()
-    .describe(
-      "tibetan (the Phugpa calendar) or mongolian (New Genden). Send it only when the reader named one.",
-    ),
-  year: z
-    .string()
-    .max(16)
-    .optional()
-    .describe("The year, as the reader gave it. Never default one."),
-  month: z
-    .string()
-    .max(8)
-    .optional()
-    .describe(
-      "The month code, such as M09 or M06L, as the reader gave it. Never default one.",
-    ),
-  day: z
-    .string()
-    .max(8)
-    .optional()
-    .describe(
-      "The civil day of the month by count from 1, not the printed number. Send it only when the reader named one.",
-    ),
-  preset: presetArg,
+const printedMonthInput = (describe: { month: string; day: string }) =>
+  z.object({
+    calendar: z
+      .enum(["tibetan", "mongolian"])
+      .optional()
+      .describe(
+        "tibetan (the Phugpa calendar) or mongolian (New Genden). Send it only when the reader named one.",
+      ),
+    year: z
+      .string()
+      .max(16)
+      .optional()
+      .describe("The year, as the reader gave it. Never default one."),
+    month: z.string().max(8).optional().describe(describe.month),
+    day: z.string().max(8).optional().describe(describe.day),
+    preset: presetArg,
+  });
+
+/** Skipped and Repeated Days: `day` is the civil day of the month. */
+export const showSkippedAndRepeatedDaysInput = printedMonthInput({
+  month:
+    "The month code, such as M09 or M06L, as the reader gave it. Never default one.",
+  day: "The civil day of the month by count from 1, not the printed number. Send it only when the reader named one.",
+});
+
+/** Almanac Year Grid: `month` and `day` are the chosen cell's code and printed number. */
+export const showAlmanacYearGridInput = printedMonthInput({
+  month:
+    "The month code of the chosen cell, such as M09 or M06L, as the reader gave it. Never default one.",
+  day: "The printed day number of the chosen cell, 1 to 30. Send it only when the reader named one.",
 });
 
 /** Prompt copy, kept beside the schemas so the two cannot drift. */
@@ -2999,7 +3010,7 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a lane per calendar across its ISO year, and each one's fields, locale text where there is one and date built back, all computed by GMT.`,
-    when: "the reader asks for a Julian or Revised Julian date, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
+    when: "the reader asks which Julian or Revised Julian calendar date a date is, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
@@ -3181,7 +3192,14 @@ export const DOX_TOOL_DOCS: {
     purpose:
       "Shows in which years Losar (the Tibetan Phugpa calendar) and Tsagaan Sar (the Mongolian New Genden calendar) fall on different days and how far apart, 24 years at a time, all computed by GMT.",
     when: "the reader asks whether Losar and Tsagaan Sar are the same day, how far apart they are in a year, or in which years they differ.",
-    args: "year (as given) or preset. Never default a year the reader did not name.",
+    args: "year (as given) or preset; from and to for a span of at most 24 years. Never default a year the reader did not name.",
+  },
+  {
+    name: "showAlmanacYearGrid",
+    purpose:
+      "Shows a whole Tibetan or Mongolian lunar year as one grid of months by numbers 1 to 30, with every skipped and twice-printed number marked and the year's totals, all computed by GMT.",
+    when: "the reader asks how many lunar numbers a Tibetan or Mongolian year skips or prints twice, which month is its leap month and whether it comes before or after its namesake, or to see the whole lunar year.",
+    args: "calendar, year, month (a code) and day (the printed number) as given, or preset. Never default a calendar or a year the reader did not name.",
   },
 ];
 
@@ -3295,6 +3313,7 @@ export const ENABLED_TOOL_NAMES = [
   "showSameLunarDay",
   "showSkippedAndRepeatedDays",
   "showLosarAndTsagaanSar",
+  "showAlmanacYearGrid",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

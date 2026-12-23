@@ -10,14 +10,11 @@
  *
  * No DOM. The mount and the WebMCP tool call the same `sameLunarDay`.
  */
+import type { Overflow } from "@northguild/gmt";
 import type { CalendricalRow } from "./calendrical-calendars";
 import { fieldOf, readCall } from "./calendrical-calls";
-import type {
-  CalendricalCall,
-  CalendricalLib,
-  Overflow,
-} from "./calendrical-lib";
-import { isoText } from "./calendrical-text";
+import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
+import { isoText, NO_CALENDAR_DATE } from "./calendrical-text";
 
 /** The calendars whose day numbers are printed ones. */
 export type PrintedDayId = Extract<
@@ -191,4 +188,27 @@ export function sameLunarDay(
     steps: steps.map((s) => s.facts),
     calls: steps.map((s) => s.calls),
   };
+}
+
+/** What a month with no such date reads: a correct answer, not NO SIGNAL. */
+export const NO_DATE = "no date";
+
+/** The date of a step, `""` where it has none. */
+export const dateOfStep = (step: SameDayStep): string =>
+  "date" in step ? step.date : "";
+
+/** The "What happened" text of a step: one of five, or no date in this calendar. */
+export function happenedText(step: SameDayStep, day: number): string {
+  switch (step.kind) {
+    case "once":
+      return "kept";
+    case "twice":
+      return `${step.place} of two`;
+    case "moved":
+      return `moved from day ${day}`;
+    case "none":
+      return NO_DATE;
+    case "outside":
+      return NO_CALENDAR_DATE;
+  }
 }

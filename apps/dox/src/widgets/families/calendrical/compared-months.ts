@@ -34,7 +34,7 @@ export interface ComparedSide {
 }
 
 /** A stretch of days the two read differently, and the days as words. */
-export interface ComparedStretch {
+interface ComparedStretch {
   from: number;
   to: number;
   words: string;
@@ -61,9 +61,11 @@ function sideLane(side: ComparedSide, i: 0 | 1, total: number): LaneSpec {
     .map((m) => ({
       label: `${side.yearStart}, ${m.first}`,
       at: along(m.from + 0.5, total),
-      emphasis: true,
+      series: i === 0 ? 1 : 2,
+      // The year starts where a month's code is written, so its mark takes the second row.
+      under: true,
     }));
-  return { ...spec, marks: [...spec.marks, ...marks] };
+  return { ...spec, under: true, marks: [...spec.marks, ...marks] };
 }
 
 /** The two calendars' months and, below them, the days they disagree on. */
@@ -97,5 +99,6 @@ export const comparedMonthsKey = (): SafeHtml =>
     { series: 1, pattern: "solid", words: "A month" },
     { series: 1, pattern: "outline", words: "The next month" },
     { series: 1, pattern: "cross", words: "A leap month" },
+    { series: 1, pattern: "solid", words: "Below the months: the year starts" },
     { series: 3, pattern: "hatch", words: "Days the calendars differ" },
   ]);

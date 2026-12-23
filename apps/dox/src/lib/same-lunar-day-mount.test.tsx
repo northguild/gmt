@@ -38,8 +38,8 @@ function expectRow(index: number, ...texts: string[]) {
   const row = within(rows()[index]!);
   for (const text of texts) {
     expect(
-      row.getByText(text, { ignore: '[aria-hidden="true"]' }),
-    ).toBeInTheDocument();
+      row.getAllByText(text, { ignore: '[aria-hidden="true"]' })[0],
+    ).toBeVisible();
   }
 }
 
@@ -95,8 +95,28 @@ describe("same lunar day every month", () => {
     const view = await mount({ preset: "tibetan-25-2012" });
     await view.user.click(screen.getByRole("button", { name: /^Next: / }));
     await vi.waitFor(() => expect(summary()).toHaveTextContent("Step +1: M02"));
-    expect(screen.getByRole("tabpanel")).toHaveTextContent(
-      "Constrain moved the date to day 24",
-    );
+    expect(
+      screen.getByRole("tabpanel", { name: "+1, 2 of 13" }),
+    ).toHaveTextContent("Constrain moved the date to day 24");
+  });
+
+  it("opens each linked tool on the start date and its calendar", async () => {
+    await mount({ preset: "tibetan-25-2012" });
+    await vi.waitFor(() => expect(start()).toHaveValue("2012-03-17"));
+    const seeded = (name: RegExp): unknown => {
+      const { href } = screen.getByRole("link", { name }) as HTMLAnchorElement;
+      return JSON.parse(new URL(href).searchParams.get("wa")!);
+    };
+    expect(seeded(/in Lunar Birthday$/)).toEqual({
+      calendar: "tibetan",
+      birth: "2012-03-17",
+    });
+    expect(seeded(/in Skipped and Repeated Days$/)).toEqual({
+      calendar: "tibetan",
+      year: "2012",
+      month: "M01",
+      day: "25",
+    });
+    expect(seeded(/in Calendrical Converter$/)).toEqual({ date: "2012-03-17" });
   });
 });

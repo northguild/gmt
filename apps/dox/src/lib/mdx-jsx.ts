@@ -861,6 +861,8 @@ export function renderMdxComponents(body: string): string {
     "WatatYearMap",
     "SkippedAndRepeatedDays",
     "LosarAndTsagaanSar",
+    "SameLunarDay",
+    "AlmanacYearGrid",
     "WaxingAndWaningDates",
     "LentWindowAcrossYears",
     "HolyDayAcrossThreeCalendars",

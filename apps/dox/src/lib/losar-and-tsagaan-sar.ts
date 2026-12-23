@@ -83,10 +83,7 @@ type PrintedAdapter = Extract<
 const adapterOf = (lib: CalendricalLib, id: LunarCalendarId): PrintedAdapter =>
   (lib.adapters as unknown as Record<string, PrintedAdapter>)[id]!;
 
-export const pairReaders = (
-  lib: CalendricalLib,
-  pair: LunarPair,
-): LunarReader[] =>
+const pairReaders = (lib: CalendricalLib, pair: LunarPair): LunarReader[] =>
   pair.map((id) => calendricalReader(id, adapterOf(lib, id), lib.plain));
 
 interface Slicer {
@@ -129,7 +126,7 @@ const gapOf = (apart: number, monthDays: number | null): Gap =>
       : "days";
 
 /** The two New Years of one year, from the months already read. */
-export function yearPair(
+function yearPair(
   lib: CalendricalLib,
   pair: LunarPair,
   year: number,
@@ -216,7 +213,7 @@ export function windowFacts(
 }
 
 /** A month of the chosen year's run of days. */
-export interface ChosenMonth {
+interface ChosenMonth {
   from: number;
   to: number;
   code: string;

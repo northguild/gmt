@@ -54,6 +54,7 @@ import {
 import { WIDGET_NAME, dayValueText } from "./same-lunar-day-template";
 import {
   datesText,
+  linkHrefs,
   rowOfStep,
   statusOf,
   stepLanes,
@@ -62,6 +63,7 @@ import {
   stepTable,
 } from "./same-lunar-day-view";
 import type { MountFn } from "./widget-mount";
+import { setToolLink } from "./widget-ui";
 import { readersDate } from "./year-input";
 
 export type { SameLunarDayArgs } from "./same-lunar-day-state";
@@ -133,6 +135,10 @@ function setupWidget(
     });
     setHtml(el("list"), stepTable(facts));
     paintCodeFrame(el("dates"), datesText(facts));
+    const hrefs = linkHrefs(facts, state.calendar);
+    el("links")
+      .querySelectorAll("a")
+      .forEach((a, i) => setToolLink(a, hrefs[i]!));
     drawStep();
   }
 

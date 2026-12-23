@@ -114,6 +114,7 @@ import type { RokuyoDayFinderArgs } from "~/lib/rokuyo-day-finder";
 import type { RokuyoCalendarArgs } from "~/lib/rokuyo-calendar";
 import type { SameLunarDayArgs } from "~/lib/same-lunar-day-state";
 import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
+import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -188,16 +189,17 @@ import {
   showScheduleCheckerInput,
   showOpeningHoursBoardInput,
   showLunarBirthdayInput,
+  showSkippedAndRepeatedDaysInput,
+  showSameLunarDayInput,
+  showLosarAndTsagaanSarInput,
+  showAlmanacYearGridInput,
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
-  showSkippedAndRepeatedDaysInput,
   showLentWindowInput,
   showHolyDayAcrossThreeCalendarsInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
-  showSameLunarDayInput,
-  showLosarAndTsagaanSarInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
@@ -1794,6 +1796,18 @@ const losarAndTsagaanSarEntry = defineWidget<LosarArgs>({
     })),
 });
 
+const almanacYearGridEntry = defineWidget<AlmanacYearGridArgs>({
+  title: "Almanac Year Grid",
+  kind: "almanac-year-grid",
+  parse: parseWith(showAlmanacYearGridInput),
+  load: () =>
+    import("~/lib/almanac-year-grid-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderAlmanacYearGridTemplate(idPrefix, args),
+      mount: m.mountAlmanacYearGrid,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1953,6 +1967,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showBuddhistYearCheck: buddhistYearEntry,
   showSameLunarDay: sameLunarDayEntry,
   showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
+  showAlmanacYearGrid: almanacYearGridEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

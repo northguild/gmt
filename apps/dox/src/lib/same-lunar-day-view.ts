@@ -26,6 +26,9 @@ import {
 } from "~/widgets/families/yearly/year-rows";
 import { NO_CALENDAR_DATE } from "./calendrical-text";
 import {
+  dateOfStep,
+  happenedText,
+  NO_DATE,
   STEP_COUNT,
   type SameDayFacts,
   type SameDayStart,
@@ -33,8 +36,6 @@ import {
 } from "./same-lunar-day";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
-/** What a month with no such date reads: a correct answer, not NO SIGNAL. */
-const NO_DATE = "no date";
 const WIDEST_DATE = "+275760-09-13";
 const WIDEST_CODE = "M12L";
 const DATE_SAMPLES = [WIDEST_DATE, NO_CALENDAR_DATE, NO_DATE, SIGNAL_TEXT];
@@ -53,28 +54,8 @@ const stepsOf = (facts: SameDayFacts | null): (SameDayStep | null)[] =>
 const startOf = (facts: SameDayFacts | null): SameDayStart | null =>
   facts?.kind === "ready" ? facts.start : null;
 
-/** The date of a step, `""` where it has none. */
-export const dateOfStep = (step: SameDayStep): string =>
-  "date" in step ? step.date : "";
-
 const placeOfOther = (place: "first" | "second"): "first" | "second" =>
   place === "first" ? "second" : "first";
-
-/** The "What happened" text of a step: one of five, or no date in this calendar. */
-export function happenedText(step: SameDayStep, day: number): string {
-  switch (step.kind) {
-    case "once":
-      return "kept";
-    case "twice":
-      return `${step.place} of two`;
-    case "moved":
-      return `moved from day ${day}`;
-    case "none":
-      return NO_DATE;
-    case "outside":
-      return NO_CALENDAR_DATE;
-  }
-}
 
 const HAPPENED_SAMPLES = [
   "kept",
@@ -86,7 +67,7 @@ const HAPPENED_SAMPLES = [
 ];
 
 /** The step in words, with the reason where it has no date or moved. */
-export function sentenceOfStep(step: SameDayStep, day: number): string {
+function sentenceOfStep(step: SameDayStep, day: number): string {
   switch (step.kind) {
     case "once":
       return `${step.code} prints day ${day} once: ${step.date}.`;
@@ -334,11 +315,16 @@ export function stepTable(facts: SameDayFacts | null): SafeHtml {
     caption: "The thirteen monthly dates",
     rowHeader: "month",
     columns: [
-      { key: "month", label: "Month" },
-      { key: "date", label: "Date" },
-      { key: "happened", label: "What happened" },
+      { key: "month", header: "Month", align: "start", numeric: false },
+      { key: "date", header: "Date", align: "start", numeric: true },
+      {
+        key: "happened",
+        header: "What happened",
+        align: "start",
+        numeric: false,
+      },
     ],
-    widths: ["18%", "44%", null],
+    widths: ["25%", "40%", null],
     rows: stepsOf(facts).map((_, i) => {
       const date = answer(facts, i, (step) =>
         step.kind === "outside"
@@ -371,19 +357,35 @@ export const datesText = (facts: SameDayFacts | null): string =>
         .join("\n")
     : "";
 
-/** Links to the tools that read the same dates. */
+const LINK_TEXTS = [
+  "Find the date a lunar birthday falls on in Lunar Birthday",
+  "See the start month's skipped and repeated days in Skipped and Repeated Days",
+  "Read the start date in Calendrical Converter",
+] as const;
+
+/** The other tools opened on the start date, `null` for each while no start is read. */
+export function linkHrefs(
+  facts: SameDayFacts | null,
+  calendar: string,
+): (string | null)[] {
+  if (facts?.kind !== "ready") return LINK_TEXTS.map(() => null);
+  const { date, year, code, day } = facts.start;
+  return [
+    encodeWidgetPermalink("lunar-birthday", { calendar, birth: date }),
+    encodeWidgetPermalink("skipped-and-repeated-days", {
+      calendar,
+      year: String(year),
+      month: code,
+      day: String(day),
+    }),
+    encodeWidgetPermalink("calendrical-converter", { date }),
+  ];
+}
+
+/** Links to the tools that read the same dates. The mount gives each its address. */
 export function linksOf(): SafeHtml {
   return toolLinks({
     label: "Open another tool",
-    links: [
-      {
-        text: "Find the date a lunar birthday falls on in Lunar Birthday",
-        href: encodeWidgetPermalink("lunar-birthday", {}),
-      },
-      {
-        text: "Read any date in these calendars in Calendrical Converter",
-        href: encodeWidgetPermalink("calendrical-converter", {}),
-      },
-    ],
+    links: LINK_TEXTS.map((text) => ({ text })),
   });
 }

@@ -7,12 +7,13 @@
  */
 import {
   CALENDRICAL_CALENDARS,
+  calendricalRow,
   type CalendricalRow,
 } from "./calendrical-calendars";
 import { fieldOf } from "./calendrical-calls";
 import type { CalendricalLib } from "./calendrical-lib";
 import { printed } from "./literal";
-import { calendricalReader } from "./lunar-reader";
+import { calendricalReader, isLeapCode } from "./lunar-reader";
 
 type PrintedDayRow = Extract<CalendricalRow, { kind: "lunisolarPrintedDay" }>;
 export type PrintedDayId = PrintedDayRow["id"];
@@ -23,10 +24,28 @@ export const PRINTED_DAY_IDS: readonly PrintedDayId[] =
     (row): row is PrintedDayRow => row.kind === "lunisolarPrintedDay",
   ).map((row) => row.id);
 
+/** The same calendars as a calendar control's options. */
+export const PRINTED_DAY_CHOICES = PRINTED_DAY_IDS.map((id) => ({
+  value: id,
+  label: calendricalRow(id).label,
+}));
+
+/** The code a year's `codes` have for `code`: a leap month it lacks reads as the common one of that
+ *  number, and a code it has in neither form is `null`. */
+export function codeIn(codes: readonly string[], code: string): string | null {
+  if (codes.includes(code)) return code;
+  const common = code.slice(0, -1);
+  return isLeapCode(code) && codes.includes(common) ? common : null;
+}
+
+/** The note that the month `shown` stands in for the month `asked`, which the year lacks. */
+export const substitutedNote = (asked: string, shown: string): string =>
+  `This year has no ${asked}, so ${shown} is shown. `;
+
 /** The highest number a month prints. */
 export const LAST_NUMBER = 30;
 
-export type PrintedDay =
+type PrintedDay =
   | { number: number; kind: "once"; date: string }
   | { number: number; kind: "twice"; first: string; second: string }
   | { number: number; kind: "skipped" };

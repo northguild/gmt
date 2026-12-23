@@ -1,0 +1,47 @@
+---
+title: Losar and Tsagaan Sar
+description: See in which years the Tibetan and Mongolian New Years, Losar and Tsagaan Sar, fall on the same day, a day apart or a month apart, with each date.
+industries: [core]
+---
+
+import LosarAndTsagaanSar from "../../../components/LosarAndTsagaanSar.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Scheduling or printing a holiday that is one day for Tibetan calendars and another for Mongolian ones">
+
+<Fragment slot="keypoint">
+
+Losar and Tsagaan Sar can be the same day, a day apart or about a month apart, so store each date from its own calendar.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+"Tibetan" on this page means the Phugpa calendar, and "Mongolian" means New Genden. The two count the sun's and moon's motions the same way but start from different values, so their leap months can land in different years, and then their New Years are about a month apart.
+
+Choose the first of 24 years, or a preset. Section 2 draws one lane per year: Losar is a filled disc, Tsagaan Sar an open square, and a line joins two that differ. Open a year in the list to see both calendars' months, with the days they number differently hatched. Section 3 prints the calls: [`convertDateToTibetanCalendar`](/reference/calendrical/tibetan/convertDateToTibetanCalendar/) and [`buildDateFromTibetanCalendarYear`](/reference/calendrical/tibetan/buildDateFromTibetanCalendarYear/), their [Mongolian](/reference/calendrical/mongolian/buildDateFromMongolianCalendarYear/) pair and [`diffDate`](/reference/plain/calculate/diffDate/).
+
+</Fragment>
+
+<LosarAndTsagaanSar fullbleed />
+
+<Fragment slot="after">
+
+**Which Losar.** Losar is a family of New Years. This page shows the first day of the Phugpa year; regional New Years kept on other days are not shown.
+
+**How well the dates are tested.** The library's Mongolian New Years are better tested than its single days: no printed day-by-day almanac was found for it. A printed almanac can differ by one number when a lunar day ends close to dawn.
+
+**Not a valid year.** Text that is not a whole number is NO SIGNAL. A year a calendar does not reach reads as "no date in this calendar", which is a correct answer.
+
+See also [Skipped and Repeated Days](/tools/skipped-and-repeated-days/), for the day numbers each calendar leaves out or prints twice, and the [Lunar Calendars Compared](/tools/lunar-calendars-compared/) tool.
+
+**Worth trying:**
+
+- [2026, the same day](/tools/losar-and-tsagaan-sar/?w=losar-and-tsagaan-sar&wa=%7B%22preset%22%3A%22same-day%22%7D) — both New Years fall on 18 February.
+- [2025, one day apart](/tools/losar-and-tsagaan-sar/?w=losar-and-tsagaan-sar&wa=%7B%22preset%22%3A%22one-day-apart%22%7D) — Losar on 28 February, Tsagaan Sar on 1 March.
+- [2022, a month apart](/tools/losar-and-tsagaan-sar/?w=losar-and-tsagaan-sar&wa=%7B%22preset%22%3A%22month-apart%22%7D) — Tsagaan Sar on 2 February, Losar on 3 March.
+- [2006, a leap month first](/tools/losar-and-tsagaan-sar/?w=losar-and-tsagaan-sar&wa=%7B%22preset%22%3A%22leap-first%22%7D) — Tsagaan Sar opens a leap month.
+
+</Fragment>
+
+</ToolLayout>

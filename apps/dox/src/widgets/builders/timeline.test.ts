@@ -81,6 +81,26 @@ describe("timeline", () => {
     );
   });
 
+  it("gives a point or a join its outline, so series read apart without colour", () => {
+    renderHtml(
+      lane({ label: "Lane" }, [
+        mark({ label: "first", at: 0.1, shape: "disc" }),
+        mark({ label: "second", at: 0.5, shape: "frame" }),
+        mark({ label: "between", at: 0.1, span: 0.4, shape: "link" }),
+        mark({ label: "plain", at: 0.9 }),
+      ]),
+    );
+    const shapeOf = (name: string) =>
+      // oxlint-disable-next-line testing-library/no-node-access -- the outline is drawn from this hook; no role or text shows a shape
+      screen.getByRole("img", { name }).getAttribute("data-shape");
+    expect(["first", "second", "between", "plain"].map(shapeOf)).toEqual([
+      "disc",
+      "frame",
+      "link",
+      null,
+    ]);
+  });
+
   it("draws an end tick's label as text", () => {
     renderHtml(axis([tick({ at: 1, label: "+244 days", end: true })]));
     expect(screen.getByText("+244 days")).toBeInTheDocument();

@@ -301,7 +301,12 @@
       background: transparent;
     }
 
-    &[data-shape="link"] {
+    &[data-kind="point"][data-shape="foot"] {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    &[data-kind="range"][data-shape="link"] {
       background: CanvasText;
     }
 

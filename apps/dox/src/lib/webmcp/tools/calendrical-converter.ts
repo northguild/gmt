@@ -26,7 +26,7 @@ export const def = definePageTool({
   title: "Calendrical Converter",
   doxTool: "showCalendricalConverter",
   returns:
-    "kind (read, or refused when the library did not accept the date), reference (the ISO date as text in the locale) and calendars (one per calendar: its fields, the date as text, the date built back from the year and from the era, and whether each matches the date; or refused when the calendar has no date for it; Baháʼí adds status)",
+    "kind (read, or refused when the library did not accept the date), reference (the ISO date as text in the locale) and calendars (one per calendar: its fields, the date as text, the date built back from the year and from the era, and whether each matches the date; or refused when it has none; Baháʼí adds status)",
   calls: [
     "formatDate",
     "convertDateToJulianCalendar",

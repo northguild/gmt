@@ -399,6 +399,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Why does day 20 not exist in Tibetan month 9 of 2025?",
     "Which dates are Mongolian month 1 day 1 and 2 in 2025?",
   ],
+  showSameLunarDay: [
+    "I keep the Tibetan 25th each month; what happens when it is skipped?",
+    "List Mongolian day 28 for each month of 2012.",
+  ],
+  showAlmanacYearGrid: [
+    "How many day numbers does the Tibetan year 2024 skip?",
+    "Which month is the leap month of Tibetan 2024, and does it come before or after month 6?",
+  ],
+  showLosarAndTsagaanSar: [
+    "Was Tsagaan Sar the same day as Losar in 2025?",
+    "Which years this decade have Losar a month after Tsagaan Sar?",
+  ],
   showLentWindow: [
     "How long is the window from the 15th day of Burmese month M04 to the 15th day of M07, and which ISO dates does it cover in the years from 1374?",
     "In a Burmese year with the extra month, why does M04 read as month 5, and should I key a yearly observance by month or monthCode?",

@@ -1,0 +1,22 @@
+/*
+ * Almanac Year Grid: what only this tool needs. The sections, fields, preset, year control,
+ * selects, slider, grid, plates, held lines, link and code frame are the kit's; this sheet lays
+ * the controls out.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A control that needs the whole row: the preset and the number slider. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}

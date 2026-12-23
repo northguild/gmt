@@ -2,7 +2,7 @@
  * The Calendar Round Finder's lanes: where a date sits on the window's axis, every match of one
  * cycle inside the window, and the days between the latest two. Pure, no DOM.
  */
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import type { FinderWindow, LaneMatch, Lookup } from "./calendar-round-finder";
 import { daysBetween, printed } from "./maya-calls";
 import type { MayaLib } from "./maya-lib";

@@ -10,7 +10,7 @@ import {
   SPLIT_PRESETS,
   type SplitPreset,
 } from "~/data/maya-correlation-split-presets";
-import type { CalendricalCall } from "./calendrical-adapters";
+import type { CalendricalCall } from "./calendrical-adapter-types";
 import {
   correlationEnds,
   correlationRefused,

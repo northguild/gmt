@@ -161,7 +161,7 @@ export function yearsAxis(view: LosarView): SafeHtml {
 }
 
 /** What one year reads, in words. */
-export function yearSentence(view: LosarView, p: YearPair): string {
+function yearSentence(view: LosarView, p: YearPair): string {
   const [a, b] = names(view.pair);
   if (p.kind === "missing") {
     const who = p.which === "both" ? `${a} and ${b}` : p.which === "a" ? a : b;

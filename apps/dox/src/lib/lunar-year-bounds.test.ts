@@ -1,7 +1,10 @@
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import { THAI_LUNAR_RANGE } from "~/data/southeast-asian-lunar";
-import { lunarYearBoundsAround } from "./lunar-year-bounds";
+import {
+  lunarYearBoundsAround,
+  lunarYearBoundsAroundTyped,
+} from "./lunar-year-bounds";
 
 describe("lunarYearBoundsAround", () => {
   it("slides around the year, inside the whole years of the range", () => {
@@ -32,6 +35,20 @@ describe("lunarYearBoundsAround", () => {
     ).toEqual({
       min: BURMESE_RANGE.lastWholeYear - 300,
       max: BURMESE_RANGE.lastWholeYear,
+    });
+  });
+});
+
+describe("lunarYearBoundsAroundTyped", () => {
+  it.each`
+    typed     | min     | max
+    ${"1386"} | ${1218} | ${1686}
+    ${""}     | ${1218} | ${1518}
+    ${"abc"}  | ${1218} | ${1518}
+  `("reads $typed as the years $min to $max", ({ typed, min, max }) => {
+    expect(lunarYearBoundsAroundTyped(BURMESE_RANGE, typed, 1218)).toEqual({
+      min,
+      max,
     });
   });
 });

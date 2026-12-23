@@ -41,22 +41,41 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Room for thirteen rails side by side: each lane is a column, its code above its rail. */
-@container gmt-same-day (min-inline-size: 44rem) {
-  .chart [data-rows] {
-    display: grid;
-    grid-template-columns: repeat(13, minmax(0, 1fr));
-    gap: var(--gmt-space-1);
+/* From a 900 px window, thirteen rails stand side by side: each lane is a column, its code above
+   its rail. The container query keeps a narrow host there, such as the chat rail, in rows. */
+@media (width >= 900px) {
+  @container gmt-same-day (min-inline-size: 30rem) {
+    .chart [data-rows] {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: var(--gmt-space-1);
+    }
+
+    .chart [data-row] {
+      --gmt-timeline-h: 4rem;
+
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--gmt-space-1);
+    }
+
+    .chart [data-row] > :first-child {
+      text-align: center;
+    }
   }
+}
 
-  .chart [data-row] {
-    --gmt-timeline-h: 4rem;
+/* The list never scrolls sideways: in a narrow box its words and the no-signal text wrap between
+   words. A date stays whole, because its column is wider than it. */
+.list td span {
+  white-space: normal;
+}
 
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--gmt-space-1);
-  }
+/* The display font is wide: in a narrow box the headers drop their tracking and take the small
+   size, so each word stays in its own column. */
+.list thead th {
+  letter-spacing: 0;
 
-  .chart [data-row] > :first-child {
-    text-align: center;
+  @container (inline-size < 20rem) {
+    font-size: var(--gmt-text-xs);
   }
 }
