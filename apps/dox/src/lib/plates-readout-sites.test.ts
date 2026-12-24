@@ -17,6 +17,7 @@ import { renderAlmanacYearGridTemplate } from "./almanac-year-grid-mount";
 import { renderAnnouncedMonthStartTemplate } from "./announced-month-start-mount";
 import { renderRamadanAcrossYearsTemplate } from "./ramadan-across-years-mount";
 import { renderCrescentMonthStartsTemplate } from "./crescent-month-starts-mount";
+import { renderCrescentThresholdMapTemplate } from "./crescent-threshold-map-mount";
 import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
 import { renderLentWindowTemplate } from "./lent-window-mount";
@@ -124,6 +125,10 @@ describe("every tool's plates readout", () => {
       ),
       "announced-month-start": readReadouts(
         renderAnnouncedMonthStartTemplate("t", {}),
+        sites(),
+      ),
+      "crescent-threshold-map": readReadouts(
+        renderCrescentThresholdMapTemplate("t", {}),
         sites(),
       ),
       "crescent-month-starts": readReadouts(
@@ -298,6 +303,27 @@ describe("every tool's plates readout", () => {
               "",
               "",
               "",
+              "",
+            ],
+          },
+        ],
+        "crescent-threshold-map": [
+          {
+            "captions": [
+              "M09 Ramadan starts on",
+              "Next change",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "drawing the map",
+              "",
+              "drawing the map",
               "",
             ],
           },

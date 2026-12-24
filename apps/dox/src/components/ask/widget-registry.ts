@@ -121,6 +121,7 @@ import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
 import type { CrescentMonthStartsArgs } from "~/lib/crescent-month-starts-state";
 import type { AnnouncedMonthStartArgs } from "~/lib/announced-month-start-state";
 import type { RamadanAcrossYearsArgs } from "~/lib/ramadan-across-years-state";
+import type { CrescentThresholdMapArgs } from "~/lib/crescent-threshold-map-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -201,6 +202,7 @@ import {
   showAlmanacYearGridInput,
   showCrescentMonthStartsInput,
   showAnnouncedMonthStartInput,
+  showCrescentThresholdMapInput,
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
@@ -1871,6 +1873,18 @@ const crescentMonthStartsEntry = defineWidget<CrescentMonthStartsArgs>({
     })),
 });
 
+const crescentThresholdMapEntry = defineWidget<CrescentThresholdMapArgs>({
+  title: "Crescent Threshold Map",
+  kind: "crescent-threshold-map",
+  parse: parseWith(showCrescentThresholdMapInput),
+  load: () =>
+    import("~/lib/crescent-threshold-map-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCrescentThresholdMapTemplate(idPrefix, args),
+      mount: m.mountCrescentThresholdMap,
+    })),
+});
+
 const announcedMonthStartEntry = defineWidget<AnnouncedMonthStartArgs>({
   title: "Announced Month Start",
   kind: "announced-month-start",
@@ -2060,6 +2074,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showBanglaAnniversaryDates: banglaAnniversaryEntry,
   showCrescentMonthStarts: crescentMonthStartsEntry,
   showAnnouncedMonthStart: announcedMonthStartEntry,
+  showCrescentThresholdMap: crescentThresholdMapEntry,
   showRamadanAcrossYears: ramadanAcrossYearsEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,

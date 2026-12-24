@@ -292,6 +292,10 @@ import {
   renderAnnouncedMonthStartTemplate,
 } from "./announced-month-start-mount";
 import {
+  mountCrescentThresholdMap,
+  renderCrescentThresholdMapTemplate,
+} from "./crescent-threshold-map-mount";
+import {
   mountRamadanAcrossYears,
   renderRamadanAcrossYearsTemplate,
 } from "./ramadan-across-years-mount";
@@ -772,6 +776,11 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "announced month start",
     () => renderAnnouncedMonthStartTemplate("test"),
     mountAnnouncedMonthStart as MountFn<never>,
+  ],
+  [
+    "crescent threshold map",
+    () => renderCrescentThresholdMapTemplate("test"),
+    mountCrescentThresholdMap as MountFn<never>,
   ],
   [
     "Ramadan across years",

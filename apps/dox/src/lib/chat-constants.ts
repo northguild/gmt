@@ -1229,6 +1229,12 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "from-1447" },
   },
+  {
+    text: "How far can the 3\u00b0 and 6.4\u00b0 crescent values move before M09 of 1447 starts on another day at Kuala Lumpur?",
+    widget: "showCrescentThresholdMap",
+    area: "core",
+    args: { preset: "kuala-lumpur-1447-m09" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

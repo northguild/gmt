@@ -76,6 +76,7 @@ export type WidgetKind =
   | "crescent-month-starts"
   | "announced-month-start"
   | "ramadan-across-years"
+  | "crescent-threshold-map"
   | "maya-correlation-split"
   | "calendar-round-finder"
   | "long-count-odometer"
@@ -195,6 +196,7 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "crescent-month-starts": "/tools/crescent-month-starts/",
   "announced-month-start": "/tools/announced-month-start/",
   "ramadan-across-years": "/tools/ramadan-across-years/",
+  "crescent-threshold-map": "/tools/crescent-threshold-map/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",

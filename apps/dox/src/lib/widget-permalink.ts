@@ -193,6 +193,14 @@ const EMPTY_KEYS_BY_KIND: Readonly<
     "longitude",
     "zone",
   ]),
+  "crescent-threshold-map": new Set([
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
   "announced-month-start": new Set([
     "year",
     "announced",

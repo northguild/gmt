@@ -122,6 +122,7 @@ import {
   showCrescentMonthStartsInput,
   showAnnouncedMonthStartInput,
   showRamadanAcrossYearsInput,
+  showCrescentThresholdMapInput,
   showHolyDayAcrossThreeCalendarsInput,
   showBanglaRuleSplitInput,
   showPrintedBanglaDateCheckInput,
@@ -946,6 +947,11 @@ export function buildWorkerTools(
       description: docFor("showRamadanAcrossYears"),
       inputSchema: showRamadanAcrossYearsInput,
       execute: () => accept("ramadan-across-years"),
+    }),
+    showCrescentThresholdMap: tool({
+      description: docFor("showCrescentThresholdMap"),
+      inputSchema: showCrescentThresholdMapInput,
+      execute: () => accept("crescent-threshold-map"),
     }),
     showCrescentMonthStarts: tool({
       description: docFor("showCrescentMonthStarts"),

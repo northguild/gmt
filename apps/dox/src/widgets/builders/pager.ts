@@ -15,7 +15,11 @@
  * order (`pager.module.css`).
  */
 import { chevron } from "./chevron";
-import { wireCarousel, type CarouselPage } from "./carousel";
+import {
+  wireCarousel,
+  type CarouselPage,
+  type CarouselHandle,
+} from "./carousel";
 import { html, type SafeHtml } from "./html";
 import styles from "./pager.module.css";
 
@@ -148,6 +152,25 @@ interface PagerWiring {
   onRow?: (row: string) => void;
 }
 
+const carousels = new WeakMap<Element, CarouselHandle>();
+
+/**
+ * Renames the pages of the wired pagers under `scope`, found by `row`: their tabs, their buttons
+ * and their own names are written in place, so the page shown and the focus stay where they are.
+ */
+export function namePagerPages(
+  scope: ParentNode,
+  pages: readonly { row?: string; label: string }[],
+): void {
+  for (const { row, label } of pages) {
+    const el = scope.querySelector<HTMLElement>(`[data-pager-row="${row}"]`);
+    if (el !== null) el.dataset.label = label;
+  }
+  for (const root of scope.querySelectorAll("[data-pager]")) {
+    carousels.get(root)?.refresh();
+  }
+}
+
 /** Wires every pager under `scope`; they let go when `signal` aborts. */
 export function wirePagers(
   scope: ParentNode,
@@ -157,7 +180,12 @@ export function wirePagers(
   scope.querySelectorAll<HTMLElement>("[data-pager]").forEach((root, n) => {
     const pages: CarouselPage[] = Array.from(
       root.querySelectorAll<HTMLElement>("[data-pager-page]"),
-    ).map((el) => ({ el, label: el.dataset.label ?? "" }));
+    ).map((el) => ({
+      el,
+      get label(): string {
+        return el.dataset.label ?? "";
+      },
+    }));
     const prev = root.querySelector<HTMLButtonElement>(
       '[data-pager-step="-1"]',
     );
@@ -190,6 +218,10 @@ export function wirePagers(
       idPrefix: `pager-${n + 1}`,
       named: root.hasAttribute("data-pager-named"),
       onSelect,
+    });
+    carousels.set(root, carousel);
+    signal.addEventListener("abort", () => carousels.delete(root), {
+      once: true,
     });
     if (show)
       pickRows(

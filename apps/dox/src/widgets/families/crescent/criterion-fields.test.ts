@@ -56,10 +56,8 @@ describe("criterionFields", () => {
     ).toBeInTheDocument();
     expect(box("Altitude at least (degrees)")).toHaveValue("3");
     expect(box("Elongation at least (degrees)")).toHaveValue("6.4");
-    expect(combo("Altitude measured")).toHaveDisplayValue(
-      "From the place (topocentric)",
-    );
-    expect(combo("Altitude measured")).toHaveAccessibleDescription(
+    expect(combo("Altitude measured from")).toHaveDisplayValue("The place");
+    expect(combo("Altitude measured from")).toHaveAccessibleDescription(
       /Moon's centre, without refraction/,
     );
     expect(box("Latitude (degrees north)")).toHaveValue("3.14");
@@ -72,7 +70,7 @@ describe("criterionFields", () => {
     expect(
       screen.queryByRole("textbox", { name: /at least/ }),
     ).not.toBeInTheDocument();
-    expect(combo("Altitude measured")).toBeInTheDocument();
+    expect(combo("Altitude measured from")).toBeInTheDocument();
   });
 
   it("offers no place, zone or elongation frame for a global rule, and says its points", async () => {
@@ -81,7 +79,7 @@ describe("criterionFields", () => {
       expect(screen.queryByRole("textbox", { name })).not.toBeInTheDocument();
     }
     expect(
-      screen.queryByRole("combobox", { name: "Elongation measured" }),
+      screen.queryByRole("combobox", { name: "Elongation measured from" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText(/and for dawn at -41.29, 174.78/)).toBeVisible();
     await expectNoAxeViolations(host);
@@ -92,7 +90,7 @@ describe("criterionFields", () => {
     const user = userEvent.setup();
     await user.clear(box("Altitude at least (degrees)"));
     await user.type(box("Altitude at least (degrees)"), "5");
-    await user.selectOptions(combo("Elongation measured"), "geocentric");
+    await user.selectOptions(combo("Elongation measured from"), "geocentric");
     expect(onChange).toHaveBeenLastCalledWith({
       altitude: "5",
       elongationFrame: "geocentric",
@@ -118,7 +116,7 @@ describe("criterionFields", () => {
 
   it("shows a typed frame the list does not have", () => {
     render({ altitudeFrame: "sideways" });
-    expect(combo("Altitude measured")).toHaveDisplayValue("sideways");
+    expect(combo("Altitude measured from")).toHaveDisplayValue("sideways");
   });
 
   it("marks the one field at fault, and clears it", async () => {

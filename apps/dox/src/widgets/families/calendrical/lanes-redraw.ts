@@ -4,6 +4,7 @@
  * the dot that held it.
  */
 import { setHtml, type SafeHtml } from "../../builders/html";
+import { namePagerPages } from "../../builders/pager";
 import { lanesPager, paintLanesPager, wireLanesPager } from "./lanes-pager";
 
 /** A selector for the pager control that holds focus inside `slot`, `null` for any other. */
@@ -46,8 +47,9 @@ export function lanesRedraw(
 
 /**
  * Draws a pager for each reading: in place while its tabs keep their names, so the open page
- * stays, and as a new pager, opened on `start`, when they change. `keep` holds the names last
- * wired, for a reading that names none; `reset` opens the next drawing on its `start`.
+ * stays, and as a new pager, opened on `start`, when they change. `keep` is for a reading that
+ * names none: it is drawn in place, its tabs named as its lanes are. `reset` opens the next drawing
+ * on its `start`.
  */
 export function lanesDrawer(
   slot: HTMLElement,
@@ -64,6 +66,7 @@ export function lanesDrawer(
       const names = pager.pages.map((page) => page.label).join();
       if (named !== "" && (keep || names === named)) {
         paintLanesPager(slot, pager);
+        namePagerPages(slot, pager.pages);
         return;
       }
       named = names;

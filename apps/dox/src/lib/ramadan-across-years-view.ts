@@ -386,6 +386,10 @@ export function renderRamadanAcrossYearsTemplate(
           text: "See what an announced date moves in Announced Month Start",
           href: encodeWidgetPermalink("announced-month-start", {}),
         },
+        {
+          text: "See how the values change a date in Crescent Threshold Map",
+          href: encodeWidgetPermalink("crescent-threshold-map", {}),
+        },
       ],
     })}`,
   );

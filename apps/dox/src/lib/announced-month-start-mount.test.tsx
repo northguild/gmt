@@ -108,7 +108,7 @@ describe("announced month start", () => {
     await says(/announced 2022-05-02/);
   });
 
-  it("keeps a name on every month past the calendar and with no year", async () => {
+  it("names the months past the calendar, and the tabs as the lanes with no year", async () => {
     const view = await mount();
     await says(/announced 2022-05-02/);
     const year = screen.getByRole("textbox", { name: "Year (AH)" });
@@ -122,9 +122,12 @@ describe("announced month start", () => {
     expect(
       screen.getByRole("group", { name: `${past}, after 1631` }),
     ).toBeInTheDocument();
+    const list = screen.getByRole("tablist");
     await view.user.clear(year);
     await says("NO SIGNAL, the library reads no such year.");
-    expect(screen.getByRole("tab", { name: past })).toBeInTheDocument();
+    expect(screen.getAllByRole("tab", { name: "Month" })).toHaveLength(6);
+    expect(screen.getByRole("tablist")).toBe(list);
+    expect(year).toHaveFocus();
   });
 
   it("applies a preset", async () => {

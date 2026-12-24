@@ -36,7 +36,7 @@ export const CRESCENT_EXAMPLES: readonly CrescentExample[] = [
   },
   {
     id: "anywhere-from-ground",
-    label: "5° and 8°, anywhere on Earth, seen from the ground",
+    label: "5° and 8°, worldwide, from the ground",
     criterion: {
       kind: "global",
       minimumAltitude: 5,
@@ -47,7 +47,7 @@ export const CRESCENT_EXAMPLES: readonly CrescentExample[] = [
   },
   {
     id: "anywhere-from-centre",
-    label: "5° and 8°, anywhere on Earth, from Earth's centre",
+    label: "5° and 8°, worldwide, Earth's centre",
     criterion: {
       kind: "global",
       minimumAltitude: 5,
@@ -58,7 +58,7 @@ export const CRESCENT_EXAMPLES: readonly CrescentExample[] = [
   },
   {
     id: "western-sumatra",
-    label: "2.76° and 6.4°, three places in western Sumatra",
+    label: "2.76° and 6.4°, western Sumatra",
     criterion: {
       kind: "place",
       minimumAltitude: 2.76,

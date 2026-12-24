@@ -371,6 +371,10 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "It is 11 pm in London on 20 December 2026. Which Baháʼí day is it, and is it the same day the date alone gives?",
     "Does the Baháʼí day change at sunset, and which day is it a minute after sunset at 15:53 in London?",
   ],
+  showCrescentThresholdMap: [
+    "How much does a 5\u00b0 altitude rule instead of 3\u00b0 change the start of Ramadan at Kuala Lumpur?",
+    "Show me how far the elongation limit can go before Shawwal starts a day later in my city.",
+  ],
   showAnnouncedMonthStart: [
     "Ramadan was announced a day before the computed date. Which months change length?",
     "Shawwal was sighted one day earlier than my calculation says. What else moves?",

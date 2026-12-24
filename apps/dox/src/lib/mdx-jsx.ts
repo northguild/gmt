@@ -866,6 +866,7 @@ export function renderMdxComponents(body: string): string {
     "CrescentMonthStarts",
     "AnnouncedMonthStart",
     "RamadanAcrossYears",
+    "CrescentThresholdMap",
     "WaxingAndWaningDates",
     "LentWindowAcrossYears",
     "HolyDayAcrossThreeCalendars",

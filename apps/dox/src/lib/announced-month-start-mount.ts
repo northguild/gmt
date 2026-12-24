@@ -111,7 +111,8 @@ function setupWidget(
 
   /**
    * The pager's tabs carry the months' names. A year the library does not read names no month, so
-   * the tabs keep the last names and their room.
+   * its tabs read as its lanes do until a year
+   * is read again.
    */
   function drawLanes(reading: AnnouncedFacts): void {
     lanes.draw(

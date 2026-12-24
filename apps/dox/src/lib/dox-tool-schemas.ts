@@ -1658,7 +1658,8 @@ export type DoxToolName =
   | "showBanglaAnniversaryDates"
   | "showCrescentMonthStarts"
   | "showAnnouncedMonthStart"
-  | "showRamadanAcrossYears";
+  | "showRamadanAcrossYears"
+  | "showCrescentThresholdMap";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1952,6 +1953,17 @@ export const showRamadanAcrossYearsInput = z.object({
     "The first of the eight years of the Hijri calendar, 1438 to 1624",
   ),
   year: crescentArg(16, "The year whose page is shown"),
+  ...crescentShape,
+});
+
+/**
+ * Crescent Threshold Map: a month and a place with one pair of values, or a preset id. Every key is
+ * the permalink key.
+ */
+export const showCrescentThresholdMapInput = z.object({
+  preset: presetArg,
+  year: crescentArg(16, "The year of the Hijri calendar, 1438 to 1631"),
+  month: crescentArg(8, "The month code, M01 to M12"),
   ...crescentShape,
 });
 
@@ -3408,6 +3420,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks when Ramadan or M09 falls over several years, how it moves through the ISO year, or which ISO year has it twice.",
     args: "preset, or firstYear (a Hijri year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
   },
+  {
+    name: "showCrescentThresholdMap",
+    purpose:
+      "Maps the date one Hijri month starts at one place for every pair of least altitude and least elongation, and shows the date for one pair, all computed by GMT.",
+    when: "the reader asks how much the choice of a 3\u00b0 or 5\u00b0 altitude, or a 6.4\u00b0 or 8\u00b0 elongation, matters for a month, or how far a value can move before the month starts on another day.",
+    args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name. An edge on the map is not a measurement of the Moon that evening.",
+  },
 ];
 
 /**
@@ -3527,6 +3546,7 @@ export const ENABLED_TOOL_NAMES = [
   "showCrescentMonthStarts",
   "showAnnouncedMonthStart",
   "showRamadanAcrossYears",
+  "showCrescentThresholdMap",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

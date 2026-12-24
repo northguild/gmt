@@ -364,6 +364,10 @@ export function renderAnnouncedMonthStartTemplate(
           text: "Follow M09 over eight years in Ramadan Across Years",
           href: encodeWidgetPermalink("ramadan-across-years", {}),
         },
+        {
+          text: "See how the values change a date in Crescent Threshold Map",
+          href: encodeWidgetPermalink("crescent-threshold-map", {}),
+        },
       ],
     })}`,
   );

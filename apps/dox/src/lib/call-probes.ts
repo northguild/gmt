@@ -30,18 +30,33 @@ export const printedCall = (
   result: typeof result === "string" ? result : literal(result),
 });
 
+/**
+ * The bisection behind `edge`, one test at a time, for a caller that must give the page a turn
+ * between tests. It yields each integer to test and takes back whether it is refused; it returns
+ * the first integer in `[accepted, limit]` (either direction) that is refused, less one.
+ */
+export function* edgeSteps(
+  accepted: number,
+  limit: number,
+): Generator<number, number, boolean> {
+  let good = accepted;
+  let bad = limit;
+  while (Math.abs(bad - good) > 1) {
+    const mid = good + Math.trunc((bad - good) / 2);
+    if (yield mid) bad = mid;
+    else good = mid;
+  }
+  return good;
+}
+
 /** The first integer in `[accepted, limit]` (either direction) the predicate refuses, less one. */
 export function edge(
   accepted: number,
   limit: number,
   refused: (n: number) => boolean,
 ): number {
-  let good = accepted;
-  let bad = limit;
-  while (Math.abs(bad - good) > 1) {
-    const mid = good + Math.trunc((bad - good) / 2);
-    if (refused(mid)) bad = mid;
-    else good = mid;
-  }
-  return good;
+  const search = edgeSteps(accepted, limit);
+  let step = search.next();
+  while (!step.done) step = search.next(refused(step.value));
+  return step.value;
 }

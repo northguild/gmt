@@ -43,16 +43,16 @@ interface CriterionProblem {
 const LABELS: Record<CrescentField, string> = {
   altitude: "Altitude at least (degrees)",
   elongation: "Elongation at least (degrees)",
-  altitudeFrame: "Altitude measured",
-  elongationFrame: "Elongation measured",
+  altitudeFrame: "Altitude measured from",
+  elongationFrame: "Elongation measured from",
   latitude: "Latitude (degrees north)",
   longitude: "Longitude (degrees east)",
   zone: "Time zone",
 };
 
 const FRAMES: readonly SelectOption[] = [
-  { value: "topocentric", label: "From the place (topocentric)" },
-  { value: "geocentric", label: "From Earth's centre (geocentric)" },
+  { value: "topocentric", label: "The place" },
+  { value: "geocentric", label: "Earth's centre" },
 ];
 
 const isFrame = (key: CrescentField): boolean =>
@@ -114,7 +114,7 @@ function placesText(criterion: CrescentCriterion): string {
 const altitudeHint = (id: string): Hint =>
   hint(
     `${id}-hint`,
-    "Altitude is that of the Moon's centre, without refraction.",
+    "Altitude is that of the Moon's centre, without refraction. An angle measured from the place is topocentric; from Earth's centre, geocentric.",
   );
 
 /** A field the example's kind does not have. */

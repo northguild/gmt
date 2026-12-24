@@ -1,0 +1,55 @@
+---
+/**
+ * Crescent Threshold Map widget.
+ *
+ * The date one month starts at one place, mapped over the two values a rule asks for, with the date
+ * of one pair the reader drags.
+ *
+ * **The markup and the wiring both live in `lib/crescent-threshold-map-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderCrescentThresholdMapTemplate } from "../lib/crescent-threshold-map-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderCrescentThresholdMapTemplate(
+  "crescent-threshold-map",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountCrescentThresholdMap } from "../lib/crescent-threshold-map-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("crescent-threshold-map");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="crescent-threshold-map"]')
+      .forEach((el) => {
+        mountCrescentThresholdMap(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "crescent-threshold-map",
+      () => import("../lib/webmcp/tools/crescent-threshold-map"),
+    );
+  }
+</script>

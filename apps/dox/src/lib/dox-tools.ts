@@ -103,6 +103,7 @@ import {
   showCrescentMonthStartsInput,
   showAnnouncedMonthStartInput,
   showRamadanAcrossYearsInput,
+  showCrescentThresholdMapInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -233,6 +234,7 @@ export const DOX_TOOLS = {
   showCrescentMonthStarts: docTool(95, showCrescentMonthStartsInput),
   showAnnouncedMonthStart: docTool(96, showAnnouncedMonthStartInput),
   showRamadanAcrossYears: docTool(97, showRamadanAcrossYearsInput),
+  showCrescentThresholdMap: docTool(98, showCrescentThresholdMapInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

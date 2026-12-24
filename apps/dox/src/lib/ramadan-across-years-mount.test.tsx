@@ -66,6 +66,21 @@ describe("ramadan across years", () => {
     expect(preset()).toHaveValue("custom");
   });
 
+  it("names the tabs as the lanes while the year is typed", async () => {
+    const view = await mount();
+    await says("Year 1447:");
+    const list = screen.getByRole("tablist");
+    await view.user.clear(firstYear());
+    await says("NO SIGNAL, the library read no such years.");
+    expect(screen.getAllByRole("tab", { name: "Year" })).toHaveLength(8);
+    expect(screen.getByRole("tablist")).toBe(list);
+    expect(firstYear()).toHaveFocus();
+    await view.user.type(firstYear(), "1447");
+    await says("Year 1447:");
+    expect(tab("1454")).toBeInTheDocument();
+    expect(firstYear()).toHaveFocus();
+  });
+
   it("applies a preset", async () => {
     const view = await mount();
     await says("Year 1447:");
