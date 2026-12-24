@@ -1,0 +1,57 @@
+import path from "node:path";
+import { BaseSequencer, type TestSpecification } from "vitest/node";
+
+/**
+ * Seconds each browser test file over four minutes takes on a 4-vCPU CI runner. A rough figure is
+ * enough: it only decides which part of the run a file goes to. The other files take
+ * `USUAL_SECONDS` or a little either side of it.
+ */
+export const SLOW_FILES: Readonly<Record<string, number>> = {
+  "scripts/losar-and-tsagaan-sar-holds.browser.test.ts": 430,
+  "scripts/nineteen-day-year-holds.browser.test.ts": 395,
+  "scripts/almanac-year-grid-holds.browser.test.ts": 360,
+  "scripts/lent-window-holds.browser.test.ts": 265,
+  "scripts/rokuyo-day-finder-holds.browser.test.ts": 250,
+  "scripts/fixed-feast-finder-holds.browser.test.ts": 240,
+};
+
+const USUAL_SECONDS = 45;
+
+/** Deals the files into `count` parts: the slowest first, each to the part with the least work. */
+export function dealFiles(files: readonly string[], count: number): string[][] {
+  const seconds = (file: string) => SLOW_FILES[file] ?? USUAL_SECONDS;
+  const parts = Array.from({ length: count }, () => ({
+    total: 0,
+    files: [] as string[],
+  }));
+  const slowestFirst = [...files].sort(
+    (a, b) => seconds(b) - seconds(a) || (a < b ? -1 : 1),
+  );
+  for (const file of slowestFirst) {
+    const part = parts.reduce((least, p) =>
+      p.total < least.total ? p : least,
+    );
+    part.total += seconds(file);
+    part.files.push(file);
+  }
+  return parts.map((part) => part.files);
+}
+
+/**
+ * Deals the browser tests out for `vitest --shard`. Vitest's own deal goes by a hash of the path,
+ * which put the three slowest files in one part and took it past the CI job's time limit.
+ */
+export class BrowserTestSequencer extends BaseSequencer {
+  override async shard(
+    specs: TestSpecification[],
+  ): Promise<TestSpecification[]> {
+    const { root, shard } = this.ctx.config;
+    if (!shard) return specs;
+    const name = (spec: TestSpecification) =>
+      path.relative(root, spec.moduleId).split(path.sep).join("/");
+    const mine = new Set(
+      dealFiles(specs.map(name), shard.count)[shard.index - 1],
+    );
+    return specs.filter((spec) => mine.has(name(spec)));
+  }
+}
