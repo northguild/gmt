@@ -120,6 +120,7 @@ import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
 import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
 import type { CrescentMonthStartsArgs } from "~/lib/crescent-month-starts-state";
 import type { AnnouncedMonthStartArgs } from "~/lib/announced-month-start-state";
+import type { RamadanAcrossYearsArgs } from "~/lib/ramadan-across-years-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -217,6 +218,7 @@ import {
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showLunarCalendarsComparedInput,
+  showRamadanAcrossYearsInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
   showUsSunshineProtectionActInput,
@@ -1881,6 +1883,18 @@ const announcedMonthStartEntry = defineWidget<AnnouncedMonthStartArgs>({
     })),
 });
 
+const ramadanAcrossYearsEntry = defineWidget<RamadanAcrossYearsArgs>({
+  title: "Ramadan Across Years",
+  kind: "ramadan-across-years",
+  parse: parseWith(showRamadanAcrossYearsInput),
+  load: () =>
+    import("~/lib/ramadan-across-years-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderRamadanAcrossYearsTemplate(idPrefix, args),
+      mount: m.mountRamadanAcrossYears,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -2046,6 +2060,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showBanglaAnniversaryDates: banglaAnniversaryEntry,
   showCrescentMonthStarts: crescentMonthStartsEntry,
   showAnnouncedMonthStart: announcedMonthStartEntry,
+  showRamadanAcrossYears: ramadanAcrossYearsEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

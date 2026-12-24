@@ -11,9 +11,9 @@ import {
 } from "~/data/announced-month-start-presets";
 import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
 import type { AnnouncedInput } from "./announced-month-start";
-import { CRESCENT_FIELDS, type CrescentState } from "./crescent-fields";
+import type { CrescentState } from "./crescent-fields";
 import { MONTH_CODES } from "./crescent-month-starts";
-import { changedKeys, exampleOf } from "./crescent-state";
+import { criterionArgs, criterionKeys, isOwnCriterion } from "./crescent-state";
 import { typedText } from "./year-input";
 
 export const CUSTOM_PRESET_ID = "custom";
@@ -51,17 +51,9 @@ export function readArgs(args: AnnouncedMonthStartArgs): AnnouncedInput {
   if (month !== undefined && MONTH_CODES.includes(month)) state.month = month;
   if (args.announced !== undefined) state.announced = args.announced;
   if (args.before !== undefined) state.before = args.before;
-  const criterion: CrescentState = { example: args.example ?? START_FROM };
-  for (const field of CRESCENT_FIELDS) {
-    if (args[field] !== undefined) criterion[field] = args[field];
-  }
-  state.criterion = criterion;
+  state.criterion = criterionArgs(args);
   return state;
 }
-
-const isOwnCriterion = (criterion: CrescentState): boolean =>
-  exampleOf(criterion).id !== START_FROM ||
-  Object.keys(changedKeys(criterion)).some((key) => key !== "example");
 
 const presetOf = (state: AnnouncedInput): AnnouncedPreset | undefined =>
   isOwnCriterion(state.criterion)
@@ -88,11 +80,6 @@ export function permalinkOf(state: AnnouncedInput): Record<string, unknown> {
     month: state.month,
     announced: state.announced,
     ...(state.before === null ? {} : { before: state.before }),
-    ...(isOwnCriterion(state.criterion)
-      ? {
-          ...changedKeys(state.criterion),
-          example: exampleOf(state.criterion).id,
-        }
-      : {}),
+    ...criterionKeys(state.criterion),
   };
 }

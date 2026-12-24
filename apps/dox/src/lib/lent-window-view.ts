@@ -10,11 +10,11 @@
  */
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
-import { tick } from "~/widgets/builders/timeline";
-import type {
-  LaneMark,
-  LaneSpec,
-  PageSpec,
+import {
+  tickedAxis,
+  type LaneMark,
+  type LaneSpec,
+  type PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
@@ -179,11 +179,7 @@ export function lentLanes(
             })),
     };
   });
-  const last = read.ticks.length - 1;
-  const axis = html`${read.ticks.map((t, i) =>
-    tick({ at: t.at, label: t.label, end: i === last }),
-  )}`;
-  return { lanes, axis };
+  return { lanes, axis: tickedAxis(read.ticks) };
 }
 
 export const lentKey = (): SafeHtml =>

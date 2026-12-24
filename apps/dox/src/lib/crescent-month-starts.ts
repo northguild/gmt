@@ -7,7 +7,7 @@
  * No DOM.
  */
 import type { CrescentCriterion } from "@northguild/gmt/types";
-import { CRESCENT_EXAMPLES, CRESCENT_RANGE } from "~/data/crescent-examples";
+import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import {
   calendarStartOf,
@@ -19,8 +19,7 @@ import {
 } from "./crescent-calls";
 import type { CrescentField, CrescentState } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
-import { criterionFrom, exampleOf } from "./crescent-state";
-import { yearNumber } from "./year-input";
+import { criterionFrom, crescentYear, exampleOf } from "./crescent-state";
 
 export const OWN_SOURCE_ID = "own";
 
@@ -119,16 +118,6 @@ export interface StartsFacts {
   problem: OwnProblem | null;
   /** The calls that found the field at fault. */
   problemCalls: CalendricalCall[];
-}
-
-/** The year the library reads, `null` for any other text. */
-function crescentYear(text: string): number | null {
-  const year = yearNumber(text);
-  return Number.isInteger(year) &&
-    year >= CRESCENT_RANGE.firstYear &&
-    year <= CRESCENT_RANGE.lastYear
-    ? year
-    : null;
 }
 
 interface Reading {

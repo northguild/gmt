@@ -865,6 +865,7 @@ export function renderMdxComponents(body: string): string {
     "AlmanacYearGrid",
     "CrescentMonthStarts",
     "AnnouncedMonthStart",
+    "RamadanAcrossYears",
     "WaxingAndWaningDates",
     "LentWindowAcrossYears",
     "HolyDayAcrossThreeCalendars",

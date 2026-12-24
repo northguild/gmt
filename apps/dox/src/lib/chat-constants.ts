@@ -1223,6 +1223,12 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "one-day-early" },
   },
+  {
+    text: "When does Ramadan (M09) start in the next eight years under a 3° and 6.4° rule at Kuala Lumpur?",
+    widget: "showRamadanAcrossYears",
+    area: "core",
+    args: { preset: "from-1447" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

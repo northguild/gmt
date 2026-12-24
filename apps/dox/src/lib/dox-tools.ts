@@ -102,6 +102,7 @@ import {
   showAlmanacYearGridInput,
   showCrescentMonthStartsInput,
   showAnnouncedMonthStartInput,
+  showRamadanAcrossYearsInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -231,6 +232,7 @@ export const DOX_TOOLS = {
   showBanglaAnniversaryDates: docTool(94, showBanglaAnniversaryDatesInput),
   showCrescentMonthStarts: docTool(95, showCrescentMonthStartsInput),
   showAnnouncedMonthStart: docTool(96, showAnnouncedMonthStartInput),
+  showRamadanAcrossYears: docTool(97, showRamadanAcrossYearsInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

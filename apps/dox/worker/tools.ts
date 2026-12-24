@@ -121,6 +121,7 @@ import {
   showLentWindowInput,
   showCrescentMonthStartsInput,
   showAnnouncedMonthStartInput,
+  showRamadanAcrossYearsInput,
   showHolyDayAcrossThreeCalendarsInput,
   showBanglaRuleSplitInput,
   showPrintedBanglaDateCheckInput,
@@ -940,6 +941,11 @@ export function buildWorkerTools(
       description: docFor("showAnnouncedMonthStart"),
       inputSchema: showAnnouncedMonthStartInput,
       execute: () => accept("announced-month-start"),
+    }),
+    showRamadanAcrossYears: tool({
+      description: docFor("showRamadanAcrossYears"),
+      inputSchema: showRamadanAcrossYearsInput,
+      execute: () => accept("ramadan-across-years"),
     }),
     showCrescentMonthStarts: tool({
       description: docFor("showCrescentMonthStarts"),

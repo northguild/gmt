@@ -292,6 +292,10 @@ import {
   renderAnnouncedMonthStartTemplate,
 } from "./announced-month-start-mount";
 import {
+  mountRamadanAcrossYears,
+  renderRamadanAcrossYearsTemplate,
+} from "./ramadan-across-years-mount";
+import {
   mountLosarAndTsagaanSar,
   renderLosarAndTsagaanSarTemplate,
 } from "./losar-and-tsagaan-sar-mount";
@@ -768,6 +772,11 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "announced month start",
     () => renderAnnouncedMonthStartTemplate("test"),
     mountAnnouncedMonthStart as MountFn<never>,
+  ],
+  [
+    "Ramadan across years",
+    () => renderRamadanAcrossYearsTemplate("test"),
+    mountRamadanAcrossYears as MountFn<never>,
   ],
   [
     "crescent month starts",

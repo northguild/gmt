@@ -4,9 +4,10 @@
  * value is acceptable is the library's answer.
  */
 import type { CrescentCriterion } from "@northguild/gmt/types";
-import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
+import { CRESCENT_EXAMPLES, CRESCENT_RANGE } from "~/data/crescent-examples";
 import { numberOf } from "./call-probes";
 import {
+  CRESCENT_FIELDS,
   fieldsOf,
   fieldText,
   hasPlaceList,
@@ -16,6 +17,7 @@ import {
   type CrescentField,
   type CrescentState,
 } from "./crescent-fields";
+import { yearNumber } from "./year-input";
 
 type CriterionRead =
   | { kind: "criterion"; criterion: CrescentCriterion }
@@ -74,4 +76,39 @@ export function changedKeys(state: CrescentState): CrescentState {
     }
   }
   return changed;
+}
+
+/** The criterion keys of seed arguments, from the first example where they name none. */
+export function criterionArgs(args: CrescentState): CrescentState {
+  const criterion: CrescentState = {
+    example: args.example ?? CRESCENT_EXAMPLES[0]!.id,
+  };
+  for (const field of CRESCENT_FIELDS) {
+    if (args[field] !== undefined) criterion[field] = args[field];
+  }
+  return criterion;
+}
+
+/** Whether a value of the state differs from its example's. */
+export const isChanged = (criterion: CrescentState): boolean =>
+  Object.keys(changedKeys(criterion)).some((key) => key !== "example");
+
+/** Whether the criterion is other than the example a tool opens with. */
+export const isOwnCriterion = (criterion: CrescentState): boolean =>
+  exampleOf(criterion) !== CRESCENT_EXAMPLES[0] || isChanged(criterion);
+
+/** The keys a link carries for a criterion; none for the example a tool opens with. */
+export const criterionKeys = (criterion: CrescentState): CrescentState =>
+  isOwnCriterion(criterion)
+    ? { ...changedKeys(criterion), example: exampleOf(criterion).id }
+    : {};
+
+/** The year the calendar reads, `null` for any other text. */
+export function crescentYear(text: string): number | null {
+  const year = yearNumber(text);
+  return Number.isInteger(year) &&
+    year >= CRESCENT_RANGE.firstYear &&
+    year <= CRESCENT_RANGE.lastYear
+    ? year
+    : null;
 }

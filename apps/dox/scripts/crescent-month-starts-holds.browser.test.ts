@@ -3,7 +3,6 @@ import { STARTS_PRESETS } from "../src/data/crescent-month-starts-presets";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { describeBoxHolds } from "./lib/box-holds";
-import { combobox } from "./lib/holds-kit";
 import { defineSliderHolds } from "./lib/slider-holds";
 
 const SLUG = "crescent-month-starts";

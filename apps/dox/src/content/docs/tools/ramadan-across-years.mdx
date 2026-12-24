@@ -1,0 +1,47 @@
+---
+title: Ramadan Across Years
+description: See the first and last day of M09, Ramadan, in eight Hijri years on one chart, how long it lasts, and how many days earlier it starts each year under one crescent rule.
+industries: [core]
+---
+
+import RamadanAcrossYears from "../../../components/RamadanAcrossYears.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="When the fasting month falls over the next eight years">
+
+<Fragment slot="keypoint">
+
+A lunar year is shorter than a year of the ISO calendar, so M09 starts earlier in the ISO year each time, and one ISO year can hold two starts.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+[`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/) gives the ISO date of a day in a Hijri year under the rule you pass. The tool asks it for the first day of M09 and of M10 in each of eight years; the day before the second is the last day of the month.
+
+Pick the first year and the rule in section 1. Section 2 draws the eight years, and section 3 prints the calls.
+
+</Fragment>
+
+<RamadanAcrossYears fullbleed />
+
+<Fragment slot="after">
+
+**The chart.** Each lane is one year and each bar one month, from its first day to the first day of the next, so a month of 29 days is a little shorter than one of 30. The date on a lane is the first day. Pick a lane to read that year's dates and see its calls.
+
+**Next first day** is counted from your own date. It reads "no date" when that day is not among the eight years shown.
+
+**A year with no date** is one the rule gives no answer for. A value the library does not take reads NO SIGNAL under its field.
+
+To compare several rules in one year, use [Crescent Month Starts](/tools/crescent-month-starts/). For a month announced on another day than the computed one, use [Announced Month Start](/tools/announced-month-start/). The [calendar systems guide](/guides/core-date-operations/calendar-systems/) lists the calendars.
+
+**Worth trying:**
+
+- [1447 to 1454 at Kuala Lumpur](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22from-1447%22%7D) — the month begins twice in 2030.
+- [The same years, anywhere on Earth](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22anywhere-1447%22%7D) — a crescent seen anywhere counts.
+- [From this year](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22from-this-year%22%7D) — eight years from your own date.
+- [The last eight years of the range](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22last-years%22%7D) — as far as the calendar reads.
+
+</Fragment>
+
+</ToolLayout>

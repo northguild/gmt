@@ -15,6 +15,7 @@ import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
 import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
 import { renderAlmanacYearGridTemplate } from "./almanac-year-grid-mount";
 import { renderAnnouncedMonthStartTemplate } from "./announced-month-start-mount";
+import { renderRamadanAcrossYearsTemplate } from "./ramadan-across-years-mount";
 import { renderCrescentMonthStartsTemplate } from "./crescent-month-starts-mount";
 import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
@@ -115,6 +116,10 @@ describe("every tool's plates readout", () => {
       ),
       "almanac-year-grid": readReadouts(
         renderAlmanacYearGridTemplate("t", {}),
+        sites(),
+      ),
+      "ramadan-across-years": readReadouts(
+        renderRamadanAcrossYearsTemplate("t", {}),
         sites(),
       ),
       "announced-month-start": readReadouts(
@@ -696,6 +701,30 @@ describe("every tool's plates readout", () => {
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "ramadan-across-years": [
+          {
+            "captions": [
+              "Next first day",
+              "Days in the month",
+              "Moves each year",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
               "",
             ],
           },

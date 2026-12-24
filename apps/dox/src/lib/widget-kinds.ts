@@ -75,6 +75,7 @@ export type WidgetKind =
   | "bangla-anniversary-dates"
   | "crescent-month-starts"
   | "announced-month-start"
+  | "ramadan-across-years"
   | "maya-correlation-split"
   | "calendar-round-finder"
   | "long-count-odometer"
@@ -193,6 +194,7 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",
   "crescent-month-starts": "/tools/crescent-month-starts/",
   "announced-month-start": "/tools/announced-month-start/",
+  "ramadan-across-years": "/tools/ramadan-across-years/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",

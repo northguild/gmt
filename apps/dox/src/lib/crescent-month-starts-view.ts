@@ -21,7 +21,6 @@ import {
   idScope,
   section,
   switchField,
-  toolLinks,
   widget,
   type SafeHtml,
 } from "~/widgets/builders";
@@ -30,7 +29,7 @@ import {
   type LanesPagerContent,
   type PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
-import { quietNote } from "~/widgets/families/calendrical/quiet-note";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { criterionFields } from "~/widgets/families/crescent/criterion-fields";
 import {
   MONTH_ROW_DAYS,
@@ -53,7 +52,6 @@ import {
 } from "~/widgets/families/holiday/signal-plates";
 import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { chips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/crescent-month-starts.module.css";
 import {
@@ -318,13 +316,12 @@ export function renderCrescentMonthStartsTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Crescent Month Starts", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(
+    html`${inputs}${reading}${toolFooter({
       id,
-      styles.slot!,
-      MAX_CALL_LINES,
-      "Every call behind the month shown",
-    )}${quietNote(EXAMPLE_NOTE)}${quietNote(PREDICTION_NOTE)}${toolLinks({
-      label: "Open another tool",
+      slotClass: styles.slot!,
+      maxCallLines: MAX_CALL_LINES,
+      callsLabel: "Every call behind the month shown",
+      notes: [EXAMPLE_NOTE, PREDICTION_NOTE],
       links: [
         {
           text: "Write one date in other calendars in Calendar Converter",
@@ -333,6 +330,10 @@ export function renderCrescentMonthStartsTemplate(
         {
           text: "Check an announced date in Announced Month Start",
           href: encodeWidgetPermalink("announced-month-start", {}),
+        },
+        {
+          text: "Follow M09 over eight years in Ramadan Across Years",
+          href: encodeWidgetPermalink("ramadan-across-years", {}),
         },
       ],
     })}`,

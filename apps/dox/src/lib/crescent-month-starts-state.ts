@@ -10,10 +10,10 @@ import {
   STARTS_PRESETS,
   type StartsPreset,
 } from "~/data/crescent-month-starts-presets";
-import { CRESCENT_FIELDS, type CrescentState } from "./crescent-fields";
+import type { CrescentState } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
-import { readDay } from "./crescent-calls";
-import { changedKeys, exampleOf } from "./crescent-state";
+import { readersCrescentYear } from "./crescent-calls";
+import { changedKeys, criterionArgs, exampleOf } from "./crescent-state";
 import {
   lettersOf,
   MONTH_CODES,
@@ -21,7 +21,7 @@ import {
   sourcesOf,
   type StartsInput,
 } from "./crescent-month-starts";
-import { readersDate, typedText } from "./year-input";
+import { typedText } from "./year-input";
 
 export const CUSTOM_PRESET_ID = "custom";
 
@@ -81,10 +81,7 @@ export function readArgs(args: CrescentMonthStartsArgs): StartsState {
     STARTS_PRESETS.find((p) => p.id === args.preset) ?? FIRST_PRESET,
   );
   if (args.year !== undefined) state.year = typedText(args.year, "");
-  const own: CrescentState = { example: args.example ?? START_FROM };
-  for (const field of CRESCENT_FIELDS) {
-    if (args[field] !== undefined) own[field] = args[field];
-  }
+  const own = criterionArgs(args);
   state.own = own;
   const given = args.example !== undefined || Object.keys(own).length > 1;
   if (args.shown !== undefined) {
@@ -109,9 +106,7 @@ export function filled(
   lib: Pick<CrescentLib, "crescent">,
   state: StartsState,
 ): FilledState {
-  const year = readDay(lib, CRESCENT_EXAMPLES[0]!.criterion, readersDate()).date
-    ?.year;
-  const readersYear = year === undefined ? "" : String(year);
+  const readersYear = readersCrescentYear(lib);
   return { ...state, readersYear, year: state.year ?? readersYear };
 }
 

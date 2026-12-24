@@ -206,6 +206,25 @@ export function wireCriterionFields(
   );
 }
 
+/** `wireCriterionFields` for a tool whose fields follow the state each change reports. */
+export function wireCriterion(
+  root: Element,
+  examples: readonly CrescentExample[],
+  state: () => CrescentState,
+  onChange: (next: CrescentState) => void,
+  signal: AbortSignal,
+): void {
+  wireCriterionFields(
+    root,
+    state,
+    (next) => {
+      paintCriterionFields(root, examples, next);
+      onChange(next);
+    },
+    signal,
+  );
+}
+
 /** Writes a state into the fields `criterionFields` drew, in place. */
 export function paintCriterionFields(
   root: Element,

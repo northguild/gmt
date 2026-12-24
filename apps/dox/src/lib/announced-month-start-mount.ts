@@ -16,15 +16,11 @@ import {
   wireDisclosure,
 } from "~/widgets/builders";
 import { paintCheckedField } from "~/widgets/families/calendrical/checked-field";
-import {
-  lanesPager,
-  paintLanesPager,
-  wireLanesPager,
-} from "~/widgets/families/calendrical/lanes-pager";
+import { lanesDrawer } from "~/widgets/families/calendrical/lanes-redraw";
 import {
   paintCriterionFields,
   paintCriterionProblem,
-  wireCriterionFields,
+  wireCriterion,
 } from "~/widgets/families/crescent/criterion-fields";
 import { paintSignalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
@@ -60,13 +56,12 @@ import {
   YEAR_BOUNDS,
 } from "./announced-month-start-view";
 import {
-  calendarToolMount,
-  nextController,
   wirePresetChange,
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import { printCalls } from "./calendrical-text";
-import { loadCrescentLib, type CrescentLib } from "./crescent-lib";
+import type { CrescentLib } from "./crescent-lib";
+import { crescentToolMount } from "./crescent-tool-mount";
 import type { MountFn } from "./widget-mount";
 
 export type { AnnouncedMonthStartArgs } from "./announced-month-start-state";
@@ -98,9 +93,7 @@ function setupWidget(
   let state = presetState(ANNOUNCED_PRESETS[0]!);
   let facts: AnnouncedFacts | null = null;
   const lanesId = el("lanes").id;
-  /** The months the pager's tabs name, and its wiring. */
-  let named = "";
-  let pager: AbortController | null = null;
+  const lanes = lanesDrawer(slot, signal);
 
   const yearInput = wireYearControl(
     widgetEl,
@@ -117,29 +110,19 @@ function setupWidget(
   });
 
   /**
-   * The pager's tabs carry the months' names, so other months are a new pager, opened on the
-   * chosen one; the same months are drawn in place, and the open page stays. A year the library
-   * does not read names no month, so the tabs keep the last names and their room.
+   * The pager's tabs carry the months' names. A year the library does not read names no month, so
+   * the tabs keep the last names and their room.
    */
   function drawLanes(reading: AnnouncedFacts): void {
-    const content = announcedLanes(reading);
-    const months = content.pages.map((page) => page.label).join();
-    if (named !== "" && (reading.year === null || months === named)) {
-      paintLanesPager(slot, content);
-      return;
-    }
-    named = months;
-    pager = nextController(signal, pager);
-    setHtml(
-      slot,
-      lanesPager({
+    lanes.draw(
+      {
         id: lanesId,
         label: PAGER_LABEL,
         start: chosenRow(reading),
-        ...content,
-      }),
+        ...announcedLanes(reading),
+      },
+      reading.year === null,
     );
-    wireLanesPager(slot, pager.signal);
   }
 
   function draw(): void {
@@ -170,7 +153,7 @@ function setupWidget(
     beforeOnEl.checked = state.before !== null;
     beforeEl.value = state.before ?? "";
     paintCriterionFields(criterionEl, CRESCENT_EXAMPLES, state.criterion);
-    named = "";
+    lanes.reset();
     draw();
   }
 
@@ -211,12 +194,12 @@ function setupWidget(
     { signal },
   );
 
-  wireCriterionFields(
+  wireCriterion(
     criterionEl,
+    CRESCENT_EXAMPLES,
     () => state.criterion,
     (criterion) => {
       state.criterion = criterion;
-      paintCriterionFields(criterionEl, CRESCENT_EXAMPLES, criterion);
       draw();
     },
     signal,
@@ -227,9 +210,8 @@ function setupWidget(
 }
 
 export const mountAnnouncedMonthStart: MountFn<AnnouncedMonthStartArgs> =
-  calendarToolMount({
+  crescentToolMount({
     widget: WIDGET_NAME,
-    load: loadCrescentLib,
     isSeeded,
     readArgs,
     permalinkOf,

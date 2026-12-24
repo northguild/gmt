@@ -21,7 +21,6 @@ import {
   section,
   select,
   switchField,
-  toolLinks,
   widget,
   type SafeHtml,
 } from "~/widgets/builders";
@@ -30,7 +29,7 @@ import {
   lanesPager,
   type LanesPagerContent,
 } from "~/widgets/families/calendrical/lanes-pager";
-import { quietNote } from "~/widgets/families/calendrical/quiet-note";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { criterionFields } from "~/widgets/families/crescent/criterion-fields";
 import {
@@ -49,7 +48,6 @@ import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { chips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/announced-month-start.module.css";
 import {
@@ -351,17 +349,20 @@ export function renderAnnouncedMonthStartTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Announced Month Start", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(
+    html`${inputs}${reading}${toolFooter({
       id,
-      styles.slot!,
-      MAX_CALL_LINES,
-      "Every call behind the dates",
-    )}${quietNote(EXAMPLE_NOTE)}${quietNote(PREDICTION_NOTE)}${toolLinks({
-      label: "Open another tool",
+      slotClass: styles.slot!,
+      maxCallLines: MAX_CALL_LINES,
+      callsLabel: "Every call behind the dates",
+      notes: [EXAMPLE_NOTE, PREDICTION_NOTE],
       links: [
         {
           text: "Compare the computed months in Crescent Month Starts",
           href: encodeWidgetPermalink("crescent-month-starts", {}),
+        },
+        {
+          text: "Follow M09 over eight years in Ramadan Across Years",
+          href: encodeWidgetPermalink("ramadan-across-years", {}),
         },
       ],
     })}`,

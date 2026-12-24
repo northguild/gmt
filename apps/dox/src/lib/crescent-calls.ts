@@ -7,7 +7,10 @@ import type {
   CrescentMonthStart,
   IslamicCrescentCalendarDate,
 } from "@northguild/gmt/types";
-import { UMALQURA_LAST_YEAR } from "~/data/crescent-examples";
+import {
+  CRESCENT_EXAMPLES,
+  UMALQURA_LAST_YEAR,
+} from "~/data/crescent-examples";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { printedCall } from "./call-probes";
 import {
@@ -18,6 +21,7 @@ import {
   type CrescentField,
 } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
+import { readersDate } from "./year-input";
 
 /** The caller's supplied starts, as the library takes them; none are passed for `undefined`. */
 type MonthStarts = readonly CrescentMonthStart[] | undefined;
@@ -98,6 +102,18 @@ export function calendarStartOf(
     start: built.split("[")[0]!,
     call: printedCall("buildCalendarDateFromYear", args, built),
   };
+}
+
+/**
+ * The crescent year of the reader's date, by the example a tool opens with; `""` outside the
+ * calendar's years.
+ */
+export function readersCrescentYear(
+  lib: Pick<CrescentLib, "crescent">,
+): string {
+  const year = readDay(lib, CRESCENT_EXAMPLES[0]!.criterion, readersDate()).date
+    ?.year;
+  return year === undefined ? "" : String(year);
 }
 
 /** The month after a month. */

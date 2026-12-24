@@ -184,6 +184,15 @@ const EMPTY_KEYS_BY_KIND: Readonly<
     "zone",
   ]),
   // A cleared year, date or value is a state of its own: the link must open on it.
+  "ramadan-across-years": new Set([
+    "firstYear",
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
   "announced-month-start": new Set([
     "year",
     "announced",

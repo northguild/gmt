@@ -1657,7 +1657,8 @@ export type DoxToolName =
   | "showPrintedBanglaDateCheck"
   | "showBanglaAnniversaryDates"
   | "showCrescentMonthStarts"
-  | "showAnnouncedMonthStart";
+  | "showAnnouncedMonthStart"
+  | "showRamadanAcrossYears";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1937,6 +1938,20 @@ export const showAnnouncedMonthStartInput = z.object({
     16,
     "The announced first day of the month before, ISO date, only if it was announced",
   ),
+  ...crescentShape,
+});
+
+/**
+ * Ramadan Across Years: a first year and the open page's year, or a preset id, with one criterion
+ * of the reader's own. Every key is the permalink key.
+ */
+export const showRamadanAcrossYearsInput = z.object({
+  preset: presetArg,
+  firstYear: crescentArg(
+    16,
+    "The first of the eight years of the Hijri calendar, 1438 to 1624",
+  ),
+  year: crescentArg(16, "The year whose page is shown"),
   ...crescentShape,
 });
 
@@ -3386,6 +3401,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader says a month, such as Ramadan or Shawwal, was announced or sighted on another day than computed, and asks what that changes or how to pass it.",
     args: "preset, or year, month (a code), announced (ISO date), before (the month before's announced ISO date, only if the reader gave it) and the reader's own values as given. Never invent an announced date.",
   },
+  {
+    name: "showRamadanAcrossYears",
+    purpose:
+      "Shows the first and last day of month M09, Ramadan, in eight Hijri years under one crescent-visibility rule, its length and how many days earlier it starts each year, all computed by GMT.",
+    when: "the reader asks when Ramadan or M09 falls over several years, how it moves through the ISO year, or which ISO year has it twice.",
+    args: "preset, or firstYear (a Hijri year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
+  },
 ];
 
 /**
@@ -3504,6 +3526,7 @@ export const ENABLED_TOOL_NAMES = [
   "showBanglaAnniversaryDates",
   "showCrescentMonthStarts",
   "showAnnouncedMonthStart",
+  "showRamadanAcrossYears",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

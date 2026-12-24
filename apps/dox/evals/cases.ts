@@ -375,6 +375,10 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Ramadan was announced a day before the computed date. Which months change length?",
     "Shawwal was sighted one day earlier than my calculation says. What else moves?",
   ],
+  showRamadanAcrossYears: [
+    "On which ISO dates does M09 begin from 1447 to 1454 with a 3° and 6.4° crescent rule?",
+    "How many days earlier does the fasting month start each year, over eight years from 1447?",
+  ],
   showCrescentMonthStarts: [
     "Why would a 5° crescent rule and an 8° one begin Ramadan 1447 on different days?",
     "Two calendars judge the new crescent at 5° and at 8°. Where does that move the start of the ninth month of 1447?",

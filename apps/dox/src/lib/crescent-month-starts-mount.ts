@@ -23,19 +23,20 @@ import {
 import {
   paintCriterionFields,
   paintCriterionProblem,
-  wireCriterionFields,
+  wireCriterion,
 } from "~/widgets/families/crescent/criterion-fields";
 import { paintSignalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
-  calendarToolMount,
+  latestScan,
   wirePresetChange,
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import { printCalls } from "./calendrical-text";
-import { loadCrescentLib, type CrescentLib } from "./crescent-lib";
+import type { CrescentLib } from "./crescent-lib";
+import { crescentToolMount } from "./crescent-tool-mount";
 import {
   monthStarts,
   OWN_SOURCE_ID,
@@ -66,7 +67,6 @@ import {
 } from "./crescent-month-starts-view";
 import { sentenceOf, startPlates } from "./crescent-month-starts-plates";
 import type { MountFn } from "./widget-mount";
-import { createSlicer } from "./yield-to-main";
 
 export type { CrescentMonthStartsArgs } from "./crescent-month-starts-state";
 
@@ -86,7 +86,6 @@ function setupWidget(
   let state: FilledState = filled(lib, presetState(STARTS_PRESETS[0]!));
   /** The last finished reading, which stays on the page while a newer one is read. */
   let facts: StartsFacts | null = null;
-  let scan: AbortController | null = null;
 
   const yearInput = wireYearControl(
     widgetEl,
@@ -136,22 +135,15 @@ function setupWidget(
     ownEl.toggleAttribute("hidden", !own);
   }
 
-  /** Reads the year the state names, in slices; a newer reading stops this one. */
-  async function read(): Promise<void> {
-    scan?.abort();
-    const control = new AbortController();
-    scan = control;
-    const stop = AbortSignal.any([signal, control.signal]);
-    widgetEl.dataset["state"] = "scanning";
-    widgetEl.setAttribute("aria-busy", "true");
-    drawControls();
-    const next = await monthStarts(lib, inputOf(state), stop, createSlicer());
-    if (next === null) return;
-    facts = next;
-    draw();
-    widgetEl.setAttribute("aria-busy", "false");
-    widgetEl.dataset["state"] = "ready";
-  }
+  /** Reads the year the state names; the last finished drawing stays meanwhile. */
+  const read = latestScan(widgetEl, signal, {
+    start: drawControls,
+    read: (stop, slicer) => monthStarts(lib, inputOf(state), stop, slicer),
+    draw: (next) => {
+      facts = next;
+      draw();
+    },
+  });
 
   /** Writes a whole state into the controls and reads it. */
   function apply(next: StartsState): void {
@@ -210,12 +202,12 @@ function setupWidget(
     { signal },
   );
 
-  wireCriterionFields(
+  wireCriterion(
     ownEl,
+    CRESCENT_EXAMPLES,
     () => state.own,
     (own) => {
       state.own = own;
-      paintCriterionFields(ownEl, CRESCENT_EXAMPLES, own);
       void read();
     },
     signal,
@@ -226,9 +218,8 @@ function setupWidget(
 }
 
 export const mountCrescentMonthStarts: MountFn<CrescentMonthStartsArgs> =
-  calendarToolMount({
+  crescentToolMount({
     widget: WIDGET_NAME,
-    load: loadCrescentLib,
     isSeeded,
     readArgs,
     permalinkOf,

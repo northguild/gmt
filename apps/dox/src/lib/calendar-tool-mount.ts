@@ -7,6 +7,7 @@ import { defineElements } from "~/widgets/define";
 import { wireLanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { findWidget } from "~/widgets/root";
 import { onceDestroy, type MountFn } from "./widget-mount";
+import { createSlicer } from "./yield-to-main";
 
 /** A controller that the mount's `signal` aborts too; the one before it is aborted. */
 export function nextController(
@@ -20,6 +21,36 @@ export function nextController(
     signal: next.signal,
   });
   return next;
+}
+
+/**
+ * A reading in slices: a newer one stops the one before, and the widget says it is scanning until
+ * the newest has drawn. `start` draws what shows meanwhile; `read` answers `null` once stopped.
+ */
+export function latestScan<T>(
+  widgetEl: HTMLElement,
+  signal: AbortSignal,
+  o: {
+    start(): void;
+    read(
+      stop: AbortSignal,
+      slicer: ReturnType<typeof createSlicer>,
+    ): Promise<T | null>;
+    draw(reading: T): void;
+  },
+): () => Promise<void> {
+  let scan: AbortController | null = null;
+  return async () => {
+    scan = nextController(signal, scan);
+    widgetEl.dataset["state"] = "scanning";
+    widgetEl.setAttribute("aria-busy", "true");
+    o.start();
+    const reading = await o.read(scan.signal, createSlicer());
+    if (reading === null) return;
+    o.draw(reading);
+    widgetEl.setAttribute("aria-busy", "false");
+    widgetEl.dataset["state"] = "ready";
+  };
 }
 
 /** What a calendar tool's wiring hands the mount: the state it reads and the state it takes. */
