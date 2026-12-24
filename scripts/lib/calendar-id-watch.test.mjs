@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twenty-five candidates, the last thirteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian and Bangla calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 25);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-13), [
+test("the watch list holds twenty-six candidates, the last fourteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian and Bangla calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 26);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-14), [
     "kyureki",
     "tenpo",
     "thai",
@@ -193,6 +193,7 @@ test("the watch list holds twenty-five candidates, the last thirteen for the Jap
     "tibetan",
     "tibetan-phugpa",
     "mongol",
+    "bangla-revised",
     "bangla",
     "bengali",
   ]);
@@ -550,8 +551,8 @@ test("CLDR and ICU4X gaining Tibetan and Mongol each name CORE-121 and their wat
   }
 });
 
-test("bangla or bengali accepted by Temporal gives one line naming CORE-130 and watch id bangla", () => {
-  for (const id of ["bangla", "bengali"]) {
+test("bangla-revised, bangla or bengali accepted by Temporal each give one line naming CORE-130 and watch id bangla", () => {
+  for (const id of ["bangla-revised", "bangla", "bengali"]) {
     const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
     const { lines } = calendarIdReport(verdictsOf(node(probe)));
     assert.equal(lines.length, 1);
@@ -560,8 +561,9 @@ test("bangla or bengali accepted by Temporal gives one line naming CORE-130 and 
   }
 });
 
-test("CLDR and ICU4X gaining Bangla or Bengali each name CORE-130 and watch id bangla", () => {
+test("CLDR and ICU4X gaining BanglaRevised, Bangla or Bengali each name CORE-130 and watch id bangla", () => {
   for (const [id, variant] of [
+    ["bangla-revised", "BanglaRevised"],
     ["bangla", "Bangla"],
     ["bengali", "Bengali"],
   ]) {

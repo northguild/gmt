@@ -34,9 +34,10 @@
  * CLDR-11440 and cldr PR #1280 propose `tibetan` for the Phugpa calendar, and `tibetan-tsurphu` for the
  * Tsurphu one, which GMT does not compute. `mongolian` has nine letters, so it can never be a type;
  * `mongol` is the one CLDR-19976 suggests.
- * `bangla` is that calendar's own name, after CLDR's habit. `bengali` is the English name CLDR gives the `bn`
- * language and could also name the astronomical calendar of West Bengal, so read a report on it before GMT
- * uses the id. `bangladesh` has 10 letters, so it can never be one part of a type.
+ * `bangla-revised` is the name GMT suggests to CLDR for Bangladesh's calendar. Apple's ICU fork already uses
+ * `bangla` for a Hindu solar calendar with other dates (`HinduSolarBanglaCalendar` in its `hinducal.h`), and
+ * `bengali`, the English name CLDR gives the `bn` language, could mean that one too. So read a report on
+ * either before GMT uses the id. `bangladesh` has 10 letters, so it can never be one part of a type.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -68,7 +69,11 @@ export const WATCHED = Object.freeze([
     candidates: ["tibetan", "tibetan-phugpa"],
   },
   { id: "mongolian", story: "CORE-121", candidates: ["mongol"] },
-  { id: "bangla", story: "CORE-130", candidates: ["bangla", "bengali"] },
+  {
+    id: "bangla",
+    story: "CORE-130",
+    candidates: ["bangla-revised", "bangla", "bengali"],
+  },
 ]);
 
 /** Every watched candidate id, in watch order. */
