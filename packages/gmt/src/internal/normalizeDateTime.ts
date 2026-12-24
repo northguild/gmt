@@ -57,3 +57,35 @@ export function normalizeDateTime(
 
   return lower ? s.toLocaleLowerCase(locale) : s;
 }
+
+/** Scripts written right to left (UAX #9) that a locale can resolve to. */
+const RIGHT_TO_LEFT_SCRIPTS =
+  /^(?:Adlm|Arab|Aran|Hebr|Mand|Nkoo|Rohg|Samr|Syrc|Thaa|Yezi)$/;
+
+/** A dash between two digits 0-9, with any bidi controls next to it. */
+const DASH_BETWEEN_ASCII_DIGITS =
+  /(?<=[0-9]\p{Bidi_Control}*)[\u2010-\u2015\u2212](?=\p{Bidi_Control}*[0-9])/gu;
+
+/**
+ * `normalizeDateTime` for a formatted range. In a right-to-left locale, a dash between two digits
+ * 0-9 takes the spaced form: UAX #9 rule W4 reads "14:30-16:46" as one left-to-right number, which
+ * shows the range backwards. The locale's script decides, not `getTextInfo()`, which not every
+ * runtime has.
+ *
+ * @param text the range as the runtime wrote it
+ * @param formatter the formatter that wrote it, asked for its locale only when a dash needs it
+ * @returns the normalized range
+ */
+export function normalizeRangeText(
+  text: string,
+  formatter: Intl.DateTimeFormat,
+): string {
+  const spaced = text.replace(DASH_BETWEEN_ASCII_DIGITS, " - ");
+  if (spaced === text) return normalizeDateTime(text);
+  const { script } = new Intl.Locale(
+    formatter.resolvedOptions().locale,
+  ).maximize();
+  return normalizeDateTime(
+    RIGHT_TO_LEFT_SCRIPTS.test(script ?? "") ? spaced : text,
+  );
+}

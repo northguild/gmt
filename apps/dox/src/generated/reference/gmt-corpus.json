@@ -13412,6 +13412,10 @@
       {
         "call": "formatDateRange(\"2024-02-03\", \"2024-02-05\", [\"fr-FR\", \"en-US\"], { dateStyle: \"long\" })",
         "result": "\"3-5 février 2024\" (GMT writes range dashes as ASCII hyphens)"
+      },
+      {
+        "call": "formatDateRange(\"2024-02-03\", \"2024-02-05\", \"he-IL\", { dateStyle: \"long\" })",
+        "result": "\"3 - 5 בפברואר 2024\" (right-to-left locale)"
       }
     ]
   },
@@ -13502,6 +13506,10 @@
       {
         "call": "formatDateTimeRange(\"2024-02-03T14:30:45\", \"2024-02-03T16:46:15\", [\"fr-FR\", \"en-US\"], { hour: \"numeric\", minute: \"numeric\" })",
         "result": "\"14:30 - 16:46\""
+      },
+      {
+        "call": "formatDateTimeRange(\"2024-02-03T14:30:45\", \"2024-02-03T16:46:15\", \"ar-AE\", { hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\" })",
+        "result": "\"14:30 - 16:46\" (right-to-left locale)"
       }
     ]
   },
@@ -35828,6 +35836,10 @@
       {
         "call": "formatZonedRange(\"2024-02-03T14:30:00-03:00[America/Sao_Paulo]\", \"2024-02-05T17:00:00-03:00[America/Sao_Paulo]\", \"pt-BR\", null as never)",
         "result": "\"\" (null options, as ECMA-402 rejects them)"
+      },
+      {
+        "call": "formatZonedRange(\"2024-02-03T14:30:45+04:00[Asia/Dubai]\", \"2024-02-03T16:46:15+04:00[Asia/Dubai]\", \"ar-AE\", { hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\" })",
+        "result": "\"14:30 - 16:46\" (right-to-left locale)"
       }
     ]
   },

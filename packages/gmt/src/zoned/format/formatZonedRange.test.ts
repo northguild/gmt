@@ -297,8 +297,8 @@ describe("formatZonedRange", () => {
   it.each`
     from                                         | to                                         | options                                                                | expected
     ${rangeByLocale[MustTestLocales.heIL].start} | ${rangeByLocale[MustTestLocales.heIL].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 בפברואר 2024, 14:30:45 GMT\u200E+2\u200E – 16:46:15 GMT\u200E+2\u200E"}
-    ${rangeByLocale[MustTestLocales.heIL].start} | ${rangeByLocale[MustTestLocales.heIL].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3.2.2024, 14:30–16:46"}
-    ${rangeByLocale[MustTestLocales.heIL].start} | ${rangeByLocale[MustTestLocales.heIL].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30–16:46 GMT\u200E+2\u200E"}
+    ${rangeByLocale[MustTestLocales.heIL].start} | ${rangeByLocale[MustTestLocales.heIL].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3.2.2024, 14:30 – 16:46"}
+    ${rangeByLocale[MustTestLocales.heIL].start} | ${rangeByLocale[MustTestLocales.heIL].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30 – 16:46 GMT\u200E+2\u200E"}
   `(
     "formats valid zoned datetime range for he-IL with $options",
     ({ from, to, options, expected }) => {
@@ -798,4 +798,33 @@ describe("formatZonedRange across an IANA link pair", () => {
       ),
     ).toBe(normalizeDateTime("10:00 AM – 12:00 PM"));
   });
+});
+
+// On a right-to-left page UAX #9 W4 shows "14:30-16:46" backwards, so these locales space the dash.
+describe("formatZonedRange in a right-to-left locale", () => {
+  it.each`
+    locale             | expected
+    ${"he-IL"}         | ${"14:30 - 16:46"}
+    ${"ar-AE"}         | ${"14:30 - 16:46"}
+    ${"ur-PK"}         | ${"14:30 - 16:46"}
+    ${["he", "de-DE"]} | ${"14:30 - 16:46"}
+    ${"ar-EG"}         | ${"\u0661\u0664:\u0663\u0660-\u0661\u0666:\u0664\u0666"}
+    ${"de-DE"}         | ${"14:30-16:46 Uhr"}
+  `(
+    "writes the time range for $locale as $expected",
+    ({ locale, expected }) => {
+      expect(
+        formatZonedRange(
+          "2024-02-03T14:30+00:00[UTC]",
+          "2024-02-03T16:46+00:00[UTC]",
+          locale,
+          {
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          },
+        ),
+      ).toBe(expected);
+    },
+  );
 });

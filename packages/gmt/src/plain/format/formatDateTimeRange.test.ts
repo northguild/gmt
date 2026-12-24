@@ -331,3 +331,27 @@ describe("formatDateTimeRange with an option that is an object", () => {
     ).toBe("西暦1700/7/10 9:05～西暦1700/7/12 10:06");
   });
 });
+
+// On a right-to-left page UAX #9 W4 shows "14:30-16:46" backwards, so these locales space the dash.
+describe("formatDateTimeRange in a right-to-left locale", () => {
+  it.each`
+    locale             | expected
+    ${"he-IL"}         | ${"14:30 - 16:46"}
+    ${"ar-AE"}         | ${"14:30 - 16:46"}
+    ${"ur-PK"}         | ${"14:30 - 16:46"}
+    ${["he", "de-DE"]} | ${"14:30 - 16:46"}
+    ${"ar-EG"}         | ${"\u0661\u0664:\u0663\u0660-\u0661\u0666:\u0664\u0666"}
+    ${"de-DE"}         | ${"14:30-16:46 Uhr"}
+  `(
+    "writes the time range for $locale as $expected",
+    ({ locale, expected }) => {
+      expect(
+        formatDateTimeRange("2024-02-03T14:30", "2024-02-03T16:46", locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }),
+      ).toBe(expected);
+    },
+  );
+});

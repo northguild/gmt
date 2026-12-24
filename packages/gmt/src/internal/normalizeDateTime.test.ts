@@ -1,5 +1,5 @@
 import { MustTestLocales } from "../test/localeMatrix";
-import { normalizeDateTime } from "./normalizeDateTime";
+import { normalizeDateTime, normalizeRangeText } from "./normalizeDateTime";
 
 describe("normalizeDateTime", () => {
   it.each`
@@ -200,4 +200,33 @@ describe("normalizeDateTime", () => {
   it("handles mixed whitespace types", () => {
     expect(normalizeDateTime("a\t\n\r b")).toBe("a b");
   });
+});
+
+// UAX #9 W4 reads "14:30-16:46" as one left-to-right number, so a right-to-left page shows the
+// range backwards. A spaced dash keeps the two ends apart.
+describe("normalizeRangeText", () => {
+  it.each`
+    locale            | input                           | expected
+    ${"he"}           | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"yi"}           | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"ar-AE"}        | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"ar-u-nu-latn"} | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"ur-PK"}        | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"syr"}          | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"pa-Arab"}      | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"he"}           | ${"3\u200F\u2013\u200F5"}       | ${"3 - 5"}
+    ${"he"}           | ${"3 \u2013 5"}                 | ${"3 - 5"}
+    ${"he"}           | ${"1970-01-01 \u2013 1970-1-2"} | ${"1970-01-01 - 1970-1-2"}
+    ${"ar-EG"}        | ${"\u0663\u2013\u0665"}         | ${"\u0663-\u0665"}
+    ${"de-DE"}        | ${"14:30\u201316:46"}           | ${"14:30-16:46"}
+    ${"pa"}           | ${"14:30\u201316:46"}           | ${"14:30-16:46"}
+    ${"az"}           | ${"14:30\u201316:46"}           | ${"14:30-16:46"}
+  `(
+    "joins the ends of '$input' for $locale as '$expected'",
+    ({ locale, input, expected }) => {
+      expect(normalizeRangeText(input, new Intl.DateTimeFormat(locale))).toBe(
+        expected,
+      );
+    },
+  );
 });

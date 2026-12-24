@@ -275,3 +275,22 @@ describe("formatDateRange with an option that is an object", () => {
     },
   );
 });
+
+// On a right-to-left page UAX #9 W4 shows "3-5" backwards, so these locales space the dash.
+describe("formatDateRange in a right-to-left locale", () => {
+  it.each`
+    locale     | expected
+    ${"he-IL"} | ${"3 - 5 \u05D1\u05E4\u05D1\u05E8\u05D5\u05D0\u05E8 2024"}
+    ${"ar-AE"} | ${"3 - 5 \u0641\u0628\u0631\u0627\u064A\u0631 2024"}
+    ${"de-DE"} | ${"3. - 5. Februar 2024"}
+  `(
+    "writes the date range for $locale as $expected",
+    ({ locale, expected }) => {
+      expect(
+        formatDateRange("2024-02-03", "2024-02-05", locale, {
+          dateStyle: "long",
+        }),
+      ).toBe(expected);
+    },
+  );
+});
