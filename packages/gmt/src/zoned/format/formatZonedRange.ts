@@ -260,7 +260,7 @@ function zonedRangeText(
  * @example formatZonedRange("invalid", "2024-02-29T14:00:00.000+00:00[UTC]", "fr-FR") // "" (invalid input)
  * @example formatZonedRange("2024-02-03T14:30:45+01:00[Europe/Paris]", "2024-02-03T16:46:15+01:00[Europe/Paris]", ["fr-FR", "en-US"], { dateStyle: "short", timeStyle: "short" }) // "03/02/2024, 14:30 - 16:46"
  * @example formatZonedRange("2024-02-03T14:30:00-03:00[America/Sao_Paulo]", "2024-02-05T17:00:00-03:00[America/Sao_Paulo]", "pt-BR", null as never) // "" (null options, as ECMA-402 rejects them)
- * @example formatZonedRange("2024-02-03T14:30:45+04:00[Asia/Dubai]", "2024-02-03T16:46:15+04:00[Asia/Dubai]", "ar-AE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) // "14:30 - 16:46" (right-to-left locale)
+ * @example formatZonedRange("2024-02-03T14:30:45+02:00[Asia/Jerusalem]", "2024-02-03T16:46:15+02:00[Asia/Jerusalem]", "he-IL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) // "14:30 - 16:46" (right-to-left locale)
  */
 export function formatZonedRange(
   from: string,
