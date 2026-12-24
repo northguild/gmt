@@ -9,6 +9,9 @@
  * | "1994" | the first five    | 30, leap 31 | 30        | Gregorian year `year + 594`    |
  * | "2019" | the first six     | 29, leap 30 | 30        | Gregorian year `year + 594`    |
  *
+ * No rule is named "1987", the year usually given for the reform: writers use it for both the
+ * `"1988"` and the `"1994"` rule, which put the leap day in different months.
+ *
  * Every other month has 30 days. Under `"1994"` and `"2019"`, 1 Boishakh is 14 April of the
  * Gregorian year `year + 593`, and `year + 594` is the year that holds the end of Falgun. Under
  * `"1988"` the year starts by day count from 1 Boishakh 1395 = 1988-04-14, so it moves against

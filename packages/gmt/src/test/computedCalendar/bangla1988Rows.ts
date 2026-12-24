@@ -1,7 +1,15 @@
 import { gazette, inText, row, type BanglaOracleFields } from "./banglaRows";
 import type { OracleRow } from "./oracle";
 
-/** Dates printed while or about the rule "1988": 32 rows, each read by eye from the source. */
+/**
+ * Dates printed while or about the rule "1988": 32 rows, each read by eye from the source.
+ *
+ * Left out on purpose:
+ * - The notice of 28 December 1992 (file 275-Law-1992) prints 15 Ogrohayon 1399. The rule gives
+ *   14 Poush, a month later, so at least its month is a misprint.
+ * - Notices of the Bangla year 1394. No rule here covers it: 25 October 1987 is printed 7 Kartik
+ *   (file 260-Law-1987), where the rule "1988" gives 9 Kartik.
+ */
 export const bangla1988Rows: readonly OracleRow<BanglaOracleFields>[] = [
   row("1988-04-17", 1395, "M01", 4, [gazette("1988-04-17", "089-Law-1988")]),
   row("1988-05-12", 1395, "M01", 29, [gazette("1988-05-12", "115-Law-1988")]),
