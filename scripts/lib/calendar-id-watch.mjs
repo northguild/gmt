@@ -8,7 +8,7 @@
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976, CLDR-19983 and CLDR-11440).
+ * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984 and CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -41,7 +41,7 @@
  * either before GMT uses the id. `bangladesh` has 10 letters, so it can never be one part of a type.
  * CLDR writes a variant of a type as `islamic-` and a word, and each part of a type has 3 to 8 letters
  * or digits (UTS #35 § 3.2, `type`), so the two candidates for the Islamic calendar by crescent
- * criteria are `islamic-mabims` and `islamic-unified`. GMT's draft CLDR request proposes both, and no
+ * criteria are `islamic-mabims` and `islamic-unified`. CLDR-19984 proposes both, and no
  * earlier proposal names either.
  */
 export const WATCHED = Object.freeze([
