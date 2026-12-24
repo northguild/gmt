@@ -183,6 +183,17 @@ const EMPTY_KEYS_BY_KIND: Readonly<
     "longitude",
     "zone",
   ]),
+  // A cleared year, date or value is a state of its own: the link must open on it.
+  "announced-month-start": new Set([
+    "year",
+    "announced",
+    "before",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
   "lent-window": new Set([
     "firstYear",
     "year",

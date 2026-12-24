@@ -1,0 +1,55 @@
+---
+/**
+ * Announced Month Start widget.
+ *
+ * One month's computed first day beside the day it was announced for, whether the library takes
+ * that day, and which months then move.
+ *
+ * **The markup and the wiring both live in `lib/announced-month-start-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderAnnouncedMonthStartTemplate } from "../lib/announced-month-start-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderAnnouncedMonthStartTemplate(
+  "announced-month-start",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountAnnouncedMonthStart } from "../lib/announced-month-start-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("announced-month-start");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="announced-month-start"]')
+      .forEach((el) => {
+        mountAnnouncedMonthStart(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "announced-month-start",
+      () => import("../lib/webmcp/tools/announced-month-start"),
+    );
+  }
+</script>

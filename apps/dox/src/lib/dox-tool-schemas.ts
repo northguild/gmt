@@ -1656,7 +1656,8 @@ export type DoxToolName =
   | "showBanglaRuleSplit"
   | "showPrintedBanglaDateCheck"
   | "showBanglaAnniversaryDates"
-  | "showCrescentMonthStarts";
+  | "showCrescentMonthStarts"
+  | "showAnnouncedMonthStart";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1920,6 +1921,22 @@ export const showCrescentMonthStartsInput = z.object({
     "The letters of the sources on, from A to E, U (Umm al-Qura) and T (tabular)",
   ),
   month: crescentArg(8, "The month code shown, M01 to M12"),
+  ...crescentShape,
+});
+
+/**
+ * Announced Month Start: a month, the announced day typed for it and for the month before, or a
+ * preset id, with one criterion of the reader's own. Every key is the permalink key.
+ */
+export const showAnnouncedMonthStartInput = z.object({
+  preset: presetArg,
+  year: crescentArg(16, "The year of the Hijri calendar, 1438 to 1631"),
+  month: crescentArg(8, "The month code, M01 to M12"),
+  announced: crescentArg(16, "The announced first day of the month, ISO date"),
+  before: crescentArg(
+    16,
+    "The announced first day of the month before, ISO date, only if it was announced",
+  ),
   ...crescentShape,
 });
 
@@ -3362,6 +3379,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks why two calendars using a crescent rule begin Ramadan or another month differently, when a month starts under given values, or how crescent rules compare with Umm al-Qura.",
     args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
   },
+  {
+    name: "showAnnouncedMonthStart",
+    purpose:
+      "Shows whether a Hijri month's announced first day can replace the computed one under a crescent-visibility rule, and which months then start on another day or run another length, all computed by GMT.",
+    when: "the reader says a month, such as Ramadan or Shawwal, was announced or sighted on another day than computed, and asks what that changes or how to pass it.",
+    args: "preset, or year, month (a code), announced (ISO date), before (the month before's announced ISO date, only if the reader gave it) and the reader's own values as given. Never invent an announced date.",
+  },
 ];
 
 /**
@@ -3479,6 +3503,7 @@ export const ENABLED_TOOL_NAMES = [
   "showPrintedBanglaDateCheck",
   "showBanglaAnniversaryDates",
   "showCrescentMonthStarts",
+  "showAnnouncedMonthStart",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

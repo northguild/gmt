@@ -288,6 +288,10 @@ import {
   renderCrescentMonthStartsTemplate,
 } from "./crescent-month-starts-mount";
 import {
+  mountAnnouncedMonthStart,
+  renderAnnouncedMonthStartTemplate,
+} from "./announced-month-start-mount";
+import {
   mountLosarAndTsagaanSar,
   renderLosarAndTsagaanSarTemplate,
 } from "./losar-and-tsagaan-sar-mount";
@@ -759,6 +763,11 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "almanac year grid",
     () => renderAlmanacYearGridTemplate("test"),
     mountAlmanacYearGrid as MountFn<never>,
+  ],
+  [
+    "announced month start",
+    () => renderAnnouncedMonthStartTemplate("test"),
+    mountAnnouncedMonthStart as MountFn<never>,
   ],
   [
     "crescent month starts",

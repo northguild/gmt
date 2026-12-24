@@ -330,6 +330,10 @@ export function renderCrescentMonthStartsTemplate(
           text: "Write one date in other calendars in Calendar Converter",
           href: encodeWidgetPermalink("calendar-converter", {}),
         },
+        {
+          text: "Check an announced date in Announced Month Start",
+          href: encodeWidgetPermalink("announced-month-start", {}),
+        },
       ],
     })}`,
   );

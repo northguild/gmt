@@ -1,0 +1,49 @@
+/*
+ * Announced Month Start: what only this tool needs. The sections, fields, preset, year control,
+ * switch, chips, plates, lanes pager, table, key and code frame are the kit's; this sheet lays the
+ * controls out, widens the month names' column and spaces the two lines of words.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.controls > * {
+  min-inline-size: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.strip {
+  min-inline-size: 0;
+  margin-block-end: var(--gmt-space-3);
+}
+
+.slot {
+  min-inline-size: 0;
+
+  /* Room for a month's name and what its starts say on two lines. */
+  --gmt-timeline-label-w: 10rem;
+}
+
+.change,
+.outcome {
+  margin-block: var(--gmt-space-2) 0;
+  color: var(--gmt-ice);
+}
+
+.change {
+  font-size: var(--gmt-text-xs);
+}
+
+@media (forced-colors: active) {
+  .change,
+  .outcome {
+    color: CanvasText;
+  }
+}

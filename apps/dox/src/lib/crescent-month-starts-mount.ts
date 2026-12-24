@@ -31,6 +31,7 @@ import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
   calendarToolMount,
+  wirePresetChange,
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import { printCalls } from "./calendrical-text";
@@ -183,15 +184,21 @@ function setupWidget(
       .join("");
   };
 
+  wirePresetChange(
+    widgetEl,
+    presetEl,
+    (value) => {
+      const named = STARTS_PRESETS.find((p) => p.id === value);
+      return named && presetState(named);
+    },
+    apply,
+    signal,
+  );
+
   widgetEl.addEventListener(
     "change",
     (e) => {
       const target = e.target as HTMLElement;
-      if (target === presetEl) {
-        const named = STARTS_PRESETS.find((p) => p.id === presetEl.value);
-        if (named !== undefined) apply(presetState(named));
-        return;
-      }
       /* The chips report from their host; a switch is its own checkbox. */
       const toggled =
         target === chipsEl ||

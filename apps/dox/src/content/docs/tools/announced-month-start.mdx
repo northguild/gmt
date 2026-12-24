@@ -1,0 +1,49 @@
+---
+title: Announced Month Start
+description: Type the day a Hijri month was announced for, see whether it can be taken in place of the computed day, and which later months then start on another day or run another length.
+industries: [core]
+---
+
+import AnnouncedMonthStart from "../../../components/AnnouncedMonthStart.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="A month announced on another day than the computed one">
+
+<Fragment slot="keypoint">
+
+Moving the start of one month changes the length of the month before it, and it can move the months after it too.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A computed date and an announced date can differ. [`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/) takes the announced starts in `options.monthStarts` and counts from them. It gives a date only while every month it can check is still a length a month can be, so a start far from the computed one is taken only when the month before moved too. When it gives none, it does not say why.
+
+Pick a month and type the announced day, or press a day in the strip. Section 2 shows whether it is taken and draws the months beside the computed ones. Section 3 prints the calls.
+
+</Fragment>
+
+<AnnouncedMonthStart fullbleed />
+
+<Fragment slot="after">
+
+**The months.** The first row is the month before the one you picked, and five more follow. In each row, `C` is the computed start and `A` the announced one; a mark further right is that many days later. Pick a row to read both dates, both lengths and what changed.
+
+**A date that is not accepted** is still a date: the line under its field says how long the month before would be, how far the date is from the computed start, or both. Text that is not a date reads NO SIGNAL.
+
+**Two announced months.** The tool takes the month you picked and the one before it. The library takes a longer list, one entry for each announced month.
+
+**The opening date.** [Malaysia's published calendar for 1443](https://www.e-solat.gov.my/) starts the month M10 on 2 May 2022, and the example rule used here computes 3 May.
+
+See also [Crescent Month Starts](/tools/crescent-month-starts/), which compares the computed months of several rules, and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [One day early](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22one-day-early%22%7D) — M09 is then a day shorter.
+- [Announced as computed](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22as-computed%22%7D) — nothing moves.
+- [Two days early, on its own](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22refused-two-days%22%7D) — not accepted, with the reason.
+- [Two months in a row](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22two-months%22%7D) — M11 is taken together with M10.
+
+</Fragment>
+
+</ToolLayout>

@@ -119,6 +119,7 @@ import type { SameLunarDayArgs } from "~/lib/same-lunar-day-state";
 import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
 import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
 import type { CrescentMonthStartsArgs } from "~/lib/crescent-month-starts-state";
+import type { AnnouncedMonthStartArgs } from "~/lib/announced-month-start-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -198,6 +199,7 @@ import {
   showLosarAndTsagaanSarInput,
   showAlmanacYearGridInput,
   showCrescentMonthStartsInput,
+  showAnnouncedMonthStartInput,
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
@@ -1867,6 +1869,18 @@ const crescentMonthStartsEntry = defineWidget<CrescentMonthStartsArgs>({
     })),
 });
 
+const announcedMonthStartEntry = defineWidget<AnnouncedMonthStartArgs>({
+  title: "Announced Month Start",
+  kind: "announced-month-start",
+  parse: parseWith(showAnnouncedMonthStartInput),
+  load: () =>
+    import("~/lib/announced-month-start-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderAnnouncedMonthStartTemplate(idPrefix, args),
+      mount: m.mountAnnouncedMonthStart,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -2031,6 +2045,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showPrintedBanglaDateCheck: printedBanglaDateCheckEntry,
   showBanglaAnniversaryDates: banglaAnniversaryEntry,
   showCrescentMonthStarts: crescentMonthStartsEntry,
+  showAnnouncedMonthStart: announcedMonthStartEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

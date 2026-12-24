@@ -3,7 +3,7 @@ import { screen } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
-import { chips, type GmtChips } from "./chips";
+import { chips, paintChips, type GmtChips } from "./chips";
 
 const items = [
   { value: "a", label: "Alpha", checked: true },
@@ -50,6 +50,28 @@ describe("the chips element", () => {
     );
     fx.element<GmtChips>("chips").value = "c";
     expect(screen.getByRole("radio", { name: "Gamma" })).toBeChecked();
+  });
+
+  it("takes new choices in place and keeps the focus", async () => {
+    const fx = renderHtml(
+      chips({ legend: "Pick", kind: "radio", name: "pick", items }),
+    );
+    const beta = screen.getByRole("radio", { name: "Beta" });
+    beta.focus();
+    paintChips(
+      fx.host,
+      [
+        { value: "a", label: "Alpha two" },
+        { value: "b", label: "Beta two" },
+      ],
+      "b",
+    );
+    expect(screen.getByRole("radio", { name: "Beta two" })).toBe(beta);
+    expect(beta).toHaveFocus();
+    expect(beta).toBeChecked();
+    expect(fx.element<GmtChips>("chips").value).toBe("b");
+    await userEvent.setup().keyboard("{ArrowLeft}");
+    expect(screen.getByRole("radio", { name: "Alpha two" })).toBeChecked();
   });
 
   it("emits one change per click after connect, disconnect, connect", async () => {

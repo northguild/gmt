@@ -120,6 +120,7 @@ import {
   showBuddhistYearCheckInput,
   showLentWindowInput,
   showCrescentMonthStartsInput,
+  showAnnouncedMonthStartInput,
   showHolyDayAcrossThreeCalendarsInput,
   showBanglaRuleSplitInput,
   showPrintedBanglaDateCheckInput,
@@ -934,6 +935,11 @@ export function buildWorkerTools(
       description: docFor("showWaxingAndWaningDates"),
       inputSchema: showWaxingAndWaningDatesInput,
       execute: () => accept("waxing-and-waning-dates"),
+    }),
+    showAnnouncedMonthStart: tool({
+      description: docFor("showAnnouncedMonthStart"),
+      inputSchema: showAnnouncedMonthStartInput,
+      execute: () => accept("announced-month-start"),
     }),
     showCrescentMonthStarts: tool({
       description: docFor("showCrescentMonthStarts"),

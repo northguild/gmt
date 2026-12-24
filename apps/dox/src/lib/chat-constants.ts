@@ -1217,6 +1217,12 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "same-numbers-two-days" },
   },
+  {
+    text: "M10 of 1443 was announced a day earlier than computed. Which other months move?",
+    widget: "showAnnouncedMonthStart",
+    area: "core",
+    args: { preset: "one-day-early" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

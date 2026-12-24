@@ -8,6 +8,20 @@ import { wireLanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { findWidget } from "~/widgets/root";
 import { onceDestroy, type MountFn } from "./widget-mount";
 
+/** A controller that the mount's `signal` aborts too; the one before it is aborted. */
+export function nextController(
+  signal: AbortSignal,
+  before: AbortController | null,
+): AbortController {
+  before?.abort();
+  const next = new AbortController();
+  signal.addEventListener("abort", () => next.abort(), {
+    once: true,
+    signal: next.signal,
+  });
+  return next;
+}
+
 /** What a calendar tool's wiring hands the mount: the state it reads and the state it takes. */
 export interface CalendarToolController<State> {
   readState(): State;

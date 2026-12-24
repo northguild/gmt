@@ -14,6 +14,7 @@ import { renderLunarCalendarsComparedTemplate } from "./lunar-calendars-compared
 import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
 import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
 import { renderAlmanacYearGridTemplate } from "./almanac-year-grid-mount";
+import { renderAnnouncedMonthStartTemplate } from "./announced-month-start-mount";
 import { renderCrescentMonthStartsTemplate } from "./crescent-month-starts-mount";
 import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
@@ -116,6 +117,10 @@ describe("every tool's plates readout", () => {
         renderAlmanacYearGridTemplate("t", {}),
         sites(),
       ),
+      "announced-month-start": readReadouts(
+        renderAnnouncedMonthStartTemplate("t", {}),
+        sites(),
+      ),
       "crescent-month-starts": readReadouts(
         renderCrescentMonthStartsTemplate("t", {}),
         sites(),
@@ -168,6 +173,27 @@ describe("every tool's plates readout", () => {
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "announced-month-start": [
+          {
+            "captions": [
+              "Computed",
+              "Announced",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
               "",
             ],
           },
