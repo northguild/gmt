@@ -1,0 +1,19 @@
+/* How the Bangla date tools lay their controls out: as many short fields to a row as fit. */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: end;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+/* A group that needs the whole row. */
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}

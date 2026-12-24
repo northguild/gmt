@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twenty-three candidates, the last eleven for the Japanese, Thai, Lao, Khmer, Tibetan and Mongolian calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 23);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-11), [
+test("the watch list holds twenty-six candidates, the last fourteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian and Bangla calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 26);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-14), [
     "kyureki",
     "tenpo",
     "thai",
@@ -193,6 +193,9 @@ test("the watch list holds twenty-three candidates, the last eleven for the Japa
     "tibetan",
     "tibetan-phugpa",
     "mongol",
+    "bangla-revised",
+    "bangla",
+    "bengali",
   ]);
 });
 
@@ -544,6 +547,52 @@ test("CLDR and ICU4X gaining Tibetan and Mongol each name CORE-121 and their wat
       new RegExp(
         `added \`${variant}\` \\(CORE-121, watch id \`${watchId}\`\\)`,
       ),
+    );
+  }
+});
+
+test("bangla-revised, bangla or bengali accepted by Temporal each give one line naming CORE-130 and watch id bangla", () => {
+  for (const id of ["bangla-revised", "bangla", "bengali"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-130, watch id `bangla`/);
+  }
+});
+
+test("CLDR and ICU4X gaining BanglaRevised, Bangla or Bengali each name CORE-130 and watch id bangla", () => {
+  for (const [id, variant] of [
+    ["bangla-revised", "BanglaRevised"],
+    ["bangla", "Bangla"],
+    ["bengali", "Bengali"],
+  ]) {
+    const { lines } = calendarIdReport(
+      verdictsOf({
+        "calendar-ids-sources": sourcesVerdict(
+          {
+            status: "ran",
+            values: parseCldrTypes(
+              CLDR_XML(`<type name="${id}" description="${variant}"/>`),
+            ),
+          },
+          {
+            status: "ran",
+            values: parseIcu4xAlgorithms(
+              ICU4X_RS(`        ("${id}" => ${variant}),\n`),
+            ),
+          },
+        ),
+      }),
+    );
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /CLDR calendar types changed/);
+    assert.ok(
+      lines[0].includes(`added \`${id}\` (CORE-130, watch id \`bangla\`)`),
+    );
+    assert.match(lines[1], /ICU4X calendar algorithms changed/);
+    assert.ok(
+      lines[1].includes(`added \`${variant}\` (CORE-130, watch id \`bangla\`)`),
     );
   }
 });

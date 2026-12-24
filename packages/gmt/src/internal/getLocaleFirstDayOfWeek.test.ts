@@ -32,6 +32,7 @@ describe("getLocaleFirstDayOfWeek", () => {
     ${MustTestLocales.loLA} | ${7}
     ${MustTestLocales.kmKH} | ${7}
     ${MustTestLocales.boCN} | ${1}
+    ${MustTestLocales.bnBD} | ${7}
   `("returns $expected for locale $locale", ({ locale, expected }) => {
     expect(getLocaleFirstDayOfWeek(locale)).toBe(expected);
   });

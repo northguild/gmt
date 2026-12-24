@@ -4,6 +4,7 @@
  *
  * Sources for the paragraphs, beside the JSDoc of each calendar's `convert…` function:
  * - Baháʼí: https://www.bahai.org/action/devotional-life/calendar
+ * - Bangla: the Bangladesh sources cited in the Bangla oracle rows of packages/gmt
  * - Burmese: https://cool-emerald.blogspot.com/2013/06/algorithm-program-and-calculation-of.html
  *   and https://theculturalatlas.org/myanmar-burmese-culture/burmese-myanmar-culture-dates-of-significance
  * - Japanese lunisolar: https://eco.mtk.nao.ac.jp/koyomi/wiki/C2C0B1A2C2C0CDDBCEF12F2033C7AFCCE4C2EA.html
@@ -18,8 +19,10 @@
  *   https://www.tourismlaos.org/2026/02/03/vat-phou-festival-2026-mark-25-years-as-unesco-world-heritage-site/
  */
 import { corpus } from "../generated/reference/corpus";
+import { addDate } from "@northguild/gmt/plain";
 import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armenian";
 import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
+import { convertDateToBanglaCalendar } from "@northguild/gmt/calendrical/bangla";
 import { convertDateToBurmeseCalendar } from "@northguild/gmt/calendrical/burmese";
 import { buildDateFromJapaneseLunisolarCalendarYear } from "@northguild/gmt/calendrical/japanese-lunisolar";
 import { convertDateToJulianCalendar } from "@northguild/gmt/calendrical/julian";
@@ -83,6 +86,44 @@ describe("the numbers the introductions state", () => {
       year: 183,
       dayOfYear: 1,
     });
+  });
+
+  it.each`
+    rule
+    ${"1988"}
+    ${"1994"}
+    ${"2019"}
+  `(
+    "Bangla rule $rule: 12 months of 29 to 31 days, a mid-April start, 593 less to 31 December",
+    ({ rule }) => {
+      const months = new Set<string>();
+      const newYears: string[] = [];
+      for (let n = 0; n < 4 * 366; n += 1) {
+        const date = addDate("2023-01-01", { days: n });
+        const read = convertDateToBanglaCalendar(date, rule);
+        months.add(String(read?.monthCode));
+        if (read?.dayOfYear === 1) newYears.push(date.slice(5));
+        expect([29, 30, 31], date).toContain(read?.daysInMonth);
+      }
+      expect(months.size).toBe(12);
+      expect(newYears).toHaveLength(4);
+      for (const newYear of newYears) {
+        expect(["04-13", "04-14", "04-15"]).toContain(newYear);
+      }
+      expect(convertDateToBanglaCalendar("2026-12-31", rule)?.year).toBe(
+        2026 - 593,
+      );
+    },
+  );
+
+  it("Bangla: the 1994 and 2019 rules give one day two dates", () => {
+    expect(convertDateToBanglaCalendar("1994-04-14", "1994")?.year).toBe(1401);
+    expect(convertDateToBanglaCalendar("2019-10-16", "1994")?.monthCode).toBe(
+      "M07",
+    );
+    expect(convertDateToBanglaCalendar("2019-10-16", "2019")?.monthCode).toBe(
+      "M06",
+    );
   });
 
   it("Burmese: 21 December 2026 is in year 1388, 638 less", () => {

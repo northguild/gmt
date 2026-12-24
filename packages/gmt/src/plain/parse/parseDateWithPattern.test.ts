@@ -895,12 +895,19 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.loLA} | ${"0044-01-01 ກ່ອນ ຄ.ສ."}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.loLA} | ${"0044-01-01 ຄ.ສ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.kmKH} | ${"3 មករា, 2024"}                         | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.bnBD} | ${"3 জানুয়ারি, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
     ${MustTestLocales.kmKH} | ${"3 តុលា, 2024"}                          | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.bnBD} | ${"3 অক্টোবর, 2024"}                       | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
     ${MustTestLocales.kmKH} | ${"3 វិច្ឆិកា 2024"}                          | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.bnBD} | ${"3 নভেম্বর 2024"}                        | ${"d MMMM yyyy"}           | ${"2024-11-03"}
     ${MustTestLocales.kmKH} | ${"3 ធ្នូ, 2024"}                            | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.bnBD} | ${"3 ডিসে, 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-12-03"}
     ${MustTestLocales.kmKH} | ${"3 កុម្ភៈ, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.bnBD} | ${"3 ফেব, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
     ${MustTestLocales.kmKH} | ${"0044-01-01 មុន​គ្រិស្តសករាជ"}                | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.bnBD} | ${"0044-01-01 খ্রিস্টপূর্ব"}                  | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.kmKH} | ${"0044-01-01 មុន គ.ស."}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.bnBD} | ${"0044-01-01 খ্রিস্টপূর্ব"}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.kmKH} | ${"0044-01-01 គ.ស."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.boCN} | ${"3 ཟླ་བ་དང་པོ་, 2024"}                    | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
     ${MustTestLocales.boCN} | ${"3 ཟླ་བ་བཅུ་པ་, 2024"}                    | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
@@ -915,6 +922,9 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.boCN} | ${"0044-01-01 སྤྱི་ལོ་"}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}                 | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-02-03"}
     ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་3"}              | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-12-03"}
+    ${MustTestLocales.bnBD} | ${"0044-01-01 খৃষ্টাব্দ"}                     | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.bnBD} | ${"৩ জানুয়ারি ২০২৪"}                         | ${"d MMMM yyyy"}           | ${"2024-01-03"}
+    ${MustTestLocales.bnBD} | ${"২০২৪ ফেব ৩"}                           | ${"yyyy MMM d"}            | ${"2024-02-03"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

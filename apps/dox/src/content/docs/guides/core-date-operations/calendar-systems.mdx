@@ -130,7 +130,8 @@ formats. To close a day on a fixed date in one of these calendars, use a
 [`julianFixed` or `revisedJulianFixed` holiday rule](/guides/core-date-operations/business-calendars/).
 For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Thai lunar, Lao lunar, Khmer lunar, Tibetan and Mongolian calendars, see the
 [Calendrical Converter](/tools/calendrical-converter/). For the Japanese lunisolar calendar, see the
-[Rokuyō Calendar](/tools/rokuyo-calendar/).
+[Rokuyō Calendar](/tools/rokuyo-calendar/). For the Bangla calendar of Bangladesh, see the
+[Bangla Rule Split](/tools/bangla-rule-split/).
 
 ```ts
 import { holidayDates } from "@northguild/gmt/calendar/rules";
@@ -454,6 +455,48 @@ the older records that were found.
 In 1995, 1996 and 1997 the published Thai calendar starts the lunar year one day before the general
 rule, and GMT follows the published calendar. Future years follow the rule. If a country announces a
 date that differs, matching it needs a new release of the library.
+
+## Bangla dates of Bangladesh
+
+The Bangla calendar of Bangladesh has no Temporal id, so a date in it is carried as its ISO 8601
+date and read through `@northguild/gmt/calendrical/bangla`. The subpath converts an ISO date to the
+calendar's fields, builds an ISO date from a year, month code and day, adds, subtracts and diffs.
+It has no format function and no month names.
+
+The calendar has had three rules, and every call takes one, with no default. Choose by the date of
+the document you are reading.
+
+| `rule` | In use from | Bangla year that began then | A leap year's extra day |
+| --- | --- | --- | --- |
+| `"1988"` | 14 April 1988 | 1395 | 31 Choitro, `M12` day 31 |
+| `"1994"` | 14 April 1994 | 1401 | 31 Falgun, `M11` day 31 |
+| `"2019"` | 14 April 2019 | 1426 | 30 Falgun, `M11` day 30 |
+
+A rule also computes dates outside the years it was in use.
+
+West Bengal's Bengali calendar is astronomical, a different calculation, so its dates can differ.
+GMT does not compute it.
+
+```ts
+import {
+  addDateInBanglaCalendar,
+  buildDateFromBanglaCalendarYear,
+  convertDateToBanglaCalendar,
+} from "@northguild/gmt/calendrical/bangla";
+
+// One ISO date, two Bangla dates
+convertDateToBanglaCalendar("2019-10-16", "1994"); // { year: 1426, month: 7, monthCode: "M07", day: 1, dayOfYear: 186, daysInMonth: 30, daysInYear: 366, inLeapYear: true }
+convertDateToBanglaCalendar("2019-10-16", "2019"); // { year: 1426, month: 6, monthCode: "M06", day: 31, dayOfYear: 186, daysInMonth: 31, daysInYear: 366, inLeapYear: true }
+buildDateFromBanglaCalendarYear(1434, "M01", 1, "2019"); // "2027-04-14"
+// A day one rule has and another does not
+buildDateFromBanglaCalendarYear(1429, "M06", 31, "2019"); // "2022-10-16"
+buildDateFromBanglaCalendarYear(1429, "M06", 31, "1994"); // ""
+addDateInBanglaCalendar("2024-03-14", { years: 1 }, "2019"); // "2025-03-14"
+```
+
+Read a date under all three rules with the [Bangla Rule Split](/tools/bangla-rule-split/), check one
+from a paper with the [Printed Bangla Date Check](/tools/printed-bangla-date-check/), and see where a
+day falls in other years with [Bangla Anniversary Dates](/tools/bangla-anniversary-dates/).
 
 ## Calendar-aware arithmetic
 

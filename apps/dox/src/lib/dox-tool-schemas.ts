@@ -11,6 +11,7 @@
  * island already bundles. It must not reach `scripts/` — see
  * `client-graph.test.ts`.
  */
+import { MONTHS, monthText } from "../data/bangla-calendar";
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import {
   FORTNIGHT_CALENDARS,
@@ -1651,7 +1652,10 @@ export type DoxToolName =
   | "showSameLunarDay"
   | "showSkippedAndRepeatedDays"
   | "showLosarAndTsagaanSar"
-  | "showAlmanacYearGrid";
+  | "showAlmanacYearGrid"
+  | "showBanglaRuleSplit"
+  | "showPrintedBanglaDateCheck"
+  | "showBanglaAnniversaryDates";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2426,6 +2430,85 @@ export const showBuddhistYearCheckInput = z.object({
 });
 
 /**
+ * Bangla Rule Split: an optional ISO date and an optional preset id. Every key is the permalink
+ * key. With neither, the widget reads today.
+ */
+export const showBanglaRuleSplitInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Printed Bangla Date Check: a Bangla date as a paper writes it, the ISO date beside it if there
+ * is one, and an optional preset id. Every key is the permalink key. Text is passed as typed and
+ * the library judges it, so the schema checks shape only.
+ */
+export const showPrintedBanglaDateCheckInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The Bangla year the paper writes."),
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      `The Bangla month the paper writes, as its code: ${MONTHS.map((m) => monthText(m.code)).join(", ")}.`,
+    ),
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The day of the Bangla month the paper writes."),
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the paper writes beside the Bangla date. Send none when it writes none.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Bangla Anniversary Dates: a Bangla month and day, a first year, and how many years on to ask
+ * about. Every key is the permalink key. Text is passed as typed and the library judges it.
+ */
+export const showBanglaAnniversaryDatesInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The first Bangla year the reader gave."),
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      `The Bangla month as its code: ${MONTHS.map((m) => monthText(m.code)).join(", ")}.`,
+    ),
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The day of the Bangla month."),
+  later: z
+    .union([z.number().int(), z.string().max(1)])
+    .optional()
+    .describe("How many years later to ask about, 1 to 4."),
+  overflow: z
+    .enum(["constrain", "reject"])
+    .optional()
+    .describe(
+      "What a day the later year lacks becomes: constrain for the month's last day, reject for no date.",
+    ),
+  preset: presetArg,
+});
+
+/**
  * Waxing and Waning Dates: a calendar and a day written by its fortnight (year, month code,
  * waxing or waning, fortnight day) or an ISO date, and an optional preset id. Every key is the permalink
  * key. The schema is one object, not a union, so the tool's input schema keeps a root `type:
@@ -2773,7 +2856,7 @@ export const DOX_TOOL_DOCS: {
     name: "showHolidayRuleBuilder",
     purpose:
       "Build a holiday calendar from rules (fixed dates, dates in another calendar, a weekday of a month, days from Easter, listed dates), and show which rule closed which day of a year, with the day a rule is moved from and to.",
-    when: "the reader asks how a set of holiday rules becomes closed days, where a holiday lands when it falls on a weekend, or how the order of rules changes the result",
+    when: "the reader asks how a set of holiday rules becomes closed days, where a holiday moves when it falls on a weekend, or how the order of rules changes the result",
     args: "rules (the reader's rules exactly as given, each with a name and a kind; leave an observance out unless the reader gave one), weekend (ISO weekdays, 1 Monday to 7 Sunday), year, zone. Pass only rules, dates and policies the reader gave. Never supply a place's holidays or its observance policy from memory. A rule moved by its policy closes only its observed day. To close both days, list the rule twice, once with no policy.",
   },
   {
@@ -3201,6 +3284,27 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks how many lunar numbers a Tibetan or Mongolian year skips or prints twice, which month is its leap month and whether it comes before or after its namesake, or to see the whole lunar year.",
     args: "calendar, year, month (a code) and day (the printed number) as given, or preset. Never default a calendar or a year the reader did not name.",
   },
+  {
+    name: "showBanglaRuleSplit",
+    purpose:
+      "Reads one ISO day in Bangladesh's Bangla calendar under all three of its rules (1988, 1994 and 2019), all computed by GMT, and shows which parts of the ISO year they disagree on.",
+    when: "the reader asks for the Bangla date of an ISO day in Bangladesh, or why one day has two Bangla dates there.",
+    args: "date (ISO) when the reader named a day, or preset. With neither the tool reads today. Report all three rules. Never choose or recommend a rule.",
+  },
+  {
+    name: "showPrintedBanglaDateCheck",
+    purpose:
+      "Gives the ISO date of a Bangla date printed on a paper of Bangladesh under each of the calendar's three rules (1988, 1994 and 2019), all computed by GMT, and says which rules give the ISO date printed beside it.",
+    when: "the reader has a Bangla date of Bangladesh and asks which ISO date it is, or whether it matches an ISO date written beside it.",
+    args: "year, monthCode (M01 to M12) and day as the paper writes them, date (the ISO date beside them, when there is one), or preset. Send only values the reader gave. Report all three rules. Never choose or recommend a rule. Never say that a document is false or wrongly dated.",
+  },
+  {
+    name: "showBanglaAnniversaryDates",
+    purpose:
+      "Gives the ISO date of one Bangla month and day of Bangladesh in eight Bangla years under each of the calendar's three rules (1988, 1994 and 2019), and what one to four years after the first of them lands on, all computed by GMT.",
+    when: "the reader asks on which ISO dates a Bangla day of Bangladesh, such as 1 Boishakh, comes back over several years, or what a year or more after a date in that calendar is.",
+    args: "year (the first Bangla year), monthCode (M01 to M12), day, later (1 to 4), overflow (constrain or reject), or preset. Send only values the reader gave. Report all three rules. Never choose or recommend a rule.",
+  },
 ];
 
 /**
@@ -3314,6 +3418,9 @@ export const ENABLED_TOOL_NAMES = [
   "showSkippedAndRepeatedDays",
   "showLosarAndTsagaanSar",
   "showAlmanacYearGrid",
+  "showBanglaRuleSplit",
+  "showPrintedBanglaDateCheck",
+  "showBanglaAnniversaryDates",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

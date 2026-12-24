@@ -27,6 +27,7 @@ export const MustTestLocales = {
   loLA: "lo-LA",
   kmKH: "km-KH",
   boCN: "bo-CN",
+  bnBD: "bn-BD",
 } as const;
 
 /**
@@ -81,6 +82,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.kmKH]: "Asia/Phnom_Penh",
   // one of China's two tzdb zones; Tibet keeps +08:00 all year
   [MustTestLocales.boCN]: "Asia/Shanghai",
+  // Bangladesh's only zone (tzdb asia); DST only in 2009; +06:00 since
+  [MustTestLocales.bnBD]: "Asia/Dhaka",
 } as const;
 
 type LocaleKey = keyof typeof MustTestLocaleTimezones;
@@ -114,6 +117,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.loLA]: "2024-02-03T14:30:45+07:00[Asia/Vientiane]",
   [MustTestLocales.kmKH]: "2024-02-03T14:30:45+07:00[Asia/Phnom_Penh]",
   [MustTestLocales.boCN]: "2024-02-03T14:30:45+08:00[Asia/Shanghai]",
+  [MustTestLocales.bnBD]: "2024-02-03T14:30:45+06:00[Asia/Dhaka]",
 };
 
 export const localeZonedRangeInputByLocale: Record<
@@ -231,6 +235,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.boCN]: {
     start: "2024-02-03T14:30:45+08:00[Asia/Shanghai]",
     end: "2024-02-03T16:46:15+08:00[Asia/Shanghai]",
+  },
+  [MustTestLocales.bnBD]: {
+    start: "2024-02-03T14:30:45+06:00[Asia/Dhaka]",
+    end: "2024-02-03T16:46:15+06:00[Asia/Dhaka]",
   },
 };
 

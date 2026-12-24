@@ -71,6 +71,8 @@ interface YearTableOptions<K extends string> {
   rowHeader: K;
   /** One width for each column; the others share what is left. */
   widths: readonly (string | null)[];
+  /** The row marked `aria-current`, for a table whose first reading stands out. */
+  currentRow?: number;
 }
 
 /** The year table: fixed columns, so a cell's text never moves a column edge. */

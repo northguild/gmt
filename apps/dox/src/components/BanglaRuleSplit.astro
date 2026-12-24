@@ -1,0 +1,51 @@
+---
+/**
+ * Bangla Rule Split widget.
+ *
+ * One ISO day under all three rules of Bangladesh's Bangla calendar, with lanes of its ISO year
+ * showing where the rules agree and differ.
+ *
+ * **The markup is `lib/bangla-rule-split-template.ts` and the wiring is
+ * `lib/bangla-rule-split-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderBanglaRuleSplitTemplate } from "../lib/bangla-rule-split-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderBanglaRuleSplitTemplate("bangla-rule-split", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountBanglaRuleSplit } from "../lib/bangla-rule-split-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("bangla-rule-split");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="bangla-rule-split"]')
+      .forEach((el) => {
+        mountBanglaRuleSplit(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "bangla-rule-split",
+      () => import("../lib/webmcp/tools/bangla-rule-split"),
+    );
+  }
+</script>

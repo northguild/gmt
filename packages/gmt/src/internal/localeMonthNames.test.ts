@@ -77,7 +77,9 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.loLA} | ${"short"} | ${"ມ.ນ."}        | ${"ມ.ນ."}       | ${""}
     ${MustTestLocales.kmKH} | ${"short"} | ${"មីនា"}         | ${"មីនា"}        | ${""}
     ${MustTestLocales.boCN} | ${"long"}  | ${"ཟླ་བ་གསུམ་པ"}   | ${"ཟླ་བ་གསུམ་པ་"} | ${""}
+    ${MustTestLocales.bnBD} | ${"long"}  | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
     ${MustTestLocales.boCN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
+    ${MustTestLocales.bnBD} | ${"short"} | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
   `(
     "names March for $locale at width $width: format $format, stand-alone $standAlone",
     ({ locale, width, format, standAlone, formatIcuVariant }) => {

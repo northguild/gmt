@@ -1,0 +1,40 @@
+---
+title: Printed Bangla Date Check
+description: Type a Bangla date from a paper of Bangladesh and see which of the calendar's three rules give the ISO date beside it.
+industries: [core]
+---
+
+import PrintedBanglaDateCheck from "../../../components/PrintedBanglaDateCheck.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Reading or entering the Bangla date on a letter, a certificate or an invoice from Bangladesh">
+
+<Fragment slot="keypoint">
+
+The same Bangla date can name two ISO days.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Bangladesh's Bangla calendar has had three rules since 1988. A date printed on a paper fits the rule of its own time: the 1988 rule from 14 April 1988, the 1994 rule from 14 April 1994 and the 2019 rule from 14 April 2019. The date of the document decides which [`BanglaCalendarRule`](/reference/types/BanglaCalendarRule/) to read it by.
+
+Many papers print two dates, the Bangla one and an ISO one beside it. Type both as they are written: the tool gives the ISO date each rule builds and says which rules give the pair.
+
+</Fragment>
+
+<PrintedBanglaDateCheck fullbleed />
+
+<Fragment slot="after">
+
+**No match is not proof of a mistake.** The paper may follow West Bengal's Bengali calendar, which is astronomical, a different calculation. A paper from before 14 April 1988 can follow another rule than these three. Every date here is a call to [`buildDateFromBanglaCalendarYear`](/reference/calendrical/bangla/buildDateFromBanglaCalendarYear/) or [`convertDateToBanglaCalendar`](/reference/calendrical/bangla/convertDateToBanglaCalendar/).
+
+**Worth trying:**
+
+- [30 Falgun 1430 beside 14 March 2024](/tools/printed-bangla-date-check/?w=printed-bangla-date-check&wa=%7B%22year%22%3A%221430%22%2C%22monthCode%22%3A%22M11%22%2C%22day%22%3A%2230%22%2C%22date%22%3A%222024-03-14%22%7D): two rules give the pair.
+- [31 Falgun 1402 beside 14 March 1996](/tools/printed-bangla-date-check/?w=printed-bangla-date-check&wa=%7B%22year%22%3A%221402%22%2C%22monthCode%22%3A%22M11%22%2C%22day%22%3A%2231%22%2C%22date%22%3A%221996-03-14%22%7D): only the 1994 rule gives it.
+- [8 Poush 1433 beside 21 December 2026](/tools/printed-bangla-date-check/?w=printed-bangla-date-check&wa=%7B%22year%22%3A%221433%22%2C%22monthCode%22%3A%22M09%22%2C%22day%22%3A%228%22%2C%22date%22%3A%222026-12-21%22%7D): no rule gives it.
+
+</Fragment>
+
+</ToolLayout>

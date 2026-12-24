@@ -1,6 +1,6 @@
 import { formatRangeRepaired } from "../../internal/rangeFields";
 import { plainDateTimeOf } from "../../internal/inputChecks";
-import { normalizeDateTime } from "../../internal";
+import { normalizeRangeText } from "../../internal";
 import { plainDateTimeFormatOptions } from "../../internal/plainFormatOptions";
 import type { DateTimeFormatOptions } from "../../types";
 import { readDateTimeFormatOptions } from "../../internal/readDateTimeFormatOptions";
@@ -23,7 +23,8 @@ import {
  * - Locale elides shared fields between `start` and `end` (e.g. same day/month/year).
  * - Returns "" for invalid input on either endpoint.
  * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
- *   otherwise), and no-break, narrow and thin spaces become U+0020.
+ *   otherwise), and no-break, narrow and thin spaces become U+0020. In a right-to-left locale the
+ *   dash is also spaced between digits 0-9, or the page would show the range backwards.
  * - `options` null returns `""`, as ECMA-402's CoerceOptionsToObject rejects it. Any
  *   other non-object — a string, a number, a boolean — formats with the defaults, as
  *   `Intl.DateTimeFormat` does: CoerceOptionsToObject calls ToObject on it and the wrapper
@@ -47,6 +48,7 @@ import {
  * @example formatDateTimeRange("2024-02-03T09:00:00", "2024-02-03T17:00:00", "en-GB", { era: "long" }) // "03/02/2024 Anno Domini, 09:00:00 - 17:00:00"
  * @example formatDateTimeRange("invalid", "2024-02-03T17:00:00", "de-DE") // "" (invalid input)
  * @example formatDateTimeRange("2024-02-03T14:30:45", "2024-02-03T16:46:15", ["fr-FR", "en-US"], { hour: "numeric", minute: "numeric" }) // "14:30 - 16:46"
+ * @example formatDateTimeRange("2024-02-03T14:30:45", "2024-02-03T16:46:15", "ar-AE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) // "14:30 - 16:46" (right-to-left locale)
  */
 export function formatDateTimeRange(
   start: string,
@@ -69,13 +71,14 @@ export function formatDateTimeRange(
     const read = readDateTimeFormatOptions(options);
     checkFormatterArguments("DateTimeFormat", locale, read);
     const formatOptions = plainDateTimeFormatOptions(read);
+    const formatter = cachedFormatter("DateTimeFormat", locale, formatOptions);
     const out = formatRangeRepaired(
-      cachedFormatter("DateTimeFormat", locale, formatOptions),
+      formatter,
       formatOptions,
       startParsed.toZonedDateTime("UTC").epochMilliseconds,
       endParsed.toZonedDateTime("UTC").epochMilliseconds,
     );
-    return out === null ? "" : normalizeDateTime(out);
+    return out === null ? "" : normalizeRangeText(out, formatter);
   } catch {
     return "";
   }

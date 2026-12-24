@@ -1,6 +1,6 @@
 /*
- * resolutionPlates: three plates and a line. They sit side by side where all three fit and stack
- * in order where they do not. A value that differs has a hatched edge; the sentinel is amber.
+ * variantPlates: one plate per variant and a line. They sit side by side where they all fit and
+ * stack in order where they do not. A value that differs has a hatched edge; the sentinel is amber.
  */
 
 .root {
@@ -17,9 +17,12 @@
   margin: 0;
   padding: 0;
 
-  /* Three or one, never two and one: the plates are read against each other. */
+  /* All in one row or all stacked, never some of each: the plates are read against each other.
+     One equal column per plate, however many the set has. */
   @container (inline-size >= 34rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
   }
 }
 

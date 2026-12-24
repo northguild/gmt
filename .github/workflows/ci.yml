@@ -383,10 +383,9 @@ jobs:
   # The checks that open the built site in a browser, on the artifact `dox-site` uploaded. A failed
   # `dox-site` skips this job, so its failure shows once, on `dox-site`.
   # Seven shards: `vitest.browser.config.ts` caps the pages in flight at the cores, so a 4-vCPU
-  # runner runs one browser file at a time, and the files take about 50 minutes in all. Vitest deals
-  # the files out by a hash of their path, not by their length, and four of the longest fall next to
-  # each other: with six shards or fewer they share one, which comes too close to the 20-minute limit
-  # or passes it.
+  # runner runs one browser file at a time, and the files take about 65 minutes in all.
+  # `apps/dox/scripts/lib/browser-test-deal.ts` deals them out so that no two of the slowest share a
+  # shard.
   dox-browser:
     name: Dox browser tests (Chromium, ${{ matrix.shard }}/7)
     runs-on: ubuntu-latest

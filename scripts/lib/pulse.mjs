@@ -112,7 +112,7 @@ export const PULSE_CHECKS = Object.freeze([
     source: ".github/workflows/temporal-oracle.yml",
     job: "oracle",
     watches:
-      "Whether CLDR, ICU4X or an engine now names a calendar GMT computes without an id, starting with Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan and Mongolian.",
+      "Whether CLDR, ICU4X or an engine now names a calendar GMT computes without an id, starting with Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan, Mongolian and Bangla.",
     finds:
       "Adds a Calendar ids section to the workflow's rolling issue naming the id, the source and the story.",
     life: {
@@ -126,7 +126,9 @@ export const PULSE_CHECKS = Object.freeze([
         "CLDR-8081",
         "CLDR-19972",
         "CLDR-19974",
+        "CLDR-19975",
         "CLDR-19976",
+        "CLDR-19983",
         "CLDR-11440",
       ],
     },

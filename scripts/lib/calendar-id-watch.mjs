@@ -1,13 +1,13 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
  * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan,
- * Mongolian, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
- * or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
+ * Mongolian, Bangla, later others) as ISO dates because no calendar id exists for them. The day
+ * CLDR, ICU4X or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976 and CLDR-11440).
+ * CLDR-19975, CLDR-19976, CLDR-19983 and CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -34,6 +34,10 @@
  * CLDR-11440 and cldr PR #1280 propose `tibetan` for the Phugpa calendar, and `tibetan-tsurphu` for the
  * Tsurphu one, which GMT does not compute. `mongolian` has nine letters, so it can never be a type;
  * `mongol` is the one CLDR-19976 suggests.
+ * `bangla-revised` is the name GMT suggests to CLDR for Bangladesh's calendar. Apple's ICU fork already uses
+ * `bangla` for a Hindu solar calendar with other dates (`HinduSolarBanglaCalendar` in its `hinducal.h`), and
+ * `bengali`, the English name CLDR gives the `bn` language, could mean that one too. So read a report on
+ * either before GMT uses the id. `bangladesh` has 10 letters, so it can never be one part of a type.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -65,6 +69,11 @@ export const WATCHED = Object.freeze([
     candidates: ["tibetan", "tibetan-phugpa"],
   },
   { id: "mongolian", story: "CORE-121", candidates: ["mongol"] },
+  {
+    id: "bangla",
+    story: "CORE-130",
+    candidates: ["bangla-revised", "bangla", "bengali"],
+  },
 ]);
 
 /** Every watched candidate id, in watch order. */

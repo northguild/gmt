@@ -320,6 +320,14 @@ operations.
       `convertDateToTibetanCalendar("2025-11-20")` is year 2025, `M09`, day
       30, `repeatedDay: "second"`;
       `buildDateFromTibetanCalendarYear(2025, "M09", 20)` is `""`.
+    - Bangladesh's Bangla calendar lives in `@northguild/gmt/calendrical/bangla`
+      (the same five functions; no format function). Every one needs `rule`,
+      `"1988"`, `"1994"` or `"2019"`, which the caller names; GMT has no
+      default, and a missing one returns the sentinel. Pick by the document's
+      date: before 14 April 1994 `"1988"`, before 14 April 2019 `"1994"`, after
+      that `"2019"`. `convertDateToBanglaCalendar("2019-10-16", "2019")` is year
+      1426, `M06`, day 31. The calendar of West Bengal is astronomical and can
+      differ; GMT does not compute it.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,
     and GMT returns the TC39 answer up to both ends:

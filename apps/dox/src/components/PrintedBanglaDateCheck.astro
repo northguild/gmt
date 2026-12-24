@@ -1,0 +1,58 @@
+---
+/**
+ * Printed Bangla Date Check widget.
+ *
+ * A Bangla date as a paper prints it, and the ISO date beside it, read under all three rules of
+ * Bangladesh's Bangla calendar.
+ *
+ * **The markup is `lib/printed-bangla-date-check-template.ts` and the wiring is
+ * `lib/printed-bangla-date-check-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderPrintedBanglaDateCheckTemplate } from "../lib/printed-bangla-date-check-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderPrintedBanglaDateCheckTemplate(
+  "printed-bangla-date-check",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountPrintedBanglaDateCheck } from "../lib/printed-bangla-date-check-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("printed-bangla-date-check");
+    document
+      .querySelectorAll<HTMLElement>(
+        '[data-widget="printed-bangla-date-check"]',
+      )
+      .forEach((el) => {
+        mountPrintedBanglaDateCheck(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "printed-bangla-date-check",
+      () => import("../lib/webmcp/tools/printed-bangla-date-check"),
+    );
+  }
+</script>

@@ -53,6 +53,7 @@ describe("formatTimeZoneName", () => {
       ${MustTestLocales.loLA} | ${"ເວລາ ນິວຢອກ"}            | ${"ເວລາຕາເວັນອອກ"}
       ${MustTestLocales.kmKH} | ${"ម៉ោង​នៅ​ ញូវយ៉ក"}            | ${"ម៉ោងនៅទ្វីបអាមរិកខាងជើងភាគខាងកើត"}
       ${MustTestLocales.boCN} | ${"New York"}              | ${"New York"}
+      ${MustTestLocales.bnBD} | ${"নিউইয়র্ক সময়"}           | ${"পূর্বাঞ্চলীয় সময়"}
     `(
       "returns the same name in January and July for $locale",
       ({ locale, shortGeneric, longGeneric }) => {
@@ -149,6 +150,7 @@ describe("formatTimeZoneName", () => {
     ${MustTestLocales.loLA} | ${MustTestLocaleTimezones[MustTestLocales.loLA]} | ${"ເວລາອິນດູຈີນ"}
     ${MustTestLocales.kmKH} | ${MustTestLocaleTimezones[MustTestLocales.kmKH]} | ${"ម៉ោង​នៅ​ឥណ្ឌូចិន"}
     ${MustTestLocales.boCN} | ${MustTestLocaleTimezones[MustTestLocales.boCN]} | ${"GMT+08:00"}
+    ${MustTestLocales.bnBD} | ${MustTestLocaleTimezones[MustTestLocales.bnBD]} | ${"বাংলাদেশ মানক সময়"}
   `(
     "returns the long standard name '$expected' of the zone of $locale",
     ({ locale, timeZone, expected }) => {

@@ -82,26 +82,31 @@ export function yearControl(o: YearControlOptions): SafeHtml {
 }
 
 interface YearControl {
-  /** The slider's ends, from the reader's year. */
+  /** The slider's ends. */
   readonly bounds: { min: number; max: number };
   /** Writes a year into the field and moves the slider to it, with no event. */
   set(year: string): void;
+  /** Moves the slider's ends, for a slider that runs round the year shown, with no event. */
+  recentre(bounds: { min: number; max: number }): void;
 }
 
 export function wireYearControl(
   widgetEl: HTMLElement,
   part: FoundWidget["part"],
   signal: AbortSignal,
-  onYear: (year: string) => void,
+  onYear: (year: string, fromSlider: boolean) => void,
   /** The same `span` or `bounds` the control was drawn with. */
   ends: YearRange = {},
 ): YearControl {
   const yearEl = part<HTMLInputElement>("year");
   const sliderEl = part("year-slider").closest<GmtRange>("gmt-range")!;
-  const bounds = endsOf(ends);
-  sliderEl.max = bounds.max;
-  sliderEl.min = bounds.min;
-  sliderEl.ends = [String(bounds.min), String(bounds.max)];
+  let bounds = endsOf(ends);
+  const drawEnds = (): void => {
+    sliderEl.max = bounds.max;
+    sliderEl.min = bounds.min;
+    sliderEl.ends = [String(bounds.min), String(bounds.max)];
+  };
+  drawEnds();
   sliderEl.formatValue = String;
 
   const moveSlider = (): void => {
@@ -116,19 +121,26 @@ export function wireYearControl(
     (e) => {
       if (e.target === yearEl) {
         moveSlider();
-        onYear(yearEl.value);
+        onYear(yearEl.value, false);
       } else if (e.target === sliderEl) {
         yearEl.value = String(sliderEl.value);
-        onYear(yearEl.value);
+        onYear(yearEl.value, true);
       }
     },
     { signal },
   );
 
   return {
-    bounds,
+    get bounds() {
+      return bounds;
+    },
     set(year) {
       yearEl.value = year;
+      moveSlider();
+    },
+    recentre(next) {
+      bounds = next;
+      drawEnds();
       moveSlider();
     },
   };

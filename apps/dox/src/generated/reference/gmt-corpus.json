@@ -2019,6 +2019,175 @@
     ]
   },
   {
+    "url": "/reference/calendrical/bangla/addDateInBanglaCalendar",
+    "page": "/reference/calendrical/bangla/addDateInBanglaCalendar",
+    "name": "addDateInBanglaCalendar",
+    "namespace": "calendrical",
+    "module": "bangla",
+    "kind": "function",
+    "signature": "addDateInBanglaCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, rule: BanglaCalendarRule, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Bangla calendar of Bangladesh.",
+    "sourcePath": "packages/gmt/src/calendrical/bangla/calculate/addDateInBanglaCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInBanglaCalendar(\"2019-10-16\", { months: 1 }, \"2019\")",
+        "result": "\"2019-11-15\" (31 Ashwin -> 30 Kartik, clamped)"
+      },
+      {
+        "call": "addDateInBanglaCalendar(\"2019-10-16\", { months: 1 }, \"2019\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInBanglaCalendar(\"2019-10-16\", { months: 1 }, \"1994\")",
+        "result": "\"2019-11-15\" (1 Kartik -> 1 Ogrohayon)"
+      },
+      {
+        "call": "addDateInBanglaCalendar(\"2024-04-13\", { days: 1 }, \"2019\")",
+        "result": "\"2024-04-14\" (1 Boishakh 1431)"
+      },
+      {
+        "call": "addDateInBanglaCalendar(\"2024-02-30\", { days: 1 }, \"2019\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bangla/diffDateAsDurationInBanglaCalendar",
+    "page": "/reference/calendrical/bangla/diffDateAsDurationInBanglaCalendar",
+    "name": "diffDateAsDurationInBanglaCalendar",
+    "namespace": "calendrical",
+    "module": "bangla",
+    "kind": "function",
+    "signature": "diffDateAsDurationInBanglaCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, rule: BanglaCalendarRule): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Bangla calendar of Bangladesh.",
+    "sourcePath": "packages/gmt/src/calendrical/bangla/calculate/diffDateAsDurationInBanglaCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInBanglaCalendar(\"2019-10-16\", \"2019-11-15\", \"months\", \"2019\")",
+        "result": "\"P30D\""
+      },
+      {
+        "call": "diffDateAsDurationInBanglaCalendar(\"2019-10-16\", \"2019-11-15\", \"months\", \"1994\")",
+        "result": "\"P1M\""
+      },
+      {
+        "call": "diffDateAsDurationInBanglaCalendar(\"1996-03-14\", \"2000-03-14\", \"years\", \"1994\")",
+        "result": "\"P4Y\""
+      },
+      {
+        "call": "diffDateAsDurationInBanglaCalendar(\"2025-03-14\", \"2024-03-14\", \"years\", \"2019\")",
+        "result": "\"-P11M29D\""
+      },
+      {
+        "call": "diffDateAsDurationInBanglaCalendar(\"2024-02-30\", \"2026-12-23\", \"days\", \"2019\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bangla/subtractDateInBanglaCalendar",
+    "page": "/reference/calendrical/bangla/subtractDateInBanglaCalendar",
+    "name": "subtractDateInBanglaCalendar",
+    "namespace": "calendrical",
+    "module": "bangla",
+    "kind": "function",
+    "signature": "subtractDateInBanglaCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, rule: BanglaCalendarRule, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Bangla calendar of Bangladesh.",
+    "sourcePath": "packages/gmt/src/calendrical/bangla/calculate/subtractDateInBanglaCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInBanglaCalendar(\"2024-03-14\", { months: 1 }, \"2019\")",
+        "result": "\"2024-02-13\" (30 Magh 1430)"
+      },
+      {
+        "call": "subtractDateInBanglaCalendar(\"2024-03-14\", { years: 1 }, \"2019\")",
+        "result": "\"2023-03-14\" (29 Falgun 1429, clamped)"
+      },
+      {
+        "call": "subtractDateInBanglaCalendar(\"2024-03-14\", { years: 1 }, \"2019\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInBanglaCalendar(\"1990-04-14\", { years: 1 }, \"1988\")",
+        "result": "\"1989-04-13\" (30 Choitro 1395)"
+      },
+      {
+        "call": "subtractDateInBanglaCalendar(\"2024-02-30\", { days: 1 }, \"2019\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bangla/buildDateFromBanglaCalendarYear",
+    "page": "/reference/calendrical/bangla/buildDateFromBanglaCalendarYear",
+    "name": "buildDateFromBanglaCalendarYear",
+    "namespace": "calendrical",
+    "module": "bangla",
+    "kind": "function",
+    "signature": "buildDateFromBanglaCalendarYear(year: number, monthCode: string, day: number, rule: BanglaCalendarRule): string",
+    "description": "Build the ISO 8601 date of a year, month code and day in the Bangla calendar of Bangladesh.",
+    "sourcePath": "packages/gmt/src/calendrical/bangla/convert/buildDateFromBanglaCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromBanglaCalendarYear(1434, \"M01\", 1, \"2019\")",
+        "result": "\"2027-04-14\""
+      },
+      {
+        "call": "buildDateFromBanglaCalendarYear(1434, \"M01\", 1, \"1988\")",
+        "result": "\"2027-04-15\""
+      },
+      {
+        "call": "buildDateFromBanglaCalendarYear(1429, \"M06\", 31, \"2019\")",
+        "result": "\"2022-10-16\""
+      },
+      {
+        "call": "buildDateFromBanglaCalendarYear(1429, \"M06\", 31, \"1994\")",
+        "result": "\"\" (that month has 30 days)"
+      },
+      {
+        "call": "buildDateFromBanglaCalendarYear(1431, \"M11\", 30, \"2019\")",
+        "result": "\"\" (that month has 29 days)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bangla/convertDateToBanglaCalendar",
+    "page": "/reference/calendrical/bangla/convertDateToBanglaCalendar",
+    "name": "convertDateToBanglaCalendar",
+    "namespace": "calendrical",
+    "module": "bangla",
+    "kind": "function",
+    "signature": "convertDateToBanglaCalendar(value: string, rule: BanglaCalendarRule): BanglaCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Bangla calendar of Bangladesh.",
+    "sourcePath": "packages/gmt/src/calendrical/bangla/convert/convertDateToBanglaCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToBanglaCalendar(\"2026-12-23\", \"2019\")",
+        "result": "{ year: 1433, month: 9, monthCode: \"M09\", day: 8, dayOfYear: 254, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToBanglaCalendar(\"2019-10-16\", \"2019\")?.day",
+        "result": "31 (31 Ashwin 1426)"
+      },
+      {
+        "call": "convertDateToBanglaCalendar(\"2019-10-16\", \"1994\")?.monthCode",
+        "result": "\"M07\" (1 Kartik 1426)"
+      },
+      {
+        "call": "convertDateToBanglaCalendar(\"1994-04-14\", \"1988\")?.year",
+        "result": "1400"
+      },
+      {
+        "call": "convertDateToBanglaCalendar(\"2024-02-30\", \"2019\")",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToBanglaCalendar(\"2026-12-23T00:00\", \"2019\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/burmese/addDateInBurmeseCalendar",
     "page": "/reference/calendrical/burmese/addDateInBurmeseCalendar",
     "name": "addDateInBurmeseCalendar",
@@ -13243,6 +13412,10 @@
       {
         "call": "formatDateRange(\"2024-02-03\", \"2024-02-05\", [\"fr-FR\", \"en-US\"], { dateStyle: \"long\" })",
         "result": "\"3-5 février 2024\" (GMT writes range dashes as ASCII hyphens)"
+      },
+      {
+        "call": "formatDateRange(\"2024-02-03\", \"2024-02-05\", \"he-IL\", { dateStyle: \"long\" })",
+        "result": "\"3 - 5 בפברואר 2024\" (right-to-left locale)"
       }
     ]
   },
@@ -13333,6 +13506,10 @@
       {
         "call": "formatDateTimeRange(\"2024-02-03T14:30:45\", \"2024-02-03T16:46:15\", [\"fr-FR\", \"en-US\"], { hour: \"numeric\", minute: \"numeric\" })",
         "result": "\"14:30 - 16:46\""
+      },
+      {
+        "call": "formatDateTimeRange(\"2024-02-03T14:30:45\", \"2024-02-03T16:46:15\", \"ar-AE\", { hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\" })",
+        "result": "\"14:30 - 16:46\" (right-to-left locale)"
       }
     ]
   },
@@ -24345,6 +24522,65 @@
       {
         "name": "inLeapYear",
         "description": "True when Ayyám-i-Há has 5 days."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/BanglaCalendarRule",
+    "page": "/reference/types/BanglaCalendarRule",
+    "name": "BanglaCalendarRule",
+    "namespace": "types",
+    "module": "bangla-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "The first Gregorian year in which a rule of Bangladesh's Bangla calendar dated official papers.",
+    "sourcePath": "packages/gmt/src/types/bangla-calendar-date.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/calendrical/bangla/convertDateToBanglaCalendar#banglacalendardate",
+    "page": "/reference/calendrical/bangla/convertDateToBanglaCalendar",
+    "name": "BanglaCalendarDate",
+    "namespace": "types",
+    "module": "bangla-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in Bangladesh's Bangla calendar (12 months from Boishakh, in mid-April).",
+    "sourcePath": "packages/gmt/src/types/bangla-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToBanglaCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Bangla year (Bangabda); 0 and negative years run back from 1."
+      },
+      {
+        "name": "month",
+        "description": "Ordinal month, 1 (Boishakh) to 12 (Choitro)."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M12\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 366."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29, 30 or 31."
+      },
+      {
+        "name": "daysInYear",
+        "description": "365 or 366."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 366 days."
       }
     ]
   },
@@ -35600,6 +35836,10 @@
       {
         "call": "formatZonedRange(\"2024-02-03T14:30:00-03:00[America/Sao_Paulo]\", \"2024-02-05T17:00:00-03:00[America/Sao_Paulo]\", \"pt-BR\", null as never)",
         "result": "\"\" (null options, as ECMA-402 rejects them)"
+      },
+      {
+        "call": "formatZonedRange(\"2024-02-03T14:30:45+02:00[Asia/Jerusalem]\", \"2024-02-03T16:46:15+02:00[Asia/Jerusalem]\", \"he-IL\", { hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\" })",
+        "result": "\"14:30 - 16:46\" (right-to-left locale)"
       }
     ]
   },

@@ -1,5 +1,5 @@
 import { cachedFormatter } from "../../internal/formatterCache";
-import { normalizeDateTime } from "../../internal";
+import { normalizeRangeText } from "../../internal";
 import { zonedDateTimeOf } from "../../internal/zonedWallClock";
 import { instantFormatOptions } from "../../internal/instantFormatOptions";
 import type { DateTimeFormatOptions } from "../../types";
@@ -234,7 +234,8 @@ function zonedRangeText(
  *   `timeZone` option was silently overridden by the endpoints' zone. Pass the fields the old text
  *   showed to keep it, and drop the `timeZone` option to keep the endpoints' zone.
  * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
- *   otherwise), and no-break, narrow and thin spaces become U+0020.
+ *   otherwise), and no-break, narrow and thin spaces become U+0020. In a right-to-left locale the
+ *   dash is also spaced between digits 0-9, or the page would show the range backwards.
  * - `options` null returns `""`, as ECMA-402's CoerceOptionsToObject rejects it (a string or number
  *   options value formats with the defaults, as `Intl.DateTimeFormat` does).
  * - A `chinese` or `dangi` date prints GMT's fields (Intl era/monthCode §1.1 Table 1), in the
@@ -259,6 +260,7 @@ function zonedRangeText(
  * @example formatZonedRange("invalid", "2024-02-29T14:00:00.000+00:00[UTC]", "fr-FR") // "" (invalid input)
  * @example formatZonedRange("2024-02-03T14:30:45+01:00[Europe/Paris]", "2024-02-03T16:46:15+01:00[Europe/Paris]", ["fr-FR", "en-US"], { dateStyle: "short", timeStyle: "short" }) // "03/02/2024, 14:30 - 16:46"
  * @example formatZonedRange("2024-02-03T14:30:00-03:00[America/Sao_Paulo]", "2024-02-05T17:00:00-03:00[America/Sao_Paulo]", "pt-BR", null as never) // "" (null options, as ECMA-402 rejects them)
+ * @example formatZonedRange("2024-02-03T14:30:45+02:00[Asia/Jerusalem]", "2024-02-03T16:46:15+02:00[Asia/Jerusalem]", "he-IL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) // "14:30 - 16:46" (right-to-left locale)
  */
 export function formatZonedRange(
   from: string,
@@ -301,7 +303,10 @@ export function formatZonedRange(
       if (out === null) {
         return "";
       }
-      return normalizeDateTime(out);
+      return normalizeRangeText(
+        out,
+        cachedFormatter("DateTimeFormat", locale, formatOptions),
+      );
     } catch {
       return "";
     }

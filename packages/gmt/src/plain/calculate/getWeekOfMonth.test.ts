@@ -65,6 +65,7 @@ describe("getWeekOfMonth", () => {
     ${MustTestLocales.loLA} | ${4}
     ${MustTestLocales.kmKH} | ${4}
     ${MustTestLocales.boCN} | ${3}
+    ${MustTestLocales.bnBD} | ${4}
   `(
     "returns $expected for Sunday 2024-02-18 in $locale",
     ({ locale, expected }) => {
