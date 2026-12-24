@@ -809,7 +809,7 @@ describe("formatZonedRange in a right-to-left locale", () => {
     ${"ur-PK"}         | ${"14:30 - 16:46"}
     ${["he", "de-DE"]} | ${"14:30 - 16:46"}
     ${"ar-EG"}         | ${"\u0661\u0664:\u0663\u0660-\u0661\u0666:\u0664\u0666"}
-    ${"en-GB"}         | ${"14:30-16:46"}
+    ${"nl-NL"}         | ${"14:30-16:46"}
   `(
     "writes the time range for $locale as $expected",
     ({ locale, expected }) => {
