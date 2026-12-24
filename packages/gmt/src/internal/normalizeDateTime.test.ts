@@ -224,9 +224,11 @@ describe("normalizeRangeText", () => {
   `(
     "joins the ends of '$input' for $locale as '$expected'",
     ({ locale, input, expected }) => {
-      expect(normalizeRangeText(input, new Intl.DateTimeFormat(locale))).toBe(
-        expected,
-      );
+      // A stand-in for the formatter: a host without the locale's data resolves to another one.
+      const formatter = {
+        resolvedOptions: () => ({ locale }),
+      } as Intl.DateTimeFormat;
+      expect(normalizeRangeText(input, formatter)).toBe(expected);
     },
   );
 });
