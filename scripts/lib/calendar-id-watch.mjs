@@ -7,7 +7,7 @@
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976 and CLDR-11440).
+ * CLDR-19975, CLDR-19976, CLDR-19983 and CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
