@@ -84,6 +84,7 @@ describe("isZonedWeekend", () => {
     ${MustTestLocales.loLA} | ${"2024-02-02T10:00:00+07:00[Asia/Vientiane]"}    | ${false}
     ${MustTestLocales.kmKH} | ${"2024-02-02T10:00:00+07:00[Asia/Phnom_Penh]"}   | ${false}
     ${MustTestLocales.boCN} | ${"2024-02-02T10:00:00+08:00[Asia/Shanghai]"}     | ${false}
+    ${MustTestLocales.bnBD} | ${"2024-02-02T10:00:00+06:00[Asia/Dhaka]"}        | ${false}
     ${MustTestLocales.msMY} | ${"2024-02-02T10:00:00+08:00[Asia/Kuala_Lumpur]"} | ${false}
     ${MustTestLocales.idID} | ${"2024-02-02T10:00:00+07:00[Asia/Jakarta]"}      | ${false}
   `(
@@ -173,6 +174,7 @@ describe("isZonedWeekend", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${true}
+    ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${true}
     ${MustTestLocales.idID} | ${true}
   `(

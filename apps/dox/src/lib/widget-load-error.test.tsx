@@ -321,6 +321,18 @@ import {
   renderBuddhistYearTemplate,
 } from "./buddhist-year-check-mount";
 import {
+  mountBanglaRuleSplit,
+  renderBanglaRuleSplitTemplate,
+} from "./bangla-rule-split-mount";
+import {
+  mountPrintedBanglaDateCheck,
+  renderPrintedBanglaDateCheckTemplate,
+} from "./printed-bangla-date-check-mount";
+import {
+  mountBanglaAnniversaryDates,
+  renderBanglaAnniversaryDatesTemplate,
+} from "./bangla-anniversary-dates-mount";
+import {
   mountMayaCorrelationSplit,
   renderMayaCorrelationSplitTemplate,
 } from "./maya-correlation-split-mount";
@@ -812,6 +824,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "rokuyo calendar",
     () => renderRokuyoCalendarTemplate("test"),
     mountRokuyoCalendar as MountFn<never>,
+  ],
+  [
+    "Bangla Rule Split",
+    () => renderBanglaRuleSplitTemplate("test"),
+    mountBanglaRuleSplit as MountFn<never>,
+  ],
+  [
+    "Printed Bangla Date Check",
+    () => renderPrintedBanglaDateCheckTemplate("test"),
+    mountPrintedBanglaDateCheck as MountFn<never>,
+  ],
+  [
+    "Bangla Anniversary Dates",
+    () => renderBanglaAnniversaryDatesTemplate("test"),
+    mountBanglaAnniversaryDates as MountFn<never>,
   ],
   [
     "expiry calculator",

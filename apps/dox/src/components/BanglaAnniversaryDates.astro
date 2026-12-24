@@ -1,0 +1,56 @@
+---
+/**
+ * Bangla Anniversary Dates widget.
+ *
+ * A Bangla month and day in eight years, and one to four years after the first of them, under all
+ * three rules of Bangladesh's Bangla calendar.
+ *
+ * **The markup is `lib/bangla-anniversary-dates-template.ts` and the wiring is
+ * `lib/bangla-anniversary-dates-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderBanglaAnniversaryDatesTemplate } from "../lib/bangla-anniversary-dates-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderBanglaAnniversaryDatesTemplate(
+  "bangla-anniversary-dates",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountBanglaAnniversaryDates } from "../lib/bangla-anniversary-dates-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("bangla-anniversary-dates");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="bangla-anniversary-dates"]')
+      .forEach((el) => {
+        mountBanglaAnniversaryDates(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "bangla-anniversary-dates",
+      () => import("../lib/webmcp/tools/bangla-anniversary-dates"),
+    );
+  }
+</script>

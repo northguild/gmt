@@ -179,6 +179,7 @@ describe("isValidSsimDate", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
     `(

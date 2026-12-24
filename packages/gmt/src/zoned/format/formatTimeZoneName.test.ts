@@ -53,6 +53,7 @@ describe("formatTimeZoneName", () => {
       ${MustTestLocales.loLA} | ${"ເວລາ ນິວຢອກ"}            | ${"ເວລາຕາເວັນອອກ"}
       ${MustTestLocales.kmKH} | ${"ម៉ោង​នៅ​ ញូវយ៉ក"}            | ${"ម៉ោងនៅទ្វីបអាមរិកខាងជើងភាគខាងកើត"}
       ${MustTestLocales.boCN} | ${"New York"}              | ${"New York"}
+      ${MustTestLocales.bnBD} | ${"নিউইয়র্ক সময়"}           | ${"পূর্বাঞ্চলীয় সময়"}
       ${MustTestLocales.msMY} | ${"Waktu New York"}        | ${"Waktu Timur"}
       ${MustTestLocales.idID} | ${"ET"}                    | ${"Waktu Timur"}
     `(
@@ -151,6 +152,7 @@ describe("formatTimeZoneName", () => {
     ${MustTestLocales.loLA} | ${MustTestLocaleTimezones[MustTestLocales.loLA]} | ${"ເວລາອິນດູຈີນ"}
     ${MustTestLocales.kmKH} | ${MustTestLocaleTimezones[MustTestLocales.kmKH]} | ${"ម៉ោង​នៅ​ឥណ្ឌូចិន"}
     ${MustTestLocales.boCN} | ${MustTestLocaleTimezones[MustTestLocales.boCN]} | ${"GMT+08:00"}
+    ${MustTestLocales.bnBD} | ${MustTestLocaleTimezones[MustTestLocales.bnBD]} | ${"বাংলাদেশ মানক সময়"}
     ${MustTestLocales.msMY} | ${MustTestLocaleTimezones[MustTestLocales.msMY]} | ${"Waktu Malaysia"}
     ${MustTestLocales.idID} | ${MustTestLocaleTimezones[MustTestLocales.idID]} | ${"Waktu Indonesia Barat"}
   `(

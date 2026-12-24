@@ -1,5 +1,5 @@
 import { MustTestLocales } from "../test/localeMatrix";
-import { normalizeDateTime } from "./normalizeDateTime";
+import { normalizeDateTime, normalizeRangeText } from "./normalizeDateTime";
 
 describe("normalizeDateTime", () => {
   it.each`
@@ -57,6 +57,35 @@ describe("normalizeDateTime", () => {
   `("normalizes $input -> '$expected'", ({ input, expected }) => {
     expect(normalizeDateTime(input)).toBe(expected);
   });
+
+  // A dash between two decimal digits joins them, whatever the script; a letter on either side
+  // leaves the dash spaced. Extended Arabic digits keep the spaces: UAX #9 W4 would otherwise
+  // read "\u06F3-\u06F5" as one left-to-right number and show a right-to-left range backwards.
+  it.each`
+    digits                 | input                   | expected
+    ${"ASCII"}             | ${"3\u20135"}           | ${"3-5"}
+    ${"Bengali"}           | ${"\u09E9\u2013\u09EB"} | ${"\u09E9-\u09EB"}
+    ${"Arabic-Indic"}      | ${"\u0663\u2013\u0665"} | ${"\u0663-\u0665"}
+    ${"Extended Arabic"}   | ${"\u06F3\u2013\u06F5"} | ${"\u06F3 - \u06F5"}
+    ${"Extended, ASCII"}   | ${"\u06F3\u20135"}      | ${"\u06F3 - 5"}
+    ${"ASCII, Extended"}   | ${"3\u2013\u06F5"}      | ${"3 - \u06F5"}
+    ${"hanidec"}           | ${"\u4E09\u2013\u4E94"} | ${"\u4E09 - \u4E94"}
+    ${"hanidec zero"}      | ${"\u3007\u2013\u4E00"} | ${"\u3007 - \u4E00"}
+    ${"lunar day 29"}      | ${"廿九–二月"}          | ${"廿九 - 二月"}
+    ${"weekday, digit"}    | ${"星期六–2017"}        | ${"星期六 - 2017"}
+    ${"narrow weekdays"}   | ${"六–一"}              | ${"六 - 一"}
+    ${"Han, not a digit"}  | ${"\u65E5\u2013\u4E94"} | ${"\u65E5 - \u4E94"}
+    ${"Myanmar"}           | ${"\u1043\u2013\u1045"} | ${"\u1043-\u1045"}
+    ${"mixed ASCII"}       | ${"3\u2013\u09EB"}      | ${"3-\u09EB"}
+    ${"Bengali, then not"} | ${"\u09E9\u2013a"}      | ${"\u09E9 - a"}
+    ${"not, then Bengali"} | ${"a\u2013\u09EB"}      | ${"a - \u09EB"}
+    ${"not, then ASCII"}   | ${"a\u20135"}           | ${"a - 5"}
+  `(
+    "spaces a dash by what it touches ($digits): '$input' -> '$expected'",
+    ({ input, expected }) => {
+      expect(normalizeDateTime(input)).toBe(expected);
+    },
+  );
 
   it("applies lowercase when requested", () => {
     expect(normalizeDateTime("Hello WORLD", { lower: true })).toBe(
@@ -171,4 +200,35 @@ describe("normalizeDateTime", () => {
   it("handles mixed whitespace types", () => {
     expect(normalizeDateTime("a\t\n\r b")).toBe("a b");
   });
+});
+
+// UAX #9 W4 reads "14:30-16:46" as one left-to-right number, so a right-to-left page shows the
+// range backwards. A spaced dash keeps the two ends apart.
+describe("normalizeRangeText", () => {
+  it.each`
+    locale            | input                           | expected
+    ${"he"}           | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"yi"}           | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"ar-AE"}        | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"ar-u-nu-latn"} | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"ur-PK"}        | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"syr"}          | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"pa-Arab"}      | ${"14:30\u201316:46"}           | ${"14:30 - 16:46"}
+    ${"he"}           | ${"3\u200F\u2013\u200F5"}       | ${"3 - 5"}
+    ${"he"}           | ${"3 \u2013 5"}                 | ${"3 - 5"}
+    ${"he"}           | ${"1970-01-01 \u2013 1970-1-2"} | ${"1970-01-01 - 1970-1-2"}
+    ${"ar-EG"}        | ${"\u0663\u2013\u0665"}         | ${"\u0663-\u0665"}
+    ${"de-DE"}        | ${"14:30\u201316:46"}           | ${"14:30-16:46"}
+    ${"pa"}           | ${"14:30\u201316:46"}           | ${"14:30-16:46"}
+    ${"az"}           | ${"14:30\u201316:46"}           | ${"14:30-16:46"}
+  `(
+    "joins the ends of '$input' for $locale as '$expected'",
+    ({ locale, input, expected }) => {
+      // A stand-in for the formatter: a host without the locale's data resolves to another one.
+      const formatter = {
+        resolvedOptions: () => ({ locale }),
+      } as Intl.DateTimeFormat;
+      expect(normalizeRangeText(input, formatter)).toBe(expected);
+    },
+  );
 });

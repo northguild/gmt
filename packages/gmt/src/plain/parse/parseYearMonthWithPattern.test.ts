@@ -171,6 +171,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.loLA} | ${"ຕຸລາ 2026"}          | ${"MMMM yyyy"}
       ${MustTestLocales.kmKH} | ${"តុលា 2026"}          | ${"MMMM yyyy"}
       ${MustTestLocales.boCN} | ${"ཟླ་བ་བཅུ་པ་ 2026"}    | ${"MMMM yyyy"}
+      ${MustTestLocales.bnBD} | ${"অক্টোবর 2026"}       | ${"MMMM yyyy"}
       ${MustTestLocales.msMY} | ${"Oktober 2026"}      | ${"MMMM yyyy"}
       ${MustTestLocales.idID} | ${"Oktober 2026"}      | ${"MMMM yyyy"}
     `(
@@ -215,6 +216,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.loLA} | ${"ຕ.ລ. 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.kmKH} | ${"តុលា 2026"}     | ${"MMM yyyy"}
       ${MustTestLocales.boCN} | ${"ཟླ་༡༠ 2026"}    | ${"MMM yyyy"}
+      ${MustTestLocales.bnBD} | ${"অক্টো 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.msMY} | ${"Okt 2026"}     | ${"MMM yyyy"}
       ${MustTestLocales.idID} | ${"Okt 2026"}     | ${"MMM yyyy"}
     `(

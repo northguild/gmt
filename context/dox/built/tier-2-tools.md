@@ -25,7 +25,7 @@ Part of [built/index.md](index.md). Platform: [tier-2-platform.md](tier-2-platfo
 
 ## Registering a new tool
 
-Lists no single test covers (`docs-site.md` § Purpose-built widgets has the full set). The chat side fails `widget-registry.test.ts`, `chat-starters.test.ts`, `widget-permalink.test.ts` or `client-graph.test.ts` when a schema, `ENABLED_TOOL_NAMES` entry, Worker tool, registry entry, `WidgetKind` or `CHAT_STARTERS` card is missing. Kept by hand, and nothing fails when one is forgotten:
+Lists no single test covers (`docs-site.md` § Purpose-built widgets has the full set). The chat side fails `widget-registry.test.ts`, `chat-starters.test.ts`, `widget-permalink.test.ts` or `client-graph.test.ts` when a schema, `ENABLED_TOOL_NAMES` entry, registry entry, `WidgetKind` or `CHAT_STARTERS` card is missing, and `worker/tools.test.ts` when an enabled tool has no Worker entry. Kept by hand, and nothing fails when one is forgotten:
 
 - `MOUNTS` in `src/lib/widget-load-error.test.tsx`.
 - The `heavy` list in `src/components/ask/widget-graph.test.ts` (the tool's pure module and any shared helper or loader it adds).

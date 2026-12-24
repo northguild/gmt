@@ -81,8 +81,8 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.thTH} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/67 14:30-16:46"}
     ${MustTestLocales.thTH} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.arEG} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"\u0663 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664\u060c \u0662:\u0663\u0660:\u0664\u0665 \u0645 - \u0664:\u0664\u0666:\u0661\u0665 \u0645"}
-    ${MustTestLocales.arEG} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"\u0663/\u0662/\u0662\u0660\u0662\u0664\u060c \u0662:\u0663\u0660 - \u0664:\u0664\u0666 \u0645"}
-    ${MustTestLocales.arEG} | ${{ hour: "numeric", minute: "numeric" }}     | ${"\u0662:\u0663\u0660 - \u0664:\u0664\u0666 \u0645"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"\u0663/\u0662/\u0662\u0660\u0662\u0664\u060c \u0662:\u0663\u0660-\u0664:\u0664\u0666 \u0645"}
+    ${MustTestLocales.arEG} | ${{ hour: "numeric", minute: "numeric" }}     | ${"\u0662:\u0663\u0660-\u0664:\u0664\u0666 \u0645"}
     ${MustTestLocales.fiFI} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3. helmikuuta 2024 14.30.45-16.46.15"}
     ${MustTestLocales.fiFI} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3.2.2024 14.30-16.46"}
     ${MustTestLocales.fiFI} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14.30-16.46"}
@@ -94,11 +94,13 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.myMM} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ ၁၄:၃၀:၄၅ - ၁၆:၄၆:၁၅"}
     ${MustTestLocales.loLA} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 ກຸມພາ 2024, 14:30:45 - 16:46:15"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 កុម្ភៈ 2024, 2:30:45 PM - 4:46:15 PM"}
+    ${MustTestLocales.bnBD} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM - ৪:৪৬:১৫ PM"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"14:30-16:46 3/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"၃/၂/၂၄ ၁၄:၃၀ - ၁၆:၄၆"}
     ${MustTestLocales.loLA} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/2024, 14:30-16:46"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24, 2:30 - 4:46 PM"}
+    ${MustTestLocales.bnBD} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"৩/২/২৪ ২:৩০-৪:৪৬ PM"}
     ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.myMM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"၁၄:၃၀ - ၁၆:၄၆"}
@@ -107,6 +109,7 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.boCN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 14:30:45 - 16:46:15"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"2024-02-03 14:30-16:46"}
     ${MustTestLocales.boCN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
+    ${MustTestLocales.bnBD} | ${{ hour: "numeric", minute: "numeric" }}     | ${"২:৩০-৪:৪৬ PM"}
     ${MustTestLocales.msMY} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 Februari 2024, 2:30:45 PTG - 4:46:15 PTG"}
     ${MustTestLocales.msMY} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/02/24, 2:30-4:46 PTG"}
     ${MustTestLocales.msMY} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30-4:46 PTG"}
@@ -333,4 +336,28 @@ describe("formatDateTimeRange with an option that is an object", () => {
       ),
     ).toBe("西暦1700/7/10 9:05～西暦1700/7/12 10:06");
   });
+});
+
+// On a right-to-left page UAX #9 W4 shows "14:30-16:46" backwards, so these locales space the dash.
+describe("formatDateTimeRange in a right-to-left locale", () => {
+  it.each`
+    locale             | expected
+    ${"he-IL"}         | ${"14:30 - 16:46"}
+    ${"ar-AE"}         | ${"14:30 - 16:46"}
+    ${"ur-PK"}         | ${"14:30 - 16:46"}
+    ${["he", "de-DE"]} | ${"14:30 - 16:46"}
+    ${"ar-EG"}         | ${"\u0661\u0664:\u0663\u0660-\u0661\u0666:\u0664\u0666"}
+    ${"nl-NL"}         | ${"14:30-16:46"}
+  `(
+    "writes the time range for $locale as $expected",
+    ({ locale, expected }) => {
+      expect(
+        formatDateTimeRange("2024-02-03T14:30", "2024-02-03T16:46", locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }),
+      ).toBe(expected);
+    },
+  );
 });

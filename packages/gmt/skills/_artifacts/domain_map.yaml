@@ -277,6 +277,7 @@ skills:
       - Read the Maya Long Count, Tzolkʼin and Haabʼ of an ISO date, and build the ISO date of a Long Count or the latest date with a given Tzolkʼin, Haabʼ or Calendar Round, for a correlation the caller names
       - Convert, build, add, subtract and diff dates in the Thai, Lao and Khmer lunar calendars (leap month M07L, moonPhase, fortnightDay, and buddhistYear as each country prints it), carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Tibetan (Phugpa) calendar, from ISO 1447-01-26, and the Mongolian (New Genden) calendar, from ISO 1747-02-10 (skipped and repeated day numbers with repeatedDay, leap months such as M06L), carried as ISO dates
+      - Convert, build, add, subtract and diff dates in Bangladesh's Bangla calendar, under a 1988, 1994 or 2019 rule the caller names (no default), carried as ISO dates
       - Roll a date onto a working day (following, modifiedFollowing, preceding, modifiedPreceding, endOfMonth, none)
       - Merge two jurisdictions' calendars into the working days they share
       - Clamp a date to a range, find nearest candidate

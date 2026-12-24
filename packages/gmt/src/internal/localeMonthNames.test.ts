@@ -77,7 +77,9 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.loLA} | ${"short"} | ${"ມ.ນ."}        | ${"ມ.ນ."}       | ${""}
     ${MustTestLocales.kmKH} | ${"short"} | ${"មីនា"}         | ${"មីនា"}        | ${""}
     ${MustTestLocales.boCN} | ${"long"}  | ${"ཟླ་བ་གསུམ་པ"}   | ${"ཟླ་བ་གསུམ་པ་"} | ${""}
+    ${MustTestLocales.bnBD} | ${"long"}  | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
     ${MustTestLocales.boCN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
+    ${MustTestLocales.bnBD} | ${"short"} | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
     ${MustTestLocales.msMY} | ${"long"}  | ${"Mac"}         | ${"Mac"}        | ${""}
     ${MustTestLocales.msMY} | ${"short"} | ${"Mac"}         | ${"Mac"}        | ${""}
     ${MustTestLocales.idID} | ${"long"}  | ${"Maret"}       | ${"Maret"}      | ${""}

@@ -65,6 +65,7 @@ describe("getWeekOfMonth", () => {
     ${MustTestLocales.loLA} | ${4}
     ${MustTestLocales.kmKH} | ${4}
     ${MustTestLocales.boCN} | ${3}
+    ${MustTestLocales.bnBD} | ${4}
     ${MustTestLocales.msMY} | ${3}
     ${MustTestLocales.idID} | ${4}
   `(

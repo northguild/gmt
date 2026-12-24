@@ -721,6 +721,27 @@ describe("formatDateTime", () => {
   );
 
   it.each`
+    value                    | options                                                                                                                        | expected
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"শনিবার, ৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"৩ ফেব, ২০২৪, ২:৩০:৪৫ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"৩/২/২৪, ২:৩০ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"৩ ফেব, ২০২৪, ২:৩০ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"০৩/০২/২০২৪, ০২:৩০:৪৫ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"০৩/০২/২০২৪, ০২:৩০ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"০৩/০২/২০২৪, ০২:৩০:৪৫ PM"}
+    ${"2024-02-03T14:30:45"} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"৩/২/২০২৪, ১৪:৩০:৪৫"}
+  `(
+    "formats valid datetime $value for bn-BD with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDateTime(value, MustTestLocales.bnBD, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
     value                        | locale     | options
     ${"2024-02-29T14:30:45.123"} | ${"en-GB"} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }}
   `("formats edge case datetime $value", ({ value, locale, options }) => {

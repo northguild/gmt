@@ -100,6 +100,7 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.loLA}
     ${MustTestLocales.kmKH}
     ${MustTestLocales.boCN}
+    ${MustTestLocales.bnBD}
     ${MustTestLocales.msMY}
     ${MustTestLocales.idID}
   `(
@@ -180,6 +181,7 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.loLA} | ${1}
     ${MustTestLocales.kmKH} | ${1}
     ${MustTestLocales.boCN} | ${0}
+    ${MustTestLocales.bnBD} | ${1}
     ${MustTestLocales.msMY} | ${0}
     ${MustTestLocales.idID} | ${1}
   `(

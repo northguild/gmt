@@ -1,5 +1,6 @@
 export * from "./armenian-calendar-date";
 export * from "./bahai-calendar-date";
+export * from "./bangla-calendar-date";
 export * from "./business-calendar";
 export * from "./calendar-options";
 export * from "./calendar-system";

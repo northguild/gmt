@@ -416,6 +416,7 @@ describe("formatted text of a chinese or dangi date", () => {
         ${MustTestLocales.loLA}
         ${MustTestLocales.kmKH}
         ${MustTestLocales.boCN}
+        ${MustTestLocales.bnBD}
         ${MustTestLocales.msMY}
         ${MustTestLocales.idID}
       `(

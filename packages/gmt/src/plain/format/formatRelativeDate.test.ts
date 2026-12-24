@@ -758,6 +758,29 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  it.each`
+    value           | options                                                                         | expected          | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"৩ দিন আগে"}    | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"৩ দিনের মধ্যে"} | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"৩ দিন আগে"}    | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"৩ দিন আগে"}    | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"৩ দিনের মধ্যে"} | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"গত সপ্তাহ"}      | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"পরের সপ্তাহ"}    | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"২ মাস আগে"}     | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"২ মাসে"}        | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"গত বছর"}       | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"পরের বছর"}     | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"৩ সপ্তাহ আগে"}   | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for bn-BD with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.bnBD, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ms-MY
   it.each`
     value           | options                                                                         | expected           | label

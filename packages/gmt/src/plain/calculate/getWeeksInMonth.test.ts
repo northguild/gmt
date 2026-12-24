@@ -53,6 +53,7 @@ describe("getWeeksInMonth", () => {
     ${MustTestLocales.loLA} | ${4}
     ${MustTestLocales.kmKH} | ${4}
     ${MustTestLocales.boCN} | ${5}
+    ${MustTestLocales.bnBD} | ${4}
     ${MustTestLocales.msMY} | ${5}
     ${MustTestLocales.idID} | ${4}
   `(

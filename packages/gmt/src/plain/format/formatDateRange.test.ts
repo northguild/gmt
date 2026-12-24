@@ -66,7 +66,7 @@ describe("formatDateRange", () => {
     ${MustTestLocales.faIR} | ${{ dateStyle: "short" }} | ${"\u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f4 \u062a\u0627 \u06f1\u06f4\u06f0\u06f2/\u06f1\u06f1/\u06f1\u06f6"}
     ${MustTestLocales.thTH} | ${{ dateStyle: "long" }}  | ${"3-5 \u0e01\u0e38\u0e21\u0e20\u0e32\u0e1e\u0e31\u0e19\u0e18\u0e4c 2567"}
     ${MustTestLocales.thTH} | ${{ dateStyle: "short" }} | ${"3-5/2/67"}
-    ${MustTestLocales.arEG} | ${{ dateStyle: "long" }}  | ${"\u0663 - \u0665 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664"}
+    ${MustTestLocales.arEG} | ${{ dateStyle: "long" }}  | ${"\u0663-\u0665 \u0641\u0628\u0631\u0627\u064a\u0631 \u0662\u0660\u0662\u0664"}
     ${MustTestLocales.arEG} | ${{ dateStyle: "short" }} | ${"\u0663/\u0662/\u0662\u0660\u0662\u0664 - \u0665/\u0662/\u0662\u0660\u0662\u0664"}
     ${MustTestLocales.fiFI} | ${{ dateStyle: "long" }}  | ${"3. - 5. helmikuuta 2024"}
     ${MustTestLocales.fiFI} | ${{ dateStyle: "short" }} | ${"3. - 5.2.2024"}
@@ -77,6 +77,7 @@ describe("formatDateRange", () => {
     ${MustTestLocales.myMM} | ${{ dateStyle: "long" }}  | ${"၂၀၂၄ ဖေဖော်ဝါရီ ၃ - ၅"}
     ${MustTestLocales.loLA} | ${{ dateStyle: "long" }}  | ${"3/02/2024 - 5/02/2024"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "long" }}  | ${"3 - 5 កុម្ភៈ 2024"}
+    ${MustTestLocales.bnBD} | ${{ dateStyle: "long" }}  | ${"৩-৫ ফেব্রুয়ারি, ২০২৪"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short" }} | ${"03.02.24 - 05.02.24"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short" }} | ${"၃/၂/၂၄ - ၅/၂/၂၄"}
@@ -84,6 +85,7 @@ describe("formatDateRange", () => {
     ${MustTestLocales.kmKH} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "long" }}  | ${"2024 ཟླ་བ་གཉིས་པ 3-5"}
     ${MustTestLocales.boCN} | ${{ dateStyle: "short" }} | ${"2024-02-03 - 2024-02-05"}
+    ${MustTestLocales.bnBD} | ${{ dateStyle: "short" }} | ${"৩/২/২৪ - ৫/২/২৪"}
     ${MustTestLocales.msMY} | ${{ dateStyle: "long" }}  | ${"3-5 Februari 2024"}
     ${MustTestLocales.msMY} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.idID} | ${{ dateStyle: "long" }}  | ${"3-5 Februari 2024"}
@@ -273,6 +275,25 @@ describe("formatDateRange with an option that is an object", () => {
           month: "short",
           day: "numeric",
         } as Intl.DateTimeFormatOptions),
+      ).toBe(expected);
+    },
+  );
+});
+
+// On a right-to-left page UAX #9 W4 shows "3-5" backwards, so these locales space the dash.
+describe("formatDateRange in a right-to-left locale", () => {
+  it.each`
+    locale     | expected
+    ${"he-IL"} | ${"3 - 5 \u05D1\u05E4\u05D1\u05E8\u05D5\u05D0\u05E8 2024"}
+    ${"ar-AE"} | ${"3 - 5 \u0641\u0628\u0631\u0627\u064A\u0631 2024"}
+    ${"de-DE"} | ${"3. - 5. Februar 2024"}
+  `(
+    "writes the date range for $locale as $expected",
+    ({ locale, expected }) => {
+      expect(
+        formatDateRange("2024-02-03", "2024-02-05", locale, {
+          dateStyle: "long",
+        }),
       ).toBe(expected);
     },
   );

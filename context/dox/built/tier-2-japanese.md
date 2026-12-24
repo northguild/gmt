@@ -22,7 +22,7 @@ Three tools for the Japanese lunisolar calendar: Rokuyō Calendar (a month with 
 | Loader | `lib/japanese-lib.ts` | `loadJapaneseLib`: the three library calls and the calendar functions |
 | Reader | `lib/japanese-reader.ts` | `RESOLUTIONS`; `rokuyoDay`, the name under each resolution, for a month or a year; `readDay`, the full reading of one day; `callsOf`; `lunarDateText` |
 | Facts | `data/japanese-lunisolar.ts` | `JAPANESE_RANGE`, `RESOLUTION_LABELS`; no value import from the library |
-| Plates | `widgets/families/japanese/resolution-plates.ts` | The reading of the shown day, one plate per resolution: three across from a 34rem container, one across below it |
+| Plates | `widgets/families/japanese/resolution-plates.ts` | The reading of the shown day, one plate per resolution: three across from a 34rem container, one across below it. `variantPlates` (`widgets/families/calendrical/variant-plates.ts`) is the shared part |
 | Month | `lib/iso-month.ts`, `widgets/families/calendrical/month-stepper.ts` | An ISO month as the library counts it, and the arrows either side of a date; neither names a calendar |
 
 ## The tools

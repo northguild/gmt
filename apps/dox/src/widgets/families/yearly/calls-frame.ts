@@ -41,9 +41,11 @@ export function callsSection(
   slotClass: string,
   minLines: number,
   label = "Every call behind the lanes and the pages",
+  /** The section's number follows the tool's sections. */
+  heading = "3. The calls",
 ): SafeHtml {
   return section(
-    { id: id("calls"), heading: "3. The calls", level: 3 },
+    { id: id("calls"), heading, level: 3 },
     disclosure({
       id: id("calls-toggle"),
       label,

@@ -1,4 +1,7 @@
-import { normalizeDateTime } from "../internal/normalizeDateTime";
+import {
+  normalizeDateTime,
+  normalizeRangeText,
+} from "../internal/normalizeDateTime";
 import { Temporal } from "../internal/temporal";
 import { utcMs } from "./utcMs";
 
@@ -97,12 +100,8 @@ export function hostPlainRangeText(
     options.timeStyle === "long" || options.timeStyle === "full"
       ? { ...options, timeStyle: "medium" as const }
       : options;
-  return normalizeDateTime(
-    hostFormatter(locale, { ...zoneless, timeZone: "UTC" }).formatRange(
-      ms(from),
-      ms(to),
-    ),
-  );
+  const formatter = hostFormatter(locale, { ...zoneless, timeZone: "UTC" });
+  return normalizeRangeText(formatter.formatRange(ms(from), ms(to)), formatter);
 }
 
 type Part = Intl.DateTimeFormatPart;
@@ -135,8 +134,10 @@ export function hostRangeText(
     hostFormatter(locale, { ...options, timeZone, ...extra });
   const zoneName = options.timeZoneName;
   if (zoneName === undefined) {
-    return normalizeDateTime(
-      withZone({}).formatRange(ends[0]?.ms ?? 0, ends[1]?.ms ?? 0),
+    const formatter = withZone({});
+    return normalizeRangeText(
+      formatter.formatRange(ends[0]?.ms ?? 0, ends[1]?.ms ?? 0),
+      formatter,
     );
   }
   const carrier = withZone({ timeZoneName: "short" });
@@ -151,7 +152,7 @@ export function hostRangeText(
     ends[0]?.ms ?? 0,
     ends[1]?.ms ?? 0,
   );
-  return normalizeDateTime(
+  return normalizeRangeText(
     parts
       .map((part) => {
         if (!swapped.includes(part.type)) return part.value;
@@ -167,6 +168,7 @@ export function hostRangeText(
         return valueOf(single?.wanted ?? [], part.type) ?? part.value;
       })
       .join(""),
+    carrier,
   );
 }
 
@@ -266,8 +268,9 @@ export function hostRangeWithYears(
     (iso) => Temporal.PlainDate.from(iso).year,
   );
   return withYearsWritten(
-    normalizeDateTime(
+    normalizeRangeText(
       formatter.formatRange(utcMidnight(fromIso), utcMidnight(toIso)),
+      formatter,
     ),
     years.map((year, end) => ({ year, iso: isoYears[end] ?? year })),
     written,

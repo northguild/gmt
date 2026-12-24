@@ -706,6 +706,28 @@ describe("formatRelativeDateTime", () => {
     },
   );
 
+  it.each`
+    value                    | options                                         | expected            | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"৩০ মিনিট আগে"}   | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"৩০ মিনিটে"}      | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"৩০ মিনিট আগে"}   | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"৩০ মিনিট আগে"}   | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"৩০ মিনিটে"}      | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"৪৫ সেকেন্ড পূর্বে"} | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"৪৫ সেকেন্ডে"}     | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"৩ ঘণ্টা আগে"}      | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"৩ ঘণ্টায়"}         | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"৩ দিন আগে"}      | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"৩ দিনের মধ্যে"}   | ${"default options"}
+  `(
+    "formats $value for bn-BD with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.bnBD, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ms-MY
   it.each`
     value                    | options                                         | expected            | label

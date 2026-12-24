@@ -70,6 +70,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${true}
+    ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${true}
     ${MustTestLocales.idID} | ${true}
   `(
@@ -95,6 +96,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.loLA} | ${false}
     ${MustTestLocales.kmKH} | ${false}
     ${MustTestLocales.boCN} | ${false}
+    ${MustTestLocales.bnBD} | ${false}
     ${MustTestLocales.msMY} | ${false}
     ${MustTestLocales.idID} | ${false}
   `(
@@ -121,6 +123,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${true}
+    ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${true}
     ${MustTestLocales.idID} | ${true}
   `(

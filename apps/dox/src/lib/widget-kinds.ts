@@ -70,6 +70,9 @@ export type WidgetKind =
   | "skipped-and-repeated-days"
   | "losar-and-tsagaan-sar"
   | "almanac-year-grid"
+  | "bangla-rule-split"
+  | "printed-bangla-date-check"
+  | "bangla-anniversary-dates"
   | "crescent-month-starts"
   | "maya-correlation-split"
   | "calendar-round-finder"
@@ -184,6 +187,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "skipped-and-repeated-days": "/tools/skipped-and-repeated-days/",
   "losar-and-tsagaan-sar": "/tools/losar-and-tsagaan-sar/",
   "almanac-year-grid": "/tools/almanac-year-grid/",
+  "bangla-rule-split": "/tools/bangla-rule-split/",
+  "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
+  "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",
   "crescent-month-starts": "/tools/crescent-month-starts/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",

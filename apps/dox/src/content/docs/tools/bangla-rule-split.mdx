@@ -1,0 +1,44 @@
+---
+title: Bangla Rule Split
+description: Read any day in Bangladesh's Bangla calendar under all three of its rules, and see which parts of the year they disagree on.
+industries: [core]
+---
+
+import BanglaRuleSplit from "../../../components/BanglaRuleSplit.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Printing, storing or checking a Bangla date of Bangladesh">
+
+<Fragment slot="keypoint">
+
+One day can have up to three Bangla dates.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Bangladesh's Bangla calendar has had three rules since 1988, and they differ in which months have 31 days and where the leap day goes. A call that reads or builds a Bangla date needs one of them, a value of [`BanglaCalendarRule`](/reference/types/BanglaCalendarRule/). Choose it by the date of the document you are reading or writing.
+
+The 1988 rule was in use from 14 April 1988, the 1994 rule from 14 April 1994 and the 2019 rule from 14 April 2019. Each rule also computes dates outside those years, so the page always shows all three.
+
+Pick a preset, choose a date, or move the day and year sliders. The plates give the day under each rule, and the lanes under them cover its ISO year: where all three agree, where one rule differs and where all three differ.
+
+</Fragment>
+
+<BanglaRuleSplit fullbleed />
+
+<Fragment slot="after">
+
+**What moves between the rules.** Which months have 31 days, and whether the leap day falls in Choitro or in Falgun. The page holds no month length and no leap rule: every date is a call to [`convertDateToBanglaCalendar`](/reference/calendrical/bangla/convertDateToBanglaCalendar/).
+
+**West Bengal.** The Bengali calendar of West Bengal is astronomical, a different calculation, and its dates can differ from all three of these.
+
+**Worth trying:**
+
+- [16 October 2019](/tools/bangla-rule-split/?w=bangla-rule-split&wa=%7B%22date%22%3A%222019-10-16%22%7D) — each rule gives a different date.
+- [14 April 2026](/tools/bangla-rule-split/?w=bangla-rule-split&wa=%7B%22date%22%3A%222026-04-14%22%7D) — the rules differ on whether the new year has begun.
+- [14 April 1990](/tools/bangla-rule-split/?w=bangla-rule-split&wa=%7B%22date%22%3A%221990-04-14%22%7D) — 31 Choitro under the 1988 rule.
+
+</Fragment>
+
+</ToolLayout>

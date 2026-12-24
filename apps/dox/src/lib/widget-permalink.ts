@@ -169,6 +169,11 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   // A cleared first year is the NO SIGNAL state: the link must open on it, not the default.
   "losar-and-tsagaan-sar": new Set(["from"]),
   "almanac-year-grid": new Set(["year"]),
+  // A cleared date is NO SIGNAL: the link must open cleared, not on today.
+  "bangla-rule-split": new Set(["date"]),
+  "printed-bangla-date-check": new Set(["year", "day", "date"]),
+  // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
+  "bangla-anniversary-dates": new Set(["year", "day"]),
   // A cleared year or value is the NO SIGNAL state: the link must open on it, not the default.
   "crescent-month-starts": new Set([
     "year",

@@ -90,6 +90,7 @@ describe("isZonedThisUnit", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${false}
+    ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${false}
     ${MustTestLocales.idID} | ${true}
   `(

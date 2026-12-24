@@ -13,7 +13,10 @@ export interface IsoDayWindow {
 
 /** The window from `first` to `last`; empty when the library cannot measure it. */
 export function isoDayWindow(
-  plain: CalendricalLib["plain"],
+  plain: Pick<
+    CalendricalLib["plain"],
+    "addDate" | "diffDate" | "parseDayFromDate"
+  >,
   first: string,
   last: string,
 ): IsoDayWindow {

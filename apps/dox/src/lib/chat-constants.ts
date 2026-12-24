@@ -1194,6 +1194,24 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "tibetan-2024" },
   },
   {
+    text: "What is 16 October 2019 in Bangladesh's Bangla calendar?",
+    widget: "showBanglaRuleSplit",
+    area: "core",
+    args: { preset: "three-answers" },
+  },
+  {
+    text: "A letter from Dhaka is dated 30 Falgun 1430 and 14 March 2024. Do the two dates match?",
+    widget: "showPrintedBanglaDateCheck",
+    area: "core",
+    args: { preset: "two-rules" },
+  },
+  {
+    text: "When does 30 Falgun come back in Bangladesh's Bangla calendar?",
+    widget: "showBanglaAnniversaryDates",
+    area: "core",
+    args: { preset: "leap-falgun-2019" },
+  },
+  {
     text: "Two calendars use a 5° and 8° crescent rule. Why do they start M09 of 1447 on different days?",
     widget: "showCrescentMonthStarts",
     area: "core",

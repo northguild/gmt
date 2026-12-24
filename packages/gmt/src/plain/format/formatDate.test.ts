@@ -614,6 +614,25 @@ describe("formatDate", () => {
     },
   );
 
+  it.each`
+    value           | options                                                  | expected                    | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"শনিবার, ৩ ফেব্রুয়ারি, ২০২৪"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"৩ ফেব্রুয়ারি, ২০২৪"}        | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"৩ ফেব, ২০২৪"}            | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"৩/২/২৪"}                 | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"৩ ফেব্রুয়ারি, ২০২৪"}        | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"৩ ফেব, ২০২৪"}            | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"০৩/০২/২০২৪"}             | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"৩/২/২০২৪"}               | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"৩/২/২৪"}                 | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"০৩/০২/২৪"}               | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for bn-BD with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.bnBD, options)).toBe(expected);
+    },
+  );
+
   // ms-MY
   it.each`
     value           | options                                                  | expected                    | label

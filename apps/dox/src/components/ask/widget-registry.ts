@@ -104,6 +104,9 @@ import type { HolyDayArgs } from "~/lib/holy-day-across-three-calendars-state";
 import type { MoonDayArgs } from "~/lib/four-moon-days-planner-state";
 import type { BuddhistYearArgs } from "~/lib/buddhist-year-check-state";
 import type { SkippedAndRepeatedDaysArgs } from "~/lib/skipped-and-repeated-days-state";
+import type { BanglaRuleSplitArgs } from "~/lib/bangla-rule-split";
+import type { PrintedBanglaDateCheckArgs } from "~/lib/printed-bangla-date-check";
+import type { BanglaAnniversaryDatesArgs } from "~/lib/bangla-anniversary-dates";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
 import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
 import type { CalendarRoundFinderArgs } from "~/lib/calendar-round-finder";
@@ -199,9 +202,12 @@ import {
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
   showLentWindowInput,
+  showBanglaAnniversaryDatesInput,
   showHolyDayAcrossThreeCalendarsInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
+  showBanglaRuleSplitInput,
+  showPrintedBanglaDateCheckInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
@@ -1683,6 +1689,45 @@ const buddhistYearEntry = defineWidget<BuddhistYearArgs>({
     })),
 });
 
+const banglaRuleSplitEntry = defineWidget<BanglaRuleSplitArgs>({
+  title: "Bangla Rule Split",
+  kind: "bangla-rule-split",
+  parse: parseWith(showBanglaRuleSplitInput),
+  /* A date is control text; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/bangla-rule-split-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderBanglaRuleSplitTemplate(idPrefix, args),
+      mount: m.mountBanglaRuleSplit,
+    })),
+});
+
+const printedBanglaDateCheckEntry = defineWidget<PrintedBanglaDateCheckArgs>({
+  title: "Printed Bangla Date Check",
+  kind: "printed-bangla-date-check",
+  parse: parseWith(showPrintedBanglaDateCheckInput),
+  /* The paper's values are control text; ones the library refuses are the widget's own answer. */
+  load: () =>
+    import("~/lib/printed-bangla-date-check-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderPrintedBanglaDateCheckTemplate(idPrefix, args),
+      mount: m.mountPrintedBanglaDateCheck,
+    })),
+});
+
+const banglaAnniversaryEntry = defineWidget<BanglaAnniversaryDatesArgs>({
+  title: "Bangla Anniversary Dates",
+  kind: "bangla-anniversary-dates",
+  parse: parseWith(showBanglaAnniversaryDatesInput),
+  /* The year and day are control text; ones the library refuses are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/bangla-anniversary-dates-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderBanglaAnniversaryDatesTemplate(idPrefix, args),
+      mount: m.mountBanglaAnniversaryDates,
+    })),
+});
+
 const mayaCorrelationSplitEntry = defineWidget<MayaCorrelationSplitArgs>({
   title: "Maya Correlation Split",
   kind: "maya-correlation-split",
@@ -1982,6 +2027,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showSameLunarDay: sameLunarDayEntry,
   showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
   showAlmanacYearGrid: almanacYearGridEntry,
+  showBanglaRuleSplit: banglaRuleSplitEntry,
+  showPrintedBanglaDateCheck: printedBanglaDateCheckEntry,
+  showBanglaAnniversaryDates: banglaAnniversaryEntry,
   showCrescentMonthStarts: crescentMonthStartsEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,

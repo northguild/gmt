@@ -87,6 +87,7 @@ describe("getWeeksInLocaleWeekYear", () => {
     ${MustTestLocales.loLA}
     ${MustTestLocales.kmKH}
     ${MustTestLocales.boCN}
+    ${MustTestLocales.bnBD}
     ${MustTestLocales.msMY}
     ${MustTestLocales.idID}
   `(
@@ -218,6 +219,7 @@ describe("getWeeksInLocaleWeekYear", () => {
     ${MustTestLocales.loLA} | ${52}
     ${MustTestLocales.kmKH} | ${52}
     ${MustTestLocales.boCN} | ${52}
+    ${MustTestLocales.bnBD} | ${52}
     ${MustTestLocales.msMY} | ${52}
     ${MustTestLocales.idID} | ${52}
   `(

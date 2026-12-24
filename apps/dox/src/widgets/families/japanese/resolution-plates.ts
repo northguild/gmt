@@ -1,11 +1,9 @@
 /**
- * resolutionPlates: one plate per way of numbering the winter of 2033-34, in the order of
- * `RESOLUTIONS`, with a line under them. No plate is preferred. Every value stays in its place
- * in every state, and each cell reserves the widest thing it can show.
+ * resolutionPlates: `variantPlates` with one plate per way of numbering the winter of 2033-34,
+ * in the order of `RESOLUTIONS`, and the words the rokuyō tools say under them.
  *
- * `signalPlates` cannot carry this: its values are strings, so it has no `lang` span, and its
- * `null` is always NO SIGNAL. `resolutionFrame` is the same plates for a tool whose values are
- * not a day's reading: it takes each plate's two values and state, and the line.
+ * `resolutionFrame` is the same plates for a tool whose values are not a day's reading: it takes
+ * each plate's two values and state, and the line.
  */
 import { RESOLUTION_LABELS } from "~/data/japanese-lunisolar";
 import { NO_DATE } from "~/lib/calendrical-text";
@@ -14,16 +12,13 @@ import {
   RESOLUTIONS,
   type DayReading,
 } from "~/lib/japanese-reader";
-import { hold } from "~/widgets/builders/hold";
+import type { SafeHtml } from "~/widgets/builders/html";
 import {
-  html,
-  setHtml,
-  type HtmlValue,
-  type SafeHtml,
-} from "~/widgets/builders/html";
+  variantPlates,
+  type VariantFrame,
+} from "~/widgets/families/calendrical/variant-plates";
 import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { rokuyoText } from "./rokuyo-text";
-import styles from "./resolution-plates.module.css";
 
 const AGREE = "All three resolutions give this lunar date and rokuyō.";
 const MONTHS_DIFFER = "The lunar dates differ. The rokuyō is the same.";
@@ -39,32 +34,19 @@ export const READING_LINES: readonly string[] = [
   OUTSIDE,
 ];
 
-interface ResolutionPlate {
-  readonly top: HtmlValue;
-  readonly bottom: HtmlValue;
-  readonly state: "live" | "muted" | "signal";
-}
+/** One plate per resolution, in the order of `RESOLUTIONS`, and the line. */
+export type ResolutionFrame = VariantFrame;
 
-export interface ResolutionFrame {
-  /** One plate per resolution, in the order of `RESOLUTIONS`. */
-  readonly plates: readonly ResolutionPlate[];
-  /** Marks the values with a hatched edge. */
-  readonly differs?: boolean;
-  /** The line under the plates; `""` for none, which keeps its height. */
-  readonly line: string;
-  /** The longest lines the caller can show; the reading's own three by default. */
-  readonly lineSamples?: readonly string[];
-}
+/** The widest values: the longest lunar date and name, and the two words of no answer. */
+const plates = variantPlates({
+  labels: RESOLUTIONS.map((resolution) => RESOLUTION_LABELS[resolution]),
+  topGhosts: ["2103 M12L 30", NO_DATE, SIGNAL_TEXT],
+  bottomGhosts: [rokuyoText("butsumetsu"), NO_DATE, SIGNAL_TEXT],
+  lineSamples: READING_LINES,
+});
 
 /** One text in every value of every plate, for a state that answers nothing. */
-export const uniformFrame = (
-  text: string,
-  state: ResolutionPlate["state"],
-  line = "",
-): ResolutionFrame => ({
-  plates: RESOLUTIONS.map(() => ({ top: text, bottom: text, state })),
-  line,
-});
+export const uniformFrame = plates.uniform;
 
 /** A date or a year the calendar's range does not hold. */
 export const outsideFrame = (): ResolutionFrame =>
@@ -90,56 +72,10 @@ function frameOf(reading: DayReading): ResolutionFrame {
   };
 }
 
-const slot = (name: string, value: HtmlValue): SafeHtml =>
-  html`<span data-slot="${name}">${value}</span>`;
-
-/** The widest values: the longest lunar date and name, and the two words of no answer. */
-const TOP_GHOSTS = ["2103 M12L 30", NO_DATE, SIGNAL_TEXT];
-const bottomGhosts = (): readonly (string | SafeHtml)[] => [
-  rokuyoText("butsumetsu"),
-  NO_DATE,
-  SIGNAL_TEXT,
-];
-
-export function resolutionFrame(o: ResolutionFrame): SafeHtml {
-  const differs = o.differs === true ? html` data-differs` : "";
-  return html`<div class="${styles.root}" data-resolution-plates>
-    <dl class="${styles.row}">
-      ${RESOLUTIONS.map((resolution, i) => {
-        const plate = o.plates[i]!;
-        return html`<div class="${styles.plate}" data-state="${plate.state}">
-          <dt class="${styles.caption}">${RESOLUTION_LABELS[resolution]}</dt>
-          <dd class="${styles.value}"${differs}>${hold(slot("top", plate.top), TOP_GHOSTS)}</dd>
-          <dd class="${styles.value}"${differs}>${hold(slot("bottom", plate.bottom), bottomGhosts())}</dd>
-        </div>`;
-      })}
-    </dl>
-    <div class="${styles.line}">${hold(
-      slot("line", o.line),
-      o.lineSamples ?? READING_LINES,
-    )}</div>
-  </div>`;
-}
+export const resolutionFrame: (o: ResolutionFrame) => SafeHtml = plates.frame;
 
 /** Writes a frame into the plates already on the page, in `root`; no plate is replaced. */
-export function paintResolutionFrame(
-  root: ParentNode,
-  o: Omit<ResolutionFrame, "lineSamples">,
-): void {
-  const el = root.querySelector("[data-resolution-plates]")!;
-  const write = (at: Element, value: HtmlValue): void =>
-    setHtml(at, html`${value}`);
-  el.querySelectorAll("dl > div").forEach((plate, i) => {
-    const view = o.plates[i]!;
-    plate.setAttribute("data-state", view.state);
-    for (const dd of plate.querySelectorAll("dd")) {
-      dd.toggleAttribute("data-differs", o.differs === true);
-    }
-    write(plate.querySelector("[data-slot=top]")!, view.top);
-    write(plate.querySelector("[data-slot=bottom]")!, view.bottom);
-  });
-  write(el.querySelector("[data-slot=line]")!, o.line);
-}
+export const paintResolutionFrame = plates.paint;
 
 export const resolutionPlates = (reading: DayReading): SafeHtml =>
   resolutionFrame(frameOf(reading));

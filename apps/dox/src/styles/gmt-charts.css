@@ -28,6 +28,7 @@
   --gmt-family-lao: #fbbf24;
   --gmt-family-khmer: #f87171;
   --gmt-family-tibetan: #f59e0b;
+  --gmt-family-bengali: #a3e635;
 
   /* ---- Surface tokens — keep charts legible over glass ---- */
   --ts-chart-tooltip-background: var(--gmt-surface);

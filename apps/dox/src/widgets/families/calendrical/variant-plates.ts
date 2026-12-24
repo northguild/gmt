@@ -1,0 +1,100 @@
+/**
+ * variantPlates: one plate per named variant of an answer, with a line under them. No plate is
+ * preferred. Every value stays in its place in every state, and each cell reserves the widest
+ * thing it can show. The caller binds its captions and widest values once.
+ *
+ * `signalPlates` cannot carry this: its values are strings, so it has no `lang` span, and its
+ * `null` is always NO SIGNAL.
+ */
+import { hold, type Ghost } from "~/widgets/builders/hold";
+import {
+  html,
+  setHtml,
+  type HtmlValue,
+  type SafeHtml,
+} from "~/widgets/builders/html";
+import styles from "./variant-plates.module.css";
+
+interface VariantPlate {
+  readonly top: HtmlValue;
+  readonly bottom: HtmlValue;
+  readonly state: "live" | "muted" | "signal";
+}
+
+export interface VariantFrame {
+  /** One plate per label, in the set's order. */
+  readonly plates: readonly VariantPlate[];
+  /** Marks the values with a hatched edge. */
+  readonly differs?: boolean;
+  /** The line under the plates; `""` for none, which keeps its height. */
+  readonly line: string;
+  /** The longest lines the caller can show; the set's own by default. */
+  readonly lineSamples?: readonly string[];
+}
+
+interface VariantSet {
+  /** The plates' captions, in order; their count is the number of plates. */
+  readonly labels: readonly string[];
+  /** Every widest value of each slot, so a plate never changes size. */
+  readonly topGhosts: readonly Ghost[];
+  readonly bottomGhosts: readonly Ghost[];
+  /** The longest lines the caller can show. */
+  readonly lineSamples: readonly string[];
+}
+
+const slot = (name: string, value: HtmlValue): SafeHtml =>
+  html`<span data-slot="${name}">${value}</span>`;
+
+export function variantPlates(set: VariantSet) {
+  const frame = (o: VariantFrame): SafeHtml => {
+    const differs = o.differs === true ? html` data-differs` : "";
+    return html`<div class="${styles.root}" data-variant-plates>
+    <dl class="${styles.row}">
+      ${set.labels.map((label, i) => {
+        const plate = o.plates[i]!;
+        return html`<div class="${styles.plate}" data-state="${plate.state}">
+          <dt class="${styles.caption}">${label}</dt>
+          <dd class="${styles.value}"${differs}>${hold(slot("top", plate.top), set.topGhosts)}</dd>
+          <dd class="${styles.value}"${differs}>${hold(slot("bottom", plate.bottom), set.bottomGhosts)}</dd>
+        </div>`;
+      })}
+    </dl>
+    <div class="${styles.line}">${hold(
+      slot("line", o.line),
+      o.lineSamples ?? set.lineSamples,
+    )}</div>
+  </div>`;
+  };
+
+  /** Writes a frame into the plates already on the page, in `root`; no plate is replaced. */
+  const paint = (
+    root: ParentNode,
+    o: Omit<VariantFrame, "lineSamples">,
+  ): void => {
+    const el = root.querySelector("[data-variant-plates]")!;
+    const write = (at: Element, value: HtmlValue): void =>
+      setHtml(at, html`${value}`);
+    el.querySelectorAll("dl > div").forEach((plate, i) => {
+      const view = o.plates[i]!;
+      plate.setAttribute("data-state", view.state);
+      for (const dd of plate.querySelectorAll("dd")) {
+        dd.toggleAttribute("data-differs", o.differs === true);
+      }
+      write(plate.querySelector("[data-slot=top]")!, view.top);
+      write(plate.querySelector("[data-slot=bottom]")!, view.bottom);
+    });
+    write(el.querySelector("[data-slot=line]")!, o.line);
+  };
+
+  /** One text in every value of every plate, for a state that answers nothing. */
+  const uniform = (
+    text: string,
+    state: VariantPlate["state"],
+    line = "",
+  ): VariantFrame => ({
+    plates: set.labels.map(() => ({ top: text, bottom: text, state })),
+    line,
+  });
+
+  return { frame, paint, uniform };
+}

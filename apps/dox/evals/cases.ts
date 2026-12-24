@@ -459,6 +459,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "What Buddhist year is it in Cambodia today?",
     "What Buddhist year number does a receipt dated 15 January 2026 carry in Vientiane, and in Bangkok?",
   ],
+  showBanglaRuleSplit: [
+    "What Bangla date is 23 December 2026?",
+    "Why does one day have two Bangla dates in Bangladesh?",
+  ],
+  showPrintedBanglaDateCheck: [
+    "Which ISO date is 31 Ashwin 1429 in Bangladesh?",
+    "Does 31 Falgun 1402 match 14 March 1996?",
+  ],
+  showBanglaAnniversaryDates: [
+    "On which ISO dates does 1 Boishakh fall from 1433 on?",
+    "What is one Bangla year after 14 March 2024?",
+  ],
   showOpeningHoursBoard: [
     "A Tokyo support desk is open 09:00 to 18:00 on weekdays. A ticket arrives on Friday at 17:30 and the reply is due in 8 open hours. When is it due?",
     "How much open time is there between Friday 17:30 and Monday 12:00 for a 09:00 to 18:00 weekday desk in Tokyo?",

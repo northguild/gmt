@@ -114,6 +114,21 @@ describe("monthLane", () => {
     ).toBeInTheDocument();
   });
 
+  it("gives the chosen day's mark a second row when asked, and no run mark", () => {
+    const lane = monthLane({
+      row: "r",
+      label: "Calendar r",
+      runs,
+      days: 100,
+      at: 4,
+      under: true,
+    });
+    expect(lane.under).toBe(true);
+    expect(lane.marks.filter((m) => m.under)).toEqual([
+      expect.objectContaining({ emphasis: true }),
+    ]);
+  });
+
   it("draws no marks for no runs and no day", () => {
     const lane = monthLane({
       row: "r",

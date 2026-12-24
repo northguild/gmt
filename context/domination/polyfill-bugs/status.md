@@ -32,7 +32,7 @@ nothing below is released. "Nothing" in the last column means only a release is 
 | `D21`: `Temporal.Now` a millisecond early after a pre-1970 reading (§ AB) | None. tc39 #3335 | A fix, the catch-up and a release |
 | `D22`: a length in days or larger measured from the wrong pass of a repeated hour (§ AC) | js `3c403686d39` | tc39 #3319 in the same release, or `P7D` with `largestUnit: "week"` regresses to `P1W1D`. A release that still strips the Asserts of tc39 #3336, #3311 and #3310 keeps GMT's gate |
 | `D23`: V8 aborts in `formatToParts` on a `Y` pattern (§ AF) | V8 `0426b0d1045d` (Chromium 158). nodejs/node#67076 | A Node release on every supported line with that commit, as that line's floor in `engines.node` |
-| `D24`: some languages print the week-year (§ AF) | None. CLDR-19873 | A CLDR and ICU release that prints `y`, and engines that ship it |
+| `D24`: some languages print the week-year (§ AF) | CLDR-19873, in CLDR 49.1 | An ICU release with that data, and engines that ship it |
 | `D25`: japanese eras before 1873-01-01 (§ AG) | ICU-23341, for ICU 79.1 | An ICU release with it and with the Gregorian era for Meiji 1 to 5 (ICU-23619) |
 | `D26`: islamic year before the Hijra (§ AG) | None. ICU-23327 | An ICU release that names the `bh` era |
 | `D27`: `ja` japanese `year: "2-digit"` and numbering (§ AG) | None. ICU-23620 | An ICU release whose `jpanyear` keeps the digit count and numbering system |
@@ -116,7 +116,7 @@ and `D19`.
 | ICU | [ICU-23619](https://unicode-org.atlassian.net/browse/ICU-23619), [23620](https://unicode-org.atlassian.net/browse/ICU-23620), [23621](https://unicode-org.atlassian.net/browse/ICU-23621) | AG (D25, D27, D28) | open |
 | ICU | [ICU-23622](https://unicode-org.atlassian.net/browse/ICU-23622), [23623](https://unicode-org.atlassian.net/browse/ICU-23623), [23624](https://unicode-org.atlassian.net/browse/ICU-23624), [23625](https://unicode-org.atlassian.net/browse/ICU-23625) | AG (D29) | open |
 | ICU | [ICU-23626](https://unicode-org.atlassian.net/browse/ICU-23626), [23627](https://unicode-org.atlassian.net/browse/ICU-23627) | S, T | open |
-| CLDR | [CLDR-19873](https://unicode-org.atlassian.net/browse/CLDR-19873) (comment), [19912](https://unicode-org.atlassian.net/browse/CLDR-19912), [19913](https://unicode-org.atlassian.net/browse/CLDR-19913) | AF (D24), AG (D29) | open |
+| CLDR | [CLDR-19873](https://unicode-org.atlassian.net/browse/CLDR-19873) (comment; fixed in 49.1), [19912](https://unicode-org.atlassian.net/browse/CLDR-19912), [19913](https://unicode-org.atlassian.net/browse/CLDR-19913) | AF (D24), AG (D29) | open |
 
 Open issues the polyfill fixes close when its release lands: js #341 (§ A, `2bb6ba1`), js #347 (§ A, `3c40368`) and
 js #360 (§ C, `16dff41` in #361).

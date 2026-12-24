@@ -6,6 +6,7 @@ import {
   diffDateAsDurationInIslamicCrescentCalendar,
   addDate,
   addDateInArmenianCalendar,
+  addDateInBanglaCalendar,
   addDateInBahaiCalendar,
   addDateInIslamicCrescentCalendar,
   addDateInBurmeseCalendar,
@@ -67,6 +68,7 @@ import {
   scheduleDelivery,
   subtractDate,
   subtractDateInArmenianCalendar,
+  subtractDateInBanglaCalendar,
   subtractDateInBahaiCalendar,
   subtractDateInIslamicCrescentCalendar,
   subtractDateInBurmeseCalendar,
@@ -162,6 +164,8 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"subtractDateInArmenianCalendar units"}                               | ${(w: Wrap) => subtractDateInArmenianCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInBahaiCalendar units"}                                       | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBahaiCalendar units"}                                  | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInBanglaCalendar units"}                                      | ${(w: Wrap) => addDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
+    ${"subtractDateInBanglaCalendar units"}                                 | ${(w: Wrap) => subtractDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
     ${"addDateInIslamicCrescentCalendar units, criterion and place"}        | ${(w: Wrap) => addDateInIslamicCrescentCalendar("2026-12-18", w({ months: 1 }), w({ ...KUALA_LUMPUR, places: [w({ latitude: 3.14, longitude: 101.69 })] }))}
     ${"subtractDateInIslamicCrescentCalendar units, criterion and place"}   | ${(w: Wrap) => subtractDateInIslamicCrescentCalendar("2026-12-18", w({ months: 1 }), w({ ...KUALA_LUMPUR, places: [w({ latitude: 3.14, longitude: 101.69 })] }))}
     ${"diffDateAsDurationInIslamicCrescentCalendar criterion"}              | ${(w: Wrap) => diffDateAsDurationInIslamicCrescentCalendar("2026-02-19", "2026-12-18", "months", w({ ...KUALA_LUMPUR, places: [w({ latitude: 3.14, longitude: 101.69 })] }))}

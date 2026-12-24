@@ -12,6 +12,7 @@ import {
   ARMENIAN_CALENDAR,
   armenianFieldsAt,
 } from "../src/internal/computedCalendar/armenian";
+import { BANGLA_RULES } from "../src/internal/computedCalendar/bangla";
 import {
   BAHAI_CALENDAR,
   BAHAI_FIRST_EPOCH_DAY,
@@ -608,6 +609,64 @@ describe("Southeast Asian lunar core", () => {
         MAX_EPOCH_DAY,
         "month",
       );
+    },
+    { time: 500 },
+  );
+});
+
+const BANGLA: ComputedCalendar = BANGLA_RULES["2019"];
+const BANGLA_DAY = epochDayOf(2026, 12, 23);
+
+describe("Bangla core", () => {
+  // Loop bound: none; every member is O(1), so every row below must be flat.
+  for (const [label, day] of [
+    ["-271821", MIN_EPOCH_DAY],
+    ["2026-12-23", BANGLA_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `Bangla 2019 fieldsAt, ${label}`,
+      () => {
+        BANGLA.fieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Bangla 1988 fieldsAt, 2026-12-23",
+    () => {
+      BANGLA_RULES["1988"].fieldsAt(BANGLA_DAY);
+    },
+    { time: 500 },
+  );
+  bench(
+    "Bangla computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        BANGLA,
+        BANGLA_DAY,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Bangla computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        BANGLA,
+        BANGLA_DAY,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Bangla computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(BANGLA, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
     },
     { time: 500 },
   );

@@ -304,7 +304,7 @@ export {
 } from "./tai64Label";
 export { isValidDayOfWeek } from "./isValidDayOfWeek";
 export { monthGridWeekRow } from "./monthGridWeekRow";
-export { normalizeDateTime } from "./normalizeDateTime";
+export { normalizeDateTime, normalizeRangeText } from "./normalizeDateTime";
 export {
   DATE_PATTERN_FIELDS,
   DATE_TIME_PATTERN_FIELDS,

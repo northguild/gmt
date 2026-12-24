@@ -738,6 +738,28 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"শনিবার, ৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM বাংলাদেশ মানক সময়"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM GMT +৬"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"৩ ফেব, ২০২৪, ২:৩০:৪৫ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"৩/২/২৪, ২:৩০ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"৩ ফেব, ২০২৪, ২:৩০ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"০৩/০২/২০২৪, ০২:৩০:৪৫ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"০৩/০২/২০২৪, ০২:৩০ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"০৩/০২/২০২৪, ০২:৩০:৪৫ PM"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"৩/২/২০২৪, ১৪:৩০:৪৫"}
+    ${valueByLocale[MustTestLocales.bnBD]} | ${undefined}                                                                                                                   | ${"৩/২/২০২৪, ২:৩০:৪৫ PM GMT +৬"}
+  `(
+    "formats valid zoned datetime $value for bn-BD with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.bnBD, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ms-MY
   it.each`
     value                                  | options                                                                                                                        | expected
