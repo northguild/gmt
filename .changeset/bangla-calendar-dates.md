@@ -8,6 +8,6 @@ The calendar has had three rules since 1988, and you name the one you want; ther
 
 The results match 109 dates printed in official notices and news reports from 1988 to 2024. Any date in the supported ISO range works with any rule, also outside the years in which that rule was used. An unknown rule returns `null` or `""`.
 
-There is no format function, because CLDR has no id or month names for this calendar. The weekly calendar-id canary now watches for one. Importing only the convert function adds 3.2 kB minified over the polyfill alone.
+There is no format function, because CLDR has no id or month names for this calendar. The weekly calendar-id canary now watches for one. Importing only the convert function adds 3.4 kB minified over the polyfill alone.
 
 The locale tests and the script families on the docs site now include `bn-BD`.
