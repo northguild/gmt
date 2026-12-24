@@ -10,4 +10,4 @@ Dates run from 1438 to 1631 AH. They are predictions: where a country decides by
 
 `ms-MY` and `id-ID` are now tested in every locale suite.
 
-The docs site adds [Crescent Month Starts](https://northguild.dev/tools/crescent-month-starts/), which compares the first day of each month under several criteria.
+The docs site adds four tools: [Crescent Month Starts](https://northguild.dev/gmt/tools/crescent-month-starts/), [Announced Month Start](https://northguild.dev/gmt/tools/announced-month-start/), [Ramadan Across Years](https://northguild.dev/gmt/tools/ramadan-across-years/) and [Crescent Threshold Map](https://northguild.dev/gmt/tools/crescent-threshold-map/). The calendar systems guide has a new section, [Islamic dates by crescent visibility](https://northguild.dev/gmt/guides/core-date-operations/calendar-systems/#islamic-dates-by-crescent-visibility).

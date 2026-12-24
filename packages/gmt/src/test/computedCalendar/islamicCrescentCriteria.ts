@@ -20,7 +20,11 @@ export const KUALA_LUMPUR: CrescentPlaceCriterion = {
   timeZone: "Asia/Kuala_Lumpur",
 };
 
-/** Altitude 5 and elongation 8 degrees anywhere on Earth, with the extension to the Americas. */
+/**
+ * Altitude 5 and elongation 8 degrees anywhere on Earth, with the extension to the Americas. The four
+ * American places are a test choice: no source publishes its places or grid. Never move a place, a
+ * frame or a threshold to make a published date match; a change in the dates that differ is a finding.
+ */
 export const GLOBAL_TOPOCENTRIC: CrescentGlobalCriterion = {
   kind: "global",
   minimumAltitude: 5,
