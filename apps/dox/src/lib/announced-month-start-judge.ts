@@ -7,9 +7,11 @@ import type {
   CrescentCriterion,
   CrescentMonthStart,
 } from "@northguild/gmt/types";
+import { CRESCENT_RANGE } from "~/data/crescent-examples";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { daysApart, previousMonth, startOf } from "./crescent-calls";
 import type { CrescentLib } from "./crescent-lib";
+import { plural } from "./plural";
 
 /** What the library makes of a typed date. A refused date is a date, only not one it takes. */
 export type Verdict =
@@ -38,8 +40,6 @@ export const startIn = (
   monthStarts?: readonly CrescentMonthStart[],
 ) => startOf(lib, criterion, month.year, month.code, monthStarts);
 
-export const plural = (n: number): string => `${n} ${n === 1 ? "day" : "days"}`;
-
 export const taken = (verdict: Verdict): boolean =>
   verdict.status === "computed" || verdict.status === "accepted";
 
@@ -57,22 +57,34 @@ function reasonFor(
   const { lib } = reader;
   const computed = startIn(reader, month).start;
   const apart = daysApart(lib, computed, typed);
+  /* With no computed start there is nothing to count from. */
+  const gap = apart.days;
+  if (gap === null) {
+    const outside =
+      month.year < CRESCENT_RANGE.firstYear ||
+      month.year > CRESCENT_RANGE.lastYear;
+    return {
+      reason: outside
+        ? "The month before is outside the years the calendar reads."
+        : "The library gives no date for this month.",
+      calls: [],
+    };
+  }
   const calls = [apart.call];
-  const gap = apart.days!;
   const before = previousMonth(month.year, month.code);
   const own = fixed.find(
     (s) => s.year === before.year && s.monthCode === before.code,
   );
   const beforeStart = own?.start ?? startIn(reader, before).start;
   const away =
-    gap === 0 ? "" : `${plural(Math.abs(gap))} from the computed start.`;
+    gap === 0 ? "" : `${plural(Math.abs(gap), "day")} from the computed start.`;
   if (beforeStart === "") return { reason: away, calls };
 
   const length = daysApart(lib, beforeStart, typed);
   calls.push(length.call);
   const lasts =
-    length.days! > 0
-      ? `The month before would have ${plural(length.days!)}.`
+    length.days !== null && length.days > 0
+      ? `The month before would have ${plural(length.days, "day")}.`
       : "It is no later than the start of the month before.";
   for (let step = 1; step <= Math.abs(gap); step += 1) {
     const moved = lib.plain.addDate(beforeStart, {

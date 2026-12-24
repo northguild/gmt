@@ -3,6 +3,7 @@
  * the small phrases the figures are written in. A checker's own
  * `src/data/<checker>-implications.ts` supplies the content; nothing here names a place.
  */
+import { plural } from "~/lib/plural";
 import type { KeyPart } from "./clock-change-text";
 
 const FN_HREF = {
@@ -57,9 +58,6 @@ export function sectionNote(facts: { tz: string; icu: string }): KeyPart[] {
     `Computed at build time from tz ${facts.tz} (ICU ${facts.icu}) with gmt. Each panel names the functions it called and links its data.`,
   ];
 }
-
-export const plural = (n: number, one: string, many = `${one}s`): string =>
-  `${n} ${n === 1 ? one : many}`;
 
 export const hoursWord = (minutes: number): string =>
   minutes % 60 === 0

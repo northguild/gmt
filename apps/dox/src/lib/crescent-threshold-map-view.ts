@@ -7,19 +7,16 @@
  * correct answer in muted words; only an input the library does not read is NO SIGNAL.
  */
 import {
-  CRESCENT_RANGE,
   EXAMPLE_NOTE,
   monthLabel,
   PREDICTION_NOTE,
 } from "~/data/crescent-examples";
 import { THRESHOLD_PRESETS } from "~/data/crescent-threshold-map-presets";
 import {
-  field,
   html,
   idScope,
   plane,
   section,
-  select,
   widget,
   type PlaneContent,
   type PlaneRegion,
@@ -27,7 +24,6 @@ import {
 } from "~/widgets/builders";
 import { checkedField } from "~/widgets/families/calendrical/checked-field";
 import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
-import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { criterionFields } from "~/widgets/families/crescent/criterion-fields";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
@@ -40,8 +36,8 @@ import {
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/crescent-threshold-map.module.css";
-import { plural } from "~/data/clock-change-implication-text";
-import { MONTH_CODES } from "./crescent-month-starts";
+import { MAX_CALL_LINES, monthFields, NO_DATE } from "./crescent-tool-view";
+import { plural } from "./plural";
 import {
   AXES,
   nextChange,
@@ -64,22 +60,19 @@ import { encodeWidgetPermalink } from "./widget-permalink";
 
 export const WIDGET_NAME = "crescent-threshold-map";
 
-export const YEAR_BOUNDS = {
-  min: CRESCENT_RANGE.firstYear,
-  max: CRESCENT_RANGE.lastYear,
-};
-
-/** The most lines the point's one call prints. */
-export const MAX_CALL_LINES = 19;
-
 type Axis = keyof typeof AXES;
 
 /** Across, then up, as the plane and the controls are drawn. */
 export const AXIS_NAMES: readonly Axis[] = ["elongation", "altitude"];
 
+const AXIS_WORD: Record<Axis, string> = {
+  elongation: "Elongation",
+  altitude: "Altitude",
+};
+
 const AXIS_LABEL: Record<Axis, string> = {
-  elongation: "Elongation at least",
-  altitude: "Altitude at least",
+  elongation: `${AXIS_WORD.elongation} at least`,
+  altitude: `${AXIS_WORD.altitude} at least`,
 };
 
 export const PLANE_AXES = {
@@ -97,7 +90,6 @@ export const VALUE_ERRORS = [
   { code: "not-a-number", text: "Not a number" },
 ] as const;
 
-const NO_DATE_TEXT = "no date";
 const DRAWING = "drawing the map";
 
 const FAULT_WORDS: Record<MapProblem["field"], string> = {
@@ -118,7 +110,7 @@ const MARKS: readonly Pick<PlaneRegion, "pattern" | "series">[] = [
   { pattern: "cross", series: 4 },
 ];
 
-const dateText = (start: string): string => start || NO_DATE_TEXT;
+const dateText = (start: string): string => start || NO_DATE;
 
 function lostText(map: MapFacts): string | null {
   if (map.lost === null) return null;
@@ -188,7 +180,7 @@ function nextPlate(
   if (change === undefined) return { ...none, value: "no change on this map" };
   return {
     value: dateText(change.start),
-    line: `${AXIS_LABEL[change.axis]} ${degreesText(change.degrees)}`,
+    line: `${AXIS_WORD[change.axis]} ${change.move} to ${degreesText(change.degrees)}`,
   };
 }
 
@@ -215,7 +207,7 @@ export function thresholdPlates(
       ...nextPlate(facts, map),
       series: 2,
       samples: ["no change on this map", OUTSIDE],
-      lineSamples: [`${AXIS_LABEL.elongation} 20.0°`],
+      lineSamples: [`${AXIS_WORD.elongation} lowered to 20.0°`],
     },
   ];
 }
@@ -270,35 +262,20 @@ export function renderCrescentThresholdMapTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. The month and the place", level: 3 },
-    html`<div class="${styles.controls}">${calendarYearCells({
+    html`<div class="${styles.controls}">${monthFields({
       id,
       cellClass: styles.wide!,
       preset: matchPreset(state),
       options: presetChoices(CUSTOM_PRESET_ID, THRESHOLD_PRESETS),
       year: state.year,
-      label: "Year (AH)",
-      bounds: YEAR_BOUNDS,
-    })}<div>${field({
-      id: id("month"),
-      label: "Month",
-      control: (ids) =>
-        select({
-          id: ids.id,
-          options: MONTH_CODES.map((code) => ({
-            value: code,
-            label: monthLabel(code),
-          })),
-          value: state.month,
-        }),
-    })}</div><div class="${styles.wide}" id="${id("criterion")}">${criterionFields(
-      {
-        id,
-        legend: "The place and how it is measured",
-        examples: PLACE_EXAMPLES,
-        state: state.criterion,
-        parts: "without-values",
-      },
-    )}</div></div>`,
+      month: state.month,
+    })}<div class="${styles.wide}" id="${id("criterion")}">${criterionFields({
+      id,
+      legend: "The place and how it is measured",
+      examples: PLACE_EXAMPLES,
+      state: state.criterion,
+      parts: "without-values",
+    })}</div></div>`,
   );
 
   const reading = section(

@@ -6,6 +6,7 @@ import { STARTS_PRESETS } from "~/data/crescent-month-starts-presets";
 import { loadCrescentLib, type CrescentLib } from "./crescent-lib";
 import { monthStarts, type StartsInput } from "./crescent-month-starts";
 import { inputOf, filled, presetState } from "./crescent-month-starts-state";
+import { sentenceOf, startPlates } from "./crescent-month-starts-plates";
 import { MONTH_ROW_DAYS } from "~/widgets/families/crescent/month-rows";
 
 let lib: CrescentLib;
@@ -126,4 +127,59 @@ describe("month starts", () => {
     expect(widest).toBe(2);
     expect(widest).toBeLessThan(MONTH_ROW_DAYS);
   }, 60_000);
+});
+
+/** Each plate as its value and line, and the sentence that says them. */
+const said = async (change: Partial<StartsInput>) => {
+  const facts = await read(change);
+  return {
+    plates: startPlates(facts).map((p) => [p.value, p.line]),
+    sentence: sentenceOf(facts),
+  };
+};
+
+describe("what the plates say when dates are missing", () => {
+  const noDate = { altitude: "91" };
+
+  it("counts no month as agreeing where a shown source has no date", async () => {
+    const { plates, sentence } = await said({
+      shown: "AE",
+      own: { ...opening.own, ...noDate },
+    });
+    expect(plates[0]).toEqual([
+      "0 of 12",
+      "a month missing a date does not count",
+    ]);
+    expect(plates[1]).toEqual(["not compared", "no month has two dates"]);
+    expect(sentence).toBe(
+      "Year 1447: 0 of 12 months agree, as a month missing a date does not count; largest gap not compared. M09 Ramadan starts on 2026-02-19.",
+    );
+  });
+
+  it("gives the gap between the dates there are, past the Umm al-Qura table", async () => {
+    const { plates } = await said({ year: "1601", shown: "ABU" });
+    expect(plates[0]).toEqual([
+      "0 of 12",
+      "a month missing a date does not count",
+    ]);
+    expect(plates[1]![0]).toMatch(/^\d days?$/);
+  });
+
+  it("compares nothing with one source", async () => {
+    const { plates, sentence } = await said({ shown: "A" });
+    expect(plates.slice(0, 2)).toEqual([
+      ["not compared", "one source is shown"],
+      ["not compared", "one source is shown"],
+    ]);
+    expect(plates[2]).toEqual(["2026-02-19", ""]);
+    expect(sentence).toBe(
+      "Year 1447: one source is shown, so nothing is compared. M09 Ramadan starts on 2026-02-19.",
+    );
+  });
+
+  it("reads nothing with no source", async () => {
+    const { plates, sentence } = await said({ shown: "" });
+    expect(plates).toEqual(Array(3).fill(["no source", "no source is shown"]));
+    expect(sentence).toBe("Year 1447: no source is shown.");
+  });
 });

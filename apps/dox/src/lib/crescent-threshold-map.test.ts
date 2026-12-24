@@ -28,6 +28,7 @@ import {
   pointFacts,
   type MapFacts,
 } from "./crescent-threshold-map";
+import { sentenceOf } from "./crescent-threshold-map-view";
 
 const lib = {
   crescent: calendrical,
@@ -100,6 +101,17 @@ describe("the point and the map", () => {
       },
     });
     expect(past.start).toBe(nearest!.start);
+  }, 60_000);
+
+  it("says which way to set a value to reach the next date", async () => {
+    const far = {
+      ...state,
+      criterion: { ...state.criterion, elongation: "20" },
+    };
+    const map = (await mapFacts(lib, far))!;
+    expect(sentenceOf(far.month, pointFacts(lib, far), map)).toContain(
+      "with elongation lowered to 11.1°.",
+    );
   }, 60_000);
 
   it("has no next change off the map", async () => {

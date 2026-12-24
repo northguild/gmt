@@ -37,6 +37,7 @@ import {
 import { printCalls } from "./calendrical-text";
 import type { CrescentLib } from "./crescent-lib";
 import { crescentToolMount } from "./crescent-tool-mount";
+import { MAX_CALL_LINES, YEAR_BOUNDS } from "./crescent-tool-view";
 import {
   monthStarts,
   OWN_SOURCE_ID,
@@ -57,13 +58,11 @@ import {
   type StartsState,
 } from "./crescent-month-starts-state";
 import {
-  MAX_CALL_LINES,
   monthCalls,
   startKey,
   startLanes,
   SWITCH_SOURCES,
   WIDGET_NAME,
-  YEAR_BOUNDS,
 } from "./crescent-month-starts-view";
 import { sentenceOf, startPlates } from "./crescent-month-starts-plates";
 import type { MountFn } from "./widget-mount";

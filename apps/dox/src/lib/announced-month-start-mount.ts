@@ -9,12 +9,7 @@
  */
 import { ANNOUNCED_PRESETS } from "~/data/announced-month-start-presets";
 import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
-import {
-  findWidget,
-  setHtml,
-  srOnly,
-  wireDisclosure,
-} from "~/widgets/builders";
+import { findWidget, setHtml, srOnly } from "~/widgets/builders";
 import { paintCheckedField } from "~/widgets/families/calendrical/checked-field";
 import { lanesDrawer } from "~/widgets/families/calendrical/lanes-redraw";
 import {
@@ -24,9 +19,8 @@ import {
 } from "~/widgets/families/crescent/criterion-fields";
 import { paintSignalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import { wireYearControl } from "~/widgets/families/yearly/year-control";
-import { paintChips } from "~/widgets/primitives/chips/chips";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
+import { paintChips } from "~/widgets/primitives/chips/chips";
 import {
   announcedFacts,
   type AnnouncedFacts,
@@ -48,20 +42,16 @@ import {
 import {
   announcedLanes,
   chosenRow,
-  MAX_CALL_LINES,
   outcomeText,
   PAGER_LABEL,
   sentenceOf,
   WIDGET_NAME,
-  YEAR_BOUNDS,
 } from "./announced-month-start-view";
-import {
-  wirePresetChange,
-  type CalendarToolController,
-} from "./calendar-tool-mount";
+import type { CalendarToolController } from "./calendar-tool-mount";
 import { printCalls } from "./calendrical-text";
 import type { CrescentLib } from "./crescent-lib";
-import { crescentToolMount } from "./crescent-tool-mount";
+import { crescentToolMount, wireMonthFields } from "./crescent-tool-mount";
+import { MAX_CALL_LINES } from "./crescent-tool-view";
 import type { MountFn } from "./widget-mount";
 
 export type { AnnouncedMonthStartArgs } from "./announced-month-start-state";
@@ -75,7 +65,6 @@ function setupWidget(
 ): CalendarToolController<AnnouncedInput> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-  const monthEl = el<HTMLSelectElement>("month");
   const announcedEl = el<HTMLInputElement>("announced");
   const beforeOnEl = el<HTMLInputElement>("before-on");
   const beforeEl = el<HTMLInputElement>("before");
@@ -94,20 +83,6 @@ function setupWidget(
   let facts: AnnouncedFacts | null = null;
   const lanesId = el("lanes").id;
   const lanes = lanesDrawer(slot, signal);
-
-  const yearInput = wireYearControl(
-    widgetEl,
-    el,
-    signal,
-    (year) => {
-      state.year = year;
-      draw();
-    },
-    { bounds: YEAR_BOUNDS },
-  );
-  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
-    signal,
-  });
 
   /**
    * The pager's tabs carry the months' names. A year the library does not read names no month, so
@@ -148,8 +123,7 @@ function setupWidget(
   /** Writes a whole state into the controls and reads it. */
   function apply(next: AnnouncedInput): void {
     state = { ...next };
-    yearInput.set(state.year);
-    monthEl.value = state.month;
+    showMonth(state.year, state.month);
     announcedEl.value = state.announced;
     beforeOnEl.checked = state.before !== null;
     beforeEl.value = state.before ?? "";
@@ -158,7 +132,22 @@ function setupWidget(
     draw();
   }
 
-  wirePresetChange(widgetEl, presetEl, presetNamed, apply, signal);
+  const showMonth = wireMonthFields({
+    widgetEl,
+    el,
+    signal,
+    presetEl,
+    presetNamed,
+    apply,
+    setYear: (year) => {
+      state.year = year;
+      draw();
+    },
+    setMonth: (month) => {
+      state.month = month;
+      draw();
+    },
+  });
 
   /* A typed date is read at each key. */
   for (const input of [announcedEl, beforeEl]) {
@@ -177,9 +166,7 @@ function setupWidget(
     "change",
     (e) => {
       const target = e.target as HTMLElement;
-      if (target === monthEl) {
-        state.month = monthEl.value;
-      } else if (target === beforeOnEl) {
+      if (target === beforeOnEl) {
         state.before = beforeOnEl.checked ? beforeEl.value : null;
       } else if (target.closest("gmt-chips") !== null) {
         /* The chips report from their host; an unread day names no date. */

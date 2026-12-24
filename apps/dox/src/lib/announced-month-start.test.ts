@@ -119,6 +119,19 @@ describe("a date the library does not take", () => {
     );
   });
 
+  it("prints no count for a month outside the years the calendar reads", () => {
+    const facts = read({
+      year: "1438",
+      month: "M01",
+      announced: "2016-10-02",
+      before: "2016-09-02",
+    });
+    expect(facts.beforeVerdict).toEqual({
+      status: "refused",
+      reason: "The month before is outside the years the calendar reads.",
+    });
+  });
+
   it("says when a date is no later than the month before's start", () => {
     expect(reasonOf({ announced: "2022-03-01" })).toBe(
       "63 days from the computed start. It is no later than the start of the month before.",

@@ -5,13 +5,12 @@
 import type { CheckedError } from "~/widgets/families/calendrical/checked-field";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import type { AnnouncedFacts, DayChoice } from "./announced-month-start";
-import { plural, type Verdict } from "./announced-month-start-judge";
+import type { Verdict } from "./announced-month-start-judge";
+import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
+import { plural } from "./plural";
 
-const NO_DATE = "no date";
 const NOT_ACCEPTED = "not accepted";
 const NOT_ENTERED = "no date entered";
-/** The widest ISO date of the calendar's years. */
-const DATE_SAMPLE = "2196-12-30";
 
 /** What the announced side says when it has no date. `null` is text that is not a date. */
 export function announcedValue(facts: AnnouncedFacts): string | null {
@@ -24,7 +23,9 @@ export function announcedValue(facts: AnnouncedFacts): string | null {
 }
 
 const beforeLine = (days: number | null | undefined): string =>
-  days === null || days === undefined ? "" : `month before: ${plural(days)}`;
+  days === null || days === undefined
+    ? ""
+    : `month before: ${plural(days, "day")}`;
 
 const plate = (
   caption: string,

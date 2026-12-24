@@ -6,7 +6,6 @@
  * Every date and count is the library's, read by `ramadan-across-years.ts`. A year the rule gives no
  * date is a correct answer in muted words; only a value the library does not take is NO SIGNAL.
  */
-import { plural } from "~/data/clock-change-implication-text";
 import {
   CRESCENT_EXAMPLES,
   CRESCENT_RANGE,
@@ -55,23 +54,23 @@ import {
   readArgs,
   type RamadanAcrossYearsArgs,
 } from "./ramadan-across-years-state";
+import { DATE_SAMPLE, NO_DATE, YEAR_BOUNDS } from "./crescent-tool-view";
+import { plural } from "./plural";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
 export const WIDGET_NAME = "ramadan-across-years";
 
-export const YEAR_BOUNDS = {
-  min: CRESCENT_RANGE.firstYear,
-  max: CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1),
+/** The first of the years read, so the last of them is still one of the calendar's. */
+export const FIRST_YEAR_BOUNDS = {
+  min: YEAR_BOUNDS.min,
+  max: YEAR_BOUNDS.max - (YEAR_COUNT - 1),
 };
 
 /** The name of the pager of years. */
 export const PAGER_LABEL = "The year shown";
 
 /** What a year the rule gives no date reads: a correct answer, not NO SIGNAL. */
-const NO_DATE = "no date";
 const AFTER_LAST = `after ${CRESCENT_RANGE.lastYear}`;
-/** The widest ISO date of the calendar's years. */
-const DATE_SAMPLE = "2196-12-30";
 const DATE_SAMPLES = [DATE_SAMPLE, NO_DATE, AFTER_LAST];
 
 const rowOf = (index: number): string => `y${index}`;
@@ -87,8 +86,6 @@ export const holdsYear = (year: string, facts: RamadanFacts): boolean =>
 /** The row of the open page's year; the first where the years read do not hold it. */
 export const openRow = (year: string, facts: RamadanFacts): string =>
   rowOf(holdsYear(year, facts) ? Number(year) - facts.firstYear! : 0);
-
-const daysText = (n: number): string => plural(n, "day");
 
 const range = (values: readonly number[]): [number, number] => [
   Math.min(...values),
@@ -121,7 +118,7 @@ function movesText(years: readonly RamadanYear[]): string {
   if (moves.length === 0) return "";
   const [low, high] = range(moves);
   return low === high
-    ? `${daysText(low)} earlier`
+    ? `${plural(low, "day")} earlier`
     : `${low} to ${high} days earlier`;
 }
 
@@ -184,7 +181,7 @@ function laneOf(
     under: true,
   };
   if (year === undefined) return { ...spec, marks: [], values: [] };
-  if (bar === null) {
+  if (bar === null || year.days === null) {
     return {
       ...spec,
       marks: [
@@ -208,7 +205,7 @@ function laneOf(
     ...spec,
     marks: [
       {
-        label: `${year.first} to ${year.last}, ${daysText(year.days!)}`,
+        label: `${year.first} to ${year.last}, ${plural(year.days, "day")}`,
         at: bar.at,
         span: bar.span,
         series: 1,
@@ -253,7 +250,9 @@ function yearBody(year: RamadanYear | undefined): SafeHtml {
     date(`First day of ${monthLabel(NEXT_MONTH)}`, year?.nextMonth ?? ""),
   ])}<p class="${styles.moved}">${reservedText({
     text:
-      moved === null ? "" : `${daysText(moved)} earlier than the year before`,
+      moved === null
+        ? ""
+        : `${plural(moved, "day")} earlier than the year before`,
     state: "live",
     samples: ["12 days earlier than the year before"],
     wrap: true,
@@ -345,7 +344,7 @@ export function renderRamadanAcrossYearsTemplate(
       options: presetChoices(CUSTOM_PRESET_ID, RAMADAN_PRESETS),
       year: state.firstYear ?? "",
       label: "First year (AH)",
-      bounds: YEAR_BOUNDS,
+      bounds: FIRST_YEAR_BOUNDS,
     })}<div class="${styles.wide}" id="${id("criterion")}">${criterionFields({
       id,
       legend: "The rule that computes",

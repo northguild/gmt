@@ -21,7 +21,7 @@ export const def = definePageTool({
   title: "Crescent Threshold Map",
   doxTool: "showCrescentThresholdMap",
   returns:
-    "start (the first day of the month for the pair, empty when there is none), regions (each date on the map with the corners of its area as [elongation, altitude] in degrees; empty when the map cannot be read), nextChanges (the nearest changes from the pair, each with the axis, the value in degrees and the date there), note (what an edge is), calls (the call for the pair) and probeCount (the calls that drew the map)",
+    "start (the first day of the month for the pair, empty when there is none), regions (each date on the map with the corners of its area as [elongation, altitude] in degrees; empty when the map cannot be read), nextChanges (the nearest changes from the pair, each with the axis, the value in degrees, whether the value is raised or lowered to get there, and the date there), note (what an edge is), calls (the call for the pair) and probeCount (the calls that drew the map)",
   calls: ["buildDateFromIslamicCrescentCalendarYear", "addDate"],
   input: showCrescentThresholdMapInput,
   example: { preset: "kuala-lumpur-1447-m09" },

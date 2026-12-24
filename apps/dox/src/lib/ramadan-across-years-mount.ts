@@ -60,7 +60,7 @@ import {
   sentenceOf,
   twiceNote,
   WIDGET_NAME,
-  YEAR_BOUNDS,
+  FIRST_YEAR_BOUNDS,
   yearOfRow,
 } from "./ramadan-across-years-view";
 import type { MountFn } from "./widget-mount";
@@ -90,7 +90,7 @@ function setupWidget(
       state.firstYear = year;
       void read();
     },
-    { bounds: YEAR_BOUNDS },
+    { bounds: FIRST_YEAR_BOUNDS },
   );
   wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
     signal,

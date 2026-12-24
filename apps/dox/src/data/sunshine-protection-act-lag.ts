@@ -12,7 +12,8 @@ import type {
   LaneMark,
   LaneRow,
 } from "./clock-change-figure";
-import { dataSource, plural, tzData } from "./clock-change-implication-text";
+import { plural } from "~/lib/plural";
+import { dataSource, tzData } from "./clock-change-implication-text";
 import { longDate } from "./sunshine-protection-act-proposals";
 import { cite, tzRelease } from "./sunshine-protection-act-sources";
 import { TZ_UPDATE_LAG, type TzUpdateLagRow } from "./tz-update-lag";

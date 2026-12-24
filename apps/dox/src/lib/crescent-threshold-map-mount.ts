@@ -9,13 +9,7 @@
  * changes, and never when the point moves. The point is one call, at most one a frame.
  */
 import { THRESHOLD_PRESETS } from "~/data/crescent-threshold-map-presets";
-import {
-  findWidget,
-  paintPlane,
-  setHtml,
-  srOnly,
-  wireDisclosure,
-} from "~/widgets/builders";
+import { findWidget, paintPlane, setHtml, srOnly } from "~/widgets/builders";
 import { paintCheckedField } from "~/widgets/families/calendrical/checked-field";
 import {
   paintCriterionFields,
@@ -27,18 +21,14 @@ import {
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import { wireYearControl } from "~/widgets/families/yearly/year-control";
-import type { PlanePoint } from "~/widgets/primitives/plane/plane";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
+import type { PlanePoint } from "~/widgets/primitives/plane/plane";
 import type { GmtRange } from "~/widgets/primitives/range/range";
-import {
-  latestScan,
-  wirePresetChange,
-  type CalendarToolController,
-} from "./calendar-tool-mount";
+import { latestScan, type CalendarToolController } from "./calendar-tool-mount";
 import { printCalls } from "./calendrical-text";
 import type { CrescentLib } from "./crescent-lib";
-import { crescentToolMount } from "./crescent-tool-mount";
+import { crescentToolMount, wireMonthFields } from "./crescent-tool-mount";
+import { MAX_CALL_LINES } from "./crescent-tool-view";
 import {
   mapFacts,
   mapKey,
@@ -62,7 +52,6 @@ import {
   degreesText,
   drawnLine,
   keyLine,
-  MAX_CALL_LINES,
   PLANE_AXES,
   planeContent,
   sentenceOf,
@@ -70,7 +59,6 @@ import {
   thresholdPlates,
   VALUE_ERRORS,
   WIDGET_NAME,
-  YEAR_BOUNDS,
 } from "./crescent-threshold-map-view";
 import { afterFrames } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
@@ -89,7 +77,6 @@ function setupWidget(
 ): CalendarToolController<ThresholdInput> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-  const monthEl = el<HTMLSelectElement>("month");
   const criterionEl = el("criterion");
   const planeEl = el("plane");
   const axes = AXIS_NAMES.map((axis) => {
@@ -223,38 +210,32 @@ function setupWidget(
     state.criterion = { ...state.criterion, ...pair };
   };
 
-  const yearInput = wireYearControl(
-    widgetEl,
-    el,
-    signal,
-    (year) => {
-      state.year = year;
-      draw();
-    },
-    { bounds: YEAR_BOUNDS },
-  );
-  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
-    signal,
-  });
-
   function apply(next: ThresholdInput): void {
     state = { ...next };
-    yearInput.set(state.year);
-    monthEl.value = state.month;
+    showMonth(state.year, state.month);
     paintCriterionFields(criterionEl, PLACE_EXAMPLES, state.criterion);
     draw();
   }
 
-  wirePresetChange(
+  const showMonth = wireMonthFields({
     widgetEl,
+    el,
+    signal,
     presetEl,
-    (value) => {
+    presetNamed: (value) => {
       const named = THRESHOLD_PRESETS.find((p) => p.id === value);
       return named && presetState(named);
     },
     apply,
-    signal,
-  );
+    setYear: (year) => {
+      state.year = year;
+      draw();
+    },
+    setMonth: (month) => {
+      state.month = month;
+      draw();
+    },
+  });
 
   for (const type of ["gmt-plane-input", "gmt-plane-change"] as const) {
     planeEl.addEventListener(
@@ -284,10 +265,6 @@ function setupWidget(
             if (type === "input") queuePoint();
             else settle();
           }
-        }
-        if (target === monthEl && type === "change") {
-          state.month = monthEl.value;
-          draw();
         }
       },
       { signal },

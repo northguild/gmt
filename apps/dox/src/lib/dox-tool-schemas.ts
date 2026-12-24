@@ -12,6 +12,7 @@
  * `client-graph.test.ts`.
  */
 import { MONTHS, monthText } from "../data/bangla-calendar";
+import { CRESCENT_RANGE } from "../data/crescent-examples";
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import {
   FORTNIGHT_CALENDARS,
@@ -36,6 +37,7 @@ import {
   GNSS_WEEK_COUNTERS,
   RINEX_WEEK_SYSTEMS,
 } from "./gnss-names";
+import { YEAR_COUNT } from "./iso-window-fit";
 import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { SCHEDULE_TEXT_MAX } from "./schedule-text-max";
 
@@ -1917,7 +1919,10 @@ export const crescentShape = {
  */
 export const showCrescentMonthStartsInput = z.object({
   preset: presetArg,
-  year: crescentArg(16, "The year of the Hijri calendar, 1438 to 1631"),
+  year: crescentArg(
+    16,
+    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+  ),
   shown: crescentArg(
     16,
     "The letters of the sources on, from A to E, U (Umm al-Qura) and T (tabular)",
@@ -1932,7 +1937,10 @@ export const showCrescentMonthStartsInput = z.object({
  */
 export const showAnnouncedMonthStartInput = z.object({
   preset: presetArg,
-  year: crescentArg(16, "The year of the Hijri calendar, 1438 to 1631"),
+  year: crescentArg(
+    16,
+    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+  ),
   month: crescentArg(8, "The month code, M01 to M12"),
   announced: crescentArg(16, "The announced first day of the month, ISO date"),
   before: crescentArg(
@@ -1950,7 +1958,7 @@ export const showRamadanAcrossYearsInput = z.object({
   preset: presetArg,
   firstYear: crescentArg(
     16,
-    "The first of the eight years of the Hijri calendar, 1438 to 1624",
+    `The first of the eight years of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1)}`,
   ),
   year: crescentArg(16, "The year whose page is shown"),
   ...crescentShape,
@@ -1962,7 +1970,10 @@ export const showRamadanAcrossYearsInput = z.object({
  */
 export const showCrescentThresholdMapInput = z.object({
   preset: presetArg,
-  year: crescentArg(16, "The year of the Hijri calendar, 1438 to 1631"),
+  year: crescentArg(
+    16,
+    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+  ),
   month: crescentArg(8, "The month code, M01 to M12"),
   ...crescentShape,
 });

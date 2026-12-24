@@ -15,11 +15,9 @@ import {
   PREDICTION_NOTE,
 } from "~/data/crescent-examples";
 import {
-  field,
   html,
   idScope,
   section,
-  select,
   switchField,
   widget,
   type SafeHtml,
@@ -30,7 +28,6 @@ import {
   type LanesPagerContent,
 } from "~/widgets/families/calendrical/lanes-pager";
 import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
-import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { criterionFields } from "~/widgets/families/crescent/criterion-fields";
 import {
   MONTH_ROW_DAYS,
@@ -63,6 +60,7 @@ import {
   DATE_ERRORS,
   stripItems,
 } from "./announced-month-start-plates";
+import { MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
 import {
   CUSTOM_PRESET_ID,
   matchPreset,
@@ -73,14 +71,6 @@ import { MONTH_CODES } from "./crescent-month-starts";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
 export const WIDGET_NAME = "announced-month-start";
-
-export const YEAR_BOUNDS = {
-  min: CRESCENT_RANGE.firstYear,
-  max: CRESCENT_RANGE.lastYear,
-};
-
-/** The most lines the calls and their probes print. */
-export const MAX_CALL_LINES = 19;
 
 const NOT_READ = "not read";
 
@@ -284,27 +274,14 @@ export function renderAnnouncedMonthStartTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. What was announced", level: 3 },
-    html`<div class="${styles.controls}">${calendarYearCells({
+    html`<div class="${styles.controls}">${monthFields({
       id,
       cellClass: styles.wide!,
       preset: matchPreset(state),
       options: presetChoices(CUSTOM_PRESET_ID, ANNOUNCED_PRESETS),
       year: state.year,
-      label: "Year (AH)",
-      bounds: YEAR_BOUNDS,
-    })}<div>${field({
-      id: id("month"),
-      label: "Month",
-      control: (ids) =>
-        select({
-          id: ids.id,
-          options: MONTH_CODES.map((code) => ({
-            value: code,
-            label: monthLabel(code),
-          })),
-          value: state.month,
-        }),
-    })}</div><div>${dateField("announced", "Announced first day")}</div><div class="${styles.wide}">${switchField(
+      month: state.month,
+    })}<div>${dateField("announced", "Announced first day")}</div><div class="${styles.wide}">${switchField(
       {
         id: id("before-on"),
         label: "The month before was announced too",

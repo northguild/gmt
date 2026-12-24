@@ -111,6 +111,32 @@ describe("crescent month starts", () => {
     await says("2026-02-18, also 2026-02-19.");
   });
 
+  it("claims agreement in a month's row only when every source has the date", async () => {
+    const view = await mount();
+    await says(OPENING);
+    expect(view.root).toHaveTextContent(", all agree");
+    await view.user.click(ownSwitch());
+    const altitude = screen.getByRole("textbox", { name: /altitude/i });
+    await view.user.clear(altitude);
+    await view.user.type(altitude, "91");
+    await vi.waitFor(() =>
+      expect(view.root).toHaveTextContent("M02, no date from E"),
+    );
+    expect(view.root).not.toHaveTextContent(", all agree");
+  });
+
+  it("says a month's row has one source when only one is on", async () => {
+    const view = await mount();
+    await says(OPENING);
+    await view.user.click(example("A"));
+    await view.user.click(example("B"));
+    await view.user.click(example("C"));
+    await vi.waitFor(() =>
+      expect(view.root).toHaveTextContent("M09 Ramadan, one source"),
+    );
+    expect(view.root).not.toHaveTextContent(", all agree");
+  });
+
   it("opens the reader's own values as a copy and reads what is typed", async () => {
     const view = await mount();
     await says(OPENING);

@@ -138,13 +138,14 @@ import {
 } from "@northguild/gmt/calendrical/islamic-crescent";
 import type { CrescentCriterion } from "@northguild/gmt/types";
 
+// The values of this rule are read at sunset in Kuala Lumpur.
 const criterion: CrescentCriterion = {
   kind: "place",
   minimumAltitude: 3,
   minimumElongation: 6.4,
   altitudeFrame: "topocentric",
   elongationFrame: "topocentric",
-  places: [{ latitude: 3.14, longitude: 101.69 }], // Kuala Lumpur
+  places: [{ latitude: 3.14, longitude: 101.69 }],
   timeZone: "Asia/Kuala_Lumpur",
 };
 

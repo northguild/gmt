@@ -26,6 +26,8 @@ Four tools for `calendrical/islamic-crescent`: Crescent Month Starts, Announced 
 | Piece | Home |
 | --- | --- |
 | Library loader, calls, state, mount | `lib/crescent-{lib,calls,state,tool-mount}.ts`; fields in `lib/crescent-fields.ts` |
+| Year bounds, preset, year and month fields, "no date" and its width, calls length | `lib/crescent-tool-view.ts`; wired by `wireMonthFields` in `lib/crescent-tool-mount.ts` |
+| A count with its word | `plural`, `lib/plural.ts` |
 | Criterion fields, month rows, start table | `widgets/families/crescent/` |
 | `numberOf`, `printedCall`, `edge`, `edgeSteps` | `lib/call-probes.ts`; see [tier-2-platform.md](tier-2-platform.md#component-kit) |
 

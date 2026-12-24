@@ -61,7 +61,7 @@ describe("Crescent Threshold Map", () => {
     await drawn();
     expect(summary()).toHaveTextContent("M09 Ramadan starts on 2026-09-01.");
     expect(summary()).toHaveTextContent(
-      "Next change: 2026-09-02, with elongation at least 8.1°.",
+      "Next change: 2026-09-02, with elongation raised to 8.1°.",
     );
     expect(
       screen.getByRole("img", { name: /2026-09-01, 2026-09-02/ }),

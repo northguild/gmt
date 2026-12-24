@@ -71,18 +71,11 @@ import {
   type CrescentMonthStartsArgs,
   type StartsState,
 } from "./crescent-month-starts-state";
-import { NO_DATE, startPlates } from "./crescent-month-starts-plates";
+import { startPlates } from "./crescent-month-starts-plates";
+import { MAX_CALL_LINES, NO_DATE, YEAR_BOUNDS } from "./crescent-tool-view";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
 export const WIDGET_NAME = "crescent-month-starts";
-
-export const YEAR_BOUNDS = {
-  min: CRESCENT_RANGE.firstYear,
-  max: CRESCENT_RANGE.lastYear,
-};
-
-/** The most lines the calls of one month and its probes print. */
-export const MAX_CALL_LINES = 19;
 
 const NO_TABLE = `no table after ${UMALQURA_LAST_YEAR}`;
 
@@ -98,9 +91,20 @@ const emptyNote = (month: MonthStarts): string => {
     : NO_DATE;
 };
 
+/** What a lane with one date says when its sources do not all agree on it. */
+function lonelyNote({ starts, groups }: MonthStarts): string | undefined {
+  if (groups.length !== 1) return undefined;
+  if (starts.length === 1) return "one source";
+  const missing = starts.filter((s) => s.status !== "date");
+  return missing.length === 0
+    ? undefined
+    : `no date from ${missing.map((s) => s.letter).join(", ")}`;
+}
+
 function monthRow(code: string, month: MonthStarts | undefined): MonthRow {
   const row = { row: code, label: monthLabel(code) };
   if (month === undefined) return { ...row, starts: [], note: "reading" };
+  const note = lonelyNote(month);
   return month.groups.length === 0
     ? { ...row, starts: [], note: emptyNote(month) }
     : {
@@ -110,6 +114,7 @@ function monthRow(code: string, month: MonthStarts | undefined): MonthRow {
           at,
           letters: letters.join(" "),
         })),
+        ...(note === undefined ? {} : { note }),
       };
 }
 

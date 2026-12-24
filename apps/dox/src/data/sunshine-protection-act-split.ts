@@ -23,7 +23,8 @@ import {
   type MapArea,
   type MapRegion,
 } from "./clock-change-figure";
-import { captionParts, plural } from "./clock-change-implication-text";
+import { plural } from "~/lib/plural";
+import { captionParts } from "./clock-change-implication-text";
 import { cite } from "./sunshine-protection-act-sources";
 
 type Frame = readonly [readonly [number, number], readonly [number, number]];

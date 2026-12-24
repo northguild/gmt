@@ -9,68 +9,116 @@ import {
   type MonthStarts,
   type StartsFacts,
 } from "./crescent-month-starts";
+import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
+import { plural } from "./plural";
 
-/** What a month says when a legal rule gives it no date. */
-export const NO_DATE = "no date";
-/** The widest ISO date of the calendar's years. */
-const DATE_SAMPLE = "2196-12-30";
 const RAMADAN = "M09";
 
-const daysText = (n: number): string => `${n} ${n === 1 ? "day" : "days"}`;
+const NOT_COMPARED = "not compared";
+const NO_SOURCE = "no source";
+const NONE_SHOWN = "no source is shown";
+const ONE_SHOWN = "one source is shown";
+const ONE_DATE = "months with one start date";
+const MISSING = "a month missing a date does not count";
+const NO_PAIR = "no month has two dates";
 
-const widestGap = (months: readonly MonthStarts[]): MonthStarts | null =>
-  months.reduce<MonthStarts | null>(
+interface Gap {
+  code: string;
+  days: number;
+}
+
+/** What the twelve months come to, over the sources shown. */
+function compare({ sources, months }: StartsFacts) {
+  const dated = (month: MonthStarts): number =>
+    month.groups.reduce((n, group) => n + group.letters.length, 0);
+  const whole = months.filter((m) => dated(m) === sources.length);
+  const gap = months.reduce<Gap | null>(
     (widest, month) =>
+      dated(month) > 1 &&
       month.daysBetween !== null &&
-      month.daysBetween > (widest?.daysBetween ?? -1)
-        ? month
+      month.daysBetween > (widest?.days ?? -1)
+        ? { code: month.code, days: month.daysBetween }
         : widest,
     null,
   );
+  return {
+    agreeing: whole.filter((m) => m.groups.length === 1).length,
+    missing: whole.length < months.length,
+    gap,
+  };
+}
 
-const agreeing = (months: readonly MonthStarts[]): number =>
-  months.filter((m) => m.groups.length === 1).length;
+interface Said {
+  value: string;
+  line: string;
+}
+
+/** The two plates that compare sources, which need two of them. */
+function comparisons(facts: StartsFacts): [Said, Said] {
+  const shown = facts.sources.length;
+  if (shown < 2) {
+    const said =
+      shown === 0
+        ? { value: NO_SOURCE, line: NONE_SHOWN }
+        : { value: NOT_COMPARED, line: ONE_SHOWN };
+    return [said, said];
+  }
+  const { agreeing, missing, gap } = compare(facts);
+  return [
+    {
+      value: `${agreeing} of ${MONTH_CODES.length}`,
+      line: missing ? MISSING : ONE_DATE,
+    },
+    gap === null
+      ? { value: NOT_COMPARED, line: NO_PAIR }
+      : {
+          value: plural(gap.days, "day"),
+          line: gap.days === 0 ? "" : `first in ${monthLabel(gap.code)}`,
+        },
+  ];
+}
+
+/** The Ramadan plate: the first date and the others beside it. */
+function ramadanSaid({ sources, months }: StartsFacts): Said {
+  if (sources.length === 0) return { value: NO_SOURCE, line: NONE_SHOWN };
+  const groups = months.find((m) => m.code === RAMADAN)?.groups ?? [];
+  const [first, ...rest] = groups.map((g) => g.iso);
+  if (first === undefined) return { value: NO_DATE, line: "" };
+  if (rest.length > 0) return { value: first, line: `also ${rest.join(", ")}` };
+  return { value: first, line: sources.length > 1 ? "no other date" : "" };
+}
 
 /** The three plates; blank before the first reading (`null`), NO SIGNAL for a refused year. */
 export function startPlates(facts: StartsFacts | null): SignalPlate[] {
   const lost = facts !== null && facts.year === null;
-  const value = (text: string): string | null =>
-    facts === null ? "" : lost ? null : text;
-  const months = facts?.months ?? [];
-  const gap = widestGap(months);
-  const ramadan = months.find((m) => m.code === RAMADAN)?.groups ?? [];
-  const [first, ...rest] = ramadan.map((g) => g.iso);
-  const also =
-    rest.length > 0
-      ? `also ${rest.join(", ")}`
-      : first === undefined
-        ? ""
-        : "no other date";
+  const [agree, gap] = facts === null ? [] : comparisons(facts);
+  const ramadan = facts === null ? undefined : ramadanSaid(facts);
+  const plate = (said: Said | undefined) => ({
+    value: said === undefined ? "" : lost ? null : said.value,
+    line: said === undefined || lost ? "" : said.line,
+  });
   return [
     {
       caption: "Months where all agree",
-      value: value(`${agreeing(months)} of ${MONTH_CODES.length}`),
-      line: facts === null ? "" : "months with one start date",
-      lineSamples: ["months with one start date"],
+      ...plate(agree),
+      lineSamples: [ONE_DATE, MISSING, NONE_SHOWN],
       series: 1,
-      samples: ["12 of 12"],
+      samples: ["12 of 12", NOT_COMPARED],
     },
     {
       caption: "Largest gap",
-      value: value(gap === null ? NO_DATE : daysText(gap.daysBetween!)),
-      line:
-        gap === null || gap.daysBetween === 0
-          ? ""
-          : `first in ${monthLabel(gap.code)}`,
-      lineSamples: [`first in ${monthLabel(RAMADAN)}`],
+      ...plate(gap),
+      lineSamples: [`first in ${monthLabel(RAMADAN)}`, NO_PAIR, NONE_SHOWN],
       series: 2,
-      samples: ["99 days", NO_DATE],
+      samples: ["99 days", NOT_COMPARED],
     },
     {
       caption: `${monthLabel(RAMADAN)} starts on`,
-      value: value(first ?? NO_DATE),
-      line: facts === null ? "" : also,
-      lineSamples: [`also ${DATE_SAMPLE}, ${DATE_SAMPLE}, ${DATE_SAMPLE}`],
+      ...plate(ramadan),
+      lineSamples: [
+        `also ${DATE_SAMPLE}, ${DATE_SAMPLE}, ${DATE_SAMPLE}`,
+        NONE_SHOWN,
+      ],
       series: 3,
       samples: [DATE_SAMPLE, NO_DATE],
     },
@@ -80,6 +128,14 @@ export function startPlates(facts: StartsFacts | null): SignalPlate[] {
 /** The sentence a screen reader hears. */
 export function sentenceOf(facts: StartsFacts): string {
   if (facts.year === null) return "NO SIGNAL, the library reads no such year.";
+  const year = `Year ${facts.year}:`;
+  if (facts.sources.length === 0) return `${year} ${NONE_SHOWN}.`;
   const [agree, gap, ramadan] = startPlates(facts);
-  return `Year ${facts.year}: ${agree!.value} months agree; largest gap ${gap!.value}. ${ramadan!.caption} ${ramadan!.value}${ramadan!.line.startsWith("also") ? `, ${ramadan!.line}` : ""}.`;
+  const also = ramadan!.line.startsWith("also") ? `, ${ramadan!.line}` : "";
+  const first = `${ramadan!.caption} ${ramadan!.value}${also}.`;
+  if (facts.sources.length === 1) {
+    return `${year} ${ONE_SHOWN}, so nothing is compared. ${first}`;
+  }
+  const missing = agree!.line === MISSING ? `, as ${MISSING}` : "";
+  return `${year} ${agree!.value} months agree${missing}; largest gap ${gap!.value}. ${first}`;
 }

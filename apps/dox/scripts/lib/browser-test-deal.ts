@@ -21,26 +21,31 @@ export const SLOW_FILES: Readonly<Record<string, number>> = {
   "scripts/ramadan-across-years-holds.browser.test.ts": 135,
   "scripts/lunar-birthday-holds.browser.test.ts": 115,
   "scripts/webmcp.browser.test.ts": 115,
-  "src/slides/give-me-temporal/deck0.browser.test.ts": 100,
+  "src/slides/*/deck0.browser.test.ts": 100,
 };
 
-export const USUAL_SECONDS = 25;
+const USUAL_SECONDS = 25;
+
+/** What a file is taken to take. A `*` in a slow file's path stands for a slide deck's folder. */
+export const secondsFor = (file: string): number =>
+  SLOW_FILES[file] ??
+  SLOW_FILES[file.replace(/^src\/slides\/[^/]+\//, "src/slides/*/")] ??
+  USUAL_SECONDS;
 
 /** Deals the files into `count` parts: the slowest first, each to the part with the least work. */
 export function dealFiles(files: readonly string[], count: number): string[][] {
-  const seconds = (file: string) => SLOW_FILES[file] ?? USUAL_SECONDS;
   const parts = Array.from({ length: count }, () => ({
     total: 0,
     files: [] as string[],
   }));
   const slowestFirst = [...files].sort(
-    (a, b) => seconds(b) - seconds(a) || (a < b ? -1 : 1),
+    (a, b) => secondsFor(b) - secondsFor(a) || (a < b ? -1 : 1),
   );
   for (const file of slowestFirst) {
     const part = parts.reduce((least, p) =>
       p.total < least.total ? p : least,
     );
-    part.total += seconds(file);
+    part.total += secondsFor(file);
     part.files.push(file);
   }
   return parts.map((part) => part.files);

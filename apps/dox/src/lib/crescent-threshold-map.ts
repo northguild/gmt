@@ -224,6 +224,8 @@ interface NextChange {
   axis: keyof typeof AXES;
   /** The first value past the edge. */
   degrees: number;
+  /** Which way to set the value from the pair to get there. */
+  move: "raised" | "lowered";
   start: string;
 }
 
@@ -253,6 +255,7 @@ export function nextChange(
     axis:
       found.way === "left" || found.way === "right" ? "elongation" : "altitude",
     degrees: found.step / PER_DEGREE,
+    move: found.way === "right" || found.way === "up" ? "raised" : "lowered",
     start: map.traced[found.index]!.start,
   }));
 }

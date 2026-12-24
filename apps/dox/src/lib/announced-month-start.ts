@@ -11,7 +11,6 @@ import { CRESCENT_RANGE, monthLabel } from "~/data/crescent-examples";
 import {
   at,
   judge,
-  plural,
   startIn,
   taken,
   type Month,
@@ -27,6 +26,7 @@ import {
 } from "./crescent-calls";
 import type { CrescentField, CrescentState } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
+import { plural } from "./plural";
 import { criterionFrom, exampleOf } from "./crescent-state";
 import { yearNumber } from "./year-input";
 
@@ -126,10 +126,13 @@ function startsOf(
   computed: MonthSpan,
   announced: MonthSpan | null,
 ): FollowedMonth["starts"] {
-  if (announced === null || announced.start === "") {
+  const apart =
+    announced === null
+      ? null
+      : daysApart(lib, computed.start, announced.start).days;
+  if (announced === null || apart === null) {
     return [{ iso: computed.start, at: 0, letters: "C" }];
   }
-  const apart = daysApart(lib, computed.start, announced.start).days!;
   return [
     { iso: computed.start, at: Math.max(0, -apart), letters: "C" },
     { iso: announced.start, at: Math.max(0, apart), letters: "A" },
@@ -142,15 +145,15 @@ function changesOf(
   announced: MonthSpan,
 ): string[] {
   const changes: string[] = [];
-  if (announced.start !== computed.start) {
-    const moved = daysApart(lib, computed.start, announced.start).days!;
+  const moved = daysApart(lib, computed.start, announced.start).days;
+  if (moved !== null && moved !== 0) {
     changes.push(
-      `starts ${plural(Math.abs(moved))} ${moved < 0 ? "earlier" : "later"}`,
+      `starts ${plural(Math.abs(moved), "day")} ${moved < 0 ? "earlier" : "later"}`,
     );
   }
   if (announced.days !== computed.days && announced.days !== null) {
     changes.push(
-      `has ${plural(announced.days)} instead of ${computed.days ?? "none read"}`,
+      `has ${plural(announced.days, "day")} instead of ${computed.days ?? "none read"}`,
     );
   }
   return changes;
