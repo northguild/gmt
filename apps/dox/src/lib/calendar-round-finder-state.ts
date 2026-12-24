@@ -13,7 +13,8 @@ import {
   type FinderInput,
   type FinderState,
 } from "./calendar-round-finder";
-import { numberOf, readDay } from "./maya-calls";
+import { numberOf } from "./call-probes";
+import { readDay } from "./maya-calls";
 import type { MayaLib } from "./maya-lib";
 import { readersDate } from "./year-input";
 

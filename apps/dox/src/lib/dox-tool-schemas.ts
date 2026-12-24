@@ -1651,7 +1651,8 @@ export type DoxToolName =
   | "showSameLunarDay"
   | "showSkippedAndRepeatedDays"
   | "showLosarAndTsagaanSar"
-  | "showAlmanacYearGrid";
+  | "showAlmanacYearGrid"
+  | "showCrescentMonthStarts";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1867,6 +1868,55 @@ export const showFixedFeastFinderInput = z.object({
     .enum(FEAST_PRESETS.map((p) => p.id) as [FeastPresetId, ...FeastPresetId[]])
     .optional()
     .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+/** One key of a crescent criterion, passed as typed: the library judges it. */
+const crescentArg = (max: number, what: string) =>
+  z
+    .string()
+    .max(max)
+    .optional()
+    .describe(
+      `${what}, as the reader gave it. Never supply one the reader did not name.`,
+    );
+
+/**
+ * The criterion keys the crescent tools share, spread into each tool's input. Every key is the
+ * permalink key.
+ */
+export const crescentShape = {
+  example: crescentArg(32, "The id of an example the tool page lists"),
+  altitude: crescentArg(16, "The least altitude of the Moon, in degrees"),
+  elongation: crescentArg(
+    16,
+    "The least elongation of the Moon from the Sun, in degrees",
+  ),
+  altitudeFrame: crescentArg(
+    16,
+    'How altitude is measured, "topocentric" or "geocentric"',
+  ),
+  elongationFrame: crescentArg(
+    16,
+    'How elongation is measured, "topocentric" or "geocentric"',
+  ),
+  latitude: crescentArg(16, "The place's latitude, in degrees north"),
+  longitude: crescentArg(16, "The place's longitude, in degrees east"),
+  zone: crescentArg(64, "The place's IANA time zone"),
+};
+
+/**
+ * Crescent Month Starts: a year, which sources are on and which month is shown, or a preset id,
+ * with one criterion of the reader's own. Every key is the permalink key.
+ */
+export const showCrescentMonthStartsInput = z.object({
+  preset: presetArg,
+  year: crescentArg(16, "The year of the Hijri calendar, 1438 to 1631"),
+  shown: crescentArg(
+    16,
+    "The letters of the sources on, from A to E, U (Umm al-Qura) and T (tabular)",
+  ),
+  month: crescentArg(8, "The month code shown, M01 to M12"),
+  ...crescentShape,
 });
 
 /**
@@ -3201,6 +3251,13 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks how many lunar numbers a Tibetan or Mongolian year skips or prints twice, which month is its leap month and whether it comes before or after its namesake, or to see the whole lunar year.",
     args: "calendar, year, month (a code) and day (the printed number) as given, or preset. Never default a calendar or a year the reader did not name.",
   },
+  {
+    name: "showCrescentMonthStarts",
+    purpose:
+      "Shows the twelve month starts of one Hijri year under several crescent-visibility rules, the Umm al-Qura calendar and the tabular calendar side by side, with the gap between them, all computed by GMT.",
+    when: "the reader asks why two calendars using a crescent rule begin Ramadan or another month differently, when a month starts under given values, or how crescent rules compare with Umm al-Qura.",
+    args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
+  },
 ];
 
 /**
@@ -3314,6 +3371,7 @@ export const ENABLED_TOOL_NAMES = [
   "showSkippedAndRepeatedDays",
   "showLosarAndTsagaanSar",
   "showAlmanacYearGrid",
+  "showCrescentMonthStarts",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

@@ -504,6 +504,36 @@ describe("formatZonedRange", () => {
     },
   );
 
+  // ms-MY
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.msMY].start} | ${rangeByLocale[MustTestLocales.msMY].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 Februari 2024, 2:30:45 PTG MYT - 4:46:15 PTG MYT"}
+    ${rangeByLocale[MustTestLocales.msMY].start} | ${rangeByLocale[MustTestLocales.msMY].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/02/24, 2:30-4:46 PTG"}
+    ${rangeByLocale[MustTestLocales.msMY].start} | ${rangeByLocale[MustTestLocales.msMY].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 PTG GMT+8"}
+  `(
+    "formats valid zoned datetime range for ms-MY with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.msMY, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // id-ID
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.idID].start} | ${rangeByLocale[MustTestLocales.idID].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 Februari 2024 14.30.45 WIB - 16.46.15 WIB"}
+    ${rangeByLocale[MustTestLocales.idID].start} | ${rangeByLocale[MustTestLocales.idID].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"03/02/24 14.30-16.46"}
+    ${rangeByLocale[MustTestLocales.idID].start} | ${rangeByLocale[MustTestLocales.idID].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14.30-16.46 GMT+7"}
+  `(
+    "formats valid zoned datetime range for id-ID with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // Temporal ECMA-402 Instant format (GetDateTimeFormat ~any~, ~all~, ~all~)
   // in the endpoints' own zone: requested widths are kept and `era` alone
   // still gets the date and time defaults. Expected values: native

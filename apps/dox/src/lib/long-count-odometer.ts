@@ -15,11 +15,11 @@ import {
 } from "~/data/long-count-odometer-presets";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { literal } from "./literal";
+import { numberOf } from "./call-probes";
 import {
   correlationRefused,
   daysBetween,
   longCountReason,
-  numberOf,
   readDay,
   type DayReading,
 } from "./maya-calls";

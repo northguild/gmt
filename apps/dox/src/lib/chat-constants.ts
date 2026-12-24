@@ -1193,6 +1193,12 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "tibetan-2024" },
   },
+  {
+    text: "Two calendars use a 5° and 8° crescent rule. Why do they start M09 of 1447 on different days?",
+    widget: "showCrescentMonthStarts",
+    area: "core",
+    args: { preset: "same-numbers-two-days" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

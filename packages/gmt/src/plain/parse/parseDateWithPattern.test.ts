@@ -378,6 +378,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -459,6 +461,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -544,6 +548,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -612,6 +618,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -915,6 +923,28 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.boCN} | ${"0044-01-01 སྤྱི་ལོ་"}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}                 | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-02-03"}
     ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་3"}              | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-12-03"}
+    ${MustTestLocales.msMY} | ${"3 Januari 2024"}                       | ${"d MMMM yyyy"}           | ${"2024-01-03"}
+    ${MustTestLocales.msMY} | ${"3 Oktober 2024"}                       | ${"d MMMM yyyy"}           | ${"2024-10-03"}
+    ${MustTestLocales.msMY} | ${"3 November 2024"}                      | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.msMY} | ${"3 Disember 2024"}                      | ${"d MMMM yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.msMY} | ${"3 Jan 2024"}                           | ${"d MMM yyyy"}            | ${"2024-01-03"}
+    ${MustTestLocales.msMY} | ${"3 Okt 2024"}                           | ${"d MMM yyyy"}            | ${"2024-10-03"}
+    ${MustTestLocales.msMY} | ${"3 Dis 2024"}                           | ${"d MMM yyyy"}            | ${"2024-12-03"}
+    ${MustTestLocales.msMY} | ${"3 Feb 2024"}                           | ${"d MMM yyyy"}            | ${"2024-02-03"}
+    ${MustTestLocales.msMY} | ${"0044-01-01 S.M."}                      | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.msMY} | ${"0044-01-01 S.M."}                      | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.msMY} | ${"0044-01-01 TM"}                        | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.idID} | ${"3 Januari 2024"}                       | ${"d MMMM yyyy"}           | ${"2024-01-03"}
+    ${MustTestLocales.idID} | ${"3 Oktober 2024"}                       | ${"d MMMM yyyy"}           | ${"2024-10-03"}
+    ${MustTestLocales.idID} | ${"3 November 2024"}                      | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.idID} | ${"3 Desember 2024"}                      | ${"d MMMM yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.idID} | ${"3 Jan 2024"}                           | ${"d MMM yyyy"}            | ${"2024-01-03"}
+    ${MustTestLocales.idID} | ${"3 Okt 2024"}                           | ${"d MMM yyyy"}            | ${"2024-10-03"}
+    ${MustTestLocales.idID} | ${"3 Des 2024"}                           | ${"d MMM yyyy"}            | ${"2024-12-03"}
+    ${MustTestLocales.idID} | ${"3 Feb 2024"}                           | ${"d MMM yyyy"}            | ${"2024-02-03"}
+    ${MustTestLocales.idID} | ${"0044-01-01 Sebelum Masehi"}            | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.idID} | ${"0044-01-01 SM"}                        | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.idID} | ${"0044-01-01 M"}                         | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

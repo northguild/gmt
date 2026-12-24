@@ -106,6 +106,9 @@
       "calendrical/bahai": [
         "./dist/calendrical/bahai/index.d.ts"
       ],
+      "calendrical/islamic-crescent": [
+        "./dist/calendrical/islamic-crescent/index.d.ts"
+      ],
       "calendrical/burmese": [
         "./dist/calendrical/burmese/index.d.ts"
       ],
@@ -526,6 +529,10 @@
     "./calendrical/bahai": {
       "types": "./dist/calendrical/bahai/index.d.ts",
       "default": "./dist/calendrical/bahai/index.js"
+    },
+    "./calendrical/islamic-crescent": {
+      "types": "./dist/calendrical/islamic-crescent/index.d.ts",
+      "default": "./dist/calendrical/islamic-crescent/index.js"
     },
     "./calendrical/burmese": {
       "types": "./dist/calendrical/burmese/index.d.ts",

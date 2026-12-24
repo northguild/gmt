@@ -863,6 +863,7 @@ export function renderMdxComponents(body: string): string {
     "LosarAndTsagaanSar",
     "SameLunarDay",
     "AlmanacYearGrid",
+    "CrescentMonthStarts",
     "WaxingAndWaningDates",
     "LentWindowAcrossYears",
     "HolyDayAcrossThreeCalendars",

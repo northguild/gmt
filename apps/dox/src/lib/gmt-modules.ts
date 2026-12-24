@@ -174,6 +174,8 @@ export const GMT_MODULES: Record<
   "calendrical/julian": () => import("@northguild/gmt/calendrical/julian"),
   "calendrical/revised-julian": () =>
     import("@northguild/gmt/calendrical/revised-julian"),
+  "calendrical/islamic-crescent": () =>
+    import("@northguild/gmt/calendrical/islamic-crescent"),
 
   // --- regex ---
   regex: () => import("@northguild/gmt/regex"),

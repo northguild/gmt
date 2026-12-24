@@ -70,6 +70,7 @@ export type WidgetKind =
   | "skipped-and-repeated-days"
   | "losar-and-tsagaan-sar"
   | "almanac-year-grid"
+  | "crescent-month-starts"
   | "maya-correlation-split"
   | "calendar-round-finder"
   | "long-count-odometer"
@@ -183,6 +184,7 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "skipped-and-repeated-days": "/tools/skipped-and-repeated-days/",
   "losar-and-tsagaan-sar": "/tools/losar-and-tsagaan-sar/",
   "almanac-year-grid": "/tools/almanac-year-grid/",
+  "crescent-month-starts": "/tools/crescent-month-starts/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",

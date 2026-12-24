@@ -4,7 +4,6 @@ import {
   dateEnds,
   daysBetween,
   longCountReason,
-  numberOf,
   readDay,
   roundReason,
 } from "./maya-calls";
@@ -13,20 +12,6 @@ import { loadMayaLib, type MayaLib } from "./maya-lib";
 let lib: MayaLib;
 beforeAll(async () => {
   lib = await loadMayaLib();
-});
-
-describe("numberOf", () => {
-  it("reads blank, a number and a fraction, and refuses anything else", () => {
-    expect(numberOf("")).toEqual({ kind: "blank" });
-    expect(numberOf("584283")).toEqual({ kind: "number", value: 584283 });
-    expect(numberOf("-97559413")).toEqual({ kind: "number", value: -97559413 });
-    expect(numberOf("584283.5")).toEqual({ kind: "number", value: 584283.5 });
-    const zero = numberOf("-0");
-    expect(zero.kind === "number" && Object.is(zero.value, 0)).toBe(true);
-    for (const text of [" 5", "1e3", "abc", "5.", "--1", "+5"]) {
-      expect(numberOf(text)).toEqual({ kind: "not-a-number" });
-    }
-  });
 });
 
 describe("the probes", () => {

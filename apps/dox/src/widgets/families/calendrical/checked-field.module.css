@@ -1,5 +1,5 @@
-/* correlationField: the error slot keeps its line; a refused correlation is the signal-lost
-   amber, and a malformed one is plain text. */
+/* checkedField: the error slot keeps its line; a refused value is the signal-lost amber, a
+   malformed one is plain text, and one with no answer is dim. */
 
 .root {
   min-inline-size: 0;

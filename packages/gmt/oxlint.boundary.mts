@@ -56,6 +56,12 @@ export const CORE_NESTED_RULE = coreOnly(
   "An internal core never imports a public module (coding-standards § Loop cost).",
 );
 
+/** For files two folders below `src/internal`, such as `src/internal/computedCalendar/islamicCrescent/*`. */
+export const CORE_DEEP_RULE = coreOnly(
+  ["../../../"],
+  "An internal core never imports a public module (coding-standards § Loop cost).",
+);
+
 /** The polyfill ban alone (CORE-80). */
 export const POLYFILL_RULE = [
   "error",

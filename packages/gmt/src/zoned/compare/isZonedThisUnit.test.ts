@@ -90,6 +90,8 @@ describe("isZonedThisUnit", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${false}
+    ${MustTestLocales.msMY} | ${false}
+    ${MustTestLocales.idID} | ${true}
   `(
     "week + locale: local 2024-02-25 vs today's local week in $locale -> $expected",
     ({ locale, expected }) => {

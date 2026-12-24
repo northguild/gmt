@@ -78,6 +78,10 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.kmKH} | ${"short"} | ${"មីនា"}         | ${"មីនា"}        | ${""}
     ${MustTestLocales.boCN} | ${"long"}  | ${"ཟླ་བ་གསུམ་པ"}   | ${"ཟླ་བ་གསུམ་པ་"} | ${""}
     ${MustTestLocales.boCN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
+    ${MustTestLocales.msMY} | ${"long"}  | ${"Mac"}         | ${"Mac"}        | ${""}
+    ${MustTestLocales.msMY} | ${"short"} | ${"Mac"}         | ${"Mac"}        | ${""}
+    ${MustTestLocales.idID} | ${"long"}  | ${"Maret"}       | ${"Maret"}      | ${""}
+    ${MustTestLocales.idID} | ${"short"} | ${"Mar"}         | ${"Mar"}        | ${""}
   `(
     "names March for $locale at width $width: format $format, stand-alone $standAlone",
     ({ locale, width, format, standAlone, formatIcuVariant }) => {

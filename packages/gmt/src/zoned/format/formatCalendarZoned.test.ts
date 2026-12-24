@@ -140,6 +140,8 @@ describe("formatCalendarZoned", () => {
       ${MustTestLocales.loLA} | ${"ມື້ອື່ນ, 14:30"}
       ${MustTestLocales.kmKH} | ${"ថ្ងៃស្អែក នៅម៉ោង 2:30 PM"}
       ${MustTestLocales.boCN} | ${"སང་ཉིན་ 14:30"}
+      ${MustTestLocales.msMY} | ${"esok pada 2:30 PTG"}
+      ${MustTestLocales.idID} | ${"besok pukul 14.30"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarZoned(

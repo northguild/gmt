@@ -73,6 +73,7 @@ const FUNCTIONS = [
   "convertDateToThaiLunarCalendar",
   "convertDateToLaoLunarCalendar",
   "convertDateToKhmerLunarCalendar",
+  "convertDateToIslamicCrescentCalendar",
 ];
 const FLOOR = "polyfill";
 

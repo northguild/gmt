@@ -11,13 +11,12 @@
  */
 import type { MayaHaabDate, MayaTzolkinDate } from "@northguild/gmt/types";
 import type { CalendricalCall } from "./calendrical-adapter-types";
+import { numberOf, printedCall } from "./call-probes";
 import {
   PROBE_DATE,
   correlationRefused,
   dateEnds,
   daysBetween,
-  numberOf,
-  printed,
   readDay,
   roundReason,
   type DayReading,
@@ -198,7 +197,7 @@ function lookup<T>(
   correlation: number,
 ): Lookup {
   const iso = cycle.build(lib, typed, on, correlation);
-  const call = printed(LOOKUP_NAME[name], [typed, on, correlation], iso);
+  const call = printedCall(LOOKUP_NAME[name], [typed, on, correlation], iso);
   if (iso !== "") {
     return {
       kind: "match",
@@ -212,7 +211,7 @@ function lookup<T>(
   const later = cycle.build(lib, typed, last, correlation);
   const calls = [
     call,
-    printed(LOOKUP_NAME[name], [typed, last, correlation], later),
+    printedCall(LOOKUP_NAME[name], [typed, last, correlation], later),
   ];
   if (later !== "") return { kind: "before-range", calls };
   // Still nothing at the last date: a field is refused. Ask once for each field, with the other
@@ -221,7 +220,9 @@ function lookup<T>(
   if (partner === null) return { kind: "refused", fields: cycle.fields, calls };
   const bad = cycle.mixed(typed, partner).map((probe) => {
     const result = cycle.build(lib, probe, last, correlation);
-    calls.push(printed(LOOKUP_NAME[name], [probe, last, correlation], result));
+    calls.push(
+      printedCall(LOOKUP_NAME[name], [probe, last, correlation], result),
+    );
     return result === "";
   });
   const named = cycle.fields.filter((_, i) => bad[i] === true);
@@ -247,7 +248,7 @@ function roundLookup(
     on,
     correlation,
   );
-  const call = printed(
+  const call = printedCall(
     "buildDateFromMayaCalendarRound",
     [tzolkin, haab, on, correlation],
     iso,
@@ -285,7 +286,7 @@ function windowOf(
     correlation,
   );
   const calls = [
-    printed(
+    printedCall(
       "buildDateFromMayaCalendarRound",
       [day.tzolkin, day.haab, eve, correlation],
       earlier,

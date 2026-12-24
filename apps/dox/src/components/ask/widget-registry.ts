@@ -115,6 +115,7 @@ import type { RokuyoCalendarArgs } from "~/lib/rokuyo-calendar";
 import type { SameLunarDayArgs } from "~/lib/same-lunar-day-state";
 import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
 import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
+import type { CrescentMonthStartsArgs } from "~/lib/crescent-month-starts-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -193,6 +194,7 @@ import {
   showSameLunarDayInput,
   showLosarAndTsagaanSarInput,
   showAlmanacYearGridInput,
+  showCrescentMonthStartsInput,
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
@@ -1808,6 +1810,18 @@ const almanacYearGridEntry = defineWidget<AlmanacYearGridArgs>({
     })),
 });
 
+const crescentMonthStartsEntry = defineWidget<CrescentMonthStartsArgs>({
+  title: "Crescent Month Starts",
+  kind: "crescent-month-starts",
+  parse: parseWith(showCrescentMonthStartsInput),
+  load: () =>
+    import("~/lib/crescent-month-starts-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCrescentMonthStartsTemplate(idPrefix, args),
+      mount: m.mountCrescentMonthStarts,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -1968,6 +1982,7 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showSameLunarDay: sameLunarDayEntry,
   showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
   showAlmanacYearGrid: almanacYearGridEntry,
+  showCrescentMonthStarts: crescentMonthStartsEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

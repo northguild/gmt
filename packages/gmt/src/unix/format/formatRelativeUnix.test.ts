@@ -198,6 +198,8 @@ describe("formatRelativeUnix", () => {
       ${MustTestLocales.loLA} | ${"30 ນາທີກ່ອນ"}
       ${MustTestLocales.kmKH} | ${"30 នាទីមុន"}
       ${MustTestLocales.boCN} | ${"-30 min"}
+      ${MustTestLocales.msMY} | ${"30 minit lalu"}
+      ${MustTestLocales.idID} | ${"30 menit yang lalu"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUnix(value, locale, { reference: REF_MS })).toBe(
         expected,
@@ -241,6 +243,8 @@ describe("formatRelativeUnix", () => {
       ${MustTestLocales.loLA} | ${"ໃນອີກ 30 ນາທີ"}
       ${MustTestLocales.kmKH} | ${"30 នាទីទៀត"}
       ${MustTestLocales.boCN} | ${"+30 min"}
+      ${MustTestLocales.msMY} | ${"dalam 30 minit"}
+      ${MustTestLocales.idID} | ${"dalam 30 menit"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUnix(value, locale, { reference: REF_MS })).toBe(
         expected,

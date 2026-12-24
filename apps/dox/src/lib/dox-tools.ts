@@ -97,6 +97,7 @@ import {
   showSameLunarDayInput,
   showLosarAndTsagaanSarInput,
   showAlmanacYearGridInput,
+  showCrescentMonthStartsInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showPunctualityBoardInput,
@@ -221,6 +222,7 @@ export const DOX_TOOLS = {
   showSkippedAndRepeatedDays: docTool(89, showSkippedAndRepeatedDaysInput),
   showLosarAndTsagaanSar: docTool(90, showLosarAndTsagaanSarInput),
   showAlmanacYearGrid: docTool(91, showAlmanacYearGridInput),
+  showCrescentMonthStarts: docTool(92, showCrescentMonthStartsInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

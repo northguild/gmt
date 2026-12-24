@@ -371,6 +371,10 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "It is 11 pm in London on 20 December 2026. Which Baháʼí day is it, and is it the same day the date alone gives?",
     "Does the Baháʼí day change at sunset, and which day is it a minute after sunset at 15:53 in London?",
   ],
+  showCrescentMonthStarts: [
+    "Why would a 5° crescent rule and an 8° one begin Ramadan 1447 on different days?",
+    "Two calendars judge the new crescent at 5° and at 8°. Where does that move the start of the ninth month of 1447?",
+  ],
   showLunarCalendarsCompared: [
     "Do Tết and Chinese New Year fall on the same day in 1985?",
     "Which years since 1985 have the Vietnamese and Chinese calendars on different New Year days?",

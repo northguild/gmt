@@ -81,6 +81,11 @@ export interface CalendarOracleInput<
    * @defaultValue true
    */
   requirePublishedRow?: boolean;
+  /**
+   * Scan anchors in one test. Lower it for a core whose reads are slow enough to fill a test.
+   * @defaultValue 500
+   */
+  anchorsPerTest?: number;
 }
 
 /** Consecutive days read from each anchor in the continuity scan. */
@@ -292,6 +297,7 @@ export function rangeProblems<Fields extends ScanFields>(
 function anchorChunks<Fields>(
   rows: readonly OracleRow<Fields>[],
   range: OracleRange,
+  perTest: number = ANCHORS_PER_TEST,
 ): { title: string; anchors: number[] }[] {
   const scanned = scanAnchors(range);
   const kind = scanned.length === SCAN_RANDOM_ANCHORS ? "random" : "stepped";
@@ -306,10 +312,10 @@ function anchorChunks<Fields>(
       ],
     },
   ];
-  for (let start = 0; start < scanned.length; start += ANCHORS_PER_TEST) {
+  for (let start = 0; start < scanned.length; start += perTest) {
     chunks.push({
-      title: `${kind} anchors ${start + 1} to ${Math.min(start + ANCHORS_PER_TEST, scanned.length)}`,
-      anchors: scanned.slice(start, start + ANCHORS_PER_TEST),
+      title: `${kind} anchors ${start + 1} to ${Math.min(start + perTest, scanned.length)}`,
+      anchors: scanned.slice(start, start + perTest),
     });
   }
 
@@ -345,7 +351,10 @@ export function describeCalendarOracle<Fields extends ScanFields>(
     }
 
     it.each(
-      anchorChunks(rows, input.range).map((chunk) => ({ name, ...chunk })),
+      anchorChunks(rows, input.range, input.anchorsPerTest).map((chunk) => ({
+        name,
+        ...chunk,
+      })),
     )("$name oracle: scan $title", ({ anchors }) => {
       expect(anchors.flatMap((anchor) => scanProblems(input, anchor))).toEqual(
         [],

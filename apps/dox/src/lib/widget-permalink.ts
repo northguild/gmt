@@ -169,6 +169,15 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   // A cleared first year is the NO SIGNAL state: the link must open on it, not the default.
   "losar-and-tsagaan-sar": new Set(["from"]),
   "almanac-year-grid": new Set(["year"]),
+  // A cleared year or value is the NO SIGNAL state: the link must open on it, not the default.
+  "crescent-month-starts": new Set([
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
   "lent-window": new Set([
     "firstYear",
     "year",

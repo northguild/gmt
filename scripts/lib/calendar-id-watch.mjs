@@ -1,7 +1,7 @@
 /**
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
  * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan,
- * Mongolian, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
+ * Mongolian, Islamic by crescent criteria, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X
  * or an engine names one, the rolling `temporal-oracle` issue says so and the owner decides
  * whether GMT moves. The check reports; it never switches GMT over.
  *
@@ -34,6 +34,10 @@
  * CLDR-11440 and cldr PR #1280 propose `tibetan` for the Phugpa calendar, and `tibetan-tsurphu` for the
  * Tsurphu one, which GMT does not compute. `mongolian` has nine letters, so it can never be a type;
  * `mongol` is the one CLDR-19976 suggests.
+ * CLDR writes a variant of a type as `islamic-` and a word, and each part of a type has 3 to 8 letters
+ * or digits (UTS #35 § 3.2, `type`), so the two candidates for the Islamic calendar by crescent
+ * criteria are `islamic-mabims` and `islamic-unified`. GMT's draft CLDR request proposes both, and no
+ * earlier proposal names either.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -65,6 +69,11 @@ export const WATCHED = Object.freeze([
     candidates: ["tibetan", "tibetan-phugpa"],
   },
   { id: "mongolian", story: "CORE-121", candidates: ["mongol"] },
+  {
+    id: "islamic-crescent",
+    story: "CORE-131",
+    candidates: ["islamic-mabims", "islamic-unified"],
+  },
 ]);
 
 /** Every watched candidate id, in watch order. */

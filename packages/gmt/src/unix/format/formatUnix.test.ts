@@ -75,6 +75,8 @@ describe("formatUnix", () => {
       ${MustTestLocales.loLA} | ${"29 ກ.ພ. 2024, 0:00"}
       ${MustTestLocales.kmKH} | ${"29 កុម្ភៈ 2024, 12:00 AM"}
       ${MustTestLocales.boCN} | ${"2024 ལོའི་ཟླ་༢ཚེས་29 00:00"}
+      ${MustTestLocales.msMY} | ${"29 Feb 2024, 12:00 PG"}
+      ${MustTestLocales.idID} | ${"29 Feb 2024, 00.00"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,

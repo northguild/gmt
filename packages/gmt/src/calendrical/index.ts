@@ -4,6 +4,7 @@ export * from "./julian";
 export * from "./revised-julian";
 export * from "./armenian";
 export * from "./bahai";
+export * from "./islamic-crescent";
 export * from "./burmese";
 export * from "./tibetan";
 export * from "./mongolian";

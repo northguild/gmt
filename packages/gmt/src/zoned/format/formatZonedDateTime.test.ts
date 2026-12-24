@@ -738,6 +738,52 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  // ms-MY
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"Sabtu, 3 Februari 2024 pada 2:30:45 PTG Waktu Malaysia"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 Februari 2024 pada 2:30:45 PTG MYT"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 Feb 2024, 2:30:45 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3/02/24, 2:30 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 Februari 2024 pada 2:30:45 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 Feb 2024, 2:30 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024, 02:30:45 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024, 02:30 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024, 02:30:45 PTG"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.msMY]} | ${undefined}                                                                                                                   | ${"3/2/2024, 2:30:45 PTG MYT"}
+  `(
+    "formats valid zoned datetime $value for ms-MY with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.msMY, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // id-ID
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.idID]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"Sabtu, 03 Februari 2024 pukul 14.30.45 Waktu Indonesia Barat"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 Februari 2024 pukul 14.30.45 WIB"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 Feb 2024, 14.30.45"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"03/02/24, 14.30"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 Februari 2024 pukul 14.30.45"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 Feb 2024, 14.30"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024, 14.30.45"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024, 14.30"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024, 02.30.45 PM"}
+    ${valueByLocale[MustTestLocales.idID]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2024, 14.30.45"}
+    ${valueByLocale[MustTestLocales.idID]} | ${undefined}                                                                                                                   | ${"3/2/2024, 14.30.45 WIB"}
+  `(
+    "formats valid zoned datetime $value for id-ID with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // tr-TR dateStyle:"full" long time zone name — CLDR changed the offset
   // display "GMT+03:00" (ICU 77 / CLDR 47) to the named zone
   // "Türkiye Standart Saati" (ICU 78 / CLDR 48).

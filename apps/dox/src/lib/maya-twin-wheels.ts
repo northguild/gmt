@@ -13,13 +13,8 @@ import {
   type WheelsPreset,
 } from "~/data/maya-twin-wheels-presets";
 import type { CalendricalCall } from "./calendrical-adapter-types";
-import {
-  daysBetween,
-  numberOf,
-  printed,
-  readDay,
-  type DayReading,
-} from "./maya-calls";
+import { numberOf, printedCall } from "./call-probes";
+import { daysBetween, readDay, type DayReading } from "./maya-calls";
 import type { MayaLib } from "./maya-lib";
 
 export { WHEELS_PRESETS } from "~/data/maya-twin-wheels-presets";
@@ -144,7 +139,7 @@ function ringSize(
     c: number,
   ) => string;
   const previous = build(position, before, correlation);
-  calls.push(printed(name, [position, before, correlation], previous));
+  calls.push(printedCall(name, [position, before, correlation], previous));
   if (previous === "") return NO_RESULT;
   const gap = daysBetween(lib, previous, start);
   calls.push(gap.call);
@@ -167,7 +162,7 @@ export function wheelsFacts(lib: MayaLib, input: WheelsInput): Wheels {
   const calls = [...reading.calls];
   const dayBefore = (iso: string) => {
     const result = lib.plain.subtractDate(iso, { days: 1 });
-    calls.push(printed("subtractDate", [iso, { days: 1 }], result));
+    calls.push(printedCall("subtractDate", [iso, { days: 1 }], result));
     return result;
   };
   const beforeEnd = dayBefore(input.end);
@@ -178,7 +173,7 @@ export function wheelsFacts(lib: MayaLib, input: WheelsInput): Wheels {
     c.value,
   );
   calls.push(
-    printed(
+    printedCall(
       "buildDateFromMayaCalendarRound",
       [reading.tzolkin, reading.haab, beforeEnd, c.value],
       start,
@@ -246,7 +241,7 @@ export function dayFacts(
 ): DayFacts | null {
   const calls: CalendricalCall[] = [];
   const iso = lib.plain.addDate(wheels.start, { days: day });
-  calls.push(printed("addDate", [wheels.start, { days: day }], iso));
+  calls.push(printedCall("addDate", [wheels.start, { days: day }], iso));
   const reading = readDay(lib, iso, wheels.correlation);
   calls.push(...reading.calls);
   if (reading.kind !== "read") return null;
@@ -260,7 +255,7 @@ export function dayFacts(
       c: number,
     ) => string;
     const latest = build(position, iso, wheels.correlation);
-    calls.push(printed(name, [position, iso, wheels.correlation], latest));
+    calls.push(printedCall(name, [position, iso, wheels.correlation], latest));
     const gap = daysBetween(lib, latest, iso);
     calls.push(gap.call);
     return gap.days;
@@ -270,7 +265,7 @@ export function dayFacts(
     haab: place("buildDateFromMayaHaab", wheels.pair.haab),
   };
   const before = lib.plain.subtractDate(iso, { days: 1 });
-  calls.push(printed("subtractDate", [iso, { days: 1 }], before));
+  calls.push(printedCall("subtractDate", [iso, { days: 1 }], before));
   const previousRound = lib.maya.buildDateFromMayaCalendarRound(
     reading.tzolkin,
     reading.haab,
@@ -278,7 +273,7 @@ export function dayFacts(
     wheels.correlation,
   );
   calls.push(
-    printed(
+    printedCall(
       "buildDateFromMayaCalendarRound",
       [reading.tzolkin, reading.haab, before, wheels.correlation],
       previousRound,

@@ -160,6 +160,8 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `(
       "resolves month name + weekday (consumed) + meridiem + era together for $locale",
       ({ locale }) => {
@@ -214,6 +216,8 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.loLA} | ${"2024 ມີນາ 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.kmKH} | ${"2024 មីនា 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
       ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གསུམ་པ་ 15 14:30"}   | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.msMY} | ${"2024 Mac 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.idID} | ${"2024 Maret 15 14:30"}        | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",
       ({ locale, value, pattern, expected }) => {

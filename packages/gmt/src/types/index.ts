@@ -28,6 +28,7 @@ export * from "./gtfs";
 export * from "./hl7";
 export * from "./holiday-rule";
 export * from "./interval";
+export * from "./islamic-crescent-calendar";
 export * from "./japanese-lunisolar-calendar-date";
 export * from "./julian-calendar-date";
 export * from "./maya-calendar-date";
@@ -66,3 +67,5 @@ export * from "./southeast-asian-lunar-date";
 export * from "./zone-bucket-unit";
 // `UnixUnit` is declared beside its guard `isValidUnixUnit`; re-exported so `/types` carries every shared signature type
 export type { UnixUnit } from "../unix/validate/isValidUnixUnit";
+// `Position` is declared beside the reader that checks it; only the type is public
+export type { Position } from "../internal/position";

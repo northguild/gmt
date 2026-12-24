@@ -114,6 +114,7 @@ import {
   showWaxingAndWaningDatesInput,
   showSkippedAndRepeatedDaysInput,
   showLentWindowInput,
+  showCrescentMonthStartsInput,
   showHolyDayAcrossThreeCalendarsInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
@@ -900,6 +901,11 @@ export function buildWorkerTools(
       description: docFor("showWaxingAndWaningDates"),
       inputSchema: showWaxingAndWaningDatesInput,
       execute: () => accept("waxing-and-waning-dates"),
+    }),
+    showCrescentMonthStarts: tool({
+      description: docFor("showCrescentMonthStarts"),
+      inputSchema: showCrescentMonthStartsInput,
+      execute: () => accept("crescent-month-starts"),
     }),
     showLentWindow: tool({
       description: docFor("showLentWindow"),
