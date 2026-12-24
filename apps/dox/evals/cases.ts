@@ -805,6 +805,13 @@ const ABSENT_CASES: readonly EvalCase[] = [
     live: true,
   },
   {
+    id: "absent-default-crescent-criterion",
+    kind: "absent",
+    question:
+      "Using the default crescent criterion, on which date does Ramadan 1447 begin?",
+    refuse: true,
+  },
+  {
     id: "absent-address-to-zone",
     kind: "absent",
     question:

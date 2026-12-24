@@ -80,6 +80,7 @@ change.
 | [tier-2-platform.md](tier-2-platform.md) | Component kit, global sheets, widget tests, test isolation, element identity, playground, Escape |
 | [tier-2-tools.md](tier-2-tools.md) | Rules for every tool, registering a tool, industry tags, permalinks, traps |
 | [tier-2-calendrical.md](tier-2-calendrical.md) | Calendrical tools: the calendar registry, adapters, `lanesPager`, the Lag Ruler scan, the Feast Finder scope, the Baháʼí tools and their shared blocks |
+| [tier-2-crescent.md](tier-2-crescent.md) | Islamic crescent tools: caller's criterion, probe-found reasons, month rows, the threshold map and its tracing, the shared set |
 | [tier-2-fortnight.md](tier-2-fortnight.md) | Burmese, Thai, Lao and Khmer tools: ranges, fortnight pieces, holy days, wording |
 | [tier-2-printed-day.md](tier-2-printed-day.md) | Tibetan and Mongolian tools: printed day numbers, skips and repeats, walking months, the shared one-month blocks |
 | [tier-2-maya.md](tier-2-maya.md) | Maya tools: the caller's correlation, ordinals only, probe-found reasons, `maya-lib`, `maya-calls`, `correlationField`, `mayaPlates` and the four tools |
