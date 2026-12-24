@@ -1066,6 +1066,19 @@ export const KNOWN_HOST_FAILURES = [
     test: /^(getLocaleWeekendDays returns expected weekend days for locale|isWeekend returns (false for Friday 2024-02-02|true for Sunday 2024-02-04) in|isZonedWeekend returns false for Friday 2024-02-02T10:00:00\+06:00\[Asia\/Dhaka\] in) bn-BD$/,
   },
   {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright), both engines, against Node 26 (ICU 78.3, CLDR 48):
+    // `P1DT2H30M` in the narrow style is `1h, 2j dan 30m` in ms-MY (Node `1 h, 2 j dan 30 min`) and
+    // `1 hr, 2 j, dan 30m` in id-ID (Node `1 hr, 2 j, dan 30 mnt`); and the numeric month-day and
+    // year-month of ms-MY are `25/12` and `10/2026` (Node `25-12` and `10-2026`). Every other ms-MY and
+    // id-ID row passes there, and Chromium 153.0.8010.12 passes them all.
+    id: "webkit-macos-malay-indonesian-patterns",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit's locale data has other narrow duration units for Malay (ms-MY) and Indonesian (id-ID) than CLDR 48, and writes Malay numeric month-days and year-months with a slash instead of a hyphen.",
+    file: /\/(formatDuration|formatMonthDay|formatYearMonth)\.test\.ts$/,
+    test: /^formatDuration renders P1DT2H30M in the narrow style for locale (ms-MY|id-ID)$|^formatMonthDay formats --12-25 for ms-MY as |^formatYearMonth formats 2026-10 for ms-MY as /,
+  },
+  {
     // Evidence, CI run 50014980949, both engines, zh and ja rows: Linux WebKit 26.6 and
     // Mac WebKit 26.6 on macOS 26.7.3 print the day of a chinese or dangi date in Latin digits
     // (`2017丁酉年二月1星期日`, `丁酉年二月1日 10:30`) where Node 26.12.1 (ICU 78.3, CLDR 48) prints the traditional
