@@ -11,6 +11,9 @@ import { parseValueWithPattern, TIME_PATTERN_FIELDS } from "../../internal";
  *   use `formatTime`/`formatDateToParts`, which order fields per locale
  *   instead of hard-coding a field order (a token *formatter*, the
  *   inverse of this function, is deliberately out of scope for GMT).
+ * - Composed (NFC) and decomposed (NFD) text are read the same, in `value` and in `pattern`.
+ * - An AM/PM label is read as the locale writes it, or in upper or lower case by the locale's own
+ *   casing rules or Unicode's default rules (`"ÖS"` or `"ös"` in `tr`). Letter case is then ignored.
  * - `pattern` accepts only time-shaped tokens. A pattern containing a
  *   date-only token (`y M d E G`) is malformed for this function and
  *   returns `""` — use `parseDateTimeWithPattern` for combined input.

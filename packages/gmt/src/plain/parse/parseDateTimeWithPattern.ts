@@ -18,6 +18,10 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   use `formatDateTime`/`formatDateToParts`, which order fields per
  *   locale instead of hard-coding a field order (a token *formatter*,
  *   the inverse of this function, is deliberately out of scope for GMT).
+ * - Composed (NFC) and decomposed (NFD) text are read the same, in `value` and in `pattern`.
+ * - A locale name is read as the locale writes it, or in upper or lower case by the locale's own
+ *   casing rules or Unicode's default rules (`"EKİM"` or `"ekim"` in `tr`). Letter case is then ignored.
+ *   Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`).
  * - Accepts the full combined date + time token set (unlike
  *   `parseDateWithPattern`/`parseTimeWithPattern`, which each reject the
  *   other's tokens).
@@ -32,8 +36,8 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * | `yy` | year | 2 digits | 00–99 | Needs `options.yearWindow`; returns `""` without it |
  * | `MM` | month | 2 digits | 01–12 | |
  * | `M` | month | 1-2 digits | 1–12 | |
- * | `MMMM` | month name (long) | locale | — | Reads the format-context name ("марта") or the stand-alone name ("март"); UTS #35 Part 4, Parsing Dates and Times |
- * | `MMM` | month name (short) | locale | — | Reads either context, as `MMMM` ("März" and "Mär" in `de`) |
+ * | `MMMM` | month name (long) | locale | — | Reads the format-context name ("марта"), the stand-alone name ("март") or the name written beside a year (`fa` "ژانویهٔ"); UTS #35 Part 4, Parsing Dates and Times |
+ * | `MMM` | month name (short) | locale | — | Reads the same three forms, as `MMMM` ("März" and "Mär" in `de`) |
  * | `LL` | month | 2 digits | 01–12 | Stand-alone context; read as `MM` |
  * | `L` | month | 1-2 digits | 1–12 | Stand-alone context; read as `M` |
  * | `LLLL` | month name (long) | locale | — | Same names as `MMMM` |

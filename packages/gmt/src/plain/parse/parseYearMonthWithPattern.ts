@@ -13,6 +13,10 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *
  * - **Decoding, not display.** This reads a *known, fixed* producer format. A pattern with a day,
  *   weekday or time token returns `""` — use `parseDateWithPattern` for a full date.
+ * - Composed (NFC) and decomposed (NFD) text are read the same, in `value` and in `pattern`.
+ * - A locale name is read as the locale writes it, or in upper or lower case by the locale's own
+ *   casing rules or Unicode's default rules (`"EKİM"` or `"ekim"` in `tr`). Letter case is then ignored.
+ *   Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`).
  * - The pattern needs both a year and a month, otherwise `""`.
  * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"مارس ۲۰۲۴"` in `fa-IR`); a mixed string returns `""`.
  *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
@@ -24,8 +28,8 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * | `yy` | year | 2 digits | — | Read through `options.yearWindow`; with no window the result is `""` |
  * | `MM` | month | 2 digits | 01–12 | |
  * | `M` | month | 1-2 digits | 1–12 | |
- * | `MMMM` | month name (long) | locale | — | Reads the format-context name ("октября") or the stand-alone name ("октябрь"); UTS #35 Part 4, Parsing Dates and Times |
- * | `MMM` | month name (short) | locale | — | Reads either context, as `MMMM` |
+ * | `MMMM` | month name (long) | locale | — | Reads the format-context name ("октября"), the stand-alone name ("октябрь") or the name written beside a year (`fa` "ژانویهٔ"); UTS #35 Part 4, Parsing Dates and Times |
+ * | `MMM` | month name (short) | locale | — | Reads the same three forms, as `MMMM` |
  * | `LL` | month | 2 digits | 01–12 | Stand-alone context; read as `MM` |
  * | `L` | month | 1-2 digits | 1–12 | Stand-alone context; read as `M` |
  * | `LLLL` | month name (long) | locale | — | Same names as `MMMM` |
