@@ -285,6 +285,20 @@ function escapeRegExp(text: string): string {
 }
 
 /**
+ * Canonical composition (NFC). Canonically equivalent text must not be read differently
+ * (Unicode conformance clause C6; UAX #15), and a `RegExp` compares code units, so the value,
+ * the pattern and the locale's names are all brought to this one form. Never NFKC, which also
+ * folds compatibility characters such as full-width digits.
+ */
+function toNFC(text: string): string {
+  return text.normalize("NFC");
+}
+
+// UAX #15, Stream-Safe Text Format: no more than 30 combining marks in a row. No real text
+// holds more, and the cost of normalizing a longer run grows with the square of its length.
+const UNSAFE_MARK_RUN = /\p{M}{31}/u;
+
+/**
  * Build a case-insensitive alternation from a locale's name list.
  *
  * Names are sorted by descending length before joining with `|` so a
@@ -301,14 +315,67 @@ function buildNameAlternation(names: readonly string[]): string {
     .join("|");
 }
 
+/** One value a name token can stand for: a month, AM or PM, BC or AD. */
+interface NamedValue {
+  /** The locale's own names for it. */
+  names: readonly string[];
+  /** Every spelling the regex accepts for it (`spellingsOf`). */
+  spellings: readonly string[];
+}
+
+/**
+ * A name as written, and in upper and lower case by the locale's rules and by Unicode's default
+ * rules. A `RegExp` `i` flag knows neither: Turkish capitalizes `i` as `İ`, Greek capitals drop
+ * the tonos, and the default lower case of `İ` is `i` with a dot above. The `i` flag still
+ * applies to each spelling.
+ */
+function spellingsOf(name: string, locale: string): string[] {
+  const capitals = name.toLocaleUpperCase(locale);
+  const spellings = [
+    name,
+    capitals,
+    name.toLocaleLowerCase(locale),
+    name.toUpperCase(),
+    capitals.toLowerCase(),
+  ];
+  return [...new Set(spellings.map(toNFC))];
+}
+
+function namedValue(names: readonly string[], locale: string): NamedValue {
+  return {
+    names,
+    spellings: names.flatMap((name) => spellingsOf(name, locale)),
+  };
+}
+
+/**
+ * The index of the value `raw` names, or -1 when it names none or more than one. A name itself wins over
+ * another value's case variant. The second pass matches exactly as the pattern's regex does, so
+ * whatever that accepts also resolves.
+ */
+function matchName(raw: string, values: readonly NamedValue[]): number {
+  const indexesWhere = (test: (value: NamedValue) => boolean): number[] =>
+    values.flatMap((value, index) => (test(value) ? [index] : []));
+  const lower = raw.toLowerCase();
+  let hits = indexesWhere((value) =>
+    value.names.some((name) => name.toLowerCase() === lower),
+  );
+  if (hits.length === 0) {
+    hits = indexesWhere((value) =>
+      new RegExp(`^(?:${buildNameAlternation(value.spellings)})$`, "i").test(
+        raw,
+      ),
+    );
+  }
+  return hits.length === 1 ? (hits[0] as number) : -1;
+}
+
 interface CompiledToken {
   groupName: string;
   field: PatternField;
   kind: TokenKind;
-  monthNames?: readonly string[];
-  standAloneMonthNames?: readonly string[];
-  meridiems?: string[];
-  eras?: string[];
+  /** Name tokens only: the values in order (January first; AM, PM; BC, AD). */
+  values?: readonly NamedValue[];
 }
 
 interface CompiledPattern {
@@ -343,11 +410,22 @@ function compilePattern(
   const regexPieces: string[] = [];
   let groupCounter = 0;
 
+  // Literal text is composed once joined: quotes may split a letter from its accent, or one
+  // run of marks into several parts.
+  let literal = "";
+  const addLiteral = (): boolean => {
+    if (UNSAFE_MARK_RUN.test(literal)) return false;
+    regexPieces.push(escapeRegExp(toNFC(literal)));
+    literal = "";
+    return true;
+  };
+
   for (const part of parts) {
     if (part.type === "literal") {
-      regexPieces.push(escapeRegExp(part.text ?? ""));
+      literal += part.text ?? "";
       continue;
     }
+    if (!addLiteral()) return null;
 
     const letter = part.letter as string;
     const length = part.length as number;
@@ -384,7 +462,7 @@ function compilePattern(
     }
 
     if (spec.kind === "monthNameShort" || spec.kind === "monthNameLong") {
-      // Both contexts (UTS #35 Part 4, Parsing Dates and Times): the format name
+      // Every form (UTS #35 Part 4, Parsing Dates and Times): the format name
       // ("марта") and the stand-alone name ("март"), tried longest first so
       // `März` wins over `Mär`.
       const lists = localeMonthNames(
@@ -392,16 +470,20 @@ function compilePattern(
         spec.kind === "monthNameLong" ? "long" : "short",
       );
       if (lists === null) return null; // locale not resolvable, or a name is ambiguous
-      const names = [...lists.format, ...lists.standAlone];
-      const union = [...new Set(names)];
-      regexPieces.push(`(?<${groupName}>${buildNameAlternation(union)})`);
-      tokens.push({
-        groupName,
-        field: spec.field,
-        kind: spec.kind,
-        monthNames: lists.format,
-        standAloneMonthNames: lists.standAlone,
+      // January first, each with every form the locale writes it in.
+      const forms = [
+        lists.format,
+        lists.standAlone,
+        lists.besideYear,
+        lists.inFullDate,
+      ];
+      const values = lists.format.map((_, month) => {
+        const names = forms.map((list) => toNFC(list[month] as string));
+        return namedValue([...new Set(names)], locale);
       });
+      const union = new Set(values.flatMap((value) => value.spellings));
+      regexPieces.push(`(?<${groupName}>${buildNameAlternation([...union])})`);
+      tokens.push({ groupName, field: spec.field, kind: spec.kind, values });
       continue;
     }
 
@@ -409,7 +491,7 @@ function compilePattern(
       const names = weekdayNamesFor(
         locale,
         spec.kind === "weekdayLong" ? "long" : "short",
-      );
+      ).map(toNFC);
       if (names.length !== 7) return null;
       // Deliberate scope limit: the weekday name is consumed and matched
       // against the pattern (so the overall shape still has to line up)
@@ -417,32 +499,25 @@ function compilePattern(
       // would require a second weekday-index-to-ISO-dayOfWeek mapping
       // layer this story does not build. No capturing group is created;
       // nothing about this token feeds `resolvePatternFields`.
-      regexPieces.push(`(?:${buildNameAlternation(names)})`);
+      const spellings = names.flatMap((name) => spellingsOf(name, locale));
+      regexPieces.push(`(?:${buildNameAlternation(spellings)})`);
       continue;
     }
 
-    if (spec.kind === "meridiem") {
-      const meridiems = meridiemsFor(locale);
-      if (meridiems.length !== 2) return null;
-      regexPieces.push(`(?<${groupName}>${buildNameAlternation(meridiems)})`);
-      tokens.push({
-        groupName,
-        field: spec.field,
-        kind: spec.kind,
-        meridiems,
-      });
-      continue;
-    }
-
-    // era (eraShort | eraLong)
-    const eras = eraNamesFor(
-      locale,
-      spec.kind === "eraLong" ? "long" : "short",
-    );
-    if (eras.length !== 2) return null;
-    regexPieces.push(`(?<${groupName}>${buildNameAlternation(eras)})`);
-    tokens.push({ groupName, field: spec.field, kind: spec.kind, eras });
+    // meridiem, or era (eraShort | eraLong): two values each.
+    const names = (
+      spec.kind === "meridiem"
+        ? meridiemsFor(locale)
+        : eraNamesFor(locale, spec.kind === "eraLong" ? "long" : "short")
+    ).map(toNFC);
+    if (names.length !== 2) return null;
+    const values = names.map((name) => namedValue([name], locale));
+    const spellings = values.flatMap((value) => value.spellings);
+    regexPieces.push(`(?<${groupName}>${buildNameAlternation(spellings)})`);
+    tokens.push({ groupName, field: spec.field, kind: spec.kind, values });
   }
+
+  if (!addLiteral()) return null;
 
   // Anchor the fully assembled pattern so only a whole-string match
   // counts — a `value` that merely starts with something pattern-shaped
@@ -524,15 +599,9 @@ function resolvePatternFields(
         break;
       case "monthNameShort":
       case "monthNameLong": {
-        const wanted = raw.toLowerCase();
-        const matches = (name: string): boolean =>
-          name.toLowerCase() === wanted;
-        // Format or stand-alone name; `localeMonthNames` guarantees one name never
-        // stands for two months, so the first hit is the month.
-        let index = (token.monthNames ?? []).findIndex(matches);
-        if (index === -1)
-          index = (token.standAloneMonthNames ?? []).findIndex(matches);
-        fields.month = index + 1; // -1 (not found) would yield 0, which Temporal rejects
+        const index = matchName(raw, token.values ?? []);
+        if (index === -1) return null;
+        fields.month = index + 1;
         break;
       }
       case "day":
@@ -554,22 +623,19 @@ function resolvePatternFields(
       case "millisecond":
         fields.millisecond = Number.parseInt(raw, 10);
         break;
-      case "meridiem": {
-        const [amLabel, pmLabel] = token.meridiems ?? ["", ""];
-        // Guard against a locale whose AM/PM labels happen to coincide —
-        // in that case there is nothing to distinguish, so don't treat
-        // the match as PM by accident.
-        meridiemIsPM =
-          raw.toLowerCase() === (pmLabel ?? "").toLowerCase() &&
-          (pmLabel ?? "").toLowerCase() !== (amLabel ?? "").toLowerCase();
-        break;
-      }
+      case "meridiem":
       case "eraShort":
       case "eraLong": {
-        const [bceLabel, ceLabel] = token.eras ?? ["", ""];
-        eraIsBCE =
-          raw.toLowerCase() === (bceLabel ?? "").toLowerCase() &&
-          (bceLabel ?? "").toLowerCase() !== (ceLabel ?? "").toLowerCase();
+        const values = token.values ?? [];
+        const index = matchName(raw, values);
+        // A locale that names both values alike leaves nothing to tell apart: AM, or AD. A
+        // spelling shared by two different names is refused.
+        const [first, second] = values.map((value) =>
+          value.names[0]?.toLowerCase(),
+        );
+        if (index === -1 && first !== second) return null;
+        if (token.kind === "meridiem") meridiemIsPM = index === 1;
+        else eraIsBCE = index === 0;
         break;
       }
       default:
@@ -638,10 +704,18 @@ export function parseValueWithPattern(
   const resolvedLocale = omitted ? "en" : resolveLocale(locale);
   if (resolvedLocale === null) return null;
 
-  const compiled = compilePattern(pattern, allowedFields, resolvedLocale);
+  // Refused before normalizing (see `UNSAFE_MARK_RUN`).
+  if (UNSAFE_MARK_RUN.test(value) || UNSAFE_MARK_RUN.test(pattern)) return null;
+
+  // Before tokenizing: a decomposed "é" would otherwise split into the token letter `e`.
+  const compiled = compilePattern(
+    toNFC(pattern),
+    allowedFields,
+    resolvedLocale,
+  );
   if (compiled === null) return null;
 
-  const match = value.match(compiled.regex);
+  const match = toNFC(value).match(compiled.regex);
   if (match === null) return null;
 
   // Read once, and checked whether or not the pattern has a `yy`: a value the types reject

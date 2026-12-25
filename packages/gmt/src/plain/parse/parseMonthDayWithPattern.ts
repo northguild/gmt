@@ -11,6 +11,10 @@ import { monthDayString } from "../../internal/monthDay";
  *
  * - **Decoding, not display.** This reads a *known, fixed* producer format. A pattern with a year,
  *   weekday, era or time token returns `""` — use `parseDateWithPattern` for a full date.
+ * - Composed (NFC) and decomposed (NFD) text are read the same, in `value` and in `pattern`.
+ * - A locale name is read as the locale writes it, or in upper or lower case by the locale's own
+ *   casing rules or Unicode's default rules (`"EKİM"` or `"ekim"` in `tr`). Letter case is then ignored.
+ *   Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`).
  * - `--02-29` is valid: the month-day has no year, so 29 February exists. `--02-30` and
  *   `--04-31` do not, and return `""`.
  * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس"` in `fa-IR`); a mixed string returns `""`.
@@ -21,8 +25,8 @@ import { monthDayString } from "../../internal/monthDay";
  * |---|---|---|---|---|
  * | `MM` | month | 2 digits | 01–12 | |
  * | `M` | month | 1-2 digits | 1–12 | |
- * | `MMMM` | month name (long) | locale | — | Reads the format-context name ("марта") or the stand-alone name ("март"); UTS #35 Part 4, Parsing Dates and Times |
- * | `MMM` | month name (short) | locale | — | Reads either context, as `MMMM` |
+ * | `MMMM` | month name (long) | locale | — | Reads the format-context name ("марта"), the stand-alone name ("март") or the name written beside a year (`fa` "ژانویهٔ"); UTS #35 Part 4, Parsing Dates and Times |
+ * | `MMM` | month name (short) | locale | — | Reads the same three forms, as `MMMM` |
  * | `LL` | month | 2 digits | 01–12 | Stand-alone context; read as `MM` |
  * | `L` | month | 1-2 digits | 1–12 | Stand-alone context; read as `M` |
  * | `LLLL` | month name (long) | locale | — | Same names as `MMMM` |
