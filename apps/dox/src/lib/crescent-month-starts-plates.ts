@@ -49,7 +49,8 @@ function compare({ sources, months }: StartsFacts) {
 }
 
 interface Said {
-  value: string;
+  /** `null` for a value that is not read. */
+  value: string | null;
   line: string;
 }
 
@@ -81,9 +82,13 @@ function comparisons(facts: StartsFacts): [Said, Said] {
 /** The Ramadan plate: the first date and the others beside it. */
 function ramadanSaid({ sources, months }: StartsFacts): Said {
   if (sources.length === 0) return { value: NO_SOURCE, line: NONE_SHOWN };
-  const groups = months.find((m) => m.code === RAMADAN)?.groups ?? [];
+  const month = months.find((m) => m.code === RAMADAN);
+  const groups = month?.groups ?? [];
   const [first, ...rest] = groups.map((g) => g.iso);
-  if (first === undefined) return { value: NO_DATE, line: "" };
+  if (first === undefined) {
+    const lost = month?.starts.every((s) => s.status === "refused");
+    return { value: lost ? null : NO_DATE, line: "" };
+  }
   if (rest.length > 0) return { value: first, line: `also ${rest.join(", ")}` };
   return { value: first, line: sources.length > 1 ? "no other date" : "" };
 }
@@ -132,7 +137,7 @@ export function sentenceOf(facts: StartsFacts): string {
   if (facts.sources.length === 0) return `${year} ${NONE_SHOWN}.`;
   const [agree, gap, ramadan] = startPlates(facts);
   const also = ramadan!.line.startsWith("also") ? `, ${ramadan!.line}` : "";
-  const first = `${ramadan!.caption} ${ramadan!.value}${also}.`;
+  const first = `${ramadan!.caption} ${ramadan!.value ?? "NO SIGNAL"}${also}.`;
   if (facts.sources.length === 1) {
     return `${year} ${ONE_SHOWN}, so nothing is compared. ${first}`;
   }

@@ -9,9 +9,14 @@ import { CRESCENT_RANGE } from "~/data/crescent-examples";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { printedCall } from "./call-probes";
 import { daysApart, refusedField, startOf } from "./crescent-calls";
-import type { CrescentField, CrescentState } from "./crescent-fields";
+import type { CrescentState } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
-import { criterionFrom, crescentYear, exampleOf } from "./crescent-state";
+import {
+  criterionFrom,
+  crescentYear,
+  exampleOf,
+  type CriterionProblem,
+} from "./crescent-state";
 import {
   fitWindows,
   YEAR_COUNT,
@@ -66,10 +71,7 @@ export interface RamadanFacts {
   next: { first: string; year: number } | null;
   /** The ISO year in which two of these months start, if there is one. */
   twice: { isoYear: string; first: string; second: string } | null;
-  problem: {
-    field: CrescentField;
-    code: "not-a-number" | "refused" | "no-date";
-  } | null;
+  problem: CriterionProblem | null;
   problemCalls: CalendricalCall[];
 }
 
@@ -166,7 +168,10 @@ const nothing = (
     firstYear === null
       ? []
       : Array.from({ length: YEAR_COUNT }, (_, i) =>
-          unread(firstYear + i, "refused"),
+          unread(
+            firstYear + i,
+            firstYear + i > CRESCENT_RANGE.lastYear ? "past" : "refused",
+          ),
         ),
   bars: [],
   ticks: [],
@@ -186,7 +191,7 @@ export async function ramadanYears(
   const firstYear = crescentYear(input.firstYear);
   const read = criterionFrom(input.criterion);
   if (read.kind !== "criterion") {
-    return nothing(firstYear, { field: read.field, code: "not-a-number" });
+    return nothing(firstYear, read.problem);
   }
   if (firstYear === null) return nothing(null, null);
 

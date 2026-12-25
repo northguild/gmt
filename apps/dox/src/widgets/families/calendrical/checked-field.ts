@@ -3,9 +3,9 @@
  * value. The line keeps its box, so an error moves nothing. The control is a text field, or a
  * `select` when `options` are given.
  *
- * The caller lists every text the line can show, then paints one of them or `null`. A value that is
- * not a number and a refused one mark the control invalid; `no-date` does not, because the value
- * may be a fair question that has no answer.
+ * The caller lists every text the line can show, then paints one of them or `null`. An empty
+ * field, a value that is not a number and a refused one mark the control invalid; `no-date` does
+ * not, because the value may be a fair question that has no answer.
  */
 import {
   field,
@@ -20,7 +20,7 @@ import { html } from "../../builders/html";
 import styles from "./checked-field.module.css";
 
 export interface CheckedError {
-  code: "not-a-number" | "refused" | "no-date";
+  code: "blank" | "not-a-number" | "refused" | "no-date";
   text: string;
 }
 

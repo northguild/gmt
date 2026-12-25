@@ -24,7 +24,10 @@ import {
 } from "~/widgets/builders";
 import { checkedField } from "~/widgets/families/calendrical/checked-field";
 import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
-import { criterionFields } from "~/widgets/families/crescent/criterion-fields";
+import {
+  criterionFields,
+  NUMBER_ERRORS,
+} from "~/widgets/families/crescent/criterion-fields";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
@@ -43,7 +46,6 @@ import {
   nextChange,
   onMap,
   type MapFacts,
-  type MapProblem,
   type PointFacts,
 } from "./crescent-threshold-map";
 import { EDGE_NOTE } from "./crescent-threshold-map-note";
@@ -55,7 +57,11 @@ import {
   type CrescentThresholdMapArgs,
 } from "./crescent-threshold-map-state";
 import { criterionFrom, exampleOf } from "./crescent-state";
-import { fieldText, type CrescentState } from "./crescent-fields";
+import {
+  fieldText,
+  type CrescentField,
+  type CrescentState,
+} from "./crescent-fields";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
 export const WIDGET_NAME = "crescent-threshold-map";
@@ -86,13 +92,9 @@ export const degreesText = (value: number): string => `${value.toFixed(1)}°`;
 export const axisText = (criterion: CrescentState, axis: Axis): string =>
   criterion[axis] ?? fieldText(exampleOf(criterion).criterion, axis);
 
-export const VALUE_ERRORS = [
-  { code: "not-a-number", text: "Not a number" },
-] as const;
-
 const DRAWING = "drawing the map";
 
-const FAULT_WORDS: Record<MapProblem["field"], string> = {
+const FAULT_WORDS: Record<CrescentField, string> = {
   altitude: "altitude",
   elongation: "elongation",
   altitudeFrame: "what the altitude is measured from",
@@ -247,7 +249,7 @@ export function renderCrescentThresholdMapTemplate(
       id: id(axis),
       label: `${AXIS_LABEL[axis]} (degrees)`,
       value: axisText(state.criterion, axis),
-      errors: VALUE_ERRORS,
+      errors: NUMBER_ERRORS,
       mark: `axis-${axis}`,
     })}${range({
       id: id(`slider-${axis}`),

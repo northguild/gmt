@@ -122,9 +122,9 @@ function movesText(years: readonly RamadanYear[]): string {
     : `${low} to ${high} days earlier`;
 }
 
-/** Whether the library read nothing for these years, which is NO SIGNAL. */
+/** Whether the library read nothing for these years, which is NO SIGNAL. The first is never past. */
 const lost = (facts: RamadanFacts): boolean =>
-  facts.firstYear === null || facts.years.every((y) => y.status === "refused");
+  facts.firstYear === null || facts.years[0]!.status === "refused";
 
 /** The three plates; blank before the library has read. */
 export function ramadanPlates(facts: RamadanFacts | null): SignalPlate[] {
@@ -309,7 +309,11 @@ export const twiceNote = (facts: RamadanFacts | null): SafeHtml =>
 
 /** The sentence a screen reader hears for the eight years and the open one. */
 export function sentenceOf(facts: RamadanFacts, open: string): string {
-  if (lost(facts)) return "NO SIGNAL, the library read no such years.";
+  if (lost(facts)) {
+    return facts.firstYear === null
+      ? "NO SIGNAL, the library read no such years."
+      : "NO SIGNAL on a value of the rule, so no year is read.";
+  }
   const [next, days, moves] = ramadanPlates(facts);
   const i = Number(openRow(open, facts).slice(1));
   const year = facts.years[i]!;

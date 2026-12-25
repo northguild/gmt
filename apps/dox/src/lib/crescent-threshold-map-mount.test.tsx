@@ -112,6 +112,26 @@ describe("Crescent Threshold Map", () => {
     expect(screen.getByText("This pair is outside this map.")).toBeVisible();
   });
 
+  it("marks the one field that is empty", async () => {
+    const view = await mount({});
+    await drawn();
+    const altitude = box(/^Altitude at least/);
+    await view.user.clear(altitude);
+    await vi.waitFor(() => expect(altitude).toBeInvalid());
+    expect(altitude).toHaveAccessibleDescription(/Nothing entered/);
+    await view.user.type(altitude, "x");
+    await vi.waitFor(() =>
+      expect(altitude).toHaveAccessibleDescription(/Not a number/),
+    );
+    await view.user.clear(altitude);
+    await view.user.type(altitude, "3");
+    const zone = box(/^Time zone/);
+    await view.user.clear(zone);
+    await vi.waitFor(() => expect(zone).toBeInvalid());
+    expect(zone).toHaveAccessibleDescription(/Nothing entered/);
+    expect(altitude).toBeValid();
+  });
+
   it("leaves the older trace when the month changes", async () => {
     const view = await mount({});
     await drawn();

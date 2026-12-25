@@ -133,7 +133,11 @@ describe("criterionFields", () => {
     expect(box("Altitude at least (degrees)")).toHaveAccessibleDescription(
       /no date with this value/,
     );
+    paintCriterionProblem(host, { field: "zone", code: "blank" });
+    expect(box("Time zone")).toBeInvalid();
+    expect(box("Time zone")).toHaveAccessibleDescription(/Nothing entered/);
     paintCriterionProblem(host, null);
+    expect(box("Time zone")).toBeValid();
     expect(box("Altitude at least (degrees)")).not.toHaveAccessibleDescription(
       /no date/,
     );

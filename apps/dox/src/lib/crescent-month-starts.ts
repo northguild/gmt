@@ -17,9 +17,14 @@ import {
   refusedField,
   startOf,
 } from "./crescent-calls";
-import type { CrescentField, CrescentState } from "./crescent-fields";
+import type { CrescentState } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
-import { criterionFrom, crescentYear, exampleOf } from "./crescent-state";
+import {
+  criterionFrom,
+  crescentYear,
+  exampleOf,
+  type CriterionProblem,
+} from "./crescent-state";
 
 export const OWN_SOURCE_ID = "own";
 
@@ -104,18 +109,13 @@ export interface MonthStarts {
   calls: CalendricalCall[];
 }
 
-interface OwnProblem {
-  field: CrescentField;
-  code: "not-a-number" | "refused" | "no-date";
-}
-
 export interface StartsFacts {
   /** `null` for text that is no year of the calendar: nothing is compared then. */
   year: number | null;
   sources: { letter: string; label: string }[];
   months: MonthStarts[];
   /** The field of the reader's own criterion to mark, with why. */
-  problem: OwnProblem | null;
+  problem: CriterionProblem | null;
   /** The calls that found the field at fault. */
   problemCalls: CalendricalCall[];
 }
@@ -204,7 +204,7 @@ const unread = (
 interface OwnSource {
   source: ReadySource;
   criterion: CrescentCriterion | null;
-  problem: OwnProblem | null;
+  problem: CriterionProblem | null;
 }
 
 function ownSource(
@@ -218,7 +218,7 @@ function ownSource(
     return {
       source: unread(name, "refused"),
       criterion: null,
-      problem: { field: read.field, code: "not-a-number" },
+      problem: read.problem,
     };
   }
   return {
@@ -286,7 +286,7 @@ export async function monthStarts(
     };
   }
 
-  let problem: OwnProblem | null = null;
+  let problem: CriterionProblem | null = null;
   let own: CrescentCriterion | null = null;
   const columns: { id: string; readings: Reading[] }[] = [];
   for (const { id, ...name } of names) {

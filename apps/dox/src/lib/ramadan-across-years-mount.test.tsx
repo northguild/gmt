@@ -94,9 +94,27 @@ describe("ramadan across years", () => {
     await says("Year 1447:");
     await view.user.clear(latitude());
     await view.user.type(latitude(), "200");
-    await says("NO SIGNAL, the library read no such years.");
+    await says("NO SIGNAL on a value of the rule, so no year is read.");
     expect(latitude()).toHaveAccessibleDescription(/NO SIGNAL/);
     expect(tab("1447")).toBeInTheDocument();
+  });
+
+  it("marks a cleared time zone, near the calendar's last year too", async () => {
+    const view = await mount({ preset: "last-years" });
+    await says("Year 1624:");
+    await view.user.clear(firstYear());
+    await view.user.type(firstYear(), "1631");
+    await says("Year 1631:");
+    const zone = screen.getByRole("textbox", { name: "Time zone" });
+    await view.user.clear(zone);
+    await says("NO SIGNAL on a value of the rule, so no year is read.");
+    expect(zone).toBeInvalid();
+    expect(zone).toHaveAccessibleDescription(/Nothing entered/);
+    await view.user.type(zone, "Mars/Base");
+    await vi.waitFor(() =>
+      expect(zone).toHaveAccessibleDescription(/refused by the library/),
+    );
+    await says("NO SIGNAL on a value of the rule, so no year is read.");
   });
 
   it("reopens what its link copies", async () => {

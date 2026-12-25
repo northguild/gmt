@@ -28,17 +28,13 @@ import {
   type CrescentField,
   type CrescentState,
 } from "~/lib/crescent-fields";
+import type { CriterionProblem } from "~/lib/crescent-state";
 import {
   checkedField,
   paintCheckedField,
   type CheckedError,
 } from "../calendrical/checked-field";
 import styles from "./criterion-fields.module.css";
-
-interface CriterionProblem {
-  field: CrescentField;
-  code: CheckedError["code"];
-}
 
 const LABELS: Record<CrescentField, string> = {
   altitude: "Altitude at least (degrees)",
@@ -69,13 +65,26 @@ const NO_DATE: CheckedError = {
   code: "no-date",
   text: "no date with this value",
 };
-const NOT_A_NUMBER: CheckedError = {
-  code: "not-a-number",
-  text: "Not a number",
-};
+const BLANK: CheckedError = { code: "blank", text: "Nothing entered" };
 
-const errorsOf = (key: CrescentField): readonly CheckedError[] =>
-  NUMBERS.includes(key) ? [NOT_A_NUMBER, REFUSED, NO_DATE] : [REFUSED, NO_DATE];
+/** What a number field can say before the library is asked. */
+export const NUMBER_ERRORS: readonly CheckedError[] = [
+  BLANK,
+  { code: "not-a-number", text: "Not a number" },
+];
+
+const errorsOf = (key: CrescentField): readonly CheckedError[] => [
+  ...(NUMBERS.includes(key) ? NUMBER_ERRORS : [BLANK]),
+  REFUSED,
+  NO_DATE,
+];
+
+/** The text for a problem, from the errors its field can show. */
+export const errorFor = (
+  errors: readonly CheckedError[],
+  problem: CriterionProblem | null,
+): CheckedError | null =>
+  errors.find((error) => error.code === problem?.code) ?? null;
 
 /** A frame the reader typed that is neither of the two still shows as itself. */
 const frameOptions = (value: string): readonly SelectOption[] =>
@@ -268,9 +277,7 @@ export function paintCriterionProblem(
     if (holder === null) continue;
     paintCheckedField(
       holder,
-      problem?.field === key
-        ? (errorsOf(key).find((e) => e.code === problem.code) ?? null)
-        : null,
+      problem?.field === key ? errorFor(errorsOf(key), problem) : null,
     );
   }
 }

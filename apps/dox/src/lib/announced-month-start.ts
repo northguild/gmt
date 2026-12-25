@@ -24,10 +24,14 @@ import {
   previousMonth,
   refusedField,
 } from "./crescent-calls";
-import type { CrescentField, CrescentState } from "./crescent-fields";
+import type { CrescentState } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
 import { plural } from "./plural";
-import { criterionFrom, exampleOf } from "./crescent-state";
+import {
+  criterionFrom,
+  exampleOf,
+  type CriterionProblem,
+} from "./crescent-state";
 import { yearNumber } from "./year-input";
 
 /** The months drawn. */
@@ -94,10 +98,7 @@ export interface AnnouncedFacts {
   agreesFrom: { year: number; code: string } | null;
   /** Months past the ones drawn that still differ. */
   movesAfter: number;
-  problem: {
-    field: CrescentField;
-    code: "not-a-number" | "refused" | "no-date";
-  } | null;
+  problem: CriterionProblem | null;
   /** The calls without and with the announced dates, then the ones that decided a reason. */
   calls: CalendricalCall[];
 }
@@ -274,11 +275,7 @@ export function announcedFacts(
   };
   const read = criterionFrom(input.criterion);
   if (read.kind !== "criterion") {
-    return {
-      ...unread,
-      year,
-      problem: { field: read.field, code: "not-a-number" },
-    };
+    return { ...unread, year, problem: read.problem };
   }
   const reader = { lib, criterion: read.criterion };
   const computed = year === null ? null : startIn(reader, chosen);
@@ -362,6 +359,10 @@ export function announcedFacts(
     calls: [computed.call, ...(given ? [given] : []), ...reasons],
   };
 }
+
+/** Whether a value of the criterion was not read, unlike one that is read and leaves no date. */
+export const criterionLost = ({ problem }: AnnouncedFacts): boolean =>
+  problem !== null && problem.code !== "no-date";
 
 /** A month's name, with its year where it is not the chosen one. */
 export const monthName = (

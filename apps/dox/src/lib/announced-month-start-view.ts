@@ -48,6 +48,7 @@ import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { chips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/announced-month-start.module.css";
 import {
+  criterionLost,
   monthName,
   MONTHS_DRAWN,
   type AnnouncedFacts,
@@ -115,7 +116,7 @@ function monthRow(
     const note =
       facts === null
         ? "reading"
-        : facts.year === null
+        : facts.computed === null
           ? NOT_READ
           : `after ${CRESCENT_RANGE.lastYear}`;
     return { row, label: rowName(i, facts), starts: [], note };
@@ -210,6 +211,9 @@ const ONLY_COMPUTED = "so only the computed months are drawn.";
 /** The one sentence under the chart: from which month the two agree again. */
 export function outcomeOf(facts: AnnouncedFacts): string {
   if (facts.year === null) return "NO SIGNAL, the library reads no such year.";
+  if (criterionLost(facts)) {
+    return "NO SIGNAL on a value of the rule, so nothing is compared.";
+  }
   if (facts.computed === null) {
     return "The computed month has no date, so nothing is compared.";
   }

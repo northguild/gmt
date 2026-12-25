@@ -52,16 +52,16 @@ describe("criterionFrom", () => {
 
   it("says which field is blank or not a number", () => {
     expect(criterionFrom({ altitude: "" })).toEqual({
-      kind: "blank",
-      field: "altitude",
+      kind: "fault",
+      problem: { field: "altitude", code: "blank" },
     });
     expect(criterionFrom({ zone: "" })).toEqual({
-      kind: "blank",
-      field: "zone",
+      kind: "fault",
+      problem: { field: "zone", code: "blank" },
     });
     expect(criterionFrom({ elongation: "6,4" })).toEqual({
-      kind: "not-a-number",
-      field: "elongation",
+      kind: "fault",
+      problem: { field: "elongation", code: "not-a-number" },
     });
   });
 
@@ -71,8 +71,8 @@ describe("criterionFrom", () => {
       places: [{ latitude: 1, longitude: 99 }],
     });
     expect(criterionFrom({ example: LISTED.id, latitude: "1" })).toEqual({
-      kind: "blank",
-      field: "longitude",
+      kind: "fault",
+      problem: { field: "longitude", code: "blank" },
     });
     expect(read({ example: LISTED.id, latitude: "", longitude: "" })).toEqual(
       LISTED.criterion,

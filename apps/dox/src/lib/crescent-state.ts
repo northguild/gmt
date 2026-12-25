@@ -19,10 +19,23 @@ import {
 } from "./crescent-fields";
 import { yearNumber } from "./year-input";
 
+/**
+ * The field that keeps a criterion from being read, and why: empty, not a number, not taken by the
+ * library, or taken with no date to give.
+ */
+export interface CriterionProblem {
+  field: CrescentField;
+  code: "blank" | "not-a-number" | "refused" | "no-date";
+}
+
 type CriterionRead =
   | { kind: "criterion"; criterion: CrescentCriterion }
-  | { kind: "blank"; field: CrescentField }
-  | { kind: "not-a-number"; field: CrescentField };
+  | { kind: "fault"; problem: CriterionProblem };
+
+const faultAt = (
+  field: CrescentField,
+  code: CriterionProblem["code"],
+): CriterionRead => ({ kind: "fault", problem: { field, code } });
 
 const NUMBER_FIELDS: readonly CrescentField[] = [
   "altitude",
@@ -52,13 +65,13 @@ export function criterionFrom(state: CrescentState): CriterionRead {
       text ??= "";
     }
     if (text === undefined) continue;
-    if (text === "") return { kind: "blank", field };
+    if (text === "") return faultAt(field, "blank");
     if (!NUMBER_FIELDS.includes(field)) {
       criterion = withField(criterion, field, text);
       continue;
     }
     const read = numberOf(text);
-    if (read.kind !== "number") return { kind: "not-a-number", field };
+    if (read.kind !== "number") return faultAt(field, "not-a-number");
     criterion = withField(criterion, field, read.value);
   }
   return { kind: "criterion", criterion };

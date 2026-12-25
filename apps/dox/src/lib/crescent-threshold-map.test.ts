@@ -57,7 +57,7 @@ describe.each(THRESHOLD_PRESETS)("the map of $id", (preset) => {
     expect(map.lost).toBeNull();
     expect(map.probes).toBeLessThanOrEqual(PROBE_CEILING);
     const read = criterionFrom(state.criterion);
-    if (read.kind !== "criterion") throw new Error(read.field);
+    if (read.kind !== "criterion") throw new Error(read.problem.field);
     const off: string[] = [];
     for (let y = 0; y <= AXES.altitude.max; y += 1) {
       for (let x = 0; x <= AXES.elongation.max; x += 1) {

@@ -156,6 +156,23 @@ describe("crescent month starts", () => {
     expect(altitude).toHaveAccessibleDescription(/no date with this value/i);
   });
 
+  it("marks a cleared time zone, and reads no date from it alone", async () => {
+    const view = await mount();
+    await says(OPENING);
+    await view.user.click(ownSwitch());
+    const zone = await screen.findByRole("textbox", { name: "Time zone" });
+    await view.user.clear(zone);
+    await vi.waitFor(() => expect(zone).toBeInvalid());
+    expect(zone).toHaveAccessibleDescription(/Nothing entered/);
+    for (const source of [
+      ...screen.getAllByRole("checkbox", { checked: true }),
+      ...screen.getAllByRole("switch", { checked: true }),
+    ]) {
+      if (source !== ownSwitch()) await view.user.click(source);
+    }
+    await says("M09 Ramadan starts on NO SIGNAL.");
+  });
+
   it("reaches every month page through the pager's buttons and dots", async () => {
     const view = await mount({ month: "M01" });
     await says(OPENING);

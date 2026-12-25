@@ -13,10 +13,15 @@ import {
   traceSteps,
   type Region,
 } from "./crescent-map-trace";
-import type { CrescentField, CrescentState } from "./crescent-fields";
+import type { CrescentState } from "./crescent-fields";
 import { withField } from "./crescent-fields";
 import type { CrescentLib } from "./crescent-lib";
-import { criterionFrom, crescentYear, exampleOf } from "./crescent-state";
+import {
+  criterionFrom,
+  crescentYear,
+  exampleOf,
+  type CriterionProblem,
+} from "./crescent-state";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 
 /** The map's two axes, in degrees, and the step both are read on. */
@@ -37,18 +42,13 @@ export interface ThresholdInput {
   criterion: CrescentState;
 }
 
-export interface MapProblem {
-  field: CrescentField;
-  code: "not-a-number" | "refused" | "no-date";
-}
-
 export interface PointFacts {
   /** The first day of the month; `""` where the pair gives none, `null` where nothing was read. */
   start: string | null;
   /** The pair in degrees; `null` where it was not read. */
   point: { elongation: number; altitude: number } | null;
   year: number | null;
-  problem: MapProblem | null;
+  problem: CriterionProblem | null;
   calls: CalendricalCall[];
 }
 
@@ -61,10 +61,7 @@ export function pointFacts(
   const read = criterionFrom(input.criterion);
   const unread = { start: null, point: null, year, calls: [] };
   if (read.kind !== "criterion") {
-    return {
-      ...unread,
-      problem: { field: read.field, code: "not-a-number" },
-    };
+    return { ...unread, problem: read.problem };
   }
   if (year === null) return { ...unread, problem: null };
   const { criterion } = read;
@@ -82,14 +79,14 @@ export function pointFacts(
 }
 
 /** The criterion the map is read with: the reader's, with the example's pair in place of theirs. */
-function mapCriterion(input: ThresholdInput): CrescentCriterion | MapProblem {
+function mapCriterion(
+  input: ThresholdInput,
+): CrescentCriterion | CriterionProblem {
   const rest = { ...input.criterion };
   delete rest.altitude;
   delete rest.elongation;
   const read = criterionFrom(rest);
-  return read.kind === "criterion"
-    ? read.criterion
-    : { field: read.field, code: "not-a-number" };
+  return read.kind === "criterion" ? read.criterion : read.problem;
 }
 
 /** What a map depends on; the same key reads the same map. */
@@ -120,7 +117,7 @@ export interface MapFacts {
   traced: Region[];
   probes: number;
   /** Why there is no map: the year, or a field the library does not take. */
-  lost: { problem: MapProblem | null; calls: CalendricalCall[] } | null;
+  lost: { problem: CriterionProblem | null; calls: CalendricalCall[] } | null;
 }
 
 /** A step's square, in degrees, kept inside the axis. */
@@ -156,7 +153,7 @@ function regionOf(traced: readonly Region[], index: number): MapRegion {
 }
 
 const noMap = (
-  problem: MapProblem | null,
+  problem: CriterionProblem | null,
   calls: CalendricalCall[] = [],
   probes = 0,
 ): MapFacts => ({

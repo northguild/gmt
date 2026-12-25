@@ -13,6 +13,8 @@ import { findWidget, paintPlane, setHtml, srOnly } from "~/widgets/builders";
 import { paintCheckedField } from "~/widgets/families/calendrical/checked-field";
 import {
   paintCriterionFields,
+  errorFor,
+  NUMBER_ERRORS,
   paintCriterionProblem,
   wireCriterion,
 } from "~/widgets/families/crescent/criterion-fields";
@@ -57,7 +59,6 @@ import {
   sentenceOf,
   startCaption,
   thresholdPlates,
-  VALUE_ERRORS,
   WIDGET_NAME,
 } from "./crescent-threshold-map-view";
 import { afterFrames } from "./slides/frames";
@@ -132,7 +133,9 @@ function setupWidget(
     for (const { axis, holder } of axes) {
       paintCheckedField(
         holder,
-        facts.problem?.field === axis ? VALUE_ERRORS[0] : null,
+        facts.problem?.field === axis
+          ? errorFor(NUMBER_ERRORS, facts.problem)
+          : null,
       );
     }
     setHtml(el("key"), keyLine(facts));

@@ -4,7 +4,11 @@
  */
 import type { CheckedError } from "~/widgets/families/calendrical/checked-field";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
-import type { AnnouncedFacts, DayChoice } from "./announced-month-start";
+import {
+  criterionLost,
+  type AnnouncedFacts,
+  type DayChoice,
+} from "./announced-month-start";
 import type { Verdict } from "./announced-month-start-judge";
 import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
 import { plural } from "./plural";
@@ -12,9 +16,13 @@ import { plural } from "./plural";
 const NOT_ACCEPTED = "not accepted";
 const NOT_ENTERED = "no date entered";
 
-/** What the announced side says when it has no date. `null` is text that is not a date. */
+/** Whether nothing could be asked: the year or a value of the criterion is not read. */
+const lost = (facts: AnnouncedFacts): boolean =>
+  facts.year === null || criterionLost(facts);
+
+/** What the announced side says when it has no date. `null` is a value that is not read. */
 export function announcedValue(facts: AnnouncedFacts): string | null {
-  if (facts.year === null) return null;
+  if (lost(facts)) return null;
   if (facts.announced !== null) return facts.announced.start;
   const { status } = facts.verdict;
   if (status === "not-a-date") return null;
@@ -50,7 +58,7 @@ export function announcedPlates(facts: AnnouncedFacts | null): SignalPlate[] {
     plate(
       "Computed",
       1,
-      facts.year === null ? null : (facts.computed?.start ?? NO_DATE),
+      lost(facts) ? null : (facts.computed?.start ?? NO_DATE),
       beforeLine(facts.computed?.daysBefore),
     ),
     plate(

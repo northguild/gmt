@@ -108,6 +108,44 @@ describe("announced month start", () => {
     await says(/announced 2022-05-02/);
   });
 
+  it.each([
+    ["Altitude at least (degrees)", "", "Nothing entered"],
+    ["Altitude at least (degrees)", "abc", "Not a number"],
+    ["Time zone", "", "Nothing entered"],
+    ["Time zone", "Mars/Base", "refused by the library"],
+  ])("does not blame the month for %s = '%s'", async (name, text, error) => {
+    const view = await mount();
+    await says(/announced 2022-05-02/);
+    const field = screen.getByRole("textbox", { name });
+    await view.user.clear(field);
+    if (text !== "") await view.user.type(field, text);
+    await vi.waitFor(() => {
+      expect(field).toBeInvalid();
+      expect(field).toHaveAccessibleDescription(new RegExp(error));
+    });
+    await says(
+      "Computed NO SIGNAL, announced NO SIGNAL. NO SIGNAL on a value of the rule, so nothing is compared.",
+    );
+    expect(
+      screen.getAllByRole("group", { name: "Month, not read" }),
+    ).toHaveLength(6);
+  });
+
+  it("says the month has no date for an altitude that gives none", async () => {
+    const view = await mount();
+    await says(/announced 2022-05-02/);
+    const altitude = screen.getByRole("textbox", {
+      name: "Altitude at least (degrees)",
+    });
+    await view.user.clear(altitude);
+    await view.user.type(altitude, "91");
+    await says("The computed month has no date, so nothing is compared.");
+    expect(altitude).toHaveAccessibleDescription(/no date with this value/);
+    expect(
+      screen.getAllByRole("group", { name: "Month, not read" }),
+    ).toHaveLength(6);
+  });
+
   it("names the months past the calendar, and the tabs as the lanes with no year", async () => {
     const view = await mount();
     await says(/announced 2022-05-02/);
