@@ -160,6 +160,21 @@ describe("localeMonthNames", () => {
     expect(names?.format).toEqual(expected);
   });
 
+  // el inflects the month beside a year; fa links it to the year with a hamza (ezafe).
+  it.each`
+    locale                  | index | besideYear      | inFullDate      | format
+    ${"el-GR"}              | ${0}  | ${"Ιανουάριος"} | ${"Ιανουαρίου"} | ${"Ιανουαρίου"}
+    ${MustTestLocales.faIR} | ${0}  | ${"ژانویهٔ"}     | ${"ژانویهٔ"}     | ${"ژانویه"}
+  `(
+    "lists $locale month $index as $besideYear beside a year and $inFullDate in a full date",
+    ({ locale, index, besideYear, inFullDate, format }) => {
+      const names = localeMonthNames(locale, "long");
+      expect(names?.besideYear[index]).toBe(besideYear);
+      expect(names?.inFullDate[index]).toBe(inFullDate);
+      expect(names?.format[index]).toBe(format);
+    },
+  );
+
   it("returns null for an ill-formed locale", () => {
     expect(localeMonthNames("not-a-locale-!!", "long")).toBeNull();
   });

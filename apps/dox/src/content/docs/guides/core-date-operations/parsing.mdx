@@ -108,7 +108,7 @@ shape-valid-but-unreal date/time.
 | --- | --- |
 | `yyyy` `MM` `dd` `HH` `mm` `ss` `SSS` | fixed-width fields |
 | `M` `d` `H` `h` `m` `s` | variable-width fields |
-| `MMMM` `MMM` | locale-aware month names: the format-context name (`15 марта`) or the stand-alone one (`март`) |
+| `MMMM` `MMM` | locale-aware month names: the format-context name (`15 марта`), the stand-alone one (`март`) or the one written beside a year (`fa` `ژانویهٔ`) |
 | `LLLL` `LLL` `LL` `L` | the stand-alone tokens: `LLLL` and `LLL` read the same names as `MMMM` and `MMM`, `LL` and `L` the number as `MM` and `M` |
 | `EEEE` `EEE` `a` `GGGG` `GG` | locale-aware names |
 | `'single quotes'` | literal text |
@@ -133,6 +133,20 @@ parseDateWithPattern("15. März 2024", "dd. MMMM yyyy", "de-DE");
 
 parseDateWithPattern("15 марта 2024", "d MMMM yyyy", "ru-RU");
 // "2024-03-15" — MMMM also reads the genitive form that follows a day
+```
+
+Composed (NFC) and decomposed (NFD) text are read the same, in the value and in the
+pattern. A locale name can also be written in capitals or lower case, by the locale's own
+casing rules:
+
+```typescript
+import { parseDateWithPattern, parseYearMonthWithPattern } from "@northguild/gmt";
+
+parseDateWithPattern("15 août 2024".normalize("NFD"), "d MMMM yyyy", "fr-FR");
+// "2024-08-15"
+
+parseYearMonthWithPattern("EKİM 2024", "MMMM yyyy", "tr-TR");
+// "2024-10"
 ```
 
 ### Two-digit years
