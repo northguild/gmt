@@ -144,7 +144,7 @@ export interface CarouselHandle {
    * previous page. What the buttons do.
    */
   step(delta: 1 | -1, by?: CarouselBy): void;
-  /** Redraws the buttons after the caller's steps changed. */
+  /** Redraws the buttons and names after the caller's steps or page labels changed. */
   refresh(): void;
 }
 
@@ -296,6 +296,16 @@ export function wireCarousel(
       button.setAttribute("aria-controls", target.el.id);
     }
     tabs.forEach((tab, i) => {
+      const { el, label } = pages[i];
+      const name = `${label}, ${position(i)}`;
+      if (el.getAttribute("aria-label") !== name)
+        el.setAttribute("aria-label", name);
+      if (o.named !== true) tab.setAttribute("aria-label", label);
+      else if (tab.textContent !== label) {
+        /* The sheet keeps the room of the name it had, so the tabs never wrap afresh. */
+        tab.dataset.room = tab.textContent ?? "";
+        tab.textContent = label;
+      }
       tab.hidden = i > end();
       tab.setAttribute("aria-selected", String(i === index));
       tab.tabIndex = i === index ? 0 : -1;

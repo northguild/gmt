@@ -118,6 +118,10 @@ import type { RokuyoCalendarArgs } from "~/lib/rokuyo-calendar";
 import type { SameLunarDayArgs } from "~/lib/same-lunar-day-state";
 import type { LosarArgs } from "~/lib/losar-and-tsagaan-sar-state";
 import type { AlmanacYearGridArgs } from "~/lib/almanac-year-grid-state";
+import type { CrescentMonthStartsArgs } from "~/lib/crescent-month-starts-state";
+import type { AnnouncedMonthStartArgs } from "~/lib/announced-month-start-state";
+import type { RamadanAcrossYearsArgs } from "~/lib/ramadan-across-years-state";
+import type { CrescentThresholdMapArgs } from "~/lib/crescent-threshold-map-state";
 import type { CalendricalBenchArgs } from "~/lib/calendrical-bench-mount";
 import type { CalendricalConverterArgs } from "~/lib/calendrical-converter-mount";
 import type { LunarBirthdayArgs } from "~/lib/lunar-birthday-mount";
@@ -196,6 +200,9 @@ import {
   showSameLunarDayInput,
   showLosarAndTsagaanSarInput,
   showAlmanacYearGridInput,
+  showCrescentMonthStartsInput,
+  showAnnouncedMonthStartInput,
+  showCrescentThresholdMapInput,
   showCalendarLagRulerInput,
   showWatatYearMapInput,
   showWaxingAndWaningDatesInput,
@@ -213,6 +220,7 @@ import {
   showCalendricalBenchInput,
   showCalendricalConverterInput,
   showLunarCalendarsComparedInput,
+  showRamadanAcrossYearsInput,
   showLunarNewYearFinderInput,
   showCalendarConverterInput,
   showUsSunshineProtectionActInput,
@@ -1853,6 +1861,54 @@ const almanacYearGridEntry = defineWidget<AlmanacYearGridArgs>({
     })),
 });
 
+const crescentMonthStartsEntry = defineWidget<CrescentMonthStartsArgs>({
+  title: "Crescent Month Starts",
+  kind: "crescent-month-starts",
+  parse: parseWith(showCrescentMonthStartsInput),
+  load: () =>
+    import("~/lib/crescent-month-starts-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCrescentMonthStartsTemplate(idPrefix, args),
+      mount: m.mountCrescentMonthStarts,
+    })),
+});
+
+const crescentThresholdMapEntry = defineWidget<CrescentThresholdMapArgs>({
+  title: "Crescent Threshold Map",
+  kind: "crescent-threshold-map",
+  parse: parseWith(showCrescentThresholdMapInput),
+  load: () =>
+    import("~/lib/crescent-threshold-map-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderCrescentThresholdMapTemplate(idPrefix, args),
+      mount: m.mountCrescentThresholdMap,
+    })),
+});
+
+const announcedMonthStartEntry = defineWidget<AnnouncedMonthStartArgs>({
+  title: "Announced Month Start",
+  kind: "announced-month-start",
+  parse: parseWith(showAnnouncedMonthStartInput),
+  load: () =>
+    import("~/lib/announced-month-start-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderAnnouncedMonthStartTemplate(idPrefix, args),
+      mount: m.mountAnnouncedMonthStart,
+    })),
+});
+
+const ramadanAcrossYearsEntry = defineWidget<RamadanAcrossYearsArgs>({
+  title: "Ramadan Across Years",
+  kind: "ramadan-across-years",
+  parse: parseWith(showRamadanAcrossYearsInput),
+  load: () =>
+    import("~/lib/ramadan-across-years-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderRamadanAcrossYearsTemplate(idPrefix, args),
+      mount: m.mountRamadanAcrossYears,
+    })),
+});
+
 const expiryEntry = defineWidget<ExpiryArgs>({
   title: "Expiry calculator",
   kind: "expiry",
@@ -2016,6 +2072,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showBanglaRuleSplit: banglaRuleSplitEntry,
   showPrintedBanglaDateCheck: printedBanglaDateCheckEntry,
   showBanglaAnniversaryDates: banglaAnniversaryEntry,
+  showCrescentMonthStarts: crescentMonthStartsEntry,
+  showAnnouncedMonthStart: announcedMonthStartEntry,
+  showCrescentThresholdMap: crescentThresholdMapEntry,
+  showRamadanAcrossYears: ramadanAcrossYearsEntry,
   showUsSunshineProtectionAct: sunshineActEntry,
   showTerrestrialTimeStack: ttStackEntry,
   showJulianDayCounter: julianDayCounterEntry,

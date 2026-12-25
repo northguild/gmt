@@ -75,6 +75,14 @@ describe("chartKey", () => {
     await expectNoAxeViolations(host);
   });
 
+  it("lists words alone, for a key to letters the chart already prints", async () => {
+    const { host } = renderHtml(chartKey([{ words: "A: the first source" }]));
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      /^A: the first source$/,
+    );
+    await expectNoAxeViolations(host);
+  });
+
   it("escapes the words", () => {
     renderHtml(chartKey([{ kind: "own", words: "<b>x</b>" }]));
     expect(screen.getByText("<b>x</b>")).toBeInTheDocument();

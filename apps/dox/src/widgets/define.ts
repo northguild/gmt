@@ -13,6 +13,7 @@ import { GmtCopy } from "./primitives/copy/copy";
 import { GmtGrow } from "./primitives/grow/grow";
 import { GmtHandle } from "./primitives/handle/handle";
 import { GmtListbox } from "./primitives/listbox/listbox";
+import { GmtPlane } from "./primitives/plane/plane";
 import { GmtPreset } from "./primitives/preset/preset";
 import { GmtRange } from "./primitives/range/range";
 import { GmtReadout } from "./primitives/readout/readout";
@@ -27,6 +28,7 @@ export const ELEMENTS = {
   "gmt-grow": GmtGrow,
   "gmt-listbox": GmtListbox,
   "gmt-combobox": GmtCombobox,
+  "gmt-plane": GmtPlane,
 } as const satisfies Record<string, CustomElementConstructor>;
 
 export function defineElements(): void {

@@ -59,6 +59,7 @@ describe("formatMonthDay", () => {
     ${MustTestLocales.kmKH} | ${"25/12"}                     | ${"25 ធ្នូ"}                                              | ${"25 ធ្នូ"}                                              | ${"25 ធ្នូ"}
     ${MustTestLocales.boCN} | ${"12-25"}                     | ${"ཟླ་༡༢ཚེས་25"}                                         | ${"ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་25"}                               | ${"ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་25"}
     ${MustTestLocales.bnBD} | ${"২৫/১২"}                     | ${"২৫ ডিসে"}                                           | ${"২৫ ডিসেম্বর"}                                        | ${"২৫ ডিসেম্বর"}
+    ${MustTestLocales.idID} | ${"25/12"}                     | ${"25 Des"}                                            | ${"25 Desember"}                                       | ${"25 Desember"}
   `(
     "formats --12-25 for $locale as $short with no options and short, $medium for medium, $long for full and long and $monthLong for month long",
     ({ locale, short, medium, long, monthLong }) => {
@@ -85,6 +86,33 @@ describe("formatMonthDay", () => {
       );
     },
   );
+
+  // CLDR 48 ms.xml: `availableFormats` Md is `d-M`, but the short date is
+  // `d/MM/yy`, so no options and `dateStyle: "short"` differ.
+  it("formats --12-25 for ms-MY as 25-12 with no options and 25/12 for short", () => {
+    expectText(formatMonthDay("--12-25", MustTestLocales.msMY), "25-12");
+    expectText(
+      formatMonthDay("--12-25", MustTestLocales.msMY, { dateStyle: "short" }),
+      "25/12",
+    );
+    expectText(
+      formatMonthDay("--12-25", MustTestLocales.msMY, { dateStyle: "medium" }),
+      "25 Dis",
+    );
+    for (const dateStyle of ["full", "long"] as const) {
+      expectText(
+        formatMonthDay("--12-25", MustTestLocales.msMY, { dateStyle }),
+        "25 Disember",
+      );
+    }
+    expectText(
+      formatMonthDay("--12-25", MustTestLocales.msMY, {
+        month: "long",
+        day: "numeric",
+      }),
+      "25 Disember",
+    );
+  });
 
   // Rules, en-US.
   it.each`

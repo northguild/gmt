@@ -9,8 +9,8 @@
  *
  * `renderLentWindowTemplate` writes the markup from kit builders only, with ids from
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
- * widget with the mount's `signal`. The years are read in slices under a scan controller chained
- * to the mount's signal; the lanes are written again for each reading and wired under their own.
+ * widget with the mount's `signal`. The years are read in slices, and the lanes are written again
+ * for each reading.
  */
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
@@ -21,7 +21,7 @@ import {
   srOnly,
   wireDisclosure,
 } from "~/widgets/builders";
-import { wireLanesPager } from "~/widgets/families/calendrical/lanes-pager";
+import { lanesRedraw } from "~/widgets/families/calendrical/lanes-redraw";
 import {
   SCANNING_TEXT,
   scannedText,
@@ -42,6 +42,7 @@ import {
 } from "./lent-window-template";
 import {
   calendarToolMount,
+  latestScan,
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
@@ -66,7 +67,6 @@ import {
 import { rowOfYear, sentenceOf, windowPlates } from "./lent-window-view";
 import { calendricalReader } from "./lunar-reader";
 import type { MountFn } from "./widget-mount";
-import { createSlicer } from "./yield-to-main";
 import { yearNumber } from "./year-input";
 
 export type { LentWindowArgs } from "./lent-window-state";
@@ -95,8 +95,6 @@ function setupWidget(
   let state: LentState = presetState(LENT_PRESETS[0]!);
   let facts: LentFacts | null = null;
   let reading = true;
-  let scan: AbortController | null = null;
-  let lanes: AbortController | null = null;
   /** The month codes the selects offer: those of the fullest year read. */
   let codes: readonly string[] = [];
 
@@ -153,29 +151,11 @@ function setupWidget(
     return year?.year ?? null;
   };
 
-  /** Writes the lanes and pages for the reading, wires them and opens the chosen year's page. */
+  const redraw = lanesRedraw(slot, signal);
+
+  /** Writes the lanes and pages for the reading and opens the chosen year's page. */
   function drawLanes(): void {
-    const previous = lanes;
-    const control = new AbortController();
-    lanes = control;
-    const stop = AbortSignal.any([signal, control.signal]);
-    // The redraw replaces every control in the slot: keep a reader's place on the pager.
-    const held = slot.contains(document.activeElement)
-      ? (document.activeElement as HTMLElement)
-      : null;
-    const place =
-      held?.dataset["pagerStep"] !== undefined
-        ? `[data-pager-step="${held.dataset["pagerStep"]}"]`
-        : held?.dataset["dot"] !== undefined
-          ? `[data-dot="${held.dataset["dot"]}"]`
-          : null;
-    setHtml(slot, lanesMarkup(id, state, facts));
-    // The old wiring lets go after its pager has left the page: its teardown resets every page,
-    // and on a pager still in the page each reset forces a layout, which a slider drag pays on
-    // every step.
-    previous?.abort();
-    wireLanesPager(slot, stop);
-    if (place !== null) slot.querySelector<HTMLElement>(place)?.focus();
+    const stop = redraw(lanesMarkup(id, state, facts));
     const watch = new MutationObserver(() => {
       const year = shownYear();
       if (year !== null && year !== inWindow(state)) {
@@ -225,33 +205,30 @@ function setupWidget(
     chosenEl.value = inWindow(state);
   }
 
-  /** Reads the eight years the state names, in slices; a newer reading stops this one. */
-  async function readWindow(): Promise<void> {
-    scan?.abort();
-    const control = new AbortController();
-    scan = control;
-    const stop = AbortSignal.any([signal, control.signal]);
-    reading = true;
-    widgetEl.dataset["state"] = "scanning";
-    facts = null;
-    fitChosen();
-    setHtml(el("scan"), html`${SCANNING_TEXT}`);
-    drawLanes();
-    draw();
-    const read = await lentWindow(lib, inputOf(state), stop, createSlicer());
-    if (read === null) return;
-    facts = read;
-    reading = false;
-    const first = yearNumber(state.firstYear);
-    setHtml(
-      el("scan"),
-      html`${Number.isInteger(first) ? scannedText({ min: first, max: first + YEAR_COUNT - 1 }) : ""}`,
-    );
-    refreshMonths();
-    drawLanes();
-    draw();
-    widgetEl.dataset["state"] = "ready";
-  }
+  /** Reads the eight years the state names; the lanes are blank meanwhile. */
+  const readWindow = latestScan(widgetEl, signal, {
+    start: () => {
+      reading = true;
+      facts = null;
+      fitChosen();
+      setHtml(el("scan"), html`${SCANNING_TEXT}`);
+      drawLanes();
+      draw();
+    },
+    read: (stop, slicer) => lentWindow(lib, inputOf(state), stop, slicer),
+    draw: (read) => {
+      facts = read;
+      reading = false;
+      const first = yearNumber(state.firstYear);
+      setHtml(
+        el("scan"),
+        html`${Number.isInteger(first) ? scannedText({ min: first, max: first + YEAR_COUNT - 1 }) : ""}`,
+      );
+      refreshMonths();
+      drawLanes();
+      draw();
+    },
+  });
 
   function apply(next: LentState): void {
     state = next;

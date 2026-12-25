@@ -1,0 +1,46 @@
+---
+title: Crescent Threshold Map
+description: See how the start of one Hijri month at one place depends on the least altitude and elongation a rule asks for.
+industries: [core]
+---
+
+import CrescentThresholdMap from "../../../components/CrescentThresholdMap.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="How much the choice of 3° or 5°, 6.4° or 8°, matters for one month">
+
+<Fragment slot="keypoint">
+
+An edge on this map is where the date changes with these values. It is not a measurement of the Moon that evening.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A crescent rule asks that the Moon be at least so high and at least so far from the Sun. [`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/) takes both numbers and gives the first day of a month. This tool asks it for many pairs and draws where the answer changes.
+
+Pick a month and a place. Drag the point on the map, move a slider or type a value: the plates give the date for your pair and the nearest change.
+
+</Fragment>
+
+<CrescentThresholdMap fullbleed />
+
+<Fragment slot="after">
+
+**The map.** Across is the least elongation, up is the least altitude. Each region carries the date the month starts with any pair inside it. Raising a value never gives an earlier date.
+
+**Why an edge can be flat or far out.** The rule looks for the crescent on one evening, the 29th of the month before. If the Moon is too low or too near the Sun then, that month is completed to 30 days. So an edge can also come from an earlier month, and not only from the Moon of the evening before the start.
+
+**No date** is an answer: with those values and that place, the month cannot be given a start.
+
+See also [Crescent Month Starts](/tools/crescent-month-starts/), which lists a year of month starts under several rules, [Announced Month Start](/tools/announced-month-start/), which counts from an announced day, [Ramadan Across Years](/tools/ramadan-across-years/), which follows M09 over eight years, and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+
+**Worth trying:**
+
+- [Kuala Lumpur, 1443 M10](/tools/crescent-threshold-map/?w=crescent-threshold-map&wa=%7B%22preset%22%3A%22kuala-lumpur-1443-m10%22%7D) — 3° and 6.4° lie close to an edge.
+- [South of the equator](/tools/crescent-threshold-map/?w=crescent-threshold-map&wa=%7B%22preset%22%3A%22southern-place%22%7D) — Cape Town with 5° and 8°.
+- [60° north](/tools/crescent-threshold-map/?w=crescent-threshold-map&wa=%7B%22preset%22%3A%22northern-place%22%7D) — some pairs give no date.
+
+</Fragment>
+
+</ToolLayout>

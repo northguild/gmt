@@ -6,19 +6,21 @@
  * calendar), and which month a date is in (`convertDateToBurmeseCalendar`). It never turns a
  * month code into a place in the year.
  *
- * The lanes sit on one axis of ISO months. A date's place is the library's own count of whole
- * months from the start of its year plus the library's count of days into its month, over the
- * month's days; dividing two library counts is the only arithmetic the site does.
+ * The lanes sit on one axis of ISO months (`iso-window-fit.ts`).
  *
  * No DOM. The mount, the WebMCP tool and the chat widget call `lentWindow`.
  */
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import { fieldOf, readCall } from "./calendrical-calls";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
+import {
+  fitWindows,
+  YEAR_COUNT,
+  type Bar,
+  type FitTick,
+  type Span,
+} from "./iso-window-fit";
 import { INTEGER } from "./year-input";
-
-/** The years a window is read for. */
-export const YEAR_COUNT = 8;
 
 /**
  * The most call lines one year prints: its two builds, two differences, the addition, the read of
@@ -26,6 +28,8 @@ export const YEAR_COUNT = 8;
  * builds, the read and the difference that find the extra month.
  */
 export const MAX_CALL_LINES = 11;
+
+export { YEAR_COUNT };
 
 /** The month codes of the extra month and of the month that follows it, the trap's two sides. */
 const EXTRA_MONTH = "M03L";
@@ -46,17 +50,11 @@ export interface LentInput {
   end: LentDateInput;
 }
 
-/** A stretch along the axis: where it starts and how long it is, each from 0 to 1. */
-interface LentBar {
-  at: number;
-  span: number;
-}
-
 interface LentLeap {
   /** The first day of the extra month, and of the month after it. */
   from: string;
   to: string;
-  bar: LentBar | null;
+  bar: Bar | null;
   /** The place and the code the library reads for the extra month, and for the month after it. */
   month: string;
   monthCode: string;
@@ -77,14 +75,9 @@ export interface LentYear {
   /** The place in the year and the code the library reads for the start. */
   month: string;
   monthCode: string;
-  bar: LentBar | null;
+  bar: Bar | null;
   leap: LentLeap | null;
   calls: CalendricalCall[];
-}
-
-interface LentTick {
-  at: number;
-  label: string;
 }
 
 export type LentFacts =
@@ -92,7 +85,7 @@ export type LentFacts =
   | {
       kind: "ready";
       years: readonly LentYear[];
-      ticks: readonly LentTick[];
+      ticks: readonly FitTick[];
     };
 
 /** The part of the library a window reads, so a test can count its calls. */
@@ -121,38 +114,6 @@ const isWholeYear = (year: number): boolean =>
 /** Whether a typed date is one the library can be asked about. */
 const isTyped = (d: LentDateInput): boolean =>
   d.monthCode.trim() !== "" && INTEGER.test(d.day.trim());
-
-/** A place on the axis: whole months from the start of a year, and the part of the month gone. */
-interface Place {
-  month: number;
-  part: number;
-}
-
-function placeOf(
-  plain: WindowLib["plain"],
-  base: string,
-  iso: string,
-): Place | null {
-  const monthStart = plain.startOfDate(iso, "month");
-  const month = plain.diffDate(base, monthStart, "months");
-  const gone = plain.diffDate(monthStart, iso, "days");
-  const length = plain.diffDate(
-    monthStart,
-    plain.addDate(monthStart, { months: 1 }),
-    "days",
-  );
-  if (
-    typeof month !== "number" ||
-    typeof gone !== "number" ||
-    typeof length !== "number" ||
-    length === 0
-  ) {
-    return null;
-  }
-  return { month, part: gone / length };
-}
-
-const unit = (p: Place): number => p.month + p.part;
 
 /** One year, read; its bars are fitted to the axis after every year is. */
 function readYear(
@@ -269,51 +230,19 @@ export async function lentWindow(
 
 /** Puts every mark on the axis the eight years share and writes the axis's months. */
 function fit(lib: WindowLib, raws: readonly LentYear[]): LentFacts {
-  const { plain } = lib;
-  const places = raws.map((raw) => {
-    const { from, to, leap } = raw;
-    const base = from === "" ? null : plain.startOfDate(from, "year");
-    const at = (iso: string, anchor: string | null): Place | null =>
-      anchor === null || iso === "" ? null : placeOf(plain, anchor, iso);
-    const leapBase =
-      leap === null ? null : plain.startOfDate(leap.from, "year");
-    return {
-      base,
-      from: at(from, base),
-      to: at(to, base),
-      leapFrom: leap === null ? null : at(leap.from, leapBase),
-      leapTo: leap === null ? null : at(leap.to, leapBase),
-    };
-  });
-  const all = places.flatMap((p) =>
-    [p.from, p.to, p.leapFrom, p.leapTo].filter((x): x is Place => x !== null),
+  const { bars, ticks } = fitWindows(
+    lib.plain,
+    raws.map(({ from, to, leap }): Span[] => [
+      { from, to },
+      ...(leap === null
+        ? []
+        : [{ from: leap.from, to: leap.to, own: true as const }]),
+    ]),
   );
-  const low = Math.min(...all.map((p) => p.month));
-  const high = Math.max(...all.map((p) => p.month)) + 1;
-  const width = high - low;
-  const barOf = (a: Place | null, b: Place | null): LentBar | null =>
-    a === null || b === null || !(width > 0)
-      ? null
-      : { at: (unit(a) - low) / width, span: (unit(b) - unit(a)) / width };
-  const years = raws.map((raw, i) => {
-    const p = places[i]!;
-    const leap =
-      raw.leap === null
-        ? null
-        : { ...raw.leap, bar: barOf(p.leapFrom, p.leapTo) };
-    return { ...raw, bar: barOf(p.from, p.to), leap };
-  });
-  const anchor = years.find((y) => y.from !== "")?.from ?? null;
-  const ticks: LentTick[] = [];
-  if (anchor !== null && all.length > 0 && width > 0) {
-    const yearStart = plain.startOfDate(anchor, "year");
-    for (let k = Math.floor(low); k <= high; k += 1) {
-      const date = plain.addDate(yearStart, { months: k });
-      ticks.push({
-        at: (k - low) / width,
-        label: plain.formatDate(date, "en", { month: "short" }),
-      });
-    }
-  }
+  const years = raws.map((raw, i) => ({
+    ...raw,
+    bar: bars[i]![0] ?? null,
+    leap: raw.leap === null ? null : { ...raw.leap, bar: bars[i]![1] ?? null },
+  }));
   return { kind: "ready", years, ticks };
 }

@@ -4,7 +4,8 @@
  */
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import type { FinderWindow, LaneMatch, Lookup } from "./calendar-round-finder";
-import { daysBetween, printed } from "./maya-calls";
+import { printedCall } from "./call-probes";
+import { daysBetween } from "./maya-calls";
 import type { MayaLib } from "./maya-lib";
 
 /** Where a day sits on the window's axis, 0 at `from` and 1 at `to`. */
@@ -54,7 +55,7 @@ export function laneOf(
   if (found.kind !== "match") return { lane: [], calls: [] };
   return sweep(lib, window, found.iso, (on) => {
     const iso = ask(on);
-    return { iso, call: printed(name, [typed, on, correlation], iso) };
+    return { iso, call: printedCall(name, [typed, on, correlation], iso) };
   });
 }
 

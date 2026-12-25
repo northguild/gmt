@@ -173,6 +173,8 @@ describe("parseNotamValidity", () => {
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
       ${MustTestLocales.bnBD}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `(
       "gives the fixed answers under the ambient locale $locale",
       ({ locale }) => {

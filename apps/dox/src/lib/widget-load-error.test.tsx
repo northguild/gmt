@@ -284,6 +284,22 @@ import {
   renderAlmanacYearGridTemplate,
 } from "./almanac-year-grid-mount";
 import {
+  mountCrescentMonthStarts,
+  renderCrescentMonthStartsTemplate,
+} from "./crescent-month-starts-mount";
+import {
+  mountAnnouncedMonthStart,
+  renderAnnouncedMonthStartTemplate,
+} from "./announced-month-start-mount";
+import {
+  mountCrescentThresholdMap,
+  renderCrescentThresholdMapTemplate,
+} from "./crescent-threshold-map-mount";
+import {
+  mountRamadanAcrossYears,
+  renderRamadanAcrossYearsTemplate,
+} from "./ramadan-across-years-mount";
+import {
   mountLosarAndTsagaanSar,
   renderLosarAndTsagaanSarTemplate,
 } from "./losar-and-tsagaan-sar-mount";
@@ -755,6 +771,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "almanac year grid",
     () => renderAlmanacYearGridTemplate("test"),
     mountAlmanacYearGrid as MountFn<never>,
+  ],
+  [
+    "announced month start",
+    () => renderAnnouncedMonthStartTemplate("test"),
+    mountAnnouncedMonthStart as MountFn<never>,
+  ],
+  [
+    "crescent threshold map",
+    () => renderCrescentThresholdMapTemplate("test"),
+    mountCrescentThresholdMap as MountFn<never>,
+  ],
+  [
+    "Ramadan across years",
+    () => renderRamadanAcrossYearsTemplate("test"),
+    mountRamadanAcrossYears as MountFn<never>,
+  ],
+  [
+    "crescent month starts",
+    () => renderCrescentMonthStartsTemplate("test"),
+    mountCrescentMonthStarts as MountFn<never>,
   ],
   [
     "waxing and waning dates",

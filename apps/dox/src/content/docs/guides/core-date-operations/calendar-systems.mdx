@@ -99,8 +99,9 @@ Temporal.PlainDate.from("2024-10-03[u-ca=japanese]").eraYear; // 6
 
 - `"islamic-civil"` — fixed 30-year leap-year cycle, Friday epoch.
 - `"islamic-tbla"` — same arithmetic, Thursday epoch one day earlier.
-- `"islamic-umalqura"` — the Saudi civil calendar, from Umm al-Qura University's published
-  tables, not approximated by either fixed variant.
+- `"islamic-umalqura"` — the Umm al-Qura calendar. It has calculated months for 1300 to 1600 AH,
+  and outside those years it is `islamic-civil`
+  ([TC39 Intl era and monthCode](https://tc39.es/proposal-intl-era-monthcode/)).
 
 On ISO 2020-02-24, `islamic-civil` reads day 29 of month 6 of 1441, `islamic-tbla` reads
 day 1 of month 7, and `islamic-umalqura` reads day 30 of month 6.
@@ -114,6 +115,76 @@ import { addDate } from "@northguild/gmt";
 addDate("2020-02-24[u-ca=islamic-umalqura]", { months: 1 }); // "2020-03-24[u-ca=islamic-umalqura]"
 addDate("2020-02-24[u-ca=islamic-tbla]", { months: 1 }); // "2020-03-25[u-ca=islamic-tbla]"
 ```
+
+## Islamic dates by crescent visibility
+
+Use this calendar when each month starts with a computed crescent. The three variants above count
+months by arithmetic or read a fixed table. The functions are in
+`@northguild/gmt/calendrical/islamic-crescent`.
+
+There is no default rule: you state the criterion. A rule quoted as two numbers, such as 5° and 8°,
+leaves out where each angle is measured from and which places count, and both can move a date. Take
+two worldwide criteria that ask for 5° of altitude and 8° of elongation and admit the same later
+sunsets in the Americas. With the altitude measured from the ground, 1447 `M09` begins on
+`2026-02-19`. Measured from the Earth's centre, it begins on `2026-02-18`. Without those later
+sunsets, the second criterion gives `2026-02-19` as well.
+
+A criterion written out in full:
+
+```typescript
+import {
+  buildDateFromIslamicCrescentCalendarYear,
+  convertDateToIslamicCrescentCalendar,
+} from "@northguild/gmt/calendrical/islamic-crescent";
+import type { CrescentCriterion } from "@northguild/gmt/types";
+
+// The values of this rule are read at sunset in Kuala Lumpur.
+const criterion: CrescentCriterion = {
+  kind: "place",
+  minimumAltitude: 3,
+  minimumElongation: 6.4,
+  altitudeFrame: "topocentric",
+  elongationFrame: "topocentric",
+  places: [{ latitude: 3.14, longitude: 101.69 }],
+  timeZone: "Asia/Kuala_Lumpur",
+};
+
+convertDateToIslamicCrescentCalendar("2026-02-19", criterion);
+// { year: 1447, month: 9, monthCode: "M09", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355 }
+buildDateFromIslamicCrescentCalendarYear(1447, "M09", 1, criterion); // "2026-02-19"
+
+// An announced month start replaces the computed one.
+const announced = {
+  monthStarts: [{ year: 1443, monthCode: "M10", start: "2022-05-02" }],
+};
+buildDateFromIslamicCrescentCalendarYear(1443, "M10", 1, criterion); // "2022-05-03"
+buildDateFromIslamicCrescentCalendarYear(1443, "M10", 1, criterion, announced); // "2022-05-02"
+```
+
+The evening of the 29th decides. If the criterion is met then, the next month starts the next day;
+otherwise the month is completed to 30 days.
+
+A computed date is a prediction. Where an authority decides by sighting, it can announce another
+date: pass it in `monthStarts`.
+
+The limits:
+
+- The years are 1438 to 1631 AH.
+- `minimumAltitude` is measured without refraction, and the horizon is at sea level.
+- An Islamic day starts at sunset. An ISO date stands for the Islamic day of its daylight hours.
+
+Four tools answer questions about these months:
+
+- [Crescent Month Starts](/tools/crescent-month-starts/): on which day does each month of a year
+  start under several rules?
+- [Announced Month Start](/tools/announced-month-start/): what changes when a month is announced for
+  another day?
+- [Ramadan Across Years](/tools/ramadan-across-years/): when does Ramadan fall over eight years?
+- [Crescent Threshold Map](/tools/crescent-threshold-map/): how much does the start depend on the
+  two values?
+
+Every member of a criterion is described on the
+[function pages](/reference/calendrical/islamic-crescent/).
 
 ## The Ethiopic family
 

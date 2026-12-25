@@ -290,14 +290,15 @@ export const CALENDRICAL_CALENDARS = [
 /**
  * Calendrical modules with no row above, by module id and the name a reader knows them by. A row
  * describes a calendar with a year, a month and a day to browse, read by the date alone. The Maya
- * counts have no year and month, and the Japanese lunisolar functions require a resolution the
- * adapters cannot pass, so their tools sit outside the registry. The Bangla functions require a
- * rule, for the same reason. The registry test reads this list.
+ * counts have no year and month, and the Japanese lunisolar, Bangla and Islamic crescent functions
+ * require an argument the adapters cannot pass, so their tools sit outside the registry. The registry
+ * test reads this list.
  */
 export const CALENDRICAL_OUTSIDE_REGISTRY = {
   maya: "Maya",
   "japanese-lunisolar": "Japanese lunisolar",
   bangla: "Bangla",
+  "islamic-crescent": "Islamic (crescent visibility)",
 } as const;
 
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */

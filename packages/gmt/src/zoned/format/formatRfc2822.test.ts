@@ -115,6 +115,8 @@ describe("formatRfc2822", () => {
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
       ${MustTestLocales.bnBD}
+      ${MustTestLocales.msMY}
+      ${MustTestLocales.idID}
     `(
       "matches the fixed English RFC 5322 grammar for $locale",
       ({ locale }: { locale: keyof typeof valueByLocale }) => {

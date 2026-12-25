@@ -2,7 +2,8 @@
  * chartKey and chartSummary: the two notes under a chart.
  *
  * `chartKey` is a list named "Key". Each item is a swatch (a mark, hidden from assistive
- * technology) beside the words that carry the meaning. `chartSummary` is each bar's counts in
+ * technology) beside the words that carry the meaning, or words alone where the chart writes
+ * them as text. `chartSummary` is each bar's counts in
  * words for a reader who cannot see the bars; it is visually hidden but not removed from the
  * accessibility tree.
  */
@@ -45,7 +46,16 @@ interface ChartKeyMark {
   words: string;
 }
 
-export type ChartKeyItem = ChartKeyFill | ChartKeySeries | ChartKeyMark;
+/** Words alone, for what the chart writes as text, such as a letter and what it stands for. */
+interface ChartKeyText {
+  words: string;
+}
+
+export type ChartKeyItem =
+  | ChartKeyFill
+  | ChartKeySeries
+  | ChartKeyMark
+  | ChartKeyText;
 
 export function chartKey(items: readonly ChartKeyItem[]): SafeHtml {
   // Page prose draws a dash before each list item; Starlight's opt-out works only on an ancestor.
@@ -55,7 +65,9 @@ export function chartKey(items: readonly ChartKeyItem[]): SafeHtml {
         ? html`<li><span class="${styles.mark}" aria-hidden="true">${item.mark}</span><span>${item.words}</span></li>`
         : "series" in item
           ? html`<li>${swatch({ series: item.series, ...(item.pattern === undefined ? {} : { pattern: item.pattern }), ...(item.shape === undefined ? {} : { shape: item.shape }), ringed: item.ringed === true })}<span>${item.words}</span></li>`
-          : html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`,
+          : "kind" in item
+            ? html`<li><span class="${styles.swatch}" data-kind="${item.kind}"${item.hue && item.hue !== "spring" ? html` data-hue="${item.hue}"` : ""} aria-hidden="true"></span><span>${item.words}</span></li>`
+            : html`<li><span>${item.words}</span></li>`,
   )}</ul></div>`;
 }
 

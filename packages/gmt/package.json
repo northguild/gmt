@@ -109,6 +109,9 @@
       "calendrical/bangla": [
         "./dist/calendrical/bangla/index.d.ts"
       ],
+      "calendrical/islamic-crescent": [
+        "./dist/calendrical/islamic-crescent/index.d.ts"
+      ],
       "calendrical/burmese": [
         "./dist/calendrical/burmese/index.d.ts"
       ],
@@ -533,6 +536,10 @@
     "./calendrical/bangla": {
       "types": "./dist/calendrical/bangla/index.d.ts",
       "default": "./dist/calendrical/bangla/index.js"
+    },
+    "./calendrical/islamic-crescent": {
+      "types": "./dist/calendrical/islamic-crescent/index.d.ts",
+      "default": "./dist/calendrical/islamic-crescent/index.js"
     },
     "./calendrical/burmese": {
       "types": "./dist/calendrical/burmese/index.d.ts",

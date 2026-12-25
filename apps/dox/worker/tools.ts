@@ -119,6 +119,10 @@ import {
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
   showLentWindowInput,
+  showCrescentMonthStartsInput,
+  showAnnouncedMonthStartInput,
+  showRamadanAcrossYearsInput,
+  showCrescentThresholdMapInput,
   showHolyDayAcrossThreeCalendarsInput,
   showBanglaRuleSplitInput,
   showPrintedBanglaDateCheckInput,
@@ -933,6 +937,26 @@ export function buildWorkerTools(
       description: docFor("showWaxingAndWaningDates"),
       inputSchema: showWaxingAndWaningDatesInput,
       execute: () => accept("waxing-and-waning-dates"),
+    }),
+    showAnnouncedMonthStart: tool({
+      description: docFor("showAnnouncedMonthStart"),
+      inputSchema: showAnnouncedMonthStartInput,
+      execute: () => accept("announced-month-start"),
+    }),
+    showRamadanAcrossYears: tool({
+      description: docFor("showRamadanAcrossYears"),
+      inputSchema: showRamadanAcrossYearsInput,
+      execute: () => accept("ramadan-across-years"),
+    }),
+    showCrescentThresholdMap: tool({
+      description: docFor("showCrescentThresholdMap"),
+      inputSchema: showCrescentThresholdMapInput,
+      execute: () => accept("crescent-threshold-map"),
+    }),
+    showCrescentMonthStarts: tool({
+      description: docFor("showCrescentMonthStarts"),
+      inputSchema: showCrescentMonthStartsInput,
+      execute: () => accept("crescent-month-starts"),
     }),
     showLentWindow: tool({
       description: docFor("showLentWindow"),

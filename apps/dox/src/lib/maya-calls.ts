@@ -1,39 +1,16 @@
 /**
- * Pure readers every Maya tool shares: a field's text as a number, one date read three ways, the
- * days between two dates, and the probes that say why the library answered `""`.
+ * Pure readers every Maya tool shares: one date read three ways, the days between two dates, and
+ * the probes that say why the library answered `""`.
  *
  * The site states no range and no correlation. A reason for `""` is found by asking the library
  * again, and each probe call is printed with the calls when it decided the reason. A function
  * takes the loaded `MayaLib` (or the part of it that it calls) as its first argument and returns
- * the calls it made as `CalendricalCall`s, printed with `literal`.
+ * the calls it made as `CalendricalCall`s, printed with `printedCall`.
  */
 import type { MayaHaabDate, MayaTzolkinDate } from "@northguild/gmt/types";
 import type { CalendricalCall } from "./calendrical-adapter-types";
-import { literal } from "./literal";
+import { edge, printedCall } from "./call-probes";
 import type { MayaLib } from "./maya-lib";
-
-type NumberText =
-  | { kind: "blank" }
-  | { kind: "not-a-number" }
-  | { kind: "number"; value: number };
-
-/** A correlation or an ordinal typed in a field. A fraction passes: the library refuses it. */
-export function numberOf(text: string): NumberText {
-  if (text === "") return { kind: "blank" };
-  // `+ 0` turns -0 into 0, so the call passes the number it prints.
-  return /^-?\d+(\.\d+)?$/.test(text)
-    ? { kind: "number", value: Number(text) + 0 }
-    : { kind: "not-a-number" };
-}
-
-export const printed = (
-  name: string,
-  args: readonly unknown[],
-  result: unknown,
-) => ({
-  call: `${name}(${args.map(literal).join(", ")})`,
-  result: typeof result === "string" ? result : literal(result),
-});
 
 /** The date every accepted correlation reads, so only the correlation can be refused on it. */
 export const PROBE_DATE = "1970-01-01";
@@ -45,7 +22,7 @@ export function correlationRefused(
   const result = lib.maya.convertDateToMayaLongCount(PROBE_DATE, correlation);
   return {
     refused: result === "",
-    call: printed(
+    call: printedCall(
       "convertDateToMayaLongCount",
       [PROBE_DATE, correlation],
       result,
@@ -56,22 +33,6 @@ export function correlationRefused(
 export interface Ends<T> {
   least: T;
   greatest: T;
-}
-
-/** The first integer in `[accepted, limit]` (either direction) the predicate refuses, less one. */
-function edge(
-  accepted: number,
-  limit: number,
-  refused: (n: number) => boolean,
-) {
-  let good = accepted;
-  let bad = limit;
-  while (Math.abs(bad - good) > 1) {
-    const mid = good + Math.trunc((bad - good) / 2);
-    if (refused(mid)) bad = mid;
-    else good = mid;
-  }
-  return good;
 }
 
 const correlationCache = new WeakMap<object, Ends<number>>();
@@ -132,13 +93,13 @@ export function readDay(
 ): DayReading {
   const longCount = lib.maya.convertDateToMayaLongCount(iso, correlation);
   const calls = [
-    printed("convertDateToMayaLongCount", [iso, correlation], longCount),
+    printedCall("convertDateToMayaLongCount", [iso, correlation], longCount),
   ];
   const tzolkin = lib.maya.convertDateToMayaTzolkin(iso, correlation);
   const haab = lib.maya.convertDateToMayaHaab(iso, correlation);
   calls.push(
-    printed("convertDateToMayaTzolkin", [iso, correlation], tzolkin),
-    printed("convertDateToMayaHaab", [iso, correlation], haab),
+    printedCall("convertDateToMayaTzolkin", [iso, correlation], tzolkin),
+    printedCall("convertDateToMayaHaab", [iso, correlation], haab),
   );
   if (longCount === "" || tzolkin === null || haab === null) {
     const probe = correlationRefused(lib, correlation);
@@ -161,7 +122,7 @@ export function daysBetween(
   const result = lib.plain.diffDate(from, to, "days");
   return {
     days: typeof result === "number" ? result : Number.NaN,
-    call: printed("diffDate", [from, to, "days"], String(result)),
+    call: printedCall("diffDate", [from, to, "days"], String(result)),
   };
 }
 
@@ -181,7 +142,7 @@ export function longCountReason(
   const calls: CalendricalCall[] = [];
   for (const c of [ends.least, ends.greatest]) {
     const built = lib.maya.buildDateFromMayaLongCount(text, c);
-    calls.push(printed("buildDateFromMayaLongCount", [text, c], built));
+    calls.push(printedCall("buildDateFromMayaLongCount", [text, c], built));
     if (built !== "") return { kind: "out-of-range", calls };
   }
   return { kind: "refused", calls };
@@ -206,7 +167,7 @@ export function roundReason(
     correlation,
   );
   const calls = [
-    printed(
+    printedCall(
       "buildDateFromMayaCalendarRound",
       [tzolkin, haab, last, correlation],
       built,

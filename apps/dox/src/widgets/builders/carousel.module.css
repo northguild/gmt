@@ -116,6 +116,15 @@
     content: none;
   }
 
+  /* The name a renamed tab had: unseen and unread, it only holds the chip's width. */
+  &::after {
+    content: attr(data-room);
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
   /* Its label is text, so it takes the ink cyan: the plain dot's cyan is a fill and reads under
      4.5:1 on the light page. */
   &[aria-selected="true"] {

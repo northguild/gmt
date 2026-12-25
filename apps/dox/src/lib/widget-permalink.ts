@@ -174,6 +174,43 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "printed-bangla-date-check": new Set(["year", "day", "date"]),
   // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
   "bangla-anniversary-dates": new Set(["year", "day"]),
+  // A cleared year or value is the NO SIGNAL state: the link must open on it, not the default.
+  "crescent-month-starts": new Set([
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
+  // A cleared year, date or value is a state of its own: the link must open on it.
+  "ramadan-across-years": new Set([
+    "firstYear",
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
+  "crescent-threshold-map": new Set([
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
+  "announced-month-start": new Set([
+    "year",
+    "announced",
+    "before",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
   "lent-window": new Set([
     "firstYear",
     "year",

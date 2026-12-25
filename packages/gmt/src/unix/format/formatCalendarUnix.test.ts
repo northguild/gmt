@@ -157,6 +157,8 @@ describe("formatCalendarUnix", () => {
       ${MustTestLocales.kmKH} | ${"ថ្ងៃស្អែក នៅម៉ោង 2:30 PM"}
       ${MustTestLocales.boCN} | ${"སང་ཉིན་ 14:30"}
       ${MustTestLocales.bnBD} | ${"আগামীকাল এ ২:৩০ PM"}
+      ${MustTestLocales.msMY} | ${"esok pada 2:30 PTG"}
+      ${MustTestLocales.idID} | ${"besok pukul 14.30"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarUnix(VAL_MS, locale, {

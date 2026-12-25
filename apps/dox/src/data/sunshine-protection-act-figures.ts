@@ -9,11 +9,11 @@
 import { formatDate } from "@northguild/gmt/plain/format";
 import { regionName } from "../lib/clock-change-implications";
 import type { BarRow, ImplicationFigure } from "./clock-change-figure";
+import { plural } from "~/lib/plural";
 import {
   captionParts,
   dataSource,
   joinWords,
-  plural,
   tzData,
 } from "./clock-change-implication-text";
 import type { ImplicationFacts } from "./sunshine-protection-act-implications";

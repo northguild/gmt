@@ -24,6 +24,10 @@ import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armen
 import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
 import { convertDateToBanglaCalendar } from "@northguild/gmt/calendrical/bangla";
 import { convertDateToBurmeseCalendar } from "@northguild/gmt/calendrical/burmese";
+import {
+  buildDateFromIslamicCrescentCalendarYear,
+  convertDateToIslamicCrescentCalendar,
+} from "@northguild/gmt/calendrical/islamic-crescent";
 import { buildDateFromJapaneseLunisolarCalendarYear } from "@northguild/gmt/calendrical/japanese-lunisolar";
 import { convertDateToJulianCalendar } from "@northguild/gmt/calendrical/julian";
 import { convertDateToKhmerLunarCalendar } from "@northguild/gmt/calendrical/khmer-lunar";
@@ -34,6 +38,7 @@ import { convertDateToThaiLunarCalendar } from "@northguild/gmt/calendrical/thai
 import { convertDateToTibetanCalendar } from "@northguild/gmt/calendrical/tibetan";
 import { convertDateToVietnameseCalendar } from "@northguild/gmt/calendrical/vietnamese";
 import { subtractDate } from "@northguild/gmt/plain/calculate";
+import { CRESCENT_EXAMPLES } from "../data/crescent-examples";
 import {
   CALENDAR_INTRODUCTIONS,
   calendarIntroduction,
@@ -128,6 +133,18 @@ describe("the numbers the introductions state", () => {
 
   it("Burmese: 21 December 2026 is in year 1388, 638 less", () => {
     expect(convertDateToBurmeseCalendar("2026-12-21")?.year).toBe(2026 - 638);
+  });
+
+  it("Islamic crescent: 1438 to 1631 AH, in years of 12 months about 11 days short", () => {
+    const { criterion } = CRESCENT_EXAMPLES[0]!;
+    const first = (year: number) =>
+      buildDateFromIslamicCrescentCalendarYear(year, "M01", 1, criterion);
+    expect(first(1438)).toMatch(/^2016-10-/);
+    expect(first(1437)).toBe("");
+    expect(first(1631)).toMatch(/^2204-/);
+    expect(first(1632)).toBe("");
+    const date = convertDateToIslamicCrescentCalendar("2026-02-19", criterion);
+    expect([354, 355]).toContain(date?.daysInYear);
   });
 
   it.each`

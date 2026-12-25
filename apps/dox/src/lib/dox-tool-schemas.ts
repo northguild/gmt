@@ -12,6 +12,7 @@
  * `client-graph.test.ts`.
  */
 import { MONTHS, monthText } from "../data/bangla-calendar";
+import { CRESCENT_RANGE } from "../data/crescent-examples";
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import {
   FORTNIGHT_CALENDARS,
@@ -36,6 +37,7 @@ import {
   GNSS_WEEK_COUNTERS,
   RINEX_WEEK_SYSTEMS,
 } from "./gnss-names";
+import { YEAR_COUNT } from "./iso-window-fit";
 import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { SCHEDULE_TEXT_MAX } from "./schedule-text-max";
 
@@ -1655,7 +1657,11 @@ export type DoxToolName =
   | "showAlmanacYearGrid"
   | "showBanglaRuleSplit"
   | "showPrintedBanglaDateCheck"
-  | "showBanglaAnniversaryDates";
+  | "showBanglaAnniversaryDates"
+  | "showCrescentMonthStarts"
+  | "showAnnouncedMonthStart"
+  | "showRamadanAcrossYears"
+  | "showCrescentThresholdMap";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -1871,6 +1877,105 @@ export const showFixedFeastFinderInput = z.object({
     .enum(FEAST_PRESETS.map((p) => p.id) as [FeastPresetId, ...FeastPresetId[]])
     .optional()
     .describe("A preset id the tool page lists. Send it only when it fits."),
+});
+
+/** One key of a crescent criterion, passed as typed: the library judges it. */
+const crescentArg = (max: number, what: string) =>
+  z
+    .string()
+    .max(max)
+    .optional()
+    .describe(
+      `${what}, as the reader gave it. Never supply one the reader did not name.`,
+    );
+
+/**
+ * The criterion keys the crescent tools share, spread into each tool's input. Every key is the
+ * permalink key.
+ */
+export const crescentShape = {
+  example: crescentArg(32, "The id of an example the tool page lists"),
+  altitude: crescentArg(16, "The least altitude of the Moon, in degrees"),
+  elongation: crescentArg(
+    16,
+    "The least elongation of the Moon from the Sun, in degrees",
+  ),
+  altitudeFrame: crescentArg(
+    16,
+    'How altitude is measured, "topocentric" or "geocentric"',
+  ),
+  elongationFrame: crescentArg(
+    16,
+    'How elongation is measured, "topocentric" or "geocentric"',
+  ),
+  latitude: crescentArg(16, "The place's latitude, in degrees north"),
+  longitude: crescentArg(16, "The place's longitude, in degrees east"),
+  zone: crescentArg(64, "The place's IANA time zone"),
+};
+
+/**
+ * Crescent Month Starts: a year, which sources are on and which month is shown, or a preset id,
+ * with one criterion of the reader's own. Every key is the permalink key.
+ */
+export const showCrescentMonthStartsInput = z.object({
+  preset: presetArg,
+  year: crescentArg(
+    16,
+    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+  ),
+  shown: crescentArg(
+    16,
+    "The letters of the sources on, from A to E, U (Umm al-Qura) and T (tabular)",
+  ),
+  month: crescentArg(8, "The month code shown, M01 to M12"),
+  ...crescentShape,
+});
+
+/**
+ * Announced Month Start: a month, the announced day typed for it and for the month before, or a
+ * preset id, with one criterion of the reader's own. Every key is the permalink key.
+ */
+export const showAnnouncedMonthStartInput = z.object({
+  preset: presetArg,
+  year: crescentArg(
+    16,
+    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+  ),
+  month: crescentArg(8, "The month code, M01 to M12"),
+  announced: crescentArg(16, "The announced first day of the month, ISO date"),
+  before: crescentArg(
+    16,
+    "The announced first day of the month before, ISO date, only if it was announced",
+  ),
+  ...crescentShape,
+});
+
+/**
+ * Ramadan Across Years: a first year and the open page's year, or a preset id, with one criterion
+ * of the reader's own. Every key is the permalink key.
+ */
+export const showRamadanAcrossYearsInput = z.object({
+  preset: presetArg,
+  firstYear: crescentArg(
+    16,
+    `The first of the eight years of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1)}`,
+  ),
+  year: crescentArg(16, "The year whose page is shown"),
+  ...crescentShape,
+});
+
+/**
+ * Crescent Threshold Map: a month and a place with one pair of values, or a preset id. Every key is
+ * the permalink key.
+ */
+export const showCrescentThresholdMapInput = z.object({
+  preset: presetArg,
+  year: crescentArg(
+    16,
+    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+  ),
+  month: crescentArg(8, "The month code, M01 to M12"),
+  ...crescentShape,
 });
 
 /**
@@ -3305,6 +3410,34 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks on which ISO dates a Bangla day of Bangladesh, such as 1 Boishakh, comes back over several years, or what a year or more after a date in that calendar is.",
     args: "year (the first Bangla year), monthCode (M01 to M12), day, later (1 to 4), overflow (constrain or reject), or preset. Send only values the reader gave. Report all three rules. Never choose or recommend a rule.",
   },
+  {
+    name: "showCrescentMonthStarts",
+    purpose:
+      "Shows the twelve month starts of one Hijri year under several crescent-visibility rules, the Umm al-Qura calendar and the tabular calendar side by side, with the gap between them, all computed by GMT.",
+    when: "the reader asks why two calendars using a crescent rule begin Ramadan or another month differently, when a month starts under given values, or how crescent rules compare with Umm al-Qura.",
+    args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
+  },
+  {
+    name: "showAnnouncedMonthStart",
+    purpose:
+      "Shows whether a Hijri month's announced first day can replace the computed one under a crescent-visibility rule, and which months then start on another day or run another length, all computed by GMT.",
+    when: "the reader says a month, such as Ramadan or Shawwal, was announced or sighted on another day than computed, and asks what that changes or how to pass it.",
+    args: "preset, or year, month (a code), announced (ISO date), before (the month before's announced ISO date, only if the reader gave it) and the reader's own values as given. Never invent an announced date.",
+  },
+  {
+    name: "showRamadanAcrossYears",
+    purpose:
+      "Shows the first and last day of month M09, Ramadan, in eight Hijri years under one crescent-visibility rule, its length and how many days earlier it starts each year, all computed by GMT.",
+    when: "the reader asks when Ramadan or M09 falls over several years, how it moves through the ISO year, or which ISO year has it twice.",
+    args: "preset, or firstYear (a Hijri year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
+  },
+  {
+    name: "showCrescentThresholdMap",
+    purpose:
+      "Maps the date one Hijri month starts at one place for every pair of least altitude and least elongation, and shows the date for one pair, all computed by GMT.",
+    when: "the reader asks how much the choice of a 3\u00b0 or 5\u00b0 altitude, or a 6.4\u00b0 or 8\u00b0 elongation, matters for a month, or how far a value can move before the month starts on another day.",
+    args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name. An edge on the map is not a measurement of the Moon that evening.",
+  },
 ];
 
 /**
@@ -3421,6 +3554,10 @@ export const ENABLED_TOOL_NAMES = [
   "showBanglaRuleSplit",
   "showPrintedBanglaDateCheck",
   "showBanglaAnniversaryDates",
+  "showCrescentMonthStarts",
+  "showAnnouncedMonthStart",
+  "showRamadanAcrossYears",
+  "showCrescentThresholdMap",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

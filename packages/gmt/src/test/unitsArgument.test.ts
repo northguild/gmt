@@ -17,6 +17,7 @@
  * The reader is `internal/readDurationUnits.ts`.
  */
 import { Temporal } from "../internal/temporal";
+import { KUALA_LUMPUR } from "./computedCalendar/islamicCrescentCriteria";
 import { systemTimeZone } from "../internal/resolveLocale";
 import { setFakeSystemTime } from "./setFakeSystemTime";
 import {
@@ -24,6 +25,7 @@ import {
   addDateInArmenianCalendar,
   addDateInBanglaCalendar,
   addDateInBahaiCalendar,
+  addDateInIslamicCrescentCalendar,
   addDateInBurmeseCalendar,
   addDateInJapaneseLunisolarCalendar,
   addDateInThaiLunarCalendar,
@@ -57,6 +59,7 @@ import {
   subtractDateInArmenianCalendar,
   subtractDateInBanglaCalendar,
   subtractDateInBahaiCalendar,
+  subtractDateInIslamicCrescentCalendar,
   subtractDateInBurmeseCalendar,
   subtractDateInJapaneseLunisolarCalendar,
   subtractDateInThaiLunarCalendar,
@@ -167,7 +170,9 @@ const everyRestrictedFunction = (
     ${"addDateInMongolianCalendar"}              | ${(u: never) => addDateInMongolianCalendar("2026-12-18", u)}                               | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInArmenianCalendar"}          | ${(u: never) => subtractDateInArmenianCalendar("2026-12-18", u)}                           | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInBahaiCalendar"}                  | ${(u: never) => addDateInBahaiCalendar("2026-12-18", u)}                                   | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInIslamicCrescentCalendar"}        | ${(u: never) => addDateInIslamicCrescentCalendar("2026-12-18", u, KUALA_LUMPUR)}           | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInBahaiCalendar"}             | ${(u: never) => subtractDateInBahaiCalendar("2026-12-18", u)}                              | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInIslamicCrescentCalendar"}   | ${(u: never) => subtractDateInIslamicCrescentCalendar("2026-12-18", u, KUALA_LUMPUR)}      | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInVietnameseCalendar"}        | ${(u: never) => subtractDateInVietnameseCalendar("2026-12-18", u)}                         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInBurmeseCalendar"}           | ${(u: never) => subtractDateInBurmeseCalendar("2026-12-18", u)}                            | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInTibetanCalendar"}           | ${(u: never) => subtractDateInTibetanCalendar("2026-12-18", u)}                            | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}

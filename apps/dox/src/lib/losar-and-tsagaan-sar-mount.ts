@@ -30,6 +30,7 @@ import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
   calendarToolMount,
   type CalendarToolController,
+  nextController,
 } from "./calendar-tool-mount";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
@@ -80,20 +81,6 @@ export type { LosarArgs } from "./losar-and-tsagaan-sar-state";
 // ---------------------------------------------------------------------------
 // Wiring
 // ---------------------------------------------------------------------------
-
-/** A controller that the mount's `signal` aborts too; the one before it is aborted. */
-function nextController(
-  signal: AbortSignal,
-  before: AbortController | null,
-): AbortController {
-  before?.abort();
-  const next = new AbortController();
-  signal.addEventListener("abort", () => next.abort(), {
-    once: true,
-    signal: next.signal,
-  });
-  return next;
-}
 
 function setupWidget(
   root: HTMLElement,

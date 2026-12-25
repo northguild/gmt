@@ -44,6 +44,42 @@ describe("formatDuration", () => {
     expect(formatDuration("PT30M", MustTestLocales.boCN)).toBe("30 min");
   });
 
+  it("renders PT30M for locale ms-MY", () => {
+    expect(formatDuration("PT30M", MustTestLocales.msMY)).toBe("30 minit");
+  });
+
+  it("renders PT30M for locale id-ID", () => {
+    expect(formatDuration("PT30M", MustTestLocales.idID)).toBe("30 menit");
+  });
+
+  it.each`
+    style       | expected
+    ${"long"}   | ${"1 hari, 2 jam dan 30 minit"}
+    ${"short"}  | ${"1 hari, 2 j dan 30 min"}
+    ${"narrow"} | ${"1 h, 2 j dan 30 min"}
+  `(
+    "renders P1DT2H30M in the $style style for locale ms-MY",
+    ({ style, expected }) => {
+      expect(formatDuration("P1DT2H30M", MustTestLocales.msMY, { style })).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    style       | expected
+    ${"long"}   | ${"1 hari, 2 jam, dan 30 menit"}
+    ${"short"}  | ${"1 hr, 2 j, dan 30 mnt"}
+    ${"narrow"} | ${"1 hr, 2 j, dan 30 mnt"}
+  `(
+    "renders P1DT2H30M in the $style style for locale id-ID",
+    ({ style, expected }) => {
+      expect(formatDuration("P1DT2H30M", MustTestLocales.idID, { style })).toBe(
+        expected,
+      );
+    },
+  );
+
   it.each`
     style       | expected
     ${"long"}   | ${"1 day, 2 hours, and 30 minutes"}

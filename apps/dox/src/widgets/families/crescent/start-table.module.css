@@ -1,0 +1,43 @@
+/*
+ * startTable: the kit's table with its row names set as the other cells are. The content sheet's
+ * display font draws the degree sign as a small ring.
+ */
+
+.root {
+  min-inline-size: 0;
+}
+
+.root th[scope="row"] {
+  color: var(--gmt-ice);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+}
+
+.letter {
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+}
+
+.muted {
+  color: var(--gmt-ice-dim);
+}
+
+.signal {
+  color: var(--gmt-signal-ink);
+}
+
+@media (forced-colors: active) {
+  .letter,
+  .muted,
+  .signal {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .muted {
+    color: var(--gmt-ice);
+  }
+}

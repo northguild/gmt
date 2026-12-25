@@ -1,0 +1,50 @@
+/*
+ * Crescent Month Starts: what only this tool needs. The sections, fields, preset, year control,
+ * chips, switches, plates, lanes pager, key and code frame are the kit's; this sheet lays the
+ * controls out and widens the month names' column.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.switches {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: wide;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gmt-space-3);
+}
+
+.slot {
+  min-inline-size: 0;
+
+  /* Room for a month's name and what its starts say on two lines. */
+  --gmt-timeline-label-w: 10rem;
+}
+
+.note {
+  margin-block: var(--gmt-space-2);
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+}
+
+@media (forced-colors: active) {
+  .note {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .note {
+    color: var(--gmt-ice);
+  }
+}

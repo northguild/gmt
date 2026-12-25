@@ -6,6 +6,7 @@
  * A module with no paragraph makes `calendarIntroduction` throw, so the build stops; nothing
  * stands in for it. `calendar-introductions.test.ts` checks the numbers against the library.
  */
+import { CRESCENT_RANGE } from "../data/crescent-examples";
 
 /** The introduction of every calendar, keyed by module name, in the page's order. */
 export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
@@ -17,6 +18,7 @@ export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
     "The Bangla calendar is the solar calendar that Bangladesh prints beside the Gregorian date on official papers. A year has twelve months of 29 to 31 days and begins in mid-April, and from then to 31 December its number is 593 less than the Gregorian year. Its rule for month lengths changed in 1994 and in 2019, so one day can have different Bangla dates under different rules. The Bengali calendar used in West Bengal is astronomical, and its dates can differ.",
   burmese:
     "The Burmese calendar is the lunisolar calendar of Myanmar, used for traditional festivals and religious days: its months follow the Moon, and extra months keep its years near the seasons. A month has 29 or 30 days, counted as waxing and then waning, where a Gregorian month has 28 to 31 days counted straight through. A year has 12 months, or 13 with the extra month, and some of the longer years also have one extra day. The printed year changes at the new year in mid-April, and from then to 31 December it is 638 less than the Gregorian year.",
+  "islamic-crescent": `The Islamic (Hijri) calendar here is the lunar calendar of Muslim months and festivals, computed from the first visibility of the crescent Moon. A month starts the day after the evening of the 29th if the Moon, after the new moon, then meets the altitude and elongation values you give, where you say to test them; otherwise the month has 30 days. Its months have 29 or 30 days and a year has 12 months and no leap month, so it is about 11 days shorter than the Gregorian year. There are no default values or places; dates run from ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear} AH and are computed, so where a country decides by sighting the announced date can differ.`,
   julian:
     "The Julian calendar is a solar calendar with the same twelve months and month lengths as the Gregorian calendar. It dates historical records from before 1582, and several Orthodox churches use it for their fixed feasts. Every fourth year is a leap year, century years included, so 1900 was a leap year here and not in the Gregorian calendar. The gap between the two grows by a day at most century years; it is 13 days from March 1900 to March 2100.",
   "revised-julian":

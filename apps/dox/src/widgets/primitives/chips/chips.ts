@@ -62,6 +62,29 @@ export function chips(o: ChipsOptions): SafeHtml {
   >`;
 }
 
+/**
+ * Writes new values and labels into the chips `chips` drew, in place, and checks the one that
+ * holds `checked`. No input is replaced, so the focus and the arrow keys stay where they are. For
+ * a radio group whose choices follow the reading.
+ */
+export function paintChips(
+  root: ParentNode,
+  items: readonly Pick<ChipItem, "value" | "label">[],
+  checked: string,
+): void {
+  const inputs = root.querySelectorAll<HTMLInputElement>("input");
+  items.forEach((item, i) => {
+    const input = inputs[i];
+    if (input === undefined) return;
+    input.value = item.value;
+    input.checked = item.value === checked;
+    const face = input.nextElementSibling;
+    if (face !== null && face.textContent !== item.label) {
+      face.textContent = item.label;
+    }
+  });
+}
+
 export class GmtChips extends KitElement {
   get kind(): ChipsKind {
     const kind = this.getAttribute("kind");

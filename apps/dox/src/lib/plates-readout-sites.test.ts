@@ -14,6 +14,10 @@ import { renderLunarCalendarsComparedTemplate } from "./lunar-calendars-compared
 import { renderLunarWallCalendarTemplate } from "./lunar-wall-calendar-mount";
 import { renderNewYearInsideTaguTemplate } from "./new-year-inside-tagu-mount";
 import { renderAlmanacYearGridTemplate } from "./almanac-year-grid-mount";
+import { renderAnnouncedMonthStartTemplate } from "./announced-month-start-mount";
+import { renderRamadanAcrossYearsTemplate } from "./ramadan-across-years-mount";
+import { renderCrescentMonthStartsTemplate } from "./crescent-month-starts-mount";
+import { renderCrescentThresholdMapTemplate } from "./crescent-threshold-map-mount";
 import { renderLosarAndTsagaanSarTemplate } from "./losar-and-tsagaan-sar-mount";
 import { renderWatatYearMapTemplate } from "./watat-year-map-mount";
 import { renderLentWindowTemplate } from "./lent-window-mount";
@@ -115,6 +119,22 @@ describe("every tool's plates readout", () => {
         renderAlmanacYearGridTemplate("t", {}),
         sites(),
       ),
+      "ramadan-across-years": readReadouts(
+        renderRamadanAcrossYearsTemplate("t", {}),
+        sites(),
+      ),
+      "announced-month-start": readReadouts(
+        renderAnnouncedMonthStartTemplate("t", {}),
+        sites(),
+      ),
+      "crescent-threshold-map": readReadouts(
+        renderCrescentThresholdMapTemplate("t", {}),
+        sites(),
+      ),
+      "crescent-month-starts": readReadouts(
+        renderCrescentMonthStartsTemplate("t", {}),
+        sites(),
+      ),
       "waxing-and-waning-dates": readReadouts(
         renderWaxingAndWaningDatesTemplate("t", {}),
         sites(),
@@ -163,6 +183,27 @@ describe("every tool's plates readout", () => {
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "announced-month-start": [
+          {
+            "captions": [
+              "Computed",
+              "Announced",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
               "",
             ],
           },
@@ -238,6 +279,51 @@ describe("every tool's plates readout", () => {
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "crescent-month-starts": [
+          {
+            "captions": [
+              "Months where all agree",
+              "Largest gap",
+              "M09 Ramadan starts on",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+            ],
+          },
+        ],
+        "crescent-threshold-map": [
+          {
+            "captions": [
+              "M09 Ramadan starts on",
+              "Next change",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "drawing the map",
+              "",
+              "drawing the map",
               "",
             ],
           },
@@ -641,6 +727,30 @@ describe("every tool's plates readout", () => {
               "⟨ NO SIGNAL ⟩",
               "",
               "⟨ NO SIGNAL ⟩",
+              "",
+            ],
+          },
+        ],
+        "ramadan-across-years": [
+          {
+            "captions": [
+              "Next first day",
+              "Days in the month",
+              "Moves each year",
+            ],
+            "gate": "hold",
+            "grows": true,
+            "lead": false,
+            "slotId": "t-plates",
+            "statusId": "t-sentence",
+            "statusLabel": "Summary",
+            "statusNext": true,
+            "values": [
+              "",
+              "",
+              "",
+              "",
+              "",
               "",
             ],
           },

@@ -1,6 +1,7 @@
 import { defineConfig } from "oxlint";
 import { recommendedRules } from "@northguild/gmt-oxlint";
 import {
+  CORE_DEEP_RULE,
   CORE_NESTED_RULE,
   CORE_RULE,
   POLYFILL_RULE,
@@ -85,6 +86,13 @@ export default defineConfig({
       files: ["packages/gmt/src/internal/*/**"],
       rules: {
         "no-restricted-imports": CORE_NESTED_RULE,
+      },
+    },
+    {
+      // CORE_DEEP_RULE: the same for `internal/*/*/**`.
+      files: ["packages/gmt/src/internal/*/*/**"],
+      rules: {
+        "no-restricted-imports": CORE_DEEP_RULE,
       },
     },
     {

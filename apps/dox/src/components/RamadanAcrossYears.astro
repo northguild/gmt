@@ -1,0 +1,55 @@
+---
+/**
+ * Ramadan Across Years widget.
+ *
+ * The month M09 of eight years on one axis, by one example rule, with each year's first and last
+ * day.
+ *
+ * **The markup and the wiring both live in `lib/ramadan-across-years-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderRamadanAcrossYearsTemplate } from "../lib/ramadan-across-years-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderRamadanAcrossYearsTemplate(
+  "ramadan-across-years",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountRamadanAcrossYears } from "../lib/ramadan-across-years-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("ramadan-across-years");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="ramadan-across-years"]')
+      .forEach((el) => {
+        mountRamadanAcrossYears(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "ramadan-across-years",
+      () => import("../lib/webmcp/tools/ramadan-across-years"),
+    );
+  }
+</script>

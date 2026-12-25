@@ -1,0 +1,57 @@
+/*
+ * Crescent Threshold Map: what only this tool needs. The sections, fields, preset, year control,
+ * plane, sliders, plates and code frame are the kit's; this sheet lays them out.
+ */
+
+.controls,
+.axes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.controls > *,
+.axis {
+  min-inline-size: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.map {
+  inline-size: min(48rem, 100%);
+  margin-inline: auto;
+}
+
+.axes {
+  margin-block: var(--gmt-space-3);
+}
+
+.axis {
+  display: grid;
+  gap: var(--gmt-space-2);
+  align-content: start;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.note {
+  margin-block: var(--gmt-space-2);
+  color: var(--gmt-ice);
+  font-size: var(--gmt-text-xs);
+}
+
+/* The last map stays while the next is traced. */
+.map > [aria-busy="true"] {
+  opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+  .note {
+    color: CanvasText;
+  }
+}

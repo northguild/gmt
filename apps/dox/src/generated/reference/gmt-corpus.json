@@ -2377,6 +2377,183 @@
     ]
   },
   {
+    "url": "/reference/calendrical/islamic-crescent/addDateInIslamicCrescentCalendar",
+    "page": "/reference/calendrical/islamic-crescent/addDateInIslamicCrescentCalendar",
+    "name": "addDateInIslamicCrescentCalendar",
+    "namespace": "calendrical",
+    "module": "islamic-crescent",
+    "kind": "function",
+    "signature": "addDateInIslamicCrescentCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, criterion: CrescentCriterion, options?: { monthStarts?: readonly CrescentMonthStart[]; overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Islamic (Hijri) calendar with each month started by the first visibility of the crescent under the rule you state.",
+    "sourcePath": "packages/gmt/src/calendrical/islamic-crescent/calculate/addDateInIslamicCrescentCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInIslamicCrescentCalendar(\"2026-02-19\", { years: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"2027-02-08\" (1 Ramadan 1447 -> 1 Ramadan 1448)"
+      },
+      {
+        "call": "addDateInIslamicCrescentCalendar(\"2026-03-20\", { months: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"2026-04-18\" (30 Ramadan -> 29 Shawwal, clamped)"
+      },
+      {
+        "call": "addDateInIslamicCrescentCalendar(\"2026-03-20\", { months: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInIslamicCrescentCalendar(\"2022-04-02\", { months: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { monthStarts: [{ year: 1443, monthCode: \"M10\", start: \"2022-05-02\" }] })",
+        "result": "\"2022-05-01\" (computed: \"2022-05-02\")"
+      },
+      {
+        "call": "addDateInIslamicCrescentCalendar(\"2204-12-23\", { days: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\" (after 1631 AH)"
+      },
+      {
+        "call": "addDateInIslamicCrescentCalendar(\"2024-02-30\", { days: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/islamic-crescent/diffDateAsDurationInIslamicCrescentCalendar",
+    "page": "/reference/calendrical/islamic-crescent/diffDateAsDurationInIslamicCrescentCalendar",
+    "name": "diffDateAsDurationInIslamicCrescentCalendar",
+    "namespace": "calendrical",
+    "module": "islamic-crescent",
+    "kind": "function",
+    "signature": "diffDateAsDurationInIslamicCrescentCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, criterion: CrescentCriterion, options?: { monthStarts?: readonly CrescentMonthStart[]; }): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Islamic (Hijri) calendar with each month started by the first visibility of the crescent under the rule you state.",
+    "sourcePath": "packages/gmt/src/calendrical/islamic-crescent/calculate/diffDateAsDurationInIslamicCrescentCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInIslamicCrescentCalendar(\"2026-02-19\", \"2027-02-08\", \"years\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"P1Y\" (1 Ramadan 1447 to 1 Ramadan 1448)"
+      },
+      {
+        "call": "diffDateAsDurationInIslamicCrescentCalendar(\"2026-03-20\", \"2026-04-19\", \"months\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"P1M1D\""
+      },
+      {
+        "call": "diffDateAsDurationInIslamicCrescentCalendar(\"2022-05-02\", \"2022-06-01\", \"months\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { monthStarts: [{ year: 1443, monthCode: \"M10\", start: \"2022-05-02\" }] })",
+        "result": "\"P1M\" (computed: \"P1M1D\")"
+      },
+      {
+        "call": "diffDateAsDurationInIslamicCrescentCalendar(\"2026-02-19\", \"2025-06-27\", \"days\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"-P237D\""
+      },
+      {
+        "call": "diffDateAsDurationInIslamicCrescentCalendar(\"2016-10-02\", \"2016-10-02\", \"days\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\" (before 1438 AH)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/islamic-crescent/subtractDateInIslamicCrescentCalendar",
+    "page": "/reference/calendrical/islamic-crescent/subtractDateInIslamicCrescentCalendar",
+    "name": "subtractDateInIslamicCrescentCalendar",
+    "namespace": "calendrical",
+    "module": "islamic-crescent",
+    "kind": "function",
+    "signature": "subtractDateInIslamicCrescentCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, criterion: CrescentCriterion, options?: { monthStarts?: readonly CrescentMonthStart[]; overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Islamic (Hijri) calendar with each month started by the first visibility of the crescent under the rule you state.",
+    "sourcePath": "packages/gmt/src/calendrical/islamic-crescent/calculate/subtractDateInIslamicCrescentCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInIslamicCrescentCalendar(\"2027-02-08\", { years: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"2026-02-19\" (1 Ramadan 1448 -> 1 Ramadan 1447)"
+      },
+      {
+        "call": "subtractDateInIslamicCrescentCalendar(\"2026-02-18\", { months: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"2026-01-19\" (30 Shaban -> 29 Rajab, clamped)"
+      },
+      {
+        "call": "subtractDateInIslamicCrescentCalendar(\"2026-02-18\", { months: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInIslamicCrescentCalendar(\"2022-05-02\", { months: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { monthStarts: [{ year: 1443, monthCode: \"M10\", start: \"2022-05-02\" }] })",
+        "result": "\"2022-04-03\" (computed: \"2022-04-02\")"
+      },
+      {
+        "call": "subtractDateInIslamicCrescentCalendar(\"2016-10-03\", { days: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\" (before 1438 AH)"
+      },
+      {
+        "call": "subtractDateInIslamicCrescentCalendar(\"2024-02-30\", { days: 1 }, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear",
+    "page": "/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear",
+    "name": "buildDateFromIslamicCrescentCalendarYear",
+    "namespace": "calendrical",
+    "module": "islamic-crescent",
+    "kind": "function",
+    "signature": "buildDateFromIslamicCrescentCalendarYear(year: number, monthCode: string, day: number, criterion: CrescentCriterion, options?: { monthStarts?: readonly CrescentMonthStart[]; }): string",
+    "description": "Build the ISO 8601 date of an Islamic (Hijri) year, month code and day, with each month started by the first visibility of the crescent under the rule you state.",
+    "sourcePath": "packages/gmt/src/calendrical/islamic-crescent/convert/buildDateFromIslamicCrescentCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromIslamicCrescentCalendarYear(1447, \"M09\", 1, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"2026-02-19\" (the first day of Ramadan)"
+      },
+      {
+        "call": "buildDateFromIslamicCrescentCalendarYear(1444, \"M10\", 1, { kind: \"global\", minimumAltitude: 5, minimumElongation: 8, altitudeFrame: \"geocentric\", extension: null })",
+        "result": "\"2023-04-21\" (at Kuala Lumpur: \"2023-04-22\")"
+      },
+      {
+        "call": "buildDateFromIslamicCrescentCalendarYear(1443, \"M10\", 1, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { monthStarts: [{ year: 1443, monthCode: \"M10\", start: \"2022-05-02\" }] })",
+        "result": "\"2022-05-02\" (computed: \"2022-05-03\")"
+      },
+      {
+        "call": "buildDateFromIslamicCrescentCalendarYear(1447, \"M10\", 30, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\" (this month has 29 days)"
+      },
+      {
+        "call": "buildDateFromIslamicCrescentCalendarYear(1437, \"M01\", 1, { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "\"\" (before 1438 AH)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/islamic-crescent/convertDateToIslamicCrescentCalendar",
+    "page": "/reference/calendrical/islamic-crescent/convertDateToIslamicCrescentCalendar",
+    "name": "convertDateToIslamicCrescentCalendar",
+    "namespace": "calendrical",
+    "module": "islamic-crescent",
+    "kind": "function",
+    "signature": "convertDateToIslamicCrescentCalendar(value: string, criterion: CrescentCriterion, options?: { monthStarts?: readonly CrescentMonthStart[]; }): IslamicCrescentCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Islamic (Hijri) calendar, with each month started by the first visibility of the crescent under the rule you state.",
+    "sourcePath": "packages/gmt/src/calendrical/islamic-crescent/convert/convertDateToIslamicCrescentCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToIslamicCrescentCalendar(\"2026-02-19\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "{ year: 1447, month: 9, monthCode: \"M09\", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355 }"
+      },
+      {
+        "call": "convertDateToIslamicCrescentCalendar(\"2023-04-21\", { kind: \"global\", minimumAltitude: 5, minimumElongation: 8, altitudeFrame: \"geocentric\", extension: null })?.monthCode",
+        "result": "\"M10\" (by this global rule Shawwal 1444 starts a day before it does at Kuala Lumpur)"
+      },
+      {
+        "call": "convertDateToIslamicCrescentCalendar(\"2022-05-02\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" }, { monthStarts: [{ year: 1443, monthCode: \"M10\", start: \"2022-05-02\" }] })?.monthCode",
+        "result": "\"M10\" (Shawwal 1443 was sighted a day before the computed date)"
+      },
+      {
+        "call": "convertDateToIslamicCrescentCalendar(\"2016-10-02\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "null (before 1438 AH)"
+      },
+      {
+        "call": "convertDateToIslamicCrescentCalendar(\"2024-02-30\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToIslamicCrescentCalendar(\"2026-02-19\", null)",
+        "result": "null (there is no default criterion)"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/japanese-lunisolar/addDateInJapaneseLunisolarCalendar",
     "page": "/reference/calendrical/japanese-lunisolar/addDateInJapaneseLunisolarCalendar",
     "name": "addDateInJapaneseLunisolarCalendar",
@@ -26953,6 +27130,201 @@
       {
         "name": "end",
         "description": "The first instant after the interval, as an ISO 8601 instant string with an offset; it is not itself inside. It may equal `start`, which makes the interval empty, but not precede it."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/CrescentFrame",
+    "page": "/reference/types/CrescentFrame",
+    "name": "CrescentFrame",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "Where an angle is measured from: `\"topocentric\"` is the place itself, `\"geocentric\"` is the Earth's centre. The Moon stands up to about 1 degree lower as seen from the place.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/types/CrescentPlaceCriterion",
+    "page": "/reference/types/CrescentPlaceCriterion",
+    "name": "CrescentPlaceCriterion",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "A crescent rule that must be met at sunset at one of the places the caller lists.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "kind",
+        "description": "`\"place\"`: the values are tested at the listed places."
+      },
+      {
+        "name": "minimumAltitude",
+        "description": "The least altitude of the Moon's centre at sunset, in degrees from -90 to 90. Refraction is not added, so a rule about the altitude as seen needs a lower value: 3 as seen is about 2.76."
+      },
+      {
+        "name": "minimumElongation",
+        "description": "The least angle between the centres of the Moon and the Sun, in degrees from 0 to 180."
+      },
+      {
+        "name": "altitudeFrame",
+        "description": "Where the altitude is measured from."
+      },
+      {
+        "name": "elongationFrame",
+        "description": "Where the elongation is measured from."
+      },
+      {
+        "name": "places",
+        "description": "One or more places, each at a latitude from -65 to 65. Meeting the values at any one of them is enough. The horizon is at sea level, so a `height` is accepted and not used."
+      },
+      {
+        "name": "timeZone",
+        "description": "The IANA time zone or UTC offset whose civil date names the evening."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/CrescentExtension",
+    "page": "/reference/types/CrescentExtension",
+    "name": "CrescentExtension",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "How a sighting after 24:00 UT can still count for a `\"global\"` criterion.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "places",
+        "description": "One or more places, each at a latitude from -65 to 65, where a sighting after 24:00 UT still counts."
+      },
+      {
+        "name": "dawnPlace",
+        "description": "The place where the conjunction must come before dawn."
+      },
+      {
+        "name": "dawnSunAltitude",
+        "description": "The altitude of the Sun's centre at that dawn, in degrees from -30 to 0, such as -18. The Sun must reach it at `dawnPlace` on every day of the year."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/CrescentGlobalCriterion",
+    "page": "/reference/types/CrescentGlobalCriterion",
+    "name": "CrescentGlobalCriterion",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "A crescent rule that must be met at sunset somewhere on Earth before 24:00 UT.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "kind",
+        "description": "`\"global\"`: the values are tested over the whole Earth."
+      },
+      {
+        "name": "minimumAltitude",
+        "description": "The least altitude of the Moon's centre at sunset, in degrees from -90 to 90, without refraction."
+      },
+      {
+        "name": "minimumElongation",
+        "description": "The least angle between the centres of the Moon and the Sun, in degrees from 0 to 180. It is always measured from the Earth's centre."
+      },
+      {
+        "name": "altitudeFrame",
+        "description": "Where the altitude is measured from."
+      },
+      {
+        "name": "extension",
+        "description": "The rule for a sighting after 24:00 UT, or `null` when such a sighting never counts."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/CrescentCriterion",
+    "page": "/reference/types/CrescentCriterion",
+    "name": "CrescentCriterion",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "The rule that decides when the crescent starts an Islamic month.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/types/CrescentMonthStart",
+    "page": "/reference/types/CrescentMonthStart",
+    "name": "CrescentMonthStart",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "The first day of one Islamic month, as an authority announced it.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "year",
+        "description": "Islamic year (AH), 1438 to 1631."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` (Muharram) to `\"M12\"` (Dhu al-Hijja)."
+      },
+      {
+        "name": "start",
+        "description": "The ISO date of day 1."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/islamic-crescent/convertDateToIslamicCrescentCalendar#islamiccrescentcalendardate",
+    "page": "/reference/calendrical/islamic-crescent/convertDateToIslamicCrescentCalendar",
+    "name": "IslamicCrescentCalendarDate",
+    "namespace": "types",
+    "module": "islamic-crescent-calendar",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Islamic calendar that a crescent criterion gives, 1438 to 1631 AH.",
+    "sourcePath": "packages/gmt/src/types/islamic-crescent-calendar.ts",
+    "examples": [],
+    "inlineOn": "convertDateToIslamicCrescentCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Islamic year (AH), 1438 to 1631."
+      },
+      {
+        "name": "month",
+        "description": "Month, 1 to 12."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` (Muharram) to `\"M12\"` (Dhu al-Hijja)."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 30."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, from 1."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30."
+      },
+      {
+        "name": "daysInYear",
+        "description": "Days in the year: the sum of its twelve months."
       }
     ]
   },

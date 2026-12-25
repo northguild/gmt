@@ -1,7 +1,7 @@
-import { existsSync, globSync } from "node:fs";
+import { globSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { dealFiles, SLOW_FILES } from "./browser-test-deal";
+import { dealFiles, secondsFor, SLOW_FILES } from "./browser-test-deal";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FILES = globSync("{scripts,src}/**/*.browser.test.ts", { cwd: ROOT });
@@ -15,16 +15,18 @@ describe("dealFiles", () => {
     expect(dealFiles([...FILES].reverse(), 7)).toEqual(dealFiles(FILES, 7));
   });
 
-  it("gives each slow file a part of its own", () => {
-    const slowPerPart = dealFiles(FILES, 7).map(
-      (part) => part.filter((file) => file in SLOW_FILES).length,
+  it("gives no part much more work than another", () => {
+    const totals = dealFiles(FILES, 7).map((part) =>
+      part.reduce((sum, file) => sum + secondsFor(file), 0),
     );
-    expect(Math.max(...slowPerPart)).toBe(1);
+    expect(Math.max(...totals) - Math.min(...totals)).toBeLessThan(60);
   });
 
   it("lists only files that exist", () => {
     expect(
-      Object.keys(SLOW_FILES).filter((f) => !existsSync(path.join(ROOT, f))),
+      Object.keys(SLOW_FILES).filter(
+        (f) => globSync(f, { cwd: ROOT }).length === 0,
+      ),
     ).toEqual([]);
   });
 });

@@ -64,6 +64,14 @@ import {
   TIBETAN_CALENDAR,
   tibetanFieldsAt,
 } from "../src/internal/computedCalendar/tibetan";
+import { islamicCrescentCalendar } from "../src/internal/computedCalendar/islamicCrescent/calendar";
+import { resetMonthStartCache } from "../src/internal/computedCalendar/islamicCrescent/monthStarts";
+import { isoDateString } from "../src/internal/epochDay";
+import {
+  GLOBAL_TOPOCENTRIC,
+  KUALA_LUMPUR,
+} from "../src/test/computedCalendar/islamicCrescentCriteria";
+import type { CrescentCriterion, CrescentMonthStart } from "../src/types";
 import { bench } from "./fixtures";
 
 /* Every Julian contract member is O(1), so every row below must be flat. */
@@ -662,4 +670,132 @@ describe("Bangla core", () => {
     },
     { time: 500 },
   );
+});
+
+/*
+ * Islamic months by crescent criteria are computed from the Sun and the Moon and kept per criterion.
+ * Every row builds the calendar, as a public call does. Reading a date computes the months it touches;
+ * adding also computes both ends of the range. Once those are kept, cost does not grow with the date or the span.
+ */
+const CRESCENT_YEARS = 194;
+const CRESCENT_YEAR_DAYS = 354.367;
+
+/** `criterion` with `count` places: observing places, or the places of a global extension. */
+function withPlaces(
+  criterion: CrescentCriterion,
+  count: number,
+): CrescentCriterion {
+  const listOf = (places: readonly { latitude: number; longitude: number }[]) =>
+    Array.from({ length: count }, (_, index) => ({
+      latitude: places[index % places.length].latitude,
+      longitude: places[index % places.length].longitude - index / 10,
+    }));
+
+  return criterion.kind === "place"
+    ? { ...criterion, places: listOf(criterion.places) }
+    : {
+        ...criterion,
+        extension: {
+          ...criterion.extension!,
+          places: listOf(criterion.extension!.places),
+        },
+      };
+}
+
+describe("Islamic crescent core", () => {
+  // Loop bound: at most 288 months of look-back per month start, 18 at these places; one read per
+  // supplied start. An altitude above 5 or an elongation above 20 adds 2,617 months, once.
+  for (const [name, criterion] of [
+    ["Kuala Lumpur", KUALA_LUMPUR],
+    ["global topocentric", GLOBAL_TOPOCENTRIC],
+  ] as const) {
+    const calendarOf = (monthStarts?: CrescentMonthStart[]) =>
+      islamicCrescentCalendar(criterion, monthStarts && { monthStarts });
+    const calendar = calendarOf();
+    const start = calendar.epochDayOf(1447, 6, 1);
+
+    bench(
+      `${name} fieldsAt, same day again`,
+      () => {
+        calendarOf().fieldsAt(start);
+      },
+      { time: 500 },
+    );
+    let cycle = 0;
+    bench(
+      `${name} fieldsAt, cycling through all 194 years`,
+      () => {
+        const years = cycle++ % CRESCENT_YEARS;
+        calendarOf().fieldsAt(
+          calendar.firstEpochDay + Math.floor(years * CRESCENT_YEAR_DAYS) + 100,
+        );
+      },
+      { time: 500 },
+    );
+    bench(
+      `${name} fieldsAt, empty cache`,
+      () => {
+        resetMonthStartCache();
+        calendarOf().fieldsAt(start);
+      },
+      { time: 500 },
+    );
+    for (const count of [1, 4, 16]) {
+      const placed = withPlaces(criterion, count);
+      bench(
+        `${name} fieldsAt, empty cache, places: ${count}`,
+        () => {
+          resetMonthStartCache();
+          islamicCrescentCalendar(placed, undefined).fieldsAt(start);
+        },
+        { time: 500 },
+      );
+    }
+    for (const [label, duration] of [
+      ["1 month", { ...ZERO, months: 1 }],
+      ["10 years", { ...ZERO, years: 10 }],
+    ] as const) {
+      bench(
+        `${name} computedDateAdd, ${label}`,
+        () => {
+          computedDateAdd(calendarOf(), start, duration, "constrain");
+        },
+        { time: 500 },
+      );
+    }
+    for (const [label, from, to] of [
+      ["1 day", start, start + 1],
+      ["1 year", start, start + 354],
+      ["10 years", start, start + 3544],
+      ["full range", calendar.firstEpochDay, calendar.lastEpochDay],
+    ] as const) {
+      bench(
+        `${name} computedDateUntil, year, ${label}`,
+        () => {
+          computedDateUntil(calendarOf(), from, to, "year");
+        },
+        { time: 500 },
+      );
+    }
+    for (const count of [1, 100]) {
+      // The computed starts of `count` months from Muharram 1447, supplied back.
+      const supplied = Array.from({ length: count }, (_, index) => {
+        const year = 1447 + Math.floor(index / 12);
+        const month = (index % 12) + 1;
+
+        return {
+          year,
+          monthCode: `M${String(month).padStart(2, "0")}`,
+          start: isoDateString(calendar.epochDayOf(year, month, 1)),
+        };
+      });
+      bench(
+        `${name} fieldsAt, supplied starts: ${count}`,
+        () => {
+          calendarOf(supplied).fieldsAt(start);
+        },
+        { time: 500 },
+      );
+    }
+  }
 });

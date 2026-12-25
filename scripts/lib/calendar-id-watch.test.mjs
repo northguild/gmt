@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twenty-six candidates, the last fourteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian and Bangla calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 26);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-14), [
+test("the watch list holds twenty-eight candidates, the last sixteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla and Islamic crescent calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 28);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-16), [
     "kyureki",
     "tenpo",
     "thai",
@@ -196,7 +196,20 @@ test("the watch list holds twenty-six candidates, the last fourteen for the Japa
     "bangla-revised",
     "bangla",
     "bengali",
+    "islamic-mabims",
+    "islamic-unified",
   ]);
+});
+
+test("islamic-mabims or islamic-unified accepted by Temporal gives one line naming CORE-131 and watch id islamic-crescent", () => {
+  for (const id of ["islamic-mabims", "islamic-unified"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(
+      verdictsOf({ "calendar-ids-node": engineVerdict("node", probe) }),
+    );
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /CORE-131, watch id `islamic-crescent`/);
+  }
 });
 
 test("kyureki or tenpo accepted by Temporal gives one line naming CORE-128 and watch id japanese-lunisolar", () => {

@@ -1,0 +1,230 @@
+/* plane: two titled, ticked axes round a box of patterned regions. The y title sits over the
+   plot and the x title under it, so both read level. The words of a region are on an opaque
+   plate; the outlines, not the patterns, are what part one region from the next. */
+
+.root {
+  --tick-w: 2.5rem;
+
+  display: grid;
+  grid-template-columns: var(--tick-w) minmax(0, 1fr);
+  gap: var(--gmt-space-1);
+  min-inline-size: 0;
+  color: var(--gmt-ice);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.yTitle,
+.xTitle {
+  grid-column: 1 / -1;
+}
+
+.xTitle {
+  text-align: end;
+}
+
+.yTicks,
+.xTicks {
+  position: relative;
+
+  & > span {
+    position: absolute;
+    white-space: nowrap;
+  }
+}
+
+.yTicks > span {
+  inset-block-end: var(--at);
+  inset-inline-end: 0;
+  translate: 0 50%;
+}
+
+.xTicks {
+  grid-column: 2;
+  min-block-size: 1lh;
+
+  & > span {
+    inset-inline-start: var(--at);
+    translate: -50% 0;
+  }
+
+  & > span:first-child {
+    translate: 0;
+  }
+
+  & > span:last-child {
+    translate: -100% 0;
+  }
+}
+
+.area {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--gmt-hairline);
+  cursor: crosshair;
+  user-select: none;
+}
+
+.drawing,
+.layers,
+.region,
+.lines,
+.cross,
+.lost {
+  position: absolute;
+  inset: 0;
+}
+
+.region {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: patterned from "./pattern.module.css";
+
+  --series: var(--gmt-series-1);
+
+  background-color: color-mix(in srgb, var(--series) 22%, transparent);
+
+  &[data-series="2"] {
+    --series: var(--gmt-series-2);
+  }
+
+  &[data-series="3"] {
+    --series: var(--gmt-series-3);
+  }
+
+  &[data-series="4"] {
+    --series: var(--gmt-series-4);
+  }
+}
+
+.lines {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--gmt-ice);
+  stroke-width: 2px;
+
+  & path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+/* Over the crosshair, so that no dashed line runs through the words. */
+.plate {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+
+  /* Its own width is taken in the same proportion, so no plate leaves the box. */
+  translate: calc(var(--x) * -1) -50%;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--gmt-hairline);
+  border-radius: var(--gmt-radius-md);
+  corner-shape: bevel;
+  background: var(--gmt-surface);
+  white-space: nowrap;
+}
+
+/* The crosshair runs from the point to both axes. */
+.cross {
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+  }
+
+  &::before {
+    inset-block-end: var(--y);
+    inline-size: var(--x);
+    border-block-end: 1px dashed var(--gmt-ice);
+  }
+
+  &::after {
+    inset-block-end: 0;
+    inset-inline-start: var(--x);
+    block-size: var(--y);
+    border-inline-end: 1px dashed var(--gmt-ice);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* The one part that takes a finger's drag; the rest of the box scrolls the page. It is a ring, so
+   that the words of a region stay readable under it. */
+.point {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: var(--y);
+  inset-inline-start: var(--x);
+  translate: -50% 50%;
+  inline-size: var(--gmt-target-min);
+  block-size: var(--gmt-target-min);
+  border: 3px solid var(--gmt-ice);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--gmt-void),
+    inset 0 0 0 1px var(--gmt-void);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.lost {
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--gmt-space-3);
+  background: var(--gmt-signal-fill);
+  color: var(--gmt-signal-ink);
+  text-align: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    color: CanvasText;
+  }
+
+  .area,
+  .plate,
+  .point {
+    border-color: CanvasText;
+  }
+
+  .plate {
+    background: Canvas;
+  }
+
+  .lines {
+    stroke: CanvasText;
+  }
+
+  .cross::before,
+  .cross::after {
+    border-color: CanvasText;
+  }
+
+  .lost {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .area,
+  .plate {
+    border-color: var(--gmt-ice);
+  }
+}

@@ -1,0 +1,51 @@
+---
+title: Crescent Month Starts
+description: See when each month of one Hijri year starts under several crescent rules, the Umm al-Qura calendar and the tabular calendar side by side, and why two rules with the same two numbers can start a month on different days.
+industries: [core]
+---
+
+import CrescentMonthStarts from "../../../components/CrescentMonthStarts.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Two calendars with one rule and two dates">
+
+<Fragment slot="keypoint">
+
+Two calendars can ask for the same altitude and the same elongation of the new crescent and still start a month on different days, because a rule also says how those angles are measured and where on Earth they must be met.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A crescent rule needs five things before it gives a date: a least altitude of the Moon, a least elongation of the Moon from the Sun, how each of the two is measured (seen from the ground or from Earth's centre), and a place or the whole Earth. [`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/) takes all five and returns the first day of a month.
+
+Pick a year and switch sources on and off, or press a preset. Section 2 draws the twelve months with one mark for each start date, and a page for each month with its dates. Section 3 prints the calls behind the month shown.
+
+</Fragment>
+
+<CrescentMonthStarts fullbleed />
+
+<Fragment slot="after">
+
+**The months.** Each row is one month. The left mark is the earliest date any source gives, and a mark further right is that many days later. The letters on a mark name the sources that give the date. Pick a row, or step through the pages, to read one month.
+
+**The sources.** Four example rules, a rule of your own, and two calendars that need no rule from you: `islamic-umalqura`, the Umm al-Qura calendar, and `islamic-civil`, a tabular calendar that counts months by arithmetic. Both are read with [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/). The Umm al-Qura table ends with the year 1600, and the page gives no date for it after that.
+
+**Days in a month.** For a rule, [`convertDateToIslamicCrescentCalendar`](/reference/calendrical/islamic-crescent/convertDateToIslamicCrescentCalendar/) reads the length of the month that starts on the date. For a calendar it is the days from this start to the next, counted by [`diffDate`](/reference/plain/calculate/diffDate/).
+
+**Your own values.** They open as a copy of one example, and every value can be changed. A value can leave a month with no date: the row and the page then say "no date", and the other sources are still drawn. A place or a time zone the library does not take reads NO SIGNAL.
+
+See also [Announced Month Start](/tools/announced-month-start/), for a month announced on another day than the computed one, [Ramadan Across Years](/tools/ramadan-across-years/), which follows one month over eight years, [Crescent Threshold Map](/tools/crescent-threshold-map/), which shows how two values move one start, the [calendar systems guide](/guides/core-date-operations/calendar-systems/) and the [Calendar Converter](/tools/calendar-converter/).
+
+**Worth trying:**
+
+- [Ramadan of 1447](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22same-numbers-two-days%22%7D) — two rules of 5° and 8° give 18 and 19 February 2026.
+- [Shawwal of 1447](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22same-numbers-two-days%22%2C%22month%22%3A%22M10%22%7D) — 20 and 21 March 2026.
+- [From the ground or from Earth's centre](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22ground-or-centre%22%7D) — the two 5° and 8° rules alone.
+- [Against a tabular calendar](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22against-tabular%22%7D) — computed months beside counted ones.
+- [The year 1601](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22year%22%3A%221601%22%2C%22shown%22%3A%22ABCU%22%7D) — the first year after the Umm al-Qura table.
+- [This year](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22this-year%22%7D) — the year of today's date.
+
+</Fragment>
+
+</ToolLayout>

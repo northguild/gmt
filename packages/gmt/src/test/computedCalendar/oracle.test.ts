@@ -4,10 +4,34 @@ import {
   MAX_EPOCH_DAY,
   MIN_EPOCH_DAY,
 } from "../../internal/epochDay";
+import {
+  GLOBAL_GEOCENTRIC,
+  ANNOUNCED_SHAWWAL,
+  KUALA_LUMPUR,
+} from "./islamicCrescentCriteria";
+import {
+  globalTopocentricOracleCore,
+  INDONESIA,
+  INDONESIA_THREE_DEGREES,
+  islamicCrescentOracleCore,
+  kualaLumpurOracleCore,
+  SINGAPORE,
+} from "./islamicCrescentCore";
+import {
+  indonesiaRows,
+  indonesiaThreeDegreeRows,
+  malaysiaRows,
+  muhammadiyahRows,
+  singaporeRows,
+  turkiyeRows,
+  type IslamicCrescentOracleFields,
+  type IslamicCrescentRow,
+} from "./islamicCrescentRows";
 import { julianOracleCore } from "./julianCore";
 import { isKalacakraSuccessor } from "./kalacakraCore";
 import { julianRows, type JulianOracleFields } from "./julianRows";
 import {
+  describeCalendarOracle,
   epochDayOfIso,
   FIRST_ISO_DATE,
   LAST_ISO_DATE,
@@ -313,5 +337,186 @@ describe("the Kalacakra successor", () => {
     ${"a new year two years on"}          | ${at(2003, "M12", 30)}          | ${at(2005, "M01", 1)}
   `("rejects $label", ({ previous, next }) => {
     expect(isKalacakraSuccessor(previous, next)).toBe(false);
+  });
+});
+
+/** The day before a month's first day, which must end the month before at 29 or 30 days. */
+function monthEndProblems(
+  row: IslamicCrescentRow,
+  core: CalendarOracleCore<IslamicCrescentOracleFields>,
+): string[] {
+  const before = core.fieldsAt(epochDayOfIso(row.iso) - 1);
+
+  return before.monthCode !== row.fields.monthCode &&
+    (before.day === 29 || before.day === 30)
+    ? []
+    : [`day before ${row.iso}: ${JSON.stringify(before)}`];
+}
+
+const announced = islamicCrescentOracleCore(
+  KUALA_LUMPUR,
+  kualaLumpurOracleCore.range,
+  [ANNOUNCED_SHAWWAL],
+);
+/* The ranges of the cores below are not scanned, so they are the range of their kind of criterion. */
+const globalRange = globalTopocentricOracleCore.range;
+const placeRange = kualaLumpurOracleCore.range;
+
+describeCalendarOracle("Islamic crescent, Malaysia", {
+  ...kualaLumpurOracleCore,
+  rows: malaysiaRows,
+  anchorsPerTest: 40,
+});
+describeCalendarOracle("Islamic crescent, Türkiye", {
+  ...globalTopocentricOracleCore,
+  rows: turkiyeRows,
+  anchorsPerTest: 40,
+});
+
+describe.each([
+  {
+    name: "Muhammadiyah",
+    rows: muhammadiyahRows,
+    core: islamicCrescentOracleCore(GLOBAL_GEOCENTRIC, globalRange),
+  },
+  {
+    name: "Indonesia at 2.76 degrees",
+    rows: indonesiaRows,
+    core: islamicCrescentOracleCore(INDONESIA, placeRange),
+  },
+  {
+    name: "Indonesia at 3 degrees",
+    rows: indonesiaThreeDegreeRows,
+    core: islamicCrescentOracleCore(INDONESIA_THREE_DEGREES, placeRange),
+  },
+  {
+    name: "Singapore",
+    rows: singaporeRows,
+    core: islamicCrescentOracleCore(SINGAPORE, placeRange),
+  },
+])("Islamic crescent, $name oracle", ({ name, rows, core }) => {
+  it.each(rows.map((row) => ({ name, iso: row.iso, row })))(
+    "$name oracle: $iso is day 1",
+    ({ row }) => {
+      expect(rowConversionProblems(row, core)).toEqual([]);
+      expect(rowSourceProblems(row)).toEqual([]);
+    },
+  );
+});
+
+describe("Islamic crescent: each published month follows a month of 29 or 30 days", () => {
+  it.each([
+    {
+      name: "Malaysia",
+      rows: malaysiaRows,
+      core: kualaLumpurOracleCore,
+    },
+    {
+      name: "Türkiye",
+      rows: turkiyeRows,
+      core: globalTopocentricOracleCore,
+    },
+    {
+      name: "Muhammadiyah",
+      rows: muhammadiyahRows,
+      core: islamicCrescentOracleCore(GLOBAL_GEOCENTRIC, globalRange),
+    },
+    {
+      name: "Indonesia at 2.76 degrees",
+      rows: indonesiaRows,
+      core: islamicCrescentOracleCore(INDONESIA, placeRange),
+    },
+    {
+      name: "Indonesia at 3 degrees",
+      rows: indonesiaThreeDegreeRows,
+      core: islamicCrescentOracleCore(INDONESIA_THREE_DEGREES, placeRange),
+    },
+    {
+      name: "Singapore",
+      rows: singaporeRows,
+      core: islamicCrescentOracleCore(SINGAPORE, placeRange),
+    },
+  ])("$name", ({ rows, core }) => {
+    expect(rows.flatMap((row) => monthEndProblems(row, core))).toEqual([]);
+  });
+});
+
+/** `year-month` of each row an authority publishes another date for. */
+function missedMonths(rows: readonly IslamicCrescentRow[]): string[] {
+  return rows
+    .filter((row) => row.sources.some((source) => !source.agrees))
+    .map(({ fields }) => `${fields.year}-${fields.monthCode.slice(1)}`);
+}
+
+describe("Islamic crescent, the rows of each authority", () => {
+  it.each([
+    {
+      name: "Malaysia",
+      rows: malaysiaRows,
+      count: 80,
+      missed: ["1443-10", "1449-08"],
+    },
+    { name: "Türkiye", rows: turkiyeRows, count: 174, missed: ["1444-11"] },
+    {
+      name: "Muhammadiyah",
+      rows: muhammadiyahRows,
+      count: 240,
+      missed: [
+        "1450-07",
+        "1451-01",
+        "1451-08",
+        "1452-01",
+        "1452-04",
+        "1454-02",
+        "1457-08",
+        "1457-12",
+        "1458-12",
+        "1459-03",
+        "1459-12",
+        "1460-06",
+        "1460-11",
+        "1461-01",
+        "1461-12",
+        "1462-02",
+        "1462-04",
+        "1463-03",
+        "1464-10",
+        "1465-01",
+        "1465-10",
+        "1466-11",
+      ],
+    },
+    {
+      name: "Indonesia at 2.76 degrees",
+      rows: indonesiaRows,
+      count: 12,
+      missed: [],
+    },
+    {
+      name: "Indonesia at 3 degrees",
+      rows: indonesiaThreeDegreeRows,
+      count: 12,
+      missed: ["1448-11"],
+    },
+    { name: "Singapore", rows: singaporeRows, count: 2, missed: [] },
+  ])(
+    "$name has every published row and records each that differs",
+    ({ rows, count, missed }) => {
+      expect(rows).toHaveLength(count);
+      expect(missedMonths(rows)).toEqual(missed);
+    },
+  );
+});
+
+describe("Islamic crescent, a month start the caller supplies", () => {
+  it("gives Shawwal 1443 the date Malaysia announced", () => {
+    const row = {
+      ...(malaysiaRows.find(
+        ({ fields }) => fields.year === 1443 && fields.monthCode === "M10",
+      ) as IslamicCrescentRow),
+      iso: "2022-05-02",
+    };
+    expect(rowConversionProblems(row, announced)).toEqual([]);
+    expect(monthEndProblems(row, announced)).toEqual([]);
   });
 });

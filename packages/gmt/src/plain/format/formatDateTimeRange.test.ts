@@ -110,6 +110,12 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.boCN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"2024-02-03 14:30-16:46"}
     ${MustTestLocales.boCN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.bnBD} | ${{ hour: "numeric", minute: "numeric" }}     | ${"২:৩০-৪:৪৬ PM"}
+    ${MustTestLocales.msMY} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 Februari 2024, 2:30:45 PTG - 4:46:15 PTG"}
+    ${MustTestLocales.msMY} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/02/24, 2:30-4:46 PTG"}
+    ${MustTestLocales.msMY} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30-4:46 PTG"}
+    ${MustTestLocales.idID} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 Februari 2024 14.30.45 - 16.46.15"}
+    ${MustTestLocales.idID} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03/02/24 14.30-16.46"}
+    ${MustTestLocales.idID} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14.30-16.46"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

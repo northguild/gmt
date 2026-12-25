@@ -1,0 +1,55 @@
+---
+/**
+ * Crescent Month Starts widget.
+ *
+ * The twelve months of one year under several crescent rules and two calendars, drawn as lanes
+ * with one mark for each start date.
+ *
+ * **The markup and the wiring both live in `lib/crescent-month-starts-mount.ts`**, so the chat
+ * rail mounts the same widget this page server-renders.
+ */
+import { renderCrescentMonthStartsTemplate } from "../lib/crescent-month-starts-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderCrescentMonthStartsTemplate(
+  "crescent-month-starts",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountCrescentMonthStarts } from "../lib/crescent-month-starts-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("crescent-month-starts");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="crescent-month-starts"]')
+      .forEach((el) => {
+        mountCrescentMonthStarts(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "crescent-month-starts",
+      () => import("../lib/webmcp/tools/crescent-month-starts"),
+    );
+  }
+</script>

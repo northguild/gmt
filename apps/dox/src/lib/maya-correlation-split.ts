@@ -11,12 +11,12 @@ import {
   type SplitPreset,
 } from "~/data/maya-correlation-split-presets";
 import type { CalendricalCall } from "./calendrical-adapter-types";
+import { numberOf } from "./call-probes";
 import {
   correlationEnds,
   correlationRefused,
   daysBetween,
   longCountReason,
-  numberOf,
   readDay,
   type DayReading,
 } from "./maya-calls";

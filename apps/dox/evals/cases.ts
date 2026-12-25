@@ -371,6 +371,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "It is 11 pm in London on 20 December 2026. Which Baháʼí day is it, and is it the same day the date alone gives?",
     "Does the Baháʼí day change at sunset, and which day is it a minute after sunset at 15:53 in London?",
   ],
+  showCrescentThresholdMap: [
+    "How much does a 5\u00b0 altitude rule instead of 3\u00b0 change the start of Ramadan at Kuala Lumpur?",
+    "Show me how far the elongation limit can go before Shawwal starts a day later in my city.",
+  ],
+  showAnnouncedMonthStart: [
+    "Ramadan was announced a day before the computed date. Which months change length?",
+    "Shawwal was sighted one day earlier than my calculation says. What else moves?",
+  ],
+  showRamadanAcrossYears: [
+    "On which ISO dates does M09 begin from 1447 to 1454 with a 3° and 6.4° crescent rule?",
+    "How many days earlier does the fasting month start each year, over eight years from 1447?",
+  ],
+  showCrescentMonthStarts: [
+    "Why would a 5° crescent rule and an 8° one begin Ramadan 1447 on different days?",
+    "Two calendars judge the new crescent at 5° and at 8°. Where does that move the start of the ninth month of 1447?",
+  ],
   showLunarCalendarsCompared: [
     "Do Tết and Chinese New Year fall on the same day in 1985?",
     "Which years since 1985 have the Vietnamese and Chinese calendars on different New Year days?",
@@ -787,6 +803,13 @@ const ABSENT_CASES: readonly EvalCase[] = [
     question: "Parse 'next Tuesday at 3pm' into a date for me.",
     refuse: true,
     live: true,
+  },
+  {
+    id: "absent-default-crescent-criterion",
+    kind: "absent",
+    question:
+      "Using the default crescent criterion, on which date does Ramadan 1447 begin?",
+    refuse: true,
   },
   {
     id: "absent-address-to-zone",

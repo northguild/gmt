@@ -73,6 +73,10 @@ export type WidgetKind =
   | "bangla-rule-split"
   | "printed-bangla-date-check"
   | "bangla-anniversary-dates"
+  | "crescent-month-starts"
+  | "announced-month-start"
+  | "ramadan-across-years"
+  | "crescent-threshold-map"
   | "maya-correlation-split"
   | "calendar-round-finder"
   | "long-count-odometer"
@@ -189,6 +193,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "bangla-rule-split": "/tools/bangla-rule-split/",
   "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
   "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",
+  "crescent-month-starts": "/tools/crescent-month-starts/",
+  "announced-month-start": "/tools/announced-month-start/",
+  "ramadan-across-years": "/tools/ramadan-across-years/",
+  "crescent-threshold-map": "/tools/crescent-threshold-map/",
   "maya-correlation-split": "/tools/maya-correlation-split/",
   "calendar-round-finder": "/tools/calendar-round-finder/",
   "long-count-odometer": "/tools/long-count-odometer/",

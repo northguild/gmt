@@ -1211,6 +1211,30 @@ export const CHAT_STARTERS: readonly {
     area: "core",
     args: { preset: "leap-falgun-2019" },
   },
+  {
+    text: "Two calendars use a 5° and 8° crescent rule. Why do they start M09 of 1447 on different days?",
+    widget: "showCrescentMonthStarts",
+    area: "core",
+    args: { preset: "same-numbers-two-days" },
+  },
+  {
+    text: "M10 of 1443 was announced a day earlier than computed. Which other months move?",
+    widget: "showAnnouncedMonthStart",
+    area: "core",
+    args: { preset: "one-day-early" },
+  },
+  {
+    text: "When does Ramadan (M09) start in the next eight years under a 3° and 6.4° rule at Kuala Lumpur?",
+    widget: "showRamadanAcrossYears",
+    area: "core",
+    args: { preset: "from-1447" },
+  },
+  {
+    text: "How far can the 3\u00b0 and 6.4\u00b0 crescent values move before M09 of 1447 starts on another day at Kuala Lumpur?",
+    widget: "showCrescentThresholdMap",
+    area: "core",
+    args: { preset: "kuala-lumpur-1447-m09" },
+  },
 ];
 
 /** The rail call a starter card makes on click: a stable id per starter, so a

@@ -2,36 +2,50 @@ import path from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 
 /**
- * Seconds each browser test file over four minutes takes on a 4-vCPU CI runner. A rough figure is
+ * Seconds each browser test file over 100 seconds takes on a 4-vCPU CI runner. A rough figure is
  * enough: it only decides which part of the run a file goes to. The other files take
  * `USUAL_SECONDS` or a little either side of it.
  */
 export const SLOW_FILES: Readonly<Record<string, number>> = {
-  "scripts/losar-and-tsagaan-sar-holds.browser.test.ts": 430,
+  "scripts/losar-and-tsagaan-sar-holds.browser.test.ts": 460,
   "scripts/nineteen-day-year-holds.browser.test.ts": 395,
   "scripts/almanac-year-grid-holds.browser.test.ts": 360,
+  "scripts/rokuyo-day-finder-holds.browser.test.ts": 335,
+  "scripts/crescent-threshold-map-holds.browser.test.ts": 325,
   "scripts/lent-window-holds.browser.test.ts": 265,
-  "scripts/rokuyo-day-finder-holds.browser.test.ts": 250,
   "scripts/fixed-feast-finder-holds.browser.test.ts": 240,
+  "scripts/same-lunar-day-holds.browser.test.ts": 165,
+  "scripts/lunar-calendars-compared-holds.browser.test.ts": 165,
+  "scripts/announced-month-start-holds.browser.test.ts": 155,
+  "scripts/new-year-inside-tagu-holds.browser.test.ts": 155,
+  "scripts/ramadan-across-years-holds.browser.test.ts": 135,
+  "scripts/lunar-birthday-holds.browser.test.ts": 115,
+  "scripts/webmcp.browser.test.ts": 115,
+  "src/slides/*/deck0.browser.test.ts": 100,
 };
 
-const USUAL_SECONDS = 45;
+const USUAL_SECONDS = 25;
+
+/** What a file is taken to take. A `*` in a slow file's path stands for a slide deck's folder. */
+export const secondsFor = (file: string): number =>
+  SLOW_FILES[file] ??
+  SLOW_FILES[file.replace(/^src\/slides\/[^/]+\//, "src/slides/*/")] ??
+  USUAL_SECONDS;
 
 /** Deals the files into `count` parts: the slowest first, each to the part with the least work. */
 export function dealFiles(files: readonly string[], count: number): string[][] {
-  const seconds = (file: string) => SLOW_FILES[file] ?? USUAL_SECONDS;
   const parts = Array.from({ length: count }, () => ({
     total: 0,
     files: [] as string[],
   }));
   const slowestFirst = [...files].sort(
-    (a, b) => seconds(b) - seconds(a) || (a < b ? -1 : 1),
+    (a, b) => secondsFor(b) - secondsFor(a) || (a < b ? -1 : 1),
   );
   for (const file of slowestFirst) {
     const part = parts.reduce((least, p) =>
       p.total < least.total ? p : least,
     );
-    part.total += seconds(file);
+    part.total += secondsFor(file);
     part.files.push(file);
   }
   return parts.map((part) => part.files);

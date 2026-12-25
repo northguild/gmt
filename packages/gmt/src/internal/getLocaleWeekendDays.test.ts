@@ -33,6 +33,8 @@ describe("getLocaleWeekendDays", () => {
     ${MustTestLocales.kmKH} | ${new Set([6, 7])}
     ${MustTestLocales.boCN} | ${new Set([6, 7])}
     ${MustTestLocales.bnBD} | ${new Set([6, 7])}
+    ${MustTestLocales.msMY} | ${new Set([6, 7])}
+    ${MustTestLocales.idID} | ${new Set([6, 7])}
   `(
     "returns expected weekend days for locale $locale",
     ({ locale, expected }) => {

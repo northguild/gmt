@@ -781,6 +781,54 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // ms-MY
+  it.each`
+    value           | options                                                                         | expected           | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 hari lalu"}   | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"dalam 3 hari"}  | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 hari lalu"}   | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 hari lalu"}   | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"dlm 3 hari"}    | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"minggu lalu"}   | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"minggu depan"}  | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 bulan lalu"}  | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"dalam 2 bulan"} | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"tahun lalu"}    | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"tahun depan"}   | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 minggu lalu"} | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for ms-MY with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.msMY, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // id-ID
+  it.each`
+    value           | options                                                                         | expected                | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 hari yang lalu"}   | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"dalam 3 hari"}       | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 h lalu"}           | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 h lalu"}           | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"dalam 3 h"}          | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"minggu lalu"}        | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"minggu depan"}       | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 bulan yang lalu"}  | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"dalam 2 bulan"}      | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"tahun lalu"}         | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"tahun depan"}        | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 minggu yang lalu"} | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for id-ID with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------
