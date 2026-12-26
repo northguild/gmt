@@ -1,0 +1,46 @@
+---
+title: Nanakshahi Dates Across Years
+description: Find the weekday and ISO date of a Nanakshahi month and day in eight years of the Nanakshahi calendar of 2003, and what a leap year does to it.
+industries: [core]
+topic: calendars-south-asia
+---
+
+import NanakshahiDatesAcrossYears from "../../../components/NanakshahiDatesAcrossYears.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Planning something held on the same Nanakshahi day each year">
+
+<Fragment slot="keypoint">
+
+A Nanakshahi day keeps its ISO month and day, so the question each year is the weekday.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+**Which calendar.** This is the Nanakshahi calendar of 2003, whose months start on fixed Gregorian dates. Another calendar has been published under the same name since 2010. Its months start on other days, so its dates differ. No tool here computes it. A printed calendar may give another date for the same observance.
+
+Give a month, a day and a first Nanakshahi year. The tool shows the weekday and ISO date in eight years, then what one to four years after the first of them lands on.
+
+Only observances with a fixed Nanakshahi date are listed. They are those of [Gurpurbs (Fixed Dates)](https://web.archive.org/web/20161123082711/http://www.purewal.biz/gurpurbs_fixed_dates.pdf).
+
+</Fragment>
+
+<NanakshahiDatesAcrossYears fullbleed />
+
+<Fragment slot="after">
+
+**The leap year.** 18 to 30 Phagun fall one ISO day earlier in a leap year than in any other. Every other day keeps its date.
+
+**Early years.** The calendar was first published for 1999. An earlier date is the same rule run backwards, so it is not the date a document of that time would carry. Every date here is a call to [`buildDateFromNanakshahiCalendarYear`](/reference/calendrical/nanakshahi/buildDateFromNanakshahiCalendarYear/), [`addDateInNanakshahiCalendar`](/reference/calendrical/nanakshahi/addDateInNanakshahiCalendar/) or [`diffDateAsDurationInNanakshahiCalendar`](/reference/calendrical/nanakshahi/diffDateAsDurationInNanakshahiCalendar/).
+
+**Worth trying:**
+
+- [New Year Day](/tools/nanakshahi-dates-across-years/?w=nanakshahi-dates-across-years&wa=%7B%22preset%22%3A%22new-year-day%22%7D): 1 Chet, whose weekday moves each year.
+- [Parkash Guru Gobind Singh Sahib](/tools/nanakshahi-dates-across-years/?w=nanakshahi-dates-across-years&wa=%7B%22preset%22%3A%22parkash-gobind-singh%22%7D): 23 Poh, which falls after the ISO year has turned.
+- [29 Phagun](/tools/nanakshahi-dates-across-years/?w=nanakshahi-dates-across-years&wa=%7B%22preset%22%3A%22phagun-29%22%7D): 11 March in a leap year, 12 March in any other.
+- [31 Phagun](/tools/nanakshahi-dates-across-years/?w=nanakshahi-dates-across-years&wa=%7B%22preset%22%3A%22phagun-31%22%7D): the leap day, which most years do not have.
+
+</Fragment>
+
+</ToolLayout>

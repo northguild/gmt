@@ -109,6 +109,51 @@ describe("getLocaleMonthNames", () => {
     expect(getLocaleMonthNames(MustTestLocales.neNP, "short")).toEqual(names);
   });
 
+  it("returns 12 Gregorian month names (long/short/narrow) for pa-IN", () => {
+    expect(getLocaleMonthNames(MustTestLocales.paIN, "long")).toEqual([
+      "ਜਨਵਰੀ",
+      "ਫ਼ਰਵਰੀ",
+      "ਮਾਰਚ",
+      "ਅਪ੍ਰੈਲ",
+      "ਮਈ",
+      "ਜੂਨ",
+      "ਜੁਲਾਈ",
+      "ਅਗਸਤ",
+      "ਸਤੰਬਰ",
+      "ਅਕਤੂਬਰ",
+      "ਨਵੰਬਰ",
+      "ਦਸੰਬਰ",
+    ]);
+    expect(getLocaleMonthNames(MustTestLocales.paIN, "short")).toEqual([
+      "ਜਨ",
+      "ਫ਼ਰ",
+      "ਮਾਰਚ",
+      "ਅਪ੍ਰੈ",
+      "ਮਈ",
+      "ਜੂਨ",
+      "ਜੁਲਾ",
+      "ਅਗ",
+      "ਸਤੰ",
+      "ਅਕਤੂ",
+      "ਨਵੰ",
+      "ਦਸੰ",
+    ]);
+    expect(getLocaleMonthNames(MustTestLocales.paIN, "narrow")).toEqual([
+      "ਜ",
+      "ਫ਼",
+      "ਮਾ",
+      "ਅ",
+      "ਮ",
+      "ਜੂ",
+      "ਜੁ",
+      "ਅ",
+      "ਸ",
+      "ਅ",
+      "ਨ",
+      "ਦ",
+    ]);
+  });
+
   it("returns long names when style is omitted for fr-FR", () => {
     expect(getLocaleMonthNames(MustTestLocales.frFR)).toEqual([
       "janvier",

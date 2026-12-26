@@ -14,6 +14,7 @@ import {
   armenianFieldsAt,
 } from "../src/internal/computedCalendar/armenian";
 import { BANGLA_RULES } from "../src/internal/computedCalendar/bangla";
+import { NANAKSHAHI_CALENDAR } from "../src/internal/computedCalendar/nanakshahi";
 import {
   BAHAI_CALENDAR,
   BAHAI_FIRST_EPOCH_DAY,
@@ -687,6 +688,57 @@ describe("Bangla core", () => {
     "Bangla computedDateUntil, month, full range",
     () => {
       computedDateUntil(BANGLA, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
+    },
+    { time: 500 },
+  );
+});
+
+const NANAKSHAHI: ComputedCalendar = NANAKSHAHI_CALENDAR;
+const NANAKSHAHI_DAY = epochDayOf(2026, 12, 26);
+
+describe("Nanakshahi core", () => {
+  // Loop bound: none; every member is O(1), so every row below must be flat.
+  for (const [label, day] of [
+    ["-271821", MIN_EPOCH_DAY],
+    ["2026-12-26", NANAKSHAHI_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `Nanakshahi fieldsAt, ${label}`,
+      () => {
+        NANAKSHAHI.fieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Nanakshahi computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        NANAKSHAHI,
+        NANAKSHAHI_DAY,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Nanakshahi computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        NANAKSHAHI,
+        NANAKSHAHI_DAY,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Nanakshahi computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(NANAKSHAHI, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
     },
     { time: 500 },
   );

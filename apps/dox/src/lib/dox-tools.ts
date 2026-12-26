@@ -90,6 +90,9 @@ import {
   showWhenEachSolarMonthBeginsInput,
   showIndiaAndNepalDayByDayInput,
   showPrintedBanglaDateCheckInput,
+  showPrintedNanakshahiDateCheckInput,
+  showNanakshahiDatesAcrossYearsInput,
+  showWhere29FebruaryGoesInput,
   showBanglaAnniversaryDatesInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
@@ -243,6 +246,15 @@ export const DOX_TOOLS = {
   showBikramSambatDateCheck: docTool(100, showBikramSambatDateCheckInput),
   showWhenEachSolarMonthBegins: docTool(101, showWhenEachSolarMonthBeginsInput),
   showIndiaAndNepalDayByDay: docTool(102, showIndiaAndNepalDayByDayInput),
+  showPrintedNanakshahiDateCheck: docTool(
+    103,
+    showPrintedNanakshahiDateCheckInput,
+  ),
+  showNanakshahiDatesAcrossYears: docTool(
+    104,
+    showNanakshahiDatesAcrossYearsInput,
+  ),
+  showWhere29FebruaryGoes: docTool(105, showWhere29FebruaryGoesInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

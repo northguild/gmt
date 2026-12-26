@@ -67,6 +67,7 @@ export * from "./utc-now-unit";
 export * from "./burmese-calendar-date";
 export * from "./tibetan-calendar-date";
 export * from "./mongolian-calendar-date";
+export * from "./nanakshahi-calendar-date";
 export * from "./vietnamese-calendar-date";
 export * from "./southeast-asian-lunar-date";
 export * from "./zone-bucket-unit";

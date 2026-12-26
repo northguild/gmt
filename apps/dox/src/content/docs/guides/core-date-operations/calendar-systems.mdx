@@ -203,7 +203,8 @@ formats. To close a day on a fixed date in one of these calendars, use a
 For calendars Temporal has no id for, such as the Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Thai lunar, Lao lunar, Khmer lunar, Tibetan and Mongolian calendars, see the
 [Calendrical Converter](/tools/calendrical-converter/). For the Japanese lunisolar calendar, see the
 [Rokuyō Calendar](/tools/rokuyo-calendar/). For the Bangla calendar of Bangladesh, see the
-[Bangla Rule Split](/tools/bangla-rule-split/).
+[Bangla Rule Split](/tools/bangla-rule-split/). For the Nanakshahi calendar of 2003, see the
+[Calendrical Converter](/tools/calendrical-converter/).
 
 ```ts
 import { holidayDates } from "@northguild/gmt/calendar/rules";
@@ -569,6 +570,58 @@ addDateInBanglaCalendar("2024-03-14", { years: 1 }, "2019"); // "2025-03-14"
 Read a date under all three rules with the [Bangla Rule Split](/tools/bangla-rule-split/), check one
 from a paper with the [Printed Bangla Date Check](/tools/printed-bangla-date-check/), and see where a
 day falls in other years with [Bangla Anniversary Dates](/tools/bangla-anniversary-dates/).
+
+## Nanakshahi dates
+
+The Nanakshahi calendar has no Temporal id, so a date in it is carried as its ISO 8601 date and
+read through `@northguild/gmt/calendrical/nanakshahi`. The subpath converts an ISO date to the
+calendar's fields, builds an ISO date from a year, month code and day, adds, subtracts and diffs.
+It has no format function and no month names.
+
+**Which calendar this is.** This is the Nanakshahi calendar of 2003, also called Mool Nanakshahi.
+Every month starts on a fixed Gregorian date.
+
+Another calendar has been published under the same name since 2010. Its months start on other
+days, so its dates differ. GMT does not compute it.
+
+| Month code | Month | Starts on | Days |
+| --- | --- | --- | --- |
+| `M01` | Chet | 14 March | 31 |
+| `M02` | Vaisakh | 14 April | 31 |
+| `M03` | Jeth | 15 May | 31 |
+| `M04` | Harh | 15 June | 31 |
+| `M05` | Sawan | 16 July | 31 |
+| `M06` | Bhadon | 16 August | 30 |
+| `M07` | Assu | 15 September | 30 |
+| `M08` | Katik | 15 October | 30 |
+| `M09` | Maghar | 14 November | 30 |
+| `M10` | Poh | 14 December | 30 |
+| `M11` | Magh | 13 January | 30 |
+| `M12` | Phagun | 12 February | 30, and 31 in a leap year |
+
+The calendar was in official use from 14 April 2003 to 2010. Earlier dates are the rule run
+backwards, and they do not match historical Sikh documents, which use the Bikrami calendar.
+
+```ts
+import {
+  addDateInNanakshahiCalendar,
+  buildDateFromNanakshahiCalendarYear,
+  convertDateToNanakshahiCalendar,
+} from "@northguild/gmt/calendrical/nanakshahi";
+
+// The 31st day of Phagun, the last day of a leap year
+convertDateToNanakshahiCalendar("2024-03-13"); // { year: 555, month: 12, monthCode: "M12", day: 31, dayOfYear: 366, daysInMonth: 31, daysInYear: 366, inLeapYear: true }
+convertDateToNanakshahiCalendar("2026-12-26"); // { year: 558, month: 10, monthCode: "M10", day: 13, dayOfYear: 288, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+buildDateFromNanakshahiCalendarYear(558, "M01", 1); // "2026-03-14"
+buildDateFromNanakshahiCalendarYear(556, "M12", 31); // ""
+addDateInNanakshahiCalendar("2024-03-13", { years: 1 }); // "2025-03-13"
+```
+
+Check a date from a paper with the
+[Printed Nanakshahi Date Check](/tools/printed-nanakshahi-date-check/), and see where a day falls in
+other years with [Nanakshahi Dates Across Years](/tools/nanakshahi-dates-across-years/).
+[Where 29 February Goes](/tools/where-29-february-goes/) shows which of its dates a leap year moves,
+beside the other calendars with solar or fixed-length months.
 
 ## Calendars of India and Nepal
 

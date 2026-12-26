@@ -169,6 +169,7 @@ describe("parseSsimDate", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.paIN}
     `(
       "gives the fixed answers under the ambient locale $locale",
       ({ locale }) => {

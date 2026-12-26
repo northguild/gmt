@@ -359,6 +359,7 @@ describe("a date at the edge of a calendar's range", () => {
       ["armenian", "read"],
       ["bahai", "refused"],
       ["bikram-sambat", "read"],
+      ["nanakshahi", "read"],
       ["vietnamese", "read"],
       ["burmese", "read"],
       ["khmer-lunar", "read"],

@@ -1,0 +1,21 @@
+/* The later section of an anniversary tool: its two choices and the sentence above them. */
+
+/* The two later choices share a row only where the longer one still reads in full. */
+.later {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--gmt-space-3);
+}
+
+.later > * {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-size: var(--gmt-text-sm);
+  line-height: 1.4;
+}

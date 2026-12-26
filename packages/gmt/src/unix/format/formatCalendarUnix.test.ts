@@ -161,6 +161,7 @@ describe("formatCalendarUnix", () => {
       ${MustTestLocales.idID} | ${"besok pukul 14.30"}
       ${MustTestLocales.hiIN} | ${"कल को 2:30 pm बजे"}
       ${MustTestLocales.neNP} | ${"भोलि: १४:३०"}
+      ${MustTestLocales.paIN} | ${"ਭਲਕੇ 2:30 PM"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarUnix(VAL_MS, locale, {

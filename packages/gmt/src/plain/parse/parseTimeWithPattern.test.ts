@@ -115,6 +115,7 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.paIN}
     `("resolves 12-hour PM label for $locale to hour + 12", ({ locale }) => {
       const [am, pm] = getLocaleMeridiems(locale);
       expect(parseTimeWithPattern(`02:30:45 ${pm}`, "hh:mm:ss a", locale)).toBe(
@@ -164,6 +165,8 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.neNP} | ${"02:30 अपराह्न"} | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.neNP} | ${"०२:३० अपराह्न"} | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.neNP} | ${"02:30 पूर्वाह्न"} | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.paIN} | ${"02:30 PM"}     | ${"hh:mm a"}  | ${"14:30:00"}
+      ${MustTestLocales.paIN} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",
       ({ locale, value, pattern, expected }) => {

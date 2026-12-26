@@ -176,8 +176,11 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "when-each-solar-month-begins": new Set(["date"]),
   "india-and-nepal-day-by-day": new Set(["date"]),
   "printed-bangla-date-check": new Set(["year", "day", "date"]),
+  "printed-nanakshahi-date-check": new Set(["year", "day", "date"]),
   // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
   "bangla-anniversary-dates": new Set(["year", "day"]),
+  "nanakshahi-dates-across-years": new Set(["year", "day"]),
+  "where-29-february-goes": new Set(["year"]),
   // A cleared year or value is the NO SIGNAL state: the link must open on it, not the default.
   "crescent-month-starts": new Set([
     "year",

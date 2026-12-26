@@ -109,6 +109,9 @@
       "calendrical/bangla": [
         "./dist/calendrical/bangla/index.d.ts"
       ],
+      "calendrical/nanakshahi": [
+        "./dist/calendrical/nanakshahi/index.d.ts"
+      ],
       "calendrical/hindu-lunisolar": [
         "./dist/calendrical/hindu-lunisolar/index.d.ts"
       ],
@@ -548,6 +551,10 @@
     "./calendrical/bangla": {
       "types": "./dist/calendrical/bangla/index.d.ts",
       "default": "./dist/calendrical/bangla/index.js"
+    },
+    "./calendrical/nanakshahi": {
+      "types": "./dist/calendrical/nanakshahi/index.d.ts",
+      "default": "./dist/calendrical/nanakshahi/index.js"
     },
     "./calendrical/hindu-lunisolar": {
       "types": "./dist/calendrical/hindu-lunisolar/index.d.ts",

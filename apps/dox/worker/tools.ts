@@ -130,6 +130,9 @@ import {
   showWhenEachSolarMonthBeginsInput,
   showIndiaAndNepalDayByDayInput,
   showPrintedBanglaDateCheckInput,
+  showPrintedNanakshahiDateCheckInput,
+  showNanakshahiDatesAcrossYearsInput,
+  showWhere29FebruaryGoesInput,
   showBanglaAnniversaryDatesInput,
   showCalendricalBenchInput,
   showCalendricalConverterInput,
@@ -1031,6 +1034,21 @@ export function buildWorkerTools(
       description: docFor("showPrintedBanglaDateCheck"),
       inputSchema: showPrintedBanglaDateCheckInput,
       execute: () => accept("printed-bangla-date-check"),
+    }),
+    showPrintedNanakshahiDateCheck: tool({
+      description: docFor("showPrintedNanakshahiDateCheck"),
+      inputSchema: showPrintedNanakshahiDateCheckInput,
+      execute: () => accept("printed-nanakshahi-date-check"),
+    }),
+    showWhere29FebruaryGoes: tool({
+      description: docFor("showWhere29FebruaryGoes"),
+      inputSchema: showWhere29FebruaryGoesInput,
+      execute: () => accept("where-29-february-goes"),
+    }),
+    showNanakshahiDatesAcrossYears: tool({
+      description: docFor("showNanakshahiDatesAcrossYears"),
+      inputSchema: showNanakshahiDatesAcrossYearsInput,
+      execute: () => accept("nanakshahi-dates-across-years"),
     }),
     showBanglaAnniversaryDates: tool({
       description: docFor("showBanglaAnniversaryDates"),

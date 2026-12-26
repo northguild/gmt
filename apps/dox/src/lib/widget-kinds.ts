@@ -76,7 +76,10 @@ export type WidgetKind =
   | "when-each-solar-month-begins"
   | "india-and-nepal-day-by-day"
   | "printed-bangla-date-check"
+  | "printed-nanakshahi-date-check"
   | "bangla-anniversary-dates"
+  | "nanakshahi-dates-across-years"
+  | "where-29-february-goes"
   | "crescent-month-starts"
   | "announced-month-start"
   | "ramadan-across-years"
@@ -200,7 +203,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "when-each-solar-month-begins": "/tools/when-each-solar-month-begins/",
   "india-and-nepal-day-by-day": "/tools/india-and-nepal-day-by-day/",
   "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
+  "printed-nanakshahi-date-check": "/tools/printed-nanakshahi-date-check/",
   "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",
+  "nanakshahi-dates-across-years": "/tools/nanakshahi-dates-across-years/",
+  "where-29-february-goes": "/tools/where-29-february-goes/",
   "crescent-month-starts": "/tools/crescent-month-starts/",
   "announced-month-start": "/tools/announced-month-start/",
   "ramadan-across-years": "/tools/ramadan-across-years/",

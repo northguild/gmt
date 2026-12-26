@@ -103,6 +103,13 @@ plain ISO dates.
   that `"2019"`. `convertDateToBanglaCalendar("2019-10-16", "2019")` is year
   1426, `M06`, day 31. The calendar of West Bengal is astronomical and can
   differ; GMT does not compute it.
+- The Nanakshahi calendar of 2003 lives in
+  `@northguild/gmt/calendrical/nanakshahi` (the same five functions; no
+  format function, and no argument to choose). Its months start on fixed
+  Gregorian dates, the year on 14 March, and `M12` has a 31st day in a leap
+  year. `convertDateToNanakshahiCalendar("2026-12-26")` is year 558, `M10`,
+  day 13. Another calendar has been published under the same name since
+  2010, with other month starts; GMT does not compute it.
 - Islamic months started by a crescent-visibility criterion live in
   `@northguild/gmt/calendrical/islamic-crescent`
   (`convertDateToIslamicCrescentCalendar`,

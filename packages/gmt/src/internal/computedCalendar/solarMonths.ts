@@ -2,6 +2,9 @@
  * A solar calendar read from a table of month starts: twelve months a year, each of whatever length
  * the table gives it, with no leap month and no skipped or repeated day. The table is a parameter,
  * so one core serves every such calendar. A lookup is O(1) (`periodIndexOf`).
+ *
+ * The types and the read and build helpers here also serve calendars with a fixed rule and no table
+ * (`longMonthYears.ts`).
  */
 import { epochDayOfDate, isoDateString, periodIndexOf } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
@@ -12,7 +15,7 @@ import { monthCodeKey, readMonthCode } from "./monthCode";
 
 const MONTHS_IN_YEAR = 12;
 
-/** Every field of a date in a table-based solar calendar. */
+/** Every field of a date in a solar calendar of twelve months. */
 export interface SolarMonthsDate {
   year: number;
   month: number;
@@ -128,7 +131,7 @@ export function solarMonthsCalendar(
 }
 
 /** Month code to ordinal, or `null` for anything but `M01` to `M12`. */
-function ordinalOfSolarMonthCode(monthCode: unknown): number | null {
+export function ordinalOfSolarMonthCode(monthCode: unknown): number | null {
   const parts = readMonthCode(monthCode);
 
   return parts === null || parts.isLeap || parts.number > MONTHS_IN_YEAR

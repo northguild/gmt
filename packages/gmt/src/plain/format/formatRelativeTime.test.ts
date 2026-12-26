@@ -831,6 +831,28 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  it.each`
+    value         | options                                                                           | expected           | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"30 ਮਿੰਟਾਂ ਵਿੱਚ"}   | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 ਮਿੰਟਾਂ ਵਿੱਚ"}   | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 ਸਕਿੰਟ ਪਹਿਲਾਂ"} | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"45 ਸਕਿੰਟਾਂ ਵਿੱਚ"}  | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 ਘੰਟੇ ਪਹਿਲਾਂ"}    | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"2 ਘੰਟਿਆਂ ਵਿੱਚ"}    | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 ਸਕਿੰਟ ਪਹਿਲਾਂ"} | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 ਮਿੰਟ ਪਹਿਲਾਂ"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for pa-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.paIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

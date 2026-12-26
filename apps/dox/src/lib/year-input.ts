@@ -26,6 +26,21 @@ export function isoDateOfYear(year: number, monthDay: string): string {
   return `${digits}-${monthDay}`;
 }
 
+/**
+ * The last leap year up to `year`, asked of the library's `isLeapYear` a year at a time, so the
+ * site holds no leap rule. No two leap years are more than eight years apart; `null` when none is
+ * found, as for a year the library cannot write.
+ */
+export function leapYearAtOrBefore(
+  isLeapYear: (date: string) => boolean,
+  year: number,
+): number | null {
+  for (let back = 0; back <= 8; back += 1) {
+    if (isLeapYear(isoDateOfYear(year - back, "01-01"))) return year - back;
+  }
+  return null;
+}
+
 /** The slider's ends from the reader's year; `span` is how far each end is from it. */
 export function sliderRange(
   thisYear: number,

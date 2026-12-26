@@ -10,10 +10,8 @@ import {
   printedFacts,
   readArgs,
 } from "../../printed-bangla-date-check";
-import { encodeWidgetPermalink } from "../../widget-permalink";
-import { jsonSafe } from "../json-safe";
-import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
+import { printedDateRun } from "../printed-date-tool";
 
 export const def = definePageTool({
   page: "printed-bangla-date-check",
@@ -32,31 +30,19 @@ export const def = definePageTool({
   ],
   input: showPrintedBanglaDateCheckInput,
   example: { year: 1430, monthCode: "M11", day: 30, date: "2024-03-14" },
-  async run(args, signal) {
-    const lib = await loadLibFor(loadBanglaLib, signal);
-    const state = readArgs(args);
-    const { isos, answer } = printedFacts(lib, state);
-    const notes =
-      answer.kind === "refused-text"
-        ? ["The year or the day is not a whole number."]
-        : answer.kind === "no-day"
-          ? ["No rule has this Bangla date."]
-          : answer.kind === "refused-date"
-            ? ["The library gives no Bangla date for the ISO text."]
-            : [];
-    return {
-      input: { ...args, ...state },
-      result: jsonSafe({
-        isoDates: Object.fromEntries(RULES.map((rule, i) => [rule, isos[i]!])),
-        matching: answer.kind === "pair" ? answer.rules : null,
-      }),
-      notes,
-      link: encodeWidgetPermalink(
-        "printed-bangla-date-check",
-        permalinkOf(state),
-      ),
-    };
-  },
+  run: printedDateRun({
+    page: "printed-bangla-date-check",
+    load: loadBanglaLib,
+    readArgs,
+    facts: printedFacts,
+    permalinkOf,
+    result: ({ isos, answer }) => ({
+      isoDates: Object.fromEntries(RULES.map((rule, i) => [rule, isos[i]!])),
+      matching: answer.kind === "pair" ? answer.rules : null,
+    }),
+    noDay: "No rule has this Bangla date.",
+    refusedDate: "The library gives no Bangla date for the ISO text.",
+  }),
 });
 
 export default toModelContextTool(def);

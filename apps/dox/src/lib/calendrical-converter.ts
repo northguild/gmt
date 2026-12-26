@@ -29,7 +29,12 @@ import {
   type CalendricalPreset,
 } from "~/data/calendrical-converter-presets";
 import { localeList } from "./curated-timezones";
-import { LONG_OPTIONS, isoText, sampleTexts } from "./calendrical-text";
+import {
+  LONG_OPTIONS,
+  isoText,
+  readingResult,
+  sampleTexts,
+} from "./calendrical-text";
 import { readersYear } from "./year-input";
 
 export { CALENDRICAL_PRESETS } from "~/data/calendrical-converter-presets";
@@ -181,7 +186,7 @@ export function converterFacts(
     };
     calls.push({
       call: reading.call,
-      result: reading.fields.map((f) => `${f.key}: ${f.value}`).join(", "),
+      result: readingResult(reading.fields),
     });
     switch (adapter.kind) {
       case "gregoryMonth": {

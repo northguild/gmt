@@ -6,6 +6,7 @@
 import type { BanglaCalendarDate, BanglaCalendarRule } from "@northguild/gmt";
 import { RULE_LABELS } from "~/data/bangla-calendar";
 import type { BanglaLib } from "./bangla-lib";
+import type { Call } from "./calendrical-text";
 import { literal } from "./literal";
 
 export const RULES = [
@@ -20,12 +21,6 @@ const UNLISTED: Record<
   never
 > = {};
 void UNLISTED;
-
-/** A call as printed, and what it returned. */
-export interface Call {
-  readonly call: string;
-  readonly result: unknown;
-}
 
 /** How one rule's answer stands beside the other two. */
 type Standing = "agree" | "alone" | "three";
@@ -53,13 +48,6 @@ type DayReading =
       answers: number;
       calls: readonly Call[];
     };
-
-/** The month code `rule` gives an ISO date, or `""` where it has none. */
-export const monthCodeOf = (
-  lib: BanglaLib,
-  iso: string,
-  rule: BanglaCalendarRule,
-): string => lib.bangla.convertDateToBanglaCalendar(iso, rule)?.monthCode ?? "";
 
 /** The lane, page and pager row of a rule. */
 export const ruleRow = (rule: BanglaCalendarRule): string => `rule-${rule}`;

@@ -97,6 +97,7 @@ describe("loadCalendricalLib", () => {
         armenian: "ArmenianCalendar",
         bahai: "BahaiCalendar",
         "bikram-sambat": "BikramSambatCalendar",
+        nanakshahi: "NanakshahiCalendar",
         vietnamese: "VietnameseCalendar",
         burmese: "BurmeseCalendar",
         "khmer-lunar": "KhmerLunarCalendar",

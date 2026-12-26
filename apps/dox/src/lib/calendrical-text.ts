@@ -42,6 +42,11 @@ export function siteWordsOfKind(kind: CalendricalKind): readonly string[] {
 /** The text options every calendar and the ISO reference are written with. */
 export const LONG_OPTIONS = { dateStyle: "long" } as const;
 
+/** What a registry calendar's reading returned, as the printed call shows it. */
+export const readingResult = (
+  fields: readonly { key: string; value: string }[],
+): string => fields.map((f) => `${f.key}: ${f.value}`).join(", ");
+
 /** A call of the plain `formatDate`, as printed and as answered. */
 export function isoText(
   lib: CalendricalLib,
@@ -54,10 +59,14 @@ export function isoText(
   };
 }
 
+/** A call as printed, and what it returned. */
+export interface Call {
+  readonly call: string;
+  readonly result: unknown;
+}
+
 /** The printed calls, one per line with what each returned. */
-export function printCalls(
-  calls: readonly { call: string; result: unknown }[],
-): string {
+export function printCalls(calls: readonly Call[]): string {
   return calls.map((c) => `${c.call}; // ${literal(c.result)}`).join("\n");
 }
 

@@ -1,0 +1,48 @@
+---
+title: Where 29 February Goes
+description: See which day 29 February of a leap year is in each calendar with solar or fixed-length months, and which days after it each calendar names differently from the year before.
+industries: [core]
+topic: calendars-compare
+---
+
+import Where29FebruaryGoes from "../../../components/Where29FebruaryGoes.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Moving a stored month and day between calendars across a leap year">
+
+<Fragment slot="keypoint">
+
+A leap day moves the dates after it in some calendars and not in others, so a stored month and day cannot be moved between calendars by a fixed offset.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Pick a year. Each calendar gets one lane from 20 February to 20 April. A hatched day is one the calendar names differently from the same ISO day a year before: in the Nanakshahi calendar, 1 March 2024 is 19 Phagun, and 1 March 2023 was 18 Phagun.
+
+The calendars shown have solar months or months of fixed length. Calendars whose months follow the Moon are left out, because their dates differ from year to year whether or not there is a leap day.
+
+**Which calendar.** This is the Nanakshahi calendar of 2003, whose months start on fixed Gregorian dates. Another calendar has been published under the same name since 2010. Its months start on other days, so its dates differ. No tool here computes it.
+
+The three rules of Bangladesh's Bangla calendar each have a lane of their own, and none is preferred.
+
+</Fragment>
+
+<Where29FebruaryGoes fullbleed />
+
+<Fragment slot="after">
+
+**Common years.** A year with no 29 February says so, and the lanes and the pages under them keep the last leap year's days.
+
+**The limits.** The Baháʼí and Bikram Sambat calendars hold a range of dates. A day outside it, or one whose day a year before is outside it, has no date to compare.
+
+**Worth trying:**
+
+- [2024](/tools/where-29-february-goes/?w=where-29-february-goes&wa=%7B%22preset%22%3A%22year-2024%22%7D): some calendars agree again after 13 March, others still differ on 20 April.
+- [2028](/tools/where-29-february-goes/?w=where-29-february-goes&wa=%7B%22preset%22%3A%22year-2028%22%7D): the next leap year after 2024.
+- [2100](/tools/where-29-february-goes/?w=where-29-february-goes&wa=%7B%22preset%22%3A%22year-2100%22%7D): a year with no 29 February.
+- [2800](/tools/where-29-february-goes/?w=where-29-february-goes&wa=%7B%22preset%22%3A%22year-2800%22%7D): a leap year here that the Revised Julian calendar does not share.
+
+</Fragment>
+
+</ToolLayout>

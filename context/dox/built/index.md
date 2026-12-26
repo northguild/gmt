@@ -84,12 +84,13 @@ change.
 | [tier-2-fortnight.md](tier-2-fortnight.md) | Burmese, Thai, Lao and Khmer tools: ranges, fortnight pieces, holy days, wording |
 | [tier-2-printed-day.md](tier-2-printed-day.md) | Tibetan and Mongolian tools: printed day numbers, skips and repeats, walking months |
 | [tier-2-maya.md](tier-2-maya.md) | Maya tools: the caller's correlation, ordinals only, probe-found reasons, shared blocks |
-| [tier-2-lunar.md](tier-2-lunar.md) | Lunar tools: the shared registry, reader and year scan, dates printed from fields, which tool answers which question |
-| [tier-2-japanese.md](tier-2-japanese.md) | Japanese lunisolar and rokuyō tools: every resolution always, names as Dox data |
-| [tier-2-bangla.md](tier-2-bangla.md) | Bangla tools: every rule always, no date versus NO SIGNAL |
-| [tier-2-south-asian.md](tier-2-south-asian.md) | India and Nepal tools: every reckoning and rule, predictions |
-| [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker and offer, shared facts, schemas, links, the gate, the origin-trial token |
-| [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract, the three gates |
+| [tier-2-lunar.md](tier-2-lunar.md) | Lunar tools: registry, reader, year scan, which tool answers what |
+| [tier-2-japanese.md](tier-2-japanese.md) | Japanese lunisolar, rokuyō tools: every resolution, names as Dox data |
+| [tier-2-bangla.md](tier-2-bangla.md) | Bangla tools: every rule, no date versus NO SIGNAL |
+| [tier-2-nanakshahi.md](tier-2-nanakshahi.md) | Nanakshahi tools, Where 29 February Goes: wording, lanes |
+| [tier-2-south-asian.md](tier-2-south-asian.md) | India, Nepal tools: every reckoning and rule, predictions |
+| [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker, offer, shared facts, schemas, links, gate, origin-trial token |
+| [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract |
 | [tier-2-runner-and-ci.md](tier-2-runner-and-ci.md) | The gate runner, sharding, CI jobs for Dox |
 | [slides.md](slides.md) | Slide decks: the stage, `.gmt-stage-fit`, presenter previews, text floor, title-safe edges and guide, wake lock, index, pips, bug flow, fullscreen, browser tests, venue runbook |
 | [slides-deck0.md](slides-deck0.md) | Deck 0, "Give Me Temporal": the outline, the experiments, the Earth clock sweep and the camera at a place |

@@ -1,0 +1,54 @@
+---
+/**
+ * Where 29 February Goes widget.
+ *
+ * Which day 29 February of a leap year is in each calendar with solar or fixed-length months,
+ * and which days after it each names differently from the year before.
+ *
+ * **The markup is `lib/where-29-february-goes-template.ts` and the wiring is
+ * `lib/where-29-february-goes-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderWhere29FebruaryGoesTemplate } from "../lib/where-29-february-goes-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderWhere29FebruaryGoesTemplate(
+  "where-29-february-goes",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountWhere29FebruaryGoes } from "../lib/where-29-february-goes-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("where-29-february-goes");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="where-29-february-goes"]')
+      .forEach((el) => {
+        mountWhere29FebruaryGoes(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "where-29-february-goes",
+      () => import("../lib/webmcp/tools/where-29-february-goes"),
+    );
+  }
+</script>

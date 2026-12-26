@@ -110,6 +110,9 @@ import type { BikramSambatDateCheckArgs } from "~/lib/bikram-sambat-date-check";
 import type { SolarStartsArgs } from "~/lib/when-each-solar-month-begins";
 import type { IndiaNepalArgs } from "~/lib/india-and-nepal-day-by-day";
 import type { PrintedBanglaDateCheckArgs } from "~/lib/printed-bangla-date-check";
+import type { PrintedNanakshahiDateCheckArgs } from "~/lib/printed-nanakshahi-date-check";
+import type { NanakshahiDatesAcrossYearsArgs } from "~/lib/nanakshahi-dates-across-years-mount";
+import type { Where29FebruaryGoesArgs } from "~/lib/where-29-february-goes-mount";
 import type { BanglaAnniversaryDatesArgs } from "~/lib/bangla-anniversary-dates";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
 import type { MayaCorrelationSplitArgs } from "~/lib/maya-correlation-split";
@@ -212,16 +215,19 @@ import {
   showWaxingAndWaningDatesInput,
   showLentWindowInput,
   showBanglaAnniversaryDatesInput,
-  // ui-standards-ok: an import list of one input schema per tool, the same names each registry lists
   showHolyDayAcrossThreeCalendarsInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
   showBanglaRuleSplitInput,
+  // ui-standards-ok: an import list of one input schema per tool, the same names each registry lists
   showOneDayThreeMonthNamesInput,
   showBikramSambatDateCheckInput,
   showWhenEachSolarMonthBeginsInput,
   showIndiaAndNepalDayByDayInput,
   showPrintedBanglaDateCheckInput,
+  showPrintedNanakshahiDateCheckInput,
+  showNanakshahiDatesAcrossYearsInput,
+  showWhere29FebruaryGoesInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
   showLunarWallCalendarInput,
@@ -1780,6 +1786,47 @@ const printedBanglaDateCheckEntry = defineWidget<PrintedBanglaDateCheckArgs>({
     })),
 });
 
+const printedNanakshahiDateCheckEntry =
+  defineWidget<PrintedNanakshahiDateCheckArgs>({
+    title: "Printed Nanakshahi Date Check",
+    kind: "printed-nanakshahi-date-check",
+    parse: parseWith(showPrintedNanakshahiDateCheckInput),
+    /* The paper's values are control text; ones the library refuses are the widget's own answer. */
+    load: () =>
+      import("~/lib/printed-nanakshahi-date-check-mount").then((m) => ({
+        renderTemplate: (idPrefix, args) =>
+          m.renderPrintedNanakshahiDateCheckTemplate(idPrefix, args),
+        mount: m.mountPrintedNanakshahiDateCheck,
+      })),
+  });
+
+const nanakshahiDatesAcrossYearsEntry =
+  defineWidget<NanakshahiDatesAcrossYearsArgs>({
+    title: "Nanakshahi Dates Across Years",
+    kind: "nanakshahi-dates-across-years",
+    parse: parseWith(showNanakshahiDatesAcrossYearsInput),
+    /* The year and day are control text; ones the library refuses are the widget's own NO SIGNAL. */
+    load: () =>
+      import("~/lib/nanakshahi-dates-across-years-mount").then((m) => ({
+        renderTemplate: (idPrefix, args) =>
+          m.renderNanakshahiDatesAcrossYearsTemplate(idPrefix, args),
+        mount: m.mountNanakshahiDatesAcrossYears,
+      })),
+  });
+
+const where29FebruaryGoesEntry = defineWidget<Where29FebruaryGoesArgs>({
+  title: "Where 29 February Goes",
+  kind: "where-29-february-goes",
+  parse: parseWith(showWhere29FebruaryGoesInput),
+  /* The year is control text; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/where-29-february-goes-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderWhere29FebruaryGoesTemplate(idPrefix, args),
+      mount: m.mountWhere29FebruaryGoes,
+    })),
+});
+
 const banglaAnniversaryEntry = defineWidget<BanglaAnniversaryDatesArgs>({
   title: "Bangla Anniversary Dates",
   kind: "bangla-anniversary-dates",
@@ -2134,7 +2181,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showWhenEachSolarMonthBegins: whenEachSolarMonthBeginsEntry,
   showIndiaAndNepalDayByDay: indiaAndNepalDayByDayEntry,
   showPrintedBanglaDateCheck: printedBanglaDateCheckEntry,
+  showPrintedNanakshahiDateCheck: printedNanakshahiDateCheckEntry,
   showBanglaAnniversaryDates: banglaAnniversaryEntry,
+  showNanakshahiDatesAcrossYears: nanakshahiDatesAcrossYearsEntry,
+  showWhere29FebruaryGoes: where29FebruaryGoesEntry,
   showCrescentMonthStarts: crescentMonthStartsEntry,
   showAnnouncedMonthStart: announcedMonthStartEntry,
   showCrescentThresholdMap: crescentThresholdMapEntry,

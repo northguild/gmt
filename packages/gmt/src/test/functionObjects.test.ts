@@ -7,6 +7,7 @@ import {
   addDate,
   addDateInArmenianCalendar,
   addDateInBanglaCalendar,
+  addDateInNanakshahiCalendar,
   addDateInHinduLunisolarCalendar,
   addDateInHinduSolarCalendar,
   addDateInBikramSambatCalendar,
@@ -73,6 +74,7 @@ import {
   subtractDate,
   subtractDateInArmenianCalendar,
   subtractDateInBanglaCalendar,
+  subtractDateInNanakshahiCalendar,
   subtractDateInHinduLunisolarCalendar,
   subtractDateInHinduSolarCalendar,
   subtractDateInBikramSambatCalendar,
@@ -173,11 +175,13 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInBahaiCalendar units"}                                       | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBahaiCalendar units"}                                  | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInBanglaCalendar units"}                                      | ${(w: Wrap) => addDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
+    ${"addDateInNanakshahiCalendar units"}                                  | ${(w: Wrap) => addDateInNanakshahiCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInHinduLunisolarCalendar units"}                              | ${(w: Wrap) => addDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInHinduSolarCalendar units"}                                  | ${(w: Wrap) => addDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
     ${"addDateInBikramSambatCalendar units"}                                | ${(w: Wrap) => addDateInBikramSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInNepalSambatCalendar units"}                                 | ${(w: Wrap) => addDateInNepalSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBanglaCalendar units"}                                 | ${(w: Wrap) => subtractDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
+    ${"subtractDateInNanakshahiCalendar units"}                             | ${(w: Wrap) => subtractDateInNanakshahiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInHinduLunisolarCalendar units"}                         | ${(w: Wrap) => subtractDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInHinduSolarCalendar units"}                             | ${(w: Wrap) => subtractDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
     ${"subtractDateInBikramSambatCalendar units"}                           | ${(w: Wrap) => subtractDateInBikramSambatCalendar("2026-12-18", w({ months: 1 }))}

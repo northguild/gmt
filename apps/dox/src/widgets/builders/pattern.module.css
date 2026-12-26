@@ -34,11 +34,20 @@
   }
 }
 
-/* Forced colours drop the gradients, so each pattern keeps its difference as an edge: hatched and
-   dotted are dotted, crossed is double, outline is dashed. A solid mark keeps its plain edge. */
+/* Forced colours drop the gradients, so each pattern keeps its difference another way: a hatched
+   mark opts out and draws its stripes in the system ink, dotted has a dotted edge, crossed a double
+   one and outline a dashed one. A solid mark keeps its plain edge. */
 @media (forced-colors: active) {
   .patterned {
-    &[data-pattern="hatch"],
+    &[data-pattern="hatch"] {
+      forced-color-adjust: none;
+
+      --hatch: CanvasText;
+
+      border-color: CanvasText;
+      background-color: Canvas;
+    }
+
     &[data-pattern="dotted"] {
       background-image: none;
       border-style: dotted;

@@ -1,15 +1,6 @@
 /** The Printed Bangla Date Check's presets: a Bangla date and the ISO date printed beside it. */
 
-interface PrintedPreset {
-  id: string;
-  label: string;
-  description: string;
-  year: string;
-  monthCode: string;
-  day: string;
-  /** `""` for a paper with no ISO date. */
-  date: string;
-}
+import type { PrintedPreset } from "~/lib/printed-date-check";
 
 export const CUSTOM_PRESET_ID = "custom";
 

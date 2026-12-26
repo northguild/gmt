@@ -495,6 +495,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Which ISO date is 31 Ashwin 1429 in Bangladesh?",
     "Does 31 Falgun 1402 match 14 March 1996?",
   ],
+  showPrintedNanakshahiDateCheck: [
+    "What date is 13 Poh 558 in the Nanakshahi calendar?",
+    "My certificate says 29 Phagun 555 and 12 March 2024. Do they match?",
+  ],
+  showNanakshahiDatesAcrossYears: [
+    "Which weekday is 1 Vaisakh in each year from 555 to 562?",
+    "What is one Nanakshahi year after 31 Phagun 555?",
+  ],
+  showWhere29FebruaryGoes: [
+    "Which day is 29 February 2024 in the Bangla and Nanakshahi calendars?",
+    "Which calendars keep their dates in March after a leap day?",
+  ],
   showBanglaAnniversaryDates: [
     "On which ISO dates does 1 Boishakh fall from 1433 on?",
     "What is one Bangla year after 14 March 2024?",
@@ -544,6 +556,35 @@ const REWORDED_CASES: readonly EvalCase[] = CHAT_STARTERS.flatMap((starter) =>
 
 /* Questions a reader types to find a function or a guide. */
 const LOOKUP_CASES: readonly EvalCase[] = [
+  {
+    id: "lookup-nanakshahi-date",
+    kind: "lookup",
+    question: "What is 26 December 2026 in the Nanakshahi calendar?",
+    tool: "showCalendricalConverter",
+    input: { date: "2026-12-26" },
+  },
+  {
+    id: "lookup-nanakshahi-month",
+    kind: "lookup",
+    question: "What is one Nanakshahi month after 13 March 2024?",
+    tool: "showCalendricalBench",
+    input: { start: "2024-03-13", op: "add", months: "1" },
+  },
+  {
+    id: "lookup-nanakshahi-new-year",
+    kind: "lookup",
+    question:
+      "On which weekday does the Nanakshahi New Year fall in 2027 and 2028?",
+    tool: "showNanakshahiDatesAcrossYears",
+    input: { year: 559, monthCode: "M01", day: 1 },
+  },
+  {
+    id: "lookup-nanakshahi-poh",
+    kind: "lookup",
+    question: "When is 23 Poh in the next few years?",
+    tool: "showNanakshahiDatesAcrossYears",
+    input: { monthCode: "M10", day: 23 },
+  },
   {
     id: "lookup-format-date",
     kind: "lookup",

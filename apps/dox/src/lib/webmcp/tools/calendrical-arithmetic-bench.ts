@@ -36,11 +36,15 @@ export const def = definePageTool({
   whenSwaps: [
     [
       "a month end or 29 February, what overflow reject changes,",
-      "a month end, 29 February, overflow reject,",
+      "29 February, overflow reject,",
     ],
     [
       "or names an addDateIn or diffDateAsDurationIn function for one of these",
-      "or names their addDateIn or diffDateAsDurationIn",
+      "or names one of their functions",
+    ],
+    [
+      "a Bikram Sambat sum, a Nanakshahi sum, month end or one month after a date,",
+      "a Bikram Sambat or Nanakshahi sum,",
     ],
   ],
   calls: calendarCalls(

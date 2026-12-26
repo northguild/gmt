@@ -80,6 +80,9 @@
     },
     "convertDateToNepalSambatCalendar": {
       "minified": 71500
+    },
+    "convertDateToNanakshahiCalendar": {
+      "minified": 68500
     }
   },
   "absent": {
@@ -337,6 +340,17 @@
       "src/internal/lunisolar/hinduLunisolarMonths.ts",
       "src/internal/lunisolar/hinduSolarMonths.ts",
       "src/internal/lunisolar/bikramSambatMonths.ts"
+    ],
+    "convertDateToNanakshahiCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts"
     ]
   }
 }

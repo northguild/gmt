@@ -63,7 +63,7 @@ const FORTNIGHT_TAIL = [
  * days numbered as the Gregorian calendar's, with an era and a library format function.
  * `fixedMonth`: months of fixed length with one shorter block of extra days, which may sit
  * before the last month, with no era and no format function. `solarMonth`: twelve months of 29
- * to 32 days that follow the sun, with no era and no format function. `lunisolarMonth`: months that
+ * to 32 days in a solar year, with no era and no format function. `lunisolarMonth`: months that
  * start at the new moon, 12 or 13 a year, with leap codes such as `M02L`, no era and no format
  * function. `lunisolarFortnight`: a `lunisolarMonth` whose months also split into a waxing and a
  * waning fortnight, with a printed year beside the lunar one. `buddhistFortnight`: the same, whose
@@ -188,6 +188,16 @@ export const CALENDRICAL_CALENDARS = [
     fixedKind: null,
     samples: [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
     published: BIKRAM_SAMBAT_PUBLISHED,
+  },
+  {
+    id: "nanakshahi",
+    label: "Nanakshahi",
+    module: "calendrical/nanakshahi",
+    kind: "solarMonth",
+    extraFields: [],
+    fixedKind: null,
+    samples: RANGE_ENDS,
+    published: null,
   },
   {
     id: "vietnamese",

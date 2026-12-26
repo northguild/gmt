@@ -1,0 +1,10 @@
+/* The week grid's columns: a year of up to six digits and its sign, and an ISO date of the same. */
+.week {
+  --day-grid-name: 7ch;
+  --day-grid-end: 13ch;
+}
+
+/* The first year's weekday is the answer, so it is the large value of its plate. */
+.first dd:first-of-type {
+  font-size: var(--gmt-text-xl);
+}

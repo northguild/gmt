@@ -28,6 +28,8 @@ describe("formatMonthDay", () => {
   // the long cell in every locale. monthLong is { month: "long", day: "numeric" }: zh and ja write the
   // month as a name there and as a number in every dateStyle. tr-TR short: "25/12" on ICU 78.3
   // (Node 24.22.1, Chromium 153), "25.12" on WebKit 26.6.
+  // pa-IN long is month first: CLDR 48 pa.xml gives no Gregorian MMMMd of its own, so it reads
+  // root's "MMMM d", while medium reads pa's "d MMM". WebKit 26.6 has "25 ਦਸੰਬਰ".
   it.each`
     locale                  | short                          | medium                                                 | long                                                   | monthLong
     ${MustTestLocales.enUS} | ${"12/25"}                     | ${"Dec 25"}                                            | ${"December 25"}                                       | ${"December 25"}
@@ -62,6 +64,7 @@ describe("formatMonthDay", () => {
     ${MustTestLocales.idID} | ${"25/12"}                     | ${"25 Des"}                                            | ${"25 Desember"}                                       | ${"25 Desember"}
     ${MustTestLocales.hiIN} | ${"25/12"}                     | ${"25 दिस॰"}                                           | ${"25 दिसंबर"}                                          | ${"25 दिसंबर"}
     ${MustTestLocales.neNP} | ${"१२-२५"}                     | ${"डिसेम्बर २५"}                                         | ${"डिसेम्बर २५"}                                         | ${"डिसेम्बर २५"}
+    ${MustTestLocales.paIN} | ${"25/12"}                     | ${"25 ਦਸੰ"}                                             | ${oneOfIcu("ਦਸੰਬਰ 25", "25 ਦਸੰਬਰ")}                      | ${oneOfIcu("ਦਸੰਬਰ 25", "25 ਦਸੰਬਰ")}
   `(
     "formats --12-25 for $locale as $short with no options and short, $medium for medium, $long for full and long and $monthLong for month long",
     ({ locale, short, medium, long, monthLong }) => {

@@ -79,6 +79,7 @@ const FUNCTIONS = [
   "convertDateToHinduSolarCalendar",
   "convertDateToBikramSambatCalendar",
   "convertDateToNepalSambatCalendar",
+  "convertDateToNanakshahiCalendar",
 ];
 const FLOOR = "polyfill";
 

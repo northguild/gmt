@@ -43,6 +43,7 @@ type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
 type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
 type BikramSambatModule =
   typeof import("@northguild/gmt/calendrical/bikram-sambat");
+type NanakshahiModule = typeof import("@northguild/gmt/calendrical/nanakshahi");
 type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
 type BurmeseModule = typeof import("@northguild/gmt/calendrical/burmese");
 type KhmerLunarModule =
@@ -127,6 +128,13 @@ const BIKRAM_NAMES = {
   keyof MonthNames,
   keyof BikramSambatModule & string
 >;
+const NANAKSHAHI_NAMES = {
+  convert: "convertDateToNanakshahiCalendar",
+  buildYear: "buildDateFromNanakshahiCalendarYear",
+  add: "addDateInNanakshahiCalendar",
+  subtract: "subtractDateInNanakshahiCalendar",
+  diff: "diffDateAsDurationInNanakshahiCalendar",
+} as const satisfies Record<keyof MonthNames, keyof NanakshahiModule & string>;
 
 const VIETNAMESE_NAMES = {
   convert: "convertDateToVietnameseCalendar",
@@ -217,6 +225,12 @@ const ADAPTERS: {
       "bikram-sambat",
       await GMT_MODULES["calendrical/bikram-sambat"](),
       BIKRAM_NAMES,
+    ),
+  nanakshahi: async () =>
+    solarMonthAdapter(
+      "nanakshahi",
+      await GMT_MODULES["calendrical/nanakshahi"](),
+      NANAKSHAHI_NAMES,
     ),
   vietnamese: async () =>
     lunisolarMonthAdapter(

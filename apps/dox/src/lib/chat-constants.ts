@@ -1230,6 +1230,24 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "two-rules" },
   },
   {
+    text: "Which ISO date is 31 Phagun 555?",
+    widget: "showPrintedNanakshahiDateCheck",
+    area: "core",
+    args: { preset: "leap-day-pair" },
+  },
+  {
+    text: "Which weekday is 1 Chet over the next eight years?",
+    widget: "showNanakshahiDatesAcrossYears",
+    area: "core",
+    args: { preset: "new-year-day" },
+  },
+  {
+    text: "What is 29 February 2024 in other calendars?",
+    widget: "showWhere29FebruaryGoes",
+    area: "core",
+    args: { preset: "year-2024" },
+  },
+  {
     text: "When does 30 Falgun come back in Bangladesh's Bangla calendar?",
     widget: "showBanglaAnniversaryDates",
     area: "core",

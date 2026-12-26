@@ -26,6 +26,7 @@ import { convertDateToBanglaCalendar } from "@northguild/gmt/calendrical/bangla"
 import { convertDateToBikramSambatCalendar } from "@northguild/gmt/calendrical/bikram-sambat";
 import { convertDateToHinduLunisolarCalendar } from "@northguild/gmt/calendrical/hindu-lunisolar";
 import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hindu-solar";
+import { convertDateToNanakshahiCalendar } from "@northguild/gmt/calendrical/nanakshahi";
 import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
 import { convertDateToBurmeseCalendar } from "@northguild/gmt/calendrical/burmese";
 import {
@@ -185,6 +186,21 @@ describe("the numbers the introductions state", () => {
       expect([...starts]).toEqual([newYear]);
     },
   );
+
+  it("Nanakshahi: every month starts on the same Gregorian date each year", () => {
+    const starts = new Map<string, Set<string>>();
+    for (let n = 0; n < 8 * 366; n += 1) {
+      const date = addDate("2023-01-01", { days: n });
+      const read = convertDateToNanakshahiCalendar(date)!;
+      if (read.day !== 1) continue;
+      starts.set(
+        read.monthCode,
+        (starts.get(read.monthCode) ?? new Set()).add(date.slice(5)),
+      );
+    }
+    expect(starts.size).toBe(12);
+    for (const days of starts.values()) expect(days.size).toBe(1);
+  });
 
   it.each`
     date            | year
