@@ -130,6 +130,7 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.hiIN} | ${"25 दिसंबर"}         | ${"d MMMM"}
       ${MustTestLocales.neNP} | ${"25 डिसेम्बर"}        | ${"d MMMM"}
       ${MustTestLocales.guIN} | ${"25 ડિસેમ્બર"}        | ${"d MMMM"}
+      ${MustTestLocales.paIN} | ${"25 ਦਸੰਬਰ"}          | ${"d MMMM"}
     `(
       "reads the long December '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -177,6 +178,7 @@ describe("parseMonthDayWithPattern", () => {
       ${MustTestLocales.hiIN} | ${"25 दिस॰"}    | ${"d MMM"}
       ${MustTestLocales.neNP} | ${"25 डिसेम्बर"}  | ${"d MMM"}
       ${MustTestLocales.guIN} | ${"25 ડિસે"}     | ${"d MMM"}
+      ${MustTestLocales.paIN} | ${"25 ਦਸੰ"}      | ${"d MMM"}
     `(
       "reads the short December '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {

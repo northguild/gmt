@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-26T07:02:29.084Z",
+  "checked": "2026-12-26T18:19:34.71Z",
   "filings": [
     {
       "tracker": "github",
@@ -1606,6 +1606,29 @@
       "dependsOn": [],
       "gmtGuard": null,
       "gmtNote": "GMT computes Bikram Sambat itself and carries its dates as ISO dates; the calendar-id canary watches for the type.",
+      "fixedIn": null,
+      "state": "open",
+      "status": "New",
+      "resolution": null,
+      "fixVersions": [],
+      "comments": 0,
+      "maintainerComments": 0,
+      "createdAt": "2026-12-26",
+      "updatedAt": "2026-12-26",
+      "closedAt": null
+    },
+    {
+      "tracker": "jira",
+      "key": "CLDR-19988",
+      "work": "report",
+      "title": "Add a calendar type for the Nanakshahi calendar of 2003",
+      "url": "https://unicode-org.atlassian.net/browse/CLDR-19988",
+      "summary": "CLDR has no calendar type for the Nanakshahi calendar, which Sikhs use to date religious observances, so Temporal and Intl cannot name its dates. We asked for a type for the calendar of 2003, and suggested `nanak`.",
+      "pairsWith": [],
+      "closes": [],
+      "dependsOn": [],
+      "gmtGuard": null,
+      "gmtNote": "GMT computes the calendar itself and carries its dates as ISO dates; the calendar-id canary watches for the type.",
       "fixedIn": null,
       "state": "open",
       "status": "New",

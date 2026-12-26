@@ -73,6 +73,7 @@ describe("formatYearMonth", () => {
     ${MustTestLocales.hiIN} | ${"10/2026"}                               | ${"10/26"}                                 | ${oneOfIcu("अक्टू॰ 2026", "अक्तू॰ 2026")}                        | ${oneOfIcu("अक्टूबर 2026", "अक्तूबर 2026")}                            | ${oneOfIcu("अक्टूबर 2026", "अक्तूबर 2026")}
     ${MustTestLocales.neNP} | ${"२०२६-१०"}                               | ${"२६-१०"}                                 | ${"२०२६ अक्टोबर"}                                             | ${"२०२६ अक्टोबर"}                                                   | ${"२०२६ अक्टोबर"}
     ${MustTestLocales.guIN} | ${"10/2026"}                               | ${"10/26"}                                 | ${"ઑક્ટો 2026"}                                               | ${"ઑક્ટોબર 2026"}                                                   | ${"ઑક્ટોબર 2026"}
+    ${MustTestLocales.paIN} | ${"10/2026"}                               | ${"10/26"}                                 | ${"ਅਕਤੂ 2026"}                                                | ${"ਅਕਤੂਬਰ 2026"}                                                    | ${"ਅਕਤੂਬਰ 2026"}
   `(
     "formats 2026-10 for $locale as $none with no options, $short for short, $medium for medium, $long for full and long and $yearMonthLong for month long",
     ({ locale, none, short, medium, long, yearMonthLong }) => {

@@ -81,6 +81,7 @@ describe("formatUnix", () => {
       ${MustTestLocales.hiIN} | ${"29 फ़र॰ 2024, 12:00 am"}
       ${MustTestLocales.neNP} | ${"२०२४ फेब्रुअरी २९, ००:००"}
       ${MustTestLocales.guIN} | ${"29 ફેબ્રુ, 2024 12:00 AM"}
+      ${MustTestLocales.paIN} | ${"29 ਫ਼ਰ 2024, 12:00 AM"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,

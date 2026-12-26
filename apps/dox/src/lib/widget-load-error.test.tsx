@@ -369,6 +369,18 @@ import {
   renderPrintedBanglaDateCheckTemplate,
 } from "./printed-bangla-date-check-mount";
 import {
+  mountPrintedNanakshahiDateCheck,
+  renderPrintedNanakshahiDateCheckTemplate,
+} from "./printed-nanakshahi-date-check-mount";
+import {
+  mountNanakshahiDatesAcrossYears,
+  renderNanakshahiDatesAcrossYearsTemplate,
+} from "./nanakshahi-dates-across-years-mount";
+import {
+  mountWhere29FebruaryGoes,
+  renderWhere29FebruaryGoesTemplate,
+} from "./where-29-february-goes-mount";
+import {
   mountBanglaAnniversaryDates,
   renderBanglaAnniversaryDatesTemplate,
 } from "./bangla-anniversary-dates-mount";
@@ -924,6 +936,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "Printed Bangla Date Check",
     () => renderPrintedBanglaDateCheckTemplate("test"),
     mountPrintedBanglaDateCheck as MountFn<never>,
+  ],
+  [
+    "Printed Nanakshahi Date Check",
+    () => renderPrintedNanakshahiDateCheckTemplate("test"),
+    mountPrintedNanakshahiDateCheck as MountFn<never>,
+  ],
+  [
+    "Nanakshahi Dates Across Years",
+    () => renderNanakshahiDatesAcrossYearsTemplate("test"),
+    mountNanakshahiDatesAcrossYears as MountFn<never>,
+  ],
+  [
+    "Where 29 February Goes",
+    () => renderWhere29FebruaryGoesTemplate("test"),
+    mountWhere29FebruaryGoes as MountFn<never>,
   ],
   [
     "Bangla Anniversary Dates",

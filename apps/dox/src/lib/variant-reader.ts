@@ -3,14 +3,11 @@
  * each is asked, and the answers are compared as texts. The library judges the text and the range,
  * so this holds no month length, leap test or year offset. Each calendar binds it once. No DOM.
  */
+import type { Call } from "./calendrical-text";
 import { literal } from "./literal";
 import type { Overflow } from "./overflow-choices";
 
-/** A call as printed, and what it returned. */
-export interface Call {
-  readonly call: string;
-  readonly result: unknown;
-}
+export type { Call };
 
 /** How one variant's answer stands beside the other two. */
 export type Standing = "agree" | "alone" | "three";

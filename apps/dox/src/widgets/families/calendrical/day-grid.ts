@@ -4,6 +4,9 @@
  * attributes of a cell and nothing else. The cells carry no number: a header of day numbers is
  * thinned by `thinDayNumbers`, and every row keeps its label.
  *
+ * A grid whose columns are not numbers, such as the days of a week, passes `columnLabels`: the
+ * header shows them, never thinned, the list uses them, and a cell keeps one height.
+ *
  * A mark can carry a `shape`, drawn inside its cell, for a tool that keys its days by shape; a
  * row can carry a `row` name, which a pager that drives the grid reads.
  *
@@ -73,6 +76,9 @@ export interface DayGridOptions {
   /** The only day numbers to show once they cannot all fit, such as 1, 10, 20 and 30. Without
    *  them the numbers are thinned to as many as fit. */
   readonly anchors?: readonly number[];
+  /** One name per column, shown in the header in place of the numbers, and never thinned. The
+   *  list names a mark's column by it, and `anchors` is ignored. */
+  readonly columnLabels?: readonly string[];
   /** In a narrow box each row's cells go on a line of their own, under its label and `end`. */
   readonly stack?: boolean;
 }
@@ -107,17 +113,42 @@ const cell = (row: DayGridRow, day: number): SafeHtml => {
   >`;
 };
 
-const listText = (row: DayGridRow, mark: DayGridMark, unit: string): string =>
-  `${row.label}, ${unit} ${mark.day + (row.base ?? 0)}: ${mark.word}`;
+const listText = (
+  row: DayGridRow,
+  mark: DayGridMark,
+  { unit, columnLabels }: Pick<DayGridOptions, "unit" | "columnLabels">,
+): string => {
+  const column =
+    columnLabels?.[mark.day - 1] ?? `${unit} ${mark.day + (row.base ?? 0)}`;
+  return `${row.label}, ${column}: ${mark.word}`;
+};
 
 /** The marks the list names: a mark that says `listed: false` leaves the list. */
 const listedMarks = (row: DayGridRow): DayGridMark[] =>
   row.marks.filter((mark) => mark.listed !== false);
 
-const markedList = (rows: readonly DayGridRow[], unit: string): SafeHtml =>
-  html`${rows.flatMap((row) =>
-    listedMarks(row).map((mark) => html`<li>${listText(row, mark, unit)}</li>`),
+const markedList = (o: DayGridOptions): SafeHtml =>
+  html`${o.rows.flatMap((row) =>
+    listedMarks(row).map((mark) => html`<li>${listText(row, mark, o)}</li>`),
   )}`;
+
+/** A column's header: its own name, or its number, which `thinDayNumbers` may hide. */
+const headCell = (o: DayGridOptions, n: number): SafeHtml => {
+  const name = o.columnLabels?.[n - 1];
+  return html`<span class="${styles.cell}"
+    >${
+      name === undefined
+        ? html`<span
+          class="${styles.number}"
+          data-number
+          ${n === 1 ? html`data-keep` : ""}
+          ${o.anchors?.includes(n) === true ? html`data-anchor` : ""}
+          >${String(n)}</span
+        >`
+        : html`<span class="${styles.number}" data-column>${name}</span>`
+    }</span
+  >`;
+};
 
 const endText = (text: string): SafeHtml =>
   html`<span class="${styles.end}" data-end>${text}</span>`;
@@ -125,23 +156,12 @@ const endText = (text: string): SafeHtml =>
 export function dayGrid(o: DayGridOptions): SafeHtml {
   const ends = o.rows.some((row) => row.end !== undefined);
   const days = Array.from({ length: o.columns }, (_, i) => i + 1);
-  return html`<div class="${styles.grid}" id="${o.part}" data-day-grid${o.stack === true ? html` data-stack` : ""}>
+  return html`<div class="${styles.grid}" id="${o.part}" data-day-grid${o.stack === true ? html` data-stack` : ""}${o.columnLabels === undefined ? "" : html` data-labelled`}>
     <div class="${styles.picture}" role="img" aria-label="${o.label}">
       <div class="${styles.row}" aria-hidden="true" data-numbers>
         <span class="${styles.name}"></span
         ><span class="${styles.cells}"
-          >${days.map(
-            (n) =>
-              html`<span class="${styles.cell}"
-                ><span
-                  class="${styles.number}"
-                  data-number
-                  ${n === 1 ? html`data-keep` : ""}
-                  ${o.anchors?.includes(n) === true ? html`data-anchor` : ""}
-                  >${String(n)}</span
-                ></span
-              >`,
-          )}</span
+          >${days.map((n) => headCell(o, n))}</span
         >${ends ? endText("") : ""}
       </div>
       ${o.rows.map(
@@ -165,7 +185,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
       }
     </div>
     <ul class="${styles.marked}" aria-label="Marked days" data-marked>
-      ${markedList(o.rows, o.unit)}
+      ${markedList(o)}
     </ul>
   </div>`;
 }
@@ -183,11 +203,14 @@ const gridOf = (el: Element): HTMLElement | null =>
  */
 export function paintDayGrid(
   root: Element,
-  o: Pick<DayGridOptions, "label" | "rows" | "unit">,
+  o: Pick<DayGridOptions, "label" | "rows" | "unit" | "columnLabels">,
 ): void {
   const grid = gridOf(root);
   if (grid === null) return;
   grid.querySelector("[role=img]")!.setAttribute("aria-label", o.label);
+  grid.querySelectorAll("[data-column]").forEach((head, i) => {
+    head.textContent = o.columnLabels?.[i] ?? "";
+  });
   const rowEls = grid.querySelectorAll<HTMLElement>("[data-row]");
   o.rows.forEach((row, i) => {
     const el = rowEls[i];
@@ -214,7 +237,7 @@ export function paintDayGrid(
     ...o.rows.flatMap((row) =>
       listedMarks(row).map((mark) => {
         const item = document.createElement("li");
-        item.textContent = listText(row, mark, o.unit);
+        item.textContent = listText(row, mark, o);
         return item;
       }),
     ),

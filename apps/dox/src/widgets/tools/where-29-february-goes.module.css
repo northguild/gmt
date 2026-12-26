@@ -1,0 +1,32 @@
+/* Where 29 February Goes: the answer line, a kept year's quieter marks and a page's own text.
+   Everything else is the kit's. */
+
+.answer {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+}
+
+.caption {
+  margin: 0;
+}
+
+/* Lanes of a year other than the one asked: the marks step back, the words keep their contrast. */
+.chart[data-kept] [role="img"] {
+  opacity: 0.45;
+}
+
+.page {
+  display: grid;
+  gap: var(--gmt-space-2);
+
+  & p {
+    margin: 0;
+  }
+
+  /* The day names a row in the cells' own face, so `28 Feb` keeps one line in a narrow column. */
+  & tbody th {
+    font-family: var(--gmt-font-mono);
+    letter-spacing: normal;
+  }
+}

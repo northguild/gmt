@@ -704,11 +704,14 @@ export const KNOWN_HOST_FAILURES = [
     // is `[]`, as are `Intl.NumberFormat`'s and `Intl.RelativeTimeFormat`'s for ne-NP, and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.12.1 (CLDR 48.0)
     // and Mac WebKit 26.6 print `२०२४ फेब्रुअरी ३, शनिबार`.
+    // pa-IN (Punjabi) is the kok case: Chromium 153.0.8010.12's `Intl.DateTimeFormat.supportedLocalesOf(["pa-IN"])`
+    // lists it, but it resolves to "pa" with cut-down data: `dateStyle: "full"` prints `2024 M02 3, Sat` and yesterday
+    // prints in English, where Node 26.12.1 (CLDR 48.0) and Mac WebKit 26.6 print Punjabi.
     id: "chromium-reduced-locale-data",
     legs: ["chromium"],
     reason:
-      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) and Punjabi (pa) data, so formats in them fall back to English or to the reduced patterns.",
+    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP|pa-IN)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the
@@ -806,6 +809,16 @@ export const KNOWN_HOST_FAILURES = [
     reason:
       "Mac WebKit's default calendar for ar-SA is islamic-umalqura where Node, Chromium and Firefox use gregory, so ar-SA rows that name no calendar print Hijri dates.",
     test: /^(?!.*(tomorrow for ar-SA|ar-SA's connector|getLocaleWeekdayNames)).*\bar-SA\b/,
+  },
+  {
+    // Evidence, Mac WebKit 26.6: `new Intl.RelativeTimeFormat("pa-IN", { numeric: "auto" }).format(-1, "day")`
+    // is "ਕੱਲ੍ਹ" where Node 26.12.1 (CLDR 48.0) prints "ਬੀਤਿਆ ਕੱਲ੍ਹ".
+    id: "webkit-macos-pa-in-yesterday",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit writes yesterday in Punjabi as ਕੱਲ੍ਹ where CLDR 48 writes ਬੀਤਿਆ ਕੱਲ੍ਹ.",
+    file: /\/formatRelativeDate\.test\.ts$/,
+    test: /for pa-IN with numeric auto, yesterday/,
   },
   {
     // Evidence, Mac WebKit 26.6 (macOS 27.0.1, Apple's libicucore), the same call in Node 26.12.1 (ICU 78.3,

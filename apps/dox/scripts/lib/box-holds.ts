@@ -37,6 +37,16 @@ const DEFAULT_GATES = ["frame", "grid", "hold"];
 const WIDTHS = [300, 390, 1280, 1440];
 const THEMES = ["light", "dark"] as const;
 
+/** One visit for each preset of the page's "Preset" list. */
+export async function visitEachPreset(
+  page: Page,
+  visit: (label: string, act: () => Promise<unknown>) => Promise<void>,
+  presets: readonly { id: string }[],
+): Promise<void> {
+  for (const { id } of presets)
+    await visit(id, () => combobox(page, "Preset").selectOption(id));
+}
+
 /**
  * The shape of every "boxes keep still" test: at 300, 390, 1280 and 1440 px and in both themes,
  * each plate frame, the lanes and the pages keep their width and height to within 0.5 px of what
@@ -99,4 +109,30 @@ export async function dragDays(
     );
   }
   await page.mouse.up();
+}
+
+/**
+ * The visits every anniversary page takes: each preset, the year slider end to end and every value
+ * of the two later selects.
+ */
+export async function visitAnniversary(
+  page: Page,
+  visit: (label: string, act: () => Promise<unknown>) => Promise<void>,
+  o: { presets: readonly { id: string }[]; yearSlider: string },
+): Promise<void> {
+  await visitEachPreset(page, visit, o.presets);
+  const slider = page.getByRole("slider", { name: o.yearSlider });
+  for (const key of ["Home", "End"]) {
+    await visit(`the year slider at ${key}`, () => slider.press(key));
+  }
+  for (const value of ["1", "2", "3", "4"]) {
+    await visit(`${value} years later`, () =>
+      combobox(page, "Years later").selectOption(value),
+    );
+  }
+  for (const value of ["reject", "constrain"]) {
+    await visit(value, () =>
+      combobox(page, "If the day does not exist").selectOption(value),
+    );
+  }
 }

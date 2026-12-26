@@ -112,6 +112,13 @@ plain ISO dates.
   months. `"fasli"` is not the Indian revenue year of that name.
   `convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi")` is year
   1396, `M01`, day 1.
+- The Nanakshahi calendar of 2003 lives in
+  `@northguild/gmt/calendrical/nanakshahi` (the same five functions; no
+  format function, and no argument to choose). Its months start on fixed
+  Gregorian dates, the year on 14 March, and `M12` has a 31st day in a leap
+  year. `convertDateToNanakshahiCalendar("2026-12-26")` is year 558, `M10`,
+  day 13. Another calendar has been published under the same name since
+  2010, with other month starts; GMT does not compute it.
 - Islamic months started by a crescent-visibility criterion live in
   `@northguild/gmt/calendrical/islamic-crescent`
   (`convertDateToIslamicCrescentCalendar`,

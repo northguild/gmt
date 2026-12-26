@@ -149,6 +149,7 @@ describe("formatCalendarUtc", () => {
       ${MustTestLocales.hiIN} | ${"कल को 2:30 pm बजे"}
       ${MustTestLocales.neNP} | ${"भोलि: १४:३०"}
       ${MustTestLocales.guIN} | ${"આવતીકાલે 02:30 PM"}
+      ${MustTestLocales.paIN} | ${"ਭਲਕੇ 2:30 PM"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarUtc(VAL, locale, {

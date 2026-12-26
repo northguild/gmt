@@ -590,6 +590,20 @@ describe("formatZonedRange", () => {
     },
   );
 
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.paIN].start} | ${rangeByLocale[MustTestLocales.paIN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 ਫ਼ਰਵਰੀ 2024, 2:30:45 PM IST - 4:46:15 PM IST"}
+    ${rangeByLocale[MustTestLocales.paIN].start} | ${rangeByLocale[MustTestLocales.paIN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/24, 2:30-4:46 PM"}
+    ${rangeByLocale[MustTestLocales.paIN].start} | ${rangeByLocale[MustTestLocales.paIN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 PM GMT+5:30"}
+  `(
+    "formats valid zoned datetime range for pa-IN with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.paIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // Temporal ECMA-402 Instant format (GetDateTimeFormat ~any~, ~all~, ~all~)
   // in the endpoints' own zone: requested widths are kept and `era` alone
   // still gets the date and time defaults. Expected values: native

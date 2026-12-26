@@ -2,13 +2,14 @@
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
  * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan,
  * Mongolian, Bangla, Islamic by crescent criteria, Hindu lunisolar and solar, Bikram Sambat, Nepal
- * Sambat, Zoroastrian, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X or an
- * engine names one, the rolling `temporal-oracle` issue says so and the owner decides whether GMT
- * moves. The check reports; it never switches GMT over.
+ * Sambat, Zoroastrian, Nanakshahi, later others) as ISO dates because no calendar id exists for
+ * them. The day CLDR, ICU4X or an engine names one, the rolling `temporal-oracle` issue says so and
+ * the owner decides whether GMT moves. The check reports; it never switches GMT over.
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986, CLDR-19989 and CLDR-11440).
+ * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986, CLDR-19988, CLDR-19989 and
+ * CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -49,10 +50,17 @@
  * and `telugu`; Temporal must refuse them (tc39/test262#5051), so a finding means Temporal accepts
  * one or `Intl` lists it. `hindu`, `kollam`, `bikram`, `nepali`, `nepal-sambat` and `newar` follow
  * CLDR's habit of naming a type after the calendar, its place or its people.
+ *
  * Each part of a Unicode calendar type has 3 to 8 letters or digits (UTS #35), so `zoroastrian` and
  * `shahenshahi` (11 each) can never be ids; `shenshai` is the short spelling communities print.
  * CLDR-19989 suggests `shenshai`, `kadmi` and `fasli`; `parsi` names the people. `fasli` is also the
  * name of an Indian land-revenue year, so read a report on it before acting.
+ *
+ * `nanakshahi` has 10 letters, so it can never be one part of a type (UTS #35 § 3.2, `type`); its
+ * candidates are `nanak`, after Guru Nanak, from whom the calendar counts its years, and `sikh`,
+ * its people. CLDR-19988 asks for the type and suggests `nanak`. A report on either needs reading
+ * before GMT uses the id: it may mean the calendar the SGPC has published since 2010 under the same
+ * name, whose dates differ.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -119,6 +127,7 @@ export const WATCHED = Object.freeze([
     story: "CORE-132",
     candidates: ["shenshai", "kadmi", "fasli", "parsi"],
   },
+  { id: "nanakshahi", story: "CORE-133", candidates: ["nanak", "sikh"] },
 ]);
 
 /** Every watched candidate id, in watch order. */

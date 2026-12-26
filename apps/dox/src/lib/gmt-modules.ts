@@ -165,6 +165,8 @@ export const GMT_MODULES: Record<
     import("@northguild/gmt/calendrical/hindu-solar"),
   "calendrical/nepal-sambat": () =>
     import("@northguild/gmt/calendrical/nepal-sambat"),
+  "calendrical/nanakshahi": () =>
+    import("@northguild/gmt/calendrical/nanakshahi"),
   "calendrical/burmese": () => import("@northguild/gmt/calendrical/burmese"),
   "calendrical/tibetan": () => import("@northguild/gmt/calendrical/tibetan"),
   "calendrical/mongolian": () =>

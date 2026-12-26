@@ -279,6 +279,7 @@ skills:
       - Convert, build, add, subtract and diff dates in the Tibetan (Phugpa) calendar, from ISO 1447-01-26, and the Mongolian (New Genden) calendar, from ISO 1747-02-10 (skipped and repeated day numbers with repeatedDay, leap months such as M06L), carried as ISO dates
       - Convert, build, add, subtract and diff dates in Bangladesh's Bangla calendar, under a 1988, 1994 or 2019 rule the caller names (no default), carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Zoroastrian calendar, in the shahenshahi, kadmi or fasli variant the caller names (no default), carried as ISO dates
+      - Convert, build, add, subtract and diff dates in the Nanakshahi calendar of 2003, carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Islamic calendar with months started by a crescent-visibility criterion the caller states (no default), 1438 to 1631 AH, with announced month starts, carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Hindu lunisolar calendar, under a reckoning the caller names (shaka-amanta, vikram-purnimanta or vikram-kartikadi, no default), ISO 1983-04-14 to 2123-03-27, carried as ISO dates
       - Convert, build, add, subtract and diff dates in the Hindu solar calendars, under a bengali, malayalam, odia or tamil rule the caller names (no default), about 1983 to 2123, carried as ISO dates

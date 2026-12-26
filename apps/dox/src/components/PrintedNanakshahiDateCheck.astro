@@ -1,0 +1,57 @@
+---
+/**
+ * Printed Nanakshahi Date Check widget.
+ *
+ * A Nanakshahi date as a paper prints it, and the ISO date beside it, read in the Nanakshahi
+ * calendar of 2003.
+ *
+ * **The markup and the wiring are `lib/printed-nanakshahi-date-check-mount.ts`**, so the chat rail
+ * mounts the same widget this page server-renders.
+ */
+import { renderPrintedNanakshahiDateCheckTemplate } from "../lib/printed-nanakshahi-date-check-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderPrintedNanakshahiDateCheckTemplate(
+  "printed-nanakshahi-date-check",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountPrintedNanakshahiDateCheck } from "../lib/printed-nanakshahi-date-check-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("printed-nanakshahi-date-check");
+    document
+      .querySelectorAll<HTMLElement>(
+        '[data-widget="printed-nanakshahi-date-check"]',
+      )
+      .forEach((el) => {
+        mountPrintedNanakshahiDateCheck(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "printed-nanakshahi-date-check",
+      () => import("../lib/webmcp/tools/printed-nanakshahi-date-check"),
+    );
+  }
+</script>

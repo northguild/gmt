@@ -59,15 +59,20 @@ export interface CalendarToolController<State> {
   apply(state: State): void;
 }
 
+/** Wires the disclosure that holds a calendar tool's calls. */
+export function wireCalls(widgetEl: HTMLElement, signal: AbortSignal): void {
+  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
+    signal,
+  });
+}
+
 /** Wires what a calendar tool draws its answers into: its calls disclosure and its paged chart. */
 export function wireResults(
   widgetEl: HTMLElement,
   chart: HTMLElement,
   signal: AbortSignal,
 ): void {
-  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
-    signal,
-  });
+  wireCalls(widgetEl, signal);
   wireLanesPager(chart, signal);
 }
 
@@ -109,14 +114,14 @@ const defaultIndex = (c: HTMLSelectElement): number =>
   );
 
 /**
- * What a date input holds when the server rendered `value`: the browser keeps only a date it
- * accepts, so a refused one reads as empty and is no change of the reader's.
+ * What an input or a text area holds as rendered. A date control blanks a default it refuses
+ * (year 0, 30 February), and that blank is not the reader clearing the field. The copy keeps the
+ * type and the limits that decide it.
  */
-function accepted(value: string): string {
-  const probe = document.createElement("input");
-  probe.type = "date";
-  probe.value = value;
-  return probe.value;
+function servedValue(c: HTMLInputElement | HTMLTextAreaElement): string {
+  const served = c.cloneNode(true) as typeof c;
+  served.value = c.defaultValue;
+  return served.value;
 }
 
 /** Whether the reader has changed the control from what the server rendered. */
@@ -125,8 +130,7 @@ function changed(c: Control): boolean {
     return c.selectedIndex !== defaultIndex(c);
   }
   if (isToggle(c)) return c.checked && !c.defaultChecked;
-  if (c.type === "date") return c.value !== accepted(c.defaultValue);
-  return c.value !== c.defaultValue;
+  return c.value !== servedValue(c);
 }
 
 /** A function that puts the control back to what it holds now. */
@@ -217,4 +221,39 @@ export function calendarToolMount<Args, State, Lib>(tool: {
       () => tool.permalinkOf(controller.readState()),
     );
   };
+}
+
+/**
+ * `calendarToolMount` for a family of tools: each binds one `config`, and the family's `setup`
+ * reads it.
+ */
+export function boundToolMount<
+  Args,
+  State,
+  Lib,
+  Config extends {
+    widget: string;
+    tool: {
+      isSeeded(args: Args): boolean;
+      readArgs(args: Args): State;
+      permalinkOf(state: State): Record<string, unknown>;
+    };
+  },
+>(
+  config: Config & { load(): Promise<Lib> },
+  setup: (
+    config: Config,
+    root: HTMLElement,
+    lib: Lib,
+    signal: AbortSignal,
+  ) => CalendarToolController<State>,
+): MountFn<Args> {
+  return calendarToolMount({
+    widget: config.widget,
+    load: config.load,
+    isSeeded: config.tool.isSeeded,
+    readArgs: config.tool.readArgs,
+    permalinkOf: config.tool.permalinkOf,
+    setup: (root, lib: Lib, signal) => setup(config, root, lib, signal),
+  });
 }

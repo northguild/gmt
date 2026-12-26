@@ -83,6 +83,7 @@ const localeFamilyStyle: Record<string, { key: string; base: number }> = {
   Bengali: { key: "bengali", base: 0.2 },
   Devanagari: { key: "devanagari", base: 0.2 },
   Gujarati: { key: "gujarati", base: 0.2 },
+  Gurmukhi: { key: "gurmukhi", base: 0.2 },
 };
 
 function familyStyle(family: string): { key: string; base: number } {

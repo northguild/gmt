@@ -5,6 +5,7 @@ export * from "./revised-julian";
 export * from "./armenian";
 export * from "./bahai";
 export * from "./bangla";
+export * from "./nanakshahi";
 export * from "./hindu-lunisolar";
 export * from "./hindu-solar";
 export * from "./bikram-sambat";

@@ -177,6 +177,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.hiIN} | ${"अक्टूबर 2026"}        | ${"MMMM yyyy"}
       ${MustTestLocales.neNP} | ${"अक्टोबर 2026"}       | ${"MMMM yyyy"}
       ${MustTestLocales.guIN} | ${"ઑક્ટોબર 2026"}       | ${"MMMM yyyy"}
+      ${MustTestLocales.paIN} | ${"ਅਕਤੂਬਰ 2026"}        | ${"MMMM yyyy"}
     `(
       "reads the long October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {
@@ -225,6 +226,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.hiIN} | ${"अक्टू॰ 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.neNP} | ${"अक्टोबर 2026"}  | ${"MMM yyyy"}
       ${MustTestLocales.guIN} | ${"ઑક્ટો 2026"}    | ${"MMM yyyy"}
+      ${MustTestLocales.paIN} | ${"ਅਕਤੂ 2026"}     | ${"MMM yyyy"}
     `(
       "reads the short October '$value' against '$pattern' in '$locale'",
       ({ value, pattern, locale }) => {

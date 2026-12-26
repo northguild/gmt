@@ -21,6 +21,10 @@ const list = (words: readonly string[], join: "and" | "or"): string =>
     ? (words[0] ?? "")
     : `${words.slice(0, -1).join(", ")} ${join} ${words.at(-1)}`;
 
+/** The clause that names what `X` stands for. */
+export const whereXIs = (calendars: readonly string[]): string =>
+  `where X is ${list(calendars, "or")}`;
+
 const spelled = CALENDRICAL_CALENDARS.map((row) =>
   functionCalendar(row.module),
 );
@@ -39,7 +43,7 @@ export function calendarCalls(
   return [
     ...every,
     `for ${list(gregory, "and")} also ${list(monthsAsIso, "and")}`,
-    `where X is ${list(spelled, "or")}`,
+    whereXIs(spelled),
   ];
 }
 
@@ -59,12 +63,11 @@ export const LUNISOLAR_CALLS: readonly string[] = [
   "convertDateToXCalendar",
   "buildDateFromXCalendarYear",
   "addDateInXCalendar",
-  `where X is ${list(
+  whereXIs(
     LUNAR_CALENDARS.filter((row) => row.source === "calendrical").map((row) =>
       functionCalendar(row.id),
     ),
-    "or",
-  )}`,
+  ),
 ];
 
 /** The `calls` of the two tools that read the Tibetan and Mongolian months day by day. */

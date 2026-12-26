@@ -80,6 +80,7 @@ describe("getLocaleWeekYear", () => {
     ${MustTestLocales.hiIN}
     ${MustTestLocales.neNP}
     ${MustTestLocales.guIN}
+    ${MustTestLocales.paIN}
   `(
     "matches the reference for 2022-01-01 in $locale, under the ISO default and minimalDays 1",
     ({ locale }) => {
@@ -214,6 +215,7 @@ describe("getLocaleWeekYear", () => {
     ${MustTestLocales.hiIN} | ${2025}
     ${MustTestLocales.neNP} | ${2025}
     ${MustTestLocales.guIN} | ${2025}
+    ${MustTestLocales.paIN} | ${2025}
   `(
     "returns $expected for Monday 2024-12-30 (minimalDays 4) in $locale (explicit firstDay)",
     ({ locale, expected }) => {

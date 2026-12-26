@@ -384,6 +384,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
+      ${MustTestLocales.paIN}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -471,6 +472,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
+      ${MustTestLocales.paIN}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -562,6 +564,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
+      ${MustTestLocales.paIN}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -636,6 +639,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
+      ${MustTestLocales.paIN}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -996,6 +1000,13 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.guIN} | ${"0044-01-01 ઈ.સ.પૂર્વે"}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.guIN} | ${"0044-01-01 ઈ.સ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.guIN} | ${"શનિવાર, 3 ફેબ્રુઆરી, 2024"}               | ${"EEEE, d MMMM, yyyy"}    | ${"2024-02-03"}
+    ${MustTestLocales.paIN} | ${"3 ਜਨਵਰੀ, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.paIN} | ${"3 ਅਕਤੂਬਰ, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.paIN} | ${"3 ਨਵੰਬਰ 2024"}                          | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.paIN} | ${"3 ਦਸੰ, 2024"}                           | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.paIN} | ${"0044-01-01 ਈਸਵੀ ਪੂਰਵ"}                  | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.paIN} | ${"0044-01-01 ਈ. ਪੂ."}                     | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.paIN} | ${"0044-01-01 ਸੰਨ"}                        | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {
@@ -1014,6 +1025,22 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     "reads a hi-IN February written with $encoding against $pattern as '$expected'",
     ({ value, pattern, expected }) => {
       expect(parseDateWithPattern(value, pattern, MustTestLocales.hiIN)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // ਫ਼ has two encodings, one code point or ਫ and a combining nukta, which print alike.
+  it.each`
+    encoding           | value                                            | pattern          | expected
+    ${"U+0A5E"}        | ${"3 \u0a5e\u0a30\u0a35\u0a30\u0a40 2024"}       | ${"d MMMM yyyy"} | ${"2024-02-03"}
+    ${"U+0A2B U+0A3C"} | ${"3 \u0a2b\u0a3c\u0a30\u0a35\u0a30\u0a40 2024"} | ${"d MMMM yyyy"} | ${"2024-02-03"}
+    ${"U+0A5E"}        | ${"3 \u0a5e\u0a30 2024"}                         | ${"d MMM yyyy"}  | ${"2024-02-03"}
+    ${"U+0A2B U+0A3C"} | ${"3 \u0a2b\u0a3c\u0a30 2024"}                   | ${"d MMM yyyy"}  | ${"2024-02-03"}
+  `(
+    "reads a pa-IN February written with $encoding against $pattern as '$expected'",
+    ({ value, pattern, expected }) => {
+      expect(parseDateWithPattern(value, pattern, MustTestLocales.paIN)).toBe(
         expected,
       );
     },

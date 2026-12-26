@@ -12,6 +12,7 @@
  * `client-graph.test.ts`.
  */
 import { MONTHS, monthText } from "../data/bangla-calendar";
+import { MONTH_CHOICES as NANAKSHAHI_MONTHS } from "../data/nanakshahi-calendar";
 import { CRESCENT_RANGE } from "../data/crescent-examples";
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import {
@@ -1662,6 +1663,9 @@ export type DoxToolName =
   | "showIndiaAndNepalDayByDay"
   | "showOneFestivalThreeDates"
   | "showPrintedBanglaDateCheck"
+  | "showPrintedNanakshahiDateCheck"
+  | "showNanakshahiDatesAcrossYears"
+  | "showWhere29FebruaryGoes"
   | "showBanglaAnniversaryDates"
   | "showCrescentMonthStarts"
   | "showAnnouncedMonthStart"
@@ -2729,6 +2733,52 @@ export const showPrintedBanglaDateCheckInput = z.object({
 });
 
 /**
+ * Printed Nanakshahi Date Check: a Nanakshahi date as a paper writes it, the ISO date beside it
+ * if there is one, and an optional preset id. Every key is the permalink key. Text is passed as
+ * typed and the library judges it, so the schema checks shape only.
+ */
+export const showPrintedNanakshahiDateCheckInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The Nanakshahi year the paper writes."),
+  monthCode: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      `The Nanakshahi month the paper writes, as its code: ${NANAKSHAHI_MONTHS.map((m) => m.text).join(", ")}.`,
+    ),
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The day of the Nanakshahi month the paper writes."),
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the paper writes beside the Nanakshahi date. Send none when it writes none.",
+    ),
+  preset: presetArg,
+});
+
+/** What every anniversary tool takes besides its calendar's year and day. */
+const anniversaryLaterFields = {
+  later: z
+    .union([z.number().int(), z.string().max(1)])
+    .optional()
+    .describe("How many years later to ask about, 1 to 4."),
+  overflow: z
+    .enum(["constrain", "reject"])
+    .optional()
+    .describe(
+      "What a day the later year lacks becomes: constrain for the month's last day, reject for no date.",
+    ),
+  preset: presetArg,
+};
+
+/**
  * Bangla Anniversary Dates: a Bangla month and day, a first year, and how many years on to ask
  * about. Every key is the permalink key. Text is passed as typed and the library judges it.
  */
@@ -2748,17 +2798,42 @@ export const showBanglaAnniversaryDatesInput = z.object({
     .union([z.number().int(), z.string().max(8)])
     .optional()
     .describe("The day of the Bangla month."),
-  later: z
-    .union([z.number().int(), z.string().max(1)])
+  ...anniversaryLaterFields,
+});
+
+/**
+ * Where 29 February Goes: a year, or a preset that holds one. Text is passed as typed and the
+ * library judges it.
+ */
+export const showWhere29FebruaryGoesInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
     .optional()
-    .describe("How many years later to ask about, 1 to 4."),
-  overflow: z
-    .enum(["constrain", "reject"])
+    .describe("The year the reader gave."),
+  preset: presetArg,
+});
+
+/**
+ * Nanakshahi Dates Across Years: a Nanakshahi month and day, a first year, and how many years on
+ * to ask about. Every key is the permalink key. Text is passed as typed and the library judges it.
+ */
+export const showNanakshahiDatesAcrossYearsInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The first Nanakshahi year the reader gave."),
+  monthCode: z
+    .string()
+    .max(8)
     .optional()
     .describe(
-      "What a day the later year lacks becomes: constrain for the month's last day, reject for no date.",
+      `The Nanakshahi month as its code: ${NANAKSHAHI_MONTHS.map((m) => m.text).join(", ")}.`,
     ),
-  preset: presetArg,
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The day of the Nanakshahi month."),
+  ...anniversaryLaterFields,
 });
 
 /**
@@ -3346,13 +3421,13 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a lane per calendar across its ISO year, and each one's fields, locale text where there is one and date built back, all computed by GMT.`,
-    when: "the reader asks which Julian or Revised Julian calendar date a date is, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Bikram Sambat, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
+    when: "the reader asks which Julian or Revised Julian calendar date a date is, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date (starting from an ISO date), Tết or a leap month, or names a convertDateTo function for one of these",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
     purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: each result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Bikram Sambat sum, a Vietnamese, Burmese, Khmer, Lao or Thai leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
+    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Bikram Sambat sum, a Nanakshahi sum, month end or one month after a date, a Vietnamese, Burmese, Khmer, Lao or Thai leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -3635,6 +3710,27 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks for a Zoroastrian, Parsi or Iranian community birthday, or about a birth at night or before sunrise.",
     args: "date (ISO) and sunrise as the reader gave them, first for a birthday number, or preset. If the reader did not say whether the birth was before or after sunrise, ask; never guess. Report all three calendars and choose none.",
   },
+  {
+    name: "showPrintedNanakshahiDateCheck",
+    purpose:
+      "Gives the ISO date of a Nanakshahi date printed on a paper, in the Nanakshahi calendar of 2003, computed by GMT, and says whether that calendar gives the ISO date printed beside it.",
+    when: "the reader has a Nanakshahi date, not an ISO date, and asks which ISO date it is, or whether it matches an ISO date written beside it.",
+    args: "year, monthCode (M01 to M12) and day as the paper writes them, date (the ISO date beside them, when there is one), or preset. Send only values the reader gave. Say that this is the calendar of 2003 and that another calendar published under the same name since 2010 is not computed. Never give a date in that other calendar. Never say that a document is false or wrongly dated.",
+  },
+  {
+    name: "showNanakshahiDatesAcrossYears",
+    purpose:
+      "Gives the ISO date and weekday of the same day, such as 1 Chet or 23 Poh, in each of eight years of the Nanakshahi calendar of 2003, and what one to four years later lands on, all computed by GMT.",
+    when: "the reader asks on which date or weekday a Nanakshahi day falls in the next few years or over several years, or what a year or more after a Nanakshahi date is.",
+    args: "year (the first Nanakshahi year), monthCode (M01 to M12), day, later (1 to 4), overflow (constrain or reject), or preset. Send only values the reader gave. Say that this is the calendar of 2003 and that another calendar published under the same name since 2010 is not computed. Never give a date in that other calendar. Name an observance only when the reader does or a preset holds it.",
+  },
+  {
+    name: "showWhere29FebruaryGoes",
+    purpose:
+      "Shows which day 29 February of one leap year is in the calendars with solar or fixed-length months that GMT computes, and which days after it each calendar names differently from the year before.",
+    when: "the reader asks what 29 February is in several calendars, or what a leap year does to dates in them. For one date in all calendars use the converter; for a birthday on 29 February use the leap-day birthday tool.",
+    args: "year, or preset. Send only a year the reader gave. Report every calendar. Never call one a reference.",
+  },
 ];
 
 /**
@@ -3762,6 +3858,9 @@ export const ENABLED_TOOL_NAMES = [
   "showOneFestivalThreeDates",
   "showDaysBeforeNewYear",
   "showBirthdayBySunrise",
+  "showPrintedNanakshahiDateCheck",
+  "showNanakshahiDatesAcrossYears",
+  "showWhere29FebruaryGoes",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

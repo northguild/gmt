@@ -1,6 +1,6 @@
 ---
 title: Calendrical Arithmetic Bench
-description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian, Revised Julian, Armenian, Baháʼí, Bikram Sambat, Vietnamese, Burmese, Tibetan and Mongolian calendars, which Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
+description: Add or subtract years, months, weeks and days from a start date in plain ISO and in the Julian, Revised Julian, Armenian, Baháʼí, Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Tibetan and Mongolian calendars, which Temporal has no id for, and see where each lands, how it reads, the difference measured back and whether it differs from ISO.
 industries: [core]
 topic: calendars-compare
 ---
@@ -18,7 +18,7 @@ A month is not the same length in every calendar, so one sum can land on differe
 
 <Fragment slot="intro">
 
-[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/), [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/), [`addDateInArmenianCalendar`](/reference/calendrical/armenian/addDateInArmenianCalendar/), [`addDateInBahaiCalendar`](/reference/calendrical/bahai/addDateInBahaiCalendar/), [`addDateInBikramSambatCalendar`](/reference/calendrical/bikram-sambat/addDateInBikramSambatCalendar/), [`addDateInVietnameseCalendar`](/reference/calendrical/vietnamese/addDateInVietnameseCalendar/), [`addDateInBurmeseCalendar`](/reference/calendrical/burmese/addDateInBurmeseCalendar/), [`addDateInTibetanCalendar`](/reference/calendrical/tibetan/addDateInTibetanCalendar/) and [`addDateInMongolianCalendar`](/reference/calendrical/mongolian/addDateInMongolianCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
+[`addDateInJulianCalendar`](/reference/calendrical/julian/addDateInJulianCalendar/), [`addDateInRevisedJulianCalendar`](/reference/calendrical/revised-julian/addDateInRevisedJulianCalendar/), [`addDateInArmenianCalendar`](/reference/calendrical/armenian/addDateInArmenianCalendar/), [`addDateInBahaiCalendar`](/reference/calendrical/bahai/addDateInBahaiCalendar/), [`addDateInBikramSambatCalendar`](/reference/calendrical/bikram-sambat/addDateInBikramSambatCalendar/), [`addDateInNanakshahiCalendar`](/reference/calendrical/nanakshahi/addDateInNanakshahiCalendar/), [`addDateInVietnameseCalendar`](/reference/calendrical/vietnamese/addDateInVietnameseCalendar/), [`addDateInBurmeseCalendar`](/reference/calendrical/burmese/addDateInBurmeseCalendar/), [`addDateInTibetanCalendar`](/reference/calendrical/tibetan/addDateInTibetanCalendar/) and [`addDateInMongolianCalendar`](/reference/calendrical/mongolian/addDateInMongolianCalendar/) read an ISO start date, add the amounts in their own calendar and return an ISO date. [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) measures two dates back in the same calendar. The [Calendrical Converter](/tools/calendrical-converter/) shows one date in each calendar; this tool shows what a sum does.
 
 Pick a start date, an operation and amounts, or press a preset. Section 2 draws one lane per row, ISO first, and a page for each lane with its result, how it reads in the locale and the difference measured back. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -36,13 +36,15 @@ Pick a start date, an operation and amounts, or press a preset. Section 2 draws 
 
 **Bikram Sambat years.** Month lengths are checked against official calendars for 2080 to 2083 BS. Where the start or the result is in another year, the Bikram Sambat page reads "Computed by the library", with links to the almanac of 2083 BS and the public holidays notice for 2083 BS.
 
+**A Nanakshahi leap day.** `M12` has a 31st day only in a leap year. One year after it, 'constrain' gives day 30 and 'reject' gives no date.
+
 **A leap month the next year does not have.** The first day of leap month `M02L` in 1985, plus a year, reaches 1986, which has no `M02L`. With `constrain` the Vietnamese calendar moves to `M02`, day 1, and with `reject` it returns no date.
 
 **Skipped and repeated day numbers.** Here Tibetan means the Phugpa calendar and Mongolian the New Genden calendar. A month there can skip a day number or print it twice. When a sum lands on a skipped number, `constrain` gives the day before, or the month's first day when the number is 1, and `reject` returns no date. A sum that starts on the first or second of two stays on that one where the month prints the number twice. A printed almanac can differ by one day number when a lunar day ends close to dawn.
 
 **Against ISO.** Each calendar's result is compared with the ISO row as a string, so the verdict says only whether the two ISO dates are the same. A calendar can read the same ISO date in different words, and the page shows both.
 
-**Diff back.** The last plate measures the start to the result in the unit you pick, with [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) and its Revised Julian, Armenian, Bikram Sambat, Vietnamese, Burmese, Tibetan and Mongolian twins, so a month in one calendar can be a different number of days from a month in another.
+**Diff back.** The last plate measures the start to the result in the unit you pick, with [`diffDateAsDurationInJulianCalendar`](/reference/calendrical/julian/diffDateAsDurationInJulianCalendar/) and its Revised Julian, Armenian, Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Tibetan and Mongolian twins, so a month in one calendar can be a different number of days from a month in another.
 
 **Blank amounts.** A blank box is left out of the call. An amount the library does not take, such as 1.5, gives no date, and so does a sum with no amounts.
 
@@ -61,6 +63,7 @@ See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calend
 - [25 February 2016, plus 1 month](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-into-extra-days%22%7D) — ISO lands on 25 March and the Baháʼí calendar on day 4 of `M18L`.
 - [The same sum with reject](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-into-extra-days-reject%22%7D) — the Baháʼí calendar has no date.
 - [1 March 2018, plus 1 year](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-extra-day-plus-year%22%7D) — ISO and the Baháʼí calendar both land on 1 March 2019.
+- [31 Phagun 555, plus 1 year](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22nanakshahi-leap-day-plus-year%22%7D) — the Nanakshahi calendar lands on 30 Phagun 556, 13 March 2025.
 - [Every unit at once](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22every-unit%22%7D) — 1 year, 2 months, 3 weeks and 4 days.
 
 </Fragment>

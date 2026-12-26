@@ -202,6 +202,7 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     ${MustTestLocales.hiIN}
     ${MustTestLocales.neNP}
     ${MustTestLocales.guIN}
+    ${MustTestLocales.paIN}
     ${"el-GR"}
     ${"az-AZ"}
   `(
@@ -231,6 +232,18 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     ${"15 ΜΑΪΟΥ 2024"}      | ${"el-GR"}              | ${"2024-05-15"}
   `(
     "parseDateWithPattern reads the month in '$value' of $locale as '$expected'",
+    ({ value, locale, expected }) => {
+      expect(parseDateWithPattern(value, "d MMMM yyyy", locale)).toBe(expected);
+    },
+  );
+
+  // pa-IN writes Latin digits; Gurmukhi digits are read only when the locale asks for them.
+  it.each`
+    value              | locale                  | expected
+    ${"੧੫ ਅਕਤੂਬਰ ੨੦੨੪"} | ${"pa-IN-u-nu-guru"}    | ${"2024-10-15"}
+    ${"੧੫ ਅਕਤੂਬਰ ੨੦੨੪"} | ${MustTestLocales.paIN} | ${""}
+  `(
+    "parseDateWithPattern reads '$value' of $locale as '$expected'",
     ({ value, locale, expected }) => {
       expect(parseDateWithPattern(value, "d MMMM yyyy", locale)).toBe(expected);
     },

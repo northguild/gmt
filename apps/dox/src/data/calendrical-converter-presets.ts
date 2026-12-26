@@ -152,4 +152,12 @@ export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
     date: "2015-03-20",
     locale: "en",
   },
+  {
+    id: "nanakshahi-leap-day",
+    label: "13 March 2024",
+    description:
+      "31 Phagun 555 in the Nanakshahi calendar: the last day of a leap year, the only kind of year in which Phagun has a 31st day.",
+    date: "2024-03-13",
+    locale: "en",
+  },
 ];

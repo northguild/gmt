@@ -10,9 +10,7 @@ import {
 } from "../../bangla-anniversary-dates";
 import { loadBanglaLib } from "../../bangla-lib";
 import { RULES } from "../../bangla-reader";
-import { encodeWidgetPermalink } from "../../widget-permalink";
-import { jsonSafe } from "../json-safe";
-import { loadLibFor } from "../load-lib";
+import { anniversaryRun } from "../anniversary-dates-tool";
 import { definePageTool, toModelContextTool } from "../page-tool";
 
 export const def = definePageTool({
@@ -25,28 +23,19 @@ export const def = definePageTool({
   calls: ["buildDateFromBanglaCalendarYear", "formatDate"],
   input: showBanglaAnniversaryDatesInput,
   example: { year: 1430, monthCode: "M11", day: 30 },
-  async run(args, signal) {
-    const lib = await loadLibFor(loadBanglaLib, signal);
-    const state = readArgs(args);
-    const facts = yearsFacts(lib, state);
-    return {
-      input: { ...args, ...state },
-      result: jsonSafe(
-        facts && {
-          years: facts.years,
-          isoDates: Object.fromEntries(
-            RULES.map((rule, i) => [rule, facts.isos[i]!]),
-          ),
-        },
+  run: anniversaryRun({
+    page: "bangla-anniversary-dates",
+    load: loadBanglaLib,
+    readArgs,
+    facts: yearsFacts,
+    permalinkOf,
+    result: (facts) => ({
+      years: facts.years,
+      isoDates: Object.fromEntries(
+        RULES.map((rule, i) => [rule, facts.isos[i]!]),
       ),
-      notes:
-        facts === null ? ["The year or the day is not a whole number."] : [],
-      link: encodeWidgetPermalink(
-        "bangla-anniversary-dates",
-        permalinkOf(state),
-      ),
-    };
-  },
+    }),
+  }),
 });
 
 export default toModelContextTool(def);

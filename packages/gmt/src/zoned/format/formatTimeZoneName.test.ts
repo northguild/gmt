@@ -59,6 +59,7 @@ describe("formatTimeZoneName", () => {
       ${MustTestLocales.hiIN} | ${"न्यूयॉर्क समय"}            | ${"उत्तरी अमेरिकी पूर्वी समय"}
       ${MustTestLocales.neNP} | ${"न्युयोर्क समय"}            | ${"पूर्वी समय"}
       ${MustTestLocales.guIN} | ${"ન્યૂયોર્ક સમય"}            | ${"ઉત્તર અમેરિકન પૂર્વી સમય"}
+      ${MustTestLocales.paIN} | ${"ਨਿਊ ਯਾਰਕ ਵੇਲਾ"}          | ${"ਉੱਤਰੀ ਅਮਰੀਕੀ ਪੂਰਬੀ ਵੇਲਾ"}
     `(
       "returns the same name in January and July for $locale",
       ({ locale, shortGeneric, longGeneric }) => {
@@ -161,6 +162,7 @@ describe("formatTimeZoneName", () => {
     ${MustTestLocales.hiIN} | ${MustTestLocaleTimezones[MustTestLocales.hiIN]} | ${"भारतीय मानक समय"}
     ${MustTestLocales.neNP} | ${MustTestLocaleTimezones[MustTestLocales.neNP]} | ${"नेपाली समय"}
     ${MustTestLocales.guIN} | ${MustTestLocaleTimezones[MustTestLocales.guIN]} | ${"ભારતીય માનક સમય"}
+    ${MustTestLocales.paIN} | ${MustTestLocaleTimezones[MustTestLocales.paIN]} | ${"ਭਾਰਤੀ ਮਿਆਰੀ ਵੇਲਾ"}
   `(
     "returns the long standard name '$expected' of the zone of $locale",
     ({ locale, timeZone, expected }) => {

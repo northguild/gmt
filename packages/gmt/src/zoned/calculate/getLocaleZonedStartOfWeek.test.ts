@@ -136,6 +136,7 @@ describe("getLocaleZonedStartOfWeek", () => {
     ${MustTestLocales.hiIN} | ${"2024-01-28T00:00:00+05:30[Asia/Kolkata]"}
     ${MustTestLocales.neNP} | ${"2024-01-28T00:00:00+05:45[Asia/Kathmandu]"}
     ${MustTestLocales.guIN} | ${"2024-01-28T00:00:00+05:30[Asia/Kolkata]"}
+    ${MustTestLocales.paIN} | ${"2024-01-28T00:00:00+05:30[Asia/Kolkata]"}
   `(
     "returns $expected for the shared locale fixture in $locale",
     ({ locale, expected }) => {

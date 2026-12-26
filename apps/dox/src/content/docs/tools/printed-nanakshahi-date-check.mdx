@@ -1,0 +1,44 @@
+---
+title: Printed Nanakshahi Date Check
+description: Type a Nanakshahi date from a paper and see the ISO date the Nanakshahi calendar of 2003 gives, and whether it matches the one written beside it.
+industries: [core]
+topic: calendars-south-asia
+---
+
+import PrintedNanakshahiDateCheck from "../../../components/PrintedNanakshahiDateCheck.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Reading or entering the Nanakshahi date on a certificate, a calendar or an invitation">
+
+<Fragment slot="keypoint">
+
+A Nanakshahi date printed without its ISO date is read with the calendar's own functions, because Temporal has no id for it.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+**Which calendar.** This is the Nanakshahi calendar of 2003, whose months start on fixed Gregorian dates. Another calendar has been published under the same name since 2010. Its months start on other days, so its dates differ. No tool here computes it.
+
+Type the date as the paper writes it, with the ISO date beside it if there is one. The tool gives the ISO date of the Nanakshahi date and says whether the two match. A pair this calendar does not give may come from another calendar or from a slip. The tool does not say which.
+
+</Fragment>
+
+<PrintedNanakshahiDateCheck fullbleed />
+
+<Fragment slot="after">
+
+**The leap day.** Phagun has 31 days in a leap year and 30 in any other.
+
+**Early years.** The calendar was first published for 1999. An earlier date is the same rule run backwards, so it is not the date a document of that time would carry. Every date here is a call to [`buildDateFromNanakshahiCalendarYear`](/reference/calendrical/nanakshahi/buildDateFromNanakshahiCalendarYear/) or [`convertDateToNanakshahiCalendar`](/reference/calendrical/nanakshahi/convertDateToNanakshahiCalendar/).
+
+**Worth trying:**
+
+- [31 Phagun 555 beside 13 March 2024](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22555%22%2C%22monthCode%22%3A%22M12%22%2C%22day%22%3A%2231%22%2C%22date%22%3A%222024-03-13%22%7D): the calendar gives the pair.
+- [29 Phagun 555 beside 12 March 2024](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22555%22%2C%22monthCode%22%3A%22M12%22%2C%22day%22%3A%2229%22%2C%22date%22%3A%222024-03-12%22%7D): the calendar gives 11 March.
+- [1 Chet 558 alone](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22558%22%2C%22monthCode%22%3A%22M01%22%2C%22day%22%3A%221%22%2C%22date%22%3A%22%22%7D): the calendar gives 14 March 2026.
+- [31 Phagun 556](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22556%22%2C%22monthCode%22%3A%22M12%22%2C%22day%22%3A%2231%22%2C%22date%22%3A%222025-03-13%22%7D): a common year, so there is no such day.
+
+</Fragment>
+
+</ToolLayout>

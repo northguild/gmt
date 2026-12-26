@@ -1,4 +1,6 @@
+import { isLeapYear } from "@northguild/gmt/plain/validate";
 import {
+  leapYearAtOrBefore,
   readersYear,
   slidingBounds,
   sliderRange,
@@ -39,5 +41,18 @@ describe("the year a slider tool reads", () => {
     expect(yearNumber("20x")).toBeNaN();
     expect(yearNumber("")).toBeNaN();
     expect(yearNumber("1.5")).toBeNaN();
+  });
+});
+
+describe("leapYearAtOrBefore", () => {
+  it("steps back to the last leap year, across a century year that is not one", () => {
+    const found = [1896, 1897, 1899, 1900, 1903, 1904].map((year) =>
+      leapYearAtOrBefore(isLeapYear, year),
+    );
+    expect(found).toEqual([1896, 1896, 1896, 1896, 1896, 1904]);
+  });
+
+  it("is null when no year it asks is a leap year", () => {
+    expect(leapYearAtOrBefore(() => false, 2024)).toBeNull();
   });
 });

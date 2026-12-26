@@ -1,8 +1,4 @@
-/*
- * Bangla Anniversary Dates: what only this tool needs. The sections, fields, preset, year control,
- * plates, lanes pager, year tables, key, links and code frame are the kit's; this sheet sets the
- * sentence of the later section.
- */
+/* The later section of an anniversary tool: its two choices and the sentence above them. */
 
 /* The two later choices share a row only where the longer one still reads in full. */
 .later {

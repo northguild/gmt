@@ -93,6 +93,9 @@ import {
   showDaysBeforeNewYearInput,
   showBirthdayBySunriseInput,
   showPrintedBanglaDateCheckInput,
+  showPrintedNanakshahiDateCheckInput,
+  showNanakshahiDatesAcrossYearsInput,
+  showWhere29FebruaryGoesInput,
   showBanglaAnniversaryDatesInput,
   showTwinBirthdaysFinderInput,
   showSunsetDaySwitchInput,
@@ -249,6 +252,15 @@ export const DOX_TOOLS = {
   showOneFestivalThreeDates: docTool(103, showOneFestivalThreeDatesInput),
   showDaysBeforeNewYear: docTool(104, showDaysBeforeNewYearInput),
   showBirthdayBySunrise: docTool(105, showBirthdayBySunriseInput),
+  showPrintedNanakshahiDateCheck: docTool(
+    106,
+    showPrintedNanakshahiDateCheckInput,
+  ),
+  showNanakshahiDatesAcrossYears: docTool(
+    107,
+    showNanakshahiDatesAcrossYearsInput,
+  ),
+  showWhere29FebruaryGoes: docTool(108, showWhere29FebruaryGoesInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

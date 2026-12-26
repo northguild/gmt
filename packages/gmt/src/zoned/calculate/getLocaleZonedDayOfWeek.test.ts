@@ -115,6 +115,7 @@ describe("getLocaleZonedDayOfWeek", () => {
     ${MustTestLocales.hiIN}
     ${MustTestLocales.neNP}
     ${MustTestLocales.guIN}
+    ${MustTestLocales.paIN}
   `(
     "returns the computed locale-relative day-of-week for the shared locale fixture in $locale",
     ({ locale }) => {

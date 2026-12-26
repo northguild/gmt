@@ -34,7 +34,7 @@ const resultsOf = (input: BenchInput): string[] => {
 };
 
 // Expected values pasted from the built library: ISO, Julian, Revised Julian, Armenian, Baháʼí,
-// Bikram Sambat, Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan, Mongolian.
+// Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan, Mongolian.
 const EXPECTED = [
   [
     "leap-day-plus-year",
@@ -44,6 +44,7 @@ const EXPECTED = [
       "2101-03-14",
       "2101-03-14",
       "2101-03-15",
+      "2101-03-14",
       "2101-03-14",
       "2101-03-03",
       "2101-03-03",
@@ -62,6 +63,7 @@ const EXPECTED = [
       "2101-03-14",
       "2101-03-14",
       "2101-03-15",
+      "2101-03-14",
       "2101-03-14",
       "2101-03-03",
       "2101-03-03",
@@ -88,6 +90,7 @@ const EXPECTED = [
       "2024-03-01",
       "2024-03-01",
       "2024-03-01",
+      "2024-03-01",
     ],
   ],
   [
@@ -106,6 +109,7 @@ const EXPECTED = [
       "2800-02-29",
       "2800-02-29",
       "2800-02-29",
+      "2800-02-29",
     ],
   ],
   [
@@ -117,6 +121,7 @@ const EXPECTED = [
       "2025-03-26",
       "2025-03-04",
       "2025-03-25",
+      "2025-03-27",
       "2025-03-14",
       "2025-03-14",
       "2025-03-14",
@@ -135,6 +140,7 @@ const EXPECTED = [
       "2026-07-20",
       "2026-08-03",
       "2026-08-16",
+      "2026-08-15",
       "2026-08-14",
       "2026-08-14",
       "2026-08-14",
@@ -153,6 +159,7 @@ const EXPECTED = [
       "",
       "2026-08-03",
       "2026-08-16",
+      "2026-08-15",
       "2026-08-14",
       "2026-08-14",
       "2026-08-14",
@@ -171,6 +178,7 @@ const EXPECTED = [
       "2016-03-26",
       "2016-02-29",
       "2016-03-26",
+      "2016-03-27",
       "2016-03-26",
       "2016-03-25",
       "2016-03-25",
@@ -189,6 +197,7 @@ const EXPECTED = [
       "2016-03-26",
       "",
       "2016-03-26",
+      "2016-03-27",
       "2016-03-26",
       "2016-03-25",
       "2016-03-25",
@@ -201,6 +210,7 @@ const EXPECTED = [
   [
     "bahai-extra-day-plus-year",
     [
+      "2019-03-01",
       "2019-03-01",
       "2019-03-01",
       "2019-03-01",
@@ -225,6 +235,7 @@ const EXPECTED = [
       "1986-03-21",
       "",
       "1986-03-21",
+      "1986-03-21",
       "1986-03-10",
       "1986-04-10",
       "1986-04-09",
@@ -242,6 +253,7 @@ const EXPECTED = [
       "1986-03-21",
       "1986-03-21",
       "",
+      "1986-03-21",
       "1986-03-21",
       "",
       "1986-04-10",
@@ -261,6 +273,7 @@ const EXPECTED = [
       "2026-06-25",
       "2026-06-26",
       "2026-06-25",
+      "2026-06-25",
       "2026-07-14",
       "2026-07-15",
       "2026-06-14",
@@ -279,6 +292,7 @@ const EXPECTED = [
       "2027-06-29",
       "2027-06-29",
       "2027-06-30",
+      "2027-06-29",
       "2027-06-19",
       "2027-07-18",
       "2027-07-18",
@@ -296,6 +310,7 @@ const EXPECTED = [
       "2026-08-29",
       "2026-08-28",
       "2026-08-17",
+      "2026-08-29",
       "2026-08-29",
       "2026-08-28",
       "2026-08-28",
@@ -315,6 +330,7 @@ const EXPECTED = [
       "2026-06-25",
       "2026-06-26",
       "2026-06-25",
+      "2026-06-25",
       "2026-07-14",
       "2026-07-15",
       "",
@@ -333,6 +349,7 @@ const EXPECTED = [
       "2027-06-29",
       "2027-06-29",
       "2027-06-30",
+      "2027-06-29",
       "2027-06-19",
       "",
       "",
@@ -351,6 +368,7 @@ const EXPECTED = [
       "2026-08-28",
       "2026-08-17",
       "2026-08-29",
+      "2026-08-29",
       "2026-08-28",
       "2026-08-28",
       "2026-08-28",
@@ -358,6 +376,25 @@ const EXPECTED = [
       "2026-08-28",
       "2026-08-28",
       "2026-08-28",
+    ],
+  ],
+  [
+    "nanakshahi-leap-day-plus-year",
+    [
+      "2025-03-13",
+      "2025-03-13",
+      "2025-03-13",
+      "2025-03-13",
+      "2025-03-13",
+      "2025-03-13",
+      "2025-03-13",
+      "2025-03-03",
+      "2025-03-02",
+      "2025-03-02",
+      "2025-03-02",
+      "2025-03-02",
+      "2025-04-01",
+      "2025-04-01",
     ],
   ],
 ] as const;
@@ -378,6 +415,7 @@ describe("benchFacts", () => {
       "armenian",
       "bahai",
       "bikram-sambat",
+      "nanakshahi",
       "vietnamese",
       "burmese",
       "khmer-lunar",
@@ -398,6 +436,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "differs",
+      "same",
       "same",
       "differs",
       "differs",
@@ -423,8 +462,9 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "differs",
     ]);
-    expect(differingRows(month.rows)).toBe(10);
+    expect(differingRows(month.rows)).toBe(11);
   });
 
   it("has no readAs and no back for a row with no date", () => {
@@ -449,6 +489,7 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "same",
       "differs",
       "differs",
       "differs",
@@ -469,6 +510,7 @@ describe("benchFacts", () => {
       "no date",
       "differs",
       "differs",
+      "same",
       "differs",
       "differs",
       "differs",
@@ -496,6 +538,7 @@ describe("benchFacts", () => {
       "same",
       "no date",
       "same",
+      "same",
       "differs",
       "differs",
       "differs",
@@ -516,6 +559,7 @@ describe("benchFacts", () => {
       "same",
       "no date",
       "same",
+      "same",
       "no date",
       "differs",
       "differs",
@@ -524,7 +568,7 @@ describe("benchFacts", () => {
       "differs",
       "differs",
     ]);
-    expect(reject.rows[6]!.back).toBeNull();
+    expect(reject.rows[7]!.back).toBeNull();
   });
 
   it("reads the result in the locale and measures it back", () => {
@@ -537,6 +581,7 @@ describe("benchFacts", () => {
       "P30D",
       "P19D",
       "P29D",
+      "P30D",
       "P30D",
       "P30D",
       "P30D",
@@ -630,6 +675,7 @@ describe("the year the published note reads", () => {
       null,
       null,
       null,
+      null,
     ]);
     // Going back from 222 ends in 221: the start is still the later year. Both days are BS 2121.
     expect(yearFor({ ...base, start: "2065-03-20", op: "subtract" })).toEqual([
@@ -639,6 +685,7 @@ describe("the year the published note reads", () => {
       null,
       222,
       2121,
+      null,
       null,
       null,
       null,
@@ -667,7 +714,7 @@ describe("verdictText", () => {
 
   it("counts the calendars that differ from ISO", () => {
     const text = verdictText(benchFacts(lib, preset("month-end-plus-month")));
-    expect(text.title).toBe("10 of 12 calendars differ from ISO");
+    expect(text.title).toBe("11 of 13 calendars differ from ISO");
     expect(text.tone).toBe("neutral");
   });
 

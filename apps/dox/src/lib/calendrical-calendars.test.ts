@@ -10,12 +10,12 @@ import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_IDS,
   CALENDRICAL_OUTSIDE_REGISTRY,
-  CALENDRICAL_KINDS,
   FIXED_KIND_CALENDARS,
   GREGORY_MONTH_CALENDARS,
   calendarNames,
   fixedKindsAreComplete,
 } from "./calendrical-calendars";
+import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 
 describe("CALENDRICAL_CALENDARS", () => {
   it("has a row for every calendrical module subpath, bar the named exclusions, and no other", () => {

@@ -1,6 +1,6 @@
 ---
 title: Calendrical Converter
-description: Pick an ISO date and a locale and see it in the Julian, Revised Julian, Armenian, Baháʼí, Bikram Sambat, Vietnamese, Burmese, Tibetan and Mongolian calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
+description: Pick an ISO date and a locale and see it in the Julian, Revised Julian, Armenian, Baháʼí, Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Tibetan and Mongolian calendars, which Temporal has no id for - a strip of the date's year cut into each calendar's months, and for each calendar the fields, the date as text where the library has one and the date built back from its fields.
 industries: [core]
 topic: calendars-compare
 ---
@@ -12,13 +12,13 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-Temporal has no calendar id for the Julian, Revised Julian, Armenian, Baháʼí, Bikram Sambat, Vietnamese, Burmese, Tibetan and Mongolian calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
+Temporal has no calendar id for the Julian, Revised Julian, Armenian, Baháʼí, Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Tibetan and Mongolian calendars, so a date in them is carried as its ISO 8601 date and read with each calendar's own functions.
 
 </Fragment>
 
 <Fragment slot="intro">
 
-[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/), [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/), [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/), [`convertDateToBikramSambatCalendar`](/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar/), [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/), [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/), [`convertDateToTibetanCalendar`](/reference/calendrical/tibetan/convertDateToTibetanCalendar/) and [`convertDateToMongolianCalendar`](/reference/calendrical/mongolian/convertDateToMongolianCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
+[`convertDateToJulianCalendar`](/reference/calendrical/julian/convertDateToJulianCalendar/), [`convertDateToRevisedJulianCalendar`](/reference/calendrical/revised-julian/convertDateToRevisedJulianCalendar/), [`convertDateToArmenianCalendar`](/reference/calendrical/armenian/convertDateToArmenianCalendar/), [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/), [`convertDateToBikramSambatCalendar`](/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar/), [`convertDateToNanakshahiCalendar`](/reference/calendrical/nanakshahi/convertDateToNanakshahiCalendar/), [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/), [`convertDateToBurmeseCalendar`](/reference/calendrical/burmese/convertDateToBurmeseCalendar/), [`convertDateToTibetanCalendar`](/reference/calendrical/tibetan/convertDateToTibetanCalendar/) and [`convertDateToMongolianCalendar`](/reference/calendrical/mongolian/convertDateToMongolianCalendar/) read an ISO date and return the date's year, month code and day in their calendar, and an era where the calendar has one. The [calendar systems guide](/guides/core-date-operations/calendar-systems/) says when to use them.
 
 Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO year as a strip with one lane per calendar, each cut into that calendar's months, and a page for each lane with its fields, its text and the date built back from them. Section 3 prints every call made. Every string on the page is a library result.
 
@@ -36,11 +36,13 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 
 **Built back.** [`buildDateFromJulianCalendarYear`](/reference/calendrical/julian/buildDateFromJulianCalendarYear/) takes a year, month code and day and returns the ISO date, and [`buildDateFromJulianCalendarEra`](/reference/calendrical/julian/buildDateFromJulianCalendarEra/) does the same from an era. Each result is compared with the date you gave, and a result that differs is marked with a word, a hatch and a bottom edge.
 
-**No era, no text.** The Armenian, Baháʼí, Bikram Sambat, Vietnamese, Burmese, Tibetan and Mongolian calendars have no era, so their pages build the date back from year, month code and day only. They have no text in a locale, because locale data has no names for their months.
+**No era, no text.** The Armenian, Baháʼí, Bikram Sambat, Nanakshahi, Vietnamese, Burmese, Tibetan and Mongolian calendars have no era, so their pages build the date back from year, month code and day only. They have no text in a locale, because locale data has no names for their months.
 
 **The Baháʼí extra days.** The Baháʼí year has 19 months, `M01` to `M19`, with 4 or 5 extra days between `M18` and `M19` that carry month code `M18L`. `M18L` is Ayyám-i-Há, and `M19` is ʿAláʾ, the last month. The day starts at sunset, and the date shown is the Badíʿ day that ends on that date. The library reads 21 March 2015 to 20 March 2205, so an earlier date reads "no date in this calendar" while the others still read. A date after the last year a source has published reads "Computed by the library", with a link to the rule. The [Nineteen-Day Year](/tools/nineteen-day-year/) draws a whole Baháʼí year as rows of month codes.
 
 **Bikram Sambat.** Nepal's solar calendar has twelve months of 29 to 32 days and no leap month, and the library reads 14 April 1943 to 15 April 2123. A date outside the years 2080 to 2083 BS reads "Computed by the library", with links to the almanac of 2083 BS and the public holidays notice for 2083 BS, two of the official calendars the month lengths are checked against. Every date from 14 April 2027 is a prediction.
+
+**Nanakshahi.** This is the Nanakshahi calendar of 2003. Its twelve months start on fixed Gregorian dates, and the year starts on 14 March. `M01` to `M05` have 31 days and `M06` to `M12` have 30, with a 31st day in `M12` in a leap year. Another calendar has been published under the same name since 2010. Its months start on other days, so its dates differ. No tool here computes it. Check a date from a paper with the [Printed Nanakshahi Date Check](/tools/printed-nanakshahi-date-check/), and find the same day in later years with [Nanakshahi Dates Across Years](/tools/nanakshahi-dates-across-years/). [Where 29 February Goes](/tools/where-29-february-goes/) shows what a leap day does to the dates after it.
 
 **Leap month codes.** A Vietnamese year has 12 or 13 months. A month added to make 13 carries the code of the month it follows with an `L` after it, such as `M02L`, and its lane shows that code. The page also reads the number of months in the year.
 
@@ -65,6 +67,7 @@ Pick an ISO date and a locale, or press a preset. Section 2 draws the date's ISO
 - [20 March 2015](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22bahai-before%22%7D) — one day before the Baháʼí range.
 - [21 January 1985](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22vietnamese-new-year-1985%22%7D) — New Year's Day in the Vietnamese calendar, 30 days before the Chinese New Year.
 - [21 March 1985](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22vietnamese-leap-month%22%7D) — day 1 of month code M02L, a leap month, in a year of 13 months.
+- [13 March 2024](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22nanakshahi-leap-day%22%7D) — 31 Phagun 555 in the Nanakshahi calendar, the last day of a leap year.
 - [1 January this year](/tools/calendrical-converter/?w=calendrical-converter&wa=%7B%22preset%22%3A%22this-year%22%7D) — the first day of the year your clock shows.
 
 </Fragment>

@@ -311,4 +311,19 @@ export const BENCH_PRESETS: readonly BenchPreset[] = [
     unit: "days",
     locale: "en",
   },
+  {
+    id: "nanakshahi-leap-day-plus-year",
+    label: "31 Phagun 555, plus one year",
+    description:
+      "13 March 2024 is 31 Phagun 555 in the Nanakshahi calendar, the 31st day of a leap year. A year later Phagun has 30 days, so the day is clamped to 30 Phagun 556, which is 13 March 2025 in ISO.",
+    start: "2024-03-13",
+    op: "add",
+    years: "1",
+    months: "",
+    weeks: "",
+    days: "",
+    overflow: "constrain",
+    unit: "days",
+    locale: "en",
+  },
 ];

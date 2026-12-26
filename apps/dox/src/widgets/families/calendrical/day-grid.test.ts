@@ -273,3 +273,37 @@ describe("dayGrid with a text at each row's end", () => {
     expect(screen.queryByText("29")).not.toBeInTheDocument();
   });
 });
+
+describe("dayGrid with named columns", () => {
+  const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const rows = [row("2026", 7, [{ day: 6, key: "chosen", word: "the day" }])];
+  const named: DayGridOptions = {
+    ...grid(rows, week.length),
+    columnLabels: week,
+    anchors: [1, 7],
+  };
+
+  it("heads each column with its name and lists a mark by it", async () => {
+    const { host } = renderHtml(dayGrid(named));
+    for (const name of week) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    expect(screen.queryByText("7")).not.toBeInTheDocument();
+    expect(marked()).toEqual(["2026, Sat: the day"]);
+    await expectNoAxeViolations(host);
+  });
+
+  it("repaints the names with the marks", () => {
+    const { host } = renderHtml(dayGrid(named));
+    const columnLabels = week.map((name) => `${name}.`);
+    paintDayGrid(host, { label: "A year", rows, unit: "day", columnLabels });
+    expect(screen.getByText("Sun.")).toBeInTheDocument();
+    expect(marked()).toEqual(["2026, Sat.: the day"]);
+  });
+
+  it("never thins the names", () => {
+    renderHtml(dayGrid(named));
+    thinDayNumbers(screen.getByRole("img"));
+    expect(screen.getByText("Sun")).toBeVisible();
+  });
+});

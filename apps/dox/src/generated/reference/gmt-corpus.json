@@ -4292,6 +4292,159 @@
     ]
   },
   {
+    "url": "/reference/calendrical/nanakshahi/addDateInNanakshahiCalendar",
+    "page": "/reference/calendrical/nanakshahi/addDateInNanakshahiCalendar",
+    "name": "addDateInNanakshahiCalendar",
+    "namespace": "calendrical",
+    "module": "nanakshahi",
+    "kind": "function",
+    "signature": "addDateInNanakshahiCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "sourcePath": "packages/gmt/src/calendrical/nanakshahi/calculate/addDateInNanakshahiCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInNanakshahiCalendar(\"2003-08-15\", { months: 1 })",
+        "result": "\"2003-09-14\" (535 M05 31 -> M06 30, clamped)"
+      },
+      {
+        "call": "addDateInNanakshahiCalendar(\"2003-08-15\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInNanakshahiCalendar(\"2004-02-29\", { years: 1 })",
+        "result": "\"2005-03-01\" (18 Phagun again)"
+      },
+      {
+        "call": "addDateInNanakshahiCalendar(\"2003-03-14\", { weeks: 2 })",
+        "result": "\"2003-03-28\""
+      },
+      {
+        "call": "addDateInNanakshahiCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nanakshahi/diffDateAsDurationInNanakshahiCalendar",
+    "page": "/reference/calendrical/nanakshahi/diffDateAsDurationInNanakshahiCalendar",
+    "name": "diffDateAsDurationInNanakshahiCalendar",
+    "namespace": "calendrical",
+    "module": "nanakshahi",
+    "kind": "function",
+    "signature": "diffDateAsDurationInNanakshahiCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "sourcePath": "packages/gmt/src/calendrical/nanakshahi/calculate/diffDateAsDurationInNanakshahiCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInNanakshahiCalendar(\"2003-03-14\", \"2026-12-26\", \"years\")",
+        "result": "\"P23Y9M12D\""
+      },
+      {
+        "call": "diffDateAsDurationInNanakshahiCalendar(\"2003-08-15\", \"2003-09-14\", \"months\")",
+        "result": "\"P30D\" (a clamped day is not a full month)"
+      },
+      {
+        "call": "diffDateAsDurationInNanakshahiCalendar(\"2003-08-15\", \"2003-09-15\", \"months\")",
+        "result": "\"P1M1D\""
+      },
+      {
+        "call": "diffDateAsDurationInNanakshahiCalendar(\"2004-03-13\", \"2008-03-13\", \"months\")",
+        "result": "\"P48M\""
+      },
+      {
+        "call": "diffDateAsDurationInNanakshahiCalendar(\"2026-12-26\", \"2003-03-14\", \"days\")",
+        "result": "\"-P8688D\""
+      },
+      {
+        "call": "diffDateAsDurationInNanakshahiCalendar(\"2024-02-30\", \"2026-12-26\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nanakshahi/subtractDateInNanakshahiCalendar",
+    "page": "/reference/calendrical/nanakshahi/subtractDateInNanakshahiCalendar",
+    "name": "subtractDateInNanakshahiCalendar",
+    "namespace": "calendrical",
+    "module": "nanakshahi",
+    "kind": "function",
+    "signature": "subtractDateInNanakshahiCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "sourcePath": "packages/gmt/src/calendrical/nanakshahi/calculate/subtractDateInNanakshahiCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInNanakshahiCalendar(\"2003-04-13\", { months: 1 })",
+        "result": "\"2003-03-13\" (535 M01 31 -> 534 M12 30, clamped)"
+      },
+      {
+        "call": "subtractDateInNanakshahiCalendar(\"2003-04-13\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInNanakshahiCalendar(\"2004-02-29\", { years: 1 })",
+        "result": "\"2003-03-01\" (18 Phagun again)"
+      },
+      {
+        "call": "subtractDateInNanakshahiCalendar(\"2003-03-14\", { weeks: 2 })",
+        "result": "\"2003-02-28\""
+      },
+      {
+        "call": "subtractDateInNanakshahiCalendar(\"2024-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nanakshahi/buildDateFromNanakshahiCalendarYear",
+    "page": "/reference/calendrical/nanakshahi/buildDateFromNanakshahiCalendarYear",
+    "name": "buildDateFromNanakshahiCalendarYear",
+    "namespace": "calendrical",
+    "module": "nanakshahi",
+    "kind": "function",
+    "signature": "buildDateFromNanakshahiCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build the ISO 8601 date of a year, month code and day of the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "sourcePath": "packages/gmt/src/calendrical/nanakshahi/convert/buildDateFromNanakshahiCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromNanakshahiCalendarYear(558, \"M01\", 1)",
+        "result": "\"2026-03-14\""
+      },
+      {
+        "call": "buildDateFromNanakshahiCalendarYear(555, \"M12\", 31)",
+        "result": "\"2024-03-13\""
+      },
+      {
+        "call": "buildDateFromNanakshahiCalendarYear(554, \"M12\", 31)",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nanakshahi/convertDateToNanakshahiCalendar",
+    "page": "/reference/calendrical/nanakshahi/convertDateToNanakshahiCalendar",
+    "name": "convertDateToNanakshahiCalendar",
+    "namespace": "calendrical",
+    "module": "nanakshahi",
+    "kind": "function",
+    "signature": "convertDateToNanakshahiCalendar(value: string): NanakshahiCalendarDate | null",
+    "description": "Convert an ISO date to its date in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "sourcePath": "packages/gmt/src/calendrical/nanakshahi/convert/convertDateToNanakshahiCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToNanakshahiCalendar(\"2026-12-26\")",
+        "result": "{ year: 558, month: 10, monthCode: \"M10\", day: 13, dayOfYear: 288, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToNanakshahiCalendar(\"2024-03-13\")?.day",
+        "result": "31 (31 Phagun 555)"
+      },
+      {
+        "call": "convertDateToNanakshahiCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/nepal-sambat/addDateInNepalSambatCalendar",
     "page": "/reference/calendrical/nepal-sambat/addDateInNepalSambatCalendar",
     "name": "addDateInNepalSambatCalendar",
@@ -28554,6 +28707,53 @@
       {
         "name": "yearInRabjung",
         "description": "Place of the year in its cycle, 1 to 60."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nanakshahi/convertDateToNanakshahiCalendar#nanakshahicalendardate",
+    "page": "/reference/calendrical/nanakshahi/convertDateToNanakshahiCalendar",
+    "name": "NanakshahiCalendarDate",
+    "namespace": "types",
+    "module": "nanakshahi-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "sourcePath": "packages/gmt/src/types/nanakshahi-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToNanakshahiCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Nanakshahi year; year 1 starts on 1469-03-14, and 0 and negative years run back from it."
+      },
+      {
+        "name": "month",
+        "description": "Ordinal month, 1 (Chet) to 12 (Phagun)."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M12\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 366."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "30 or 31."
+      },
+      {
+        "name": "daysInYear",
+        "description": "365 or 366."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 366 days."
       }
     ]
   },

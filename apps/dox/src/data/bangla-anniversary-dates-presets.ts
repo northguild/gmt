@@ -1,17 +1,6 @@
 /** Bangla Anniversary Dates' presets: a first year and Bangla day, and the question one to four years on. */
 
-interface AnniversaryPreset {
-  id: string;
-  label: string;
-  description: string;
-  year: string;
-  monthCode: string;
-  day: string;
-  later: 1 | 2 | 3 | 4;
-  overflow: "constrain" | "reject";
-}
-
-export const CUSTOM_PRESET_ID = "custom";
+import type { AnniversaryPreset } from "~/lib/anniversary-dates";
 
 export const ANNIVERSARY_PRESETS: readonly AnniversaryPreset[] = [
   {

@@ -53,8 +53,9 @@
 
 .end {
   flex: none;
-  inline-size: 2ch;
+  inline-size: var(--day-grid-end, 2ch);
   text-align: end;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -123,6 +124,12 @@
 .row[data-numbers] .cell {
   aspect-ratio: auto;
   block-size: 1.4em;
+}
+
+/* Named columns are few and wide, so a cell takes one height and not its width. */
+[data-labelled] .cell {
+  aspect-ratio: auto;
+  block-size: 1.5rem;
 }
 
 .face {
@@ -204,7 +211,6 @@
   align-items: center;
   gap: var(--gmt-space-1);
   margin: 0;
-  white-space: nowrap;
 }
 
 /* The swatch is a cell face at the legend's own size, drawn by the same rules. */

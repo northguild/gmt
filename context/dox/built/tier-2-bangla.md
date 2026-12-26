@@ -25,12 +25,14 @@ Three tools for the Bangla calendar of Bangladesh: Bangla Rule Split (one ISO da
 | Plates | `widgets/families/bangla/rule-plates.ts` | `banglaPlates` and `isoPlates`: `variantPlates` bound to the three rules |
 | Control layout | `widgets/families/calendrical/tool-controls.module.css` | The grid of short fields two of the tools lay their controls on |
 | Date fields | `widgets/families/calendrical/calendar-date-fields.ts` | Year slot, month select and typed day, with their read and paint |
+| Printed-date check | `lib/printed-date-check{,-view,-template,-mount}.ts` | The whole tool for a calendar given as a `VariantCalendar`; the Nanakshahi one stands on it too |
+| Anniversary dates | `lib/anniversary-dates{,-view,-template,-mount}.ts` | The same for a month and day over eight years, with the chart passed in |
 | Variant plates | `widgets/families/calendrical/variant-plates.ts` | One plate per named variant and a line, for any calendar; the Japanese plates stand on it too |
 | Variant reader | `lib/variant-reader.ts` | Asks every rule and builds the printed call, with `add` and `diff` bound for the anniversaries |
 | Year and date lanes | `widgets/families/calendrical/year-date-lanes.ts` | The anniversaries' lane and table per rule over eight years |
 | Overflow choices | `lib/overflow-choices.ts` | What a day missing in the target year gives, and its two choices |
 
-A second calendar with named variants adds a data file, a reader and one `variantPlates` call.
+A second calendar with named variants adds a data file, a reader and one binding of each core it uses. No shared file names a calendar.
 
 ## The tools
 

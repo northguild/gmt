@@ -30,11 +30,11 @@ import {
 import styles from "~/widgets/tools/calendrical-converter.module.css";
 import {
   CALENDRICAL_CALENDARS,
-  CALENDRICAL_KINDS,
   unhandledKind,
   type CalendricalId,
   type CalendricalRow,
 } from "./calendrical-calendars";
+import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import type { CalendricalLib, FieldReading } from "./calendrical-lib";
 import { NO_DATE_TEXT } from "./calendar-converter";
 import type { CalendarFacts, ConverterFacts } from "./calendrical-converter";
