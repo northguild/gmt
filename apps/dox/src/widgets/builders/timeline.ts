@@ -109,6 +109,8 @@ export interface LaneValue {
   at: number;
   /** Thinned last where labels collide. */
   keep?: true;
+  /** Never thinned: for a text too short to cover its neighbour, which the others give way to. */
+  fixed?: true;
   /** Written from `at` on, not centred on it. */
   from?: true;
   /** Written up to `at`, so a text near the lane's end stays inside it. */
@@ -124,8 +126,8 @@ export interface LaneValue {
  * be thinned away where labels collide (`label-fit.ts`).
  */
 export function valueLabel(v: LaneValue): SafeHtml {
-  const { text, at, keep, from, to, under } = v;
-  return html`<span class="${styles.value}" aria-hidden="true"${keep ? html` data-keep` : ""}${from ? html` data-from` : ""}${to ? html` data-to` : ""}${under ? html` data-under` : ""} style="--gmt-at: ${unit(at)}">${text}</span>`;
+  const { text, at, keep, fixed, from, to, under } = v;
+  return html`<span class="${styles.value}" aria-hidden="true"${keep ? html` data-keep` : ""}${fixed ? html` data-fixed` : ""}${from ? html` data-from` : ""}${to ? html` data-to` : ""}${under ? html` data-under` : ""} style="--gmt-at: ${unit(at)}">${text}</span>`;
 }
 
 /** A labelled position on the axis. */
@@ -135,11 +137,13 @@ export interface TickOptions {
   label: HtmlValue;
   /** The label ends at the tick, so one at the right edge stays inside its panel. */
   end?: boolean;
+  /** Never thinned: the caller knows these labels do not overlap, and the scale needs them. */
+  fixed?: true;
 }
 
 export function tick(o: TickOptions): SafeHtml {
   // Hidden on its own, so a tick placed in a lane is no second copy of the marks' names.
-  return html`<span class="${o.end ? `${styles.tick} ${styles.tickEnd}` : styles.tick}" aria-hidden="true" style="--gmt-at: ${unit(o.at)}">${o.label}</span>`;
+  return html`<span class="${o.end ? `${styles.tick} ${styles.tickEnd}` : styles.tick}" aria-hidden="true"${o.fixed ? html` data-fixed` : ""} style="--gmt-at: ${unit(o.at)}">${o.label}</span>`;
 }
 
 /**

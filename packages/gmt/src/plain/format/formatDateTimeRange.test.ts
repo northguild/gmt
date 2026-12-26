@@ -97,6 +97,7 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.bnBD} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM - ৪:৪৬:১৫ PM"}
     ${MustTestLocales.hiIN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 फ़रवरी 2024, 2:30:45 pm - 4:46:15 pm"}
     ${MustTestLocales.neNP} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"२०२४ फेब्रुअरी ३, १४:३०:४५ - १६:४६:१५"}
+    ${MustTestLocales.guIN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 ફેબ્રુઆરી, 2024 2:30:45 PM - 4:46:15 PM"}
     ${MustTestLocales.paIN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 ਫ਼ਰਵਰੀ 2024, 2:30:45 PM - 4:46:15 PM"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"14:30-16:46 3/2/24"}
@@ -106,6 +107,7 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.bnBD} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"৩/২/২৪ ২:৩০-৪:৪৬ PM"}
     ${MustTestLocales.hiIN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24, 2:30-4:46 pm"}
     ${MustTestLocales.neNP} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"२४/२/३, १४:३०-१६:४६"}
+    ${MustTestLocales.guIN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24 2:30 - 4:46 PM"}
     ${MustTestLocales.paIN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24, 2:30-4:46 PM"}
     ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
@@ -124,6 +126,7 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.idID} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14.30-16.46"}
     ${MustTestLocales.hiIN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30-4:46 pm"}
     ${MustTestLocales.neNP} | ${{ hour: "numeric", minute: "numeric" }}     | ${"१४:३०-१६:४६"}
+    ${MustTestLocales.guIN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30 - 4:46 PM"}
     ${MustTestLocales.paIN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30-4:46 PM"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",

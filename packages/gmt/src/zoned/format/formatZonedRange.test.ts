@@ -578,6 +578,20 @@ describe("formatZonedRange", () => {
 
   it.each`
     from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.guIN].start} | ${rangeByLocale[MustTestLocales.guIN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 ફેબ્રુઆરી, 2024 02:30:45 PM IST - 04:46:15 PM IST"}
+    ${rangeByLocale[MustTestLocales.guIN].start} | ${rangeByLocale[MustTestLocales.guIN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/24 2:30 - 4:46 PM"}
+    ${rangeByLocale[MustTestLocales.guIN].start} | ${rangeByLocale[MustTestLocales.guIN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 PM GMT+5:30"}
+  `(
+    "formats valid zoned datetime range for gu-IN with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.guIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    from                                         | to                                         | options                                                                | expected
     ${rangeByLocale[MustTestLocales.paIN].start} | ${rangeByLocale[MustTestLocales.paIN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 ਫ਼ਰਵਰੀ 2024, 2:30:45 PM IST - 4:46:15 PM IST"}
     ${rangeByLocale[MustTestLocales.paIN].start} | ${rangeByLocale[MustTestLocales.paIN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/24, 2:30-4:46 PM"}
     ${rangeByLocale[MustTestLocales.paIN].start} | ${rangeByLocale[MustTestLocales.paIN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 PM GMT+5:30"}

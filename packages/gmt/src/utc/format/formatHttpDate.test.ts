@@ -95,6 +95,7 @@ describe("formatHttpDate", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
     `(
       "matches the fixed English IMF-fixdate grammar for $locale",

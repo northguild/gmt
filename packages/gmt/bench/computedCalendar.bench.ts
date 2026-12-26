@@ -14,6 +14,7 @@ import {
   armenianFieldsAt,
 } from "../src/internal/computedCalendar/armenian";
 import { BANGLA_RULES } from "../src/internal/computedCalendar/bangla";
+import { ZOROASTRIAN_VARIANTS } from "../src/internal/computedCalendar/zoroastrian";
 import { NANAKSHAHI_CALENDAR } from "../src/internal/computedCalendar/nanakshahi";
 import {
   BAHAI_CALENDAR,
@@ -637,6 +638,8 @@ describe("Southeast Asian lunar core", () => {
 
 const BANGLA: ComputedCalendar = BANGLA_RULES["2019"];
 const BANGLA_DAY = epochDayOf(2026, 12, 23);
+const SHAHENSHAHI = ZOROASTRIAN_VARIANTS.shahenshahi;
+const ZOROASTRIAN_DAY = epochDayOf(2026, 12, 26);
 
 describe("Bangla core", () => {
   // Loop bound: none; every member is O(1), so every row below must be flat.
@@ -688,6 +691,61 @@ describe("Bangla core", () => {
     "Bangla computedDateUntil, month, full range",
     () => {
       computedDateUntil(BANGLA, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
+    },
+    { time: 500 },
+  );
+});
+
+describe("Zoroastrian core", () => {
+  // Loop bound: none; every member is O(1), so every row below must be flat.
+  for (const [label, day] of [
+    ["-271821", MIN_EPOCH_DAY],
+    ["2026-12-26", ZOROASTRIAN_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    bench(
+      `Zoroastrian shahenshahi fieldsAt, ${label}`,
+      () => {
+        SHAHENSHAHI.fieldsAt(day);
+      },
+      { time: 500 },
+    );
+    bench(
+      `Zoroastrian fasli fieldsAt, ${label}`,
+      () => {
+        ZOROASTRIAN_VARIANTS.fasli.fieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Zoroastrian computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        SHAHENSHAHI,
+        ZOROASTRIAN_DAY,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Zoroastrian computedDateAdd, 2600000 months",
+    () => {
+      computedDateAdd(
+        SHAHENSHAHI,
+        ZOROASTRIAN_DAY,
+        { ...ZERO, months: 2_600_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Zoroastrian computedDateUntil, month, full range",
+    () => {
+      computedDateUntil(SHAHENSHAHI, MIN_EPOCH_DAY, MAX_EPOCH_DAY, "month");
     },
     { time: 500 },
   );

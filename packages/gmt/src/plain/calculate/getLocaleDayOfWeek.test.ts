@@ -105,6 +105,7 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.idID}
     ${MustTestLocales.hiIN}
     ${MustTestLocales.neNP}
+    ${MustTestLocales.guIN}
     ${MustTestLocales.paIN}
   `(
     "returns the computed locale-relative day-of-week for Monday 2024-02-26 in $locale",
@@ -189,6 +190,7 @@ describe("getLocaleDayOfWeek", () => {
     ${MustTestLocales.idID} | ${1}
     ${MustTestLocales.hiIN} | ${1}
     ${MustTestLocales.neNP} | ${1}
+    ${MustTestLocales.guIN} | ${1}
     ${MustTestLocales.paIN} | ${1}
   `(
     "returns $expected for Monday 2024-02-26 in $locale (explicit firstDay)",

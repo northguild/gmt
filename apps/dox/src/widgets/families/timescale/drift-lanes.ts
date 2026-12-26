@@ -14,10 +14,10 @@
  */
 import { html, type SafeHtml } from "../../builders/html";
 import { gateAttr } from "../../builders/gate";
+import { keepApart } from "~/lib/keep-apart";
+import { endLabels, lineKey, pct, yearAxis } from "../line-chart/line-chart";
+import lines from "../line-chart/line-chart.module.css";
 import styles from "./drift-lanes.module.css";
-
-/** A number as a CSS percentage, to three places. */
-export const pct = (n: number): string => `${Math.round(n * 1000) / 1000}%`;
 
 const clamp = (n: number, lo: number, hi: number): number =>
   Math.min(hi, Math.max(lo, n));
@@ -94,36 +94,11 @@ export interface DriftGeometry {
   cursor: number | null;
 }
 
-/**
- * Moves end labels apart so no two are closer than `LABEL_GAP`, keeping their order and
- * staying inside 0 to 100. Deterministic: a sort, one pass up and one pass down.
- */
-export function keepApart(levels: readonly number[]): number[] {
-  const order = levels
-    .map((level, i) => ({ level, i }))
-    .sort((a, b) => a.level - b.level || a.i - b.i);
-  for (let k = 0; k < order.length; k++) {
-    const prev = order[k - 1];
-    if (prev !== undefined) {
-      order[k]!.level = Math.max(order[k]!.level, prev.level + LABEL_GAP);
-    }
-  }
-  const top = 100;
-  for (let k = order.length - 1; k >= 0; k--) {
-    const next = order[k + 1];
-    const ceiling = next === undefined ? top : next.level - LABEL_GAP;
-    order[k]!.level = Math.min(order[k]!.level, ceiling);
-  }
-  const out = levels.map(() => 0);
-  for (const o of order) out[o.i] = round(o.level);
-  return out;
-}
-
 export function driftGeometry(view: DriftView): DriftGeometry {
   const { yearMin, yearMax } = view;
   const x = (year: number): number =>
     yearMax > yearMin ? ((year - yearMin) / (yearMax - yearMin)) * 100 : 0;
-  const lines = view.lines.map((line) => {
+  const drawn = view.lines.map((line) => {
     let path = "";
     const pts = line.points;
     pts.forEach((p, i) => {
@@ -140,9 +115,12 @@ export function driftGeometry(view: DriftView): DriftGeometry {
       end: last === undefined ? FLOOR / 2 : levelOf(last.ns),
     };
   });
-  const labels = keepApart(lines.map((l) => l.end));
+  const labels = keepApart(
+    drawn.map((l) => l.end),
+    LABEL_GAP,
+  );
   return {
-    lines: lines.map((l, i) => ({ ...l, label: labels[i]! })),
+    lines: drawn.map((l, i) => ({ ...l, label: labels[i]! })),
     yTicks: DRIFT_TICKS.map((t) => ({
       level: levelOf(BigInt(t.ns)),
       label: t.label,
@@ -166,63 +144,35 @@ export function driftGeometry(view: DriftView): DriftGeometry {
 // ---------------------------------------------------------------------------
 
 function field(g: DriftGeometry): SafeHtml {
-  return html`<div class="${styles.field}"
-    ><svg class="${styles.svg}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"
+  return html`<div class="${lines.field}"
+    ><svg class="${lines.svg}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"
       ><rect class="${styles.floor}" x="0" y="${100 - FLOOR}" width="100" height="${FLOOR}" />${g.yTicks.map(
         (t) =>
-          html`<line class="${styles.grid}" x1="0" x2="100" y1="${100 - t.level}" y2="${100 - t.level}" />`,
+          html`<line class="${lines.grid}" x1="0" x2="100" y1="${100 - t.level}" y2="${100 - t.level}" />`,
       )}${g.lines.map(
         (l) =>
-          html`<path class="${styles.line}" data-series="${l.series}" data-line="${l.key}" d="${l.path}" />`,
+          html`<path class="${lines.line}" data-series="${l.series}" data-dash="${l.series}" data-line="${l.key}" d="${l.path}" />`,
       )}</svg
     >${
       g.cursor === null
         ? ""
-        : html`<span class="${styles.guide}" data-gate="moving" style="--at: ${pct(g.cursor)}"></span>`
+        : html`<span class="${lines.guide}" data-gate="moving" style="--at: ${pct(g.cursor)}"></span>`
     }</div
   >`;
 }
 
 function yAxis(g: DriftGeometry): SafeHtml {
-  return html`<div class="${styles.yAxis}" aria-hidden="true"
+  return html`<div class="${lines.yAxis}" aria-hidden="true"
     >${g.yTicks.map(
       (t) =>
-        html`<span class="${styles.yTick}" style="--level: ${pct(t.level)}">${t.label}</span>`,
-    )}<span class="${styles.yTick}" data-floor="true" style="--level: ${pct(g.floorLevel)}">exact</span></div
+        html`<span class="${lines.yTick}" style="--level: ${pct(t.level)}">${t.label}</span>`,
+    )}<span class="${lines.yTick} ${styles.floorTick}" style="--level: ${pct(g.floorLevel)}">exact</span></div
   >`;
 }
 
-function endLabels(g: DriftGeometry): SafeHtml {
-  return html`<div class="${styles.ends}" aria-hidden="true"
-    >${g.lines.map(
-      (l) =>
-        html`<span class="${styles.endLabel}" data-series="${l.series}" style="--level: ${pct(l.label)}">${l.name}</span>`,
-    )}</div
-  >`;
-}
-
-function xAxis(g: DriftGeometry, view: DriftView): SafeHtml {
-  return html`<div class="${styles.xAxis}" aria-hidden="true"
-    >${g.xTicks.map(
-      (t) =>
-        html`<span class="${styles.xTick}" style="--at: ${pct(t.at)}">${t.year}</span>`,
-    )}<span class="${styles.xEnd}" data-end="start">${view.yearMin}</span
-    ><span class="${styles.xEnd}" data-end="finish">${view.yearMax}</span></div
-  >`;
-}
-
-/** The key: a dashed swatch and the series' name, so a line is told apart by pattern. */
+/** The key: each series with its dash pattern. */
 export function driftKey(view: DriftView): SafeHtml {
-  return html`<ul class="${styles.key}" aria-label="Key"
-    >${view.lines.map(
-      (l) =>
-        html`<li class="${styles.keyItem}"
-          ><svg class="${styles.swatch}" width="28" height="10" aria-hidden="true" focusable="false"
-            ><line class="${styles.line}" data-series="${l.series}" x1="0" x2="28" y1="5" y2="5" /></svg
-          >${l.name}</li
-        >`,
-    )}</ul
-  >`;
+  return lineKey(view.lines.map((l) => ({ ...l, dash: l.series })));
 }
 
 /**
@@ -231,9 +181,15 @@ export function driftKey(view: DriftView): SafeHtml {
  */
 export function driftLanes(view: DriftView): SafeHtml {
   const g = driftGeometry(view);
-  return html`<div class="${styles.frame}" ${gateAttr("frame")}
+  const ends = g.lines.map((l) => ({
+    series: l.series,
+    name: l.name,
+    level: l.label,
+  }));
+  return html`<div class="${lines.frame}" ${gateAttr("frame")}
     ><div class="${styles.plot}" role="img" aria-label="${view.label}" ${gateAttr("drawn")}
-      >${yAxis(g)}${field(g)}${endLabels(g)}${xAxis(g, view)}</div
+      >${yAxis(g)}${field(g)}<div class="${lines.ends} ${styles.ends}" aria-hidden="true">${endLabels(ends)}</div
+      >${yearAxis(g.xTicks, view.yearMin, view.yearMax)}</div
     >${driftKey(view)}</div
   >`;
 }

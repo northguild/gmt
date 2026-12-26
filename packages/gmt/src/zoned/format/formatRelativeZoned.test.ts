@@ -106,6 +106,7 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.idID} | ${"30 menit yang lalu"}
       ${MustTestLocales.hiIN} | ${"30 मिनट पहले"}
       ${MustTestLocales.neNP} | ${"३० मिनेट पहिले"}
+      ${MustTestLocales.guIN} | ${"30 મિનિટ પહેલાં"}
       ${MustTestLocales.paIN} | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeZoned(value, locale, { reference: REF })).toBe(
@@ -155,6 +156,7 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.idID} | ${"dalam 30 menit"}
       ${MustTestLocales.hiIN} | ${"30 मिनट में"}
       ${MustTestLocales.neNP} | ${"३० मिनेटमा"}
+      ${MustTestLocales.guIN} | ${"30 મિનિટમાં"}
       ${MustTestLocales.paIN} | ${"30 ਮਿੰਟਾਂ ਵਿੱਚ"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeZoned(value, locale, { reference: REF })).toBe(

@@ -13,12 +13,11 @@
  */
 import {
   CALENDRICAL_CALENDARS,
-  CALENDRICAL_KINDS,
   SAMPLE_DATES,
   unhandledKind,
   type CalendricalId,
-  type CalendricalKind,
 } from "./calendrical-calendars";
+import { CALENDRICAL_KINDS, type CalendricalKind } from "./calendrical-kinds";
 import {
   type CalendricalCall,
   type CalendricalLib,

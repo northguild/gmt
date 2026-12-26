@@ -5,14 +5,13 @@
  * A tool binds its calendar once: the variants, the presets and the library calls. Every date and
  * duration is a library call, and a `""` is kept as the library gave it. No variant is preferred.
  */
-import type { Overflow as LibraryOverflow } from "@northguild/gmt";
 import type { Call } from "./calendrical-text";
 import type { DayLib } from "./day-lib";
+import { overflowOf, type Overflow } from "./overflow-choices";
 import type { VariantCalendar } from "./printed-date-check";
+import type { Answered } from "./variant-reader";
 import { ROW_COUNT, yearSpan } from "./year-rows";
 import { yearNumber } from "./year-input";
-
-type Overflow = NonNullable<LibraryOverflow>;
 
 export interface AnniversaryArgs {
   year?: number | string;
@@ -26,11 +25,6 @@ export interface AnniversaryArgs {
 /** How many years on the second section asks about. */
 export const LATER_CHOICES = [1, 2, 3, 4] as const;
 type Later = (typeof LATER_CHOICES)[number];
-
-export const OVERFLOW_CHOICES: readonly { value: Overflow; label: string }[] = [
-  { value: "constrain", label: "Use the last day" },
-  { value: "reject", label: "Give no date" },
-];
 
 /** The preset list's entry for values no preset holds. */
 export const CUSTOM_PRESET_ID = "custom";
@@ -76,11 +70,6 @@ export interface LaterRow<V extends string, D> {
   calls: readonly Call[];
 }
 
-interface Answer {
-  result: string;
-  call: Call;
-}
-
 interface AnniversaryCalendar<
   L extends DayLib,
   V extends string,
@@ -95,8 +84,8 @@ interface AnniversaryCalendar<
     years: Later,
     variant: V,
     overflow: Overflow,
-  ): Answer;
-  diff(lib: L, from: string, to: string, variant: V): Answer;
+  ): Answered;
+  diff(lib: L, from: string, to: string, variant: V): Answered;
 }
 
 const pick = ({
@@ -115,9 +104,6 @@ const pick = ({
 
 const laterOf = (value: unknown, fallback: Later): Later =>
   LATER_CHOICES.find((n) => String(n) === String(value)) ?? fallback;
-
-const overflowOf = (value: unknown, fallback: Overflow): Overflow =>
-  OVERFLOW_CHOICES.find((o) => o.value === value)?.value ?? fallback;
 
 const weekdayOf = (lib: DayLib, iso: string): string =>
   iso === "" ? "" : lib.calendar.formatDate(iso, "en", { weekday: "long" });

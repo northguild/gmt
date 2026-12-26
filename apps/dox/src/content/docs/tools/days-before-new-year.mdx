@@ -1,0 +1,49 @@
+---
+title: The Days Before New Year
+description: See the Gatha days that end a year of the Shahenshahi, Kadmi and Fasli calendars, the new year after them, and the leap day that only Fasli adds.
+industries: [core]
+topic: calendars-zoroastrian
+---
+
+import DaysBeforeNewYear from "../../../components/DaysBeforeNewYear.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Dating the Gatha days and the new year of a Zoroastrian calendar">
+
+<Fragment slot="keypoint">
+
+The last five days of a Zoroastrian year belong to no month.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+A year has twelve months of 30 days, which leaves five days over. Each of them takes the name of one of the Gathas. In a call they have the month code `M13`. Fasli adds a sixth day, on 20 March, when the ISO year has 29 February, so 2100 has none. Shahenshahi and Kadmi add none, which is why [their new years move through the ISO calendar](/tools/one-festival-three-dates/).
+
+Pick a preset or give a year. The plates give the first Gatha day under each calendar, and the chart shows the days round each new year.
+
+The tool gives a calendar's date. A family or a community may celebrate on another day. Spellings vary, and Avardad is one name for the leap day.
+
+A call that builds the leap day in a calendar without one, such as `buildDateFromZoroastrianCalendarYear(1469, "M13", 6, "fasli")`, returns `""`. It never moves to another day.
+
+</Fragment>
+
+<DaysBeforeNewYear fullbleed />
+
+<Fragment slot="after">
+
+**What the page holds.** The names of the Gatha days. Every date is a call to [`convertDateToZoroastrianCalendar`](/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar/) or [`buildDateFromZoroastrianCalendarYear`](/reference/calendrical/zoroastrian/buildDateFromZoroastrianCalendarYear/).
+
+**The same calendars over four centuries.** [One Festival, Three Dates](/tools/one-festival-three-dates/) shows where the new year and other days fall from 1800 to 2200.
+
+**Your own day.** [Birthday by Sunrise](/tools/birthday-by-sunrise/) gives the date of a birth and its birthdays under all three.
+
+**Worth trying:**
+
+- [2000](/tools/days-before-new-year/?w=days-before-new-year&wa=%7B%22year%22%3A%222000%22%7D): a century year with the leap day.
+- [2100](/tools/days-before-new-year/?w=days-before-new-year&wa=%7B%22year%22%3A%222100%22%7D): a century year without it.
+- [1900](/tools/days-before-new-year/?w=days-before-new-year&wa=%7B%22year%22%3A%221900%22%7D): the Fasli dates are projected back.
+
+</Fragment>
+
+</ToolLayout>

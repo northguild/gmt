@@ -5,14 +5,13 @@
 import type { DateDurationUnit, Overflow } from "@northguild/gmt";
 import {
   CALENDRICAL_CALENDARS,
-  CALENDRICAL_KINDS,
   type CalendricalId,
-  type CalendricalKind,
   type FixedMonthId,
   type GregoryMonthId,
   type LunisolarId,
   type SolarMonthId,
 } from "./calendrical-calendars";
+import { CALENDRICAL_KINDS, type CalendricalKind } from "./calendrical-kinds";
 import type {
   BuddhistFortnightAdapter,
   CalendarReader,

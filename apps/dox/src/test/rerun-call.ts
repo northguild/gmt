@@ -4,6 +4,9 @@
  * line is never a story the widget tells about a call it did not make.
  */
 import * as vietnamese from "@northguild/gmt/calendrical/vietnamese";
+import * as zoroastrian from "@northguild/gmt/calendrical/zoroastrian";
+import { diffDate, subtractDate } from "@northguild/gmt/plain/calculate";
+import { formatDate } from "@northguild/gmt/plain/format";
 import { lunarLib } from "./lunar-lib";
 
 type Fn = (...args: unknown[]) => unknown;
@@ -13,6 +16,10 @@ const read = (text: string): unknown => new Function(`return (${text})`)();
 const FUNCTIONS = {
   ...lunarLib.calendar,
   ...vietnamese,
+  ...zoroastrian,
+  diffDate,
+  formatDate,
+  subtractDate,
 } as unknown as Record<string, Fn | undefined>;
 
 /** The answer of the printed call, and the result printed beside it. */

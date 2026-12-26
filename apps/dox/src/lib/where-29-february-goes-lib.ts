@@ -6,10 +6,8 @@
 import { RULE_LABELS } from "~/data/bangla-calendar";
 import { loadBanglaLib, type BanglaLib } from "./bangla-lib";
 import { banglaDateText, RULES, ruleRow } from "./bangla-reader";
-import {
-  CALENDRICAL_CALENDARS,
-  type CalendricalKind,
-} from "./calendrical-calendars";
+import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import type { CalendricalKind } from "./calendrical-kinds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { readingResult, type Call } from "./calendrical-text";
 import { GMT_MODULES } from "./gmt-modules";

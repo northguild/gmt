@@ -14,6 +14,8 @@
  * - Maya: https://www.penn.museum/sites/expedition/maya-calendars
  * - Tibetan and Mongolian: https://arxiv.org/abs/1401.6285
  * - Vietnamese: https://theculturalatlas.org/vietnamese-culture/vietnamese-culture-dates-of-significance
+ * - Zoroastrian: https://zanc.org/zcal/zcal.html, https://www.avesta.org/zcal.html and
+ *   https://www.reonline.org.uk/festivals-calendar/khordad-sal/
  * - Lao holy days (never linked on a page: the second page's title names a temple):
  *   https://vientianetimes.org.la/freeContent/FreeConten2023_VesakDay90.php and
  *   https://www.tourismlaos.org/2026/02/03/vat-phou-festival-2026-mark-25-years-as-unesco-world-heritage-site/
@@ -29,6 +31,7 @@ import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hin
 import { convertDateToNanakshahiCalendar } from "@northguild/gmt/calendrical/nanakshahi";
 import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
 import { convertDateToBurmeseCalendar } from "@northguild/gmt/calendrical/burmese";
+import { convertDateToZoroastrianCalendar } from "@northguild/gmt/calendrical/zoroastrian";
 import {
   buildDateFromIslamicCrescentCalendarYear,
   convertDateToIslamicCrescentCalendar,
@@ -123,6 +126,42 @@ describe("the numbers the introductions state", () => {
       expect(convertDateToBanglaCalendar("2026-12-31", rule)?.year).toBe(
         2026 - 593,
       );
+    },
+  );
+
+  it.each`
+    variant          | newYear         | newYearIn2026   | gathaDays
+    ${"shahenshahi"} | ${"0632-07-19"} | ${"2026-08-15"} | ${[5]}
+    ${"kadmi"}       | ${"0632-06-19"} | ${"2026-07-16"} | ${[5]}
+    ${"fasli"}       | ${"0631-03-21"} | ${"2026-03-21"} | ${[5, 6]}
+  `(
+    "Zoroastrian $variant: year 1 began on $newYear, with twelve months of 30 days then Gatha days",
+    ({ variant, newYear, newYearIn2026, gathaDays }) => {
+      expect(convertDateToZoroastrianCalendar(newYear, variant)).toMatchObject({
+        year: 1,
+        dayOfYear: 1,
+      });
+      expect(
+        convertDateToZoroastrianCalendar(newYearIn2026, variant)?.dayOfYear,
+      ).toBe(1);
+      const lengths = new Map<string, Set<number>>();
+      for (let n = 0; n < 4 * 366; n += 1) {
+        const read = convertDateToZoroastrianCalendar(
+          addDate("2023-01-01", { days: n }),
+          variant,
+        );
+        const code = String(read?.monthCode);
+        lengths.set(
+          code,
+          (lengths.get(code) ?? new Set()).add(Number(read?.daysInMonth)),
+        );
+      }
+      expect(lengths.size).toBe(13);
+      for (const [code, seen] of lengths) {
+        expect([...seen].sort(), code).toEqual(
+          code === "M13" ? gathaDays : [30],
+        );
+      }
     },
   );
 

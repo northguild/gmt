@@ -4,9 +4,9 @@
 
 Any function that accepts a `locale` argument must test every locale in `MustTestLocales` using named constants from `MustTestLocales`:
 
-`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bn-BD`, `ms-MY`, `id-ID`, `hi-IN`, `ne-NP`, `pa-IN`
+`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bn-BD`, `ms-MY`, `id-ID`, `hi-IN`, `ne-NP`, `gu-IN`, `pa-IN`
 
-Each of these seventeen covers a case the rest of the matrix misses:
+Each of these eighteen covers a case the rest of the matrix misses:
 
 - `fa-IR`: Persian calendar and `arabext` digits (۰–۹).
 - `th-TH`: Buddhist calendar.
@@ -24,6 +24,7 @@ Each of these seventeen covers a case the rest of the matrix misses:
 - `id-ID`: `.` between hours, minutes and seconds as `fi-FI` does, with a comma before `dan`, and a Sunday week start.
 - `hi-IN`: Devanagari script, Latin digits, Sunday-only weekend.
 - `ne-NP`: Devanagari digits (०–९), +05:45.
+- `gu-IN`: Gujarati script, Latin digits, Sunday-only weekend, a space between date and time.
 - `pa-IN`: Gurmukhi script with Latin digits, AM and PM in Latin letters, a Sunday-only weekend, and letters with a nukta (ਫ਼) that Unicode writes as two code points.
 
 Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a generic array that hides locale names. Explicit rows make coverage visible and auditable.

@@ -1661,6 +1661,7 @@ export type DoxToolName =
   | "showBikramSambatDateCheck"
   | "showWhenEachSolarMonthBegins"
   | "showIndiaAndNepalDayByDay"
+  | "showOneFestivalThreeDates"
   | "showPrintedBanglaDateCheck"
   | "showPrintedNanakshahiDateCheck"
   | "showNanakshahiDatesAcrossYears"
@@ -1669,7 +1670,9 @@ export type DoxToolName =
   | "showCrescentMonthStarts"
   | "showAnnouncedMonthStart"
   | "showRamadanAcrossYears"
-  | "showCrescentThresholdMap";
+  | "showCrescentThresholdMap"
+  | "showDaysBeforeNewYear"
+  | "showBirthdayBySunrise";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2538,6 +2541,64 @@ export const showBuddhistYearCheckInput = z.object({
     .optional()
     .describe(
       "The ISO date the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/* The Zoroastrian tools. Every key is the permalink key. */
+export const showOneFestivalThreeDatesInput = z.object({
+  festival: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "navroz, khordad-sal, tirgan, mehergan or zarthosht-diso; other for a day given by month and day.",
+    ),
+  month: z
+    .string()
+    .max(8)
+    .optional()
+    .describe("A month code, M01 to M13, when the reader named a month."),
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The day of that month."),
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The ISO year the reader asked about."),
+  preset: presetArg,
+});
+
+export const showDaysBeforeNewYearInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The ISO year the reader asked about."),
+  preset: presetArg,
+});
+
+export const showBirthdayBySunriseInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe("The ISO date of the birth, as the clock showed it."),
+  sunrise: z
+    .enum(["after", "before"])
+    .optional()
+    .describe(
+      "Whether the birth was after or before sunrise. Ask the reader; never guess it.",
+    ),
+  first: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The first birthday to show, as its number: 46 is the 46th."),
+  overflow: z
+    .enum(["constrain", "reject"])
+    .optional()
+    .describe(
+      "For a day a year lacks: constrain uses the last day, reject gives no date.",
     ),
   preset: presetArg,
 });
@@ -3629,6 +3690,27 @@ export const DOX_TOOL_DOCS: {
     args: "date (ISO) if a day was named, or preset; with neither it opens on 2025-12-20. Nepal Sambat 1148 has no length from the library: say why. Call a predicted Nepal day a prediction. Neither calendar is wrong.",
   },
   {
+    name: "showOneFestivalThreeDates",
+    purpose:
+      "Gives the ISO date and weekday a Zoroastrian festival or day has in one ISO year under the Shahenshahi, Kadmi and Fasli calendars, and charts where it falls from 1800 to 2200, all computed by GMT.",
+    when: "the reader asks when Navroz, Khordad Sal or another Zoroastrian, Parsi or Iranian community day falls, or why one festival has three dates.",
+    args: "festival (or month and day) and year as the reader gave them, or preset. Report all three calendars. Never choose or recommend one, and say that a community may celebrate on another day.",
+  },
+  {
+    name: "showDaysBeforeNewYear",
+    purpose:
+      "Gives the Gatha days that end a year of the Shahenshahi, Kadmi and Fasli calendars, with the new year after them, for one ISO year, and shows which calendar has a sixth day, all computed by GMT.",
+    when: "the reader asks about the Gathas, the five or six days before a Zoroastrian, Parsi or Iranian community new year, month code M13, or whether a Zoroastrian calendar has a leap day.",
+    args: "year as the reader gave it, or preset. Report all three calendars. Never choose or recommend one, and say that a community may celebrate on another day.",
+  },
+  {
+    name: "showBirthdayBySunrise",
+    purpose:
+      "Gives the Zoroastrian date of a birth under the Shahenshahi, Kadmi and Fasli calendars, taking the day before for a birth before sunrise, with eight birthdays of it, all computed by GMT.",
+    when: "the reader asks for a Zoroastrian, Parsi or Iranian community birthday, or about a birth at night or before sunrise.",
+    args: "date (ISO) and sunrise as the reader gave them, first for a birthday number, or preset. If the reader did not say whether the birth was before or after sunrise, ask; never guess. Report all three calendars and choose none.",
+  },
+  {
     name: "showPrintedNanakshahiDateCheck",
     purpose:
       "Gives the ISO date of a Nanakshahi date printed on a paper, in the Nanakshahi calendar of 2003, computed by GMT, and says whether that calendar gives the ISO date printed beside it.",
@@ -3773,6 +3855,9 @@ export const ENABLED_TOOL_NAMES = [
   "showBikramSambatDateCheck",
   "showWhenEachSolarMonthBegins",
   "showIndiaAndNepalDayByDay",
+  "showOneFestivalThreeDates",
+  "showDaysBeforeNewYear",
+  "showBirthdayBySunrise",
   "showPrintedNanakshahiDateCheck",
   "showNanakshahiDatesAcrossYears",
   "showWhere29FebruaryGoes",

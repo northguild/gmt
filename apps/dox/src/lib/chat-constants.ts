@@ -1224,6 +1224,24 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "differs-2025" },
   },
   {
+    text: "When is Navroz in 2026 in the three Zoroastrian calendars?",
+    widget: "showOneFestivalThreeDates",
+    area: "core",
+    args: { preset: "navroz-2026" },
+  },
+  {
+    text: "Which days come before the Zoroastrian new year in 2024?",
+    widget: "showDaysBeforeNewYear",
+    area: "core",
+    args: { preset: "with-leap-day" },
+  },
+  {
+    text: "Born on 16 July 1980 before sunrise: when is the Zoroastrian birthday?",
+    widget: "showBirthdayBySunrise",
+    area: "core",
+    args: { preset: "before-sunrise-1980" },
+  },
+  {
     text: "A letter from Dhaka is dated 30 Falgun 1430 and 14 March 2024. Do the two dates match?",
     widget: "showPrintedBanglaDateCheck",
     area: "core",

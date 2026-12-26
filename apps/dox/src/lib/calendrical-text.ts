@@ -8,8 +8,8 @@ import {
   CALENDRICAL_CALENDARS,
   unhandledKind,
   type CalendricalId,
-  type CalendricalKind,
 } from "./calendrical-calendars";
+import type { CalendricalKind } from "./calendrical-kinds";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { literal } from "./literal";
 

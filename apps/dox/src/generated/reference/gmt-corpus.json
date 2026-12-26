@@ -5392,6 +5392,179 @@
     ]
   },
   {
+    "url": "/reference/calendrical/zoroastrian/addDateInZoroastrianCalendar",
+    "page": "/reference/calendrical/zoroastrian/addDateInZoroastrianCalendar",
+    "name": "addDateInZoroastrianCalendar",
+    "namespace": "calendrical",
+    "module": "zoroastrian",
+    "kind": "function",
+    "signature": "addDateInZoroastrianCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, variant: ZoroastrianCalendarVariant, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in a Zoroastrian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/zoroastrian/calculate/addDateInZoroastrianCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInZoroastrianCalendar(\"2026-08-15\", { months: 12 }, \"shahenshahi\")",
+        "result": "\"2027-08-10\" (1 M13 of the same year)"
+      },
+      {
+        "call": "addDateInZoroastrianCalendar(\"2026-08-15\", { months: 13 }, \"shahenshahi\")",
+        "result": "\"2027-08-15\" (1 M01 of the next year)"
+      },
+      {
+        "call": "addDateInZoroastrianCalendar(\"2026-08-15\", { years: 1 }, \"shahenshahi\")",
+        "result": "\"2027-08-15\""
+      },
+      {
+        "call": "addDateInZoroastrianCalendar(\"2024-03-20\", { years: 1 }, \"fasli\")",
+        "result": "\"2025-03-20\" (the leap day, clamped to 5 M13)"
+      },
+      {
+        "call": "addDateInZoroastrianCalendar(\"2024-03-20\", { years: 1 }, \"fasli\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInZoroastrianCalendar(\"2024-02-30\", { days: 1 }, \"fasli\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/zoroastrian/diffDateAsDurationInZoroastrianCalendar",
+    "page": "/reference/calendrical/zoroastrian/diffDateAsDurationInZoroastrianCalendar",
+    "name": "diffDateAsDurationInZoroastrianCalendar",
+    "namespace": "calendrical",
+    "module": "zoroastrian",
+    "kind": "function",
+    "signature": "diffDateAsDurationInZoroastrianCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, variant: ZoroastrianCalendarVariant): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in a Zoroastrian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/zoroastrian/calculate/diffDateAsDurationInZoroastrianCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInZoroastrianCalendar(\"2026-08-15\", \"2027-08-15\", \"months\", \"shahenshahi\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInZoroastrianCalendar(\"2027-08-10\", \"2027-08-15\", \"months\", \"shahenshahi\")",
+        "result": "\"P1M\""
+      },
+      {
+        "call": "diffDateAsDurationInZoroastrianCalendar(\"2027-08-15\", \"2026-08-15\", \"years\", \"shahenshahi\")",
+        "result": "\"-P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInZoroastrianCalendar(\"2024-03-20\", \"2025-03-20\", \"years\", \"fasli\")",
+        "result": "\"P12M29D\""
+      },
+      {
+        "call": "diffDateAsDurationInZoroastrianCalendar(\"2024-02-30\", \"2026-12-26\", \"days\", \"fasli\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/zoroastrian/subtractDateInZoroastrianCalendar",
+    "page": "/reference/calendrical/zoroastrian/subtractDateInZoroastrianCalendar",
+    "name": "subtractDateInZoroastrianCalendar",
+    "namespace": "calendrical",
+    "module": "zoroastrian",
+    "kind": "function",
+    "signature": "subtractDateInZoroastrianCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, variant: ZoroastrianCalendarVariant, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in a Zoroastrian calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/zoroastrian/calculate/subtractDateInZoroastrianCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInZoroastrianCalendar(\"2027-08-15\", { months: 13 }, \"shahenshahi\")",
+        "result": "\"2026-08-15\" (1 M01 of the year before)"
+      },
+      {
+        "call": "subtractDateInZoroastrianCalendar(\"2027-08-15\", { years: 1 }, \"shahenshahi\")",
+        "result": "\"2026-08-15\""
+      },
+      {
+        "call": "subtractDateInZoroastrianCalendar(\"2024-03-20\", { years: 1 }, \"fasli\")",
+        "result": "\"2023-03-20\" (the leap day, clamped to 5 M13)"
+      },
+      {
+        "call": "subtractDateInZoroastrianCalendar(\"2024-03-20\", { years: 1 }, \"fasli\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInZoroastrianCalendar(\"2024-03-21\", { days: 1 }, \"fasli\")",
+        "result": "\"2024-03-20\" (6 M13)"
+      },
+      {
+        "call": "subtractDateInZoroastrianCalendar(\"2024-02-30\", { days: 1 }, \"fasli\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/zoroastrian/buildDateFromZoroastrianCalendarYear",
+    "page": "/reference/calendrical/zoroastrian/buildDateFromZoroastrianCalendarYear",
+    "name": "buildDateFromZoroastrianCalendarYear",
+    "namespace": "calendrical",
+    "module": "zoroastrian",
+    "kind": "function",
+    "signature": "buildDateFromZoroastrianCalendarYear(year: number, monthCode: string, day: number, variant: ZoroastrianCalendarVariant): string",
+    "description": "Build the ISO 8601 date of a year, month code and day in one of the Zoroastrian calendars.",
+    "sourcePath": "packages/gmt/src/calendrical/zoroastrian/convert/buildDateFromZoroastrianCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromZoroastrianCalendarYear(1396, \"M01\", 1, \"shahenshahi\")",
+        "result": "\"2026-08-15\""
+      },
+      {
+        "call": "buildDateFromZoroastrianCalendarYear(1396, \"M01\", 1, \"kadmi\")",
+        "result": "\"2026-07-16\""
+      },
+      {
+        "call": "buildDateFromZoroastrianCalendarYear(1396, \"M01\", 1, \"fasli\")",
+        "result": "\"2026-03-21\""
+      },
+      {
+        "call": "buildDateFromZoroastrianCalendarYear(1393, \"M13\", 6, \"fasli\")",
+        "result": "\"2024-03-20\" (the leap day)"
+      },
+      {
+        "call": "buildDateFromZoroastrianCalendarYear(1396, \"M13\", 6, \"fasli\")",
+        "result": "\"\" (1396 has no leap day)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar",
+    "page": "/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar",
+    "name": "convertDateToZoroastrianCalendar",
+    "namespace": "calendrical",
+    "module": "zoroastrian",
+    "kind": "function",
+    "signature": "convertDateToZoroastrianCalendar(value: string, variant: ZoroastrianCalendarVariant): ZoroastrianCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in one of the Zoroastrian calendars.",
+    "sourcePath": "packages/gmt/src/calendrical/zoroastrian/convert/convertDateToZoroastrianCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToZoroastrianCalendar(\"2026-12-26\", \"shahenshahi\")",
+        "result": "{ year: 1396, month: 5, monthCode: \"M05\", day: 14, dayOfYear: 134, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToZoroastrianCalendar(\"2026-12-26\", \"kadmi\")?.monthCode",
+        "result": "\"M06\""
+      },
+      {
+        "call": "convertDateToZoroastrianCalendar(\"2026-12-26\", \"fasli\")?.monthCode",
+        "result": "\"M10\""
+      },
+      {
+        "call": "convertDateToZoroastrianCalendar(\"2024-03-20\", \"fasli\")?.day",
+        "result": "6 (the leap day, `M13` 6)"
+      },
+      {
+        "call": "convertDateToZoroastrianCalendar(\"2024-02-30\", \"kadmi\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/duration/calculate/absDuration",
     "page": "/reference/duration/calculate/absDuration",
     "name": "absDuration",
@@ -29800,6 +29973,65 @@
     "description": "Units `floorToZone` and `bucketRange` floor an instant to, in a target time zone.",
     "sourcePath": "packages/gmt/src/types/zone-bucket-unit.ts",
     "examples": []
+  },
+  {
+    "url": "/reference/types/ZoroastrianCalendarVariant",
+    "page": "/reference/types/ZoroastrianCalendarVariant",
+    "name": "ZoroastrianCalendarVariant",
+    "namespace": "types",
+    "module": "zoroastrian-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "One of the three calendars Zoroastrian communities use.",
+    "sourcePath": "packages/gmt/src/types/zoroastrian-calendar-date.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar#zoroastriancalendardate",
+    "page": "/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar",
+    "name": "ZoroastrianCalendarDate",
+    "namespace": "types",
+    "module": "zoroastrian-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in a Zoroastrian calendar (12 months of 30 days, then the Gatha days).",
+    "sourcePath": "packages/gmt/src/types/zoroastrian-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToZoroastrianCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Years from Yazdegerd III; 0 and negative years run back from 1."
+      },
+      {
+        "name": "month",
+        "description": "Ordinal month, 1 (Farvardin) to 12 (Aspandard), and 13 for the Gatha days."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M13\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 366."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "30, or for `M13` 5 (6 in a Fasli leap year)."
+      },
+      {
+        "name": "daysInYear",
+        "description": "365 or 366."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 366 days."
+      }
+    ]
   },
   {
     "url": "/reference/unix/calculate/addUnix",

@@ -304,11 +304,9 @@ export function wireStepsPages(scope: ParentNode, signal: AbortSignal): void {
 
 /** The axis of labelled places, the last label ending at its tick. */
 export const tickedAxis = (
-  ticks: readonly { at: number; label: string }[],
+  ticks: readonly { at: number; label: string; fixed?: true }[],
 ): SafeHtml =>
-  html`${ticks.map((t, i) =>
-    tick({ at: t.at, label: t.label, end: i === ticks.length - 1 }),
-  )}`;
+  html`${ticks.map((t, i) => tick({ ...t, end: i === ticks.length - 1 }))}`;
 
 /** A window of years a lane row spans. */
 export interface YearWindow {

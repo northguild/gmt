@@ -8,7 +8,8 @@ import type {
   Overflow,
   RevisedJulianCalendarFormatOptions,
 } from "@northguild/gmt";
-import type { CalendricalId, CalendricalKind } from "./calendrical-calendars";
+import type { CalendricalId } from "./calendrical-calendars";
+import type { CalendricalKind } from "./calendrical-kinds";
 
 /** One library call as printed, and what it returned (`""` is the library's own sentinel). */
 export interface CalendricalCall<Result extends string | boolean = string> {

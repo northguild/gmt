@@ -119,6 +119,7 @@ describe("formatRfc2822", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
     `(
       "matches the fixed English RFC 5322 grammar for $locale",

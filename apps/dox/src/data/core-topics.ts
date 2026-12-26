@@ -71,6 +71,7 @@ export const CORE_TOPICS: readonly CoreTopic[] = [
       { id: "calendars-islamic", label: "Islamic" },
       { id: "calendars-christian", label: "Christian" },
       { id: "calendars-bahai", label: "Baháʼí" },
+      { id: "calendars-zoroastrian", label: "Zoroastrian" },
       { id: "calendars-maya", label: "Maya" },
     ],
   },

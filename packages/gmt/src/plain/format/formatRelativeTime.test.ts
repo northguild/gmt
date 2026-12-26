@@ -832,6 +832,28 @@ describe("formatRelativeTime", () => {
   );
 
   it.each`
+    value         | options                                                                           | expected            | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 મિનિટ પહેલાં"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"30 મિનિટમાં"}     | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 મિનિટ પહેલાં"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 મિનિટ પહેલાં"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 મિનિટમાં"}     | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 સેકંડ પહેલાં"}    | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"45 સેકંડમાં"}       | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 કલાક પહેલાં"}    | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"2 કલાકમાં"}       | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 સેકંડ પહેલાં"}    | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 મિનિટ પહેલાં"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for gu-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.guIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
     value         | options                                                                           | expected           | label
     ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}  | ${"default options"}
     ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"30 ਮਿੰਟਾਂ ਵਿੱਚ"}   | ${"default options"}

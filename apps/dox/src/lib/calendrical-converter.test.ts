@@ -9,10 +9,8 @@ import {
 import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
 import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
-import {
-  CALENDRICAL_CALENDARS,
-  CALENDRICAL_KINDS,
-} from "./calendrical-calendars";
+import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
+import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
   CALENDRICAL_PRESETS,

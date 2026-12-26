@@ -23,11 +23,11 @@ import { yearControl } from "~/widgets/families/yearly/year-control";
 import {
   CUSTOM_PRESET_ID,
   LATER_CHOICES,
-  OVERFLOW_CHOICES,
   type AnniversaryArgs,
   type AnniversaryPreset,
   type AnniversaryState,
 } from "./anniversary-dates";
+import { OVERFLOW_CHOICES } from "./overflow-choices";
 import { sliderRange, yearNumber } from "./year-input";
 
 /** How far each end of the year slider is from the year shown. */

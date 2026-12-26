@@ -47,7 +47,15 @@ interface Place {
   part: number;
 }
 
-function placeOf(plain: FitPlain, base: string, iso: string): Place | null {
+/**
+ * Where `iso` stands from `base`, the first day of a month: the library's whole months from it, and
+ * the part of its own month gone.
+ */
+export function monthPlace(
+  plain: Pick<FitPlain, "addDate" | "diffDate" | "startOfDate">,
+  base: string,
+  iso: string,
+): Place | null {
   const monthStart = plain.startOfDate(iso, "month");
   const month = plain.diffDate(base, monthStart, "months");
   const gone = plain.diffDate(monthStart, iso, "days");
@@ -84,7 +92,7 @@ export function fitWindows(
       const anchor =
         from === "" ? null : own ? plain.startOfDate(from, "year") : base;
       const at = (iso: string): Place | null =>
-        anchor === null || iso === "" ? null : placeOf(plain, anchor, iso);
+        anchor === null || iso === "" ? null : monthPlace(plain, anchor, iso);
       return { from: at(from), to: at(to) };
     });
   });

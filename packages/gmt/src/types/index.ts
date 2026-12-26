@@ -71,6 +71,7 @@ export * from "./nanakshahi-calendar-date";
 export * from "./vietnamese-calendar-date";
 export * from "./southeast-asian-lunar-date";
 export * from "./zone-bucket-unit";
+export * from "./zoroastrian-calendar-date";
 // `UnixUnit` is declared beside its guard `isValidUnixUnit`; re-exported so `/types` carries every shared signature type
 export type { UnixUnit } from "../unix/validate/isValidUnixUnit";
 // `Position` is declared beside the reader that checks it; only the type is public

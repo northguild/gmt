@@ -820,6 +820,28 @@ describe("formatRelativeDateTime", () => {
 
   it.each`
     value                    | options                                         | expected           | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"30 મિનિટ પહેલાં"} | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"30 મિનિટમાં"}    | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"30 મિનિટ પહેલાં"} | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 મિનિટ પહેલાં"} | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 મિનિટમાં"}    | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"45 સેકંડ પહેલાં"}   | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"45 સેકંડમાં"}      | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"3 કલાક પહેલાં"}   | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"3 કલાકમાં"}      | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"3 દિવસ પહેલાં"}   | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"3 દિવસમાં"}      | ${"default options"}
+  `(
+    "formats $value for gu-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.guIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    value                    | options                                         | expected           | label
     ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}  | ${"default options"}
     ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"30 ਮਿੰਟਾਂ ਵਿੱਚ"}   | ${"default options"}
     ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}  | ${"style short"}

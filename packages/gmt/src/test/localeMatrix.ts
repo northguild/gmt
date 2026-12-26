@@ -32,6 +32,7 @@ export const MustTestLocales = {
   idID: "id-ID",
   hiIN: "hi-IN",
   neNP: "ne-NP",
+  guIN: "gu-IN",
   paIN: "pa-IN",
 } as const;
 
@@ -97,6 +98,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.hiIN]: "Asia/Kolkata",
   // Nepal's only zone (tzdb asia); +05:45, the matrix's quarter-hour offset
   [MustTestLocales.neNP]: "Asia/Kathmandu",
+  // India's only zone (tzdb asia), as for hi-IN
+  [MustTestLocales.guIN]: "Asia/Kolkata",
   // India's only zone, +05:30.
   [MustTestLocales.paIN]: "Asia/Kolkata",
 } as const;
@@ -137,6 +140,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.idID]: "2024-02-03T14:30:45+07:00[Asia/Jakarta]",
   [MustTestLocales.hiIN]: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
   [MustTestLocales.neNP]: "2024-02-03T14:30:45+05:45[Asia/Kathmandu]",
+  [MustTestLocales.guIN]: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
   [MustTestLocales.paIN]: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
 };
 
@@ -275,6 +279,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.neNP]: {
     start: "2024-02-03T14:30:45+05:45[Asia/Kathmandu]",
     end: "2024-02-03T16:46:15+05:45[Asia/Kathmandu]",
+  },
+  [MustTestLocales.guIN]: {
+    start: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
+    end: "2024-02-03T16:46:15+05:30[Asia/Kolkata]",
   },
   [MustTestLocales.paIN]: {
     start: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",

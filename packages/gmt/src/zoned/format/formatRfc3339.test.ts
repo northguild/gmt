@@ -104,6 +104,7 @@ describe("formatRfc3339", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
     `(
       "matches the strict RFC 3339 grammar for $locale",

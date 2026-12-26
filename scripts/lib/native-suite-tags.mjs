@@ -1112,6 +1112,21 @@ export const KNOWN_HOST_FAILURES = [
     test: /^formatDuration renders P1DT2H30M for locale hi-IN$|^formatCalendar(?:Unix|Utc|Zoned)? locale matrix formats tomorrow for hi-IN as |^formatCalendar locale matrix beyond-threshold absolute fallback for hi-IN as |^formatCalendar connector is locale-native, not hardcoded English hi-IN's connector |^formatDateTime formats valid datetime \S+ for hi-IN with options .* pm(?: बजे)?$|^formatZonedDateTime formats valid zoned datetime \S+ for hi-IN with options .* pm(?: IST| भार…)?(?: बजे)?$|^formatDateTimeRange formats a valid datetime range for locale hi-IN with options .* pm$|^formatZonedRange formats valid zoned datetime range for hi-IN with \{ (?:dateStyle: 'long', timeStyle: 'long'|dateStyle: 'short', …\(1\)|hour: 'numeric', …\(2\)) \}$|^formatZonedToParts locale matrix — dateStyle\/timeStyle returns exact parts for hi-IN$|^formatTime formats valid time \S+ for hi-IN with options .* pm$|^formatRelativeDate formats 2024-03-16 for hi-IN |^formatUnix locale coverage — medium\/short \(UTC\) formats for hi-IN as |^getLocaleMeridiems returns \[am, pm\] for hi-IN$|^parseDateWithPattern .* reads 3 अक्टूबर, 2024 against d MMMM, yyyy in hi-IN as |^parseTimeWithPattern .* reads 02:30 (?:am|pm) against hh:mm a in hi-IN as |^parseYearMonthWithPattern .* reads the (?:long|short) October '[^']+' against 'MMMM? yyyy' in 'hi-IN'$/,
   },
   {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines, gu-IN, against
+    // Node 26.15.0 (ICU 78.3, CLDR 48.0): a full date puts the weekday last (`3 ફેબ્રુઆરી, 2024, શનિવાર`
+    // for `શનિવાર, 3 ફેબ્રુઆરી, 2024`), the hour with the day period has one digit (`2:30 PM` for
+    // `02:30 PM`), short and numeric dates pad the day and month (`03/02/24` for `3/2/24`, `10-26` for
+    // `10/26` as a short year and month), and short month names are cut and end in `૰` (`ફેબ૰` for
+    // `ફેબ્રુ`, `ડિસ૰` for `ડિસે`), so CLDR 48 short names do not parse (`''`). Every other gu-IN row
+    // passes there.
+    id: "webkit-macos-gujarati-patterns",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit's Gujarati (gu-IN) data has other date and time patterns and short month names than CLDR 48, so formatted text differs and the CLDR 48 short names do not parse.",
+    file: /\/(formatCalendar|formatCalendarUnix|formatCalendarUtc|formatCalendarZoned|formatDate|formatDateTime|formatDateTimeRange|formatMonthDay|formatTime|formatUnix|formatYearMonth|formatZonedDateTime|formatZonedRange|formatZonedToParts|getLocaleMonthNames|parseDateWithPattern|parseMonthDayWithPattern|parseYearMonthWithPattern)\.test\.ts$/,
+    test: /^formatCalendar(?:Unix|Utc|Zoned)? locale matrix formats tomorrow for gu-IN as |^formatCalendar locale matrix beyond-threshold absolute fallback for gu-IN as |^formatDate formats valid date \S+ for gu-IN with options (?:dateStyle (?:full|medium|short) |year (?:numeric|2-digit), month (?:short|numeric), )|^format(?:Zoned)?DateTime formats valid (?:zoned )?datetime \S+ for gu-IN with options .* to (?:શનિવાર, |3 ફેબ્રુ, |3 ફેબ્રુઆરી, 2024 02:|3\/2\/)|^formatDateTimeRange formats a valid datetime range for locale gu-IN with options \{ dateStyle: 'short', …\(1\) \} |^formatZonedRange formats valid zoned datetime range for gu-IN with \{ (?:dateStyle: 'long', timeStyle: 'long'|dateStyle: 'short', …\(1\)) \}$|^formatZonedToParts locale matrix — dateStyle\/timeStyle returns exact parts for gu-IN$|^formatTime formats valid time \S+ for gu-IN with options \{ timeStyle: |^formatMonthDay formats --12-25 for gu-IN as |^formatYearMonth formats 2026-10 for gu-IN as |^formatUnix locale coverage — medium\/short \(UTC\) formats for gu-IN as |^getLocaleMonthNames returns 12 Gregorian month names \(long\/short\/narrow\) for gu-IN$|^parseDateWithPattern .* reads 3 ડિસે, 2024 against d MMM, yyyy in gu-IN as |^parseMonthDayWithPattern .* reads the short December '[^']+' against 'd MMM' in 'gu-IN'$|^parseYearMonthWithPattern .* reads the short October '[^']+' against 'MMM yyyy' in 'gu-IN'$/,
+  },
+  {
     // Evidence, CI run 50014980949, both engines, zh and ja rows: Linux WebKit 26.6 and
     // Mac WebKit 26.6 on macOS 26.7.3 print the day of a chinese or dangi date in Latin digits
     // (`2017丁酉年二月1星期日`, `丁酉年二月1日 10:30`) where Node 26.12.1 (ICU 78.3, CLDR 48) prints the traditional
