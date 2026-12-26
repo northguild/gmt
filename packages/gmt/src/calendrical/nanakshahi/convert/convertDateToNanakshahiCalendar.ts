@@ -14,8 +14,9 @@ import type { NanakshahiCalendarDate } from "../../../types/nanakshahi-calendar-
  * - `M01` (Chet) to `M05` have 31 days and `M06` to `M12` (Phagun) 30. Phagun has 31 days when it
  *   holds 29 February. 1 Chet is 14 March every year.
  * - Year 1 starts on 1469-03-14. Year 0 and negative years run back from it.
- * - The calendar was in official use from 2003 to 2010. Earlier dates are computed by the same
- *   rule. They do not match dates in historical Sikh documents, which use the Bikrami calendar.
+ * - The calendar has been in official use since 2003. Some bodies replaced it in 2010 and others
+ *   still keep it. Dates before 2003 are computed by the same rule. They do not match dates in
+ *   historical Sikh documents, which use the Bikrami calendar.
  * - Another calendar has been published under this name since 2010. Its months start on other
  *   days, and GMT does not compute it.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.

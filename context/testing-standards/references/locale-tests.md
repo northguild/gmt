@@ -26,6 +26,10 @@ Each of these eighteen covers a case the rest of the matrix misses:
 - `ne-NP`: Devanagari digits (०–९), +05:45.
 - `gu-IN`: Gujarati script, Latin digits, Sunday-only weekend, a space between date and time.
 - `pa-IN`: Gurmukhi script with Latin digits, AM and PM in Latin letters, a Sunday-only weekend, and letters with a nukta (ਫ਼) that Unicode writes as two code points.
+  `pa-Arab-PK` (Shahmukhi script) is not in the matrix because engines have only part of its data. In
+  Node 26, Chromium 153 and WebKit 26.6 its dates and digits are there, but `tomorrow`, duration
+  units and narrow weekdays come out in English. The three also differ: Node writes a list as
+  `a, b, c` and Chromium as `a, b, and c`, and Chromium has no name for the region `PK`.
 
 Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a generic array that hides locale names. Explicit rows make coverage visible and auditable.
 

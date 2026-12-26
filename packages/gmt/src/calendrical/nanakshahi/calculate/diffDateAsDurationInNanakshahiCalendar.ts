@@ -15,8 +15,9 @@ import type { DateDurationUnit } from "../../../types";
  * - No rounding: the result is exact in the largest unit asked for. Equal dates give `"PT0S"`; a
  *   `date2` before `date1` gives a leading `-`.
  * - An invalid date, or a `unit` that is not a date unit, returns `""`.
- * - The calendar was in official use from 2003 to 2010. Earlier dates are computed by the same
- *   rule. They do not match dates in historical Sikh documents, which use the Bikrami calendar.
+ * - The calendar has been in official use since 2003. Some bodies replaced it in 2010 and others
+ *   still keep it. Dates before 2003 are computed by the same rule. They do not match dates in
+ *   historical Sikh documents, which use the Bikrami calendar.
  * - Another calendar has been published under this name since 2010. Its months start on other
  *   days, and GMT does not compute it.
  * - Cost: O(1) for any span. Never throws.
