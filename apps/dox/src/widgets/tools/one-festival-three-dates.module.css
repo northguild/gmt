@@ -1,0 +1,19 @@
+/*
+ * One Festival, Three Dates: what only this tool needs. The sections, fields, preset, year control,
+ * plates, chart, pager, table and code frame are the kit's; this sheet sets the lines of text
+ * around them.
+ */
+
+.note {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (prefers-contrast: more) {
+  .note {
+    color: var(--gmt-ice);
+  }
+}

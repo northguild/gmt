@@ -1,0 +1,11 @@
+/*
+ * The Days Before New Year: what only this tool needs. The sections, preset, year control, plates,
+ * lanes, pager, key, table and code frame are the kit's; this sheet sets the line on projected
+ * dates.
+ */
+
+.note {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: note from "../families/calendrical/quiet-note.module.css";
+  text-align: center;
+}

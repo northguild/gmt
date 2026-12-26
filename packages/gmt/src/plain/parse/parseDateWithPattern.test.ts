@@ -383,6 +383,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -469,6 +470,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -559,6 +561,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -632,6 +635,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.idID}
       ${MustTestLocales.hiIN}
       ${MustTestLocales.neNP}
+      ${MustTestLocales.guIN}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -984,6 +988,14 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.neNP} | ${"३ फेब्रुअरी २०२४"}                        | ${"d MMMM yyyy"}           | ${"2024-02-03"}
     ${MustTestLocales.neNP} | ${"3 फेब्रुअरी 2024"}                        | ${"d MMMM yyyy"}           | ${"2024-02-03"}
     ${MustTestLocales.neNP} | ${"२०२४ फेब्रुअरी ३"}                        | ${"yyyy MMM d"}            | ${"2024-02-03"}
+    ${MustTestLocales.guIN} | ${"3 જાન્યુઆરી, 2024"}                      | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.guIN} | ${"3 ઑક્ટોબર, 2024"}                       | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.guIN} | ${"3 નવેમ્બર 2024"}                         | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.guIN} | ${"3 ડિસે, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.guIN} | ${"0044-01-01 ઈસવીસન પૂર્વે"}                | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.guIN} | ${"0044-01-01 ઈ.સ.પૂર્વે"}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.guIN} | ${"0044-01-01 ઈ.સ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.guIN} | ${"શનિવાર, 3 ફેબ્રુઆરી, 2024"}               | ${"EEEE, d MMMM, yyyy"}    | ${"2024-02-03"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

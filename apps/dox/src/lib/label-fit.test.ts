@@ -104,6 +104,28 @@ describe("thinSpans", () => {
       ]);
     });
   });
+
+  describe("fixed spans", () => {
+    const row = [
+      { left: 0, right: 12 },
+      { left: 14, right: 26 },
+      { left: 28, right: 40 },
+    ];
+
+    it("shows every fixed span, however close", () => {
+      expect(thinSpans(row, 8, Infinity, [], [true, true, true])).toEqual([
+        true,
+        true,
+        true,
+      ]);
+    });
+
+    it("drops a kept or plain span that crowds a fixed one", () => {
+      expect(
+        thinSpans(row, 8, Infinity, [true, false, false], [false, true, false]),
+      ).toEqual([false, true, false]);
+    });
+  });
 });
 
 describe("placeLabel", () => {

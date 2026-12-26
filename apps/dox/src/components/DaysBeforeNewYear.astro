@@ -1,0 +1,51 @@
+---
+/**
+ * The Days Before New Year widget.
+ *
+ * The Gatha days that end a year of the three Zoroastrian calendars in an ISO year, and the new
+ * year after them.
+ *
+ * **The markup is `lib/days-before-new-year-template.ts` and the wiring is
+ * `lib/days-before-new-year-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderDaysBeforeNewYearTemplate } from "../lib/days-before-new-year-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderDaysBeforeNewYearTemplate("days-before-new-year", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountDaysBeforeNewYear } from "../lib/days-before-new-year-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("days-before-new-year");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="days-before-new-year"]')
+      .forEach((el) => {
+        mountDaysBeforeNewYear(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "days-before-new-year",
+      () => import("../lib/webmcp/tools/days-before-new-year"),
+    );
+  }
+</script>

@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 626400
+      "minified": 628000
     },
     "isValidDate": {
       "minified": 67000
@@ -65,6 +65,9 @@
     },
     "convertDateToBanglaCalendar": {
       "minified": 69200
+    },
+    "convertDateToZoroastrianCalendar": {
+      "minified": 68900
     },
     "convertDateToIslamicCrescentCalendar": {
       "minified": 88300
@@ -241,6 +244,17 @@
       "src/internal/astronomy/sunset.ts",
       "src/internal/astronomy/moonPosition.ts"
     ],
+    "convertDateToZoroastrianCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts"
+    ],
     "convertDateToIslamicCrescentCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
@@ -248,6 +262,7 @@
       "src/internal/computedCalendar/armenian.ts",
       "src/internal/computedCalendar/bahai.ts",
       "src/internal/computedCalendar/bangla.ts",
+      "src/internal/computedCalendar/zoroastrian.ts",
       "src/internal/computedCalendar/burmese.ts",
       "src/internal/computedCalendar/japaneseLunisolar.ts",
       "src/internal/computedCalendar/julian.ts",

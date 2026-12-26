@@ -96,6 +96,7 @@ story to build. What the `Blocked by` and `Release` columns mean, and who edits 
 | 78  | CORE-129 | Core       | Thai, Lao and Khmer lunar calendar dates                                 | —          | #655  | —       | Done        |
 | 79  | CORE-130 | Core       | Bangladesh's Bangla calendar dates                                       | —          | #656  | —       | Done        |
 | 80  | CORE-131 | Core       | Islamic dates by crescent-visibility<br>criteria                         | —          | #657  | —       | Done        |
+| 81  | CORE-132 | Core       | Zoroastrian calendar dates<br>(Shahenshahi, Kadmi and Fasli)             | —          | #670  | —       | Done        |
 
 ---
 

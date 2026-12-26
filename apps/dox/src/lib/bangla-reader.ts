@@ -1,12 +1,19 @@
 /**
- * Reads and builds Bangla dates under all three rules. No rule is preferred: each is asked, and
- * the answers are compared as texts. The library judges the text and the range, so this holds no
- * month length, leap test or year offset. No DOM.
+ * Reads and builds Bangla dates under all three rules: the binding of `variantReader` to the Bangla
+ * calendar, with the one line it alone says. No DOM.
  */
 import type { BanglaCalendarDate, BanglaCalendarRule } from "@northguild/gmt";
 import { RULE_LABELS } from "~/data/bangla-calendar";
 import type { BanglaLib } from "./bangla-lib";
-import { literal } from "./literal";
+import {
+  standingsOf,
+  variantDateText,
+  variantReader,
+  type Call,
+  type Standing,
+} from "./variant-reader";
+
+export { standingsOf, type Call };
 
 export const RULES = [
   "1988",
@@ -21,38 +28,33 @@ const UNLISTED: Record<
 > = {};
 void UNLISTED;
 
-/** A call as printed, and what it returned. */
-export interface Call {
-  readonly call: string;
-  readonly result: unknown;
-}
+const READER = variantReader<BanglaCalendarRule, BanglaCalendarDate, BanglaLib>(
+  {
+    variants: RULES,
+    labels: RULE_LABELS,
+    names: {
+      convert: "convertDateToBanglaCalendar",
+      build: "buildDateFromBanglaCalendarYear",
+      many: "rules",
+    },
+    convert: (lib, iso, rule) =>
+      lib.bangla.convertDateToBanglaCalendar(iso, rule),
+    build: (lib, year, monthCode, day, rule) =>
+      lib.bangla.buildDateFromBanglaCalendarYear(year, monthCode, day, rule),
+    add: {
+      name: "addDateInBanglaCalendar",
+      run: (lib, start, amount, rule, options) =>
+        lib.bangla.addDateInBanglaCalendar(start, amount, rule, options),
+    },
+    diff: {
+      name: "diffDateAsDurationInBanglaCalendar",
+      run: (lib, start, end, unit, rule) =>
+        lib.bangla.diffDateAsDurationInBanglaCalendar(start, end, unit, rule),
+    },
+  },
+);
 
-/** How one rule's answer stands beside the other two. */
-type Standing = "agree" | "alone" | "three";
-
-interface RuleRow {
-  readonly rule: BanglaCalendarRule;
-  readonly date: BanglaCalendarDate;
-}
-
-interface BuiltRow {
-  readonly rule: BanglaCalendarRule;
-  /** The ISO date, or `""` where this rule has no such day. */
-  readonly iso: string;
-  readonly call: Call;
-}
-
-type DayReading =
-  | { kind: "refused"; calls: readonly Call[] }
-  | {
-      kind: "read";
-      rows: readonly RuleRow[];
-      /** One per row, in the order of `RULES`. */
-      standing: readonly Standing[];
-      /** How many different dates the rules give. */
-      answers: number;
-      calls: readonly Call[];
-    };
+export const { addYears, diffInYears } = READER;
 
 /** The month code `rule` gives an ISO date, or `""` where it has none. */
 export const monthCodeOf = (
@@ -65,83 +67,35 @@ export const monthCodeOf = (
 export const ruleRow = (rule: BanglaCalendarRule): string => `rule-${rule}`;
 
 /** A Bangla date as the tools write it: `1433 M09 8`. */
-export const banglaDateText = (
+export const banglaDateText: (
   date: Pick<BanglaCalendarDate, "year" | "monthCode" | "day">,
-): string => `${date.year} ${date.monthCode} ${date.day}`;
+) => string = variantDateText;
 
-/** How each text stands among the others. An empty text is a text of its own. */
-export function standingsOf(values: readonly string[]): readonly Standing[] {
-  const distinct = new Set(values).size;
-  return values.map((value) => {
-    if (distinct === values.length) return "three";
-    return values.indexOf(value) === values.lastIndexOf(value)
-      ? "alone"
-      : "agree";
-  });
+export function readDay(lib: BanglaLib, iso: string) {
+  const reading = READER.readDay(lib, iso);
+  if (reading.kind === "refused") return reading;
+  const rows = reading.rows.map(({ variant, date }) => ({
+    rule: variant,
+    date,
+  }));
+  return { ...reading, rows };
 }
 
-export function readDay(lib: BanglaLib, iso: string): DayReading {
-  const answers = RULES.map((rule) => ({
-    rule,
-    date: lib.bangla.convertDateToBanglaCalendar(iso, rule),
-  }));
-  const calls = answers.map(({ rule, date }) => ({
-    call: `convertDateToBanglaCalendar(${literal(iso)}, ${literal(rule)})`,
-    result: date,
-  }));
-  const rows = answers.filter((a): a is RuleRow => a.date !== null);
-  if (rows.length < answers.length) return { kind: "refused", calls };
-  const texts = rows.map((row) => banglaDateText(row.date));
-  return {
-    kind: "read",
-    rows,
-    standing: standingsOf(texts),
-    answers: new Set(texts).size,
-    calls,
-  };
-}
-
-export function buildDay(
+export const buildDay = (
   lib: BanglaLib,
-  {
-    year,
-    monthCode,
-    day,
-  }: Pick<BanglaCalendarDate, "year" | "monthCode" | "day">,
-): readonly BuiltRow[] {
-  return RULES.map((rule) => {
-    const iso = lib.bangla.buildDateFromBanglaCalendarYear(
-      year,
-      monthCode,
-      day,
-      rule,
-    );
-    const args = [year, monthCode, day, rule].map(literal).join(", ");
-    return {
-      rule,
-      iso,
-      call: {
-        call: `buildDateFromBanglaCalendarYear(${args})`,
-        result: iso,
-      },
-    };
-  });
-}
+  date: Pick<BanglaCalendarDate, "year" | "monthCode" | "day">,
+) =>
+  READER.buildDay(lib, date).map(({ variant, iso, call }) => ({
+    rule: variant,
+    iso,
+    call,
+  }));
 
 type Noun = "Bangla date" | "ISO date";
 
-const agreeLine = (noun: Noun): string => `All three rules give this ${noun}.`;
-const aloneLine = (rule: BanglaCalendarRule, noun: Noun): string =>
-  `The ${RULE_LABELS[rule]} gives another ${noun}.`;
-const threeLine = (noun: Noun): string =>
-  `The three rules give three ${noun}s.`;
-
 /** The one sentence under the plates, from the standings in the order of `RULES`. */
-export function ruleLine(standing: readonly Standing[], noun: Noun): string {
-  const alone = standing.indexOf("alone");
-  if (alone >= 0) return aloneLine(RULES[alone]!, noun);
-  return standing[0] === "three" ? threeLine(noun) : agreeLine(noun);
-}
+export const ruleLine = (standing: readonly Standing[], noun: Noun): string =>
+  READER.line(standing, noun);
 
 const NO_RULE_DAY = "No rule has this Bangla date.";
 
@@ -157,8 +111,6 @@ export function isoLine(isos: readonly string[]): string {
 
 /** Every sentence `ruleLine` and `isoLine` can say, so a slot reserves the longest. */
 export const RULE_LINES = (noun: Noun): readonly string[] => [
-  agreeLine(noun),
-  ...RULES.map((rule) => aloneLine(rule, noun)),
-  threeLine(noun),
+  ...READER.lines(noun),
   ...(noun === "ISO date" ? [NO_RULE_DAY] : []),
 ];

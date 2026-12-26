@@ -5,22 +5,23 @@
  * Every date and duration is a library call, and a `""` is kept as the library gave it. No rule is
  * preferred.
  */
-import type {
-  BanglaCalendarDate,
-  BanglaCalendarRule,
-  Overflow as LibraryOverflow,
-} from "@northguild/gmt";
+import type { BanglaCalendarDate, BanglaCalendarRule } from "@northguild/gmt";
 import {
   ANNIVERSARY_PRESETS,
   CUSTOM_PRESET_ID,
 } from "~/data/bangla-anniversary-dates-presets";
 import type { BanglaLib } from "./bangla-lib";
-import { buildDay, readDay, RULES, type Call } from "./bangla-reader";
-import { literal } from "./literal";
+import {
+  addYears,
+  buildDay,
+  diffInYears,
+  readDay,
+  RULES,
+  type Call,
+} from "./bangla-reader";
+import { overflowOf, type Overflow } from "./overflow-choices";
 import { ROW_COUNT, yearSpan } from "./year-rows";
 import { yearNumber } from "./year-input";
-
-type Overflow = NonNullable<LibraryOverflow>;
 
 export interface BanglaAnniversaryDatesArgs {
   year?: number | string;
@@ -34,11 +35,6 @@ export interface BanglaAnniversaryDatesArgs {
 /** How many years on the second section asks about. */
 export const LATER_CHOICES = [1, 2, 3, 4] as const;
 type Later = (typeof LATER_CHOICES)[number];
-
-export const OVERFLOW_CHOICES: readonly { value: Overflow; label: string }[] = [
-  { value: "constrain", label: "Use the last day" },
-  { value: "reject", label: "Give no date" },
-];
 
 export interface AnniversaryState {
   year: string;
@@ -120,9 +116,6 @@ export const matchPreset = (state: AnniversaryState): string =>
 export const laterOf = (value: unknown, fallback: Later): Later =>
   LATER_CHOICES.find((n) => String(n) === String(value)) ?? fallback;
 
-export const overflowOf = (value: unknown, fallback: Overflow): Overflow =>
-  OVERFLOW_CHOICES.find((o) => o.value === value)?.value ?? fallback;
-
 /** The reader's values over a preset's; with no preset named, over the first one's. */
 export function readArgs(args: BanglaAnniversaryDatesArgs): AnniversaryState {
   const base = pick(presetOf(args.preset) ?? ANNIVERSARY_PRESETS[0]!);
@@ -177,38 +170,22 @@ function laterRow(
 ): LaterRow {
   const none = { rule, start, end: "", duration: "", landing: null };
   if (start === "") return { ...none, weekday: "", calls: [] };
-  const years = { years: state.later };
-  const options = { overflow: state.overflow };
-  const end = lib.bangla.addDateInBanglaCalendar(start, years, rule, options);
-  const add = {
-    call: `addDateInBanglaCalendar(${[start, years, rule, options].map(literal).join(", ")})`,
-    result: end,
-  };
-  if (end === "") return { ...none, weekday: "", calls: [add] };
-  const duration = lib.bangla.diffDateAsDurationInBanglaCalendar(
-    start,
-    end,
-    "years",
-    rule,
-  );
+  const add = addYears(lib, start, state.later, rule, state.overflow);
+  const end = add.result;
+  if (end === "") return { ...none, weekday: "", calls: [add.call] };
+  const diff = diffInYears(lib, start, end, rule);
   const read = readDay(lib, end);
   return {
     rule,
     start,
     end,
-    duration,
+    duration: diff.result,
     landing:
       read.kind === "read"
         ? (read.rows.find((row) => row.rule === rule)?.date ?? null)
         : null,
     weekday: weekdayOf(lib, end),
-    calls: [
-      add,
-      {
-        call: `diffDateAsDurationInBanglaCalendar(${[start, end, "years", rule].map(literal).join(", ")})`,
-        result: duration,
-      },
-    ],
+    calls: [add.call, diff.call],
   };
 }
 

@@ -1,0 +1,47 @@
+---
+title: Birthday by Sunrise
+description: Find the Zoroastrian date of a birth under the Shahenshahi, Kadmi and Fasli calendars, where a birth before sunrise belongs to the day before, and read its birthdays.
+industries: [core]
+topic: calendars-zoroastrian
+---
+
+import BirthdayBySunrise from "../../../components/BirthdayBySunrise.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Dating a Zoroastrian birthday">
+
+<Fragment slot="keypoint">
+
+Born before sunrise? Your Zoroastrian day is the one before.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+By tradition, the Zoroastrian day runs from sunrise to sunrise. A birth at 3 in the morning on 16 July therefore belongs to the day that began at sunrise on 15 July.
+
+Give the birth date and say whether it was before or after sunrise. The tool asks, and does not work sunrise out, because sunrise depends on the place and the day. If you do not know, read both.
+
+The tool then gives the date under all three calendars and eight birthdays of it. For a birth on a day that some years lack, such as the Fasli leap day, you choose how to keep the birthday: use the last day, or give no date. The tool does not decide that for you.
+
+</Fragment>
+
+<BirthdayBySunrise fullbleed />
+
+<Fragment slot="after">
+
+**For developers.** A birthday one year on is `addDateInZoroastrianCalendar(day, { years: 1 }, variant)`, not twelve months: a year has five or six days outside its twelve months. The calls are [`addDateInZoroastrianCalendar`](/reference/calendrical/zoroastrian/addDateInZoroastrianCalendar/), [`convertDateToZoroastrianCalendar`](/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar/) and [`diffDateAsDurationInZoroastrianCalendar`](/reference/calendrical/zoroastrian/diffDateAsDurationInZoroastrianCalendar/).
+
+**The same calendars.** [One Festival, Three Dates](/tools/one-festival-three-dates/) shows where a festival falls from 1800 to 2200, and [The Days Before New Year](/tools/days-before-new-year/) shows the Gatha days that end a year.
+
+**Other birthdays and days.** [Lunar Birthday](/tools/lunar-birthday/) is for a lunar calendar, and [Sunset Day Switch](/tools/sunset-day-switch/) for a day that starts at sunset.
+
+**Worth trying:**
+
+- [16 July 1980, before sunrise](/tools/birthday-by-sunrise/?w=birthday-by-sunrise&wa=%7B%22preset%22%3A%22before-sunrise-1980%22%7D): the birth belongs to the day before.
+- [Born on the Fasli leap day](/tools/birthday-by-sunrise/?w=birthday-by-sunrise&wa=%7B%22preset%22%3A%22leap-day-2000%22%7D): the birthday in a year without it.
+- [The leap day, with no stand-in](/tools/birthday-by-sunrise/?w=birthday-by-sunrise&wa=%7B%22preset%22%3A%22leap-day-no-date%22%7D): most years give no date.
+
+</Fragment>
+
+</ToolLayout>

@@ -7,6 +7,7 @@ import {
   addDate,
   addDateInArmenianCalendar,
   addDateInBanglaCalendar,
+  addDateInZoroastrianCalendar,
   addDateInHinduLunisolarCalendar,
   addDateInHinduSolarCalendar,
   addDateInBikramSambatCalendar,
@@ -73,6 +74,7 @@ import {
   subtractDate,
   subtractDateInArmenianCalendar,
   subtractDateInBanglaCalendar,
+  subtractDateInZoroastrianCalendar,
   subtractDateInHinduLunisolarCalendar,
   subtractDateInHinduSolarCalendar,
   subtractDateInBikramSambatCalendar,
@@ -173,11 +175,13 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInBahaiCalendar units"}                                       | ${(w: Wrap) => addDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBahaiCalendar units"}                                  | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInBanglaCalendar units"}                                      | ${(w: Wrap) => addDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
+    ${"addDateInZoroastrianCalendar units"}                                 | ${(w: Wrap) => addDateInZoroastrianCalendar("2026-12-18", w({ months: 1 }), "shahenshahi")}
     ${"addDateInHinduLunisolarCalendar units"}                              | ${(w: Wrap) => addDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInHinduSolarCalendar units"}                                  | ${(w: Wrap) => addDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
     ${"addDateInBikramSambatCalendar units"}                                | ${(w: Wrap) => addDateInBikramSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInNepalSambatCalendar units"}                                 | ${(w: Wrap) => addDateInNepalSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBanglaCalendar units"}                                 | ${(w: Wrap) => subtractDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
+    ${"subtractDateInZoroastrianCalendar units"}                            | ${(w: Wrap) => subtractDateInZoroastrianCalendar("2026-12-18", w({ months: 1 }), "shahenshahi")}
     ${"subtractDateInHinduLunisolarCalendar units"}                         | ${(w: Wrap) => subtractDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInHinduSolarCalendar units"}                             | ${(w: Wrap) => subtractDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
     ${"subtractDateInBikramSambatCalendar units"}                           | ${(w: Wrap) => subtractDateInBikramSambatCalendar("2026-12-18", w({ months: 1 }))}

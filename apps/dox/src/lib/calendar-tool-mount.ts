@@ -108,12 +108,24 @@ const defaultIndex = (c: HTMLSelectElement): number =>
     [...c.options].findIndex((o) => o.defaultSelected),
   );
 
+/**
+ * What a date input holds when the server rendered `value`: the browser keeps only a date it
+ * accepts, so a refused one reads as empty and is no change of the reader's.
+ */
+function accepted(value: string): string {
+  const probe = document.createElement("input");
+  probe.type = "date";
+  probe.value = value;
+  return probe.value;
+}
+
 /** Whether the reader has changed the control from what the server rendered. */
 function changed(c: Control): boolean {
   if (c instanceof HTMLSelectElement) {
     return c.selectedIndex !== defaultIndex(c);
   }
   if (isToggle(c)) return c.checked && !c.defaultChecked;
+  if (c.type === "date") return c.value !== accepted(c.defaultValue);
   return c.value !== c.defaultValue;
 }
 

@@ -1,0 +1,51 @@
+---
+/**
+ * The Birthday by Sunrise widget.
+ *
+ * The Zoroastrian date of a birth, which by tradition belongs to the day before when it came
+ * before sunrise, and its birthdays under three calendars.
+ *
+ * **The markup is `lib/birthday-by-sunrise-template.ts` and the wiring is
+ * `lib/birthday-by-sunrise-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderBirthdayBySunriseTemplate } from "../lib/birthday-by-sunrise-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderBirthdayBySunriseTemplate("birthday-by-sunrise", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountBirthdayBySunrise } from "../lib/birthday-by-sunrise-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("birthday-by-sunrise");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="birthday-by-sunrise"]')
+      .forEach((el) => {
+        mountBirthdayBySunrise(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "birthday-by-sunrise",
+      () => import("../lib/webmcp/tools/birthday-by-sunrise"),
+    );
+  }
+</script>
