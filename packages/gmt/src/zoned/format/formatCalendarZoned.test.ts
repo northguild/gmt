@@ -143,6 +143,8 @@ describe("formatCalendarZoned", () => {
       ${MustTestLocales.bnBD} | ${"আগামীকাল এ ২:৩০ PM"}
       ${MustTestLocales.msMY} | ${"esok pada 2:30 PTG"}
       ${MustTestLocales.idID} | ${"besok pukul 14.30"}
+      ${MustTestLocales.hiIN} | ${"कल को 2:30 pm बजे"}
+      ${MustTestLocales.neNP} | ${"भोलि: १४:३०"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendarZoned(

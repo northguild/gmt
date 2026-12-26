@@ -533,6 +533,20 @@ describe("formatZonedRange", () => {
     },
   );
 
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.hiIN].start} | ${rangeByLocale[MustTestLocales.hiIN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 फ़रवरी 2024, 2:30:45 pm IST - 4:46:15 pm IST"}
+    ${rangeByLocale[MustTestLocales.hiIN].start} | ${rangeByLocale[MustTestLocales.hiIN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"3/2/24, 2:30-4:46 pm"}
+    ${rangeByLocale[MustTestLocales.hiIN].start} | ${rangeByLocale[MustTestLocales.hiIN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 pm GMT+5:30"}
+  `(
+    "formats valid zoned datetime range for hi-IN with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.hiIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // id-ID
   it.each`
     from                                         | to                                         | options                                                                | expected
@@ -543,6 +557,20 @@ describe("formatZonedRange", () => {
     "formats valid zoned datetime range for id-ID with $options",
     ({ from, to, options, expected }) => {
       expect(formatZonedRange(from, to, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.neNP].start} | ${rangeByLocale[MustTestLocales.neNP].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"२०२४ फेब्रुअरी ३, १४:३०:४५ GMT+५:४५ - १६:४६:१५ GMT+५:४५"}
+    ${rangeByLocale[MustTestLocales.neNP].start} | ${rangeByLocale[MustTestLocales.neNP].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"२४/२/३, १४:३०-१६:४६"}
+    ${rangeByLocale[MustTestLocales.neNP].start} | ${rangeByLocale[MustTestLocales.neNP].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"१४:३०-१६:४६ GMT+५:४५"}
+  `(
+    "formats valid zoned datetime range for ne-NP with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.neNP, options)).toBe(
         expected,
       );
     },

@@ -71,6 +71,10 @@ export type WidgetKind =
   | "losar-and-tsagaan-sar"
   | "almanac-year-grid"
   | "bangla-rule-split"
+  | "one-day-three-month-names"
+  | "bikram-sambat-date-check"
+  | "when-each-solar-month-begins"
+  | "india-and-nepal-day-by-day"
   | "printed-bangla-date-check"
   | "bangla-anniversary-dates"
   | "crescent-month-starts"
@@ -191,6 +195,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "losar-and-tsagaan-sar": "/tools/losar-and-tsagaan-sar/",
   "almanac-year-grid": "/tools/almanac-year-grid/",
   "bangla-rule-split": "/tools/bangla-rule-split/",
+  "one-day-three-month-names": "/tools/one-day-three-month-names/",
+  "bikram-sambat-date-check": "/tools/bikram-sambat-date-check/",
+  "when-each-solar-month-begins": "/tools/when-each-solar-month-begins/",
+  "india-and-nepal-day-by-day": "/tools/india-and-nepal-day-by-day/",
   "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
   "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",
   "crescent-month-starts": "/tools/crescent-month-starts/",

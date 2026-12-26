@@ -2,6 +2,7 @@
  * Bangla Anniversary Dates' markup: the controls, the eight years, the later dates and the calls,
  * from kit builders only, with ids from `idScope(idPrefix)`. `-mount.ts` wires it.
  */
+import { MONTH_CHOICES } from "~/data/bangla-calendar";
 import {
   ANNIVERSARY_PRESETS,
   CUSTOM_PRESET_ID,
@@ -17,17 +18,14 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
-import { banglaDateFields } from "~/widgets/families/bangla/bangla-date-fields";
+import { presetDateFields } from "~/widgets/families/calendrical/calendar-date-fields";
 import { banglaPlates, isoPlates } from "~/widgets/families/bangla/rule-plates";
 import { lanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
-import {
-  presetCell,
-  presetChoices,
-} from "~/widgets/families/yearly/calendar-fields";
+import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { yearControl } from "~/widgets/families/yearly/year-control";
-import layout from "~/widgets/families/bangla/tool-controls.module.css";
+import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import styles from "~/widgets/tools/bangla-anniversary-dates.module.css";
 import {
   LATER_CHOICES,
@@ -77,12 +75,11 @@ export function renderBanglaAnniversaryDatesTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. A day and a first year", level: 3 },
-    html`<div class="${layout.controls}">${presetCell({
-      id,
+    html`<div class="${layout.controls}">${presetDateFields({
       cellClass: layout.wide,
-      value: matchPreset(state),
-      options: PRESET_OPTIONS,
-    })}${banglaDateFields({
+      preset: matchPreset(state),
+      presets: PRESET_OPTIONS,
+      months: MONTH_CHOICES,
       id,
       monthCode: state.monthCode,
       day: state.day,

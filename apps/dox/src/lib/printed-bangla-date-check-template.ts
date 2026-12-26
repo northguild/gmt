@@ -2,6 +2,7 @@
  * The Printed Bangla Date Check's markup: the controls, the answer section and the calls, from kit
  * builders only, with ids from `idScope(idPrefix)`. `printed-bangla-date-check-mount.ts` wires it.
  */
+import { MONTH_CHOICES } from "~/data/bangla-calendar";
 import {
   CUSTOM_PRESET_ID,
   PRINTED_PRESETS,
@@ -17,17 +18,14 @@ import {
 } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import { dateInput } from "~/widgets/builders/date-input";
-import { banglaDateFields } from "~/widgets/families/bangla/bangla-date-fields";
+import { presetDateFields } from "~/widgets/families/calendrical/calendar-date-fields";
 import { isoPlates } from "~/widgets/families/bangla/rule-plates";
 import { lanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  presetCell,
-  presetChoices,
-} from "~/widgets/families/yearly/calendar-fields";
+import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { callsSection } from "~/widgets/families/yearly/calls-frame";
-import layout from "~/widgets/families/bangla/tool-controls.module.css";
+import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import styles from "~/widgets/tools/printed-bangla-date-check.module.css";
 import {
   matchPreset,
@@ -73,12 +71,11 @@ export function renderPrintedBanglaDateCheckTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. What the paper says", level: 3 },
-    html`<div class="${layout.controls}">${presetCell({
-      id,
+    html`<div class="${layout.controls}">${presetDateFields({
       cellClass: layout.wide,
-      value: preset,
-      options: PRESET_OPTIONS,
-    })}${banglaDateFields({
+      preset,
+      presets: PRESET_OPTIONS,
+      months: MONTH_CHOICES,
       id,
       monthCode: state.monthCode,
       day: state.day,

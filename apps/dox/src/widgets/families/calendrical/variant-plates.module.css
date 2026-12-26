@@ -1,6 +1,6 @@
 /*
  * variantPlates: one plate per variant and a line. They sit side by side where they all fit and
- * stack in order where they do not. A value that differs has a hatched edge; the sentinel is amber.
+ * stack in order where they do not. A value marked as differing has a hatched edge; the sentinel is amber.
  */
 
 .root {
@@ -23,6 +23,11 @@
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     grid-template-columns: none;
+
+    /* Caption, first value, second value: each on one row across the plates, so a caption that
+       takes two lines does not drop its own values below the others'. */
+    grid-template-rows: repeat(3, auto);
+    row-gap: var(--gmt-space-1);
   }
 }
 
@@ -37,6 +42,11 @@
   border-radius: var(--gmt-radius-md);
   corner-shape: bevel;
   background: var(--gmt-surface-widget);
+
+  @container (inline-size >= 34rem) {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
 
   &[data-state="signal"] {
     border-color: var(--gmt-signal-border);

@@ -38,7 +38,15 @@ export const def = definePageTool({
   doxTool: "showZonePlanner",
   returns:
     "at (the UTC instant read, to the nearest 5 minutes) and zones (one reading per zone in the order given: id, ok, date, time, offset, inDst and observesDst); a reading with ok false is a zone the library refused, and a zone the planner cannot place is left out; at is null and zones is empty when no UTC instant was given and the current time cannot be read",
-  calls: ["convertZonedToZoned", "isInDaylightSaving", "hasDaylightSaving"],
+  calls: [
+    "convertZonedToZoned",
+    "isInDaylightSaving",
+    "hasDaylightSaving",
+    "convertUnixToUtc",
+    "convertUtcToUnix",
+    "getUnixNow",
+    "toOffsetInstant",
+  ],
   argsSwaps: [[" that the slider shifts from", " that the clocks are read at"]],
   input: showZonePlannerInput,
   example: {

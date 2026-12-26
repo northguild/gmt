@@ -45,7 +45,15 @@ export function platesOf(
   }
   return {
     plates: facts.plates.map((plate) => ({ ...plate, state: "live" as const })),
-    differs: facts.reading.answers > 1,
+    // A rule can give another day of the same month, so the month line is marked only when it differs.
+    ...(facts.reading.answers > 1
+      ? {
+          differs:
+            new Set(facts.plates.map((plate) => plate.bottom)).size > 1
+              ? ("both" as const)
+              : ("top" as const),
+        }
+      : {}),
     line: facts.line,
   };
 }

@@ -8,11 +8,8 @@
  * or sunset is NO SIGNAL; a sunset not typed yet is a plain "enter the sunset time"; a date the
  * library has no Baháʼí date for is a correct answer in words, never NO SIGNAL.
  */
-import {
-  BAHAI_PUBLISHED,
-  BAHAI_RANGE,
-  isComputed,
-} from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { isComputed } from "./published-limit";
 import {
   axis,
   html,

@@ -475,6 +475,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "What Bangla date is 23 December 2026?",
     "Why does one day have two Bangla dates in Bangladesh?",
   ],
+  showOneDayThreeMonthNames: [
+    "What month is 1 July 2026 in the Hindu lunar calendar, in both ways of counting?",
+    "Why do two Indian almanacs give different months for the same day?",
+  ],
+  showBikramSambatDateCheck: [
+    "What is 9 Poush 2083 BS in the Gregorian calendar?",
+    "Is the Nepali date for 1 May 2027 official yet?",
+  ],
+  showWhenEachSolarMonthBegins: [
+    "On which day does the month start in Tamil Nadu and in West Bengal in August 2026?",
+    "What is 14 April 2026 in the Malayalam, Odia and Nepali calendars?",
+  ],
+  showIndiaAndNepalDayByDay: [
+    "Is 20 December 2025 the same lunar day in India and Nepal?",
+    "How many days does Nepal Sambat 1148 have?",
+  ],
   showPrintedBanglaDateCheck: [
     "Which ISO date is 31 Ashwin 1429 in Bangladesh?",
     "Does 31 Falgun 1402 match 14 March 1996?",

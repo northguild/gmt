@@ -34,7 +34,7 @@ const resultsOf = (input: BenchInput): string[] => {
 };
 
 // Expected values pasted from the built library: ISO, Julian, Revised Julian, Armenian, Baháʼí,
-// Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan, Mongolian.
+// Bikram Sambat, Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan, Mongolian.
 const EXPECTED = [
   [
     "leap-day-plus-year",
@@ -44,6 +44,7 @@ const EXPECTED = [
       "2101-03-14",
       "2101-03-14",
       "2101-03-15",
+      "2101-03-14",
       "2101-03-03",
       "2101-03-03",
       "2101-03-03",
@@ -61,6 +62,7 @@ const EXPECTED = [
       "2101-03-14",
       "2101-03-14",
       "2101-03-15",
+      "2101-03-14",
       "2101-03-03",
       "2101-03-03",
       "2101-03-03",
@@ -78,6 +80,7 @@ const EXPECTED = [
       "2024-02-29",
       "2024-03-01",
       "2024-02-19",
+      "2024-02-29",
       "2024-03-01",
       "2024-03-01",
       "2024-03-01",
@@ -94,6 +97,7 @@ const EXPECTED = [
       "2800-02-29",
       "2800-02-29",
       "2800-02-29",
+      "",
       "",
       "2800-02-29",
       "2800-02-29",
@@ -112,6 +116,7 @@ const EXPECTED = [
       "2025-03-26",
       "2025-03-26",
       "2025-03-04",
+      "2025-03-25",
       "2025-03-14",
       "2025-03-14",
       "2025-03-14",
@@ -129,6 +134,7 @@ const EXPECTED = [
       "2026-08-15",
       "2026-07-20",
       "2026-08-03",
+      "2026-08-16",
       "2026-08-14",
       "2026-08-14",
       "2026-08-14",
@@ -146,6 +152,7 @@ const EXPECTED = [
       "2026-08-15",
       "",
       "2026-08-03",
+      "2026-08-16",
       "2026-08-14",
       "2026-08-14",
       "2026-08-14",
@@ -164,6 +171,7 @@ const EXPECTED = [
       "2016-03-26",
       "2016-02-29",
       "2016-03-26",
+      "2016-03-26",
       "2016-03-25",
       "2016-03-25",
       "2016-03-25",
@@ -181,6 +189,7 @@ const EXPECTED = [
       "2016-03-26",
       "",
       "2016-03-26",
+      "2016-03-26",
       "2016-03-25",
       "2016-03-25",
       "2016-03-25",
@@ -192,6 +201,7 @@ const EXPECTED = [
   [
     "bahai-extra-day-plus-year",
     [
+      "2019-03-01",
       "2019-03-01",
       "2019-03-01",
       "2019-03-01",
@@ -214,6 +224,7 @@ const EXPECTED = [
       "1986-03-21",
       "1986-03-21",
       "",
+      "1986-03-21",
       "1986-03-10",
       "1986-04-10",
       "1986-04-09",
@@ -231,6 +242,7 @@ const EXPECTED = [
       "1986-03-21",
       "1986-03-21",
       "",
+      "1986-03-21",
       "",
       "1986-04-10",
       "1986-04-09",
@@ -248,6 +260,7 @@ const EXPECTED = [
       "2026-06-25",
       "2026-06-25",
       "2026-06-26",
+      "2026-06-25",
       "2026-07-14",
       "2026-07-15",
       "2026-06-14",
@@ -265,6 +278,7 @@ const EXPECTED = [
       "2027-06-29",
       "2027-06-29",
       "2027-06-29",
+      "2027-06-30",
       "2027-06-19",
       "2027-07-18",
       "2027-07-18",
@@ -282,6 +296,7 @@ const EXPECTED = [
       "2026-08-29",
       "2026-08-28",
       "2026-08-17",
+      "2026-08-29",
       "2026-08-28",
       "2026-08-28",
       "2026-08-28",
@@ -299,6 +314,7 @@ const EXPECTED = [
       "2026-06-25",
       "2026-06-25",
       "2026-06-26",
+      "2026-06-25",
       "2026-07-14",
       "2026-07-15",
       "",
@@ -316,6 +332,7 @@ const EXPECTED = [
       "2027-06-29",
       "2027-06-29",
       "2027-06-29",
+      "2027-06-30",
       "2027-06-19",
       "",
       "",
@@ -333,6 +350,7 @@ const EXPECTED = [
       "2026-08-29",
       "2026-08-28",
       "2026-08-17",
+      "2026-08-29",
       "2026-08-28",
       "2026-08-28",
       "2026-08-28",
@@ -359,6 +377,7 @@ describe("benchFacts", () => {
       "revised-julian",
       "armenian",
       "bahai",
+      "bikram-sambat",
       "vietnamese",
       "burmese",
       "khmer-lunar",
@@ -379,6 +398,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "differs",
+      "same",
       "differs",
       "differs",
       "differs",
@@ -395,6 +415,7 @@ describe("benchFacts", () => {
       "same",
       "differs",
       "differs",
+      "same",
       "differs",
       "differs",
       "differs",
@@ -434,6 +455,7 @@ describe("benchFacts", () => {
       "differs",
       "differs",
       "differs",
+      "differs",
     ]);
   });
 
@@ -445,6 +467,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "no date",
+      "differs",
       "differs",
       "differs",
       "differs",
@@ -472,6 +495,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "no date",
+      "same",
       "differs",
       "differs",
       "differs",
@@ -491,6 +515,7 @@ describe("benchFacts", () => {
       "same",
       "same",
       "no date",
+      "same",
       "no date",
       "differs",
       "differs",
@@ -499,7 +524,7 @@ describe("benchFacts", () => {
       "differs",
       "differs",
     ]);
-    expect(reject.rows[5]!.back).toBeNull();
+    expect(reject.rows[6]!.back).toBeNull();
   });
 
   it("reads the result in the locale and measures it back", () => {
@@ -511,6 +536,7 @@ describe("benchFacts", () => {
       "P29D",
       "P30D",
       "P19D",
+      "P29D",
       "P30D",
       "P30D",
       "P30D",
@@ -587,14 +613,16 @@ describe("the year the published note reads", () => {
     return facts.rows.map((r) => r.yearForNote);
   };
 
-  it("is the later of the start's and the result's year, and only for a calendar with a limit", () => {
-    // 2065-03-19 is the last day of year 221; one day on is the first day of year 222.
+  it("is the later of two computed or two published years, and only for a calendar with a limit", () => {
+    // 2065-03-19 is the last day of year 221 BE; one day on is the first day of year 222. Both
+    // days are past the Bikram Sambat limit, so that row reads its start.
     expect(yearFor({ ...base, start: "2065-03-19", op: "add" })).toEqual([
       null,
       null,
       null,
       null,
       222,
+      2121,
       null,
       null,
       null,
@@ -603,13 +631,14 @@ describe("the year the published note reads", () => {
       null,
       null,
     ]);
-    // Going back from 222 ends in 221: the start is still the later year.
+    // Going back from 222 ends in 221: the start is still the later year. Both days are BS 2121.
     expect(yearFor({ ...base, start: "2065-03-20", op: "subtract" })).toEqual([
       null,
       null,
       null,
       null,
       222,
+      2121,
       null,
       null,
       null,
@@ -638,7 +667,7 @@ describe("verdictText", () => {
 
   it("counts the calendars that differ from ISO", () => {
     const text = verdictText(benchFacts(lib, preset("month-end-plus-month")));
-    expect(text.title).toBe("10 of 11 calendars differ from ISO");
+    expect(text.title).toBe("10 of 12 calendars differ from ISO");
     expect(text.tone).toBe("neutral");
   });
 

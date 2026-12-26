@@ -73,11 +73,21 @@ interface YearTableOptions<K extends string> {
   widths: readonly (string | null)[];
   /** The row marked `aria-current`, for a table whose first reading stands out. */
   currentRow?: number;
+  /** The header row stays in view in a scrolling box (`table`'s `pinHead`). */
+  pinHead?: boolean;
 }
 
-/** The year table: fixed columns, so a cell's text never moves a column edge. */
+/**
+ * The year table: fixed columns, so a cell's text never moves a column edge. Its dates and words
+ * do not wrap, so a narrow box gives them the tightest padding.
+ */
 export function yearTable<K extends string>(o: YearTableOptions<K>): SafeHtml {
-  return table<K>({ ...o, layout: "fixed", gate: "grid" });
+  return table<K>({
+    ...o,
+    layout: "fixed",
+    tight: true,
+    gate: "grid",
+  });
 }
 
 /** `count` rows with no result, so a table is laid out before the library loads. */

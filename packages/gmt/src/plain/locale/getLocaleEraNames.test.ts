@@ -35,6 +35,8 @@ describe("getLocaleEraNames", () => {
     ${MustTestLocales.bnBD} | ${["খ্রিস্টপূর্ব", "খ্রিস্টাব্দ"]}                                      | ${["খ্রিস্টপূর্ব", "খৃষ্টাব্দ"]}      | ${["খ্রিস্টপূর্ব", "খৃষ্টাব্দ"]}
     ${MustTestLocales.msMY} | ${["S.M.", "TM"]}                                               | ${["S.M.", "TM"]}             | ${["S.M.", "TM"]}
     ${MustTestLocales.idID} | ${["Sebelum Masehi", "Masehi"]}                                 | ${["SM", "M"]}                | ${["SM", "M"]}
+    ${MustTestLocales.hiIN} | ${["ईसा-पूर्व", "ईसवी सन"]}                                       | ${["ईसा-पूर्व", "ईस्वी"]}        | ${["ईसा-पूर्व", "ईस्वी"]}
+    ${MustTestLocales.neNP} | ${["ईसा पूर्व", "सन्"]}                                            | ${["ईसा पूर्व", "सन्"]}          | ${["ईसा पूर्व", "सन्"]}
   `(
     "returns Gregorian era names (long/short/narrow) for $locale",
     ({ locale, long, short, narrow }) => {

@@ -131,8 +131,8 @@ export function valueLabel(v: LaneValue): SafeHtml {
 /** A labelled position on the axis. */
 export interface TickOptions {
   at: number;
-  /** The drawn text, for example `00:00`. */
-  label: string;
+  /** The drawn text, for example `00:00`, or a drawn mark that says nothing of its own. */
+  label: HtmlValue;
   /** The label ends at the tick, so one at the right edge stays inside its panel. */
   end?: boolean;
 }

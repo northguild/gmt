@@ -171,6 +171,16 @@ export function namePagerPages(
   }
 }
 
+/** Opens the page about `row` in the wired pager under `scope` that has one. */
+export function showPagerRow(scope: ParentNode, row: string): void {
+  for (const root of scope.querySelectorAll("[data-pager]")) {
+    const index = [...root.querySelectorAll("[data-pager-page]")].findIndex(
+      (page) => page.getAttribute("data-pager-row") === row,
+    );
+    if (index >= 0) carousels.get(root)?.select(index);
+  }
+}
+
 /** Wires every pager under `scope`; they let go when `signal` aborts. */
 export function wirePagers(
   scope: ParentNode,

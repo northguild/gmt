@@ -27,7 +27,13 @@ export const def = definePageTool({
   doxTool: "showElapsedVsClock",
   returns:
     "The clock difference, the seconds that passed through TAI and the number of leap seconds between the two instants, with the clock difference and the seconds that passed as decimal nanosecond strings and the inserted seconds listed in counted; each of the three is null when the library gives no answer for it",
-  calls: ["spanNs", "toTAI", "leapSecondsBetween", "nextLeapSecond"],
+  calls: [
+    "spanNs",
+    "toTAI",
+    "leapSecondsBetween",
+    "nextLeapSecond",
+    "isLeapSecond",
+  ],
   input: showElapsedVsClockInput,
   example: { start: first.start, end: first.end },
   async run(args, signal) {

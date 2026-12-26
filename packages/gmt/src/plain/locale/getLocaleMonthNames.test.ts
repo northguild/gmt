@@ -45,6 +45,70 @@ describe("getLocaleMonthNames", () => {
     },
   );
 
+  // ICU 76, which WebKit ships, spells October अक्तूबर; CLDR 48 spells it अक्टूबर.
+  it("returns 12 Gregorian month names (long/short/narrow) for hi-IN", () => {
+    const names = (october: string, octoberShort: string) => ({
+      long: [
+        "जनवरी",
+        "फ़रवरी",
+        "मार्च",
+        "अप्रैल",
+        "मई",
+        "जून",
+        "जुलाई",
+        "अगस्त",
+        "सितंबर",
+        october,
+        "नवंबर",
+        "दिसंबर",
+      ],
+      short: [
+        "जन॰",
+        "फ़र॰",
+        "मार्च",
+        "अप्रैल",
+        "मई",
+        "जून",
+        "जुल॰",
+        "अग॰",
+        "सित॰",
+        octoberShort,
+        "नव॰",
+        "दिस॰",
+      ],
+      narrow: ["ज", "फ़", "मा", "अ", "म", "जू", "जु", "अ", "सि", "अ", "न", "दि"],
+    });
+    const result = {
+      long: getLocaleMonthNames(MustTestLocales.hiIN, "long"),
+      short: getLocaleMonthNames(MustTestLocales.hiIN, "short"),
+      narrow: getLocaleMonthNames(MustTestLocales.hiIN, "narrow"),
+    };
+    expect([names("अक्टूबर", "अक्टू॰"), names("अक्तूबर", "अक्तू॰")]).toContainEqual(
+      result,
+    );
+  });
+
+  // No narrow row: CLDR's stand-alone narrow February for Nepali is a slip
+  // (फेेब, where the format form is फेब).
+  it("returns 12 Gregorian month names (long/short) for ne-NP", () => {
+    const names = [
+      "जनवरी",
+      "फेब्रुअरी",
+      "मार्च",
+      "अप्रिल",
+      "मे",
+      "जुन",
+      "जुलाई",
+      "अगस्ट",
+      "सेप्टेम्बर",
+      "अक्टोबर",
+      "नोभेम्बर",
+      "डिसेम्बर",
+    ];
+    expect(getLocaleMonthNames(MustTestLocales.neNP, "long")).toEqual(names);
+    expect(getLocaleMonthNames(MustTestLocales.neNP, "short")).toEqual(names);
+  });
+
   it("returns long names when style is omitted for fr-FR", () => {
     expect(getLocaleMonthNames(MustTestLocales.frFR)).toEqual([
       "janvier",

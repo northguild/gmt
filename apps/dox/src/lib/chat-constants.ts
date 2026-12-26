@@ -1200,6 +1200,30 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "three-answers" },
   },
   {
+    text: "1 July 2026 has two month names in India's lunar calendar. Which two?",
+    widget: "showOneDayThreeMonthNames",
+    area: "core",
+    args: { preset: "dark-half-2026" },
+  },
+  {
+    text: "Convert a 2083 Bikram Sambat date from a document",
+    widget: "showBikramSambatDateCheck",
+    area: "core",
+    args: { preset: "document-2083" },
+  },
+  {
+    text: "When do the solar months of India and Nepal start in April 2026?",
+    widget: "showWhenEachSolarMonthBegins",
+    area: "core",
+    args: { preset: "april-2026" },
+  },
+  {
+    text: "On which days in December 2025 do India and Nepal print different lunar days?",
+    widget: "showIndiaAndNepalDayByDay",
+    area: "core",
+    args: { preset: "differs-2025" },
+  },
+  {
     text: "A letter from Dhaka is dated 30 Falgun 1430 and 14 March 2024. Do the two dates match?",
     widget: "showPrintedBanglaDateCheck",
     area: "core",

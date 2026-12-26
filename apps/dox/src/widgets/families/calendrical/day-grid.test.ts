@@ -254,3 +254,22 @@ describe("thinDayNumbers", () => {
     expect(shownNumbers(anchored)).toHaveLength(anchored.columns);
   });
 });
+
+describe("dayGrid with a text at each row's end", () => {
+  const lengths = (ends: readonly string[]) =>
+    ends.map((end, i) => ({ ...row(`C${i + 1}`, 19), end }));
+
+  it("draws each row's text and repaints it", () => {
+    const { host } = renderHtml(
+      dayGrid({ ...grid(lengths(["29", "31"])), stack: true }),
+    );
+    expect(screen.getByText("29")).toBeInTheDocument();
+    paintDayGrid(host, {
+      label: "A year",
+      rows: lengths(["32", "31"]),
+      unit: "day",
+    });
+    expect(screen.getByText("32")).toBeInTheDocument();
+    expect(screen.queryByText("29")).not.toBeInTheDocument();
+  });
+});

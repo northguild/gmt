@@ -24,6 +24,10 @@ import {
   addDate,
   addDateInArmenianCalendar,
   addDateInBanglaCalendar,
+  addDateInHinduLunisolarCalendar,
+  addDateInHinduSolarCalendar,
+  addDateInBikramSambatCalendar,
+  addDateInNepalSambatCalendar,
   addDateInBahaiCalendar,
   addDateInIslamicCrescentCalendar,
   addDateInBurmeseCalendar,
@@ -58,6 +62,10 @@ import {
   subtractDate,
   subtractDateInArmenianCalendar,
   subtractDateInBanglaCalendar,
+  subtractDateInHinduLunisolarCalendar,
+  subtractDateInHinduSolarCalendar,
+  subtractDateInBikramSambatCalendar,
+  subtractDateInNepalSambatCalendar,
   subtractDateInBahaiCalendar,
   subtractDateInIslamicCrescentCalendar,
   subtractDateInBurmeseCalendar,
@@ -179,7 +187,15 @@ const everyRestrictedFunction = (
     ${"subtractDateInMongolianCalendar"}         | ${(u: never) => subtractDateInMongolianCalendar("2026-12-18", u)}                          | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInJapaneseLunisolarCalendar"}      | ${(u: never) => addDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")}      | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInBanglaCalendar"}                 | ${(u: never) => addDateInBanglaCalendar("2026-12-18", u, "2019")}                          | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInHinduLunisolarCalendar"}         | ${(u: never) => addDateInHinduLunisolarCalendar("2026-12-18", u)}                          | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInHinduSolarCalendar"}             | ${(u: never) => addDateInHinduSolarCalendar("2026-12-18", u, "tamil")}                     | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInBikramSambatCalendar"}           | ${(u: never) => addDateInBikramSambatCalendar("2026-12-18", u)}                            | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInNepalSambatCalendar"}            | ${(u: never) => addDateInNepalSambatCalendar("2026-12-18", u)}                             | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInBanglaCalendar"}            | ${(u: never) => subtractDateInBanglaCalendar("2026-12-18", u, "2019")}                     | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInHinduLunisolarCalendar"}    | ${(u: never) => subtractDateInHinduLunisolarCalendar("2026-12-18", u)}                     | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInHinduSolarCalendar"}        | ${(u: never) => subtractDateInHinduSolarCalendar("2026-12-18", u, "tamil")}                | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInBikramSambatCalendar"}      | ${(u: never) => subtractDateInBikramSambatCalendar("2026-12-18", u)}                       | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInNepalSambatCalendar"}       | ${(u: never) => subtractDateInNepalSambatCalendar("2026-12-18", u)}                        | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInJulianCalendar"}                 | ${(u: never) => addDateInJulianCalendar("2024-01-31", u)}                                  | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInRevisedJulianCalendar"}          | ${(u: never) => addDateInRevisedJulianCalendar("2024-01-31", u)}                           | ${"days"}  | ${"2024-02-01"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInJapaneseLunisolarCalendar"} | ${(u: never) => subtractDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")} | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}

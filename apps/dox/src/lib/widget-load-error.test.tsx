@@ -333,6 +333,22 @@ import {
   renderBuddhistYearTemplate,
 } from "./buddhist-year-check-mount";
 import {
+  mountOneDayThreeMonthNames,
+  renderOneDayThreeMonthNamesTemplate,
+} from "./one-day-three-month-names-mount";
+import {
+  mountBikramSambatDateCheck,
+  renderBikramSambatDateCheckTemplate,
+} from "./bikram-sambat-date-check-mount";
+import {
+  mountWhenEachSolarMonthBegins,
+  renderWhenEachSolarMonthBeginsTemplate,
+} from "./when-each-solar-month-begins-mount";
+import {
+  mountIndiaAndNepalDayByDay,
+  renderIndiaAndNepalDayByDayTemplate,
+} from "./india-and-nepal-day-by-day-mount";
+import {
   mountBanglaRuleSplit,
   renderBanglaRuleSplitTemplate,
 } from "./bangla-rule-split-mount";
@@ -851,6 +867,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "rokuyo calendar",
     () => renderRokuyoCalendarTemplate("test"),
     mountRokuyoCalendar as MountFn<never>,
+  ],
+  [
+    "One Day, Three Month Names",
+    () => renderOneDayThreeMonthNamesTemplate("test"),
+    mountOneDayThreeMonthNames as MountFn<never>,
+  ],
+  [
+    "Bikram Sambat Date Check",
+    () => renderBikramSambatDateCheckTemplate("test"),
+    mountBikramSambatDateCheck as MountFn<never>,
+  ],
+  [
+    "When Each Solar Month Begins",
+    () => renderWhenEachSolarMonthBeginsTemplate("test"),
+    mountWhenEachSolarMonthBegins as MountFn<never>,
+  ],
+  [
+    "India and Nepal, Day by Day",
+    () => renderIndiaAndNepalDayByDayTemplate("test"),
+    mountIndiaAndNepalDayByDay as MountFn<never>,
   ],
   [
     "Bangla Rule Split",

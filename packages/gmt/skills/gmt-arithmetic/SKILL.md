@@ -232,9 +232,10 @@ operations.
       `@northguild/gmt/calendrical/`: `julian`, `revised-julian`, `armenian`,
       `bahai`, `vietnamese`, `japanese-lunisolar`, `burmese`, `maya`,
       `thai-lunar`, `lao-lunar`, `khmer-lunar`, `tibetan`, `mongolian`,
-      `bangla` and `islamic-crescent` (Islamic months by a crescent-visibility
-      criterion the caller states, with no default). Input and output are plain
-      ISO dates. Read [references/computed-calendars.md](references/computed-calendars.md)
+      `bangla`, `islamic-crescent` (Islamic months by a crescent-visibility
+      criterion the caller states, with no default), `hindu-lunisolar`,
+      `hindu-solar`, `bikram-sambat` and `nepal-sambat`. Input and output are
+      plain ISO dates. Read [references/computed-calendars.md](references/computed-calendars.md)
       before using one: several need an argument GMT has no default for.
 11. **Correct at the edges — rely on it, do not work around it.** Temporal's
     instant range is `-271821-04-20T00:00:00Z` to `+275760-09-13T00:00:00Z`,

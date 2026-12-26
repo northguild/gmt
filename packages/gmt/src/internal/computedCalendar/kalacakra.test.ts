@@ -7,7 +7,8 @@ import {
 } from "../epochDay";
 import { isoOfString } from "../lunisolar/testHelpers";
 import { computedDateAdd, computedDateUntil } from "./arithmetic";
-import { kalacakraDayKey, meanPosition } from "./kalacakra";
+import { meanPosition } from "./kalacakra";
+import { lunarDayKey } from "./lunarDay";
 import { MONGOLIAN_CALENDAR, MONGOLIAN_FIRST_EPOCH_DAY } from "./mongolian";
 import {
   PHUGPA,
@@ -310,9 +311,9 @@ describe("regulateDay", () => {
     "$name $year month $month has no day $day (second: $second): it moves to $moved, or throws",
     ({ name, year, month, day, second, moved }) => {
       const calendar = CALENDARS[name as Name];
-      const key = kalacakraDayKey(day, second);
+      const key = lunarDayKey(day, second);
       expect(calendar.regulateDay(year, month, key, "constrain")).toBe(
-        kalacakraDayKey(moved[0], moved[1]),
+        lunarDayKey(moved[0], moved[1]),
       );
       expect(() => calendar.regulateDay(year, month, key, "reject")).toThrow(
         RangeError,
@@ -330,7 +331,7 @@ describe("regulateDay", () => {
   `(
     "Tibetan $year month $month keeps day $day (second: $second), $iso",
     ({ year, month, day, second, iso }) => {
-      const key = kalacakraDayKey(day, second);
+      const key = lunarDayKey(day, second);
       expect(TIBETAN_CALENDAR.regulateDay(year, month, key, "reject")).toBe(
         key,
       );

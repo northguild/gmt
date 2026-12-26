@@ -27,6 +27,7 @@ export const def = definePageTool({
     "toOffsetInstant",
     "isInDaylightSaving",
     "hasDaylightSaving",
+    "getUtcNow",
   ],
   input: showGlobeInput,
   example: { zone: "Europe/London" },

@@ -5,6 +5,7 @@
  * server template can read it before the library loads.
  */
 import type { BanglaCalendarRule } from "@northguild/gmt";
+import { monthNames } from "../lib/month-names";
 
 export const RULE_LABELS: Record<BanglaCalendarRule, string> = {
   "1988": "1988 rule",
@@ -22,7 +23,7 @@ export const RULE_YEARS: Record<
   "2019": { from: "2019-04-14", firstYear: 1426 },
 };
 
-const NAMES = [
+const NAMES = monthNames([
   "Boishakh",
   "Joishtho",
   "Ashar",
@@ -35,25 +36,24 @@ const NAMES = [
   "Magh",
   "Falgun",
   "Choitro",
-] as const;
+]);
 
 /** The twelve months, `M01` to `M12`, with no lengths: the library answers those. */
-export const MONTHS = NAMES.map((name, i) => ({
-  code: `M${String(i + 1).padStart(2, "0")}`,
-  name,
-}));
-
-const monthName = (code: string): string =>
-  MONTHS.find((month) => month.code === code)!.name;
+export const MONTHS = NAMES.months;
 
 /** A month as a slot reads it: `M09 Poush`. */
-export const monthText = (code: string): string => `${code} ${monthName(code)}`;
+export const monthText = NAMES.textOf;
+
+/** The months as a select offers them. */
+export const MONTH_CHOICES = MONTHS.map(({ code }) => ({
+  code,
+  text: monthText(code),
+}));
 
 /** A month with the length the library returned: `Poush, 30-day month`. */
-export const monthLine = (code: string, daysInMonth: number): string =>
-  `${monthName(code)}, ${daysInMonth}-day month`;
+export const monthLine = NAMES.lineOf;
 
 /** Every month's line at the widest length, so a slot reserves the longest name. */
-export const MONTH_LINE_SAMPLES: readonly string[] = NAMES.map(
-  (name) => `${name}, 31-day month`,
+export const MONTH_LINE_SAMPLES: readonly string[] = MONTHS.map((month) =>
+  monthLine(month.code, 31),
 );

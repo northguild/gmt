@@ -10,6 +10,7 @@ import { loadLunarLib } from "../../lunar-lib";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { readersYear } from "../../year-input";
 import { ROW_COUNT } from "../../year-rows";
+import { LUNISOLAR_CALLS } from "../calendar-calls";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
@@ -27,14 +28,6 @@ export const def = definePageTool({
   doxTool: "showLunarBirthday",
   returns:
     "facts (the birth date as written, month code, day, leap or not) and rows (eight years: exact date, verdict, and the addDate answers with constrain and reject)",
-  argsSwaps: [
-    ["a birth date the reader did not name", "a birth date"],
-    // The input schema lists the calendars.
-    [
-      " (chinese, dangi, vietnamese, burmese, khmer-lunar, lao-lunar, thai-lunar, tibetan or mongolian)",
-      "",
-    ],
-  ],
   calls: [
     "isValidDate",
     "convertDateToCalendar",
@@ -44,18 +37,8 @@ export const def = definePageTool({
     "formatDate",
     "buildCalendarDateFromYear",
     "addDate",
-    "convertDateToVietnameseCalendar",
-    "buildDateFromVietnameseCalendarYear",
-    "addDateInVietnameseCalendar",
-    "convertDateToBurmeseCalendar",
-    "buildDateFromBurmeseCalendarYear",
-    "addDateInBurmeseCalendar",
-    "convertDateToTibetanCalendar",
-    "buildDateFromTibetanCalendarYear",
-    "addDateInTibetanCalendar",
-    "convertDateToMongolianCalendar",
-    "buildDateFromMongolianCalendarYear",
-    "addDateInMongolianCalendar",
+    "getToday",
+    ...LUNISOLAR_CALLS,
   ],
   input: showLunarBirthdayInput,
   example: { birth: "2020-06-07", calendar: "chinese", year: 2033 },

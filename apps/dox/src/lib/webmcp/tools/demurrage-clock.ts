@@ -26,7 +26,12 @@ export const def = definePageTool({
   doxTool: "showDemurrageClock",
   returns:
     "The demurrage, detention, storage and combined clocks, each with the two events it runs between, or the reason a clock does not run",
-  calls: ["demurrageClock", "toOffsetInstant", "diffUtcAsDuration"],
+  calls: [
+    "demurrageClock",
+    "toOffsetInstant",
+    "diffUtcAsDuration",
+    "isValidInstant",
+  ],
   input: showDemurrageClockInput,
   example: {
     events: first.events.map((e) => ({ ...e })),

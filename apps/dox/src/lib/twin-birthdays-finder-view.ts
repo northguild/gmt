@@ -8,11 +8,8 @@
  * A year the library has no days for is NO SIGNAL on the plates and an empty lane; two days that
  * do not overlap in a calendar are never drawn as NO SIGNAL.
  */
-import {
-  BAHAI_PUBLISHED,
-  BAHAI_RANGE,
-  isComputed,
-} from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { isComputed } from "./published-limit";
 import {
   TWIN_AXIS,
   TWIN_LANES_EACH_SIDE,

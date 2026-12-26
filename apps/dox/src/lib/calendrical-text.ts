@@ -28,6 +28,7 @@ export function siteWordsOfKind(kind: CalendricalKind): readonly string[] {
     case "gregoryMonth":
       return [];
     case "fixedMonth":
+    case "solarMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
     case "buddhistFortnight":
@@ -82,6 +83,7 @@ export function sampleTexts(
             out[id].push(adapter.format(d, locale, LONG_OPTIONS).result);
             break;
           case "fixedMonth":
+          case "solarMonth":
           case "lunisolarMonth":
           case "lunisolarFortnight":
           case "buddhistFortnight":

@@ -751,6 +751,28 @@ describe("formatRelativeDateTime", () => {
     },
   );
 
+  it.each`
+    value                    | options                                         | expected         | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"30 मिनट पहले"} | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"30 मिनट में"}   | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"30 मि॰ पहले"}  | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 मि॰ पहले"}  | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 मि॰ में"}    | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"45 सेकंड पहले"}  | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"45 सेकंड में"}    | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"3 घंटे पहले"}    | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"3 घंटे में"}      | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"3 दिन पहले"}   | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"3 दिन में"}     | ${"default options"}
+  `(
+    "formats $value for hi-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.hiIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // id-ID
   it.each`
     value                    | options                                         | expected                | label
@@ -769,6 +791,28 @@ describe("formatRelativeDateTime", () => {
     "formats $value for id-ID with $label as $expected",
     ({ value, options, expected }) => {
       expect(formatRelativeDateTime(value, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    value                    | options                                         | expected          | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"३० मिनेट पहिले"} | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"३० मिनेटमा"}    | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"३० मिनेट पहिले"} | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"३० मिनेट पहिले"} | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"३० मिनेटमा"}    | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"४५ सेकेन्ड पहिले"} | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"४५ सेकेन्डमा"}    | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"३ घण्टा पहिले"}  | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"३ घण्टामा"}     | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"३ दिन पहिले"}   | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"३ दिनमा"}      | ${"default options"}
+  `(
+    "formats $value for ne-NP with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.neNP, options)).toBe(
         expected,
       );
     },

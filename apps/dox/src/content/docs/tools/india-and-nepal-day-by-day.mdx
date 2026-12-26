@@ -1,0 +1,51 @@
+---
+title: India and Nepal, Day by Day
+description: Set India's printed lunar days beside Nepal's over one month, and see on which civil days the two differ.
+industries: [core]
+topic: calendars-south-asia
+---
+
+import IndiaAndNepalDayByDay from "../../../components/IndiaAndNepalDayByDay.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Checking whether a lunar date from India and one from Nepal name the same civil day">
+
+<Fragment slot="keypoint">
+
+Two calendars can follow the same Moon and still print a different lunar day on the same civil day.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+India's calendar, read here with months ending at the new moon, and Nepal Sambat both count months from new moon to new moon. Each month has a bright half, when the Moon grows, and a dark half, when it shrinks. A civil day takes the lunar day that is current at sunrise. So a lunar day that covers no sunrise is skipped, and one that covers two sunrises is repeated.
+
+Pick a preset, choose a date, use the arrows to move one Nepal Sambat month or move the day slider. The drawing sets India's lunar days and Nepal's beside the month's civil days. Below it is every day of the range on which the two differ. The page reads 2025-04-14 to 2028-10-18.
+
+</Fragment>
+
+<IndiaAndNepalDayByDay fullbleed />
+
+<Fragment slot="after">
+
+**Why the two differ.** Two things work together. The sunrise is that of another place: Kathmandu for Nepal, and one place in central India for India. The Moon's position is also worked out in another way: by a traditional method in Nepal, and from modern positions in India. Each calendar is read by its own method, and both are good readings.
+
+**What was checked.** The library's rule for Nepal Sambat matches the number and month of all 730 days Nepal published for 2025-04-14 to 2027-04-13. We found no official text that states a rule. Every later date is a prediction. On 2027-04-19, 2028-02-02 and 2028-09-05 the printed lunar day could be one higher.
+
+**Why the range stops.** A leap month begins on 2028-10-19. No official source shows whether it closes Nepal Sambat 1148 or opens 1149. So the page ends on 2028-10-18, and the library gives no length for 1148.
+
+**Printed almanacs.** The dark half runs to day 15 here. Many almanacs write that last day as 30. A festival can be kept on the day a lunar day is current at another hour, so festival days can differ from the lunar day shown.
+
+**In code.** [`convertDateToNepalSambatCalendar`](/reference/calendrical/nepal-sambat/convertDateToNepalSambatCalendar/) reads an ISO date and [`convertDateToHinduLunisolarCalendar`](/reference/calendrical/hindu-lunisolar/convertDateToHinduLunisolarCalendar/) does the same for India. Compare `fortnight` and `day`, not month codes: each calendar numbers its months from its own new year. A repeated day has a `repeatedDay`, which the builders take. In TypeScript, `daysInYear`, `monthsInYear` and `inLeapYear` are `number | null` or `boolean | null`, and are `null` through the year 1148.
+
+See also [Skipped and Repeated Days](/tools/skipped-and-repeated-days/), [One Day, Three Month Names](/tools/one-day-three-month-names/), [Bikram Sambat Date Check](/tools/bikram-sambat-date-check/) and the [calendars of India and Nepal](/guides/core-date-operations/calendar-systems/#calendars-of-india-and-nepal) in the guide.
+
+**Worth trying:**
+
+- [20 December 2025](/tools/india-and-nepal-day-by-day/?w=india-and-nepal-day-by-day&wa=%7B%22preset%22%3A%22differs-2025%22%7D) — a new month in Nepal only.
+- [16 June 2026](/tools/india-and-nepal-day-by-day/?w=india-and-nepal-day-by-day&wa=%7B%22preset%22%3A%22differs-2026%22%7D) — a day India skips.
+- [14 April 2027](/tools/india-and-nepal-day-by-day/?w=india-and-nepal-day-by-day&wa=%7B%22preset%22%3A%22prediction-2027%22%7D) — the first predicted day.
+
+</Fragment>
+
+</ToolLayout>

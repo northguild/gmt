@@ -168,6 +168,7 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
       case "gregoryMonth":
         return `${label}: ${c.text.result}.`;
       case "fixedMonth":
+      case "solarMonth":
       case "lunisolarMonth":
       case "lunisolarFortnight":
       case "buddhistFortnight":

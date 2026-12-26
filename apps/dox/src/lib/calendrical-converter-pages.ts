@@ -140,7 +140,7 @@ function backTable(calendar: string, rows: readonly BackRow[]): SafeHtml {
       ),
     })),
     rowHeader: "from",
-    widths: ["50%", "28%", "22%"],
+    widths: ["34%", "37%", "29%"],
   });
 }
 
@@ -180,6 +180,7 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
     case "gregoryMonth":
       return facts.text.result;
     case "fixedMonth":
+    case "solarMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
     case "buddhistFortnight":

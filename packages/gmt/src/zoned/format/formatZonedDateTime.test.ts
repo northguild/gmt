@@ -783,6 +783,28 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"शनिवार, 3 फ़रवरी 2024 को 2:30:45 pm भारतीय मानक समय बजे"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 फ़रवरी 2024 को 2:30:45 pm IST बजे"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 फ़र॰ 2024, 2:30:45 pm"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3/2/24, 2:30 pm"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 फ़रवरी 2024 को 2:30:45 pm बजे"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 फ़र॰ 2024, 2:30 pm"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024, 02:30:45 pm"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024, 02:30 pm"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024, 02:30:45 pm"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.hiIN]} | ${undefined}                                                                                                                   | ${"3/2/2024, 2:30:45 pm IST"}
+  `(
+    "formats valid zoned datetime $value for hi-IN with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.hiIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // id-ID
   it.each`
     value                                  | options                                                                                                                        | expected
@@ -801,6 +823,28 @@ describe("formatZonedDateTime", () => {
     "formats valid zoned datetime $value for id-ID with options $options to $expected",
     ({ value, options, expected }) => {
       expect(formatZonedDateTime(value, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"२०२४ फेब्रुअरी ३, शनिबार: १४:३०:४५ नेपाली समय"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"२०२४ फेब्रुअरी ३: १४:३०:४५ GMT+५:४५"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"२०२४ फेब्रुअरी ३, १४:३०:४५"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"२४/२/३, १४:३०"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"२०२४ फेब्रुअरी ३: १४:३०:४५"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"२०२४ फेब्रुअरी ३, १४:३०"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"२०२४-०२-०३, १४:३०:४५"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"२०२४-०२-०३, १४:३०"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"२०२४-०२-०३, ०२:३०:४५ अपराह्न"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"२०२४-०२-०३, १४:३०:४५"}
+    ${valueByLocale[MustTestLocales.neNP]} | ${undefined}                                                                                                                   | ${"२०२४-०२-०३, १४:३०:४५ GMT+५:४५"}
+  `(
+    "formats valid zoned datetime $value for ne-NP with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.neNP, options)).toBe(
         expected,
       );
     },

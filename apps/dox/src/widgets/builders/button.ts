@@ -27,6 +27,8 @@ export interface ButtonOptions extends GateOption {
   icon?: SafeHtml | undefined;
   /** Show only the icon; the label is still the button's name. Needs `icon`. */
   labelHidden?: boolean | undefined;
+  /** Small mono text with less padding, for a button inside a table cell. */
+  compact?: boolean | undefined;
   /** The mount plays this press's sound itself. */
   cue?: boolean | undefined;
 }
@@ -34,7 +36,7 @@ export interface ButtonOptions extends GateOption {
 export function button(o: ButtonOptions): SafeHtml {
   const iconOnly = o.labelHidden === true && o.icon !== undefined;
   return html`<button
-    class="${iconOnly ? `${styles.button} ${styles.iconOnly}` : styles.button}"
+    class="${[styles.button, iconOnly ? styles.iconOnly : "", o.compact === true ? styles.compact : ""].filter(Boolean).join(" ")}"
     type="button"
     id="${o.id}"
     ${o.describedBy === undefined ? "" : html`aria-describedby="${o.describedBy}"`}

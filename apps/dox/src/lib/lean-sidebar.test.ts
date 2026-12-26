@@ -195,4 +195,30 @@ describe("skipDividers", () => {
     expect(out.prev?.href).toBe("/gmt/reference/plain/z/");
     expect(out.next).toBeUndefined();
   });
+
+  // A section with subheadings puts two dividers in a row: Calendars, then East Asia.
+  it("moves prev and next past a section heading and the subheading under it", () => {
+    const heading = (id: string) =>
+      link(`#tools-${id}`, id, { attrs: { [DIVIDER_ATTR]: "true" } });
+    const page = (name: string, current: string) =>
+      link(`/gmt/tools/${name}/`, name, { isCurrent: name === current });
+    const tools = (current: string): Entry[] => [
+      group("Tools", [
+        page("a", current),
+        heading("calendars"),
+        heading("calendars-east-asia"),
+        page("b", current),
+      ]),
+    ];
+    const next = skipDividers(tools("a"), {
+      prev: undefined,
+      next: heading("calendars"),
+    });
+    expect(next.next?.href).toBe("/gmt/tools/b/");
+    const prev = skipDividers(tools("b"), {
+      prev: heading("calendars-east-asia"),
+      next: undefined,
+    });
+    expect(prev.prev?.href).toBe("/gmt/tools/a/");
+  });
 });

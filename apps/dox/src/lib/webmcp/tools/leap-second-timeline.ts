@@ -40,6 +40,8 @@ export const def = definePageTool({
     "isValidInstant",
     "fromTAI",
     "toTAI",
+    "addUtc",
+    "convertUtcToUnix",
   ],
   rules: ["Give at least one of date, check, from and to."],
   input: showLeapSecondTimelineInput,

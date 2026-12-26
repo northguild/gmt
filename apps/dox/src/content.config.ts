@@ -3,6 +3,7 @@ import { docsSchema } from "@astrojs/starlight/schema";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
 
+import { isCoreTopicPageId } from "./lib/core-topics";
 import { isIndustryTagId } from "./lib/industry-tags";
 
 export const collections = {
@@ -23,6 +24,14 @@ export const collections = {
             }),
           )
           .min(1)
+          .optional(),
+        /** The heading a Core tool or checker is listed under (data/core-topics.ts). */
+        topic: z
+          .string()
+          .refine(isCoreTopicPageId, {
+            message:
+              "not a topic a page can name (data/core-topics.ts): a section with subheadings is named through one of them",
+          })
           .optional(),
       }),
     }),

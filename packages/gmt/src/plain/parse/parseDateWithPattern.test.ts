@@ -378,8 +378,11 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
+      ${MustTestLocales.hiIN}
+      ${MustTestLocales.neNP}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -461,8 +464,11 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
+      ${MustTestLocales.hiIN}
+      ${MustTestLocales.neNP}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -548,8 +554,11 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
+      ${MustTestLocales.hiIN}
+      ${MustTestLocales.neNP}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -618,8 +627,11 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
+      ${MustTestLocales.hiIN}
+      ${MustTestLocales.neNP}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -955,10 +967,43 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.idID} | ${"0044-01-01 Sebelum Masehi"}            | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.idID} | ${"0044-01-01 SM"}                        | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.idID} | ${"0044-01-01 M"}                         | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.hiIN} | ${"3 जनवरी, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.hiIN} | ${"3 अक्टूबर, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.hiIN} | ${"3 नवंबर 2024"}                          | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.hiIN} | ${"3 दिस॰, 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.hiIN} | ${"0044-01-01 ईसा-पूर्व"}                   | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.hiIN} | ${"0044-01-01 ईसा-पूर्व"}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.hiIN} | ${"0044-01-01 ईस्वी"}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.neNP} | ${"3 जनवरी, 2024"}                        | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.neNP} | ${"3 अक्टोबर, 2024"}                       | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.neNP} | ${"3 नोभेम्बर 2024"}                        | ${"d MMMM yyyy"}           | ${"2024-11-03"}
+    ${MustTestLocales.neNP} | ${"3 डिसेम्बर, 2024"}                       | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.neNP} | ${"0044-01-01 ईसा पूर्व"}                   | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.neNP} | ${"0044-01-01 ईसा पूर्व"}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.neNP} | ${"0044-01-01 सन्"}                        | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.neNP} | ${"३ फेब्रुअरी २०२४"}                        | ${"d MMMM yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.neNP} | ${"3 फेब्रुअरी 2024"}                        | ${"d MMMM yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.neNP} | ${"२०२४ फेब्रुअरी ३"}                        | ${"yyyy MMM d"}            | ${"2024-02-03"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {
       expect(parseDateWithPattern(value, pattern, locale)).toBe(expected);
+    },
+  );
+
+  // फ़ has two encodings, one code point or फ and a combining nukta, which print alike.
+  it.each`
+    encoding           | value                                            | pattern          | expected
+    ${"U+095E"}        | ${"3 \u095e\u0930\u0935\u0930\u0940 2024"}       | ${"d MMMM yyyy"} | ${"2024-02-03"}
+    ${"U+092B U+093C"} | ${"3 \u092b\u093c\u0930\u0935\u0930\u0940 2024"} | ${"d MMMM yyyy"} | ${"2024-02-03"}
+    ${"U+095E"}        | ${"3 \u095e\u0930\u0970 2024"}                   | ${"d MMM yyyy"}  | ${"2024-02-03"}
+    ${"U+092B U+093C"} | ${"3 \u092b\u093c\u0930\u0970 2024"}             | ${"d MMM yyyy"}  | ${"2024-02-03"}
+  `(
+    "reads a hi-IN February written with $encoding against $pattern as '$expected'",
+    ({ value, pattern, expected }) => {
+      expect(parseDateWithPattern(value, pattern, MustTestLocales.hiIN)).toBe(
+        expected,
+      );
     },
   );
 });

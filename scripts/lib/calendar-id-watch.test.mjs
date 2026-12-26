@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds twenty-eight candidates, the last sixteen for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla and Islamic crescent calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 28);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-16), [
+test("the watch list holds thirty-seven candidates, the last twenty-five for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu and Nepal calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 37);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-25), [
     "kyureki",
     "tenpo",
     "thai",
@@ -198,7 +198,36 @@ test("the watch list holds twenty-eight candidates, the last sixteen for the Jap
     "bengali",
     "islamic-mabims",
     "islamic-unified",
+    "hindu",
+    "vikram",
+    "tamil",
+    "odia",
+    "kollam",
+    "bikram",
+    "nepali",
+    "nepal-sambat",
+    "newar",
   ]);
+});
+
+test("Hindu and Nepal calendar candidates accepted by Temporal each give one line naming CORE-120 and their watch id", () => {
+  for (const [id, watch] of [
+    ["hindu", "hindu-lunisolar"],
+    ["vikram", "hindu-lunisolar"],
+    ["tamil", "hindu-solar"],
+    ["odia", "hindu-solar"],
+    ["kollam", "hindu-solar"],
+    ["bikram", "bikram-sambat"],
+    ["nepali", "bikram-sambat"],
+    ["nepal-sambat", "nepal-sambat"],
+    ["newar", "nepal-sambat"],
+  ]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], new RegExp(`CORE-120, watch id \`${watch}\``));
+  }
 });
 
 test("islamic-mabims or islamic-unified accepted by Temporal gives one line naming CORE-131 and watch id islamic-crescent", () => {

@@ -103,6 +103,9 @@
 .dot[data-named] {
   display: inline-block;
   inline-size: auto;
+
+  /* As tall as its text: on a phone a long name takes two lines. */
+  block-size: auto;
   min-block-size: 1.5rem;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--gmt-border-strong);

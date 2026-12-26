@@ -4,12 +4,17 @@
  *
  * Starlight's sidebar holds only links and groups, so a generated sidebar marks a divider as
  * a link entry with `data-gmt-divider`: the API Reference's "By industry"
- * (`scripts/build-reference.ts`) and the Tools section's one divider per industry
- * (`scripts/build-utils/tools-sidebar.ts`). Here a divider is not drawn as a link. It is a
+ * (`scripts/build-reference.ts`) and the Tools section's dividers
+ * (`scripts/build-utils/industry-sidebar.ts`). Here a divider is not drawn as a link. It is a
  * label, and the entries up to the next divider are their own list named by it
  * (`aria-labelledby`), so it is plain text for everyone: nothing to open, click or focus, and
  * a screen reader hears "Intermodal, list" before that industry's tools. A divider that also
- * carries `data-gmt-industry` shows that industry's tag icon before its label.
+ * carries `data-gmt-industry` shows that industry's tag icon before its label, and one with
+ * `data-gmt-topic` shows its Core section's glyph.
+ *
+ * A divider marked `data-gmt-subheading` is the second level (the Core section Calendars). It
+ * stays inside the list of the divider before it, where the same rule draws it: a label, with
+ * no icon, that names the entries up to the next subheading.
  *
  * A link entry that carries `data-gmt-industry-link` (the Industries group: one link per
  * industry hub, `scripts/build-utils/industry-pages.ts`) shows the same glyph before its
@@ -27,6 +32,7 @@ import { linkTarget } from '~/lib/external-link';
 import { Badge, Icon } from '@astrojs/starlight/components';
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
+import { topicIconPaths } from '~/lib/core-topics';
 import { INDUSTRY_ICON_PATHS, industryTag } from '~/lib/industry-tags';
 
 type SidebarEntry = StarlightRouteData['sidebar'][number];
@@ -49,12 +55,19 @@ type LinkEntry = Extract<SidebarEntry, { type: 'link' }>;
 const isDivider = (entry: SidebarEntry): entry is LinkEntry =>
 	entry.type === 'link' && entry.attrs['data-gmt-divider'] !== undefined;
 
+const isSubheading = (entry: SidebarEntry) =>
+	entry.type === 'link' && entry.attrs['data-gmt-subheading'] !== undefined;
+/** A divider that splits this list: a subheading splits only a list with no section divider. */
+const splitsOnSections = sublist.some((entry) => isDivider(entry) && !isSubheading(entry));
+const splits = (entry: SidebarEntry): entry is LinkEntry =>
+	isDivider(entry) && !(splitsOnSections && isSubheading(entry));
+
 /** The entries before the first divider, then each divider with the entries up to the next. */
-const firstAt = sublist.findIndex(isDivider);
+const firstAt = sublist.findIndex(splits);
 const before = firstAt < 0 ? sublist : sublist.slice(0, firstAt);
 const sections: { divider: LinkEntry; entries: SidebarEntry[] }[] = [];
 for (const entry of firstAt < 0 ? [] : sublist.slice(firstAt)) {
-	if (isDivider(entry)) sections.push({ divider: entry, entries: [] });
+	if (splits(entry)) sections.push({ divider: entry, entries: [] });
 	else sections.at(-1)!.entries.push(entry);
 }
 
@@ -67,6 +80,10 @@ const industryIcon = (id: unknown): string | undefined => {
 	const icon = typeof id === 'string' ? industryTag(id)?.icon : undefined;
 	return icon ? INDUSTRY_ICON_PATHS[icon] : undefined;
 };
+
+/** A section divider's glyph: its industry's or its Core topic's. */
+const dividerIcon = (divider: LinkEntry): string | undefined =>
+	industryIcon(divider.attrs['data-gmt-industry']) ?? topicIconPaths(divider.attrs['data-gmt-topic']);
 ---
 
 <ul class:list={{ 'top-level': !nested, 'gmt-sidebar-named-list': labelledby }} aria-labelledby={labelledby}>
@@ -126,14 +143,18 @@ const industryIcon = (id: unknown): string | undefined => {
 	{
 		sections.map(({ divider, entries }) => (
 			<li class="gmt-sidebar-divider-item">
-				<span id={dividerId(divider)} class="gmt-sidebar-divider">
-					{industryIcon(divider.attrs['data-gmt-industry']) && (
+				<span
+					id={dividerId(divider)}
+					class="gmt-sidebar-divider"
+					data-subheading={isSubheading(divider) || undefined}
+				>
+					{dividerIcon(divider) && (
 						<svg
 							class="gmt-sidebar-divider-icon"
 							viewBox="0 0 24 24"
 							aria-hidden="true"
 							focusable="false"
-							set:html={industryIcon(divider.attrs['data-gmt-industry'])}
+							set:html={dividerIcon(divider)}
 						/>
 					)}
 					{divider.label}

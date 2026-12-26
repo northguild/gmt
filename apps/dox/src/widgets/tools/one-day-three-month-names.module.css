@@ -1,0 +1,14 @@
+/*
+ * One Day, Three Month Names: what only this tool needs. The sections, date stepper, preset,
+ * slider, plates, lanes, pager, table, key and code frame are the kit's, as is the controls'
+ * layout; this sheet holds the moons under the half-month ribbon.
+ */
+
+/* A moon's own box, centred on the boundary it closes. */
+.moon {
+  position: relative;
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  translate: -50% 0;
+}

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { html } from "./html";
 import { renderHtml } from "../test-fixture";
-import { pager, wirePagers } from "./pager";
+import { pager, showPagerRow, wirePagers } from "./pager";
 
 const PAGES = ["Alpha", "Beta", "Gamma"].map((label) => ({
   label,
@@ -183,5 +183,19 @@ describe("pager", () => {
     await user.click(screen.getByRole("button", { name: "Next: Gamma" }));
     await user.click(screen.getByRole("group", { name: "Lane r-0" }));
     expect(opened).toEqual(["r-2", "r-0"]);
+  });
+});
+
+describe("showPagerRow", () => {
+  it("opens the page about a row, and leaves the pager for an unknown row", () => {
+    const { host } = renderHtml(pager("Rows", ROWS, { named: true }));
+    const controller = new AbortController();
+    wirePagers(host, controller.signal);
+    const selected = () => screen.getByRole("tab", { selected: true });
+    showPagerRow(host, "r-2");
+    expect(selected()).toHaveAccessibleName("Gamma");
+    showPagerRow(host, "r-9");
+    expect(selected()).toHaveAccessibleName("Gamma");
+    controller.abort();
   });
 });

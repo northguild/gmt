@@ -35,6 +35,8 @@ describe("getLocaleWeekdayNames", () => {
     ${MustTestLocales.bnBD} | ${["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"]}                                   | ${["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"]}                        | ${["র", "সো", "ম", "বু", "বৃ", "শু", "শ"]}
     ${MustTestLocales.msMY} | ${["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"]}                                     | ${["Isn", "Sel", "Rab", "Kha", "Jum", "Sab", "Ahd"]}                           | ${["I", "S", "R", "K", "J", "S", "A"]}
     ${MustTestLocales.idID} | ${["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]}                                     | ${["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]}                           | ${["M", "S", "S", "R", "K", "J", "S"]}
+    ${MustTestLocales.hiIN} | ${["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"]}                                 | ${["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"]}                             | ${["र", "सो", "मं", "बु", "गु", "शु", "श"]}
+    ${MustTestLocales.neNP} | ${["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहिबार", "शुक्रबार", "शनिबार"]}                              | ${["आइत", "सोम", "मङ्गल", "बुध", "बिहि", "शुक्र", "शनि"]}                          | ${["आ", "सो", "म", "बु", "बि", "शु", "श"]}
   `(
     "returns 7 weekday names (long/short/narrow) for $locale in locale-first-day order",
     ({ locale, long, short, narrow }) => {

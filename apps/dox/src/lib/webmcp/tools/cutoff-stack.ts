@@ -27,8 +27,16 @@ export const def = definePageTool({
   title: "Cut-off Stack",
   doxTool: "showCutoffStack",
   returns:
-    "A sailing's cut-offs in time order, each with its instant, rule and distance before departure. Empty with a note when the library refuses it",
-  calls: ["cutoffSchedule", "cutoffAt", "timeToCutoff", "isPastCutoff"],
+    "Cut-offs in time order, each with instant, rule and distance before departure; empty with a note if refused",
+  calls: [
+    "cutoffSchedule",
+    "cutoffAt",
+    "timeToCutoff",
+    "isPastCutoff",
+    "etaAtZone",
+    "rollDate",
+    "toOffsetInstant",
+  ],
   input: showCutoffStackInput,
   example: {
     anchor: first.anchor,

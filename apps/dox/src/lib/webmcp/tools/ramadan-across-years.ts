@@ -25,7 +25,16 @@ export const def = definePageTool({
   doxTool: "showRamadanAcrossYears",
   returns:
     "years (eight, each with year, first and last day of M09 as ISO dates or empty, days, nextMonth for the first day of M10, and daysEarlier than the year before or null), twoInOneIsoYear (isoYear, first and second, or null) and calls (the calls behind the open year, the first unless year names another)",
-  calls: ["buildDateFromIslamicCrescentCalendarYear", "diffDate"],
+  calls: [
+    "buildDateFromIslamicCrescentCalendarYear",
+    "diffDate",
+    "addDate",
+    "convertDateToIslamicCrescentCalendar",
+    "formatDate",
+    "getToday",
+    "startOfDate",
+    "subtractDate",
+  ],
   input: showRamadanAcrossYearsInput,
   example: { preset: "from-1447" },
   async run(args, signal) {

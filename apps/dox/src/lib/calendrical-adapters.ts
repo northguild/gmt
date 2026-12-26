@@ -11,6 +11,7 @@ import {
   type FixedMonthId,
   type GregoryMonthId,
   type LunisolarId,
+  type SolarMonthId,
 } from "./calendrical-calendars";
 import type {
   BuddhistFortnightAdapter,
@@ -19,7 +20,6 @@ import type {
   CalendricalFormatOptions,
   CalendricalReading,
   DateUnits,
-  FieldReading,
   FixedMonthAdapter,
   GregoryMonthAdapter,
   LunisolarFortnightAdapter,
@@ -27,6 +27,7 @@ import type {
   LunisolarPrintedDayAdapter,
   MonthArithmetic,
   RepeatedDay,
+  SolarMonthAdapter,
 } from "./calendrical-adapter-types";
 import { pickFunctions } from "./gmt-pick";
 import { fieldText } from "./calendrical-field-text";
@@ -255,6 +256,7 @@ export function gregoryMonthAdapter(
 function plainMonthAdapterOf<
   K extends
     | "fixedMonth"
+    | "solarMonth"
     | "lunisolarMonth"
     | "lunisolarFortnight"
     | "buddhistFortnight",
@@ -284,6 +286,15 @@ export function fixedMonthAdapter(
   names: MonthNames,
 ): FixedMonthAdapter {
   return plainMonthAdapterOf("fixedMonth", id, module, names);
+}
+
+/** A `solarMonth` calendar. */
+export function solarMonthAdapter(
+  id: SolarMonthId,
+  module: Record<string, unknown>,
+  names: MonthNames,
+): SolarMonthAdapter {
+  return plainMonthAdapterOf("solarMonth", id, module, names);
 }
 
 /** A `lunisolarMonth` calendar. */

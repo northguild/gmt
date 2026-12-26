@@ -60,6 +60,7 @@ function runLabel(
     case "gregoryMonth":
       return adapter.format(iso, locale, SHORT_MONTH).result;
     case "fixedMonth":
+    case "solarMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
     case "buddhistFortnight":

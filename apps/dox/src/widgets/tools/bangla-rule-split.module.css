@@ -4,24 +4,6 @@
  * controls out and sets the line under a page's table.
  */
 
-.controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  align-items: end;
-  gap: var(--gmt-space-3);
-  min-inline-size: 0;
-}
-
-/* A group that needs the whole row: the preset and the day slider. */
-.wide {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-}
-
-.slot {
-  min-inline-size: 0;
-}
-
 .use {
   margin-block: var(--gmt-space-2) 0;
   margin-inline: 0;

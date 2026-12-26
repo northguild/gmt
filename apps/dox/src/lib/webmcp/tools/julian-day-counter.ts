@@ -41,6 +41,13 @@ export const def = definePageTool({
     "fromJulianDate",
     "fromModifiedJulianDate",
     "fromJ2000Seconds",
+    "addUtc",
+    "hasSecond60",
+    "isValidInstant",
+    "leapSecondsBetween",
+    "spanNs",
+    "startOfUtc",
+    "toTAI",
   ],
   input: showJulianDayCounterInput,
   example: {

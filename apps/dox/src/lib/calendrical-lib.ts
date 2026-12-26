@@ -19,6 +19,7 @@ import {
   lunisolarFortnightAdapter,
   lunisolarPrintedDayAdapter,
   lunisolarMonthAdapter,
+  solarMonthAdapter,
   type GregoryMonthNames,
   type MonthNames,
 } from "./calendrical-adapters";
@@ -40,6 +41,8 @@ type RevisedModule =
   typeof import("@northguild/gmt/calendrical/revised-julian");
 type ArmenianModule = typeof import("@northguild/gmt/calendrical/armenian");
 type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
+type BikramSambatModule =
+  typeof import("@northguild/gmt/calendrical/bikram-sambat");
 type VietnameseModule = typeof import("@northguild/gmt/calendrical/vietnamese");
 type BurmeseModule = typeof import("@northguild/gmt/calendrical/burmese");
 type KhmerLunarModule =
@@ -113,6 +116,17 @@ const BAHAI_NAMES = {
   subtract: "subtractDateInBahaiCalendar",
   diff: "diffDateAsDurationInBahaiCalendar",
 } as const satisfies Record<keyof MonthNames, keyof BahaiModule & string>;
+
+const BIKRAM_NAMES = {
+  convert: "convertDateToBikramSambatCalendar",
+  buildYear: "buildDateFromBikramSambatCalendarYear",
+  add: "addDateInBikramSambatCalendar",
+  subtract: "subtractDateInBikramSambatCalendar",
+  diff: "diffDateAsDurationInBikramSambatCalendar",
+} as const satisfies Record<
+  keyof MonthNames,
+  keyof BikramSambatModule & string
+>;
 
 const VIETNAMESE_NAMES = {
   convert: "convertDateToVietnameseCalendar",
@@ -197,6 +211,12 @@ const ADAPTERS: {
       "bahai",
       await GMT_MODULES["calendrical/bahai"](),
       BAHAI_NAMES,
+    ),
+  "bikram-sambat": async () =>
+    solarMonthAdapter(
+      "bikram-sambat",
+      await GMT_MODULES["calendrical/bikram-sambat"](),
+      BIKRAM_NAMES,
     ),
   vietnamese: async () =>
     lunisolarMonthAdapter(

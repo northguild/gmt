@@ -30,20 +30,26 @@ export const def = definePageTool({
   title: "GNSS Week Decoder",
   doxTool: "showGnssWeekDecoder",
   returns:
-    "Fills counters and rinexRows (week and time of week per counter and RINEX system); lanes, UTC by era with chosen marking the one used, come in broadcast, rinex, or utc with a counter; a row with none true or an empty lane means no answer",
+    "counters, rinexRows (week, time of week); lanes of UTC by era, used one chosen, for broadcast, rinex, or utc with a counter; none chosen or an empty lane: no answer",
   calls: [
     "gnssWeekToUtc",
     "utcToGnssWeek",
     "rinexWeekToUtc",
     "utcToRinexWeek",
     "isValidInstant",
+    "diffUtcAsDuration",
+    "fromTAI",
+    "hasSecond60",
+    "isLeapSecond",
+    "toTAI",
+    "utcToGnss",
   ],
   argsSwaps: [
     [" (for example GPS-LNAV)", ""],
     ["mode is broadcast, rinex or utc. ", ""],
   ],
   rules: [
-    "broadcast needs counter, week, timeOfWeekSeconds and exactly one era field; rinex needs system, week and timeOfWeekSeconds; utc needs utc.",
+    "broadcast needs counter, week, timeOfWeekSeconds and exactly one era field; rinex needs system, week, timeOfWeekSeconds; utc needs utc.",
   ],
   input: showGnssWeekDecoderInput,
   example: {

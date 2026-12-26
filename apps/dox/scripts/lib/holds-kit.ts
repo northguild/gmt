@@ -228,3 +228,41 @@ export const boxVisitor =
     }
     noteMoved(first, now, label, moved);
   };
+
+/**
+ * Nothing is out of sight sideways: the page does not scroll, and from 390 px no table of the
+ * widget is wider than its box. Under 390 px a table may scroll inside its own box.
+ */
+export async function expectNothingCut(
+  page: Page,
+  expect: ExpectStatic,
+): Promise<void> {
+  if ((page.viewportSize()?.width ?? 0) >= 390) {
+    expect(await clippedTables(page), "tables wider than their box").toEqual(
+      [],
+    );
+  }
+  const sideways = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(sideways, "the page scrolls sideways").toBe(0);
+}
+
+/**
+ * The captions of the widget's tables that are wider than their box, so a column is out of sight
+ * until the box is scrolled, or that hold a cell whose text runs past it.
+ */
+function clippedTables(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("[data-widget] table")]
+      .filter((table) => {
+        const box = table.parentElement!;
+        const cut = (el: Element): boolean =>
+          el.clientWidth > 0 && el.scrollWidth > el.clientWidth;
+        return cut(box) || [...table.querySelectorAll("th, td")].some(cut);
+      })
+      .map((table) => table.querySelector("caption")?.textContent ?? ""),
+  );
+}

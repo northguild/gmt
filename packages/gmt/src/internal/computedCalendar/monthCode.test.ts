@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { monthCodeKey, readMonthCode } from "./monthCode";
+import {
+  leapFirstMonthCodeKey,
+  monthCodeKey,
+  readMonthCode,
+} from "./monthCode";
 
 describe("readMonthCode", () => {
   it.each`
@@ -30,5 +34,20 @@ describe("monthCodeKey", () => {
 
   it("throws RangeError for text that is not a month code", () => {
     expect(() => monthCodeKey("M1")).toThrow(RangeError);
+  });
+});
+
+describe("leapFirstMonthCodeKey", () => {
+  it("sorts a leap month after the month before and before the common month of its number", () => {
+    expect(leapFirstMonthCodeKey("M04")).toBeLessThan(
+      leapFirstMonthCodeKey("M05L"),
+    );
+    expect(leapFirstMonthCodeKey("M05L")).toBeLessThan(
+      leapFirstMonthCodeKey("M05"),
+    );
+  });
+
+  it("throws RangeError for text that is not a month code in the leap-first order", () => {
+    expect(() => leapFirstMonthCodeKey("M1")).toThrow(RangeError);
   });
 });

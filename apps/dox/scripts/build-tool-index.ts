@@ -3,8 +3,10 @@
  * Generate the tools index page.
  *
  * Scans src/content/docs/tools/ and src/content/docs/check/ for .mdx files (excluding index.mdx), reads
- * each page's title, description and industries from its frontmatter, and
- * writes a generated index.mdx that lists every tool under its industry.
+ * each page's title, description, industries and topic from its frontmatter, and
+ * writes a generated index.mdx that lists every tool under its industry, Core's
+ * under its topics (`src/data/core-topics.ts`), through the grouping the menu uses
+ * (`build-utils/industry-sidebar.ts`).
  *
  * The page is plain Markdown on purpose: headings, a line of text and a list of
  * links. That puts the groups in the table of contents, and exports to the
@@ -18,8 +20,14 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { INDUSTRY_TAG_IDS, industryTag } from "../src/lib/industry-tags";
+import { CORE_TOPICS } from "../src/data/core-topics";
 import { lastUpdatedLine, newestCommit } from "./build-utils/commit-dates.mjs";
+import {
+  pageSections,
+  readSectionPage,
+  type PageSection,
+  type SectionPage,
+} from "./build-utils/industry-sidebar";
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = resolve(appRoot, "..", "..");
@@ -27,40 +35,23 @@ const toolsDir = resolve(appRoot, "src", "content", "docs", "tools");
 const checkDir = resolve(appRoot, "src", "content", "docs", "check");
 const indexPath = resolve(toolsDir, "index.mdx");
 
-interface Tool {
+interface Tool extends SectionPage {
   /** The docs directory the page lives in: `tools`, or `check` for a checker. */
   directory: string;
-  slug: string;
-  title: string;
-  description: string;
-  industries: string[];
   /** The page's file, repo-relative: the index is dated from the files it lists. */
   path: string;
 }
 
-const unquote = (value: string): string =>
-  value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
-
 function readTool(directory: string, dir: string, file: string): Tool {
-  const source = readFileSync(resolve(dir, file), "utf8");
-  const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
-  const field = (name: string): string =>
-    frontmatter.match(new RegExp(`^${name}:\\s*(.*)$`, "m"))?.[1]?.trim() ?? "";
-  const slug = file.replace(/\.mdx$/, "");
-  const industries = field("industries")
-    .replace(/^\[|\]$/g, "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
-  if (industries.length === 0) {
-    throw new Error(`[tools] ${file} has no \`industries\` in its frontmatter`);
-  }
+  const page = readSectionPage(
+    file.replace(/\.mdx$/, ""),
+    readFileSync(resolve(dir, file), "utf8"),
+  );
   return {
+    ...page,
+    // The index names a page by its full title, never its shorter sidebar label.
+    title: page.pageTitle ?? page.title,
     directory,
-    slug,
-    title: unquote(field("title")) || slug,
-    description: unquote(field("description")),
-    industries,
     path: relative(repoRoot, resolve(dir, file)).split("\\").join("/"),
   };
 }
@@ -68,29 +59,30 @@ function readTool(directory: string, dir: string, file: string): Tool {
 const tools = [
   { directory: "tools", dir: toolsDir },
   { directory: "check", dir: checkDir },
-]
-  .flatMap(({ directory, dir }) =>
-    readdirSync(dir)
-      .filter((file) => file.endsWith(".mdx") && file !== "index.mdx")
-      .map((file) => readTool(directory, dir, file)),
-  )
-  .sort((a, b) => a.title.localeCompare(b.title, "en"));
+].flatMap(({ directory, dir }) =>
+  readdirSync(dir)
+    .filter((file) => file.endsWith(".mdx") && file !== "index.mdx")
+    .map((file) => readTool(directory, dir, file)),
+);
 
-const sections = INDUSTRY_TAG_IDS.flatMap((id) => {
-  const industry = industryTag(id);
-  const members = tools.filter((tool) => tool.industries.includes(id));
-  if (!industry || members.length === 0) return [];
-  const guide = industry.guide ? ` [Read the guide](${industry.guide}).` : "";
-  const list = members
+/** A heading's Markdown at `depth`, then its pages and its subheadings. */
+function renderSection(section: PageSection<Tool>, depth: number): string {
+  const guide = section.guide ? ` [Read the guide](${section.guide}).` : "";
+  const list = section.pages
     .map(
       (tool) =>
         `- [${tool.title}](/${tool.directory}/${tool.slug}/): ${tool.description}`,
     )
     .join("\n");
   return [
-    `## ${industry.label}\n\n${industry.definition}${guide}\n\n${list}\n`,
-  ];
-});
+    `${"#".repeat(depth)} ${section.label}\n`,
+    ...(section.definition ? [`${section.definition}${guide}\n`] : []),
+    ...(list ? [`${list}\n`] : []),
+    ...section.subsections.map((sub) => renderSection(sub, depth + 1)),
+  ].join("\n");
+}
+
+const sections = pageSections(tools, CORE_TOPICS);
 
 const lastUpdated = lastUpdatedLine(
   newestCommit(tools.map((tool) => tool.path)),
@@ -105,10 +97,11 @@ sidebar:
   label: All tools
 ---
 
-Each tool runs the real library on values you set. A tool is listed under the industry layer
-its functions come from; a tool under Core uses core functions only, so it suits any industry.
+Each tool runs the real library on values you set. The first ${CORE_TOPICS.length} sections use core
+functions only, so their tools suit any industry. Each section after them is an industry layer,
+and holds the tools that run its functions.
 
-${sections.join("\n")}`;
+${sections.map((section) => renderSection(section, 2)).join("\n")}`;
 
 let previous = "";
 try {

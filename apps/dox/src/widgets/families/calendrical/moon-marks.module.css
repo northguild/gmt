@@ -1,35 +1,56 @@
 /* moonMark: a disc drawn by gradient, so it scales with its box and needs no image. The four
-   differ by shape, never by colour alone. */
+   differ by shape, never by colour alone. In both themes the lit side is the light one and the
+   dark side the dark one, as a printed calendar draws them: the full moon is pale and the new
+   moon dark. */
 
 .moon {
-  --lit: var(--gmt-ice);
+  --ink: var(--gmt-ice);
+  --lit: var(--ink);
+  --unlit: transparent;
 
   position: absolute;
   inset: 8%;
   box-sizing: border-box;
-  border: 1px solid var(--lit);
+  border: 1px solid var(--ink);
   border-radius: 50%;
   forced-color-adjust: none;
+
+  /* On a light page the ink is the dark colour, so it paints the dark side. */
+  :where(:root[data-theme="light"]) & {
+    --lit: transparent;
+    --unlit: var(--ink);
+  }
 
   &[data-moon="full"] {
     background: var(--lit);
   }
 
   &[data-moon="waxing"] {
-    background: linear-gradient(to right, transparent 50%, var(--lit) 50%);
+    background: linear-gradient(to right, var(--unlit) 50%, var(--lit) 50%);
   }
 
   &[data-moon="waning"] {
-    background: linear-gradient(to right, var(--lit) 50%, transparent 50%);
+    background: linear-gradient(to right, var(--lit) 50%, var(--unlit) 50%);
   }
 
   &[data-moon="new"] {
+    background: var(--unlit);
     border-width: 2px;
   }
 }
 
+/* The reader's own two colours, by the scheme they make and not by the site's theme. */
 @media (forced-colors: active) {
   .moon {
+    --ink: CanvasText;
     --lit: CanvasText;
+    --unlit: Canvas;
+  }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .moon {
+    --lit: Canvas;
+    --unlit: CanvasText;
   }
 }

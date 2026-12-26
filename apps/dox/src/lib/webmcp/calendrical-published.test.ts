@@ -43,7 +43,10 @@ describe("the Baháʼí status in a tool's result", () => {
       { date: "2065-03-20" } as never,
       signal,
     )) as { result: { calendars: Row[] } };
-    const others = out.result.calendars.filter((c) => c.id !== "bahai");
+    const limited = ["bahai", "bikram-sambat"];
+    const others = out.result.calendars.filter(
+      (c) => !limited.includes(c.id ?? ""),
+    );
     expect(others.every((c) => c.status === undefined)).toBe(true);
   });
 

@@ -25,7 +25,7 @@ import {
   type CalendricalId,
 } from "./calendrical-calendars";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
-import { laterYearIn } from "./calendrical-published";
+import { noteYearIn } from "./calendrical-published";
 import { LONG_OPTIONS, isoText } from "./calendrical-text";
 import {
   BENCH_PRESETS,
@@ -176,8 +176,8 @@ interface BenchRowBase {
   /** The result string against the ISO row's: strings only, never a date comparison. */
   vsIso: "same" | "differs" | "no date";
   /**
-   * The later of the start's and the result's year in this calendar, for a calendar with a
-   * published limit; `null` for one with none, or when either date has no year in it.
+   * The year of the start or the result that the published note reads (`noteYearIn`), for a
+   * calendar with a published limit; `null` for one with none, or when either date has no year.
    */
   yearForNote: number | null;
 }
@@ -262,7 +262,7 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
         yearForNote:
           published === null || !has
             ? null
-            : laterYearIn(adapter, [input.start, result.result]),
+            : noteYearIn(adapter, [input.start, result.result], published),
       };
       switch (adapter.kind) {
         case "gregoryMonth":
@@ -274,6 +274,7 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
               : null,
           };
         case "fixedMonth":
+        case "solarMonth":
         case "lunisolarMonth":
         case "lunisolarFortnight":
         case "buddhistFortnight":

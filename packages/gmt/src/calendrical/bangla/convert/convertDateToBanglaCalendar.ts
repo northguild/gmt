@@ -19,7 +19,7 @@ import type {
  *   14 April 1994 as 31 Choitro 1400, a day official papers called 1 Boishakh 1401. Before
  *   14 April 1988 official papers can differ from every rule here.
  * - This is Bangladesh's calendar. The Bengali calendar of West Bengal is astronomical, and its
- *   dates can differ.
+ *   dates can differ: it is rule `"bengali"` of `calendrical/hindu-solar`.
  * - The Bangla day changes at midnight here, as printed dates do, so one Bangla day is one ISO day.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
  * - Returns a fresh object each call and never throws. Cost: O(1).

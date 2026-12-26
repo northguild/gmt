@@ -13,6 +13,7 @@ import {
 } from "../../calendrical-bench";
 import { showCalendricalBenchInput } from "../../dox-tool-schemas";
 import { encodeWidgetPermalink } from "../../widget-permalink";
+import { calendarCalls, PUBLISHED_STATUS } from "../calendar-calls";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
@@ -26,8 +27,7 @@ export const def = definePageTool({
   name: "compute_calendar_arithmetic",
   title: "Calendrical Arithmetic Bench",
   doxTool: "showCalendricalBench",
-  returns:
-    "kind (done, start-refused or units-refused) and rows (ISO first: the ISO result (empty for no date), its reading, the difference back, and same as, differs from or no date against ISO; Baháʼí adds status)",
+  returns: `kind (done, start-refused, units-refused) and rows (ISO first: result (or empty), reading, difference, match with ISO; ${PUBLISHED_STATUS})`,
   argsSwaps: [
     ["start (an ISO date, as given)", "start (an ISO date)"],
     ["days (as typed)", "days"],
@@ -38,21 +38,24 @@ export const def = definePageTool({
       "a month end or 29 February, what overflow reject changes,",
       "a month end, 29 February, overflow reject,",
     ],
+    [
+      "or names an addDateIn or diffDateAsDurationIn function for one of these",
+      "or names their addDateIn or diffDateAsDurationIn",
+    ],
   ],
-  calls: [
-    "formatDate",
-    "addDate",
-    "subtractDate",
-    "diffDateAsDuration",
-    "addDateInJulianCalendar",
-    "subtractDateInJulianCalendar",
-    "formatDateInJulianCalendar",
-    "diffDateAsDurationInJulianCalendar",
-    "addDateInRevisedJulianCalendar",
-    "subtractDateInRevisedJulianCalendar",
-    "formatDateInRevisedJulianCalendar",
-    "diffDateAsDurationInRevisedJulianCalendar",
-  ],
+  calls: calendarCalls(
+    [
+      "formatDate",
+      "addDate",
+      "convertDateToXCalendar",
+      "subtractDate",
+      "diffDateAsDuration",
+      "addDateInXCalendar",
+      "subtractDateInXCalendar",
+      "diffDateAsDurationInXCalendar",
+    ],
+    ["formatDateInXCalendar"],
+  ),
   input: showCalendricalBenchInput,
   example: { start: "2100-03-14", op: "add", years: "1", overflow: "reject" },
   async run(args, signal) {

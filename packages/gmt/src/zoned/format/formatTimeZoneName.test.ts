@@ -56,6 +56,8 @@ describe("formatTimeZoneName", () => {
       ${MustTestLocales.bnBD} | ${"নিউইয়র্ক সময়"}           | ${"পূর্বাঞ্চলীয় সময়"}
       ${MustTestLocales.msMY} | ${"Waktu New York"}        | ${"Waktu Timur"}
       ${MustTestLocales.idID} | ${"ET"}                    | ${"Waktu Timur"}
+      ${MustTestLocales.hiIN} | ${"न्यूयॉर्क समय"}            | ${"उत्तरी अमेरिकी पूर्वी समय"}
+      ${MustTestLocales.neNP} | ${"न्युयोर्क समय"}            | ${"पूर्वी समय"}
     `(
       "returns the same name in January and July for $locale",
       ({ locale, shortGeneric, longGeneric }) => {
@@ -155,6 +157,8 @@ describe("formatTimeZoneName", () => {
     ${MustTestLocales.bnBD} | ${MustTestLocaleTimezones[MustTestLocales.bnBD]} | ${"বাংলাদেশ মানক সময়"}
     ${MustTestLocales.msMY} | ${MustTestLocaleTimezones[MustTestLocales.msMY]} | ${"Waktu Malaysia"}
     ${MustTestLocales.idID} | ${MustTestLocaleTimezones[MustTestLocales.idID]} | ${"Waktu Indonesia Barat"}
+    ${MustTestLocales.hiIN} | ${MustTestLocaleTimezones[MustTestLocales.hiIN]} | ${"भारतीय मानक समय"}
+    ${MustTestLocales.neNP} | ${MustTestLocaleTimezones[MustTestLocales.neNP]} | ${"नेपाली समय"}
   `(
     "returns the long standard name '$expected' of the zone of $locale",
     ({ locale, timeZone, expected }) => {

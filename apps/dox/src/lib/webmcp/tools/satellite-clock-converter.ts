@@ -35,6 +35,8 @@ export const def = definePageTool({
     "nextLeapSecond",
     "isValidInstant",
     "isLeapSecond",
+    "diffUtcAsDuration",
+    "hasSecond60",
   ],
   input: showSatelliteClockConverterInput,
   example: { value: first.state.value },

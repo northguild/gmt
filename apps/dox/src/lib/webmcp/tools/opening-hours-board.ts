@@ -29,6 +29,7 @@ export const def = definePageTool({
     "nextCloseAt",
     "operatingTimeBetween",
     "addOperatingTime",
+    "isValidInterval",
   ],
   rules: [
     "Send the schedule as JSON text, exactly as written.",

@@ -106,6 +106,11 @@ describe("timeline", () => {
     expect(screen.getByText("+244 days")).toBeInTheDocument();
   });
 
+  it("takes markup as a tick's label, hidden from assistive technology like text", () => {
+    renderHtml(axis([tick({ at: 0.5, label: html`<span>full moon</span>` })]));
+    expect(isInaccessible(screen.getByText("full moon"))).toBe(true);
+  });
+
   it("hides a tick placed in a lane, where the marks already carry the facts", () => {
     renderHtml(
       lane({ label: "Months" }, [

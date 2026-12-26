@@ -22,7 +22,8 @@
 import type { MongolianCalendarDate } from "../../types/mongolian-calendar-date";
 import { MAX_EPOCH_DAY } from "../epochDay";
 import type { ComputedCalendar } from "./contract";
-import { readMonthCode } from "./monthCode";
+import { lunarDayKey } from "./lunarDay";
+import { leapFirstMonthCodeKey, readMonthCode } from "./monthCode";
 
 const floor = Math.floor;
 
@@ -49,7 +50,7 @@ export type KalacakraFields = MongolianCalendarDate;
 
 /**
  * The shared contract plus a reader of every printed field. Inside the contract `day` is the sort
- * key `kalacakraDayKey` gives, never the printed number.
+ * key `lunarDayKey` gives, never the printed number.
  */
 export interface KalacakraCalendar extends ComputedCalendar {
   /** All read fields of the date `epochDay` names. */
@@ -158,24 +159,6 @@ function lunarDayEnd(
   return julianDay + floor(rest / TRUE_DAY) - JDN_OF_EPOCH_DAY_0;
 }
 
-/**
- * The contract's `day` for a printed number: twice the number, plus 1 for the second of two days
- * with that number. Keys order the days of a month as they fall.
- */
-export function kalacakraDayKey(day: number, second: boolean): number {
-  return 2 * day + (second ? 1 : 0);
-}
-
-/** Sort key of a month code: a leap month sorts just before the common month of its number. */
-function leapFirstMonthCodeKey(monthCode: string): number {
-  const parts = readMonthCode(monthCode);
-  if (parts === null) {
-    throw new RangeError("invalid month code");
-  }
-
-  return 2 * parts.number - (parts.isLeap ? 1 : 0);
-}
-
 /** The calendar `constants` describe. Every member is O(1). */
 export function kalacakraCalendar(
   constants: KalacakraConstants,
@@ -244,7 +227,7 @@ export function kalacakraCalendar(
       epochDay > start &&
       (day === 1 || epochDay - 1 > lunarDayEnd(constants, n, day - 1));
 
-    return kalacakraDayKey(day, second);
+    return lunarDayKey(day, second);
   };
 
   /**

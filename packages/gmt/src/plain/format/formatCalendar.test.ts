@@ -116,6 +116,8 @@ describe("formatCalendar", () => {
       ${MustTestLocales.bnBD} | ${"আগামীকাল এ ২:৩০ PM"}
       ${MustTestLocales.msMY} | ${"esok pada 2:30 PTG"}
       ${MustTestLocales.idID} | ${"besok pukul 14.30"}
+      ${MustTestLocales.hiIN} | ${"कल को 2:30 pm बजे"}
+      ${MustTestLocales.neNP} | ${"भोलि: १४:३०"}
     `("formats tomorrow for $locale as $expected", ({ locale, expected }) => {
       expectDateTimeEqual(
         formatCalendar("2024-03-16T14:30:00", locale, { reference: REF }),
@@ -145,6 +147,8 @@ describe("formatCalendar", () => {
       ${MustTestLocales.bnBD} | ${"২২ মার্চ, ২০২৪ এ ২:৩০ PM"}
       ${MustTestLocales.msMY} | ${"22 Mac 2024 pada 2:30 PTG"}
       ${MustTestLocales.idID} | ${"22 Maret 2024 pukul 14.30"}
+      ${MustTestLocales.hiIN} | ${"22 मार्च 2024 को 2:30 pm बजे"}
+      ${MustTestLocales.neNP} | ${"२०२४ मार्च २२: १४:३०"}
     `(
       "beyond-threshold absolute fallback for $locale as $expected",
       ({ locale, expected }) => {
@@ -188,6 +192,8 @@ describe("formatCalendar", () => {
       ${MustTestLocales.bnBD} | ${"এ"}
       ${MustTestLocales.msMY} | ${"pada"}
       ${MustTestLocales.idID} | ${"pukul"}
+      ${MustTestLocales.hiIN} | ${"को"}
+      ${MustTestLocales.neNP} | ${":"}
     `(
       "$locale's connector contains '$mustContain', not English 'at'",
       ({ locale, mustContain }) => {

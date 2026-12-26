@@ -165,7 +165,7 @@ export function lunarFrame(reading: LunarReading): ResolutionFrame {
       bottom: row.weekday || NO_DATE,
       state: row.date === "" ? "muted" : "live",
     })),
-    differs: dates.size > 1,
+    ...(dates.size > 1 ? { differs: "both" as const } : {}),
     line: none ? "" : dates.size === 1 ? SAME_DATE : OTHER_DATES,
   };
 }

@@ -31,6 +31,7 @@ export const def = definePageTool({
     "convertDateToIslamicCrescentCalendar",
     "buildCalendarDateFromYear",
     "diffDate",
+    "getToday",
   ],
   input: showCrescentMonthStartsInput,
   example: { preset: "same-numbers-two-days" },

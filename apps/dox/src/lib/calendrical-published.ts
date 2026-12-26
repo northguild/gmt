@@ -1,13 +1,13 @@
 /**
  * Which year of a calendar is published and which the library computes, as data a tool can
- * return. The pages draw the same fact with `publishedNote`; both call `isComputed` in `data/bahai-calendar.ts`, so one edit
+ * return. The pages draw the same fact with `publishedNote`; both call `isComputed` in `published-limit.ts`, so one edit
  * of a calendar's limit moves them together.
  */
-import { isComputed } from "~/data/bahai-calendar";
 import {
   CALENDRICAL_CALENDARS,
   type CalendricalId,
 } from "./calendrical-calendars";
+import { isComputed, type PublishedLimit } from "./published-limit";
 import type { CalendricalAdapter, FieldReading } from "./calendrical-lib";
 
 /** A date's year in a calendar, read from its fields; `null` when there is none. */
@@ -36,14 +36,20 @@ export function publishedStatus(
     : { status: "published" };
 }
 
-/** The later of the years two ISO dates fall in, in a calendar; `null` when either has none. */
-export function laterYearIn(
+/**
+ * The year of two ISO dates that a calendar's published note reads: one outside the published years
+ * where either is, else the later; `null` when either date has no year in it.
+ */
+export function noteYearIn(
   adapter: CalendricalAdapter,
   dates: readonly [string, string],
+  limit: PublishedLimit,
 ): number | null {
   const years = dates.map((iso) => {
     const reading = adapter.read(iso);
     return reading.kind === "refused" ? null : yearOfFields(reading.fields);
   });
-  return years.includes(null) ? null : Math.max(...(years as number[]));
+  if (years.includes(null)) return null;
+  const known = years as number[];
+  return known.find((year) => isComputed(limit, year)) ?? Math.max(...known);
 }

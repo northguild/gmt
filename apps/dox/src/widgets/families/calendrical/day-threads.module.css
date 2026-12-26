@@ -1,5 +1,5 @@
 /*
- * dayThreads: two rails joined by threads. From 37.5rem of box the rails run across and the
+ * dayThreads: two or three rails joined by threads. From 37.5rem of box the rails run across and the
  * threads run down between them; under it the rails run down the sides, so nothing scrolls
  * sideways at 300 px. A rail has one length whatever it holds, so a shorter rail spreads its
  * nodes and the box never resizes. State is a pattern, a border or a weight, never a colour
@@ -60,6 +60,20 @@
     background-image: var(--gmt-hatch);
   }
 
+  /* A foot the caller marks: hatched under a solid edge, unlike the dashed hollow one. */
+  &[data-marked] {
+    --hatch: var(--gmt-ice-dim);
+    --hatch-line: 1px;
+    --hatch-pitch: 5px;
+
+    border-color: var(--gmt-ice-dim);
+    background-image: var(--gmt-hatch);
+  }
+
+  &[data-predicted] {
+    border: 2px dotted var(--gmt-ice);
+  }
+
   /* The ring of a node with two threads. */
   &[data-state="forked"] {
     border: 3px double var(--gmt-ice);
@@ -70,6 +84,32 @@
     outline-offset: -1px;
     font-weight: 700;
   }
+}
+
+/* A node's text and shape stack while the rails run across, and sit side by side down them. */
+.node {
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* The shape fills this box, so the box holds its place. */
+.shape {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+}
+
+.namesAcross,
+.namesDown {
+  display: block;
+  margin-block-end: var(--gmt-space-2);
+  color: var(--gmt-ice-dim);
+}
+
+.namesDown {
+  display: none;
 }
 
 .across,
@@ -110,9 +150,18 @@
   }
 
   .node {
+    flex-direction: row;
     align-self: stretch;
     block-size: auto;
     margin: 1px 0;
+  }
+
+  .namesAcross {
+    display: none;
+  }
+
+  .namesDown {
+    display: block;
   }
 
   .across {
@@ -144,6 +193,16 @@
 
     &[data-state="forked"] {
       border-color: CanvasText;
+    }
+
+    &[data-predicted] {
+      border: 2px dotted CanvasText;
+    }
+
+    /* The hatch is gone here, so a marked foot keeps a dotted edge. */
+    &[data-marked] {
+      border: 2px dotted CanvasText;
+      background: Canvas;
     }
 
     &[data-chosen] {

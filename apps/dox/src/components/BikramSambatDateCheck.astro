@@ -1,0 +1,51 @@
+---
+/**
+ * Bikram Sambat Date Check widget.
+ *
+ * One date on either side, Bikram Sambat or ISO, with how sure that year is and the year's months
+ * by their days.
+ *
+ * **The markup is `lib/bikram-sambat-date-check-template.ts` and the wiring is
+ * `lib/bikram-sambat-date-check-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderBikramSambatDateCheckTemplate } from "../lib/bikram-sambat-date-check-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderBikramSambatDateCheckTemplate("bikram-sambat-date-check", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountBikramSambatDateCheck } from "../lib/bikram-sambat-date-check-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("bikram-sambat-date-check");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="bikram-sambat-date-check"]')
+      .forEach((el) => {
+        mountBikramSambatDateCheck(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "bikram-sambat-date-check",
+      () => import("../lib/webmcp/tools/bikram-sambat-date-check"),
+    );
+  }
+</script>

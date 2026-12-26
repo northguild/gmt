@@ -40,6 +40,7 @@ export const def = definePageTool({
     "parseDayFromDate",
     "addDate",
     "formatDate",
+    "getToday",
   ],
   input: showCalendarLagRulerInput,
   example: { preset: "year-2100" },

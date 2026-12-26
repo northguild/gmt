@@ -15,9 +15,9 @@ export const scannedText = (w: { min: number; max: number }): string =>
     ? `Read the year ${w.min}.`
     : `Read every year from ${w.min} to ${w.max}.`;
 
-/** The line a scan writes into: "Reading years…" until the scan sets what it read. */
-export function scanLine(id: string): SafeHtml {
-  return html`<p class="${styles.scan}" id="${id}">${SCANNING_TEXT}</p>`;
+/** The line a scan writes into: `reading` until the scan sets what it read. */
+export function scanLine(id: string, reading = SCANNING_TEXT): SafeHtml {
+  return html`<p class="${styles.scan}" id="${id}">${reading}</p>`;
 }
 
 export function scanLanes(

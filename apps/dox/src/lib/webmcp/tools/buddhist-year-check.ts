@@ -31,9 +31,16 @@ export const def = definePageTool({
   returns:
     "refused (the date is no ISO date), date, countries (country, calendar, buddhistYear, lunar year; null when the calendar has no date), software (the number of the calendar id buddhist), sentence, nextChange (date and whose number changes) and calls",
   calls: [
-    ...LUNAR_CALENDAR_CALLS.filter((c) => c !== "formatDate"),
+    ...LUNAR_CALENDAR_CALLS,
     "convertDateToCalendar",
     "parseYearFromCalendarDate",
+    "addDate",
+    "diffDate",
+    "getToday",
+    "isValidDate",
+    "parseDayFromDate",
+    "parseYearFromDate",
+    "subtractDate",
   ],
   rules: ["Say the country beside each year number"],
   input: showBuddhistYearCheckInput,

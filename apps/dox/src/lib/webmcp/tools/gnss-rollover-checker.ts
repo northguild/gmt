@@ -35,6 +35,7 @@ export const def = definePageTool({
     "diffUtcAsDuration",
     "isValidInstant",
     "hasSecond60",
+    "areUtcEqual",
   ],
   rules: ["Give exactly one of firmwareNotBefore and firmwareEra."],
   input: showGnssRolloverCheckerInput,

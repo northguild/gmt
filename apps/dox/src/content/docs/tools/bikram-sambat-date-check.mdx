@@ -1,0 +1,54 @@
+---
+title: Bikram Sambat Date Check
+description: Turn a Bikram Sambat date into an ISO date and back, see how sure its year is, and see how long each month of that year is.
+industries: [core]
+topic: calendars-south-asia
+---
+
+import BikramSambatDateCheck from "../../../components/BikramSambatDateCheck.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Reading a Bikram Sambat date written on a document">
+
+<Fragment slot="keypoint">
+
+A Bikram Sambat month has 29 to 32 days, and its length changes from year to year. No simple shift turns a Bikram Sambat date into an ISO date.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Bikram Sambat is Nepal's calendar of solar months. Its year starts in April, and its numbers run 56 or 57 years ahead of the ISO year.
+
+Pick a preset, or give a date on either side. The plates show both sides, the line under them says how sure that year is, and the grid shows the length of each month.
+
+</Fragment>
+
+<BikramSambatDateCheck fullbleed />
+
+<Fragment slot="after">
+
+**What is confirmed.** The months of 2080 to 2083 match official notices and almanacs. For 2010 to 2079, dates printed in court judgments fit 601 of 840 months. The other 239 have no such date and rest on the rule and the unofficial tables that agree with it. So do most months before 2010.
+
+From 2027-04-14 every date is a prediction. Most unofficial tables give other month lengths for 2084. A published year that differs arrives in a new release of the library.
+
+- **2000 to 2009 BS:** rests on the rule and on the unofficial tables that agree with it. No official text that states the rule the library follows was found.
+- **2010 to 2079 BS:** partly confirmed. The counts of months with a printed date are for ten years at a time.
+- **2080 to 2083 BS:** official.
+- **2084 to 2179 BS:** a prediction. Compare it with the official calendar when that year is published.
+
+**Not the Vikram lunar year of India.** Both count Vikram years, but that calendar's months follow the Moon. [One Day, Three Month Names](/tools/one-day-three-month-names/) reads it.
+
+**In code.** [`convertDateToBikramSambatCalendar`](/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar/) reads an ISO date and [`buildDateFromBikramSambatCalendarYear`](/reference/calendrical/bikram-sambat/buildDateFromBikramSambatCalendarYear/) writes one back. [`addDateInBikramSambatCalendar`](/reference/calendrical/bikram-sambat/addDateInBikramSambatCalendar/) adds in this calendar's months and years, and [`diffDateAsDurationInBikramSambatCalendar`](/reference/calendrical/bikram-sambat/diffDateAsDurationInBikramSambatCalendar/) counts them. The calendar holds 1943-04-14 to 2123-04-15. A date outside that range reads as `null`, and a date that cannot be built is `""`.
+
+See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/), [When Each Solar Month Begins](/tools/when-each-solar-month-begins/), the [Calendrical Converter](/tools/calendrical-converter/) and the [calendars of India and Nepal](/guides/core-date-operations/calendar-systems/#calendars-of-india-and-nepal) in the guide.
+
+**Worth trying:**
+
+- [A 32nd day](/tools/bikram-sambat-date-check/?w=bikram-sambat-date-check&wa=%7B%22preset%22%3A%22day-32-2083%22%7D) — a month with 32 days.
+- [A day that does not exist](/tools/bikram-sambat-date-check/?w=bikram-sambat-date-check&wa=%7B%22preset%22%3A%22no-day-32-2083%22%7D) — the month after it has 31.
+- [The first predicted day](/tools/bikram-sambat-date-check/?w=bikram-sambat-date-check&wa=%7B%22preset%22%3A%22prediction-2084%22%7D) — past the published years.
+
+</Fragment>
+
+</ToolLayout>

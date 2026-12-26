@@ -26,6 +26,7 @@ export const def = definePageTool({
     "convertDateToBurmeseCalendar",
     "addDate",
     "diffDate",
+    "addDateInBurmeseCalendar",
   ],
   input: showWatatYearMapInput,
   example: { preset: "since-1312" },

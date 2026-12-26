@@ -37,7 +37,7 @@ export const def = definePageTool({
   doxTool: "showCutoffRuler",
   returns:
     "Three readings of one departure's cut-off counted back N days, as calendar days, as exact hours and at a pinned local time. Each reading is an instant, or an empty string when the library refuses it, with its length in hours before the departure; a note explains each empty reading",
-  calls: ["etaAtZone", "cutoffAt", "timeToCutoff"],
+  calls: ["etaAtZone", "cutoffAt", "timeToCutoff", "toOffsetInstant"],
   input: showCutoffRulerInput,
   example: {
     anchor: first.anchor,

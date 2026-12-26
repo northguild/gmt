@@ -66,6 +66,8 @@ export const def = definePageTool({
     "buildDateFromMongolianCalendarYear",
     "convertDateToMongolianCalendar",
     "diffDate",
+    "addDate",
+    "subtractDate",
   ],
   input: showLosarAndTsagaanSarInput,
   example: { from: "2020", to: "2029" },

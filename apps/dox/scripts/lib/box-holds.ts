@@ -24,6 +24,8 @@ interface BoxHolds {
   slug: string;
   /** The gates to hold; the default is the plate frame, the grid and the hold. */
   gates?: readonly string[];
+  /** The viewport widths; the default leaves out 375 px. */
+  widths?: readonly number[];
   /** What the reader changes, one `visit(label, act)` per change. */
   visits(
     page: Page,
@@ -47,7 +49,7 @@ export function describeBoxHolds(spec: BoxHolds): void {
   describe.each(testEngines())(`${spec.title} in %s`, (_name, type) => {
     const engine = engineBrowser(dist, type);
     for (const theme of THEMES) {
-      it.for(WIDTHS)(
+      it.for(spec.widths ?? WIDTHS)(
         `keeps every box through the changes at %i px in ${theme}`,
         { timeout: 300_000 },
         async (width, { expect }) => {
@@ -76,4 +78,25 @@ export function describeBoxHolds(spec: BoxHolds): void {
       );
     }
   });
+}
+
+/** Drags a slider's thumb to each share of its track, visiting every stop. */
+export async function dragDays(
+  page: Page,
+  slider: ReturnType<Page["getByRole"]>,
+  stops: readonly number[],
+  visit: (step: string, act: () => Promise<unknown>) => Promise<void>,
+): Promise<void> {
+  await slider.scrollIntoViewIfNeeded();
+  const track = await slider.boundingBox();
+  if (track === null) throw new Error("the day slider has no box");
+  const y = track.y + track.height / 2;
+  await page.mouse.move(track.x + 2, y);
+  await page.mouse.down();
+  for (const at of stops) {
+    await visit(`day drag ${at}`, () =>
+      page.mouse.move(track.x + track.width * at, y),
+    );
+  }
+  await page.mouse.up();
 }

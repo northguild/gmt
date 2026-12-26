@@ -33,7 +33,7 @@ export const def = definePageTool({
   title: "Leap-Day Birthday",
   doxTool: "showLeapDayBirthday",
   returns:
-    "stored (the month-day as stored, null when no reader accepts it), reads (written in the locale, null when not placed), rows (eight years, each with year, gmt, verdict, pasted, policy and policyVerdict); the sentence that explains the outcome is the first note",
+    "stored (the month-day as stored, null when no reader accepts it), reads (written in the locale, null when not placed), rows (eight years, each with year, gmt, verdict, pasted, policy and policyVerdict); the first note explains the outcome",
   calls: [
     "isValidMonthDay",
     "parseMonthDay",
@@ -45,6 +45,7 @@ export const def = definePageTool({
     "areMonthDaysEqual",
     "isValidDate",
     "addDate",
+    "getToday",
   ],
   input: showLeapDayBirthdayInput,
   example: { value: first.value },

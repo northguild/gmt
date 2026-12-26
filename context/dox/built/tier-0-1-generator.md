@@ -85,17 +85,18 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
 - `src/data/industries.json` declares each industry (`id`, `label`, `definition`, `icon`, `guide`,
   `namespace`, `drawsOn`); each owns at most one namespace. `src/lib/industry-tags.ts` reads it;
   `industryOwning` is the only namespace-to-industry map. `core` and `space` are reserved ids.
-  No generator types a list of industries, so a new one needs no generator edit.
+  No generator types a list of industries.
 - Sidebar: Core namespaces, then a text divider `By industry` (a link with
-  `attrs: { "data-gmt-divider": "true" }` that `Sidebar.astro` draws as a span; Starlight's sidebar
-  holds only links and groups), then own-namespace groups. `SidebarSublist.astro` copies
+  `attrs: { "data-gmt-divider": "true" }` that `Sidebar.astro` draws as a span; Starlight has
+  only links and groups), then own-namespace groups. `SidebarSublist.astro` copies
   Starlight's file of that name: **compare them on a Starlight upgrade**.
 - The tree is lean (`src/lib/lean-sidebar.ts`): a page keeps its own namespace whole and every
   other namespace collapses to its Overview link (the full tree was over half of every page's
-  HTML and ahead of `<main>`). Pagination is computed before the trim; `skipDividers` moves it
+  HTML). Pagination is computed before the trim; `skipDividers` moves it
   off the divider. `scripts/sidebar-reach.test.ts` holds the reach rules.
 - Tools, Scenarios, Mistakes and industry guides get the same dividers from
-  `scripts/build-industry-sidebars.ts`; a page with no `industries` stops the step.
+  `scripts/build-industry-sidebars.ts`; a page with no `industries` stops the step. Tools also
+  splits Core by topic ([tier-2-tools.md](tier-2-tools.md#industry-tags)).
 - Hubs (`/industries/<id>/`) come from `scripts/build-industry-pages.ts` and the hand-kept
   `src/lib/industry-overview.ts`; its `{{functionName}}` tokens outside the industry's own and
   drawn-on modules stop the generator. `industry-overview.test.ts` rejects a digit, a law or the

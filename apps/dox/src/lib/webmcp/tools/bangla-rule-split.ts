@@ -18,7 +18,7 @@ export const def = definePageTool({
   doxTool: "showBanglaRuleSplit",
   returns:
     "rows (the Bangla date under each of the 1988, 1994 and 2019 rules) and answers (how many different dates they give); null when the text is no ISO date the library reads",
-  calls: ["convertDateToBanglaCalendar"],
+  calls: ["convertDateToBanglaCalendar", "getToday"],
   input: showBanglaRuleSplitInput,
   example: { date: "2019-10-16" },
   async run(args, signal) {

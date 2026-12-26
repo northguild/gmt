@@ -5,11 +5,12 @@
  * Every date is a library call (`printed-bangla-date-check.ts` reads them, `-view.ts` writes them).
  * The strip keeps its last days when no rule has the day, so nothing moves.
  */
+import { MONTH_CHOICES } from "~/data/bangla-calendar";
 import { findWidget, setHtml } from "~/widgets/builders";
 import {
-  paintBanglaFields,
-  readBanglaFields,
-} from "~/widgets/families/bangla/bangla-date-fields";
+  paintCalendarFields,
+  readCalendarFields,
+} from "~/widgets/families/calendrical/calendar-date-fields";
 import { isoPlates } from "~/widgets/families/bangla/rule-plates";
 import { paintLanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
@@ -64,7 +65,7 @@ function setupWidget(
 
   function draw(): void {
     presetEl.value = matchPreset(state);
-    paintBanglaFields(el, state);
+    paintCalendarFields(el, state, MONTH_CHOICES);
     if (dateEl.value !== state.date) dateEl.value = state.date;
     const facts = printedFacts(lib, state, shownDays);
     shownDays = facts.strip?.window ?? shownDays;
@@ -87,7 +88,7 @@ function setupWidget(
     "input",
     (e) => {
       if (e.target === presetEl) return;
-      apply({ ...readBanglaFields(el), date: dateEl.value });
+      apply({ ...readCalendarFields(el), date: dateEl.value });
     },
     { signal },
   );

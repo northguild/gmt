@@ -5,6 +5,12 @@
  * box. A mark is a pattern and a word, never a colour alone. Amber is the sentinel's alone.
  */
 
+/* A day's edge, strong enough to count the cells by in both themes (WCAG 1.4.11). */
+.grid,
+.swatch {
+  --cell-edge: color-mix(in srgb, var(--gmt-ice-dim) 65%, transparent);
+}
+
 .grid {
   position: relative;
   min-inline-size: 0;
@@ -29,7 +35,7 @@
 
 .name {
   flex: none;
-  inline-size: 6ch;
+  inline-size: var(--day-grid-name, 6ch);
   line-height: 1.4;
 
   /* A row with no label keeps its line, so it is as tall as the others. */
@@ -43,6 +49,40 @@
   flex: 1 1 0;
   gap: 1px;
   min-inline-size: 0;
+}
+
+.end {
+  flex: none;
+  inline-size: 2ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A grid that stacks: in a narrow box the cells take a whole line under their label. */
+.grid[data-stack] {
+  container: day-grid / inline-size;
+}
+
+@container day-grid (inline-size < 36rem) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .name {
+    flex: 1 1 0;
+  }
+
+  .cells {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .row[data-numbers] {
+    .name,
+    .end {
+      display: none;
+    }
+  }
 }
 
 /* Each cell is a container, so its face can ask how wide the cell is. */
@@ -91,7 +131,7 @@
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  border: 1px solid var(--gmt-hairline-faint);
+  border: 1px solid var(--cell-edge);
   background-color: var(--gmt-fill-subtle);
 
   /* Bevelled corners from 16 px; a smaller cell is a plain square. */
@@ -177,7 +217,7 @@
   box-sizing: border-box;
   inline-size: 1rem;
   block-size: 1rem;
-  border: 1px solid var(--gmt-hairline-faint);
+  border: 1px solid var(--cell-edge);
   border-radius: 3px;
   corner-shape: bevel;
   background-color: var(--gmt-fill-subtle);

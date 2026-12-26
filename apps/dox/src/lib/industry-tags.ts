@@ -161,7 +161,8 @@ export function industryLabels(frontmatterValue: string | undefined): string[] {
     .flatMap((id) => industryTag(id.trim())?.label ?? []);
 }
 
-const STROKE =
+/** The stroke every sidebar glyph is drawn with. */
+export const STROKE =
   'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
 /** Icon inner-markup, keyed by the `icon` names in `industries.json` and

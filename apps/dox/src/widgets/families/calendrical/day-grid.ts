@@ -54,6 +54,8 @@ export interface DayGridRow {
   readonly base?: number;
   /** The first row on the far side of an edge the tool names: it draws a thin divider above it. */
   readonly since?: boolean;
+  /** Text after the row's last cell, such as how many days it has. */
+  readonly end?: string;
   readonly marks: readonly DayGridMark[];
 }
 
@@ -71,6 +73,8 @@ export interface DayGridOptions {
   /** The only day numbers to show once they cannot all fit, such as 1, 10, 20 and 30. Without
    *  them the numbers are thinned to as many as fit. */
   readonly anchors?: readonly number[];
+  /** In a narrow box each row's cells go on a line of their own, under its label and `end`. */
+  readonly stack?: boolean;
 }
 
 const marksOf = (row: DayGridRow, day: number): string =>
@@ -115,9 +119,13 @@ const markedList = (rows: readonly DayGridRow[], unit: string): SafeHtml =>
     listedMarks(row).map((mark) => html`<li>${listText(row, mark, unit)}</li>`),
   )}`;
 
+const endText = (text: string): SafeHtml =>
+  html`<span class="${styles.end}" data-end>${text}</span>`;
+
 export function dayGrid(o: DayGridOptions): SafeHtml {
+  const ends = o.rows.some((row) => row.end !== undefined);
   const days = Array.from({ length: o.columns }, (_, i) => i + 1);
-  return html`<div class="${styles.grid}" id="${o.part}" data-day-grid>
+  return html`<div class="${styles.grid}" id="${o.part}" data-day-grid${o.stack === true ? html` data-stack` : ""}>
     <div class="${styles.picture}" role="img" aria-label="${o.label}">
       <div class="${styles.row}" aria-hidden="true" data-numbers>
         <span class="${styles.name}"></span
@@ -134,7 +142,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
                 ></span
               >`,
           )}</span
-        >
+        >${ends ? endText("") : ""}
       </div>
       ${o.rows.map(
         (row) =>
@@ -142,7 +150,7 @@ export function dayGrid(o: DayGridOptions): SafeHtml {
             <span class="${styles.name}">${row.label}</span
             ><span class="${styles.cells}"
               >${days.map((n) => cell(row, n))}</span
-            >
+            >${ends ? endText(row.end ?? "") : ""}
           </div>`,
       )}
       ${
@@ -187,6 +195,10 @@ export function paintDayGrid(
     const name = el.firstElementChild!;
     if (name.textContent !== row.label) name.textContent = row.label;
     el.setAttribute("data-row", row.row ?? "");
+    const end = el.querySelector("[data-end]");
+    if (end !== null && end.textContent !== (row.end ?? "")) {
+      end.textContent = row.end ?? "";
+    }
     el.toggleAttribute("data-since", row.since === true);
     el.querySelectorAll("[data-face]").forEach((face, d) => {
       face.toggleAttribute("data-blank", isBlank(row, d + 1));

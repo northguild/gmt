@@ -3,25 +3,12 @@
  * source has published. No value import from the library, so a server template can read it before
  * the library loads.
  */
-
-/** The last year a source has published, and where. Dates after it are the library's computation. */
-export interface PublishedLimit {
-  readonly lastYear: number;
-  readonly yearLabel: string;
-  readonly publisher: string;
-  readonly table: { readonly title: string; readonly href: string };
-  readonly rule: { readonly title: string; readonly href: string };
-}
-
-/** True when `year` is past the last published year. */
-export function isComputed(limit: PublishedLimit, year: number): boolean {
-  return year > limit.lastYear;
-}
+import type { PublishedLimit } from "../lib/published-limit";
 
 /** The one number a source's table ends at. Extending the table is an edit of this alone. */
 const LAST_PUBLISHED_YEAR = 221;
 
-export const BAHAI_PUBLISHED: PublishedLimit = {
+export const BAHAI_PUBLISHED = {
   lastYear: LAST_PUBLISHED_YEAR,
   yearLabel: `${LAST_PUBLISHED_YEAR} BE`,
   publisher: "the Baháʼí World Centre",
@@ -33,7 +20,7 @@ export const BAHAI_PUBLISHED: PublishedLimit = {
     title: "Message of 10 July 2014",
     href: "https://www.bahai.org/library/authoritative-texts/the-universal-house-of-justice/messages/20140710_001/20140710_001.pdf",
   },
-};
+} satisfies PublishedLimit;
 
 /** The ends of the range the library reads, as ISO dates and as Badíʿ years. */
 export const BAHAI_RANGE = {

@@ -32,7 +32,7 @@ export const def = definePageTool({
     ["use the reader's own clock", "use the current time"],
     ["both are shown on", "both are read on"],
   ],
-  calls: ["isPastCutoff", "timeToCutoff", "etaAtZone"],
+  calls: ["isPastCutoff", "timeToCutoff", "etaAtZone", "toOffsetInstant"],
   input: showCutoffCountdownInput,
   example: {
     cutoff: first.cutoff,

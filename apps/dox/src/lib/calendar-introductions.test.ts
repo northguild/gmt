@@ -23,6 +23,10 @@ import { addDate } from "@northguild/gmt/plain";
 import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armenian";
 import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
 import { convertDateToBanglaCalendar } from "@northguild/gmt/calendrical/bangla";
+import { convertDateToBikramSambatCalendar } from "@northguild/gmt/calendrical/bikram-sambat";
+import { convertDateToHinduLunisolarCalendar } from "@northguild/gmt/calendrical/hindu-lunisolar";
+import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hindu-solar";
+import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
 import { convertDateToBurmeseCalendar } from "@northguild/gmt/calendrical/burmese";
 import {
   buildDateFromIslamicCrescentCalendarYear,
@@ -129,6 +133,71 @@ describe("the numbers the introductions state", () => {
     expect(convertDateToBanglaCalendar("2019-10-16", "2019")?.monthCode).toBe(
       "M06",
     );
+  });
+
+  it("Bikram Sambat: a mid-April start, 57 more to 31 December and 56 before", () => {
+    expect(convertDateToBikramSambatCalendar("2026-04-14")).toMatchObject({
+      year: 2026 + 57,
+      dayOfYear: 1,
+    });
+    expect(convertDateToBikramSambatCalendar("2026-04-13")?.year).toBe(
+      2026 + 56,
+    );
+    expect(convertDateToBikramSambatCalendar("2026-12-31")?.year).toBe(2083);
+    expect(convertDateToBikramSambatCalendar("1943-04-14")).not.toBeNull();
+    expect(convertDateToBikramSambatCalendar("2123-04-15")).not.toBeNull();
+  });
+
+  it("Hindu lunisolar: April 1983 to March 2123, in three reckonings", () => {
+    for (const reckoning of [
+      "shaka-amanta",
+      "vikram-purnimanta",
+      "vikram-kartikadi",
+    ] as const) {
+      expect(
+        convertDateToHinduLunisolarCalendar("1983-04-14", reckoning),
+      ).not.toBeNull();
+      expect(
+        convertDateToHinduLunisolarCalendar("2123-03-27", reckoning),
+      ).not.toBeNull();
+    }
+  });
+
+  it.each`
+    rule           | newYear
+    ${"bengali"}   | ${"04"}
+    ${"malayalam"} | ${"08"}
+    ${"odia"}      | ${"04"}
+    ${"tamil"}     | ${"04"}
+  `(
+    "Hindu solar, $rule: 12 months of 29 to 32 days, a year from month $newYear",
+    ({ rule, newYear }) => {
+      const months = new Set<string>();
+      const starts = new Set<string>();
+      for (let n = 0; n < 4 * 366; n += 1) {
+        const date = addDate("2023-01-01", { days: n });
+        const read = convertDateToHinduSolarCalendar(date, rule);
+        months.add(String(read?.monthCode));
+        if (read?.dayOfYear === 1) starts.add(date.slice(5, 7));
+        expect([29, 30, 31, 32], date).toContain(read?.daysInMonth);
+      }
+      expect(months.size).toBe(12);
+      expect([...starts]).toEqual([newYear]);
+    },
+  );
+
+  it.each`
+    date            | year
+    ${"2025-10-22"} | ${1146}
+    ${"2026-11-10"} | ${1147}
+    ${"2027-10-30"} | ${1148}
+  `("Nepal Sambat: $year begins at Kachhala on $date", ({ date, year }) => {
+    expect(convertDateToNepalSambatCalendar(date)).toMatchObject({
+      year,
+      monthCode: "M01",
+      fortnight: "thva",
+      dayOfYear: 1,
+    });
   });
 
   it("Burmese: 21 December 2026 is in year 1388, 638 less", () => {

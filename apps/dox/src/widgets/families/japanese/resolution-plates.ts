@@ -67,7 +67,7 @@ function frameOf(reading: DayReading): ResolutionFrame {
       bottom: rokuyoText(row.rokuyo),
       state: "live",
     })),
-    differs: split,
+    ...(split ? { differs: "both" as const } : {}),
     line: split ? NAMES_DIFFER : reading.sameMonth ? AGREE : MONTHS_DIFFER,
   };
 }
