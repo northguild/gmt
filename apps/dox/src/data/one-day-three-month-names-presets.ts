@@ -1,4 +1,4 @@
-/** One Day, Three Month Names' presets: one day each, chosen for what the three reckonings give it. */
+/** One Day, Three Readings' presets: one day each, chosen for what the three reckonings give it. */
 import { TODAY_PRESET_ID, type DatedPreset } from "../lib/dated-presets";
 
 export const MONTH_NAMES_PRESETS: readonly DatedPreset[] = [

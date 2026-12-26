@@ -1,5 +1,5 @@
 /**
- * One Day, Three Month Names' facts: one ISO day in the three reckonings of the Hindu lunisolar
+ * One Day, Three Readings' facts: one ISO day in the three reckonings of the Hindu lunisolar
  * calendar, the day built back from each one's fields, and the window of days round it. The mount
  * and the page's WebMCP tool both read these. No DOM; every date is a library call.
  */

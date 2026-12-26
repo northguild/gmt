@@ -8,7 +8,7 @@
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984 and CLDR-11440).
+ * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986 and CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -43,7 +43,8 @@
  * or digits (UTS #35 § 3.2, `type`), so the two candidates for the Islamic calendar by crescent
  * criteria are `islamic-mabims` and `islamic-unified`. CLDR-19984 proposes both, and no
  * earlier proposal names either.
- * No CLDR proposal asks for an id for the Hindu calendars or Nepal's two. `vikram`, `tamil` and
+ * CLDR-19986 asks for a type for Bikram Sambat and suggests `bikram`. No CLDR proposal asks for an id
+ * for the Hindu calendars or Nepal Sambat. `vikram`, `tamil` and
  * `odia` are ids in Apple's ICU fork (`hinducal.h`), which also has `gujarati`, `kannada`, `marathi`
  * and `telugu`; Temporal must refuse them (tc39/test262#5051), so a finding means Temporal accepts
  * one or `Intl` lists it. `hindu`, `kollam`, `bikram`, `nepali`, `nepal-sambat` and `newar` follow

@@ -1,5 +1,5 @@
 /**
- * The words of One Day, Three Month Names: no body or institution is named, and no calendar or
+ * The words of One Day, Three Readings: no body or institution is named, and no calendar or
  * almanac is called wrong.
  */
 import { readerFiles, readerText } from "~/test/reader-text";
@@ -14,7 +14,7 @@ const BANNED = [
 
 const files = readerFiles(/one-day-three-month-names|hindu-calendars/i);
 
-describe("the words of One Day, Three Month Names", () => {
+describe("the words of One Day, Three Readings", () => {
   it("are read for the tool's page", () => {
     expect(files).toContain("content/docs/tools/one-day-three-month-names.mdx");
   });

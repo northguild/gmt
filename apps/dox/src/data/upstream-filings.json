@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-23T23:47:24.735Z",
+  "checked": "2026-12-26T07:02:29.084Z",
   "filings": [
     {
       "tracker": "github",
@@ -1571,6 +1571,29 @@
     },
     {
       "tracker": "jira",
+      "key": "CLDR-19986",
+      "work": "report",
+      "title": "Add a calendar type for Nepal's Bikram Sambat calendar",
+      "url": "https://unicode-org.atlassian.net/browse/CLDR-19986",
+      "summary": "CLDR has no calendar type for Bikram Sambat, which Nepal uses for its public holidays and official dates, so Temporal and Intl cannot name its dates. We asked for a type, and suggested `bikram`.",
+      "pairsWith": [],
+      "closes": [],
+      "dependsOn": [],
+      "gmtGuard": null,
+      "gmtNote": "GMT computes Bikram Sambat itself and carries its dates as ISO dates; the calendar-id canary watches for the type.",
+      "fixedIn": null,
+      "state": "open",
+      "status": "New",
+      "resolution": null,
+      "fixVersions": [],
+      "comments": 0,
+      "maintainerComments": 0,
+      "createdAt": "2026-12-26",
+      "updatedAt": "2026-12-26",
+      "closedAt": null
+    },
+    {
+      "tracker": "jira",
       "key": "ICU-23609",
       "work": "report",
       "title": "PersianCalendar::isLeapYear returns true for every year before 0 since ICU4C 75",
@@ -1904,14 +1927,14 @@
       "gmtGuard": "D32",
       "gmtNote": null,
       "fixedIn": null,
-      "state": "open",
-      "status": "NEW",
-      "resolution": null,
-      "comments": 2,
-      "maintainerComments": 2,
+      "state": "closed",
+      "status": "RESOLVED",
+      "resolution": "FIXED",
+      "comments": 3,
+      "maintainerComments": 3,
       "createdAt": "2026-11-15",
-      "updatedAt": "2026-11-22",
-      "closedAt": null
+      "updatedAt": "2026-12-24",
+      "closedAt": "2026-12-24"
     },
     {
       "tracker": "bugzilla",

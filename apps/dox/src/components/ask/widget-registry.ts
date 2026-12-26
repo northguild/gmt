@@ -1718,7 +1718,7 @@ const banglaRuleSplitEntry = defineWidget<BanglaRuleSplitArgs>({
 });
 
 const oneDayThreeMonthNamesEntry = defineWidget<OneDayArgs>({
-  title: "One Day, Three Month Names",
+  title: "One Day, Three Readings",
   kind: "one-day-three-month-names",
   parse: parseWith(showOneDayThreeMonthNamesInput),
   /* A date is control text; one the library refuses is the widget's own NO SIGNAL. */

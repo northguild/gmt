@@ -869,7 +869,7 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     mountRokuyoCalendar as MountFn<never>,
   ],
   [
-    "One Day, Three Month Names",
+    "One Day, Three Readings",
     () => renderOneDayThreeMonthNamesTemplate("test"),
     mountOneDayThreeMonthNames as MountFn<never>,
   ],

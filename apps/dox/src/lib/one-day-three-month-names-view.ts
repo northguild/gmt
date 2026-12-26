@@ -1,5 +1,5 @@
 /**
- * What One Day, Three Month Names shows, from its facts: the three plates, the half-month ribbon,
+ * What One Day, Three Readings shows, from its facts: the three plates, the half-month ribbon,
  * a lane and a page per reckoning and the status sentence. Kit builders only; no library call.
  */
 import {

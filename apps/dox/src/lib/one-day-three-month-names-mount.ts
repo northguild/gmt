@@ -1,5 +1,5 @@
 /**
- * One Day, Three Month Names, mountable on its tool page and in the chat rail.
+ * One Day, Three Readings, mountable on its tool page and in the chat rail.
  *
  * The reader gives an ISO day (typed, a month arrow, a preset or the day slider) and reads it in
  * three reckonings, over a ribbon of the Moon's halves and a lane of months for each. Every date is

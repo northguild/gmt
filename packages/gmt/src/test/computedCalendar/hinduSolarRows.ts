@@ -15,8 +15,8 @@
  *
  * What these rows cannot show. No almanac was found for April 1983 to March 1984, April 1985 to
  * March 1992 or April 1993 to March 2017, and none prints a date after April 2027, so no row lies
- * there. Where the Panchang's Malayalam column gives the Vishu festival, not the first of Medam,
- * there is no row from it.
+ * there. In seven years from 2017 to 2025 the Panchang starts Medam a day before the rule. Kerala's
+ * lists for 2021 and 2024 give the rule's day, so those seven starts have no row from the Panchang.
  */
 
 import { panchang } from "./rashtriyaPanchang";
@@ -39,6 +39,8 @@ const KERALA_2021 =
   "Government of Kerala, list of public holidays for 2021, copy of the notice, https://www.staffnews.in/2020/11/public-holidays-list-kerala-for-the-calendar-year-2021-notification.html";
 const KERALA_2024 =
   "Government of Kerala, list of public holidays for 2024, copy of the notice, https://community.greythr.com/uploads/short-url/HZJTnMBl4NDYnD0p9bsLy2BLoz.pdf";
+const KERALA_NEW_YEAR_2023 =
+  "Asianet Newsable, 17 August 2023, report of Chingam 1 kept that day, https://newsable.asianetnews.com/lifestyle/chingam-1-today-kerala-embraces-malayalam-new-year-2023-significance-and-celebrations-anr-eai-rzihef";
 
 /**
  * The independent check, run for every row on 2026-12-25: separate code written for the test
@@ -155,6 +157,16 @@ export const HINDU_SOLAR_BENGALI_ROWS: readonly OracleRow<HinduSolarOracleFields
     start("2026-07-17", 1433, 4, 1948),
   ];
 
+/** The start of Kollam 1199: the Panchang and Kerala's own calendars are a day apart. */
+const KOLLAM_1199: OracleRow<HinduSolarOracleFields> = {
+  ...start("2023-08-18", 1199, 1, 1945),
+  sources: [
+    { cite: panchang(1945), kind: "published", agrees: true },
+    { cite: KERALA_NEW_YEAR_2023, kind: "published", agrees: false },
+  ],
+  note: "Kerala kept 1 Chingam 1199 on 17 August 2023. The Sun entered the sign just after the 18-ghatika limit, so the rule and the Rashtriya Panchang give the next day.",
+};
+
 export const HINDU_SOLAR_MALAYALAM_ROWS: readonly OracleRow<HinduSolarOracleFields>[] =
   [
     ...monthStarts(RP_1906, 1159, 9, [
@@ -203,7 +215,7 @@ export const HINDU_SOLAR_MALAYALAM_ROWS: readonly OracleRow<HinduSolarOracleFiel
     start("2019-09-17", 1195, 2, 1941),
     start("2021-10-17", 1197, 3, 1943),
     start("2021-11-16", 1197, 4, 1943),
-    start("2023-08-18", 1199, 1, 1945),
+    KOLLAM_1199,
     start("2023-09-18", 1199, 2, 1945),
     // Kerala's holiday lists.
     row("2021-01-02", 1196, "M05", 18, KERALA_2021),

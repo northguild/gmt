@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * One Day, Three Month Names against `read_date_in_three_month_counts`: the tool reports the
+ * One Day, Three Readings against `read_date_in_three_month_counts`: the tool reports the
  * readings the page shows.
  */
 import {
@@ -41,7 +41,7 @@ async function tool() {
   return (await import("./tools/one-day-three-month-names")).default;
 }
 
-describe("read_date_in_three_month_counts against One Day, Three Month Names", () => {
+describe("read_date_in_three_month_counts against One Day, Three Readings", () => {
   it("returns the three readings of 1 July 2026, as the page reads them", async () => {
     await expectParity({
       entry,

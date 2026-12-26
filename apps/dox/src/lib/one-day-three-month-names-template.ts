@@ -1,5 +1,5 @@
 /**
- * One Day, Three Month Names's markup: the date controls, the reading section and the calls, from
+ * One Day, Three Readings's markup: the date controls, the reading section and the calls, from
  * kit builders only, with ids from `idScope(idPrefix)`. `one-day-three-month-names-mount.ts` wires
  * it.
  */
@@ -90,7 +90,7 @@ export function renderOneDayThreeMonthNamesTemplate(
   return widget(
     {
       name: WIDGET_NAME,
-      label: "One Day, Three Month Names",
+      label: "One Day, Three Readings",
       scope: idPrefix,
     },
     html`${inputs}${reading}${callsSection(

@@ -2554,7 +2554,7 @@ export const showBanglaRuleSplitInput = z.object({
 });
 
 /**
- * One Day, Three Month Names: an optional ISO date and an optional preset id. Every key is the
+ * One Day, Three Readings: an optional ISO date and an optional preset id. Every key is the
  * permalink key. With neither, the widget reads today.
  */
 export const showOneDayThreeMonthNamesInput = z.object({

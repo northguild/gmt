@@ -19,7 +19,7 @@ import { definePageTool, toModelContextTool } from "../page-tool";
 export const def = definePageTool({
   page: "one-day-three-month-names",
   name: "read_date_in_three_month_counts",
-  title: "One Day, Three Month Names",
+  title: "One Day, Three Readings",
   doxTool: "showOneDayThreeMonthNames",
   returns:
     "kind (ok, outside the supported years, or refused text), readings (the day in three ways of counting months and years) and builds (each reading written back to an ISO date), readings and builds being null unless kind is ok; calls (the library calls made, one a line, with what each returned)",

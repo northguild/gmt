@@ -2,7 +2,7 @@
 
 Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.md). The calendrical tools: [tier-2-calendrical.md](tier-2-calendrical.md).
 
-Four tools for the Hindu lunisolar, Hindu solar, Bikram Sambat and Nepal Sambat calendars: One Day, Three Month Names (one ISO day in the three lunisolar reckonings, and each built back), Bikram Sambat Date Check (a date from either side, how sure its year is, and the month lengths of the year), When Each Solar Month Begins (month starts in the four Hindu solar rules and Bikram Sambat) and India and Nepal, Day by Day (the civil days on which India's lunar day and Nepal Sambat's differ). Bikram Sambat is also a row of the calendrical registry. The calendar-systems guide covers all four calendars in its own section, which ends with links to the four tools.
+Four tools for the Hindu lunisolar, Hindu solar, Bikram Sambat and Nepal Sambat calendars: One Day, Three Readings (one ISO day in the three lunisolar reckonings, and each built back), Bikram Sambat Date Check (a date from either side, how sure its year is, and the month lengths of the year), When Each Solar Month Begins (month starts in the four Hindu solar rules and Bikram Sambat) and India and Nepal, Day by Day (the civil days on which India's lunar day and Nepal Sambat's differ). Bikram Sambat is also a row of the calendrical registry. The calendar-systems guide covers all four calendars in its own section, which ends with links to the four tools.
 
 ## Rules
 
@@ -31,7 +31,7 @@ Four tools for the Hindu lunisolar, Hindu solar, Bikram Sambat and Nepal Sambat 
 
 ## The tools
 
-**One Day, Three Month Names** keeps a window of days either side of the date last set by anything but the slider, so dragging does not move the window.
+**One Day, Three Readings** keeps a window of days either side of the date last set by anything but the slider, so dragging does not move the window.
 
 **Date Check** takes a Bikram Sambat date or an ISO date and fills the other side.
 

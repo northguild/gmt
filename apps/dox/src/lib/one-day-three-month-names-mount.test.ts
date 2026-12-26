@@ -48,7 +48,7 @@ const previous = () => screen.getByRole("button", { name: "Previous month" });
 const next = () => screen.getByRole("button", { name: "Next month" });
 const lane = (name: string) => screen.getByRole("group", { name });
 
-describe("One Day, Three Month Names", () => {
+describe("One Day, Three Readings", () => {
   it("opens on the reader's day with the preset Today", async () => {
     const w = await mount();
     expect(date()).toHaveValue("2026-12-25");

@@ -4,13 +4,13 @@ import { expectNothingCut } from "./lib/holds-kit";
 import { MONTH_NAMES_PRESETS } from "../src/data/one-day-three-month-names-presets";
 
 /**
- * One Day, Three Month Names keeps its boxes still while the date moves: every preset, then the
+ * One Day, Three Readings keeps its boxes still while the date moves: every preset, then the
  * day slider by key and by pointer across the leap month, a page change and text that is no date.
  * The plates, the reading's frame, the lanes with their pages and the calls keep their width and
  * height to within 0.5 px.
  */
 describeBoxHolds({
-  title: "One Day, Three Month Names holds",
+  title: "One Day, Three Readings holds",
   path: "/tools/one-day-three-month-names/",
   slug: "one-day-three-month-names",
   gates: ["frame", "grid", "hold", "codeframe"],
