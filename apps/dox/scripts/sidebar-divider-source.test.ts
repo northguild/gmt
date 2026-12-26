@@ -22,11 +22,21 @@ describe("the sidebar divider", () => {
     );
     const row = divider.slice(0, divider.indexOf("))\n\t}"));
     expect(row).toMatch(
-      /<span id=\{dividerId\(divider\)\} class="gmt-sidebar-divider">/,
+      /<span\s+id=\{dividerId\(divider\)\}\s+class="gmt-sidebar-divider"/,
     );
     expect(row).toMatch(/labelledby=\{dividerId\(divider\)\}/);
     expect(row).not.toMatch(/<a\b|<details|<summary|tabindex|<button/);
     expect(sublist).toMatch(/aria-labelledby=\{labelledby\}/);
+  });
+
+  it("keeps a subheading inside its section's list, one level down", () => {
+    const sublist = read("SidebarSublist.astro");
+    expect(sublist).toMatch(
+      /isDivider\(entry\) && !\(splitsOnSections && isSubheading\(entry\)\)/,
+    );
+    expect(sublist).toMatch(
+      /data-subheading=\{isSubheading\(divider\) \|\| undefined\}/,
+    );
   });
 
   it("draws every divider in a list, each with its own id", () => {
@@ -37,7 +47,7 @@ describe("the sidebar divider", () => {
     expect(sublist).toMatch(/const dividerId = \(divider: LinkEntry\) =>/);
   });
 
-  it("shows an industry divider's icon as decoration only", () => {
+  it("shows a section divider's icon as decoration only", () => {
     const sublist = read("SidebarSublist.astro");
     const start = sublist.indexOf('class="gmt-sidebar-divider-icon"');
     expect(start).toBeGreaterThan(0);
@@ -47,8 +57,9 @@ describe("the sidebar divider", () => {
     );
     expect(icon).toMatch(/aria-hidden="true"/);
     expect(icon).toMatch(/focusable="false"/);
-    expect(icon).toMatch(
-      /set:html=\{industryIcon\(divider\.attrs\['data-gmt-industry'\]\)\}/,
+    expect(icon).toMatch(/set:html=\{dividerIcon\(divider\)\}/);
+    expect(sublist).toMatch(
+      /industryIcon\(divider\.attrs\['data-gmt-industry'\]\) \?\? topicIconPaths\(divider\.attrs\['data-gmt-topic'\]\)/,
     );
   });
 

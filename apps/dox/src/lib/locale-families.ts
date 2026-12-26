@@ -47,6 +47,8 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "bn-BD": { family: "Bengali", name: "Bengali" },
   "ms-MY": { family: "Latin", name: "Malay" },
   "id-ID": { family: "Latin", name: "Indonesian" },
+  "hi-IN": { family: "Devanagari", name: "Hindi" },
+  "ne-NP": { family: "Devanagari", name: "Nepali" },
 };
 
 /** One row per locale in `locales`, in order, with its row index within its family. */

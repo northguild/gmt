@@ -13,6 +13,7 @@ import {
 import { loadCalendricalLib } from "../../calendrical-lib";
 import { showAlmanacYearGridInput } from "../../dox-tool-schemas";
 import { encodeWidgetPermalink } from "../../widget-permalink";
+import { TIBETAN_MONGOLIAN_CALLS } from "../calendar-calls";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
@@ -28,12 +29,7 @@ export const def = definePageTool({
   doxTool: "showAlmanacYearGrid",
   returns:
     "status (ok, outside for a year the calendar does not hold, or refused for text it refuses), and when ok: year, months (each with code, first date, days, skipped numbers that name no date, and twice numbers that name two), totals (days, skipped, twice), rabjung, yearInRabjung, royalYear (Tibetan only), and calls (each with its result) for the chosen cell",
-  calls: [
-    "buildDateFromTibetanCalendarYear",
-    "convertDateToTibetanCalendar",
-    "buildDateFromMongolianCalendarYear",
-    "convertDateToMongolianCalendar",
-  ],
+  calls: [...TIBETAN_MONGOLIAN_CALLS],
   input: showAlmanacYearGridInput,
   example: { preset: "tibetan-2024" },
   async run(args, signal) {

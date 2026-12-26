@@ -1,0 +1,53 @@
+---
+title: One Day, Three Readings
+description: Read one day in India's lunar calendar in three ways of counting, and see where the month name and the year number differ.
+industries: [core]
+topic: calendars-south-asia
+---
+
+import OneDayThreeMonthNames from "../../../components/OneDayThreeMonthNames.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Reading a Hindu lunar date written by someone who counts months or years differently">
+
+<Fragment slot="keypoint">
+
+One day has one half-month and one day number, but it can have two month names and up to three year numbers.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Hindu lunisolar calendar counts its months by the Moon. Each month has a bright half, when the Moon grows, and a dark half, when it shrinks. One way of counting ends the month at the new moon and another ends it at the full moon, so the dark half belongs to a month of a different name in each. The year number depends on which era is used and on the month the year starts in.
+
+The page reads one day three ways: the Shaka year with months ending at the new moon, the Vikram year from Kartika with months ending at the new moon, and the Vikram year with months ending at the full moon.
+
+Pick a preset, choose a date, use the month arrows or move the day slider. The plates give the day under each way of counting, the ribbon shows the Moon's halves, and the lanes show where each month starts and ends.
+
+</Fragment>
+
+<OneDayThreeMonthNames fullbleed />
+
+<Fragment slot="after">
+
+**Day 30.** The dark half runs to day 15 here. Many printed almanacs write that last day of the month as 30.
+
+**Festival days can differ.** A festival can be kept on the day a lunar day is current at another hour, so this page gives no festival dates. The library compares lunar days at sunrise at one place in India. An almanac worked out for another place can differ by one day.
+
+**What was checked.** Dates from 22 March 1984 to 21 March 1985, from 21 March 1992 to 21 March 1993 and from 22 March 2017 to 20 April 2027 were compared with printed almanacs. Dates outside those periods were not compared. On 2 March 2018 the full-moon day ends less than a second before sunrise, too close for the calculation to settle, so the library follows the printed almanac.
+
+**Two other calendars with similar names.** The Vikram year with months ending at the full moon is not Nepal's Bikram Sambat, which is a calendar of solar months and has its own [Bikram Sambat Date Check](/tools/bikram-sambat-date-check/): on 1 April 2026 the first is 2083 and the second is 2082. The calendar called `indian` in Temporal is India's civil calendar, which is solar too.
+
+**In code.** [`convertDateToHinduLunisolarCalendar`](/reference/calendrical/hindu-lunisolar/convertDateToHinduLunisolarCalendar/) reads a date and [`buildDateFromHinduLunisolarCalendarYear`](/reference/calendrical/hindu-lunisolar/buildDateFromHinduLunisolarCalendarYear/) writes one back. Some lunar days cover two sunrises, so the builder takes `repeatedDay` to say which of the two you mean. Both calls need a reckoning, with no default, because the same year, month and day name different days in different ways of counting.
+
+See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/), [Bikram Sambat Date Check](/tools/bikram-sambat-date-check/), [Lunar Calendars Compared](/tools/lunar-calendars-compared/) and the [calendars of India and Nepal](/guides/core-date-operations/calendar-systems/#calendars-of-india-and-nepal) in the guide.
+
+**Worth trying:**
+
+- [1 July 2026](/tools/one-day-three-month-names/?w=one-day-three-month-names&wa=%7B%22preset%22%3A%22dark-half-2026%22%7D) — one day, two month names.
+- [1 June 2026](/tools/one-day-three-month-names/?w=one-day-three-month-names&wa=%7B%22preset%22%3A%22leap-month-2026%22%7D) — a leap month.
+- [10 November 2026](/tools/one-day-three-month-names/?w=one-day-three-month-names&wa=%7B%22preset%22%3A%22year-from-kartika-2026%22%7D) — the year from Kartika begins.
+
+</Fragment>
+
+</ToolLayout>

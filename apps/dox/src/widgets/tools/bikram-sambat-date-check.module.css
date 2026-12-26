@@ -1,0 +1,54 @@
+/*
+ * Bikram Sambat Date Check: what only this tool needs. The sections, fields, preset, plates, day
+ * grid, lanes pager, table, key and code frame are the kit's; this sheet places the lines the tool
+ * writes, gives the grid's month names their room and sets the pages' text.
+ */
+
+.evidence {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+}
+
+.evidence > :last-child {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* No evidence to mark: the swatch keeps its room, so the line wraps where it always does. */
+.unmarked {
+  visibility: hidden;
+}
+
+.year {
+  --day-grid-name: 23ch;
+
+  min-inline-size: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.page > p,
+.page > ul {
+  margin-block: 0;
+}
+
+/* A table cell's facts, one to a line: a date and a decision's number stay whole. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  /* A row header's words wrap where the column is narrow; a date does not break. */
+  white-space: normal;
+}
+
+.whole {
+  white-space: nowrap;
+}

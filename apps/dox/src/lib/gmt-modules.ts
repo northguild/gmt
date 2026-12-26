@@ -157,6 +157,14 @@ export const GMT_MODULES: Record<
   "calendrical/armenian": () => import("@northguild/gmt/calendrical/armenian"),
   "calendrical/bahai": () => import("@northguild/gmt/calendrical/bahai"),
   "calendrical/bangla": () => import("@northguild/gmt/calendrical/bangla"),
+  "calendrical/bikram-sambat": () =>
+    import("@northguild/gmt/calendrical/bikram-sambat"),
+  "calendrical/hindu-lunisolar": () =>
+    import("@northguild/gmt/calendrical/hindu-lunisolar"),
+  "calendrical/hindu-solar": () =>
+    import("@northguild/gmt/calendrical/hindu-solar"),
+  "calendrical/nepal-sambat": () =>
+    import("@northguild/gmt/calendrical/nepal-sambat"),
   "calendrical/burmese": () => import("@northguild/gmt/calendrical/burmese"),
   "calendrical/tibetan": () => import("@northguild/gmt/calendrical/tibetan"),
   "calendrical/mongolian": () =>

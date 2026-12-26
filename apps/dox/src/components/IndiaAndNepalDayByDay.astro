@@ -1,0 +1,51 @@
+---
+/**
+ * India and Nepal, Day by Day widget.
+ *
+ * One lunar month of Nepal Sambat, with India's lunar days and Nepal's on the same civil days, and
+ * every day of the range on which the two differ.
+ *
+ * **The markup is `lib/india-and-nepal-day-by-day-template.ts` and the wiring is
+ * `lib/india-and-nepal-day-by-day-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderIndiaAndNepalDayByDayTemplate } from "../lib/india-and-nepal-day-by-day-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderIndiaAndNepalDayByDayTemplate("india-and-nepal-day-by-day", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountIndiaAndNepalDayByDay } from "../lib/india-and-nepal-day-by-day-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("india-and-nepal-day-by-day");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="india-and-nepal-day-by-day"]')
+      .forEach((el) => {
+        mountIndiaAndNepalDayByDay(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "india-and-nepal-day-by-day",
+      () => import("../lib/webmcp/tools/india-and-nepal-day-by-day"),
+    );
+  }
+</script>

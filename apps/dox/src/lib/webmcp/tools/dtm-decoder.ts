@@ -33,13 +33,19 @@ export const def = definePageTool({
   title: "EDIFACT DTM Decoder",
   doxTool: "showDtmDecoder",
   returns:
-    "value and format (as read), kind, start, end (null unless a period), instant and offset (null unless the value states an offset), written (the value written back, or null), zones (one entry per zone given, each with zone, instant, offset, third and reason; null unless a local time or period) and gap (the widest gap between the zones, or null)",
+    "value and format as read, kind, start, end (periods), instant and offset (when stated), written, zones (per zone given: zone, instant, offset, third, reason; local or period only) and gap (widest between zones)",
   calls: [
     "classifyEdifactDtmFormat",
     "parseEdifactDate",
     "toOffsetInstant",
     "resolveLocal",
     "formatEdifactOffsetDateTime",
+    "diffUtcAsDuration",
+    "formatEdifactDateTime",
+    "fromOffsetInstant",
+    "maxUtc",
+    "minUtc",
+    "parseEdifactDateTime",
   ],
   input: showDtmDecoderInput,
   example: {

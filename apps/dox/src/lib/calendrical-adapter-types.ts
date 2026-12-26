@@ -65,6 +65,9 @@ export interface GregoryMonthAdapter extends CalendarReader, MonthArithmetic {
 export interface FixedMonthAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "fixedMonth";
 }
+export interface SolarMonthAdapter extends CalendarReader, MonthArithmetic {
+  readonly kind: "solarMonth";
+}
 export interface LunisolarMonthAdapter extends CalendarReader, MonthArithmetic {
   readonly kind: "lunisolarMonth";
 }
@@ -83,6 +86,7 @@ export interface LunisolarPrintedDayAdapter
 export interface AdapterByKind {
   gregoryMonth: GregoryMonthAdapter;
   fixedMonth: FixedMonthAdapter;
+  solarMonth: SolarMonthAdapter;
   lunisolarMonth: LunisolarMonthAdapter;
   lunisolarFortnight: LunisolarFortnightAdapter;
   buddhistFortnight: BuddhistFortnightAdapter;

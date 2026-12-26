@@ -24,7 +24,13 @@ export const def = definePageTool({
   doxTool: "showRokuyoDayFinder",
   returns:
     "every (the ISO dates all three resolutions give the name) and some (date and resolutions, for a date only some of them give it); both are empty when no name was given or the year has no date in this calendar",
-  calls: ["convertDateToRokuyo", "parseDayOfWeekFromDate", "addDate"],
+  calls: [
+    "convertDateToRokuyo",
+    "parseDayOfWeekFromDate",
+    "addDate",
+    "getToday",
+    "isValidDate",
+  ],
   input: showRokuyoDayFinderInput,
   example: { rokuyo: "tomobiki", year: 2033, weekday: 7 },
   async run(args, signal) {

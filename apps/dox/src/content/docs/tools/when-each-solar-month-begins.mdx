@@ -1,0 +1,58 @@
+---
+title: When Each Solar Month Begins
+description: See on which day each month starts in the solar calendars of Bengal, Kerala, Odisha, Tamil Nadu and Nepal, side by side.
+industries: [core]
+topic: calendars-south-asia
+---
+
+import WhenEachSolarMonthBegins from "../../../components/WhenEachSolarMonthBegins.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Finding the day a solar month or new year starts in India or Nepal">
+
+<Fragment slot="keypoint">
+
+These calendars all follow the Sun through the same twelve signs. They differ in how they turn the moment the Sun enters a sign into a day, so their month starts can be a day or more apart.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Pick a preset or give an ISO date. The five plates read that day in each calendar. Below them, one lane per calendar shows the ISO month, with a new pattern from the day its month starts. The year strip shows every month start of the ISO year, with the ISO day of the month under each disc.
+
+</Fragment>
+
+<WhenEachSolarMonthBegins fullbleed />
+
+<Fragment slot="after">
+
+**Why the month names differ.** The calendars name the twelve months from different lists. Each list below is in the library's order, `M01` to `M12`. The spelling follows one printed source.
+
+- **Bengali and Odia:** Vaisakha, Jyaishtha, Ashadha, Sravana, Bhadra, Asvina, Kartika, Agrahayana, Pausha, Magha, Phalguna, Chaitra.
+- **Tamil:** Chittirai, Vaikasi, Aani, Aadi, Avani, Purattasi, Arppisi, Karthigai, Margali, Thai, Maasi, Panguni.
+- **Malayalam:** Simha, Kanya, Thula, Vrischika, Dhanus, Makara, Kumbha, Meena, Mesha, Vrishava, Mithuna, Karkataka. Simha is also called Chingam.
+- **Nepal:** Vaishakh, Jestha, Ashadh, Shrawan, Bhadra, Ashwin, Kartik, Mangsir, Poush, Magh, Falgun, Chaitra.
+
+**Local days can differ.** In Kerala, a month starts a day after the Sun enters its sign when that happens 7 hours 12 minutes or more after sunrise. This tool takes that limit from a printed all-India almanac. Kerala's own calendars can differ by a day near it: they began the year 1199 on 17 August 2023, and this tool shows 18 August. Vishu falls on 1 Medam (this tool's Mesha 1) or on the day after.
+
+In Odisha, the new year festival, Pana Sankranti, can fall the day after Vaisakha 1: in 2025 this tool shows 13 April, and the festival was on 14 April. Some counts there also change the year number on other days; this tool shows the solar year from April.
+
+**What was checked.** For the four Indian calendars, 576 month starts of April 1984 to March 1985, April 1992 to March 1993 and April 2017 to March 2027 were compared with a printed almanac. 565 are equal. Of the other 11, seven are starts of Medam that the almanac prints a day before this tool, and four are Odia starts that it prints a day after. Kerala's public holiday lists for 2021 and 2024 give 1 Medam on the same day as this tool. Other years rest on the same rule.
+
+**Nepal.** [Bikram Sambat Date Check](/tools/bikram-sambat-date-check/) shows where the evidence for each year stands.
+
+**Bangladesh** has its own civil calendar, with fixed month lengths. [Bangla Rule Split](/tools/bangla-rule-split/) reads it.
+
+**In code.** [`convertDateToHinduSolarCalendar`](/reference/calendrical/hindu-solar/convertDateToHinduSolarCalendar/) reads an ISO date and [`buildDateFromHinduSolarCalendarYear`](/reference/calendrical/hindu-solar/buildDateFromHinduSolarCalendarYear/) writes one back. Its `rule` has no default; the four Indian calendars share one function. Bikram Sambat has its own module, with [`convertDateToBikramSambatCalendar`](/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar/).
+
+See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/) and the [calendars of India and Nepal](/guides/core-date-operations/calendar-systems/#calendars-of-india-and-nepal) in the guide.
+
+**Worth trying:**
+
+- [April 2026](/tools/when-each-solar-month-begins/?w=when-each-solar-month-begins&wa=%7B%22preset%22%3A%22april-2026%22%7D) — one calendar starts its month a day after the others.
+- [A 32nd day](/tools/when-each-solar-month-begins/?w=when-each-solar-month-begins&wa=%7B%22preset%22%3A%22day-32-2026%22%7D) — one calendar is still in the old month.
+- [A predicted Nepal date](/tools/when-each-solar-month-begins/?w=when-each-solar-month-begins&wa=%7B%22preset%22%3A%22prediction-2027%22%7D) — past the published years.
+
+</Fragment>
+
+</ToolLayout>

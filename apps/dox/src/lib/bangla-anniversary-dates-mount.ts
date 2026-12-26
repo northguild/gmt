@@ -8,11 +8,12 @@
  * The year slider runs round the year shown; a drag draws once a frame, the newest year only, with
  * the slider's ends still.
  */
+import { MONTH_CHOICES } from "~/data/bangla-calendar";
 import { findWidget, setHtml, srOnly } from "~/widgets/builders";
 import {
-  paintBanglaFields,
-  readBanglaFields,
-} from "~/widgets/families/bangla/bangla-date-fields";
+  paintCalendarFields,
+  readCalendarFields,
+} from "~/widgets/families/calendrical/calendar-date-fields";
 import { banglaPlates, isoPlates } from "~/widgets/families/bangla/rule-plates";
 import { paintLanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
@@ -104,7 +105,7 @@ function setupWidget(
     if (!fromSlider && !Number.isNaN(yearNumber(state.year))) {
       years.recentre(yearBounds(state.year));
     }
-    paintBanglaFields(el, state);
+    paintCalendarFields(el, state, MONTH_CHOICES);
     laterEl.value = String(state.later);
     overflowEl.value = state.overflow;
     const facts = yearsFacts(lib, state);
@@ -135,7 +136,7 @@ function setupWidget(
       /* The year and its slider are the year control's, and the preset changes on "change". */
       if (e.target === presetEl || e.target === el("year")) return;
       if (e.target === el("year-slider").closest("gmt-range")) return;
-      const { monthCode, day } = readBanglaFields(el);
+      const { monthCode, day } = readCalendarFields(el);
       state = {
         ...state,
         monthCode,

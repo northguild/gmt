@@ -112,6 +112,26 @@ export function lowerBound(days: Int32Array, epochDay: number): number {
   return low;
 }
 
+/**
+ * The index of the period that holds `epochDay`, where `starts` has each period's first day,
+ * ascending, then the day after the last period. The periods are of nearly equal length, such as
+ * months: the mean length estimates the index to within one. O(1).
+ *
+ * @throws RangeError for a day outside the periods
+ */
+export function periodIndexOf(starts: Int32Array, epochDay: number): number {
+  const count = starts.length - 1;
+  const first = starts[0];
+  if (!(epochDay >= first && epochDay < starts[count])) {
+    throw new RangeError("day outside the table");
+  }
+  const index = Math.floor(
+    ((epochDay - first) * count) / (starts[count] - first),
+  );
+  if (starts[index] > epochDay) return index - 1;
+  return starts[index + 1] <= epochDay ? index + 1 : index;
+}
+
 /** Members of `days` (sorted ascending) within [from, to]; 0 when from > to. */
 export function countWithin(
   days: Int32Array,

@@ -87,6 +87,8 @@ describe("isZonedWeekend", () => {
     ${MustTestLocales.bnBD} | ${"2024-02-02T10:00:00+06:00[Asia/Dhaka]"}        | ${false}
     ${MustTestLocales.msMY} | ${"2024-02-02T10:00:00+08:00[Asia/Kuala_Lumpur]"} | ${false}
     ${MustTestLocales.idID} | ${"2024-02-02T10:00:00+07:00[Asia/Jakarta]"}      | ${false}
+    ${MustTestLocales.hiIN} | ${"2024-02-02T10:00:00+05:30[Asia/Kolkata]"}      | ${false}
+    ${MustTestLocales.neNP} | ${"2024-02-02T10:00:00+05:45[Asia/Kathmandu]"}    | ${false}
   `(
     "returns $expected for Friday $value in $locale",
     ({ locale, value, expected }) => {
@@ -177,6 +179,8 @@ describe("isZonedWeekend", () => {
     ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${true}
     ${MustTestLocales.idID} | ${true}
+    ${MustTestLocales.hiIN} | ${false}
+    ${MustTestLocales.neNP} | ${true}
   `(
     "returns $expected for Saturday 2024-02-03T12:00:00+00:00[UTC] in $locale",
     ({ locale, expected }) => {

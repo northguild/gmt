@@ -6,6 +6,7 @@ import {
   isoWeekdayOf,
   lowerBound,
   sortedUnique,
+  periodIndexOf,
 } from "./epochDay";
 
 describe("isoWeekdayOf", () => {
@@ -63,6 +64,35 @@ describe("lowerBound and hasEpochDay", () => {
       expect(hasEpochDay(days, epochDay)).toBe(has);
     },
   );
+});
+
+describe("periodIndexOf", () => {
+  // Periods of 31, 29, 32 and 28 days from day 10: the mean-length estimate is off by one at some
+  // days on each side.
+  const starts = new Int32Array([10, 41, 70, 102, 130]);
+
+  it.each`
+    epochDay | expected
+    ${10}    | ${0}
+    ${40}    | ${0}
+    ${41}    | ${1}
+    ${69}    | ${1}
+    ${70}    | ${2}
+    ${101}   | ${2}
+    ${102}   | ${3}
+    ${129}   | ${3}
+  `("day $epochDay is in period $expected", ({ epochDay, expected }) => {
+    expect(periodIndexOf(starts, epochDay)).toBe(expected);
+  });
+
+  it.each`
+    epochDay | label
+    ${9}     | ${"9"}
+    ${130}   | ${"130"}
+    ${NaN}   | ${"NaN"}
+  `("throws RangeError for day $label", ({ epochDay }) => {
+    expect(() => periodIndexOf(starts, epochDay)).toThrow(RangeError);
+  });
 });
 
 describe("sortedUnique", () => {

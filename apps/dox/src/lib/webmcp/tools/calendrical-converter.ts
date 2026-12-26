@@ -13,6 +13,7 @@ import {
 } from "../../calendrical-converter";
 import { showCalendricalConverterInput } from "../../dox-tool-schemas";
 import { encodeWidgetPermalink } from "../../widget-permalink";
+import { calendarCalls, PUBLISHED_STATUS } from "../calendar-calls";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
@@ -25,19 +26,17 @@ export const def = definePageTool({
   name: "convert_date_to_old_calendars",
   title: "Calendrical Converter",
   doxTool: "showCalendricalConverter",
-  returns:
-    "kind (read, or refused when the library did not accept the date), reference (the ISO date as text in the locale) and calendars (one per calendar: its fields, the date as text, the date built back from the year and from the era, and whether each matches the date; or refused when it has none; Baháʼí adds status)",
-  calls: [
-    "formatDate",
-    "convertDateToJulianCalendar",
-    "formatDateInJulianCalendar",
-    "buildDateFromJulianCalendarYear",
-    "buildDateFromJulianCalendarEra",
-    "convertDateToRevisedJulianCalendar",
-    "formatDateInRevisedJulianCalendar",
-    "buildDateFromRevisedJulianCalendarYear",
-    "buildDateFromRevisedJulianCalendarEra",
+  returns: `kind (read, or refused), reference (the ISO date in the locale) and calendars (each its fields, date text, the date built back from year and era, and whether each matches; or refused; ${PUBLISHED_STATUS})`,
+  whenSwaps: [
+    [
+      "which Julian or Revised Julian calendar date a date is,",
+      "a Julian or Revised Julian date,",
+    ],
   ],
+  calls: calendarCalls(
+    ["formatDate", "convertDateToXCalendar", "buildDateFromXCalendarYear"],
+    ["formatDateInXCalendar", "buildDateFromXCalendarEra"],
+  ),
   input: showCalendricalConverterInput,
   example: { date: "2024-01-07", locale: "en" },
   async run(args, signal) {

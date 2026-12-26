@@ -4,8 +4,8 @@
  */
 import { epochDayOfDate, isoDateString } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
-import { isOptionsArgument } from "../isObject";
-import { type KalacakraCalendar, kalacakraDayKey } from "./kalacakra";
+import type { KalacakraCalendar } from "./kalacakra";
+import { lunarDayKey, wantsSecondDay } from "./lunarDay";
 
 /** The last ISO year `ISODateWithinLimits` allows. A calendar year never runs ahead of it. */
 const MAX_ISO_YEAR = 275_760;
@@ -23,24 +23,6 @@ export function readKalacakraDate<Fields>(
   const date = plainDateOf(value);
 
   return date === null ? null : fieldsAt(epochDayOfDate(date));
-}
-
-/** Which day of a number printed twice `options` asks for, or `null` for invalid options. */
-function wantsSecondDay(options: unknown): boolean | null {
-  if (!isOptionsArgument(options)) {
-    return null;
-  }
-  const repeatedDay = (options as { repeatedDay?: unknown } | undefined)
-    ?.repeatedDay;
-  if (repeatedDay === "second") {
-    return true;
-  }
-
-  return repeatedDay === undefined ||
-    repeatedDay === null ||
-    repeatedDay === "first"
-    ? false
-    : null;
 }
 
 /**
@@ -76,12 +58,7 @@ export function buildKalacakraDate(
     return "";
   }
   const month = calendar.ordinalOfMonthCode(y, monthCode, "reject");
-  const key = calendar.regulateDay(
-    y,
-    month,
-    kalacakraDayKey(d, second),
-    "reject",
-  );
+  const key = calendar.regulateDay(y, month, lunarDayKey(d, second), "reject");
   const epochDay = calendar.epochDayOf(y, month, key);
 
   return epochDay > calendar.lastEpochDay ? "" : isoDateString(epochDay);

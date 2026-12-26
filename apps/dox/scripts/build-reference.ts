@@ -1737,7 +1737,8 @@ function buildLivePlaygroundTemplate(
 
   let template: string | undefined;
   if (doc.examples.length > 0) {
-    template = doc.examples[0].call;
+    // An `@example` holding several calls keeps the first line's comment on its call.
+    template = doc.examples[0].call.replace(/\s+\/\/\s.*$/, "");
   } else if (doc.playgroundSpec) {
     template = synthesizeTemplate(doc.playgroundSpec);
   }

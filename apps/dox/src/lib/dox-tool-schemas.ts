@@ -1656,6 +1656,10 @@ export type DoxToolName =
   | "showLosarAndTsagaanSar"
   | "showAlmanacYearGrid"
   | "showBanglaRuleSplit"
+  | "showOneDayThreeMonthNames"
+  | "showBikramSambatDateCheck"
+  | "showWhenEachSolarMonthBegins"
+  | "showIndiaAndNepalDayByDay"
   | "showPrintedBanglaDateCheck"
   | "showBanglaAnniversaryDates"
   | "showCrescentMonthStarts"
@@ -2550,6 +2554,89 @@ export const showBanglaRuleSplitInput = z.object({
 });
 
 /**
+ * One Day, Three Readings: an optional ISO date and an optional preset id. Every key is the
+ * permalink key. With neither, the widget reads today.
+ */
+export const showOneDayThreeMonthNamesInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Bikram Sambat Date Check: a Bikram Sambat year, month and day, or an ISO date, and an optional
+ * second ISO date to count the years to. Every key is the permalink key. Text is passed as typed
+ * and the library judges it, so the schema checks shape only.
+ */
+export const showBikramSambatDateCheckInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The Bikram Sambat year."),
+  month: z
+    .string()
+    .max(8)
+    .optional()
+    .describe(
+      "The Bikram Sambat month as its code, M01 (Vaishakh) to M12 (Chaitra); Poush is M09.",
+    ),
+  day: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe("The day of the Bikram Sambat month."),
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "An ISO date to read in Bikram Sambat. Send it or year, month and day, never both.",
+    ),
+  until: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "A second ISO date, to count the years to in this calendar. Send it only when the reader asks how long.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * When Each Solar Month Begins: one ISO day, read in five solar calendars with where their months
+ * start. Every key is the permalink key.
+ */
+export const showWhenEachSolarMonthBeginsInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "An ISO date in the month the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * India and Nepal, Day by Day: one ISO day, read in India's lunar calendar and in Nepal Sambat.
+ * Every key is the permalink key.
+ */
+export const showIndiaAndNepalDayByDayInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "An ISO date from 2025-04-14 to 2028-10-18, when the reader named one.",
+    ),
+  preset: presetArg,
+});
+
+/**
  * Printed Bangla Date Check: a Bangla date as a paper writes it, the ISO date beside it if there
  * is one, and an optional preset id. Every key is the permalink key. Text is passed as typed and
  * the library judges it, so the schema checks shape only.
@@ -3198,13 +3285,13 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showCalendricalConverter",
     purpose: `Shows an ISO date in calendars Temporal has no id for (${calendarNames()}): a lane per calendar across its ISO year, and each one's fields, locale text where there is one and date built back, all computed by GMT.`,
-    when: "the reader asks which Julian or Revised Julian calendar date a date is, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
+    when: "the reader asks which Julian or Revised Julian calendar date a date is, when Orthodox Christmas falls, the Julian 29 February, an Armenian, Baháʼí, Bikram Sambat, Vietnamese, Burmese, Khmer, Lao, Thai, Tibetan or Mongolian date, Tết or a leap month, or names a convertDateTo function for one of these",
     args: "date (an ISO date, as given), locale or preset. Never default a date the reader did not name.",
   },
   {
     name: "showCalendricalBench",
     purpose: `Runs one add or subtract sum in plain ISO and in the ${calendarNames()} calendars: each result, how it reads, the difference measured back and whether it differs from ISO, all computed by GMT.`,
-    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Vietnamese, Burmese, Khmer, Lao or Thai leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
+    when: "the reader asks about adding a year, a month or days in the Julian calendar, a month end or 29 February, what overflow reject changes, the Armenian year end, the Baháʼí extra days, a Bikram Sambat sum, a Vietnamese, Burmese, Khmer, Lao or Thai leap month, a skipped Tibetan or Mongolian day, or names an addDateIn or diffDateAsDurationIn function for one of these",
     args: "start (an ISO date, as given), op, years, months, weeks, days (as typed), overflow, unit, locale or preset. Never default a start date or an amount the reader did not name.",
   },
   {
@@ -3438,6 +3525,34 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks how much the choice of a 3\u00b0 or 5\u00b0 altitude, or a 6.4\u00b0 or 8\u00b0 elongation, matters for a month, or how far a value can move before the month starts on another day.",
     args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name. An edge on the map is not a measurement of the Moon that evening.",
   },
+  {
+    name: "showOneDayThreeMonthNames",
+    purpose:
+      "Reads one ISO day in the Hindu lunisolar calendar three ways (Shaka year with months ending at the new moon, Vikram year with months ending at the full moon, Vikram year from Kartika), all computed by GMT, and shows where the month name and the year number differ.",
+    when: "the reader asks what month or year a day is in India's lunar calendar, or why two almanacs give different months or years for the same day.",
+    args: "date (ISO) when the reader named a day, or preset. With neither the tool reads today. Report all three readings. Never choose or recommend one.",
+  },
+  {
+    name: "showBikramSambatDateCheck",
+    purpose:
+      "Turns a Bikram Sambat date into an ISO date or back, with how long each month of that year is and what the answer rests on, all computed by GMT.",
+    when: "the reader has a Bikram Sambat (BS, Nepali) date, as on a document, asks what a BS date such as one in Poush is in the Gregorian calendar, or asks what an ISO date is in Bikram Sambat.",
+    args: "year, month (code) and day, or date (ISO), never both; until (ISO) to count years; or preset. A predicted date must be called a prediction.",
+  },
+  {
+    name: "showWhenEachSolarMonthBegins",
+    purpose:
+      "Reads one ISO day in five solar calendars (Bengali of West Bengal, Bikram Sambat of Nepal, Malayalam, Odia, Tamil) and shows where each calendar's months start in that ISO month and year, all computed by GMT.",
+    when: "the reader asks when a solar month starts in India or Nepal, when the Tamil, Bengali, Malayalam, Odia or Nepali month or new year begins, or what one ISO date is in those calendars.",
+    args: "date (ISO) when the reader named a day or month, or preset. With neither the tool reads today. A predicted Nepal date must be called a prediction. Never recommend one calendar.",
+  },
+  {
+    name: "showIndiaAndNepalDayByDay",
+    purpose:
+      "Reads one civil day in India's lunar calendar and in Nepal Sambat, over the whole Nepal Sambat month, and finds every day from 2025-04-14 to 2028-10-18 on which the printed half or lunar day differs, all computed by GMT.",
+    when: "the reader asks whether India and Nepal print the same lunar day or tithi on a date, on which days they differ, or how long a Nepal Sambat year such as 1148 is.",
+    args: "date (ISO) if a day was named, or preset; with neither it opens on 2025-12-20. Nepal Sambat 1148 has no length from the library: say why. Call a predicted Nepal day a prediction. Neither calendar is wrong.",
+  },
 ];
 
 /**
@@ -3552,12 +3667,16 @@ export const ENABLED_TOOL_NAMES = [
   "showLosarAndTsagaanSar",
   "showAlmanacYearGrid",
   "showBanglaRuleSplit",
+  "showOneDayThreeMonthNames",
   "showPrintedBanglaDateCheck",
   "showBanglaAnniversaryDates",
   "showCrescentMonthStarts",
   "showAnnouncedMonthStart",
   "showRamadanAcrossYears",
   "showCrescentThresholdMap",
+  "showBikramSambatDateCheck",
+  "showWhenEachSolarMonthBegins",
+  "showIndiaAndNepalDayByDay",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

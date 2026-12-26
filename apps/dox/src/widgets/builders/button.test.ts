@@ -14,6 +14,14 @@ describe("button", () => {
     await expectNoAxeViolations(document.body);
   });
 
+  it("keeps its name when compact, for a table cell", async () => {
+    renderHtml(button({ id: "pick", label: "2025-12-20", compact: true }));
+    expect(
+      screen.getByRole("button", { name: "2025-12-20" }),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+  });
+
   it("is described by the text it points at", () => {
     renderHtml(
       html`<p id="what">Runs the probe again</p>${button({ id: "again", label: "Check again", describedBy: "what" })}`,

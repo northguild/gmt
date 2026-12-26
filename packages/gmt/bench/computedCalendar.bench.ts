@@ -1,3 +1,4 @@
+import { describe, vi } from "vitest";
 import {
   type ComputedCalendar,
   computedDateAdd,
@@ -64,6 +65,25 @@ import {
   TIBETAN_CALENDAR,
   tibetanFieldsAt,
 } from "../src/internal/computedCalendar/tibetan";
+import {
+  HINDU_LUNISOLAR_CALENDAR,
+  hinduLunisolarFieldsAt,
+} from "../src/internal/computedCalendar/hinduLunisolar";
+import { hinduSolarCalendarOf } from "../src/internal/computedCalendar/hinduSolar";
+import { BIKRAM_SAMBAT } from "../src/internal/computedCalendar/bikramSambat";
+import {
+  NEPAL_SAMBAT_CALENDAR,
+  nepalSambatFieldsAt,
+} from "../src/internal/computedCalendar/nepalSambat";
+import { decodeTithiMonths } from "../src/internal/lunisolar/tithiMonthTable";
+import {
+  HINDU_LEAP_MONTHS,
+  HINDU_LUNAR_MONTHS,
+} from "../src/internal/lunisolar/hinduLunisolarMonths";
+import {
+  NEPAL_SAMBAT_LEAP_MONTHS,
+  NEPAL_SAMBAT_MONTHS,
+} from "../src/internal/lunisolar/nepalSambatMonths";
 import { islamicCrescentCalendar } from "../src/internal/computedCalendar/islamicCrescent/calendar";
 import { resetMonthStartCache } from "../src/internal/computedCalendar/islamicCrescent/monthStarts";
 import { isoDateString } from "../src/internal/epochDay";
@@ -797,5 +817,183 @@ describe("Islamic crescent core", () => {
         { time: 500 },
       );
     }
+  }
+});
+
+/**
+ * The groups below read packed month tables. A fields read finds its month by estimate and each
+ * year by table index, so every row of a group must be flat, the first and last day included.
+ */
+function tableCalendarRows(
+  name: string,
+  calendar: ComputedCalendar,
+  fieldsAt: (epochDay: number) => unknown,
+  adds: ReadonlyArray<
+    readonly [string, { years: number } | { months: number }]
+  >,
+  untils: ReadonlyArray<readonly [string, number, number]>,
+  dates: readonly string[],
+) {
+  for (const date of dates) {
+    const [year, month, day] = date.split("-").map(Number);
+    const epochDay = epochDayOf(year, month, day);
+    bench(
+      `${name} fieldsAt, ${date}`,
+      () => {
+        fieldsAt(epochDay);
+      },
+      { time: 500 },
+    );
+  }
+  for (const [label, duration] of adds) {
+    bench(
+      `${name} computedDateAdd, ${label}`,
+      () => {
+        computedDateAdd(
+          calendar,
+          calendar.firstEpochDay,
+          { ...ZERO, ...duration },
+          "constrain",
+        );
+      },
+      { time: 500 },
+    );
+  }
+  for (const [label, from, to] of untils) {
+    bench(
+      `${name} computedDateUntil, month, ${label}`,
+      () => {
+        computedDateUntil(calendar, from, to, "month");
+      },
+      { time: 500 },
+    );
+  }
+}
+
+/** One month from the first day, and the calendar's whole range. */
+function untilRows(
+  calendar: ComputedCalendar,
+): ReadonlyArray<readonly [string, number, number]> {
+  return [
+    ["1 month", calendar.firstEpochDay, calendar.firstEpochDay + 30],
+    ["full range", calendar.firstEpochDay, calendar.lastEpochDay],
+  ];
+}
+
+const HINDU_ADDS = [
+  ["1 month", { months: 1 }],
+  ["1,200 months", { months: 1200 }],
+  ["1 year", { years: 1 }],
+  ["100 years", { years: 100 }],
+] as const;
+
+describe("computed calendar: Hindu lunisolar", () => {
+  // Loop bound: none; every member is O(1) on a table of 1,739 months.
+  tableCalendarRows(
+    "hindu lunisolar",
+    HINDU_LUNISOLAR_CALENDAR,
+    (epochDay) => hinduLunisolarFieldsAt(epochDay, "shaka-amanta"),
+    HINDU_ADDS,
+    untilRows(HINDU_LUNISOLAR_CALENDAR),
+    ["1983-04-14", "2026-12-24", "2123-03-27"],
+  );
+});
+
+describe("computed calendar: Hindu solar", () => {
+  // Loop bound: none; every member is O(1) on a table of 1,685 months.
+  const calendar = hinduSolarCalendarOf("bengali")!;
+  tableCalendarRows(
+    "hindu solar",
+    calendar,
+    (epochDay) => calendar.fieldsAt(epochDay),
+    HINDU_ADDS,
+    untilRows(calendar),
+    ["1983-04-15", "2026-12-24", "2123-03-27"],
+  );
+});
+
+describe("computed calendar: Bikram Sambat", () => {
+  // Loop bound: none; every member is O(1) on a table of 2,160 months.
+  tableCalendarRows(
+    "bikram sambat",
+    BIKRAM_SAMBAT,
+    (epochDay) => BIKRAM_SAMBAT.fieldsAt(epochDay),
+    [
+      ["1 month", { months: 1 }],
+      ["2,148 months", { months: 2148 }],
+    ],
+    untilRows(BIKRAM_SAMBAT),
+    ["1943-04-14", "2123-04-15"],
+  );
+});
+
+describe("computed calendar: Nepal Sambat", () => {
+  // Loop bound: none; every member is O(1) on a table of 44 months.
+  tableCalendarRows(
+    "nepal sambat",
+    NEPAL_SAMBAT_CALENDAR,
+    nepalSambatFieldsAt,
+    [
+      ["1 month", { months: 1 }],
+      ["36 months", { months: 36 }],
+    ],
+    untilRows(NEPAL_SAMBAT_CALENDAR),
+    ["2025-04-14", "2028-10-18"],
+  );
+});
+
+describe("computed calendar: tithi month tables, first use", () => {
+  // Loop bound: the table's months, a fixed 1,739 and 44, then 1,685 and 2,160. Each is decoded once.
+  bench(
+    "hindu lunisolar, decode",
+    () => {
+      decodeTithiMonths(HINDU_LUNAR_MONTHS, HINDU_LEAP_MONTHS, 0, 1905, 1);
+    },
+    { time: 500 },
+  );
+  bench(
+    "nepal sambat, decode",
+    () => {
+      decodeTithiMonths(
+        NEPAL_SAMBAT_MONTHS,
+        NEPAL_SAMBAT_LEAP_MONTHS,
+        0,
+        1145,
+        6,
+      );
+    },
+    { time: 500 },
+  );
+  // These two decode inside their getter's first call, so each run loads the module afresh. The
+  // "module load" row is that load alone: a decode is the difference between a pair of rows.
+  for (const [name, decode] of [
+    ["hindu solar, module load", false],
+    ["hindu solar, module load and decode", true],
+  ] as const) {
+    bench(
+      name,
+      async () => {
+        vi.resetModules();
+        const table =
+          await import("../src/internal/lunisolar/hinduSolarMonths");
+        if (decode) table.hinduSolarMonths();
+      },
+      { time: 500 },
+    );
+  }
+  for (const [name, decode] of [
+    ["bikram sambat, module load", false],
+    ["bikram sambat, module load and decode", true],
+  ] as const) {
+    bench(
+      name,
+      async () => {
+        vi.resetModules();
+        const table =
+          await import("../src/internal/lunisolar/bikramSambatMonths");
+        if (decode) table.bikramSambatMonths();
+      },
+      { time: 500 },
+    );
   }
 });

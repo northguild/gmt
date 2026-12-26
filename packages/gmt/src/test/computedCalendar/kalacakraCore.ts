@@ -1,8 +1,8 @@
 import {
-  kalacakraDayKey,
   type KalacakraCalendar,
   type KalacakraFields,
 } from "../../internal/computedCalendar/kalacakra";
+import { lunarDayKey } from "../../internal/computedCalendar/lunarDay";
 import { isoDateString } from "../../internal/epochDay";
 import {
   epochDayOfIso,
@@ -100,7 +100,7 @@ export function kalacakraOracleCore(
       calendar.epochDayOf(
         year,
         calendar.ordinalOfMonthCode(year, monthCode, "reject"),
-        kalacakraDayKey(day, repeatedDay === "second"),
+        lunarDayKey(day, repeatedDay === "second"),
       ),
     isSuccessor: isKalacakraSuccessor,
   };

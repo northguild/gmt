@@ -6,6 +6,7 @@ through GitHub issues. Load only what the task needs:
 
 - [overview.md](overview.md) — every canary, what it checks and files, the rules they share, and
   which engine covers which browser. **Start here.**
+- [hand-checks.md](hand-checks.md) — Nepal's calendar tables, which a person compares each year.
 - [tracker.md](tracker.md) — the `CNRY-*` stories and the earlier canary stories, with status.
 
 Story IDs for canary work are `CNRY-<n>`. The canary stories built before this epic keep their

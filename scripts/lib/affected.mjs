@@ -389,7 +389,7 @@ export const RULES = [
   // The year-table generators and their shared module are run by hand; the Dox tests walk and
   // copy scripts/.
   {
-    test: /^scripts\/((vietnam|japan)-years|lib\/lunisolar_years)\.py$/,
+    test: /^scripts\/((hindu|japan|nepal|vietnam)-years|lib\/(de440_sun|lunisolar_years))\.py$/,
     checks: SCRIPT_TESTS,
   },
   // The zone matrix runner is run by hand; its clones live in .work/, which git ignores. Its

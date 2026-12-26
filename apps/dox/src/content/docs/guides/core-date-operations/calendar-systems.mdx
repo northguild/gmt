@@ -7,6 +7,7 @@ industries: [core]
 ---
 
 import { BAHAI_PUBLISHED } from "../../../../data/bahai-calendar";
+import { EVIDENCE_TEXT } from "../../../../data/nepal-evidence";
 
 GMT's `convertDateToCalendar` expresses a date in any of 16 calendar systems, using
 Temporal's native calendar support. Only `chinese` and `dangi` use tables of GMT's own.
@@ -568,6 +569,90 @@ addDateInBanglaCalendar("2024-03-14", { years: 1 }, "2019"); // "2025-03-14"
 Read a date under all three rules with the [Bangla Rule Split](/tools/bangla-rule-split/), check one
 from a paper with the [Printed Bangla Date Check](/tools/printed-bangla-date-check/), and see where a
 day falls in other years with [Bangla Anniversary Dates](/tools/bangla-anniversary-dates/).
+
+## Calendars of India and Nepal
+
+Temporal has no id for these four calendars, so a date in one is carried as its ISO 8601 date and
+read through its own subpath of `@northguild/gmt/calendrical`. Each module converts, builds an ISO
+date from the calendar's fields, adds, subtracts and diffs. None has a format function or month
+names. Temporal's `indian` calendar is a different one: a solar civil calendar.
+
+### Hindu lunisolar
+
+Months follow the Moon, each with a bright half, `"shukla"`, and a dark half, `"krishna"`. A day
+takes the number of the lunar day current at sunrise, so a number can be missing or fall on two
+days; `repeatedDay` says which of the two a date is. Every call takes a reckoning, with no default:
+`"shaka-amanta"`, `"vikram-purnimanta"` or `"vikram-kartikadi"`. Dates run from `1983-04-14` to
+`2123-03-27`.
+
+```ts
+import {
+  buildDateFromHinduLunisolarCalendarYear,
+  convertDateToHinduLunisolarCalendar,
+} from "@northguild/gmt/calendrical/hindu-lunisolar";
+
+convertDateToHinduLunisolarCalendar("2025-12-20", "shaka-amanta");
+// { year: 1947, monthCode: "M09", fortnight: "krishna", day: 15, repeatedDay: "second",
+//   dayOfYear: 266, daysInYear: 355, monthsInYear: 12, inLeapYear: false }
+buildDateFromHinduLunisolarCalendarYear(1947, "M09", "krishna", 15, "shaka-amanta"); // "2025-12-19"
+buildDateFromHinduLunisolarCalendarYear(1948, "M01", "shukla", 1, "shaka-amanta"); // "" (skipped)
+```
+
+### Hindu solar
+
+Months count the Sun's passage through twelve parts of the sky. Every call takes a rule,
+`"bengali"`, `"malayalam"`, `"odia"` or `"tamil"`, which sets the day a month starts, the month
+that opens the year and the number of the year.
+
+```ts
+import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hindu-solar";
+
+convertDateToHinduSolarCalendar("2026-12-24", "tamil");
+// { year: 5127, month: 9, monthCode: "M09", day: 9, dayOfYear: 255, daysInMonth: 30,
+//   daysInYear: 365, inLeapYear: false }
+```
+
+### Bikram Sambat
+
+Nepal's solar calendar. A year has twelve months of 29 to 32 days and begins in mid-April. It
+shares the Vikram era name with a Hindu lunisolar reckoning, and their dates can differ. Dates run
+from `1943-04-14` to `2123-04-15`.
+
+{EVIDENCE_TEXT.map((paragraph) => (
+  <p>{paragraph}</p>
+))}
+
+```ts
+import {
+  buildDateFromBikramSambatCalendarYear,
+  convertDateToBikramSambatCalendar,
+} from "@northguild/gmt/calendrical/bikram-sambat";
+
+convertDateToBikramSambatCalendar("2026-12-24");
+// { year: 2083, month: 9, monthCode: "M09", day: 9, dayOfYear: 255, daysInMonth: 30,
+//   daysInYear: 365, inLeapYear: false }
+buildDateFromBikramSambatCalendarYear(2084, "M01", 1); // "2027-04-14"
+```
+
+### Nepal Sambat
+
+A lunisolar calendar of Nepal, with a `"thva"` half while the Moon grows and a `"ga"` half while it
+shrinks. The extra month is `Anala`, and its code ends in `L`. Dates run from `2025-04-14` to
+`2028-10-18`.
+
+```ts
+import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
+
+convertDateToNepalSambatCalendar("2026-12-24");
+// { year: 1147, monthCode: "M02", fortnight: "thva", day: 15, repeatedDay: null,
+//   dayOfYear: 45, daysInYear: 354, monthsInYear: 12, inLeapYear: false }
+```
+
+Read one day in all three lunisolar reckonings with
+[One Day, Three Readings](/tools/one-day-three-month-names/), and compare the solar rules in
+[When Each Solar Month Begins](/tools/when-each-solar-month-begins/). For Nepal, check a date with the
+[Bikram Sambat Date Check](/tools/bikram-sambat-date-check/), and see where the lunar days of the two
+countries differ in [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/).
 
 ## Calendar-aware arithmetic
 

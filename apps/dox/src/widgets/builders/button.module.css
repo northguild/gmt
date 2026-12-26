@@ -60,6 +60,16 @@
   aspect-ratio: 1;
 }
 
+/* Inside a narrow table cell: the text of the cells around it, so the label fits. */
+.button.compact {
+  padding-block: 0.25rem;
+  padding-inline: 0.25rem;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
 .icon {
   display: inline-flex;
   flex: none;

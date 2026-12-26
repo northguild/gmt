@@ -23,8 +23,8 @@ Three tools for the Bangla calendar of Bangladesh: Bangla Rule Split (one ISO da
 | Reader | `lib/bangla-reader.ts` | `RULES`, `readDay`, `buildDay`, `banglaDateText`, `ruleLine`, `isoLine` |
 | Facts | `data/bangla-calendar.ts` | `RULE_LABELS`, `RULE_YEARS`, `MONTHS`; no value import from the library |
 | Plates | `widgets/families/bangla/rule-plates.ts` | `banglaPlates` and `isoPlates`: `variantPlates` bound to the three rules |
-| Control layout | `widgets/families/bangla/tool-controls.module.css` | The grid of short fields two of the tools lay their controls on |
-| Date fields | `widgets/families/bangla/bangla-date-fields.ts` | Year slot, month select and typed day, with their read and paint |
+| Control layout | `widgets/families/calendrical/tool-controls.module.css` | The grid of short fields two of the tools lay their controls on |
+| Date fields | `widgets/families/calendrical/calendar-date-fields.ts` | Year slot, month select and typed day, with their read and paint |
 | Variant plates | `widgets/families/calendrical/variant-plates.ts` | One plate per named variant and a line, for any calendar; the Japanese plates stand on it too |
 
 A second calendar with named variants adds a data file, a reader and one `variantPlates` call.

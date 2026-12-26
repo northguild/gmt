@@ -26,7 +26,7 @@ import {
 import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { range } from "~/widgets/primitives/range/range";
-import styles from "~/widgets/tools/bangla-rule-split.module.css";
+import dayControls from "~/widgets/families/calendrical/day-controls.module.css";
 import {
   matchPreset,
   readArgs,
@@ -62,9 +62,9 @@ export function renderBanglaRuleSplitTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. A day", level: 3 },
-    html`<div class="${styles.controls}">${presetCell({
+    html`<div class="${dayControls.controls}">${presetCell({
       id,
-      cellClass: styles.wide,
+      cellClass: dayControls.wide,
       value: matchPreset(date),
       options: PRESET_OPTIONS,
     })}${field({
@@ -77,7 +77,7 @@ export function renderBanglaRuleSplitTemplate(
       sliderLabel: "ISO year slider",
       year: "",
       span: YEAR_SPAN,
-    })}<div class="${styles.wide}">${range({
+    })}<div class="${dayControls.wide}">${range({
       id: id("day"),
       label: "Day",
       min: 0,
@@ -94,7 +94,7 @@ export function renderBanglaRuleSplitTemplate(
     holidayFrame(
       html`<div id="${id("plates")}" data-gate="hold">${banglaPlates.frame(platesOf(null))}</div
       ><div id="${id("sentence")}" role="status"></div
-      ><div id="${id("chart")}" class="${styles.slot}">${lanesPager({
+      ><div id="${id("chart")}" class="${dayControls.slot}">${lanesPager({
         id: id("lanes"),
         label: "Rule",
         ...lanesContent(null, null, String),
@@ -105,7 +105,7 @@ export function renderBanglaRuleSplitTemplate(
 
   const calls = callsSection(
     id,
-    styles.slot,
+    dayControls.slot,
     3,
     "Every call behind the shown day",
   );

@@ -24,8 +24,8 @@ interface VariantPlate {
 export interface VariantFrame {
   /** One plate per label, in the set's order. */
   readonly plates: readonly VariantPlate[];
-  /** Marks the values with a hatched edge. */
-  readonly differs?: boolean;
+  /** Which value is not the same in every plate; it gets a hatched edge. None by default. */
+  readonly differs?: "top" | "bottom" | "both";
   /** The line under the plates; `""` for none, which keeps its height. */
   readonly line: string;
   /** The longest lines the caller can show; the set's own by default. */
@@ -45,17 +45,25 @@ interface VariantSet {
 const slot = (name: string, value: HtmlValue): SafeHtml =>
   html`<span data-slot="${name}">${value}</span>`;
 
+const VALUES = ["top", "bottom"] as const;
+
+const marked = (
+  differs: VariantFrame["differs"],
+  value: (typeof VALUES)[number],
+): boolean => differs === value || differs === "both";
+
 export function variantPlates(set: VariantSet) {
   const frame = (o: VariantFrame): SafeHtml => {
-    const differs = o.differs === true ? html` data-differs` : "";
+    const mark = (value: (typeof VALUES)[number]): SafeHtml | string =>
+      marked(o.differs, value) ? html` data-differs` : "";
     return html`<div class="${styles.root}" data-variant-plates>
     <dl class="${styles.row}">
       ${set.labels.map((label, i) => {
         const plate = o.plates[i]!;
         return html`<div class="${styles.plate}" data-state="${plate.state}">
           <dt class="${styles.caption}">${label}</dt>
-          <dd class="${styles.value}"${differs}>${hold(slot("top", plate.top), set.topGhosts)}</dd>
-          <dd class="${styles.value}"${differs}>${hold(slot("bottom", plate.bottom), set.bottomGhosts)}</dd>
+          <dd class="${styles.value}"${mark("top")}>${hold(slot("top", plate.top), set.topGhosts)}</dd>
+          <dd class="${styles.value}"${mark("bottom")}>${hold(slot("bottom", plate.bottom), set.bottomGhosts)}</dd>
         </div>`;
       })}
     </dl>
@@ -77,9 +85,9 @@ export function variantPlates(set: VariantSet) {
     el.querySelectorAll("dl > div").forEach((plate, i) => {
       const view = o.plates[i]!;
       plate.setAttribute("data-state", view.state);
-      for (const dd of plate.querySelectorAll("dd")) {
-        dd.toggleAttribute("data-differs", o.differs === true);
-      }
+      plate.querySelectorAll("dd").forEach((dd, at) => {
+        dd.toggleAttribute("data-differs", marked(o.differs, VALUES[at]!));
+      });
       write(plate.querySelector("[data-slot=top]")!, view.top);
       write(plate.querySelector("[data-slot=bottom]")!, view.bottom);
     });

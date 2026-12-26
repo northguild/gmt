@@ -38,3 +38,18 @@ export function monthCodeKey(code: string): number {
   }
   return parts.number * 2 + (parts.isLeap ? 1 : 0);
 }
+
+/**
+ * Sort key of a month code in a calendar whose leap month comes first: `MnnL` sorts after the month
+ * before and just before `Mnn`.
+ *
+ * @throws RangeError for text that is not a month code
+ */
+export function leapFirstMonthCodeKey(monthCode: string): number {
+  const parts = readMonthCode(monthCode);
+  if (parts === null) {
+    throw new RangeError("invalid month code");
+  }
+
+  return 2 * parts.number - (parts.isLeap ? 1 : 0);
+}

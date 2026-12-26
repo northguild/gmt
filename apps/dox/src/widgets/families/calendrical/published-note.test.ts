@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 import { screen, within } from "@testing-library/dom";
-import {
-  BAHAI_PUBLISHED,
-  isComputed,
-  type PublishedLimit,
-} from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "~/data/bahai-calendar";
+import { isComputed, type PublishedLimit } from "~/lib/published-limit";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
 import { paintPublishedNote, publishedNote } from "./published-note";
@@ -58,6 +55,34 @@ describe("publishedNote", () => {
     host.replaceChildren();
     note(301, moved);
     expect(reachableLink()).not.toBeNull();
+  });
+
+  it("says which years are checked where the limit has a first year, and links both sources", () => {
+    const { publisher: _, ...rest } = LIMIT;
+    const checked: PublishedLimit = {
+      ...rest,
+      rule: { title: "An almanac", href: "https://example.com/almanac" },
+      table: { title: "A notice", href: "https://example.com/notice" },
+      firstYear: 2080,
+      lastYear: 2083,
+      yearLabel: "2083 BS",
+    };
+    for (const year of [2079, 2084]) {
+      const { host } = note(year, checked);
+      expect(host).toHaveTextContent(
+        "Computed by the library. Month lengths are checked against official calendars for 2080 to 2083 BS.",
+      );
+      for (const source of [checked.rule, checked.table]) {
+        expect(
+          screen.getByRole("link", { name: source.title }),
+        ).toHaveAttribute("href", source.href);
+      }
+      host.replaceChildren();
+    }
+    note(2080, checked);
+    expect(
+      screen.getByRole("note", { name: "Published dates" }),
+    ).toHaveAttribute("inert");
   });
 
   it("draws nothing for a calendar with no limit", () => {

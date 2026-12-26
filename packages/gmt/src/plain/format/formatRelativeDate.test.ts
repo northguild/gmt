@@ -805,6 +805,32 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  // Hindi has one word, कल, for both yesterday and tomorrow (CLDR 48 hi.xml, relative-type -1 and 1).
+  it.each`
+    value           | options                                                                         | expected         | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 दिन पहले"}   | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"3 दिन में"}     | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 दिन पहले"}   | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 दिन पहले"}   | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 दिन में"}     | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"पिछला सप्ताह"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"अगला सप्ताह"}  | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 माह पहले"}   | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"2 माह में"}     | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"पिछला वर्ष"}   | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"अगला वर्ष"}    | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 सप्ताह पहले"} | ${"largestUnit week, numeric always"}
+    ${"2024-03-14"} | ${{ reference: REF, numeric: "auto" as const }}                                 | ${"कल"}          | ${"numeric auto, yesterday"}
+    ${"2024-03-16"} | ${{ reference: REF, numeric: "auto" as const }}                                 | ${"कल"}          | ${"numeric auto, tomorrow"}
+  `(
+    "formats $value for hi-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.hiIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // id-ID
   it.each`
     value           | options                                                                         | expected                | label
@@ -824,6 +850,29 @@ describe("formatRelativeDate", () => {
     "formats $value for id-ID with $label as $expected",
     ({ value, options, expected }) => {
       expect(formatRelativeDate(value, MustTestLocales.idID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    value           | options                                                                         | expected          | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"३ दिन पहिले"}   | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"३ दिनमा"}      | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"३ दिन पहिले"}   | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"३ दिन पहिले"}   | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"३ दिनमा"}      | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"गत हप्ता"}      | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"आगामी हप्ता"}   | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"२ महिना पहिले"} | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"२ महिनामा"}    | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"गत वर्ष"}       | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"आगामी वर्ष"}    | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"३ हप्ता पहिले"}  | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for ne-NP with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.neNP, options)).toBe(
         expected,
       );
     },

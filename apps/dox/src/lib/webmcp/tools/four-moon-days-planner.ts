@@ -29,7 +29,13 @@ export const def = definePageTool({
   doxTool: "showFourMoonDaysPlanner",
   returns:
     "refused (the year is no number), total, monthsInYear, daysInYear, extraMonth (empty if none), days (date, monthCode, dayOfMonth, phase, weekday; empty when the calendar has no date in the year) and calls (those behind the first month)",
-  calls: [...LUNAR_CALENDAR_CALLS],
+  calls: [
+    ...LUNAR_CALENDAR_CALLS,
+    "addDateInKhmerLunarCalendar",
+    "addDateInLaoLunarCalendar",
+    "addDateInThaiLunarCalendar",
+    "diffDate",
+  ],
   rules: ["Send calendar and year, or a preset"],
   input: showFourMoonDaysPlannerInput,
   example: { preset: "thai-2569" },

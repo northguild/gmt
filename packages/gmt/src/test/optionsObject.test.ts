@@ -308,11 +308,14 @@ function show(value: unknown): string {
 
 /**
  * Members whose documented type includes `null`, with the value `null` means. A date read out of
- * the Tibetan or Mongolian calendar carries `repeatedDay: null` when its day is printed once, and
- * the build functions take that field back, so `null` there is a valid value and names the only day.
+ * the Tibetan, Mongolian, Hindu lunisolar or Nepal Sambat calendar carries `repeatedDay: null` when
+ * its day is printed once, and the build functions take that field back, so `null` there is a valid
+ * value and names the only day.
  */
 const NULL_VALUES: Record<string, Record<string, unknown>> = {
+  buildDateFromHinduLunisolarCalendarYear: { repeatedDay: "first" },
   buildDateFromMongolianCalendarYear: { repeatedDay: "first" },
+  buildDateFromNepalSambatCalendarYear: { repeatedDay: "first" },
   buildDateFromTibetanCalendarYear: { repeatedDay: "first" },
 };
 

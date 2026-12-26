@@ -30,7 +30,7 @@ export const def = definePageTool({
   doxTool: "showHolyDayAcrossThreeCalendars",
   returns:
     "refused (the year or day is no number), sentence (who shares a date and the days between), daysApart (null under two dates), and countries (Cambodia, Laos, Thailand), each with date (ISO, empty if none), weekday, monthCode and calls",
-  calls: [...LUNAR_CALENDAR_CALLS, "diffDate"],
+  calls: [...LUNAR_CALENDAR_CALLS, "diffDate", "getToday"],
   rules: ["Send monthCode and dayOfMonth only with day other"],
   input: showHolyDayAcrossThreeCalendarsInput,
   example: { preset: "visakha-2026" },

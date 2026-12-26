@@ -1,4 +1,5 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
+import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
 import {
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
@@ -76,6 +77,7 @@ const EXPECTED = [
 /** The calendars whose library range is narrower than the plain one, as ISO ends. */
 const RANGES: Record<string, readonly [string, string]> = {
   bahai: [BAHAI_RANGE.first, BAHAI_RANGE.last],
+  "bikram-sambat": [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
   // The preset dates are four-digit years, which sort before the last day's extended year as text.
   burmese: [BURMESE_RANGE.first, "9999-12-31"],
   "khmer-lunar": [KHMER_LUNAR_RANGE.first, "9999-12-31"],
@@ -356,6 +358,7 @@ describe("a date at the edge of a calendar's range", () => {
       ["revised-julian", "read"],
       ["armenian", "read"],
       ["bahai", "refused"],
+      ["bikram-sambat", "read"],
       ["vietnamese", "read"],
       ["burmese", "read"],
       ["khmer-lunar", "read"],
@@ -364,6 +367,22 @@ describe("a date at the edge of a calendar's range", () => {
       ["tibetan", "read"],
       ["mongolian", "read"],
     ]);
+  });
+
+  it("reads Bikram Sambat on both sides of the last published day", () => {
+    const at = (date: string, key: string) =>
+      fieldOf(
+        converterFacts(lib, { date, locale: "en" }),
+        "bikram-sambat",
+        key,
+      );
+    const of = (date: string) =>
+      ["year", "monthCode", "day", "dayOfYear", "daysInMonth"].map((key) =>
+        at(date, key),
+      );
+    expect(of("2026-12-24")).toEqual(["2083", "M09", "9", "255", "30"]);
+    expect([at("2026-12-24", "daysInYear")]).toEqual(["365"]);
+    expect(of("2027-04-14").slice(0, 3)).toEqual(["2084", "M01", "1"]);
   });
 
   it("refuses the tool, not one calendar, for a date the plain formatter refuses", () => {

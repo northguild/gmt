@@ -33,7 +33,7 @@ export const def = definePageTool({
   title: "Column Timestamp Bridge",
   doxTool: "showColumnTimestampBridge",
   returns:
-    "mode, hero (the instant read back, else null), cards (INT96, Arrow, Timestamp and Duration, each with status, fields and read-back), ladder (encode only, else null) and calls",
+    "mode, hero (the instant read back), cards (INT96, Arrow, Timestamp, Duration), ladder (encode only) and calls",
   calls: [
     "toParquetInt96",
     "fromParquetInt96",
@@ -47,10 +47,11 @@ export const def = definePageTool({
     "isValidInstant",
     "isValidDateTime",
     "isValidTimeZone",
+    "fromArrowTimestamp",
+    "isValidInt64NanosecondInstant",
+    "toArrowTimestamp",
   ],
-  rules: [
-    "Not value and stored fields together, nor INT96 bytes with its record fields.",
-  ],
+  rules: ["Never value with stored fields, or INT96 bytes with record fields."],
   argsSwaps: [
     [
       "mode (encode | decode; optional, taken from the fields). Encode needs value (an ISO instant or a zoneless wall time); decode needs at least one stored value: julianDay and nanosOfDay (or bytes, 24 hex digits; int96Form record | bytes is optional), int64, seconds and nanos, or durSeconds and durNanos. Never send both value and a stored value. Also unit (second | millisecond | microsecond | nanosecond), zone (the Arrow column's IANA id; leave out for a zoneless column) and duration (ISO, optional). Send values exactly as the reader gave them.",

@@ -35,7 +35,12 @@ export const def = definePageTool({
   doxTool: "showConverterBench",
   returns:
     "converted (the value in the target zone), parts (type and value of each piece of the value formatted for the locale) and relative (the value in words against the current time); converted and relative are empty strings and parts is an empty list when the library refuses the value, and only converted is empty when it refuses the target zone (parts and relative are still read); parts and relative are empty when it refuses the locale. A value that is empty or shorter than 4 characters is refused before the library runs. A value with no bracketed zone is rewritten first (one with no offset is read as UTC), and the conversion starts from the zone the value then carries, so from does not choose it",
-  calls: ["convertZonedToZoned", "formatZonedToParts", "formatRelativeZoned"],
+  calls: [
+    "convertZonedToZoned",
+    "formatZonedToParts",
+    "formatRelativeZoned",
+    "getUtcNow",
+  ],
   input: showConverterBenchInput,
   example: {
     value: CONVERTER_DEFAULTS.value,

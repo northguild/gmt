@@ -32,8 +32,21 @@ export const def = definePageTool({
   title: "Lunar Anniversary Dates",
   doxTool: "showLunarAnniversaryDates",
   returns:
-    "rows (null when the library reads no first year from the text; otherwise one per year for eight years: the year, the ISO date in each calendar or null for no date, and the days between the two dates or null) and next (for a calendar that lacks the date in the first year, the next year it has one or null)",
-  calls: ["isValidDate", "addDate", "diffDate", "formatDate"],
+    "rows (null when no first year is read; else eight years: the year, the ISO date in each calendar or null for no date, and the days between the two dates or null) and next (for a calendar that lacks the date in the first year, the next year it has one or null)",
+  calls: [
+    "isValidDate",
+    "addDate",
+    "diffDate",
+    "formatDate",
+    "addDateInVietnameseCalendar",
+    "buildCalendarDateFromYear",
+    "buildDateFromVietnameseCalendarYear",
+    "convertDateToCalendar",
+    "convertDateToVietnameseCalendar",
+    "getToday",
+    "parseMonthCodeFromCalendarDate",
+    "parseYearFromCalendarDate",
+  ],
   input: showLunarAnniversaryDatesInput,
   example: { preset: "new-year-2030" },
   async run(args, signal) {

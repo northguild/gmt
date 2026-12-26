@@ -61,7 +61,10 @@ export function monthStepper(o: MonthStepperOptions): SafeHtml {
 /** The first section of a month tool: the preset, the stepper and the tool's own controls. */
 export function monthInputs(
   o: Omit<MonthStepperOptions, "label"> & {
-    /** The tool's CSS module: `controls` is the row, `wide` the preset's cell. */
+    /**
+     * The tool's CSS module: `controls` is the row, `wide` a cell of the whole row. The preset and
+     * the date take one each, so no narrow column can cut the date between its arrows.
+     */
     styles: Readonly<Record<string, string>>;
     preset: string;
     options: Parameters<typeof presetCell>[0]["options"];
@@ -76,7 +79,7 @@ export function monthInputs(
       cellClass: o.styles["wide"]!,
       value: o.preset,
       options: o.options,
-    })}${monthStepper({ id: o.id, label: "Date", date: o.date })}${o.more}</div>`,
+    })}<div class="${o.styles["wide"]}">${monthStepper({ id: o.id, label: "Date", date: o.date })}</div>${o.more}</div>`,
   );
 }
 

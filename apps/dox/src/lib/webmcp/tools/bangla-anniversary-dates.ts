@@ -22,7 +22,7 @@ export const def = definePageTool({
   doxTool: "showBanglaAnniversaryDates",
   returns:
     'years (eight Bangla years from the one given) and isoDates (their ISO dates under each of the 1988, 1994 and 2019 rules, "" where a rule has no such day that year); null when the year or the day is not a whole number',
-  calls: ["buildDateFromBanglaCalendarYear"],
+  calls: ["buildDateFromBanglaCalendarYear", "formatDate"],
   input: showBanglaAnniversaryDatesInput,
   example: { year: 1430, monthCode: "M11", day: 30 },
   async run(args, signal) {

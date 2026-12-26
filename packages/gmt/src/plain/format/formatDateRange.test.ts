@@ -78,6 +78,8 @@ describe("formatDateRange", () => {
     ${MustTestLocales.loLA} | ${{ dateStyle: "long" }}  | ${"3/02/2024 - 5/02/2024"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "long" }}  | ${"3 - 5 កុម្ភៈ 2024"}
     ${MustTestLocales.bnBD} | ${{ dateStyle: "long" }}  | ${"৩-৫ ফেব্রুয়ারি, ২০২৪"}
+    ${MustTestLocales.hiIN} | ${{ dateStyle: "long" }}  | ${"3-5 फ़रवरी 2024"}
+    ${MustTestLocales.neNP} | ${{ dateStyle: "long" }}  | ${"२०२४ फेब्रुअरी ३-५"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short" }} | ${"03.02.24 - 05.02.24"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short" }} | ${"၃/၂/၂၄ - ၅/၂/၂၄"}
@@ -90,6 +92,8 @@ describe("formatDateRange", () => {
     ${MustTestLocales.msMY} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
     ${MustTestLocales.idID} | ${{ dateStyle: "long" }}  | ${"3-5 Februari 2024"}
     ${MustTestLocales.idID} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
+    ${MustTestLocales.hiIN} | ${{ dateStyle: "short" }} | ${"3/2/24 - 5/2/24"}
+    ${MustTestLocales.neNP} | ${{ dateStyle: "short" }} | ${"२४-०२-०३ - २४-०२-०५"}
   `(
     "formats a valid date range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

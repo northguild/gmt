@@ -105,6 +105,10 @@ import type { MoonDayArgs } from "~/lib/four-moon-days-planner-state";
 import type { BuddhistYearArgs } from "~/lib/buddhist-year-check-state";
 import type { SkippedAndRepeatedDaysArgs } from "~/lib/skipped-and-repeated-days-state";
 import type { BanglaRuleSplitArgs } from "~/lib/bangla-rule-split";
+import type { OneDayArgs } from "~/lib/one-day-three-month-names";
+import type { BikramSambatDateCheckArgs } from "~/lib/bikram-sambat-date-check";
+import type { SolarStartsArgs } from "~/lib/when-each-solar-month-begins";
+import type { IndiaNepalArgs } from "~/lib/india-and-nepal-day-by-day";
 import type { PrintedBanglaDateCheckArgs } from "~/lib/printed-bangla-date-check";
 import type { BanglaAnniversaryDatesArgs } from "~/lib/bangla-anniversary-dates";
 import type { WaxingAndWaningDatesArgs } from "~/lib/waxing-and-waning-dates-state";
@@ -208,10 +212,15 @@ import {
   showWaxingAndWaningDatesInput,
   showLentWindowInput,
   showBanglaAnniversaryDatesInput,
+  // ui-standards-ok: an import list of one input schema per tool, the same names each registry lists
   showHolyDayAcrossThreeCalendarsInput,
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
   showBanglaRuleSplitInput,
+  showOneDayThreeMonthNamesInput,
+  showBikramSambatDateCheckInput,
+  showWhenEachSolarMonthBeginsInput,
+  showIndiaAndNepalDayByDayInput,
   showPrintedBanglaDateCheckInput,
   showFixedFeastFinderInput,
   showLunarAnniversaryDatesInput,
@@ -1708,6 +1717,56 @@ const banglaRuleSplitEntry = defineWidget<BanglaRuleSplitArgs>({
     })),
 });
 
+const oneDayThreeMonthNamesEntry = defineWidget<OneDayArgs>({
+  title: "One Day, Three Readings",
+  kind: "one-day-three-month-names",
+  parse: parseWith(showOneDayThreeMonthNamesInput),
+  /* A date is control text; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/one-day-three-month-names-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderOneDayThreeMonthNamesTemplate(idPrefix, args),
+      mount: m.mountOneDayThreeMonthNames,
+    })),
+});
+
+const bikramSambatDateCheckEntry = defineWidget<BikramSambatDateCheckArgs>({
+  title: "Bikram Sambat Date Check",
+  kind: "bikram-sambat-date-check",
+  parse: parseWith(showBikramSambatDateCheckInput),
+  /* A year, day or date is control text; what the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/bikram-sambat-date-check-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderBikramSambatDateCheckTemplate(idPrefix, args),
+      mount: m.mountBikramSambatDateCheck,
+    })),
+});
+
+const whenEachSolarMonthBeginsEntry = defineWidget<SolarStartsArgs>({
+  title: "When Each Solar Month Begins",
+  kind: "when-each-solar-month-begins",
+  parse: parseWith(showWhenEachSolarMonthBeginsInput),
+  load: () =>
+    import("~/lib/when-each-solar-month-begins-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderWhenEachSolarMonthBeginsTemplate(idPrefix, args),
+      mount: m.mountWhenEachSolarMonthBegins,
+    })),
+});
+
+const indiaAndNepalDayByDayEntry = defineWidget<IndiaNepalArgs>({
+  title: "India and Nepal, Day by Day",
+  kind: "india-and-nepal-day-by-day",
+  parse: parseWith(showIndiaAndNepalDayByDayInput),
+  load: () =>
+    import("~/lib/india-and-nepal-day-by-day-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderIndiaAndNepalDayByDayTemplate(idPrefix, args),
+      mount: m.mountIndiaAndNepalDayByDay,
+    })),
+});
+
 const printedBanglaDateCheckEntry = defineWidget<PrintedBanglaDateCheckArgs>({
   title: "Printed Bangla Date Check",
   kind: "printed-bangla-date-check",
@@ -2070,6 +2129,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
   showAlmanacYearGrid: almanacYearGridEntry,
   showBanglaRuleSplit: banglaRuleSplitEntry,
+  showOneDayThreeMonthNames: oneDayThreeMonthNamesEntry,
+  showBikramSambatDateCheck: bikramSambatDateCheckEntry,
+  showWhenEachSolarMonthBegins: whenEachSolarMonthBeginsEntry,
+  showIndiaAndNepalDayByDay: indiaAndNepalDayByDayEntry,
   showPrintedBanglaDateCheck: printedBanglaDateCheckEntry,
   showBanglaAnniversaryDates: banglaAnniversaryEntry,
   showCrescentMonthStarts: crescentMonthStartsEntry,

@@ -1,0 +1,51 @@
+---
+/**
+ * One Day, Three Readings widget.
+ *
+ * One ISO day read in three reckonings of the Hindu lunisolar calendar, with the Moon's halves and
+ * a lane of months for each.
+ *
+ * **The markup is `lib/one-day-three-month-names-template.ts` and the wiring is
+ * `lib/one-day-three-month-names-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderOneDayThreeMonthNamesTemplate } from "../lib/one-day-three-month-names-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderOneDayThreeMonthNamesTemplate("one-day-three-month-names", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountOneDayThreeMonthNames } from "../lib/one-day-three-month-names-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("one-day-three-month-names");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="one-day-three-month-names"]')
+      .forEach((el) => {
+        mountOneDayThreeMonthNames(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "one-day-three-month-names",
+      () => import("../lib/webmcp/tools/one-day-three-month-names"),
+    );
+  }
+</script>

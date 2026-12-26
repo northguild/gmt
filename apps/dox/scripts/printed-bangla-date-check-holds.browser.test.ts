@@ -1,5 +1,6 @@
 import { expect } from "vitest";
 import { describeBoxHolds } from "./lib/box-holds";
+import { expectNothingCut } from "./lib/holds-kit";
 import { PRINTED_PRESETS } from "../src/data/printed-bangla-date-check-presets";
 
 /**
@@ -31,11 +32,6 @@ describeBoxHolds({
     await visit("page to the next rule", () =>
       page.getByRole("button", { name: /^Next: / }).click(),
     );
-    const sideways = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(sideways, "the page scrolls sideways").toBe(0);
+    await expectNothingCut(page, expect);
   },
 });

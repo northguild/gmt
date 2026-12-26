@@ -109,6 +109,18 @@
       "calendrical/bangla": [
         "./dist/calendrical/bangla/index.d.ts"
       ],
+      "calendrical/hindu-lunisolar": [
+        "./dist/calendrical/hindu-lunisolar/index.d.ts"
+      ],
+      "calendrical/hindu-solar": [
+        "./dist/calendrical/hindu-solar/index.d.ts"
+      ],
+      "calendrical/bikram-sambat": [
+        "./dist/calendrical/bikram-sambat/index.d.ts"
+      ],
+      "calendrical/nepal-sambat": [
+        "./dist/calendrical/nepal-sambat/index.d.ts"
+      ],
       "calendrical/islamic-crescent": [
         "./dist/calendrical/islamic-crescent/index.d.ts"
       ],
@@ -536,6 +548,22 @@
     "./calendrical/bangla": {
       "types": "./dist/calendrical/bangla/index.d.ts",
       "default": "./dist/calendrical/bangla/index.js"
+    },
+    "./calendrical/hindu-lunisolar": {
+      "types": "./dist/calendrical/hindu-lunisolar/index.d.ts",
+      "default": "./dist/calendrical/hindu-lunisolar/index.js"
+    },
+    "./calendrical/hindu-solar": {
+      "types": "./dist/calendrical/hindu-solar/index.d.ts",
+      "default": "./dist/calendrical/hindu-solar/index.js"
+    },
+    "./calendrical/bikram-sambat": {
+      "types": "./dist/calendrical/bikram-sambat/index.d.ts",
+      "default": "./dist/calendrical/bikram-sambat/index.js"
+    },
+    "./calendrical/nepal-sambat": {
+      "types": "./dist/calendrical/nepal-sambat/index.d.ts",
+      "default": "./dist/calendrical/nepal-sambat/index.js"
     },
     "./calendrical/islamic-crescent": {
       "types": "./dist/calendrical/islamic-crescent/index.d.ts",

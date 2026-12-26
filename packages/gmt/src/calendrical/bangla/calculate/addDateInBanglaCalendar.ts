@@ -12,6 +12,8 @@ import type { BanglaCalendarRule } from "../../../types/bangla-calendar-date";
  * - `rule` names the rule, `"1988"`, `"1994"` or `"2019"`, as in `convertDateToBanglaCalendar`.
  *   The date and the result are read with it. GMT has no default; a missing or unknown value
  *   returns `""`.
+ * - This is Bangladesh's calendar. The Bengali calendar of West Bengal is astronomical, and its
+ *   dates can differ: it is rule `"bengali"` of `calendrical/hindu-solar`.
  * - Intl era/monthCode order: the years first (keeping the month), then the months, then
  *   the day is regulated once (`constrain` clamps to the month's last day; `reject` returns
  *   `""`), then `7 * weeks + days`.

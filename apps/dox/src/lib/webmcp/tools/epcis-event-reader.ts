@@ -26,7 +26,13 @@ export const def = definePageTool({
   doxTool: "showEpcisEventReader",
   returns:
     "The instant, the offset and the local time at the event, whether the offset is stated, and the UTC and local dates of the same moment with how they compare. The result is empty with the reason when the library refuses the event, such as an offset it does not read or no offset at all. Every library call made, with its result, is included",
-  calls: ["parseEpcisEvent", "convertUtcToPlainDate", "chopTime"],
+  calls: [
+    "parseEpcisEvent",
+    "convertUtcToPlainDate",
+    "chopTime",
+    "areDatesEqual",
+    "isAfterDate",
+  ],
   input: showEpcisEventReaderInput,
   example: {
     eventTime: first.eventTime,

@@ -41,8 +41,18 @@ export interface TableOptions<K extends string> extends GateOption {
   layout?: "auto" | "fixed";
   /** With a fixed layout, one width for each column (`"34%"`); the others share what is left. */
   widths?: readonly (string | null)[];
+  /**
+   * Under 24rem of box the cells take the narrowest side padding, for a table whose cells hold
+   * text that does not wrap, such as a date or a header of one long word.
+   */
+  tight?: boolean;
   /** The zero-based row that is the current one: it gets `aria-current="true"`. */
   currentRow?: number;
+  /**
+   * The header row stays in view while the box round the table scrolls it, for a table set in a
+   * box of fixed height. The table then does not scroll sideways, so its columns must fit.
+   */
+  pinHead?: boolean;
   /**
    * Write each cell's column header on the cell as `data-col`, so a sheet can turn the rows
    * into labelled blocks on a narrow box (`content: attr(data-col)`).
@@ -74,6 +84,13 @@ export function table<K extends string>(o: TableOptions<K>): SafeHtml {
       .filter(Boolean)
       .join(" ");
   const fixed = o.layout === "fixed";
+  const tableClass = [
+    styles.table,
+    fixed ? styles.fixed : "",
+    o.tight === true ? styles.tight : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const stacked = o.stack === true;
   const cols = fixed
     ? html`<colgroup
@@ -99,8 +116,15 @@ export function table<K extends string>(o: TableOptions<K>): SafeHtml {
      a value that mixes text and inline elements (a link, a swatch) stays one grid item. */
   const value = (content: HtmlValue): HtmlValue =>
     stacked ? html`<span class="${styles.value}">${content}</span>` : content;
-  return html`<div class="${stacked ? `${styles.wrap} ${styles.stacked}` : styles.wrap}" role="region" ${gateAttr(o.gate)} aria-label="${o.caption}" tabindex="0"
-    ><table class="${fixed ? `${styles.table} ${styles.fixed}` : styles.table}"${role("table")}
+  const wrapClass = [
+    styles.wrap,
+    stacked ? styles.stacked : "",
+    o.pinHead === true ? styles.pinned : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return html`<div class="${wrapClass}" role="region" ${gateAttr(o.gate)} aria-label="${o.caption}" tabindex="0"
+    ><table class="${tableClass}"${role("table")}
       ><caption class="${styles.caption}">${o.caption}</caption
       >${cols}<thead${role("rowgroup")}
         ><tr${role("row")}>${o.columns.map(

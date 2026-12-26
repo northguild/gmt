@@ -95,12 +95,16 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.loLA} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 ກຸມພາ 2024, 14:30:45 - 16:46:15"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 កុម្ភៈ 2024, 2:30:45 PM - 4:46:15 PM"}
     ${MustTestLocales.bnBD} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM - ৪:৪৬:১৫ PM"}
+    ${MustTestLocales.hiIN} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 फ़रवरी 2024, 2:30:45 pm - 4:46:15 pm"}
+    ${MustTestLocales.neNP} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"२०२४ फेब्रुअरी ३, १४:३०:४५ - १६:४६:१५"}
     ${MustTestLocales.hyAM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03.02.24, 14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"14:30-16:46 3/2/24"}
     ${MustTestLocales.myMM} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"၃/၂/၂၄ ၁၄:၃၀ - ၁၆:၄၆"}
     ${MustTestLocales.loLA} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/2024, 14:30-16:46"}
     ${MustTestLocales.kmKH} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24, 2:30 - 4:46 PM"}
     ${MustTestLocales.bnBD} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"৩/২/২৪ ২:৩০-৪:৪৬ PM"}
+    ${MustTestLocales.hiIN} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"3/2/24, 2:30-4:46 pm"}
+    ${MustTestLocales.neNP} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"२४/२/३, १४:३०-१६:४६"}
     ${MustTestLocales.hyAM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.viVN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14:30-16:46"}
     ${MustTestLocales.myMM} | ${{ hour: "numeric", minute: "numeric" }}     | ${"၁၄:၃၀ - ၁၆:၄၆"}
@@ -116,6 +120,8 @@ describe("formatDateTimeRange", () => {
     ${MustTestLocales.idID} | ${{ dateStyle: "long", timeStyle: "long" }}   | ${"3 Februari 2024 14.30.45 - 16.46.15"}
     ${MustTestLocales.idID} | ${{ dateStyle: "short", timeStyle: "short" }} | ${"03/02/24 14.30-16.46"}
     ${MustTestLocales.idID} | ${{ hour: "numeric", minute: "numeric" }}     | ${"14.30-16.46"}
+    ${MustTestLocales.hiIN} | ${{ hour: "numeric", minute: "numeric" }}     | ${"2:30-4:46 pm"}
+    ${MustTestLocales.neNP} | ${{ hour: "numeric", minute: "numeric" }}     | ${"१४:३०-१६:४६"}
   `(
     "formats a valid datetime range for locale $locale with options $options to $expected",
     ({ locale, options, expected }) => {

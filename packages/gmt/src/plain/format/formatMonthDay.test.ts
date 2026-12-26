@@ -60,6 +60,8 @@ describe("formatMonthDay", () => {
     ${MustTestLocales.boCN} | ${"12-25"}                     | ${"ཟླ་༡༢ཚེས་25"}                                         | ${"ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་25"}                               | ${"ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་25"}
     ${MustTestLocales.bnBD} | ${"২৫/১২"}                     | ${"২৫ ডিসে"}                                           | ${"২৫ ডিসেম্বর"}                                        | ${"২৫ ডিসেম্বর"}
     ${MustTestLocales.idID} | ${"25/12"}                     | ${"25 Des"}                                            | ${"25 Desember"}                                       | ${"25 Desember"}
+    ${MustTestLocales.hiIN} | ${"25/12"}                     | ${"25 दिस॰"}                                           | ${"25 दिसंबर"}                                          | ${"25 दिसंबर"}
+    ${MustTestLocales.neNP} | ${"१२-२५"}                     | ${"डिसेम्बर २५"}                                         | ${"डिसेम्बर २५"}                                         | ${"डिसेम्बर २५"}
   `(
     "formats --12-25 for $locale as $short with no options and short, $medium for medium, $long for full and long and $monthLong for month long",
     ({ locale, short, medium, long, monthLong }) => {

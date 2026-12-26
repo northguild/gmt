@@ -36,6 +36,7 @@ export const def = definePageTool({
     "taiMinusUtc",
     "tcgMinusTt",
     "diffUtcAsDuration",
+    "hasSecond60",
   ],
   input: showTerrestrialTimeStackInput,
   example: { value: first.state.value },

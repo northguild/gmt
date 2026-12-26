@@ -2188,6 +2188,139 @@
     ]
   },
   {
+    "url": "/reference/calendrical/bikram-sambat/addDateInBikramSambatCalendar",
+    "page": "/reference/calendrical/bikram-sambat/addDateInBikramSambatCalendar",
+    "name": "addDateInBikramSambatCalendar",
+    "namespace": "calendrical",
+    "module": "bikram-sambat",
+    "kind": "function",
+    "signature": "addDateInBikramSambatCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to a date, counted in the Bikram Sambat solar calendar of Nepal.",
+    "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/calculate/addDateInBikramSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInBikramSambatCalendar(\"2026-04-14\", { months: 1 })",
+        "result": "\"2026-05-15\" (Vaishakh has 31 days)"
+      },
+      {
+        "call": "addDateInBikramSambatCalendar(\"2026-07-16\", { months: 1 })",
+        "result": "\"2026-08-16\" (day 32 to 31)"
+      },
+      {
+        "call": "addDateInBikramSambatCalendar(\"2026-07-16\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInBikramSambatCalendar(\"1943-04-14\", { years: 180 })",
+        "result": "\"\" (past the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bikram-sambat/diffDateAsDurationInBikramSambatCalendar",
+    "page": "/reference/calendrical/bikram-sambat/diffDateAsDurationInBikramSambatCalendar",
+    "name": "diffDateAsDurationInBikramSambatCalendar",
+    "namespace": "calendrical",
+    "module": "bikram-sambat",
+    "kind": "function",
+    "signature": "diffDateAsDurationInBikramSambatCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two dates, counted in the Bikram Sambat solar calendar of Nepal, as an ISO 8601 duration from `date1` to `date2`.",
+    "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/calculate/diffDateAsDurationInBikramSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInBikramSambatCalendar(\"2025-04-14\", \"2026-04-14\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInBikramSambatCalendar(\"2026-07-16\", \"2026-08-16\", \"months\")",
+        "result": "\"P31D\""
+      },
+      {
+        "call": "diffDateAsDurationInBikramSambatCalendar(\"2026-12-24\", \"2123-04-16\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bikram-sambat/subtractDateInBikramSambatCalendar",
+    "page": "/reference/calendrical/bikram-sambat/subtractDateInBikramSambatCalendar",
+    "name": "subtractDateInBikramSambatCalendar",
+    "namespace": "calendrical",
+    "module": "bikram-sambat",
+    "kind": "function",
+    "signature": "subtractDateInBikramSambatCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from a date, counted in the Bikram Sambat solar calendar of Nepal.",
+    "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/calculate/subtractDateInBikramSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInBikramSambatCalendar(\"2026-04-14\", { years: 1 })",
+        "result": "\"2025-04-14\""
+      },
+      {
+        "call": "subtractDateInBikramSambatCalendar(\"2026-07-16\", { months: -1 })",
+        "result": "\"2026-08-16\" (day 32 to 31)"
+      },
+      {
+        "call": "subtractDateInBikramSambatCalendar(\"2026-07-16\", { months: -1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInBikramSambatCalendar(\"1943-04-14\", { days: 1 })",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bikram-sambat/buildDateFromBikramSambatCalendarYear",
+    "page": "/reference/calendrical/bikram-sambat/buildDateFromBikramSambatCalendarYear",
+    "name": "buildDateFromBikramSambatCalendarYear",
+    "namespace": "calendrical",
+    "module": "bikram-sambat",
+    "kind": "function",
+    "signature": "buildDateFromBikramSambatCalendarYear(year: number, monthCode: string, day: number): string",
+    "description": "Build an ISO 8601 date from a year, month code and day of the Bikram Sambat (Vikram Samvat) solar calendar of Nepal. {@link convertDateToBikramSambatCalendar } states what is confirmed and what is predicted: every date after 2027-04-13 is a prediction, and GMT found no official text stating the rule.",
+    "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/convert/buildDateFromBikramSambatCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromBikramSambatCalendarYear(2083, \"M03\", 32)",
+        "result": "\"2026-07-16\""
+      },
+      {
+        "call": "buildDateFromBikramSambatCalendarYear(2083, \"M04\", 32)",
+        "result": "\"\" (Shrawan 2083 has 31 days)"
+      },
+      {
+        "call": "buildDateFromBikramSambatCalendarYear(2180, \"M01\", 1)",
+        "result": "\"\" (past the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar",
+    "page": "/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar",
+    "name": "convertDateToBikramSambatCalendar",
+    "namespace": "calendrical",
+    "module": "bikram-sambat",
+    "kind": "function",
+    "signature": "convertDateToBikramSambatCalendar(value: string): BikramSambatCalendarDate | null",
+    "description": "Read an ISO 8601 date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.",
+    "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/convert/convertDateToBikramSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToBikramSambatCalendar(\"2026-12-24\")",
+        "result": "{ year: 2083, month: 9, monthCode: \"M09\", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToBikramSambatCalendar(\"2026-02-30\")",
+        "result": "null (no such date)"
+      },
+      {
+        "call": "convertDateToBikramSambatCalendar(\"1943-04-13\")",
+        "result": "null (before 2000 BS)"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/burmese/addDateInBurmeseCalendar",
     "page": "/reference/calendrical/burmese/addDateInBurmeseCalendar",
     "name": "addDateInBurmeseCalendar",
@@ -2372,6 +2505,352 @@
       },
       {
         "call": "convertDateToBurmeseCalendar(\"2024-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-lunisolar/addDateInHinduLunisolarCalendar",
+    "page": "/reference/calendrical/hindu-lunisolar/addDateInHinduLunisolarCalendar",
+    "name": "addDateInHinduLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-lunisolar",
+    "kind": "function",
+    "signature": "addDateInHinduLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Hindu lunisolar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/calculate/addDateInHinduLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2025-10-22\", { years: 1 })",
+        "result": "\"2026-11-10\""
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2025-10-22\", { months: 12 })",
+        "result": "\"2026-10-11\" (an adhika month counts)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2026-05-02\", { months: 1 })",
+        "result": "\"2026-06-01\""
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2026-05-17\", { years: 1 })",
+        "result": "\"2027-06-05\" (2027 has no M03L: M03)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2026-05-17\", { years: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2026-04-23\", { months: 1 })",
+        "result": "\"2026-05-22\" (the tithi is skipped: the day before)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"1983-04-14\", { days: -1 })",
+        "result": "\"\" (before the range)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"2026-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-lunisolar/diffDateAsDurationInHinduLunisolarCalendar",
+    "page": "/reference/calendrical/hindu-lunisolar/diffDateAsDurationInHinduLunisolarCalendar",
+    "name": "diffDateAsDurationInHinduLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-lunisolar",
+    "kind": "function",
+    "signature": "diffDateAsDurationInHinduLunisolarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Hindu lunisolar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/calculate/diffDateAsDurationInHinduLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2025-10-22\", \"2026-11-10\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2025-10-22\", \"2026-11-10\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-05-02\", \"2026-06-01\", \"years\")",
+        "result": "\"P1M\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-03-20\", \"2027-04-07\", \"years\")",
+        "result": "\"P12M28D\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-03-28\", \"2026-03-20\", \"days\")",
+        "result": "\"-P8D\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"1983-04-13\", \"2026-01-01\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-lunisolar/subtractDateInHinduLunisolarCalendar",
+    "page": "/reference/calendrical/hindu-lunisolar/subtractDateInHinduLunisolarCalendar",
+    "name": "subtractDateInHinduLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-lunisolar",
+    "kind": "function",
+    "signature": "subtractDateInHinduLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Hindu lunisolar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/calculate/subtractDateInHinduLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInHinduLunisolarCalendar(\"2026-11-10\", { months: 13 })",
+        "result": "\"2025-10-22\""
+      },
+      {
+        "call": "subtractDateInHinduLunisolarCalendar(\"2026-05-02\", { years: 1 })",
+        "result": "\"2025-05-13\""
+      },
+      {
+        "call": "subtractDateInHinduLunisolarCalendar(\"1983-04-14\", { days: 1 })",
+        "result": "\"\" (before the range)"
+      },
+      {
+        "call": "subtractDateInHinduLunisolarCalendar(\"2026-02-30\", { days: 1 })",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-lunisolar/buildDateFromHinduLunisolarCalendarYear",
+    "page": "/reference/calendrical/hindu-lunisolar/buildDateFromHinduLunisolarCalendarYear",
+    "name": "buildDateFromHinduLunisolarCalendarYear",
+    "namespace": "calendrical",
+    "module": "hindu-lunisolar",
+    "kind": "function",
+    "signature": "buildDateFromHinduLunisolarCalendarYear(year: number, monthCode: string, fortnight: \"shukla\" | \"krishna\", day: number, reckoning: HinduLunisolarReckoning, options?: { repeatedDay?: \"first\" | \"second\" | null; }): string",
+    "description": "Build the ISO 8601 date of a Hindu lunisolar year, month code, fortnight and tithi.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/convert/buildDateFromHinduLunisolarCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(1948, \"M01\", \"shukla\", 2, \"shaka-amanta\")",
+        "result": "\"2026-03-20\""
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(2083, \"M03\", \"krishna\", 1, \"vikram-purnimanta\")",
+        "result": "\"2026-05-02\""
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(2082, \"M08\", \"shukla\", 1, \"vikram-kartikadi\")",
+        "result": "\"2025-10-22\""
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(1948, \"M03L\", \"shukla\", 1, \"shaka-amanta\")",
+        "result": "\"2026-05-17\""
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(1947, \"M09\", \"krishna\", 15, \"shaka-amanta\", { repeatedDay: \"second\" })",
+        "result": "\"2025-12-20\""
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(1948, \"M01\", \"shukla\", 1, \"shaka-amanta\")",
+        "result": "\"\" (skipped)"
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(1947, \"M03L\", \"shukla\", 1, \"shaka-amanta\")",
+        "result": "\"\" (no adhika month)"
+      },
+      {
+        "call": "buildDateFromHinduLunisolarCalendarYear(1904, \"M01\", \"shukla\", 1, \"shaka-amanta\")",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-lunisolar/convertDateToHinduLunisolarCalendar",
+    "page": "/reference/calendrical/hindu-lunisolar/convertDateToHinduLunisolarCalendar",
+    "name": "convertDateToHinduLunisolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-lunisolar",
+    "kind": "function",
+    "signature": "convertDateToHinduLunisolarCalendar(value: string, reckoning: HinduLunisolarReckoning): HinduLunisolarCalendarDate | null",
+    "description": "Read an ISO 8601 date in a Hindu lunisolar calendar: lunar months whose days are tithis.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/convert/convertDateToHinduLunisolarCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToHinduLunisolarCalendar(\"2026-03-20\", \"shaka-amanta\")",
+        "result": "{ year: 1948, monthCode: \"M01\", fortnight: \"shukla\", day: 2, repeatedDay: null, dayOfYear: 1, daysInYear: 383, monthsInYear: 13, inLeapYear: true }"
+      },
+      {
+        "call": "convertDateToHinduLunisolarCalendar(\"2026-05-02\", \"vikram-purnimanta\")?.monthCode",
+        "result": "\"M03\" (the amanta month is \"M02\")"
+      },
+      {
+        "call": "convertDateToHinduLunisolarCalendar(\"2025-12-20\", \"shaka-amanta\")?.repeatedDay",
+        "result": "\"second\""
+      },
+      {
+        "call": "convertDateToHinduLunisolarCalendar(\"1983-04-13\", \"shaka-amanta\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToHinduLunisolarCalendar(\"2026-02-30\", \"shaka-amanta\")",
+        "result": "null (not a date)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-solar/addDateInHinduSolarCalendar",
+    "page": "/reference/calendrical/hindu-solar/addDateInHinduSolarCalendar",
+    "name": "addDateInHinduSolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-solar",
+    "kind": "function",
+    "signature": "addDateInHinduSolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, rule: HinduSolarRule, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in an Indian solar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-solar/calculate/addDateInHinduSolarCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInHinduSolarCalendar(\"2026-04-14\", { years: 1 }, \"tamil\")",
+        "result": "\"2027-04-14\""
+      },
+      {
+        "call": "addDateInHinduSolarCalendar(\"2026-08-17\", { months: 1 }, \"bengali\")",
+        "result": "\"2026-09-17\" (day 32 to 31)"
+      },
+      {
+        "call": "addDateInHinduSolarCalendar(\"2026-08-17\", { months: 1 }, \"bengali\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInHinduSolarCalendar(\"2025-08-17\", { years: 1 }, \"malayalam\")",
+        "result": "\"2026-08-17\" (1 Chingam)"
+      },
+      {
+        "call": "addDateInHinduSolarCalendar(\"2123-04-15\", { days: 1 }, \"tamil\")",
+        "result": "\"\" (past the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-solar/diffDateAsDurationInHinduSolarCalendar",
+    "page": "/reference/calendrical/hindu-solar/diffDateAsDurationInHinduSolarCalendar",
+    "name": "diffDateAsDurationInHinduSolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-solar",
+    "kind": "function",
+    "signature": "diffDateAsDurationInHinduSolarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, rule: HinduSolarRule): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in an Indian solar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-solar/calculate/diffDateAsDurationInHinduSolarCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInHinduSolarCalendar(\"2025-04-14\", \"2026-04-14\", \"years\", \"tamil\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduSolarCalendar(\"2026-08-17\", \"2026-09-17\", \"months\", \"bengali\")",
+        "result": "\"P31D\" (day 32 does not reach 31)"
+      },
+      {
+        "call": "diffDateAsDurationInHinduSolarCalendar(\"2026-09-17\", \"2026-08-17\", \"months\", \"bengali\")",
+        "result": "\"-P31D\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduSolarCalendar(\"1983-04-13\", \"2026-04-14\", \"days\", \"tamil\")",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-solar/subtractDateInHinduSolarCalendar",
+    "page": "/reference/calendrical/hindu-solar/subtractDateInHinduSolarCalendar",
+    "name": "subtractDateInHinduSolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-solar",
+    "kind": "function",
+    "signature": "subtractDateInHinduSolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, rule: HinduSolarRule, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in an Indian solar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-solar/calculate/subtractDateInHinduSolarCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInHinduSolarCalendar(\"2026-04-14\", { years: 1 }, \"tamil\")",
+        "result": "\"2025-04-14\""
+      },
+      {
+        "call": "subtractDateInHinduSolarCalendar(\"2026-08-17\", { months: 1 }, \"bengali\")",
+        "result": "\"2026-07-16\" (day 32 to 31)"
+      },
+      {
+        "call": "subtractDateInHinduSolarCalendar(\"2026-04-14\", { months: 1 }, \"odia\")",
+        "result": "\"2026-03-14\""
+      },
+      {
+        "call": "subtractDateInHinduSolarCalendar(\"1983-04-14\", { days: 1 }, \"tamil\")",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-solar/buildDateFromHinduSolarCalendarYear",
+    "page": "/reference/calendrical/hindu-solar/buildDateFromHinduSolarCalendarYear",
+    "name": "buildDateFromHinduSolarCalendarYear",
+    "namespace": "calendrical",
+    "module": "hindu-solar",
+    "kind": "function",
+    "signature": "buildDateFromHinduSolarCalendarYear(year: number, monthCode: string, day: number, rule: HinduSolarRule): string",
+    "description": "Build the ISO 8601 date of a year, month code and day in an Indian solar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-solar/convert/buildDateFromHinduSolarCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromHinduSolarCalendarYear(1433, \"M01\", 1, \"bengali\")",
+        "result": "\"2026-04-15\""
+      },
+      {
+        "call": "buildDateFromHinduSolarCalendarYear(1433, \"M04\", 32, \"bengali\")",
+        "result": "\"2026-08-17\""
+      },
+      {
+        "call": "buildDateFromHinduSolarCalendarYear(1199, \"M09\", 1, \"malayalam\")",
+        "result": "\"2024-04-14\""
+      },
+      {
+        "call": "buildDateFromHinduSolarCalendarYear(1433, \"M05\", 32, \"bengali\")",
+        "result": "\"\" (that month has 31 days)"
+      },
+      {
+        "call": "buildDateFromHinduSolarCalendarYear(1158, \"M12\", 1, \"malayalam\")",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/hindu-solar/convertDateToHinduSolarCalendar",
+    "page": "/reference/calendrical/hindu-solar/convertDateToHinduSolarCalendar",
+    "name": "convertDateToHinduSolarCalendar",
+    "namespace": "calendrical",
+    "module": "hindu-solar",
+    "kind": "function",
+    "signature": "convertDateToHinduSolarCalendar(value: string, rule: HinduSolarRule): HinduSolarCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in an Indian solar calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/hindu-solar/convert/convertDateToHinduSolarCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToHinduSolarCalendar(\"2026-12-24\", \"tamil\")",
+        "result": "{ year: 5127, month: 9, monthCode: \"M09\", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+      },
+      {
+        "call": "convertDateToHinduSolarCalendar(\"2026-12-24\", \"malayalam\")?.year",
+        "result": "1202 (month 5, day 9)"
+      },
+      {
+        "call": "convertDateToHinduSolarCalendar(\"2026-04-14\", \"bengali\")?.day",
+        "result": "30 (30 Chaitra 1432)"
+      },
+      {
+        "call": "convertDateToHinduSolarCalendar(\"1983-04-14\", \"bengali\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToHinduSolarCalendar(\"2026-02-30\", \"odia\")",
         "result": "null"
       }
     ]
@@ -3809,6 +4288,163 @@
       {
         "call": "convertDateToMongolianCalendar(\"2024-02-30\")",
         "result": "null"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nepal-sambat/addDateInNepalSambatCalendar",
+    "page": "/reference/calendrical/nepal-sambat/addDateInNepalSambatCalendar",
+    "name": "addDateInNepalSambatCalendar",
+    "namespace": "calendrical",
+    "module": "nepal-sambat",
+    "kind": "function",
+    "signature": "addDateInNepalSambatCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in Nepal Sambat.",
+    "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/calculate/addDateInNepalSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInNepalSambatCalendar(\"2025-10-22\", { years: 1 })",
+        "result": "\"2026-11-10\""
+      },
+      {
+        "call": "addDateInNepalSambatCalendar(\"2025-10-22\", { months: 12 })",
+        "result": "\"2026-10-11\" (Anala counts)"
+      },
+      {
+        "call": "addDateInNepalSambatCalendar(\"2026-05-17\", { years: 1 })",
+        "result": "\"2027-06-05\" (no Anala: M08)"
+      },
+      {
+        "call": "addDateInNepalSambatCalendar(\"2026-05-18\", { months: 1 })",
+        "result": "\"2026-06-16\" (skipped: the day before)"
+      },
+      {
+        "call": "addDateInNepalSambatCalendar(\"2026-05-18\", { months: 1 }, { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInNepalSambatCalendar(\"2025-04-14\", { years: 4 })",
+        "result": "\"\" (past the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nepal-sambat/diffDateAsDurationInNepalSambatCalendar",
+    "page": "/reference/calendrical/nepal-sambat/diffDateAsDurationInNepalSambatCalendar",
+    "name": "diffDateAsDurationInNepalSambatCalendar",
+    "namespace": "calendrical",
+    "module": "nepal-sambat",
+    "kind": "function",
+    "signature": "diffDateAsDurationInNepalSambatCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in Nepal Sambat.",
+    "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/calculate/diffDateAsDurationInNepalSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInNepalSambatCalendar(\"2025-10-22\", \"2026-11-10\", \"years\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInNepalSambatCalendar(\"2025-10-22\", \"2026-11-10\", \"months\")",
+        "result": "\"P13M\""
+      },
+      {
+        "call": "diffDateAsDurationInNepalSambatCalendar(\"2025-04-13\", \"2026-01-01\", \"days\")",
+        "result": "\"\""
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nepal-sambat/subtractDateInNepalSambatCalendar",
+    "page": "/reference/calendrical/nepal-sambat/subtractDateInNepalSambatCalendar",
+    "name": "subtractDateInNepalSambatCalendar",
+    "namespace": "calendrical",
+    "module": "nepal-sambat",
+    "kind": "function",
+    "signature": "subtractDateInNepalSambatCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in Nepal Sambat.",
+    "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/calculate/subtractDateInNepalSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInNepalSambatCalendar(\"2026-11-10\", { years: 1 })",
+        "result": "\"2025-10-22\""
+      },
+      {
+        "call": "subtractDateInNepalSambatCalendar(\"2026-07-01\", { years: 1 })",
+        "result": "\"2025-06-12\""
+      },
+      {
+        "call": "subtractDateInNepalSambatCalendar(\"2025-04-14\", { days: 1 })",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nepal-sambat/buildDateFromNepalSambatCalendarYear",
+    "page": "/reference/calendrical/nepal-sambat/buildDateFromNepalSambatCalendarYear",
+    "name": "buildDateFromNepalSambatCalendarYear",
+    "namespace": "calendrical",
+    "module": "nepal-sambat",
+    "kind": "function",
+    "signature": "buildDateFromNepalSambatCalendarYear(year: number, monthCode: string, fortnight: \"thva\" | \"ga\", day: number, options?: { repeatedDay?: \"first\" | \"second\" | null; }): string",
+    "description": "Build the ISO 8601 date of a Nepal Sambat (NS) year, month code, fortnight and lunar day. {@link convertDateToNepalSambatCalendar } states the month codes, the rule, and what is predicted: every date after 2027-04-13 is a prediction, and GMT found no official text that states the rule.",
+    "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/convert/buildDateFromNepalSambatCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromNepalSambatCalendarYear(1146, \"M01\", \"thva\", 1)",
+        "result": "\"2025-10-22\""
+      },
+      {
+        "call": "buildDateFromNepalSambatCalendarYear(1146, \"M08L\", \"thva\", 1)",
+        "result": "\"2026-05-17\""
+      },
+      {
+        "call": "buildDateFromNepalSambatCalendarYear(1146, \"M03\", \"thva\", 1, { repeatedDay: \"second\" })",
+        "result": "\"2025-12-21\""
+      },
+      {
+        "call": "buildDateFromNepalSambatCalendarYear(1146, \"M06\", \"thva\", 1)",
+        "result": "\"\" (skipped)"
+      },
+      {
+        "call": "buildDateFromNepalSambatCalendarYear(1147, \"M08L\", \"thva\", 1)",
+        "result": "\"\" (no Anala)"
+      },
+      {
+        "call": "buildDateFromNepalSambatCalendarYear(1145, \"M06\", \"ga\", 1)",
+        "result": "\"\" (before the range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nepal-sambat/convertDateToNepalSambatCalendar",
+    "page": "/reference/calendrical/nepal-sambat/convertDateToNepalSambatCalendar",
+    "name": "convertDateToNepalSambatCalendar",
+    "namespace": "calendrical",
+    "module": "nepal-sambat",
+    "kind": "function",
+    "signature": "convertDateToNepalSambatCalendar(value: string): NepalSambatCalendarDate | null",
+    "description": "Read an ISO 8601 date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar people: lunar months whose days are lunar days, in a `thva` half (new moon to full moon) and a `ga` half (full moon to new moon).",
+    "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/convert/convertDateToNepalSambatCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToNepalSambatCalendar(\"2025-10-22\")",
+        "result": "{ year: 1146, monthCode: \"M01\", fortnight: \"thva\", day: 1, repeatedDay: null, dayOfYear: 1, daysInYear: 384, monthsInYear: 13, inLeapYear: true }"
+      },
+      {
+        "call": "convertDateToNepalSambatCalendar(\"2025-12-21\")?.repeatedDay",
+        "result": "\"second\""
+      },
+      {
+        "call": "convertDateToNepalSambatCalendar(\"2027-10-30\")?.daysInYear",
+        "result": "null (the year's end is not known)"
+      },
+      {
+        "call": "convertDateToNepalSambatCalendar(\"2025-04-13\")",
+        "result": "null (before the range)"
+      },
+      {
+        "call": "convertDateToNepalSambatCalendar(\"2026-02-30\")",
+        "result": "null (not a date)"
       }
     ]
   },
@@ -24762,6 +25398,53 @@
     ]
   },
   {
+    "url": "/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar#bikramsambatcalendardate",
+    "page": "/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar",
+    "name": "BikramSambatCalendarDate",
+    "namespace": "types",
+    "module": "bikram-sambat-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date of the Bikram Sambat (Vikram Samvat) solar calendar of Nepal. It is not the lunar Vikram reckoning of the Hindu lunisolar calendar, whose year starts on another day.",
+    "sourcePath": "packages/gmt/src/types/bikram-sambat-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToBikramSambatCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "BS year, 2000 to 2179."
+      },
+      {
+        "name": "month",
+        "description": "1 (Vaishakh) to 12 (Chaitra)."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M12\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 32."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 366."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 to 32."
+      },
+      {
+        "name": "daysInYear",
+        "description": "365 or 366."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 366 days. Nepal names no leap year."
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/burmese/convertDateToBurmeseCalendar#burmesecalendardate",
     "page": "/reference/calendrical/burmese/convertDateToBurmeseCalendar",
     "name": "BurmeseCalendarDate",
@@ -26939,6 +27622,128 @@
     ]
   },
   {
+    "url": "/reference/types/HinduLunisolarReckoning",
+    "page": "/reference/types/HinduLunisolarReckoning",
+    "name": "HinduLunisolarReckoning",
+    "namespace": "types",
+    "module": "hindu-lunisolar-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "How a Hindu lunisolar calendar labels the days: where its months end and its year begins.",
+    "sourcePath": "packages/gmt/src/types/hindu-lunisolar-calendar-date.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/calendrical/hindu-lunisolar/convertDateToHinduLunisolarCalendar#hindulunisolarcalendardate",
+    "page": "/reference/calendrical/hindu-lunisolar/convertDateToHinduLunisolarCalendar",
+    "name": "HinduLunisolarCalendarDate",
+    "namespace": "types",
+    "module": "hindu-lunisolar-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in a Hindu lunisolar calendar: lunar months whose days are tithis.",
+    "sourcePath": "packages/gmt/src/types/hindu-lunisolar-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToHinduLunisolarCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Year of the reckoning's era, as elapsed years: the number almanacs print."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` (Chaitra) to `M12` (Phalguna) in every reckoning; `MnnL` is the adhika month. It comes before `Mnn` in the two new-moon reckonings. In `\"vikram-purnimanta\"` it sits inside `Mnn`, between its krishna and shukla fortnights, and `M01` krishna is the last fortnight of the year, so sorting by month code does not give date order there."
+      },
+      {
+        "name": "fortnight",
+        "description": "Bright half (`shukla`, new moon to full moon) or dark half (`krishna`)."
+      },
+      {
+        "name": "day",
+        "description": "Tithi of the fortnight, 1 to 15. Krishna 15 is the new-moon day, printed as 30. A number can be missing or on two days."
+      },
+      {
+        "name": "repeatedDay",
+        "description": "Which of two days this is when a tithi is current at two sunrises, else `null`."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Civil days into the reckoning's year, 1 to 385."
+      },
+      {
+        "name": "daysInYear",
+        "description": "Civil days in the reckoning's year: 354, 355, 383, 384 or 385."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12 or 13."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 13 months."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/HinduSolarRule",
+    "page": "/reference/types/HinduSolarRule",
+    "name": "HinduSolarRule",
+    "namespace": "types",
+    "module": "hindu-solar-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "The rule that says on which day an Indian solar month starts, after the Sun enters a sidereal sign (the sankranti). Each rule uses sunrise at one city of its region.",
+    "sourcePath": "packages/gmt/src/types/hindu-solar-calendar-date.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/calendrical/hindu-solar/convertDateToHinduSolarCalendar#hindusolarcalendardate",
+    "page": "/reference/calendrical/hindu-solar/convertDateToHinduSolarCalendar",
+    "name": "HinduSolarCalendarDate",
+    "namespace": "types",
+    "module": "hindu-solar-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in an Indian solar calendar: 12 months of 29 to 32 days.",
+    "sourcePath": "packages/gmt/src/types/hindu-solar-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToHinduSolarCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Bengali San for `\"bengali\"`, Kollam for `\"malayalam\"`, and Kali for `\"odia\"` and `\"tamil\"`, each counted from day 1 of month 1. Bengali San and Kollam are as _Rashtriya Panchang_ prints them."
+      },
+      {
+        "name": "month",
+        "description": "1 to 12; month 1 is Simha (Chingam) for `\"malayalam\"`, else the month that starts in April."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M12\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, 1 to 32."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 366."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 to 32."
+      },
+      {
+        "name": "daysInYear",
+        "description": "365 or 366."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 366 days."
+      }
+    ]
+  },
+  {
     "url": "/reference/healthcare/format/formatHL7#hl7precision",
     "page": "/reference/healthcare/format/formatHL7",
     "name": "Hl7Precision",
@@ -27576,6 +28381,57 @@
       {
         "name": "yearInRabjung",
         "description": "Place of the year in its cycle, 1 to 60."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/nepal-sambat/convertDateToNepalSambatCalendar#nepalsambatcalendardate",
+    "page": "/reference/calendrical/nepal-sambat/convertDateToNepalSambatCalendar",
+    "name": "NepalSambatCalendarDate",
+    "namespace": "types",
+    "module": "nepal-sambat-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date of Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar people: lunar months whose days are lunar days, each month in a `thva` half and a `ga` half.",
+    "sourcePath": "packages/gmt/src/types/nepal-sambat-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToNepalSambatCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "NS year, 1145 to 1148."
+      },
+      {
+        "name": "monthCode",
+        "description": "`M01` (Kachhala), `M02` (Thinla), `M03` (Pohela), `M04` (Silla), `M05` (Chilla), `M06` (Chaula), `M07` (Vachhala), `M08` (Tachhala), `M09` (Dilla), `M10` (Gunla), `M11` (Nyala) to `M12` (Kaula). `MnnL` is Anala, the leap month, before `Mnn`."
+      },
+      {
+        "name": "fortnight",
+        "description": "`thva`, new moon to full moon, or `ga`, full moon to new moon."
+      },
+      {
+        "name": "day",
+        "description": "Lunar day of the half, 1 to 15. `ga` 15 is the new-moon day, printed as 30."
+      },
+      {
+        "name": "repeatedDay",
+        "description": "Which of two days this is when a lunar day is current at two sunrises, else `null`."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Civil days into the year, 1 to 384."
+      },
+      {
+        "name": "daysInYear",
+        "description": "Civil days in the year; `null` in NS 1148, whose end GMT does not know."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "12 or 13; `null` in NS 1148."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 13 months; `null` in NS 1148."
       }
     ]
   },

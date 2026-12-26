@@ -26,11 +26,22 @@ export const def = definePageTool({
   title: "GTFS Trip Board",
   doxTool: "showGtfsTripBoard",
   returns:
-    "For each stop row read, the UTC instants of its arrival and departure on the service date in the agency zone, the wrong reading the stop's own zone gives, and the length of the leg to the next stop; the notes name any skipped row",
-  calls: ["gtfsToInstant", "diffUtc", "classifyLocal"],
+    "Per stop row: arrival and departure UTC instants in the agency zone, the wrong stop-zone reading and the leg length; notes name skipped rows",
+  calls: [
+    "gtfsToInstant",
+    "diffUtc",
+    "classifyLocal",
+    "convertUtcToPlainDate",
+    "convertUtcToZoned",
+    "diffDateTime",
+    "getDstTransitions",
+    "isBetweenUtc",
+    "isValidGtfsTime",
+    "parseYearFromDate",
+  ],
   rules: [
-    "Give at least one of the rows, the date, the zone or a preset.",
-    `Only the first ${MAX_STOPS} rows are read, within 2,000 characters.`,
+    "Give rows, date, zone or preset.",
+    `Only the first ${MAX_STOPS} rows are read.`,
   ],
   input: showGtfsTripBoardInput,
   example: {

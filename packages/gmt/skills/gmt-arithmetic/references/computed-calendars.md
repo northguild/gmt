@@ -139,3 +139,28 @@ plain ISO dates.
   subtractDateInIslamicCrescentCalendar("2027-02-08", { years: 1 }, criterion); // "2026-02-19"
   diffDateAsDurationInIslamicCrescentCalendar("2026-02-19", "2027-02-08", "years", criterion); // "P1Y"
   ```
+- The Hindu lunisolar and solar calendars of India live in
+  `@northguild/gmt/calendrical/hindu-lunisolar` and
+  `@northguild/gmt/calendrical/hindu-solar`, five functions each and no format
+  function. Name the variant; there is no default. Lunisolar converting and
+  building take `reckoning`: `"shaka-amanta"`, `"vikram-purnimanta"` or
+  `"vikram-kartikadi"`; a date is a month code (`M03L` is an adhika month), a
+  `fortnight`, a `day` of 1 to 15 and `repeatedDay`, and building a skipped day
+  returns `""`. Every solar function takes `rule`: `"bengali"` (West Bengal, not
+  Bangladesh), `"malayalam"`, `"odia"` or `"tamil"`. Both cover about 1983 to
+  2123. A festival or a regional almanac can use another day.
+- Bikram Sambat, Nepal's civil calendar, lives in
+  `@northguild/gmt/calendrical/bikram-sambat`, for ISO 1943-04-14 to
+  2123-04-15: months 1 to 12 of 29 to 32 days. Every date after 2027-04-13 is a
+  prediction.
+- Nepal Sambat lives in `@northguild/gmt/calendrical/nepal-sambat`, for ISO
+  2025-04-14 to 2028-10-18: month codes (`M08L` is Anala, the leap month),
+  `fortnight` `"thva"` or `"ga"`. Every date after 2027-04-13 is a prediction,
+  and `daysInYear`, `monthsInYear` and `inLeapYear` are `null` from 2027-10-30.
+
+  ```typescript
+  buildDateFromHinduLunisolarCalendarYear(1948, "M01", "shukla", 2, "shaka-amanta"); // "2026-03-20"
+  convertDateToHinduSolarCalendar("2026-12-24", "tamil")?.day; // 9
+  buildDateFromBikramSambatCalendarYear(2083, "M03", 32); // "2026-07-16"
+  convertDateToNepalSambatCalendar("2025-10-22")?.year; // 1146
+  ```

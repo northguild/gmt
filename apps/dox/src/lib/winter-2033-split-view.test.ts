@@ -25,7 +25,7 @@ describe("the lunar plates", () => {
   it("says whether the resolutions give one date", () => {
     expect(frameOf("M06").line).toBe("All three resolutions give this date.");
     expect(frameOf("M08", "15")).toMatchObject({
-      differs: true,
+      differs: "both",
       line: "The resolutions give different dates.",
     });
   });

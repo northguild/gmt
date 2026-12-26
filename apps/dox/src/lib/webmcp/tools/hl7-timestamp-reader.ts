@@ -36,12 +36,21 @@ export const def = definePageTool({
   title: "HL7 Timestamp Reader",
   doxTool: "showHl7TimestampReader",
   returns:
-    "kind (instant, local, partial or null), instant, local, offset and precision (null where not stated), verdict, detail, readAsUtc, gap (the widest gap between zones, or null), zones (when kind is local; per zone: zone, instant, offset, fromUtcReading, reason) and ladder (withOffsetColumn; rows of precision, sent and withOffset, each precision as sent and with an offset)",
+    "kind (instant, local, partial or null), instant, local, offset and precision (null where not stated), verdict, detail, readAsUtc, gap (widest between zones), zones (kind local; zone, instant, offset, fromUtcReading, reason) and ladder (withOffsetColumn; rows of precision, sent, withOffset)",
   argsSwaps: [
     ["; at most 64 characters", ""],
     ["zone4 (optional IANA", "zone4 (IANA"],
   ],
-  calls: ["parseHL7", "resolveLocal", "diffUtcAsDuration", "formatHL7"],
+  calls: [
+    "parseHL7",
+    "resolveLocal",
+    "diffUtcAsDuration",
+    "formatHL7",
+    "fromOffsetInstant",
+    "maxUtc",
+    "minUtc",
+    "toOffsetInstant",
+  ],
   input: showHl7TimestampReaderInput,
   example: {
     value: first.value,

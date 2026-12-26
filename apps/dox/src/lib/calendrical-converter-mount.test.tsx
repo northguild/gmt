@@ -12,12 +12,14 @@ import {
   type AnyWidgetEntry,
 } from "~/components/ask/widget-registry";
 import { installJsdomShims } from "~/test/jsdom-shims";
+import { publishedNoteSaying } from "~/test/published-note";
 import {
   expectNoAxeViolations,
   renderWidget,
   type RenderedWidget,
 } from "~/test/render-widget";
 import { CALENDRICAL_PRESETS } from "~/data/calendrical-converter-presets";
+import { BIKRAM_SAMBAT_PUBLISHED } from "~/data/nepal-evidence";
 
 installJsdomShims();
 
@@ -94,8 +96,7 @@ describe("the converter", () => {
   it("says a Baháʼí year is computed from the first computed day, and keeps its room", async () => {
     const rendered = await mount({ date: "2065-03-19" });
     await settled();
-    const note = () =>
-      screen.getByRole("note", { name: "Published dates", hidden: true });
+    const note = () => publishedNoteSaying("World Centre");
     expect(note()).toHaveAttribute("inert");
     await rendered.user.clear(date());
     await rendered.user.type(date(), "2065-03-20");
@@ -104,6 +105,35 @@ describe("the converter", () => {
     expect(
       within(note()).getByRole("link", { name: "Source" }),
     ).toHaveAttribute("href", expect.stringContaining("http"));
+  });
+
+  it("says a Bikram Sambat year is computed from 14 April 2027, and keeps its room", async () => {
+    const rendered = await mount({ date: "2026-12-24" });
+    await settled();
+    const note = () => publishedNoteSaying("2080 to 2083 BS");
+    expect(note()).toHaveAttribute("inert");
+    await rendered.user.clear(date());
+    await rendered.user.type(date(), "2027-04-14");
+    await vi.waitFor(() => expect(note()).not.toHaveAttribute("inert"));
+    for (const source of [
+      BIKRAM_SAMBAT_PUBLISHED.rule,
+      BIKRAM_SAMBAT_PUBLISHED.table,
+    ]) {
+      expect(
+        within(note()).getByRole("link", { name: source.title }),
+      ).toHaveAttribute("href", source.href);
+    }
+  });
+
+  it("reads no date in Bikram Sambat the day before its first", async () => {
+    const rendered = await mount({ date: "1943-04-13" });
+    await settled();
+    const none = "Bikram Sambat: no date in this calendar.";
+    await vi.waitFor(() => expect(summary()).toHaveTextContent(none));
+    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    await rendered.user.clear(date());
+    await rendered.user.type(date(), "1943-04-14");
+    await vi.waitFor(() => expect(summary()).not.toHaveTextContent(none));
   });
 
   it("removes its listeners when aborted", async () => {

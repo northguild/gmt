@@ -53,15 +53,6 @@
       var(--gmt-surface-widget)
     );
   }
-
-  /* A full frame round the selected row. An outline takes no room, so selecting a row moves
-     nothing, and it survives forced colours where a shadow does not. */
-  @container (inline-size >= 46rem) {
-    & tbody tr[aria-current="true"] {
-      outline: 1px solid var(--gmt-series-1);
-      outline-offset: -1px;
-    }
-  }
 }
 
 .empty {
@@ -254,15 +245,6 @@
 
   .box tbody tr[aria-current="true"] {
     border-color: Highlight;
-  }
-
-  .box {
-    @container (inline-size >= 46rem) {
-      & tbody tr[aria-current="true"] {
-        outline: 3px solid Highlight;
-        outline-offset: -3px;
-      }
-    }
   }
 
   .face,

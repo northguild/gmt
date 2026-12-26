@@ -1,7 +1,9 @@
-/* The month arrows either side of the date, each a square the height of the field. */
+/* The month arrows either side of the date, each a square the height of the field. The field has
+   room for a whole date and its picker icon, and no more. */
 .steps {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 12rem) auto;
+  justify-content: start;
   gap: var(--gmt-space-2);
   min-inline-size: 0;
 

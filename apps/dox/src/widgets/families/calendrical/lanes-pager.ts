@@ -91,8 +91,10 @@ export function laneChart(o: {
   id: string;
   lanes: readonly LaneSpec[];
   axis: SafeHtml;
+  /** Thinner lanes, for a chart of many rows. */
+  compact?: boolean;
 }): SafeHtml {
-  return html`<div class="${styles.panel}" data-gate="grid">${rowsBlock(o.id, o.lanes, o.axis)}</div>`;
+  return html`<div class="${styles.panel}" data-gate="grid"${o.compact ? html` data-compact` : ""}>${rowsBlock(o.id, o.lanes, o.axis)}</div>`;
 }
 
 export function lanesPager(

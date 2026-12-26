@@ -197,6 +197,10 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     ${MustTestLocales.kmKH}
     ${MustTestLocales.boCN}
     ${MustTestLocales.bnBD}
+    ${MustTestLocales.msMY}
+    ${MustTestLocales.idID}
+    ${MustTestLocales.hiIN}
+    ${MustTestLocales.neNP}
     ${"el-GR"}
     ${"az-AZ"}
   `(

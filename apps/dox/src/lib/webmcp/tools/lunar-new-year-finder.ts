@@ -42,6 +42,7 @@ export const def = definePageTool({
     "parseMonthCodeFromCalendarDate",
     "parseYearFromCalendarDate",
     "diffDate",
+    "getToday",
   ],
   input: showLunarNewYearFinderInput,
   example: { year: 2030 },

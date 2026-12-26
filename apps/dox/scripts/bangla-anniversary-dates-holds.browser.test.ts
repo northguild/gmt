@@ -1,5 +1,6 @@
 import { expect } from "vitest";
 import { describeBoxHolds } from "./lib/box-holds";
+import { expectNothingCut } from "./lib/holds-kit";
 import { ANNIVERSARY_PRESETS } from "../src/data/bangla-anniversary-dates-presets";
 
 /**
@@ -64,11 +65,6 @@ describeBoxHolds({
       }),
     );
     expect(cut, "options the select cuts off").toEqual([]);
-    const sideways = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(sideways, "the page scrolls sideways").toBe(0);
+    await expectNothingCut(page, expect);
   },
 });

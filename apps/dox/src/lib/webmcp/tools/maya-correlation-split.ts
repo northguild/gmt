@@ -46,6 +46,7 @@ export const def = definePageTool({
     "buildDateFromMayaLongCount",
     "addDate",
     "diffDate",
+    "getToday",
   ],
   input: showMayaCorrelationSplitInput,
   example: { preset: "end-of-13th-baktun" },

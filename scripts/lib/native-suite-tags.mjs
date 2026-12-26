@@ -700,11 +700,15 @@ export const KNOWN_HOST_FAILURES = [
     // bo-CN (Tibetan) is the same case: Chromium 153.0.8010.12's `supportedLocalesOf(["bo-CN"])` is `[]` and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.15.0 (ICU 78.3, CLDR 48.0)
     // and Mac WebKit 26.6 print `2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་`.
+    // ne-NP (Nepali) is the same case: Chromium 153.0.8010.12's `Intl.DateTimeFormat.supportedLocalesOf(["ne-NP", "ne"])`
+    // is `[]`, as are `Intl.NumberFormat`'s and `Intl.RelativeTimeFormat`'s for ne-NP, and it prints
+    // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.12.1 (CLDR 48.0)
+    // and Mac WebKit 26.6 print `२०२४ फेब्रुअरी ३, शनिबार`.
     id: "chromium-reduced-locale-data",
     legs: ["chromium"],
     reason:
-      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) data, so formats in them fall back to English or to the reduced patterns.",
+    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the
@@ -1077,6 +1081,22 @@ export const KNOWN_HOST_FAILURES = [
       "Mac WebKit's locale data has other narrow duration units for Malay (ms-MY) and Indonesian (id-ID) than CLDR 48, and writes Malay numeric month-days and year-months with a slash instead of a hyphen.",
     file: /\/(formatDuration|formatMonthDay|formatYearMonth)\.test\.ts$/,
     test: /^formatDuration renders P1DT2H30M in the narrow style for locale (ms-MY|id-ID)$|^formatMonthDay formats --12-25 for ms-MY as |^formatYearMonth formats 2026-10 for ms-MY as /,
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines, hi-IN, against Node 26.12.1
+    // (CLDR 48.0): the day period is a Hindi word before the time (`दोप॰ 2:30:45`, `रात 12:00`; Node `2:30:45 pm`,
+    // `12:00 am`), so a time range repeats it (`दोप॰ 2:30 - शाम 4:46`; Node `2:30-4:46 pm`); a full or long date
+    // is joined to its time by a comma (`3 फ़रवरी 2024, दोप॰ 2:30:45`; Node `3 फ़रवरी 2024 को 2:30:45 pm बजे`);
+    // a list has no comma before `और` (`1 दिन, 2 घंटे और 30 मिनट`); tomorrow is `आने वाला कल` (Node `कल`); and
+    // October is `अक्तूबर` (Node `अक्टूबर`), so text with Node's words does not parse (`''`). Every other hi-IN
+    // row passes there. Chromium 153.0.8010.12 passes all but the zone city name, which
+    // `browser-zone-city-names` covers.
+    id: "webkit-macos-hindi-patterns",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit's Hindi (hi-IN) data has other day periods, date-time connector, list pattern, word for tomorrow and spelling of October than CLDR 48, so formatted text differs and the CLDR 48 text does not parse.",
+    file: /\/(formatCalendar|formatCalendarUnix|formatCalendarUtc|formatCalendarZoned|formatDateTime|formatDateTimeRange|formatDuration|formatRelativeDate|formatTime|formatUnix|formatZonedDateTime|formatZonedRange|formatZonedToParts|getLocaleMeridiems|parseDateWithPattern|parseTimeWithPattern|parseYearMonthWithPattern)\.test\.ts$/,
+    test: /^formatDuration renders P1DT2H30M for locale hi-IN$|^formatCalendar(?:Unix|Utc|Zoned)? locale matrix formats tomorrow for hi-IN as |^formatCalendar locale matrix beyond-threshold absolute fallback for hi-IN as |^formatCalendar connector is locale-native, not hardcoded English hi-IN's connector |^formatDateTime formats valid datetime \S+ for hi-IN with options .* pm(?: बजे)?$|^formatZonedDateTime formats valid zoned datetime \S+ for hi-IN with options .* pm(?: IST| भार…)?(?: बजे)?$|^formatDateTimeRange formats a valid datetime range for locale hi-IN with options .* pm$|^formatZonedRange formats valid zoned datetime range for hi-IN with \{ (?:dateStyle: 'long', timeStyle: 'long'|dateStyle: 'short', …\(1\)|hour: 'numeric', …\(2\)) \}$|^formatZonedToParts locale matrix — dateStyle\/timeStyle returns exact parts for hi-IN$|^formatTime formats valid time \S+ for hi-IN with options .* pm$|^formatRelativeDate formats 2024-03-16 for hi-IN |^formatUnix locale coverage — medium\/short \(UTC\) formats for hi-IN as |^getLocaleMeridiems returns \[am, pm\] for hi-IN$|^parseDateWithPattern .* reads 3 अक्टूबर, 2024 against d MMMM, yyyy in hi-IN as |^parseTimeWithPattern .* reads 02:30 (?:am|pm) against hh:mm a in hi-IN as |^parseYearMonthWithPattern .* reads the (?:long|short) October '[^']+' against 'MMMM? yyyy' in 'hi-IN'$/,
   },
   {
     // Evidence, CI run 50014980949, both engines, zh and ja rows: Linux WebKit 26.6 and

@@ -78,6 +78,8 @@ describe("formatUnix", () => {
       ${MustTestLocales.bnBD} | ${"২৯ ফেব, ২০২৪, ১২:০০ AM"}
       ${MustTestLocales.msMY} | ${"29 Feb 2024, 12:00 PG"}
       ${MustTestLocales.idID} | ${"29 Feb 2024, 00.00"}
+      ${MustTestLocales.hiIN} | ${"29 फ़र॰ 2024, 12:00 am"}
+      ${MustTestLocales.neNP} | ${"२०२४ फेब्रुअरी २९, ००:००"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       const options = {
         dateStyle: "medium" as const,

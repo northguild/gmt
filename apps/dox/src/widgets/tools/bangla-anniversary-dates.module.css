@@ -31,8 +31,7 @@
   letter-spacing: 0;
 }
 
-/* The first year's row: a tint behind it, and weight where colours are forced. */
+/* The first year's row, which the table frames and tints, is also set in bold. */
 .readings tbody tr[aria-current="true"] > * {
-  background: color-mix(in srgb, var(--gmt-series-1) 14%, transparent);
   font-weight: 700;
 }

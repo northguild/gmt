@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 604800
+      "minified": 626400
     },
     "isValidDate": {
       "minified": 67000
@@ -68,6 +68,18 @@
     },
     "convertDateToIslamicCrescentCalendar": {
       "minified": 88300
+    },
+    "convertDateToHinduLunisolarCalendar": {
+      "minified": 79100
+    },
+    "convertDateToHinduSolarCalendar": {
+      "minified": 71300
+    },
+    "convertDateToBikramSambatCalendar": {
+      "minified": 70100
+    },
+    "convertDateToNepalSambatCalendar": {
+      "minified": 71500
     }
   },
   "absent": {
@@ -253,6 +265,78 @@
       "src/internal/computedCalendar/thaiLunar.ts",
       "src/internal/computedCalendar/tibetan.ts",
       "src/internal/computedCalendar/vietnamese.ts"
+    ],
+    "convertDateToHinduLunisolarCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/computedCalendar/islamicCrescent/calendar.ts",
+      "src/internal/computedCalendar/islamicCrescent/criterion.ts",
+      "src/internal/computedCalendar/islamicCrescent/monthStarts.ts",
+      "src/internal/computedCalendar/islamicCrescent/visibility.ts",
+      "src/internal/lunisolar/hinduSolarMonths.ts",
+      "src/internal/lunisolar/bikramSambatMonths.ts",
+      "src/internal/lunisolar/nepalSambatMonths.ts"
+    ],
+    "convertDateToHinduSolarCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/computedCalendar/islamicCrescent/calendar.ts",
+      "src/internal/computedCalendar/islamicCrescent/criterion.ts",
+      "src/internal/computedCalendar/islamicCrescent/monthStarts.ts",
+      "src/internal/computedCalendar/islamicCrescent/visibility.ts",
+      "src/internal/lunisolar/hinduLunisolarMonths.ts",
+      "src/internal/lunisolar/bikramSambatMonths.ts",
+      "src/internal/lunisolar/nepalSambatMonths.ts"
+    ],
+    "convertDateToBikramSambatCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/computedCalendar/islamicCrescent/calendar.ts",
+      "src/internal/computedCalendar/islamicCrescent/criterion.ts",
+      "src/internal/computedCalendar/islamicCrescent/monthStarts.ts",
+      "src/internal/computedCalendar/islamicCrescent/visibility.ts",
+      "src/internal/lunisolar/hinduLunisolarMonths.ts",
+      "src/internal/lunisolar/hinduSolarMonths.ts",
+      "src/internal/lunisolar/nepalSambatMonths.ts"
+    ],
+    "convertDateToNepalSambatCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/computedCalendar/islamicCrescent/calendar.ts",
+      "src/internal/computedCalendar/islamicCrescent/criterion.ts",
+      "src/internal/computedCalendar/islamicCrescent/monthStarts.ts",
+      "src/internal/computedCalendar/islamicCrescent/visibility.ts",
+      "src/internal/lunisolar/hinduLunisolarMonths.ts",
+      "src/internal/lunisolar/hinduSolarMonths.ts",
+      "src/internal/lunisolar/bikramSambatMonths.ts"
     ]
   }
 }

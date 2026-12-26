@@ -125,6 +125,10 @@ import {
   showCrescentThresholdMapInput,
   showHolyDayAcrossThreeCalendarsInput,
   showBanglaRuleSplitInput,
+  showOneDayThreeMonthNamesInput,
+  showBikramSambatDateCheckInput,
+  showWhenEachSolarMonthBeginsInput,
+  showIndiaAndNepalDayByDayInput,
   showPrintedBanglaDateCheckInput,
   showBanglaAnniversaryDatesInput,
   showCalendricalBenchInput,
@@ -1002,6 +1006,26 @@ export function buildWorkerTools(
       description: docFor("showBanglaRuleSplit"),
       inputSchema: showBanglaRuleSplitInput,
       execute: () => accept("bangla-rule-split"),
+    }),
+    showOneDayThreeMonthNames: tool({
+      description: docFor("showOneDayThreeMonthNames"),
+      inputSchema: showOneDayThreeMonthNamesInput,
+      execute: () => accept("one-day-three-month-names"),
+    }),
+    showBikramSambatDateCheck: tool({
+      description: docFor("showBikramSambatDateCheck"),
+      inputSchema: showBikramSambatDateCheckInput,
+      execute: () => accept("bikram-sambat-date-check"),
+    }),
+    showWhenEachSolarMonthBegins: tool({
+      description: docFor("showWhenEachSolarMonthBegins"),
+      inputSchema: showWhenEachSolarMonthBeginsInput,
+      execute: () => accept("when-each-solar-month-begins"),
+    }),
+    showIndiaAndNepalDayByDay: tool({
+      description: docFor("showIndiaAndNepalDayByDay"),
+      inputSchema: showIndiaAndNepalDayByDayInput,
+      execute: () => accept("india-and-nepal-day-by-day"),
     }),
     showPrintedBanglaDateCheck: tool({
       description: docFor("showPrintedBanglaDateCheck"),

@@ -1,4 +1,4 @@
-/* How the Bangla date tools lay their controls out: as many short fields to a row as fit. */
+/* How the calendar date tools lay their controls out: as many short fields to a row as fit. */
 
 .controls {
   display: grid;

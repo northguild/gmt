@@ -13,6 +13,7 @@ import {
 } from "~/components/ask/widget-registry";
 import { BENCH_PRESETS } from "~/data/calendrical-bench-presets";
 import { installJsdomShims } from "~/test/jsdom-shims";
+import { publishedNoteSaying } from "~/test/published-note";
 import {
   expectNoAxeViolations,
   renderWidget,
@@ -54,7 +55,7 @@ describe("the bench", () => {
     const rendered = await mount({ preset: "month-end-plus-month" });
     await settled();
     expect(summary()).toHaveTextContent("2024-03-02");
-    expect(verdict()).toHaveTextContent("10 of 11 calendars differ from ISO");
+    expect(verdict()).toHaveTextContent("10 of 12 calendars differ from ISO");
     await expectNoAxeViolations(rendered.root);
   });
 
@@ -69,20 +70,16 @@ describe("the bench", () => {
   it("says the Baháʼí result is computed when it falls in a computed year", async () => {
     await mount({ start: "2065-03-19", days: "1" });
     await settled();
-    const note = screen.getByRole("note", {
-      name: "Published dates",
-      hidden: true,
-    });
+    const note = publishedNoteSaying("World Centre");
     expect(note).not.toHaveAttribute("inert");
     expect(note).toHaveTextContent("Computed by the library");
   });
 
   it("keeps the note off for a published year", async () => {
-    await mount({ start: "2026-12-20", days: "1" });
+    await mount({ start: "2026-12-20", years: "", months: "", days: "1" });
     await settled();
-    expect(
-      screen.getByRole("note", { name: "Published dates", hidden: true }),
-    ).toHaveAttribute("inert");
+    expect(publishedNoteSaying("World Centre")).toHaveAttribute("inert");
+    expect(publishedNoteSaying("2080 to 2083 BS")).toHaveAttribute("inert");
   });
 
   it("reads NO SIGNAL for a start the library refuses", async () => {

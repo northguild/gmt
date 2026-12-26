@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen } from "@testing-library/dom";
-import { plateTexts } from "~/test/plate-texts";
+import { markedPlateValues, plateTexts } from "~/test/plate-texts";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
 import { variantPlates } from "./variant-plates";
@@ -20,7 +20,7 @@ describe("variantPlates", () => {
           { top: "one", bottom: "two", state: "live" },
           { top: "three", bottom: "four", state: "muted" },
         ],
-        differs: true,
+        differs: "both",
         line: "They differ.",
       }),
     );
@@ -29,7 +29,28 @@ describe("variantPlates", () => {
       "Second way | three | four",
     ]);
     expect(screen.getByText("They differ.")).toBeInTheDocument();
+    expect(markedPlateValues()).toEqual(["one", "two", "three", "four"]);
     await expectNoAxeViolations(host);
+  });
+
+  it.each([
+    ["top", ["one", "three"]],
+    ["bottom", ["two", "four"]],
+  ] as const)("marks only the %s values, drawn or repainted", (differs, on) => {
+    const model = {
+      plates: [
+        { top: "one", bottom: "two", state: "live" },
+        { top: "three", bottom: "four", state: "live" },
+      ],
+      differs,
+      line: "They differ.",
+    } as const;
+    const { host } = renderHtml(set.frame(model));
+    expect(markedPlateValues()).toEqual(on);
+    set.paint(host, set.uniform("waiting", "muted"));
+    expect(markedPlateValues()).toEqual([]);
+    set.paint(host, model);
+    expect(markedPlateValues()).toEqual(on);
   });
 
   it("repaints in place, keeping each plate", () => {

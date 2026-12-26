@@ -50,7 +50,7 @@ export function platesOf(
   }
   return {
     ...none,
-    differs: new Set(facts.isos).size > 1,
+    ...(new Set(facts.isos).size > 1 ? { differs: "both" as const } : {}),
     plates: facts.isos.map((iso, i) =>
       iso === ""
         ? { top: NO_DATE, bottom: NO_DATE, state: "muted" as const }
@@ -150,8 +150,8 @@ function value(facts: PrintedFacts | null, text: string | null): SafeHtml {
   return heldWord(text ?? NO_ISO_DATE, VALUE_SAMPLES);
 }
 
-const WHAT_SAMPLES = ["The ISO date reads", "Days in its month"];
-const what = (text: string): SafeHtml => heldWord(text, WHAT_SAMPLES);
+/** A row's name never changes, so it reserves nothing and wraps where the column is narrow. */
+const what = (text: string): SafeHtml => html`${text}`;
 
 function rulePage(
   rule: (typeof RULES)[number],

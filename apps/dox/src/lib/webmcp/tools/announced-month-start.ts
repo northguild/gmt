@@ -20,7 +20,12 @@ export const def = definePageTool({
   doxTool: "showAnnouncedMonthStart",
   returns:
     "computed (the computed first day, or empty), announced (the announced day as typed), accepted (true when the library takes it), reason (why it does not, or empty), months (from the month before, each with month code, year, computed and announced start and length in days), agreesAgainFrom (year and month code, or null) and calls (every call made)",
-  calls: ["buildDateFromIslamicCrescentCalendarYear", "diffDate"],
+  calls: [
+    "buildDateFromIslamicCrescentCalendarYear",
+    "diffDate",
+    "addDate",
+    "isValidDate",
+  ],
   input: showAnnouncedMonthStartInput,
   example: { preset: "one-day-early" },
   async run(args, signal) {

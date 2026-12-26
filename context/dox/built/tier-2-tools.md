@@ -33,10 +33,15 @@ Lists no single test covers (`docs-site.md` § Purpose-built widgets has the ful
 - After a build only: the component's name in the dropped-components list in `src/lib/mdx-jsx.ts`, checked by `scripts/llms.test.ts`.
 - `DOX_TOOLS` reads `DOX_TOOL_DOCS` by position: append a doc, never insert. An insert gives every later tool its neighbour's description and no test fails.
 
+A Core tool or checker page also states its `topic` in frontmatter ([Industry tags](#industry-tags)); the menu and index step stops without one.
+
 ## Industry tags
 
 - A page's frontmatter lists `industries` (`src/content.config.ts`). `IndustryTags.astro` renders them under the title: one style, no colour per industry, not a link. Tags are `core` plus the industries in `src/data/industries.json` (`src/lib/industry-tags.ts`). Index pages carry none. The Markdown export writes an `Industry:` line (`pageToMarkdown`).
 - A new industry is one entry in `industries.json`, one glyph in `INDUSTRY_ICON_PATHS` and one hub text in `industry-overview.ts`; it gets a tag when its first page ships.
+- A Core tool or checker also states one `topic`, the heading it is listed under in the Tools menu and on the tools index: `topic: calendars-east-asia`. A topic is a heading inside Core, never an industry: the tag stays `core`, and an industry page has no `topic`. Scenarios, Mistakes and Guides keep one Core heading.
+- The sections and subheadings, their order, labels and definitions are data in `src/data/core-topics.ts`, read through `src/lib/core-topics.ts`; `pageSections` (`scripts/build-utils/industry-sidebar.ts`) groups the menu and the index alike. A section with subheadings is named through one of them. `content.config.ts` rejects any other id, and `scripts/core-topics.test.ts` holds the pages, the menu and the index together.
+- To add a topic: one row in `core-topics.ts` (a section also needs a glyph in `TOPIC_ICON_PATHS`, its own shape), and at least one page under it. A section over about ten tools needs subheadings.
 - A page takes the one industry whose own namespace it runs. A page that runs only Core functions (`timescale` included) is `core`. An industry that draws on a layer links that layer's pages from its hub's `solves` list instead of tagging them.
 - `industry-tags.test.ts` fails a page with no tag, an unknown tag, a tag outside `allowedTags`, or more than one tag. It cannot tell the owner from an industry that only draws on the layer; authoring picks the owner.
 - Cross-industry layers (`workforce`, `gnss`) are industries on the site; each user lists them in `drawsOn`. Rule: [`context/coding-standards/design-rules.md`](../../coding-standards/design-rules.md#plain--zoned-separation), "Core namespaces, industry layers, cross-industry layers".

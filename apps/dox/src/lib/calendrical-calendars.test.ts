@@ -4,6 +4,7 @@
  */
 
 import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
 import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 import {
   CALENDRICAL_CALENDARS,
@@ -72,12 +73,21 @@ describe("CALENDRICAL_CALENDARS", () => {
     expect(fixedKindsAreComplete).toBe(true);
   });
 
-  it("gives a published limit to the Baháʼí row alone", () => {
+  it("gives a published limit to the Baháʼí and Bikram Sambat rows", () => {
     expect(
       CALENDRICAL_CALENDARS.filter((r) => r.published !== null).map(
         (r) => r.id,
       ),
-    ).toEqual(["bahai"]);
+    ).toEqual(["bahai", "bikram-sambat"]);
+  });
+
+  it("gives the Bikram Sambat row its own kind and its range's ends as samples", () => {
+    const row = CALENDRICAL_CALENDARS.find((r) => r.id === "bikram-sambat")!;
+    expect(row.kind).toBe("solarMonth");
+    expect(row.samples).toEqual([
+      BIKRAM_SAMBAT_RANGE.first,
+      BIKRAM_SAMBAT_RANGE.last,
+    ]);
   });
 
   it("names every label once, in row order", () => {

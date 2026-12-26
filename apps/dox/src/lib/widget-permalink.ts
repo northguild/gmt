@@ -171,6 +171,10 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "almanac-year-grid": new Set(["year"]),
   // A cleared date is NO SIGNAL: the link must open cleared, not on today.
   "bangla-rule-split": new Set(["date"]),
+  "one-day-three-month-names": new Set(["date"]),
+  "bikram-sambat-date-check": new Set(["year", "day", "date"]),
+  "when-each-solar-month-begins": new Set(["date"]),
+  "india-and-nepal-day-by-day": new Set(["date"]),
   "printed-bangla-date-check": new Set(["year", "day", "date"]),
   // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
   "bangla-anniversary-dates": new Set(["year", "day"]),

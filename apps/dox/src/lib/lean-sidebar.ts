@@ -9,7 +9,8 @@
  * its Overview link.
  *
  * Starlight computes `pagination` from the full sidebar before route middleware runs, so trimming
- * leaves prev/next right. The one exception is the "By industry" divider: it is a link entry in
+ * leaves prev/next right. The one exception is a divider (the reference's "By industry", a
+ * section or a subheading in Tools): it is a link entry in
  * Starlight's data, so prev/next can land on it. `skipDividers` moves them off it, and runs on the
  * full tree before the trim.
  *

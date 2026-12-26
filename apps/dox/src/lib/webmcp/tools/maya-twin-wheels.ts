@@ -39,6 +39,7 @@ export const def = definePageTool({
     "addDate",
     "subtractDate",
     "diffDate",
+    "getToday",
   ],
   input: showMayaTwinWheelsInput,
   example: { preset: "thirteen-baktun" },

@@ -14,11 +14,10 @@ import {
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
 } from "~/data/southeast-asian-lunar";
-import {
-  BAHAI_PUBLISHED,
-  BAHAI_RANGE,
-  type PublishedLimit,
-} from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { BIKRAM_SAMBAT_PUBLISHED } from "~/data/nepal-evidence";
+import type { PublishedLimit } from "./published-limit";
 
 /** The two ends of the range most calendars read, as ISO dates: a row's default `samples`. */
 const RANGE_ENDS = ["-271821-04-19", "+275760-09-13"] as const;
@@ -63,7 +62,8 @@ const FORTNIGHT_TAIL = [
  * What each kind of calendar reads, in the order the tools show it. `gregoryMonth`: months and
  * days numbered as the Gregorian calendar's, with an era and a library format function.
  * `fixedMonth`: months of fixed length with one shorter block of extra days, which may sit
- * before the last month, with no era and no format function. `lunisolarMonth`: months that
+ * before the last month, with no era and no format function. `solarMonth`: twelve months of 29
+ * to 32 days that follow the sun, with no era and no format function. `lunisolarMonth`: months that
  * start at the new moon, 12 or 13 a year, with leap codes such as `M02L`, no era and no format
  * function. `lunisolarFortnight`: a `lunisolarMonth` whose months also split into a waxing and a
  * waning fortnight, with a printed year beside the lunar one. `buddhistFortnight`: the same, whose
@@ -81,6 +81,7 @@ export const CALENDRICAL_KINDS = {
     back: [BACK_BY_YEAR, "Era, year of era, month code and day"],
   },
   fixedMonth: { fields: YEAR_FIELDS, back: [BACK_BY_YEAR] },
+  solarMonth: { fields: YEAR_FIELDS, back: [BACK_BY_YEAR] },
   lunisolarMonth: {
     fields: [...YEAR_FIELDS, { key: "monthsInYear", label: "Months in year" }],
     back: [BACK_BY_YEAR],
@@ -177,6 +178,16 @@ export const CALENDRICAL_CALENDARS = [
     // The ends of the range, then a day in a year of 4 extra days and one in a year of 5.
     samples: [BAHAI_RANGE.first, BAHAI_RANGE.last, "2016-02-26", "2018-03-01"],
     published: BAHAI_PUBLISHED,
+  },
+  {
+    id: "bikram-sambat",
+    label: "Bikram Sambat",
+    module: "calendrical/bikram-sambat",
+    kind: "solarMonth",
+    extraFields: [],
+    fixedKind: null,
+    samples: [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
+    published: BIKRAM_SAMBAT_PUBLISHED,
   },
   {
     id: "vietnamese",
@@ -290,15 +301,19 @@ export const CALENDRICAL_CALENDARS = [
 /**
  * Calendrical modules with no row above, by module id and the name a reader knows them by. A row
  * describes a calendar with a year, a month and a day to browse, read by the date alone. The Maya
- * counts have no year and month, and the Japanese lunisolar, Bangla and Islamic crescent functions
- * require an argument the adapters cannot pass, so their tools sit outside the registry. The registry
- * test reads this list.
+ * counts have no year and month. The Japanese lunisolar, Bangla, Islamic crescent, Hindu lunisolar
+ * and Hindu solar functions require an argument the adapters cannot pass. A Nepal Sambat date needs
+ * its half of the month, three of its year fields can be `null`, and its range is three and a half
+ * years. Their tools sit outside the registry. The registry test reads this list.
  */
 export const CALENDRICAL_OUTSIDE_REGISTRY = {
   maya: "Maya",
   "japanese-lunisolar": "Japanese lunisolar",
   bangla: "Bangla",
   "islamic-crescent": "Islamic (crescent visibility)",
+  "hindu-lunisolar": "Hindu lunisolar",
+  "hindu-solar": "Hindu solar",
+  "nepal-sambat": "Nepal Sambat",
 } as const;
 
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */
@@ -325,6 +340,7 @@ type RowOfKind<K extends CalendricalKind> = Extract<
 >;
 export type GregoryMonthId = RowOfKind<"gregoryMonth">["id"];
 export type FixedMonthId = RowOfKind<"fixedMonth">["id"];
+export type SolarMonthId = RowOfKind<"solarMonth">["id"];
 /** The rows of every lunisolar kind: the calendars the lunar tools can read. */
 export type LunisolarId =
   | RowOfKind<"lunisolarMonth">["id"]

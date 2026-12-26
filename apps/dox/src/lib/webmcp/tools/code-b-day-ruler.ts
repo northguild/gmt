@@ -23,7 +23,12 @@ export const def = definePageTool({
   doxTool: "showCodeBDayRuler",
   returns:
     "The day of the year read in two years, each with its length in days, the Code B text sent, the Code A the library writes back, the date in words and the month and day, plus one sentence comparing the two; a lane has its missing field true when the library reads the year but has no such day in it, and a lane the library reads no Code B in has a null length and no date",
-  calls: ["parseCcsdsAsciiB", "formatCcsdsAsciiA", "getLocaleMonthNames"],
+  calls: [
+    "parseCcsdsAsciiB",
+    "formatCcsdsAsciiA",
+    "getLocaleMonthNames",
+    "formatCcsdsAsciiB",
+  ],
   input: showCodeBDayRulerInput,
   example: {
     year: Number(DEFAULT_PRESET.state.year),

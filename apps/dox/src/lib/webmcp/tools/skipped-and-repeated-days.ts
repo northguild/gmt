@@ -12,6 +12,7 @@ import {
   readArgs,
 } from "../../skipped-and-repeated-days-state";
 import { encodeWidgetPermalink } from "../../widget-permalink";
+import { TIBETAN_MONGOLIAN_CALLS } from "../calendar-calls";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
@@ -27,12 +28,7 @@ export const def = definePageTool({
   doxTool: "showSkippedAndRepeatedDays",
   returns:
     'status (ok, outside for a year the calendar does not reach, or refused for text it refuses), and when ok: year, month (the code read), monthStart, days (civil days), skipped (numbers that name no date), twice (each number with its first and second date), date, number, count and which (once, first or second) for the chosen civil day, and calls (each with its result, "" for a left out number)',
-  calls: [
-    "buildDateFromTibetanCalendarYear",
-    "convertDateToTibetanCalendar",
-    "buildDateFromMongolianCalendarYear",
-    "convertDateToMongolianCalendar",
-  ],
+  calls: [...TIBETAN_MONGOLIAN_CALLS],
   input: showSkippedAndRepeatedDaysInput,
   example: { preset: "tibetan-2025-m09" },
   async run(args, signal) {

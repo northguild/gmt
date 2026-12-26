@@ -37,7 +37,7 @@ export function platesOf(facts: YearsFacts | null, loaded: boolean): Frame {
   if (facts === null) return unread(loaded);
   const isos = facts.isos.map((list) => list[0]!);
   return {
-    differs: new Set(isos).size > 1,
+    ...(new Set(isos).size > 1 ? { differs: "both" as const } : {}),
     plates: isos.map((iso, i) => dated(iso, facts.weekdays[i]![0]!)),
     line: isoLine(isos),
   };
@@ -51,7 +51,9 @@ export function laterPlatesOf(
   if (rows === null) return { ...unread(loaded), ...EMPTY };
   return {
     ...EMPTY,
-    differs: new Set(rows.map((row) => row.end)).size > 1,
+    ...(new Set(rows.map((row) => row.end)).size > 1
+      ? { differs: "both" as const }
+      : {}),
     plates: rows.map((row) => dated(row.end, row.weekday)),
   };
 }

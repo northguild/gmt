@@ -60,6 +60,8 @@ export const def = definePageTool({
     "convertDateToJapaneseLunisolarCalendar",
     "convertDateToRokuyo",
     "buildDateFromJapaneseLunisolarCalendarYear",
+    "formatDate",
+    "isValidDate",
   ],
   input: showWinter2033SplitInput,
   example: { preset: "three-codes" },

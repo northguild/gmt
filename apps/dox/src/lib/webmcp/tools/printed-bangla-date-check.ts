@@ -22,7 +22,14 @@ export const def = definePageTool({
   doxTool: "showPrintedBanglaDateCheck",
   returns:
     'isoDates (the ISO date under each of the 1988, 1994 and 2019 rules, "" where a rule has no such day) and matching (the rules that give the ISO date printed beside it; null when none was given or nothing could be compared)',
-  calls: ["buildDateFromBanglaCalendarYear", "convertDateToBanglaCalendar"],
+  calls: [
+    "buildDateFromBanglaCalendarYear",
+    "convertDateToBanglaCalendar",
+    "addDate",
+    "diffDate",
+    "formatDate",
+    "isBeforeDate",
+  ],
   input: showPrintedBanglaDateCheckInput,
   example: { year: 1430, monthCode: "M11", day: 30, date: "2024-03-14" },
   async run(args, signal) {

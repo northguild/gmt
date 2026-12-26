@@ -18,4 +18,11 @@ export const plateTexts = (): string[] =>
       .map(textOf)
       .join(" | "),
   );
+
+/** The values drawn with the hatched edge of a difference, as `plateTexts` writes them. */
+export const markedPlateValues = (): string[] =>
+  screen
+    .getAllByRole("definition")
+    .filter((value) => value.hasAttribute("data-differs"))
+    .map(textOf);
 // oxlint-enable testing-library/no-node-access

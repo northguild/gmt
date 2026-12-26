@@ -129,6 +129,7 @@ export type CalendarFacts =
   | (ReadFacts & {
       calendarKind:
         | "fixedMonth"
+        | "solarMonth"
         | "lunisolarMonth"
         | "lunisolarFortnight"
         | "buddhistFortnight"
@@ -189,6 +190,7 @@ export function converterFacts(
         return { ...read, calendarKind: "gregoryMonth", text };
       }
       case "fixedMonth":
+      case "solarMonth":
       case "lunisolarMonth":
       case "lunisolarFortnight":
       case "buddhistFortnight":
@@ -209,6 +211,7 @@ function callsOfKind(kind: CalendricalKind): number {
     case "gregoryMonth":
       return 2 + back;
     case "fixedMonth":
+    case "solarMonth":
     case "lunisolarMonth":
     case "lunisolarFortnight":
     case "buddhistFortnight":

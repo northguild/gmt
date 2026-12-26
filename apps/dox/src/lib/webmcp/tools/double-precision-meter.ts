@@ -36,6 +36,8 @@ export const def = definePageTool({
     "fromJulianDate",
     "fromModifiedJulianDate",
     "fromJ2000Seconds",
+    "spanNs",
+    "toTAI",
   ],
   input: showDoublePrecisionMeterInput,
   example: {

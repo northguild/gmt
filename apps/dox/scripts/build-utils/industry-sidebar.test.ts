@@ -1,3 +1,4 @@
+import type { CoreTopic } from "../../src/data/core-topics";
 import { INDUSTRY_TAG_IDS } from "../../src/lib/industry-tags";
 import {
   industrySidebarEntries,
@@ -5,11 +6,38 @@ import {
   readSectionPage,
 } from "./industry-sidebar";
 
-const page = (slug: string, title: string, industries: string[]) => ({
+const page = (
+  slug: string,
+  title: string,
+  industries: string[],
+  topic?: string,
+) => ({
   slug,
   title,
   description: "",
   industries,
+  ...(topic && { topic }),
+});
+
+const topics: CoreTopic[] = [
+  { id: "zones", label: "Zones", definition: "Z.", icon: "i" },
+  { id: "empty", label: "Empty", definition: "E.", icon: "i" },
+  {
+    id: "calendars",
+    label: "Calendars",
+    definition: "C.",
+    icon: "i",
+    subtopics: [
+      { id: "east", label: "East" },
+      { id: "none", label: "None" },
+    ],
+  },
+];
+
+const topicDivider = (id: string, label: string) => ({
+  label,
+  link: `#tools-${id}`,
+  attrs: { "data-gmt-divider": "true", "data-gmt-topic": id },
 });
 
 const pages = [
@@ -102,6 +130,47 @@ describe("industrySidebarEntries", () => {
   });
 });
 
+describe("industrySidebarEntries with Core's topics", () => {
+  const corePages = [
+    page("moons", "Moons", ["core"], "east"),
+    page("zone-planner", "Zone Planner", ["core"], "zones"),
+    page("converter-bench", "Converter Bench", ["core"], "zones"),
+    page("dwell-ledger", "Dwell Ledger", ["transport"]),
+  ];
+
+  it("puts the topic sections in their order in place of Core, then the industries, and leaves out an empty heading", () => {
+    expect(industrySidebarEntries("tools", corePages, topics)).toEqual([
+      { slug: "tools" },
+      topicDivider("zones", "Zones"),
+      { slug: "tools/converter-bench" },
+      { slug: "tools/zone-planner" },
+      topicDivider("calendars", "Calendars"),
+      {
+        label: "East",
+        link: "#tools-east",
+        attrs: { "data-gmt-divider": "true", "data-gmt-subheading": "true" },
+      },
+      { slug: "tools/moons" },
+      divider("tools", "transport", "Transport"),
+      { slug: "tools/dwell-ledger" },
+    ]);
+  });
+
+  it.each([
+    ["no topic", undefined],
+    ["an unknown topic", "nowhere"],
+    ["a section that has subheadings", "calendars"],
+  ])("stops on a Core page with %s", (_, topic) => {
+    expect(() =>
+      industrySidebarEntries(
+        "tools",
+        [page("stray", "Stray", ["core"], topic)],
+        topics,
+      ),
+    ).toThrow(/stray\.mdx is a Core page: its `topic` must be one of zones/);
+  });
+});
+
 describe("industrySidebarSource", () => {
   it("writes a module that exports the entries under the given name", () => {
     const source = industrySidebarSource(
@@ -120,6 +189,22 @@ describe("industrySidebarSource", () => {
 });
 
 describe("readSectionPage", () => {
+  it("reads the topic, and keeps the title a sidebar label replaces", () => {
+    expect(
+      readSectionPage(
+        "c",
+        "---\ntitle: Long title\nsidebar:\n  label: Short\nindustries: [core]\ntopic: time-zones\n---\n",
+      ),
+    ).toEqual({
+      slug: "c",
+      title: "Short",
+      pageTitle: "Long title",
+      description: "",
+      industries: ["core"],
+      topic: "time-zones",
+    });
+  });
+
   it("reads the title and industries, with or without quotes", () => {
     const page = readSectionPage(
       "a-b-l",
