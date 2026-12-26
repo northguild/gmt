@@ -161,6 +161,10 @@ import {
   databaseFormProblems,
   cronZoneProblems,
   idDecoderProblems,
+  showPawukonCycleMapInput,
+  showGalunganAcrossTheYearsInput,
+  showTenWeeksSideBySideInput,
+  showBalineseBirthdayInput,
 } from "../src/lib/dox-tools";
 import canadaZones from "../src/lib/canada-zones.json";
 import moroccoZones from "../src/lib/morocco-region-zones.json";
@@ -1047,6 +1051,26 @@ export function buildWorkerTools(
       description: docFor("showIndiaAndNepalDayByDay"),
       inputSchema: showIndiaAndNepalDayByDayInput,
       execute: () => accept("india-and-nepal-day-by-day"),
+    }),
+    showPawukonCycleMap: tool({
+      description: docFor("showPawukonCycleMap"),
+      inputSchema: showPawukonCycleMapInput,
+      execute: () => accept("pawukon-cycle-map"),
+    }),
+    showGalunganAcrossTheYears: tool({
+      description: docFor("showGalunganAcrossTheYears"),
+      inputSchema: showGalunganAcrossTheYearsInput,
+      execute: () => accept("galungan-across-the-years"),
+    }),
+    showTenWeeksSideBySide: tool({
+      description: docFor("showTenWeeksSideBySide"),
+      inputSchema: showTenWeeksSideBySideInput,
+      execute: () => accept("ten-weeks-side-by-side"),
+    }),
+    showBalineseBirthday: tool({
+      description: docFor("showBalineseBirthday"),
+      inputSchema: showBalineseBirthdayInput,
+      execute: () => accept("balinese-birthday"),
     }),
     showPrintedBanglaDateCheck: tool({
       description: docFor("showPrintedBanglaDateCheck"),

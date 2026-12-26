@@ -1,7 +1,38 @@
 /**
- * The month names of a calendar whose functions return codes alone, and the ways a tool writes
- * them. Every such list of names in the site is read through this.
+ * The names of a calendar whose functions return codes alone, month names first, and the ways a
+ * tool writes them. Every such list of names in the site is read through this.
  */
+
+/** A code the library returns, a month code or a number, and the name the site gives it. */
+interface NamedCode<C extends string | number> {
+  readonly code: C;
+  readonly name: string;
+}
+
+export interface NamedCodes<C extends string | number> {
+  /** In the order given. */
+  readonly entries: readonly NamedCode<C>[];
+  /** `Dungulan`. */
+  nameOf(code: C): string;
+  /** `11 Dungulan`. */
+  textOf(code: C): string;
+  /** Every `textOf` of the list, so a slot reserves the longest. */
+  readonly samples: readonly string[];
+}
+
+export function namedCodes<C extends string | number>(
+  entries: readonly NamedCode<C>[],
+): NamedCodes<C> {
+  const nameOf = (code: C): string =>
+    entries.find((e) => e.code === code)!.name;
+  const textOf = (code: C): string => `${code} ${nameOf(code)}`;
+  return {
+    entries,
+    nameOf,
+    textOf,
+    samples: entries.map((e) => textOf(e.code)),
+  };
+}
 
 /** One calendar's month names, `M01` to `M12`, and a leap month `MnnL` where it has one. */
 export interface MonthNames {
@@ -28,10 +59,11 @@ export function monthNames(
     code: `M${String(i + 1).padStart(2, "0")}`,
     name,
   }));
+  const named = namedCodes(months);
   const nameOf = (code: string): string => {
     const leap = code.endsWith("L");
     const month = leap ? code.slice(0, -1) : code;
-    const { name } = months.find((m) => m.code === month)!;
+    const name = named.nameOf(month);
     return leap && leapName ? leapName(name) : name;
   };
   const textOf = (code: string): string => `${code} ${nameOf(code)}`;
@@ -45,3 +77,19 @@ export function monthNames(
     samples: codes.map(textOf),
   };
 }
+
+/** The Gregorian months as a column heading writes them, for markup drawn before the library loads. */
+export const GREGORIAN_SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;

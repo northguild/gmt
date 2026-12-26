@@ -180,6 +180,12 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "india-and-nepal-day-by-day": new Set(["date"]),
   "printed-bangla-date-check": new Set(["year", "day", "date"]),
   "printed-nanakshahi-date-check": new Set(["year", "day", "date"]),
+  // A cleared week day is "Any day", and a cleared date is NO SIGNAL.
+  "pawukon-cycle-map": new Set(["date", "first", "second"]),
+  "galungan-across-the-years": new Set(["firstYear"]),
+  "ten-weeks-side-by-side": new Set(["date"]),
+  // A cleared date is NO SIGNAL: the link must open cleared, not on the preset.
+  "balinese-birthday": new Set(["birth", "from"]),
   // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
   "bangla-anniversary-dates": new Set(["year", "day"]),
   "nanakshahi-dates-across-years": new Set(["year", "day"]),

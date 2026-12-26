@@ -1,0 +1,56 @@
+/*
+ * Pawukon Cycle Map: what only this tool needs. The sections, fields, date stepper, day slider,
+ * plates, day grid, key, links and code frame are the kit's; this sheet lays the two week-day
+ * menus and the match buttons out and widens the grid's row labels.
+ */
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+
+  /* The docs article gives every sibling after the first a top margin, which drops one field. */
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.matches {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-space-2);
+
+  & > button {
+    margin-block: 0;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+}
+
+/* What the two arrows step through; each button's own name says it too. */
+.between {
+  color: var(--gmt-ice-dim);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+}
+
+/* A row's label is its day of the week and its number, such as "6 Saniscara". */
+.cycle {
+  --day-grid-name: 11ch;
+
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.line {
+  margin: 0;
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  line-height: 1.4;
+}

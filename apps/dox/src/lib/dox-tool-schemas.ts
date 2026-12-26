@@ -1672,7 +1672,11 @@ export type DoxToolName =
   | "showRamadanAcrossYears"
   | "showCrescentThresholdMap"
   | "showDaysBeforeNewYear"
-  | "showBirthdayBySunrise";
+  | "showBirthdayBySunrise"
+  | "showPawukonCycleMap"
+  | "showGalunganAcrossTheYears"
+  | "showTenWeeksSideBySide"
+  | "showBalineseBirthday";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2697,6 +2701,100 @@ export const showIndiaAndNepalDayByDayInput = z.object({
     .optional()
     .describe(
       "An ISO date from 2025-04-14 to 2028-10-18, when the reader named one.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Pawukon Cycle Map: the date whose cycle is shown, and up to two week days to mark, each as a
+ * week and its day number. Every key is the permalink key; the library judges the date.
+ */
+export const showPawukonCycleMapInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "An ISO date inside the cycle to show, when the reader named one.",
+    ),
+  first: z
+    .string()
+    .max(16)
+    .optional()
+    .describe(
+      "A week day to mark, such as triwara:3 for Kajeng or pancawara:5 for Kliwon.",
+    ),
+  second: z
+    .string()
+    .max(16)
+    .optional()
+    .describe("A second week day; both must fall on a day for it to match."),
+  preset: presetArg,
+});
+
+export const showGalunganAcrossTheYearsInput = z.object({
+  wuku: z
+    .number()
+    .int()
+    .min(1)
+    .max(30)
+    .optional()
+    .describe(
+      "The week of the Balinese Pawukon, 1 Sinta to 30 Watugunung. Galungan is 11.",
+    ),
+  dayOfWeek: z
+    .number()
+    .int()
+    .min(1)
+    .max(7)
+    .optional()
+    .describe(
+      "The ISO day of the week, 1 Monday to 7 Sunday. Galungan is 3, Wednesday.",
+    ),
+  firstYear: z
+    .union([z.number(), z.string().max(16)])
+    .optional()
+    .describe("The first of the eight ISO years, when the reader named one."),
+  preset: presetArg,
+});
+
+/**
+ * Ten Weeks Side by Side: an optional ISO date and an optional preset id. Every key is the
+ * permalink key. With neither, the widget reads today.
+ */
+export const showTenWeeksSideBySideInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * Balinese Birthday: an ISO birth date, whether the birth was before sunrise, the date to show
+ * returns from and an optional preset id. Every key is the permalink key.
+ */
+export const showBalineseBirthdayInput = z.object({
+  birth: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO birth date, only when the reader typed it. Never guess one.",
+    ),
+  beforeSunrise: z
+    .boolean()
+    .optional()
+    .describe("Whether the reader said the birth was before sunrise."),
+  from: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date to show returns from, when the reader named one. Today otherwise.",
     ),
   preset: presetArg,
 });
@@ -3731,6 +3829,34 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks what 29 February is in several calendars, or what a leap year does to dates in them. For one date in all calendars use the converter; for a birthday on 29 February use the leap-day birthday tool.",
     args: "year, or preset. Send only a year the reader gave. Report every calendar. Never call one a reference.",
   },
+  {
+    name: "showPawukonCycleMap",
+    purpose:
+      "Draws one whole cycle of the Balinese Pawukon calendar, 30 wuku by seven weekdays, and marks every day on which up to two chosen week days fall, all read from GMT.",
+    when: "the reader asks when Kajeng Kliwon, Tumpek or another Balinese week day falls, how often two Pawukon week days meet, or which wuku a date is in.",
+    args: "date (ISO) if a day was named, first and second as week:day such as triwara:3 and pancawara:5, or preset. Never call a day lucky or unlucky.",
+  },
+  {
+    name: "showGalunganAcrossTheYears",
+    purpose:
+      "Lists every date on which Galungan, or any other wuku and weekday of the Balinese Pawukon, falls in eight ISO years, as a calendar of months with a row a year, all read from GMT.",
+    when: "the reader asks when Galungan, Kuningan, Saraswati, Pagerwesi or Tumpek Landep falls in coming years, or how often a Pawukon day falls in a year.",
+    args: "wuku (1 to 30) and dayOfWeek (ISO, 1 to 7) for a named day, firstYear if a year was named, or preset. Never call a day lucky or unlucky.",
+  },
+  {
+    name: "showTenWeeksSideBySide",
+    purpose:
+      "Draws two weeks of the Balinese Pawukon calendar with a row for each of its ten weeks, of one to ten days, and names all ten values of one day, all read from GMT.",
+    when: "the reader asks for a date in the Balinese calendar, its names in the ten weeks, or why one week holds a number for several days.",
+    args: "date (ISO) if a day was named, or preset. Never call a day lucky or unlucky.",
+  },
+  {
+    name: "showBalineseBirthday",
+    purpose:
+      "Lists the next four returns of a person's Balinese birthday, the same day of the 210-day Pawukon, beside their calendar birthdays in the same stretch, all read from GMT. It does not work out sunrise.",
+    when: "the reader asks when a Balinese birthday or otonan comes round, or which Pawukon day a birth date is.",
+    args: "birth (ISO) only if the reader typed it, beforeSunrise, from, or preset. Never call a day lucky or unlucky.",
+  },
 ];
 
 /**
@@ -3861,6 +3987,10 @@ export const ENABLED_TOOL_NAMES = [
   "showPrintedNanakshahiDateCheck",
   "showNanakshahiDatesAcrossYears",
   "showWhere29FebruaryGoes",
+  "showPawukonCycleMap",
+  "showGalunganAcrossTheYears",
+  "showTenWeeksSideBySide",
+  "showBalineseBirthday",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

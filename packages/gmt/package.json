@@ -145,6 +145,9 @@
       "calendrical/maya": [
         "./dist/calendrical/maya/index.d.ts"
       ],
+      "calendrical/balinese-pawukon": [
+        "./dist/calendrical/balinese-pawukon/index.d.ts"
+      ],
       "calendrical/thai-lunar": [
         "./dist/calendrical/thai-lunar/index.d.ts"
       ],
@@ -602,6 +605,10 @@
     "./calendrical/maya": {
       "types": "./dist/calendrical/maya/index.d.ts",
       "default": "./dist/calendrical/maya/index.js"
+    },
+    "./calendrical/balinese-pawukon": {
+      "types": "./dist/calendrical/balinese-pawukon/index.d.ts",
+      "default": "./dist/calendrical/balinese-pawukon/index.js"
     },
     "./calendrical/thai-lunar": {
       "types": "./dist/calendrical/thai-lunar/index.d.ts",

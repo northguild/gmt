@@ -20,6 +20,7 @@
 import type { MayaHaabDate, MayaTzolkinDate } from "../../types";
 import { MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
 import { isObject } from "../isObject";
+import { mod } from "./mod";
 
 const floor = Math.floor;
 
@@ -35,11 +36,6 @@ const BAKTUN = 20 * KATUN;
 const TZOLKIN_DAYS = 260;
 const HAAB_DAYS = 365;
 const CALENDAR_ROUND_DAYS = 18_980;
-
-/** `a` modulo `b` with the sign of `b`, so a negative `a` still lands in `0` to `b - 1`. */
-function mod(a: number, b: number): number {
-  return ((a % b) + b) % b;
-}
 
 function assertDayCount(n: number): void {
   if (!Number.isSafeInteger(n)) {

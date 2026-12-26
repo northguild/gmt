@@ -28,6 +28,15 @@ describe("signalPlates", () => {
     expect(screen.queryByText("Gregorian computus")).not.toBeInTheDocument();
   });
 
+  it("holds no room for a line the plate leaves out, and paints around it", () => {
+    const { line: _line, ...bare } = plate("2024-03-31");
+    const { host } = renderHtml(signalPlates([bare]));
+    expect(screen.getAllByRole("definition")).toHaveLength(1);
+    paintSignalPlates(host, [{ ...bare, value: "2025-04-20" }]);
+    expect(screen.getAllByRole("definition")).toHaveLength(1);
+    expect(screen.getByText("2025-04-20")).toBeInTheDocument();
+  });
+
   it("gives no value a tab stop", () => {
     renderHtml(signalPlates([plate("2024-03-31")]));
     for (const value of screen.getAllByRole("definition")) {

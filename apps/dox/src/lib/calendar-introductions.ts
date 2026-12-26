@@ -14,6 +14,8 @@ export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
     "The Armenian calendar dates manuscripts, chronicles and inscriptions written in Armenian. Every year has 365 days: twelve months of 30 days, then five more days. The Gregorian calendar adds a leap day in some years and this calendar never does, so its new year moves one day earlier about every four years. Year 1 began in July 552.",
   bahai:
     "The Baháʼí calendar, also called the Badíʿ calendar, is the solar calendar that Baháʼí communities use for their holy days. A year has 19 months of 19 days, with four or five extra days before the last month. The Gregorian year begins on 1 January; this year begins on the day of the March equinox in Tehran, and each day runs from sunset to sunset. Year 1 began in 1844.",
+  "balinese-pawukon":
+    "The Pawukon is the 210-day cycle that sets many holy days and family ceremonies in Bali. It has no years and no months: ten weeks, of one to ten days, run side by side, and the 7-day weeks, called wuku, have 30 names. Most of the ten weeks repeat evenly, but the weeks of one, two, four, eight, nine and ten days do not. A day begins at sunrise, and a holy day set by the cycle can fall twice in one Gregorian year.",
   bangla:
     "The Bangla calendar is the solar calendar that Bangladesh prints beside the Gregorian date on official papers. A year has twelve months of 29 to 31 days and begins in mid-April, and from then to 31 December its number is 593 less than the Gregorian year. Its rule for month lengths changed in 1994 and in 2019, so one day can have different Bangla dates under different rules. The Bengali calendar used in West Bengal is astronomical, and its dates can differ.",
   "bikram-sambat":

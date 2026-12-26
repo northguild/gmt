@@ -349,6 +349,22 @@ import {
   renderIndiaAndNepalDayByDayTemplate,
 } from "./india-and-nepal-day-by-day-mount";
 import {
+  mountPawukonCycleMap,
+  renderPawukonCycleMapTemplate,
+} from "./pawukon-cycle-map-mount";
+import {
+  mountGalunganAcrossTheYears,
+  renderGalunganAcrossTheYearsTemplate,
+} from "./galungan-across-the-years-mount";
+import {
+  mountTenWeeksSideBySide,
+  renderTenWeeksSideBySideTemplate,
+} from "./ten-weeks-side-by-side-mount";
+import {
+  mountBalineseBirthday,
+  renderBalineseBirthdayTemplate,
+} from "./balinese-birthday-mount";
+import {
   mountBanglaRuleSplit,
   renderBanglaRuleSplitTemplate,
 } from "./bangla-rule-split-mount";
@@ -911,6 +927,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "India and Nepal, Day by Day",
     () => renderIndiaAndNepalDayByDayTemplate("test"),
     mountIndiaAndNepalDayByDay as MountFn<never>,
+  ],
+  [
+    "Pawukon Cycle Map",
+    () => renderPawukonCycleMapTemplate("test"),
+    mountPawukonCycleMap as MountFn<never>,
+  ],
+  [
+    "Galungan Across the Years",
+    () => renderGalunganAcrossTheYearsTemplate("test"),
+    mountGalunganAcrossTheYears as MountFn<never>,
+  ],
+  [
+    "Ten Weeks Side by Side",
+    () => renderTenWeeksSideBySideTemplate("test"),
+    mountTenWeeksSideBySide as MountFn<never>,
+  ],
+  [
+    "Balinese Birthday",
+    () => renderBalineseBirthdayTemplate("test"),
+    mountBalineseBirthday as MountFn<never>,
   ],
   [
     "Bangla Rule Split",

@@ -430,6 +430,30 @@ export const CHAT_STARTERS: readonly {
     args: { zone: "Europe/London", year: 2024, preset: "overlap" },
   },
   {
+    text: "Show me every Kajeng Kliwon in this Pawukon cycle",
+    widget: "showPawukonCycleMap",
+    area: "core",
+    args: { preset: "kajeng-kliwon" },
+  },
+  {
+    text: "How often does Galungan fall in each year?",
+    widget: "showGalunganAcrossTheYears",
+    area: "core",
+    args: { preset: "galungan" },
+  },
+  {
+    text: "Name Galungan in all ten Balinese weeks",
+    widget: "showTenWeeksSideBySide",
+    area: "core",
+    args: { preset: "galungan" },
+  },
+  {
+    text: "When is the next Balinese birthday of a baby born at Galungan 2026?",
+    widget: "showBalineseBirthday",
+    area: "core",
+    args: { preset: "galungan-2026" },
+  },
+  {
     text: "How many days is a container at a Johannesburg terminal from 23:00 on 15 June 2024 to 01:00 the next morning?",
     widget: "showDwellLedger",
     area: "transport",

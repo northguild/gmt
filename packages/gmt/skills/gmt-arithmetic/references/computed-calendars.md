@@ -67,6 +67,23 @@ plain ISO dates.
   `convertDateToMayaLongCount("2012-12-21", 584283)` is `"13.0.0.0.0"`;
   its Tzolkʼin is `{ number: 4, name: 20 }` and its Haabʼ is
   `{ month: 14, day: 3 }`.
+- The Balinese Pawukon lives in
+  `@northguild/gmt/calendrical/balinese-pawukon`: a 210-day cycle of 30 weeks
+  (wuku) with ten week lengths running together and no year number.
+  `convertDateToBalinesePawukon` reads an ISO date as `day` (1 to 210), `wuku`
+  (1 to 30), `dayOfWeek` and the other nine weeks, all numbers with no name
+  tables. `dayOfWeek` is ISO, Monday 1 to Sunday 7, and a wuku starts on
+  Sunday, so `7` is its first day. `ekawara` is `null` on a date with no day in
+  the 1-day week. `buildDateFromBalinesePawukonOnOrBefore` and
+  `buildDateFromBalinesePawukonOnOrAfter` take `{ wuku, dayOfWeek }` and a date,
+  which counts, and return `""` on invalid input. The Balinese day starts at
+  sunrise: each ISO date means the day that begins at sunrise on it, so before
+  sunrise pass the date before. Add or diff in days with `addDate` and
+  `diffDate`. This is not the lunar Balinese Saka calendar, which GMT does not
+  compute.
+  `convertDateToBalinesePawukon("2026-06-17")?.wuku` is 11 (Galungan), and
+  `buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, "2026-06-18")`
+  is `"2027-01-13"`.
 - The Thai, Lao and Khmer lunar calendars live in
   `@northguild/gmt/calendrical/thai-lunar`, `calendrical/lao-lunar` and
   `calendrical/khmer-lunar` (the same five functions each, named

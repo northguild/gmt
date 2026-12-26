@@ -4,6 +4,8 @@
  *
  * Sources for the paragraphs, beside the JSDoc of each calendar's `convert…` function:
  * - Baháʼí: https://www.bahai.org/action/devotional-life/calendar
+ * - Balinese Pawukon: Wariga Siddhi,
+ *   https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf
  * - Bangla: the Bangladesh sources cited in the Bangla oracle rows of packages/gmt
  * - Burmese: https://cool-emerald.blogspot.com/2013/06/algorithm-program-and-calculation-of.html
  *   and https://theculturalatlas.org/myanmar-burmese-culture/burmese-myanmar-culture-dates-of-significance
@@ -24,6 +26,10 @@ import { corpus } from "../generated/reference/corpus";
 import { addDate } from "@northguild/gmt/plain";
 import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armenian";
 import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
+import {
+  buildDateFromBalinesePawukonOnOrAfter,
+  convertDateToBalinesePawukon,
+} from "@northguild/gmt/calendrical/balinese-pawukon";
 import { convertDateToBanglaCalendar } from "@northguild/gmt/calendrical/bangla";
 import { convertDateToBikramSambatCalendar } from "@northguild/gmt/calendrical/bikram-sambat";
 import { convertDateToHinduLunisolarCalendar } from "@northguild/gmt/calendrical/hindu-lunisolar";
@@ -99,6 +105,23 @@ describe("the numbers the introductions state", () => {
       year: 183,
       dayOfYear: 1,
     });
+  });
+
+  it("Balinese Pawukon: 210 days, 30 wuku, ten weeks, a day twice in one year", () => {
+    const read = (n: number) =>
+      convertDateToBalinesePawukon(addDate("2026-04-05", { days: n }))!;
+    expect(read(0).day).toBe(1);
+    expect(read(210).day).toBe(1);
+    const wuku = new Set(Array.from({ length: 210 }, (_, n) => read(n).wuku));
+    expect(wuku.size).toBe(30);
+    const { day: _day, wuku: _wuku, ...weeks } = read(0);
+    expect(Object.keys(weeks)).toHaveLength(10);
+    const galungan = { wuku: 11, dayOfWeek: 3 } as const;
+    expect(
+      ["2025-01-01", "2025-04-24"].map((from) =>
+        buildDateFromBalinesePawukonOnOrAfter(galungan, from),
+      ),
+    ).toEqual(["2025-04-23", "2025-11-19"]);
   });
 
   it.each`

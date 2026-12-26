@@ -31,6 +31,8 @@ import {
   addUtc,
   addZoned,
   billingTimeline,
+  buildDateFromBalinesePawukonOnOrAfter,
+  buildDateFromBalinesePawukonOnOrBefore,
   buildDateFromMayaCalendarRound,
   buildDateFromMayaHaab,
   buildDateFromMayaTzolkin,
@@ -210,6 +212,8 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"buildDateFromMayaTzolkin tzolkin"}                                   | ${(w: Wrap) => buildDateFromMayaTzolkin(w({ number: 4, name: 20 }), "2012-12-21", 584283)}
     ${"buildDateFromMayaHaab haab"}                                         | ${(w: Wrap) => buildDateFromMayaHaab(w({ month: 14, day: 3 }), "2012-12-21", 584283)}
     ${"buildDateFromMayaCalendarRound both"}                                | ${(w: Wrap) => buildDateFromMayaCalendarRound(w({ number: 4, name: 20 }), w({ month: 14, day: 3 }), "2012-12-21", 584283)}
+    ${"buildDateFromBalinesePawukonOnOrBefore position"}                    | ${(w: Wrap) => buildDateFromBalinesePawukonOnOrBefore(w({ wuku: 11, dayOfWeek: 3 }), "2026-12-26")}
+    ${"buildDateFromBalinesePawukonOnOrAfter position"}                     | ${(w: Wrap) => buildDateFromBalinesePawukonOnOrAfter(w({ wuku: 11, dayOfWeek: 3 }), "2026-12-26")}
     ${"addDateInJulianCalendar units"}                                      | ${(w: Wrap) => addDateInJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"addDateInRevisedJulianCalendar units"}                               | ${(w: Wrap) => addDateInRevisedJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"subtractDateInJulianCalendar units"}                                 | ${(w: Wrap) => subtractDateInJulianCalendar("2024-03-31", w({ months: 1 }))}

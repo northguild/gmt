@@ -1,0 +1,52 @@
+---
+title: Pawukon Cycle Map
+description: See the 210-day Balinese Pawukon as 30 wuku across and seven days down, and mark every day where two week days fall together.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import PawukonCycleMap from "../../../components/PawukonCycleMap.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Finding every day of a recurring Balinese combination, such as Kajeng Kliwon, when the library has no search for it">
+
+<Fragment slot="keypoint">
+
+A recurring Pawukon day is found by reading each date of the cycle and keeping the ones that match.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Balinese Pawukon is a cycle of 210 days. It has no years and no months: ten weeks, of one to ten days, run side by side, and the 7-day weeks, called wuku, have 30 names. [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads an ISO date as its day of the cycle, its wuku, its day of the week and its place in each week. This tool reads a whole cycle that way and keeps the dates that fall on the two week days you choose.
+
+Choose a date in section 1: pick a preset, type a date, step by a month or slide through the days of its cycle. In section 2 choose a day of one week and a day of another, then step from match to match. Section 3 draws the cycle with a column for each wuku and a row for each day of the week, with the matches filled and the day shown ringed. Pressing a day in the grid moves the date there. Section 4 prints the calls made.
+
+</Fragment>
+
+<PawukonCycleMap fullbleed />
+
+<Fragment slot="after">
+
+**There is no search function.** The library gives the date of a wuku and a day of the week with [`buildDateFromBalinesePawukonOnOrAfter`](/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter/) and [`buildDateFromBalinesePawukonOnOrBefore`](/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrBefore/). A day set by two other weeks, such as Kajeng with Kliwon, is found by reading each date and filtering, which is what section 4 prints.
+
+**Some pairs never meet.** The weeks repeat together, so a pair of week days falls either on the same days of every cycle or on none. The same week chosen twice with two different days never meets, and neither do Pasah and Aryang.
+
+**The ends of the range.** At the first and last dates the library reads, part of a cycle has no dates. Those cells are blank, and a cycle start with no date reads "no date" in the calls.
+
+**The names.** The library returns numbers. The names on this page follow the Balinese handbook [Wariga Siddhi](https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf); other sources spell some of them differently.
+
+To list every date of one day in each of eight years, open [Galungan Across the Years](/tools/galungan-across-the-years/).
+
+To read a date in all ten weeks of the Pawukon, open [Ten Weeks Side by Side](/tools/ten-weeks-side-by-side/). For the returns of a birth date, open [Balinese Birthday](/tools/balinese-birthday/).
+
+**Worth trying:**
+
+- [Kajeng Kliwon](/tools/pawukon-cycle-map/?w=pawukon-cycle-map&wa=%7B%22preset%22%3A%22kajeng-kliwon%22%7D) — 14 days of the cycle, 15 days apart, from 13 April 2026.
+- [Tumpek](/tools/pawukon-cycle-map/?w=pawukon-cycle-map&wa=%7B%22preset%22%3A%22tumpek%22%7D) — Saniscara with Kliwon, from 18 April 2026.
+- [Galungan](/tools/pawukon-cycle-map/?w=pawukon-cycle-map&wa=%7B%22preset%22%3A%22galungan%22%7D) — Buda with Kliwon, at 17 June 2026.
+- [Two days that never meet](/tools/pawukon-cycle-map/?w=pawukon-cycle-map&wa=%7B%22preset%22%3A%22never-meet%22%7D) — Pasah and Aryang, with no day marked.
+
+</Fragment>
+
+</ToolLayout>

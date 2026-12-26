@@ -69,6 +69,7 @@ const FUNCTIONS = [
   "convertDateToTibetanCalendar",
   "convertDateToMongolianCalendar",
   "convertDateToMayaLongCount",
+  "convertDateToBalinesePawukon",
   "convertDateToJapaneseLunisolarCalendar",
   "convertDateToThaiLunarCalendar",
   "convertDateToLaoLunarCalendar",

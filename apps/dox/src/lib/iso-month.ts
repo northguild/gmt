@@ -15,6 +15,9 @@ const TEXT_LOCALE = "en";
 /** The most lines `setup` holds: the month's length, its first day and that day's weekday. */
 export const SETUP_LINES = 3;
 
+/** The day of the month an ISO date ends in. */
+export const dayOfMonth = (date: string): number => Number(date.slice(-2));
+
 export interface IsoMonth {
   /** `February 2030`, or the ISO month where the library writes none. */
   title: string;
