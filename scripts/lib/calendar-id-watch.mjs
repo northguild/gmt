@@ -8,7 +8,7 @@
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986 and CLDR-11440).
+ * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986, CLDR-19989 and CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
  * fetch is passed in), the process or the clock, so the rules are tested offline
@@ -51,8 +51,8 @@
  * CLDR's habit of naming a type after the calendar, its place or its people.
  * Each part of a Unicode calendar type has 3 to 8 letters or digits (UTS #35), so `zoroastrian` and
  * `shahenshahi` (11 each) can never be ids; `shenshai` is the short spelling communities print.
- * `kadmi` and `parsi` name the calendar or its people. `fasli` is also the name of an Indian
- * land-revenue year, so read a report on it before acting.
+ * CLDR-19989 suggests `shenshai`, `kadmi` and `fasli`; `parsi` names the people. `fasli` is also the
+ * name of an Indian land-revenue year, so read a report on it before acting.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
