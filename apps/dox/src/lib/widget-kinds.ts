@@ -71,6 +71,9 @@ export type WidgetKind =
   | "losar-and-tsagaan-sar"
   | "almanac-year-grid"
   | "bangla-rule-split"
+  | "one-festival-three-dates"
+  | "days-before-new-year"
+  | "birthday-by-sunrise"
   | "one-day-three-month-names"
   | "bikram-sambat-date-check"
   | "when-each-solar-month-begins"
@@ -195,6 +198,9 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "losar-and-tsagaan-sar": "/tools/losar-and-tsagaan-sar/",
   "almanac-year-grid": "/tools/almanac-year-grid/",
   "bangla-rule-split": "/tools/bangla-rule-split/",
+  "one-festival-three-dates": "/tools/one-festival-three-dates/",
+  "days-before-new-year": "/tools/days-before-new-year/",
+  "birthday-by-sunrise": "/tools/birthday-by-sunrise/",
   "one-day-three-month-names": "/tools/one-day-three-month-names/",
   "bikram-sambat-date-check": "/tools/bikram-sambat-date-check/",
   "when-each-solar-month-begins": "/tools/when-each-solar-month-begins/",

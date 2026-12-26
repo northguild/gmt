@@ -103,6 +103,15 @@ plain ISO dates.
   that `"2019"`. `convertDateToBanglaCalendar("2019-10-16", "2019")` is year
   1426, `M06`, day 31. The calendar of West Bengal is astronomical and can
   differ; GMT does not compute it.
+- The Zoroastrian calendar lives in `@northguild/gmt/calendrical/zoroastrian`
+  (the same five functions; no format function). Every one needs `variant`,
+  `"shahenshahi"`, `"kadmi"` or `"fasli"`; GMT has no default, and a missing
+  one returns the sentinel. Ask which community calendar is meant; never
+  guess. The five Gatha days that end the year are `M13`, and the Fasli leap
+  day is its sixth day. The same date next year is `{ years: 1 }`, not twelve
+  months. `"fasli"` is not the Indian revenue year of that name.
+  `convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi")` is year
+  1396, `M01`, day 1.
 - Islamic months started by a crescent-visibility criterion live in
   `@northguild/gmt/calendrical/islamic-crescent`
   (`convertDateToIslamicCrescentCalendar`,

@@ -1,7 +1,7 @@
 /*
  * Bangla Anniversary Dates: what only this tool needs. The sections, fields, preset, year control,
- * plates, lanes pager, table, key, links and code frame are the kit's; this sheet sets the
- * sentence of the later section and marks the first year's row.
+ * plates, lanes pager, year tables, key, links and code frame are the kit's; this sheet sets the
+ * sentence of the later section.
  */
 
 /* The two later choices share a row only where the longer one still reads in full. */
@@ -22,16 +22,4 @@
   color: var(--gmt-ice);
   font-size: var(--gmt-text-sm);
   line-height: 1.4;
-}
-
-/* The row header is a year, so it is set as data: the header face is too wide for a phone. */
-.readings tbody th {
-  font-family: var(--gmt-font-mono);
-  font-size: var(--gmt-text-xs);
-  letter-spacing: 0;
-}
-
-/* The first year's row, which the table frames and tints, is also set in bold. */
-.readings tbody tr[aria-current="true"] > * {
-  font-weight: 700;
 }

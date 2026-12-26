@@ -570,6 +570,50 @@ Read a date under all three rules with the [Bangla Rule Split](/tools/bangla-rul
 from a paper with the [Printed Bangla Date Check](/tools/printed-bangla-date-check/), and see where a
 day falls in other years with [Bangla Anniversary Dates](/tools/bangla-anniversary-dates/).
 
+## Zoroastrian dates
+
+The Zoroastrian calendar has no Temporal id, so a date in it is carried as its ISO 8601 date and
+read through `@northguild/gmt/calendrical/zoroastrian`. The subpath converts an ISO date to the
+calendar's fields, builds an ISO date from a year, month code and day, adds, subtracts and diffs.
+It has no format function and no month names.
+
+A year is 12 months of 30 days, then the Gatha days as month code `M13`. Communities keep three
+variants, and every call takes one, with no default. Ask which one a date is in.
+
+| `variant` | Year 1 began (ISO) | Days in a year | Gatha days |
+| --- | --- | --- | --- |
+| `"shahenshahi"` | `0632-07-19` | 365 | 5 |
+| `"kadmi"` | `0632-06-19` | 365 | 5 |
+| `"fasli"` | `0631-03-21` | 365 or 366 | 5, or 6 in a leap year |
+
+Shahenshahi is Kadmi 30 days later, with the same year numbers. Fasli starts every year on 21 March.
+Its leap day is `M13` day 6, on 20 March of a Gregorian leap year. Each variant also computes dates
+from before it was in use.
+
+The `"fasli"` variant is not the Indian land-revenue "Fasli year". That is another calendar, which
+runs from 1 July to 30 June.
+
+```ts
+import {
+  addDateInZoroastrianCalendar,
+  buildDateFromZoroastrianCalendarYear,
+  convertDateToZoroastrianCalendar,
+} from "@northguild/gmt/calendrical/zoroastrian";
+
+// One ISO date, three Zoroastrian dates
+convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi"); // { year: 1396, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToZoroastrianCalendar("2026-08-15", "kadmi"); // { year: 1396, month: 2, monthCode: "M02", day: 1, dayOfYear: 31, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToZoroastrianCalendar("2026-08-15", "fasli"); // { year: 1396, month: 5, monthCode: "M05", day: 28, dayOfYear: 148, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+// The Fasli leap day
+buildDateFromZoroastrianCalendarYear(1393, "M13", 6, "fasli"); // "2024-03-20"
+addDateInZoroastrianCalendar("2026-08-15", { years: 1 }, "shahenshahi"); // "2027-08-15"
+```
+
+See where a festival falls under all three with
+[One Festival, Three Dates](/tools/one-festival-three-dates/), the Gatha days that end a year with
+[The Days Before New Year](/tools/days-before-new-year/), and the date of a birth, with its
+birthdays, with [Birthday by Sunrise](/tools/birthday-by-sunrise/).
+
 ## Calendars of India and Nepal
 
 Temporal has no id for these four calendars, so a date in one is carried as its ISO 8601 date and

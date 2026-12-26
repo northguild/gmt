@@ -1,0 +1,49 @@
+---
+title: One Festival, Three Dates
+description: See the date a Zoroastrian festival has in one year under the Shahenshahi, Kadmi and Fasli calendars, and how the three move from 1800 to 2200.
+industries: [core]
+topic: calendars-zoroastrian
+---
+
+import OneFestivalThreeDates from "../../../components/OneFestivalThreeDates.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Dating a Zoroastrian festival or a day of a Zoroastrian calendar">
+
+<Fragment slot="keypoint">
+
+One festival can fall on three dates in one year.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Shahenshahi, Kadmi and Fasli calendars use the same names for their months and days. Shahenshahi and Kadmi count 365 days in every year, so their days move one day earlier in the ISO calendar in each leap year. Fasli adds a leap day, which ties its new year to 21 March. A call that reads or builds a date names the calendar, a value of [`ZoroastrianCalendarVariant`](/reference/types/ZoroastrianCalendarVariant/).
+
+Pick a festival, or give a month and a day, then drag the year. The plates give the ISO date under each calendar, and the chart shows where the day falls in every year from 1800 to 2200.
+
+The tool gives a calendar's date. A family or a community may celebrate on another day, and spellings of the month and festival names vary.
+
+</Fragment>
+
+<OneFestivalThreeDates fullbleed />
+
+<Fragment slot="after">
+
+**What the page holds.** The names of the months, days and festivals. Every date is a call to [`convertDateToZoroastrianCalendar`](/reference/calendrical/zoroastrian/convertDateToZoroastrianCalendar/) or [`buildDateFromZoroastrianCalendarYear`](/reference/calendrical/zoroastrian/buildDateFromZoroastrianCalendarYear/).
+
+**The same question for another set of calendars.** [Holy Day Across Three Calendars](/tools/holy-day-across-three-calendars/) reads one Buddhist holy day in the Khmer, Lao and Thai calendars.
+
+**The end of the year.** [The Days Before New Year](/tools/days-before-new-year/) shows the Gatha days that come before each new year, and the leap day Fasli adds to them.
+
+**Your own day.** [Birthday by Sunrise](/tools/birthday-by-sunrise/) gives the date of a birth and its birthdays under all three.
+
+**Worth trying:**
+
+- [Mehergan 2136](/tools/one-festival-three-dates/?w=one-festival-three-dates&wa=%7B%22festival%22%3A%22mehergan%22%2C%22year%22%3A%222136%22%7D): one calendar has the day twice.
+- [New year 1800](/tools/one-festival-three-dates/?w=one-festival-three-dates&wa=%7B%22festival%22%3A%22navroz%22%2C%22year%22%3A%221800%22%7D): 202 days from the first date to the last.
+- [The Fasli leap day, 2024](/tools/one-festival-three-dates/?w=one-festival-three-dates&wa=%7B%22festival%22%3A%22other%22%2C%22month%22%3A%22M13%22%2C%22day%22%3A%226%22%2C%22year%22%3A%222024%22%7D): a day only Fasli has.
+
+</Fragment>
+
+</ToolLayout>

@@ -353,6 +353,18 @@ import {
   renderBanglaRuleSplitTemplate,
 } from "./bangla-rule-split-mount";
 import {
+  mountOneFestivalThreeDates,
+  renderOneFestivalThreeDatesTemplate,
+} from "./one-festival-three-dates-mount";
+import {
+  mountDaysBeforeNewYear,
+  renderDaysBeforeNewYearTemplate,
+} from "./days-before-new-year-mount";
+import {
+  mountBirthdayBySunrise,
+  renderBirthdayBySunriseTemplate,
+} from "./birthday-by-sunrise-mount";
+import {
   mountPrintedBanglaDateCheck,
   renderPrintedBanglaDateCheckTemplate,
 } from "./printed-bangla-date-check-mount";
@@ -892,6 +904,21 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "Bangla Rule Split",
     () => renderBanglaRuleSplitTemplate("test"),
     mountBanglaRuleSplit as MountFn<never>,
+  ],
+  [
+    "One Festival, Three Dates",
+    () => renderOneFestivalThreeDatesTemplate("test"),
+    mountOneFestivalThreeDates as MountFn<never>,
+  ],
+  [
+    "The Days Before New Year",
+    () => renderDaysBeforeNewYearTemplate("test"),
+    mountDaysBeforeNewYear as MountFn<never>,
+  ],
+  [
+    "Birthday by Sunrise",
+    () => renderBirthdayBySunriseTemplate("test"),
+    mountBirthdayBySunrise as MountFn<never>,
   ],
   [
     "Printed Bangla Date Check",

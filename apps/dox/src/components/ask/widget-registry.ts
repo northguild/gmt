@@ -105,6 +105,9 @@ import type { MoonDayArgs } from "~/lib/four-moon-days-planner-state";
 import type { BuddhistYearArgs } from "~/lib/buddhist-year-check-state";
 import type { SkippedAndRepeatedDaysArgs } from "~/lib/skipped-and-repeated-days-state";
 import type { BanglaRuleSplitArgs } from "~/lib/bangla-rule-split";
+import type { DaysArgs } from "~/lib/days-before-new-year";
+import type { BirthdayArgs } from "~/lib/birthday-by-sunrise";
+import type { FestivalArgs } from "~/lib/one-festival-three-dates";
 import type { OneDayArgs } from "~/lib/one-day-three-month-names";
 import type { BikramSambatDateCheckArgs } from "~/lib/bikram-sambat-date-check";
 import type { SolarStartsArgs } from "~/lib/when-each-solar-month-begins";
@@ -217,6 +220,9 @@ import {
   showFourMoonDaysPlannerInput,
   showBuddhistYearCheckInput,
   showBanglaRuleSplitInput,
+  showOneFestivalThreeDatesInput,
+  showDaysBeforeNewYearInput,
+  showBirthdayBySunriseInput,
   showOneDayThreeMonthNamesInput,
   showBikramSambatDateCheckInput,
   showWhenEachSolarMonthBeginsInput,
@@ -1704,6 +1710,45 @@ const buddhistYearEntry = defineWidget<BuddhistYearArgs>({
     })),
 });
 
+const oneFestivalThreeDatesEntry = defineWidget<FestivalArgs>({
+  title: "One Festival, Three Dates",
+  kind: "one-festival-three-dates",
+  parse: parseWith(showOneFestivalThreeDatesInput),
+  /* A day or a year the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/one-festival-three-dates-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderOneFestivalThreeDatesTemplate(idPrefix, args),
+      mount: m.mountOneFestivalThreeDates,
+    })),
+});
+
+const daysBeforeNewYearEntry = defineWidget<DaysArgs>({
+  title: "The Days Before New Year",
+  kind: "days-before-new-year",
+  parse: parseWith(showDaysBeforeNewYearInput),
+  /* A year the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/days-before-new-year-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderDaysBeforeNewYearTemplate(idPrefix, args),
+      mount: m.mountDaysBeforeNewYear,
+    })),
+});
+
+const birthdayBySunriseEntry = defineWidget<BirthdayArgs>({
+  title: "Birthday by Sunrise",
+  kind: "birthday-by-sunrise",
+  parse: parseWith(showBirthdayBySunriseInput),
+  /* A date or a number the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/birthday-by-sunrise-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderBirthdayBySunriseTemplate(idPrefix, args),
+      mount: m.mountBirthdayBySunrise,
+    })),
+});
+
 const banglaRuleSplitEntry = defineWidget<BanglaRuleSplitArgs>({
   title: "Bangla Rule Split",
   kind: "bangla-rule-split",
@@ -2129,6 +2174,9 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showLosarAndTsagaanSar: losarAndTsagaanSarEntry,
   showAlmanacYearGrid: almanacYearGridEntry,
   showBanglaRuleSplit: banglaRuleSplitEntry,
+  showOneFestivalThreeDates: oneFestivalThreeDatesEntry,
+  showDaysBeforeNewYear: daysBeforeNewYearEntry,
+  showBirthdayBySunrise: birthdayBySunriseEntry,
   showOneDayThreeMonthNames: oneDayThreeMonthNamesEntry,
   showBikramSambatDateCheck: bikramSambatDateCheckEntry,
   showWhenEachSolarMonthBegins: whenEachSolarMonthBeginsEntry,

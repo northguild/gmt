@@ -104,5 +104,17 @@ export function variantPlates(set: VariantSet) {
     line,
   });
 
-  return { frame, paint, uniform };
+  /** The frame for a reading with nothing to show; `null` when the caller has an answer. */
+  const unanswered = (
+    reading: { readonly kind: string; readonly line: string } | null,
+    signal: string,
+  ): VariantFrame | null => {
+    if (reading === null) return uniform("–", "muted");
+    if (reading.kind === "refused") return uniform(signal, "signal");
+    return reading.kind === "empty"
+      ? uniform("–", "muted", reading.line)
+      : null;
+  };
+
+  return { frame, paint, unanswered, uniform };
 }

@@ -19,18 +19,23 @@ interface Span {
  * greedily from the left: a span stays when it starts at least `gap` past the last span placed
  * to its left and clears every kept span. With no kept span this is the plain greedy pass. Input
  * order is by position, as ticks are written.
+ *
+ * A fixed span (`fixed[i]`) is never thinned, however close its neighbours: the caller knows its
+ * texts do not overlap. Every other span gives way to it.
  */
 export function thinSpans(
   spans: readonly Span[],
   gap = 8,
   limit = Number.POSITIVE_INFINITY,
   kept: readonly boolean[] = [],
+  fixed: readonly boolean[] = [],
 ): boolean[] {
   const fits = (s: Span): boolean => !(s.right > limit + 0.5 || s.left < -2.5);
   const apart = (a: Span, b: Span): boolean =>
     a.left >= b.right + gap || b.left >= a.right + gap;
-  const placed: Span[] = [];
+  const placed: Span[] = spans.filter((_, i) => fixed[i] === true);
   const shown = spans.map((s, i) => {
+    if (fixed[i] === true) return true;
     if (kept[i] !== true || !fits(s) || !placed.every((p) => apart(s, p)))
       return false;
     placed.push(s);
@@ -38,7 +43,7 @@ export function thinSpans(
   });
   let lastRight = Number.NEGATIVE_INFINITY;
   return spans.map((s, i) => {
-    if (kept[i] === true) return shown[i]!;
+    if (fixed[i] === true || kept[i] === true) return shown[i]!;
     if (!fits(s)) return false;
     if (s.left < lastRight + gap) return false;
     if (!placed.every((p) => apart(s, p))) return false;
@@ -197,6 +202,7 @@ export function thinTickLabels(
     gap,
     row.clientWidth,
     ticks.map((t) => t.hasAttribute("data-keep")),
+    ticks.map((t) => t.hasAttribute("data-fixed")),
   );
   kept.forEach((keep, i) => {
     ticks[i]!.hidden = !keep;

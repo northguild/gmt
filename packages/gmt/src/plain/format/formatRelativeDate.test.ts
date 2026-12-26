@@ -878,6 +878,31 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  it.each`
+    value           | options                                                                         | expected             | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 દિવસ પહેલાં"}     | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"3 દિવસમાં"}        | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 દિવસ પહેલાં"}     | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 દિવસ પહેલાં"}     | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 દિવસમાં"}        | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"ગયા અઠવાડિયે"}     | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"આવતા અઠવાડિયે"}    | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 મહિના પહેલાં"}    | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"2 મહિનામાં"}       | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"ગયા વર્ષે"}         | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"આવતા વર્ષે"}        | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 અઠવાડિયા પહેલાં"} | ${"largestUnit week, numeric always"}
+    ${"2024-03-14"} | ${{ reference: REF, numeric: "auto" as const }}                                 | ${"ગઈકાલે"}           | ${"numeric auto, yesterday"}
+    ${"2024-03-16"} | ${{ reference: REF, numeric: "auto" as const }}                                 | ${"આવતીકાલે"}         | ${"numeric auto, tomorrow"}
+  `(
+    "formats $value for gu-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.guIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

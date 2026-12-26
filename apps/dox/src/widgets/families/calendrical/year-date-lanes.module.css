@@ -1,0 +1,22 @@
+/* yearDateLanes: the row header and the first row of each page's table of years. */
+
+/* The row header is a year, so it is set as data: the header face is too wide for a phone. */
+.readings tbody th {
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  letter-spacing: 0;
+}
+
+/* The first year's row, which the table frames and tints, is also set in bold. */
+.readings tbody tr[aria-current="true"] > * {
+  font-weight: 700;
+}
+
+/* A date and its weekday share a line where there is room; a phone stacks them. */
+.readings tbody td > * {
+  @container (inline-size >= 24rem) {
+    grid-auto-flow: column;
+    column-gap: var(--gmt-space-4);
+    justify-content: end;
+  }
+}

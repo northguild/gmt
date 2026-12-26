@@ -487,6 +487,18 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "On which day does the month start in Tamil Nadu and in West Bengal in August 2026?",
     "What is 14 April 2026 in the Malayalam, Odia and Nepali calendars?",
   ],
+  showOneFestivalThreeDates: [
+    "When is Navroz in 2026 in the Shahenshahi, Kadmi and Fasli calendars?",
+    "Why do two Parsi neighbours mark Khordad Sal on different days?",
+  ],
+  showDaysBeforeNewYear: [
+    "Which are the Gatha days at the end of a Parsi year in 2024?",
+    "Does the Fasli calendar have a sixth day before new year in 2026?",
+  ],
+  showBirthdayBySunrise: [
+    "I was born on 16 July 1980 before sunrise. What is my Parsi birthday?",
+    "Does a birth at three in the morning count as the Zoroastrian day before?",
+  ],
   showIndiaAndNepalDayByDay: [
     "Is 20 December 2025 the same lunar day in India and Nepal?",
     "How many days does Nepal Sambat 1148 have?",

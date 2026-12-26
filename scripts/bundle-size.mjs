@@ -74,6 +74,7 @@ const FUNCTIONS = [
   "convertDateToLaoLunarCalendar",
   "convertDateToKhmerLunarCalendar",
   "convertDateToBanglaCalendar",
+  "convertDateToZoroastrianCalendar",
   "convertDateToIslamicCrescentCalendar",
   "convertDateToHinduLunisolarCalendar",
   "convertDateToHinduSolarCalendar",

@@ -129,6 +129,9 @@ import {
   showBikramSambatDateCheckInput,
   showWhenEachSolarMonthBeginsInput,
   showIndiaAndNepalDayByDayInput,
+  showOneFestivalThreeDatesInput,
+  showDaysBeforeNewYearInput,
+  showBirthdayBySunriseInput,
   showPrintedBanglaDateCheckInput,
   showBanglaAnniversaryDatesInput,
   showCalendricalBenchInput,
@@ -1021,6 +1024,21 @@ export function buildWorkerTools(
       description: docFor("showWhenEachSolarMonthBegins"),
       inputSchema: showWhenEachSolarMonthBeginsInput,
       execute: () => accept("when-each-solar-month-begins"),
+    }),
+    showOneFestivalThreeDates: tool({
+      description: docFor("showOneFestivalThreeDates"),
+      inputSchema: showOneFestivalThreeDatesInput,
+      execute: () => accept("one-festival-three-dates"),
+    }),
+    showDaysBeforeNewYear: tool({
+      description: docFor("showDaysBeforeNewYear"),
+      inputSchema: showDaysBeforeNewYearInput,
+      execute: () => accept("days-before-new-year"),
+    }),
+    showBirthdayBySunrise: tool({
+      description: docFor("showBirthdayBySunrise"),
+      inputSchema: showBirthdayBySunriseInput,
+      execute: () => accept("birthday-by-sunrise"),
     }),
     showIndiaAndNepalDayByDay: tool({
       description: docFor("showIndiaAndNepalDayByDay"),

@@ -850,6 +850,28 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"શનિવાર, 3 ફેબ્રુઆરી, 2024 02:30:45 PM ભારતીય માનક સમય"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 ફેબ્રુઆરી, 2024 02:30:45 PM IST"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 ફેબ્રુ, 2024 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"3/2/24 02:30 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 ફેબ્રુઆરી, 2024 2:30:45 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 ફેબ્રુ, 2024 2:30 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03/02/2024 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03/02/2024 02:30 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03/02/2024 02:30:45 PM"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"3/2/2024 14:30:45"}
+    ${valueByLocale[MustTestLocales.guIN]} | ${undefined}                                                                                                                   | ${"3/2/2024 2:30:45 PM IST"}
+  `(
+    "formats valid zoned datetime $value for gu-IN with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.guIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // tr-TR dateStyle:"full" long time zone name — CLDR changed the offset
   // display "GMT+03:00" (ICU 77 / CLDR 47) to the named zone
   // "Türkiye Standart Saati" (ICU 78 / CLDR 48).

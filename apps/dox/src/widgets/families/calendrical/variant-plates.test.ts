@@ -64,4 +64,17 @@ describe("variantPlates", () => {
     expect(screen.getByText("Try another.")).toBeInTheDocument();
     expect(screen.getAllByRole("term")[0]).toBe(first);
   });
+
+  it("frames a reading with nothing to show, and no other", () => {
+    expect(
+      set.unanswered({ kind: "read", line: "Read." }, "refused"),
+    ).toBeNull();
+    expect(set.unanswered(null, "refused")).toEqual(set.uniform("–", "muted"));
+    expect(
+      set.unanswered({ kind: "refused", line: "Why." }, "refused"),
+    ).toEqual(set.uniform("refused", "signal"));
+    expect(set.unanswered({ kind: "empty", line: "Why." }, "refused")).toEqual(
+      set.uniform("–", "muted", "Why."),
+    );
+  });
 });

@@ -203,6 +203,7 @@ describe("formatRelativeUnix", () => {
       ${MustTestLocales.idID} | ${"30 menit yang lalu"}
       ${MustTestLocales.hiIN} | ${"30 मिनट पहले"}
       ${MustTestLocales.neNP} | ${"३० मिनेट पहिले"}
+      ${MustTestLocales.guIN} | ${"30 મિનિટ પહેલાં"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUnix(value, locale, { reference: REF_MS })).toBe(
         expected,
@@ -251,6 +252,7 @@ describe("formatRelativeUnix", () => {
       ${MustTestLocales.idID} | ${"dalam 30 menit"}
       ${MustTestLocales.hiIN} | ${"30 मिनट में"}
       ${MustTestLocales.neNP} | ${"३० मिनेटमा"}
+      ${MustTestLocales.guIN} | ${"30 મિનિટમાં"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUnix(value, locale, { reference: REF_MS })).toBe(
         expected,

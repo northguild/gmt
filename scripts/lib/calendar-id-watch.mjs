@@ -2,7 +2,7 @@
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
  * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan,
  * Mongolian, Bangla, Islamic by crescent criteria, Hindu lunisolar and solar, Bikram Sambat, Nepal
- * Sambat, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X or an
+ * Sambat, Zoroastrian, later others) as ISO dates because no calendar id exists for them. The day CLDR, ICU4X or an
  * engine names one, the rolling `temporal-oracle` issue says so and the owner decides whether GMT
  * moves. The check reports; it never switches GMT over.
  *
@@ -49,6 +49,10 @@
  * and `telugu`; Temporal must refuse them (tc39/test262#5051), so a finding means Temporal accepts
  * one or `Intl` lists it. `hindu`, `kollam`, `bikram`, `nepali`, `nepal-sambat` and `newar` follow
  * CLDR's habit of naming a type after the calendar, its place or its people.
+ * Each part of a Unicode calendar type has 3 to 8 letters or digits (UTS #35), so `zoroastrian` and
+ * `shahenshahi` (11 each) can never be ids; `shenshai` is the short spelling communities print.
+ * `kadmi` and `parsi` name the calendar or its people. `fasli` is also the name of an Indian
+ * land-revenue year, so read a report on it before acting.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -109,6 +113,11 @@ export const WATCHED = Object.freeze([
     id: "nepal-sambat",
     story: "CORE-120",
     candidates: ["nepal-sambat", "newar"],
+  },
+  {
+    id: "zoroastrian",
+    story: "CORE-132",
+    candidates: ["shenshai", "kadmi", "fasli", "parsi"],
   },
 ]);
 

@@ -11,7 +11,6 @@ import {
   driftGeometry,
   driftKey,
   driftLanes,
-  keepApart,
   levelOf,
   type DriftView,
 } from "./drift-lanes";
@@ -75,26 +74,6 @@ describe("levelOf", () => {
   it("puts nothing on the floor band, and clamps what is past the axis", () => {
     expect(levelOf(0n)).toBe(FLOOR / 2);
     expect(levelOf(10n ** 9n)).toBe(100);
-  });
-});
-
-describe("keepApart", () => {
-  it("leaves labels that are already apart where they are", () => {
-    expect(keepApart([10, 40, 80])).toEqual([10, 40, 80]);
-  });
-
-  it("pushes close labels apart, in their order, inside the field", () => {
-    const out = keepApart([98, 99, 100, 50]);
-    const sorted = [...out].sort((a, b) => a - b);
-    for (let i = 1; i < sorted.length; i++) {
-      expect(sorted[i]! - sorted[i - 1]!).toBeGreaterThanOrEqual(12);
-    }
-    expect(Math.max(...out)).toBeLessThanOrEqual(100);
-    expect(out[3]).toBeLessThan(out[0]!);
-  });
-
-  it("gives the same answer for the same input", () => {
-    expect(keepApart([5, 5, 5])).toEqual(keepApart([5, 5, 5]));
   });
 });
 

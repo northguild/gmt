@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds thirty-seven candidates, the last twenty-five for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu and Nepal calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 37);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-25), [
+test("the watch list holds forty-one candidates, the last twenty-nine for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu, Nepal and Zoroastrian calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 41);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-29), [
     "kyureki",
     "tenpo",
     "thai",
@@ -207,6 +207,10 @@ test("the watch list holds thirty-seven candidates, the last twenty-five for the
     "nepali",
     "nepal-sambat",
     "newar",
+    "shenshai",
+    "kadmi",
+    "fasli",
+    "parsi",
   ]);
 });
 
@@ -744,4 +748,14 @@ test("the workflow names the check on a pulse line and the legs upload their ver
   );
   assert.match(workflow, /# Pulse check: calendar-ids/);
   assert.match(workflow, /artifacts\/calendar-ids-\*\.json/);
+});
+
+test("shenshai, kadmi, fasli or parsi accepted by Temporal each give one line naming CORE-132 and watch id zoroastrian", () => {
+  for (const id of ["shenshai", "kadmi", "fasli", "parsi"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-132, watch id `zoroastrian`/);
+  }
 });

@@ -30,10 +30,10 @@ import styles from "~/widgets/tools/bangla-anniversary-dates.module.css";
 import {
   LATER_CHOICES,
   matchPreset,
-  OVERFLOW_CHOICES,
   readArgs,
   type BanglaAnniversaryDatesArgs,
 } from "./bangla-anniversary-dates";
+import { OVERFLOW_CHOICES } from "./overflow-choices";
 import { KEY_ITEMS, lanesContent } from "./bangla-anniversary-dates-lanes";
 import {
   landingOf,

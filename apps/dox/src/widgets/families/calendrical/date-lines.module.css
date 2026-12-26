@@ -1,0 +1,81 @@
+/*
+ * The date chart's own marks: its plot grid, the dots, the arrows at a cut and the lane lit for
+ * the page shown. The frame, lines, labels and key are `../line-chart/line-chart.module.css`.
+ */
+
+/* The field's height is fixed: nothing here moves with a reading. */
+.plot {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 6.5rem;
+  grid-template-rows: 16rem 2.5rem;
+  column-gap: var(--gmt-space-2);
+  padding-block-start: var(--gmt-space-2);
+  min-inline-size: 0;
+
+  @container linechart (inline-size < 24rem) {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+}
+
+/* A narrow plot has no column for the end labels: the key under it names each line. */
+.ends {
+  @container linechart (inline-size < 24rem) {
+    display: none;
+  }
+}
+
+.dot,
+.arrow {
+  position: absolute;
+  inset-block-start: var(--down, 0%);
+  inset-inline-start: var(--at, 0%);
+  translate: -50% -50%;
+  background: var(--series, var(--gmt-ice));
+  forced-color-adjust: none;
+}
+
+/* A diamond: a mark with 45-degree corners. */
+.dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.arrow {
+  inline-size: 0.625rem;
+  block-size: 0.5rem;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+
+  &[data-down] {
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+}
+
+/* The cursor's dots ride on the cursor, which alone moves along the years. */
+.on {
+  inset-inline-start: 50%;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  outline: 1px solid var(--gmt-ice);
+}
+
+/* The page shown lights its line, by width, so no line loses contrast. */
+[data-rows-linked] [data-row-active] path {
+  stroke-width: 4px;
+}
+
+[data-row-pick] {
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .dot,
+  .arrow {
+    background: CanvasText;
+  }
+
+  .on {
+    background: Highlight;
+    outline-color: CanvasText;
+  }
+}

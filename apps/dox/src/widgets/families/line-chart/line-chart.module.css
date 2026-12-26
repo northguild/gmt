@@ -1,0 +1,232 @@
+/*
+ * What the line charts share: the framed plot, its field, the lines, the cursor, the end labels,
+ * the axis labels and the key. Each chart lays its own plot grid out. Series differ by dash
+ * pattern, never by colour alone; a series colour is on a stroke, never on text. Every label sits
+ * on an opaque surface. A place is `--at` (along the years) or `--level` (up the axis) in percent.
+ */
+
+.frame {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: frame from "../../builders/panel-frame.module.css";
+  container: linechart / inline-size;
+
+  & [data-series="1"] {
+    --series: var(--gmt-series-1);
+  }
+
+  & [data-series="2"] {
+    --series: var(--gmt-series-2);
+  }
+
+  & [data-series="3"] {
+    --series: var(--gmt-series-3);
+  }
+
+  & [data-series="4"] {
+    --series: var(--gmt-series-4);
+  }
+}
+
+.field {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  box-sizing: border-box;
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  background: var(--gmt-fill);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.grid {
+  stroke: var(--gmt-hairline);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  fill: none;
+  stroke: var(--series, var(--gmt-ice));
+  stroke-width: 2px;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+
+  &[data-dash="1"] {
+    stroke-dasharray: none;
+  }
+
+  &[data-dash="2"] {
+    stroke-dasharray: 7 4;
+  }
+
+  &[data-dash="3"] {
+    stroke-dasharray: 2 4;
+  }
+
+  &[data-dash="4"] {
+    stroke-dasharray: 10 3 2 3;
+  }
+
+  /* A part drawn as less certain: thinner, with the same dash. */
+  &[data-faint] {
+    stroke-width: 1px;
+  }
+}
+
+.guide {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--at, 0%);
+  inline-size: 2px;
+  background: var(--gmt-ice);
+}
+
+.yAxis {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-inline-size: 0;
+}
+
+.yTick,
+.endLabel {
+  position: absolute;
+  inset-block-end: var(--level, 0%);
+  translate: 0 50%;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--gmt-text-xs);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.yTick {
+  inset-inline-end: 0;
+}
+
+.ends {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  min-inline-size: 0;
+}
+
+.endLabel {
+  inset-inline-start: 0;
+  padding: 1px var(--gmt-space-1) calc(1px - var(--gmt-under-edge));
+  border: 1px solid var(--gmt-border);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  background: var(--gmt-surface);
+
+  /* The series under-edge; its width is in the end padding (`--gmt-under-edge`, gmt-tokens.css). */
+  box-shadow: inset 0 var(--gmt-under-edge) 0
+    var(--series, var(--gmt-border-strong));
+}
+
+.xAxis {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  min-inline-size: 0;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  color: var(--gmt-ice);
+  font-variant-numeric: tabular-nums;
+}
+
+.xTick {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: var(--at, 0%);
+  translate: -50% 0;
+  white-space: nowrap;
+
+  /* The end years are labelled apart, so a tick near them is dropped on a narrow plot. */
+  @container linechart (inline-size < 34rem) {
+    visibility: hidden;
+  }
+}
+
+.xEnd {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  white-space: nowrap;
+  color: var(--gmt-ice-dim);
+
+  &[data-end="start"] {
+    inset-inline-start: 0;
+  }
+
+  &[data-end="finish"] {
+    inset-inline-end: 0;
+  }
+}
+
+/* The key. */
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gmt-space-2) var(--gmt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  color: var(--gmt-ice-dim);
+}
+
+.keyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gmt-space-2);
+  margin: 0;
+}
+
+.swatch {
+  flex: none;
+  forced-color-adjust: none;
+}
+
+@media (forced-colors: active) {
+  .frame,
+  .field,
+  .endLabel {
+    border-color: CanvasText;
+    background-color: Canvas;
+    background-image: none;
+    color: CanvasText;
+  }
+
+  .line,
+  .grid {
+    stroke: CanvasText;
+  }
+
+  .guide {
+    background: Highlight;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .frame,
+  .field {
+    border-color: var(--gmt-ice);
+  }
+
+  .key,
+  .xEnd {
+    color: var(--gmt-ice);
+  }
+}

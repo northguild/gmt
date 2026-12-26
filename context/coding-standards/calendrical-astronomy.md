@@ -34,7 +34,7 @@ Calendars that need the Sun or the Moon share the modules in
 
 A calendar defined by fixed arithmetic or by a generated table imports nothing from
 `internal/astronomy/`. That covers Julian, Revised Julian, Armenian, Maya, Tibetan and Mongolian,
-Burmese, Thai, Lao and Khmer, and the revised Bangla calendar, the table-driven Vietnamese calendar,
+Burmese, Thai, Lao and Khmer, the revised Bangla calendar, Zoroastrian, the table-driven Vietnamese calendar,
 and the Hindu lunisolar and solar calendars, Bikram Sambat and Nepal Sambat, whose tables
 development scripts generate. The two Hindu tables come from true positions of the Sun and Moon.
 The Nepal tables use the Surya Siddhanta's Sun, and its Moon for Nepal Sambat, with sunrise from

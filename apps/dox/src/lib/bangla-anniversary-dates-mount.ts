@@ -25,7 +25,6 @@ import {
   laterFacts,
   laterOf,
   matchPreset,
-  overflowOf,
   permalinkOf,
   presetState,
   readArgs,
@@ -33,6 +32,7 @@ import {
   type AnniversaryState,
   type BanglaAnniversaryDatesArgs,
 } from "./bangla-anniversary-dates";
+import { overflowOf } from "./overflow-choices";
 import { lanesContent } from "./bangla-anniversary-dates-lanes";
 import {
   CALL_LINES,

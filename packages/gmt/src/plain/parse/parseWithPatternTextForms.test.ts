@@ -201,6 +201,7 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     ${MustTestLocales.idID}
     ${MustTestLocales.hiIN}
     ${MustTestLocales.neNP}
+    ${MustTestLocales.guIN}
     ${"el-GR"}
     ${"az-AZ"}
   `(
