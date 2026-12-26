@@ -113,13 +113,24 @@ const defaultIndex = (c: HTMLSelectElement): number =>
     [...c.options].findIndex((o) => o.defaultSelected),
   );
 
+/**
+ * What an input or a text area holds as rendered. A date control blanks a default it refuses
+ * (year 0, 30 February), and that blank is not the reader clearing the field. The copy keeps the
+ * type and the limits that decide it.
+ */
+function servedValue(c: HTMLInputElement | HTMLTextAreaElement): string {
+  const served = c.cloneNode(true) as typeof c;
+  served.value = c.defaultValue;
+  return served.value;
+}
+
 /** Whether the reader has changed the control from what the server rendered. */
 function changed(c: Control): boolean {
   if (c instanceof HTMLSelectElement) {
     return c.selectedIndex !== defaultIndex(c);
   }
   if (isToggle(c)) return c.checked && !c.defaultChecked;
-  return c.value !== c.defaultValue;
+  return c.value !== servedValue(c);
 }
 
 /** A function that puts the control back to what it holds now. */

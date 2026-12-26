@@ -3,10 +3,7 @@
  * Nanakshahi calendar of 2003, with a week grid of the eight years as its chart.
  */
 import { MONTH_CHOICES } from "~/data/nanakshahi-calendar";
-import {
-  ANNIVERSARY_PRESETS,
-  CUSTOM_PRESET_ID,
-} from "~/data/nanakshahi-dates-across-years-presets";
+import { ANNIVERSARY_PRESETS } from "~/data/nanakshahi-dates-across-years-presets";
 import { html } from "~/widgets/builders";
 import {
   dayGrid,
@@ -117,7 +114,6 @@ export const renderNanakshahiDatesAcrossYearsTemplate = anniversaryTemplate({
   ...markup,
   label: "Nanakshahi Dates Across Years",
   yearLabel: "First Nanakshahi year",
-  customId: CUSTOM_PRESET_ID,
   presets: ANNIVERSARY_PRESETS,
   readArgs,
   matchPreset,

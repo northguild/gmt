@@ -53,21 +53,26 @@ describe("the converter", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
-  it("clicks every preset and keeps the preset menu in step", async () => {
-    const rendered = await mount();
-    await settled();
-    for (const p of CALENDRICAL_PRESETS) {
-      await rendered.user.selectOptions(preset(), p.id);
-      expect(preset()).toHaveValue(p.id);
+  // One test per preset, each from the one before it, so a longer list never outruns a time limit.
+  it.each(CALENDRICAL_PRESETS.map((p, i, all) => [p.id, all.at(i - 1)!.id]))(
+    "clicks the preset %s after %s and keeps the preset menu in step",
+    async (id, before) => {
+      const rendered = await mount({ preset: before });
+      await settled();
+      expect(preset()).toHaveValue(before);
+      await rendered.user.selectOptions(preset(), id);
+      expect(preset()).toHaveValue(id);
       await vi.waitFor(() =>
         expect(summary()).not.toHaveTextContent("NO SIGNAL"),
       );
-    }
-  });
+    },
+  );
 
   it("reads NO SIGNAL for a date the library refuses", async () => {
     const rendered = await mount({ date: "2024-02-30" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("2024-02-30: NO SIGNAL"),
+    );
     await expectNoAxeViolations(rendered.root);
   });
 

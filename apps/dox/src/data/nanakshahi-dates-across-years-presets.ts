@@ -5,8 +5,6 @@
  */
 import type { AnniversaryPreset } from "~/lib/anniversary-dates";
 
-export const CUSTOM_PRESET_ID = "custom";
-
 const preset = (
   id: string,
   label: string,

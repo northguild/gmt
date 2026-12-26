@@ -3,11 +3,7 @@
  * No DOM and no widget, so a page tool can import it.
  */
 import type { NanakshahiCalendarDate } from "@northguild/gmt";
-import {
-  // ui-standards-ok: a binding file: these imports and named re-exports cannot live elsewhere
-  ANNIVERSARY_PRESETS,
-  CUSTOM_PRESET_ID,
-} from "~/data/nanakshahi-dates-across-years-presets";
+import { ANNIVERSARY_PRESETS } from "~/data/nanakshahi-dates-across-years-presets";
 import {
   anniversaryDates,
   type AnniversaryArgs,
@@ -29,7 +25,6 @@ export const {
   laterFacts,
 } = anniversaryDates({
   variants: VARIANTS,
-  customId: CUSTOM_PRESET_ID,
   presets: ANNIVERSARY_PRESETS,
   build,
   dateIn,

@@ -2,8 +2,6 @@
 
 import type { AnniversaryPreset } from "~/lib/anniversary-dates";
 
-export const CUSTOM_PRESET_ID = "custom";
-
 export const ANNIVERSARY_PRESETS: readonly AnniversaryPreset[] = [
   {
     id: "leap-falgun-2019",

@@ -1,7 +1,5 @@
-import {
-  ANNIVERSARY_PRESETS,
-  CUSTOM_PRESET_ID,
-} from "./bangla-anniversary-dates-presets";
+import { CUSTOM_PRESET_ID } from "~/lib/anniversary-dates";
+import { ANNIVERSARY_PRESETS } from "./bangla-anniversary-dates-presets";
 
 describe("Bangla Anniversary Dates' presets", () => {
   it("have one id and one question each, none of them the custom entry", () => {

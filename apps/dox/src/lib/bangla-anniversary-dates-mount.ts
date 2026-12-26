@@ -3,10 +3,7 @@
  * calendar. `-lanes.ts` writes its chart.
  */
 import { MONTH_CHOICES } from "~/data/bangla-calendar";
-import {
-  ANNIVERSARY_PRESETS,
-  CUSTOM_PRESET_ID,
-} from "~/data/bangla-anniversary-dates-presets";
+import { ANNIVERSARY_PRESETS } from "~/data/bangla-anniversary-dates-presets";
 import { html } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import { banglaPlates, isoPlates } from "~/widgets/families/bangla/rule-plates";
@@ -50,7 +47,6 @@ export const renderBanglaAnniversaryDatesTemplate = anniversaryTemplate({
   ...markup,
   label: "Bangla Anniversary Dates",
   yearLabel: "First Bangla year",
-  customId: CUSTOM_PRESET_ID,
   presets: ANNIVERSARY_PRESETS,
   readArgs,
   matchPreset,

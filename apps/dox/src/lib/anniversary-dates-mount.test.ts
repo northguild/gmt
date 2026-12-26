@@ -49,7 +49,6 @@ const widget = {
     ...markup,
     label: "Made-up Anniversaries",
     yearLabel: "First made-up year",
-    customId: "custom",
     presets: [],
     readArgs: madeUpAnniversary.readArgs,
     matchPreset: madeUpAnniversary.matchPreset,

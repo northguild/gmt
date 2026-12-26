@@ -32,6 +32,9 @@ export const OVERFLOW_CHOICES: readonly { value: Overflow; label: string }[] = [
   { value: "reject", label: "Give no date" },
 ];
 
+/** The preset list's entry for values no preset holds. */
+export const CUSTOM_PRESET_ID = "custom";
+
 export interface AnniversaryState {
   year: string;
   monthCode: string;
@@ -193,7 +196,7 @@ export function anniversaryDates<L extends DayLib, V extends string, D>(
           p.day === state.day &&
           p.later === state.later &&
           p.overflow === state.overflow,
-      )?.id ?? c.customId,
+      )?.id ?? CUSTOM_PRESET_ID,
 
     /** The reader's values over a preset's; with no preset named, over the first one's. */
     readArgs(args: AnniversaryArgs): AnniversaryState {

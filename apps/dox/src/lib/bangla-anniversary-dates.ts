@@ -4,10 +4,7 @@
  * Every date and duration is a library call.
  */
 import type { BanglaCalendarDate, BanglaCalendarRule } from "@northguild/gmt";
-import {
-  ANNIVERSARY_PRESETS,
-  CUSTOM_PRESET_ID,
-} from "~/data/bangla-anniversary-dates-presets";
+import { ANNIVERSARY_PRESETS } from "~/data/bangla-anniversary-dates-presets";
 import {
   anniversaryDates,
   type AnniversaryArgs,
@@ -31,7 +28,6 @@ export const {
   laterFacts,
 } = anniversaryDates({
   variants: RULES,
-  customId: CUSTOM_PRESET_ID,
   presets: ANNIVERSARY_PRESETS,
   build: (lib: BanglaLib, date) => buildDay(lib, date),
   dateIn: (lib, iso, rule: BanglaCalendarRule) =>

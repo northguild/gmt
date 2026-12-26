@@ -21,6 +21,7 @@ import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { callsSection } from "~/widgets/families/yearly/calls-frame";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import {
+  CUSTOM_PRESET_ID,
   LATER_CHOICES,
   OVERFLOW_CHOICES,
   type AnniversaryArgs,
@@ -62,7 +63,6 @@ type Frame = Parameters<ReturnType<typeof variantPlates>["frame"]>[0];
 interface AnniversaryTemplateConfig extends AnniversaryMarkup {
   label: string;
   yearLabel: string;
-  customId: string;
   presets: readonly AnniversaryPreset[];
   readArgs(args: AnniversaryArgs): AnniversaryState;
   matchPreset(state: AnniversaryState): string;
@@ -91,7 +91,7 @@ function markup(
     html`<div class="${layout.controls}">${presetDateFields({
       cellClass: layout.wide,
       preset: config.matchPreset(state),
-      presets: presetChoices(config.customId, config.presets),
+      presets: presetChoices(CUSTOM_PRESET_ID, config.presets),
       months: config.months,
       id,
       monthCode: state.monthCode,

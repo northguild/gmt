@@ -1,9 +1,7 @@
 import { loadNanakshahiLib } from "~/lib/nanakshahi-lib";
 import { build } from "~/lib/nanakshahi-reader";
-import {
-  ANNIVERSARY_PRESETS,
-  CUSTOM_PRESET_ID,
-} from "./nanakshahi-dates-across-years-presets";
+import { CUSTOM_PRESET_ID } from "~/lib/anniversary-dates";
+import { ANNIVERSARY_PRESETS } from "./nanakshahi-dates-across-years-presets";
 
 /** Each preset's name and the ISO date of its first year, as the source prints them. */
 const FIXED: readonly (readonly [label: string, iso: string])[] = [

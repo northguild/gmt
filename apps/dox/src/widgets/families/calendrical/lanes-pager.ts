@@ -193,6 +193,22 @@ function nameLane(el: Element, label: string): void {
 }
 
 /**
+ * The first element under `scope` for each value of `attribute`, found in one search: a search per
+ * row walks the whole panel again for every calendar a tool adds.
+ */
+function byRow(
+  scope: ParentNode,
+  attribute: "data-row" | "data-pager-row",
+): ReadonlyMap<string, HTMLElement> {
+  const found = new Map<string, HTMLElement>();
+  for (const el of scope.querySelectorAll<HTMLElement>(`[${attribute}]`)) {
+    const row = el.getAttribute(attribute)!;
+    if (!found.has(row)) found.set(row, el);
+  }
+  return found;
+}
+
+/**
  * Draws new content into a `lanesPager` that is already wired: each lane's name and track, the
  * axis and each page's body, found by `row`. The lanes, the pages and the pager's wiring are the same
  * elements, so the page shown, the lit lane and the focus stay where they are.
@@ -201,9 +217,10 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
   const rows = scope.querySelector<HTMLElement>("[data-rows]");
   if (rows === null) return;
   const unmeasured: HTMLElement[] = [];
+  const lanes = byRow(rows, "data-row");
   for (const spec of o.lanes) {
-    const row = rows.querySelector<HTMLElement>(`[data-row="${spec.row}"]`);
-    if (row !== null) nameLane(row, spec.label);
+    const row = lanes.get(spec.row);
+    if (row !== undefined) nameLane(row, spec.label);
     const track = row?.lastElementChild;
     if (
       track instanceof HTMLElement &&
@@ -216,11 +233,10 @@ export function paintLanesPager(scope: ParentNode, o: LanesPagerContent): void {
   if (scale !== null && paintTrack(scale, [o.axis], o.axis.value)) {
     unmeasured.push(scale);
   }
+  const pages = byRow(scope, "data-pager-row");
   for (const page of o.pages) {
-    const el = scope.querySelector<HTMLElement>(
-      `[data-pager-row="${page.row}"]`,
-    );
-    if (el !== null) patchHtml(el, [page.body]);
+    const el = pages.get(page.row);
+    if (el !== undefined) patchHtml(el, [page.body]);
   }
   for (const track of unmeasured) thinTrack(track);
 }

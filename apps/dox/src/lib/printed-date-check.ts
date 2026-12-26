@@ -38,8 +38,6 @@ export interface PrintedPreset extends PrintedState {
 export interface VariantCalendar<L extends DayLib, V extends string> {
   /** In the order the tool shows them. */
   variants: readonly V[];
-  /** The preset entry for values that are no preset's. */
-  customId: string;
   /** One per variant: the ISO date of the calendar date, `""` where it has no such day. */
   build(
     lib: L,
@@ -52,6 +50,8 @@ interface PrintedCalendar<
   V extends string,
   D,
 > extends VariantCalendar<L, V> {
+  /** The preset entry for values that are no preset's. */
+  customId: string;
   presets: readonly PrintedPreset[];
   /** The ISO date under each variant, or the library's refusal of the text. */
   read(

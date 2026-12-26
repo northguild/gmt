@@ -10,7 +10,6 @@ import {
 
 export const madeUpAnniversary = anniversaryDates({
   variants: VARIANTS,
-  customId: "custom",
   presets: [
     {
       id: "first",
