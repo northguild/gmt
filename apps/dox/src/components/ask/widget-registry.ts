@@ -112,6 +112,10 @@ import type { OneDayArgs } from "~/lib/one-day-three-month-names";
 import type { BikramSambatDateCheckArgs } from "~/lib/bikram-sambat-date-check";
 import type { SolarStartsArgs } from "~/lib/when-each-solar-month-begins";
 import type { IndiaNepalArgs } from "~/lib/india-and-nepal-day-by-day";
+import type { CycleMapArgs } from "~/lib/pawukon-cycle-map";
+import type { PawukonDayArgs } from "~/lib/galungan-across-the-years";
+import type { TenWeeksArgs } from "~/lib/ten-weeks-side-by-side";
+import type { BalineseBirthdayArgs } from "~/lib/balinese-birthday";
 import type { PrintedBanglaDateCheckArgs } from "~/lib/printed-bangla-date-check";
 import type { PrintedNanakshahiDateCheckArgs } from "~/lib/printed-nanakshahi-date-check";
 import type { NanakshahiDatesAcrossYearsArgs } from "~/lib/nanakshahi-dates-across-years-mount";
@@ -266,6 +270,10 @@ import {
   showWinter2033SplitInput,
   showRokuyoDayFinderInput,
   showRokuyoCalendarInput,
+  showPawukonCycleMapInput,
+  showGalunganAcrossTheYearsInput,
+  showTenWeeksSideBySideInput,
+  showBalineseBirthdayInput,
 } from "~/lib/dox-tools";
 import type { MountFn } from "~/lib/widget-mount";
 import type { WidgetKind } from "~/lib/widget-permalink";
@@ -1818,6 +1826,58 @@ const indiaAndNepalDayByDayEntry = defineWidget<IndiaNepalArgs>({
     })),
 });
 
+const pawukonCycleMapEntry = defineWidget<CycleMapArgs>({
+  title: "Pawukon Cycle Map",
+  kind: "pawukon-cycle-map",
+  parse: parseWith(showPawukonCycleMapInput),
+  /* The date is control text; one the library refuses is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/pawukon-cycle-map-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderPawukonCycleMapTemplate(idPrefix, args),
+      mount: m.mountPawukonCycleMap,
+    })),
+});
+
+const galunganAcrossTheYearsEntry = defineWidget<PawukonDayArgs>({
+  title: "Galungan Across the Years",
+  kind: "galungan-across-the-years",
+  parse: parseWith(showGalunganAcrossTheYearsInput),
+  /* The first year is control text; one that is no integer is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/galungan-across-the-years-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderGalunganAcrossTheYearsTemplate(idPrefix, args),
+      mount: m.mountGalunganAcrossTheYears,
+    })),
+});
+
+const tenWeeksSideBySideEntry = defineWidget<TenWeeksArgs>({
+  title: "Ten Weeks Side by Side",
+  kind: "ten-weeks-side-by-side",
+  parse: parseWith(showTenWeeksSideBySideInput),
+  /* The date is control text; a refused one is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/ten-weeks-side-by-side-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderTenWeeksSideBySideTemplate(idPrefix, args),
+      mount: m.mountTenWeeksSideBySide,
+    })),
+});
+
+const balineseBirthdayEntry = defineWidget<BalineseBirthdayArgs>({
+  title: "Balinese Birthday",
+  kind: "balinese-birthday",
+  parse: parseWith(showBalineseBirthdayInput),
+  /* The dates are control text; refused ones are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/balinese-birthday-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderBalineseBirthdayTemplate(idPrefix, args),
+      mount: m.mountBalineseBirthday,
+    })),
+});
+
 const printedBanglaDateCheckEntry = defineWidget<PrintedBanglaDateCheckArgs>({
   title: "Printed Bangla Date Check",
   kind: "printed-bangla-date-check",
@@ -2243,6 +2303,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showDoublePrecisionMeter: doublePrecisionMeterEntry,
   showCcsdsTimeCodeDecoder: ccsdsTimeCodeDecoderEntry,
   showCodeBDayRuler: codeBDayRulerEntry,
+  showPawukonCycleMap: pawukonCycleMapEntry,
+  showGalunganAcrossTheYears: galunganAcrossTheYearsEntry,
+  showTenWeeksSideBySide: tenWeeksSideBySideEntry,
+  showBalineseBirthday: balineseBirthdayEntry,
 };
 
 /** Whether a streamed tool part names a widget this build actually has. */

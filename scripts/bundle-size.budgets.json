@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 628500
+      "minified": 629700
     },
     "isValidDate": {
       "minified": 67000
@@ -49,6 +49,9 @@
       "minified": 70100
     },
     "convertDateToMayaLongCount": {
+      "minified": 67000
+    },
+    "convertDateToBalinesePawukon": {
       "minified": 67000
     },
     "convertDateToJapaneseLunisolarCalendar": {
@@ -172,6 +175,17 @@
       "src/internal/astronomy/moonPosition.ts"
     ],
     "convertDateToMongolianCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts"
+    ],
+    "convertDateToBalinesePawukon": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",

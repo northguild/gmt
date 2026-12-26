@@ -752,6 +752,50 @@ Read one day in all three lunisolar reckonings with
 [Bikram Sambat Date Check](/tools/bikram-sambat-date-check/), and see where the lunar days of the two
 countries differ in [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/).
 
+## Balinese Pawukon dates
+
+The Balinese Pawukon calendar has no Temporal id, so a day in it is carried as its ISO 8601 date and
+read through `@northguild/gmt/calendrical/balinese-pawukon`. The subpath converts an ISO date to the
+calendar's fields, and finds the ISO date of a week and a day on or after, or on or before, another
+date. It has no format function and returns no names.
+
+A cycle is 210 days: 30 weeks of 7 days, each week called a `wuku`. The calendar numbers no year, so
+the cycle starts again after day 210. Ten week lengths, from 1 to 10 days, run at the same time, and
+the fields give a date's place in each one. `dayOfWeek` is the ISO weekday, 1 for Monday (Soma) to 7
+for Sunday (Redite), and a wuku starts on Sunday.
+
+Some weeks do not run evenly. The 4-day and 8-day weeks hold one day for three days, Sunday to
+Tuesday of wuku 11. The 9-day week holds its first day for four days, Sunday to Wednesday of wuku 1.
+The 1-day week has one day, and `ekawara` is `null` on the dates it does not fall on.
+
+A Balinese day begins at sunrise, as the Balinese almanac text
+[Wariga Siddhi](https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf) (p. 100)
+states it. A result is the day that begins at sunrise on the given date, so for a moment between
+midnight and sunrise, pass the date before. The library does not compute the sunrise.
+
+```ts
+import {
+  buildDateFromBalinesePawukonOnOrAfter,
+  buildDateFromBalinesePawukonOnOrBefore,
+  convertDateToBalinesePawukon,
+} from "@northguild/gmt/calendrical/balinese-pawukon";
+
+convertDateToBalinesePawukon("2026-06-17");
+// { day: 74, wuku: 11, ekawara: 1, dwiwara: 2, triwara: 2, caturwara: 4, pancawara: 5,
+//   sadwara: 2, dayOfWeek: 3, astawara: 8, sangawara: 8, dasawara: 6 }
+
+// Wednesday (3) of wuku 11, from a date
+buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, "2026-06-18"); // "2027-01-13"
+buildDateFromBalinesePawukonOnOrBefore({ wuku: 11, dayOfWeek: 3 }, "2026-06-16"); // "2025-11-19"
+buildDateFromBalinesePawukonOnOrAfter({ wuku: 31, dayOfWeek: 3 }, "2026-06-18"); // ""
+```
+
+To move by days or to count them, use `addDate` and `diffDate`. See every day of a cycle that two
+week days share on the [Pawukon Cycle Map](/tools/pawukon-cycle-map/), the dates of one wuku and day
+over eight years with [Galungan Across the Years](/tools/galungan-across-the-years/), all ten weeks
+beside each other with [Ten Weeks Side by Side](/tools/ten-weeks-side-by-side/), and the days a birth
+comes round again on the [Balinese Birthday](/tools/balinese-birthday/).
+
 ## Calendar-aware arithmetic
 
 A calendar-annotated date feeds `addDate`/`subtractDate`/`diffDate`/`diffDateAsDuration` and

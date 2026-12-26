@@ -1,0 +1,52 @@
+---
+/**
+ * Ten Weeks Side by Side widget.
+ *
+ * Two weeks of the Pawukon with a row for each of its ten weeks, and all ten values of one day.
+ * The library reads every date and the page draws them.
+ *
+ * **The markup and the wiring both live in `lib/ten-weeks-side-by-side-template.ts` and `-mount.ts`**,
+ * so the chat rail mounts the same widget this page server-renders.
+ */
+import { renderTenWeeksSideBySideTemplate } from "../lib/ten-weeks-side-by-side-template";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderTenWeeksSideBySideTemplate("ten-weeks-side-by-side", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountTenWeeksSideBySide } from "../lib/ten-weeks-side-by-side-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("ten-weeks-side-by-side");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="ten-weeks-side-by-side"]')
+      .forEach((el) => {
+        mountTenWeeksSideBySide(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "ten-weeks-side-by-side",
+      () => import("../lib/webmcp/tools/ten-weeks-side-by-side"),
+    );
+  }
+</script>

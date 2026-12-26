@@ -70,6 +70,16 @@ export function printCalls(calls: readonly Call[]): string {
   return calls.map((c) => `${c.call}; // ${literal(c.result)}`).join("\n");
 }
 
+/** `printCalls`, with a call that answered `""`, the library's "no date", saying so in words. */
+export const printDateCalls = (
+  calls: readonly { call: string; result: unknown }[],
+): string =>
+  calls
+    .map((c) =>
+      c.result === "" ? `${c.call}; // ${NO_DATE}` : printCalls([c]),
+    )
+    .join("\n");
+
 /**
  * The texts each row can write in each locale for `dates`, asked of the library, so a text slot
  * reserves what the library can say and no width is typed on the site. The result has no empty

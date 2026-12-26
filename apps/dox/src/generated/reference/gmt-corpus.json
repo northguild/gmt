@@ -2019,6 +2019,97 @@
     ]
   },
   {
+    "url": "/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter",
+    "page": "/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter",
+    "name": "buildDateFromBalinesePawukonOnOrAfter",
+    "namespace": "calendrical",
+    "module": "balinese-pawukon",
+    "kind": "function",
+    "signature": "buildDateFromBalinesePawukonOnOrAfter(position: BalinesePawukonPosition, onOrAfter: string): string",
+    "description": "Find the first ISO 8601 date on or after `onOrAfter` that is a given day of the Balinese Pawukon.",
+    "sourcePath": "packages/gmt/src/calendrical/balinese-pawukon/convert/buildDateFromBalinesePawukonOnOrAfter.ts",
+    "examples": [
+      {
+        "call": "buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, \"2026-06-17\")",
+        "result": "\"2026-06-17\" (the day counts)"
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, \"2026-06-18\")",
+        "result": "\"2027-01-13\""
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrAfter({ wuku: 12, dayOfWeek: 6 }, \"2026-06-17\")",
+        "result": "\"2026-06-27\" (Kuningan)"
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrAfter({ wuku: 20, dayOfWeek: 7 }, \"+275760-09-13\")",
+        "result": "\"\" (match is out of range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrBefore",
+    "page": "/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrBefore",
+    "name": "buildDateFromBalinesePawukonOnOrBefore",
+    "namespace": "calendrical",
+    "module": "balinese-pawukon",
+    "kind": "function",
+    "signature": "buildDateFromBalinesePawukonOnOrBefore(position: BalinesePawukonPosition, onOrBefore: string): string",
+    "description": "Find the latest ISO 8601 date on or before `onOrBefore` that is a given day of the Balinese Pawukon.",
+    "sourcePath": "packages/gmt/src/calendrical/balinese-pawukon/convert/buildDateFromBalinesePawukonOnOrBefore.ts",
+    "examples": [
+      {
+        "call": "buildDateFromBalinesePawukonOnOrBefore({ wuku: 11, dayOfWeek: 3 }, \"2026-12-26\")",
+        "result": "\"2026-06-17\" (Galungan, a Wednesday)"
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrBefore({ wuku: 11, dayOfWeek: 3 }, \"2026-06-17\")",
+        "result": "\"2026-06-17\" (the day counts)"
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrBefore({ wuku: 11, dayOfWeek: 3 }, \"2026-06-16\")",
+        "result": "\"2025-11-19\""
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrBefore({ wuku: 31, dayOfWeek: 3 }, \"2026-12-26\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildDateFromBalinesePawukonOnOrBefore({ wuku: 21, dayOfWeek: 7 }, \"-271821-04-19\")",
+        "result": "\"\" (match is out of range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon",
+    "page": "/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon",
+    "name": "convertDateToBalinesePawukon",
+    "namespace": "calendrical",
+    "module": "balinese-pawukon",
+    "kind": "function",
+    "signature": "convertDateToBalinesePawukon(value: string): BalinesePawukonDate | null",
+    "description": "Read an ISO 8601 date as a day of the Balinese Pawukon.",
+    "sourcePath": "packages/gmt/src/calendrical/balinese-pawukon/convert/convertDateToBalinesePawukon.ts",
+    "examples": [
+      {
+        "call": "convertDateToBalinesePawukon(\"2026-06-17\")",
+        "result": "{ day: 74, wuku: 11, ekawara: 1, dwiwara: 2, triwara: 2, caturwara: 4, pancawara: 5, sadwara: 2, dayOfWeek: 3, astawara: 8, sangawara: 8, dasawara: 6 } (Galungan)"
+      },
+      {
+        "call": "convertDateToBalinesePawukon(\"2026-04-05\")",
+        "result": "{ day: 1, wuku: 1, ekawara: null, dwiwara: 1, triwara: 1, caturwara: 1, pancawara: 2, sadwara: 1, dayOfWeek: 7, astawara: 1, sangawara: 1, dasawara: 5 } (Sunday, the first day)"
+      },
+      {
+        "call": "convertDateToBalinesePawukon(\"2026-02-30\")",
+        "result": "null"
+      },
+      {
+        "call": "convertDateToBalinesePawukon(\"2026-06-17T06:00\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/bangla/addDateInBanglaCalendar",
     "page": "/reference/calendrical/bangla/addDateInBanglaCalendar",
     "name": "addDateInBanglaCalendar",
@@ -25661,6 +25752,91 @@
       {
         "name": "inLeapYear",
         "description": "True when Ayyám-i-Há has 5 days."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/BalinesePawukonPosition",
+    "page": "/reference/types/BalinesePawukonPosition",
+    "name": "BalinesePawukonPosition",
+    "namespace": "types",
+    "module": "balinese-pawukon-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A day of the 210-day Balinese Pawukon cycle: its wuku and its weekday.",
+    "sourcePath": "packages/gmt/src/types/balinese-pawukon-date.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "wuku",
+        "description": "The week of the cycle, 1 to 30: 1 is Sinta, 11 Dungulan, 12 Kuningan, 30 Watugunung."
+      },
+      {
+        "name": "dayOfWeek",
+        "description": "The day of the 7-day week (saptawara) by its ISO number: Soma (Monday) 1, Anggara (Tuesday) 2, Buda (Wednesday) 3, Wraspati (Thursday) 4, Sukra (Friday) 5, Saniscara (Saturday) 6, Redite (Sunday) 7. A wuku starts on Sunday, so 7 is its first day, not its last."
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon#balinesepawukondate",
+    "page": "/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon",
+    "name": "BalinesePawukonDate",
+    "namespace": "types",
+    "module": "balinese-pawukon-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A day's place in the Pawukon cycle and in each of its ten weeks. Every number counts from 1.",
+    "sourcePath": "packages/gmt/src/types/balinese-pawukon-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToBalinesePawukon",
+    "members": [
+      {
+        "name": "day",
+        "description": "The day of the cycle, 1 to 210; 1 is the Sunday of Sinta."
+      },
+      {
+        "name": "ekawara",
+        "description": "The 1-day week: 1 is Luang. `null` on a day that has no day in this week."
+      },
+      {
+        "name": "dwiwara",
+        "description": "The 2-day week: 1 Menga, 2 Pepet."
+      },
+      {
+        "name": "triwara",
+        "description": "The 3-day week: 1 Pasah, 2 Beteng, 3 Kajeng."
+      },
+      {
+        "name": "caturwara",
+        "description": "The 4-day week: 1 Sri, 2 Laba, 3 Jaya, 4 Menala."
+      },
+      {
+        "name": "pancawara",
+        "description": "The 5-day week: 1 Umanis, 2 Paing, 3 Pon, 4 Wage, 5 Kliwon."
+      },
+      {
+        "name": "sadwara",
+        "description": "The 6-day week: 1 Tungleh, 2 Aryang, 3 Urukung, 4 Paniron, 5 Was, 6 Maulu."
+      },
+      {
+        "name": "astawara",
+        "description": "The 8-day week: 1 Sri, 2 Indra, 3 Guru, 4 Yama, 5 Ludra, 6 Brahma, 7 Kala, 8 Uma."
+      },
+      {
+        "name": "sangawara",
+        "description": "The 9-day week: 1 Dangu, 2 Jangur, 3 Gigis, 4 Nohan, 5 Ogan, 6 Erangan, 7 Urungan, 8 Tulus, 9 Dadi."
+      },
+      {
+        "name": "dasawara",
+        "description": "The 10-day week: 1 Pandita, 2 Pati, 3 Suka, 4 Duka, 5 Sri, 6 Manuh, 7 Manusa, 8 Raja, 9 Dewa, 10 Raksasa."
+      },
+      {
+        "name": "wuku",
+        "description": "The week of the cycle, 1 to 30: 1 is Sinta, 11 Dungulan, 12 Kuningan, 30 Watugunung."
+      },
+      {
+        "name": "dayOfWeek",
+        "description": "The day of the 7-day week (saptawara) by its ISO number: Soma (Monday) 1, Anggara (Tuesday) 2, Buda (Wednesday) 3, Wraspati (Thursday) 4, Sukra (Friday) 5, Saniscara (Saturday) 6, Redite (Sunday) 7. A wuku starts on Sunday, so 7 is its first day, not its last."
       }
     ]
   },

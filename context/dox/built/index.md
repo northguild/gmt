@@ -89,6 +89,7 @@ change.
 | [tier-2-bangla.md](tier-2-bangla.md) | Bangla tools: every rule, no date versus NO SIGNAL |
 | [tier-2-zoroastrian.md](tier-2-zoroastrian.md) | Zoroastrian tools: every calendar always, the day from sunrise |
 | [tier-2-nanakshahi.md](tier-2-nanakshahi.md) | Nanakshahi tools, Where 29 February Goes: wording, lanes |
+| [tier-2-pawukon.md](tier-2-pawukon.md) | Balinese Pawukon tools: the library reads every date, names as Dox data |
 | [tier-2-south-asian.md](tier-2-south-asian.md) | India, Nepal tools: every reckoning and rule, predictions |
 | [tier-2-webmcp.md](tier-2-webmcp.md) | Page tools (WebMCP): marker, offer, shared facts, schemas, links, gate, origin-trial token |
 | [tier-2-gates.md](tier-2-gates.md) | The closed gate set, the page contract |

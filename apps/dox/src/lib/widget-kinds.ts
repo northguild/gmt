@@ -113,7 +113,11 @@ export type WidgetKind =
   | "ptpclock"
   | "schedule"
   | "hours"
-  | "sunshineact";
+  | "sunshineact"
+  | "pawukon-cycle-map"
+  | "galungan-across-the-years"
+  | "ten-weeks-side-by-side"
+  | "balinese-birthday";
 
 /**
  * Where each widget actually lives, so the encoder never guesses a route.
@@ -208,6 +212,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "bikram-sambat-date-check": "/tools/bikram-sambat-date-check/",
   "when-each-solar-month-begins": "/tools/when-each-solar-month-begins/",
   "india-and-nepal-day-by-day": "/tools/india-and-nepal-day-by-day/",
+  "pawukon-cycle-map": "/tools/pawukon-cycle-map/",
+  "galungan-across-the-years": "/tools/galungan-across-the-years/",
+  "ten-weeks-side-by-side": "/tools/ten-weeks-side-by-side/",
+  "balinese-birthday": "/tools/balinese-birthday/",
   "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
   "printed-nanakshahi-date-check": "/tools/printed-nanakshahi-date-check/",
   "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",

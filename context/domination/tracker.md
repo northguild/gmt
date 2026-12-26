@@ -98,6 +98,7 @@ story to build. What the `Blocked by` and `Release` columns mean, and who edits 
 | 80  | CORE-131 | Core       | Islamic dates by crescent-visibility<br>criteria                         | —          | #657  | —       | Done        |
 | 81  | CORE-132 | Core       | Zoroastrian calendar dates<br>(Shahenshahi, Kadmi and Fasli)             | —          | #670  | —       | Done        |
 | 82  | CORE-133 | Core       | Nanakshahi calendar dates                                                | —          | #671  | —       | Done        |
+| 83  | CORE-134 | Core       | Balinese Pawukon cycle dates                                             | —          | #672  | —       | Done        |
 
 ---
 

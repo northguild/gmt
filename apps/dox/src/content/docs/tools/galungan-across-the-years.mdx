@@ -1,0 +1,50 @@
+---
+title: Galungan Across the Years
+description: See every date Galungan or another day of the Balinese Pawukon falls on in eight years, and why some years have two.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import GalunganAcrossTheYears from "../../../components/GalunganAcrossTheYears.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Listing the dates of Galungan and other Balinese holy days for each year, when a year can hold two of them">
+
+<Fragment slot="keypoint">
+
+A Pawukon day comes round in less than a year, so a year can hold it twice.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Balinese holy days such as Galungan are set by a wuku and a day of the week in the 210-day Pawukon, not by a month and a day. [`buildDateFromBalinesePawukonOnOrAfter`](/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter/) gives the first date of such a day from any ISO date. This tool asks it from 1 January, then again from the day after each answer, until the year is over.
+
+In section 1 pick a holy day, or choose any wuku and day of the week, and a first year. Section 2 is a calendar of eight years, one row for each, with the day of the month in every month that holds a date. Pick a date to see its month, its weekday and the days since the one before. Section 3 prints the calls made for the year of the picked date.
+
+</Fragment>
+
+<GalunganAcrossTheYears fullbleed />
+
+<Fragment slot="after">
+
+**Two dates in one year.** The cycle is shorter than a year, so a day that falls early in January comes round again before December ends. Galungan falls twice in 2025, once in 2026 and twice in 2027. No year holds three.
+
+**The next date is asked from today.** It does not change with the first year.
+
+**What the dates are checked against.** The 2025, 2026 and 2027 Galungan dates and the 2026 dates of the other presets match published Balinese calendars. Later dates are the library's and are not checked against a published calendar.
+
+**The names.** The library returns numbers. The names on this page follow the Balinese handbook [Wariga Siddhi](https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf); other sources spell some of them differently.
+
+To see the whole cycle that holds a date, open [Pawukon Cycle Map](/tools/pawukon-cycle-map/). To read a date in all ten weeks, open [Ten Weeks Side by Side](/tools/ten-weeks-side-by-side/). For the returns of a birth date, open [Balinese Birthday](/tools/balinese-birthday/).
+
+**Worth trying:**
+
+- [Galungan from 2025](/tools/galungan-across-the-years/?w=galungan-across-the-years&wa=%7B%22preset%22%3A%22galungan-2025%22%7D) — two dates in 2025, one in 2026, two in 2027.
+- [Kuningan](/tools/galungan-across-the-years/?w=galungan-across-the-years&wa=%7B%22preset%22%3A%22kuningan%22%7D) — Saniscara of the wuku Kuningan, from 2026.
+- [Saraswati](/tools/galungan-across-the-years/?w=galungan-across-the-years&wa=%7B%22preset%22%3A%22saraswati%22%7D) — the last day of the cycle, on 4 April and 31 October 2026.
+- [Tumpek Landep](/tools/galungan-across-the-years/?w=galungan-across-the-years&wa=%7B%22preset%22%3A%22tumpek-landep%22%7D) — on 18 April and 14 November 2026.
+
+</Fragment>
+
+</ToolLayout>

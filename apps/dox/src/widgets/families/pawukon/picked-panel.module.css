@@ -1,0 +1,82 @@
+/*
+ * A calendar with the picked date's panel beside it where there is room, below it elsewhere. The
+ * panel is the date between a step back and a step on, one line under it and the tool's own body.
+ */
+
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gmt-space-4);
+  min-inline-size: 0;
+
+  @container (min-width: 46rem) {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  @container (min-width: 90rem) {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    gap: var(--gmt-space-6);
+  }
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gmt-space-2);
+  justify-self: center;
+  inline-size: min(100%, 24rem);
+  min-inline-size: 0;
+
+  & * {
+    margin-block: 0;
+  }
+}
+
+/* The two lines take their own places in the panel's grid. */
+.lines {
+  display: contents;
+}
+
+.picked,
+.under {
+  font-family: var(--gmt-font-mono);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--gmt-ice);
+}
+
+.picked {
+  grid-area: 1 / 2;
+  font-size: var(--gmt-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.under {
+  grid-area: 2 / 1 / auto / -1;
+  font-size: var(--gmt-text-xs);
+}
+
+.body {
+  grid-area: 3 / 1 / auto / -1;
+  min-inline-size: 0;
+}
+
+@container (min-width: 90rem) {
+  .picked {
+    font-size: var(--gmt-text-xl);
+  }
+
+  .under {
+    font-size: var(--gmt-text-base);
+  }
+}
+
+@media (forced-colors: active) {
+  .picked,
+  .under {
+    color: CanvasText;
+  }
+}

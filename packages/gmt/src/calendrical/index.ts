@@ -17,6 +17,7 @@ export * from "./mongolian";
 export * from "./vietnamese";
 export * from "./japanese-lunisolar";
 export * from "./maya";
+export * from "./balinese-pawukon";
 export * from "./thai-lunar";
 export * from "./lao-lunar";
 export * from "./khmer-lunar";
