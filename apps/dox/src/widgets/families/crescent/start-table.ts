@@ -23,22 +23,36 @@ export function startTable(o: {
   caption: string;
   /** The first column's header: what a row is. */
   rowsAre: string;
+  /** In a narrow box, write each row's length under its first day and drop the Days column. */
+  daysUnder?: boolean;
   rows: readonly {
     name: SafeHtml;
     first: SafeHtml | string;
     days: SafeHtml | string;
   }[];
 }): SafeHtml {
-  return html`<div class="${styles.root}">${table({
-    caption: o.caption,
-    layout: "fixed",
-    widths: ["44%", "34%", "22%"],
-    rowHeader: "name",
-    columns: [
-      { key: "name", header: o.rowsAre, align: "start", numeric: false },
-      { key: "first", header: "First day", align: "start", numeric: true },
-      { key: "days", header: "Days", align: "end", numeric: true },
-    ],
-    rows: o.rows,
-  })}</div>`;
+  const under = o.daysUnder === true;
+  const rows = under
+    ? o.rows.map((row) => ({
+        ...row,
+        first:
+          row.days === ""
+            ? row.first
+            : html`${row.first}<span class="${styles.days}">${row.days} days</span>`,
+      }))
+    : o.rows;
+  return html`<div class="${under ? `${styles.root} ${styles.under}` : styles.root}">${table(
+    {
+      caption: o.caption,
+      layout: "fixed",
+      widths: ["44%", "34%", "22%"],
+      rowHeader: "name",
+      columns: [
+        { key: "name", header: o.rowsAre, align: "start", numeric: false },
+        { key: "first", header: "First day", align: "start", numeric: true },
+        { key: "days", header: "Days", align: "end", numeric: true },
+      ],
+      rows,
+    },
+  )}</div>`;
 }

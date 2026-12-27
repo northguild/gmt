@@ -1,0 +1,54 @@
+/*
+ * Javanese Month Starts: what only this tool needs. The sections, fields, preset, year control,
+ * lanes pager, table, held lines and code frame are the kit's; this sheet lays the controls out,
+ * widens the month names' column and sets the second line of a first day.
+ */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+
+  /* Room for a month's name and what its starts say on two lines. */
+  --gmt-timeline-label-w: 10rem;
+
+  /* Two lines: a label over its track wraps with one note and not with another. */
+  --gmt-timeline-label-h: 2.4em;
+}
+
+/* The weekday and pasaran under a first day. */
+.weton {
+  display: block;
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+}
+
+.note {
+  margin-block: var(--gmt-space-2);
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
+}
+
+@media (forced-colors: active) {
+  .note,
+  .weton {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .note,
+  .weton {
+    color: var(--gmt-ice);
+  }
+}

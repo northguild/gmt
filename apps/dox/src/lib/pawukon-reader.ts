@@ -7,18 +7,12 @@ import type {
   BalinesePawukonPosition,
 } from "@northguild/gmt";
 import { WEEKDAYS, WUKU } from "~/data/pawukon-names";
-import { printedCall } from "./call-probes";
+import { builtDate, printedCall } from "./call-probes";
 import type { PawukonLib } from "./pawukon-lib";
 
 interface PawukonReading {
   /** `null` where the library refused the text. */
   readonly day: BalinesePawukonDate | null;
-  readonly call: string;
-}
-
-interface PawukonFound {
-  /** `""` where the library gives no date. */
-  readonly date: string;
   readonly call: string;
 }
 
@@ -40,25 +34,21 @@ function find(
   name: Find,
   { wuku, dayOfWeek }: BalinesePawukonPosition,
   date: string,
-): PawukonFound {
-  const position = { wuku, dayOfWeek };
-  const found = lib.pawukon[name](position, date);
-  return { date: found, call: printedCall(name, [position, date], found).call };
+) {
+  return builtDate(name, lib.pawukon[name], { wuku, dayOfWeek }, date);
 }
 
 export const findOnOrAfter = (
   lib: PawukonLib,
   position: BalinesePawukonPosition,
   date: string,
-): PawukonFound =>
-  find(lib, "buildDateFromBalinesePawukonOnOrAfter", position, date);
+) => find(lib, "buildDateFromBalinesePawukonOnOrAfter", position, date);
 
 export const findOnOrBefore = (
   lib: PawukonLib,
   position: BalinesePawukonPosition,
   date: string,
-): PawukonFound =>
-  find(lib, "buildDateFromBalinesePawukonOnOrBefore", position, date);
+) => find(lib, "buildDateFromBalinesePawukonOnOrBefore", position, date);
 
 /** A day as it is said, the weekday first: `3 Buda, 11 Dungulan`. */
 export const dayText = ({ wuku, dayOfWeek }: BalinesePawukonPosition): string =>

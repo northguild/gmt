@@ -107,16 +107,23 @@ interface VariantBinding<V extends string, D extends VariantDate, Lib> {
 export function variantReader<V extends string, D extends VariantDate, Lib>(
   set: VariantBinding<V, D, Lib>,
 ) {
+  /** Every variant's answer, `null` where it has no date, each with its call. */
+  const readEach = (lib: Lib, iso: string) =>
+    set.variants.map((variant) => {
+      const date = set.convert(lib, iso, variant);
+      const call: Call = {
+        call: `${set.names.convert}(${literal(iso)}, ${literal(variant)})`,
+        result: date,
+      };
+      return { variant, date, call };
+    });
+
   const readDay = (lib: Lib, iso: string): VariantReading<V, D> => {
-    const answers = set.variants.map((variant) => ({
-      variant,
-      date: set.convert(lib, iso, variant),
-    }));
-    const calls = answers.map(({ variant, date }) => ({
-      call: `${set.names.convert}(${literal(iso)}, ${literal(variant)})`,
-      result: date,
-    }));
-    const rows = answers.filter((a): a is VariantRow<V, D> => a.date !== null);
+    const answers = readEach(lib, iso);
+    const calls = answers.map((answer) => answer.call);
+    const rows = answers.flatMap(({ variant, date }) =>
+      date === null ? [] : [{ variant, date }],
+    );
     if (rows.length < answers.length) return { kind: "refused", calls };
     const texts = rows.map((row) => variantDateText(row.date));
     return {
@@ -200,5 +207,5 @@ export function variantReader<V extends string, D extends VariantDate, Lib>(
     threeLine(noun),
   ];
 
-  return { readDay, buildDay, addYears, diffInYears, line, lines };
+  return { readEach, readDay, buildDay, addYears, diffInYears, line, lines };
 }

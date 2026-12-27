@@ -454,6 +454,30 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "galungan-2026" },
   },
   {
+    text: "Which day does Pasa 1959 begin on by Asapon, Aboge and a crescent rule?",
+    widget: "showJavaneseMonthStarts",
+    area: "core",
+    args: { preset: "both-ways" },
+  },
+  {
+    text: "Which weton does each year of the Javanese windu of 1960 begin on?",
+    widget: "showEightYearWindu",
+    area: "core",
+    args: { year: "1960" },
+  },
+  {
+    text: "What is the Javanese weton of someone born on 17 August 1945?",
+    widget: "showWetonWheel",
+    area: "core",
+    args: { preset: "friday-legi-1945" },
+  },
+  {
+    text: "What is 1 Sura 1960 in the older Aboge count of the Javanese calendar?",
+    widget: "showOneDayTwoKurup",
+    area: "core",
+    args: { preset: "new-year-2026" },
+  },
+  {
     text: "How many days is a container at a Johannesburg terminal from 23:00 on 15 June 2024 to 01:00 the next morning?",
     widget: "showDwellLedger",
     area: "transport",

@@ -365,6 +365,19 @@ import {
   renderBalineseBirthdayTemplate,
 } from "./balinese-birthday-mount";
 import {
+  mountJavaneseMonthStarts,
+  renderJavaneseMonthStartsTemplate,
+} from "./javanese-month-starts-mount";
+import {
+  mountEightYearWindu,
+  renderEightYearWinduTemplate,
+} from "./eight-year-windu-mount";
+import { mountWetonWheel, renderWetonWheelTemplate } from "./weton-wheel-mount";
+import {
+  mountOneDayTwoKurup,
+  renderOneDayTwoKurupTemplate,
+} from "./one-day-two-kurup-mount";
+import {
   mountBanglaRuleSplit,
   renderBanglaRuleSplitTemplate,
 } from "./bangla-rule-split-mount";
@@ -947,6 +960,26 @@ const MOUNTS: [string, () => SafeHtml, MountFn<never>][] = [
     "Balinese Birthday",
     () => renderBalineseBirthdayTemplate("test"),
     mountBalineseBirthday as MountFn<never>,
+  ],
+  [
+    "Javanese Month Starts",
+    () => renderJavaneseMonthStartsTemplate("test"),
+    mountJavaneseMonthStarts as MountFn<never>,
+  ],
+  [
+    "The Eight-Year Windu",
+    () => renderEightYearWinduTemplate("test"),
+    mountEightYearWindu as MountFn<never>,
+  ],
+  [
+    "Weton Wheel",
+    () => renderWetonWheelTemplate("test"),
+    mountWetonWheel as MountFn<never>,
+  ],
+  [
+    "One Day, Two Kurup",
+    () => renderOneDayTwoKurupTemplate("test"),
+    mountOneDayTwoKurup as MountFn<never>,
   ],
   [
     "Bangla Rule Split",

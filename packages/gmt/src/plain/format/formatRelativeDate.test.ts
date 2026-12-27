@@ -928,6 +928,31 @@ describe("formatRelativeDate", () => {
     },
   );
 
+  it.each`
+    value           | options                                                                         | expected               | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"3 dina kepungkur"}  | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"ing 3 dina"}        | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"3 dina kepungkur"}  | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"3 dino kepungkur"}  | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"ing 3 dina"}        | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"pekan wingi"}       | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"pekan ngarep"}      | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"2 sasi kepungkur"}  | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"ing 2 sasi"}        | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"taun wingi"}        | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"taun ngarep"}       | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"3 pekan kepungkur"} | ${"largestUnit week, numeric always"}
+    ${"2024-03-14"} | ${{ reference: REF, numeric: "auto" as const }}                                 | ${"wingi"}             | ${"numeric auto, yesterday"}
+    ${"2024-03-16"} | ${{ reference: REF, numeric: "auto" as const }}                                 | ${"sesuk"}             | ${"numeric auto, tomorrow"}
+  `(
+    "formats $value for jv-ID with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.jvID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

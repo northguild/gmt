@@ -116,6 +116,10 @@ import type { CycleMapArgs } from "~/lib/pawukon-cycle-map";
 import type { PawukonDayArgs } from "~/lib/galungan-across-the-years";
 import type { TenWeeksArgs } from "~/lib/ten-weeks-side-by-side";
 import type { BalineseBirthdayArgs } from "~/lib/balinese-birthday";
+import type { JavaneseMonthStartsArgs } from "~/lib/javanese-month-starts-state";
+import type { EightYearWinduArgs } from "~/lib/eight-year-windu";
+import type { WetonWheelArgs } from "~/lib/weton-wheel";
+import type { TwoKurupArgs } from "~/lib/one-day-two-kurup";
 import type { PrintedBanglaDateCheckArgs } from "~/lib/printed-bangla-date-check";
 import type { PrintedNanakshahiDateCheckArgs } from "~/lib/printed-nanakshahi-date-check";
 import type { NanakshahiDatesAcrossYearsArgs } from "~/lib/nanakshahi-dates-across-years-mount";
@@ -270,10 +274,15 @@ import {
   showWinter2033SplitInput,
   showRokuyoDayFinderInput,
   showRokuyoCalendarInput,
+  // ui-standards-ok: an import list of one input schema per tool, the same names dox-tools lists
   showPawukonCycleMapInput,
   showGalunganAcrossTheYearsInput,
   showTenWeeksSideBySideInput,
   showBalineseBirthdayInput,
+  showJavaneseMonthStartsInput,
+  showEightYearWinduInput,
+  showWetonWheelInput,
+  showOneDayTwoKurupInput,
 } from "~/lib/dox-tools";
 import type { MountFn } from "~/lib/widget-mount";
 import type { WidgetKind } from "~/lib/widget-permalink";
@@ -2193,6 +2202,57 @@ const plannerEntry = defineWidget<ZonePlannerArgs>({
   },
 });
 
+const javaneseMonthStartsEntry = defineWidget<JavaneseMonthStartsArgs>({
+  title: "Javanese Month Starts",
+  kind: "javanese-month-starts",
+  parse: parseWith(showJavaneseMonthStartsInput),
+  load: () =>
+    import("~/lib/javanese-month-starts-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderJavaneseMonthStartsTemplate(idPrefix, args),
+      mount: m.mountJavaneseMonthStarts,
+    })),
+});
+
+const eightYearWinduEntry = defineWidget<EightYearWinduArgs>({
+  title: "The Eight-Year Windu",
+  kind: "eight-year-windu",
+  parse: parseWith(showEightYearWinduInput),
+  /* The year is control text; a refused one is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/eight-year-windu-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderEightYearWinduTemplate(idPrefix, args),
+      mount: m.mountEightYearWindu,
+    })),
+});
+
+const wetonWheelEntry = defineWidget<WetonWheelArgs>({
+  title: "Weton Wheel",
+  kind: "weton-wheel",
+  parse: parseWith(showWetonWheelInput),
+  /* The dates are control text; refused ones are the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/weton-wheel-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderWetonWheelTemplate(idPrefix, args),
+      mount: m.mountWetonWheel,
+    })),
+});
+
+const oneDayTwoKurupEntry = defineWidget<TwoKurupArgs>({
+  title: "One Day, Two Kurup",
+  kind: "one-day-two-kurup",
+  parse: parseWith(showOneDayTwoKurupInput),
+  /* The date is control text; a refused one is the widget's own NO SIGNAL. */
+  load: () =>
+    import("~/lib/one-day-two-kurup-mount").then((m) => ({
+      renderTemplate: (idPrefix, args) =>
+        m.renderOneDayTwoKurupTemplate(idPrefix, args),
+      mount: m.mountOneDayTwoKurup,
+    })),
+});
+
 export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showGlobe: globeEntry,
   showConverterBench: converterEntry,
@@ -2307,6 +2367,10 @@ export const WIDGET_REGISTRY: Record<string, AnyWidgetEntry | undefined> = {
   showGalunganAcrossTheYears: galunganAcrossTheYearsEntry,
   showTenWeeksSideBySide: tenWeeksSideBySideEntry,
   showBalineseBirthday: balineseBirthdayEntry,
+  showJavaneseMonthStarts: javaneseMonthStartsEntry,
+  showEightYearWindu: eightYearWinduEntry,
+  showWetonWheel: wetonWheelEntry,
+  showOneDayTwoKurup: oneDayTwoKurupEntry,
 };
 
 /** Whether a streamed tool part names a widget this build actually has. */

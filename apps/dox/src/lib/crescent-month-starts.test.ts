@@ -7,7 +7,7 @@ import { loadCrescentLib, type CrescentLib } from "./crescent-lib";
 import { monthStarts, type StartsInput } from "./crescent-month-starts";
 import { inputOf, filled, presetState } from "./crescent-month-starts-state";
 import { sentenceOf, startPlates } from "./crescent-month-starts-plates";
-import { MONTH_ROW_DAYS } from "~/widgets/families/crescent/month-rows";
+import { MONTH_ROW_DAYS } from "~/widgets/families/calendrical/month-rows";
 
 let lib: CrescentLib;
 let opening: StartsInput;

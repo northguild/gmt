@@ -51,6 +51,7 @@ export const LOCALE_FAMILIES: Record<string, LocaleFamilyInfo> = {
   "ne-NP": { family: "Devanagari", name: "Nepali" },
   "gu-IN": { family: "Gujarati", name: "Gujarati" },
   "pa-IN": { family: "Gurmukhi", name: "Punjabi" },
+  "jv-ID": { family: "Latin", name: "Javanese" },
 };
 
 /** One row per locale in `locales`, in order, with its row index within its family. */

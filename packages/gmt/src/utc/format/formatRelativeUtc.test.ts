@@ -109,6 +109,7 @@ describe("formatRelativeUtc", () => {
       ${MustTestLocales.neNP} | ${"३० मिनेट पहिले"}
       ${MustTestLocales.guIN} | ${"30 મિનિટ પહેલાં"}
       ${MustTestLocales.paIN} | ${"30 ਮਿੰਟ ਪਹਿਲਾਂ"}
+      ${MustTestLocales.jvID} | ${"30 menit kepungkur"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUtc(value, locale, { reference: REF })).toBe(
         expected,
@@ -159,6 +160,7 @@ describe("formatRelativeUtc", () => {
       ${MustTestLocales.neNP} | ${"३० मिनेटमा"}
       ${MustTestLocales.guIN} | ${"30 મિનિટમાં"}
       ${MustTestLocales.paIN} | ${"30 ਮਿੰਟਾਂ ਵਿੱਚ"}
+      ${MustTestLocales.jvID} | ${"ing 30 menit"}
     `("formats for $locale as $expected", ({ locale, expected }) => {
       expect(formatRelativeUtc(value, locale, { reference: REF })).toBe(
         expected,

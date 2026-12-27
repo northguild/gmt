@@ -165,6 +165,10 @@ import {
   showGalunganAcrossTheYearsInput,
   showTenWeeksSideBySideInput,
   showBalineseBirthdayInput,
+  showJavaneseMonthStartsInput,
+  showEightYearWinduInput,
+  showWetonWheelInput,
+  showOneDayTwoKurupInput,
 } from "../src/lib/dox-tools";
 import canadaZones from "../src/lib/canada-zones.json";
 import moroccoZones from "../src/lib/morocco-region-zones.json";
@@ -1071,6 +1075,26 @@ export function buildWorkerTools(
       description: docFor("showBalineseBirthday"),
       inputSchema: showBalineseBirthdayInput,
       execute: () => accept("balinese-birthday"),
+    }),
+    showJavaneseMonthStarts: tool({
+      description: docFor("showJavaneseMonthStarts"),
+      inputSchema: showJavaneseMonthStartsInput,
+      execute: () => accept("javanese-month-starts"),
+    }),
+    showEightYearWindu: tool({
+      description: docFor("showEightYearWindu"),
+      inputSchema: showEightYearWinduInput,
+      execute: () => accept("eight-year-windu"),
+    }),
+    showWetonWheel: tool({
+      description: docFor("showWetonWheel"),
+      inputSchema: showWetonWheelInput,
+      execute: () => accept("weton-wheel"),
+    }),
+    showOneDayTwoKurup: tool({
+      description: docFor("showOneDayTwoKurup"),
+      inputSchema: showOneDayTwoKurupInput,
+      execute: () => accept("one-day-two-kurup"),
     }),
     showPrintedBanglaDateCheck: tool({
       description: docFor("showPrintedBanglaDateCheck"),

@@ -5,7 +5,14 @@ import {
   fieldText,
   type CrescentState,
 } from "./crescent-fields";
-import { changedKeys, criterionFrom, exampleOf } from "./crescent-state";
+import {
+  changedKeys,
+  criterionArgs,
+  criterionFrom,
+  criterionKeys,
+  exampleOf,
+  isOwnCriterion,
+} from "./crescent-state";
 
 const SINGLE = CRESCENT_EXAMPLES[0]!;
 const GLOBAL = CRESCENT_EXAMPLES[1]!;
@@ -132,5 +139,29 @@ describe("changedKeys", () => {
     );
     expect(changedKeys(state)).toEqual(state);
     expect(exampleOf(state)).toBe(SINGLE);
+  });
+});
+
+describe("a tool that opens on another example", () => {
+  const OPENING = "western-sumatra";
+
+  it("has no keys for its opening example unchanged", () => {
+    const state = criterionArgs({}, OPENING);
+    expect(state).toEqual({ example: OPENING });
+    expect(isOwnCriterion(state, OPENING)).toBe(false);
+    expect(criterionKeys(state, OPENING)).toEqual({});
+  });
+
+  it("names any other example, the first one too", () => {
+    for (const example of ["kuala-lumpur", SINGLE.id]) {
+      expect(criterionKeys({ example }, OPENING)).toEqual({ example });
+    }
+  });
+
+  it("opens on its own example for an id no example has", () => {
+    expect(criterionArgs({ example: "nowhere" }, OPENING)).toEqual({
+      example: OPENING,
+    });
+    expect(criterionKeys({ example: "nowhere" }, OPENING)).toEqual({});
   });
 });

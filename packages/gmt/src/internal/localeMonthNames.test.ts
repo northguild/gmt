@@ -82,6 +82,7 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.neNP} | ${"long"}  | ${"मार्च"}        | ${"मार्च"}       | ${""}
     ${MustTestLocales.guIN} | ${"long"}  | ${"માર્ચ"}        | ${"માર્ચ"}       | ${""}
     ${MustTestLocales.paIN} | ${"long"}  | ${"ਮਾਰਚ"}        | ${"ਮਾਰਚ"}       | ${""}
+    ${MustTestLocales.jvID} | ${"long"}  | ${"Maret"}       | ${"Maret"}      | ${""}
     ${MustTestLocales.boCN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
     ${MustTestLocales.bnBD} | ${"short"} | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
     ${MustTestLocales.msMY} | ${"long"}  | ${"Mac"}         | ${"Mac"}        | ${""}
@@ -92,6 +93,7 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.neNP} | ${"short"} | ${"मार्च"}        | ${"मार्च"}       | ${""}
     ${MustTestLocales.guIN} | ${"short"} | ${"માર્ચ"}        | ${"માર્ચ"}       | ${""}
     ${MustTestLocales.paIN} | ${"short"} | ${"ਮਾਰਚ"}        | ${"ਮਾਰਚ"}       | ${""}
+    ${MustTestLocales.jvID} | ${"short"} | ${"Mar"}         | ${"Mar"}        | ${""}
   `(
     "names March for $locale at width $width: format $format, stand-alone $standAlone",
     ({ locale, width, format, standAlone, formatIcuVariant }) => {

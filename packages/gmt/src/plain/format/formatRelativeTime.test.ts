@@ -875,6 +875,28 @@ describe("formatRelativeTime", () => {
     },
   );
 
+  it.each`
+    value         | options                                                                           | expected                 | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"30 menit kepungkur"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"ing 30 menit"}        | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"30 menit kepungkur"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"30 menit kepungkur"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"ing 30 menit"}        | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"45 detik kepungkur"}  | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"ing 45 detik"}        | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"2 jam kepungkur"}     | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"ing 2 jam"}           | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"90 detik kepungkur"}  | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"120 menit kepungkur"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for jv-ID with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.jvID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

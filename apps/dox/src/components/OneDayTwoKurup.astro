@@ -1,0 +1,51 @@
+---
+/**
+ * One Day, Two Kurup widget.
+ *
+ * One ISO day read under the two counts of the Javanese calendar, Asapon and Aboge, with the days
+ * round it named in both.
+ *
+ * **The markup is `lib/one-day-two-kurup-template.ts` and the wiring is
+ * `lib/one-day-two-kurup-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderOneDayTwoKurupTemplate } from "../lib/one-day-two-kurup-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderOneDayTwoKurupTemplate("one-day-two-kurup", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountOneDayTwoKurup } from "../lib/one-day-two-kurup-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("one-day-two-kurup");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="one-day-two-kurup"]')
+      .forEach((el) => {
+        mountOneDayTwoKurup(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "one-day-two-kurup",
+      () => import("../lib/webmcp/tools/one-day-two-kurup"),
+    );
+  }
+</script>

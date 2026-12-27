@@ -34,11 +34,8 @@ import {
   readArgs,
   type AnnouncedMonthStartArgs,
 } from "./announced-month-start-state";
-import {
-  announcedPlates,
-  dateError,
-  stripItems,
-} from "./announced-month-start-plates";
+import { announcedPlates, stripItems } from "./announced-month-start-plates";
+import { dateError } from "./crescent-announced-start";
 import {
   announcedLanes,
   chosenRow,

@@ -604,6 +604,20 @@ describe("formatZonedRange", () => {
     },
   );
 
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.jvID].start} | ${rangeByLocale[MustTestLocales.jvID].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"3 Februari 2024, 14:30:45 GMT+7 - 16:46:15 GMT+7"}
+    ${rangeByLocale[MustTestLocales.jvID].start} | ${rangeByLocale[MustTestLocales.jvID].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"03-02-2024, 14:30 - 16:46"}
+    ${rangeByLocale[MustTestLocales.jvID].start} | ${rangeByLocale[MustTestLocales.jvID].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"14:30 - 16:46 GMT+7"}
+  `(
+    "formats valid zoned datetime range for jv-ID with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.jvID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // Temporal ECMA-402 Instant format (GetDateTimeFormat ~any~, ~all~, ~all~)
   // in the endpoints' own zone: requested widths are kept and `era` alone
   // still gets the date and time defaults. Expected values: native

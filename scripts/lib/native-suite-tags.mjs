@@ -704,14 +704,16 @@ export const KNOWN_HOST_FAILURES = [
     // is `[]`, as are `Intl.NumberFormat`'s and `Intl.RelativeTimeFormat`'s for ne-NP, and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.12.1 (CLDR 48.0)
     // and Mac WebKit 26.6 print `२०२४ फेब्रुअरी ३, शनिबार`.
+    // jv-ID (Javanese) is the same case: Chromium 153.0.8010.12 has no `jv` data, resolves jv-ID to "en-US" and
+    // prints English where Node 26.12.1 (CLDR 48.0) and Mac WebKit 26.6 print `Sabtu, 3 Februari 2024`.
     // pa-IN (Punjabi) is the kok case: Chromium 153.0.8010.12's `Intl.DateTimeFormat.supportedLocalesOf(["pa-IN"])`
     // lists it, but it resolves to "pa" with cut-down data: `dateStyle: "full"` prints `2024 M02 3, Sat` and yesterday
     // prints in English, where Node 26.12.1 (CLDR 48.0) and Mac WebKit 26.6 print Punjabi.
     id: "chromium-reduced-locale-data",
     legs: ["chromium"],
     reason:
-      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) and Punjabi (pa) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP|pa-IN)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+      "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Javanese (jv), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) and Punjabi (pa) data, so formats in them fall back to English or to the reduced patterns.",
+    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP|pa-IN|jv-ID)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|jv|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the

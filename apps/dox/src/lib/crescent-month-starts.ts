@@ -8,6 +8,10 @@
  */
 import type { CrescentCriterion } from "@northguild/gmt/types";
 import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
+import {
+  groupDays,
+  type DayGroup,
+} from "~/widgets/families/calendrical/month-day-groups";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import {
   calendarStartOf,
@@ -92,18 +96,10 @@ export interface SourceStart {
   daysInMonth: number | null;
 }
 
-/** One distinct date of a month and the letters of the sources that start there. */
-interface StartGroup {
-  iso: string;
-  /** Its days after the month's earliest start. */
-  at: number;
-  letters: string[];
-}
-
 export interface MonthStarts {
   code: string;
   starts: SourceStart[];
-  groups: StartGroup[];
+  groups: DayGroup[];
   /** The days from the earliest start to the latest; `null` with no date. */
   daysBetween: number | null;
   calls: CalendricalCall[];
@@ -234,19 +230,15 @@ function monthOf(
   readings: readonly Reading[],
 ): MonthStarts {
   const starts = readings.map((r) => r.start);
-  const dated = starts.filter((s) => s.status === "date");
-  /* ISO dates of these years sort as text. */
-  const dates = [...new Set(dated.map((s) => s.start))].sort();
   const calls = readings.flatMap((r) => r.calls);
-  const groups = dates.map((iso, i): StartGroup => {
-    const apart = i === 0 ? null : daysApart(lib, dates[0]!, iso);
-    if (apart !== null && i === dates.length - 1) calls.push(apart.call);
-    return {
-      iso,
-      at: apart?.days ?? 0,
-      letters: dated.filter((s) => s.start === iso).map((s) => s.letter),
-    };
+  /* Only the count to the latest start is printed: it is the widest gap of the month. */
+  let widest: CalendricalCall | undefined;
+  const groups = groupDays(starts, (from, to) => {
+    const apart = daysApart(lib, from, to);
+    widest = apart.call;
+    return apart.days ?? 0;
   });
+  if (widest !== undefined) calls.push(widest);
   return {
     code,
     starts,

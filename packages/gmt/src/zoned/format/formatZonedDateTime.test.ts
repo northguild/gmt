@@ -894,6 +894,28 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"Sabtu, 3 Februari 2024 ing 14:30:45 Wektu Indonesia sisih Kulon"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"3 Februari 2024 ing 14:30:45 GMT+7"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"3 Feb 2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"03-02-2024, 14:30"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"3 Februari 2024 ing 14:30:45"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"3 Feb 2024, 14:30"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"03-02-2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"03-02-2024, 14:30"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"03-02-2024, 02:30:45 Wengi"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"03-02-2024, 14:30:45"}
+    ${valueByLocale[MustTestLocales.jvID]} | ${undefined}                                                                                                                   | ${"03-02-2024, 14:30:45 GMT+7"}
+  `(
+    "formats valid zoned datetime $value for jv-ID with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.jvID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // tr-TR dateStyle:"full" long time zone name — CLDR changed the offset
   // display "GMT+03:00" (ICU 77 / CLDR 47) to the named zone
   // "Türkiye Standart Saati" (ICU 78 / CLDR 48).

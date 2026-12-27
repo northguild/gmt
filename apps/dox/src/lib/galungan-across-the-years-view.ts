@@ -10,7 +10,7 @@
 import { html, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import { monthCell, monthPage } from "~/widgets/builders/month-page";
-import { pickedLines } from "~/widgets/families/pawukon/picked-panel";
+import { pickedLines } from "~/widgets/families/calendrical/picked-panel";
 import {
   SIGNAL_TEXT,
   type SignalPlate,

@@ -58,7 +58,7 @@ import {
 import styles from "~/widgets/tools/moving-feasts.module.css";
 import { loadFeastsLib, type FeastsLib } from "./feasts-lib";
 import { NO_SIGNAL_TEXT } from "./holiday-rule-builder";
-import { monthName, type CellMark } from "./holiday-widgets";
+import { monthName, weekdayLong, type CellMark } from "./holiday-widgets";
 import {
   COMPUTUS_CHOICES,
   COMPUTUS_LABELS,
@@ -83,7 +83,6 @@ import {
   presetState,
   readArgs,
   undrawnCount,
-  weekdayLong,
   yearNote,
   yearNoteSizers,
   yearTaken,

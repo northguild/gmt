@@ -1,0 +1,48 @@
+---
+title: Weton Wheel
+description: Find the weton of a birth date or of a weekday and pasaran, the dates with it, and the returns to come.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import ToolLayout from "../../../components/ToolLayout.astro";
+import WetonWheel from "../../../components/WetonWheel.astro";
+
+<ToolLayout useCase="Finding the dates of a weton, the Javanese pair of a weekday and a pasaran that returns every 35 days">
+
+<Fragment slot="keypoint">
+
+A weton is a weekday and one of the five pasaran together, and it comes round every 35 days.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Javanese count runs a week of seven days beside a week of five, the pasaran. [`convertDateToJavaneseWeton`](/reference/calendrical/javanese/convertDateToJavaneseWeton/) reads both for a date. [`buildDateFromJavaneseWetonOnOrAfter`](/reference/calendrical/javanese/buildDateFromJavaneseWetonOnOrAfter/) and [`buildDateFromJavaneseWetonOnOrBefore`](/reference/calendrical/javanese/buildDateFromJavaneseWetonOnOrBefore/) find the dates with that pair.
+
+In section 1 enter a date of birth, or choose a weekday and a pasaran, and a date to search from. Section 2 names the weton and the dates on both sides of that date. Section 3 turns a wheel through the days from one return to the next, beside the month. Section 4 lists the next returns and section 5 prints the calls made.
+
+</Fragment>
+
+<WetonWheel fullbleed />
+
+<Fragment slot="after">
+
+**Born after sunset.** The Javanese day begins at sunset, so a birth after it belongs to the day after. Turn on the switch and the day after is read. This tool does not work out sunset.
+
+**Your date of birth.** It is read in your browser. It is not stored or sent. A link you copy from this page carries it.
+
+**Two counts, one weton.** The weekday and the pasaran of a date are the same in both Javanese counts, so this tool needs no choice between them. To see where the two counts differ, open [One Day, Two Kurup](/tools/one-day-two-kurup/).
+
+The Balinese return is every 210 days, not 35: see [Balinese Birthday](/tools/balinese-birthday/). For the years the pasaran runs through, open [The Eight-Year Windu](/tools/eight-year-windu/).
+
+**Worth trying:**
+
+- [The next Tuesday Kliwon](/tools/weton-wheel/?w=weton-wheel&wa=%7B%22preset%22%3A%22next-tuesday-kliwon%22%7D) — a pair chosen by name, searched from today.
+- [Born 17 August 1945](/tools/weton-wheel/?w=weton-wheel&wa=%7B%22preset%22%3A%22friday-legi-1945%22%7D) — a Friday Legi.
+- [Born on 29 February](/tools/weton-wheel/?w=weton-wheel&wa=%7B%22preset%22%3A%22leap-day%22%7D) — the weton returns every 35 days, in leap years and common years alike.
+- [29 February, after sunset](/tools/weton-wheel/?w=weton-wheel&wa=%7B%22preset%22%3A%22leap-day-after-sunset%22%7D) — the Javanese day is that of 1 March.
+
+</Fragment>
+
+</ToolLayout>

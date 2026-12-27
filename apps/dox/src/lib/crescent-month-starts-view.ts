@@ -33,10 +33,10 @@ import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { criterionFields } from "~/widgets/families/crescent/criterion-fields";
 import {
   MONTH_ROW_DAYS,
+  monthRow,
   monthRows,
   monthRowsKey,
-  type MonthRow,
-} from "~/widgets/families/crescent/month-rows";
+} from "~/widgets/families/calendrical/month-rows";
 import {
   lettered,
   mutedCell,
@@ -50,7 +50,7 @@ import {
   SIGNAL_TEXT,
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
-import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
+import { compareSection } from "~/widgets/families/calendrical/year-cells";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { chips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/crescent-month-starts.module.css";
@@ -60,7 +60,6 @@ import {
   SOURCES,
   sourceLabel,
   sourcesOf,
-  type MonthStarts,
   type SourceStart,
   type StartsFacts,
 } from "./crescent-month-starts";
@@ -82,41 +81,6 @@ const NO_TABLE = `no table after ${UMALQURA_LAST_YEAR}`;
 // ---------------------------------------------------------------------------
 // Lanes and pages
 // ---------------------------------------------------------------------------
-
-/** What a month's lane says when no source gives it a date. */
-const emptyNote = (month: MonthStarts): string => {
-  if (month.starts.length === 0) return "no source on";
-  return month.starts.every((s) => s.status === "refused")
-    ? "NO SIGNAL"
-    : NO_DATE;
-};
-
-/** What a lane with one date says when its sources do not all agree on it. */
-function lonelyNote({ starts, groups }: MonthStarts): string | undefined {
-  if (groups.length !== 1) return undefined;
-  if (starts.length === 1) return "one source";
-  const missing = starts.filter((s) => s.status !== "date");
-  return missing.length === 0
-    ? undefined
-    : `no date from ${missing.map((s) => s.letter).join(", ")}`;
-}
-
-function monthRow(code: string, month: MonthStarts | undefined): MonthRow {
-  const row = { row: code, label: monthLabel(code) };
-  if (month === undefined) return { ...row, starts: [], note: "reading" };
-  const note = lonelyNote(month);
-  return month.groups.length === 0
-    ? { ...row, starts: [], note: emptyNote(month) }
-    : {
-        ...row,
-        starts: month.groups.map(({ iso, at, letters }) => ({
-          iso,
-          at,
-          letters: letters.join(" "),
-        })),
-        ...(note === undefined ? {} : { note }),
-      };
-}
 
 const firstDay = (s: SourceStart): SafeHtml | string => {
   if (s.status === "date") return s.start;
@@ -184,12 +148,14 @@ export function startLanes(
 ): LanesPagerContent {
   const { axis, lanes } = monthRows({
     days: MONTH_ROW_DAYS,
-    rows: MONTH_CODES.map((code) =>
-      monthRow(
+    rows: MONTH_CODES.map((code) => {
+      const month = facts?.months.find((m) => m.code === code);
+      return monthRow(
         code,
-        facts?.months.find((m) => m.code === code),
-      ),
-    ),
+        monthLabel(code),
+        month && { sources: month.starts, groups: month.groups },
+      );
+    }),
   });
   const sources = facts?.sources ?? namedSources(state);
   return {
@@ -261,17 +227,16 @@ export function renderCrescentMonthStartsTemplate(
     SOURCES.find((s) => s.id === OWN_SOURCE_ID)!.letter,
   );
 
-  const inputs = section(
-    { id: id("input"), heading: "1. What to compare", level: 3 },
-    html`<div class="${styles.controls}">${calendarYearCells({
-      id,
-      cellClass: styles.wide!,
-      preset: matchPreset(state),
-      options: PRESET_OPTIONS,
-      year: state.year ?? "",
-      label: "Year (AH)",
-      bounds: YEAR_BOUNDS,
-    })}<div class="${styles.wide}">${chips({
+  const inputs = compareSection({
+    id,
+    cellClass: styles.wide!,
+    preset: matchPreset(state),
+    options: PRESET_OPTIONS,
+    year: state.year ?? "",
+    label: "Year (AH)",
+    bounds: YEAR_BOUNDS,
+    gridClass: styles.controls!,
+    rest: html`<div class="${styles.wide}">${chips({
       legend: "Example rules",
       kind: "checkbox",
       name: id("examples"),
@@ -296,8 +261,8 @@ export function renderCrescentMonthStartsTemplate(
         examples: CRESCENT_EXAMPLES,
         state: state.own,
       },
-    )}</div></div>`,
-  );
+    )}</div>`,
+  });
 
   const reading = section(
     { id: id("reading"), heading: "2. When each month starts", level: 3 },

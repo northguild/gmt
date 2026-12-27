@@ -9,6 +9,8 @@
  * - Bangla: the Bangladesh sources cited in the Bangla oracle rows of packages/gmt
  * - Burmese: https://cool-emerald.blogspot.com/2013/06/algorithm-program-and-calculation-of.html
  *   and https://theculturalatlas.org/myanmar-burmese-culture/burmese-myanmar-culture-dates-of-significance
+ * - Javanese: https://www.kratonjogja.id/ragam/21-kalender-jawa-sultan-agungan/ and the sources of
+ *   `KURUP_USERS`
  * - Japanese lunisolar: https://eco.mtk.nao.ac.jp/koyomi/wiki/C2C0B1A2C2C0CDDBCEF12F2033C7AFCCE4C2EA.html
  *   and https://www.ndl.go.jp/koyomi/chapter1/s3.html
  * - Julian and Revised Julian: https://webspace.science.uu.nl/~gent0113/easter/easter_text5d.htm
@@ -43,6 +45,10 @@ import {
   convertDateToIslamicCrescentCalendar,
 } from "@northguild/gmt/calendrical/islamic-crescent";
 import { buildDateFromJapaneseLunisolarCalendarYear } from "@northguild/gmt/calendrical/japanese-lunisolar";
+import {
+  buildDateFromJavaneseCalendarYear,
+  convertDateToJavaneseCalendar,
+} from "@northguild/gmt/calendrical/javanese";
 import { convertDateToJulianCalendar } from "@northguild/gmt/calendrical/julian";
 import { convertDateToKhmerLunarCalendar } from "@northguild/gmt/calendrical/khmer-lunar";
 import { convertDateToLaoLunarCalendar } from "@northguild/gmt/calendrical/lao-lunar";
@@ -105,6 +111,29 @@ describe("the numbers the introductions state", () => {
       year: 183,
       dayOfYear: 1,
     });
+  });
+
+  it("Javanese: twelve months, 354 or 355 days, two counts a day apart, Asapon's range", () => {
+    const start = (year: number, kurup: "asapon" | "aboge") =>
+      buildDateFromJavaneseCalendarYear(year, "M01", 1, kurup);
+    expect(start(1960, "aboge")).toBe(
+      addDate(start(1960, "asapon"), { days: 1 }),
+    );
+    const lengths = Array.from(
+      { length: 8 },
+      (_, i) =>
+        convertDateToJavaneseCalendar(start(1955 + i, "asapon"), "asapon")!
+          .daysInYear,
+    );
+    expect(new Set(lengths)).toEqual(new Set([354, 355]));
+    expect(buildDateFromJavaneseCalendarYear(1960, "M13", 1, "asapon")).toBe(
+      "",
+    );
+    expect(
+      ["1936-03-23", "1936-03-24", "2052-08-25", "2052-08-26"].map(
+        (iso) => convertDateToJavaneseCalendar(iso, "asapon") !== null,
+      ),
+    ).toEqual([false, true, true, false]);
   });
 
   it("Balinese Pawukon: 210 days, 30 wuku, ten weeks, a day twice in one year", () => {

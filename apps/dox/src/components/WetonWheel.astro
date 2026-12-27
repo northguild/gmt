@@ -1,0 +1,51 @@
+---
+/**
+ * Weton Wheel widget.
+ *
+ * The weton of a birth date or of a chosen pair, the dates with it on both sides of a search
+ * date, a ring turning between two of them beside the month, and the returns to come. The
+ * library reads every date and the widget writes them.
+ *
+ * **The markup and the wiring both live in `lib/weton-wheel-template.ts` and `-mount.ts`**, so
+ * the chat rail mounts the same widget this page server-renders.
+ */
+import { renderWetonWheelTemplate } from "../lib/weton-wheel-template";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderWetonWheelTemplate("weton-wheel", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountWetonWheel } from "../lib/weton-wheel-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("weton-wheel");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="weton-wheel"]')
+      .forEach((el) => {
+        mountWetonWheel(el, seed, new AbortController().signal).catch((error) =>
+          showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "weton-wheel",
+      () => import("../lib/webmcp/tools/weton-wheel"),
+    );
+  }
+</script>

@@ -222,9 +222,9 @@ export const CALENDRICAL_CALENDARS = [
 /**
  * Calendrical modules with no row above, by module id and the name a reader knows them by. A row
  * describes a calendar with a year, a month and a day to browse, read by the date alone. The Maya
- * counts have no year and month. The Japanese lunisolar, Bangla, Zoroastrian, Islamic crescent, Hindu
- * lunisolar and Hindu solar functions require an argument the adapters cannot pass. A Nepal Sambat date needs
- * its half of the month, three of its year fields can be `null`, and its range is three and a half
+ * counts have no year and month. The Japanese lunisolar, Bangla, Zoroastrian, Javanese, Islamic
+ * crescent, Hindu lunisolar and Hindu solar functions require an argument the adapters cannot pass. A
+ * Nepal Sambat date needs its half of the month, three of its year fields can be `null`, and its range is three and a half
  * years. The Balinese Pawukon has no year, month or day of a month, so the Converter and the Bench
  * have no place for it. Their tools sit outside the registry. The registry test reads this list.
  */
@@ -233,6 +233,7 @@ export const CALENDRICAL_OUTSIDE_REGISTRY = {
   "japanese-lunisolar": "Japanese lunisolar",
   bangla: "Bangla",
   zoroastrian: "Zoroastrian",
+  javanese: "Javanese",
   "islamic-crescent": "Islamic (crescent visibility)",
   "hindu-lunisolar": "Hindu lunisolar",
   "hindu-solar": "Hindu solar",

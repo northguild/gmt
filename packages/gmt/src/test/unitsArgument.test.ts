@@ -25,6 +25,7 @@ import {
   addDateInArmenianCalendar,
   addDateInBanglaCalendar,
   addDateInZoroastrianCalendar,
+  addDateInJavaneseCalendar,
   addDateInNanakshahiCalendar,
   addDateInHinduLunisolarCalendar,
   addDateInHinduSolarCalendar,
@@ -65,6 +66,7 @@ import {
   subtractDateInArmenianCalendar,
   subtractDateInBanglaCalendar,
   subtractDateInZoroastrianCalendar,
+  subtractDateInJavaneseCalendar,
   subtractDateInNanakshahiCalendar,
   subtractDateInHinduLunisolarCalendar,
   subtractDateInHinduSolarCalendar,
@@ -192,6 +194,7 @@ const everyRestrictedFunction = (
     ${"addDateInJapaneseLunisolarCalendar"}      | ${(u: never) => addDateInJapaneseLunisolarCalendar("2026-12-18", u, "leap-month-11")}      | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInBanglaCalendar"}                 | ${(u: never) => addDateInBanglaCalendar("2026-12-18", u, "2019")}                          | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInZoroastrianCalendar"}            | ${(u: never) => addDateInZoroastrianCalendar("2026-12-18", u, "shahenshahi")}              | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"addDateInJavaneseCalendar"}               | ${(u: never) => addDateInJavaneseCalendar("2026-12-18", u, "asapon")}                      | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInNanakshahiCalendar"}             | ${(u: never) => addDateInNanakshahiCalendar("2026-12-18", u)}                              | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInHinduLunisolarCalendar"}         | ${(u: never) => addDateInHinduLunisolarCalendar("2026-12-18", u)}                          | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"addDateInHinduSolarCalendar"}             | ${(u: never) => addDateInHinduSolarCalendar("2026-12-18", u, "tamil")}                     | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
@@ -199,6 +202,7 @@ const everyRestrictedFunction = (
     ${"addDateInNepalSambatCalendar"}            | ${(u: never) => addDateInNepalSambatCalendar("2026-12-18", u)}                             | ${"days"}  | ${"2026-12-19"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInBanglaCalendar"}            | ${(u: never) => subtractDateInBanglaCalendar("2026-12-18", u, "2019")}                     | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInZoroastrianCalendar"}       | ${(u: never) => subtractDateInZoroastrianCalendar("2026-12-18", u, "shahenshahi")}         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
+    ${"subtractDateInJavaneseCalendar"}          | ${(u: never) => subtractDateInJavaneseCalendar("2026-12-18", u, "asapon")}                 | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInNanakshahiCalendar"}        | ${(u: never) => subtractDateInNanakshahiCalendar("2026-12-18", u)}                         | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInHinduLunisolarCalendar"}    | ${(u: never) => subtractDateInHinduLunisolarCalendar("2026-12-18", u)}                     | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}
     ${"subtractDateInHinduSolarCalendar"}        | ${(u: never) => subtractDateInHinduSolarCalendar("2026-12-18", u, "tamil")}                | ${"days"}  | ${"2026-12-17"} | ${""}    | ${"hours"} | ${"P1DT36H"}    | ${"''"}

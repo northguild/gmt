@@ -1,0 +1,79 @@
+/*
+ * The Eight-Year Windu: the grid of weton with the two plates beside it where there is room, and
+ * a year's place on an opaque plate in its cell. A tool's template and view import this beside the
+ * shared controls sheet.
+ */
+
+/* The windu steps and the kurup choice share one row under the year. */
+.below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--gmt-space-3);
+}
+
+.kurup {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.steps {
+  display: flex;
+  align-items: end;
+  gap: var(--gmt-space-2);
+}
+
+/* The grid takes the wider share; the plates go under it in a narrow box. */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.grid {
+  --day-grid-name: 9ch;
+
+  flex: 3 1 20rem;
+  min-inline-size: 0;
+}
+
+.plates {
+  flex: 2 1 15rem;
+  min-inline-size: 0;
+}
+
+/* The place number, on its own plate so hatching never crosses the figure. */
+.place {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: max-content;
+  block-size: max-content;
+  min-inline-size: 2ch;
+  margin: auto;
+  padding-inline: 2px;
+  border: 1px solid var(--gmt-hairline);
+  background: var(--gmt-surface);
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}
+
+@media (forced-colors: active) {
+  .place {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

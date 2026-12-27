@@ -1,0 +1,15 @@
+/*
+ * One Day, Two Kurup: the two sentences on who keeps each count. The plates, the drawing and the
+ * controls are the shared blocks' own.
+ */
+
+.use {
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  & a {
+    display: inline-block;
+    min-block-size: 1.5rem;
+    margin-inline-end: var(--gmt-space-2);
+  }
+}

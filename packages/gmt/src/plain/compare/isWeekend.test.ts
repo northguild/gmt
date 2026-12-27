@@ -77,6 +77,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.neNP} | ${true}
     ${MustTestLocales.guIN} | ${false}
     ${MustTestLocales.paIN} | ${false}
+    ${MustTestLocales.jvID} | ${true}
   `(
     "returns $expected for Saturday 2024-02-03 in $locale",
     ({ locale, expected }) => {
@@ -107,6 +108,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.neNP} | ${false}
     ${MustTestLocales.guIN} | ${false}
     ${MustTestLocales.paIN} | ${false}
+    ${MustTestLocales.jvID} | ${false}
   `(
     "returns $expected for Friday 2024-02-02 in $locale",
     ({ locale, expected }) => {
@@ -138,6 +140,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.neNP} | ${true}
     ${MustTestLocales.guIN} | ${true}
     ${MustTestLocales.paIN} | ${true}
+    ${MustTestLocales.jvID} | ${true}
   `(
     "returns $expected for Sunday 2024-02-04 in $locale",
     ({ locale, expected }) => {

@@ -35,6 +35,7 @@ export * from "./holiday-rule";
 export * from "./interval";
 export * from "./islamic-crescent-calendar";
 export * from "./japanese-lunisolar-calendar-date";
+export * from "./javanese-calendar-date";
 export * from "./julian-calendar-date";
 export * from "./maya-calendar-date";
 export * from "./nepal-sambat-calendar-date";

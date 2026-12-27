@@ -155,6 +155,51 @@ describe("getLocaleMonthNames", () => {
     ]);
   });
 
+  it("returns 12 Gregorian month names (long/short/narrow) for jv-ID", () => {
+    expect(getLocaleMonthNames(MustTestLocales.jvID, "long")).toEqual([
+      "Januari",
+      "Februari",
+      "Maret",
+      "April",
+      "Mei",
+      "Juni",
+      "Juli",
+      "Agustus",
+      "September",
+      "Oktober",
+      "November",
+      "Desember",
+    ]);
+    expect(getLocaleMonthNames(MustTestLocales.jvID, "short")).toEqual([
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agt",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des",
+    ]);
+    expect(getLocaleMonthNames(MustTestLocales.jvID, "narrow")).toEqual([
+      "J",
+      "F",
+      "M",
+      "A",
+      "M",
+      "J",
+      "J",
+      "A",
+      "S",
+      "O",
+      "N",
+      "D",
+    ]);
+  });
+
   it("returns long names when style is omitted for fr-FR", () => {
     expect(getLocaleMonthNames(MustTestLocales.frFR)).toEqual([
       "janvier",

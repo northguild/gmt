@@ -4,9 +4,9 @@
 
 Any function that accepts a `locale` argument must test every locale in `MustTestLocales` using named constants from `MustTestLocales`:
 
-`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bn-BD`, `ms-MY`, `id-ID`, `hi-IN`, `ne-NP`, `gu-IN`, `pa-IN`
+`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bn-BD`, `ms-MY`, `id-ID`, `hi-IN`, `ne-NP`, `gu-IN`, `pa-IN`, `jv-ID`
 
-Each of these eighteen covers a case the rest of the matrix misses:
+Each of these nineteen covers a case the rest of the matrix misses:
 
 - `fa-IR`: Persian calendar and `arabext` digits (۰–۹).
 - `th-TH`: Buddhist calendar.
@@ -30,6 +30,7 @@ Each of these eighteen covers a case the rest of the matrix misses:
   Node 26, Chromium 153 and WebKit 26.6 its dates and digits are there, but `tomorrow`, duration
   units and narrow weekdays come out in English. The three also differ: Node writes a list as
   `a, b, c` and Chromium as `a, b, and c`, and Chromium has no name for the region `PK`.
+- `jv-ID`: day periods that are words (Isuk, Wengi), a word (ing) between a long date and the time, and no Chromium locale data.
 
 Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a generic array that hides locale names. Explicit rows make coverage visible and auditable.
 

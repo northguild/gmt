@@ -307,3 +307,18 @@ describe("dayGrid with named columns", () => {
     expect(screen.getByText("Sun")).toBeVisible();
   });
 });
+
+describe("dayGrid with short labels", () => {
+  it("keeps a row's whole name in the list of marks", () => {
+    renderHtml(
+      dayGrid({
+        ...grid(
+          [row("Wednesday", 5, [{ day: 4, key: "chosen", word: "the day" }])],
+          5,
+        ),
+        shortLabels: true,
+      }),
+    );
+    expect(marked()).toEqual(["Wednesday, day 4: the day"]);
+  });
+});

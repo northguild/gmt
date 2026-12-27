@@ -1,0 +1,47 @@
+---
+title: One Day, Two Kurup
+description: Read one day under the two counts of the Javanese calendar, Asapon and Aboge, and see where the date and the year differ.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import OneDayTwoKurup from "../../../components/OneDayTwoKurup.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Reading a Javanese date written by someone who keeps the other count">
+
+<Fragment slot="keypoint">
+
+One day has one weekday and market day, but two Javanese dates: one in Asapon and one in Aboge.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Javanese calendar counts its months by the Moon, on a fixed cycle of eight years called a windu. A kurup is a stretch of about 120 years that fixes which day each windu begins on. Two counts are in use: Asapon, and the older Aboge, which gives the same day a name one day behind.
+
+Pick a preset, choose a date, use the month arrows or move the day slider. The plates give the day under each count, and the drawing names the days round it in both.
+
+</Fragment>
+
+<OneDayTwoKurup fullbleed />
+
+<Fragment slot="after">
+
+**The weton does not change.** The weekday and the five-day market day belong to the civil day, so both counts share them.
+
+**The years can differ.** Around a new year, one count is already in the next year while the other is still in the last.
+
+**In code.** [`convertDateToJavaneseCalendar`](/reference/calendrical/javanese/convertDateToJavaneseCalendar/) reads a date under the count you name, and [`convertDateToJavaneseWeton`](/reference/calendrical/javanese/convertDateToJavaneseWeton/) reads the weton. The count has no default.
+
+See also [Javanese Month Starts](/tools/javanese-month-starts/) and the [Javanese dates](/guides/core-date-operations/calendar-systems/#javanese-dates) in the guide.
+
+**Worth trying:**
+
+- [1 Sura 1960](/tools/one-day-two-kurup/?w=one-day-two-kurup&wa=%7B%22preset%22%3A%22new-year-2026%22%7D): a new year in one count, the last day of the year in the other.
+- [The first day of Asapon](/tools/one-day-two-kurup/?w=one-day-two-kurup&wa=%7B%22preset%22%3A%22asapon-begins%22%7D): the days before it have only an Aboge date.
+- [The day after Asapon ends](/tools/one-day-two-kurup/?w=one-day-two-kurup&wa=%7B%22preset%22%3A%22after-asapon%22%7D): only Aboge goes on.
+
+</Fragment>
+
+</ToolLayout>

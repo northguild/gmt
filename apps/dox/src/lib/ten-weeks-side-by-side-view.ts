@@ -11,7 +11,7 @@ import { weekNames, WEEKS, WUKU } from "~/data/pawukon-names";
 import { html, srOnly, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import { unbrokenDates } from "~/widgets/builders/nobreak";
-import { pickedLines } from "~/widgets/families/pawukon/picked-panel";
+import { pickedLines } from "~/widgets/families/calendrical/picked-panel";
 import styles from "~/widgets/tools/ten-weeks-side-by-side.module.css";
 import { dayOfMonth } from "./iso-month";
 import { dayText } from "./pawukon-reader";

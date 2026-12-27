@@ -1676,7 +1676,11 @@ export type DoxToolName =
   | "showPawukonCycleMap"
   | "showGalunganAcrossTheYears"
   | "showTenWeeksSideBySide"
-  | "showBalineseBirthday";
+  | "showBalineseBirthday"
+  | "showJavaneseMonthStarts"
+  | "showEightYearWindu"
+  | "showWetonWheel"
+  | "showOneDayTwoKurup";
 
 /** The preset id every tool page with presets takes; the page lists the ids. */
 const presetArg = z
@@ -2800,6 +2804,100 @@ export const showBalineseBirthdayInput = z.object({
 });
 
 /**
+ * Javanese Month Starts: a Javanese year, the month shown, an announced start the reader typed for
+ * one Islamic month, or a preset id, with one crescent rule of the reader's own. Every key is the
+ * permalink key.
+ */
+export const showJavaneseMonthStartsInput = z.object({
+  preset: presetArg,
+  year: crescentArg(16, "The Javanese year"),
+  month: crescentArg(8, "The Javanese month code shown, M01 (Sura) to M12"),
+  announced: crescentArg(
+    16,
+    "The first day of one Islamic month as the reader typed it, ISO date",
+  ),
+  announcedMonth: crescentArg(
+    8,
+    "The Javanese month code the typed date belongs to; the month shown if omitted",
+  ),
+  ...crescentShape,
+});
+
+/**
+ * The Eight-Year Windu: a Javanese year, the count its lanes draw, and an optional preset id.
+ * Every key is the permalink key. The library judges the year.
+ */
+export const showEightYearWinduInput = z.object({
+  year: z
+    .union([z.number().int(), z.string().max(8)])
+    .optional()
+    .describe(
+      "The Javanese year the reader named. Send none when they ask about this year.",
+    ),
+  kurup: z
+    .enum(["asapon", "aboge"])
+    .optional()
+    .describe("The count the month lanes draw. Both counts are always shown."),
+  preset: presetArg,
+});
+
+/**
+ * Weton Wheel: a birth date and whether it was after sunset, or a weekday with a pasaran, the date
+ * to search from and an optional preset id. Every key is the permalink key.
+ */
+export const showWetonWheelInput = z.object({
+  birth: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO birth date, only when the reader typed it. Never guess one.",
+    ),
+  afterSunset: z
+    .boolean()
+    .optional()
+    .describe("Whether the reader said the birth was after sunset."),
+  weekday: z
+    .number()
+    .int()
+    .min(1)
+    .max(7)
+    .optional()
+    .describe("The weekday of a weton named by the reader, 1 for Monday."),
+  pasaran: z
+    .number()
+    .int()
+    .min(1)
+    .max(5)
+    .optional()
+    .describe(
+      "The pasaran of that weton: 1 Legi, 2 Pahing, 3 Pon, 4 Wage, 5 Kliwon.",
+    ),
+  from: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date to search from, when the reader named one. Today otherwise.",
+    ),
+  preset: presetArg,
+});
+
+/**
+ * One Day, Two Kurup: an ISO date and an optional preset id. Every key is the permalink key.
+ */
+export const showOneDayTwoKurupInput = z.object({
+  date: z
+    .string()
+    .max(32)
+    .optional()
+    .describe(
+      "The ISO date the reader named. Send none when they ask about today.",
+    ),
+  preset: presetArg,
+});
+
+/**
  * Printed Bangla Date Check: a Bangla date as a paper writes it, the ISO date beside it if there
  * is one, and an optional preset id. Every key is the permalink key. Text is passed as typed and
  * the library judges it, so the schema checks shape only.
@@ -3857,6 +3955,34 @@ export const DOX_TOOL_DOCS: {
     when: "the reader asks when a Balinese birthday or otonan comes round, or which Pawukon day a birth date is.",
     args: "birth (ISO) only if the reader typed it, beforeSunrise, from, or preset. Never call a day lucky or unlucky.",
   },
+  {
+    name: "showJavaneseMonthStarts",
+    purpose:
+      "Shows the first day of each month of one Javanese year by the Asapon count, the Aboge count and an Islamic crescent rule, and what a start the reader types for one Islamic month moves, all computed by GMT.",
+    when: "the reader asks which day a Javanese month such as Pasa or Sawal 1959 begins on by either count and a crescent rule, or what an announced start of an Islamic month moves.",
+    args: "preset, or year (Javanese), month (a code), announced (ISO date, only if the reader gave one), announcedMonth and the reader's own values as given. Never invent an announced date. Name both counts and prefer neither.",
+  },
+  {
+    name: "showEightYearWindu",
+    purpose:
+      "Shows the eight years of a Javanese windu: the weton each begins on under the two counts, Asapon and Aboge, and the months of each year, all read from GMT.",
+    when: "the reader asks about a windu, or which weton a Javanese new year falls on.",
+    args: "year (Javanese) if one was named, kurup for the month lanes, or preset. Name both counts and prefer neither.",
+  },
+  {
+    name: "showWetonWheel",
+    purpose:
+      "Gives the Javanese weton, a weekday with one of five pasaran, of a birth date or a chosen pair, the dates with it on both sides of a date and the returns to come, all read from GMT. It does not work out sunset.",
+    when: "the reader asks for a weton, when a weton such as Tuesday Kliwon comes next, or which pasaran a date has.",
+    args: "birth (ISO) only if the reader typed it, afterSunset, or weekday and pasaran, then from, or preset. Never call a day lucky or unlucky.",
+  },
+  {
+    name: "showOneDayTwoKurup",
+    purpose:
+      "Reads one day under the two counts of the Javanese calendar, Asapon and Aboge, with its weton and the days round it named in both, all read from GMT.",
+    when: "the reader asks how Asapon and Aboge date a day, or what a Javanese date is in the other count.",
+    args: "date (ISO) if a day was named, or preset. Name both counts and prefer neither.",
+  },
 ];
 
 /**
@@ -3991,6 +4117,10 @@ export const ENABLED_TOOL_NAMES = [
   "showGalunganAcrossTheYears",
   "showTenWeeksSideBySide",
   "showBalineseBirthday",
+  "showJavaneseMonthStarts",
+  "showEightYearWindu",
+  "showWetonWheel",
+  "showOneDayTwoKurup",
 ] as const satisfies readonly DoxToolName[];
 
 /** Prompt copy for the offered tools only. */

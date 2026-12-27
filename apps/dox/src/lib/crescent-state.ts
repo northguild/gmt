@@ -91,10 +91,19 @@ export function changedKeys(state: CrescentState): CrescentState {
   return changed;
 }
 
-/** The criterion keys of seed arguments, from the first example where they name none. */
-export function criterionArgs(args: CrescentState): CrescentState {
+/**
+ * The criterion keys of seed arguments, from the first example where they name none. A tool that
+ * opens with another gives its id as `opening`; an id that no example has then becomes it too.
+ */
+export function criterionArgs(
+  args: CrescentState,
+  opening?: string,
+): CrescentState {
+  const unread =
+    opening !== undefined &&
+    !CRESCENT_EXAMPLES.some((example) => example.id === args.example);
   const criterion: CrescentState = {
-    example: args.example ?? CRESCENT_EXAMPLES[0]!.id,
+    example: unread ? opening : (args.example ?? CRESCENT_EXAMPLES[0]!.id),
   };
   for (const field of CRESCENT_FIELDS) {
     if (args[field] !== undefined) criterion[field] = args[field];
@@ -106,15 +115,27 @@ export function criterionArgs(args: CrescentState): CrescentState {
 export const isChanged = (criterion: CrescentState): boolean =>
   Object.keys(changedKeys(criterion)).some((key) => key !== "example");
 
-/** Whether the criterion is other than the example a tool opens with. */
-export const isOwnCriterion = (criterion: CrescentState): boolean =>
-  exampleOf(criterion) !== CRESCENT_EXAMPLES[0] || isChanged(criterion);
+/** Whether the criterion is other than the example a tool opens with, the first by default. */
+export function isOwnCriterion(
+  criterion: CrescentState,
+  opening?: string,
+): boolean {
+  const state = criterionArgs(criterion, opening);
+  return (
+    exampleOf(state).id !== (opening ?? CRESCENT_EXAMPLES[0]!.id) ||
+    isChanged(state)
+  );
+}
 
 /** The keys a link carries for a criterion; none for the example a tool opens with. */
-export const criterionKeys = (criterion: CrescentState): CrescentState =>
-  isOwnCriterion(criterion)
-    ? { ...changedKeys(criterion), example: exampleOf(criterion).id }
-    : {};
+export function criterionKeys(
+  criterion: CrescentState,
+  opening?: string,
+): CrescentState {
+  if (!isOwnCriterion(criterion, opening)) return {};
+  const state = criterionArgs(criterion, opening);
+  return { ...changedKeys(state), example: exampleOf(state).id };
+}
 
 /** The year the calendar reads, `null` for any other text. */
 export function crescentYear(text: string): number | null {

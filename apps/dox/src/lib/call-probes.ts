@@ -30,6 +30,16 @@ export const printedCall = (
   result: typeof result === "string" ? result : literal(result),
 });
 
+/** Runs a call that builds an ISO date, `""` for none, and prints it from the same arguments. */
+export function builtDate<A extends readonly unknown[]>(
+  name: string,
+  run: (...args: A) => string,
+  ...args: A
+): { date: string; call: string } {
+  const date = run(...args);
+  return { date, call: printedCall(name, args, date).call };
+}
+
 /**
  * The bisection behind `edge`, one test at a time, for a caller that must give the page a turn
  * between tests. It yields each integer to test and takes back whether it is refused; it returns
