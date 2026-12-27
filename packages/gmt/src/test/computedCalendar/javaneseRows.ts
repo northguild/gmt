@@ -29,6 +29,8 @@ export interface JavaneseOracleFields {
  *   result, and 1940-03-18 also fits the Dal change.
  * - 1812-06-22 (before 1747 AJ), 1856-04-09 and 1902-06-09 in the 1956 book: the printed weekday
  *   and pasaran do not match the printed date.
+ * - Not found: a printed Javanese date from the Dal years 1948 to 2002, or a record of when the palace
+ *   moved to the plain rule for Dal years.
  */
 const published = (cite: string): OracleSource => ({
   cite,

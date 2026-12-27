@@ -13,7 +13,7 @@ export const INVALID_JAVANESE_DATES: [string, unknown][] = [
   ["20260617", 20260617],
   ["{}", {}],
   // oxlint-disable-next-line @northguild/gmt-oxlint/no-new-date -- unsupported-type fixture
-  ["new Date(0)", new Date(0)],
+  ["new Date(0)", new Date(0)], // date-ban: a Date as the unsupported-type fixture
 ];
 
 /** Kurup arguments every Javanese calendar function refuses. */

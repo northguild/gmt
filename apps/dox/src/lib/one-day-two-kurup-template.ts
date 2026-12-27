@@ -14,6 +14,7 @@ import { TWO_KURUP_PRESETS } from "~/data/one-day-two-kurup-presets";
 import {
   html,
   idScope,
+  link,
   section,
   widget,
   type SafeHtml,
@@ -63,7 +64,7 @@ const uses = (id: (name: string) => string): SafeHtml =>
     html`${KURUPS.map((kurup) => {
       const { text, links } = KURUP_USERS[kurup];
       return html`<p class="${styles.use}">${KURUP_NAMES[kurup]}: ${text}${links.map(
-        (link) => html` <a href="${link.href}">${link.text}</a>`,
+        ({ href, text: body }) => html` ${link({ href, body })}`,
       )}</p>`;
     })}`,
   );

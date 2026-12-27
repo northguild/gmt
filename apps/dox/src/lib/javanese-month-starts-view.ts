@@ -267,6 +267,11 @@ export function sentenceOf(
   state: FilledState,
   facts: JavaneseStartsFacts,
 ): string {
+  if (facts.year === null) {
+    return state.year === ""
+      ? "No signal. There is no year to read."
+      : `No signal. ${state.year} is not a year the tool can read.`;
+  }
   const month = facts.months.find((m) => m.code === state.month)!;
   const names = sourceNames(state.criterion);
   if (isTyped(facts, month.code)) {

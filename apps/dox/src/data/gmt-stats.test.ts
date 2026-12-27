@@ -172,13 +172,13 @@ describe("claims the why-gmt copy makes", () => {
     );
   });
 
-  it("`plain` and `zoned` are the two largest core namespaces", () => {
+  it("`plain`, `zoned` and `calendrical` are the three largest core namespaces", () => {
     expect(
       coreNamespaces
-        .slice(0, 2)
+        .slice(0, 3)
         .map((row) => row.namespace)
         .sort(),
-    ).toEqual(["plain", "zoned"]);
+    ).toEqual(["calendrical", "plain", "zoned"]);
   });
 
   it("there is at least one industry layer beside the core", () => {

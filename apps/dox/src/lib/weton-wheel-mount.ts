@@ -59,6 +59,7 @@ import {
   returnList,
   sentenceOf,
   sliderText,
+  stopText,
   turnsOf,
 } from "./weton-wheel-view";
 import type { MountFn } from "./widget-mount";
@@ -132,9 +133,9 @@ function setupWidget(
     if (held !== null) {
       const length = held.days.length;
       const last = held.next === null ? length - 1 : length;
-      daySlider.formatValue = (n) => `Day ${(n % length) + 1}`;
+      daySlider.formatValue = (n) => stopText(n, length);
       daySlider.max = last;
-      daySlider.ends = ["1", String(length)];
+      daySlider.ends = ["1", last === length ? "1 again" : String(length)];
       daySlider.value = placeIn(held, picked);
     }
     sliderInput.setAttribute(

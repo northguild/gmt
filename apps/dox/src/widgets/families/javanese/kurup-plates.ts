@@ -1,7 +1,7 @@
 /**
  * The Javanese tools' two plates, Asapon then Aboge: `variantPlates` bound to the counts. The tool
- * gives the two values of each plate and their widest samples; a count with no date says so in
- * muted words. No date and no preset is held here.
+ * gives the two values of each plate and their widest samples; a count with no date says so once,
+ * in muted words. No date and no preset is held here.
  */
 import { KURUP_NAMES } from "~/data/javanese-names";
 import { NO_DATE } from "~/lib/calendrical-text";
@@ -39,7 +39,7 @@ export function javanesePlates(widest: {
   ): VariantFrame => ({
     plates: values.map((value) =>
       value === null
-        ? { top: NO_DATE, bottom: NO_DATE, state: "muted" }
+        ? { top: NO_DATE, bottom: "", state: "muted" }
         : { ...value, state: "live" },
     ),
     line,

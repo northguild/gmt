@@ -60,8 +60,8 @@ export function pageExpressionValues(): Record<string, string> {
   const zoneOffsets = zoneOffsetRange(gmtStats.timezoneList);
   const offsetWindowHours =
     (zoneOffsets.max.minutes - zoneOffsets.min.minutes) / 60;
-  const plainAndZoned = coreNamespaces
-    .filter((row) => row.namespace === "plain" || row.namespace === "zoned")
+  const largestCore = coreNamespaces
+    .filter((row) => ["plain", "zoned", "calendrical"].includes(row.namespace))
     .reduce((sum, row) => sum + row.count, 0);
 
   const measuredOn = measurementDateRange();
@@ -136,7 +136,7 @@ export function pageExpressionValues(): Record<string, string> {
     industryNamespaceList: formatNamespaceList(industryNamespaces),
     industryFunctions: String(industryFunctions),
     "formatCount(coreFunctions)": formatCount(coreFunctions),
-    "formatCount(plainAndZoned)": formatCount(plainAndZoned),
+    "formatCount(largestCore)": formatCount(largestCore),
     offsetWindowHours: String(offsetWindowHours),
     "localeFamilyCounts.length": String(localeFamilyCounts.length),
     "formatFamilyCounts(localeFamilyCounts)":

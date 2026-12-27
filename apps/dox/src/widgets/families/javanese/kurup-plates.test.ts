@@ -25,7 +25,7 @@ describe("the Javanese plates", () => {
     await expectNoAxeViolations(host);
   });
 
-  it("say a count has no date beside one that has it", () => {
+  it("say once that a count has no date, beside one that has it", () => {
     renderHtml(
       plates.frame(
         plates.answered(
@@ -35,7 +35,7 @@ describe("the Javanese plates", () => {
       ),
     );
     expect(plateTexts()).toEqual([
-      `Asapon | ${NONE} | ${NONE}`,
+      `Asapon | ${NONE} | `,
       "Aboge | 1 Sura 1987 | Friday Wage",
     ]);
     expect(screen.getByText("A line.")).toBeInTheDocument();

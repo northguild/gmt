@@ -11,7 +11,7 @@
  * measured. A narrow box turns the drawing: the rails run down and the threads run across, so
  * both SVGs are drawn and the sheet shows one. The drawing is `role="img"` with a label; the
  * caller says the detail in words elsewhere. State is a pattern, a border or a weight, never a
- * colour alone.
+ * colour alone. A node's text has a plain backing, so it never sits on a hatch.
  *
  * A number node may carry a small `mark` beside its text and may be `predicted`, drawn with a
  * dotted edge; `names` says above the drawing which rail is which, in the order each way runs.
@@ -121,7 +121,7 @@ function numberRail(
                 ${sideAttribute(side, t.id)}
                 ${t.predicted ? html`data-predicted` : ""}
                 ${mark(lit.includes(t.id))}
-                >${t.mark === undefined ? "" : html`<span class="${styles.shape}">${t.mark}</span>`}${t.text}</span
+                >${t.mark === undefined ? "" : html`<span class="${styles.shape}">${t.mark}</span>`}<span class="${styles.text}">${t.text}</span></span
               ></span
             >`,
         )}</span
@@ -145,7 +145,7 @@ export function dayThreads(o: DayThreadsOptions): SafeHtml {
                 data-foot="${f.id}"
                 ${f.marked ? html`data-marked` : ""}
                 ${mark(f.id === o.chosen)}
-                >${f.text}</span
+                ><span class="${styles.text}">${f.text}</span></span
               ></span
             >`,
         )}</span

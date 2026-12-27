@@ -8,10 +8,10 @@ import type {
   CrescentMonthStart,
 } from "@northguild/gmt/types";
 import { CRESCENT_RANGE } from "~/data/crescent-examples";
+import { formatCount } from "~/data/gmt-stats";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { daysApart, previousMonth, startOf } from "./crescent-calls";
 import type { CrescentLib } from "./crescent-lib";
-import { plural } from "./plural";
 
 /** What the library makes of a typed date. A refused date is a date, only not one it takes. */
 export type Verdict =
@@ -27,6 +27,10 @@ export interface Reader {
   lib: CrescentLib;
   criterion: CrescentCriterion;
 }
+
+/** A count of days, its digits grouped: "1 day", "192,167 days". */
+const days = (n: number): string =>
+  `${formatCount(n)} ${n === 1 ? "day" : "days"}`;
 
 export const at = (month: Month, start: string): CrescentMonthStart => ({
   year: month.year,
@@ -77,14 +81,14 @@ function reasonFor(
   );
   const beforeStart = own?.start ?? startIn(reader, before).start;
   const away =
-    gap === 0 ? "" : `${plural(Math.abs(gap), "day")} from the computed start.`;
+    gap === 0 ? "" : `${days(Math.abs(gap))} from the computed start.`;
   if (beforeStart === "") return { reason: away, calls };
 
   const length = daysApart(lib, beforeStart, typed);
   calls.push(length.call);
   const lasts =
     length.days !== null && length.days > 0
-      ? `The month before would have ${plural(length.days, "day")}.`
+      ? `The month before would have ${days(length.days)}.`
       : "It is no later than the start of the month before.";
   for (let step = 1; step <= Math.abs(gap); step += 1) {
     const moved = lib.plain.addDate(beforeStart, {
@@ -147,10 +151,10 @@ export const DATE_ERRORS: readonly DateError[] = [
   NOT_A_DATE,
   ...[
     "It is no later than the start of the month before.",
-    "The month before would have 99999 days.",
+    "The month before would have 99,999 days.",
   ].map((cause) => ({
     code: "no-date" as const,
-    text: `99999 days from the computed start. ${cause}`,
+    text: `99,999 days from the computed start. ${cause}`,
   })),
 ];
 

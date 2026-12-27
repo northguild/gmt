@@ -17,6 +17,7 @@ import {
   disclosure,
   html,
   idScope,
+  link,
   section,
   srOnly,
   widget,
@@ -108,7 +109,7 @@ export function renderJavaneseMonthStartsTemplate(
       sizers: FIELD_MONTH_SIZERS,
       label: "The month of the typed date",
       gate: "hold",
-    })}<p class="${styles.note}">A date refused here can still be announced when the start of the month before was announced too. <a href="${encodeWidgetPermalink("announced-month-start", {})}">Check that in Announced Month Start</a>.</p></div>`,
+    })}<p class="${styles.note}">A date refused here can still be announced when the start of the month before was announced too. ${link({ href: encodeWidgetPermalink("announced-month-start", {}), body: "Check that in Announced Month Start" })}.</p></div>`,
   });
 
   const reading = section(

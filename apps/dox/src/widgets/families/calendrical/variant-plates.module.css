@@ -113,6 +113,12 @@
     color: CanvasText;
   }
 
+  /* The mode paints a clear border, so the edge held under an unmarked value takes the
+     background's own colour. */
+  .value {
+    border-block-end-color: Canvas;
+  }
+
   .value[data-differs] {
     border-block-end: 3px dashed CanvasText;
   }

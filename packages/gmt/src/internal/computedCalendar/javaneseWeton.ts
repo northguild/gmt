@@ -6,6 +6,8 @@
  *   no kurup, and every epoch day has one.
  * - The five-day week is the Balinese pancawara (`pancawara.ts`), whose Umanis is the Javanese
  *   Legi.
+ * - There is no index within the 35-day round: no source used names its first day, so the pair itself
+ *   is the weton.
  * - No CLDR id covers either cycle.
  *
  * Sources: the Yogyakarta palace's article on the Sultan Agung calendar (kratonjogja.id) for the

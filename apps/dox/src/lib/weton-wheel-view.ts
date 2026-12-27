@@ -172,6 +172,10 @@ export const turnsOf = (weton: JavaneseWeton): [number, number] => [
   (weton.pasaran - 1) / RING_TRACKS[1].positions,
 ];
 
+/** The slider's words for stop `n`: the stop after the last day is day 1 come round again. */
+export const stopText = (n: number, length: number): string =>
+  n === length ? "Day 1 again" : `Day ${(n % length) + 1}`;
+
 /** `Day 14 of 35, Monday Pon, 7 December 2026`. */
 export const sliderText = (
   lib: JavaneseLib,
@@ -179,7 +183,11 @@ export const sliderText = (
   date: string,
   weton: JavaneseWeton,
 ): string =>
-  `Day ${dayIn(round, date)} of ${round.days.length}, ${wetonText(weton)}, ${longDate(lib, date)}`;
+  `${
+    placeIn(round, date) === round.days.length
+      ? stopText(round.days.length, round.days.length)
+      : `Day ${dayIn(round, date)} of ${round.days.length}`
+  }, ${wetonText(weton)}, ${longDate(lib, date)}`;
 
 /** Which of the pair a day shares. */
 type Mark = "weekday" | "pasaran" | "return" | undefined;

@@ -58,13 +58,13 @@ export const JAVANESE_STARTS_PRESETS: readonly JavaneseStartsPreset[] = [
   ),
   preset(
     "both-ways",
-    "Earlier in some months, later in others",
+    "Earlier and later months",
     "1959: the computed rule is a day later than Asapon in some months and a day earlier in others.",
     1959,
   ),
   preset(
     "typed-start",
-    "A start you type, one day earlier",
+    "A typed start, a day early",
     "1959 with 18 February 2026 typed for Pasa: an example to try, not a date anyone announced.",
     1959,
     "2026-02-18",

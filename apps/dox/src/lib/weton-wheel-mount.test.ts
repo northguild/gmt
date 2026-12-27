@@ -76,7 +76,8 @@ describe("Weton Wheel", () => {
       }),
     ).toHaveAttribute("aria-selected", "true");
     setRange(slider(), 35);
-    expect(valueText()).toMatch(/^Day 1 of 35, Tuesday Kliwon, /);
+    expect(valueText()).toMatch(/^Day 1 again, Tuesday Kliwon, /);
+    expect(screen.getByText("1 again")).toBeInTheDocument();
     expect(valueText()).not.toBe(opening);
     await reads(valueText().split(", ").at(-1)!);
   });

@@ -179,6 +179,10 @@ describe("a typed start", () => {
       "2026-02-20",
       "1 day from the computed start. The month before would have 31 days.",
     ],
+    [
+      "1500-01-01",
+      "192,167 days from the computed start. It is no later than the start of the month before.",
+    ],
     ["2026-02-30", "not-a-date"],
   ])("leaves the rule's month computed for %s", async (date, expected) => {
     const facts = await typedStart("1959", "M09", date);

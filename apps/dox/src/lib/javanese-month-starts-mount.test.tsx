@@ -83,6 +83,17 @@ describe("javanese month starts", () => {
     await expectNoAxeViolations(view.root);
   });
 
+  it.each([
+    ["abc", /^No signal\. abc is not a year the tool can read\.$/],
+    ["", /^No signal\. There is no year to read\.$/],
+  ])("says it has no year to read for %j", async (year, sentence) => {
+    const view = await mount({ preset: "both-ways" });
+    await says(summary, PASA);
+    await view.user.clear(yearBox());
+    if (year !== "") await view.user.type(yearBox(), year);
+    await vi.waitFor(() => expect(summary()).toHaveTextContent(sentence));
+  });
+
   it("takes a typed start, labels it as typed and says what moves", async () => {
     const view = await mount({ preset: "typed-start" });
     await says(moves, MOVES);
