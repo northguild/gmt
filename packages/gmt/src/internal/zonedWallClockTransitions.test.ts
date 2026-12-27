@@ -1,3 +1,4 @@
+import { isNativePass } from "../test/nativePass";
 import { Temporal } from "./temporal";
 import {
   nextTransitionAfter,
@@ -260,37 +261,46 @@ describe("a limited search at its ends", () => {
   });
 });
 
+/** The closest pair of changes in the tz database: America/Boa_Vista's in October 2000. */
+const CLOSEST_PAIR = 601_200_000_000_000n;
+
 /**
  * The assumption behind the step of a limited search. Two changes that undo each other inside one
- * step would leave the offset the same at both its ends, and the search would pass them by. Every
- * change is found with Temporal, never with GMT.
+ * step would leave the offset the same at both its ends, and the search would pass them by.
  */
 describe("the closest pair of offset changes in the tz database", () => {
-  // A sweep over every zone the runtime knows, which cannot shrink: a tz release can add a pair to
-  // any zone, and Morocco's changes are listed to 2087. It takes 8.7 s on a dev machine; a CI
-  // runner is up to five times slower, and the timeout is about three times that.
-  it("is America/Boa_Vista's in 2000, 601,200 s apart, over a day more than the step", () => {
-    const end = epochOf("2100-01-01T00:00:00Z");
-    let closest: bigint | null = null;
-
-    for (const timeZone of Intl.supportedValuesOf("timeZone")) {
-      let change = at("1840-01-01T00:00:00Z", timeZone).getTimeZoneTransition(
-        "next",
-      );
-      for (
-        let next = change?.getTimeZoneTransition("next") ?? null;
-        change !== null && next !== null && next.epochNanoseconds < end;
-        change = next, next = next.getTimeZoneTransition("next")
-      ) {
-        const gap = next.epochNanoseconds - change.epochNanoseconds;
-        if (closest === null || gap < closest) closest = gap;
-      }
-    }
-
-    // A tz release that changes the closest pair needs a conscious edit here and to the step.
-    expect(closest).toBe(601_200_000_000_000n);
+  it("is over a day more than the step of a limited search", () => {
     expect(
       TRANSITION_STEP_NANOSECONDS + 86_400_000_000_000n,
-    ).toBeLessThanOrEqual(601_200_000_000_000n);
-  }, 120_000);
+    ).toBeLessThanOrEqual(CLOSEST_PAIR);
+  });
+
+  // The weekly native-suite run is the guard against a tz release that adds a closer pair, and the
+  // only run with this test. The polyfill compares the offsets at the ends of fixed periods, 19 days
+  // in most zones and never under 6, so it cannot see a closer pair and would pass here regardless.
+  // The sweep covers every zone the runtime knows, because a release can add a pair to any of them,
+  // and Morocco's changes are listed to 2087.
+  if (isNativePass) {
+    it("is America/Boa_Vista's in 2000, 601,200 s apart, in the engine's own data", () => {
+      const end = epochOf("2100-01-01T00:00:00Z");
+      let closest: bigint | null = null;
+
+      for (const timeZone of Intl.supportedValuesOf("timeZone")) {
+        let change = at("1840-01-01T00:00:00Z", timeZone).getTimeZoneTransition(
+          "next",
+        );
+        for (
+          let next = change?.getTimeZoneTransition("next") ?? null;
+          change !== null && next !== null && next.epochNanoseconds < end;
+          change = next, next = next.getTimeZoneTransition("next")
+        ) {
+          const gap = next.epochNanoseconds - change.epochNanoseconds;
+          if (closest === null || gap < closest) closest = gap;
+        }
+      }
+
+      // A tz release that changes the closest pair needs a conscious edit here and to the step.
+      expect(closest).toBe(CLOSEST_PAIR);
+    });
+  }
 });

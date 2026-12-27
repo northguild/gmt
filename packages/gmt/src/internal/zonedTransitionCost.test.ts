@@ -1,4 +1,5 @@
 import { getDstTransitions } from "../zoned/get/getDstTransitions";
+import { isNativePass } from "../test/nativePass";
 import { createLocalResolver } from "./localResolution";
 import { Temporal } from "./temporal";
 import {
@@ -21,7 +22,7 @@ import {
 vi.stubEnv("GMT_TEST_OWN_WORKER", "1");
 
 /** A search that reads nothing counts nothing. A native Temporal reads no formatter at all. */
-const LEAST_READS = process.env.GMT_NATIVE_TEMPORAL === "1" ? 0 : 1;
+const LEAST_READS = isNativePass ? 0 : 1;
 
 const DAY = 86_400_000_000_000n;
 

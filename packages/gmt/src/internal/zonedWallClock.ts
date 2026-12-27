@@ -242,7 +242,8 @@ export function zonedDateTimeFrom(
 /**
  * How far apart a limited search reads the offset: 5 days. Two changes of one zone that undo each
  * other would be missed if both fell in one step, so the step stays more than a day under the
- * closest pair in the tz database (601,200 s). `zonedWallClockTransitions.test.ts` checks that.
+ * closest pair in the tz database (601,200 s). `zonedWallClockTransitions.test.ts` checks the pair in
+ * the weekly native-suite run, where Temporal reads the engine's own data.
  */
 export const TRANSITION_STEP_NANOSECONDS = 5n * NANOSECONDS_PER_DAY;
 
