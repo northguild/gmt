@@ -208,6 +208,22 @@ describe("expandRecurrence, probe zones", () => {
     },
   );
 
+  it("a rule every four years reads the offset of each year in Europe/Moscow", () => {
+    // Moscow went to +04:00 on 2011-03-27 and to +03:00 on 2014-10-26, and has not changed since.
+    expect(
+      expandRecurrence(
+        rule("FREQ=YEARLY;INTERVAL=4;COUNT=3"),
+        "2011-03-27T12:00:00",
+        "Europe/Moscow",
+        WIDE,
+      ),
+    ).toEqual([
+      unique("2011-03-27T12:00:00", "2011-03-27T08:00:00Z"),
+      unique("2015-03-27T12:00:00", "2015-03-27T09:00:00Z"),
+      unique("2019-03-27T12:00:00", "2019-03-27T09:00:00Z"),
+    ]);
+  });
+
   it("a stored offset with seconds is read exactly", () => {
     expect(
       expandRecurrence(

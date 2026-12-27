@@ -240,22 +240,145 @@ export function zonedDateTimeFrom(
 }
 
 /**
- * The first offset change strictly after `from` in a named zone, as the runtime reports it
+ * How far apart a limited search reads the offset: 5 days. Two changes of one zone that undo each
+ * other would be missed if both fell in one step, so the step stays more than a day under the
+ * closest pair in the tz database (601,200 s). `zonedWallClockTransitions.test.ts` checks that.
+ */
+export const TRANSITION_STEP_NANOSECONDS = 5n * NANOSECONDS_PER_DAY;
+
+/**
+ * The longest span a limited search reads step by step: three 366-day years, at most 220 steps.
+ * Temporal's own search goes at least that far past its start, so within it both give the same
+ * answer. A longer search goes to Temporal whole: past that point the answers could differ, and
+ * each step makes a Temporal object, which over decades costs more than Temporal's own reads.
+ */
+const MAX_STEPPED_SPAN = 3n * 366n * NANOSECONDS_PER_DAY;
+
+/**
+ * How many days on a limited search looks first: 26, 13 and 39 weeks. In a zone with summer time
+ * one of them, most often the first, has the other offset, and then Temporal's own search is short.
+ */
+const PROBE_DAYS = [182n, 91n, 273n];
+
+/** A span of time in which a zone keeps one offset: no change after `after`, up to `through`. */
+interface QuietSpan {
+  after: bigint;
+  through: bigint;
+}
+
+/**
+ * One span for each zone that a limited search has stepped through and found no change in. The
+ * offsets of a zone are fixed by the host data, so it stays true. Without it, a zone with no summer
+ * time would be stepped through again on every call.
+ */
+const quietSpans = new Map<string, QuietSpan>();
+
+/** Past this many zones the map clears. */
+const MAX_QUIET_SPANS = 1024;
+
+/** Remember a span without a change. It joins the zone's last one where they meet, or replaces it. */
+function rememberQuietSpan(timeZone: string, span: QuietSpan): void {
+  const known = quietSpans.get(timeZone);
+  if (known && span.after <= known.through && known.after <= span.through) {
+    if (span.after < known.after) known.after = span.after;
+    if (span.through > known.through) known.through = span.through;
+    return;
+  }
+  if (quietSpans.size >= MAX_QUIET_SPANS) quietSpans.clear();
+  quietSpans.set(timeZone, span);
+}
+
+/**
+ * Where to start Temporal's transition search so that it stops at the first change it meets.
+ *
+ * `getTimeZoneTransition` takes no limit. Where a zone has no change near the start, it reads on to
+ * three years past today, or back to 1843: thousands of `Intl.DateTimeFormat` reads for an answer
+ * the caller then discards. So this first looks for another offset at three points up to 39 weeks
+ * on, past `limit` too: Temporal's search stops by then, and it is the fastest. Where all three are
+ * the same, this reads the offset in steps from `from` to `limit` and stops at the first step that
+ * holds a change. No formula gives the next change of a zone, so it has to step. A span without a
+ * change is remembered, and a later search inside it answers at once.
+ *
+ * @param timeZone the zone; `UTC` and an offset zone never change, and Temporal answers at once
+ * @param from where the search starts, in epoch nanoseconds; a change exactly here counts only when
+ *   searching back
+ * @param limit where it ends, after `from` or before it; a change exactly here counts only when
+ *   searching forward
+ * @param startOffset the zone's offset at `from`, in nanoseconds, when the caller already holds it;
+ *   reading it again costs a Temporal object
+ * @returns the end nearest `from` of the first step that holds a change, `from` itself when the
+ *   span is not stepped, or null when no change lies between the two. Temporal's search from there
+ *   can still find a change past `limit`
+ *
+ * @example transitionSearchStart("UTC", 0n, 1n) // 0n
+ * @example transitionSearchStart("Asia/Tokyo", 0n, 86_400_000_000_000n) // null
+ */
+export function transitionSearchStart(
+  timeZone: string,
+  from: bigint,
+  limit: bigint,
+  startOffset?: number,
+): bigint | null {
+  const isForward = limit > from;
+  const span = isForward ? limit - from : from - limit;
+  if (!isNamedTimeZone(timeZone) || span > MAX_STEPPED_SPAN) return from;
+
+  const after = isForward ? from : limit;
+  const through = isForward ? limit : from;
+  const quiet = quietSpans.get(timeZone);
+  if (quiet && quiet.after <= after && through <= quiet.through) return null;
+
+  const offset =
+    startOffset === undefined ? offsetAt(timeZone, from) : BigInt(startOffset);
+  // A shorter span takes no more steps than there are points to look at.
+  const isProbed =
+    span > BigInt(PROBE_DAYS.length) * TRANSITION_STEP_NANOSECONDS;
+  for (const days of isProbed ? PROBE_DAYS : []) {
+    const probe = days * NANOSECONDS_PER_DAY;
+    const at = isForward ? from + probe : from - probe;
+    if (offsetAt(timeZone, at) !== offset) return from;
+  }
+  for (let near = 0n; near < span; near += TRANSITION_STEP_NANOSECONDS) {
+    const next = near + TRANSITION_STEP_NANOSECONDS;
+    const far = next < span ? next : span;
+    if (offsetAt(timeZone, isForward ? from + far : from - far) !== offset) {
+      return isForward ? from + near : from - near;
+    }
+  }
+  rememberQuietSpan(timeZone, { after, through });
+  return null;
+}
+
+/**
+ * The first offset change after `from` and up to `until` in a named zone, as the runtime reports it
  * (`getTimeZoneTransition("next")`).
  *
  * @param timeZone a named zone
  * @param from the instant to search after (exclusive), in epoch nanoseconds
+ * @param until the last instant to search (inclusive), in epoch nanoseconds. The search reads no
+ *   further when that is within three 366-day years of `from`
  * @returns the change's epoch nanoseconds, or null when there is none (or `from` is past the range)
  */
 export function nextTransitionAfter(
   timeZone: string,
   from: bigint,
+  until: bigint,
 ): bigint | null {
-  if (!isValidEpoch(from)) return null;
-  const next = new Temporal.ZonedDateTime(from, timeZone).getTimeZoneTransition(
-    "next",
+  if (!isValidEpoch(from) || until <= from) return null;
+  const zoned = new Temporal.ZonedDateTime(from, timeZone);
+  const start = transitionSearchStart(
+    timeZone,
+    from,
+    until,
+    zoned.offsetNanoseconds,
   );
-  return next === null ? null : next.epochNanoseconds;
+  if (start === null) return null;
+  const next = (
+    start === from ? zoned : new Temporal.ZonedDateTime(start, timeZone)
+  ).getTimeZoneTransition("next");
+  return next === null || next.epochNanoseconds > until
+    ? null
+    : next.epochNanoseconds;
 }
 
 /**

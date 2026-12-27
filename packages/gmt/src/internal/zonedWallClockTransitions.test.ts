@@ -1,5 +1,8 @@
 import { Temporal } from "./temporal";
-import { nextTransitionAfter } from "./zonedWallClock";
+import {
+  nextTransitionAfter,
+  TRANSITION_STEP_NANOSECONDS,
+} from "./zonedWallClock";
 import {
   zonedNextTransition,
   zonedPreviousTransition,
@@ -135,19 +138,23 @@ describe("a limited search and the no-further-change horizon", () => {
 
 describe("nextTransitionAfter", () => {
   it.each`
-    timeZone               | from                      | expected
-    ${"America/Boa_Vista"} | ${"2000-10-01T00:00:00Z"} | ${"2000-10-08T04:00:00Z"}
-    ${"America/Boa_Vista"} | ${"2000-10-08T04:00:00Z"} | ${"2000-10-15T03:00:00Z"}
-    ${"Europe/London"}     | ${"2024-01-01T00:00:00Z"} | ${"2024-03-31T01:00:00Z"}
-    ${"Europe/London"}     | ${"2024-03-31T01:00:00Z"} | ${"2024-10-27T01:00:00Z"}
-    ${"Europe/Riga"}       | ${"1944-10-02T01:00:00Z"} | ${"1944-10-12T23:00:00Z"}
-    ${"Africa/El_Aaiun"}   | ${"1976-04-14T01:00:00Z"} | ${"1976-05-01T00:00:00Z"}
-    ${"America/New_York"}  | ${"3000-01-01T00:00:00Z"} | ${"3000-03-09T07:00:00Z"}
+    timeZone               | from                         | until                        | expected
+    ${"America/Boa_Vista"} | ${"2000-10-01T00:00:00Z"}    | ${"2001-01-01T00:00:00Z"}    | ${"2000-10-08T04:00:00Z"}
+    ${"America/Boa_Vista"} | ${"2000-10-08T04:00:00Z"}    | ${"2000-10-15T03:00:00Z"}    | ${"2000-10-15T03:00:00Z"}
+    ${"America/Boa_Vista"} | ${"2000-10-08T04:00:00Z"}    | ${"2000-10-15T02:59:59Z"}    | ${null}
+    ${"America/Boa_Vista"} | ${"2000-10-01T00:00:00Z"}    | ${"2000-10-01T00:00:00Z"}    | ${null}
+    ${"America/Boa_Vista"} | ${"2000-10-01T00:00:00Z"}    | ${"2000-09-01T00:00:00Z"}    | ${null}
+    ${"Europe/London"}     | ${"2024-01-01T00:00:00Z"}    | ${"2025-01-01T00:00:00Z"}    | ${"2024-03-31T01:00:00Z"}
+    ${"Europe/London"}     | ${"2024-03-31T01:00:00Z"}    | ${"2034-01-01T00:00:00Z"}    | ${"2024-10-27T01:00:00Z"}
+    ${"Europe/Riga"}       | ${"1944-10-02T01:00:00Z"}    | ${"1945-01-01T00:00:00Z"}    | ${"1944-10-12T23:00:00Z"}
+    ${"Africa/El_Aaiun"}   | ${"1976-04-14T01:00:00Z"}    | ${"1977-01-01T00:00:00Z"}    | ${"1976-05-01T00:00:00Z"}
+    ${"America/New_York"}  | ${"3000-01-01T00:00:00Z"}    | ${"3001-01-01T00:00:00Z"}    | ${"3000-03-09T07:00:00Z"}
+    ${"America/New_York"}  | ${"+275760-09-13T00:00:00Z"} | ${"+275760-09-13T00:00:00Z"} | ${null}
   `(
-    "finds $expected after $from in $timeZone ",
-    ({ timeZone, from, expected }) => {
-      expect(nextTransitionAfter(timeZone, epochOf(from))).toBe(
-        epochOf(expected),
+    "finds $expected after $from in $timeZone up to $until",
+    ({ timeZone, from, until, expected }) => {
+      expect(nextTransitionAfter(timeZone, epochOf(from), epochOf(until))).toBe(
+        expected === null ? null : epochOf(expected),
       );
     },
   );
@@ -198,10 +205,92 @@ describe("zonedPreviousTransition", () => {
   );
 });
 
+// The two directions at the ends of a search: a change exactly on the start is never the answer, and
+// a limit at or behind the start, or past the last instant, is answered and not thrown.
+describe("a limited search at its ends", () => {
+  it.each`
+    from                         | until                        | expected
+    ${"2000-10-08T04:00:00Z"}    | ${"2000-10-14T00:00:00Z"}    | ${null}
+    ${"2000-10-08T04:00:00Z"}    | ${"2000-10-08T04:00:00Z"}    | ${null}
+    ${"2000-10-08T04:00:00Z"}    | ${"2000-10-01T00:00:00Z"}    | ${null}
+    ${"2000-10-08T03:59:59Z"}    | ${"2000-10-20T00:00:00Z"}    | ${"2000-10-08T04:00:00Z"}
+    ${"+275760-09-13T00:00:00Z"} | ${"+275760-09-13T00:00:00Z"} | ${null}
+  `(
+    "finds $expected after $from in America/Boa_Vista up to $until",
+    ({ from, until, expected }) => {
+      expect(
+        instantOf(
+          zonedNextTransition(at(from, "America/Boa_Vista"), epochOf(until)),
+        ),
+      ).toBe(expected);
+    },
+  );
+
+  it.each`
+    from                         | since                        | expected
+    ${"2000-10-15T03:00:00Z"}    | ${"2000-10-09T00:00:00Z"}    | ${null}
+    ${"2000-10-15T03:00:00Z"}    | ${"2000-10-15T03:00:00Z"}    | ${null}
+    ${"2000-10-15T03:00:00Z"}    | ${"2000-10-20T00:00:00Z"}    | ${null}
+    ${"2000-10-15T03:00:01Z"}    | ${"2000-10-01T00:00:00Z"}    | ${"2000-10-15T03:00:00Z"}
+    ${"-271821-04-20T00:00:00Z"} | ${"-271821-04-20T00:00:00Z"} | ${null}
+  `(
+    "finds $expected before $from in America/Boa_Vista back to $since",
+    ({ from, since, expected }) => {
+      expect(
+        instantOf(
+          zonedPreviousTransition(
+            at(from, "America/Boa_Vista"),
+            epochOf(since),
+          ),
+        ),
+      ).toBe(expected);
+    },
+  );
+
+  // A daylight check near either end of the range passes a limit outside it.
+  it("takes a limit outside the representable range", () => {
+    const last = at("+275760-09-12T00:00:00Z", "America/Santiago");
+    const first = at("-271821-04-21T00:00:00Z", "America/Santiago");
+    const year = 365n * 86_400_000_000_000n;
+
+    expect(zonedNextTransition(last, last.epochNanoseconds + year)).toBeNull();
+    expect(
+      zonedPreviousTransition(first, first.epochNanoseconds - year),
+    ).toBeNull();
+  });
+});
+
 /**
- * The sampling assumption behind the search step, read from the runtime's own data through
- * `Intl.DateTimeFormat`, not through Temporal or GMT: every zone's offset is sampled every 2.5 days
- * from 1847 to 2100 and each change pinned to the second. Two changes of one zone 2.5 days or more
- * apart are both seen, so a pair closer than the step plus a day fails here. A pair under 2.5 days
- * apart could pass unseen; `zdump -v` shows none in tz 2026c (minimum 601,200 s).
+ * The assumption behind the step of a limited search. Two changes that undo each other inside one
+ * step would leave the offset the same at both its ends, and the search would pass them by. Every
+ * change is found with Temporal, never with GMT.
  */
+describe("the closest pair of offset changes in the tz database", () => {
+  // A sweep over every zone the runtime knows, which cannot shrink: a tz release can add a pair to
+  // any zone, and Morocco's changes are listed to 2087. It takes 8.7 s on a dev machine; a CI
+  // runner is up to five times slower, and the timeout is about three times that.
+  it("is America/Boa_Vista's in 2000, 601,200 s apart, over a day more than the step", () => {
+    const end = epochOf("2100-01-01T00:00:00Z");
+    let closest: bigint | null = null;
+
+    for (const timeZone of Intl.supportedValuesOf("timeZone")) {
+      let change = at("1840-01-01T00:00:00Z", timeZone).getTimeZoneTransition(
+        "next",
+      );
+      for (
+        let next = change?.getTimeZoneTransition("next") ?? null;
+        change !== null && next !== null && next.epochNanoseconds < end;
+        change = next, next = next.getTimeZoneTransition("next")
+      ) {
+        const gap = next.epochNanoseconds - change.epochNanoseconds;
+        if (closest === null || gap < closest) closest = gap;
+      }
+    }
+
+    // A tz release that changes the closest pair needs a conscious edit here and to the step.
+    expect(closest).toBe(601_200_000_000_000n);
+    expect(
+      TRANSITION_STEP_NANOSECONDS + 86_400_000_000_000n,
+    ).toBeLessThanOrEqual(601_200_000_000_000n);
+  }, 120_000);
+});
