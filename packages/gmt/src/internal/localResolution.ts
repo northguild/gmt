@@ -19,8 +19,10 @@ const DAY = SECONDS_PER_DAY * NANOSECONDS_PER_SECOND;
 const NEAR = 2n * DAY;
 /** Where a fresh cursor starts, before the first wall time it serves. */
 const SEED_LEAD = 6n * DAY;
-/** `nextTransitionAfter` reports "none" only within three 366-day years of its start. */
+/** How long the cursor trusts "no change": two 366-day years from where it searched. */
 const NONE_HORIZON = 2n * 366n * DAY;
+/** How far each search looks: a wall time at the horizon can still touch a change just past it. */
+const SEARCH_SPAN = NONE_HORIZON + 2n * NEAR;
 
 /** Most occurrences one `expandRecurrence` call may return. */
 const MAX_WINDOW_COUNT = 10_000;
@@ -179,7 +181,9 @@ export function createLocalResolver(
       earlier,
       later: latest.epochNanoseconds,
       transition:
-        kind === "unique" ? null : nextTransitionAfter(timeZone, earlier),
+        kind === "unique"
+          ? null
+          : nextTransitionAfter(timeZone, earlier, latest.epochNanoseconds),
     };
   };
 }
@@ -240,7 +244,7 @@ function createCursor(timeZone: string): {
     offset = offsetAt(timeZone, at);
     previous = null;
     searchedFrom = at;
-    next = nextTransitionAfter(timeZone, at);
+    next = nextTransitionAfter(timeZone, at, at + SEARCH_SPAN);
     validFrom = at + NEAR;
     ahead = null;
   };
@@ -249,7 +253,7 @@ function createCursor(timeZone: string): {
     if (ahead === null || ahead.of !== change) {
       ahead = {
         of: change,
-        after: nextTransitionAfter(timeZone, change),
+        after: nextTransitionAfter(timeZone, change, change + SEARCH_SPAN),
         offset: offsetAt(timeZone, change),
       };
     }
@@ -282,6 +286,11 @@ function createCursor(timeZone: string): {
         searchedFrom = next;
         next = passed.after;
         validFrom = previous - NEAR;
+
+        // "No change" holds only up to the horizon, so a moment past it starts the cursor again.
+        if (next === null && local > searchedFrom + NONE_HORIZON) {
+          seed(local - SEED_LEAD);
+        }
       }
     },
     /** No offset change within two days either side, so `local - offset` is the one reading. */
