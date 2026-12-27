@@ -116,6 +116,35 @@ describe("the numbers the introductions state", () => {
     expect(wuku.size).toBe(30);
     const { day: _day, wuku: _wuku, ...weeks } = read(0);
     expect(Object.keys(weeks)).toHaveLength(10);
+    // A week repeats evenly when every day's number returns after exactly its own length.
+    const lengths = {
+      ekawara: 1,
+      dwiwara: 2,
+      triwara: 3,
+      caturwara: 4,
+      pancawara: 5,
+      sadwara: 6,
+      dayOfWeek: 7,
+      astawara: 8,
+      sangawara: 9,
+      dasawara: 10,
+    } as const;
+    const cycle = Array.from({ length: 220 }, (_, n) => read(n));
+    const even = (Object.keys(lengths) as (keyof typeof lengths)[]).filter(
+      (week) => {
+        const numbers = cycle.map((day) => day[week]);
+        return (
+          new Set(numbers).size === lengths[week] &&
+          cycle
+            .slice(0, 210)
+            .every((_, n) => numbers[n] === numbers[n + lengths[week]])
+        );
+      },
+    );
+    expect(even.map((week) => lengths[week])).toEqual([3, 5, 6, 7]);
+    expect(CALENDAR_INTRODUCTIONS["balinese-pawukon"]).toContain(
+      "The weeks of three, five, six and seven days repeat evenly; the other six do not.",
+    );
     const galungan = { wuku: 11, dayOfWeek: 3 } as const;
     expect(
       ["2025-01-01", "2025-04-24"].map((from) =>
