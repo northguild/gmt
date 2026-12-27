@@ -4,7 +4,7 @@ import { durationFrom } from "./durationFrom";
 import type { Disambiguation, Offset, Overflow } from "../types";
 import { isLunisolar } from "./lunisolar";
 import { assertMonthsInRange, calendarDateAdd } from "./temporalCompat";
-import { isValidEpoch } from "./zonedWallClock";
+import { isValidEpoch, transitionSearchStart } from "./zonedWallClock";
 import type { DATE_TIME_FIELDS, SetFields } from "./readSetFields";
 
 /*
@@ -12,7 +12,8 @@ import type { DATE_TIME_FIELDS, SetFields } from "./readSetFields";
  * `temporal-polyfill` 1.0.9 answers each correctly across the whole representable range and in
  * every calendar GMT supports, so they call it directly. What stays is what Temporal has no option
  * for: an intermediate wall clock resolved with a caller-chosen `disambiguation`
- * (`addToZonedDisambiguated`), and the month-range guard (`assertMonthsInRange`, D9), which runs
+ * (`addToZonedDisambiguated`), a transition search that stops at a limit (`zonedNextTransition`,
+ * `zonedPreviousTransition`), and the month-range guard (`assertMonthsInRange`, D9), which runs
  * before any arithmetic so an out-of-range month amount throws at once.
  */
 
@@ -102,22 +103,13 @@ export function zonedHoursInDay(zoned: Temporal.ZonedDateTime): number {
   return zoned.hoursInDay;
 }
 
-/** `transition` unless it is null or lies outside the caller's limit. */
-function withinLimit(
-  transition: Temporal.ZonedDateTime | null,
-  isInside: (epochNanoseconds: bigint) => boolean,
-): Temporal.ZonedDateTime | null {
-  return transition !== null && isInside(transition.epochNanoseconds)
-    ? transition
-    : null;
-}
-
 /**
  * `ZonedDateTime#getTimeZoneTransition("next")`: the first offset change strictly after `zoned`.
  *
  * @param zoned the instant to search after (exclusive)
  * @param until optional: the last instant to search, in epoch nanoseconds (inclusive). A change
- *   after it is not reported
+ *   after it is not reported, and the search reads no further when the limit is within three
+ *   366-day years of `zoned`
  * @returns the next transition, or null when there is none up to `until` or, without it, none
  *   that Temporal reports
  */
@@ -125,10 +117,21 @@ export function zonedNextTransition(
   zoned: Temporal.ZonedDateTime,
   until?: bigint,
 ): Temporal.ZonedDateTime | null {
-  const next = zoned.getTimeZoneTransition("next");
-  return until === undefined
-    ? next
-    : withinLimit(next, (epochNanoseconds) => epochNanoseconds <= until);
+  if (until === undefined) return zoned.getTimeZoneTransition("next");
+
+  const from = zoned.epochNanoseconds;
+  if (until <= from) return null;
+  const start = transitionSearchStart(
+    zoned.timeZoneId,
+    from,
+    until,
+    zoned.offsetNanoseconds,
+  );
+  if (start === null) return null;
+  const next = (
+    start === from ? zoned : inZoneOf(start, zoned)
+  ).getTimeZoneTransition("next");
+  return next !== null && next.epochNanoseconds <= until ? next : null;
 }
 
 /**
@@ -136,17 +139,27 @@ export function zonedNextTransition(
  *
  * @param zoned the instant to search before (exclusive)
  * @param since optional: where the search stops, in epoch nanoseconds (exclusive). A change at or
- *   before it is not reported
+ *   before it is not reported, and the search reads no further when the limit is within three
+ *   366-day years of `zoned`
  * @returns the previous transition, or null when there is none after `since` or, without it, none
  */
 export function zonedPreviousTransition(
   zoned: Temporal.ZonedDateTime,
   since?: bigint,
 ): Temporal.ZonedDateTime | null {
-  const previous = zoned.getTimeZoneTransition("previous");
-  return since === undefined
+  if (since === undefined) return zoned.getTimeZoneTransition("previous");
+
+  // The last instant that can hold the answer: a change exactly on `zoned` is not before it.
+  const last = zoned.epochNanoseconds - 1n;
+  if (since >= last) return null;
+  const start = transitionSearchStart(zoned.timeZoneId, last, since);
+  if (start === null) return null;
+  const previous = (
+    start === last ? zoned : inZoneOf(start + 1n, zoned)
+  ).getTimeZoneTransition("previous");
+  return previous !== null && previous.epochNanoseconds > since
     ? previous
-    : withinLimit(previous, (epochNanoseconds) => epochNanoseconds > since);
+    : null;
 }
 
 // ---------------------------------------------------------------------------------------------

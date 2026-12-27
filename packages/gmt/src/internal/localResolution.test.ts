@@ -146,9 +146,9 @@ describe("createLocalResolver equals classifyWall", () => {
     };
     for (let at = FROM; at < TO; at += 3989n * MINUTE) add(at, 1, 0);
     for (
-      let change = nextTransitionAfter(zone, SWEEP_FROM);
+      let change = nextTransitionAfter(zone, SWEEP_FROM, SWEEP_TO);
       change !== null && change < SWEEP_TO;
-      change = nextTransitionAfter(zone, change)
+      change = nextTransitionAfter(zone, change, SWEEP_TO)
     ) {
       for (let k = -60; k <= 60; k += 1)
         add(change + BigInt(k) * 30n * MINUTE, 1, 0);
@@ -381,6 +381,37 @@ describe("createLocalResolver, order and reuse", () => {
     ]);
   });
 
+  // The two changes in each row lie more than two years apart, so the search from the first finds
+  // nothing. Offsets from tzdb: Moscow +04:00 then +03:00, Cairo +02:00 then +03:00, Caracas -04:30
+  // then -04:00, Khartoum +03:00 then +02:00.
+  it.each`
+    zone                 | first                    | second                   | offset
+    ${"Europe/Moscow"}   | ${"2011-03-27T12:00:00"} | ${"2014-10-25T22:00:00"} | ${3}
+    ${"Africa/Cairo"}    | ${"2014-09-26T12:00:00"} | ${"2023-04-27T22:00:00"} | ${3}
+    ${"America/Caracas"} | ${"2007-12-09T12:00:00"} | ${"2016-05-01T07:00:00"} | ${-4}
+    ${"Africa/Khartoum"} | ${"2000-01-15T18:00:00"} | ${"2017-10-31T21:00:00"} | ${2}
+  `(
+    "a moment beside one change, then one 1 to 100 days after a change years later, in $zone",
+    ({ zone, first, second, offset }) => {
+      const change = nanoseconds(`${second}Z`);
+      const days = [1, 2, 3, 4, 5, 6, 7, 10, 100];
+      const hour = 3_600_000_000_000n;
+
+      const got = days.map((day) => {
+        const resolve = resolver(zone);
+        const at = change + BigInt(day) * 24n * hour;
+        const local = Temporal.Instant.fromEpochNanoseconds(
+          at + BigInt(offset) * hour,
+        );
+        resolve(moment(first));
+
+        return resolve(moment(local.toString().slice(0, -1))).earlier - at;
+      });
+
+      expect(got).toEqual(days.map(() => 0n));
+    },
+  );
+
   it("two resolvers do not share a cursor", () => {
     const a = resolver("America/New_York");
     const b = resolver("Europe/Berlin");
@@ -462,9 +493,9 @@ describe("createLocalResolver against the offsets Temporal reports", () => {
       walls.push(at);
     }
     for (
-      let change = nextTransitionAfter(zone, from);
+      let change = nextTransitionAfter(zone, from, to);
       change !== null && change < to;
-      change = nextTransitionAfter(zone, change)
+      change = nextTransitionAfter(zone, change, to)
     ) {
       const offset = offsetAtInstant(zone, change);
       for (let k = -8; k <= 8; k += 1) {
