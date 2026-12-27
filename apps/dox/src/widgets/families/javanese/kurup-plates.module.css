@@ -1,0 +1,24 @@
+/* The Javanese tools' answer: two plates side by side, and the line under a plate's value. */
+
+/* Half a row each while both fit, so a long line under the value wraps in place. A long month name
+   takes a smaller value than a lone plate does; the selector outranks the plate's own size, which
+   a custom property on the row could not. */
+.pair dl > div {
+  --value-live: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --value-signal: var(--value-live);
+
+  flex: 1 1 16rem;
+}
+
+.line {
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  font-weight: 700;
+  color: var(--gmt-ice);
+}
+
+@media (forced-colors: active) {
+  .line {
+    color: CanvasText;
+  }
+}

@@ -13,6 +13,8 @@ import {
   SUNSET_NOTE,
 } from "~/data/javanese-names";
 import {
+  button,
+  chevron,
   html,
   idScope,
   section,
@@ -21,16 +23,17 @@ import {
 } from "~/widgets/builders";
 import dayControls from "~/widgets/families/calendrical/day-controls.module.css";
 import { dayGrid } from "~/widgets/families/calendrical/day-grid";
-import { lanesPager } from "~/widgets/families/calendrical/lanes-pager";
-import { stepButton } from "~/widgets/families/calendrical/month-stepper";
 import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
+import { signalPlates } from "~/widgets/families/holiday/signal-plates";
+import { javaneseLinks } from "~/widgets/families/javanese/javanese-links";
 import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { chips } from "~/widgets/primitives/chips/chips";
+import plateStyles from "~/widgets/families/javanese/kurup-plates.module.css";
 import styles from "~/widgets/tools/eight-year-windu.module.css";
 import {
   matchPreset,
@@ -38,14 +41,9 @@ import {
   YEAR_BOUNDS,
   type EightYearWinduArgs,
 } from "./eight-year-windu";
-import {
-  chartOf,
-  gridOptions,
-  platesOf,
-  platesView,
-} from "./eight-year-windu-view";
+import { lengthsOf, monthsOf } from "./eight-year-windu-lengths";
+import { factsLine, gridOptions, platesOf } from "./eight-year-windu-view";
 import { KURUPS } from "./javanese-reader";
-import { encodeWidgetPermalink } from "./widget-permalink";
 
 export const WIDGET_NAME = "eight-year-windu";
 
@@ -54,15 +52,8 @@ const CALL_LINES = 28;
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, WINDU_PRESETS);
 
-/** The other Javanese tools, in the order every list of them uses. */
-const LINKS = [
-  ["Javanese Month Starts", "javanese-month-starts"],
-  ["Weton Wheel", "weton-wheel"],
-  ["One Day Two Kurup", "one-day-two-kurup"],
-] as const;
-
 /**
- * The widget's chrome, seeded with `args` so the first paint shows them. Grid, plates, lanes and
+ * The widget's chrome, seeded with `args` so the first paint shows them. Plates, grid, months and
  * calls are drawn with no result, without the library; `mount` draws every result. The reader's
  * own year is never baked into the server's page.
  */
@@ -73,8 +64,11 @@ export function renderEightYearWinduTemplate(
   const id = idScope(idPrefix);
   const state = readArgs(args);
 
+  const jump = (name: "previous" | "next", label: string): SafeHtml =>
+    button({ id: id(name), label, icon: chevron(name) });
+
   const inputs = section(
-    { id: id("input"), heading: "1. A year", level: 3 },
+    { id: id("input"), heading: "1. Choose a year", level: 3 },
     html`<div class="${dayControls.controls}">${presetCell({
       id,
       cellClass: dayControls.wide,
@@ -86,42 +80,44 @@ export function renderEightYearWinduTemplate(
       sliderLabel: "Javanese year slider",
       year: state.year ?? "",
       bounds: YEAR_BOUNDS,
-    })}<div class="${dayControls.wide} ${styles.below}"><div class="${styles.steps}">${stepButton(
-      {
-        id: id("previous"),
-        name: "previous",
-        label: "Previous windu",
+      jumps: {
+        previous: jump("previous", "Previous windu"),
+        next: jump("next", "Next windu"),
       },
-    )}${stepButton({
-      id: id("next"),
-      name: "next",
-      label: "Next windu",
-    })}</div><div class="${styles.kurup}" id="${id("kurup")}">${chips({
-      kind: "radio",
-      legend: "The lanes draw",
-      name: id("kurup-choice"),
-      items: KURUPS.map((kurup) => ({
-        value: kurup,
-        label: KURUP_NAMES[kurup],
-        checked: kurup === state.kurup,
-      })),
-    })}</div></div></div>`,
+    })}</div>`,
   );
 
-  const windu = section(
-    { id: id("windu"), heading: "2. The eight years", level: 3 },
+  const year = section(
+    { id: id("windu"), heading: "2. The new year in both counts", level: 3 },
     holidayFrame(
-      html`<div class="${styles.split}"><div class="${styles.grid}">${dayGrid(
-        gridOptions(null, id("grid")),
-      )}</div><div class="${styles.plates}" id="${id("plates")}" data-gate="hold">${platesView.frame(platesOf(null))}</div></div
+      html`<div class="${plateStyles.pair}" id="${id("plates")}" data-gate="hold"
+        >${signalPlates(platesOf(null))}</div
+      ><div id="${id("facts")}">${factsLine(null)}</div
       ><div id="${id("sentence")}" role="status"></div
-      ><div id="${id("chart")}" class="${dayControls.slot}">${lanesPager({
-        id: id("lanes"),
-        label: "Year of the windu",
-        compact: true,
-        ...chartOf(null, state.kurup),
-      })}</div>`,
+      ><div class="${styles.grid}"
+        ><p class="${styles.caption}">Each number is a year of the windu, placed on the weekday and market day its new year falls on.</p>${dayGrid(
+          gridOptions(null, id("grid")),
+        )}</div
+      >`,
       { gate: "frame" },
+    ),
+  );
+
+  const months = section(
+    { id: id("months"), heading: "3. How long each month is", level: 3 },
+    holidayFrame(
+      html`<div id="${id("kurup")}">${chips({
+        kind: "radio",
+        legend: "Month lengths in",
+        name: id("kurup-choice"),
+        items: KURUPS.map((kurup) => ({
+          value: kurup,
+          label: KURUP_NAMES[kurup],
+          checked: kurup === state.kurup,
+        })),
+      })}</div
+      ><div id="${id("lengths")}">${lengthsOf(null, state.kurup, id)}</div
+      ><div id="${id("table")}">${monthsOf(null, state.kurup)}</div>`,
     ),
   );
 
@@ -130,15 +126,13 @@ export function renderEightYearWinduTemplate(
     slotClass: dayControls.slot,
     maxCallLines: CALL_LINES,
     callsLabel: "Every call behind the shown year",
+    callsHeading: "4. The calls for this year",
     notes: [RULE_NOTE, SUNSET_NOTE, SPELLING_NOTE],
-    links: LINKS.map(([text, kind]) => ({
-      text,
-      href: encodeWidgetPermalink(kind, {}),
-    })),
+    links: javaneseLinks("eight-year-windu"),
   });
 
   return widget(
     { name: WIDGET_NAME, label: "The Eight-Year Windu", scope: idPrefix },
-    html`${inputs}${windu}${footer}`,
+    html`${inputs}${year}${months}${footer}`,
   );
 }

@@ -1,12 +1,11 @@
 import { loadJavaneseLib, type JavaneseLib } from "./javanese-lib";
 import { javaneseDateText, wetonText } from "./javanese-reader";
 import {
-  civilMonthOf,
   dayOf,
   matchPreset,
-  placeOf,
+  monthOf,
   readArgs,
-  windowOf,
+  spansOf,
   type KurupDates,
 } from "./one-day-two-kurup";
 
@@ -41,14 +40,15 @@ describe("dayOf", () => {
     expect(texts(facts.dates)).toEqual([asapon, aboge]);
   });
 
-  it("says why a count has no date, Asapon first", () => {
-    expect(read("2026-06-17").reasons).toEqual([]);
+  it("says why each count has no date, in the order of the counts", () => {
+    expect(read("2026-06-17").reasons).toEqual(["", ""]);
     expect(read("2052-08-26").reasons).toEqual([
-      "Asapon runs from 24 March 1936 to 25 August 2052.",
+      "Runs 24 March 1936 to 25 August 2052.",
+      "",
     ]);
     expect(read("1819-10-19").reasons).toEqual([
-      "Asapon runs from 24 March 1936 to 25 August 2052.",
-      "Aboge begins on 20 October 1819.",
+      "Runs 24 March 1936 to 25 August 2052.",
+      "Begins 20 October 1819.",
     ]);
     expect(texts(read("1819-10-19").dates)).toEqual([null, null]);
   });
@@ -76,24 +76,46 @@ describe("dayOf", () => {
   });
 });
 
-describe("windowOf", () => {
-  it.each([
-    "1936-03-24",
-    "1936-03-27",
-    "1945-08-17",
-    "2026-06-17",
-    "2052-08-22",
-    "2052-08-25",
-    "2052-08-28",
-  ])("has every Asapon date round %s among the shared names", (iso) => {
-    const { days, names } = windowOf(lib, iso);
-    expect(days).toHaveLength(7);
-    expect(names).toHaveLength(8);
-    for (const { dates } of days) {
-      for (const date of dates) {
-        if (date) expect(placeOf(names, date)).toBeGreaterThanOrEqual(0);
-      }
-    }
+describe("monthOf", () => {
+  const spans = (iso: string, count: number) =>
+    spansOf(monthOf(lib, iso)!, count).map(({ from, date }) => [
+      from,
+      date ? date.monthCode : null,
+    ]);
+
+  it("reads every day of the civil month in both counts", () => {
+    const month = monthOf(lib, "2028-02-10")!;
+    expect(month.title).toBe("February 2028");
+    expect(month.days.size).toBe(29);
+    const day = month.days.get("2028-02-10")!;
+    expect(wetonText(day.weton)).toBe(wetonText(read("2028-02-10").weton));
+    expect(texts(day.dates)).toEqual(texts(read("2028-02-10").dates));
+  });
+
+  it("gives the day each count's month begins, Aboge's one after Asapon's", () => {
+    expect(spans("2026-12-27", 0)).toEqual([
+      ["2026-12-01", "M06"],
+      ["2026-12-11", "M07"],
+    ]);
+    expect(spans("2026-12-27", 1)).toEqual([
+      ["2026-12-01", "M06"],
+      ["2026-12-12", "M07"],
+    ]);
+  });
+
+  it("marks where a count has no date", () => {
+    expect(spans("1936-03-01", 0)).toEqual([
+      ["1936-03-01", null],
+      ["1936-03-24", "M01"],
+    ]);
+    expect(spans("2052-08-01", 0)).toEqual([
+      ["2052-08-01", "M12"],
+      ["2052-08-26", null],
+    ]);
+  });
+
+  it("is null for text that is no date", () => {
+    expect(monthOf(lib, "2026-02-30")).toBeNull();
   });
 });
 
@@ -105,14 +127,5 @@ describe("the state", () => {
     });
     expect(readArgs({}, "2026-12-25")).toEqual({ date: "2026-12-25" });
     expect(matchPreset("2026-06-17", "2026-12-25")).toBe("new-year-2026");
-  });
-
-  it("gives the slider the civil month of the date", () => {
-    expect(civilMonthOf(lib, "2028-02-10")).toEqual({
-      first: "2028-02-01",
-      days: 29,
-      place: 9,
-    });
-    expect(civilMonthOf(lib, "2026-02-30")).toBeNull();
   });
 });

@@ -37,6 +37,19 @@ describe("signalPlates", () => {
     expect(screen.getByText("2025-04-20")).toBeInTheDocument();
   });
 
+  it("reads a muted answer as words, not NO SIGNAL, with a patterned caption unchanged", async () => {
+    const { host } = renderHtml(
+      signalPlates([{ ...plate("no date"), muted: true, pattern: "hatch" }]),
+    );
+    expect(screen.getByRole("term")).toHaveTextContent(/^Gregorian Easter$/);
+    expect(screen.getAllByRole("definition")[0]).toHaveTextContent("no date");
+    // The width reserves are hidden, so none of them is a signal the reader meets.
+    expect(
+      screen.queryByText(SIGNAL_TEXT, { ignore: "[aria-hidden]" }),
+    ).not.toBeInTheDocument();
+    await expectNoAxeViolations(host);
+  });
+
   it("gives no value a tab stop", () => {
     renderHtml(signalPlates([plate("2024-03-31")]));
     for (const value of screen.getAllByRole("definition")) {

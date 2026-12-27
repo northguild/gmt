@@ -57,8 +57,20 @@ const marks = () =>
   within(screen.getByRole("list", { name: "Marked days" }))
     .queryAllByRole("listitem")
     .map((li) => li.textContent);
-const lanes = () => screen.getAllByRole("group", { name: /^\d{4} / });
-const laneNames = () => lanes().map((l) => l.getAttribute("aria-label"));
+const lengths = (count = "Asapon") =>
+  screen.getByRole("table", { name: `Days in each month, ${count}` });
+const months = () => screen.getByRole("table", { name: /^Months of / });
+const firstMonth = () => within(months()).getAllByRole("row")[1];
+const yearNames = () =>
+  within(lengths())
+    .getAllByRole("button")
+    .map((b) => b.textContent);
+const yearRow = (name: string) =>
+  within(lengths()).getByRole("row", { name: new RegExp(`^${name} `) });
+const cellsOf = (name: string) =>
+  within(yearRow(name))
+    .getAllByRole("cell")
+    .map((cell) => cell.textContent?.trim());
 
 describe("The Eight-Year Windu", () => {
   it("opens on the reader's Javanese year, in the Asapon count", async () => {
@@ -94,18 +106,59 @@ describe("The Eight-Year Windu", () => {
     expect(argsOfLink(w.permalink())).toEqual({ year: "1987", kurup: "aboge" });
   });
 
-  it("changes the lanes with the count, and nothing in the grid or the plates", async () => {
+  it("changes the months with the count, and nothing in the grid or the plates", async () => {
     const { user } = await mount();
-    const before = { marks: marks(), line: screen.getAllByText("2026-06-17") };
-    const monthRow = () =>
-      within(
-        screen.getByRole("table", { name: /^Months of 1960 Be/, hidden: true }),
-      ).getAllByRole("row", { hidden: true })[1];
-    expect(monthRow()).toHaveTextContent("Sura2026-06-17");
+    const before = { marks: marks() };
+    expect(firstMonth()).toHaveTextContent("Sura2026-06-17");
     await user.click(radio("Aboge"));
-    expect(monthRow()).toHaveTextContent("Sura2026-06-18");
+    expect(firstMonth()).toHaveTextContent("Sura2026-06-18");
+    expect(lengths("Aboge")).toBeVisible();
     expect(marks()).toEqual(before.marks);
-    expect(screen.getByText("2026-06-17")).toBeVisible();
+    expect(screen.getByText("1 Sura is 2026-06-17")).toBeVisible();
+  });
+
+  it("writes every month's length and each year's total", async () => {
+    await mount();
+    expect(cellsOf("1960 Be")).toEqual([
+      "30",
+      "29",
+      "30",
+      "29",
+      "30",
+      "29",
+      "30",
+      "29",
+      "30",
+      "29",
+      "30",
+      "29",
+      "354",
+    ]);
+    expect(cellsOf("1959 Dal").slice(11)).toEqual(["30", "355"]);
+    expect(
+      screen.getByText(/Months take turns at 30 and 29/),
+    ).not.toHaveTextContent("drops that day");
+  });
+
+  it("says where the last Asapon year drops its day", async () => {
+    await mount({ year: "1980" });
+    expect(cellsOf("1986 Jimakir").slice(11)).toEqual(["29", "354"]);
+    expect(screen.getByText(/Months take turns/)).toHaveTextContent(
+      "1986, the last Asapon year, drops that day.",
+    );
+  });
+
+  it("says a count with no date has none, and which years it has", async () => {
+    const w = await mount({ year: "1987" });
+    expect(cellsOf("1987 Alip").at(-1)).toBe("–");
+    expect(firstMonth()).toHaveTextContent("Surano date");
+    expect(
+      screen.getAllByText("Dates for the years 1867 to 1986.")[0],
+    ).toBeVisible();
+    expect(screen.getByText(/Months take turns/)).toHaveTextContent(
+      "A dash is a month the count has no date for.",
+    );
+    await expectNoAxeViolations(w.root);
   });
 
   it("steps a windu either way, keeping the year's place", async () => {
@@ -119,14 +172,14 @@ describe("The Eight-Year Windu", () => {
     await user.click(step("Previous"));
     await user.click(step("Previous"));
     expect(year()).toHaveValue("1952");
-    expect(laneNames()).toContain("1947 Alip");
+    expect(yearNames()).toContain("1947 Alip");
   });
 
-  it("moves the year by the slider and by a lane", async () => {
+  it("moves the year by the slider and by a year's button, which keeps focus", async () => {
     const { user } = await mount();
     setRange(slider(), 1986);
     expect(year()).toHaveValue("1986");
-    expect(laneNames()).toEqual([
+    expect(yearNames()).toEqual([
       "1979 Alip",
       "1980 Ehe",
       "1981 Jimawal",
@@ -136,9 +189,13 @@ describe("The Eight-Year Windu", () => {
       "1985 Wawu",
       "1986 Jimakir",
     ]);
-    await user.click(screen.getByRole("tab", { name: "1982 Je" }));
+    screen.getByRole("button", { name: "1982 Je" }).focus();
+    await user.keyboard("{Enter}");
     expect(year()).toHaveValue("1982");
     expect(status()).toHaveTextContent("year 4 of 8, Je.");
+    const pressed = screen.getByRole("button", { name: "1982 Je" });
+    expect(pressed).toHaveFocus();
+    expect(pressed).toBePressed();
   });
 
   it("shows NO SIGNAL for text that is no year", async () => {

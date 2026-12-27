@@ -1,0 +1,80 @@
+/*
+ * A count's mark: a plain number, and where something begins the whole mark filled in the count's
+ * own series colour and pattern (solid, hatched or dotted), its text on an opaque plate.
+ */
+
+.mark {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: patterned from "../../builders/pattern.module.css";
+
+  --series: var(--gmt-series-1);
+
+  display: flex;
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 1.25rem;
+  border: 2px solid transparent;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--gmt-ice);
+
+  &[data-count="aboge"] {
+    --series: var(--gmt-series-2);
+  }
+
+  &[data-count="islamic"] {
+    --series: var(--gmt-series-3);
+  }
+
+  &[data-begins] {
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--series);
+    font-weight: 700;
+  }
+
+  &[data-begins][data-pattern="solid"] {
+    background-color: var(--series);
+  }
+
+  &[data-begins][data-pattern="dotted"] {
+    border-style: dotted;
+  }
+}
+
+.text {
+  .mark[data-begins] & {
+    min-inline-size: 1.25rem;
+    padding-inline: 0.25rem;
+    text-align: center;
+    background: var(--gmt-surface-widget);
+  }
+}
+
+@media (forced-colors: active) {
+  .mark {
+    color: CanvasText;
+
+    &[data-begins] {
+      border-color: CanvasText;
+    }
+
+    &[data-begins][data-pattern="solid"] {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  .text {
+    .mark[data-begins] & {
+      forced-color-adjust: none;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+}

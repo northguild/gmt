@@ -1,6 +1,6 @@
 /**
- * What Weton Wheel writes on screen: its three plates, the returns, the ring, the month of the
- * picked day and the words a screen reader hears. `weton-wheel-mount.ts` places it.
+ * What Weton Wheel writes on screen: its three plates, the returns, the ring with its names, the
+ * month of the picked day and the words a screen reader hears. `weton-wheel-mount.ts` places it.
  *
  * A day of the chosen weekday, a day of the chosen pasaran and a day of both take three fills,
  * so they read apart without colour, and each day's name says its pair.
@@ -9,8 +9,8 @@ import type { JavaneseWeton } from "@northguild/gmt";
 import { PASARAN } from "~/data/javanese-names";
 import { html, type SafeHtml } from "~/widgets/builders";
 import { cycleRing, type RingHub } from "~/widgets/builders/cycle-ring";
-import { monthPage, blankMonthPage } from "~/widgets/builders/month-page";
-import { pickedLines } from "~/widgets/families/calendrical/picked-panel";
+import { swatch } from "~/widgets/builders/swatch";
+import { blankMonthPage, pickMonthPage } from "~/widgets/builders/month-page";
 import {
   SIGNAL_TEXT,
   type SignalPlate,
@@ -20,7 +20,7 @@ import { NO_DATE } from "./calendrical-text";
 import { WEEKDAY_LONG } from "./holiday-widgets";
 import { dayOfMonth, type IsoMonth } from "./iso-month";
 import type { JavaneseLib } from "./javanese-lib";
-import { wetonText } from "./javanese-reader";
+import { longDate, wetonText } from "./javanese-reader";
 import {
   RETURN_COUNT,
   placeIn,
@@ -42,13 +42,8 @@ const NONE_SINCE_BIRTH = "No date with this pair since the birth";
 /** A held line's space when it has no words. */
 const BLANK = "\u00a0";
 
-/** `7 December 2026`, or the ISO date where the library writes none. */
-export const longDate = (lib: JavaneseLib, iso: string): string =>
-  lib.calendar.formatDate(iso, "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }) || iso;
+/** Every plate holds the reader's weton, or a date that has it: the colour of "both" in the key. */
+const MINE = { series: 3, pattern: "solid" } as const;
 
 const refused = (facts: WetonFacts): boolean =>
   facts.status === "refused" || facts.fromStatus === "refused";
@@ -61,7 +56,7 @@ function wetonPlate(
     caption: "The weton",
     value,
     line,
-    series: 1,
+    ...MINE,
     samples: WETON_SAMPLES,
     lineSamples: [`Read from 0000-00-00${AFTER_SUNSET}`, ASK_BIRTH],
   });
@@ -88,7 +83,7 @@ function sidePlate(
     caption: side === "before" ? "On or before" : "On or after",
     value,
     line,
-    series: side === "before" ? 2 : 3,
+    ...MINE,
     samples: DATE_SAMPLES,
     lineSamples: [SAME, ASK_FROM, NONE_SINCE_BIRTH],
   });
@@ -116,22 +111,30 @@ export const platesOf = (
   sidePlate(facts, "after", state.start.kind),
 ];
 
+const days = (n: number): string => `${n} ${n === 1 ? "day" : "days"}`;
+
+/** How far off the first return is, said from today or from the search date. */
+function waitText(wait: number, fromToday: boolean): string {
+  if (wait === 0) return fromToday ? "today" : "on the search date";
+  return fromToday ? `in ${days(wait)}` : `${days(wait)} after the search date`;
+}
+
 /** The returns, one row each whether or not it holds a date, so the list keeps its height. */
-export function returnList(facts: WetonFacts | null): SafeHtml {
+export function returnList(
+  facts: WetonFacts | null,
+  fromToday = true,
+): SafeHtml {
   const rows = Array.from({ length: RETURN_COUNT }, (_, i) => {
     const found = facts?.returns[i];
     if (found === undefined) {
       const lost = facts !== null && refused(facts);
       return { date: lost ? SIGNAL_TEXT : BLANK, note: BLANK, lost };
     }
-    return {
-      date: found.date || NO_DATE,
-      note:
-        found.since === null
-          ? BLANK
-          : `${found.since} days after the one before`,
-      lost: false,
-    };
+    let note = BLANK;
+    if (i === 0) {
+      if (facts!.wait !== null) note = waitText(facts!.wait, fromToday);
+    } else if (found.since !== null) note = `${days(found.since)} later`;
+    return { date: found.date || NO_DATE, note, lost: false };
   });
   return html`<ol class="${styles.returns}" aria-label="The next returns">${rows.map(
     (row) =>
@@ -201,7 +204,7 @@ const markOf = (day: JavaneseWeton, pair: JavaneseWeton): Mark => {
 };
 
 /** `Tuesday Kliwon, return`. */
-const pairWords = (day: JavaneseWeton, pair: JavaneseWeton): string =>
+export const pairWords = (day: JavaneseWeton, pair: JavaneseWeton): string =>
   `${wetonText(day)}${markOf(day, pair) === "return" ? ", return" : ""}`;
 
 const PATTERNS = {
@@ -211,10 +214,24 @@ const PATTERNS = {
 } as const;
 
 export const KEY_ITEMS = [
-  { series: 1, pattern: "hatch", words: "The weekday" },
-  { series: 2, pattern: "dotted", words: "The pasaran" },
-  { series: 3, pattern: "solid", words: "Both: a return" },
+  { series: 1, pattern: "hatch", words: "Your weekday" },
+  { series: 2, pattern: "dotted", words: "Your pasaran" },
+  { series: 3, pattern: "solid", words: "Both: your weton returns" },
 ] as const;
+
+/**
+ * What the ring's two colours mark, outer ring first, then the shown day's own two names. Without a
+ * day the last line says so and holds its room.
+ */
+export function underRing(day: JavaneseWeton | null): SafeHtml {
+  const rows = [
+    { ...KEY_ITEMS[0], words: "Outer ring: your weekday" },
+    { ...KEY_ITEMS[1], words: "Inner ring: your pasaran" },
+  ];
+  return html`<ul class="${styles.under}">${rows.map(
+    (row) => html`<li>${swatch(row)}<span>${row.words}</span></li>`,
+  )}<li><span>This day: <b>${day ? wetonText(day) : NO_DATE}</b></span></li></ul>`;
+}
 
 /** The month of the picked day; six blank weeks without one or without a pair. */
 export function pageOf(
@@ -230,9 +247,7 @@ export function pageOf(
       lib.javanese.convertDateToJavaneseWeton(d.iso)!,
     ]),
   );
-  return monthPage({
-    title: month.title,
-    weeks: month.weeks,
+  return pickMonthPage(month, {
     cell: (iso) => {
       const day = days.get(iso)!;
       const mark = markOf(day, pair);
@@ -248,20 +263,7 @@ export function pageOf(
       name: (iso) =>
         `${longDate(lib, iso)}, ${pairWords(days.get(iso)!, pair)}`,
     },
-    gate: "grid",
   });
-}
-
-/** The two lines that name the picked day; blank lines hold their height without one. */
-export function pickedOf(
-  lib: JavaneseLib,
-  day: JavaneseWeton | null,
-  pair: JavaneseWeton | null,
-  picked: string,
-): SafeHtml {
-  return day === null || pair === null
-    ? pickedLines(NO_DATE, "")
-    : pickedLines(longDate(lib, picked), pairWords(day, pair));
 }
 
 /** The sentence a screen reader hears after a control changes what is read. */

@@ -1,62 +1,65 @@
 /*
- * Weton Wheel: what only this tool needs. The sections, fields, preset, chips, switch, plates,
- * ring, slider, month, picked panel, key, links and code frame are the kit's; this sheet lays the
- * controls out, sets the wheel beside the month, draws a day's two names and lists the returns.
+ * Weton Wheel: what only this tool needs. The sections, fields, preset, date steppers, switch,
+ * plates, ring, slider, month, title row, key, links and code frame are the kit's; this sheet lays
+ * the controls out, sets the wheel beside the month, draws a day's two names and lists the returns.
  */
 
 .controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: var(--gmt-space-3);
-  align-items: start;
   min-inline-size: 0;
 
   /* The docs article gives every sibling after the first a top margin, which drops one field. */
-  & > * {
+  & > *,
+  & * + * {
     margin-block: 0;
   }
 }
 
-.wide {
-  grid-column: 1 / -1;
+.wide,
+.date {
   min-inline-size: 0;
 }
 
-/* Both kinds of start share one box, as tall as the taller, so a change of kind moves nothing
-   below it. */
-.kinds {
-  display: grid;
-  grid-column: 1 / -1;
+.birth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gmt-space-3) var(--gmt-space-6);
   min-inline-size: 0;
-}
-
-.kind {
-  display: grid;
-  grid-area: 1 / 1;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  align-content: start;
-  align-items: start;
-  gap: var(--gmt-space-3);
-  min-inline-size: 0;
-  margin: 0;
-
-  & > * {
-    margin-block: 0;
-  }
-
-  /* The kind not chosen keeps its room, out of sight and out of the tab order. */
-  &[hidden] {
-    display: grid;
-    visibility: hidden;
-  }
 }
 
 .sunset {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.or {
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  color: var(--gmt-ice-dim);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 14rem));
+  gap: var(--gmt-space-3);
   min-inline-size: 0;
 }
 
 .slot {
   min-inline-size: 0;
+}
+
+.picture {
+  display: grid;
+  gap: var(--gmt-space-3);
+  container-type: inline-size;
+  min-inline-size: 0;
+
+  & > * {
+    margin-block: 0;
+  }
 }
 
 .round {
@@ -73,17 +76,54 @@
 
 .wheel,
 .month {
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-3);
   min-inline-size: 0;
+
+  & > * {
+    margin-block: 0;
+  }
 }
 
-/* The picked panel sits beside the month only where this column has room for both. */
 .month {
   container-type: inline-size;
+
+  /* The day shown is ringed in the text colour, apart from the three fills. */
+  & [aria-selected="true"] {
+    outline: 2px solid var(--gmt-ice);
+    outline-offset: -2px;
+  }
 }
 
 .wheel {
   /* The hub's words need this much of the ring. */
   min-inline-size: min(100%, 14rem);
+}
+
+.under {
+  display: grid;
+  gap: var(--gmt-space-1);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  color: var(--gmt-ice);
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: var(--gmt-space-2);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* Room for the longest name, so the lines do not shift as the ring turns. */
+  & li > span:last-child {
+    min-inline-size: 30ch;
+  }
 }
 
 .face {
@@ -141,9 +181,15 @@
   font-size: var(--gmt-text-xs);
 }
 
+.nextList {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+/* Eight returns in one, two or four columns, so no row is left ragged. */
 .returns {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gmt-space-2) var(--gmt-space-4);
   margin: 0;
   padding: 0;
@@ -205,9 +251,23 @@
   }
 }
 
-@container (min-width: 46rem) {
+@container (min-width: 44rem) {
   .round {
     grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+  }
+
+  .returns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 84rem) {
+  .wheel [data-cycle-ring] {
+    max-inline-size: 30rem;
+  }
+
+  .returns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -224,12 +284,19 @@
   }
 
   .return,
-  .note {
+  .note,
+  .or,
+  .under {
     color: CanvasText;
+  }
+
+  .month [aria-selected="true"] {
+    outline-color: CanvasText;
   }
 }
 
 @media (prefers-contrast: more) {
+  .or,
   .note {
     color: var(--gmt-ice);
   }

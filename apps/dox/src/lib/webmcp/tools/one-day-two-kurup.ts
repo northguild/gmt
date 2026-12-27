@@ -2,6 +2,7 @@
  * WebMCP tool for `/tools/one-day-two-kurup/`: one ISO day under the two counts of the Javanese
  * calendar, read by the same `dayOf` the page's redraw calls. It reports both and prefers neither.
  */
+import { KURUP_NAMES } from "~/data/javanese-names";
 import { showOneDayTwoKurupInput } from "../../dox-tool-schemas";
 import { loadJavaneseLib } from "../../javanese-lib";
 import { KURUPS } from "../../javanese-reader";
@@ -42,7 +43,11 @@ export const def = definePageTool({
         calls: facts.calls.split("\n"),
       }),
       notes: read
-        ? [...facts.reasons]
+        ? KURUPS.flatMap((kurup, k) =>
+            facts.reasons[k]
+              ? `No date in ${KURUP_NAMES[kurup]}. ${facts.reasons[k]}`
+              : [],
+          )
         : ["The library gives no date for this text."],
       link: encodeWidgetPermalink("one-day-two-kurup", permalinkOf(state)),
     };

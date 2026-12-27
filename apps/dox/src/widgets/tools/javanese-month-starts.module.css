@@ -1,54 +1,189 @@
 /*
  * Javanese Month Starts: what only this tool needs. The sections, fields, preset, year control,
- * lanes pager, table, held lines and code frame are the kit's; this sheet lays the controls out,
- * widens the month names' column and sets the second line of a first day.
+ * pager, table, held lines and code frame are the kit's, and the plates and count marks the
+ * Javanese tools' own; this sheet lays out the further options and the picture of the months.
  */
 
-.controls {
+.options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--gmt-space-3);
   min-inline-size: 0;
+
+  & * {
+    margin-block: 0;
+  }
 }
 
-.wide {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
+.chart {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: frame from "../builders/panel-frame.module.css";
+  margin-block-start: var(--gmt-space-3);
+
+  & * {
+    margin-block: 0;
+  }
 }
 
-.slot {
-  min-inline-size: 0;
-
-  /* Room for a month's name and what its starts say on two lines. */
-  --gmt-timeline-label-w: 10rem;
-
-  /* Two lines: a label over its track wraps with one note and not with another. */
-  --gmt-timeline-label-h: 2.4em;
+.caption,
+.note {
+  color: var(--gmt-ice-dim);
+  font-size: var(--gmt-text-xs);
 }
 
-/* The weekday and pasaran under a first day. */
+/* The weekday and pasaran under a first day, and what a row of the table is under its name. */
 .weton {
   display: block;
   color: var(--gmt-ice-dim);
   font-size: var(--gmt-text-xs);
 }
 
-.note {
-  margin-block: var(--gmt-space-2);
-  color: var(--gmt-ice-dim);
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-space-2);
+}
+
+.rows {
+  container-type: inline-size;
+  min-inline-size: 0;
+  font-family: var(--gmt-font-mono);
   font-size: var(--gmt-text-xs);
+  color: var(--gmt-ice);
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 6rem;
+  align-items: center;
+  column-gap: var(--gmt-space-2);
+  padding: 0.25rem;
+}
+
+.row {
+  border-block-start: 1px solid var(--gmt-hairline);
+
+  &[data-row-pick] {
+    cursor: pointer;
+  }
+
+  /* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- a row takes no focus; the pager's tabs are the keyboard path */
+  &:where([data-row-pick]:not([data-row-active])):hover {
+    background: var(--gmt-fill-2);
+  }
+
+  &[data-row-active] {
+    outline: 2px solid var(--gmt-cyan);
+    outline-offset: -2px;
+  }
+}
+
+.month {
+  font-weight: 700;
+}
+
+.apart {
+  text-align: end;
+}
+
+/* A column for each day from the earliest start. */
+.days,
+.track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 2px;
+  min-inline-size: 0;
+}
+
+/* A line for each count, held whether or not it has a date, so no row moves. */
+.track {
+  grid-template-rows: repeat(3, 1.25rem);
+  row-gap: 2px;
+}
+
+.at {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.words {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--gmt-ice-dim);
+}
+
+.signal {
+  color: var(--gmt-signal-ink);
+}
+
+/* Where the days are narrow a mark's name is its short form; its accessible name is whole. */
+@container (inline-size < 46rem) {
+  .long {
+    display: none;
+  }
+}
+
+/* The month and its difference take a line of their own, so the days take the whole width. */
+@container (inline-size < 34rem) {
+  .head,
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
+  }
+
+  .head .month {
+    display: none;
+  }
+
+  .days,
+  .track {
+    grid-column: 1 / -1;
+  }
+
+  .track {
+    grid-row: 2;
+  }
+
+  .apart {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 @media (forced-colors: active) {
+  .rows,
+  .caption,
   .note,
-  .weton {
+  .weton,
+  .muted,
+  .signal {
     color: CanvasText;
+  }
+
+  .row {
+    border-block-start-color: CanvasText;
+
+    &[data-row-active] {
+      outline-color: Highlight;
+    }
   }
 }
 
 @media (prefers-contrast: more) {
+  .caption,
   .note,
-  .weton {
+  .weton,
+  .muted {
     color: var(--gmt-ice);
+  }
+
+  .row {
+    border-block-start-color: var(--gmt-ice);
   }
 }

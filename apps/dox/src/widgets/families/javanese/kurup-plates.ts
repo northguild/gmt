@@ -1,49 +1,15 @@
 /**
- * The Javanese tools' two plates, Asapon then Aboge: `variantPlates` bound to the counts. The tool
- * gives the two values of each plate and their widest samples; a count with no date says so once,
- * in muted words. No date and no preset is held here.
+ * The Javanese tools' plates: one large plate in a count's identity. The tool gives the value and
+ * its widest samples. No date and no preset is held here. The row's size is the sheet beside it.
  */
-import { KURUP_NAMES } from "~/data/javanese-names";
-import { NO_DATE } from "~/lib/calendrical-text";
-import { KURUPS } from "~/lib/javanese-reader";
-import type { Ghost } from "~/widgets/builders/hold";
-import type { HtmlValue } from "~/widgets/builders/html";
-import {
-  variantPlates,
-  type VariantFrame,
-} from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
+import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
+import { COUNT_IDENTITY, type JavaneseCount } from "./count-identity";
 
-/** What one plate shows where its count has a date. */
-interface KurupValue {
-  readonly top: HtmlValue;
-  readonly bottom: HtmlValue;
-}
-
-export function javanesePlates(widest: {
-  readonly top: readonly Ghost[];
-  readonly bottom: readonly Ghost[];
-  readonly lines: readonly string[];
-}) {
-  const plates = variantPlates({
-    labels: KURUPS.map((kurup) => KURUP_NAMES[kurup]),
-    topGhosts: [...widest.top, NO_DATE, SIGNAL_TEXT],
-    bottomGhosts: [...widest.bottom, NO_DATE, SIGNAL_TEXT],
-    lineSamples: widest.lines,
-  });
-
-  /** A frame from the values in the order of `KURUPS`; `null` is a count with no date. */
-  const answered = (
-    values: readonly (KurupValue | null)[],
-    line = "",
-  ): VariantFrame => ({
-    plates: values.map((value) =>
-      value === null
-        ? { top: NO_DATE, bottom: "", state: "muted" }
-        : { ...value, state: "live" },
-    ),
-    line,
-  });
-
-  return { ...plates, answered };
+/** One count's large plate: its name, the pattern of its identity, the value and a line under it. */
+export function countPlate(
+  count: JavaneseCount,
+  o: Pick<SignalPlate, "value" | "muted" | "line" | "samples" | "lineSamples">,
+): SignalPlate {
+  const { name, series, pattern } = COUNT_IDENTITY[count];
+  return { caption: name, series, pattern, ...o };
 }

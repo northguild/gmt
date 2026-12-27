@@ -54,13 +54,19 @@ chip or a label row. Their dimensions are tokens in `gmt-tokens.css` (`--gmt-ran
   - WebKit/Blink and Firefox pseudo-elements (`::-moz-range-progress`) live in separate rule
     blocks: one unknown selector drops the whole list.
   - The chip and ends are `aria-hidden`; the value is announced through `aria-valuetext`. The chip is
-    clamped to its field (`translate: calc(var(--gmt-range-pct) * -1%) 0`) so it never scrolls
-    sideways at 390px. Keep chip text short.
+    centred over the grip and clamped to the track (`--chip-x`), so it never scrolls sideways at
+    390px. Keep chip text short.
+  - The channel, the lit ice, its cracks and the sweep of light are one `--range-paint` background.
+    The sweep crosses once on hover or keyboard focus and never loops; reduced motion drops it.
+    The cracks are irregular on purpose: evenly spaced marks read as a scale.
   - **Trap:** the global reduced-motion reset (`*, *::before, *::after`) cannot reach
     `::-webkit-slider-thumb` or `::-moz-range-thumb`. The thumb's animation and transitions are
     switched off in `range.module.css`'s own `prefers-reduced-motion` block.
-- **`.gmt-handle`** gives a custom `role="slider"` handle the same grip. The edge is `currentColor`.
-  `::before` is a fixed, centred 44x44 hit area and nothing else. Position with the individual
+- **`.gmt-handle`** gives a custom `role="slider"` handle the same grip. Colour it with
+  `--handle-tint`; the cuts, edge and glow follow. Never set `background` on its `::before`, which
+  paints over the cuts. Both share the `--gmt-grip-*` tokens, which take their hue from
+  `currentcolor`.
+  The element is the `--gmt-target-min` hit area and `::before` is the bar inside it. Position with the individual
   `translate` / `scale` properties, never `transform`, so a widget's own `top` or `translate` composes.
 - **`.gmt-chip-toggle`** paints a real checkbox or radio as a bevelled chip. The input stays in the
   page, invisible, focusable and announced; the focus ring rides the face. `[hidden]` needs its own

@@ -1,6 +1,6 @@
 /**
- * Weton Wheel's markup: what the reader starts from, the weton and its dates, the ring beside
- * the month, the returns and the calls, from kit builders only, with ids from
+ * Weton Wheel's markup: the birth date or pair, the weton and its dates, the ring beside the
+ * month, the returns and the calls, from kit builders only, with ids from
  * `idScope(idPrefix)`. `weton-wheel-mount.ts` wires it.
  */
 import { PASARAN, SPELLING_NOTE, SUNSET_NOTE } from "~/data/javanese-names";
@@ -16,22 +16,21 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
-import { dateInput } from "~/widgets/builders/date-input";
 import { blankMonthPage } from "~/widgets/builders/month-page";
 import { select } from "~/widgets/builders/select";
 import {
-  besidePickedPanel,
-  pickedLines,
-} from "~/widgets/families/calendrical/picked-panel";
+  monthStepper,
+  monthTitleRow,
+} from "~/widgets/families/calendrical/month-stepper";
 import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
+import { javaneseLinks } from "~/widgets/families/javanese/javanese-links";
 import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { chips } from "~/widgets/primitives/chips/chips";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/weton-wheel.module.css";
 import { NO_DATE } from "./calendrical-text";
@@ -41,7 +40,6 @@ import {
   MAX_CALL_LINES,
   matchPreset,
   readArgs,
-  type WetonKind,
   type WetonWheelArgs,
 } from "./weton-wheel";
 import {
@@ -49,6 +47,7 @@ import {
   platesOf,
   returnList,
   ringMarkup,
+  underRing,
 } from "./weton-wheel-view";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
@@ -56,11 +55,6 @@ export const WIDGET_NAME = "weton-wheel";
 
 const SUNSET_HINT =
   "The Javanese day begins at sunset. This tool does not work out sunset.";
-
-const KINDS: readonly { value: WetonKind; label: string }[] = [
-  { value: "birth", label: "A birth date" },
-  { value: "pair", label: "A weekday and pasaran" },
-];
 
 const WEEKDAY_CHOICES = WEEKDAY_LONG.map((label, i) => ({
   value: String(i + 1),
@@ -86,16 +80,21 @@ export function renderWetonWheelTemplate(
   const birth = start.kind === "birth" ? start : undefined;
   const pair = start.kind === "pair" ? start : undefined;
 
+  /* Two date steppers in one tool: each takes its own ids and names what it steps. */
   const dateField = (
     name: "birth" | "from",
     label: string,
-    value: string,
+    what: string,
+    date: string,
   ): SafeHtml =>
-    field({
-      id: id(name),
-      label,
-      control: ({ id: cid }) => dateInput({ id: cid, value }),
-    });
+    html`<div class="${styles.date}" id="${id(`${name}-field`)}">${monthStepper(
+      {
+        id: (local) => id(`${name}-${local}`),
+        label,
+        date,
+        names: { previous: `Previous ${what}`, next: `Next ${what}` },
+      },
+    )}</div>`;
   const choice = (
     name: "weekday" | "pasaran",
     label: string,
@@ -109,35 +108,35 @@ export function renderWetonWheelTemplate(
         select({ id: cid, options, value: String(value ?? 1) }),
     });
   const sunsetHint = hint(id("sunset-hint"), SUNSET_HINT);
-  const kindFields = (kind: WetonKind, fields: SafeHtml): SafeHtml =>
-    html`<div class="${styles.kind}" id="${id(`${kind}-fields`)}" ${start.kind === kind ? "" : html`hidden`}>${fields}</div>`;
 
   const inputs = section(
-    { id: id("input"), heading: "1. Where do you start?", level: 3 },
+    { id: id("input"), heading: "1. Enter a date of birth", level: 3 },
     html`<div class="${styles.controls}">${presetCell({
       id,
       cellClass: styles.wide!,
       value: matchPreset(state, ""),
       options: presetChoices(CUSTOM_PRESET_ID, WETON_WHEEL_PRESETS),
-    })}<div class="${styles.wide}">${chips({
-      legend: "Start from",
-      kind: "radio",
-      name: id("kind"),
-      items: KINDS.map((k) => ({ ...k, checked: k.value === start.kind })),
-    })}</div><div class="${styles.kinds}">${kindFields(
+    })}<div class="${styles.birth}">${dateField(
       "birth",
-      html`${dateField("birth", "Date of birth", birth?.birth ?? "")}<div class="${styles.sunset}">${switchField(
-        {
-          id: id("sunset"),
-          label: "Born after sunset",
-          checked: birth?.afterSunset ?? false,
-          describedBy: sunsetHint.id,
-        },
-      )}${sunsetHint.html}</div>`,
-    )}${kindFields(
-      "pair",
-      html`${choice("weekday", "Weekday", WEEKDAY_CHOICES, pair?.weekday)}${choice("pasaran", "Pasaran", PASARAN_CHOICES, pair?.pasaran)}`,
-    )}</div>${dateField("from", "Search from", state.from ?? "")}</div>`,
+      "Date of birth",
+      "day of birth",
+      birth?.birth ?? "",
+    )}<div class="${styles.sunset}">${switchField({
+      id: id("sunset"),
+      label: "Born after sunset",
+      checked: birth?.afterSunset ?? false,
+      describedBy: sunsetHint.id,
+    })}${sunsetHint.html}</div></div><p class="${styles.or}">Or choose a weton by its two names:</p><div class="${styles.pair}">${choice(
+      "weekday",
+      "Weekday",
+      WEEKDAY_CHOICES,
+      pair?.weekday,
+    )}${choice("pasaran", "Pasaran", PASARAN_CHOICES, pair?.pasaran)}</div><div class="${styles.wide}">${dateField(
+      "from",
+      "Search from",
+      "search day",
+      state.from ?? "",
+    )}</div></div>`,
   );
 
   const reading = section(
@@ -153,7 +152,7 @@ export function renderWetonWheelTemplate(
     ),
   );
 
-  const wheel = html`<div class="${styles.wheel}"><div id="${id("ring")}">${ringMarkup()}</div>${range(
+  const wheel = html`<div class="${styles.wheel}"><div id="${id("ring")}">${ringMarkup()}</div><div id="${id("under")}">${underRing(null)}</div>${range(
     {
       id: id("day"),
       label: "Day of the round",
@@ -167,18 +166,13 @@ export function renderWetonWheelTemplate(
   )}</div>`;
 
   const round = section(
-    { id: id("round"), heading: "3. The round", level: 3 },
+    { id: id("round"), heading: "3. From one return to the next", level: 3 },
     holidayFrame(
-      html`<div class="${styles.round}">${wheel}<div class="${styles.month}">${besidePickedPanel(
-        {
-          id,
-          calendar: html`<div id="${id("month")}">${blankMonthPage("grid")}</div>`,
-          previous: "The return before",
-          next: "The return after",
-          lines: pickedLines(NO_DATE, ""),
-          body: { name: "key", content: chartKey(KEY_ITEMS) },
-        },
-      )}</div></div>`,
+      html`<div class="${styles.picture}">${monthTitleRow({
+        id,
+        title: NO_DATE,
+        labels: { back: "Previous return", forward: "Next return" },
+      })}<div class="${styles.round}">${wheel}<div class="${styles.month}"><div id="${id("month")}">${blankMonthPage("grid")}</div>${chartKey(KEY_ITEMS)}</div></div></div>`,
       { gate: "frame" },
     ),
   );
@@ -186,7 +180,7 @@ export function renderWetonWheelTemplate(
   const returns = section(
     { id: id("next"), heading: "4. The next returns", level: 3 },
     holidayFrame(
-      html`<div id="${id("returns")}" data-gate="grid">${returnList(null)}</div>`,
+      html`<div class="${styles.nextList}" id="${id("returns")}" data-gate="grid">${returnList(null)}</div>`,
       { gate: "frame" },
     ),
   );
@@ -201,16 +195,9 @@ export function renderWetonWheelTemplate(
       callsHeading: "5. The calls",
       notes: [SUNSET_NOTE, SPELLING_NOTE],
       links: [
+        ...javaneseLinks("weton-wheel"),
         {
-          text: "See how one day takes two dates in One Day, Two Kurup",
-          href: encodeWidgetPermalink("one-day-two-kurup", {}),
-        },
-        {
-          text: "See the years of a windu in The Eight-Year Windu",
-          href: encodeWidgetPermalink("eight-year-windu", {}),
-        },
-        {
-          text: "Find a Balinese birthday in Balinese Birthday",
+          text: "Balinese Birthday",
           href: encodeWidgetPermalink("balinese-birthday", {}),
         },
       ],

@@ -1,7 +1,8 @@
 /**
  * Weton Wheel, mountable on its tool page and in the chat rail.
  *
- * The reader starts from a birth date or from a weekday and a pasaran. The tool gives the dates
+ * The reader starts from a birth date or from a weekday and a pasaran: whichever was set last.
+ * With a birth, the two menus show its weton. The tool gives the dates
  * with that pair on both sides of a search date, turns a ring through the days between two of
  * them beside the month, and lists the returns to come. The widget computes no date:
  * `weton-wheel.ts` reads them and `weton-wheel-view.ts` writes them.
@@ -12,12 +13,12 @@
  */
 import { setHtml, srOnly, wireDisclosure } from "~/widgets/builders";
 import { paintCycleRing } from "~/widgets/builders/cycle-ring";
+import { wireMonthStepper } from "~/widgets/families/calendrical/month-stepper";
 import {
   paintSignalPlates,
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import type { GmtChips } from "~/widgets/primitives/chips/chips";
 import { dateGrid } from "~/widgets/primitives/date-grid";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import type { GmtRange } from "~/widgets/primitives/range/range";
@@ -26,9 +27,10 @@ import {
   wirePresetChange,
   type CalendarToolController,
 } from "./calendar-tool-mount";
+import { NO_DATE } from "./calendrical-text";
 import { isoMonth, moveDate, type IsoMonth } from "./iso-month";
 import type { JavaneseLib } from "./javanese-lib";
-import { findOnOrAfter, findOnOrBefore } from "./javanese-reader";
+import { findOnOrAfter, findOnOrBefore, longDate } from "./javanese-reader";
 import { javaneseToolMount } from "./javanese-tool-mount";
 import {
   MAX_CALL_LINES,
@@ -43,24 +45,22 @@ import {
   roundOf,
   wetonWheel,
   type WetonFacts,
-  type WetonKind,
   type WetonRound,
-  type WetonStart,
   type WetonWheelArgs,
   type WetonWheelState,
 } from "./weton-wheel";
 import { WIDGET_NAME } from "./weton-wheel-template";
 import {
   hubOf,
-  longDate,
   pageOf,
-  pickedOf,
+  pairWords,
   platesOf,
   returnList,
   sentenceOf,
   sliderText,
   stopText,
   turnsOf,
+  underRing,
 } from "./weton-wheel-view";
 import type { MountFn } from "./widget-mount";
 import { readersDate } from "./year-input";
@@ -76,12 +76,9 @@ function setupWidget(
 ): CalendarToolController<WetonWheelState> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-  const kindEl = widgetEl.querySelector<GmtChips>("gmt-chips")!;
-  const birthEl = el<HTMLInputElement>("birth");
   const sunsetEl = el<HTMLInputElement>("sunset");
   const weekdayEl = el<HTMLSelectElement>("weekday");
   const pasaranEl = el<HTMLSelectElement>("pasaran");
-  const fromEl = el<HTMLInputElement>("from");
   const daySlider = el("day").closest<GmtRange>("gmt-range")!;
   const sliderInput = el<HTMLInputElement>("day");
   const monthEl = el("month");
@@ -129,6 +126,7 @@ function setupWidget(
       held === null ? [null, null] : turnsOf(day!),
       hubOf(held, picked),
     );
+    setHtml(el("under"), underRing(held === null ? null : day));
     sliderInput.disabled = held === null;
     if (held !== null) {
       const length = held.days.length;
@@ -137,6 +135,12 @@ function setupWidget(
       daySlider.max = last;
       daySlider.ends = ["1", last === length ? "1 again" : String(length)];
       daySlider.value = placeIn(held, picked);
+    } else {
+      /* No round: the slider drops the last one's day. */
+      daySlider.formatValue = () => NO_DATE;
+      daySlider.max = 0;
+      daySlider.ends = ["1", "–"];
+      daySlider.value = 0;
     }
     sliderInput.setAttribute(
       "aria-valuetext",
@@ -147,7 +151,7 @@ function setupWidget(
   /** Everything that follows the picked day. */
   function paintPicked(): void {
     paintRound();
-    setHtml(el("picked"), pickedOf(lib, wetonOf(picked), facts.weton, picked));
+    el("title").textContent = picked === "" ? NO_DATE : longDate(lib, picked);
     for (const step of steps) {
       step.button.setAttribute("aria-disabled", String(stepFrom(step) === ""));
     }
@@ -166,9 +170,7 @@ function setupWidget(
   function sayPicked(): void {
     const day = wetonOf(picked);
     if (day === null) return;
-    say(
-      `${longDate(lib, picked)}, ${el("picked").lastElementChild!.textContent}.`,
-    );
+    say(`${longDate(lib, picked)}, ${pairWords(day, facts.weton!)}.`);
   }
 
   const monthFor = (date: string): IsoMonth | null =>
@@ -203,57 +205,72 @@ function setupWidget(
     if (el("plates").childElementCount === 0) {
       setHtml(el("plates"), signalPlates(plates));
     } else paintSignalPlates(el("plates"), plates);
-    setHtml(el("returns"), returnList(facts));
+    paintBirth(state.start.kind === "birth" ? state.start.birth : "");
+    paintFrom(state.from ?? today);
+    /* The menus say the weton in use, a birth's own included. */
+    if (state.start.kind === "birth" && facts.weton !== null) {
+      weekdayEl.value = String(facts.weton.dayOfWeek);
+      pasaranEl.value = String(facts.weton.pasaran);
+    }
+    setHtml(el("returns"), returnList(facts, facts.from === today));
     drawMonth();
     paintPicked();
     say(sentenceOf(facts, state));
   }
 
-  const showKind = (kind: WetonKind): void => {
-    kindEl.value = kind;
-    el("birth-fields").hidden = kind !== "birth";
-    el("pair-fields").hidden = kind !== "pair";
-  };
-
   /** Writes a whole state into the controls and reads it. */
   function apply(next: WetonWheelState): void {
     state = next;
     const { start } = state;
-    showKind(start.kind);
-    if (start.kind === "birth") {
-      birthEl.value = start.birth;
-      sunsetEl.checked = start.afterSunset;
-    } else {
+    sunsetEl.checked = start.kind === "birth" && start.afterSunset;
+    if (start.kind === "pair") {
       weekdayEl.value = String(start.weekday);
       pasaranEl.value = String(start.pasaran);
     }
-    fromEl.value = state.from ?? today;
     draw();
   }
 
-  /** The start the fields of the chosen kind hold. */
-  const startOf = (kind: WetonKind): WetonStart =>
-    kind === "birth"
-      ? { kind, birth: birthEl.value, afterSunset: sunsetEl.checked }
-      : {
-          kind,
+  const dayBeside = (date: string, days: -1 | 1): string =>
+    moveDate(lib.calendar, date, { days });
+  const paintBirth = wireMonthStepper(
+    el("birth-field"),
+    signal,
+    (birth) => {
+      state = {
+        ...state,
+        start: { kind: "birth", birth, afterSunset: sunsetEl.checked },
+      };
+      draw();
+    },
+    dayBeside,
+  );
+  const paintFrom = wireMonthStepper(
+    el("from-field"),
+    signal,
+    (from) => {
+      state = { ...state, from };
+      draw();
+    },
+    dayBeside,
+  );
+
+  const typed = (e: Event): void => {
+    if (e.target === weekdayEl || e.target === pasaranEl) {
+      sunsetEl.checked = false;
+      state = {
+        ...state,
+        start: {
+          kind: "pair",
           weekday: Number(weekdayEl.value),
           pasaran: Number(pasaranEl.value),
-        };
-
-  const fields: readonly EventTarget[] = [
-    birthEl,
-    sunsetEl,
-    weekdayEl,
-    pasaranEl,
-    kindEl,
-  ];
-  const typed = (e: Event): void => {
-    if (e.target === fromEl) state = { ...state, from: fromEl.value };
-    else if (e.target !== null && fields.includes(e.target)) {
-      const kind = kindEl.value as WetonKind;
-      showKind(kind);
-      state = { ...state, start: startOf(kind) };
+        },
+      };
+    } else if (e.target === sunsetEl && state.start.kind === "birth") {
+      /* Without a birth the switch waits for one. */
+      state = {
+        ...state,
+        start: { ...state.start, afterSunset: sunsetEl.checked },
+      };
     } else return;
     draw();
   };

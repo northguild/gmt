@@ -20,18 +20,18 @@ export const ruleLabel = (criterion: CrescentState): string =>
   isChanged(criterion) ? OWN_RULE : `${exampleOf(criterion).label}, computed`;
 
 const NO_PAIR =
-  "No month has both an Asapon date and a date from the Islamic row.";
+  "No month has both an Asapon date and a date from the Islamic rule.";
 
 export function agreementText(facts: JavaneseStartsFacts): string {
   const { same, both } = agreement(facts);
   if (both === 0) return NO_PAIR;
   const dated = both < MONTH_CODES.length ? " with both dates" : "";
-  return `Asapon and the Islamic row begin the same day in ${same} of ${both} months${dated}.`;
+  return `Asapon and the Islamic rule begin the same day in ${same} of ${both} months${dated}.`;
 }
 
 export const AGREEMENT_SIZERS = [
   NO_PAIR,
-  "Asapon and the Islamic row begin the same day in 11 of 11 months with both dates.",
+  "Asapon and the Islamic rule begin the same day in 11 of 11 months with both dates.",
 ];
 
 const COMPUTED_SAME =

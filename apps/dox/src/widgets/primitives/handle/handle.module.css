@@ -23,17 +23,30 @@
     translate: 50% 0;
   }
 
-  /* The faceted bar; the box around it is the 24 px target. */
+  /* The faceted bar; the box around it is the 24 px target. A widget colours it with
+     `--handle-tint`; the cuts, edge and glow follow. */
   &::before {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline: calc((var(--gmt-target-min) - var(--gmt-handle-w)) / 2);
-    border: 2px solid var(--gmt-void);
-    border-radius: var(--gmt-radius-sm);
-    background: var(--gmt-cyan);
-    box-shadow: 0 0 0 1px var(--gmt-cyan);
-    transition: background-color var(--gmt-motion-fast) var(--gmt-easing);
+    border: 1px solid var(--gmt-grip-edge);
+    color: var(--handle-tint, var(--gmt-cyan));
+    border-radius: var(--gmt-bevel-sm);
+    corner-shape: bevel;
+    background: var(--gmt-grip-face);
+    box-shadow: var(--gmt-grip-glow);
+    transition: box-shadow var(--gmt-motion-grow) var(--gmt-easing);
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    box-shadow: var(--gmt-grip-glow-hover);
+  }
+
+  &:active::before {
+    background: var(--gmt-grip-face-held);
+    box-shadow: var(--gmt-grip-glow-held);
   }
 
   /* A pair: the start handle's box lies before its value and the end handle's after it, so
@@ -71,10 +84,14 @@
 
 @media (forced-colors: active) {
   .root {
+    --gmt-grip-face: Highlight;
+    --gmt-grip-face-held: Highlight;
+    --gmt-grip-glow: none;
+    --gmt-grip-glow-hover: none;
+    --gmt-grip-glow-held: none;
+
     &::before {
       border-color: ButtonText;
-      background: Highlight;
-      box-shadow: none;
     }
 
     &:focus-visible {

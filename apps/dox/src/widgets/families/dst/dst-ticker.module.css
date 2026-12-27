@@ -42,14 +42,12 @@
     block-size: 100%;
   }
 
-  & gmt-handle[data-zone="gap"]::before {
-    background: var(--gmt-dst-gold);
-    box-shadow: 0 0 0 1px var(--gmt-dst-gold);
+  & gmt-handle[data-zone="gap"] {
+    --handle-tint: var(--gmt-dst-gold);
   }
 
-  & gmt-handle[data-zone="overlap"]::before {
-    background: var(--gmt-dst-purple);
-    box-shadow: 0 0 0 1px var(--gmt-dst-purple);
+  & gmt-handle[data-zone="overlap"] {
+    --handle-tint: var(--gmt-dst-purple);
   }
 }
 

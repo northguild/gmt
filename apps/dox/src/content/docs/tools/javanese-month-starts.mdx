@@ -12,15 +12,17 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-The Javanese months carry the Islamic months in order, but the Asapon and Aboge counts follow a fixed rule while an Islamic month can begin with the new crescent. One month can therefore begin on up to three different days.
+The same month of a Javanese year can begin on up to three different days, depending on which count or rule is followed.
 
 </Fragment>
 
 <Fragment slot="intro">
 
-This page sets the twelve months of one Javanese year beside each other: the first day by the Asapon count, by the Aboge count and by an Islamic crescent rule. The two counts are built with [`buildDateFromJavaneseCalendarYear`](/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear/), and the Islamic month with [`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/).
+On what day does each month of one Javanese year begin, and do the two Javanese counts agree with an Islamic rule that waits for the new Moon?
 
-You can also type the announced start of one Islamic month and see which months it moves. To read a single date under both counts, use [One Day, Two Kurup](/tools/one-day-two-kurup/). To check an announced date on its own, with no Javanese count beside it, use [Announced Month Start](/tools/announced-month-start/).
+The Javanese calendar has the Islamic months in order and counts them by a fixed rule. Its years repeat in a cycle of eight called a windu. A kurup is a stretch of about 120 years that fixes which day each windu begins on, and two kurup are in use: Asapon, and the older Aboge. The third answer here, the Islamic rule, begins a month when the thin new Moon could be seen. Beside each date is its weton: the weekday with one of the five market days, the pasaran.
+
+Choose a year. Then press a month to see its three first days. Under **More options** you can change the Islamic rule, or type a date a month was announced to begin and see which months it moves.
 
 </Fragment>
 
@@ -28,15 +30,17 @@ You can also type the announced start of one Islamic month and see which months 
 
 <Fragment slot="after">
 
-**The rows.** A is the Asapon count, B is the Aboge count and C is the Islamic crescent rule. Each lane is one month. The left mark is the earliest of the first days, and a mark further right is that many days later.
+**The picture.** Each row is one month, and each mark in it is a first day, named and coloured for its count. The marks furthest left share the earliest day. A mark further right is that many days later.
 
 **The Islamic month beside a Javanese month** is the one the library gives a day two weeks into that month.
 
 **A start you type** is read as the announced start of that one Islamic month. It is your own date, not one this page knows was announced. The library takes it only where the month before it, and the month itself, keep a length a lunar month can have. A date refused here can still be announced when the start of the month before was announced too.
 
-**The rule.** It opens as an example rule with places and values chosen for this page. Change the rule to type your own values.
+**The rule.** It opens as an example rule with places and values chosen for this page. Type your own values under More options.
 
-**No date.** The Asapon count ends with the Javanese year 1986. The Islamic row has dates only for the years the crescent functions cover. A row with no date says why, and the other rows are still drawn.
+**No date.** The Asapon count ends with the Javanese year 1986. The Islamic rule has dates only for the years the crescent functions cover. A count with no date says why, and the others are still drawn.
+
+**In code.** The two counts are built with [`buildDateFromJavaneseCalendarYear`](/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear/), and the Islamic month with [`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/).
 
 **Worth trying:**
 

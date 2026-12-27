@@ -118,6 +118,14 @@ export const javaneseDateText = ({
 }: Pick<JavaneseCalendarDate, "year" | "monthCode" | "day">): string =>
   `${day} ${MONTHS.nameOf(monthCode)} ${year}`;
 
+/** `7 December 2026`, or the ISO date where the library writes none. */
+export const longDate = (lib: JavaneseLib, iso: string): string =>
+  lib.calendar.formatDate(iso, "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }) || iso;
+
 /** `Wednesday Kliwon`. */
 export const wetonText = ({ dayOfWeek, pasaran }: JavaneseWeton): string =>
   `${weekdayLong(dayOfWeek)} ${PASARAN.nameOf(pasaran)}`;

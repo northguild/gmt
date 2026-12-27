@@ -10,6 +10,8 @@
  */
 import { gateAttr, type GateOption } from "../../builders/gate";
 import { html, type SafeHtml } from "../../builders/html";
+import { swatch } from "../../builders/swatch";
+import type { TimelinePattern } from "../../builders/timeline";
 import styles from "./signal-plates.module.css";
 
 /** What a plate reads when the library placed nothing. */
@@ -25,17 +27,32 @@ export interface SignalPlate {
   /** The longest lines the plate can show, so its height holds when the line wraps. */
   lineSamples?: readonly string[];
   series: 1 | 2 | 3;
+  /** Draws the series' swatch in this pattern beside the caption; none without it. */
+  pattern?: TimelinePattern;
+  /** The value is a correct answer with nothing in it, such as "no date": drawn dim. */
+  muted?: boolean;
   /** The widest values the plate can show. */
   samples: readonly string[];
 }
+
+const stateOf = (p: SignalPlate): "live" | "muted" | "signal" => {
+  if (p.value === null) return "signal";
+  return p.muted ? "muted" : "live";
+};
 
 function plate(p: SignalPlate): SafeHtml {
   const lost = p.value === null;
   return html`<div
     class="${styles.plate}"
-    data-state="${lost ? "signal" : "live"}"
+    data-state="${stateOf(p)}"
     data-series="${String(p.series)}"
-    ><dt class="${styles.caption}">${p.caption}</dt
+    ><dt class="${styles.caption}">${
+      p.pattern === undefined
+        ? p.caption
+        : html`<span class="${styles.marked}"
+            >${swatch({ series: p.series, pattern: p.pattern })}${p.caption}</span
+          >`
+    }</dt
     ><dd class="${styles.value}"
       ><span class="${styles.shown}">${lost ? SIGNAL_TEXT : p.value}</span
       >${[...new Set([...p.samples, SIGNAL_TEXT])].map(
@@ -82,7 +99,7 @@ export function paintSignalPlates(
     const el = plates[i];
     if (el === undefined) return;
     const lost = p.value === null;
-    el.setAttribute("data-state", lost ? "signal" : "live");
+    el.setAttribute("data-state", stateOf(p));
     const [, value, line] = Array.from(el.children);
     const set = (dd: Element | undefined, text: string): void => {
       const shown = dd?.firstElementChild;

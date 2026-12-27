@@ -1,25 +1,95 @@
-/* <gmt-range>: a native range input with a value chip riding the thumb.
-   Tokens only. Module rules are unlayered, so they beat every layered global sheet. */
+/* <gmt-range>: a native range input drawn as a cut-ice grip in a bevelled glass channel, with a
+   value chip riding the grip. Tokens only. Module rules are unlayered, so they beat every
+   layered global sheet. */
 
 .root {
+  /* The grip's centre travels the track less one grip, so the fill, the native thumb and the
+     chip share this one position. */
+  --range-grip-w: 1.5rem;
+  --range-grip-h: 2.125rem;
+  --range-track-h: 0.8125rem; /* inside its border, as the thumb is placed */
+  --range-at: calc(
+    var(--range-grip-w) / 2 + (100% - var(--range-grip-w)) *
+      var(--gmt-range-pct, 0) / 100
+  );
+
   container-type: inline-size;
   position: relative;
   display: grid;
   inline-size: 100%;
 
   /* Room for the chip, so it never pushes a neighbour. */
-  padding-block-start: 1.75rem;
+  padding-block-start: 1.875rem;
   font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9375rem);
 }
 
 .input {
+  --range-to: to right;
+  --range-lit: 0%;
+
+  /* Front to back: a band of light that crosses the channel once when the slider is touched, a
+     lit top edge, two sets of hairline cracks, the ice, and the empty channel in its shadow.
+     The cracks lean opposite ways on periods that never line up, so they read as ice and not as
+     the marks of a scale. */
+  --range-band-at: -60%;
+  --range-lit-box: var(--range-lit) 0 / var(--range-at) 100% no-repeat;
+  --range-paint:
+    linear-gradient(
+        105deg,
+        transparent 20%,
+        color-mix(in srgb, var(--gmt-grip-lead), var(--gmt-cyan)) 50%,
+        transparent 80%
+      )
+      var(--range-band-at) 0 / 30% 100% no-repeat,
+    linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--gmt-grip-light) 75%, transparent) 0 1px,
+        transparent 3px 65%,
+        color-mix(in srgb, var(--gmt-grip-deep) 60%, transparent)
+      )
+      var(--range-lit-box),
+    repeating-linear-gradient(
+        128deg,
+        transparent 0 2.3rem,
+        color-mix(in srgb, var(--gmt-grip-light) 60%, transparent) 2.34rem,
+        color-mix(in srgb, var(--gmt-grip-light) 16%, transparent) 2.4rem 3.1rem,
+        transparent 3.7rem 7.9rem
+      )
+      var(--range-lit-box),
+    repeating-linear-gradient(
+        64deg,
+        transparent 0 3.9rem,
+        color-mix(in srgb, var(--gmt-grip-light) 45%, transparent) 3.94rem,
+        color-mix(in srgb, var(--gmt-grip-deep) 32%, transparent) 4rem 4.9rem,
+        transparent 5.6rem 11.3rem
+      )
+      var(--range-lit-box),
+    linear-gradient(
+        var(--range-to),
+        var(--gmt-grip-deep),
+        var(--gmt-cyan) 75%,
+        var(--gmt-grip-lead)
+      )
+      var(--range-lit-box),
+    linear-gradient(to bottom, var(--gmt-grip-well), transparent 60%)
+      var(--gmt-grip-channel);
+
   appearance: none;
   margin: 0;
   inline-size: 100%;
-  block-size: 1.75rem;
+  block-size: var(--range-grip-h);
   min-block-size: var(--gmt-target-min);
   background: transparent;
-  cursor: pointer;
+  cursor: grab;
+
+  &:dir(rtl) {
+    --range-to: to left;
+    --range-lit: 100%;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
 
   &:disabled {
     cursor: not-allowed;
@@ -28,62 +98,86 @@
 
   &:focus-visible {
     outline: 2px solid var(--gmt-cyan);
-    outline-offset: 2px;
+    outline-offset: 0;
   }
 
   &::-webkit-slider-runnable-track {
-    block-size: 0.625rem;
-    border: 1px solid var(--gmt-hairline);
-    border-radius: var(--gmt-radius-sm);
-    background: linear-gradient(
-      to right,
-      var(--gmt-cyan) calc(var(--gmt-range-pct, 0) * 1%),
-      color-mix(in srgb, var(--gmt-ice) 22%, transparent) 0
-    );
-  }
-
-  &:dir(rtl)::-webkit-slider-runnable-track {
-    background: linear-gradient(
-      to left,
-      var(--gmt-cyan) calc(var(--gmt-range-pct, 0) * 1%),
-      color-mix(in srgb, var(--gmt-ice) 22%, transparent) 0
-    );
+    block-size: var(--range-track-h);
+    border: 1px solid var(--gmt-border-strong);
+    border-radius: var(--gmt-bevel-sm);
+    corner-shape: bevel;
+    background: var(--range-paint);
   }
 
   &::-webkit-slider-thumb {
     appearance: none;
-    inline-size: 1.5rem;
-    block-size: 1.75rem;
-    translate: 0 -0.6875rem;
-    border: 2px solid var(--gmt-void);
-    border-radius: var(--gmt-radius-sm);
-    background: var(--gmt-cyan);
-    box-shadow: 0 0 0 1px var(--gmt-cyan);
-    transition: background-color var(--gmt-motion-fast) var(--gmt-easing);
+    box-sizing: border-box;
+    inline-size: var(--range-grip-w);
+    block-size: var(--range-grip-h);
+    border: 1px solid var(--gmt-grip-edge);
+    color: var(--gmt-cyan);
+    border-radius: var(--gmt-bevel-sm);
+    corner-shape: bevel;
+    translate: 0 calc((var(--range-track-h) - var(--range-grip-h)) / 2);
+    background: var(--gmt-grip-face);
+    box-shadow: var(--gmt-grip-glow);
+    transition: box-shadow var(--gmt-motion-grow) var(--gmt-easing);
   }
 
   &::-moz-range-track {
-    block-size: 0.625rem;
-    border: 1px solid var(--gmt-hairline);
-    border-radius: var(--gmt-radius-sm);
-    background: color-mix(in srgb, var(--gmt-ice) 22%, transparent);
-  }
-
-  &::-moz-range-progress {
-    block-size: 0.625rem;
-    border-radius: var(--gmt-radius-sm);
-    background: var(--gmt-cyan);
+    block-size: var(--range-track-h);
+    border: 1px solid var(--gmt-border-strong);
+    border-radius: var(--gmt-bevel-sm);
+    corner-shape: bevel;
+    background: var(--range-paint);
   }
 
   &::-moz-range-thumb {
-    inline-size: 1.5rem;
-    block-size: 1.75rem;
+    border: 1px solid var(--gmt-grip-edge);
+    color: var(--gmt-cyan);
+    border-radius: var(--gmt-bevel-sm);
+    corner-shape: bevel;
     box-sizing: border-box;
-    border: 2px solid var(--gmt-void);
-    border-radius: var(--gmt-radius-sm);
-    background: var(--gmt-cyan);
-    box-shadow: 0 0 0 1px var(--gmt-cyan);
-    transition: background-color var(--gmt-motion-fast) var(--gmt-easing);
+    inline-size: var(--range-grip-w);
+    block-size: var(--range-grip-h);
+    background: var(--gmt-grip-face);
+    box-shadow: var(--gmt-grip-glow);
+    transition: box-shadow var(--gmt-motion-grow) var(--gmt-easing);
+  }
+
+  /* Only the touched state has the transition, so the band goes back unseen. */
+  &:is(:hover, :focus-visible):where(:enabled) {
+    --range-band-at: 160%;
+
+    &::-webkit-slider-runnable-track {
+      transition: background-position var(--gmt-duration-sweep)
+        var(--gmt-ease-sweep);
+    }
+
+    &::-moz-range-track {
+      transition: background-position var(--gmt-duration-sweep)
+        var(--gmt-ease-sweep);
+    }
+  }
+
+  &:hover:where(:enabled)::-webkit-slider-thumb,
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow: var(--gmt-grip-glow-hover);
+  }
+
+  &:hover:where(:enabled)::-moz-range-thumb,
+  &:focus-visible::-moz-range-thumb {
+    box-shadow: var(--gmt-grip-glow-hover);
+  }
+
+  &:active:where(:enabled)::-webkit-slider-thumb {
+    background: var(--gmt-grip-face-held);
+    box-shadow: var(--gmt-grip-glow-held);
+  }
+
+  &:active:where(:enabled)::-moz-range-thumb {
+    background: var(--gmt-grip-face-held);
+    box-shadow: var(--gmt-grip-glow-held);
   }
 }
 
@@ -92,10 +186,9 @@
    The notches and the fill share one coordinate system, the track less one thumb, so each notch
    sits where the thumb's centre stops. */
 .fader {
-  --fader-thumb-w: 0.875rem;
-  --fader-thumb-h: 1.5rem;
-  --fader-track-h: 0.75rem;
-  --fader-span: calc(100% - var(--fader-thumb-w) + 1px);
+  --range-grip-w: 0.875rem;
+  --range-grip-h: 1.5rem;
+  --range-track-h: 0.625rem;
 
   inline-size: 8rem;
   padding-block-start: 0;
@@ -106,102 +199,25 @@
   }
 
   & .input {
-    block-size: var(--fader-thumb-h);
-    min-block-size: var(--gmt-target-min);
-
-    &::-webkit-slider-runnable-track {
-      box-sizing: border-box;
-      block-size: var(--fader-track-h);
-      border: 1px solid var(--gmt-border);
-      border-radius: var(--gmt-bevel-sm);
-      corner-shape: bevel;
-      background-color: color-mix(in srgb, var(--gmt-ice) 14%, transparent);
-      background-image:
-        repeating-linear-gradient(
-          to right,
-          color-mix(in srgb, var(--gmt-ice) 55%, transparent) 0 1px,
+    --range-notch: color-mix(in srgb, var(--gmt-ice) 55%, transparent);
+    --range-level: color-mix(in srgb, var(--gmt-cyan) 55%, transparent);
+    --range-scale: center / calc(100% - var(--range-grip-w) + 1px) 100%
+      no-repeat;
+    --range-paint:
+      repeating-linear-gradient(
+          var(--range-to),
+          var(--range-notch) 0 1px,
           transparent 1px calc((100% - 1px) / 10)
-        ),
-        linear-gradient(
-          to right,
-          color-mix(in srgb, var(--gmt-cyan) 55%, transparent)
-            calc(var(--gmt-range-pct, 0) * 1%),
+        )
+        var(--range-scale),
+      linear-gradient(
+          var(--range-to),
+          var(--range-level) calc(var(--gmt-range-pct, 0) * 1%),
           transparent 0
-        );
-      background-size: var(--fader-span) 100%;
-      background-position: calc(var(--fader-thumb-w) / 2 - 0.5px) 0;
-      background-repeat: no-repeat;
-    }
-
-    &::-webkit-slider-thumb {
-      box-sizing: border-box;
-      inline-size: var(--fader-thumb-w);
-      block-size: var(--fader-thumb-h);
-      translate: 0 calc((var(--fader-track-h) - var(--fader-thumb-h)) / 2 - 1px);
-      border: 1px solid var(--gmt-border);
-      border-radius: var(--gmt-bevel-sm);
-      corner-shape: bevel;
-      background: var(--gmt-ice);
-      box-shadow: none;
-    }
-
-    &::-moz-range-track {
-      box-sizing: border-box;
-      block-size: var(--fader-track-h);
-      border: 1px solid var(--gmt-border);
-      border-radius: var(--gmt-bevel-sm);
-      corner-shape: bevel;
-      background-color: color-mix(in srgb, var(--gmt-ice) 14%, transparent);
-      background-image:
-        repeating-linear-gradient(
-          to right,
-          color-mix(in srgb, var(--gmt-ice) 55%, transparent) 0 1px,
-          transparent 1px calc((100% - 1px) / 10)
-        ),
-        linear-gradient(
-          to right,
-          color-mix(in srgb, var(--gmt-cyan) 55%, transparent)
-            calc(var(--gmt-range-pct, 0) * 1%),
-          transparent 0
-        );
-      background-size: var(--fader-span) 100%;
-      background-position: calc(var(--fader-thumb-w) / 2 - 0.5px) 0;
-      background-repeat: no-repeat;
-    }
-
-    &::-moz-range-progress {
-      background: transparent;
-    }
-
-    &::-moz-range-thumb {
-      box-sizing: border-box;
-      inline-size: var(--fader-thumb-w);
-      block-size: var(--fader-thumb-h);
-      border: 1px solid var(--gmt-border);
-      border-radius: var(--gmt-bevel-sm);
-      corner-shape: bevel;
-      background: var(--gmt-ice);
-      box-shadow: none;
-    }
+        )
+        var(--range-scale),
+      var(--gmt-grip-channel);
   }
-}
-
-/* Right to left, WebKit's track draws the notches and the fill from the right. The fader sits in
-   `:where()`: this rule comes after the fader's own track and wins by order at its weight. */
-:where(.fader) .input:dir(rtl)::-webkit-slider-runnable-track {
-  background-position: calc(100% - var(--fader-thumb-w) / 2 + 0.5px) 0;
-  background-image:
-    repeating-linear-gradient(
-      to left,
-      color-mix(in srgb, var(--gmt-ice) 55%, transparent) 0 1px,
-      transparent 1px calc((100% - 1px) / 10)
-    ),
-    linear-gradient(
-      to left,
-      color-mix(in srgb, var(--gmt-cyan) 55%, transparent)
-        calc(var(--gmt-range-pct, 0) * 1%),
-      transparent 0
-    );
 }
 
 .chip {
@@ -213,14 +229,24 @@
   inline-size: max-content;
   inset-block-start: 0;
 
-  /* Over the thumb, and inside the track at both ends: at 0 the chip starts at the track's start,
-     at 100 it ends at the track's end, and in between it slides by the same share of its width. */
-  inset-inline-start: calc(var(--gmt-range-pct, 0) * 1%);
-  translate: calc(var(--gmt-range-pct, 0) * -1%) 0;
+  /* Centred over the grip, and kept inside the track at both ends. A container unit sizes the
+     shift, because a percentage in `translate` is the chip's own width. */
+  --chip-x: clamp(
+    0px,
+    calc(
+      var(--range-grip-w) / 2 + (100cqi - var(--range-grip-w)) *
+        var(--gmt-range-pct, 0) / 100 - 50%
+    ),
+    calc(100cqi - 100%)
+  );
+
+  inset-inline-start: 0;
+  translate: var(--chip-x) 0;
   padding-block: 0.125rem;
   padding-inline: 0.5rem;
-  border: 1px solid var(--gmt-hairline);
-  border-radius: var(--gmt-radius-sm);
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-bevel-sm);
+  corner-shape: bevel;
   background: var(--gmt-surface-2);
   color: var(--gmt-ice);
   font-variant-numeric: tabular-nums;
@@ -228,7 +254,7 @@
   pointer-events: none;
 
   &:dir(rtl) {
-    translate: calc(var(--gmt-range-pct, 0) * 1%) 0;
+    translate: calc(var(--chip-x) * -1) 0;
   }
 }
 
@@ -267,30 +293,30 @@
 
 @media (forced-colors: active) {
   .input {
+    --gmt-grip-face: Highlight;
+    --gmt-grip-face-held: Highlight;
+    --gmt-grip-glow: none;
+    --gmt-grip-glow-hover: none;
+    --gmt-grip-glow-held: none;
+    --range-paint:
+      linear-gradient(Highlight, Highlight) var(--range-lit-box), ButtonFace;
+
     &::-webkit-slider-runnable-track {
+      forced-color-adjust: none;
       border-color: ButtonText;
-      background: ButtonFace;
+    }
+
+    &::-moz-range-track {
+      forced-color-adjust: none;
+      border-color: ButtonText;
     }
 
     &::-webkit-slider-thumb {
       border-color: ButtonText;
-      background: Highlight;
-      box-shadow: none;
-    }
-
-    &::-moz-range-track {
-      border-color: ButtonText;
-      background: ButtonFace;
-    }
-
-    &::-moz-range-progress {
-      background: Highlight;
     }
 
     &::-moz-range-thumb {
       border-color: ButtonText;
-      background: Highlight;
-      box-shadow: none;
     }
 
     &:focus-visible {
@@ -303,28 +329,9 @@
   }
 
   .fader .input {
-    &::-webkit-slider-runnable-track,
-    &::-moz-range-track {
-      border-color: ButtonText;
-      background-color: ButtonFace;
-      background-image:
-        repeating-linear-gradient(
-          to right,
-          ButtonText 0 1px,
-          transparent 1px calc((100% - 1px) / 10)
-        ),
-        linear-gradient(
-          to right,
-          Highlight calc(var(--gmt-range-pct, 0) * 1%),
-          transparent 0
-        );
-    }
-
-    &::-webkit-slider-thumb,
-    &::-moz-range-thumb {
-      border-color: ButtonText;
-      background: Highlight;
-    }
+    --range-notch: ButtonText;
+    --range-level: Highlight;
+    --gmt-grip-channel: ButtonFace;
   }
 
   .chip {
@@ -344,7 +351,10 @@
       outline-width: 3px;
     }
 
-    &::-webkit-slider-runnable-track,
+    &::-webkit-slider-runnable-track {
+      border-color: var(--gmt-ice);
+    }
+
     &::-moz-range-track {
       border-color: var(--gmt-ice);
     }

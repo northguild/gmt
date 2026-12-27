@@ -12,7 +12,7 @@ const GATES = ["frame", "grid", "hold", "codeframe"];
 /**
  * Weton Wheel keeps its boxes still. At 300, 390, 1280 and 1440 px and in both themes, each plate
  * frame, the ring, the month, the returns and the call frame keep their width and height to within
- * 0.5 px through every preset, a change of the kind of start, a refused birth date, a cleared
+ * 0.5 px through every preset, a change from a birth to a pair and back, a refused birth date, a cleared
  * search date and five steps through the returns; the plates also stay where they are, and nothing
  * is cut.
  */
@@ -28,17 +28,11 @@ describeBoxHolds({
         combobox(page, "Preset").selectOption(id),
       );
     }
-    await visit("a weekday and pasaran", () =>
-      page.getByRole("radio", { name: "A weekday and pasaran" }).check(),
-    );
     await visit("another weekday", () =>
       combobox(page, "Weekday").selectOption("3"),
     );
     await visit("another pasaran", () =>
       combobox(page, "Pasaran").selectOption("3"),
-    );
-    await visit("a birth date", () =>
-      page.getByRole("radio", { name: "A birth date" }).check(),
     );
     const birth = page.getByLabel("Date of birth", { exact: true });
     const from = page.getByLabel("Search from", { exact: true });
@@ -52,11 +46,11 @@ describeBoxHolds({
     await visit("a search date", () => from.fill("2026-06-17"));
     for (let step = 1; step <= 5; step += 1) {
       await visit(`return after, step ${step}`, () =>
-        page.getByRole("button", { name: "The return after" }).click(),
+        page.getByRole("button", { name: "Next return" }).click(),
       );
     }
     await visit("return before", () =>
-      page.getByRole("button", { name: "The return before" }).click(),
+      page.getByRole("button", { name: "Previous return" }).click(),
     );
     await expectNothingCut(page, expect);
   },

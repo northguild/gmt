@@ -153,6 +153,8 @@ export interface WetonFacts {
   readonly after: Side;
   /** Empty without a weton and a search date. */
   readonly returns: readonly WetonReturn[];
+  /** Days from the search date to the first return; `null` without one. */
+  readonly wait: number | null;
   readonly calls: readonly Call[];
 }
 
@@ -214,7 +216,7 @@ function search(
   dateRead: string,
   from: string,
   calls: Call[],
-): Pick<WetonFacts, "before" | "after" | "returns"> {
+): Pick<WetonFacts, "before" | "after" | "returns" | "wait"> {
   const call = recorder(calls);
   const found = findOnOrBefore(lib, weton, from);
   calls.push({ call: found.call, result: found.date });
@@ -250,10 +252,20 @@ function search(
     returns.push({ date, since: typeof days === "number" ? days : null });
     previous = date;
   }
+  const first = returns[0]!.date;
+  const wait =
+    first === ""
+      ? null
+      : call(
+          "diffDate",
+          [from, first, "days"],
+          lib.calendar.diffDate(from, first, "days"),
+        );
   return {
     before: sideOf(before),
-    after: sideOf(returns[0]!.date),
+    after: sideOf(first),
     returns,
+    wait: typeof wait === "number" ? wait : null,
   };
 }
 
@@ -276,6 +288,7 @@ export function wetonWheel(
     before: { kind: "unread" as const },
     after: { kind: "unread" as const },
     returns: [],
+    wait: null,
   };
   if (named.weton === null || from === "") {
     return { ...named, from, fromStatus, ...unread, calls };
@@ -375,9 +388,10 @@ export function pickedCalls(
 /**
  * The most lines the calls take: the checks of the birth and of the search date, the date after
  * sunset, the birth's weton, the search before and the step past the birth; a find, a count and
- * a step for each return; then the round's two searches, the step to the day and its weton.
+ * a step for each return; the count to the first; then the round's two searches, the step to the
+ * day and its weton.
  */
-export const MAX_CALL_LINES = 6 + 3 * RETURN_COUNT + 4;
+export const MAX_CALL_LINES = 7 + 3 * RETURN_COUNT + 4;
 
 export const callText = (calls: readonly Call[]): string =>
   printDateCalls(calls);

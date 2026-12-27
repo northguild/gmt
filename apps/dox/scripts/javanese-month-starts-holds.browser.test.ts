@@ -11,7 +11,7 @@ const SLUG = "javanese-month-starts";
 const opened = (preset: string): string =>
   `/tools/${SLUG}/?w=${SLUG}&wa=${encodeURIComponent(JSON.stringify({ preset }))}`;
 
-/** A month picked from its lane, then a date taken, refused, unreadable and cleared. */
+/** A month picked from its row, then a date taken, refused, unreadable and cleared. */
 async function monthsAndDates(
   page: Page,
   visit: (label: string, act: () => Promise<unknown>) => Promise<void>,
@@ -20,11 +20,19 @@ async function monthsAndDates(
     name: "Announced start, typed by you",
   });
   for (const month of ["Sura", "Besar", "Pasa"]) {
-    await visit(`lane ${month}`, () =>
-      page.getByRole("group", { name: new RegExp(`^${month} M`) }).click(),
+    await visit(`row ${month}`, () =>
+      page.getByRole("group", { name: new RegExp(`^${month}(,|$)`) }).click(),
     );
   }
-  for (const date of ["2026-02-18", "2026-02-17", "2026-02-30", "2026-0", ""]) {
+  for (const step of ["Previous year", "Next year"]) {
+    await visit(step, () => page.getByRole("button", { name: step }).click());
+  }
+  /* The date field is on screen only where the preset opens "More options": opening that group
+     moves the page down, which is the reader's own doing and no box to hold. */
+  const typing = await field.isVisible();
+  for (const date of typing
+    ? ["2026-02-18", "2026-02-17", "2026-02-30", "2026-0", ""]
+    : []) {
     await visit(`announced "${date}"`, () => field.fill(date));
   }
   for (const year of ["", "19", "1800", "1949", "1987", "1959"]) {

@@ -1,43 +1,36 @@
-/**
- * @vitest-environment jsdom
- */
+// @vitest-environment jsdom
 import { screen } from "@testing-library/dom";
-import { plateTexts } from "~/test/plate-texts";
 import { expectNoAxeViolations } from "~/test/render-widget";
+import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import { renderHtml } from "../../test-fixture";
-import { javanesePlates } from "./kurup-plates";
+import { countPlate } from "./kurup-plates";
 
-const plates = javanesePlates({
-  top: ["1 Sura 1960"],
-  bottom: ["Wednesday Kliwon"],
-  lines: ["A line."],
-});
+const plate = { value: "1 Sura 1960", samples: ["30 Jumadilakhir 1960"] };
 
-const NONE = "no date";
+describe("a Javanese count's plate", () => {
+  it.each([
+    ["asapon", "Asapon", 1, "solid"],
+    ["aboge", "Aboge", 2, "hatch"],
+  ] as const)(
+    "gives %s its name, series and pattern beside the tool's value",
+    (count, caption, series, pattern) => {
+      expect(countPlate(count, plate)).toEqual({
+        ...plate,
+        caption,
+        series,
+        pattern,
+      });
+    },
+  );
 
-describe("the Javanese plates", () => {
-  it("name Asapon before Aboge", async () => {
-    const { host } = renderHtml(plates.frame(plates.uniform("–", "muted")));
+  it("draws both counts as terms with their values", async () => {
+    const { host } = renderHtml(
+      signalPlates([countPlate("asapon", plate), countPlate("aboge", plate)]),
+    );
     expect(screen.getAllByRole("term").map((t) => t.textContent)).toEqual([
       "Asapon",
       "Aboge",
     ]);
     await expectNoAxeViolations(host);
-  });
-
-  it("say once that a count has no date, beside one that has it", () => {
-    renderHtml(
-      plates.frame(
-        plates.answered(
-          [null, { top: "1 Sura 1987", bottom: "Friday Wage" }],
-          "A line.",
-        ),
-      ),
-    );
-    expect(plateTexts()).toEqual([
-      `Asapon | ${NONE} | `,
-      "Aboge | 1 Sura 1987 | Friday Wage",
-    ]);
-    expect(screen.getByText("A line.")).toBeInTheDocument();
   });
 });

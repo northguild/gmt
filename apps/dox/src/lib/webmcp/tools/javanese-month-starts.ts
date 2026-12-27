@@ -38,7 +38,7 @@ export const def = definePageTool({
   title: "Javanese Month Starts",
   doxTool: "showJavaneseMonthStarts",
   returns:
-    "rule (name of the Islamic row), months (month code, asapon, aboge and islamic first days, empty where none, and why), agreement (words), typed (null, or month, announced day as typed, computed first day, accepted and reason), answer (what the typed start moves), moved (month code, year, new start or null, new length or null) and calls (behind the month picked)",
+    "rule (name of the Islamic rule), months (month code, asapon, aboge and islamic first days, empty where none, and why), agreement (words), typed (null, or month, announced day as typed, computed first day, accepted and reason), answer (what the typed start moves), moved (month code, year, new start or null, new length or null) and calls (behind the month picked)",
   calls: [
     "buildDateFromJavaneseCalendarYear",
     "convertDateToJavaneseCalendar",

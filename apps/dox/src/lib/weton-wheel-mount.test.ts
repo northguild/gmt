@@ -33,9 +33,9 @@ const returns = () =>
     "listitem",
   );
 const slider = () => screen.getByRole("slider", { name: "Day of the round" });
-const before = () => screen.getByRole("button", { name: "The return before" });
-const after = () => screen.getByRole("button", { name: "The return after" });
-const kind = (name: string) => screen.getByRole("radio", { name });
+const before = () => screen.getByRole("button", { name: "Previous return" });
+const after = () => screen.getByRole("button", { name: "Next return" });
+const menu = (name: string) => screen.getByRole("combobox", { name });
 const valueText = () => slider().getAttribute("aria-valuetext")!;
 
 async function mount(args: WetonWheelArgs = {}, until = "Next returns") {
@@ -56,7 +56,11 @@ describe("Weton Wheel", () => {
     expect(summary()).toHaveTextContent("Tuesday Kliwon.");
     expect(screen.getByLabelText("Search from")).toHaveValue("2026-12-27");
     expect(returns()).toHaveLength(8);
-    expect(returns()[1]).toHaveTextContent("35 days after the one before");
+    expect(returns()[0]).toHaveTextContent("in 2 days");
+    expect(returns()[1]).toHaveTextContent("35 days later");
+    expect(screen.getByText("Outer ring: your weekday")).toBeInTheDocument();
+    expect(screen.getByText("Inner ring: your pasaran")).toBeInTheDocument();
+    expect(screen.getByText(/^This day:/)).toHaveTextContent("Sunday Pon");
     expect(valueText()).toMatch(/^Day \d+ of 35, \w+ \w+, 27 December 2026$/);
     expect(
       screen.getByRole("heading", { name: "5. The calls" }),
@@ -93,16 +97,34 @@ describe("Weton Wheel", () => {
     expect(valueText()).toBe(next);
   });
 
-  it("changes kind without moving focus and reads the birth typed", async () => {
+  it("reads the birth typed and shows its weton in the menus", async () => {
     const w = await mount();
-    await w.user.click(kind("A birth date"));
-    expect(kind("A birth date")).toHaveFocus();
-    await reads("Enter a date of birth.");
-    expect(slider()).toBeDisabled();
-    expect(after()).toHaveAttribute("aria-disabled", "true");
     await w.user.type(screen.getByLabelText("Date of birth"), "1945-08-17");
     await reads("Friday Legi.");
+    expect(menu("Weekday")).toHaveDisplayValue("Friday");
+    expect(menu("Pasaran")).toHaveDisplayValue("Legi");
     expect(slider()).toBeEnabled();
+  });
+
+  it("steps the date of birth a day at a time", async () => {
+    const w = await mount({ birth: "1945-08-17" }, "Friday Legi.");
+    await w.user.click(
+      screen.getByRole("button", { name: "Next day of birth" }),
+    );
+    await reads("Saturday Pahing.");
+    expect(screen.getByLabelText("Date of birth")).toHaveValue("1945-08-18");
+    await w.user.click(
+      screen.getByRole("button", { name: "Previous day of birth" }),
+    );
+    await reads("Friday Legi.");
+  });
+
+  it("steps the search date a day at a time", async () => {
+    const w = await mount();
+    await w.user.click(screen.getByRole("button", { name: "Next search day" }));
+    await vi.waitFor(() =>
+      expect(screen.getByLabelText("Search from")).toHaveValue("2026-12-28"),
+    );
   });
 
   it("reads the day after when the birth is after sunset", async () => {
@@ -119,14 +141,8 @@ describe("Weton Wheel", () => {
 
   it("reads a pair chosen from the menus", async () => {
     const w = await mount();
-    await w.user.selectOptions(
-      screen.getByRole("combobox", { name: "Weekday" }),
-      "Friday",
-    );
-    await w.user.selectOptions(
-      screen.getByRole("combobox", { name: "Pasaran" }),
-      "Legi",
-    );
+    await w.user.selectOptions(menu("Weekday"), "Friday");
+    await w.user.selectOptions(menu("Pasaran"), "Legi");
     await reads("Friday Legi.");
   });
 

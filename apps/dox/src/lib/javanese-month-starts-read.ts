@@ -31,7 +31,7 @@ export const MONTH_CODES: readonly string[] = MONTHS.months.map((m) => m.code);
 /** How far into a Javanese month the day is that names its Islamic month. */
 const MID_MONTH = 14;
 
-export type SourceLetter = "A" | "B" | "C";
+type SourceLetter = "A" | "B" | "C";
 
 const KURUP_LETTERS: Readonly<Record<JavaneseKurup, SourceLetter>> = {
   asapon: "A",

@@ -800,7 +800,7 @@ comes round again on the [Balinese Birthday](/tools/balinese-birthday/).
 
 The Javanese calendar of Sultan Agung has no `Temporal` calendar id, so it has functions of its own. It has two counts, called kurup, a day apart. Every calendar call names one, and GMT has no default. The Yogyakarta and Surakarta palaces have used `"asapon"` since 24 March 1936. `"aboge"` is the older count, one day later, and some communities keep it, among them villages in Banyumas and the Kasepuhan palace in Cirebon.
 
-A year has twelve months, Sura to Besar, of 30 and 29 days in turn, and 354 days. In years 2, 5 and 8 of the eight-year windu, Besar has 30 days and the year 355. `yearOfWindu` is a year's place in the windu. A day begins at sunset: the ISO date is the one whose daylight the day holds, so for a time after sunset, use the next date.
+A year has twelve months, Sura to Besar, of 30 and 29 days in turn, and 354 days. In years 2, 5 and 8 of the eight-year windu, Besar has 30 days and the year 355. The exception is 1986 under `"asapon"`, the last year of that count: its Besar has 29 days and the year 354. `yearOfWindu` is a year's place in the windu. A day begins at sunset: the ISO date is the one whose daylight the day holds, so for a time after sunset, use the next date.
 
 ```ts
 import {

@@ -63,12 +63,14 @@ describe("the dates of a pair", () => {
       "2027-08-31",
     ]);
     expect(new Set(facts.returns.map((r) => r.since))).toEqual(new Set([35]));
+    expect(facts.wait).toBe(2);
   });
 
   it("counts the first return from no date when the search date has the pair", () => {
     const facts = pair(2, 5, "2026-12-29");
 
     expect(facts.returns[0]).toEqual({ date: "2026-12-29", since: null });
+    expect(facts.wait).toBe(0);
     expect(facts.returns[1]!.since).toBe(35);
   });
 });

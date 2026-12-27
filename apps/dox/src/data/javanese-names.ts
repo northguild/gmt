@@ -72,7 +72,7 @@ export const KURUP_USERS: Readonly<Record<JavaneseKurup, KurupUse>> = {
     ],
   },
   aboge: {
-    text: "The older count, one day later. Some communities keep it, among them villages in Banyumas and the Kasepuhan palace in Cirebon.",
+    text: "The older count. Its months begin one day later. Some communities keep it, among them villages in Banyumas and the Kasepuhan palace in Cirebon.",
     links: [
       {
         text: "Antara report",

@@ -40,7 +40,7 @@ export interface EightYearWinduArgs {
 export interface WinduState {
   /** The year as given; `null` is the reader's own year, which the library reads. */
   year: string | null;
-  /** The count the lanes draw. */
+  /** The count the months are read in. */
   kurup: JavaneseKurup;
 }
 
@@ -91,7 +91,7 @@ export const matchPreset = (
   )?.id ?? CUSTOM_PRESET_ID;
 
 /** One year in one count. */
-export interface CountYear {
+interface CountYear {
   kurup: JavaneseKurup;
   /** The ISO date of 1 Sura, `""` where the count has no date. */
   iso: string;
@@ -198,7 +198,7 @@ export function winduFacts(
   return { text, year, place, years, shown };
 }
 
-/** The calls behind the shown year: its first day in both counts, and the drawn count's months. */
+/** The calls behind the shown year: its first day in both counts, and the chosen count's months. */
 export function callsOf({ shown }: WinduFacts, kurup: JavaneseKurup): string {
   const calls = [
     ...shown.counts.flatMap((count) => count.calls),

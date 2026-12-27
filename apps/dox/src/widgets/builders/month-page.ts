@@ -80,7 +80,12 @@ interface MonthSectionOptions {
   attrs?: SafeHtml;
   /** Days a reader can pick; see the file comment. */
   select?: DaySelect;
+  /** `false` leaves out the title, for a caller that writes it in a row of its own. */
+  titled?: false;
 }
+
+const heading = (o: MonthSectionOptions): SafeHtml | "" =>
+  o.titled === false ? "" : html`<h4 class="${styles.name}">${o.title}</h4>`;
 
 function selectableWeeks(o: MonthSectionOptions, select: DaySelect): SafeHtml {
   const rows = o.weeks.map(
@@ -111,7 +116,7 @@ function selectableWeeks(o: MonthSectionOptions, select: DaySelect): SafeHtml {
 export function monthSection(o: MonthSectionOptions): SafeHtml {
   if (o.select !== undefined) {
     return html`<section class="${styles.page}" ${o.attrs}>
-      <h4 class="${styles.name}">${o.title}</h4>
+      ${heading(o)}
       ${selectableWeeks(o, o.select)}${o.footer}
     </section>`;
   }
@@ -124,7 +129,7 @@ export function monthSection(o: MonthSectionOptions): SafeHtml {
       )}</div>`,
   );
   return html`<section class="${styles.page}" ${o.attrs}>
-    <h4 class="${styles.name}">${o.title}</h4>
+    ${heading(o)}
     ${weekdayHeader()}${rows}${o.footer}
   </section>`;
 }
@@ -145,14 +150,32 @@ export type MonthPageOptions = MonthPageBase &
   );
 
 /** The page of days to pick before there is a month: six blank rows, no date and no tab stop. */
-export const blankMonthPage = (gate: GateOption["gate"]): SafeHtml =>
+export const blankMonthPage = (
+  gate: GateOption["gate"],
+  o: { titled?: false } = {},
+): SafeHtml =>
   monthPage({
+    ...o,
     title: "Month",
     weeks: Array.from({ length: 6 }, () => Array<null>(7).fill(null)),
     cell: () => html``,
     select: { selected: null, name: () => "" },
     gate,
   });
+
+/** A month of days to pick, or the blank page without one. */
+export const pickMonthPage = (
+  month: Pick<MonthSectionOptions, "title" | "weeks"> | null,
+  o: { cell(iso: string): SafeHtml; select: DaySelect; titled?: false },
+): SafeHtml =>
+  month === null
+    ? blankMonthPage("grid", o)
+    : monthPage({
+        title: month.title,
+        weeks: month.weeks,
+        ...o,
+        gate: "grid",
+      });
 
 export function monthPage(o: MonthPageOptions): SafeHtml {
   const { label, list, gate, ...section } = o;

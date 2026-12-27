@@ -1,7 +1,7 @@
 /**
- * What the Eight-Year Windu shows, from its facts: the grid of the 35 weton, the two plates, one
- * lane and one page per year of the windu, the line and the status sentence. Kit builders only;
- * no library call of its own.
+ * What the Eight-Year Windu shows of its year, from its facts: the two plates and the line under
+ * them, the grid of the 35 weton and the status sentence (`eight-year-windu-lengths.ts` draws the
+ * months). Kit builders only; no library call of its own.
  */
 import type { JavaneseKurup, JavaneseWeton } from "@northguild/gmt";
 import {
@@ -10,36 +10,20 @@ import {
   PASARAN,
   WINDU,
 } from "~/data/javanese-names";
-import { html } from "~/widgets/builders";
-import styles from "~/widgets/tools/eight-year-windu.module.css";
+import { html, type SafeHtml } from "~/widgets/builders";
+import { hold } from "~/widgets/builders/hold";
 import type {
   DayGridOptions,
   DayGridRow,
 } from "~/widgets/families/calendrical/day-grid";
-import {
-  stepsPage,
-  tickedAxis,
-  type LanesPagerContent,
-  type LaneSpec,
-  type PageSpec,
-} from "~/widgets/families/calendrical/lanes-pager";
-import {
-  alternateMarkOf,
-  monthLane,
-  type LaneRun,
-} from "~/widgets/families/calendrical/month-lane";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
-import { javanesePlates } from "~/widgets/families/javanese/kurup-plates";
+import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
+import { countPlate } from "~/widgets/families/javanese/kurup-plates";
+import plateStyles from "~/widgets/families/javanese/kurup-plates.module.css";
+import styles from "~/widgets/tools/eight-year-windu.module.css";
 import { NO_DATE } from "./calendrical-text";
-import {
-  WINDU_LENGTH,
-  type CountYear,
-  type WinduFacts,
-  type YearReading,
-} from "./eight-year-windu";
+import { WINDU_LENGTH, type WinduFacts } from "./eight-year-windu";
 import { weekdayLong } from "./holiday-widgets";
-import { wetonText } from "./javanese-reader";
-import { monthRowsPage } from "./month-rows-page";
+import { KURUPS, wetonText } from "./javanese-reader";
 import { WIDEST_DATE } from "./widest-date";
 
 /** The weekdays as the library numbers them, Monday first. */
@@ -100,10 +84,43 @@ export function gridOptions(
   };
 }
 
-const PLATE_DATES = [WIDEST_DATE];
-const PLATE_WETON = PASARAN.entries.map(({ code }) =>
-  wetonText({ dayOfWeek: 3, pasaran: code as JavaneseWeton["pasaran"] }),
+/** Every weton the library's codes can write, so a plate keeps the widest. */
+const PLATE_WETON = WEEKDAYS.flatMap((dayOfWeek) =>
+  PASARAN.entries.map(({ code }) =>
+    wetonText({ dayOfWeek, pasaran: code as JavaneseWeton["pasaran"] }),
+  ),
 );
+
+/** What a plate says where its count has no date: the years it has dates for. */
+const RANGE_LINE: Readonly<Record<JavaneseKurup, string>> = {
+  asapon: `Dates for the years ${KURUP_RANGE.asapon.firstYear} to ${KURUP_RANGE.asapon.lastYear}.`,
+  aboge: `Dates from the year ${KURUP_RANGE.aboge.firstYear}.`,
+};
+
+const newYearLine = (iso: string): string => `1 Sura is ${iso}`;
+
+/** The two plates for a reading; `null` before the library has read anything. */
+export function platesOf(facts: WinduFacts | null): SignalPlate[] {
+  return KURUPS.map((kurup, i) => {
+    const count = facts?.shown.counts[i];
+    const refused = facts !== null && facts.year === null;
+    const weton = count?.weton ?? null;
+    let value: string | null = "–";
+    let line = "";
+    if (refused) value = null;
+    else if (facts !== null) {
+      value = weton === null ? NO_DATE : wetonText(weton);
+      line = weton === null ? RANGE_LINE[kurup] : newYearLine(count!.iso);
+    }
+    return countPlate(kurup, {
+      value,
+      muted: facts === null || (!refused && weton === null),
+      line,
+      samples: [...PLATE_WETON, NO_DATE],
+      lineSamples: [RANGE_LINE[kurup], newYearLine(WIDEST_DATE)],
+    });
+  });
+}
 
 const daysText = (days: number | null): string => `${days} days`;
 
@@ -137,142 +154,16 @@ export function lineOf(facts: WinduFacts): string {
 
 const WIDEST_PLACE = `Year ${WINDU_LENGTH} of ${WINDU_LENGTH}, ${nameOf(WINDU_LENGTH)}.`;
 
-export const platesView = javanesePlates({
-  top: PLATE_DATES,
-  bottom: PLATE_WETON,
-  lines: [
-    `${WIDEST_PLACE} 000 days in Asapon, which drops its last day. 000 days in Aboge.`,
-    `${WIDEST_PLACE} 000 days in Aboge. Asapon has no date for this year.`,
-    `Neither count has a date for the year -000000.`,
-  ],
-});
-
-/** The plates for a reading; `null` before the library has read anything. */
-export function platesOf(
-  facts: WinduFacts | null,
-): ReturnType<typeof platesView.uniform> {
-  if (facts === null) return platesView.uniform("–", "muted");
-  if (facts.year === null) return platesView.uniform(SIGNAL_TEXT, "signal");
-  return platesView.answered(
-    facts.shown.counts.map(({ date, iso, weton }) =>
-      date === null || weton === null
-        ? null
-        : { top: iso, bottom: wetonText(weton) },
-    ),
-    lineOf(facts),
-  );
-}
-
-/** `y1` to `y8`: a lane keeps its row when the windu changes. */
-export const rowOf = (place: number): string => `y${place}`;
-export const placeOfRow = (row: string): number => Number(row.slice(1));
-
-interface MonthRun extends LaneRun {
-  name: string;
-  days: number | null;
-}
-
-/** A month is a run of days; only the last writes its length, where the long years differ. */
-function runsOf({ months }: CountYear): MonthRun[] {
-  let from = 0;
-  return months.map(({ code, days }, i) => {
-    const run = {
-      from,
-      to: from + (days ?? 0) - 1,
-      text: i === months.length - 1 ? String(days) : "",
-      name: code,
-      days,
-    };
-    from += days ?? 0;
-    return run;
-  });
-}
-
-/** The longest year read in either count, so the axis holds still when the drawn count changes. */
-const axisDays = (years: readonly YearReading[]): number =>
-  Math.max(
-    1,
-    ...years.flatMap(({ counts }) =>
-      counts.map(({ date }) => date?.daysInYear ?? 0),
-    ),
-  );
-
-/** `Day 1`, each hundredth day short of the end, and the last day. */
-const axisOf = (days: number) =>
-  tickedAxis(
-    days === 1
-      ? []
-      : [
-          { at: 0, label: "Day 1" },
-          ...[100, 200].map((day) => ({
-            at: (day - 1) / days,
-            label: String(day),
-          })),
-          { at: 1, label: String(days), fixed: true as const },
-        ],
-  );
-
-/** One lane and one page per year of the windu; with no windu, eight empty ones by name. */
-export function chartOf(
-  facts: WinduFacts | null,
-  kurup: JavaneseKurup,
-): LanesPagerContent {
-  const years = facts?.years ?? [];
-  const days = axisDays(years);
-  const lanes: LaneSpec[] = [];
-  const pages: PageSpec[] = [];
-  WINDU.entries.forEach(({ code: place, name }, i) => {
-    const reading = years[i];
-    const count = reading?.counts.find((c) => c.kurup === kurup);
-    const label = reading === undefined ? name : `${reading.year} ${name}`;
-    const row = rowOf(place);
-    const runs = count === undefined ? [] : runsOf(count);
-    const lane = monthLane<MonthRun>({
-      row,
-      label,
-      runs:
-        runs.length > 0
-          ? runs
-          : [
-              {
-                from: 0,
-                to: days - 1,
-                text: NO_DATE,
-                empty: true,
-                name: NO_DATE,
-                days: null,
-              },
-            ],
-      days,
-      at: null,
-      markOf: (run, index) =>
-        alternateMarkOf(
-          run,
-          index,
-          run.empty ? `${label}` : `${run.name}, ${daysText(run.days)}`,
-        ),
-    });
-    lanes.push(
-      runs.length > 0
-        ? lane
-        : { ...lane, values: [{ text: NO_DATE, at: 0.5 }] },
-    );
-    pages.push({
-      row,
-      label,
-      body:
-        count && count.months.length > 0
-          ? monthRowsPage(
-              `Months of ${label}, ${KURUP_NAMES[kurup]}`,
-              count.months,
-            )
-          : stepsPage(
-              html`<p class="${styles.empty}">${KURUP_NAMES[kurup]} has ${NO_DATE} for this year.</p>`,
-            ),
-    });
-  });
-  return { axis: axisOf(days), lanes, pages };
-}
+/** The line under the plates, holding the room of the longest it can write. */
+export const factsLine = (facts: WinduFacts | null): SafeHtml =>
+  html`<div class="${plateStyles.line}">${hold(
+    facts === null ? "" : lineOf(facts),
+    [
+      `${WIDEST_PLACE} 000 days in Asapon, which drops its last day. 000 days in Aboge.`,
+      `${WIDEST_PLACE} 000 days in Aboge. Asapon has no date for this year.`,
+      `Neither count has a date for the year -000000.`,
+    ],
+  )}</div>`;
 
 /** The status sentence: the year, its place and name, and both first days. */
 export function summaryOf(facts: WinduFacts): string {

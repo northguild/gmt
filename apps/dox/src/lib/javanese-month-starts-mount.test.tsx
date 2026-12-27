@@ -5,7 +5,7 @@
  * page. The loader hands the widget the real libraries, and the test holds the slicer's turns so a
  * reading can be stopped half way with no real wait.
  */
-import { screen } from "@testing-library/dom";
+import { screen, within } from "@testing-library/dom";
 import {
   WIDGET_REGISTRY,
   type AnyWidgetEntry,
@@ -48,13 +48,15 @@ const preset = () => screen.getByRole("combobox", { name: "Preset" });
 const yearBox = () => screen.getByRole("textbox", { name: "Javanese year" });
 const announced = () =>
   screen.getByRole("textbox", { name: "Announced start, typed by you" });
+const options = () => screen.getByRole("button", { name: "More options" });
+const row = (name: RegExp) => screen.getByRole("group", { name });
 const summary = () => screen.getByRole("status", { name: "Summary" });
 const note = (name: string) => screen.getByRole("note", { name });
 const agreeing = () => note("Months that agree");
 const moves = () => note("What your start moves");
 const holder = () => note("The month of the typed date");
 const tab = (name: string) =>
-  screen.getByRole("tab", { name: new RegExp(` ${name}$`) });
+  screen.getByRole("tab", { name: new RegExp(`\\b${name}$`) });
 const page = (month: string) =>
   screen.getByRole("table", { name: new RegExp(`^${month}\\b`) });
 
@@ -62,9 +64,9 @@ const says = (element: () => HTMLElement, text: string | RegExp) =>
   vi.waitFor(() => expect(element()).toHaveTextContent(text));
 
 const PASA =
-  "Pasa M09, year 1959: Asapon 2026-02-18; Aboge 2026-02-19; 2.76° and 6.4°, western Sumatra, computed 2026-02-19.";
+  "Pasa, year 1959: Asapon 2026-02-18; Aboge 2026-02-19; 2.76° and 6.4°, western Sumatra, computed 2026-02-19.";
 const AGREE =
-  "Asapon and the Islamic row begin the same day in 7 of 12 months.";
+  "Asapon and the Islamic rule begin the same day in 7 of 12 months.";
 const MOVES = "Ruwah then has 29 days, and Sawal moves to 2026-03-20.";
 
 describe("javanese month starts", () => {
@@ -74,11 +76,21 @@ describe("javanese month starts", () => {
     expect(preset()).toHaveValue("both-ways");
     expect(yearBox()).toHaveValue("1959");
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(
-      "Pasa M09",
+      "Pasa",
     );
-    expect(page("Pasa M09")).toHaveTextContent("2026-02-18Wednesday Legi");
+    expect(page("Pasa")).toHaveTextContent("2026-02-18Wednesday Legi");
+    expect(options()).toHaveAttribute("aria-expanded", "false");
+    const pasa = row(/^Pasa, 1 day apart$/);
+    for (const mark of [
+      "Asapon 2026-02-18",
+      "Aboge 2026-02-19",
+      "Islamic rule 2026-02-19",
+    ]) {
+      expect(within(pasa).getByRole("img", { name: mark })).toBeVisible();
+    }
     expect(agreeing()).toHaveTextContent(AGREE);
     expect(moves()).toHaveTextContent(/^$/);
+    await view.user.click(options());
     expect(announced()).toHaveValue("");
     await expectNoAxeViolations(view.root);
   });
@@ -94,22 +106,43 @@ describe("javanese month starts", () => {
     await vi.waitFor(() => expect(summary()).toHaveTextContent(sentence));
   });
 
+  it("steps the year with the buttons, and stops at the last one", async () => {
+    const view = await mount({ preset: "both-ways" });
+    await says(summary, PASA);
+    await view.user.click(
+      screen.getByRole("button", { name: "Previous year" }),
+    );
+    await says(summary, "Pasa, year 1958:");
+    expect(yearBox()).toHaveValue("1958");
+    setRange(screen.getByRole("slider", { name: "Year slider" }), 1986);
+    await says(summary, "Pasa, year 1986:");
+    expect(screen.getByRole("button", { name: "Next year" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
   it("takes a typed start, labels it as typed and says what moves", async () => {
     const view = await mount({ preset: "typed-start" });
     await says(moves, MOVES);
     expect(announced()).toHaveValue("2026-02-18");
     expect(announced()).toHaveAccessibleDescription(/Accepted\./);
-    expect(page("Pasa M09")).toHaveTextContent("announced start, typed by you");
-    expect(
-      screen.getByRole("tabpanel", { name: /^Pasa M09/ }),
-    ).toHaveTextContent("Computed start: 2026-02-19");
+    expect(page("Pasa")).toHaveTextContent("announced start, typed by you");
+    expect(screen.getByRole("tabpanel", { name: /^Pasa/ })).toHaveTextContent(
+      "Computed start: 2026-02-19",
+    );
     expect(summary()).toHaveTextContent(
       "announced start, typed by you 2026-02-18. Accepted.",
     );
-    expect(view.root).toHaveTextContent("C typed by you");
-    await view.user.click(tab("M10"));
-    await says(summary, "Sawal M10");
-    expect(page("Sawal M10")).toHaveTextContent(
+    expect(options()).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("img", {
+        name: "Islamic rule, typed by you 2026-02-18",
+      }),
+    ).toBeVisible();
+    await view.user.click(tab("Sawal"));
+    await says(summary, "Sawal,");
+    expect(page("Sawal")).toHaveTextContent(
       "computed, from the start you typed",
     );
     await expectNoAxeViolations(view.root);
@@ -118,6 +151,7 @@ describe("javanese month starts", () => {
   it("refuses a start with the reason, and never draws the date", async () => {
     const view = await mount({ preset: "both-ways" });
     await says(summary, PASA);
+    await view.user.click(options());
     await view.user.type(announced(), "2026-02-17");
     await says(moves, "Not accepted, so nothing moves.");
     expect(announced()).toHaveFocus();
@@ -125,7 +159,7 @@ describe("javanese month starts", () => {
       /Not accepted\. The month before would have 28 days\./,
     );
     expect(announced()).not.toBeInvalid();
-    expect(page("Pasa M09")).not.toHaveTextContent("2026-02-17");
+    expect(page("Pasa")).not.toHaveTextContent("2026-02-17");
 
     await view.user.clear(announced());
     await view.user.type(announced(), "2026-02-30");
@@ -142,6 +176,7 @@ describe("javanese month starts", () => {
   it("says a typed computed start is the computed one", async () => {
     const view = await mount({ preset: "both-ways" });
     await says(summary, PASA);
+    await view.user.click(options());
     await view.user.type(announced(), "2026-02-19");
     await says(moves, "is the computed one, so nothing moves.");
     expect(announced()).toHaveAccessibleDescription(
@@ -152,16 +187,16 @@ describe("javanese month starts", () => {
   it("keeps the typed date while paging, and says which month holds it", async () => {
     const view = await mount({ preset: "typed-start" });
     await says(moves, MOVES);
-    await view.user.click(tab("M01"));
+    await view.user.click(tab("Sura"));
     await vi.waitFor(() => expect(announced()).toHaveValue(""));
     expect(holder()).toHaveTextContent(
       "Pasa 1959 holds your date 2026-02-18. A date typed here replaces it.",
     );
     expect(moves()).toHaveTextContent(MOVES);
-    await view.user.click(tab("M09"));
+    await view.user.click(tab("Pasa"));
     await vi.waitFor(() => expect(announced()).toHaveValue("2026-02-18"));
     expect(holder()).toHaveTextContent(
-      "For Pasa 1959, Islamic month M09 1447.",
+      "For Pasa 1959, Islamic month 9 of 1447.",
     );
   });
 
@@ -169,7 +204,7 @@ describe("javanese month starts", () => {
     await mount({ preset: "typed-start" });
     await says(moves, MOVES);
     setRange(screen.getByRole("slider", { name: "Year slider" }), 1962);
-    await says(summary, "Pasa M09, year 1962:");
+    await says(summary, "Pasa, year 1962:");
     expect(announced()).toHaveValue("");
     expect(moves()).toHaveTextContent(/^$/);
     expect(preset()).toHaveValue("custom");
@@ -183,9 +218,9 @@ describe("javanese month starts", () => {
     await vi.waitFor(() => expect(turns.waiting.length).toBeGreaterThan(0));
     setRange(screen.getByRole("slider", { name: "Year slider" }), 1956);
     release();
-    await says(summary, "Pasa M09, year 1956:");
-    expect(page("Pasa M09")).toHaveTextContent("year 1956");
-    expect(page("Pasa M09")).not.toHaveTextContent("2026-02-19");
+    await says(summary, "Pasa, year 1956:");
+    expect(page("Pasa")).toHaveTextContent("year 1956");
+    expect(page("Pasa")).not.toHaveTextContent("2026-02-19");
   });
 
   it("writes nothing after it is torn down during a reading", async () => {
@@ -205,9 +240,6 @@ describe("javanese month starts", () => {
   it("judges a typed date again under a changed rule", async () => {
     const view = await mount({ preset: "typed-start" });
     await says(moves, MOVES);
-    await view.user.click(
-      screen.getByRole("button", { name: "Change the rule" }),
-    );
     await view.user.clear(screen.getByRole("textbox", { name: /altitude/i }));
     await says(moves, "The typed start was not read, so nothing moves.");
     expect(announced()).toHaveValue("2026-02-18");
@@ -215,7 +247,8 @@ describe("javanese month starts", () => {
 
   it("reopens what its link copies", async () => {
     const view = await mount({ year: "1955", month: "M10" });
-    await says(summary, "Sawal M10, year 1955:");
+    await says(summary, "Sawal, year 1955:");
+    await view.user.click(options());
     await view.user.type(announced(), "2022-05-03");
     await says(summary, "Accepted.");
     const heard = summary().textContent!;
@@ -232,10 +265,8 @@ describe("javanese month starts", () => {
 
   it("seeds a changed rule from a link with its disclosure open", async () => {
     await mount({ year: "1959", month: "M09", example: "kuala-lumpur" });
-    await says(summary, "Pasa M09, year 1959:");
-    expect(
-      screen.getByRole("button", { name: "Change the rule" }),
-    ).toHaveAttribute("aria-expanded", "true");
+    await says(summary, "Pasa, year 1959:");
+    expect(options()).toHaveAttribute("aria-expanded", "true");
     expect(preset()).toHaveValue("custom");
   });
 });

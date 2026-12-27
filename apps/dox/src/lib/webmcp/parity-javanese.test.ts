@@ -4,7 +4,7 @@
  * The Javanese tools against their pages: what each page tool returns is what its page shows. One
  * `describe` for each tool, each with its own widget and loader.
  */
-import { screen } from "@testing-library/dom";
+import { screen, within } from "@testing-library/dom";
 import {
   WIDGET_REGISTRY,
   type AnyWidgetEntry,
@@ -103,7 +103,13 @@ describe("compare_javanese_counts against One Day, Two Kurup", () => {
       result.counts!.forEach(({ date }, i) => {
         expect(plates[i]).toContain(date ? `${date.year}` : "no date");
       });
-      expect(notes).toHaveLength(result.counts!.filter((c) => !c.date).length);
+      const missing = result.counts!.filter((c) => !c.date);
+      expect(notes).toHaveLength(missing.length);
+      missing.forEach(({ kurup }, i) => {
+        expect(notes![i]).toMatch(
+          new RegExp(`^No date in ${kurup}\\. Runs .+ to .+\\.$`, "i"),
+        );
+      });
       expect(link).toContain("one-day-two-kurup");
       await expectCallsShown(view, result.calls);
     },
@@ -189,11 +195,30 @@ describe("read_javanese_month_starts against Javanese Month Starts", () => {
     (await import("./tools/javanese-month-starts")).default;
 
   interface Starts {
-    months: { month: string; asapon: string; islamic: string }[];
+    months: {
+      month: string;
+      asapon: string;
+      aboge: string;
+      islamic: string;
+    }[];
     typed: { announced: string; accepted: boolean; reason: string } | null;
     answer: string;
     calls: string[];
   }
+
+  /** Every first day the tool returns is a mark in that month's row of the page. */
+  const expectMarks = (months: Starts["months"]): void => {
+    const rows = screen
+      .getAllByRole("group")
+      .filter((row) => row.hasAttribute("aria-label"));
+    months.forEach((month) => {
+      const marks = within(rows[Number(month.month.slice(1)) - 1]!)
+        .getAllByRole("img")
+        .map((mark) => mark.getAttribute("aria-label")!.split(" ").at(-1));
+      const days = [month.asapon, month.aboge, month.islamic];
+      expect(marks).toEqual(days.filter(Boolean));
+    });
+  };
 
   it.each([
     "this-year",
@@ -212,6 +237,8 @@ describe("read_javanese_month_starts against Javanese Month Starts", () => {
         screen.getByRole("note", { name: "What your start moves" }),
       ).toHaveTextContent(result.answer, { normalizeWhitespace: false }),
     );
+    // The page reads the Islamic rule after the two counts, so its marks arrive last.
+    await vi.waitFor(() => expectMarks(result.months));
     expect(link).toContain("javanese-month-starts");
     await expectCallsShown(view, result.calls);
   });

@@ -2824,7 +2824,7 @@ export const showJavaneseMonthStartsInput = z.object({
 });
 
 /**
- * The Eight-Year Windu: a Javanese year, the count its lanes draw, and an optional preset id.
+ * The Eight-Year Windu: a Javanese year, the count its months are read in, and an optional preset id.
  * Every key is the permalink key. The library judges the year.
  */
 export const showEightYearWinduInput = z.object({
@@ -2837,7 +2837,9 @@ export const showEightYearWinduInput = z.object({
   kurup: z
     .enum(["asapon", "aboge"])
     .optional()
-    .describe("The count the month lanes draw. Both counts are always shown."),
+    .describe(
+      "The count the month lengths are read in. Both counts are always shown.",
+    ),
   preset: presetArg,
 });
 
@@ -3967,7 +3969,7 @@ export const DOX_TOOL_DOCS: {
     purpose:
       "Shows the eight years of a Javanese windu: the weton each begins on under the two counts, Asapon and Aboge, and the months of each year, all read from GMT.",
     when: "the reader asks about a windu, or which weton a Javanese new year falls on.",
-    args: "year (Javanese) if one was named, kurup for the month lanes, or preset. Name both counts and prefer neither.",
+    args: "year (Javanese) if one was named, kurup for the month lengths, or preset. Name both counts and prefer neither.",
   },
   {
     name: "showWetonWheel",
