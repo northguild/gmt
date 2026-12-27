@@ -180,6 +180,8 @@ export const GMT_MODULES: Record<
   "calendrical/thai-lunar": () =>
     import("@northguild/gmt/calendrical/thai-lunar"),
   "calendrical/maya": () => import("@northguild/gmt/calendrical/maya"),
+  "calendrical/balinese-pawukon": () =>
+    import("@northguild/gmt/calendrical/balinese-pawukon"),
   "calendrical/japanese-lunisolar": () =>
     import("@northguild/gmt/calendrical/japanese-lunisolar"),
   "calendrical/julian": () => import("@northguild/gmt/calendrical/julian"),

@@ -9,6 +9,7 @@ import {
   combobox,
   engineBrowser,
   entered,
+  EPSILON,
   openPage,
   settle,
   wired,
@@ -26,6 +27,8 @@ interface BoxHolds {
   gates?: readonly string[];
   /** The viewport widths; the default leaves out 375 px. */
   widths?: readonly number[];
+  /** Also fail a visit that leaves the plates anywhere else inside the widget. */
+  stillPlates?: boolean;
   /** What the reader changes, one `visit(label, act)` per change. */
   visits(
     page: Page,
@@ -76,9 +79,12 @@ export function describeBoxHolds(spec: BoxHolds): void {
             const first: Box[] = await boxesOf(page, spec.slug, gates);
             expect(first.length).toBeGreaterThan(2);
             const moved: string[] = [];
+            const visit = boxVisitor(page, spec.slug, gates, first, moved);
             await spec.visits(
               page,
-              boxVisitor(page, spec.slug, gates, first, moved),
+              spec.stillPlates
+                ? await platesStill(page, spec.slug, visit, moved)
+                : visit,
             );
             expect(moved).toEqual([]);
           } finally {
@@ -88,6 +94,32 @@ export function describeBoxHolds(spec: BoxHolds): void {
       );
     }
   });
+}
+
+/** `visit`, noting a change that leaves the plates anywhere else inside the widget. */
+async function platesStill(
+  page: Page,
+  slug: string,
+  visit: (label: string, act: () => Promise<unknown>) => Promise<void>,
+  moved: string[],
+): Promise<(label: string, act: () => Promise<unknown>) => Promise<void>> {
+  const widget = page.locator(`[data-widget="${slug}"]`);
+  const plates = widget.locator('[id$="-plates"]');
+  /** Inside the widget, so a page that scrolled does not count as a move. */
+  const place = async (): Promise<{ x: number; y: number }> => {
+    const [outer, inner] = await Promise.all([
+      widget.boundingBox(),
+      plates.boundingBox(),
+    ]);
+    return { x: inner!.x - outer!.x, y: inner!.y - outer!.y };
+  };
+  const first = await place();
+  return async (label, act) => {
+    await visit(label, act);
+    const now = await place();
+    const by = Math.max(Math.abs(now.x - first.x), Math.abs(now.y - first.y));
+    if (by > EPSILON) moved.push(`${label}: the plates moved ${by}px`);
+  };
 }
 
 /** Drags a slider's thumb to each share of its track, visiting every stop. */

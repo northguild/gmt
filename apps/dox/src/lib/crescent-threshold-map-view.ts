@@ -221,7 +221,7 @@ export function sentenceOf(
   map: MapFacts | null,
 ): string {
   const [start, next] = thresholdPlates(month, facts, map);
-  const line = next!.line === "" ? "" : `, with ${next!.line.toLowerCase()}`;
+  const line = next!.line ? `, with ${next!.line.toLowerCase()}` : "";
   return `${start!.caption} ${start!.value ?? SIGNAL_TEXT}. Next change: ${next!.value ?? SIGNAL_TEXT}${line}.`;
 }
 

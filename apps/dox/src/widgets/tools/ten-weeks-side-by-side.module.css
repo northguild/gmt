@@ -1,0 +1,340 @@
+/*
+ * Ten Weeks Side by Side: what only this tool needs. The sections, date controls, plates, key,
+ * picked panel, links and code frame are the kit's; this sheet draws the grid of two weeks and the
+ * list of ten values.
+ */
+
+.slot {
+  min-inline-size: 0;
+}
+
+.grid {
+  min-inline-size: 0;
+}
+
+/*
+ * One grid: a row of wuku headings, a row of day heads, then two rows a week. Narrow, a week's name
+ * takes the first of its two and its days the second.
+ */
+.sheet {
+  --cell: 2.75rem;
+  --first: 1;
+
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  grid-template-rows: auto 3rem;
+  gap: 2px 1px;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--gmt-ice);
+
+  & * {
+    margin: 0;
+  }
+}
+
+.week {
+  display: contents;
+}
+
+.wuku,
+.cell,
+.column {
+  grid-column: calc(var(--first) + var(--from)) / span var(--span);
+  min-inline-size: 0;
+}
+
+.wuku {
+  grid-row: 1;
+  overflow: hidden;
+  border-block-end: 2px solid var(--gmt-border-strong);
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.label {
+  grid-column: 1 / -1;
+  grid-row: calc(3 + 2 * var(--row));
+  align-self: end;
+  line-height: 1.6;
+}
+
+.balinese {
+  font-size: var(--gmt-text-xs);
+}
+
+.cell {
+  --cell-bg: var(--gmt-surface-widget);
+
+  display: flex;
+  grid-row: calc(4 + 2 * var(--row));
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--cell);
+  border: 1px solid var(--gmt-border-strong);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  background: var(--cell-bg);
+  font-weight: 700;
+  line-height: 1;
+
+  &[data-held] {
+    --cell-bg: var(--gmt-fill-strong);
+
+    border-color: var(--gmt-cyan-ink);
+  }
+
+  &[data-empty] {
+    border-style: dashed;
+  }
+}
+
+/* Over the picked column's edge, which would else cross a number that sits on it. */
+.number {
+  position: relative;
+  z-index: 2;
+  background: var(--cell-bg);
+  pointer-events: none;
+}
+
+/* One button a day, over every row: a press anywhere in a column picks its day. */
+.column {
+  z-index: 1;
+  display: flex;
+  grid-row: 2 / span 21;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--gmt-ice);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gmt-cyan-ink);
+    outline-offset: 1px;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--gmt-cyan-ink);
+  }
+
+  &[aria-pressed="true"]:hover,
+  &[aria-pressed="true"]:focus {
+    border-color: var(--gmt-ice);
+  }
+}
+
+.head {
+  display: flex;
+  block-size: calc(3rem - 4px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+.date {
+  font-weight: 700;
+}
+
+.column[aria-pressed="true"] .head {
+  background: var(--gmt-cyan-ink);
+  color: var(--gmt-surface-widget);
+}
+
+.swatch {
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--gmt-cyan-ink);
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+
+  &[data-key="held"] {
+    background: var(--gmt-fill-strong);
+  }
+
+  &[data-key="empty"] {
+    border: 1px dashed var(--gmt-border-strong);
+  }
+
+  &[data-key="picked"] {
+    border-width: 2px;
+  }
+}
+
+/*
+ * The sizes are set on the list from the frame's width: the list is a container itself, so what is
+ * inside it cannot ask the frame.
+ */
+.values {
+  --name-size: var(--gmt-text-sm);
+  --value-size: var(--gmt-text-base);
+  --held-size: var(--gmt-text-xs);
+
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gmt-space-1);
+  padding: 0;
+  list-style: none;
+  font-family: var(--gmt-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--gmt-ice);
+
+  & li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--gmt-space-2);
+    align-items: baseline;
+    padding-block-end: var(--gmt-space-1);
+    border-block-end: 1px solid var(--gmt-hairline);
+    font-size: var(--name-size);
+    line-height: 1.5;
+  }
+
+  & strong {
+    justify-self: end;
+    font-size: var(--value-size);
+    text-align: end;
+  }
+
+  @container (min-width: 34rem) {
+    --name-size: var(--gmt-text-base);
+    --value-size: var(--gmt-text-md);
+    --held-size: var(--gmt-text-sm);
+  }
+
+  @container (min-width: 90rem) {
+    --name-size: var(--gmt-text-xl);
+    --value-size: var(--gmt-text-xl);
+    --held-size: var(--gmt-text-md);
+  }
+}
+
+/* The line's room is kept where there is no held run, so a pick never moves the list. */
+.held {
+  grid-column: 1 / -1;
+  min-block-size: 3em;
+  font-size: var(--held-size);
+
+  @container (min-width: 22rem) {
+    min-block-size: 1.5em;
+  }
+}
+
+@container (min-width: 34rem) {
+  .sheet {
+    --first: 2;
+
+    grid-template-columns: max-content repeat(var(--days), minmax(0, 1fr));
+    column-gap: 2px;
+    font-size: var(--gmt-text-lg);
+  }
+
+  .label {
+    display: flex;
+    grid-column: 1;
+    grid-row: calc(4 + 2 * var(--row));
+    flex-direction: column;
+    align-self: center;
+    padding-inline-end: var(--gmt-space-2);
+    font-size: var(--gmt-text-sm);
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+@container (min-width: 90rem) {
+  .sheet {
+    --cell: 4rem;
+
+    grid-template-rows: auto 4.5rem;
+    font-size: var(--gmt-text-xl);
+  }
+
+  .head {
+    block-size: calc(4.5rem - 4px);
+  }
+
+  .label {
+    font-size: var(--gmt-text-xl);
+  }
+
+  .balinese {
+    font-size: var(--gmt-text-base);
+  }
+}
+
+@media (forced-colors: active) {
+  .sheet,
+  .values {
+    color: CanvasText;
+  }
+
+  .cell {
+    --cell-bg: Canvas;
+
+    border-color: CanvasText;
+
+    &[data-held] {
+      border: 3px double CanvasText;
+    }
+
+    &[data-empty] {
+      border-color: GrayText;
+    }
+  }
+
+  .column {
+    &:hover {
+      border-color: Highlight;
+    }
+
+    &:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: Highlight;
+    }
+  }
+
+  .column[aria-pressed="true"] .head {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .swatch {
+    border-color: CanvasText;
+
+    &[data-key="held"] {
+      border: 3px double CanvasText;
+    }
+
+    &[data-key="picked"] {
+      border-color: Highlight;
+    }
+  }
+}
+
+@media (prefers-contrast: more) {
+  .cell {
+    border-color: var(--gmt-ice);
+  }
+}

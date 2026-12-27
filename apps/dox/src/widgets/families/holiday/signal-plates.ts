@@ -20,8 +20,8 @@ export interface SignalPlate {
   caption: string;
   /** The answer in words, or `null` when the library returned nothing. */
   value: string | null;
-  /** A line under the value; blank when there is no signal. */
-  line: string;
+  /** A line under the value; blank when there is no signal. Left out, the plate holds no room for one. */
+  line?: string;
   /** The longest lines the plate can show, so its height holds when the line wraps. */
   lineSamples?: readonly string[];
   series: 1 | 2 | 3;
@@ -42,15 +42,22 @@ function plate(p: SignalPlate): SafeHtml {
         (sample) =>
           html`<span class="${styles.ghost}" aria-hidden="true">${sample}</span>`,
       )}</dd
-    ><dd class="${styles.line}"
-      ><span class="${styles.shown}">${lost ? "" : p.line}</span
-      >${(p.lineSamples ?? []).map(
-        (sample) =>
-          html`<span class="${styles.ghost}" aria-hidden="true">${sample}</span>`,
-      )}</dd
-    ></div
+    >${p.line === undefined ? "" : plateLine(p.line, lost, p.lineSamples)}</div
   >`;
 }
+
+const plateLine = (
+  line: string,
+  lost: boolean,
+  samples: readonly string[] = [],
+): SafeHtml =>
+  html`<dd class="${styles.line}"
+    ><span class="${styles.shown}">${lost ? "" : line}</span
+    >${samples.map(
+      (sample) =>
+        html`<span class="${styles.ghost}" aria-hidden="true">${sample}</span>`,
+    )}</dd
+  >`;
 
 export function signalPlates(
   list: readonly SignalPlate[],
@@ -82,6 +89,6 @@ export function paintSignalPlates(
       if (shown && shown.textContent !== text) shown.textContent = text;
     };
     set(value, lost ? SIGNAL_TEXT : p.value!);
-    set(line, lost ? "" : p.line);
+    set(line, lost ? "" : (p.line ?? ""));
   });
 }

@@ -1,0 +1,52 @@
+---
+/**
+ * Balinese Birthday widget.
+ *
+ * The Pawukon day of a birth, its next returns and the calendar birthdays in the same stretch.
+ * The library reads every date and the widget writes them.
+ *
+ * **The markup and the wiring both live in `lib/balinese-birthday-template.ts` and
+ * `-mount.ts`**, so the chat rail mounts the same widget this page server-renders.
+ */
+import { renderBalineseBirthdayTemplate } from "../lib/balinese-birthday-template";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderBalineseBirthdayTemplate("balinese-birthday", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountBalineseBirthday } from "../lib/balinese-birthday-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("balinese-birthday");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="balinese-birthday"]')
+      .forEach((el) => {
+        mountBalineseBirthday(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "balinese-birthday",
+      () => import("../lib/webmcp/tools/balinese-birthday"),
+    );
+  }
+</script>

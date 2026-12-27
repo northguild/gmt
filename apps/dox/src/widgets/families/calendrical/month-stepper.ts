@@ -27,6 +27,20 @@ const STEPS = [
   { name: "next", label: "Next month", months: 1 },
 ] as const;
 
+/** A button that steps back or on: an arrow, named by its label. */
+export function stepButton(o: {
+  id: string;
+  name: "previous" | "next";
+  label: string;
+}): SafeHtml {
+  return button({
+    id: o.id,
+    label: o.label,
+    icon: chevron(o.name),
+    labelHidden: true,
+  });
+}
+
 interface MonthStepperOptions {
   /** The tool's `idScope`: the stepper takes `date`, `previous` and `next`. */
   id: (local: string) => string;
@@ -36,25 +50,19 @@ interface MonthStepperOptions {
 }
 
 export function monthStepper(o: MonthStepperOptions): SafeHtml {
-  /** A month button either side of the date: an arrow, named by its label. */
-  const stepButton = (step: (typeof STEPS)[number]): SafeHtml =>
-    button({
-      id: o.id(step.name),
-      label: step.label,
-      icon: chevron(step.name),
-      labelHidden: true,
-    });
+  const monthButton = ({ name, label }: (typeof STEPS)[number]): SafeHtml =>
+    stepButton({ id: o.id(name), name, label });
   return field({
     id: o.id("date"),
     label: o.label,
     control: ({ id, describedBy }) =>
-      html`<div class="${styles.steps}" data-month-stepper>${stepButton(STEPS[0])}${dateInput(
+      html`<div class="${styles.steps}" data-month-stepper>${monthButton(STEPS[0])}${dateInput(
         {
           id,
           value: FIELD_DATE.test(o.date) ? o.date : "",
           describedBy,
         },
-      )}${stepButton(STEPS[1])}</div>`,
+      )}${monthButton(STEPS[1])}</div>`,
   });
 }
 

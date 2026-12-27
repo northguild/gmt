@@ -503,6 +503,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "Is 20 December 2025 the same lunar day in India and Nepal?",
     "How many days does Nepal Sambat 1148 have?",
   ],
+  showPawukonCycleMap: [
+    "When is Kajeng Kliwon in the Balinese calendar around April 2026?",
+    "Which days of this Pawukon cycle are Tumpek?",
+  ],
+  showGalunganAcrossTheYears: [
+    "When is Galungan over the next few years?",
+    "Which years have Saraswati twice?",
+  ],
+  showTenWeeksSideBySide: [
+    "What is 17 June 2026 in all ten Balinese weeks?",
+    "Why does the Balinese four-day week hold Jaya for three days?",
+  ],
+  showBalineseBirthday: [
+    "When is the Balinese birthday of someone born on 17 June 2026?",
+    "What is the next otonan for a birth on 29 February 2000?",
+  ],
   showPrintedBanglaDateCheck: [
     "Which ISO date is 31 Ashwin 1429 in Bangladesh?",
     "Does 31 Falgun 1402 match 14 March 1996?",

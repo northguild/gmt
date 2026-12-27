@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 93950,
-  "files": 1225,
-  "executions": 2818500,
+  "tests": 94196,
+  "files": 1230,
+  "executions": 2825880,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [
@@ -55,7 +55,7 @@
     "gu-IN",
     "pa-IN"
   ],
-  "functions": 902,
+  "functions": 905,
   "patterns": 33,
   "byNamespace": [
     {
@@ -68,7 +68,7 @@
     },
     {
       "namespace": "calendrical",
-      "count": 114
+      "count": 117
     },
     {
       "namespace": "utc",

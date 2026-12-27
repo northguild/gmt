@@ -1,0 +1,52 @@
+---
+/**
+ * Pawukon Cycle Map widget.
+ *
+ * One 210-day cycle as 30 wuku across and seven days of the week down, with the days that fall on
+ * two chosen week days marked. The library reads every date of the cycle and the page draws them.
+ *
+ * **The markup and the wiring both live in `lib/pawukon-cycle-map-template.ts` and `-mount.ts`**,
+ * so the chat rail mounts the same widget this page server-renders.
+ */
+import { renderPawukonCycleMapTemplate } from "../lib/pawukon-cycle-map-template";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderPawukonCycleMapTemplate("pawukon-cycle-map", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountPawukonCycleMap } from "../lib/pawukon-cycle-map-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("pawukon-cycle-map");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="pawukon-cycle-map"]')
+      .forEach((el) => {
+        mountPawukonCycleMap(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "pawukon-cycle-map",
+      () => import("../lib/webmcp/tools/pawukon-cycle-map"),
+    );
+  }
+</script>

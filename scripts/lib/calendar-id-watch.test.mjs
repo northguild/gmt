@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds forty-three candidates, the last thirty-one for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu, Nepal, Zoroastrian and Nanakshahi calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 43);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-31), [
+test("the watch list holds forty-five candidates, the last thirty-three for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu, Nepal, Zoroastrian, Nanakshahi and Balinese calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 45);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-33), [
     "kyureki",
     "tenpo",
     "thai",
@@ -213,6 +213,8 @@ test("the watch list holds forty-three candidates, the last thirty-one for the J
     "parsi",
     "nanak",
     "sikh",
+    "pawukon",
+    "balinese",
   ]);
 });
 
@@ -322,6 +324,16 @@ test("maya or mayan accepted by Temporal gives one line naming CORE-125 and watc
     assert.equal(lines.length, 1);
     assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
     assert.match(lines[0], /CORE-125, watch id `maya`/);
+  }
+});
+
+test("pawukon or balinese accepted by Temporal gives one line naming CORE-134 and watch id balinese-pawukon", () => {
+  for (const id of ["pawukon", "balinese"]) {
+    const probe = withProbe((p) => (p.candidates[id].from = "accepted"));
+    const { lines } = calendarIdReport(verdictsOf(node(probe)));
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
+    assert.match(lines[0], /CORE-134, watch id `balinese-pawukon`/);
   }
 });
 
@@ -807,4 +819,34 @@ test("shenshai, kadmi, fasli or parsi accepted by Temporal each give one line na
     assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
     assert.match(lines[0], /CORE-132, watch id `zoroastrian`/);
   }
+});
+
+test("CLDR and ICU4X gaining Pawukon each name CORE-134 and watch id balinese-pawukon", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="pawukon" description="Pawukon"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(
+            ICU4X_RS('        ("pawukon" => Pawukon),\n'),
+          ),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `pawukon` \(CORE-134, watch id `balinese-pawukon`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Pawukon` \(CORE-134, watch id `balinese-pawukon`\)/,
+  );
 });

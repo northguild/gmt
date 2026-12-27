@@ -1,0 +1,52 @@
+---
+/**
+ * Galungan Across the Years widget.
+ *
+ * Every date a day of the Pawukon falls on in eight ISO years, as a calendar of those years with the month of the picked date.
+ * The library finds every date and the page draws them.
+ *
+ * **The markup and the wiring both live in `lib/galungan-across-the-years-template.ts` and
+ * `-mount.ts`**, so the chat rail mounts the same widget this page server-renders.
+ */
+import { renderGalunganAcrossTheYearsTemplate } from "../lib/galungan-across-the-years-template";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderGalunganAcrossTheYearsTemplate("galungan-across-the-years", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountGalunganAcrossTheYears } from "../lib/galungan-across-the-years-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("galungan-across-the-years");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="galungan-across-the-years"]')
+      .forEach((el) => {
+        mountGalunganAcrossTheYears(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "galungan-across-the-years",
+      () => import("../lib/webmcp/tools/galungan-across-the-years"),
+    );
+  }
+</script>

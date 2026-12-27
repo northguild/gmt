@@ -1,0 +1,49 @@
+---
+title: Ten Weeks Side by Side
+description: Read a date in all ten weeks of the Balinese Pawukon at once, and see where one number holds for several days.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import TenWeeksSideBySide from "../../../components/TenWeeksSideBySide.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Reading a Balinese date, which carries the names of ten weeks that run at the same time">
+
+<Fragment slot="keypoint">
+
+The ten weeks run side by side, and some hold one number for several days.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+The Balinese Pawukon has ten weeks, of one to ten days, and every date has a place in each of them. [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads all ten from an ISO date. A wuku, the 7-day week that names the others, runs from Redite to Saniscara.
+
+In section 1 choose a date. Section 2 draws the wuku before it and its own: a row for each week, a column for each day, and one cell across the days that share a number. Pick a day in the grid or on the slider to read its ten values in full. Section 3 prints the calls made.
+
+</Fragment>
+
+<TenWeeksSideBySide fullbleed />
+
+<Fragment slot="after">
+
+**Held days.** The 4-day week holds 3 Jaya for three days in the wuku Dungulan, and the 8-day week holds 7 Kala on the same days. The 9-day week holds 1 Dangu for four days at the start of each cycle. The 1-day, 2-day and 10-day weeks follow another rule, so their numbers can repeat on any run of days.
+
+**The 1-day week.** It has one name, Luang, which falls on 102 of the 210 days in every cycle. An empty cell is a day with no day in this week.
+
+**What the dates are checked against.** The preset dates match published Balinese calendars: the 2026 holy days listed by detikBali, and February 2000 at [kalenderbali.com](https://kalenderbali.com/?bl=2&th=2000).
+
+**The names.** The library returns numbers. The names on this page follow the Balinese handbook [Wariga Siddhi](https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf); other sources spell some of them differently.
+
+To see the whole cycle that holds a date, open [Pawukon Cycle Map](/tools/pawukon-cycle-map/). For the dates of a holy day, open [Galungan Across the Years](/tools/galungan-across-the-years/). For the returns of a birth date, open [Balinese Birthday](/tools/balinese-birthday/).
+
+**Worth trying:**
+
+- [Three days held](/tools/ten-weeks-side-by-side/?w=ten-weeks-side-by-side&wa=%7B%22preset%22%3A%22three-days-held%22%7D) — 3 Jaya and 7 Kala from 14 to 16 June 2026.
+- [A cycle begins](/tools/ten-weeks-side-by-side/?w=ten-weeks-side-by-side&wa=%7B%22preset%22%3A%22cycle-begins%22%7D) — 1 Dangu for four days, from 5 April 2026.
+- [All ten names on one day](/tools/ten-weeks-side-by-side/?w=ten-weeks-side-by-side&wa=%7B%22preset%22%3A%22all-ten-names%22%7D) — 29 February 2000.
+
+</Fragment>
+
+</ToolLayout>

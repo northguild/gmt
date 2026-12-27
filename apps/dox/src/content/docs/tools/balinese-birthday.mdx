@@ -1,0 +1,49 @@
+---
+title: Balinese Birthday
+description: Find the Pawukon day of a birth date, its next four returns, and how they differ from calendar birthdays.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import BalineseBirthday from "../../../components/BalineseBirthday.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Finding the date of a Balinese birthday, which follows the 210-day Pawukon and not the calendar year">
+
+<Fragment slot="keypoint">
+
+A Balinese birthday comes round every 210 days, on a different date from the calendar birthday.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+Balinese Hindus mark a birthday by the Pawukon. The ceremony is the otonan, and it follows the wuku and days of the birth, so it returns once in each cycle of 210 days ([I Made Widiantara, JKKB vol. 1 no. 1, 2024](https://ojs.uhnsugriwa.ac.id/index.php/JKKB/article/download/3735/2460/15637), in Indonesian). [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads the day of a birth and [`buildDateFromBalinesePawukonOnOrAfter`](/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter/) finds each return.
+
+In section 1 enter a date of birth. Section 2 names its day. Section 3 lists the next four returns of that day and the calendar birthdays that fall in the same stretch, each with its own Pawukon day. Section 4 prints the calls made.
+
+</Fragment>
+
+<BalineseBirthday fullbleed />
+
+<Fragment slot="after">
+
+**Born before sunrise.** A Balinese day begins at sunrise ([Wariga Siddhi](https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf), p. 100), so a birth before it belongs to the day before. Turn on the switch and the day before is read. This tool does not work out sunrise.
+
+**Born on 29 February.** In a common year the calendar birthday falls on 28 February. That is what [`monthDayToDate`](/reference/plain/convert/monthDayToDate/) returns. The return dates of the 29 February examples are the library's and are not checked against a published calendar.
+
+**Your date of birth.** It is read in your browser. It is not stored or sent. A link you copy from this page carries it.
+
+**The names.** The library returns numbers. The names on this page follow Wariga Siddhi; other sources spell some of them differently.
+
+To see the whole cycle that holds a date, open [Pawukon Cycle Map](/tools/pawukon-cycle-map/). To read it in all ten weeks, open [Ten Weeks Side by Side](/tools/ten-weeks-side-by-side/). For the dates of a holy day, open [Galungan Across the Years](/tools/galungan-across-the-years/).
+
+**Worth trying:**
+
+- [Born at Galungan](/tools/balinese-birthday/?w=balinese-birthday&wa=%7B%22preset%22%3A%22galungan-2026%22%7D) — 17 June 2026, with returns on 13 January and 11 August 2027.
+- [Born on 29 February](/tools/balinese-birthday/?w=balinese-birthday&wa=%7B%22preset%22%3A%22leap-day%22%7D) — the calendar birthday moves to 28 February in common years.
+- [29 February, before sunrise](/tools/balinese-birthday/?w=balinese-birthday&wa=%7B%22preset%22%3A%22leap-day-before-sunrise%22%7D) — the Balinese day is that of 28 February.
+
+</Fragment>
+
+</ToolLayout>

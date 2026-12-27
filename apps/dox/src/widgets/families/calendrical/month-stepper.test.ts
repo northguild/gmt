@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { idScope } from "~/widgets/builders";
 import { renderHtml } from "../../test-fixture";
-import { monthStepper, wireMonthStepper } from "./month-stepper";
+import { monthStepper, stepButton, wireMonthStepper } from "./month-stepper";
 
 const controller = new AbortController();
 afterAll(() => controller.abort());
@@ -63,5 +63,15 @@ describe("monthStepper", () => {
   it("leaves the field blank for a date it cannot show", () => {
     mount("+275760-09-13");
     expect(screen.getByLabelText("Date")).toHaveValue("");
+  });
+});
+
+describe("stepButton", () => {
+  it("is a button named by its label, with a hidden arrow", async () => {
+    const { host } = renderHtml(
+      stepButton({ id: "m-next", name: "next", label: "Next match" }),
+    );
+    expect(screen.getByRole("button", { name: "Next match" })).toBeEnabled();
+    await expectNoAxeViolations(host);
   });
 });

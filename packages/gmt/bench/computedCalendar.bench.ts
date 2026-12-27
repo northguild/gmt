@@ -42,6 +42,11 @@ import {
   parseMayaLongCount,
 } from "../src/internal/computedCalendar/maya";
 import {
+  pawukonAt,
+  pawukonOnOrAfter,
+  pawukonOnOrBefore,
+} from "../src/internal/computedCalendar/pawukon";
+import {
   VIETNAMESE_CALENDAR,
   vietnameseFieldsAt,
 } from "../src/internal/computedCalendar/vietnamese";
@@ -495,6 +500,33 @@ describe("Maya core", () => {
         "mayaCalendarRoundOnOrBefore",
         () => mayaCalendarRoundOnOrBefore(MAYA_TZOLKIN, MAYA_HAAB, n),
       ],
+    ];
+    for (const [name, run] of rows) {
+      bench(
+        `${name}, ${label}`,
+        () => {
+          run();
+        },
+        { time: 500 },
+      );
+    }
+  }
+});
+
+/* The Pawukon members are closed formulas: every row below must be flat. */
+const PAWUKON_POSITION = { wuku: 11, dayOfWeek: 3 } as const;
+
+describe("Pawukon core", () => {
+  // Loop bound: none; every member is O(1).
+  for (const [label, day] of [
+    ["1970", 0],
+    ["-271821", MIN_EPOCH_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    const rows: [string, () => unknown][] = [
+      ["pawukonAt", () => pawukonAt(day)],
+      ["pawukonOnOrBefore", () => pawukonOnOrBefore(PAWUKON_POSITION, day)],
+      ["pawukonOnOrAfter", () => pawukonOnOrAfter(PAWUKON_POSITION, day)],
     ];
     for (const [name, run] of rows) {
       bench(

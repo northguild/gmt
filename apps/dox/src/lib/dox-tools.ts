@@ -128,6 +128,10 @@ import {
   showUsSunshineProtectionActInput,
   showX12TimeReaderInput,
   showZonePlannerInput,
+  showPawukonCycleMapInput,
+  showGalunganAcrossTheYearsInput,
+  showTenWeeksSideBySideInput,
+  showBalineseBirthdayInput,
 } from "./dox-tool-schemas";
 
 export * from "./dox-tool-schemas";
@@ -261,6 +265,10 @@ export const DOX_TOOLS = {
     showNanakshahiDatesAcrossYearsInput,
   ),
   showWhere29FebruaryGoes: docTool(108, showWhere29FebruaryGoesInput),
+  showPawukonCycleMap: docTool(109, showPawukonCycleMapInput),
+  showGalunganAcrossTheYears: docTool(110, showGalunganAcrossTheYearsInput),
+  showTenWeeksSideBySide: docTool(111, showTenWeeksSideBySideInput),
+  showBalineseBirthday: docTool(112, showBalineseBirthdayInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

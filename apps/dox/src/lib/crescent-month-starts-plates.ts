@@ -136,7 +136,7 @@ export function sentenceOf(facts: StartsFacts): string {
   const year = `Year ${facts.year}:`;
   if (facts.sources.length === 0) return `${year} ${NONE_SHOWN}.`;
   const [agree, gap, ramadan] = startPlates(facts);
-  const also = ramadan!.line.startsWith("also") ? `, ${ramadan!.line}` : "";
+  const also = ramadan!.line?.startsWith("also") ? `, ${ramadan!.line}` : "";
   const first = `${ramadan!.caption} ${ramadan!.value ?? "NO SIGNAL"}${also}.`;
   if (facts.sources.length === 1) {
     return `${year} ${ONE_SHOWN}, so nothing is compared. ${first}`;

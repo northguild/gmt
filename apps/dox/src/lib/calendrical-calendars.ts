@@ -225,7 +225,8 @@ export const CALENDRICAL_CALENDARS = [
  * counts have no year and month. The Japanese lunisolar, Bangla, Zoroastrian, Islamic crescent, Hindu
  * lunisolar and Hindu solar functions require an argument the adapters cannot pass. A Nepal Sambat date needs
  * its half of the month, three of its year fields can be `null`, and its range is three and a half
- * years. Their tools sit outside the registry. The registry test reads this list.
+ * years. The Balinese Pawukon has no year, month or day of a month, so the Converter and the Bench
+ * have no place for it. Their tools sit outside the registry. The registry test reads this list.
  */
 export const CALENDRICAL_OUTSIDE_REGISTRY = {
   maya: "Maya",
@@ -236,6 +237,7 @@ export const CALENDRICAL_OUTSIDE_REGISTRY = {
   "hindu-lunisolar": "Hindu lunisolar",
   "hindu-solar": "Hindu solar",
   "nepal-sambat": "Nepal Sambat",
+  "balinese-pawukon": "Balinese Pawukon",
 } as const;
 
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */

@@ -2,13 +2,13 @@
  * The calendar-id canary's pure decisions. GMT computes some calendars (Julian, Revised Julian,
  * Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan,
  * Mongolian, Bangla, Islamic by crescent criteria, Hindu lunisolar and solar, Bikram Sambat, Nepal
- * Sambat, Zoroastrian, Nanakshahi, later others) as ISO dates because no calendar id exists for
- * them. The day CLDR, ICU4X or an engine names one, the rolling `temporal-oracle` issue says so and
+ * Sambat, Zoroastrian, Nanakshahi, Balinese Pawukon, later others) as ISO dates because no calendar id
+ * exists for them. The day CLDR, ICU4X or an engine names one, the rolling `temporal-oracle` issue says so and
  * the owner decides whether GMT moves. The check reports; it never switches GMT over.
  *
  * Retired when every calendar GMT computes without an id has a CLDR id that every engine accepts
  * and GMT uses it (waits on CLDR-17059, CLDR-19966, CLDR-7710, CLDR-8081, CLDR-19972, CLDR-19974,
- * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986, CLDR-19988, CLDR-19989 and
+ * CLDR-19975, CLDR-19976, CLDR-19983, CLDR-19984, CLDR-19986, CLDR-19987, CLDR-19988, CLDR-19989 and
  * CLDR-11440).
  *
  * Node built-ins only and no side effect on import. Nothing here reads a file, the network (the
@@ -61,6 +61,10 @@
  * its people. CLDR-19988 asks for the type and suggests `nanak`. A report on either needs reading
  * before GMT uses the id: it may mean the calendar the SGPC has published since 2010 under the same
  * name, whose dates differ.
+ *
+ * `pawukon` names the Balinese 210-day cycle itself, which is CLDR's habit; `balinese`, 8 letters, is
+ * the longest one part of a type can be. `balinese` could also mean the Balinese Saka calendar, so read
+ * a report on it before GMT uses the id.
  */
 export const WATCHED = Object.freeze([
   { id: "julian", story: "CORE-118", candidates: ["julian"] },
@@ -128,6 +132,11 @@ export const WATCHED = Object.freeze([
     candidates: ["shenshai", "kadmi", "fasli", "parsi"],
   },
   { id: "nanakshahi", story: "CORE-133", candidates: ["nanak", "sikh"] },
+  {
+    id: "balinese-pawukon",
+    story: "CORE-134",
+    candidates: ["pawukon", "balinese"],
+  },
 ]);
 
 /** Every watched candidate id, in watch order. */
