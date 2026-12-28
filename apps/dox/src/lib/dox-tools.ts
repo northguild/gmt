@@ -132,6 +132,10 @@ import {
   showGalunganAcrossTheYearsInput,
   showTenWeeksSideBySideInput,
   showBalineseBirthdayInput,
+  showJavaneseMonthStartsInput,
+  showEightYearWinduInput,
+  showWetonWheelInput,
+  showOneDayTwoKurupInput,
 } from "./dox-tool-schemas";
 
 export * from "./dox-tool-schemas";
@@ -269,6 +273,10 @@ export const DOX_TOOLS = {
   showGalunganAcrossTheYears: docTool(110, showGalunganAcrossTheYearsInput),
   showTenWeeksSideBySide: docTool(111, showTenWeeksSideBySideInput),
   showBalineseBirthday: docTool(112, showBalineseBirthdayInput),
+  showJavaneseMonthStarts: docTool(113, showJavaneseMonthStartsInput),
+  showEightYearWindu: docTool(114, showEightYearWinduInput),
+  showWetonWheel: docTool(115, showWetonWheelInput),
+  showOneDayTwoKurup: docTool(116, showOneDayTwoKurupInput),
 } as const;
 
 /** Every tool name, in the order `DOX_TOOLS` lists them. */

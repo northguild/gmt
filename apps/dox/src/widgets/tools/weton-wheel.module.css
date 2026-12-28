@@ -1,0 +1,303 @@
+/*
+ * Weton Wheel: what only this tool needs. The sections, fields, preset, date steppers, switch,
+ * plates, ring, slider, month, title row, key, links and code frame are the kit's; this sheet lays
+ * the controls out, sets the wheel beside the month, draws a day's two names and lists the returns.
+ */
+
+.controls {
+  display: grid;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+
+  /* The docs article gives every sibling after the first a top margin, which drops one field. */
+  & > *,
+  & * + * {
+    margin-block: 0;
+  }
+}
+
+.wide,
+.date {
+  min-inline-size: 0;
+}
+
+.birth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gmt-space-3) var(--gmt-space-6);
+  min-inline-size: 0;
+}
+
+.sunset {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.or {
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  color: var(--gmt-ice-dim);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 14rem));
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+}
+
+.picture {
+  display: grid;
+  gap: var(--gmt-space-3);
+  container-type: inline-size;
+  min-inline-size: 0;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.round {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gmt-space-4);
+  align-items: start;
+  min-inline-size: 0;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.wheel,
+.month {
+  display: grid;
+  align-content: start;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+
+  & > * {
+    margin-block: 0;
+  }
+}
+
+.month {
+  container-type: inline-size;
+
+  /* The day shown is ringed in the text colour, apart from the three fills. */
+  & [aria-selected="true"] {
+    outline: 2px solid var(--gmt-ice);
+    outline-offset: -2px;
+  }
+}
+
+.wheel {
+  /* The hub's words need this much of the ring. */
+  min-inline-size: min(100%, 14rem);
+}
+
+.under {
+  display: grid;
+  gap: var(--gmt-space-1);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-sm);
+  color: var(--gmt-ice);
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: var(--gmt-space-2);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* Room for the longest name, so the lines do not shift as the ring turns. */
+  & li > span:last-child {
+    min-inline-size: 30ch;
+  }
+}
+
+.face {
+  /* stylelint-disable-next-line property-no-unknown -- CSS Modules `composes` */
+  composes: patterned from "../builders/pattern.module.css";
+  display: grid;
+  grid-template-rows: auto 1.4em;
+  place-content: center;
+  place-items: center;
+  gap: var(--gmt-space-1);
+  inline-size: 100%;
+  min-block-size: 100%;
+  border: 2px solid transparent;
+
+  &[data-mark] {
+    border-color: var(--series);
+  }
+
+  &[data-mark="weekday"] {
+    --series: var(--gmt-series-1);
+  }
+
+  &[data-mark="pasaran"] {
+    --series: var(--gmt-series-2);
+  }
+
+  &[data-mark="return"] {
+    --series: var(--gmt-series-3);
+
+    border-width: 3px;
+    background-color: color-mix(
+      in srgb,
+      var(--series) 35%,
+      var(--gmt-surface-widget)
+    );
+  }
+}
+
+/* The day's words sit on an opaque plate, clear of the pattern under them. */
+.number,
+.pasaran {
+  padding-inline: var(--gmt-space-1);
+  background: var(--gmt-surface-widget);
+  font-family: var(--gmt-font-mono);
+  line-height: 1.4;
+  color: var(--gmt-ice);
+}
+
+.number {
+  font-size: var(--gmt-text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.pasaran {
+  font-size: var(--gmt-text-xs);
+}
+
+.nextList {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+/* Eight returns in one, two or four columns, so no row is left ragged. */
+.returns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gmt-space-2) var(--gmt-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.return {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--gmt-space-3);
+  margin: 0;
+  padding-block: var(--gmt-space-1);
+  border-block-end: 2px solid var(--gmt-series-3);
+  font-family: var(--gmt-font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: var(--gmt-ice);
+
+  & > * {
+    margin: 0;
+    min-block-size: 1.4em;
+  }
+
+  &[data-signal] .returnDate {
+    color: var(--gmt-signal-ink);
+  }
+}
+
+.returnDate {
+  min-inline-size: 11ch;
+  font-size: var(--gmt-text-md);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A blank note holds the width of a full one, so a row wraps the same with a date or without. */
+.note {
+  min-inline-size: min(28ch, 100%);
+  font-size: var(--gmt-text-sm);
+  white-space: nowrap;
+  color: var(--gmt-ice-dim);
+}
+
+/* In a narrow month a day keeps its number and its fill; its name still says the pasaran. */
+@container (max-width: 26rem) {
+  .face {
+    grid-template-rows: auto;
+  }
+
+  .pasaran {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container (min-width: 44rem) {
+  .round {
+    grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+  }
+
+  .returns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 84rem) {
+  .wheel [data-cycle-ring] {
+    max-inline-size: 30rem;
+  }
+
+  .returns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .face[data-mark],
+  .return {
+    border-color: CanvasText;
+  }
+
+  .number,
+  .pasaran {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .return,
+  .note,
+  .or,
+  .under {
+    color: CanvasText;
+  }
+
+  .month [aria-selected="true"] {
+    outline-color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .or,
+  .note {
+    color: var(--gmt-ice);
+  }
+}

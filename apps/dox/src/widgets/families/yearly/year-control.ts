@@ -7,7 +7,8 @@
  * year (the template was rendered at build time), keeps field and slider in step and tells the
  * mount when the year changes. The control holds no label text: the tool names its field and
  * its slider. Given `bounds`, the slider and the stepper keep to them; a year typed outside them
- * is the reader's and goes to the tool uncorrected.
+ * is the reader's and goes to the tool uncorrected. Given `jumps`, the field sits between the two
+ * in a row of its own, in reading order.
  */
 import {
   field,
@@ -37,6 +38,8 @@ type YearControlOptions = YearRange & {
   stepper?: { min: number; max: number };
   /** The years one slider step or arrow press moves, counted from the slider's low end; 1 when omitted. */
   step?: number;
+  /** Two buttons of the tool's own, one either side of the field in a row, to jump by more. */
+  jumps?: { previous: SafeHtml; next: SafeHtml };
 };
 
 /** The ends a control uses: the given `bounds`, else the span around the reader's year. */
@@ -50,7 +53,7 @@ export function yearControl(o: YearControlOptions): SafeHtml {
     bounds.max,
     Math.max(bounds.min, Number.isFinite(typed) ? typed : bounds.min),
   );
-  return html`${field({
+  const typedField = field({
     id: o.id("year"),
     label: o.label,
     control: ({ id }) =>
@@ -69,7 +72,12 @@ export function yearControl(o: YearControlOptions): SafeHtml {
             max: (o.bounds ?? o.stepper).max,
             step: o.step ?? 1,
           }),
-  })}<div class="${styles.wide}">${range({
+  });
+  return html`${
+    o.jumps === undefined
+      ? typedField
+      : html`<div class="${styles.jumps}"><div class="${styles.row}">${o.jumps.previous}${typedField}${o.jumps.next}</div></div>`
+  }<div class="${styles.wide}">${range({
     id: o.id("year-slider"),
     label: o.sliderLabel,
     min: bounds.min,

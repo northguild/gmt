@@ -21,7 +21,7 @@ Four tools for the Balinese Pawukon: Pawukon Cycle Map (the days of a 210-day cy
 | Reader | `lib/pawukon-reader.ts` | `readPawukonDay`, `findOnOrAfter`, `findOnOrBefore` with the printed call, `dayText` |
 | Facts | `data/pawukon-names.ts` | Wuku, weekday and week names, `weekNames`, `CYCLE_CELLS`, the two notes |
 | Day plates | `widgets/families/pawukon/day-plates.ts` | Day of week, wuku and day of cycle, with the text for a missing value |
-| Picked panel | `widgets/families/pawukon/picked-panel.ts` | A calendar beside a panel: a step each way, two lines on the picked date, and a body |
+| Picked panel | `widgets/families/calendrical/picked-panel.ts` | A calendar beside a panel: a step each way, two lines on the picked date, and a body |
 
 A further Pawukon tool starts from these.
 

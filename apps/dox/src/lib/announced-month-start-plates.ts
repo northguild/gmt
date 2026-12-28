@@ -2,14 +2,12 @@
  * What Announced Month Start writes above its chart: the two plates, the strip of days and the
  * error line of each date field.
  */
-import type { CheckedError } from "~/widgets/families/calendrical/checked-field";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   criterionLost,
   type AnnouncedFacts,
   type DayChoice,
 } from "./announced-month-start";
-import type { Verdict } from "./announced-month-start-judge";
 import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
 import { plural } from "./plural";
 
@@ -84,29 +82,3 @@ export const stripItems = (
         value: `unread-${i}`,
         label: UNREAD_DAY,
       }));
-
-const NOT_A_DATE: CheckedError = {
-  code: "refused",
-  text: "⟨ NO SIGNAL — not a date the library reads ⟩",
-};
-
-/** The longest lines a date field shows, so its error keeps its room. */
-export const DATE_ERRORS: readonly CheckedError[] = [
-  NOT_A_DATE,
-  ...[
-    "It is no later than the start of the month before.",
-    "The month before would have 99999 days.",
-  ].map((cause) => ({
-    code: "no-date" as const,
-    text: `99999 days from the computed start. ${cause}`,
-  })),
-];
-
-/** The line under a date field. A refused date is a date, so its field is not marked invalid. */
-export function dateError(verdict: Verdict | null): CheckedError | null {
-  if (verdict === null) return null;
-  if (verdict.status === "not-a-date") return NOT_A_DATE;
-  return verdict.status === "refused"
-    ? { code: "no-date", text: verdict.reason }
-    : null;
-}

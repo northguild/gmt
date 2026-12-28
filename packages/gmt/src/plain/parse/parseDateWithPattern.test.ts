@@ -385,6 +385,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
+      ${MustTestLocales.jvID}
     `("resolves MMMM/MMM month name for $locale to month 03", ({ locale }) => {
       const long = marchName(locale, "long", "standAlone");
       const short = marchName(locale, "short", "standAlone");
@@ -473,6 +474,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
+      ${MustTestLocales.jvID}
     `(
       "resolves the format-context name for $locale (not ru-RU, which has its own rows) to month 03",
       ({ locale }) => {
@@ -565,6 +567,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
+      ${MustTestLocales.jvID}
     `(
       "accepts any locale weekday name for $locale without checking it against the parsed date",
       ({ locale }) => {
@@ -640,6 +643,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.neNP}
       ${MustTestLocales.guIN}
       ${MustTestLocales.paIN}
+      ${MustTestLocales.jvID}
     `(
       "resolves BCE year = 1 - parsedYear, CE year unchanged for $locale",
       ({ locale }) => {
@@ -1007,6 +1011,13 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.paIN} | ${"0044-01-01 ਈਸਵੀ ਪੂਰਵ"}                  | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.paIN} | ${"0044-01-01 ਈ. ਪੂ."}                     | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.paIN} | ${"0044-01-01 ਸੰਨ"}                        | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.jvID} | ${"3 Januari 2024"}                       | ${"d MMMM yyyy"}           | ${"2024-01-03"}
+    ${MustTestLocales.jvID} | ${"3 Agt 2024"}                           | ${"d MMM yyyy"}            | ${"2024-08-03"}
+    ${MustTestLocales.jvID} | ${"3 agustus 2024"}                       | ${"d MMMM yyyy"}           | ${"2024-08-03"}
+    ${MustTestLocales.jvID} | ${"03-02-2024"}                           | ${"dd-MM-yyyy"}            | ${"2024-02-03"}
+    ${MustTestLocales.jvID} | ${"0044-01-01 Sakdurunge Masehi"}         | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.jvID} | ${"0044-01-01 SM"}                        | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.jvID} | ${"0044-01-01 M"}                         | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
   `(
     "reads $value against $pattern in $locale as '$expected'",
     ({ locale, value, pattern, expected }) => {

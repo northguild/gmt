@@ -1,0 +1,51 @@
+---
+/**
+ * The Eight-Year Windu widget.
+ *
+ * The weton each year of a windu begins on, under the two counts of the Javanese calendar, Asapon
+ * and Aboge, with the months of every year of that windu.
+ *
+ * **The markup is `lib/eight-year-windu-template.ts` and the wiring is
+ * `lib/eight-year-windu-mount.ts`**, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderEightYearWinduTemplate } from "../lib/eight-year-windu-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderEightYearWinduTemplate("eight-year-windu", {}).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountEightYearWindu } from "../lib/eight-year-windu-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("eight-year-windu");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="eight-year-windu"]')
+      .forEach((el) => {
+        mountEightYearWindu(el, seed, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    void offerPageTool(
+      "eight-year-windu",
+      () => import("../lib/webmcp/tools/eight-year-windu"),
+    );
+  }
+</script>

@@ -185,6 +185,7 @@ export const GMT_MODULES: Record<
   "calendrical/japanese-lunisolar": () =>
     import("@northguild/gmt/calendrical/japanese-lunisolar"),
   "calendrical/julian": () => import("@northguild/gmt/calendrical/julian"),
+  "calendrical/javanese": () => import("@northguild/gmt/calendrical/javanese"),
   "calendrical/revised-julian": () =>
     import("@northguild/gmt/calendrical/revised-julian"),
   "calendrical/islamic-crescent": () =>

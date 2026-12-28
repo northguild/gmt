@@ -40,4 +40,27 @@ describe("startTable", () => {
     ).toBeInTheDocument();
     await expectNoAxeViolations(host);
   });
+
+  it("writes each length under its first day when asked, and no length it does not have", async () => {
+    const rows = [
+      {
+        name: lettered({ letter: "A", label: "Asapon" }),
+        first: "2026-02-18",
+        days: "29",
+      },
+      {
+        name: lettered({ letter: "C", label: "Typed" }),
+        first: mutedCell("no date"),
+        days: "",
+      },
+    ];
+    const { host } = renderHtml(
+      startTable({ caption: "Pasa", rowsAre: "Source", daysUnder: true, rows }),
+    );
+    expect(
+      screen.getByRole("cell", { name: /^2026-02-18\s*29 days$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "no date" })).toBeInTheDocument();
+    await expectNoAxeViolations(host);
+  });
 });

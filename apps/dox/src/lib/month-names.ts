@@ -34,6 +34,10 @@ export function namedCodes<C extends string | number>(
   };
 }
 
+/** Names that count from 1, in order. */
+export const fromOne = (...names: string[]): NamedCodes<number> =>
+  namedCodes(names.map((name, i) => ({ code: i + 1, name })));
+
 /** One calendar's month names, `M01` to `M12`, and a leap month `MnnL` where it has one. */
 export interface MonthNames {
   readonly months: readonly {

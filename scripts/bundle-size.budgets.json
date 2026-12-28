@@ -1,7 +1,7 @@
 {
   "entries": {
     "root": {
-      "minified": 630900
+      "minified": 634000
     },
     "isValidDate": {
       "minified": 67000
@@ -56,6 +56,12 @@
     },
     "convertDateToJapaneseLunisolarCalendar": {
       "minified": 71200
+    },
+    "convertDateToJavaneseCalendar": {
+      "minified": 69000
+    },
+    "convertDateToJavaneseWeton": {
+      "minified": 67100
     },
     "convertDateToThaiLunarCalendar": {
       "minified": 69600
@@ -216,6 +222,30 @@
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
       "src/internal/astronomy/moonPosition.ts"
+    ],
+    "convertDateToJavaneseCalendar": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts"
+    ],
+    "convertDateToJavaneseWeton": [
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/formatterCache.ts",
+      "src/internal/lunisolarText.ts",
+      "src/internal/astronomy/vsop87Earth.ts",
+      "src/internal/astronomy/newMoon.ts",
+      "src/internal/astronomy/deltaT.ts",
+      "src/internal/astronomy/sunLongitude.ts",
+      "src/internal/astronomy/sunset.ts",
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/computedCalendar/javanese.ts",
+      "src/internal/computedCalendar/pawukon.ts"
     ],
     "convertDateToThaiLunarCalendar": [
       "src/internal/lunisolar/yearTables.ts",

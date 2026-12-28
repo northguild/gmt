@@ -1,10 +1,10 @@
 /**
- * The picked date of a Pawukon tool that draws dates in a calendar: its name between a step back
+ * The picked date of a tool that draws dates in a calendar: its name between a step back
  * and a step on, one line under it and the tool's own body, beside the calendar where there is
  * room. The tool gives the words; this file holds no data.
  */
 import { html, type SafeHtml } from "../../builders/html";
-import { stepButton } from "../calendrical/month-stepper";
+import { stepButton } from "./month-stepper";
 import styles from "./picked-panel.module.css";
 
 /** The two lines that name the picked date; a blank line holds its height. */

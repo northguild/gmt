@@ -796,6 +796,45 @@ over eight years with [Galungan Across the Years](/tools/galungan-across-the-yea
 beside each other with [Ten Weeks Side by Side](/tools/ten-weeks-side-by-side/), and the days a birth
 comes round again on the [Balinese Birthday](/tools/balinese-birthday/).
 
+## Javanese dates
+
+The Javanese calendar of Sultan Agung has no `Temporal` calendar id, so it has functions of its own. It has two counts, called kurup, a day apart. Every calendar call names one, and GMT has no default. The Yogyakarta and Surakarta palaces have used `"asapon"` since 24 March 1936. `"aboge"` is the older count, one day later, and some communities keep it, among them villages in Banyumas and the Kasepuhan palace in Cirebon.
+
+A year has twelve months, Sura to Besar, of 30 and 29 days in turn, and 354 days. In years 2, 5 and 8 of the eight-year windu, Besar has 30 days and the year 355. The exception is 1986 under `"asapon"`, the last year of that count: its Besar has 29 days and the year 354. `yearOfWindu` is a year's place in the windu. A day begins at sunset: the ISO date is the one whose daylight the day holds, so for a time after sunset, use the next date.
+
+```ts
+import {
+  buildDateFromJavaneseCalendarYear,
+  buildDateFromJavaneseWetonOnOrAfter,
+  buildDateFromJavaneseWetonOnOrBefore,
+  convertDateToJavaneseCalendar,
+  convertDateToJavaneseWeton,
+} from "@northguild/gmt/calendrical/javanese";
+
+// 1 Sura 1960
+convertDateToJavaneseCalendar("2026-06-17", "asapon"); // { year: 1960, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, inLeapYear: false, yearOfWindu: 6 }
+// 30 Besar 1959
+convertDateToJavaneseCalendar("2026-06-17", "aboge"); // { year: 1959, month: 12, monthCode: "M12", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, inLeapYear: true, yearOfWindu: 5 }
+buildDateFromJavaneseCalendarYear(1960, "M03", 12, "asapon"); // "2026-08-26"
+
+// The weton: the weekday and the five-day market day (pasaran)
+convertDateToJavaneseWeton("2026-06-17"); // { dayOfWeek: 3, pasaran: 5 }
+buildDateFromJavaneseWetonOnOrAfter({ dayOfWeek: 2, pasaran: 5 }, "2026-12-27"); // "2026-12-29"
+buildDateFromJavaneseWetonOnOrBefore({ dayOfWeek: 2, pasaran: 5 }, "2026-12-27"); // "2026-11-24"
+
+// The day after the last Asapon date
+convertDateToJavaneseCalendar("2052-08-26", "asapon"); // null
+```
+
+A weton is the same in both counts, so its functions take no kurup. `"asapon"` dates run from `1936-03-24` to `2052-08-25`, and `"aboge"` dates from `1819-10-20` onwards. A date outside a count's range, text that is no date and a missing or unknown kurup give `null` from a conversion and `""` from a function that returns a date.
+
+These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran court can differ by a day. Aboge dates before 24 March 1936 are not palace dates. One source says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two dates printed in 1937 and 1940 are a day behind the Asapon rule.
+
+- [Javanese Month Starts](/tools/javanese-month-starts/): which day does each month begin on, beside the Islamic month?
+- [The Eight-Year Windu](/tools/eight-year-windu/): which weton does each year of a windu begin on?
+- [Weton Wheel](/tools/weton-wheel/): when does a weton, such as Tuesday Kliwon, come round?
+- [One Day, Two Kurup](/tools/one-day-two-kurup/): what date does each count give one day?
+
 ## Calendar-aware arithmetic
 
 A calendar-annotated date feeds `addDate`/`subtractDate`/`diffDate`/`diffDateAsDuration` and

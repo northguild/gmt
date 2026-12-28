@@ -2,8 +2,9 @@
 import { screen, within } from "@testing-library/dom";
 import { expectNoAxeViolations } from "../../../test/render-widget";
 import { renderHtml } from "../../test-fixture";
-import { laneChart } from "../calendrical/lanes-pager";
-import { monthRows, monthRowsKey, type MonthRow } from "./month-rows";
+import { laneChart } from "./lanes-pager";
+import { monthRow, monthRows, monthRowsKey, type MonthRow } from "./month-rows";
+import { groupDays, type SourceDay } from "./month-day-groups";
 
 const start = (day: number, letters: string) => ({
   iso: `2026-02-${18 + day}`,
@@ -83,5 +84,48 @@ describe("monthRowsKey", () => {
       ["C: computed", "A: announced", "Earliest start", "Later start"],
     );
     await expectNoAxeViolations(host);
+  });
+});
+
+describe("monthRow", () => {
+  const month = (...sources: SourceDay[]) => ({
+    sources,
+    groups: groupDays(
+      sources,
+      (from, to) => Number(to.slice(-2)) - Number(from.slice(-2)),
+    ),
+  });
+  const note = (...sources: SourceDay[]) =>
+    monthRow("M09", "Pasa", month(...sources)).note;
+  const a = { letter: "A", start: "2026-02-19" };
+  const none = { letter: "B", start: "" };
+
+  it("letters the sources on each date, earliest first", () => {
+    const row = monthRow(
+      "M09",
+      "Pasa",
+      month(a, { letter: "B", start: "2026-02-18" }, { ...a, letter: "C" }),
+    );
+    expect(row.starts).toEqual([
+      { iso: "2026-02-18", at: 0, letters: "B" },
+      { iso: "2026-02-19", at: 1, letters: "A C" },
+    ]);
+    expect(row.note).toBeUndefined();
+  });
+
+  it("says one date is not an agreement where a source has none", () => {
+    expect(note(a)).toBe("one source");
+    expect(note(a, none)).toBe("no date from B");
+  });
+
+  it("says why a month has no date", () => {
+    expect(note()).toBe("no source on");
+    expect(note(none)).toBe("no date");
+    expect(note({ ...none, status: "refused" })).toBe("NO SIGNAL");
+  });
+
+  it("says a month is being read, and takes the caller's note", () => {
+    expect(monthRow("M09", "Pasa", undefined).note).toBe("reading");
+    expect(monthRow("M09", "Pasa", month(a), "typed").note).toBe("typed");
   });
 });

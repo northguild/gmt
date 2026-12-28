@@ -862,6 +862,28 @@ describe("formatRelativeDateTime", () => {
     },
   );
 
+  it.each`
+    value                    | options                                         | expected                | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"30 menit kepungkur"} | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"ing 30 menit"}       | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"30 menit kepungkur"} | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"30 menit kepungkur"} | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"ing 30 menit"}       | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"45 detik kepungkur"} | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"ing 45 detik"}       | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"3 jam kepungkur"}    | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"ing 3 jam"}          | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"3 dina kepungkur"}   | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"ing 3 dina"}         | ${"default options"}
+  `(
+    "formats $value for jv-ID with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.jvID, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   // ---------------------------------------------------------------------------
   // style option
   // ---------------------------------------------------------------------------

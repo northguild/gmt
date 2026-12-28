@@ -34,6 +34,7 @@ export const MustTestLocales = {
   neNP: "ne-NP",
   guIN: "gu-IN",
   paIN: "pa-IN",
+  jvID: "jv-ID",
 } as const;
 
 /**
@@ -102,6 +103,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.guIN]: "Asia/Kolkata",
   // India's only zone, +05:30.
   [MustTestLocales.paIN]: "Asia/Kolkata",
+  // Java's zone, +07:00 all year.
+  [MustTestLocales.jvID]: "Asia/Jakarta",
 } as const;
 
 type LocaleKey = keyof typeof MustTestLocaleTimezones;
@@ -142,6 +145,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.neNP]: "2024-02-03T14:30:45+05:45[Asia/Kathmandu]",
   [MustTestLocales.guIN]: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
   [MustTestLocales.paIN]: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
+  [MustTestLocales.jvID]: "2024-02-03T14:30:45+07:00[Asia/Jakarta]",
 };
 
 export const localeZonedRangeInputByLocale: Record<
@@ -287,6 +291,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.paIN]: {
     start: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
     end: "2024-02-03T16:46:15+05:30[Asia/Kolkata]",
+  },
+  [MustTestLocales.jvID]: {
+    start: "2024-02-03T14:30:45+07:00[Asia/Jakarta]",
+    end: "2024-02-03T16:46:15+07:00[Asia/Jakarta]",
   },
 };
 

@@ -16,7 +16,7 @@ import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { dayPlates } from "~/widgets/families/pawukon/day-plates";
-import { besidePickedPanel } from "~/widgets/families/pawukon/picked-panel";
+import { besidePickedPanel } from "~/widgets/families/calendrical/picked-panel";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import styles from "~/widgets/tools/ten-weeks-side-by-side.module.css";
 import { datedDayInputs } from "./dated-day-inputs";

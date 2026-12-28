@@ -179,9 +179,9 @@ test("CLDR and ICU4X gaining Myanmar each name CORE-122 and watch id burmese", (
   );
 });
 
-test("the watch list holds forty-five candidates, the last thirty-three for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu, Nepal, Zoroastrian, Nanakshahi and Balinese calendars", () => {
-  assert.equal(WATCHED_CANDIDATES.length, 45);
-  assert.deepEqual(WATCHED_CANDIDATES.slice(-33), [
+test("the watch list holds forty-six candidates, the last thirty-four for the Japanese, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic crescent, Hindu, Nepal, Zoroastrian, Nanakshahi, Balinese and Javanese calendars", () => {
+  assert.equal(WATCHED_CANDIDATES.length, 46);
+  assert.deepEqual(WATCHED_CANDIDATES.slice(-34), [
     "kyureki",
     "tenpo",
     "thai",
@@ -215,6 +215,7 @@ test("the watch list holds forty-five candidates, the last thirty-three for the 
     "sikh",
     "pawukon",
     "balinese",
+    "javanese",
   ]);
 });
 
@@ -335,6 +336,14 @@ test("pawukon or balinese accepted by Temporal gives one line naming CORE-134 an
     assert.match(lines[0], new RegExp(`\`${id}\` accepted by node`));
     assert.match(lines[0], /CORE-134, watch id `balinese-pawukon`/);
   }
+});
+
+test("javanese accepted by Temporal gives one line naming CORE-135 and watch id javanese", () => {
+  const probe = withProbe((p) => (p.candidates.javanese.from = "accepted"));
+  const { lines } = calendarIdReport(verdictsOf(node(probe)));
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /`javanese` accepted by node/);
+  assert.match(lines[0], /CORE-135, watch id `javanese`/);
 });
 
 test("every watched candidate is a well-formed Unicode calendar type", () => {
@@ -848,5 +857,35 @@ test("CLDR and ICU4X gaining Pawukon each name CORE-134 and watch id balinese-pa
   assert.match(
     lines[1],
     /ICU4X calendar algorithms changed.*added `Pawukon` \(CORE-134, watch id `balinese-pawukon`\)/,
+  );
+});
+
+test("CLDR and ICU4X gaining Javanese each name CORE-135 and watch id javanese", () => {
+  const { lines } = calendarIdReport(
+    verdictsOf({
+      "calendar-ids-sources": sourcesVerdict(
+        {
+          status: "ran",
+          values: parseCldrTypes(
+            CLDR_XML('<type name="javanese" description="Javanese"/>'),
+          ),
+        },
+        {
+          status: "ran",
+          values: parseIcu4xAlgorithms(
+            ICU4X_RS('        ("javanese" => Javanese),\n'),
+          ),
+        },
+      ),
+    }),
+  );
+  assert.equal(lines.length, 2);
+  assert.match(
+    lines[0],
+    /CLDR calendar types changed.*added `javanese` \(CORE-135, watch id `javanese`\)/,
+  );
+  assert.match(
+    lines[1],
+    /ICU4X calendar algorithms changed.*added `Javanese` \(CORE-135, watch id `javanese`\)/,
   );
 });

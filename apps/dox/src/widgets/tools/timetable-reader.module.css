@@ -179,8 +179,8 @@
   }
 
   /* The handle's bar takes the row's colour. */
-  & gmt-handle::before {
-    background: var(--series);
+  & gmt-handle {
+    --handle-tint: var(--series);
   }
 }
 

@@ -97,6 +97,7 @@ describe("isZonedThisUnit", () => {
     ${MustTestLocales.neNP} | ${true}
     ${MustTestLocales.guIN} | ${true}
     ${MustTestLocales.paIN} | ${true}
+    ${MustTestLocales.jvID} | ${true}
   `(
     "week + locale: local 2024-02-25 vs today's local week in $locale -> $expected",
     ({ locale, expected }) => {

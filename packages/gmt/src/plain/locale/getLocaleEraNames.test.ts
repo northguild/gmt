@@ -39,6 +39,7 @@ describe("getLocaleEraNames", () => {
     ${MustTestLocales.neNP} | ${["ईसा पूर्व", "सन्"]}                                            | ${["ईसा पूर्व", "सन्"]}          | ${["ईसा पूर्व", "सन्"]}
     ${MustTestLocales.guIN} | ${["ઈસવીસન પૂર્વે", "ઇસવીસન"]}                                     | ${["ઈ.સ.પૂર્વે", "ઈ.સ."]}        | ${["ઇ સ પુ", "ઇસ"]}
     ${MustTestLocales.paIN} | ${["ਈਸਵੀ ਪੂਰਵ", "ਈਸਵੀ ਸੰਨ"]}                                      | ${["ਈ. ਪੂ.", "ਸੰਨ"]}            | ${["ਈ.ਪੂ.", "ਸੰਨ"]}
+    ${MustTestLocales.jvID} | ${["Sakdurunge Masehi", "Masehi"]}                              | ${["SM", "M"]}                | ${["SM", "M"]}
   `(
     "returns Gregorian era names (long/short/narrow) for $locale",
     ({ locale, long, short, narrow }) => {

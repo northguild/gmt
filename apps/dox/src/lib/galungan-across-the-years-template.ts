@@ -21,7 +21,7 @@ import {
 import { select } from "~/widgets/builders/select";
 import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
-import { besidePickedPanel } from "~/widgets/families/pawukon/picked-panel";
+import { besidePickedPanel } from "~/widgets/families/calendrical/picked-panel";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {

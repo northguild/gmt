@@ -9,7 +9,8 @@
 import { chartKey } from "../../builders/chart-key";
 import { html, type SafeHtml } from "../../builders/html";
 import { tick } from "../../builders/timeline";
-import type { LaneSpec } from "../calendrical/lanes-pager";
+import type { LaneSpec } from "./lanes-pager";
+import type { DayGroup, SourceDay } from "./month-day-groups";
 
 interface MonthStartPoint {
   /** The ISO date of the month's first day. */
@@ -112,5 +113,57 @@ export function monthRows(o: { rows: readonly MonthRow[]; days: number }): {
       }),
     )}`,
     lanes: o.rows.map((row) => rowLane(row, o.days)),
+  };
+}
+
+/** What a month's row says when no source gives it a date. */
+function emptyNote(sources: readonly SourceDay[]): string {
+  if (sources.length === 0) return "no source on";
+  return sources.every((s) => s.status === "refused") ? "NO SIGNAL" : "no date";
+}
+
+/** What a row with one date says when its sources do not all agree on it. */
+function lonelyNote(
+  sources: readonly SourceDay[],
+  dates: number,
+): string | undefined {
+  if (dates !== 1) return undefined;
+  if (sources.length === 1) return "one source";
+  const missing = sources.filter((s) => s.start === "");
+  return missing.length === 0
+    ? undefined
+    : `no date from ${missing.map((s) => s.letter).join(", ")}`;
+}
+
+/**
+ * The row of one month from what its lettered sources gave; `undefined` while they are read.
+ * `note` is written in place of what the starts say.
+ */
+export function monthRow(
+  row: string,
+  label: string,
+  month:
+    | { sources: readonly SourceDay[]; groups: readonly DayGroup[] }
+    | undefined,
+  note?: string,
+): MonthRow {
+  if (month === undefined) {
+    return { row, label, starts: [], note: "reading" };
+  }
+  const { sources, groups } = month;
+  const said =
+    note ??
+    (groups.length === 0
+      ? emptyNote(sources)
+      : lonelyNote(sources, groups.length));
+  return {
+    row,
+    label,
+    starts: groups.map(({ iso, at, letters }) => ({
+      iso,
+      at,
+      letters: letters.join(" "),
+    })),
+    ...(said === undefined ? {} : { note: said }),
   };
 }

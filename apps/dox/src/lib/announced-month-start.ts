@@ -16,7 +16,7 @@ import {
   type Month,
   type Reader,
   type Verdict,
-} from "./announced-month-start-judge";
+} from "./crescent-announced-start";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import {
   daysApart,

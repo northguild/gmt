@@ -39,7 +39,7 @@ import type { HolidayLib } from "./holiday-lib";
 // ---------------------------------------------------------------------------
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const WEEKDAY_LONG = [
+export const WEEKDAY_LONG = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -68,6 +68,11 @@ const ISO_WEEKDAYS: readonly IsoWeekday[] = [1, 2, 3, 4, 5, 6, 7];
 /** Short English name of an ISO weekday, `"Mon"` to `"Sun"`. */
 export function weekdayShort(weekday: number): string {
   return WEEKDAY_SHORT[weekday - 1] ?? "";
+}
+
+/** English name of an ISO weekday, `"Monday"` to `"Sunday"`. */
+export function weekdayLong(weekday: number): string {
+  return WEEKDAY_LONG[weekday - 1] ?? "";
 }
 
 /** English name of an ISO month, `"January"` to `"December"`. */

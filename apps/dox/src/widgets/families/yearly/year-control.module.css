@@ -3,3 +3,53 @@
   grid-column: 1 / -1;
   min-inline-size: 0;
 }
+
+/* The field between the tool's two jump buttons, the buttons level with the input. */
+.jumps {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gmt-space-2);
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & > :not(button) {
+    flex: 0 1 10rem;
+    min-inline-size: 0;
+  }
+
+  & input {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  & > button {
+    min-block-size: 2.75rem;
+  }
+
+  /* The next button's arrow points away from the field, as the month stepper's does. */
+  & > button:last-child {
+    flex-direction: row-reverse;
+  }
+}
+
+/* In a narrow box a button's words take two lines, so the three stay in one row. */
+@container (inline-size < 26rem) {
+  .row {
+    gap: var(--gmt-space-1);
+
+    & > button {
+      padding-inline: 0.25rem;
+      gap: 0.125rem;
+      font-size: var(--gmt-text-xs);
+      line-height: 1.2;
+    }
+  }
+}

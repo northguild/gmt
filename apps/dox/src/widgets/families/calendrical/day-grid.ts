@@ -81,6 +81,8 @@ export interface DayGridOptions {
   readonly columnLabels?: readonly string[];
   /** In a narrow box each row's cells go on a line of their own, under its label and `end`. */
   readonly stack?: boolean;
+  /** In a narrow box each row label shows its first three letters; the list keeps it whole. */
+  readonly shortLabels?: boolean;
 }
 
 const marksOf = (row: DayGridRow, day: number): string =>
@@ -156,7 +158,7 @@ const endText = (text: string): SafeHtml =>
 export function dayGrid(o: DayGridOptions): SafeHtml {
   const ends = o.rows.some((row) => row.end !== undefined);
   const days = Array.from({ length: o.columns }, (_, i) => i + 1);
-  return html`<div class="${styles.grid}" id="${o.part}" data-day-grid${o.stack === true ? html` data-stack` : ""}${o.columnLabels === undefined ? "" : html` data-labelled`}>
+  return html`<div class="${styles.grid}" id="${o.part}" data-day-grid${o.stack === true ? html` data-stack` : ""}${o.shortLabels === true ? html` data-short-labels` : ""}${o.columnLabels === undefined ? "" : html` data-labelled`}>
     <div class="${styles.picture}" role="img" aria-label="${o.label}">
       <div class="${styles.row}" aria-hidden="true" data-numbers>
         <span class="${styles.name}"></span

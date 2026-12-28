@@ -35,7 +35,7 @@ import { NO_LOCALE_TEXT } from "./calendrical-text";
 import { localeList } from "./curated-timezones";
 import { holidayBuilderLink } from "./holiday-builder-link";
 import { YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
-import { weekdayLong } from "./moving-feasts";
+import { weekdayLong } from "./holiday-widgets";
 import {
   PRESET_LOCALES,
   weekendDays,

@@ -65,6 +65,12 @@
   text-transform: uppercase;
 }
 
+.marked {
+  display: flex;
+  align-items: center;
+  gap: var(--gmt-space-2);
+}
+
 .shown,
 .ghost {
   grid-area: 1 / 1;
@@ -114,6 +120,10 @@
   overflow: visible;
   grid-template-columns: minmax(0, 1fr);
 
+  .plate[data-state="muted"] & {
+    color: var(--gmt-ice-dim);
+  }
+
   .plate[data-state="signal"] & {
     min-block-size: calc(1.15 * var(--value-live));
     color: var(--gmt-signal-ink);
@@ -143,6 +153,7 @@
   .caption,
   .value,
   .line,
+  .plate[data-state="muted"] .value,
   .plate[data-state="signal"] .value {
     color: CanvasText;
   }

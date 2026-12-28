@@ -519,6 +519,22 @@ export const REWORDINGS: Record<DoxToolName, readonly [string, string]> = {
     "When is the Balinese birthday of someone born on 17 June 2026?",
     "What is the next otonan for a birth on 29 February 2000?",
   ],
+  showJavaneseMonthStarts: [
+    "Which day does each Javanese month of 1959 begin on beside the Islamic month?",
+    "Pasa 1959 was announced for 18 February 2026. Which Javanese and Islamic months move?",
+  ],
+  showEightYearWindu: [
+    "Which weton does each year of the windu of 1960 begin on?",
+    "What changes in the Javanese windu in 2052?",
+  ],
+  showWetonWheel: [
+    "When is the next Tuesday Kliwon?",
+    "What is the weton of someone born on 17 August 1945?",
+  ],
+  showOneDayTwoKurup: [
+    "What is 17 June 2026 in Asapon and in Aboge?",
+    "Why does the Aboge date differ from the palace date?",
+  ],
   showPrintedBanglaDateCheck: [
     "Which ISO date is 31 Ashwin 1429 in Bangladesh?",
     "Does 31 Falgun 1402 match 14 March 1996?",

@@ -21,7 +21,12 @@ import { MAX_RULES, formatRuleLines } from "./holiday-codec";
 import { NO_SIGNAL_TEXT, YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
 import { literal } from "./literal";
 import { INTEGER, integerText } from "./year-input";
-import { monthName, type CellMark, type SeriesNumber } from "./holiday-widgets";
+import {
+  monthName,
+  weekdayLong,
+  type CellMark,
+  type SeriesNumber,
+} from "./holiday-widgets";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
 // ---------------------------------------------------------------------------
@@ -277,20 +282,6 @@ export function permalinkOf(state: FeastsState): Record<string, unknown> {
 // ---------------------------------------------------------------------------
 // Words
 // ---------------------------------------------------------------------------
-
-const WEEKDAY_LONG = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
-
-export function weekdayLong(weekday: number): string {
-  return WEEKDAY_LONG[weekday - 1] ?? "";
-}
 
 const POSITIVE_WORDS = ["first", "second", "third", "fourth", "fifth"];
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five"];

@@ -3342,6 +3342,226 @@
     ]
   },
   {
+    "url": "/reference/calendrical/javanese/addDateInJavaneseCalendar",
+    "page": "/reference/calendrical/javanese/addDateInJavaneseCalendar",
+    "name": "addDateInJavaneseCalendar",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "addDateInJavaneseCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, kurup: JavaneseKurup, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Javanese calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/calculate/addDateInJavaneseCalendar.ts",
+    "examples": [
+      {
+        "call": "addDateInJavaneseCalendar(\"2026-08-26\", { months: 1 }, \"asapon\")",
+        "result": "\"2026-09-25\""
+      },
+      {
+        "call": "addDateInJavaneseCalendar(\"2026-06-16\", { years: 1 }, \"asapon\")",
+        "result": "\"2027-06-05\" (30 Besar, clamped to 29)"
+      },
+      {
+        "call": "addDateInJavaneseCalendar(\"2026-06-16\", { years: 1 }, \"asapon\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "addDateInJavaneseCalendar(\"2052-08-25\", { days: 1 }, \"asapon\")",
+        "result": "\"\" (past the kurup)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/diffDateAsDurationInJavaneseCalendar",
+    "page": "/reference/calendrical/javanese/diffDateAsDurationInJavaneseCalendar",
+    "name": "diffDateAsDurationInJavaneseCalendar",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "diffDateAsDurationInJavaneseCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, kurup: JavaneseKurup): string",
+    "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Javanese calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/calculate/diffDateAsDurationInJavaneseCalendar.ts",
+    "examples": [
+      {
+        "call": "diffDateAsDurationInJavaneseCalendar(\"2025-06-27\", \"2026-08-26\", \"years\", \"asapon\")",
+        "result": "\"P1Y2M11D\""
+      },
+      {
+        "call": "diffDateAsDurationInJavaneseCalendar(\"2025-06-27\", \"2026-08-26\", \"months\", \"asapon\")",
+        "result": "\"P14M11D\""
+      },
+      {
+        "call": "diffDateAsDurationInJavaneseCalendar(\"2026-08-26\", \"2025-06-27\", \"years\", \"asapon\")",
+        "result": "\"-P1Y2M11D\""
+      },
+      {
+        "call": "diffDateAsDurationInJavaneseCalendar(\"1936-03-23\", \"2026-06-17\", \"days\", \"asapon\")",
+        "result": "\"\" (before the kurup)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/subtractDateInJavaneseCalendar",
+    "page": "/reference/calendrical/javanese/subtractDateInJavaneseCalendar",
+    "name": "subtractDateInJavaneseCalendar",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "subtractDateInJavaneseCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, kurup: JavaneseKurup, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Javanese calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/calculate/subtractDateInJavaneseCalendar.ts",
+    "examples": [
+      {
+        "call": "subtractDateInJavaneseCalendar(\"2026-08-16\", { months: 1 }, \"asapon\")",
+        "result": "\"2026-07-18\""
+      },
+      {
+        "call": "subtractDateInJavaneseCalendar(\"2026-06-16\", { years: 1 }, \"asapon\")",
+        "result": "\"2025-06-26\" (30 Besar, clamped to 29)"
+      },
+      {
+        "call": "subtractDateInJavaneseCalendar(\"2026-06-16\", { years: 1 }, \"asapon\", { overflow: \"reject\" })",
+        "result": "\"\""
+      },
+      {
+        "call": "subtractDateInJavaneseCalendar(\"1936-03-24\", { days: 1 }, \"asapon\")",
+        "result": "\"\" (before the kurup)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear",
+    "page": "/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear",
+    "name": "buildDateFromJavaneseCalendarYear",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "buildDateFromJavaneseCalendarYear(year: number, monthCode: string, day: number, kurup: JavaneseKurup): string",
+    "description": "Build the ISO 8601 date of a year, month code and day in the Javanese (Sultan Agung) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/convert/buildDateFromJavaneseCalendarYear.ts",
+    "examples": [
+      {
+        "call": "buildDateFromJavaneseCalendarYear(1960, \"M03\", 12, \"asapon\")",
+        "result": "\"2026-08-26\" (Garebeg Mulud)"
+      },
+      {
+        "call": "buildDateFromJavaneseCalendarYear(1960, \"M03\", 12, \"aboge\")",
+        "result": "\"2026-08-27\""
+      },
+      {
+        "call": "buildDateFromJavaneseCalendarYear(1986, \"M12\", 30, \"asapon\")",
+        "result": "\"\" (the dropped day)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/buildDateFromJavaneseWetonOnOrAfter",
+    "page": "/reference/calendrical/javanese/buildDateFromJavaneseWetonOnOrAfter",
+    "name": "buildDateFromJavaneseWetonOnOrAfter",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "buildDateFromJavaneseWetonOnOrAfter(weton: JavaneseWeton, onOrAfter: string): string",
+    "description": "Find the earliest ISO 8601 date on or after `onOrAfter` that has a given Javanese weton: a weekday and a day of the five-day market week (pasaran).",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/convert/buildDateFromJavaneseWetonOnOrAfter.ts",
+    "examples": [
+      {
+        "call": "buildDateFromJavaneseWetonOnOrAfter({ dayOfWeek: 2, pasaran: 5 }, \"2026-12-27\")",
+        "result": "\"2026-12-29\" (Tuesday Kliwon)"
+      },
+      {
+        "call": "buildDateFromJavaneseWetonOnOrAfter({ dayOfWeek: 3, pasaran: 5 }, \"2026-06-17\")",
+        "result": "\"2026-06-17\" (the date counts)"
+      },
+      {
+        "call": "buildDateFromJavaneseWetonOnOrAfter({ dayOfWeek: 2, pasaran: 6 }, \"2026-12-27\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildDateFromJavaneseWetonOnOrAfter({ dayOfWeek: 5, pasaran: 3 }, \"+275760-09-13\")",
+        "result": "\"\" (match is out of range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/buildDateFromJavaneseWetonOnOrBefore",
+    "page": "/reference/calendrical/javanese/buildDateFromJavaneseWetonOnOrBefore",
+    "name": "buildDateFromJavaneseWetonOnOrBefore",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "buildDateFromJavaneseWetonOnOrBefore(weton: JavaneseWeton, onOrBefore: string): string",
+    "description": "Find the latest ISO 8601 date on or before `onOrBefore` that has a given Javanese weton: a weekday and a day of the five-day market week (pasaran).",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/convert/buildDateFromJavaneseWetonOnOrBefore.ts",
+    "examples": [
+      {
+        "call": "buildDateFromJavaneseWetonOnOrBefore({ dayOfWeek: 2, pasaran: 5 }, \"2026-12-27\")",
+        "result": "\"2026-11-24\" (Tuesday Kliwon)"
+      },
+      {
+        "call": "buildDateFromJavaneseWetonOnOrBefore({ dayOfWeek: 3, pasaran: 5 }, \"2026-06-17\")",
+        "result": "\"2026-06-17\" (the date counts)"
+      },
+      {
+        "call": "buildDateFromJavaneseWetonOnOrBefore({ dayOfWeek: 2, pasaran: 6 }, \"2026-12-27\")",
+        "result": "\"\""
+      },
+      {
+        "call": "buildDateFromJavaneseWetonOnOrBefore({ dayOfWeek: 2, pasaran: 4 }, \"-271821-04-19\")",
+        "result": "\"\" (match is out of range)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/convertDateToJavaneseCalendar",
+    "page": "/reference/calendrical/javanese/convertDateToJavaneseCalendar",
+    "name": "convertDateToJavaneseCalendar",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "convertDateToJavaneseCalendar(value: string, kurup: JavaneseKurup): JavaneseCalendarDate | null",
+    "description": "Read an ISO 8601 date as a date in the Javanese (Sultan Agung) calendar.",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/convert/convertDateToJavaneseCalendar.ts",
+    "examples": [
+      {
+        "call": "convertDateToJavaneseCalendar(\"2026-06-17\", \"asapon\")",
+        "result": "{ year: 1960, month: 1, monthCode: \"M01\", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, inLeapYear: false, yearOfWindu: 6 }"
+      },
+      {
+        "call": "convertDateToJavaneseCalendar(\"2026-06-17\", \"aboge\")",
+        "result": "{ year: 1959, month: 12, monthCode: \"M12\", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, inLeapYear: true, yearOfWindu: 5 }"
+      },
+      {
+        "call": "convertDateToJavaneseCalendar(\"1936-03-23\", \"asapon\")",
+        "result": "null (before the kurup)"
+      }
+    ]
+  },
+  {
+    "url": "/reference/calendrical/javanese/convertDateToJavaneseWeton",
+    "page": "/reference/calendrical/javanese/convertDateToJavaneseWeton",
+    "name": "convertDateToJavaneseWeton",
+    "namespace": "calendrical",
+    "module": "javanese",
+    "kind": "function",
+    "signature": "convertDateToJavaneseWeton(value: string): JavaneseWeton | null",
+    "description": "Read the Javanese weton of an ISO 8601 date: its weekday and its day in the five-day market week (pasaran).",
+    "sourcePath": "packages/gmt/src/calendrical/javanese/convert/convertDateToJavaneseWeton.ts",
+    "examples": [
+      {
+        "call": "convertDateToJavaneseWeton(\"1945-08-17\")",
+        "result": "{ dayOfWeek: 5, pasaran: 1 } (Friday Legi)"
+      },
+      {
+        "call": "convertDateToJavaneseWeton(\"2026-06-17\")",
+        "result": "{ dayOfWeek: 3, pasaran: 5 } (Wednesday Kliwon)"
+      },
+      {
+        "call": "convertDateToJavaneseWeton(\"2026-02-30\")",
+        "result": "null"
+      }
+    ]
+  },
+  {
     "url": "/reference/calendrical/julian/addDateInJulianCalendar",
     "page": "/reference/calendrical/julian/addDateInJulianCalendar",
     "name": "addDateInJulianCalendar",
@@ -28695,6 +28915,91 @@
       {
         "name": "inLeapYear",
         "description": "Whether the year has a leap month."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/JavaneseKurup",
+    "page": "/reference/types/JavaneseKurup",
+    "name": "JavaneseKurup",
+    "namespace": "types",
+    "module": "javanese-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "The count of the Javanese calendar a call is made in.",
+    "sourcePath": "packages/gmt/src/types/javanese-calendar-date.ts",
+    "examples": []
+  },
+  {
+    "url": "/reference/calendrical/javanese/convertDateToJavaneseCalendar#javanesecalendardate",
+    "page": "/reference/calendrical/javanese/convertDateToJavaneseCalendar",
+    "name": "JavaneseCalendarDate",
+    "namespace": "types",
+    "module": "javanese-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's fields in the Javanese (Sultan Agung) calendar.",
+    "sourcePath": "packages/gmt/src/types/javanese-calendar-date.ts",
+    "examples": [],
+    "inlineOn": "convertDateToJavaneseCalendar",
+    "members": [
+      {
+        "name": "year",
+        "description": "Anno Javanico (AJ)."
+      },
+      {
+        "name": "month",
+        "description": "Ordinal month, 1 (Sura) to 12 (Besar)."
+      },
+      {
+        "name": "monthCode",
+        "description": "`\"M01\"` to `\"M12\"`."
+      },
+      {
+        "name": "day",
+        "description": "Day of the month, from 1."
+      },
+      {
+        "name": "dayOfYear",
+        "description": "Day of the year, 1 to 355."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "29 or 30."
+      },
+      {
+        "name": "daysInYear",
+        "description": "354 or 355."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "Whether the year has 355 days."
+      },
+      {
+        "name": "yearOfWindu",
+        "description": "The year's place in its windu, 1 (Alip) to 8 (Jimakir)."
+      }
+    ]
+  },
+  {
+    "url": "/reference/types/JavaneseWeton",
+    "page": "/reference/types/JavaneseWeton",
+    "name": "JavaneseWeton",
+    "namespace": "types",
+    "module": "javanese-calendar-date",
+    "kind": "type",
+    "signature": "",
+    "description": "A date's weekday and its day in the five-day market week (pasaran). The pair comes back every 35 days.",
+    "sourcePath": "packages/gmt/src/types/javanese-calendar-date.ts",
+    "examples": [],
+    "members": [
+      {
+        "name": "dayOfWeek",
+        "description": "ISO weekday, 1 (Monday) to 7 (Sunday)."
+      },
+      {
+        "name": "pasaran",
+        "description": "1 Legi, 2 Pahing, 3 Pon, 4 Wage, 5 Kliwon."
       }
     ]
   },

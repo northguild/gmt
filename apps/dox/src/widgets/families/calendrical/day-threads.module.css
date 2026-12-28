@@ -92,6 +92,13 @@
   gap: 1px;
 }
 
+/* On a hatched node the text stands on a plain ground, so no line of the hatch crosses it. */
+.node[data-state="empty"] .text,
+.node[data-marked] .text {
+  padding-inline: 2px;
+  background: var(--gmt-surface-widget);
+}
+
 /* The shape fills this box, so the box holds its place. */
 .shape {
   position: relative;
@@ -208,6 +215,11 @@
     &[data-chosen] {
       outline-color: Highlight;
     }
+  }
+
+  .node[data-state="empty"] .text,
+  .node[data-marked] .text {
+    background: Canvas;
   }
 
   .thread {

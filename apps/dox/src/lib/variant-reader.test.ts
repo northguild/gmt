@@ -14,7 +14,7 @@ const reader = variantReader<
   },
   names: { convert: "readIt", build: "buildIt", many: "counts" },
   convert: (lib, iso, variant) =>
-    iso === ""
+    iso === "" || lib.offsets[variant] === undefined
       ? null
       : { year: lib.offsets[variant]!, monthCode: "M01", day: 1 },
   build: (lib, year, _monthCode, _day, variant) =>
@@ -42,6 +42,21 @@ describe("variantReader", () => {
     const reading = reader.readDay(lib, "");
     expect(reading.kind).toBe("refused");
     expect(reading.calls.map((c) => c.result)).toEqual([null, null, null]);
+  });
+
+  it("keeps a null beside a date when each variant is read alone", () => {
+    const gappy = { offsets: { north: 1, south: 1 } };
+    const rows = reader.readEach(gappy, "2000-01-01");
+    expect(rows.map((row) => [row.variant, row.date?.year ?? null])).toEqual([
+      ["north", 1],
+      ["middle", null],
+      ["south", 1],
+    ]);
+    expect(rows[1]!.call).toEqual({
+      call: 'readIt("2000-01-01", "middle")',
+      result: null,
+    });
+    expect(reader.readDay(gappy, "2000-01-01").kind).toBe("refused");
   });
 
   it("builds a date under every variant and prints the call it made", () => {

@@ -9,6 +9,7 @@ import { BALINESE_BIRTHDAY_PRESETS } from "~/data/balinese-birthday-presets";
 import { printDateCalls } from "./calendrical-text";
 import { printedCall } from "./call-probes";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
+import { returnsFrom } from "./next-returns";
 import type { PawukonLib } from "./pawukon-lib";
 import { findOnOrAfter, readPawukonDay } from "./pawukon-reader";
 
@@ -180,17 +181,16 @@ export function balineseBirthday(
   const start =
     dayAfter !== "" && lib.isAfterDate(from, dayAfter) ? from : dayAfter;
   const returns: PawukonReturn[] = [];
-  let search = start;
-  while (returns.length < RETURN_COUNT) {
-    if (search === "") {
-      returns.push({ date: "", weekday: "", since: null });
-      continue;
-    }
-    const found = findOnOrAfter(lib, day, search);
-    calls.push({ call: found.call, result: found.date });
-    const { date } = found;
+  const dates = returnsFrom({
+    lib,
+    find: (iso) => findOnOrAfter(lib, day, iso),
+    start,
+    count: RETURN_COUNT,
+    calls,
+  });
+  for (const date of dates) {
     if (date === "") {
-      search = "";
+      returns.push({ date: "", weekday: "", since: null });
       continue;
     }
     const days = call(
@@ -203,7 +203,6 @@ export function balineseBirthday(
       weekday: weekdayOf(date),
       since: typeof days === "number" ? days : null,
     });
-    search = returns.length < RETURN_COUNT ? addDay(date) : "";
   }
 
   const last = returns.findLast((r) => r.date !== "")?.date;

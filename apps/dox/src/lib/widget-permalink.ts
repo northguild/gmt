@@ -186,6 +186,20 @@ const EMPTY_KEYS_BY_KIND: Readonly<
   "ten-weeks-side-by-side": new Set(["date"]),
   // A cleared date is NO SIGNAL: the link must open cleared, not on the preset.
   "balinese-birthday": new Set(["birth", "from"]),
+  // A cleared year or value is the NO SIGNAL state: the link must open on it, not the preset.
+  "javanese-month-starts": new Set([
+    "year",
+    "altitude",
+    "elongation",
+    "latitude",
+    "longitude",
+    "zone",
+  ]),
+  // A cleared year is NO SIGNAL: the link must open cleared, not on the reader's own year.
+  "eight-year-windu": new Set(["year"]),
+  // A cleared date is a state of its own: the link must open cleared, not on the preset.
+  "weton-wheel": new Set(["birth", "from"]),
+  "one-day-two-kurup": new Set(["date"]),
   // A cleared year or day is NO SIGNAL: the link must open cleared, not on the preset.
   "bangla-anniversary-dates": new Set(["year", "day"]),
   "nanakshahi-dates-across-years": new Set(["year", "day"]),

@@ -159,6 +159,8 @@
   }
 
   .input:checked + .face {
+    /* Without this the browser backs the text with Canvas, a black block on the highlight. */
+    forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;

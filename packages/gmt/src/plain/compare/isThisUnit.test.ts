@@ -79,6 +79,7 @@ describe("isThisUnit", () => {
     ${MustTestLocales.neNP} | ${true}
     ${MustTestLocales.guIN} | ${true}
     ${MustTestLocales.paIN} | ${true}
+    ${MustTestLocales.jvID} | ${true}
   `(
     "week + locale: 2024-02-25 vs today 2024-02-29 in $locale -> $expected",
     ({ locale, expected }) => {

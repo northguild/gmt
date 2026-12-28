@@ -8,6 +8,9 @@ import {
   addDateInArmenianCalendar,
   addDateInBanglaCalendar,
   addDateInZoroastrianCalendar,
+  addDateInJavaneseCalendar,
+  buildDateFromJavaneseWetonOnOrAfter,
+  buildDateFromJavaneseWetonOnOrBefore,
   addDateInNanakshahiCalendar,
   addDateInHinduLunisolarCalendar,
   addDateInHinduSolarCalendar,
@@ -78,6 +81,7 @@ import {
   subtractDateInArmenianCalendar,
   subtractDateInBanglaCalendar,
   subtractDateInZoroastrianCalendar,
+  subtractDateInJavaneseCalendar,
   subtractDateInNanakshahiCalendar,
   subtractDateInHinduLunisolarCalendar,
   subtractDateInHinduSolarCalendar,
@@ -180,6 +184,7 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"subtractDateInBahaiCalendar units"}                                  | ${(w: Wrap) => subtractDateInBahaiCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInBanglaCalendar units"}                                      | ${(w: Wrap) => addDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
     ${"addDateInZoroastrianCalendar units"}                                 | ${(w: Wrap) => addDateInZoroastrianCalendar("2026-12-18", w({ months: 1 }), "shahenshahi")}
+    ${"addDateInJavaneseCalendar units"}                                    | ${(w: Wrap) => addDateInJavaneseCalendar("2026-12-18", w({ months: 1 }), "asapon")}
     ${"addDateInNanakshahiCalendar units"}                                  | ${(w: Wrap) => addDateInNanakshahiCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInHinduLunisolarCalendar units"}                              | ${(w: Wrap) => addDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInHinduSolarCalendar units"}                                  | ${(w: Wrap) => addDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
@@ -187,6 +192,7 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInNepalSambatCalendar units"}                                 | ${(w: Wrap) => addDateInNepalSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInBanglaCalendar units"}                                 | ${(w: Wrap) => subtractDateInBanglaCalendar("2026-12-18", w({ months: 1 }), "2019")}
     ${"subtractDateInZoroastrianCalendar units"}                            | ${(w: Wrap) => subtractDateInZoroastrianCalendar("2026-12-18", w({ months: 1 }), "shahenshahi")}
+    ${"subtractDateInJavaneseCalendar units"}                               | ${(w: Wrap) => subtractDateInJavaneseCalendar("2026-12-18", w({ months: 1 }), "asapon")}
     ${"subtractDateInNanakshahiCalendar units"}                             | ${(w: Wrap) => subtractDateInNanakshahiCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInHinduLunisolarCalendar units"}                         | ${(w: Wrap) => subtractDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInHinduSolarCalendar units"}                             | ${(w: Wrap) => subtractDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
@@ -214,6 +220,8 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"buildDateFromMayaCalendarRound both"}                                | ${(w: Wrap) => buildDateFromMayaCalendarRound(w({ number: 4, name: 20 }), w({ month: 14, day: 3 }), "2012-12-21", 584283)}
     ${"buildDateFromBalinesePawukonOnOrBefore position"}                    | ${(w: Wrap) => buildDateFromBalinesePawukonOnOrBefore(w({ wuku: 11, dayOfWeek: 3 }), "2026-12-26")}
     ${"buildDateFromBalinesePawukonOnOrAfter position"}                     | ${(w: Wrap) => buildDateFromBalinesePawukonOnOrAfter(w({ wuku: 11, dayOfWeek: 3 }), "2026-12-26")}
+    ${"buildDateFromJavaneseWetonOnOrBefore weton"}                         | ${(w: Wrap) => buildDateFromJavaneseWetonOnOrBefore(w({ dayOfWeek: 2, pasaran: 5 }), "2026-12-27")}
+    ${"buildDateFromJavaneseWetonOnOrAfter weton"}                          | ${(w: Wrap) => buildDateFromJavaneseWetonOnOrAfter(w({ dayOfWeek: 2, pasaran: 5 }), "2026-12-27")}
     ${"addDateInJulianCalendar units"}                                      | ${(w: Wrap) => addDateInJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"addDateInRevisedJulianCalendar units"}                               | ${(w: Wrap) => addDateInRevisedJulianCalendar("2024-01-31", w({ months: 1 }))}
     ${"subtractDateInJulianCalendar units"}                                 | ${(w: Wrap) => subtractDateInJulianCalendar("2024-03-31", w({ months: 1 }))}

@@ -70,8 +70,8 @@ export const offsetWindowHours =
   (zoneOffsets.max.minutes - zoneOffsets.min.minutes) / 60;
 export const coreNamespaceList = formatNamespaceList(coreNamespaces);
 export const industryNamespaceList = formatNamespaceList(industryNamespaces);
-export const plainAndZoned = coreNamespaces
-  .filter((row) => row.namespace === "plain" || row.namespace === "zoned")
+export const largestCore = coreNamespaces
+  .filter((row) => ["plain", "zoned", "calendrical"].includes(row.namespace))
   .reduce((sum, row) => sum + row.count, 0);
 
 `@northguild/gmt` is not the latest entry in a crowded field — it is a
@@ -150,9 +150,10 @@ from the same TypeScript source and verified by the same test suite.
 
 <Fragment slot="after-namespaces">
 
-The core is weighted toward `plain` and `zoned`, which hold {formatCount(plainAndZoned)} of its {formatCount(coreFunctions)} functions.
+The core is weighted toward `plain`, `zoned` and `calendrical`, which hold {formatCount(largestCore)} of its {formatCount(coreFunctions)} functions.
 `plain` has one set of operations for each wall-clock shape — dates, times and date-times —
 and `zoned` carries them into a real time zone, where a day is not always 24 hours long.
+`calendrical` converts dates to and from the calendars people keep beside the Gregorian one.
 `utc` and `unix` apply the same rules to UTC strings and epoch numbers.
 
 </Fragment>

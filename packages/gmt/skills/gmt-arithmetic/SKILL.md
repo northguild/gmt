@@ -231,9 +231,10 @@ operations.
     - **Calendars with no Temporal id** have their own namespaces under
       `@northguild/gmt/calendrical/`: `julian`, `revised-julian`, `armenian`,
       `bahai`, `vietnamese`, `japanese-lunisolar`, `burmese`, `maya`,
-      `balinese-pawukon` (the 210-day cycle, with no year),
-      `thai-lunar`, `lao-lunar`, `khmer-lunar`, `tibetan`, `mongolian`,
-      `bangla`, `zoroastrian`, `nanakshahi`, `islamic-crescent` (Islamic months by a crescent-visibility
+      `balinese-pawukon` (the 210-day cycle, with no year), `javanese` (under a
+      kurup the caller names, with no default), `thai-lunar`, `lao-lunar`,
+      `khmer-lunar`, `tibetan`, `mongolian`, `bangla`, `zoroastrian`,
+      `nanakshahi`, `islamic-crescent` (Islamic months by a crescent-visibility
       criterion the caller states, with no default), `hindu-lunisolar`,
       `hindu-solar`, `bikram-sambat` and `nepal-sambat`. Input and output are
       plain ISO dates. Read [references/computed-calendars.md](references/computed-calendars.md)

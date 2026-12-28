@@ -1,0 +1,56 @@
+---
+/**
+ * Javanese Month Starts widget.
+ *
+ * The twelve months of one Javanese year by the Asapon count, the Aboge count and an Islamic
+ * crescent rule, drawn as a row for each month with one mark for each first day.
+ *
+ * The markup lives in `lib/javanese-month-starts-template.ts` and the wiring in
+ * `lib/javanese-month-starts-mount.ts`, so the chat rail mounts the same widget this page
+ * server-renders.
+ */
+import { renderJavaneseMonthStartsTemplate } from "../lib/javanese-month-starts-mount";
+
+/** `fullbleed` lets the page use the whole main pane (see ObservanceComparator). */
+interface Props {
+  fullbleed?: boolean;
+}
+
+const { fullbleed = false } = Astro.props;
+const html = renderJavaneseMonthStartsTemplate(
+  "javanese-month-starts",
+  {},
+).value;
+---
+
+{
+  fullbleed ? (
+    <div data-tools-fullbleed set:html={html} />
+  ) : (
+    <Fragment set:html={html} />
+  )
+}
+
+<script>
+  import { mountJavaneseMonthStarts } from "../lib/javanese-month-starts-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { seedFromLocation } from "../lib/widget-permalink";
+  import { offerPageTool } from "../lib/webmcp/offer";
+
+  if (typeof window !== "undefined") {
+    const seed = seedFromLocation("javanese-month-starts");
+    document
+      .querySelectorAll<HTMLElement>('[data-widget="javanese-month-starts"]')
+      .forEach((el) => {
+        mountJavaneseMonthStarts(
+          el,
+          seed,
+          new AbortController().signal,
+        ).catch((error) => showUnavailable(el, error));
+      });
+    void offerPageTool(
+      "javanese-month-starts",
+      () => import("../lib/webmcp/tools/javanese-month-starts"),
+    );
+  }
+</script>

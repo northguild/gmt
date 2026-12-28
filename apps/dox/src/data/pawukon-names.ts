@@ -8,11 +8,7 @@
  * (pp. 16-17). Where the source spells a week day two ways, the library's spelling is used.
  */
 import type { BalinesePawukonDate, IsoWeekday } from "@northguild/gmt";
-import { namedCodes, type NamedCodes } from "../lib/month-names";
-
-/** Names that count from 1, in order. */
-const fromOne = (...names: string[]): NamedCodes<number> =>
-  namedCodes(names.map((name, i) => ({ code: i + 1, name })));
+import { fromOne, namedCodes, type NamedCodes } from "../lib/month-names";
 
 /** The weeks of the cycle, 1 to 30. */
 export const WUKU = fromOne(

@@ -16,6 +16,11 @@ import {
 import { BANGLA_RULES } from "../src/internal/computedCalendar/bangla";
 import { ZOROASTRIAN_VARIANTS } from "../src/internal/computedCalendar/zoroastrian";
 import { NANAKSHAHI_CALENDAR } from "../src/internal/computedCalendar/nanakshahi";
+import { JAVANESE_CALENDARS } from "../src/internal/computedCalendar/javanese";
+import {
+  wetonAt,
+  wetonDayFrom,
+} from "../src/internal/computedCalendar/javaneseWeton";
 import {
   BAHAI_CALENDAR,
   BAHAI_FIRST_EPOCH_DAY,
@@ -1137,5 +1142,83 @@ describe("computed calendar: tithi month tables, first use", () => {
       },
       { time: 500 },
     );
+  }
+});
+
+const { asapon: ASAPON, aboge: ABOGE } = JAVANESE_CALENDARS;
+const JAVANESE_DAY = epochDayOf(2026, 12, 27);
+
+describe("Javanese core", () => {
+  // Loop bound: none; every member is O(1), so every row below must be flat.
+  for (const [label, calendar, day] of [
+    ["asapon, first day", ASAPON, ASAPON.firstEpochDay],
+    ["asapon, 2026-12-27", ASAPON, JAVANESE_DAY],
+    ["asapon, last day", ASAPON, ASAPON.lastEpochDay],
+    ["aboge, last day", ABOGE, ABOGE.lastEpochDay],
+  ] as const) {
+    bench(
+      `Javanese fieldsAt, ${label}`,
+      () => {
+        calendar.fieldsAt(day);
+      },
+      { time: 500 },
+    );
+  }
+  bench(
+    "Javanese computedDateAdd, 200000 years",
+    () => {
+      computedDateAdd(
+        ABOGE,
+        JAVANESE_DAY,
+        { ...ZERO, years: 200_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Javanese computedDateAdd, 2000000 months",
+    () => {
+      computedDateAdd(
+        ABOGE,
+        JAVANESE_DAY,
+        { ...ZERO, months: 2_000_000 },
+        "constrain",
+      );
+    },
+    { time: 500 },
+  );
+  bench(
+    "Javanese computedDateUntil, year, the whole of aboge",
+    () => {
+      computedDateUntil(ABOGE, ABOGE.firstEpochDay, ABOGE.lastEpochDay, "year");
+    },
+    { time: 500 },
+  );
+});
+
+const TUESDAY_KLIWON = { dayOfWeek: 2, pasaran: 5 } as const;
+
+describe("Javanese weton", () => {
+  // Loop bound: none; every member is O(1), so every row below must be flat.
+  for (const [label, day] of [
+    ["1970", 0],
+    ["-271821", MIN_EPOCH_DAY],
+    ["+275760", MAX_EPOCH_DAY],
+  ] as const) {
+    const rows: [string, () => unknown][] = [
+      ["wetonAt", () => wetonAt(day)],
+      ["wetonDayFrom back", () => wetonDayFrom(TUESDAY_KLIWON, day, -1)],
+      ["wetonDayFrom forward", () => wetonDayFrom(TUESDAY_KLIWON, day, 1)],
+    ];
+    for (const [name, run] of rows) {
+      bench(
+        `${name}, ${label}`,
+        () => {
+          run();
+        },
+        { time: 500 },
+      );
+    }
   }
 });

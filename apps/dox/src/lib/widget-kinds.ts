@@ -117,7 +117,11 @@ export type WidgetKind =
   | "pawukon-cycle-map"
   | "galungan-across-the-years"
   | "ten-weeks-side-by-side"
-  | "balinese-birthday";
+  | "balinese-birthday"
+  | "javanese-month-starts"
+  | "eight-year-windu"
+  | "weton-wheel"
+  | "one-day-two-kurup";
 
 /**
  * Where each widget actually lives, so the encoder never guesses a route.
@@ -216,6 +220,10 @@ export const WIDGET_PAGE_PATHS: Record<WidgetKind, string> = {
   "galungan-across-the-years": "/tools/galungan-across-the-years/",
   "ten-weeks-side-by-side": "/tools/ten-weeks-side-by-side/",
   "balinese-birthday": "/tools/balinese-birthday/",
+  "javanese-month-starts": "/tools/javanese-month-starts/",
+  "eight-year-windu": "/tools/eight-year-windu/",
+  "weton-wheel": "/tools/weton-wheel/",
+  "one-day-two-kurup": "/tools/one-day-two-kurup/",
   "printed-bangla-date-check": "/tools/printed-bangla-date-check/",
   "printed-nanakshahi-date-check": "/tools/printed-nanakshahi-date-check/",
   "bangla-anniversary-dates": "/tools/bangla-anniversary-dates/",

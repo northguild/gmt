@@ -1,0 +1,49 @@
+---
+title: The Eight-Year Windu
+description: See the weekday and market day each year of a Javanese windu begins on, under the Asapon and Aboge counts, and what changes in 2052.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import EightYearWindu from "../../../components/EightYearWindu.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="Finding the weekday and market day a Javanese new year falls on">
+
+<Fragment slot="keypoint">
+
+The new years of a windu fall on the same weton as those of the windu before it. Asapon gives no date after 1986.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+On which weekday and market day does each Javanese new year fall, and how long is each of its months?
+
+A windu is the eight years the Javanese calendar repeats: Alip, Ehe, Jimawal, Je, Dal, Be, Wawu and Jimakir. A weton is a weekday together with one of the five market days, the pasaran, so there are 35 of them. A kurup is a stretch of about 120 years that fixes which day each windu begins on. Two are read here: Asapon, and the older Aboge. The eight years of a windu hold 2,835 days, which is 81 rounds of 35, so the next windu begins on the same weton as this one.
+
+Choose a year, or step a windu at a time. The plates give the year's new year in both counts, the grid places all eight new years on their weton, and the table below shows which months have 30 days.
+
+</Fragment>
+
+<EightYearWindu fullbleed />
+
+<Fragment slot="after">
+
+**What changes in 2052.** A kurup is a stretch of about 120 years. Asapon's last year, 1986, is a day short, and Asapon gives no date from year 1987. Aboge goes on.
+
+**The years differ in length.** A year has 354 or 355 days. The last month of a year takes the extra day.
+
+**In code.** [`buildDateFromJavaneseCalendarYear`](/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear/) gives the ISO date of 1 Sura in the count you name, and [`convertDateToJavaneseWeton`](/reference/calendrical/javanese/convertDateToJavaneseWeton/) reads its weton. The count has no default.
+
+See also the [Javanese dates](/guides/core-date-operations/calendar-systems/#javanese-dates) in the guide.
+
+**Worth trying:**
+
+- [The first windu of Asapon](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22first-asapon-windu%22%7D): the count begins on 24 March 1936.
+- [The windu with a day dropped](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22last-asapon-windu%22%7D): the last Asapon year is one day short.
+- [Aboge after 1986](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22aboge-goes-on%22%7D): only Aboge has a date.
+
+</Fragment>
+
+</ToolLayout>

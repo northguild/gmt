@@ -3,6 +3,7 @@
  * the year control. One home, so the tools' first controls cannot drift apart. The tool passes the
  * calendar's own year label and the years the library reads; this file holds neither.
  */
+import { section } from "../../builders";
 import { html, type SafeHtml } from "../../builders/html";
 import { presetCell, type presetChoices } from "../yearly/calendar-fields";
 import { yearControl } from "../yearly/year-control";
@@ -36,4 +37,17 @@ export function calendarYearCells(o: CalendarYearCellsOptions): SafeHtml {
     bounds: o.bounds,
     ...(o.step === undefined ? {} : { step: o.step }),
   })}`;
+}
+
+/**
+ * The first section of a year tool: its heading, and the control grid that opens with the two
+ * cells. `rest` is what the tool puts in the grid after them.
+ */
+export function compareSection(
+  o: CalendarYearCellsOptions & { gridClass: string; rest: SafeHtml },
+): SafeHtml {
+  return section(
+    { id: o.id("input"), heading: "1. What to compare", level: 3 },
+    html`<div class="${o.gridClass}">${calendarYearCells(o)}${o.rest}</div>`,
+  );
 }

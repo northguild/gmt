@@ -381,6 +381,49 @@
    * The width of a drag handle. Not a colour, so it does not change per theme. */
   --gmt-handle-w: 14px;
 
+  /* ---- The grip ----
+   * The cut-ice grip of every draggable value (`gmt-range` and `gmt-handle`) and the channel it
+   * runs in. The face is three ridges over two cut corners over a body lit from one side;
+   * `-held` is the solid face while it is pressed. The glow is one shadow in three strengths, so
+   * it can ease from one to the next. Edge, face and glow take their hue from `currentcolor`, so
+   * a grip of any series colour is cut the same way: set `color` and nothing else. */
+  --gmt-grip-light: #e6f6ff;
+  --gmt-grip-lead: #c9f7ff; /* the ice where it meets the grip */
+  --gmt-grip-deep: #0b5f78;
+  --gmt-grip-edge: color-mix(in srgb, currentcolor 35%, var(--gmt-grip-light));
+  --gmt-grip-ridge: #053544;
+  --gmt-grip-channel: color-mix(in srgb, var(--gmt-cyan) 9%, var(--gmt-void));
+  --gmt-grip-well: rgb(0 0 0 / 60%);
+  --gmt-grip-ridges: repeating-linear-gradient(
+      to right,
+      var(--gmt-grip-ridge) 0 1px,
+      transparent 1px 3px
+    )
+    center / 7px 38% no-repeat;
+  --gmt-grip-face:
+    var(--gmt-grip-ridges),
+    linear-gradient(150deg, var(--gmt-grip-light) 0 24%, transparent 24.5%),
+    linear-gradient(
+      330deg,
+      color-mix(in srgb, currentcolor 45%, var(--gmt-grip-ridge)) 0 22%,
+      transparent 22.5%
+    ),
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, currentcolor 45%, var(--gmt-grip-light)) 0 50%,
+      currentcolor 50.5%
+    );
+  --gmt-grip-face-held: var(--gmt-grip-ridges), var(--gmt-grip-light);
+  --gmt-grip-glow:
+    0 0 6px 0 color-mix(in srgb, currentcolor 45%, transparent),
+    0 0 16px 0 color-mix(in srgb, currentcolor 20%, transparent);
+  --gmt-grip-glow-hover:
+    0 0 9px 1px color-mix(in srgb, currentcolor 75%, transparent),
+    0 0 26px 3px color-mix(in srgb, currentcolor 40%, transparent);
+  --gmt-grip-glow-held:
+    0 0 12px 2px color-mix(in srgb, currentcolor 95%, transparent),
+    0 0 38px 6px color-mix(in srgb, currentcolor 55%, transparent);
+
   /* ---- Deck scale ----
    * A slide's sizes, in container units (`cqi`), so a slide scales with its stage and never with
    * the window. A custom property keeps its `cqi` as written, so each resolves against the stage
@@ -772,6 +815,15 @@
   --gmt-cyan: #0891b2;
   --gmt-teal: #22d3ee;
   --gmt-cyan-bright: #0e7490;
+
+  /* The grip on a white page: the same cut ice with a darker edge and a pale channel. */
+  --gmt-grip-light: #d9f6fd;
+  --gmt-grip-lead: #22b8d6;
+  --gmt-grip-deep: #0b5f78;
+  --gmt-grip-edge: color-mix(in srgb, currentcolor, var(--gmt-grip-ridge));
+  --gmt-grip-ridge: #053544;
+  --gmt-grip-channel: #e3eef2;
+  --gmt-grip-well: rgb(5 53 68 / 18%);
   --gmt-spring: #16a34a;
   --gmt-ice: #1a1a1a;
 

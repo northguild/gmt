@@ -84,6 +84,21 @@ plain ISO dates.
   `convertDateToBalinesePawukon("2026-06-17")?.wuku` is 11 (Galungan), and
   `buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, "2026-06-18")`
   is `"2027-01-13"`.
+- The Javanese calendar lives in
+  `@northguild/gmt/calendrical/javanese`: twelve months of 30 and 29 days in
+  groups of eight years (windu). Every calendar call names the kurup, with no
+  default: `"asapon"`, the Yogyakarta and Surakarta palaces' count (1936-03-24
+  to 2052-08-25), or `"aboge"`, one day later (from 1819-10-20), which some
+  communities keep. `convertDateToJavaneseWeton` gives the weekday and pasaran
+  (1 Legi to 5 Kliwon) as `{ dayOfWeek, pasaran }`, and
+  `buildDateFromJavaneseWetonOnOrBefore` and
+  `buildDateFromJavaneseWetonOnOrAfter` take that pair and a date, which counts,
+  and find the nearest match; none of the three takes a kurup. The dates follow
+  the fixed rule; a palace can hold a feast on another day. A Javanese day
+  starts at sunset, so for a time after sunset pass the next date.
+  `convertDateToJavaneseCalendar("2026-06-17", "asapon")` is 1 Sura 1960, and
+  `buildDateFromJavaneseWetonOnOrAfter({ dayOfWeek: 2, pasaran: 5 }, "2026-12-27")`
+  is `"2026-12-29"`.
 - The Thai, Lao and Khmer lunar calendars live in
   `@northguild/gmt/calendrical/thai-lunar`, `calendrical/lao-lunar` and
   `calendrical/khmer-lunar` (the same five functions each, named

@@ -12,3 +12,55 @@
     aspect-ratio: 1;
   }
 }
+
+/* A month's title between its two buttons; on a narrow column the title takes its own line
+   above them, so no month's name wraps and each button's words keep their room. */
+.titleHost {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.titleRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+
+  & > button {
+    justify-content: center;
+    margin-block: 0;
+  }
+
+  & > button:last-child {
+    flex-direction: row-reverse;
+  }
+}
+
+/* Two classes, so the content rule for headings does not win. */
+.titleRow > .title {
+  align-self: center;
+  margin: 0;
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-md);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--gmt-ice);
+}
+
+@container (width < 30rem) {
+  .titleRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .titleRow > .title {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (forced-colors: active) {
+  .titleRow > .title {
+    color: CanvasText;
+  }
+}

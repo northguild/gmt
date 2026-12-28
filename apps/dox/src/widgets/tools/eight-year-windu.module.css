@@ -1,0 +1,242 @@
+/*
+ * The Eight-Year Windu: the two plates, the grid of weton with a year's place on an opaque plate in
+ * its cell, and the month lengths, a row a year, each cell filled or outlined by its length in the
+ * drawn count's series colour. A tool's template and view import this beside the shared controls
+ * sheet.
+ */
+
+.grid {
+  --day-grid-name: 9ch;
+
+  display: grid;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+
+  /* Aboge is the second series wherever it is drawn. */
+  & [data-marks~="marked"] {
+    --series: var(--gmt-series-2);
+  }
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--gmt-text-sm);
+  color: var(--gmt-ice);
+}
+
+/* The place number, on its own plate so hatching never crosses the figure. */
+.place {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: max-content;
+  block-size: max-content;
+  min-inline-size: 2ch;
+  margin: auto;
+  padding-inline: 2px;
+  border: 1px solid var(--gmt-hairline);
+  background: var(--gmt-surface);
+  color: var(--gmt-ice);
+  font-family: var(--gmt-font-mono);
+  font-size: var(--gmt-text-xs);
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lengths {
+  --series: var(--gmt-series-1);
+
+  container: windu-lengths / inline-size;
+  display: grid;
+  gap: var(--gmt-space-2);
+  min-inline-size: 0;
+  font-size: var(--gmt-text-sm);
+  color: var(--gmt-ice);
+
+  &[data-series="2"] {
+    --series: var(--gmt-series-2);
+  }
+
+  & * {
+    margin-block: 0;
+  }
+
+  /* The twelve months share the width, so their cells take little padding. */
+  & table :is(th, td) {
+    padding: 2px 1px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: var(--gmt-text-xs);
+  }
+
+  & table th[scope="row"] {
+    text-align: start;
+    padding-inline-start: var(--gmt-space-1);
+  }
+
+  & table thead th {
+    vertical-align: bottom;
+    padding-block: var(--gmt-space-1);
+  }
+
+  /* The year shown: a frame in the text colour, apart from either count's own. */
+  & table tbody tr[aria-current="true"] {
+    outline: 2px solid var(--gmt-ice);
+    outline-offset: -2px;
+
+    & > * {
+      background: none;
+    }
+  }
+
+  /* A year's name is a plain button: only the row the reader picked has a frame. */
+  & table button {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gmt-ice);
+    font-family: var(--gmt-font-mono);
+    font-size: var(--gmt-text-xs);
+    letter-spacing: 0;
+    line-height: 1.3;
+    text-align: start;
+    white-space: normal;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+
+    &[aria-pressed="true"] {
+      background: none;
+      font-weight: 700;
+    }
+  }
+}
+
+/* The month names are read as data, in the face of the year names above them. */
+.months th[scope="row"] {
+  font-family: var(--gmt-font-mono);
+  letter-spacing: 0;
+}
+
+.year {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  column-gap: 1ch;
+  min-block-size: 2.25rem;
+}
+
+/* A month's name stands on end, so twelve full names fit at any width. */
+.month {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A month's length: filled at 30 days, outlined at 29, the number written in both. */
+.length {
+  display: block;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding-block: 0.25rem;
+  border: 1px solid var(--series);
+  font-family: var(--gmt-font-mono);
+  line-height: 1.25;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--gmt-ice);
+
+  &[data-full] {
+    background: color-mix(in srgb, var(--series) 42%, var(--gmt-surface));
+    font-weight: 700;
+  }
+
+  &[data-none] {
+    border-color: transparent;
+    color: var(--gmt-ice-dim);
+  }
+}
+
+.shownMark {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid var(--gmt-ice);
+}
+
+/* The key draws the cells as the picture does. */
+.lengths ul .length {
+  block-size: 1rem;
+  padding-block: 0;
+}
+
+@container windu-lengths (inline-size < 24rem) {
+  /* The numbers and year names stay at the smallest text size, set closer to fit. */
+  .length,
+  .lengths table button {
+    letter-spacing: -0.05em;
+  }
+
+  .lengths table :is(th, td) {
+    padding-inline: 0;
+  }
+
+  .lengths table th[scope="row"] {
+    padding-inline-start: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .caption,
+  .lengths {
+    color: CanvasText;
+  }
+
+  .place {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .length {
+    border-color: CanvasText;
+    color: CanvasText;
+
+    &[data-full] {
+      forced-color-adjust: none;
+      background: CanvasText;
+      color: Canvas;
+    }
+
+    &[data-none] {
+      border-color: Canvas;
+    }
+  }
+
+  .shownMark {
+    border-color: Highlight;
+  }
+
+  .lengths table tbody tr[aria-current="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .lengths table button {
+    color: CanvasText;
+
+    &[aria-pressed="true"] {
+      color: CanvasText;
+    }
+  }
+}

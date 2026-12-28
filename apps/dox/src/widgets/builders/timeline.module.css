@@ -73,6 +73,8 @@
   overflow-wrap: anywhere;
 
   @container (inline-size < 30rem) {
+    /* A tool whose labels change length holds its longest, so no lane moves. */
+    min-block-size: var(--gmt-timeline-label-h, auto);
     text-align: start;
   }
 }

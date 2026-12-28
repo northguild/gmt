@@ -1,0 +1,56 @@
+---
+title: Javanese Month Starts
+description: See the first day of each month of one Javanese year by the Asapon count, the Aboge count and an Islamic crescent rule, and what a start you type for one Islamic month moves.
+industries: [core]
+topic: calendars-southeast-asia
+---
+
+import JavaneseMonthStarts from "../../../components/JavaneseMonthStarts.astro";
+import ToolLayout from "../../../components/ToolLayout.astro";
+
+<ToolLayout useCase="The same month, up to three first days">
+
+<Fragment slot="keypoint">
+
+The same month of a Javanese year can begin on up to three different days, depending on which count or rule is followed.
+
+</Fragment>
+
+<Fragment slot="intro">
+
+On what day does each month of one Javanese year begin, and do the two Javanese counts agree with an Islamic rule that waits for the new Moon?
+
+The Javanese calendar has the Islamic months in order and counts them by a fixed rule. Its years repeat in a cycle of eight called a windu. A kurup is a stretch of about 120 years that fixes which day each windu begins on, and two kurup are in use: Asapon, and the older Aboge. The third answer here, the Islamic rule, begins a month when the thin new Moon could be seen. Beside each date is its weton: the weekday with one of the five market days, the pasaran.
+
+Choose a year. Then press a month to see its three first days. Under **More options** you can change the Islamic rule, or type a date a month was announced to begin and see which months it moves.
+
+</Fragment>
+
+<JavaneseMonthStarts fullbleed />
+
+<Fragment slot="after">
+
+**The picture.** Each row is one month, and each mark in it is a first day, named and coloured for its count. The marks furthest left share the earliest day. A mark further right is that many days later.
+
+**The Islamic month beside a Javanese month** is the one the library gives a day two weeks into that month.
+
+**A start you type** is read as the announced start of that one Islamic month. It is your own date, not one this page knows was announced. The library takes it only where the month before it, and the month itself, keep a length a lunar month can have. A date refused here can still be announced when the start of the month before was announced too.
+
+**The rule.** It opens as an example rule with places and values chosen for this page. Type your own values under More options.
+
+**No date.** The Asapon count ends with the Javanese year 1986. The Islamic rule has dates only for the years the crescent functions cover. A count with no date says why, and the others are still drawn.
+
+**In code.** The two counts are built with [`buildDateFromJavaneseCalendarYear`](/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear/), and the Islamic month with [`buildDateFromIslamicCrescentCalendarYear`](/reference/calendrical/islamic-crescent/buildDateFromIslamicCrescentCalendarYear/).
+
+**Worth trying:**
+
+- [Asapon and the rule together](/tools/javanese-month-starts/?w=javanese-month-starts&wa=%7B%22preset%22%3A%22one-day-together%22%7D) — 1956: every month begins on one day.
+- [Earlier and later months](/tools/javanese-month-starts/?w=javanese-month-starts&wa=%7B%22preset%22%3A%22both-ways%22%7D) — 1959.
+- [A typed start, a day early](/tools/javanese-month-starts/?w=javanese-month-starts&wa=%7B%22preset%22%3A%22typed-start%22%7D) — 18 February 2026 for Pasa 1959, a day before the computed start. It is an example to try, not a date anyone announced.
+- [The last year of Asapon](/tools/javanese-month-starts/?w=javanese-month-starts&wa=%7B%22preset%22%3A%22last-asapon-year%22%7D) — 1986.
+- [Sawal of 1955](/tools/javanese-month-starts/?w=javanese-month-starts&wa=%7B%22year%22%3A%221955%22%2C%22month%22%3A%22M10%22%7D) — Asapon, Aboge and the rule give three different days.
+- [This year](/tools/javanese-month-starts/?w=javanese-month-starts&wa=%7B%22preset%22%3A%22this-year%22%7D) — your Javanese year, open on the month you are in.
+
+</Fragment>
+
+</ToolLayout>

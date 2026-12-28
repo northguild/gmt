@@ -34,7 +34,7 @@ import {
   monthRows,
   monthRowsKey,
   type MonthRow,
-} from "~/widgets/families/crescent/month-rows";
+} from "~/widgets/families/calendrical/month-rows";
 import {
   lettered,
   mutedCell,
@@ -58,7 +58,6 @@ import {
 import {
   announcedPlates,
   announcedValue,
-  DATE_ERRORS,
   stripItems,
 } from "./announced-month-start-plates";
 import { MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
@@ -68,6 +67,7 @@ import {
   readArgs,
   type AnnouncedMonthStartArgs,
 } from "./announced-month-start-state";
+import { DATE_ERRORS } from "./crescent-announced-start";
 import { MONTH_CODES } from "./crescent-month-starts";
 import { encodeWidgetPermalink } from "./widget-permalink";
 

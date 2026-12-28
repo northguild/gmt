@@ -16,8 +16,8 @@ Four tools for `calendrical/islamic-crescent`: Crescent Month Starts, Announced 
 
 ## Tools
 
-- **A refused month start.** The library gives no reason, so `lib/announced-month-start-judge.ts` asks again with the month before moved too, and states a reason only when that move lets the date in.
-- **Month rows.** `monthRows` (`widgets/families/crescent/month-rows.ts`) draws one lane for each month, days counted from the row's earliest start: a day cannot be seen on a year's axis.
+- **A refused month start.** The library gives no reason, so `lib/crescent-announced-start.ts` asks again with the month before moved too, and states a reason only when that move lets the date in.
+- **Month rows.** `monthRows` (`widgets/families/calendrical/month-rows.ts`) draws one lane for each month, days counted from the row's earliest start: a day cannot be seen on a year's axis.
 - **The map's edges.** An edge is where the date changes with the two values, not a measurement of the Moon (`EDGE_NOTE`).
 - **Tracing.** `lib/crescent-map-trace.ts` relies on one fact: a higher threshold never gives an earlier date, so each edge is a staircase that only falls. It probes near the edges only, in whole steps of 0.1°, with `edgeSteps`. The facts test holds the probe count under a ceiling, so a change that reads the whole map fails. A scan takes its turns from `createSlicer` and stops on abort.
 
@@ -28,7 +28,8 @@ Four tools for `calendrical/islamic-crescent`: Crescent Month Starts, Announced 
 | Library loader, calls, state, mount | `lib/crescent-{lib,calls,state,tool-mount}.ts`; fields in `lib/crescent-fields.ts` |
 | Year bounds, preset, year and month fields, "no date" and its width, calls length | `lib/crescent-tool-view.ts`; wired by `wireMonthFields` in `lib/crescent-tool-mount.ts` |
 | A count with its word | `plural`, `lib/plural.ts` |
-| Criterion fields, month rows, start table | `widgets/families/crescent/` |
+| Criterion fields, start table | `widgets/families/crescent/` |
+| Month rows | `widgets/families/calendrical/month-rows.ts` |
 | `numberOf`, `printedCall`, `edge`, `edgeSteps` | `lib/call-probes.ts`; see [tier-2-platform.md](tier-2-platform.md#component-kit) |
 
 No piece in `widgets/families/crescent/` imports the examples: the tool passes them in. A fifth tool uses `loadCrescentLib`, the criterion fields and `CRESCENT_EXAMPLES` unchanged.

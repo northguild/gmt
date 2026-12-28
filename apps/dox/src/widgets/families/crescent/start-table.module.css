@@ -28,16 +28,55 @@
   color: var(--gmt-signal-ink);
 }
 
+/* `daysUnder`: the length stands under the first day where three columns do not fit. */
+.under {
+  container-type: inline-size;
+}
+
+.days {
+  display: none;
+}
+
+@container (inline-size < 22rem) {
+  .days {
+    display: block;
+    color: var(--gmt-ice-dim);
+  }
+
+  .under col:first-child {
+    inline-size: 42%;
+  }
+
+  .under col:first-child + col {
+    inline-size: auto;
+  }
+
+  .under col:last-child {
+    inline-size: 0;
+  }
+
+  .under tr > :last-child {
+    display: none;
+  }
+
+  /* Words in the first day's cell wrap; a date has no space to break at. */
+  .under td {
+    white-space: normal;
+  }
+}
+
 @media (forced-colors: active) {
   .letter,
   .muted,
-  .signal {
+  .signal,
+  .days {
     color: CanvasText;
   }
 }
 
 @media (prefers-contrast: more) {
-  .muted {
+  .muted,
+  .days {
     color: var(--gmt-ice);
   }
 }
