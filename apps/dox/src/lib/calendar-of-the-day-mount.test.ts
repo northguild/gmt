@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
+import { setHtml } from "~/widgets/builders";
 import { expectNoAxeViolations } from "../test/render-widget";
 import {
   calendarForDay,
@@ -26,15 +27,15 @@ beforeEach(async () => {
   vi.setSystemTime(`${TODAY}T12:00:00Z`);
   controller = new AbortController();
   const { view, samples } = CALENDAR_OF_THE_DAY_EXAMPLE;
-  document.body.innerHTML = `<main>${
-    renderCalendarOfTheDay("calendar-of-the-day", view, samples).value
-  }</main>`;
+  const main = document.createElement("main");
+  setHtml(main, renderCalendarOfTheDay("calendar-of-the-day", view, samples));
+  document.body.append(main);
   await mountCalendarOfTheDay(document.body, undefined, controller.signal);
 });
 
 afterEach(() => {
   controller.abort();
-  document.body.innerHTML = "";
+  document.body.replaceChildren();
   vi.useRealTimers();
 });
 
@@ -71,11 +72,9 @@ describe("the calendar of the day figure", () => {
     await user.selectOptions(picker(), "nepal-sambat");
     await user.clear(screen.getByLabelText("Date"));
     await user.type(screen.getByLabelText("Date"), "1900-01-01");
-    await waitFor(() =>
-      expect(
-        screen.getByText(NO_CALENDAR_DATE, { ignore: "[aria-hidden]" }),
-      ).toBeInTheDocument(),
-    );
+    expect(
+      await screen.findByText(NO_CALENDAR_DATE, { ignore: "[aria-hidden]" }),
+    ).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {

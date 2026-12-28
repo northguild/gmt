@@ -5,8 +5,9 @@
  */
 import Link from "~/components/Link.astro";
 import { calendarFigures } from "../data/calendar-coverage";
+import { withBase } from "../lib/site";
 
 const { limits } = calendarFigures();
 ---
 
-<p>{limits} <Link href="/compare/#calendars">The range of every calendar</Link></p>
+<p>{limits} <Link href={withBase("/compare/#calendars")}>The range of every calendar</Link></p>

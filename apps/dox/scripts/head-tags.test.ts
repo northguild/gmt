@@ -82,17 +82,17 @@ const tracked = new Set(
     .filter(Boolean),
 );
 
-/** The description `astro.config.mjs` gives the site, which a page must not repeat as its own. */
+/** The package's description, which the site has too: a page must not repeat it as its own. */
 function siteDescription(): string {
-  const config = readFileSync(
-    resolve(import.meta.dirname, "..", "astro.config.mjs"),
-    "utf8",
+  const file = resolve(
+    import.meta.dirname,
+    "../../../packages/gmt/package.json",
   );
-  const found = /starlight\(\{[\s\S]*?description:\s*"([^"]+)"/.exec(
-    config,
-  )?.[1];
-  if (!found) throw new Error("astro.config.mjs has no site description");
-  return found;
+  const { description } = JSON.parse(readFileSync(file, "utf8")) as {
+    description?: string;
+  };
+  if (!description) throw new Error("packages/gmt has no description");
+  return description;
 }
 
 /** At most 15 failures, then the total. */

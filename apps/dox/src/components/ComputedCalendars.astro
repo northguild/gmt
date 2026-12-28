@@ -8,6 +8,7 @@ import {
   computedCalendarRegions,
   computedCalendarsIntro,
 } from "../lib/calendar-compare";
+import { withBase } from "../lib/site";
 
 const intro = computedCalendarsIntro();
 const regions = computedCalendarRegions();
@@ -21,7 +22,7 @@ const regions = computedCalendarRegions();
       <ul>
         {region.calendars.map((calendar) => (
           <li>
-            <Link href={calendar.href}>{calendar.name}</Link>
+            <Link href={withBase(calendar.href)}>{calendar.name}</Link>
             <span>
               {[calendar.range, calendar.limit].filter(Boolean).join("; ")}
             </span>

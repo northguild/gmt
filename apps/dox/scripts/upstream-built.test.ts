@@ -55,7 +55,7 @@ describe("the built /upstream/ page", () => {
     if (main === null) return;
     const heads = [
       ...main.matchAll(
-        /<p class="gmt-upstream-card-head"[^>]*>([\s\S]*?)<\/p>/g,
+        /<p class="gmt-upstream-card-head[^"]*"[^>]*>([\s\S]*?)<\/p>/g,
       ),
     ].map((m) => m[1]!.replace(/<[^>]*>/g, " "));
     expect(heads.length).toBeGreaterThan(0);

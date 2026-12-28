@@ -315,15 +315,15 @@
   font-size: var(--sl-text-xs);
 }
 
-.gmt-compare--calendars .gmt-compare-mark {
+.gmt-compare--calendars [data-mark] {
   --gmt-mark-color: var(--gmt-polyfill-previous);
 }
 
-.gmt-compare--calendars [data-col="GMT"] .gmt-compare-mark {
+.gmt-compare--calendars [data-col="GMT"] [data-mark] {
   --gmt-mark-color: var(--gmt-polyfill-shipped);
 }
 
-.gmt-compare--calendars .gmt-compare-mark:not([data-mark="none"])::before {
+.gmt-compare--calendars [data-mark]:not([data-mark="none"])::before {
   content: "";
   display: inline-block;
   inline-size: 0.6em;
@@ -333,13 +333,13 @@
   forced-color-adjust: none;
 }
 
-.gmt-compare--calendars .gmt-compare-mark[data-mark="works"]::before {
+.gmt-compare--calendars [data-mark="works"]::before {
   background: var(--gmt-mark-color);
 }
 
 /* In the table form an empty cell says "No" to a screen reader only; a card prints it. */
 @container gmt-ref (width > 34rem) {
-  .gmt-compare--calendars .gmt-compare-mark[data-mark="none"] {
+  .gmt-compare--calendars [data-mark="none"] {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
