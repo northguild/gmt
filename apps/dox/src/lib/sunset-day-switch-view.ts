@@ -53,7 +53,7 @@ const PHASE_WORDS: Record<Phase, string> = {
 // Ghosts: what the plates and the verdict can say, asked of the library
 // ---------------------------------------------------------------------------
 
-/** The widest Baháʼí code the library writes, such as `361 M19 19`, so a slot reserves its room. */
+/** The widest Baháʼí code the library writes, such as `361 M20 19`, so a slot reserves its room. */
 export interface Ghosts {
   code: string;
 }

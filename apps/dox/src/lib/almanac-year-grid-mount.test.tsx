@@ -74,14 +74,17 @@ describe("almanac year grid", () => {
     );
   });
 
-  it("moves the chosen leap month to its common month in a year without one", async () => {
+  it("moves the chosen leap month to the month after it in a year without one", async () => {
     const view = await mount({ preset: "tibetan-2024" });
-    await vi.waitFor(() => expect(month()).toHaveValue("M06L"));
+    await vi.waitFor(() => expect(month()).toHaveValue("M05L"));
+    expect(totals()).toHaveTextContent(
+      "The almanac's leap 6th month; code M05L.",
+    );
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "2025");
     await vi.waitFor(() =>
       expect(totals()).toHaveTextContent(
-        "This year has no M06L, so M06 is shown.",
+        "This year has no M05L, so M06 is shown.",
       ),
     );
     expect(month()).toHaveValue("M06");

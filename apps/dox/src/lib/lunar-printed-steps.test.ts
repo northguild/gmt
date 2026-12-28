@@ -67,7 +67,7 @@ describe("the walk", () => {
     (id, year, first) => {
       const rows = months(id, year);
       expect(rows).toHaveLength(13);
-      expect(rows[0]).toMatchObject({ code: "M01L", first, startsYear: true });
+      expect(rows[0]).toMatchObject({ code: "M00L", first, startsYear: true });
       expect(rows[1]).toMatchObject({ code: "M01", startsYear: false });
     },
   );

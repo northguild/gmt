@@ -114,11 +114,11 @@ it("takes a day past either end of the month as that end", () => {
   expect(civilDaysOf(ok({}).month)).toHaveLength(ok({}).month.days);
 });
 
-it("shows the common month when the year lacks the chosen leap month", () => {
+it("shows the month after when the year lacks the chosen leap month", () => {
   const facts = ok({ year: "2025", month: "M09L" });
-  expect(facts.month.code).toBe("M09");
+  expect(facts.month.code).toBe("M10");
   expect(summaryOf(facts, "M09L").text).toBe(
-    `This year has no M09L, so M09 is shown. ${monthSentence(facts.month)}`,
+    `This year has no M09L, so M10 is shown. ${monthSentence(facts.month)}`,
   );
 });
 

@@ -36,7 +36,7 @@ describe("the nineteen-day year", () => {
     const view = await mount({ preset: "year-183" });
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent(
-        "Baháʼí year 183, day 275 of 365: M15 9, ISO 2026-12-20. Extra days: 4 days in M18L.",
+        "Baháʼí year 183, day 275 of 365: M15 9, ISO 2026-12-20. Extra days: 4 days in M19.",
       ),
     );
     expect(
@@ -58,7 +58,7 @@ describe("the nineteen-day year", () => {
   it("names the extra days and never reads NO SIGNAL for a year the library read", async () => {
     await mount({ preset: "extra-days-5" });
     await vi.waitFor(() =>
-      expect(summary()).toHaveTextContent("Extra days: 5 days in M18L."),
+      expect(summary()).toHaveTextContent("Extra days: 5 days in M19."),
     );
     expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
@@ -107,7 +107,7 @@ describe("the nineteen-day year", () => {
     await view.user.clear(dayBox());
     await view.user.type(dayBox(), "343");
     await vi.waitFor(() =>
-      expect(summary()).toHaveTextContent("day 343 of 365: M18L 1"),
+      expect(summary()).toHaveTextContent("day 343 of 365: M19 1"),
     );
     expect(daySlider()).toHaveValue("343");
     expect(

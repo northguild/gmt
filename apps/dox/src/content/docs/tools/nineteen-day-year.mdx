@@ -10,7 +10,7 @@ import NineteenDayYear from "../../../components/NineteenDayYear.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 import { BAHAI_PUBLISHED } from "../../../data/calendar-ranges";
 
-<ToolLayout useCase="Showing Baháʼí dates in a product, or checking that a data model allows a four-character month code">
+<ToolLayout useCase="Showing Baháʼí dates in a product, or checking that a data model allows 20 month codes">
 
 <Fragment slot="keypoint">
 
@@ -30,7 +30,7 @@ Pick a preset, or type a Baháʼí year, or slide through the days. Section 2 dr
 
 <Fragment slot="after">
 
-**The extra days have their own code.** The month codes run M01 to M18, then M18L for the extra days, then M19. The extra days come after the 18th month and before the 19th, so a code for them cannot be a number that fits between 18 and 19. The Baháʼí names are Ayyám-i-Há for the extra days and ʿAláʾ for the 19th month. A data model that stores a month as a number from 1 to 19, or as a two-digit string, has no place for M18L.
+**The extra days have their own code.** The month codes run M01 to M20. M01 to M18 are the first 18 months, M19 is the extra days, Ayyám-i-Há, and M20 is the last month, ʿAláʾ. The community counts ʿAláʾ as the 19th month. Its code here is M20, because Ayyám-i-Há has a code of its own. A data model that stores a month as a number from 1 to 19 has no place for the extra days.
 
 **The day starts at sunset.** A Baháʼí day runs from sunset to sunset, so a Baháʼí date begins on the evening before the ISO date it is shown against. The page shows the ISO date the library gives and, under the grid, the evening before it, where that day starts.
 

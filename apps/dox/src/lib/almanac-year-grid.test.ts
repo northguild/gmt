@@ -119,7 +119,7 @@ describe("the grid's rows", () => {
       gridRows(presetFacts(id)).map((r) => r.label);
     expect(labels("tibetan-2012")).toHaveLength(13);
     expect(labels("tibetan-2012")[12]).toBe("\u00a0");
-    expect(labels("tibetan-2024").slice(5, 7)).toEqual(["M06L", "M06"]);
+    expect(labels("tibetan-2024").slice(5, 7)).toEqual(["M05L", "M06"]);
     expect(labels("tibetan-2024")[12]).toBe("M12");
   });
 });
@@ -141,8 +141,8 @@ describe("the chosen cell", () => {
     expect(read("0")).toMatchObject({ number: 1 });
   });
 
-  it("reads a leap month the year lacks as the common one", () => {
-    expect(read("1", "M06L")).toMatchObject({ month: { code: "M06" } });
+  it("reads a leap month the year lacks as the month after it", () => {
+    expect(read("1", "M06L")).toMatchObject({ month: { code: "M07" } });
   });
 
   it("refuses text that is no whole number, and a month code no year has", () => {
@@ -169,11 +169,11 @@ describe("the presets", () => {
       marksOf(presetFacts("tibetan-2012").grid),
     );
     const leap = presetFacts("tibetan-2024").grid;
-    expect(leap.months.map((m) => m.code).slice(5, 7)).toEqual(["M06L", "M06"]);
+    expect(leap.months.map((m) => m.code).slice(5, 7)).toEqual(["M05L", "M06"]);
     expect([leap.months.length, leap.days]).toEqual([13, 384]);
     const late = presetFacts("mongolian-2025");
     expect([late.month.code, late.entry.kind]).toEqual(["M01", "skipped"]);
-    expect(presetFacts("tibetan-2000").grid.months[0]!.code).toBe("M01L");
+    expect(presetFacts("tibetan-2000").grid.months[0]!.code).toBe("M00L");
   });
 
   it("opens and names each preset, and links by its id", () => {

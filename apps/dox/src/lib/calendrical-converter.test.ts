@@ -13,6 +13,8 @@ import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import { loadBahaiLib } from "./bahai-lib";
+import { readingOf, yearReader } from "./nineteen-day-year-read";
 import {
   CALENDRICAL_PRESETS,
   CUSTOM_PRESET_ID,
@@ -348,6 +350,34 @@ describe("a date at the edge of a calendar's range", () => {
       expect(bahaiOf(date)).toMatchObject({ kind: "read" });
     },
   );
+
+  it("codes the extra days M19 and the last month M20, as the year tool does", async () => {
+    const tool = await loadBahaiLib();
+    const year = readingOf(tool, yearReader(tool), {
+      year: "174",
+      day: "347",
+      locale: "en",
+    });
+    if (year.kind !== "ok") throw new Error("year 174 is not read");
+    expect(year.facts.rows.map((row) => row.code)).toEqual(
+      Array.from(
+        { length: 20 },
+        (_, i) => `M${String(i + 1).padStart(2, "0")}`,
+      ),
+    );
+    const at = (date: string) =>
+      fieldOf(
+        converterFacts(lib, { date, locale: "en" }),
+        "bahai",
+        "monthCode",
+      );
+    expect([year.day.iso, year.day.code, at(year.day.iso)]).toEqual([
+      "2018-03-01",
+      "M19",
+      "M19",
+    ]);
+    expect(at("2018-03-02")).toBe("M20");
+  });
 
   it("has no Baháʼí date a day before the range, while the other calendars read", () => {
     const facts = converterFacts(lib, { date: "2015-03-20", locale: "en" });

@@ -9,6 +9,7 @@ import {
   SIGNAL_TEXT,
   rangeSentence,
 } from "./calendrical-text";
+import { almanacLeapLine } from "./lunar-reader";
 import { substitutedNote, type PrintedDayId } from "./printed-days";
 
 const outsideLine = (calendar: PrintedDayId): string => {
@@ -42,5 +43,8 @@ export function printedMonthLine<
   const { code } = facts.month;
   const note = asked === code ? "" : substitutedNote(asked, code);
   const ready = facts as Extract<Facts, { kind: "ok" }>;
-  return { text: `${note}${words(ready)}`, state: "ok" };
+  return {
+    text: `${note}${words(ready)}${almanacLeapLine(code)}`,
+    state: "ok",
+  };
 }

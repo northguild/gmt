@@ -13,6 +13,8 @@ export const DIFFERENCE_ROW = "difference";
 
 /** A month of a lane: where it falls on the run of days, and the facts its mark names. */
 export interface ComparedMonth {
+  /** What the calendar calls this leap month, where that says more than "leap month". */
+  readonly leapName?: string;
   from: number;
   to: number;
   code: string;
@@ -50,7 +52,7 @@ function sideLane(side: ComparedSide, i: 0 | 1, total: number): LaneSpec {
     days: total,
     at: null,
     markOf: (run, n) => ({
-      label: `${side.label} ${run.code}${run.leap ? ", leap month" : ""}, from ${run.first}${run.length === null ? "" : `, ${days(run.length)}`}`,
+      label: `${side.label} ${run.code}${run.leap ? `, ${run.leapName ?? "leap month"}` : ""}, from ${run.first}${run.length === null ? "" : `, ${days(run.length)}`}`,
       series: i === 0 ? 1 : 2,
       pattern: run.leap ? "cross" : n % 2 === 0 ? "solid" : "outline",
     }),

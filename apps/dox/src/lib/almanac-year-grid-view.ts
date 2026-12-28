@@ -12,6 +12,7 @@ import type {
 import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import type { GridFacts, YearRead } from "./almanac-year-grid";
 import { NO_CALENDAR_DATE, SIGNAL_TEXT, NO_DATE } from "./calendrical-text";
+import { almanacLeapLine } from "./lunar-reader";
 import {
   LAST_NUMBER,
   civilDaysOf,
@@ -24,7 +25,11 @@ import {
   type PrintedMonthLine,
 } from "./printed-month-line";
 import { encodeWidgetPermalink } from "./widget-permalink";
-import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
+import {
+  WIDEST_DATE,
+  WIDEST_LEAP_CODE,
+  WIDEST_MONTH_CODE,
+} from "./widest-date";
 
 type Reading = Extract<GridFacts, { kind: "ok" }>;
 
@@ -136,7 +141,7 @@ export const totalsOf = (facts: GridFacts, asked: string): PrintedMonthLine =>
   printedMonthLine(facts, asked, ({ grid }) => totalsText(grid));
 
 export const TOTALS_SIZERS: readonly string[] = [
-  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped 30, printed twice 30, 390 days.`,
+  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped 30, printed twice 30, 390 days.${almanacLeapLine(WIDEST_LEAP_CODE)}`,
   ...OUTSIDE_SAMPLES,
   SIGNAL_TEXT,
 ];

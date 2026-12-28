@@ -119,7 +119,7 @@ describe("One Day, Three Readings", () => {
     ).toBeInTheDocument();
     expect(
       within(lane("Shaka year, new moon")).getByRole("img", {
-        name: /^1948 M03L, Adhika Jyaishtha/,
+        name: /^1948 M02L, Adhika Jyaishtha/,
       }),
     ).toBeInTheDocument();
   });

@@ -17,7 +17,9 @@ import {
   monthTable,
   optionsOf,
   permalinkOf,
+  parserLocale,
   presetState,
+  readPattern,
   readArgs,
   readSsim,
   writeSsim,
@@ -400,5 +402,26 @@ describe("the printed calls", () => {
       1 + MONTH_COUNT + 1,
     );
     expect(callsSizerText("write").split("\n").length).toBe(2);
+  });
+});
+
+describe("the pattern parser's locale tag", () => {
+  it.each`
+    locale                   | tag
+    ${"en"}                  | ${"en"}
+    ${"fr-FR"}               | ${"fr-FR"}
+    ${"th-TH"}               | ${"th-TH-u-ca-gregory"}
+    ${"fa-IR"}               | ${"fa-IR-u-ca-gregory"}
+    ${"th-TH-u-ca-buddhist"} | ${"th-TH-u-ca-buddhist"}
+    ${"not a tag"}           | ${"not a tag"}
+  `("passes $locale as $tag", ({ locale, tag }) => {
+    expect(parserLocale(locale)).toBe(tag);
+  });
+
+  it("reads Thai month names in a Gregorian year, and prints the tag it passed", () => {
+    const asked = state({ value: "01ม.ค.26", first: "2000", locale: "th-TH" });
+    const out = readPattern(aviationLib, asked, readSsim(aviationLib, asked));
+    expect(out.date).toBe("2026-01-01");
+    expect(out.calls.join("\n")).toContain('"th-TH-u-ca-gregory"');
   });
 });

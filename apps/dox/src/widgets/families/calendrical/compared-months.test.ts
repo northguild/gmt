@@ -74,6 +74,25 @@ describe("comparedMonthLanes", () => {
     await expectNoAxeViolations(host);
   });
 
+  it("names a leap month as the page words it, when it does", () => {
+    const named = comparedMonthLanes({
+      sides: [
+        side("Tibetan", [
+          month({ code: "M05L", leap: true, leapName: "leap 6th month" }),
+        ]),
+        side("Mongolian", [month({})]),
+      ],
+      stretches: [],
+      days: 30,
+    });
+    renderHtml(laneChart({ id: "cm", lanes: named, axis: html`` }));
+    expect(
+      screen.getByRole("img", {
+        name: "Tibetan M05L, leap 6th month, from 2026-02-18, 30 days",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("places each month and stretch on the one run of days", () => {
     const [tibetan, , difference] = lanes();
     expect(tibetan!.marks[1]).toMatchObject({ at: 0.5, span: 0.5 });

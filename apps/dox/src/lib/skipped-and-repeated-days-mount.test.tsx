@@ -106,10 +106,10 @@ describe("skipped and repeated days", () => {
     await mount({ calendar: "tibetan", year: 2025, month: "M09L", day: 1 });
     await vi.waitFor(() =>
       expect(numbers()).toHaveTextContent(
-        "This year has no M09L, so M09 is shown.",
+        "This year has no M09L, so M10 is shown.",
       ),
     );
-    expect(month()).toHaveValue("M09");
+    expect(month()).toHaveValue("M10");
   });
 
   it("lists the month as a table of numbers and dates", async () => {

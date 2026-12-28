@@ -42,7 +42,7 @@ describe("the ranges", () => {
 describe("the names", () => {
   it("has twelve lunisolar months and names a leap month Adhika", () => {
     expect(HINDU_LUNAR_MONTHS.months).toHaveLength(12);
-    expect(HINDU_LUNAR_MONTHS.textOf("M03L")).toBe("M03L Adhika Jyaishtha");
+    expect(HINDU_LUNAR_MONTHS.textOf("M02L")).toBe("M02L Adhika Jyaishtha");
   });
 
   it("names every month code a rule returns across one of its years", () => {

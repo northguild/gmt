@@ -63,8 +63,8 @@ describe("find_skipped_and_repeated_lunar_days against Skipped and Repeated Days
     load: () => import("./tools/skipped-and-repeated-days"),
     leap: {
       month: "M09L",
-      note: "This year has no M09L, so M09 is read.",
-      reads: { month: "M09" },
+      note: "This year has no M09L, so M10 is read.",
+      reads: { month: "M10" },
     },
   });
 });

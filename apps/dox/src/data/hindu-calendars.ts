@@ -12,7 +12,7 @@
 import type { HinduLunisolarReckoning, HinduSolarRule } from "@northguild/gmt";
 import { monthNames, type MonthNames } from "../lib/month-names";
 
-/** The lunisolar months; a leap month is named from the month whose number it shares. */
+/** The lunisolar months; a leap month is named from the month after the one in its code. */
 export const HINDU_LUNAR_MONTHS: MonthNames = monthNames(
   [
     "Chaitra",

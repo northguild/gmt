@@ -51,6 +51,7 @@ import styles from "~/widgets/tools/ssim-date-reader.module.css";
 import { loadAviationLib, type AviationLib } from "./aviation-lib";
 import { localeList } from "./curated-timezones";
 import {
+  parserLocale,
   CUSTOM_PRESET_ID,
   ISO_SAMPLE,
   NOTHING_TYPED,
@@ -207,7 +208,7 @@ function writePlates(w: WriteResult): SafeHtml {
 
 /** Every locale the caption can name, so the pattern plate holds the widest caption. */
 function captionOf(locale: string): string {
-  return `Pattern reads (${PATTERN}, ${locale})`;
+  return `Pattern reads (${PATTERN}, ${parserLocale(locale)})`;
 }
 
 function patternPlate(p: PatternResult, locale: string): SafeHtml {

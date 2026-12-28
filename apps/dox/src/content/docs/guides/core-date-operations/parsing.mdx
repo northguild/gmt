@@ -135,6 +135,15 @@ parseDateWithPattern("15 марта 2024", "d MMMM yyyy", "ru-RU");
 // "2024-03-15" — MMMM also reads the genitive form that follows a day
 ```
 
+A tag can name the calendar the text is written in with `-u-ca-`; the result is always ISO 8601.
+A locale whose own calendar is not the Gregorian one, such as `th-TH` or `fa-IR`, reads nothing
+unless its tag names a calendar:
+
+```typescript
+parseDateWithPattern("20/03/2567", "dd/MM/yyyy", "th-TH-u-ca-buddhist"); // "2024-03-20"
+parseDateWithPattern("20/03/2567", "dd/MM/yyyy", "th-TH"); // ""
+```
+
 Composed (NFC) and decomposed (NFD) text are read the same, in the value and in the
 pattern. A locale name can also be written in capitals or lower case, by the locale's own
 casing rules:

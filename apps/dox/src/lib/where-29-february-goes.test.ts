@@ -51,7 +51,7 @@ describe("leapFacts for 2024", () => {
   it.each([
     ["Julian", "2024 M02 16", 13, "2024-03-14"],
     ["Armenian", "1473 M08 13", 51, null],
-    ["Baháʼí", "180 M18L 4", 51, null],
+    ["Baháʼí", "180 M19 4", 51, null],
     ["Nanakshahi", "555 M12 18", 13, "2024-03-14"],
   ])("reads %s as measured", (calendar, date, different, agrees) => {
     expect(report("2024").get(calendar)).toEqual({

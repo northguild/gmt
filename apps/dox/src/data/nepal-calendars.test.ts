@@ -24,7 +24,7 @@ describe("the names", () => {
 
   it("calls a Nepal Sambat leap month Anala", () => {
     const read = convertDateToNepalSambatCalendar("2026-05-17")!;
-    expect(read.monthCode).toBe("M08L");
-    expect(NEPAL_SAMBAT_MONTHS.textOf(read.monthCode)).toBe("M08L Anala");
+    expect(read.monthCode).toBe("M07L");
+    expect(NEPAL_SAMBAT_MONTHS.textOf(read.monthCode)).toBe("M07L Anala");
   });
 });

@@ -211,6 +211,13 @@ getLocaleWeekdayNames("fr-FR");
 getLocaleMeridiems("zh-CN"); // ["上午", "下午"]
 ```
 
+The era and month names are Gregorian unless the tag names a calendar with `-u-ca-`, whatever
+calendar the locale uses by default:
+
+```typescript
+getLocaleEraNames("th-TH-u-ca-buddhist"); // ["พุทธศักราช"]
+```
+
 These are the GMT equivalent of Luxon's `Info.eras`/`Info.months`/`Info.weekdays`/`Info.meridiems`.
 All four return `[]` for an invalid BCP 47 locale tag. The era, month and weekday names take an
 optional second argument, the style, such as `"short"`. `getLocaleWeekdayNames` returns names

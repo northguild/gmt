@@ -8,6 +8,8 @@ import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { scanRangeOf } from "./lunar-new-year-finder-scan";
 import {
+  almanacLeapLine,
+  printedLeap,
   isLeapCode,
   leapOf,
   lunarReader,
@@ -161,5 +163,28 @@ describe("the readers", () => {
       expect(lunarReader(lunarLib, id).id).toBe(id);
     }
     expect(lunarReader(lunarLib, "vietnamese").id).toBe("vietnamese");
+  });
+});
+
+describe("a Tibetan or Mongolian leap month", () => {
+  it.each`
+    code      | name
+    ${"M00L"} | ${"leap 1st month"}
+    ${"M01L"} | ${"leap 2nd month"}
+    ${"M02L"} | ${"leap 3rd month"}
+    ${"M05L"} | ${"leap 6th month"}
+    ${"M10L"} | ${"leap 11th month"}
+    ${"M11L"} | ${"leap 12th month"}
+  `("prints $code as the almanac's $name", ({ code, name }) => {
+    expect(printedLeap("tibetan", code)).toEqual({
+      leapName: `the almanac's ${name}`,
+    });
+    expect(almanacLeapLine(code)).toBe(` The almanac's ${name}; code ${code}.`);
+  });
+
+  it("adds nothing for an ordinary month or another calendar", () => {
+    expect(printedLeap("tibetan", "M05")).toEqual({});
+    expect(printedLeap("vietnamese", "M05L")).toEqual({});
+    expect(almanacLeapLine("M05")).toBe("");
   });
 });

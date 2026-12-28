@@ -608,3 +608,39 @@ describe("widget permalinks", () => {
     );
   });
 });
+
+describe("a link that names a leap month", () => {
+  const kinds = ["almanac-year-grid", "skipped-and-repeated-days"] as const;
+  const query = (kind: string, month: string): string =>
+    `?${new URLSearchParams({ w: kind, wa: JSON.stringify({ month }) }).toString()}`;
+
+  it.each(kinds)(
+    "reads an unmarked %s link by the codes it was made with",
+    (kind) => {
+      expect(seedFromLocation(kind, query(kind, "M06L"))).toEqual({
+        month: "M05L",
+      });
+      expect(seedFromLocation(kind, query(kind, "M01L"))).toEqual({
+        month: "M00L",
+      });
+      expect(seedFromLocation(kind, query(kind, "M06"))).toEqual({
+        month: "M06",
+      });
+    },
+  );
+
+  it.each(kinds)("reads a %s link made now as it stands", (kind) => {
+    for (const month of ["M00L", "M05L", "M06"]) {
+      const url = encodeWidgetPermalink(kind, { month });
+      expect(seedFromLocation(kind, url.slice(url.indexOf("?")))).toEqual({
+        month,
+      });
+    }
+  });
+
+  it("leaves the month codes of another tool alone", () => {
+    expect(
+      seedFromLocation("lent-window", query("lent-window", "M03L")),
+    ).toEqual({ month: "M03L" });
+  });
+});

@@ -27,8 +27,9 @@ export const YEAR_GRID_PRESETS: readonly PrintedMonthPreset[] = [
   {
     id: "tibetan-2024",
     label: "Tibetan 2024",
-    description: "13 months, with M06L above M06, and 384 days.",
-    input: { calendar: "tibetan", year: 2024, month: "M06L", day: 1 },
+    description:
+      "13 months, with M05L, the almanac's leap 6th month, above M06, and 384 days.",
+    input: { calendar: "tibetan", year: 2024, month: "M05L", day: 1 },
   },
   {
     id: "mongolian-2025",
@@ -39,7 +40,8 @@ export const YEAR_GRID_PRESETS: readonly PrintedMonthPreset[] = [
   {
     id: "tibetan-2000",
     label: "Tibetan 2000",
-    description: "The year starts with its leap month, M01L.",
-    input: { calendar: "tibetan", year: 2000, month: "M01L", day: 1 },
+    description:
+      "The year starts with the almanac's leap 1st month, code M00L.",
+    input: { calendar: "tibetan", year: 2000, month: "M00L", day: 1 },
   },
 ];

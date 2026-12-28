@@ -38,6 +38,8 @@ import {
   type PrintedDayId,
 } from "./same-lunar-day";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { almanacLeapLine } from "./lunar-reader";
+import { WIDEST_LEAP_CODE } from "./widest-date";
 
 const WIDEST_DATE = "+275760-09-13";
 const WIDEST_CODE = "M12L";
@@ -70,7 +72,7 @@ const HAPPENED_SAMPLES = [
 ];
 
 /** The step in words, with the reason where it has no date or moved. */
-function sentenceOfStep(step: SameDayStep, day: number): string {
+function wordsOfStep(step: SameDayStep, day: number): string {
   switch (step.kind) {
     case "once":
       return `${step.code} prints day ${day} once: ${step.date}.`;
@@ -87,8 +89,14 @@ function sentenceOfStep(step: SameDayStep, day: number): string {
   }
 }
 
+/** The step in words, and both names of its month where that is a leap one. */
+const sentenceOfStep = (step: SameDayStep, day: number): string =>
+  step.kind === "outside"
+    ? wordsOfStep(step, day)
+    : `${wordsOfStep(step, day)}${almanacLeapLine(step.code)}`;
+
 const SENTENCE_SAMPLES = [
-  `${WIDEST_CODE} prints day 30 twice. The library gives the second, ${WIDEST_DATE}; the first is ${WIDEST_DATE}.`,
+  `${WIDEST_CODE} prints day 30 twice. The library gives the second, ${WIDEST_DATE}; the first is ${WIDEST_DATE}.${almanacLeapLine(WIDEST_LEAP_CODE)}`,
   `${WIDEST_CODE} has no day 30. Constrain moved the date to day 29: ${WIDEST_DATE}.`,
   `No date: this month, ${WIDEST_CODE}, prints day 30 once, and the start is the second of two.`,
 ];

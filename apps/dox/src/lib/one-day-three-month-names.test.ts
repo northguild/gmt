@@ -44,9 +44,9 @@ describe("namesOf", () => {
     ],
     [
       "2026-06-01",
-      "1948 M03L krishna 1",
-      "2083 M03L krishna 1",
-      "2082 M03L krishna 1",
+      "1948 M02L krishna 1",
+      "2083 M02L krishna 1",
+      "2082 M02L krishna 1",
     ],
     [
       "2026-05-02",

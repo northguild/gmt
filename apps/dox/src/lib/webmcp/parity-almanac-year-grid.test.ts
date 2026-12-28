@@ -50,7 +50,7 @@ describe("read_lunar_almanac_year against Almanac Year Grid", () => {
     const { result } = await callTool({ preset: "tibetan-2024" });
     expect(result.totals).toEqual({ days: 384, skipped: 15, twice: 9 });
     expect(result.months!.map((m) => m.code).slice(5, 7)).toEqual([
-      "M06L",
+      "M05L",
       "M06",
     ]);
     await expectCallsShown(
@@ -61,6 +61,6 @@ describe("read_lunar_almanac_year against Almanac Year Grid", () => {
 
   itAnswersForPrintedMonth({
     load: () => import("./tools/almanac-year-grid"),
-    leap: { month: "M06L", note: "This year has no M06L, so M06 is chosen." },
+    leap: { month: "M06L", note: "This year has no M06L, so M07 is chosen." },
   });
 });

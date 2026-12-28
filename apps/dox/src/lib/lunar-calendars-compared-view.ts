@@ -36,7 +36,7 @@ import {
   type KnownYears,
 } from "./lunar-calendars-compared";
 import { monthRowsPage } from "./month-rows-page";
-import { isLeapCode } from "./lunar-reader";
+import { isLeapCode, printedLeap } from "./lunar-reader";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
 import { NO_DATE, refusedSentence } from "./calendrical-text";
 
@@ -162,6 +162,7 @@ const comparedMonths = (c: ComparedCalendar | undefined): ComparedMonth[] =>
     first: row.first,
     length: row.days,
     leap: isLeapCode(row.code),
+    ...printedLeap(c!.id, row.code),
     opensYear: run.startsYear && !run.startsBefore,
   }));
 

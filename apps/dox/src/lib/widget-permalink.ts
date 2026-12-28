@@ -51,7 +51,38 @@ export function encodeWidgetPermalink(
   args: Record<string, unknown>,
 ): string {
   const params = new URLSearchParams({ w: kind, wa: JSON.stringify(args) });
+  if (holdsMonthCode(kind, args)) params.set(CODES_PARAM, CODES_NOW);
   return `${withBase(WIDGET_PAGE_PATHS[kind])}?${params.toString()}`;
+}
+
+/** The tools whose links name a Tibetan or Mongolian month. */
+const MONTH_CODE_KINDS: ReadonlySet<string> = new Set([
+  "almanac-year-grid",
+  "skipped-and-repeated-days",
+]);
+const CODES_PARAM = "codes";
+const CODES_NOW = "2";
+
+function holdsMonthCode(
+  kind: string,
+  args: unknown,
+): args is { month: string } {
+  return (
+    MONTH_CODE_KINDS.has(kind) &&
+    typeof (args as { month?: unknown } | null)?.month === "string"
+  );
+}
+
+/**
+ * A link without the version mark names a leap month by the month it comes before, `M05L`. That
+ * month's code is now that of the month it comes after, `M04L`, and `M00L` when it opens the year.
+ */
+function inCurrentCodes(kind: string, args: unknown): unknown {
+  if (!holdsMonthCode(kind, args)) return args;
+  const leap = /^M(0[1-9]|1[0-2])L$/.exec(args.month);
+  return leap === null
+    ? args
+    : { ...args, month: `M${String(Number(leap[1]) - 1).padStart(2, "0")}L` };
 }
 
 /**
@@ -73,7 +104,14 @@ export function decodeWidgetPermalink(
   if (!(kind in WIDGET_PAGE_PATHS)) return null;
 
   try {
-    return { kind: kind as WidgetKind, args: JSON.parse(raw) };
+    const args: unknown = JSON.parse(raw);
+    return {
+      kind: kind as WidgetKind,
+      args:
+        params.get(CODES_PARAM) === CODES_NOW
+          ? args
+          : inCurrentCodes(kind, args),
+    };
   } catch {
     // A hand-mangled or truncated link is a missing permalink, not an error.
     return null;

@@ -103,7 +103,7 @@ export type YearGridCache = Map<string, YearGrid>;
 
 /**
  * What the library says about `input`. A number past either end of the month is the end, and a
- * leap month the year lacks reads as the common month of that number.
+ * leap month the year lacks reads as the common month after it.
  */
 export function gridFacts(
   lib: CalendricalLib,

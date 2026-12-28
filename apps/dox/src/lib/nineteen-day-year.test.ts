@@ -53,30 +53,30 @@ describe("readingOf", () => {
       "2026-12-20",
       "2026-12-19",
     ]);
-    expect(extraRow(facts)).toMatchObject({ code: "M18L", days: 4 });
+    expect(extraRow(facts)).toMatchObject({ code: "M19", days: 4 });
   });
 
   it("lays out four extra days in year 172", () => {
     const { facts, day } = ok("172", 343);
     const extra = extraRow(facts)!;
     expect([extra.code, extra.days, extra.first]).toEqual([
-      "M18L",
+      "M19",
       4,
       "2016-02-26",
     ]);
-    expect([day.code, day.day, day.iso]).toEqual(["M18L", 1, "2016-02-26"]);
+    expect([day.code, day.day, day.iso]).toEqual(["M19", 1, "2016-02-26"]);
   });
 
   it("lays out five extra days and 366 days in year 174", () => {
     const { facts, day } = ok("174", 347);
     expect(facts.days).toBe(366);
-    expect(extraRow(facts)).toMatchObject({ code: "M18L", days: 5 });
-    expect([day.code, day.day, day.iso]).toEqual(["M18L", 5, "2018-03-01"]);
+    expect(extraRow(facts)).toMatchObject({ code: "M19", days: 5 });
+    expect([day.code, day.day, day.iso]).toEqual(["M19", 5, "2018-03-01"]);
   });
 
   it("reads the last published and first computed days", () => {
     expect(ok("221", 365).day).toMatchObject({
-      code: "M19",
+      code: "M20",
       day: 19,
       iso: "2065-03-19",
     });
@@ -89,7 +89,7 @@ describe("readingOf", () => {
 
   it("reads the last day of the last year", () => {
     expect(ok("361", 365).day).toMatchObject({
-      code: "M19",
+      code: "M20",
       day: 19,
       iso: "2205-03-20",
     });
@@ -226,13 +226,13 @@ describe("dayOfCell", () => {
     const { facts } = ok("172", 1);
     expect(dayOfCell(facts.rows, 0, 0)).toBe(1);
     expect(dayOfCell(facts.rows, 1, 2)).toBe(BAHAI_RANGE.longestMonth + 3);
-    const extra = facts.rows.findIndex((r) => r.code === "M18L");
+    const extra = facts.rows.findIndex((r) => r.code === "M19");
     expect(dayOfCell(facts.rows, extra, 0)).toBe(343);
   });
 
   it("is null past the end of a row, and for a row that is not there", () => {
     const { facts } = ok("172", 1);
-    const extra = facts.rows.findIndex((r) => r.code === "M18L");
+    const extra = facts.rows.findIndex((r) => r.code === "M19");
     expect(dayOfCell(facts.rows, extra, 4)).toBeNull();
     expect(dayOfCell(facts.rows, facts.rows.length, 0)).toBeNull();
   });

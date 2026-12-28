@@ -31,7 +31,7 @@ import {
   type YearPair,
 } from "./losar-and-tsagaan-sar";
 import { lunarRow, type LunarPair } from "./lunar-calendars";
-import { isLeapCode } from "./lunar-reader";
+import { isLeapCode, printedLeap } from "./lunar-reader";
 import { WIDEST_DATE } from "./widest-date";
 import { NO_CALENDAR_DATE, refusedSentence } from "./calendrical-text";
 
@@ -252,6 +252,7 @@ export function monthLanes(view: LosarView): {
     months: (chosen?.months[i] ?? []).map((m) => ({
       ...m,
       leap: isLeapCode(m.code),
+      ...printedLeap(id, m.code),
     })),
   })) as [ComparedSide, ComparedSide];
   const lanes = comparedMonthLanes({

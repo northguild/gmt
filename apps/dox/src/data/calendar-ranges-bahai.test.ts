@@ -19,7 +19,7 @@ describe("BAHAI_RANGE", () => {
     });
     expect(bahai.convertDateToBahaiCalendar(BAHAI_RANGE.last)).toMatchObject({
       year: BAHAI_RANGE.lastYear,
-      monthCode: "M19",
+      monthCode: "M20",
       day: BAHAI_RANGE.longestMonth,
     });
   });
