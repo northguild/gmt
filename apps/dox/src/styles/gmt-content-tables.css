@@ -827,7 +827,7 @@
   }
 }
 
-/* ---- /upstream/: a filing is a card laid out like a row on GitHub ---- */
+/* ---- /upstream/: a submission is a card laid out like a row on GitHub ---- */
 
 /* The state icon takes the badge's hue as text ink, never as the only signal: the badge beside
    it spells the state. It sits in a line of its own text, so it takes the title's baseline and
@@ -913,12 +913,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.5rem;
-}
-
-.gmt-upstream-ingmt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
 }
 
 .gmt-upstream-links,

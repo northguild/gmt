@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import {
   checked,
   contributions,
+  engineBugs,
   filingGroup,
   filingGroups,
   filingKey,
@@ -31,6 +32,7 @@ import {
   type UpstreamFiling,
   type UpstreamListing,
 } from "./upstream-filings";
+import { distinctCalendars } from "../lib/upstream-figures";
 import { urlOf } from "../../../../scripts/lib/upstream-trackers.mjs";
 import { getUtcNow, isAfterUtc, isValidUtc } from "@northguild/gmt";
 
@@ -1079,5 +1081,37 @@ describe("scripts/upstream.mjs check", () => {
       expect(result.ok).toBe(false);
       expect(result.output).toContain('"fixedIn" belongs to a filing');
     });
+  });
+});
+
+describe("engine bugs and calendar proposals", () => {
+  it("gives an unfiled engine bug a link exactly when others reported it", () => {
+    expect(engineBugs.length).toBeGreaterThan(0);
+    for (const bug of engineBugs) {
+      expect(bug.url !== undefined, bug.effect).toBe(
+        bug.reported === "by-others",
+      );
+    }
+  });
+
+  it("says in a sentence what every filing with engines does", () => {
+    for (const filing of filings) {
+      if (!filing.engines) continue;
+      expect(filing.effect, filing.url).toMatch(/\S.*\.$/);
+    }
+  });
+
+  it("counts calendars proposed by calendar, not by filing", () => {
+    expect(
+      distinctCalendars([
+        { calendar: "bahai" },
+        { calendar: "bahai" },
+        { calendar: "hindu" },
+        {},
+      ]),
+    ).toBe(2);
+    expect(distinctCalendars(filings)).toBeLessThanOrEqual(
+      filings.filter((f) => f.calendar).length,
+    );
   });
 });

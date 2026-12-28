@@ -1,12 +1,11 @@
 import { formatCount, gmtStats } from "../data/gmt-stats";
+import type { Figure } from "./figure-tiles";
 import { formatOffset, zoneOffsetRange } from "./timezone-offset-range";
 
 const zoneOffsets = zoneOffsetRange(gmtStats.timezoneList);
 
 /** One headline figure at the top of /why-gmt, linking to the section that explains it. */
-export interface WhyGmtFigure {
-  value: string;
-  label: string;
+interface WhyGmtFigure extends Figure {
   /** The heading anchor of the section on /why-gmt that gives the detail. */
   href: string;
 }

@@ -24,7 +24,7 @@ interface Props {
   filings: readonly UpstreamFiling[];
 }
 
-// See `UpstreamFilingRow.astro`: `Astro.props` is untyped in this app, so `Props` is applied here.
+// See `UpstreamCard.astro`: `Astro.props` is untyped in this app, so `Props` is applied here.
 const { group, filings } = Astro.props as Props;
 
 const { count } = stateLine(group);

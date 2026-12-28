@@ -169,6 +169,14 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
   `chromium`, `bugzilla`); pages name a filing only through `filingKey`, `filingRef`,
   `filingGroup` and `UpstreamFilingRefs.astro`. A reader that does not recognise a response
   throws; the caller keeps the last state and warns. `pnpm upstream:sync` fills fields from `gh`.
+- A filing about a built-in engine carries `engines` and a one-sentence `effect`; a calendar
+  proposal carries `calendar`. All three are hand-written, so they sit in both field lists (TS and
+  `scripts/upstream.mjs`) and in the check's `OPTIONAL_FIELDS`, or `upstream check` rejects them on
+  a non-GitHub filing. An engine bug with no filing of ours is a row of the file's `engineBugs`
+  array, with a `url` exactly when `reported` is `by-others`.
+- The `/upstream/` figures, cards and engine table each have a Markdown renderer in
+  `lib/mdx-jsx-upstream.ts` that reads the same list as the component. Every card is in the HTML;
+  `lib/upstream-filter.ts` only hides. Figure tiles are `FigureTiles.astro`, shared with `/why-gmt/`.
 - A "Beyond Temporal" listing is a PR or issue GMT opened elsewhere; it lives in the `listings`
   array, is never counted in the tally, and is added by hand (`repo`, `number`, `kind`,
   `summary`). `upstream check` rejects a listing whose repo is in `REPOS`. A summary says what it
