@@ -6,15 +6,17 @@
  * Every date and count is the library's, read by `crescent-month-starts.ts`. Text the library
  * refused is NO SIGNAL; a month with no date is a correct answer in muted words, never amber.
  */
+import { CRESCENT_RANGE, UMALQURA_LAST_YEAR } from "~/data/calendar-ranges";
 import {
   CRESCENT_EXAMPLES,
-  CRESCENT_RANGE,
   EXAMPLE_NOTE,
   monthLabel,
   PREDICTION_NOTE,
-  UMALQURA_LAST_YEAR,
 } from "~/data/crescent-examples";
-import { STARTS_PRESETS } from "~/data/crescent-month-starts-presets";
+import {
+  STARTS_PRESETS,
+  openingNote,
+} from "~/data/crescent-month-starts-presets";
 import {
   hold,
   html,
@@ -46,10 +48,7 @@ import {
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  signalPlates,
-} from "~/widgets/families/holiday/signal-plates";
+import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import { compareSection } from "~/widgets/families/calendrical/year-cells";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { chips } from "~/widgets/primitives/chips/chips";
@@ -71,8 +70,9 @@ import {
   type StartsState,
 } from "./crescent-month-starts-state";
 import { startPlates } from "./crescent-month-starts-plates";
-import { MAX_CALL_LINES, NO_DATE, YEAR_BOUNDS } from "./crescent-tool-view";
+import { MAX_CALL_LINES, YEAR_BOUNDS } from "./crescent-tool-view";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { SIGNAL_TEXT, NO_DATE } from "./calendrical-text";
 
 export const WIDGET_NAME = "crescent-month-starts";
 
@@ -232,6 +232,7 @@ export function renderCrescentMonthStartsTemplate(
     cellClass: styles.wide!,
     preset: matchPreset(state),
     options: PRESET_OPTIONS,
+    note: openingNote,
     year: state.year ?? "",
     label: "Year (AH)",
     bounds: YEAR_BOUNDS,

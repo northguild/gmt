@@ -12,7 +12,8 @@
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`.
  */
-import { BAHAI_PUBLISHED } from "~/data/bahai-calendar";
+import { onwardLinks } from "./onward-links";
+import { BAHAI_PUBLISHED } from "~/data/calendar-ranges";
 import {
   field,
   findWidget,
@@ -41,10 +42,8 @@ import {
   presetChoices,
   presetCell,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/sunset-day-switch.module.css";
 import {
@@ -164,12 +163,17 @@ export function renderSunsetDaySwitchTemplate(
         part: id("note"),
         limit: BAHAI_PUBLISHED,
         year: null,
-      })}<p class="${styles.verdict}" id="${id("verdict")}">${verdictLine(null, BLANK_GHOSTS)}</p><div id="${id("figure")}">${figure(null)}</div><p class="${styles.rule}">A Badíʿ day starts at sunset. At sunset exactly, the new day has begun.</p><div id="${id("links")}">${linksOf(null)}</div>`,
+      })}<p class="${styles.verdict}" id="${id("verdict")}">${verdictLine(null, BLANK_GHOSTS)}</p><div id="${id("figure")}">${figure(null)}</div><p class="${styles.rule}">A Baháʼí day starts at sunset. At sunset exactly, the new day has begun.</p><div id="${id("links")}">${linksOf(null)}</div>`,
       { gate: "frame" },
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Sunset Day Switch", scope: idPrefix },

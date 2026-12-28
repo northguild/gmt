@@ -2,6 +2,7 @@
  * What One Day, Three Readings shows, from its facts: the three plates, the half-month ribbon,
  * a lane and a page per reckoning and the status sentence. Kit builders only; no library call.
  */
+import { HINDU_LUNISOLAR_RANGE } from "~/data/calendar-ranges";
 import {
   HINDU_LUNAR_MONTHS,
   HINDU_RECKONING_LABELS,
@@ -17,7 +18,6 @@ import { monthLane } from "~/widgets/families/calendrical/month-lane";
 import { moonMark } from "~/widgets/families/calendrical/moon-marks";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { yearTable } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/one-day-three-month-names.module.css";
 import {
@@ -29,8 +29,12 @@ import {
 } from "./one-day-three-month-names";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
+import {
+  SIGNAL_TEXT,
+  NO_CALENDAR_DATE,
+  rangeSentence,
+} from "./calendrical-text";
 
-const NO_DATE = "no date in this calendar";
 const NO_SUCH_DAY = "no such day";
 const BLANK = "–";
 
@@ -52,17 +56,19 @@ const halfAndDay = (r: Pick<Reading, "half" | "day" | "repeated">): string =>
 
 const yearAndMonth = (r: Reading): string => `${r.year} ${r.month}`;
 
-const OUTSIDE_LINE =
-  "This date is outside the range these calendars are read in.";
+const OUTSIDE_LINE = rangeSentence(
+  HINDU_LUNISOLAR_RANGE.first,
+  HINDU_LUNISOLAR_RANGE.last,
+);
 
 export const namesPlates = variantPlates({
   labels: RECKONINGS.map((reckoning) => HINDU_RECKONING_LABELS[reckoning]),
   topGhosts: [
     ...HINDU_LUNAR_MONTHS.samples.map((month) => `0000 ${month}`),
-    NO_DATE,
+    NO_CALENDAR_DATE,
     SIGNAL_TEXT,
   ],
-  bottomGhosts: ["bright half, day 15, second", NO_DATE, SIGNAL_TEXT],
+  bottomGhosts: ["bright half, day 15, second", NO_CALENDAR_DATE, SIGNAL_TEXT],
   lineSamples: [
     "Same day, same half. Two month names, three year numbers.",
     OUTSIDE_LINE,
@@ -78,7 +84,7 @@ export function platesOf(
     return namesPlates.uniform(SIGNAL_TEXT, "signal");
   }
   if (names.kind === "outside") {
-    return namesPlates.uniform(NO_DATE, "muted", OUTSIDE_LINE);
+    return namesPlates.uniform(NO_CALENDAR_DATE, "muted", OUTSIDE_LINE);
   }
   return {
     plates: names.readings.map((r) => ({
@@ -97,7 +103,8 @@ export function platesOf(
 /** The one sentence a screen reader hears after a redraw. */
 export function summaryOf(date: string, names: Names): string {
   if (names.kind === "refused") return "The text is not a date.";
-  if (names.kind === "outside") return `${date}: ${OUTSIDE_LINE}`;
+  if (names.kind === "outside")
+    return `${date}: ${NO_CALENDAR_DATE}. ${OUTSIDE_LINE}`;
   const each = names.readings
     .map(
       (r) =>

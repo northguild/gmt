@@ -2,6 +2,7 @@
  * An anniversary tool's markup: the controls, the eight years, the later dates and the calls, from
  * kit builders only, with ids from `idScope(idPrefix)`. `anniversary-dates-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   field,
   html,
@@ -18,7 +19,7 @@ import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import type { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import {
   CUSTOM_PRESET_ID,
@@ -152,13 +153,14 @@ function markup(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    layout.slot,
-    config.callLines,
-    "Every call behind the answer",
-    "4. The calls",
-  );
+    slotClass: layout.slot,
+    maxCallLines: config.callLines,
+    callsLabel: "Every call behind the answer",
+    callsHeading: "4. The calls",
+    links: onwardLinks(config.widget),
+  });
 
   return widget(
     {

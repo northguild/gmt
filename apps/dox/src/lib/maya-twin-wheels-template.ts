@@ -3,6 +3,8 @@
  * builders only, with ids from `idScope(idPrefix)`; `maya-twin-wheels-mount.ts` finds its parts by
  * those ids.
  */
+import { onwardLinks } from "./onward-links";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   button,
   buttonRow,
@@ -19,7 +21,6 @@ import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { correlationField } from "~/widgets/families/maya/correlation-field";
 import { mayaPlates, BLANK_GHOSTS } from "~/widgets/families/maya/maya-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { preset } from "~/widgets/primitives/preset/preset";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/maya-twin-wheels.module.css";
@@ -35,6 +36,7 @@ import {
 } from "./maya-twin-wheels";
 import { placesLine, ringOf, statusLine } from "./maya-twin-wheels-view";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { openingNote } from "~/data/maya-twin-wheels-presets";
 
 export const WIDGET_NAME = "maya-twin-wheels";
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, WHEELS_PRESETS);
@@ -63,6 +65,7 @@ export function renderMayaTwinWheelsTemplate(
       label: "Preset",
       value: matchPreset({ ...state, day: 0 }, ""),
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}</div>${field({
       id: id("end"),
       label: "End date",
@@ -109,10 +112,13 @@ export function renderMayaTwinWheelsTemplate(
     ),
   );
 
-  const calls = section(
-    { id: id("calls"), heading: "3. The calls", level: 3 },
-    html`<div class="${styles.slot}" id="${id("calls-slot")}">${callsFrame("", MAX_CALL_LINES)}</div>`,
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    callsLabel: "Every call behind the two wheels",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Maya Twin Wheels", scope: idPrefix },

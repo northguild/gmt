@@ -199,7 +199,7 @@ describe("state and arguments", () => {
   });
 
   it("lists the preset locales, then the converter list, then an unlisted locale", () => {
-    expect(localeOptions("zh").slice(0, 2)).toEqual(["zh", "ko"]);
+    expect(localeOptions("zh").slice(0, 3)).toEqual(["ja", "zh", "ko"]);
     expect(localeOptions("pl").at(-1)).toBe("pl");
   });
 });

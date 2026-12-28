@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-south-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import PrintedNanakshahiDateCheck from "../../../components/PrintedNanakshahiDateCheck.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -38,6 +39,8 @@ Type the date as the paper writes it, with the ISO date beside it if there is on
 - [29 Phagun 555 beside 12 March 2024](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22555%22%2C%22monthCode%22%3A%22M12%22%2C%22day%22%3A%2229%22%2C%22date%22%3A%222024-03-12%22%7D): the calendar gives 11 March.
 - [1 Chet 558 alone](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22558%22%2C%22monthCode%22%3A%22M01%22%2C%22day%22%3A%221%22%2C%22date%22%3A%22%22%7D): the calendar gives 14 March 2026.
 - [31 Phagun 556](/tools/printed-nanakshahi-date-check/?w=printed-nanakshahi-date-check&wa=%7B%22year%22%3A%22556%22%2C%22monthCode%22%3A%22M12%22%2C%22day%22%3A%2231%22%2C%22date%22%3A%222025-03-13%22%7D): a common year, so there is no such day.
+
+<EvidenceNote calendars="nanakshahi" />
 
 </Fragment>
 

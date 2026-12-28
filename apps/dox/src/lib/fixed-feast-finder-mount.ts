@@ -13,6 +13,7 @@
  * widget with the mount's `signal`. The scan has its own `AbortController`: any change to the
  * month, day or year aborts it and starts the next, and unmounting aborts it too.
  */
+import { onwardLinks } from "./onward-links";
 import {
   field,
   findWidget,
@@ -48,10 +49,8 @@ import {
   presetChoices,
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   wireYearControl,
   yearControl,
@@ -197,7 +196,12 @@ export function renderFixedFeastFinderTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Fixed Feast Finder", scope: idPrefix },

@@ -7,7 +7,7 @@
  * Every class and count is the library's, read by `watat-year-map.ts`. Text the library refused
  * is NO SIGNAL; a year it does not read is a correct answer in words, never amber.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import { tick } from "~/widgets/builders/timeline";
 import {
@@ -20,12 +20,14 @@ import type {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { monthLane } from "~/widgets/families/calendrical/month-lane";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/watat-year-map.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  refusedSentence,
+  rangeSentence,
+} from "./calendrical-text";
 import { sinceNote } from "./lunar-calendars";
 import { isLeapCode } from "./lunar-reader";
 import { monthRowsPage } from "./month-rows-page";
@@ -213,16 +215,15 @@ export function sentenceOf(
   window: WatatWindow | null,
   year: WatatYearFacts | null,
 ): string {
-  if (window === null)
-    return "NO SIGNAL, the library read no such Burmese year.";
+  if (window === null) return refusedSentence("year");
   const { counts } = window;
   const head = `Years ${window.firstYear} to ${window.rows[ROW_COUNT - 1]![ROW_WIDTH - 1]!.year}: ${counts.common} common, ${counts.watat} watat, ${counts["big watat"]} big watat.`;
   if (year === null) return head;
   if (year.kind === "refused") {
-    return `${head} NO SIGNAL, the library read no such chosen year.`;
+    return `${head} ${refusedSentence("year")}`;
   }
   if (year.kind === "out-of-range") {
-    return `${head} Year ${year.year} has no date in this calendar: the library reads whole years ${BURMESE_RANGE.firstWholeYear} to ${BURMESE_RANGE.lastWholeYear}.`;
+    return `${head} Year ${year.year} has ${NO_CALENDAR_DATE}. ${rangeSentence(BURMESE_RANGE.first, BURMESE_RANGE.last)}`;
   }
   return `${head} Year ${year.year} is ${kindWords(year.cell)}${year.daysInYear === null ? "" : `, ${year.daysInYear} days`}.`;
 }

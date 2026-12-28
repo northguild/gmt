@@ -1,5 +1,5 @@
 /** New Year Inside Tagu's facts against the real library, one test per kind of reading. */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
   CUSTOM_PRESET_ID,

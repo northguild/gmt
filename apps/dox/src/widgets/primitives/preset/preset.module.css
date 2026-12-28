@@ -83,6 +83,11 @@
   color: var(--gmt-ice-dim);
 }
 
+.note {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}
+
 .ghost {
   visibility: hidden;
   pointer-events: none;
@@ -111,7 +116,8 @@
   }
 
   .label,
-  .description {
+  .description,
+  .note {
     color: CanvasText;
   }
 }
@@ -125,7 +131,8 @@
     }
   }
 
-  .description {
+  .description,
+  .note {
     color: var(--gmt-ice);
   }
 }

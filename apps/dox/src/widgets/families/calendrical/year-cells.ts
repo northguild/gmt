@@ -14,6 +14,8 @@ interface CalendarYearCellsOptions {
   cellClass: string;
   preset: string;
   options: ReturnType<typeof presetChoices>;
+  /** Why the tool opens on the preset it does. */
+  note?: string;
   year: string;
   /** The year control's label: the calendar's year, with its era. */
   label: string;
@@ -29,6 +31,7 @@ export function calendarYearCells(o: CalendarYearCellsOptions): SafeHtml {
     cellClass: o.cellClass,
     value: o.preset,
     options: o.options,
+    ...(o.note === undefined ? {} : { note: o.note }),
   })}${yearControl({
     id: o.id,
     label: o.label,

@@ -1,8 +1,7 @@
 import { lunarLib as lib } from "~/test/lunar-lib";
 import { rerunMatches } from "~/test/rerun-call";
 import { BIRTHDAY_PRESETS, presetState } from "./lunar-birthday";
-import { NO_DATE_TEXT } from "./calendar-converter";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, NO_DATE } from "./calendrical-text";
 import {
   buildModel,
   carryYear,
@@ -165,9 +164,7 @@ describe("a birth before the Burmese range", () => {
     expect(model.outOfRange).toBe(true);
     expect(model.facts).toBeNull();
     expect(
-      model.rows.every(
-        (r) => r.exact === NO_DATE_TEXT && r.reject === NO_DATE_TEXT,
-      ),
+      model.rows.every((r) => r.exact === NO_DATE && r.reject === NO_DATE),
     ).toBe(true);
   });
 });

@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-islamic
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import CrescentMonthStarts from "../../../components/CrescentMonthStarts.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -36,7 +37,7 @@ Pick a year and switch sources on and off, or press a preset. Section 2 draws th
 
 **Your own values.** They open as a copy of one example, and every value can be changed. A value can leave a month with no date: the row and the page then say "no date", and the other sources are still drawn. A place or a time zone the library does not take reads NO SIGNAL.
 
-See also [Announced Month Start](/tools/announced-month-start/), for a month announced on another day than the computed one, [Ramadan Across Years](/tools/ramadan-across-years/), which follows one month over eight years, [Crescent Threshold Map](/tools/crescent-threshold-map/), which shows how two values move one start, the [calendar systems guide](/guides/core-date-operations/calendar-systems/) and the [Calendar Converter](/tools/calendar-converter/).
+See also [Announced Month Start](/tools/announced-month-start/), for a month announced on another day than the computed one, [Ramadan Across Years](/tools/ramadan-across-years/), which follows one month over eight years, [Crescent Threshold Map](/tools/crescent-threshold-map/), which shows how two values move one start and the [Calendar Converter](/tools/calendar-converter/).
 
 **Worth trying:**
 
@@ -46,6 +47,8 @@ See also [Announced Month Start](/tools/announced-month-start/), for a month ann
 - [Against a tabular calendar](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22against-tabular%22%7D) — computed months beside counted ones.
 - [The year 1601](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22year%22%3A%221601%22%2C%22shown%22%3A%22ABCU%22%7D) — the first year after the Umm al-Qura table.
 - [This year](/tools/crescent-month-starts/?w=crescent-month-starts&wa=%7B%22preset%22%3A%22this-year%22%7D) — the year of today's date.
+
+<EvidenceNote calendars="islamic-crescent islamic-umalqura islamic-civil islamic-tbla" />
 
 </Fragment>
 

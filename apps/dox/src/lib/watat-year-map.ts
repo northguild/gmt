@@ -13,7 +13,7 @@
  *
  * No DOM. The mount, the WebMCP tool and the chat widget call `watatWindow` and `watatYear`.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import type { CalendricalLib } from "./calendrical-lib";
 import { literal } from "./literal";
 import { calendricalReader, printed, type MonthRow } from "./lunar-reader";

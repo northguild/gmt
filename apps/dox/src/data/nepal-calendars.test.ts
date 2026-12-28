@@ -1,12 +1,8 @@
+import { BIKRAM_SAMBAT_RANGE, NEPAL_SAMBAT_RANGE } from "./calendar-ranges";
 import { convertDateToBikramSambatCalendar } from "@northguild/gmt/calendrical/bikram-sambat";
 import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
 import { addDate, subtractDate } from "@northguild/gmt/plain/calculate";
-import {
-  BIKRAM_SAMBAT_MONTHS,
-  BIKRAM_SAMBAT_RANGE,
-  NEPAL_SAMBAT_MONTHS,
-  NEPAL_SAMBAT_RANGE,
-} from "./nepal-calendars";
+import { BIKRAM_SAMBAT_MONTHS, NEPAL_SAMBAT_MONTHS } from "./nepal-calendars";
 
 describe.each([
   ["Bikram Sambat", convertDateToBikramSambatCalendar, BIKRAM_SAMBAT_RANGE],

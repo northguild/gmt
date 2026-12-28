@@ -1,5 +1,5 @@
 /** The Nineteen-Day Year's facts against the real library, one test per kind of reading. */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import { loadBahaiLib, type BahaiLib } from "./bahai-lib";
 import {
   CUSTOM_PRESET_ID,
@@ -126,15 +126,21 @@ describe("readingOf", () => {
     expect(dayFitting(facts, "abc")).toBe("abc");
   });
 
-  it.each(["171", "362", "text", "", "183.5"])(
+  it.each(["text", "", "183.5"])(
     "refuses %j and prints the empty answer",
     (year) => {
       const reading = read(year, 1);
-      expect(reading.kind).toBe("refused");
-      if (reading.kind === "refused") {
-        expect(reading).toMatchObject({ of: "year" });
-        expect(reading.call.result).toBe("");
-      }
+      expect(reading).toMatchObject({ kind: "refused", of: "year" });
+      expect(callsOf(reading).map((c) => c.result)).toEqual([""]);
+    },
+  );
+
+  it.each(["171", "362"])(
+    "reads the whole year %s as past the range and prints the empty answer",
+    (year) => {
+      const reading = read(year, 1);
+      expect(reading.kind).toBe("outside");
+      expect(callsOf(reading).map((c) => c.result)).toEqual([""]);
     },
   );
 

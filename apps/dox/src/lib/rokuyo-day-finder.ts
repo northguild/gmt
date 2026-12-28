@@ -7,7 +7,7 @@
  * what was read. Nothing here supplies a name the reader did not give.
  */
 import type { JapaneseLunisolarResolution, Rokuyo } from "@northguild/gmt";
-import { JAPANESE_RANGE } from "~/data/japanese-lunisolar";
+import { JAPANESE_RANGE } from "~/data/calendar-ranges";
 import {
   CUSTOM_PRESET_ID,
   FINDER_PRESETS,

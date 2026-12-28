@@ -157,7 +157,7 @@ describe("One Day, Three Readings", () => {
     expect(
       screen.getAllByText("no date in this calendar").length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText(/NO SIGNAL/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/NO SIGNAL|cannot read/)).not.toBeInTheDocument();
   });
 
   it("reads NO SIGNAL for a refused date and marks no day", async () => {

@@ -2,17 +2,18 @@
  * What India and Nepal, Day by Day shows, from its facts: the two plates, the year line, the
  * status sentence and the drawing of the month. Kit builders only; no library call.
  */
+import { NEPAL_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import { HINDU_LUNAR_MONTHS } from "~/data/hindu-calendars";
-import {
-  NEPAL_SAMBAT_MONTHS,
-  NEPAL_SAMBAT_RANGE,
-} from "~/data/nepal-calendars";
+import { NEPAL_SAMBAT_MONTHS } from "~/data/nepal-calendars";
 import type { SafeHtml } from "~/widgets/builders";
 import { dayThreads } from "~/widgets/families/calendrical/day-threads";
 import { moonMark } from "~/widgets/families/calendrical/moon-marks";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  rangeSentence,
+} from "./calendrical-text";
 import {
   NO_YEAR_LENGTH,
   type DayFacts,
@@ -26,7 +27,10 @@ const BLANK = "–";
 /** The word said of a predicted day. */
 export const PREDICTION = "prediction";
 
-export const OUTSIDE_LINE = `The tool reads ${NEPAL_SAMBAT_RANGE.first} to ${NEPAL_SAMBAT_RANGE.last}.`;
+export const OUTSIDE_LINE = rangeSentence(
+  NEPAL_SAMBAT_RANGE.first,
+  NEPAL_SAMBAT_RANGE.last,
+);
 
 const indiaMonth = (day: LunarDay): string =>
   `${day.year} ${HINDU_LUNAR_MONTHS.textOf(day.monthCode)}`;
@@ -123,7 +127,8 @@ export const YEAR_SAMPLES = [
 /** The one sentence a screen reader hears after a redraw. */
 export function summaryOf(facts: DayFacts): string {
   if (facts.kind === "refused") return "The text is not a date.";
-  if (facts.kind === "outside") return `${facts.iso}: ${OUTSIDE_LINE}`;
+  if (facts.kind === "outside")
+    return `${facts.iso}: ${NO_CALENDAR_DATE}. ${OUTSIDE_LINE}`;
   const { iso, india, nepal, prediction, differs } = facts;
   return `${iso}. India: ${indiaMonth(india)}, ${halfAndDay(india, false)}. Nepal: ${nepalMonth(nepal)}, ${halfAndDay(nepal, prediction)}. ${verdict(differs)}. ${yearLine(facts)}`;
 }

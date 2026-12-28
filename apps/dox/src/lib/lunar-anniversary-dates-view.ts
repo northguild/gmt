@@ -25,7 +25,6 @@ import {
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
-import { NO_DATE_TEXT } from "./calendar-converter";
 import { lunarRow, type LunarPair } from "./lunar-calendars";
 import {
   type AnniversaryModel,
@@ -34,6 +33,7 @@ import {
 } from "./lunar-anniversary-dates";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
 import { ROW_COUNT } from "./year-rows";
+import { NO_DATE, refusedSentence } from "./calendrical-text";
 
 /** A widest year, as a sample only. */
 const WIDEST_YEAR = "+275760";
@@ -62,7 +62,7 @@ export const APART_SAMPLES: readonly string[] = [
   apartText(0),
   apartText(1),
   apartText(99),
-  NO_DATE_TEXT,
+  NO_DATE,
 ];
 
 interface SentenceParts {
@@ -97,7 +97,7 @@ export function statusOf(
   pair: LunarPair,
 ): string {
   if (model === null) {
-    return "NO SIGNAL, the library read no first year from this text.";
+    return refusedSentence("year");
   }
   const first = model.rows[0]!;
   return sentenceText(pair, {
@@ -191,11 +191,11 @@ export function platesOf(
   weekdays: readonly string[],
 ): SafeHtml {
   const first = model?.rows[0] ?? null;
-  const dateSamples = [WIDEST_DATE, NO_DATE_TEXT];
+  const dateSamples = [WIDEST_DATE, NO_DATE];
   const plates: SignalPlate[] = pair.map((_, i) => ({
     caption:
       first === null ? labelOf(pair, i) : `${labelOf(pair, i)}, ${first.year}`,
-    value: first === null ? null : (first.dates[i] ?? NO_DATE_TEXT),
+    value: first === null ? null : (first.dates[i] ?? NO_DATE),
     line: model?.weekdays[i] ?? "",
     lineSamples: weekdays,
     series: (i + 1) as 1 | 2,
@@ -207,13 +207,13 @@ export function platesOf(
       first === null
         ? null
         : first.apart === null
-          ? NO_DATE_TEXT
+          ? NO_DATE
           : String(first.apart),
     line:
       first?.apart == null ? "" : first.apart === 0 ? "same day" : "days apart",
     lineSamples: ["same day", "days apart"],
     series: 3,
-    samples: ["99", NO_DATE_TEXT],
+    samples: ["99", NO_DATE],
   });
   return signalPlates(plates);
 }
@@ -259,7 +259,7 @@ function laneOf(
     );
     return lane(
       { label: String(row.year) },
-      html`${parts}${valueLabel({ text: NO_DATE_TEXT, at: 0.02 })}`,
+      html`${parts}${valueLabel({ text: NO_DATE, at: 0.02 })}`,
     );
   }
   if (a != null && b != null && row.apart === 0) {
@@ -296,7 +296,7 @@ function laneOf(
   });
   const text =
     row.apart === null
-      ? `${name(a === null ? 0 : 1)}: ${NO_DATE_TEXT}`
+      ? `${name(a === null ? 0 : 1)}: ${NO_DATE}`
       : apartText(row.apart);
   return lane(
     { label: String(row.year) },

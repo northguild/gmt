@@ -59,7 +59,7 @@ describe("the plates and the table", () => {
   it("reads the word no date for a date the library does not have, never NO SIGNAL", async () => {
     await mount({ preset: "leap-fourth", year: 2026 });
     expect(within(table()).getAllByText("no date").length).toBeGreaterThan(0);
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
   it("keeps a common-month birthday in every year", async () => {
@@ -86,20 +86,20 @@ describe("the plates and the table", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
-  it("reads NO SIGNAL and keeps eight rows for a birth date the library refuses", async () => {
+  it("says it cannot read, and keeps eight rows, for a birth date the library refuses", async () => {
     const rendered = await mount({ birth: "2020-13-01" });
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this date.");
     expect(bodyRows()).toHaveLength(ROW_COUNT);
     await expectNoAxeViolations(rendered.root);
   });
 
-  it("reads NO SIGNAL for a year that is not a whole number", async () => {
+  it("says it cannot read a year that is not a whole number", async () => {
     const rendered = await mount({ preset: "common" });
     await rendered.user.clear(
       screen.getByRole("textbox", { name: "First year" }),
     );
     await rendered.user.paste("x");
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this year.");
     expect(bodyRows()).toHaveLength(ROW_COUNT);
   });
 
@@ -115,8 +115,10 @@ describe("the plates and the table", () => {
 
   it("changes the calendar with the radio group", async () => {
     const rendered = await mount({ preset: "leap-fourth", year: 2026 });
-    await rendered.user.click(screen.getByRole("radio", { name: "dangi" }));
-    expect(screen.getByRole("radio", { name: "dangi" })).toBeChecked();
+    await rendered.user.click(
+      screen.getByRole("radio", { name: "Dangi (Korean)" }),
+    );
+    expect(screen.getByRole("radio", { name: "Dangi (Korean)" })).toBeChecked();
     expect(preset()).toHaveValue("custom");
     expect(bodyRows()).toHaveLength(ROW_COUNT);
     await expectNoAxeViolations(rendered.root);
@@ -147,9 +149,9 @@ describe("the calendar chips", () => {
   it("redraws on a press of each chip", async () => {
     const rendered = await mount({ preset: "vietnamese-leap" });
     const leap = "month M02L, a leap month";
-    for (const { id } of LUNAR_CALENDARS) {
-      await rendered.user.click(screen.getByRole("radio", { name: id }));
-      expect(screen.getByRole("radio", { name: id })).toBeChecked();
+    for (const { id, label } of LUNAR_CALENDARS) {
+      await rendered.user.click(screen.getByRole("radio", { name: label }));
+      expect(screen.getByRole("radio", { name: label })).toBeChecked();
       expect(bodyRows()).toHaveLength(ROW_COUNT);
       if (id === "vietnamese") expect(summary()).toHaveTextContent(leap);
       else expect(summary()).not.toHaveTextContent(leap);
@@ -158,12 +160,12 @@ describe("the calendar chips", () => {
 
   it("opens on a calendar a link names, and falls back from one it does not know", async () => {
     await mount({ preset: "common", calendar: "vietnamese" });
-    expect(screen.getByRole("radio", { name: "vietnamese" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Vietnamese" })).toBeChecked();
   });
 
   it("falls back to the preset's calendar for one it does not know", async () => {
     await mount({ preset: "common", calendar: "hebrew" });
-    expect(screen.getByRole("radio", { name: "chinese" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Chinese" })).toBeChecked();
   });
 
   it("reads the Vietnamese leap month in its own words and prints no formatter", async () => {
@@ -186,7 +188,7 @@ describe("the calendar chips", () => {
     const rendered = await mount({ preset: "vietnamese-leap", year: 1950 });
     const note = /Before 1968 the library gives China's dates/;
     expect(screen.getByText(note)).toBeVisible();
-    await rendered.user.click(screen.getByRole("radio", { name: "chinese" }));
+    await rendered.user.click(screen.getByRole("radio", { name: "Chinese" }));
     expect(screen.queryByText(note)).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-southeast-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 import WatatYearMap from "../../../components/WatatYearMap.astro";
 
@@ -34,12 +35,14 @@ Pick a preset, or type the first year of the window, or choose a year. Section 2
 
 **Years the library does not read.** A year before 1218 is outside the calendar the library reads. It is a correct answer, shown as a blank cell, and it is not NO SIGNAL. Text that is not a whole number is NO SIGNAL.
 
-See also [New Year Inside Tagu](/tools/new-year-inside-tagu/), which reads the first two months of one year, and the [month codes](/tools/waxing-and-waning-dates/#month-codes), with `M03L` among them. [Lent Window Across Years](/tools/lent-window-across-years/) shows what the extra month does to a window of two lunar dates.
+See also [New Year Inside Tagu](/tools/new-year-inside-tagu/), which reads the first two months of one year, and the [month codes](/tools/waxing-and-waning-dates/), with `M03L` among them. [Lent Window Across Years](/tools/lent-window-across-years/) shows what the extra month does to a window of two lunar dates.
 
 **Worth trying:**
 
 - [Years from 1292](/tools/watat-year-map/?w=watat-year-map&wa=%7B%22preset%22%3A%22since-1312%22%7D) — the window holds 1312, where the rule in use since 1950 starts, and 1377, a year with the extra month and the extra day.
 - [The first whole years](/tools/watat-year-map/?w=watat-year-map&wa=%7B%22preset%22%3A%22first-years%22%7D) — the first years the library reads, with 1221 chosen.
+
+<EvidenceNote calendars="burmese" />
 
 </Fragment>
 

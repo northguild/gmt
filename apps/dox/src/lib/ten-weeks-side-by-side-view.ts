@@ -23,6 +23,7 @@ import {
   type TwoWeeks,
   type WindowDay,
 } from "./ten-weeks-side-by-side";
+import { refusedSentence } from "./calendrical-text";
 
 export const GRID_LABEL = "Two weeks of the Pawukon";
 
@@ -159,7 +160,7 @@ export const weeksKey = (): SafeHtml => {
 /** The sentence a screen reader hears: the day and its ten values. */
 export function sentenceOf(facts: DayFacts, weekday: WeekdayText): string {
   const { day, date } = facts;
-  if (day === null) return "NO SIGNAL, the library read no date.";
+  if (day === null) return refusedSentence("date");
   const values = WEEKS.map(
     (week) =>
       `${weekNames(week.label)[0]}: ${valueText(week, day[week.field] ?? null)}`,

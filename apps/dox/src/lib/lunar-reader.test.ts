@@ -2,7 +2,7 @@ import {
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-} from "~/data/southeast-asian-lunar";
+} from "~/data/calendar-ranges";
 import { lunarLib } from "~/test/lunar-lib";
 import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";

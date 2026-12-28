@@ -18,6 +18,7 @@ import {
   readArgs,
   undrawnCount,
   yearNote,
+  yearOutside,
   yearTaken,
 } from "../../moving-feasts";
 import { yearNumber } from "../../year-input";
@@ -104,7 +105,9 @@ export const def = definePageTool({
       .map(([name]) => name);
     if (left.length > 0) notes.push(seedNote(left));
     if (words !== "") notes.push(words);
-    if (!placed) notes.push(`${NO_SIGNAL_TEXT}: ${model.reason}`);
+    if (!placed && !yearOutside(year)) {
+      notes.push(`${NO_SIGNAL_TEXT}: ${model.reason}`);
+    }
 
     return {
       input: {

@@ -12,15 +12,6 @@
   min-inline-size: 0;
 }
 
-.wide {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-}
-
-.slot {
-  min-inline-size: 0;
-}
-
 /* The date the plates were read from, on a line that keeps its height. */
 .read {
   margin: var(--gmt-space-2) 0 0;

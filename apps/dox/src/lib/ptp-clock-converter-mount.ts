@@ -53,7 +53,6 @@ import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import {
   paintSignalPlates,
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
@@ -107,6 +106,7 @@ import { WIDEST_INSTANT, WIDEST_SECONDS_TEXT } from "./ptp-clock-presets";
 import { msToNextSecond } from "./clock-change-common";
 import { loadIotLib, type IotLib } from "./iot-lib";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 export type { PtpClockArgs } from "./ptp-clock-converter";
 

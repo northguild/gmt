@@ -7,6 +7,7 @@
  * calendar note: all are drawn alike, and none is ranked. Before the library loads (the server's
  * page) the grid and the lanes are blank and state no fact about any month.
  */
+import { JAPANESE_RANGE } from "~/data/calendar-ranges";
 import { RESOLUTION_LABELS } from "~/data/japanese-lunisolar";
 import { ROKUYO_NAMES } from "~/data/rokuyo-names";
 import { hold, html, toolLinks, type SafeHtml } from "~/widgets/builders";
@@ -26,7 +27,7 @@ import {
 } from "~/widgets/families/calendrical/month-lane";
 import { rokuyoText } from "~/widgets/families/japanese/rokuyo-text";
 import styles from "~/widgets/tools/rokuyo-calendar.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, rangeSentence } from "./calendrical-text";
 import type { DayReading } from "./japanese-reader";
 import type { RokuyoMonth, RokuyoMonthDay } from "./rokuyo-calendar";
 import { encodeWidgetPermalink } from "./widget-permalink";
@@ -36,7 +37,7 @@ const NAMES = Object.keys(ROKUYO_NAMES) as (keyof typeof ROKUYO_NAMES)[];
 
 const SPLIT_CAPTION = "The three resolutions name these days differently.";
 const NO_START_CAPTION = "No lunar month starts in this ISO month.";
-const OUTSIDE_CAPTION = "No day of this ISO month has a date in this calendar.";
+const OUTSIDE_CAPTION = `No day of this ISO month has a date in this calendar. ${rangeSentence(JAPANESE_RANGE.first, JAPANESE_RANGE.last)}`;
 const startCaption = (starts: readonly string[]): string =>
   starts.length === 1
     ? `A new lunar month starts on ${starts[0]}, so the cycle breaks.`

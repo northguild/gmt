@@ -13,12 +13,11 @@ import type {
   PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
 import { monthLane } from "~/widgets/families/calendrical/month-lane";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
   READING_LINES,
   type ResolutionFrame,
 } from "~/widgets/families/japanese/resolution-plates";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import { RESOLUTIONS } from "./japanese-reader";
 import {
   markedDates,

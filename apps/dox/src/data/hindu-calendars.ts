@@ -101,16 +101,3 @@ export interface CalendarRange {
   readonly first: string;
   readonly last: string;
 }
-
-/** The three reckonings read the same days. */
-export const HINDU_LUNISOLAR_RANGE: CalendarRange = {
-  first: "1983-04-14",
-  last: "2123-03-27",
-};
-
-export const HINDU_SOLAR_RANGES: Record<HinduSolarRule, CalendarRange> = {
-  bengali: { first: "1983-04-15", last: "2123-04-16" },
-  malayalam: { first: "1983-08-17", last: "2123-08-18" },
-  odia: { first: "1983-04-14", last: "2123-04-15" },
-  tamil: { first: "1983-04-14", last: "2123-04-15" },
-};

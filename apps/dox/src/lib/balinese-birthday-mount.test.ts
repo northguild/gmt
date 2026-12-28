@@ -92,8 +92,11 @@ describe("Balinese Birthday", () => {
     expect(returns()[0]).toHaveTextContent("2027-01-13");
   });
 
-  it("reads NO SIGNAL for a refused birth, with blank lists", async () => {
-    const { root } = await mount({ birth: "2026-02-30" }, "NO SIGNAL");
+  it("says a refused birth cannot be read, with blank lists", async () => {
+    const { root } = await mount(
+      { birth: "2026-02-30" },
+      "The library cannot read this date.",
+    );
     expect(returns()[0]).not.toHaveTextContent(/\d/);
     await expectNoAxeViolations(root);
   });
@@ -109,7 +112,7 @@ describe("Balinese Birthday", () => {
       "Read as no date",
     );
     expect(returns()[0]).toHaveTextContent("no date");
-    expect(returns()[0]).not.toHaveTextContent("NO SIGNAL");
+    expect(returns()[0]).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
   it("hands the day read to the Cycle Map and Ten Weeks", async () => {

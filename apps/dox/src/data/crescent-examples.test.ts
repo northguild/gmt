@@ -1,11 +1,10 @@
+import { CRESCENT_RANGE, UMALQURA_LAST_YEAR } from "./calendar-ranges";
 import { loadCrescentLib, type CrescentLib } from "~/lib/crescent-lib";
 import {
   CRESCENT_EXAMPLES,
-  CRESCENT_RANGE,
   EXAMPLE_NOTE,
   monthLabel,
   PREDICTION_NOTE,
-  UMALQURA_LAST_YEAR,
 } from "./crescent-examples";
 
 let lib: CrescentLib;

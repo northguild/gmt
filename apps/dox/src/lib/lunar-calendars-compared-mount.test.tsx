@@ -106,12 +106,14 @@ describe("lunar calendars compared", () => {
     expect(screen.getByRole("textbox", { name: "Year" })).toHaveValue(first);
   });
 
-  it("reads NO SIGNAL for text that is no year", async () => {
+  it("says text that is no year cannot be read", async () => {
     const view = await mount({ year: 1985 });
     await ready();
     await view.user.clear(screen.getByRole("textbox", { name: "Year" }));
     await view.user.type(screen.getByRole("textbox", { name: "Year" }), "abc");
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     expect(preset()).toHaveValue("custom");
   });
 

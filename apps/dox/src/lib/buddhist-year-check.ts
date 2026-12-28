@@ -92,7 +92,7 @@ function calendarYear(
 ): CalendarYear {
   const adapter = lib.adapters[c.id];
   const read = adapter.read(iso);
-  const base = { id: c.id, calendar: c.calendar, country: c.country };
+  const base = { id: c.id, calendar: c.label, country: c.country };
   if (read.kind === "refused") {
     return {
       ...base,
@@ -224,7 +224,7 @@ function changeOn(lib: BuddhistLib, iso: string): YearChange | undefined {
   const before = lib.plain.subtractDate(iso, { days: 1 });
   const names: string[] = HOLY_CALENDARS.filter((c) =>
     isNewNumber(numberKey(lib, c, before), numberKey(lib, c, iso)),
-  ).map((c) => c.calendar);
+  ).map((c) => c.label);
   if (softwareYear(lib, before).number !== softwareYear(lib, iso).number) {
     names.push(SOFTWARE_NAME);
   }
@@ -274,7 +274,7 @@ export async function buddhistYearRuns(
     const own = runs.get(c.id)!;
     own.forEach((run, i) => {
       if (i > 0 && isNewNumber(own[i - 1]!.key, run.key)) {
-        change(window.dates[run.from]!, c.calendar);
+        change(window.dates[run.from]!, c.label);
       }
     });
   }

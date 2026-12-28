@@ -6,6 +6,7 @@
  * A field the example's kind does not have keeps its room, unseen and out of reach, so changing
  * the example moves nothing below. A place list and a global rule's points are written as text.
  */
+import { signalText } from "~/lib/calendrical-text";
 import type { CrescentCriterion } from "@northguild/gmt/types";
 import {
   field,
@@ -59,7 +60,7 @@ const NUMBERS: readonly CrescentField[] = [...VALUES, "latitude", "longitude"];
 
 const REFUSED: CheckedError = {
   code: "refused",
-  text: "⟨ NO SIGNAL — refused by the library ⟩",
+  text: signalText("refused by the library"),
 };
 const NO_DATE: CheckedError = {
   code: "no-date",

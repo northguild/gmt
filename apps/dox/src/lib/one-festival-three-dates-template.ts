@@ -3,6 +3,7 @@
  * calls, from kit builders only, with ids from `idScope(idPrefix)`.
  * `one-festival-three-dates-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   CALENDAR_NAMES,
   FESTIVALS,
@@ -30,7 +31,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { isoPlates } from "~/widgets/families/zoroastrian/variant-plates";
 import styles from "~/widgets/tools/one-festival-three-dates.module.css";
@@ -137,13 +138,14 @@ export function renderOneFestivalThreeDatesTemplate(
     )}`,
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    dayControls.slot,
-    CALL_LINES,
-    "Every call behind the plates",
-    "4. The calls",
-  );
+    slotClass: dayControls.slot,
+    maxCallLines: CALL_LINES,
+    callsLabel: "Every call behind the plates",
+    callsHeading: "4. The calls",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     {

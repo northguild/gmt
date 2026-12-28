@@ -33,7 +33,7 @@ export type DayFacts =
       place: CivilDay["place"];
       calls: readonly CalendricalCall[];
     }
-  | { kind: "outside" }
+  | { kind: "outside"; calendar: PrintedDayId }
   | { kind: "refused" };
 
 /** The most calls a reading prints: the read, the build back, and the build of a skipped number. */
@@ -81,11 +81,11 @@ export function dayFacts(lib: CalendricalLib, input: DayInput): DayFacts {
   const day = input.day.trim();
   if (!INTEGER.test(year) || !INTEGER.test(day)) return { kind: "refused" };
   const codes = monthCodesOf(lib, input.calendar, Number(year));
-  if (codes.length === 0) return { kind: "outside" };
+  if (codes.length === 0) return { kind: "outside", calendar: input.calendar };
   const code = codeIn(codes, input.month);
   if (code === null) return { kind: "refused" };
   const month = printedMonth(lib, input.calendar, Number(year), code, null);
-  if (month.days === 0) return { kind: "outside" };
+  if (month.days === 0) return { kind: "outside", calendar: input.calendar };
   const count = Math.min(month.days, Math.max(1, Number(day)));
   const chosen = civilDaysOf(month)[count - 1]!;
   return {

@@ -3,16 +3,13 @@
  * year grid and the years to a second date (`-chart.ts` draws the evidence bands). Kit builders
  * only; no library call.
  */
-import {
-  BIKRAM_SAMBAT_MONTHS,
-  BIKRAM_SAMBAT_RANGE,
-} from "~/data/nepal-calendars";
+import { BIKRAM_SAMBAT_RANGE } from "~/data/calendar-ranges";
+import { BIKRAM_SAMBAT_MONTHS } from "~/data/nepal-calendars";
 import { html, type SafeHtml } from "~/widgets/builders";
 import { swatch } from "~/widgets/builders/swatch";
 import type { DayGridOptions } from "~/widgets/families/calendrical/day-grid";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/bikram-sambat-date-check.module.css";
 import { YEAR_BOUNDS, type BikramFacts } from "./bikram-sambat-date-check";
 import {
@@ -26,7 +23,12 @@ import {
   type BikramBand,
 } from "./bikram-sambat-date-check-evidence";
 import { PATTERNS } from "./bikram-sambat-date-check-chart";
-import { NO_DATE } from "./calendrical-text";
+import {
+  NO_DATE,
+  SIGNAL_TEXT,
+  NO_CALENDAR_DATE,
+  rangeSentence,
+} from "./calendrical-text";
 import { SIGNAL_LOST } from "./clock-change-common";
 
 const PREDICTION = "prediction";
@@ -111,18 +113,15 @@ export function answerText(facts: BikramFacts | null): string {
     case "refused":
       return SIGNAL_LOST;
     case "outside":
-      return `No date in this calendar. It reads ${RANGE_TEXT}.`;
+      return OUTSIDE_ANSWER;
     case "no-such-day":
       return `${nameOf(answer.month)} ${answer.year} has ${answer.days} days.`;
   }
 }
 
-const RANGE_TEXT = `${BIKRAM_SAMBAT_RANGE.first} to ${BIKRAM_SAMBAT_RANGE.last}`;
+const OUTSIDE_ANSWER = `No date in this calendar. ${rangeSentence(BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last)}`;
 
-const ANSWER_SAMPLES = [
-  SIGNAL_LOST,
-  `No date in this calendar. It reads ${RANGE_TEXT}.`,
-];
+const ANSWER_SAMPLES = [SIGNAL_LOST, OUTSIDE_ANSWER];
 
 /**
  * One slot for how sure the answer is: the evidence of the year, with its pattern, or why there is
@@ -169,7 +168,7 @@ function untilText(facts: BikramFacts | null): string {
     case "refused":
       return `${UNTIL_LABEL}${SIGNAL_TEXT}`;
     case "outside":
-      return `${UNTIL_LABEL}no date in this calendar`;
+      return `${UNTIL_LABEL}${NO_CALENDAR_DATE}`;
     case "years":
       return `${UNTIL_LABEL}${until.text}${until.prediction || isPredicted(facts!.band) ? PREDICTION_WORDS : ""}`;
   }

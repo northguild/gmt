@@ -9,6 +9,7 @@
  * A list button or a press on a day of the grid shows that day. The pager and its buttons are the
  * keyboard path to every match; the grid is a picture.
  */
+import { onwardLinks } from "./onward-links";
 import { CUSTOM_PRESET_ID } from "~/data/rokuyo-day-finder-presets";
 import {
   field,
@@ -44,10 +45,8 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   wireYearControl,
   yearControl,
@@ -180,7 +179,7 @@ export function renderRokuyoDayFinderTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Rokuyō Day Finder", scope: idPrefix },
-    html`${inputs}${days}${callsSection(id, styles.slot, CALL_LINES, "Every call behind the shown day")}`,
+    html`${inputs}${days}${toolFooter({ id, slotClass: styles.slot, maxCallLines: CALL_LINES, callsLabel: "Every call behind the shown day", links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

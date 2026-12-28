@@ -11,12 +11,13 @@ import {
 } from "~/widgets/builders";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import type { DayFacts, Ready, Wheels } from "./maya-twin-wheels";
+import { signalText } from "./calendrical-text";
 
 /** A whole number with a comma between thousands, written without `Intl`. */
 export const group = (n: number): string =>
   String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-const NO_SIGNAL = "⟨ NO SIGNAL — invalid input ⟩";
+const NO_SIGNAL = signalText("invalid input");
 
 const WORDS = {
   blank: "Type an end date and name a correlation",

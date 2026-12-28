@@ -4,6 +4,7 @@
  * `buddhist-year-check-mount.ts` places it. Every date and year number is the library's, read by
  * `buddhist-year-check.ts`.
  */
+import { calendarRangeLine, calendarRangeSentence } from "./calendar-range";
 import { HOLY_CALENDARS } from "~/data/holy-day-across-three-calendars-presets";
 import { codeFrame, html, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
@@ -16,10 +17,7 @@ import type {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { along, monthLane } from "~/widgets/families/calendrical/month-lane";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/buddhist-year-check.module.css";
 import {
   buddhistYearFacts,
@@ -33,7 +31,12 @@ import {
   type YearChange,
 } from "./buddhist-year-check";
 import { WIDEST_LUNAR_READ } from "./calendrical-calls";
-import { NO_CALENDAR_DATE, printCalls } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  printCalls,
+  SIGNAL_TEXT,
+  refusedSentence,
+} from "./calendrical-text";
 import type { KeyedRun } from "./sample-runs";
 
 /** The widest year number the calendars write, at the end of the library's range. */
@@ -61,7 +64,10 @@ export function yearPlates(facts: BuddhistFacts | null): SignalPlate[] {
     caption,
     value: value(n),
     line,
-    lineSamples: ["same as buddhist"],
+    lineSamples: [
+      "same as buddhist",
+      ...HOLY_CALENDARS.map((c) => calendarRangeSentence(c.id)),
+    ],
     series,
     samples: [WIDEST_YEAR, NO_CALENDAR_DATE],
   });
@@ -72,9 +78,11 @@ export function yearPlates(facts: BuddhistFacts | null): SignalPlate[] {
       return plate(
         c.country,
         n,
-        typeof n === "number" && typeof software === "number"
-          ? differenceWords(n, software)
-          : "",
+        n === null
+          ? calendarRangeLine(c.id, ready!.date)
+          : typeof n === "number" && typeof software === "number"
+            ? differenceWords(n, software)
+            : "",
         1,
       );
     }),
@@ -92,12 +100,12 @@ const slot = (text: string, samples: readonly string[]): SafeHtml =>
   });
 
 const SENTENCE_SAMPLES = [
-  "Khmer is 12 more than the software calendar on this day; Lao is 12 less; Thai is the same.",
-  `Khmer is one more than the software calendar on this day. Lao and Thai: ${NO_CALENDAR_DATE}.`,
-  `Khmer is one less than the software calendar on this day; Thai is one more. Lao: ${NO_CALENDAR_DATE}.`,
+  "Khmer lunar is 12 more than the software calendar on this day; Lao lunar is 12 less; Thai lunar is the same.",
+  `Khmer lunar is one more than the software calendar on this day. Lao lunar and Thai lunar: ${NO_CALENDAR_DATE}.`,
+  `Khmer lunar is one less than the software calendar on this day; Thai lunar is one more. Lao lunar: ${NO_CALENDAR_DATE}.`,
 ];
 const CHANGE_SAMPLES = [
-  "Next change: +275760-09-13, Khmer, Lao, Thai and the software calendar.",
+  "Next change: +275760-09-13, Khmer lunar, Lao lunar, Thai lunar and the software calendar.",
 ];
 
 /** The line under the plates and the next change after the chosen day. */
@@ -123,7 +131,7 @@ export function summaryOf(
   next: YearChange | null,
 ): string {
   if (facts.kind === "refused") {
-    return "NO SIGNAL, the typed text is no date.";
+    return refusedSentence("date");
   }
   const numbers = facts.calendars
     .map((c) => `${c.country} ${c.buddhistYear ?? NO_CALENDAR_DATE}`)
@@ -144,7 +152,7 @@ function laneOf(
   const same = (run: KeyedRun): boolean => Number(run.key) === read?.software;
   const lane = monthLane<KeyedRun>({
     row: calendar.id,
-    label: calendar.calendar,
+    label: calendar.label,
     runs,
     days: dates.length || 1,
     at: at < 0 ? null : at,

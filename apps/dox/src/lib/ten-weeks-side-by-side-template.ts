@@ -18,6 +18,7 @@ import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { dayPlates } from "~/widgets/families/pawukon/day-plates";
 import { besidePickedPanel } from "~/widgets/families/calendrical/picked-panel";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
+import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import styles from "~/widgets/tools/ten-weeks-side-by-side.module.css";
 import { datedDayInputs } from "./dated-day-inputs";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
@@ -92,7 +93,7 @@ export function renderTenWeeksSideBySideTemplate(
     { name: WIDGET_NAME, label: "Ten Weeks Side by Side", scope: idPrefix },
     html`${inputs}${reading}${toolFooter({
       id,
-      slotClass: styles.slot!,
+      slotClass: layout.slot!,
       maxCallLines: MAX_CALL_LINES,
       callsLabel: "Every call behind the shown day",
       notes: [SPELLING_NOTE, SUNRISE_NOTE],

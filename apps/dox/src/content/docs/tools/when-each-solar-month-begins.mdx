@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-south-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import WhenEachSolarMonthBegins from "../../../components/WhenEachSolarMonthBegins.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -45,13 +46,15 @@ In Odisha, the new year festival, Pana Sankranti, can fall the day after Vaisakh
 
 **In code.** [`convertDateToHinduSolarCalendar`](/reference/calendrical/hindu-solar/convertDateToHinduSolarCalendar/) reads an ISO date and [`buildDateFromHinduSolarCalendarYear`](/reference/calendrical/hindu-solar/buildDateFromHinduSolarCalendarYear/) writes one back. Its `rule` has no default; the four Indian calendars share one function. Bikram Sambat has its own module, with [`convertDateToBikramSambatCalendar`](/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar/).
 
-See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/) and the [calendars of India and Nepal](/guides/core-date-operations/calendar-systems/#calendars-of-india-and-nepal) in the guide.
+See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/).
 
 **Worth trying:**
 
 - [April 2026](/tools/when-each-solar-month-begins/?w=when-each-solar-month-begins&wa=%7B%22preset%22%3A%22april-2026%22%7D) — one calendar starts its month a day after the others.
 - [A 32nd day](/tools/when-each-solar-month-begins/?w=when-each-solar-month-begins&wa=%7B%22preset%22%3A%22day-32-2026%22%7D) — one calendar is still in the old month.
 - [A predicted Nepal date](/tools/when-each-solar-month-begins/?w=when-each-solar-month-begins&wa=%7B%22preset%22%3A%22prediction-2027%22%7D) — past the published years.
+
+<EvidenceNote calendars="hindu-solar bikram-sambat" />
 
 </Fragment>
 

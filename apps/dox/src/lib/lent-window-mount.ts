@@ -12,7 +12,7 @@
  * widget with the mount's `signal`. The years are read in slices, and the lanes are written again
  * for each reading.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import {
   findWidget,
   html,

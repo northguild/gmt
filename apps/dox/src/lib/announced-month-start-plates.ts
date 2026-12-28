@@ -8,8 +8,9 @@ import {
   type AnnouncedFacts,
   type DayChoice,
 } from "./announced-month-start";
-import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
+import { DATE_SAMPLE } from "./crescent-tool-view";
 import { plural } from "./plural";
+import { NO_DATE } from "./calendrical-text";
 
 const NOT_ACCEPTED = "not accepted";
 const NOT_ENTERED = "no date entered";

@@ -2,7 +2,7 @@
  * The Rokuyō Day Finder's presets. A preset sets a year and nothing else: the day name and the
  * weekday are the reader's, and no preset supplies either.
  */
-import { JAPANESE_RANGE } from "./japanese-lunisolar";
+import { JAPANESE_RANGE } from "./calendar-ranges";
 
 export interface FinderPreset {
   id: string;

@@ -56,7 +56,9 @@ describe("read_crescent_month_starts against Crescent Month Starts", () => {
 
   it("refuses a year the calendar does not have", async () => {
     await mount({ year: "1700" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     const { result } = await callTool({ year: "1700" });
     expect(result).toEqual({ refused: true, months: [] });
   });

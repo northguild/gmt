@@ -6,6 +6,7 @@
  * gives its place in the windu, the windu's first year follows, and each year and month is built
  * and read back. No length is worked out here, and neither count is preferred.
  */
+import { KURUP_RANGE } from "~/data/calendar-ranges";
 import type {
   JavaneseCalendarDate,
   JavaneseKurup,
@@ -15,7 +16,7 @@ import {
   CUSTOM_PRESET_ID,
   WINDU_PRESETS,
 } from "~/data/eight-year-windu-presets";
-import { KURUP_RANGE, MONTHS, WINDU } from "~/data/javanese-names";
+import { MONTHS, WINDU } from "~/data/javanese-names";
 import { printCalls, type Call } from "./calendrical-text";
 import type { JavaneseLib } from "./javanese-lib";
 import { buildDay, KURUPS, readEach, readWeton } from "./javanese-reader";
@@ -34,22 +35,15 @@ export const YEAR_BOUNDS = {
 export interface EightYearWinduArgs {
   preset?: string;
   year?: string | number;
-  kurup?: string;
 }
 
 export interface WinduState {
   /** The year as given; `null` is the reader's own year, which the library reads. */
   year: string | null;
-  /** The count the months are read in. */
-  kurup: JavaneseKurup;
 }
 
-const DEFAULT_KURUP: JavaneseKurup = "asapon";
-
 export const isSeeded = (args: EightYearWinduArgs): boolean =>
-  args.year !== undefined ||
-  args.kurup !== undefined ||
-  args.preset !== undefined;
+  args.year !== undefined || args.preset !== undefined;
 
 const presetOf = (id: string | undefined) =>
   WINDU_PRESETS.find((p) => p.id === id);
@@ -57,12 +51,7 @@ const presetOf = (id: string | undefined) =>
 /** A preset's state; `undefined` for an id the list does not hold. */
 export function presetState(id: string): WinduState | undefined {
   const preset = presetOf(id);
-  return (
-    preset && {
-      year: preset.year === null ? null : String(preset.year),
-      kurup: preset.kurup,
-    }
-  );
+  return preset && { year: preset.year === null ? null : String(preset.year) };
 }
 
 /** A year is kept as given, so a refused one reopens as it was. */
@@ -70,25 +59,19 @@ export function readArgs(args: EightYearWinduArgs): WinduState {
   const preset = presetState(args.preset ?? "");
   return {
     year: args.year === undefined ? (preset?.year ?? null) : String(args.year),
-    kurup:
-      KURUPS.find((k) => k === args.kurup) ?? preset?.kurup ?? DEFAULT_KURUP,
   };
 }
 
-export const permalinkOf = ({
-  year,
-  kurup,
-}: WinduState): Record<string, string> =>
-  year === null ? { kurup } : { year, kurup };
+export const permalinkOf = ({ year }: WinduState): Record<string, string> =>
+  year === null ? {} : { year };
 
-/** The preset whose year and count the state holds, or the custom entry. */
+/** The preset whose year the state holds, or the custom entry. */
 export const matchPreset = (
-  { year, kurup }: WinduState,
+  { year }: WinduState,
   readersYear: number | null,
 ): string =>
-  WINDU_PRESETS.find(
-    (p) => p.kurup === kurup && String(p.year ?? readersYear) === year,
-  )?.id ?? CUSTOM_PRESET_ID;
+  WINDU_PRESETS.find((p) => String(p.year ?? readersYear) === year)?.id ??
+  CUSTOM_PRESET_ID;
 
 /** One year in one count. */
 interface CountYear {
@@ -198,11 +181,11 @@ export function winduFacts(
   return { text, year, place, years, shown };
 }
 
-/** The calls behind the shown year: its first day in both counts, and the chosen count's months. */
-export function callsOf({ shown }: WinduFacts, kurup: JavaneseKurup): string {
+/** The calls behind the shown year: its first day and its months, in both counts. */
+export function callsOf({ shown }: WinduFacts): string {
   const calls = [
     ...shown.counts.flatMap((count) => count.calls),
-    ...shown.counts.find((c) => c.kurup === kurup)!.monthCalls,
+    ...shown.counts.flatMap((count) => count.monthCalls),
   ];
   return printCalls([...new Map(calls.map((c) => [c.call, c])).values()]);
 }

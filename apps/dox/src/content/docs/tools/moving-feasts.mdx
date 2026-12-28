@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-christian
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import MovingFeasts from "../../../components/MovingFeasts.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -37,6 +38,8 @@ Drag the year, or type one. The first two plates are the two Easter Sundays and 
 **Worth trying:** [2025](/tools/moving-feasts/?w=feasts&wa=%7B%22year%22%3A%222025%22%7D) — both computuses give the same day. [2024](/tools/moving-feasts/?w=feasts&wa=%7B%22year%22%3A%222024%22%7D) — they are 35 days apart. [The fifth Friday](/tools/moving-feasts/?w=feasts&wa=%7B%22preset%22%3A%22fifth-friday%22%7D) — February 2026 has no fifth Friday; switch the month to January to find 30 January.
 
 **Reference:** [`easterSunday`](/reference/calendar/rules/easterSunday/), [`holidayDates`](/reference/calendar/rules/holidayDates/), [`nthWeekdayOfMonth`](/reference/calendar/rules/nthWeekdayOfMonth/), [`diffDate`](/reference/plain/calculate/diffDate/) and [`areDatesEqual`](/reference/plain/compare/areDatesEqual/).
+
+<EvidenceNote calendars="julian gregory" />
 
 </Fragment>
 

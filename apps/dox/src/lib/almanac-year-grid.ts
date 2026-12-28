@@ -37,7 +37,8 @@ export interface YearRead {
   read: CalendricalCall;
 }
 
-type YearGrid = YearRead | { kind: "outside" };
+type Outside = { kind: "outside"; calendar: PrintedDayId };
+type YearGrid = YearRead | Outside;
 
 type PrintedEntry = PrintedMonth["numbers"][number];
 
@@ -51,7 +52,7 @@ export type GridFacts =
       entry: PrintedEntry;
       calls: readonly CalendricalCall[];
     }
-  | { kind: "outside" }
+  | Outside
   | { kind: "refused" };
 
 /** The calls a reading prints: the year's read and the two builds of the chosen cell. */
@@ -79,10 +80,10 @@ export function yearGrid(
     .map((m) => printedMonth(lib, calendar, year, m.code, null));
   // The first and last years of the range are not whole, so they have no grid.
   if (months.length === 0 || months.some((m) => m.days === 0)) {
-    return { kind: "outside" };
+    return { kind: "outside", calendar };
   }
   const read = adapter.read(months[0]!.first);
-  if (read.kind === "refused") return { kind: "outside" };
+  if (read.kind === "refused") return { kind: "outside", calendar };
   return {
     kind: "ok",
     year,

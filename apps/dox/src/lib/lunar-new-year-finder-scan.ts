@@ -13,12 +13,13 @@ import {
 import type { NativeTemporal } from "./native-temporal";
 import { readersYear, sliderRange } from "./year-input";
 import { createSlicer } from "./yield-to-main";
+import { NO_DATE } from "./calendrical-text";
 
 // ---------------------------------------------------------------------------
 // The whole-slider scan
 // ---------------------------------------------------------------------------
 
-export type Outcome = "match" | "differs" | "refused" | "no date";
+export type Outcome = "match" | "differs" | "refused" | typeof NO_DATE;
 
 interface YearScan {
   /** GMT's fields to ISO against the browser's. */
@@ -47,8 +48,8 @@ export function scanYear(
     const theirs = nativeIso(native, year, calendar);
     detail[calendar] = { gmt: gmt === "" ? null : gmt, native: theirs };
     if (gmt === "") {
-      forward[calendar] = "no date";
-      back[calendar] = "no date";
+      forward[calendar] = NO_DATE;
+      back[calendar] = NO_DATE;
       continue;
     }
     if (theirs === null) {

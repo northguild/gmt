@@ -67,7 +67,7 @@ export function figureLanes(facts: BirthdayFacts | null): LaneSpec[] {
   const typed = read?.state.date ?? "";
   const birth = read === null ? null : BIRTH[read.state.sunrise];
   const blank = (runs: Run[]): Run[] =>
-    runs.map((r) => (read === null ? { ...r, text: "", label: "no date" } : r));
+    runs.map((r) => (read === null ? { ...r, text: "", label: NO_DATE } : r));
   const shared = { days: QUARTERS, under: true } as const;
   return [
     monthLane<Run>({

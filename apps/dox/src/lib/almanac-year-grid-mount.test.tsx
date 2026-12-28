@@ -38,8 +38,8 @@ const link = () =>
   });
 
 describe("almanac year grid", () => {
-  it("draws the year of the first preset with its totals", async () => {
-    const view = await mount();
+  it("draws a preset's year with its totals", async () => {
+    const view = await mount({ preset: "tibetan-2012" });
     await vi.waitFor(() => expect(totals()).toHaveTextContent("355 days."));
     expect(grid()).toHaveAccessibleName(/Tibetan.*2012: 12 months/);
     expect(place()).toHaveTextContent(
@@ -53,7 +53,12 @@ describe("almanac year grid", () => {
   });
 
   it("gives both dates of a number printed twice", async () => {
-    await mount({ year: "2025", month: "M09", day: "30" });
+    await mount({
+      calendar: "tibetan",
+      year: "2025",
+      month: "M09",
+      day: "30",
+    });
     await vi.waitFor(() =>
       expect(numberSlider()).toHaveAttribute(
         "aria-valuetext",
@@ -139,7 +144,7 @@ describe("almanac year grid", () => {
   });
 
   it("reads NO SIGNAL for text the library refuses, and recovers", async () => {
-    const view = await mount({ year: "abc" });
+    const view = await mount({ preset: "tibetan-2012", year: "abc" });
     await vi.waitFor(() => expect(totals()).toHaveTextContent("NO SIGNAL"));
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "2025");

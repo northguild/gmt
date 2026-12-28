@@ -7,6 +7,7 @@
  * date is a correct answer, drawn hatched or dotted and written "no date"; amber is the text the
  * library refused. `null` facts are a widget that has not read yet: every part is laid out blank.
  */
+import { calendarRangeSentence } from "./calendar-range";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import type {
@@ -15,24 +16,26 @@ import type {
   PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   heldDate,
   verdictCell,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  NO_DATE,
+  refusedSentence,
+} from "./calendrical-text";
 import {
   dateOfStep,
   happenedText,
-  NO_DATE,
   STEP_COUNT,
   type SameDayFacts,
   type SameDayStart,
   type SameDayStep,
+  type PrintedDayId,
 } from "./same-lunar-day";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
@@ -259,7 +262,11 @@ const numberText = (step: SameDayStep, start: SameDayStart): string => {
 export function stepPlates(
   facts: SameDayFacts | null,
   index: number,
+  calendar: PrintedDayId, // whose range is said beside a date it does not have
 ): SignalPlate[] {
+  const outside =
+    facts?.kind === "out-of-range" ||
+    (facts?.kind === "ready" && facts.steps[index]!.kind === "outside");
   return [
     {
       caption: "Date",
@@ -276,7 +283,8 @@ export function stepPlates(
     {
       caption: "Month and number",
       value: answer(facts, index, numberText),
-      line: "",
+      line: outside ? calendarRangeSentence(calendar) : "",
+      lineSamples: [calendarRangeSentence(calendar)],
       series: 2,
       samples: [`${WIDEST_CODE} day 30`, NO_CALENDAR_DATE],
     },
@@ -296,7 +304,7 @@ export function stepPlates(
 export function statusOf(facts: SameDayFacts | null, index: number): string {
   if (facts === null) return "";
   if (facts.kind === "refused") {
-    return "NO SIGNAL, the library read no such date.";
+    return refusedSentence("date");
   }
   if (facts.kind === "out-of-range") return `${NO_CALENDAR_DATE}.`;
   const { start, steps } = facts;

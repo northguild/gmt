@@ -9,6 +9,7 @@ import {
   GRID_FROM,
   GRID_TO,
   NOTE_NOT_TAKEN,
+  NOTE_OUTSIDE,
   builderHandoff,
   builderRules,
   callsSizerText,
@@ -293,6 +294,18 @@ describe("years near the ends of what the library takes", () => {
     }
   });
 
+  it("says letters were not taken, never that the year has no date", () => {
+    const text = yearNote({
+      year: "soon",
+      taken: false,
+      gregorian: null,
+      julian: null,
+      outside: 0,
+      undrawn: 0,
+    });
+    expect(text).toBe(NOTE_NOT_TAKEN);
+  });
+
   it("-271815: the note names the plate whose date leaves the year", () => {
     const r = note(-271815);
     for (const date of [r.plates.gregorian, r.plates.julian]) {
@@ -321,13 +334,13 @@ describe("years near the ends of what the library takes", () => {
     expect(r.text).toContain("neighbouring years");
   });
 
-  it("-271822 and 275761 are not taken: full NO SIGNAL, no grid months", () => {
+  it("-271822 and 275761 are not taken: no date, the range beside it, no grid months", () => {
     for (const year of [-271822, 275761]) {
       expect(yearTaken(year)).toBe(false);
       const plates = easterPlates(lib, year);
       expect(plates.gregorian).toBeNull();
       expect(plates.julian).toBeNull();
-      expect(note(year).text).toBe(NOTE_NOT_TAKEN);
+      expect(note(year).text).toBe(NOTE_OUTSIDE);
     }
   });
 });

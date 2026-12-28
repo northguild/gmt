@@ -10,7 +10,6 @@ import {
   countMark,
   type JavaneseCount,
 } from "~/widgets/families/javanese/count-identity";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/javanese-month-starts.module.css";
 import {
   MONTH_CODES,
@@ -18,6 +17,7 @@ import {
   type MonthReading,
   type StartReading,
 } from "./javanese-month-starts-read";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 /** The columns of a row: the earliest start and four days after, the widest a month can be. */
 const DAYS = 5;

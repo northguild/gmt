@@ -14,10 +14,11 @@
  * in place and nothing changes size: the strip always has 13 rows, and each date and word
  * reserves its widest text.
  */
+import { onwardLinks } from "./onward-links";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   button,
   card,
-  disclosure,
   findWidget,
   html,
   idScope,
@@ -31,12 +32,13 @@ import {
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
+import { presetCell } from "~/widgets/families/yearly/calendar-fields";
 import {
   wireYearControl,
   yearControl,
 } from "~/widgets/families/yearly/year-control";
 import { grow } from "~/widgets/primitives/grow/grow";
-import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
+import { type GmtPreset } from "~/widgets/primitives/preset/preset";
 import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import styles from "~/widgets/tools/lunar-new-year-finder.module.css";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
@@ -89,6 +91,8 @@ import {
   progressOf,
   differencesOf,
 } from "./lunar-new-year-finder-tables";
+import { refusedSentence, SIGNAL_WORD } from "./calendrical-text";
+import { openingNote } from "~/data/lunar-new-year-finder-presets";
 
 const WIDGET_NAME = "lunar-new-year-finder";
 
@@ -144,12 +148,13 @@ export function renderLunarNewYearFinderTemplate(
 
   const inputs = section(
     { id: id("input"), heading: "1. A year and a calendar", level: 3 },
-    html`<div class="${styles.controls}"><div class="${styles.wide}">${preset({
-      id: id("preset"),
-      label: "Preset",
+    html`<div class="${styles.controls}">${presetCell({
+      id,
+      cellClass: styles.wide!,
       value: matchPreset(state),
       options: PRESET_OPTIONS,
-    })}</div>${yearControl({
+      note: openingNote,
+    })}${yearControl({
       id,
       label: "Year",
       sliderLabel: "Year slider",
@@ -192,17 +197,16 @@ export function renderLunarNewYearFinderTemplate(
     ),
   );
 
-  const calls = section(
-    { id: id("calls"), heading: "4. The calls", level: 3 },
-    disclosure({
-      id: id("calls-toggle"),
-      label: "Every call behind the plates, the strip and the browser's date",
-      flow: true,
-      children: grow(
-        html`<div class="${styles.slot}" id="${id("calls-slot")}">${callsOf(callsSizerText())}</div>`,
-      ),
-    }),
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: SIZER_LINES,
+    callsLabel:
+      "Every call behind the plates, the strip and the browser's date",
+    callsHeading: "4. The calls",
+    frame: callsOf(callsSizerText()),
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Lunar New Year Finder", scope: idPrefix },
@@ -218,14 +222,14 @@ function sentenceOf(model: LunarModel, state: LunarState): string {
   const c = model.years.chinese;
   const d = model.years.dangi;
   if (c.iso === null && d.iso === null) {
-    return `${state.year}: NO SIGNAL, no year was placed.`;
+    return `${state.year}: ${refusedSentence("year")}`;
   }
   const word = (
     name: string,
     y: { iso: string | null; weekday: string | null },
   ): string =>
     y.iso === null
-      ? `${name}: NO SIGNAL`
+      ? `${name}: ${SIGNAL_WORD}`
       : `${name}: ${y.iso}${y.weekday ? `, ${y.weekday}` : ""}`;
   return `${word("Chinese New Year", c)}. ${word("Seollal", d)}. Leap month: ${model.leap ?? NO_LEAP_TEXT}.`;
 }

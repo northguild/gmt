@@ -15,6 +15,10 @@ export interface SplitPreset {
   b: string;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example: one Long Count under two correlations.";
+
 export const SPLIT_PRESETS: readonly SplitPreset[] = [
   {
     id: "end-of-13th-baktun",

@@ -7,20 +7,23 @@ import type { PrintedMonthPreset } from "~/lib/printed-month-state";
  * country or feast, and uses month codes, not names.
  */
 
+/** Why the tool opens on its first preset. */
+export const openingNote = "Opens on the first calendar by name.";
+
 export const SKIP_PRESETS: readonly PrintedMonthPreset[] = [
-  {
-    id: "tibetan-2025-m09",
-    label: "Tibetan 2025, M09",
-    description:
-      "Day 20 is left out, and day 30 is printed twice: 2025-11-19 and 2025-11-20.",
-    input: { calendar: "tibetan", year: 2025, month: "M09", day: 19 },
-  },
   {
     id: "mongolian-2025-m01",
     label: "Mongolian 2025, M01",
     description:
       "Day 1 is left out, so the year starts on day 2, which is 2025-03-01.",
     input: { calendar: "mongolian", year: 2025, month: "M01", day: 1 },
+  },
+  {
+    id: "tibetan-2025-m09",
+    label: "Tibetan 2025, M09",
+    description:
+      "Day 20 is left out, and day 30 is printed twice: 2025-11-19 and 2025-11-20.",
+    input: { calendar: "tibetan", year: 2025, month: "M09", day: 19 },
   },
   {
     id: "tibetan-2003-m09",

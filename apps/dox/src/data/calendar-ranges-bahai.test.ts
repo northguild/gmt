@@ -1,6 +1,6 @@
 /** The calendar's facts against the library: the range ends and the published limit. */
 import { addDate } from "@northguild/gmt/plain/calculate";
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "./bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "./calendar-ranges";
 
 type BahaiModule = typeof import("@northguild/gmt/calendrical/bahai");
 let bahai: BahaiModule;

@@ -5,11 +5,12 @@ industries: [core]
 topic: calendars-bahai
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import NineteenDayYear from "../../../components/NineteenDayYear.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
-import { BAHAI_PUBLISHED } from "../../../data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "../../../data/calendar-ranges";
 
-<ToolLayout useCase="Showing Badíʿ dates in a product, or checking that a data model allows a four-character month code">
+<ToolLayout useCase="Showing Baháʼí dates in a product, or checking that a data model allows a four-character month code">
 
 <Fragment slot="keypoint">
 
@@ -19,7 +20,7 @@ A Baháʼí year is 19 months of 19 days plus 4 or 5 extra days, so a data model
 
 <Fragment slot="intro">
 
-The Baháʼí (Badíʿ) calendar has 19 months of 19 days. The extra days sit between the 18th and 19th months, and a year has four of them or five. [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) reads an ISO date as a Baháʼí year, month code and day, and [`buildDateFromBahaiCalendarYear`](/reference/calendrical/bahai/buildDateFromBahaiCalendarYear/) builds the ISO date back from them. This tool reads a whole year that way, so you can see where the extra days fall and how long the year is. The [Calendrical Converter](/tools/calendrical-converter/) converts one date at a time in every calendar the library knows.
+The Baháʼí calendar, whose own name is the Badíʿ calendar, has 19 months of 19 days. The extra days sit between the 18th and 19th months, and a year has four of them or five. [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) reads an ISO date as a Baháʼí year, month code and day, and [`buildDateFromBahaiCalendarYear`](/reference/calendrical/bahai/buildDateFromBahaiCalendarYear/) builds the ISO date back from them. This tool reads a whole year that way, so you can see where the extra days fall and how long the year is. The [Calendrical Converter](/tools/calendrical-converter/) converts one date at a time in every calendar the library knows.
 
 Pick a preset, or type a Baháʼí year, or slide through the days. Section 2 draws the year as a row for each month code, with the extra days in their own row, and the day you chose marked. Page Up and Page Down on the day slider move it by one row, and pressing a day in the grid moves it there. Section 3 prints the calls made. Every date on the page is a library result.
 
@@ -46,6 +47,8 @@ See also the [Calendrical Converter](/tools/calendrical-converter/), and the [Tw
 - [Year 174](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22extra-days-5%22%7D) — five extra days, and a year of 366 days.
 - [Year {BAHAI_PUBLISHED.lastYear}, last day](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22last-published%22%7D) — the last day of the last published year.
 - [Year 222, first day](/tools/nineteen-day-year/?w=nineteen-day-year&wa=%7B%22preset%22%3A%22first-computed%22%7D) — the first computed year, starting on 20 March 2065.
+
+<EvidenceNote calendars="bahai" />
 
 </Fragment>
 

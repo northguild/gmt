@@ -17,6 +17,8 @@ import {
   loadTwinLib,
   readingOf,
 } from "../../twin-birthdays-finder-read";
+import { BAHAI_RANGE } from "../../../data/calendar-ranges";
+import { outsideSentence, refusedSentence } from "../../calendrical-text";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
@@ -57,7 +59,7 @@ export const def = definePageTool({
     const reading = readingOf(lib, new Map(), state);
     const calls = [...(iso === null ? [] : [iso.call]), ...callsOf(reading)];
     const result =
-      reading.kind === "refused"
+      reading.kind !== "ok"
         ? { year: null, calls }
         : {
             year: reading.lane.year,
@@ -82,11 +84,11 @@ export const def = definePageTool({
       input: { ...args, ...state },
       result: jsonSafe(result),
       notes:
-        reading.kind === "refused"
-          ? [
-              "The year is outside the years the library reads, or no whole number.",
-            ]
-          : [],
+        reading.kind === "outside"
+          ? [outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last)]
+          : reading.kind === "refused"
+            ? [refusedSentence("year")]
+            : [],
       link: encodeWidgetPermalink("twin-birthdays-finder", permalinkOf(state)),
     };
   },

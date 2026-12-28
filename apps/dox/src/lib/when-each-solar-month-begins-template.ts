@@ -3,6 +3,7 @@
  * kit builders only, with ids from `idScope(idPrefix)`. `when-each-solar-month-begins-mount.ts`
  * wires it.
  */
+import { onwardLinks } from "./onward-links";
 import { SOLAR_STARTS_PRESETS } from "~/data/when-each-solar-month-begins-presets";
 import {
   html,
@@ -18,7 +19,7 @@ import {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import dayControls from "~/widgets/families/calendrical/day-controls.module.css";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
 import { datedDayInputs } from "./dated-day-inputs";
@@ -94,11 +95,6 @@ export function renderWhenEachSolarMonthBeginsTemplate(
       label: "When Each Solar Month Begins",
       scope: idPrefix,
     },
-    html`${inputs}${reading}${callsSection(
-      id,
-      dayControls.slot,
-      CALL_LINES,
-      "Every call behind the shown day",
-    )}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: dayControls.slot, maxCallLines: CALL_LINES, callsLabel: "Every call behind the shown day", links: onwardLinks(WIDGET_NAME) })}`,
   );
 }

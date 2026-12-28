@@ -41,6 +41,8 @@
  * `.md` routes; the tests in scripts/llms.test.ts fail if it is not.
  */
 import { Aside } from "@astrojs/starlight/components";
+import { calendarGuideHref } from "../lib/core-topics";
+import Link from "./Link.astro";
 
 interface Props {
   /** What the tool is for, as a short noun phrase: "terminal cut-offs". */
@@ -51,6 +53,7 @@ const { useCase } = Astro.props;
 const hasKeypoint = Astro.slots.has("keypoint");
 const hasIntro = Astro.slots.has("intro");
 const hasAfter = Astro.slots.has("after");
+const guideHref = calendarGuideHref(Astro.locals.starlightRoute.entry.data.topic);
 ---
 
 <div class="gmt-tool-layout">
@@ -78,9 +81,14 @@ const hasAfter = Astro.slots.has("after");
       <slot />
     </div>
     {
-      hasAfter && (
+      (hasAfter || guideHref) && (
         <div class="gmt-tool-after">
           <slot name="after" />
+          {guideHref && (
+            <p>
+              <Link href={guideHref}>How these calendars work</Link>
+            </p>
+          )}
         </div>
       )
     }

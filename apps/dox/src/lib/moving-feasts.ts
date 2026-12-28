@@ -28,6 +28,8 @@ import {
   type SeriesNumber,
 } from "./holiday-widgets";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { outsideSentence } from "./calendrical-text";
+import { yearNumber } from "./year-input";
 
 // ---------------------------------------------------------------------------
 // The offsets, the series and the presets
@@ -467,6 +469,11 @@ export function yearTaken(year: number): boolean {
   return Number.isInteger(year) && year >= YEAR_LOWEST && year <= YEAR_HIGHEST;
 }
 
+/** A whole year past what the library takes: an answer with no date, not a refusal. */
+export function yearOutside(year: number): boolean {
+  return Number.isInteger(year) && !yearTaken(year);
+}
+
 /** The ISO year of a returned date, or `null` when it cannot be placed. */
 export function yearOfDate(date: string): number | null {
   return yearMonthOf(date)?.year ?? null;
@@ -528,6 +535,8 @@ interface YearNoteInput {
 
 export const NOTE_NOT_TAKEN = `${NO_SIGNAL_TEXT}: the library takes years ${YEAR_LOWEST} to ${YEAR_HIGHEST}.`;
 
+export const NOTE_OUTSIDE = outsideSentence(YEAR_LOWEST, YEAR_HIGHEST);
+
 /**
  * What the note under the Easter grid says, in words built from the values.
  * It names a plate whose date lies in another ISO year than the grid, a plate
@@ -535,7 +544,9 @@ export const NOTE_NOT_TAKEN = `${NO_SIGNAL_TEXT}: the library takes years ${YEAR
  * show. `""` when plates and grid agree.
  */
 export function yearNote(i: YearNoteInput): string {
-  if (!i.taken) return NOTE_NOT_TAKEN;
+  if (!i.taken) {
+    return yearOutside(yearNumber(i.year)) ? NOTE_OUTSIDE : NOTE_NOT_TAKEN;
+  }
   const parts: string[] = [];
   const named: [string, string | null][] = [
     ["Gregorian", i.gregorian],
@@ -580,7 +591,7 @@ export function yearNoteSizers(): string[] {
     outside: 99,
     undrawn: 99,
   });
-  return [worst, absent, NOTE_NOT_TAKEN];
+  return [worst, absent, NOTE_NOT_TAKEN, NOTE_OUTSIDE];
 }
 
 // ---------------------------------------------------------------------------

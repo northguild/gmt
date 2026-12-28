@@ -11,7 +11,7 @@
  * resolve, so the two cannot drift apart silently.
  */
 import { calendarFigures } from "../data/calendar-coverage";
-import { BAHAI_PUBLISHED } from "../data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "../data/calendar-ranges";
 import { LIBRARY_IDS, checkedLine, matrix } from "../data/behaviour-matrix";
 import {
   zoneMatrixLine,

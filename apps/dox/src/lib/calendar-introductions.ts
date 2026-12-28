@@ -6,7 +6,7 @@
  * A module with no paragraph makes `calendarIntroduction` throw, so the build stops; nothing
  * stands in for it. `calendar-introductions.test.ts` checks the numbers against the library.
  */
-import { CRESCENT_RANGE } from "../data/crescent-examples";
+import { CRESCENT_RANGE } from "../data/calendar-ranges";
 
 /** The introduction of every calendar, keyed by module name, in the page's order. */
 export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {

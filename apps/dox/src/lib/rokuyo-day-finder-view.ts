@@ -5,6 +5,7 @@
  * A day all three resolutions give the name is solid and says so; a day only some give it is half
  * filled and names them. The two counts stay apart and are never added.
  */
+import { JAPANESE_RANGE } from "~/data/calendar-ranges";
 import { formatDate } from "@northguild/gmt/plain/format";
 import type { JapaneseLunisolarResolution } from "@northguild/gmt";
 import { RESOLUTION_LABELS } from "~/data/japanese-lunisolar";
@@ -19,10 +20,7 @@ import {
 } from "~/widgets/builders";
 import { pageTitle } from "~/widgets/builders/pager";
 import type { DayGridRow } from "~/widgets/families/calendrical/day-grid";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   outsideFrame,
   refusedFrame,
@@ -30,7 +28,12 @@ import {
   type ResolutionFrame,
 } from "~/widgets/families/japanese/resolution-plates";
 import styles from "~/widgets/tools/rokuyo-day-finder.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  refusedSentence,
+  rangeSentence,
+} from "./calendrical-text";
 import { RESOLUTIONS } from "./japanese-reader";
 import {
   isOutside,
@@ -129,9 +132,9 @@ export function sentenceOf(
   year: RokuyoYear | null,
   { every, some }: Matches,
 ): string {
-  if (year === null) return "NO SIGNAL, the text is no year.";
+  if (year === null) return refusedSentence("year");
   if (isOutside(year)) {
-    return `${state.year}: ${NO_CALENDAR_DATE}.`;
+    return `${state.year}: ${NO_CALENDAR_DATE}. ${rangeSentence(JAPANESE_RANGE.first, JAPANESE_RANGE.last)}`;
   }
   if (state.rokuyo === null) return `${CHOOSE_NAME}.`;
   const weekday =

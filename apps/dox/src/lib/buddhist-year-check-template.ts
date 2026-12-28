@@ -3,6 +3,7 @@
  * always shows, from kit builders only, with ids from `idScope(idPrefix)`.
  * `buddhist-year-check-mount.ts` wires it.
  */
+import { ORDER_HINT } from "./calendar-systems";
 import { BUDDHIST_YEAR_PRESETS } from "~/data/buddhist-year-check-presets";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import {
@@ -49,9 +50,6 @@ const LAST_YEAR = 275759;
 const YEAR_SPAN = 100;
 /** The days of a leap year: the slider's length until the mount reads the year's own. */
 const LONGEST_YEAR = 366;
-
-export const LANE_ORDER_NOTE =
-  "The three calendars are listed in alphabetical order: Khmer, Lao, Thai.";
 
 export const PRINTED_NOTE =
   "Year numbers follow each country's printed calendar.";
@@ -136,14 +134,10 @@ export function renderBuddhistYearTemplate(
           lanesId: id("lanes"),
           ...lanesContent(null, null, null),
         },
-      )}</div>${yearKey()}<p class="${styles.note}">${LANE_ORDER_NOTE}</p><p class="${styles.note}">${PRINTED_NOTE}</p><p class="${styles.note}">${HOLY_DAY_NOTE}</p>${toolLinks(
+      )}</div>${yearKey()}<p class="${styles.note}">${ORDER_HINT}</p><p class="${styles.note}">${PRINTED_NOTE}</p><p class="${styles.note}">${HOLY_DAY_NOTE}</p>${toolLinks(
         {
           label: "More on these calendars",
           links: [
-            {
-              text: "Calendar systems",
-              href: pageHref("/guides/core-date-operations/calendar-systems/"),
-            },
             {
               text: "Calendrical Converter",
               href: pageHref("/tools/calendrical-converter/"),

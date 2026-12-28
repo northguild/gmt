@@ -1,19 +1,20 @@
 /**
- * What Ramadan Across Years writes on screen: the three plates, the lane and the page of each year,
- * the sentence about an ISO year with two first days, with the markup the page is rendered as.
- * `ramadan-across-years-mount.ts` places what it draws.
- *
+ * What Ramadan Across Years writes on screen: the three plates, each year's lane and page, the note
+ * on an ISO year with two first days, and the markup. `ramadan-across-years-mount.ts` places it.
  * Every date and count is the library's, read by `ramadan-across-years.ts`. A year the rule gives no
  * date is a correct answer in muted words; only a value the library does not take is NO SIGNAL.
  */
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
 import {
   CRESCENT_EXAMPLES,
-  CRESCENT_RANGE,
   EXAMPLE_NOTE,
   monthLabel,
   PREDICTION_NOTE,
 } from "~/data/crescent-examples";
-import { RAMADAN_PRESETS } from "~/data/ramadan-across-years-presets";
+import {
+  RAMADAN_PRESETS,
+  openingNote,
+} from "~/data/ramadan-across-years-presets";
 import {
   html,
   idScope,
@@ -54,9 +55,10 @@ import {
   readArgs,
   type RamadanAcrossYearsArgs,
 } from "./ramadan-across-years-state";
-import { DATE_SAMPLE, NO_DATE, YEAR_BOUNDS } from "./crescent-tool-view";
+import { DATE_SAMPLE, YEAR_BOUNDS } from "./crescent-tool-view";
 import { plural } from "./plural";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { NO_DATE, refusedSentence, SIGNAL_WORD } from "./calendrical-text";
 
 export const WIDGET_NAME = "ramadan-across-years";
 
@@ -188,7 +190,7 @@ function laneOf(
         {
           label:
             year.first === ""
-              ? (unreadText(year) ?? "NO SIGNAL")
+              ? (unreadText(year) ?? SIGNAL_WORD)
               : `from ${year.first}, no first day of ${NEXT_MONTH}`,
           at: 0,
           span: 1,
@@ -311,8 +313,8 @@ export const twiceNote = (facts: RamadanFacts | null): SafeHtml =>
 export function sentenceOf(facts: RamadanFacts, open: string): string {
   if (lost(facts)) {
     return facts.firstYear === null
-      ? "NO SIGNAL, the library read no such years."
-      : "NO SIGNAL on a value of the rule, so no year is read.";
+      ? refusedSentence("year")
+      : "A value of the rule is refused, so no year is read.";
   }
   const [next, days, moves] = ramadanPlates(facts);
   const i = Number(openRow(open, facts).slice(1));
@@ -328,10 +330,7 @@ export function sentenceOf(facts: RamadanFacts, open: string): string {
 // The template
 // ---------------------------------------------------------------------------
 
-/**
- * The widget's chrome, seeded with `args` so the first paint shows them. No date is read here:
- * the mount reads every one from the library.
- */
+/** The widget's chrome, seeded with `args`; the mount reads every date. */
 export function renderRamadanAcrossYearsTemplate(
   idPrefix: string,
   args: RamadanAcrossYearsArgs = {},
@@ -346,6 +345,7 @@ export function renderRamadanAcrossYearsTemplate(
       cellClass: styles.wide!,
       preset: matchPreset(state),
       options: presetChoices(CUSTOM_PRESET_ID, RAMADAN_PRESETS),
+      note: openingNote,
       year: state.firstYear ?? "",
       label: "First year (AH)",
       bounds: FIRST_YEAR_BOUNDS,

@@ -16,6 +16,7 @@ import {
   paintCodeFrame,
   paintCycleRing,
   setHtml,
+  wireDisclosure,
 } from "~/widgets/builders";
 import { paintHeldText } from "~/widgets/families/holiday/held-text";
 import { paintCorrelationError } from "~/widgets/families/maya/correlation-field";
@@ -82,6 +83,9 @@ function setupWidget(
   frames: Frames,
 ): CalendarToolController<WheelsState> {
   const { el: widgetEl, part: el, id } = findWidget(root, WIDGET_NAME);
+  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
+    signal,
+  });
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
   const endEl = el<HTMLInputElement>("end");
   const correlationEl = el<HTMLInputElement>("correlation");

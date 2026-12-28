@@ -49,16 +49,21 @@ describe("Where 29 February Goes mount", () => {
     expect(screen.getAllByText(/2096-02-20 to 2096-04-20/).length).toBe(1);
   });
 
-  it("is NO SIGNAL for text that is no year", async () => {
+  it("says text that is no year cannot be read", async () => {
     const { user } = await mounted();
     await user.clear(year());
     await user.type(year(), "14x");
-    expect(screen.getByRole("status")).toHaveTextContent("No signal.");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "The library cannot read this year.",
+    );
   });
 
   it("shows the calls of the calendar whose page is opened", async () => {
     const { user } = await mounted();
-    await user.click(screen.getByRole("button", { name: /next/i }));
+    // Revised Julian is the sixth calendar in alphabetical order.
+    for (let step = 0; step < 5; step += 1) {
+      await user.click(screen.getByRole("button", { name: /next/i }));
+    }
     await user.click(screen.getByText("Every call behind the open page"));
     expect(screen.getByText(/revisedJulian/i)).toHaveTextContent("2024-02-29");
   });

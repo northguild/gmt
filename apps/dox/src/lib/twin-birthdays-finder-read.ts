@@ -201,7 +201,13 @@ export interface Refused {
   call: CalendricalCall;
 }
 
-export type Reading = Chosen | Refused;
+/** A whole year past the calendar's range: the library has no days for it. */
+export interface Outside {
+  kind: "outside";
+  call: CalendricalCall;
+}
+
+export type Reading = Chosen | Refused | Outside;
 
 const FULL_OPTIONS = { dateStyle: "full" } as const;
 
@@ -314,8 +320,8 @@ function closureFacts(
 
 /**
  * The reading of `state`: nine lanes around the chosen year, its codes and texts, and the work
- * calendar. A year the library has no days for (outside its range, or no whole number) is
- * `Refused`, and the lanes are drawn empty.
+ * calendar. For a year the library has no days for, the lanes are drawn empty: `Outside`
+ * for a whole year past its range, `Refused` for text that is no whole number.
  */
 export function readingOf(
   lib: TwinLib,
@@ -324,7 +330,13 @@ export function readingOf(
 ): Reading {
   const year = yearNumber(state.year);
   const chosen = twinFacts(lib, memo, year);
-  if (chosen.kind === "none") return { kind: "refused", call: chosen.call };
+  if (chosen.kind === "none") {
+    // Text that is no integer is refused; a whole year with no days lies outside the range.
+    return {
+      kind: Number.isNaN(year) ? "refused" : "outside",
+      call: chosen.call,
+    };
+  }
   const lanes: TwinFacts[] = [];
   for (
     let y = year - TWIN_LANES_EACH_SIDE;

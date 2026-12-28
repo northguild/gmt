@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-compare
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import CalendricalArithmeticBench from "../../../components/CalendricalArithmeticBench.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -48,7 +49,7 @@ Pick a start date, an operation and amounts, or press a preset. Section 2 draws 
 
 **Blank amounts.** A blank box is left out of the call. An amount the library does not take, such as 1.5, gives no date, and so does a sum with no amounts.
 
-See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calendar Converter](/tools/calendar-converter/) and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+See also the [Calendrical Converter](/tools/calendrical-converter/) and the [Calendar Converter](/tools/calendar-converter/).
 
 **Worth trying:**
 
@@ -65,6 +66,8 @@ See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calend
 - [1 March 2018, plus 1 year](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22bahai-extra-day-plus-year%22%7D) — ISO and the Baháʼí calendar both land on 1 March 2019.
 - [31 Phagun 555, plus 1 year](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22nanakshahi-leap-day-plus-year%22%7D) — the Nanakshahi calendar lands on 30 Phagun 556, 13 March 2025.
 - [Every unit at once](/tools/calendrical-arithmetic-bench/?w=calendrical-bench&wa=%7B%22preset%22%3A%22every-unit%22%7D) — 1 year, 2 months, 3 weeks and 4 days.
+
+<EvidenceNote calendars="julian revised-julian armenian bahai bikram-sambat nanakshahi vietnamese burmese khmer-lunar lao-lunar thai-lunar tibetan mongolian" />
 
 </Fragment>
 

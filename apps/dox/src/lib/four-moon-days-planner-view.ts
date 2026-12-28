@@ -2,6 +2,7 @@
  * Four Moon Days Planner's readouts: the grid rows, the key, the pages, the plates, the lines
  * under them and the list to copy, from the facts `four-moon-days-planner.ts` read. No DOM.
  */
+import { type MoonDayCalendar } from "~/data/four-moon-days-planner-presets";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { chartKey, html, type SafeHtml } from "~/widgets/builders";
 import { pager, pageTitle } from "~/widgets/builders/pager";
@@ -17,12 +18,17 @@ import {
 } from "~/widgets/families/calendrical/moon-marks";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/four-moon-days-planner.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  rangeSentence,
+  refusedSentence,
+} from "./calendrical-text";
 import {
   MOON_PICK_WORDS,
   type MoonMonth,
   type MoonPick,
   type MoonYear,
+  MOON_DAY_RANGES,
 } from "./four-moon-days-planner";
 
 const SHAPES: Readonly<Record<MoonPick, MoonShape>> = {
@@ -225,8 +231,22 @@ export const WHY_TEXTS = {
 
 export const whyText = (reading: MoonReading): string => {
   const kind = factsOf(reading)?.kind;
-  return kind === null || kind === undefined ? "" : WHY_TEXTS[kind];
+  if (kind === undefined) return "";
+  if (kind !== null) return WHY_TEXTS[kind];
+  return rangeOf(factsOf(reading)!.calendar);
 };
+
+const rangeOf = (calendar: MoonDayCalendar): string =>
+  rangeSentence(
+    MOON_DAY_RANGES[calendar].first,
+    MOON_DAY_RANGES[calendar].last,
+  );
+
+/** Every text the why line can take, so it holds its room. */
+export const WHY_SAMPLES: readonly string[] = [
+  ...Object.values(WHY_TEXTS),
+  ...(Object.keys(MOON_DAY_RANGES) as MoonDayCalendar[]).map(rangeOf),
+];
 
 /** The next moon day from `today`, only when the year holds today; `""` otherwise. */
 export function nextText(reading: MoonReading, today: string): string {
@@ -255,10 +275,9 @@ export function listText(reading: MoonReading): string {
 /** The one sentence a screen reader hears. */
 export function summaryOf(reading: MoonReading, today: string): string {
   if (reading === null) return "";
-  if (reading === "refused")
-    return "No signal: the lunar year is not a number.";
+  if (reading === "refused") return refusedSentence("year");
   if (reading.months.length === 0) {
-    return `Lunar year ${reading.year}: ${NO_CALENDAR_DATE}.`;
+    return `Lunar year ${reading.year}: ${NO_CALENDAR_DATE}. ${whyText(reading)}`;
   }
   const next = nextText(reading, today);
   return `Lunar year ${reading.year}: ${reading.total} moon days in ${reading.months.length} months, ${reading.daysInYear} days in the year. ${whyText(reading)}${next === "" ? "" : ` ${next}.`}`;

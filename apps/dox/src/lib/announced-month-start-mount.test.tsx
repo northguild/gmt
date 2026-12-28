@@ -95,12 +95,12 @@ describe("announced month start", () => {
     expect(beforeDate()).toHaveValue("2022-05-02");
   });
 
-  it("says NO SIGNAL for a year the calendar lacks, then reads again", async () => {
+  it("says it cannot read a year the calendar lacks, then reads again", async () => {
     const view = await mount();
     await says(/announced 2022-05-02/);
     const year = screen.getByRole("textbox", { name: "Year (AH)" });
     await view.user.clear(year);
-    await says("NO SIGNAL, the library reads no such year.");
+    await says("The library cannot read this year.");
     for (const month of screen.getAllByRole("table", { name: "Month" })) {
       expect(month).toHaveTextContent("Sequence");
     }
@@ -162,7 +162,7 @@ describe("announced month start", () => {
     ).toBeInTheDocument();
     const list = screen.getByRole("tablist");
     await view.user.clear(year);
-    await says("NO SIGNAL, the library reads no such year.");
+    await says("The library cannot read this year.");
     expect(screen.getAllByRole("tab", { name: "Month" })).toHaveLength(6);
     expect(screen.getByRole("tablist")).toBe(list);
     expect(year).toHaveFocus();

@@ -41,7 +41,6 @@ import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
@@ -84,6 +83,7 @@ import {
   type WriteResult,
 } from "./ssim-date-reader";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 export type { SsimArgs as SsimDateReaderArgs } from "./ssim-date-reader";
 

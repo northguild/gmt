@@ -3,6 +3,7 @@
  * calls, from kit builders only, with ids from `idScope(idPrefix)`.
  * `days-before-new-year-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   CUSTOM_PRESET_ID,
   DAYS_PRESETS,
@@ -22,7 +23,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { isoPlates } from "~/widgets/families/zoroastrian/variant-plates";
 import styles from "~/widgets/tools/days-before-new-year.module.css";
@@ -90,13 +91,14 @@ export function renderDaysBeforeNewYearTemplate(
     })}</div>${chartKey(KEY_ITEMS)}`,
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    dayControls.slot,
-    CALL_LINES,
-    "The calls behind the new year and the Gatha days",
-    "3. The calls",
-  );
+    slotClass: dayControls.slot,
+    maxCallLines: CALL_LINES,
+    callsLabel: "The calls behind the new year and the Gatha days",
+    callsHeading: "3. The calls",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "The Days Before New Year", scope: idPrefix },

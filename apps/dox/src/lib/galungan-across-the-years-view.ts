@@ -11,12 +11,9 @@ import { html, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import { monthCell, monthPage } from "~/widgets/builders/month-page";
 import { pickedLines } from "~/widgets/families/calendrical/picked-panel";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/galungan-across-the-years.module.css";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import {
   twoDateYears,
   type HolyDayFacts,
@@ -199,7 +196,7 @@ export function sentenceOf(
   date: string,
 ): string {
   if (facts.firstYear === null) {
-    return "NO SIGNAL, the library read no such years.";
+    return refusedSentence("year");
   }
   const [next, two] = holyDayPlates(facts);
   const year = yearOfDate(facts, date);

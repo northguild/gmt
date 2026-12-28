@@ -41,11 +41,11 @@ describe("the fixed feast finder", () => {
     await expectNoAxeViolations(view.root);
   });
 
-  it("says no date that year, not NO SIGNAL, for a missing day", async () => {
+  it("says no date that year, not refused, for a missing day", async () => {
     await mount({ preset: "dec-25-1100" });
     await ready();
     expect(summary()).toHaveTextContent("Julian in 1100: no date that year");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
   it("says twice when a calendar lands the date twice", async () => {
@@ -60,10 +60,10 @@ describe("the fixed feast finder", () => {
     expect(summary()).toHaveTextContent("Gregorian in 2100: no date that year");
   });
 
-  it("reads NO SIGNAL for a day no calendar has", async () => {
+  it("says a day no calendar has cannot be read", async () => {
     await mount({ monthCode: "M02", day: 30, year: 2024 });
     await ready();
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("cannot read this date");
   });
 
   it("links each valid lane to the Holiday Rule Builder", async () => {
@@ -95,7 +95,9 @@ describe("the fixed feast finder", () => {
     const view = await mount({ preset: "dec-25-2024" });
     await ready();
     await view.user.clear(screen.getByRole("textbox", { name: "Year" }));
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("cannot read this date"),
+    );
     expect(summary()).not.toHaveTextContent("2024");
     expect(preset()).toHaveValue("custom");
   });

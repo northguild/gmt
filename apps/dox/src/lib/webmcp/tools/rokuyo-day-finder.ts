@@ -16,14 +16,14 @@ import { readersYear } from "../../year-input";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
+import { NO_CALENDAR_DATE } from "~/lib/calendrical-text";
 
 export const def = definePageTool({
   page: "rokuyo-day-finder",
   name: "read_rokuyo_days",
   title: "Rokuyō Day Finder",
   doxTool: "showRokuyoDayFinder",
-  returns:
-    "every (the ISO dates all three resolutions give the name) and some (date and resolutions, for a date only some of them give it); both are empty when no name was given or the year has no date in this calendar",
+  returns: `every (the ISO dates all three resolutions give the name) and some (date and resolutions, for a date only some of them give it); both are empty when no name was given or the year has ${NO_CALENDAR_DATE}`,
   calls: [
     "convertDateToRokuyo",
     "parseDayOfWeekFromDate",

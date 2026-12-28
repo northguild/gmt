@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-bahai
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import SunsetDaySwitch from "../../../components/SunsetDaySwitch.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -18,7 +19,7 @@ A Baháʼí day starts at sunset, so after sunset the Baháʼí day is the one f
 
 <Fragment slot="intro">
 
-A Baháʼí day runs from sunset to sunset. So before sunset a moment is in the day for its local date, and from sunset on it is in the day for the next date. [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) takes a date, so the tool asks about the right date.
+A Baháʼí day, in the calendar whose own name is the Badíʿ calendar, runs from sunset to sunset. So before sunset a moment is in the day for its local date, and from sunset on it is in the day for the next date. [`convertDateToBahaiCalendar`](/reference/calendrical/bahai/convertDateToBahaiCalendar/) takes a date, so the tool asks about the right date.
 
 Pick a preset, or type a moment and the sunset time of that day. Section 2 shows two civil days split at sunset, the Baháʼí day the moment is in, and the date that day ends at sunset on. Section 3 prints the calls made. Every date on the page is a library result.
 
@@ -59,11 +60,11 @@ if (isValidTime(sunset)) {
 }
 ```
 
-**Not valid input.** A moment without a date, a time and a time zone, and a sunset that is not a time, read as NO SIGNAL. The library answers an empty string or false, and the page says so. The sunset is checked first, because a comparison with text that is no time answers false, which would read as after sunset. A date outside the library's range reads as "no date in this calendar", which is a correct answer and never NO SIGNAL. The library has Baháʼí dates from 2015-03-21 to 2205-03-20, so the first evening it can read is 2015-03-20 after sunset.
+**Not valid input.** A moment without a date, a time and a time zone, and a sunset that is not a time, read as NO SIGNAL. The library answers an empty string or false, and the page says so. The sunset is checked first, because a comparison with text that is no time answers false, which would read as after sunset. A date outside the library's range reads as "no date in this calendar", which is a correct answer and never NO SIGNAL. The days the library has Baháʼí dates for are listed under **Checked against**, and the evening before the first of them can be read after sunset.
 
 **Places with no sunset.** Near the poles there are days with no sunset. The tool needs a time for such places, and it gives no rule for them.
 
-See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Twin Birthdays Finder](/tools/twin-birthdays-finder/) and the [Calendrical Converter](/tools/calendrical-converter/), and the [Baháʼí dates section of the calendar systems guide](/guides/core-date-operations/calendar-systems/).
+See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Twin Birthdays Finder](/tools/twin-birthdays-finder/) and the [Calendrical Converter](/tools/calendrical-converter/).
 
 **Worth trying:**
 
@@ -72,6 +73,8 @@ See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Twin Birthdays
 - [Eleven at night](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22evening%22%7D) — the date alone is one day behind.
 - [Evening before a computed year](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22new-year-computed%22%7D) — Tokyo, the first day of year 222.
 - [Start of the library's dates](/tools/sunset-day-switch/?w=sunset-day-switch&wa=%7B%22preset%22%3A%22range-start%22%7D) — São Paulo, where the local date alone has no date.
+
+<EvidenceNote calendars="bahai" />
 
 </Fragment>
 

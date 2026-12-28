@@ -57,9 +57,13 @@ describe("the twin birthdays finder", () => {
     expect(screen.getByRole("group", { name: /^183 BE · 2026/ })).toBeVisible();
   });
 
-  it("reads NO SIGNAL for a year the library refuses, and recovers", async () => {
+  it("says a year past the range has no date, and recovers", async () => {
     const view = await mount({ year: "171" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "That year has no date in this calendar. This calendar has dates from 2015-03-21 to 2205-03-20. The lanes are empty.",
+      ),
+    );
     expect(heard("no days")).toHaveLength(4);
     expect(
       screen.queryByRole("link", { name: /Holiday Rule Builder/ }),
@@ -72,16 +76,16 @@ describe("the twin birthdays finder", () => {
     await vi.waitFor(() => expect(summary()).toHaveTextContent("2026-11-10"));
   });
 
-  it.each(["362", "abc"])(
-    "reads NO SIGNAL for the typed year %s",
-    async (text) => {
-      const view = await mount({ preset: "year-183" });
-      await vi.waitFor(() => expect(summary()).toHaveTextContent("2026-11-10"));
-      await view.user.clear(yearBox());
-      await view.user.type(yearBox(), text);
-      await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
-    },
-  );
+  it.each([
+    ["362", "That year has no date in this calendar."],
+    ["abc", "The library cannot read this year."],
+  ])("says what the typed year %s gives", async (text, words) => {
+    const view = await mount({ preset: "year-183" });
+    await vi.waitFor(() => expect(summary()).toHaveTextContent("2026-11-10"));
+    await view.user.clear(yearBox());
+    await view.user.type(yearBox(), text);
+    await vi.waitFor(() => expect(summary()).toHaveTextContent(words));
+  });
 
   it("moves with the year slider", async () => {
     await mount({ preset: "year-183" });

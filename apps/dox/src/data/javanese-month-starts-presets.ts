@@ -40,6 +40,10 @@ const preset = (
   example: OPENING_EXAMPLE,
 });
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example crescent rule for the third row, not the rule of any authority.";
+
 export const JAVANESE_STARTS_PRESETS: readonly JavaneseStartsPreset[] = [
   {
     id: "this-year",

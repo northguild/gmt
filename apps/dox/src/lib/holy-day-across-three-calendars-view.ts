@@ -5,6 +5,10 @@
  * month code and count is the library's, read by `holy-day-across-three-calendars.ts`.
  */
 import {
+  calendarRangeLineOfYear,
+  calendarRangeSentence,
+} from "./calendar-range";
+import {
   HOLY_CALENDARS,
   OTHER_DAY,
   HOLY_DAYS,
@@ -28,12 +32,14 @@ import {
 } from "~/widgets/families/calendrical/month-lane";
 import { SCANNING_TEXT } from "~/widgets/families/calendrical/scan-lanes";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/holy-day-across-three-calendars.module.css";
-import { NO_CALENDAR_DATE, printCalls } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  printCalls,
+  SIGNAL_TEXT,
+  refusedSentence,
+} from "./calendrical-text";
 import {
   SEARCH_YEARS,
   sentenceOf,
@@ -60,8 +66,11 @@ export function datePlates(facts: HolyFacts | null): SignalPlate[] {
           : day === undefined
             ? ""
             : day.iso || NO_CALENDAR_DATE,
-      line: day?.weekday ?? "",
-      lineSamples: ["Wednesday"],
+      line:
+        facts?.kind === "ready" && day?.iso === ""
+          ? calendarRangeLineOfYear(c.id, facts.year)
+          : (day?.weekday ?? ""),
+      lineSamples: ["Wednesday", calendarRangeSentence(c.id)],
       series: 1,
       samples: [WIDEST_DATE, NO_CALENDAR_DATE],
     };
@@ -111,8 +120,7 @@ export function apartLine(
 /** What a screen reader hears for the reading. */
 export function summaryOf(facts: HolyFacts, note: string | null): string {
   if (note !== null) return note;
-  if (facts.kind === "refused")
-    return "NO SIGNAL, the typed text is no number.";
+  if (facts.kind === "refused") return refusedSentence("year");
   const dates = facts.countries
     .map(
       (c) =>
@@ -143,7 +151,7 @@ function laneOf(
   const at = day?.iso ? dates.indexOf(day.iso) : -1;
   const lane = monthLane<KeyedRun>({
     row: c.id,
-    label: c.calendar,
+    label: c.label,
     runs,
     days: dates.length || 1,
     at: at < 0 ? null : at,

@@ -8,7 +8,7 @@
  * A year the library has no days for is NO SIGNAL on the plates and an empty lane; two days that
  * do not overlap in a calendar are never drawn as NO SIGNAL.
  */
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/calendar-ranges";
 import { isComputed } from "./published-limit";
 import {
   TWIN_AXIS,
@@ -25,13 +25,17 @@ import {
 } from "~/widgets/builders";
 import { valueLabel } from "~/widgets/builders/timeline";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/twin-birthdays-finder.module.css";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
-import { NO_LOCALE_TEXT } from "./calendrical-text";
+import {
+  NO_LOCALE_TEXT,
+  SIGNAL_TEXT,
+  NO_DATE,
+  NO_CALENDAR_DATE,
+  outsideSentence,
+  refusedSentence,
+} from "./calendrical-text";
 import { localeList } from "./curated-timezones";
 import { holidayBuilderLink } from "./holiday-builder-link";
 import { YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
@@ -169,16 +173,24 @@ export function twinPlates(
   ghosts: PlateGhosts,
 ): SignalPlate[] {
   const ok = reading?.kind === "ok" ? reading : null;
+  // A year past the range is an answer with no date in it, not a refusal.
+  const outside = reading?.kind === "outside";
   return CAPTIONS.map((caption, i): SignalPlate => {
     const day = ok?.lane.days[i];
     const placed = ok?.placed[i];
     return {
       caption,
-      value: ok && day && placed ? `${day.iso} ${placed.code}` : null,
+      value:
+        ok && day && placed
+          ? `${day.iso} ${placed.code}`
+          : outside
+            ? NO_CALENDAR_DATE
+            : null,
+      muted: outside,
       line: placed ? placed.text || NO_LOCALE_TEXT : "",
       lineSamples: [...ghosts.text, NO_LOCALE_TEXT],
       series: i === 0 ? 1 : 2,
-      samples: ghosts.value,
+      samples: [...ghosts.value, NO_CALENDAR_DATE],
     };
   });
 }
@@ -188,10 +200,12 @@ export function sunsetLine(reading: Reading | null): SafeHtml {
   const text = (a: string, b: string): string =>
     `Both days start at sunset the evening before: ${a} and ${b}.`;
   const ok = reading?.kind === "ok" ? reading : null;
+  const outside = outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last);
+  const unread = reading?.kind === "outside" ? outside : SIGNAL_TEXT;
   return reservedText({
-    text: ok ? text(ok.placed[0].eve, ok.placed[1].eve) : SIGNAL_TEXT,
-    state: ok ? "live" : "signal",
-    samples: [text(BAHAI_RANGE.last, BAHAI_RANGE.last)],
+    text: ok ? text(ok.placed[0].eve, ok.placed[1].eve) : unread,
+    state: ok || unread === outside ? "live" : "signal",
+    samples: [text(BAHAI_RANGE.last, BAHAI_RANGE.last), outside],
     format: (line) => html`${line}`,
   });
 }
@@ -220,7 +234,7 @@ export function workRow(reading: Reading | null): SafeHtml {
       const day = days?.[i];
       return html`<li class="${styles.day}" data-closed="${day?.closed ? "true" : "false"}"
         ><span class="${styles.role}">${role}</span
-        ><span class="${styles.date}">${day ? `${day.iso}, ${weekdayLong(day.weekday)}` : "no date"}</span
+        ><span class="${styles.date}">${day ? `${day.iso}, ${weekdayLong(day.weekday)}` : NO_DATE}</span
         >${reservedText({
           text: day ? reasonWords(day) : NO_DAYS,
           state: "live",
@@ -310,8 +324,12 @@ export function linksOf(reading: Reading | null, state: TwinState): SafeHtml {
 
 /** The sentence a screen reader hears for the chosen year. */
 export function sentenceOf(reading: Reading): string {
-  if (reading.kind === "refused") {
-    return "NO SIGNAL, the library has no Twin Holy Birthdays for that year. The lanes are empty.";
+  if (reading.kind !== "ok") {
+    const why =
+      reading.kind === "outside"
+        ? outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last)
+        : refusedSentence("year");
+    return `${why} The lanes are empty.`;
   }
   const { lane: year, placed, closure } = reading;
   const computed = isComputed(BAHAI_PUBLISHED, year.year)

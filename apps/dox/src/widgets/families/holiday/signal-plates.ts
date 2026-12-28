@@ -13,9 +13,7 @@ import { html, type SafeHtml } from "../../builders/html";
 import { swatch } from "../../builders/swatch";
 import type { TimelinePattern } from "../../builders/timeline";
 import styles from "./signal-plates.module.css";
-
-/** What a plate reads when the library placed nothing. */
-export const SIGNAL_TEXT = "⟨ NO SIGNAL ⟩";
+import { SIGNAL_TEXT } from "~/lib/calendrical-text";
 
 export interface SignalPlate {
   /** The term. Required. */

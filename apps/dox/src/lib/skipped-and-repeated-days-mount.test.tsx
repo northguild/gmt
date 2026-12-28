@@ -35,8 +35,8 @@ const drawing = () =>
   screen.getByRole("img", { name: /civil days|no reading/ });
 
 describe("skipped and repeated days", () => {
-  it("names the left out and doubled numbers of the first preset", async () => {
-    const view = await mount();
+  it("names the left out and doubled numbers of a preset", async () => {
+    const view = await mount({ preset: "tibetan-2025-m09" });
     await vi.waitFor(() =>
       expect(numbers()).toHaveTextContent("Skipped: 20. Printed twice: 30."),
     );
@@ -95,7 +95,7 @@ describe("skipped and repeated days", () => {
   });
 
   it("reads NO SIGNAL for text the library refuses, and recovers", async () => {
-    const view = await mount({ year: "abc" });
+    const view = await mount({ preset: "tibetan-2025-m09", year: "abc" });
     await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "2025");

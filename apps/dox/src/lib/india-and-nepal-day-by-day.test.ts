@@ -2,7 +2,7 @@
  * India and Nepal, Day by Day's facts, read from the built library: the days the page states, every
  * day of the range on both sides, the rails of every month and the stop of the scan.
  */
-import { NEPAL_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { NEPAL_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import {
   INDIA_NEPAL_PRESETS,
   INDIA_NEPAL_YEARS,

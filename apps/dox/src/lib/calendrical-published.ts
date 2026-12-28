@@ -3,10 +3,8 @@
  * return. The pages draw the same fact with `publishedNote`; both call `isComputed` in `published-limit.ts`, so one edit
  * of a calendar's limit moves them together.
  */
-import {
-  CALENDRICAL_CALENDARS,
-  type CalendricalId,
-} from "./calendrical-calendars";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
+import { type CalendricalId } from "./calendrical-calendars";
 import { isComputed, type PublishedLimit } from "./published-limit";
 import type { CalendricalAdapter, FieldReading } from "./calendrical-lib";
 
@@ -28,8 +26,7 @@ export function publishedStatus(
   id: CalendricalId,
   year: number | null,
 ): PublishedStatus | Record<string, never> {
-  const limit =
-    CALENDRICAL_CALENDARS.find((c) => c.id === id)?.published ?? null;
+  const limit = CALENDAR_FACTS[id].published;
   if (limit === null || year === null) return {};
   return isComputed(limit, year)
     ? { status: "computed", source: limit.rule.href }

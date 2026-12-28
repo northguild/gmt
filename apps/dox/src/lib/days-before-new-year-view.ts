@@ -8,9 +8,8 @@ import {
 } from "~/data/zoroastrian-calendar";
 import { type SafeHtml } from "~/widgets/builders";
 import { hold } from "~/widgets/builders/hold";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { isoPlates } from "~/widgets/families/zoroastrian/variant-plates";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import {
   ALL_LINE,
   EMPTY_YEAR_LINE,

@@ -8,6 +8,7 @@
  * refused is NO SIGNAL; a year with no such date is a correct answer, drawn dotted and written
  * "no date", never amber.
  */
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import {
@@ -18,12 +19,17 @@ import {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/lent-window.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  NO_DATE,
+  refusedSentence,
+  rangeSentence,
+} from "./calendrical-text";
 import {
   YEAR_COUNT,
   type LentFacts,
@@ -31,9 +37,6 @@ import {
   type LentYear,
 } from "./lent-window";
 import { encodeWidgetPermalink } from "./widget-permalink";
-
-/** What a year with no such date reads: a correct answer, not NO SIGNAL. */
-const NO_DATE = "no date";
 
 type Ready = Extract<LentFacts, { kind: "ready" }>;
 
@@ -308,7 +311,7 @@ export const rowOfYear = rowOf;
 /** The sentence a screen reader hears for the eight years and the chosen one. */
 export function sentenceOf(facts: LentFacts | null, chosen: number): string {
   const read = ready(facts);
-  if (read === null) return "NO SIGNAL, the library read no such window.";
+  if (read === null) return refusedSentence("year");
   const counts = dayCounts(read);
   const years = read.years;
   const head = `Years ${years[0]!.year} to ${years[years.length - 1]!.year}: ${years.filter((y) => y.leap !== null).length} with the extra month, ${
@@ -318,6 +321,10 @@ export function sentenceOf(facts: LentFacts | null, chosen: number): string {
   }.`;
   const year = years.find((y) => y.year === chosen);
   if (year === undefined) return head;
+  if (!year.inRange) {
+    const range = rangeSentence(BURMESE_RANGE.first, BURMESE_RANGE.last);
+    return `${head} Year ${year.year} has ${NO_CALENDAR_DATE}. ${range}`;
+  }
   if (year.from === "" || year.to === "") {
     return `${head} Year ${year.year} has no date for this window.`;
   }

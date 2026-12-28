@@ -3,13 +3,13 @@
  * the calls frame, from kit builders only, with ids from `idScope(idPrefix)`.
  * `same-lunar-day-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   codeFrame,
   field,
   html,
   idScope,
   section,
-  select,
   switchField,
   textInput,
   widget,
@@ -22,8 +22,9 @@ import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import {
   presetCell,
   presetChoices,
+  calendarField,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/same-lunar-day.module.css";
 import { MAX_CALL_LINES, STEP_COUNT } from "./same-lunar-day";
@@ -42,6 +43,7 @@ import {
   stepPlates,
   stepTable,
 } from "./same-lunar-day-view";
+import { openingNote } from "~/data/same-lunar-day-presets";
 
 export const WIDGET_NAME = "same-lunar-day";
 
@@ -69,15 +71,11 @@ export function renderSameLunarDayTemplate(
       cellClass: styles.wide,
       value: state.preset,
       options: presetChoices(CUSTOM_PRESET_ID, SAME_LUNAR_DAY_PRESETS),
-    })}${field({
+      note: openingNote,
+    })}${calendarField({
       id: id("calendar"),
-      label: "Calendar",
-      control: ({ id: cid }) =>
-        select({
-          id: cid,
-          options: PRINTED_DAY_CHOICES,
-          value: state.calendar,
-        }),
+      options: PRINTED_DAY_CHOICES,
+      value: state.calendar,
     })}${field({
       id: id("start"),
       label: "Start date (ISO)",
@@ -109,7 +107,7 @@ export function renderSameLunarDayTemplate(
     holidayFrame(
       html`${platesReadout({
         platesId: id("plates"),
-        plates: signalPlates(stepPlates(null, 0)),
+        plates: signalPlates(stepPlates(null, 0, state.calendar)),
         sentenceId: id("sentence"),
         gate: "hold",
       })}<div class="${styles.chart}" id="${id("lanes-slot")}">${lanesPager({
@@ -137,6 +135,6 @@ export function renderSameLunarDayTemplate(
       label: "Same Lunar Day Every Month",
       scope: idPrefix,
     },
-    html`${inputs}${reading}${callsSection(id, styles.slot, MAX_CALL_LINES)}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot, maxCallLines: MAX_CALL_LINES, links: onwardLinks(WIDGET_NAME) })}`,
   );
 }

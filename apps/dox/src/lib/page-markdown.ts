@@ -275,12 +275,16 @@ export function pageToMarkdown({
   title,
   body,
   industries,
+  guide,
 }: {
   title: string;
   body: string;
   industries?: string;
+  /** The guide link the page prints after its own text, on a calendar tool page. */
+  guide?: string | null;
 }): string {
   const labels = industryLabels(industries);
   const tags = labels.length > 0 ? `Industry: ${labels.join(", ")}\n\n` : "";
-  return `# ${title}\n\n${tags}${body.trim()}\n`;
+  const after = guide ? `\n\n[How these calendars work](${guide})` : "";
+  return `# ${title}\n\n${tags}${body.trim()}${after}\n`;
 }

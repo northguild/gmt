@@ -1,6 +1,6 @@
 /** The calendars whose day numbers are printed, skipped or repeated, against the real library. */
 import { lunarLib as lib } from "~/test/lunar-lib";
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
+import { KALACAKRA_RANGE } from "~/data/calendar-ranges";
 import { buildModel } from "./lunar-birthday-model";
 import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { comparedYear } from "./lunar-calendars-compared";

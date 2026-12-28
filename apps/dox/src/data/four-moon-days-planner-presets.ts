@@ -3,17 +3,20 @@
  * a calendar and a lunar year, never a date.
  */
 
+import { byLabel } from "~/lib/calendar-systems";
+import { calendricalRow } from "~/lib/calendrical-calendars";
+
 export type MoonDayCalendar = "khmer-lunar" | "lao-lunar" | "thai-lunar";
 
-/** The calendars in the alphabetical order of their names. */
-export const MOON_DAY_CALENDARS: readonly {
-  id: MoonDayCalendar;
-  name: string;
-}[] = [
-  { id: "khmer-lunar", name: "Khmer" },
-  { id: "lao-lunar", name: "Lao" },
-  { id: "thai-lunar", name: "Thai" },
+const MOON_DAY_IDS: readonly MoonDayCalendar[] = [
+  "khmer-lunar",
+  "lao-lunar",
+  "thai-lunar",
 ];
+
+export const MOON_DAY_CALENDARS = byLabel(
+  MOON_DAY_IDS.map((id) => ({ id, label: calendricalRow(id).label })),
+);
 
 export interface MoonDayPreset {
   id: string;
@@ -22,6 +25,9 @@ export interface MoonDayPreset {
   calendar: MoonDayCalendar;
   year: number;
 }
+
+/** Why the tool opens on its first preset. */
+export const openingNote = "Opens on the first calendar by name.";
 
 export const MOON_DAY_PRESETS: readonly MoonDayPreset[] = [
   {

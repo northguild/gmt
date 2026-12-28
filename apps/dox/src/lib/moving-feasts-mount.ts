@@ -17,6 +17,7 @@
  * and none of them changes size: the plates and notes reserve their longest text, a month
  * grid always draws six week rows, and each region that fills after mount sits in a `grow`.
  */
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { defineElements } from "~/widgets/define";
 import {
   codeFrame,
@@ -32,6 +33,7 @@ import {
   toolLinks,
   widget,
   type SafeHtml,
+  wireDisclosure,
 } from "~/widgets/builders";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
@@ -84,7 +86,9 @@ import {
   readArgs,
   undrawnCount,
   yearNote,
+  NOTE_OUTSIDE,
   yearNoteSizers,
+  yearOutside,
   yearTaken,
   APART_SIDES,
   HINT_NO_OFFSET,
@@ -98,11 +102,9 @@ import {
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
 import { setToolLink } from "./widget-ui";
 import { readersYear, yearNumber } from "./year-input";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 
 export type { MovingFeastsArgs } from "./moving-feasts";
-
-/** What a plate reads when the library placed nothing. */
-export const NO_SIGNAL_SHORT = "⟨ NO SIGNAL ⟩";
 
 const WIDGET_NAME = "moving-feasts";
 const GRID_WEEKEND: readonly number[] = [];
@@ -158,7 +160,10 @@ function safeGrid(
   }
 }
 
-function easterPlatesOf(plates: ReturnType<typeof easterPlates>): SafeHtml {
+function easterPlatesOf(
+  plates: ReturnType<typeof easterPlates>,
+  outside = false,
+): SafeHtml {
   const list: SignalPlate[] = [
     {
       caption: "Gregorian Easter",
@@ -183,18 +188,29 @@ function easterPlatesOf(plates: ReturnType<typeof easterPlates>): SafeHtml {
       samples: APART_SAMPLES,
     },
   ];
-  return signalPlates(list);
+  return signalPlates(
+    list.map((plate) => ({
+      ...plate,
+      ...(outside ? { value: NO_CALENDAR_DATE, line: "", muted: true } : {}),
+      samples: [...plate.samples, NO_CALENDAR_DATE],
+    })),
+  );
 }
 
-function nthPlateOf(date: string | null, line: string): SafeHtml {
+function nthPlateOf(
+  date: string | null,
+  line: string,
+  outside = false,
+): SafeHtml {
   return signalPlates([
     {
       caption: "Date",
-      value: date,
+      value: outside ? NO_CALENDAR_DATE : date,
+      muted: outside,
       line,
       lineSamples: NTH_LINE_SAMPLES,
       series: 1,
-      samples: DATE_SAMPLES,
+      samples: [...DATE_SAMPLES, NO_CALENDAR_DATE],
     },
   ]);
 }
@@ -340,33 +356,33 @@ export function renderMovingFeastsTemplate(
     )}</div>`,
   );
 
-  const calls = section(
-    { id: id("calls"), heading: "3. The calls", level: 3 },
-    html`<div class="${styles.stack}"><details class="${styles.calls}"
-      ><summary>Every call behind the dates above</summary
-      >${grow(
-        html`<div class="${styles.slot}" id="${id("calls-slot")}">${codeFrame({
-          label: "Calls made",
-          copyLabel: "Copy calls",
-          copyText: "",
-          gate: "codeframe",
-        })}</div>`,
-      )}</details
-    >${toolLinks({
-      label: "Open this result in another tool",
-      links: [{ text: "Build a calendar from these" }],
-    })}<div id="${id("hint")}">${noteOf(
-      id("hint-text"),
-      "Hand-off hint",
-      "",
-      "ok",
-      [HINT_NO_OFFSET, HINT_NO_YEAR, HINT_TOO_MANY, HINT_YEAR],
-    )}</div></div>`,
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: 0,
+    callsLabel: "Every call behind the dates above",
+    frame: codeFrame({
+      label: "Calls made",
+      copyLabel: "Copy calls",
+      copyText: "",
+      gate: "codeframe",
+    }),
+  });
+
+  const onward = html`<div class="${styles.stack}">${toolLinks({
+    label: "Open this result in another tool",
+    links: [{ text: "Build a calendar from these" }],
+  })}<div id="${id("hint")}">${noteOf(
+    id("hint-text"),
+    "Hand-off hint",
+    "",
+    "ok",
+    [HINT_NO_OFFSET, HINT_NO_YEAR, HINT_TOO_MANY, HINT_YEAR],
+  )}</div></div>`;
 
   return widget(
     { name: WIDGET_NAME, label: "Moving Feasts", scope: idPrefix },
-    html`${easter}${nth}${calls}`,
+    html`${easter}${nth}${calls}${onward}`,
   );
 }
 
@@ -385,6 +401,9 @@ function setupWidget(
   signal: AbortSignal,
 ): Controller {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
+  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
+    signal,
+  });
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
   const monthEl = el<HTMLSelectElement>("month");
   const weekdayEl = el<HTMLSelectElement>("weekday");
@@ -436,8 +455,9 @@ function setupWidget(
   function drawEaster(): void {
     const year = yearNumber(state.year);
     const taken = yearTaken(year);
+    const outside = yearOutside(year);
     const plates = easterPlates(lib, year);
-    setHtml(el("plates"), easterPlatesOf(plates));
+    setHtml(el("plates"), easterPlatesOf(plates, outside));
 
     const picked = taken
       ? feastMarks(lib, year, state.offsets, state.computus)
@@ -468,7 +488,7 @@ function setupWidget(
         el("year-note-text").id,
         "Year note",
         words,
-        !taken ? "sentinel" : words === "" ? "ok" : "note",
+        !taken && !outside ? "sentinel" : words === "" ? "ok" : "note",
         yearNoteSizers(),
       ),
     );
@@ -477,7 +497,9 @@ function setupWidget(
       el("year-sentence"),
       srOnly(
         !taken
-          ? `${state.year}: no Easter placed.`
+          ? outside
+            ? `${state.year}: ${NOTE_OUTSIDE}`
+            : `${state.year}: no Easter placed.`
           : `${state.year}: Gregorian Easter ${plates.gregorian ?? "not placed"}, Julian Easter ${plates.julian ?? "not placed"}, ${plates.apart === null ? "distance not placed" : plates.apart === "same day" ? "the same day" : `${plates.apart} apart`}.`,
       ),
     );
@@ -496,7 +518,11 @@ function setupWidget(
     const model = nthModel(lib, year, month, weekday, state.ordinal);
     const placed = model.date !== "";
     const sentence = nthSentence(state.year, month, weekday, state.ordinal);
-    setHtml(el("nth-plate"), nthPlateOf(placed ? model.date : null, sentence));
+    const outside = yearOutside(year);
+    setHtml(
+      el("nth-plate"),
+      nthPlateOf(placed ? model.date : null, sentence, outside),
+    );
 
     const shown = yearTaken(year)
       ? drawableMonths(year, { from: month, to: month })
@@ -511,8 +537,12 @@ function setupWidget(
       noteOf(
         el("nth-note-text").id,
         "Date note",
-        placed ? "" : `${NO_SIGNAL_TEXT}: ${model.reason}`,
-        placed ? "ok" : "sentinel",
+        placed
+          ? ""
+          : outside
+            ? NOTE_OUTSIDE
+            : `${NO_SIGNAL_TEXT}: ${model.reason}`,
+        placed ? "ok" : outside ? "note" : "sentinel",
         nthNoteSizers(),
       ),
     );

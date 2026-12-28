@@ -32,8 +32,8 @@ import {
   type Lookup,
 } from "./calendar-round-finder";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { SIGNAL_TEXT, signalText } from "./calendrical-text";
 
-export const LOST = "⟨ NO SIGNAL ⟩";
 const BEFORE_RANGE = "No date: before the range";
 export const NEVER = "No date: this pair never occurs";
 
@@ -60,7 +60,7 @@ function lookupText(l: Lookup): string {
     case "never":
       return NEVER;
     case "refused":
-      return LOST;
+      return SIGNAL_TEXT;
   }
 }
 
@@ -77,7 +77,7 @@ const BLANK_TEXT = "Fill every field to find the dates";
 const NOT_A_NUMBER = (field: FinderField) =>
   `${FIELD_LABELS[field]}: not a number`;
 const REFUSED = (fields: readonly FinderField[]) =>
-  `⟨ NO SIGNAL — ${fields.map((f) => FIELD_LABELS[f]).join(" and ")} refused ⟩`;
+  signalText(`${fields.map((f) => FIELD_LABELS[f]).join(" and ")} refused`);
 
 /** The fields a status or a lookup names as refused, for `aria-invalid`. */
 export function refusedFields(facts: FinderFacts | null): FinderField[] {
@@ -147,7 +147,7 @@ export const typedProblems = (input: FinderInput): FinderField[] =>
 // ---------------------------------------------------------------------------
 
 function headlinePlates(facts: Read | null, ghosts: MayaGhosts): Plate[] {
-  const texts = [BEFORE_RANGE, NEVER, LOST];
+  const texts = [BEFORE_RANGE, NEVER, SIGNAL_TEXT];
   return ROWS.map((r) => ({
     caption: r.caption,
     value: facts === null ? null : lookupText(lookupOf(facts, r.row)),

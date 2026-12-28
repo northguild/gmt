@@ -6,6 +6,7 @@
  *
  * No DOM.
  */
+import { calendarLabel } from "./calendar-systems";
 import type { CrescentCriterion } from "@northguild/gmt/types";
 import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
 import {
@@ -47,8 +48,12 @@ export const SOURCES: readonly Source[] = [
     label,
   })),
   { id: OWN_SOURCE_ID, letter: "E", label: "Yours" },
-  { id: "islamic-umalqura", letter: "U", label: "Umm al-Qura calendar" },
-  { id: "islamic-civil", letter: "T", label: "Tabular calendar" },
+  {
+    id: "islamic-umalqura",
+    letter: "U",
+    label: calendarLabel("islamic-umalqura"),
+  },
+  { id: "islamic-civil", letter: "T", label: calendarLabel("islamic-civil") },
 ];
 
 export const MONTH_CODES: readonly string[] = Array.from(

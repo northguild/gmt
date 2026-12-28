@@ -7,12 +7,13 @@
  * ISO page is the same body with one plate and no build-back rows. A calendar with no date for
  * the day reads "no date" (a correct answer, lit); only a date the library refused is NO SIGNAL.
  */
+import { calendarRangeLine, calendarRangeSentence } from "./calendar-range";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
 import { fieldText } from "./calendrical-field-text";
 import { html, type SafeHtml } from "~/widgets/builders";
 import { tick } from "~/widgets/builders/timeline";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
@@ -36,7 +37,6 @@ import {
 } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import type { CalendricalLib, FieldReading } from "./calendrical-lib";
-import { NO_DATE_TEXT } from "./calendar-converter";
 import type { CalendarFacts, ConverterFacts } from "./calendrical-converter";
 import {
   ISO_LANE_LABEL,
@@ -49,6 +49,8 @@ import {
   NO_CALENDAR_DATE,
   NO_LOCALE_TEXT,
   siteWordsOfKind,
+  SIGNAL_TEXT,
+  NO_DATE,
 } from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 
@@ -132,7 +134,7 @@ function backTable(calendar: string, rows: readonly BackRow[]): SafeHtml {
     columns: COLUMNS,
     rows: rows.map((row) => ({
       from: row.label,
-      date: heldDate(row.date, [WIDEST_DATE, NO_DATE_TEXT]),
+      date: heldDate(row.date, [WIDEST_DATE, NO_DATE]),
       verdict: verdictCell(
         row.differs === null ? null : row.differs ? "differs" : "same",
         VERDICT_WORDS,
@@ -170,7 +172,7 @@ function fieldPlates(
     value: value(f),
     line: "",
     series: SERIES[i % SERIES.length]!,
-    samples: [fieldText(f), NO_DATE_TEXT],
+    samples: [fieldText(f), NO_DATE],
   }));
 }
 
@@ -191,6 +193,10 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
   }
 }
 
+/** A date the calendar does not have, with the days it has where that is why. */
+const noDateText = (range: string): string =>
+  range === "" ? NO_CALENDAR_DATE : `${NO_CALENDAR_DATE}. ${range}`;
+
 function calendarPage(
   id: CalendricalId,
   facts: CalendarFacts | null,
@@ -202,11 +208,12 @@ function calendarPage(
   const calendar = row.label;
   const backLabels = CALENDRICAL_KINDS[row.kind].back;
   const noteOf = (year: number | null): SafeHtml =>
-    publishedNote({ limit: row.published, year });
+    publishedNote({ limit: CALENDAR_FACTS[row.id].published, year });
   const textSamples = [
     ...samples.text[id],
     ...siteWordsOfKind(row.kind),
     NO_CALENDAR_DATE,
+    noDateText(calendarRangeSentence(id)),
   ];
   if (facts === null) {
     return pageBody({
@@ -222,13 +229,13 @@ function calendarPage(
   if (facts.kind === "refused") {
     return pageBody({
       calendar,
-      plates: fieldPlates(fields, () => NO_DATE_TEXT),
-      text: NO_CALENDAR_DATE,
+      plates: fieldPlates(fields, () => NO_DATE),
+      text: noDateText(calendarRangeLine(id, date)),
       textState: "live",
       textSamples,
       back: backLabels.map((label) => ({
         label,
-        date: NO_DATE_TEXT,
+        date: NO_DATE,
         differs: null,
       })),
       note: noteOf(null),
@@ -238,7 +245,7 @@ function calendarPage(
     calendar,
     plates: fieldPlates(fields, (f) => {
       const read = facts.fields.find((r) => r.key === f.key);
-      return read === undefined ? NO_DATE_TEXT : fieldText(read);
+      return read === undefined ? NO_DATE : fieldText(read);
     }),
     text: textOf(facts),
     textState: "live",
@@ -247,7 +254,7 @@ function calendarPage(
       const built = facts.back[i];
       return {
         label,
-        date: built?.result ?? NO_DATE_TEXT,
+        date: built?.result ?? NO_DATE,
         differs: built === undefined ? null : built.result !== date,
       };
     }),

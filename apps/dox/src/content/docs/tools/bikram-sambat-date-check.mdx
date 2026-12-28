@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-south-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import BikramSambatDateCheck from "../../../components/BikramSambatDateCheck.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -41,13 +42,15 @@ From 2027-04-14 every date is a prediction. Most unofficial tables give other mo
 
 **In code.** [`convertDateToBikramSambatCalendar`](/reference/calendrical/bikram-sambat/convertDateToBikramSambatCalendar/) reads an ISO date and [`buildDateFromBikramSambatCalendarYear`](/reference/calendrical/bikram-sambat/buildDateFromBikramSambatCalendarYear/) writes one back. [`addDateInBikramSambatCalendar`](/reference/calendrical/bikram-sambat/addDateInBikramSambatCalendar/) adds in this calendar's months and years, and [`diffDateAsDurationInBikramSambatCalendar`](/reference/calendrical/bikram-sambat/diffDateAsDurationInBikramSambatCalendar/) counts them. The calendar holds 1943-04-14 to 2123-04-15. A date outside that range reads as `null`, and a date that cannot be built is `""`.
 
-See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/), [When Each Solar Month Begins](/tools/when-each-solar-month-begins/), the [Calendrical Converter](/tools/calendrical-converter/) and the [calendars of India and Nepal](/guides/core-date-operations/calendar-systems/#calendars-of-india-and-nepal) in the guide.
+See also [India and Nepal, Day by Day](/tools/india-and-nepal-day-by-day/), [When Each Solar Month Begins](/tools/when-each-solar-month-begins/) and the [Calendrical Converter](/tools/calendrical-converter/).
 
 **Worth trying:**
 
 - [A 32nd day](/tools/bikram-sambat-date-check/?w=bikram-sambat-date-check&wa=%7B%22preset%22%3A%22day-32-2083%22%7D) — a month with 32 days.
 - [A day that does not exist](/tools/bikram-sambat-date-check/?w=bikram-sambat-date-check&wa=%7B%22preset%22%3A%22no-day-32-2083%22%7D) — the month after it has 31.
 - [The first predicted day](/tools/bikram-sambat-date-check/?w=bikram-sambat-date-check&wa=%7B%22preset%22%3A%22prediction-2084%22%7D) — past the published years.
+
+<EvidenceNote calendars="bikram-sambat" />
 
 </Fragment>
 

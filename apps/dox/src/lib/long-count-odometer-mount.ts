@@ -13,7 +13,8 @@
  * only; otherwise a step shows its end state at once. A new step or an edit settles a roll still
  * playing, and an abort stops it.
  */
-import { DRUM_GHOSTS } from "~/data/long-count-odometer-presets";
+import { onwardLinks } from "./onward-links";
+import { DRUM_GHOSTS, openingNote } from "~/data/long-count-odometer-presets";
 import {
   disclosure,
   field,
@@ -40,10 +41,8 @@ import {
   paintMayaPlates,
 } from "~/widgets/families/maya/maya-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { preset } from "~/widgets/primitives/preset/preset";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/long-count-odometer.module.css";
@@ -120,6 +119,7 @@ export function renderLongCountOdometerTemplate(
       label: "Preset",
       value: seed.preset,
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}</div>${field({
       id: id("long-count"),
       label: "Long Count",
@@ -164,7 +164,7 @@ export function renderLongCountOdometerTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Long Count Odometer", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(id, styles.slot!, MAX_CALL_LINES)}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot!, maxCallLines: MAX_CALL_LINES, links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

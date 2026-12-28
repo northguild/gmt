@@ -90,9 +90,12 @@ describe("winduFacts", () => {
     );
   });
 
-  it.each(["", "tomorrow"])("refuses %j", (text) => {
+  it.each([
+    ["", "The library cannot read this year."],
+    ["tomorrow", "The library cannot read this year."],
+  ])("refuses %j", (text, said) => {
     expect(facts(text)).toMatchObject({ year: null, place: null, years: [] });
-    expect(summaryOf(facts(text))).toMatch(/^No signal\./);
+    expect(summaryOf(facts(text))).toBe(said);
   });
 });
 
@@ -117,15 +120,13 @@ describe("gridOptions", () => {
 });
 
 describe("the reader's arguments", () => {
-  it("open on the preset's year and count, and write them back", () => {
+  it("open on the preset's year, and write it back", () => {
     const state = readArgs({ preset: "aboge-goes-on" });
-    expect(state).toEqual({ year: "1987", kurup: "aboge" });
-    expect(permalinkOf(state)).toEqual({ year: "1987", kurup: "aboge" });
+    expect(state).toEqual({ year: "1987" });
+    expect(permalinkOf(state)).toEqual({ year: "1987" });
     expect(matchPreset(state, 1960)).toBe("aboge-goes-on");
-    expect(matchPreset({ year: "1960", kurup: "asapon" }, 1960)).toBe(
-      "this-windu",
-    );
-    expect(matchPreset({ year: "1950", kurup: "asapon" }, 1960)).toBe("custom");
+    expect(matchPreset({ year: "1960" }, 1960)).toBe("this-windu");
+    expect(matchPreset({ year: "1950" }, 1960)).toBe("custom");
     expect(YEAR_BOUNDS).toEqual({ min: 1867, max: 1994 });
   });
 });

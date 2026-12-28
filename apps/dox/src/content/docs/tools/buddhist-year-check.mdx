@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-southeast-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 import BuddhistYearCheck from "../../../components/BuddhistYearCheck.astro";
 
@@ -36,7 +37,16 @@ Pick a day. The page reads its Buddhist year number in the Khmer, Lao and Thai c
 
 **Which field to use.** Print `buddhistYear`. Build a date with `year`, which is the lunar year that `buildDateFromKhmerLunarCalendarYear`, `buildDateFromLaoLunarCalendarYear` and `buildDateFromThaiLunarCalendarYear` take.
 
-The [calendar systems guide](/guides/core-date-operations/calendar-systems/) describes these calendars, and the [Calendrical Converter](/tools/calendrical-converter/) reads one date in each of them.
+The [Calendrical Converter](/tools/calendrical-converter/) reads one date in each of these calendars.
+
+**Worth trying:**
+
+- [15 January 2026](/tools/buddhist-year-check/?w=buddhist-year-check&wa=%7B%22preset%22%3A%22january-2026%22%7D) — the number in Laos is one lower than the other three.
+- [27 April 2026](/tools/buddhist-year-check/?w=buddhist-year-check&wa=%7B%22preset%22%3A%22april-2026%22%7D) — all four give the same number.
+- [12 May 2025](/tools/buddhist-year-check/?w=buddhist-year-check&wa=%7B%22preset%22%3A%22may-2025%22%7D) — the day Cambodia's number changes in 2025.
+- [15 June 2026](/tools/buddhist-year-check/?w=buddhist-year-check&wa=%7B%22preset%22%3A%22june-2026%22%7D) — the number in Cambodia is one higher than the other three.
+
+<EvidenceNote calendars="khmer-lunar lao-lunar thai-lunar buddhist" />
 
 </Fragment>
 

@@ -1,6 +1,6 @@
 /** The calendar's facts against the library: the range ends and the whole lunar years. */
 import { addDate } from "@northguild/gmt/plain/calculate";
-import { BURMESE_RANGE } from "./burmese-calendar";
+import { BURMESE_RANGE } from "./calendar-ranges";
 
 type BurmeseModule = typeof import("@northguild/gmt/calendrical/burmese");
 let burmese: BurmeseModule;

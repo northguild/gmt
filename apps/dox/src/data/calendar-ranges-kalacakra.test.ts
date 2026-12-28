@@ -1,5 +1,5 @@
 import { lunarLib } from "~/test/lunar-lib";
-import { KALACAKRA_RANGE } from "./kalacakra-calendars";
+import { KALACAKRA_RANGE } from "./calendar-ranges";
 
 describe.each(["tibetan", "mongolian"] as const)("the %s range", (id) => {
   const adapter = lunarLib.calendrical.adapters[id];

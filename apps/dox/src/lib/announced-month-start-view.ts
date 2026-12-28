@@ -6,10 +6,13 @@
  * Every date and count is the library's, read by `announced-month-start.ts`. A date the library
  * does not take is a correct answer in muted words; only text that is not a date is NO SIGNAL.
  */
-import { ANNOUNCED_PRESETS } from "~/data/announced-month-start-presets";
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
+import {
+  ANNOUNCED_PRESETS,
+  openingNote,
+} from "~/data/announced-month-start-presets";
 import {
   CRESCENT_EXAMPLES,
-  CRESCENT_RANGE,
   EXAMPLE_NOTE,
   monthLabel,
   PREDICTION_NOTE,
@@ -70,6 +73,7 @@ import {
 import { DATE_ERRORS } from "./crescent-announced-start";
 import { MONTH_CODES } from "./crescent-month-starts";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { refusedSentence, SIGNAL_WORD } from "./calendrical-text";
 
 export const WIDGET_NAME = "announced-month-start";
 
@@ -162,7 +166,7 @@ function monthBody(
           month === undefined
             ? ""
             : (month.announced?.start ??
-              mutedCell(announcedValue(facts!) ?? "NO SIGNAL")),
+              mutedCell(announcedValue(facts!) ?? SIGNAL_WORD)),
         days: month?.announced ? lengthCell(month.announced) : "",
       },
     ],
@@ -210,9 +214,9 @@ const ONLY_COMPUTED = "so only the computed months are drawn.";
 
 /** The one sentence under the chart: from which month the two agree again. */
 export function outcomeOf(facts: AnnouncedFacts): string {
-  if (facts.year === null) return "NO SIGNAL, the library reads no such year.";
+  if (facts.year === null) return refusedSentence("year");
   if (criterionLost(facts)) {
-    return "NO SIGNAL on a value of the rule, so nothing is compared.";
+    return `${SIGNAL_WORD} on a value of the rule, so nothing is compared.`;
   }
   if (facts.computed === null) {
     return "The computed month has no date, so nothing is compared.";
@@ -221,7 +225,7 @@ export function outcomeOf(facts: AnnouncedFacts): string {
     const { status } = facts.verdict;
     if (status === "blank") return `No announced date, ${ONLY_COMPUTED}`;
     return status === "not-a-date"
-      ? `NO SIGNAL on the announced date, ${ONLY_COMPUTED}`
+      ? `${SIGNAL_WORD} on the announced date, ${ONLY_COMPUTED}`
       : `The announced date is not accepted, ${ONLY_COMPUTED}`;
   }
   if (facts.months.every((m) => m.changes.length === 0)) {
@@ -250,7 +254,7 @@ export function sentenceOf(facts: AnnouncedFacts): string {
   const [computed, announced] = announcedPlates(facts);
   const reason =
     facts.verdict.status === "refused" ? ` ${facts.verdict.reason}` : "";
-  return `Computed ${computed!.value ?? "NO SIGNAL"}, announced ${announced!.value ?? "NO SIGNAL"}.${reason} ${outcomeOf(facts)}`;
+  return `Computed ${computed!.value ?? SIGNAL_WORD}, announced ${announced!.value ?? SIGNAL_WORD}.${reason} ${outcomeOf(facts)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -283,6 +287,7 @@ export function renderAnnouncedMonthStartTemplate(
       cellClass: styles.wide!,
       preset: matchPreset(state),
       options: presetChoices(CUSTOM_PRESET_ID, ANNOUNCED_PRESETS),
+      note: openingNote,
       year: state.year,
       month: state.month,
     })}<div>${dateField("announced", "Announced first day")}</div><div class="${styles.wide}">${switchField(

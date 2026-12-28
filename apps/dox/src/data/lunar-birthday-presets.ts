@@ -3,7 +3,7 @@
  * in, the year the rows start at (`null` is the reader's year, so a preset never ages) and a
  * regionless locale. A description names no host, engine or ICU version.
  */
-import type { LunarCalendarId } from "./lunar-calendars";
+import type { LunarCalendarId } from "~/lib/lunar-calendars";
 
 export interface BirthdayPreset {
   id: string;
@@ -15,6 +15,10 @@ export interface BirthdayPreset {
   year: number | null;
   locale: string;
 }
+
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on a birthday in a leap month, a month most years do not have.";
 
 export const BIRTHDAY_PRESETS: readonly BirthdayPreset[] = [
   {

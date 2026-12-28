@@ -2,6 +2,8 @@
  * The Lunar Birthday's plates and year table. Each is drawn from a model with every
  * row present, so a redraw never changes the widget's size.
  */
+import { calendarRangeSentence } from "./calendar-range";
+import { LUNAR_CALENDARS } from "./lunar-calendars";
 import { type SafeHtml } from "~/widgets/builders";
 import {
   signalPlates,
@@ -15,8 +17,7 @@ import {
   verdictCell,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import { NO_DATE_TEXT } from "./calendar-converter";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, NO_DATE } from "./calendrical-text";
 import {
   BLANK_ROW,
   MONTH_SAMPLES,
@@ -33,6 +34,7 @@ export function blankModel(): BirthModel {
   return {
     facts: null,
     outOfRange: false,
+    rangeLine: "",
     rows: blankRows(ROW_COUNT, BLANK_ROW),
     calls: [],
     note: null,
@@ -50,8 +52,11 @@ export function platesOf(
     {
       caption: "Born on",
       value: facts?.written ?? (model.outOfRange ? NO_CALENDAR_DATE : null),
-      line: facts?.reads ?? "",
-      lineSamples: reads,
+      line: facts?.reads ?? model.rangeLine,
+      lineSamples: [
+        ...reads,
+        ...LUNAR_CALENDARS.map((c) => calendarRangeSentence(c.id)),
+      ],
       series: 1,
       samples: WRITTEN_SAMPLES,
     },
@@ -69,7 +74,7 @@ export function platesOf(
       line: first.exact === null ? "" : first.verdict,
       lineSamples: VERDICT_WORDS,
       series: 3,
-      samples: [WIDEST_DATE, NO_DATE_TEXT],
+      samples: [WIDEST_DATE, NO_DATE],
     },
   ];
   return signalPlates(list);
@@ -96,7 +101,7 @@ const COLUMNS = [
 ] as const;
 
 const dateOf = (value: string | null): SafeHtml =>
-  heldDate(value, [WIDEST_DATE, NO_DATE_TEXT]);
+  heldDate(value, [WIDEST_DATE, NO_DATE]);
 
 function rowOf(row: BirthRow): Record<ColumnKey, SafeHtml | string> {
   return {

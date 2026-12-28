@@ -15,6 +15,10 @@ export interface WheelsPreset {
   day: number | null;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example under correlation 584283, one of several in use.";
+
 export const WHEELS_PRESETS: readonly WheelsPreset[] = [
   {
     id: "today",

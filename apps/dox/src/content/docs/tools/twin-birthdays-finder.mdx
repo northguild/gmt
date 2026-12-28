@@ -5,9 +5,10 @@ industries: [core]
 topic: calendars-bahai
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import TwinBirthdaysFinder from "../../../components/TwinBirthdaysFinder.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
-import { BAHAI_PUBLISHED } from "../../../data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "../../../data/calendar-ranges";
 
 <ToolLayout useCase="Closing a school, an office or a rota on the two Twin Holy Birthdays, which fall on two days in a row and move every year">
 
@@ -66,6 +67,8 @@ See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Calendrical Co
 - [Friday and Saturday weekend](/tools/twin-birthdays-finder/?w=twin-birthdays-finder&wa=%7B%22preset%22%3A%22friday-weekend%22%7D) — year 184, where the first day is already on the weekend.
 - [Year {BAHAI_PUBLISHED.lastYear}](/tools/twin-birthdays-finder/?w=twin-birthdays-finder&wa=%7B%22preset%22%3A%22last-published%22%7D) — the last published year.
 - [Year 222](/tools/twin-birthdays-finder/?w=twin-birthdays-finder&wa=%7B%22preset%22%3A%22first-computed%22%7D) — the first computed year.
+
+<EvidenceNote calendars="bahai" />
 
 </Fragment>
 

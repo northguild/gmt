@@ -6,7 +6,7 @@
  * A day differs when the half or the lunar day differs. A repeated day alone is no difference,
  * and month codes are never compared: each calendar numbers its months from its own new year.
  */
-import { NEPAL_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { NEPAL_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import { isPrediction } from "~/data/nepal-evidence";
 import {
   INDIA_NEPAL_DEFAULT,

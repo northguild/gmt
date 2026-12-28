@@ -1,9 +1,9 @@
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
 import {
+  BURMESE_RANGE,
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-} from "~/data/southeast-asian-lunar";
+} from "~/data/calendar-ranges";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { fieldOf } from "./calendrical-calls";
 import { halfOf, readMonth } from "./fortnight-month";

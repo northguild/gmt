@@ -13,7 +13,18 @@ export interface ConverterPreset {
   locale: string;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote = "Opens on a date whose text carries an era.";
+
 export const CONVERTER_PRESETS: readonly ConverterPreset[] = [
+  {
+    id: "japanese-era",
+    label: "A Japanese era",
+    description: "The first day of an era.",
+    date: "2019-05-01",
+    calendar: "japanese",
+    locale: "ja",
+  },
   {
     id: "chinese-control",
     label: "A Chinese date",
@@ -56,13 +67,5 @@ export const CONVERTER_PRESETS: readonly ConverterPreset[] = [
     date: "2025-03-21",
     calendar: "persian",
     locale: "fa",
-  },
-  {
-    id: "japanese-era",
-    label: "A Japanese era",
-    description: "The first day of an era.",
-    date: "2019-05-01",
-    calendar: "japanese",
-    locale: "ja",
   },
 ];

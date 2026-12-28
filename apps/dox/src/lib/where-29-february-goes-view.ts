@@ -19,10 +19,9 @@ import {
 } from "~/widgets/families/calendrical/month-lane";
 import { publishedNote } from "~/widgets/families/calendrical/published-note";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { heldWord, yearTable } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/where-29-february-goes.module.css";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import { sampleRuns } from "./sample-runs";
 import {
   TABLE_DAYS,
@@ -321,9 +320,7 @@ export function summaryOf(
   facts: LeapFacts,
 ): string {
   if (facts.asked === null) {
-    return facts.year === ""
-      ? "No signal. There is no year to read."
-      : `No signal. ${facts.year} is not a year the library reads.`;
+    return refusedSentence("year");
   }
   if (!facts.leap) {
     return `${lacksLine(facts.asked)} The lanes show ${facts.reading!.year}.`;

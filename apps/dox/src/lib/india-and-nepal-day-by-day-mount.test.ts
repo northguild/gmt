@@ -149,7 +149,7 @@ describe("India and Nepal, Day by Day", () => {
     await user.clear(dateField());
     await user.type(dateField(), "2029-01-01");
     expect(sentence()).toHaveTextContent(
-      "2029-01-01: The tool reads 2025-04-14 to 2028-10-18.",
+      "2029-01-01: no date in this calendar. This calendar has dates from 2025-04-14 to 2028-10-18.",
     );
   });
 

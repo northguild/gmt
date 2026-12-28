@@ -20,16 +20,16 @@ const TODAY = "2026-12-23";
 describe("Same Lunar Day Every Month state", () => {
   it("offers the calendars whose day numbers are printed ones", () => {
     expect(PRINTED_DAY_CHOICES.map((c) => c.value)).toEqual([
-      "tibetan",
       "mongolian",
+      "tibetan",
     ]);
   });
 
   it("opens on the first preset, and builds each preset's start from the library", () => {
     expect(isSeeded({})).toBe(false);
     expect(inputOf(lib, readArgs({}), TODAY)).toEqual({
-      calendar: "tibetan",
-      start: "2012-03-17",
+      calendar: "mongolian",
+      start: "2012-03-20",
       overflow: "constrain",
     });
     for (const preset of SAME_LUNAR_DAY_PRESETS) {

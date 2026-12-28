@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { screen } from "@testing-library/dom";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
-import { paintSignalPlates, signalPlates, SIGNAL_TEXT } from "./signal-plates";
+import { paintSignalPlates, signalPlates } from "./signal-plates";
+import { SIGNAL_TEXT } from "~/lib/calendrical-text";
 
 const plate = (value: string | null) => ({
   caption: "Gregorian Easter",

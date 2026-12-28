@@ -1,12 +1,11 @@
+import { HINDU_LUNISOLAR_RANGE, HINDU_SOLAR_RANGES } from "./calendar-ranges";
 import { convertDateToHinduLunisolarCalendar } from "@northguild/gmt/calendrical/hindu-lunisolar";
 import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hindu-solar";
 import { addDate, subtractDate } from "@northguild/gmt/plain/calculate";
 import {
   HINDU_LUNAR_MONTHS,
-  HINDU_LUNISOLAR_RANGE,
   HINDU_RECKONING_LABELS,
   HINDU_SOLAR_MONTHS,
-  HINDU_SOLAR_RANGES,
   HINDU_SOLAR_RULE_LABELS,
 } from "./hindu-calendars";
 

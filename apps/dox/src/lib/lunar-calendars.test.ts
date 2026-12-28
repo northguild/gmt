@@ -26,53 +26,61 @@ describe("the lunar calendars", () => {
     >().toEqualTypeOf<LunarCalendarId>();
   });
 
-  it("keeps the two Temporal calendars first, in the order the chips already show them", () => {
-    expect(LUNAR_CALENDARS.slice(0, 2).map((r) => r.id)).toEqual([
-      ...LUNISOLAR_CALENDARS,
+  it("lists the calendars by their labels", () => {
+    expect(LUNAR_CALENDARS.map((r) => r.label)).toEqual([
+      "Burmese",
+      "Chinese",
+      "Dangi (Korean)",
+      "Khmer lunar",
+      "Lao lunar",
+      "Mongolian",
+      "Thai lunar",
+      "Tibetan",
+      "Vietnamese",
     ]);
   });
 
   it("reaches the two Temporal calendars through the plain functions and the others through their modules", () => {
     expect(LUNAR_CALENDARS.map((r) => [r.id, r.source])).toEqual([
+      ["burmese", "calendrical"],
       ["chinese", "system"],
       ["dangi", "system"],
-      ["vietnamese", "calendrical"],
-      ["burmese", "calendrical"],
       ["khmer-lunar", "calendrical"],
       ["lao-lunar", "calendrical"],
+      ["mongolian", "calendrical"],
       ["thai-lunar", "calendrical"],
       ["tibetan", "calendrical"],
-      ["mongolian", "calendrical"],
+      ["vietnamese", "calendrical"],
     ]);
   });
 
   it("names each year start and gives the calendrical calendars a start year", () => {
     expect(LUNAR_CALENDARS.map((r) => r.yearStart)).toEqual([
+      "Lunar year start",
       "Chinese New Year",
       "Seollal",
-      "Tết",
       "Lunar year start",
       "Lunar year start",
-      "Lunar year start",
+      "Tsagaan Sar",
       "Lunar year start",
       "Losar",
-      "Tsagaan Sar",
+      "Tết",
     ]);
     expect(LUNAR_CALENDARS.map((r) => r.since?.year ?? null)).toEqual([
-      null,
-      null,
-      1968,
       1312,
       null,
       null,
       null,
-      1927,
+      null,
       1989,
+      null,
+      1927,
+      1968,
     ]);
   });
 
   it("finds a row by id and throws for an id with none", () => {
-    expect(lunarRow("dangi").label).toBe("Korean");
+    expect(lunarRow("dangi").label).toBe("Dangi (Korean)");
     expect(() => lunarRow("nope" as never)).toThrow(/nope/);
   });
 });

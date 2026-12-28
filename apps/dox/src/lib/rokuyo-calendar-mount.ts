@@ -12,6 +12,7 @@
  * and clicks are `dateGrid`'s: a move inside the month reads nothing; a move into another month
  * reads that month.
  */
+import { onwardLinks } from "./onward-links";
 import { ROKUYO_PRESETS } from "~/data/rokuyo-calendar-presets";
 import styles from "~/widgets/tools/rokuyo-calendar.module.css";
 import timelineStyles from "~/widgets/builders/timeline.module.css";
@@ -37,10 +38,8 @@ import {
   uniformFrame,
 } from "~/widgets/families/japanese/resolution-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { dateGrid } from "~/widgets/primitives/date-grid";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
@@ -114,12 +113,13 @@ export function renderRokuyoCalendarTemplate(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    styles.calls,
+    slotClass: styles.calls,
     maxCallLines,
-    "Every call behind the date shown",
-  );
+    callsLabel: "Every call behind the date shown",
+    links: onwardLinks(WIDGET_NAME),
+  });
   const onward = html`<div id="${id("links")}">${links("", null, { kind: "refused", iso: "" })}</div>`;
 
   return widget(

@@ -1,5 +1,5 @@
 /** The adapters against the real library, for every registry row. */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";

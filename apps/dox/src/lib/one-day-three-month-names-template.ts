@@ -3,6 +3,7 @@
  * kit builders only, with ids from `idScope(idPrefix)`. `one-day-three-month-names-mount.ts` wires
  * it.
  */
+import { onwardLinks } from "./onward-links";
 import { MONTH_NAMES_PRESETS } from "~/data/one-day-three-month-names-presets";
 import {
   html,
@@ -18,7 +19,7 @@ import {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import dayControls from "~/widgets/families/calendrical/day-controls.module.css";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
 import { datedDayInputs } from "./dated-day-inputs";
@@ -93,11 +94,6 @@ export function renderOneDayThreeMonthNamesTemplate(
       label: "One Day, Three Readings",
       scope: idPrefix,
     },
-    html`${inputs}${reading}${callsSection(
-      id,
-      dayControls.slot,
-      CALL_LINES,
-      "Every call behind the shown day",
-    )}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: dayControls.slot, maxCallLines: CALL_LINES, callsLabel: "Every call behind the shown day", links: onwardLinks(WIDGET_NAME) })}`,
   );
 }

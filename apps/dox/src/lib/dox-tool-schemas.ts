@@ -13,7 +13,7 @@
  */
 import { MONTHS, monthText } from "../data/bangla-calendar";
 import { MONTH_CHOICES as NANAKSHAHI_MONTHS } from "../data/nanakshahi-calendar";
-import { CRESCENT_RANGE } from "../data/crescent-examples";
+import { CRESCENT_RANGE, NEPAL_SAMBAT_RANGE } from "../data/calendar-ranges";
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import {
   FORTNIGHT_CALENDARS,
@@ -2704,7 +2704,7 @@ export const showIndiaAndNepalDayByDayInput = z.object({
     .max(32)
     .optional()
     .describe(
-      "An ISO date from 2025-04-14 to 2028-10-18, when the reader named one.",
+      `An ISO date from ${NEPAL_SAMBAT_RANGE.first} to ${NEPAL_SAMBAT_RANGE.last}, when the reader named one.`,
     ),
   preset: presetArg,
 });
@@ -2824,7 +2824,7 @@ export const showJavaneseMonthStartsInput = z.object({
 });
 
 /**
- * The Eight-Year Windu: a Javanese year, the count its months are read in, and an optional preset id.
+ * The Eight-Year Windu: a Javanese year and an optional preset id.
  * Every key is the permalink key. The library judges the year.
  */
 export const showEightYearWinduInput = z.object({
@@ -2833,12 +2833,6 @@ export const showEightYearWinduInput = z.object({
     .optional()
     .describe(
       "The Javanese year the reader named. Send none when they ask about this year.",
-    ),
-  kurup: z
-    .enum(["asapon", "aboge"])
-    .optional()
-    .describe(
-      "The count the month lengths are read in. Both counts are always shown.",
     ),
   preset: presetArg,
 });
@@ -3882,8 +3876,7 @@ export const DOX_TOOL_DOCS: {
   },
   {
     name: "showIndiaAndNepalDayByDay",
-    purpose:
-      "Reads one civil day in India's lunar calendar and in Nepal Sambat, over the whole Nepal Sambat month, and finds every day from 2025-04-14 to 2028-10-18 on which the printed half or lunar day differs, all computed by GMT.",
+    purpose: `Reads one civil day in India's lunar calendar and in Nepal Sambat, over the whole Nepal Sambat month, and finds every day from ${NEPAL_SAMBAT_RANGE.first} to ${NEPAL_SAMBAT_RANGE.last} on which the printed half or lunar day differs, all computed by GMT.`,
     when: "the reader asks whether India and Nepal print the same lunar day or tithi on a date, on which days they differ, or how long a Nepal Sambat year such as 1148 is.",
     args: "date (ISO) if a day was named, or preset; with neither it opens on 2025-12-20. Nepal Sambat 1148 has no length from the library: say why. Call a predicted Nepal day a prediction. Neither calendar is wrong.",
   },
@@ -3969,7 +3962,7 @@ export const DOX_TOOL_DOCS: {
     purpose:
       "Shows the eight years of a Javanese windu: the weton each begins on under the two counts, Asapon and Aboge, and the months of each year, all read from GMT.",
     when: "the reader asks about a windu, or which weton a Javanese new year falls on.",
-    args: "year (Javanese) if one was named, kurup for the month lengths, or preset. Name both counts and prefer neither.",
+    args: "year (Javanese) if one was named, or preset. Name both counts and prefer neither.",
   },
   {
     name: "showWetonWheel",

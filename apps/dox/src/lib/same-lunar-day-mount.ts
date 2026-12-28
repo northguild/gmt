@@ -105,7 +105,7 @@ function setupWidget(
   /** What follows the shown page: its plates, its calls and the status sentence. */
   function drawStep(): void {
     const step = shownStep();
-    paintSignalPlates(el("plates"), stepPlates(facts, step));
+    paintSignalPlates(el("plates"), stepPlates(facts, step, state.calendar));
     const calls =
       facts?.kind === "ready" ? facts.calls[step]! : (facts?.calls ?? []);
     setHtml(

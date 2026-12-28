@@ -14,7 +14,7 @@ import type { Overflow } from "@northguild/gmt";
 import type { CalendricalRow } from "./calendrical-calendars";
 import { fieldOf, readCall } from "./calendrical-calls";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
-import { isoText, NO_CALENDAR_DATE } from "./calendrical-text";
+import { isoText, NO_CALENDAR_DATE, NO_DATE } from "./calendrical-text";
 
 /** The calendars whose day numbers are printed ones. */
 export type PrintedDayId = Extract<
@@ -189,9 +189,6 @@ export function sameLunarDay(
     calls: steps.map((s) => s.calls),
   };
 }
-
-/** What a month with no such date reads: a correct answer, not NO SIGNAL. */
-export const NO_DATE = "no date";
 
 /** The date of a step, `""` where it has none. */
 export const dateOfStep = (step: SameDayStep): string =>

@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-zoroastrian
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import BirthdayBySunrise from "../../../components/BirthdayBySunrise.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -41,6 +42,8 @@ The tool then gives the date under all three calendars and eight birthdays of it
 - [16 July 1980, before sunrise](/tools/birthday-by-sunrise/?w=birthday-by-sunrise&wa=%7B%22preset%22%3A%22before-sunrise-1980%22%7D): the birth belongs to the day before.
 - [Born on the Fasli leap day](/tools/birthday-by-sunrise/?w=birthday-by-sunrise&wa=%7B%22preset%22%3A%22leap-day-2000%22%7D): the birthday in a year without it.
 - [The leap day, with no stand-in](/tools/birthday-by-sunrise/?w=birthday-by-sunrise&wa=%7B%22preset%22%3A%22leap-day-no-date%22%7D): most years give no date.
+
+<EvidenceNote calendars="zoroastrian" />
 
 </Fragment>
 

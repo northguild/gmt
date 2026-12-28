@@ -3,7 +3,7 @@
  * reader's year, so a preset never ages) and the calendar the month strip walks. The weekday
  * names use the regionless locale of that calendar's language. A description names no host, engine or ICU version.
  */
-import type { LunisolarCalendar } from "./calendar-systems";
+import type { LunisolarCalendar } from "~/lib/calendar-systems";
 
 /** The regionless locale of the language each calendar is written in. */
 export const LOCALE_OF: Record<LunisolarCalendar, string> = {
@@ -20,7 +20,18 @@ export interface LunarPreset {
   calendar: LunisolarCalendar;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on 2023, a year with a leap month: 13 months, not 12.";
+
 export const LUNAR_PRESETS: readonly LunarPreset[] = [
+  {
+    id: "y2023-leap",
+    label: "2023, a leap month",
+    description: "A year with a leap month: the strip has thirteen rows.",
+    year: 2023,
+    calendar: "chinese",
+  },
   {
     id: "this-year",
     label: "This year",
@@ -51,12 +62,5 @@ export const LUNAR_PRESETS: readonly LunarPreset[] = [
       "The dangi months of 2017: a host's own data can start the second month a day late.",
     year: 2017,
     calendar: "dangi",
-  },
-  {
-    id: "y2023-leap",
-    label: "2023, a leap month",
-    description: "A year with a leap month: the strip has thirteen rows.",
-    year: 2023,
-    calendar: "chinese",
   },
 ];

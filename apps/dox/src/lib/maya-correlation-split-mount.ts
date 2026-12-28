@@ -10,6 +10,8 @@
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`. Nothing animates.
  */
+import { onwardLinks } from "./onward-links";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   field,
   findWidget,
@@ -24,6 +26,7 @@ import {
   textInput,
   widget,
   type SafeHtml,
+  wireDisclosure,
 } from "~/widgets/builders";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
@@ -36,7 +39,6 @@ import {
   mayaPlates,
   paintMayaPlates,
 } from "~/widgets/families/maya/maya-plates";
-import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { preset } from "~/widgets/primitives/preset/preset";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
@@ -74,11 +76,13 @@ import {
 } from "./maya-correlation-split-view";
 import { loadMayaLib, type MayaLib } from "./maya-lib";
 import type { MountFn } from "./widget-mount";
+import { signalText } from "./calendrical-text";
+import { openingNote } from "~/data/maya-correlation-split-presets";
 
 export type { MayaCorrelationSplitArgs } from "./maya-correlation-split";
 
 const WIDGET_NAME = "maya-correlation-split";
-const NO_SIGNAL_VALUE = "⟨ NO SIGNAL — invalid input ⟩";
+const NO_SIGNAL_VALUE = signalText("invalid input");
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, SPLIT_PRESETS);
 const FROM_OPTIONS = [
@@ -106,6 +110,7 @@ export function renderMayaCorrelationSplitTemplate(
       label: "Preset",
       value: matchPreset(state),
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}</div>${field({
       id: id("from"),
       label: "Start from",
@@ -159,10 +164,13 @@ export function renderMayaCorrelationSplitTemplate(
     ),
   );
 
-  const calls = section(
-    { id: id("calls"), heading: "3. The calls", level: 3 },
-    html`<div class="${styles.slot}" id="${id("calls-slot")}">${callsFrame("", MAX_CALL_LINES)}</div>`,
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    callsLabel: "Every call behind the two readings",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Maya Correlation Split", scope: idPrefix },
@@ -180,6 +188,9 @@ function setupWidget(
   signal: AbortSignal,
 ): CalendarToolController<SplitInput> {
   const { el: widgetEl, part: el, id } = findWidget(root, WIDGET_NAME);
+  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
+    signal,
+  });
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
   const fromEl = el<HTMLSelectElement>("from");
   const valueEl = el<HTMLInputElement>("value");

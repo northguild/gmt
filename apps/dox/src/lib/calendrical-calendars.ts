@@ -7,18 +7,17 @@
  * The heavy half, the adapters that call the library, is `calendrical-lib.ts`.
  */
 import type { HolidayRule } from "@northguild/gmt";
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
 import {
+  BURMESE_RANGE,
+  KALACAKRA_RANGE,
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-} from "~/data/southeast-asian-lunar";
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
-import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
-import { BIKRAM_SAMBAT_PUBLISHED } from "~/data/nepal-evidence";
+  BAHAI_RANGE,
+  BIKRAM_SAMBAT_RANGE,
+} from "~/data/calendar-ranges";
+import { byLabel } from "./calendar-systems";
 import type { CalendricalKind, KindField } from "./calendrical-kinds";
-import type { PublishedLimit } from "./published-limit";
 
 /** The two ends of the range most calendars read, as ISO dates: a row's default `samples`. */
 const RANGE_ENDS = ["-271821-04-19", "+275760-09-13"] as const;
@@ -44,11 +43,9 @@ interface RowShape {
    * calendar's range; the rest are dates whose fields are widest in some other way.
    */
   readonly samples: readonly [first: string, last: string, ...extra: string[]];
-  /** The last year a source has published, or `null` where every date is the library's own. */
-  readonly published: PublishedLimit | null;
 }
 
-export const CALENDRICAL_CALENDARS = [
+export const CALENDRICAL_CALENDARS = byLabel([
   {
     id: "julian",
     label: "Julian",
@@ -57,7 +54,6 @@ export const CALENDRICAL_CALENDARS = [
     extraFields: [],
     fixedKind: "julianFixed",
     samples: RANGE_ENDS,
-    published: null,
   },
   {
     id: "revised-julian",
@@ -67,7 +63,6 @@ export const CALENDRICAL_CALENDARS = [
     extraFields: [],
     fixedKind: "revisedJulianFixed",
     samples: RANGE_ENDS,
-    published: null,
   },
   {
     id: "armenian",
@@ -77,7 +72,6 @@ export const CALENDRICAL_CALENDARS = [
     extraFields: [],
     fixedKind: null,
     samples: RANGE_ENDS,
-    published: null,
   },
   {
     id: "bahai",
@@ -88,7 +82,6 @@ export const CALENDRICAL_CALENDARS = [
     fixedKind: null,
     // The ends of the range, then a day in a year of 4 extra days and one in a year of 5.
     samples: [BAHAI_RANGE.first, BAHAI_RANGE.last, "2016-02-26", "2018-03-01"],
-    published: BAHAI_PUBLISHED,
   },
   {
     id: "bikram-sambat",
@@ -98,7 +91,6 @@ export const CALENDRICAL_CALENDARS = [
     extraFields: [],
     fixedKind: null,
     samples: [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
-    published: BIKRAM_SAMBAT_PUBLISHED,
   },
   {
     id: "nanakshahi",
@@ -108,7 +100,6 @@ export const CALENDRICAL_CALENDARS = [
     extraFields: [],
     fixedKind: null,
     samples: RANGE_ENDS,
-    published: null,
   },
   {
     id: "vietnamese",
@@ -119,7 +110,6 @@ export const CALENDRICAL_CALENDARS = [
     fixedKind: null,
     // The ends of the range are common months, so a day of the leap month M02L follows them.
     samples: [RANGE_ENDS[0], RANGE_ENDS[1], "1985-03-21"],
-    published: null,
   },
   {
     id: "burmese",
@@ -135,7 +125,6 @@ export const CALENDRICAL_CALENDARS = [
       "2015-07-01",
       "2015-07-02",
     ],
-    published: null,
   },
   {
     id: "khmer-lunar",
@@ -151,7 +140,6 @@ export const CALENDRICAL_CALENDARS = [
       "2026-06-29",
       "2025-06-25",
     ],
-    published: null,
   },
   {
     id: "lao-lunar",
@@ -167,7 +155,6 @@ export const CALENDRICAL_CALENDARS = [
       "2026-06-29",
       "2025-06-25",
     ],
-    published: null,
   },
   {
     id: "thai-lunar",
@@ -183,7 +170,6 @@ export const CALENDRICAL_CALENDARS = [
       "2026-06-29",
       "2025-06-25",
     ],
-    published: null,
   },
   {
     id: "tibetan",
@@ -199,7 +185,6 @@ export const CALENDRICAL_CALENDARS = [
       "2025-11-20",
       "2024-07-16",
     ],
-    published: null,
   },
   {
     id: "mongolian",
@@ -215,9 +200,8 @@ export const CALENDRICAL_CALENDARS = [
       "2025-01-23",
       "2025-02-22",
     ],
-    published: null,
   },
-] as const satisfies readonly RowShape[];
+] as const satisfies readonly RowShape[]);
 
 /**
  * Calendrical modules with no row above, by module id and the name a reader knows them by. A row
@@ -240,6 +224,23 @@ export const CALENDRICAL_OUTSIDE_REGISTRY = {
   "nepal-sambat": "Nepal Sambat",
   "balinese-pawukon": "Balinese Pawukon",
 } as const;
+
+/** The tool page that reads each of those calendars, by its page name. */
+export const CALENDRICAL_OUTSIDE_TOOLS: Record<
+  keyof typeof CALENDRICAL_OUTSIDE_REGISTRY,
+  string
+> = {
+  maya: "maya-twin-wheels",
+  "japanese-lunisolar": "rokuyo-calendar",
+  bangla: "printed-bangla-date-check",
+  zoroastrian: "one-festival-three-dates",
+  javanese: "weton-wheel",
+  "islamic-crescent": "crescent-month-starts",
+  "hindu-lunisolar": "one-day-three-month-names",
+  "hindu-solar": "when-each-solar-month-begins",
+  "nepal-sambat": "india-and-nepal-day-by-day",
+  "balinese-pawukon": "pawukon-cycle-map",
+};
 
 /** Every row's sample dates once each: the dates the tools write text for, to reserve its room. */
 export const SAMPLE_DATES: readonly string[] = [

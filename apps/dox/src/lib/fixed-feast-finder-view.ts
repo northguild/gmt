@@ -39,6 +39,7 @@ import { literal } from "./literal";
 import { sampleRuns, type Run } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
 import { readersYear, sliderRange } from "./year-input";
+import { refusedSentence } from "./calendrical-text";
 
 /** Years between two ticks on the axis. */
 const TICK_EVERY = 25;
@@ -303,7 +304,7 @@ export const handoffHint = (lane: FeastLane | undefined): string =>
 export function sentenceOf(view: FeastView): string {
   const { facts, lib } = view;
   if (facts === null || lib === null || facts.kind === "refused") {
-    return "NO SIGNAL, the library read no such month, day and year.";
+    return refusedSentence("date");
   }
   const parts = facts.lanes.map((lane) => {
     const text = lane.valid

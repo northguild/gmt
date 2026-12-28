@@ -12,6 +12,7 @@ import {
   JAVANESE_STARTS_PRESETS,
   OPENING_EXAMPLE,
   YEAR_BOUNDS,
+  openingNote,
 } from "~/data/javanese-month-starts-presets";
 import {
   button,
@@ -135,6 +136,7 @@ export function renderJavaneseMonthStartsTemplate(
       cellClass: dayControls.wide,
       value: matchPreset(state),
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}${yearControl({
       id,
       label: "Javanese year",

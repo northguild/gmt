@@ -11,38 +11,13 @@
  * Gregorian and ISO 8601 are left out of every count: each library has them, so they do not tell
  * the libraries apart.
  */
-import type { CalendarSystem } from "@northguild/gmt";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_OUTSIDE_REGISTRY,
 } from "../lib/calendrical-calendars";
-import { CALENDAR_SYSTEMS } from "../lib/calendar-systems";
+import { byLabel, TEMPORAL_CALENDARS } from "../lib/calendar-systems";
 import { GMT_MODULES } from "../lib/gmt-modules";
 import { libraryMeasurements } from "./library-comparison";
-
-/** A `CalendarSystem` id that is neither ISO 8601 nor Gregorian. */
-type CountedTemporalId = Exclude<CalendarSystem, "iso8601" | "gregory">;
-
-/**
- * The name a reader knows each Temporal calendar id by. Keyed by the id type, so `astro check`
- * fails when `CalendarSystem` gains an id this map lacks.
- */
-const TEMPORAL_NAMES: Record<CountedTemporalId, string> = {
-  hebrew: "Hebrew",
-  "islamic-civil": "Islamic (civil)",
-  "islamic-tbla": "Islamic (tabular)",
-  "islamic-umalqura": "Islamic (Umm al-Qura)",
-  japanese: "Japanese",
-  buddhist: "Buddhist",
-  roc: "Minguo",
-  persian: "Persian",
-  indian: "Indian national",
-  ethiopic: "Ethiopic",
-  ethioaa: "Ethiopic (Amete Alem)",
-  coptic: "Coptic",
-  chinese: "Chinese",
-  dangi: "Dangi",
-};
 
 /** One calendar GMT works in: its id and the name it goes by. */
 export interface CoverageCalendar {
@@ -70,20 +45,16 @@ function computedName(id: string): string {
   throw new Error(`calendrical/${id} has neither a registry row nor a name`);
 }
 
-const isCounted = (id: string): id is CountedTemporalId => id in TEMPORAL_NAMES;
+const isCounted = (id: string) => id !== "iso8601" && id !== "gregory";
 
-/** Every calendar GMT works in, Temporal's first and then its own, each in declared order. */
+/** Every calendar GMT works in, Temporal's first and then its own, each in the order of its names. */
 export const GMT_CALENDARS: readonly CoverageCalendar[] = [
-  ...CALENDAR_SYSTEMS.filter(isCounted).map((id) => ({
-    id,
-    name: TEMPORAL_NAMES[id],
-    computed: false,
-  })),
-  ...COMPUTED_IDS.map((id) => ({
-    id,
-    name: computedName(id),
-    computed: true,
-  })),
+  ...TEMPORAL_CALENDARS.filter(({ id }) => isCounted(id)).map(
+    ({ id, label }) => ({ id, name: label, computed: false }),
+  ),
+  ...byLabel(COMPUTED_IDS.map((id) => ({ id, label: computedName(id) }))).map(
+    ({ id, label }) => ({ id, name: label, computed: true }),
+  ),
 ];
 
 /** What one other library can do, read from its `calendars` measurement. */

@@ -16,6 +16,7 @@
  * the field being typed in. A row's controls have ids `${scope}-r${row}-${part}`, and the
  * delegated listeners read the row and the part back from the id.
  */
+import { calendarField } from "~/widgets/families/yearly/calendar-fields";
 import { defineElements } from "~/widgets/define";
 import {
   button,
@@ -56,7 +57,7 @@ import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/holiday-rule-builder.module.css";
-import { CALENDAR_SYSTEMS } from "./calendar-systems";
+import { CALENDAR_SYSTEMS, TEMPORAL_CALENDARS } from "./calendar-systems";
 import { MAX_RULES, formatPolicyText, parsePolicyText } from "./holiday-codec";
 import { loadHolidayLib, type HolidayLib } from "./holiday-lib";
 import {
@@ -217,20 +218,16 @@ function kindFields(row: RowState, rowId: string): SafeHtml {
   switch (row.kind) {
     case "fixed":
       return html`${numberField(`${rowId}-month`, "Month", row.month)}${numberField(`${rowId}-day`, "Day", row.day)}`;
-    case "calendarFixed":
-      return html`${field({
+    case "calendarFixed": {
+      const calendar = row.calendar === "" ? "islamic-umalqura" : row.calendar;
+      return html`${calendarField({
         id: `${rowId}-calendar`,
-        label: "Calendar",
-        control: ({ id }) =>
-          select({
-            id,
-            value: row.calendar === "" ? "islamic-umalqura" : row.calendar,
-            options: optionsOf(
-              CALENDAR_SYSTEMS,
-              (v) => v,
-              row.calendar === "" ? "islamic-umalqura" : row.calendar,
-            ),
-          }),
+        value: calendar,
+        options: optionsOf(
+          CALENDAR_SYSTEMS,
+          (v) => TEMPORAL_CALENDARS.find((c) => c.id === v)?.label ?? v,
+          calendar,
+        ),
       })}${field({
         id: `${rowId}-monthCode`,
         label: "Month code",
@@ -243,6 +240,7 @@ function kindFields(row: RowState, rowId: string): SafeHtml {
             placeholder: "M01",
           }),
       })}${numberField(`${rowId}-day`, "Day", row.day)}`;
+    }
     case "julianFixed":
     case "revisedJulianFixed":
       return html`${field({

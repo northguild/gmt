@@ -10,7 +10,7 @@
  *
  * No DOM. The mount, the WebMCP tool and the chat widget call `lentWindow`.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { fieldOf, readCall } from "./calendrical-calls";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import {

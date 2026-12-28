@@ -8,20 +8,22 @@
  * library refused is NO SIGNAL; a year it does not read, or a New Year that falls on M01 1, is a
  * correct answer and is never amber.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import {
   dayGrid,
   type DayGridRow,
 } from "~/widgets/families/calendrical/day-grid";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import { calendricalRow } from "./calendrical-calendars";
 import type { CalendricalLib } from "./calendrical-lib";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  refusedSentence,
+  rangeSentence,
+} from "./calendrical-text";
 import {
   MAX_STRETCH,
   printsOldYear,
@@ -224,10 +226,10 @@ export function oldYearLine(
 /** The sentence a screen reader hears for the cursor day. */
 export function sentenceOf(reading: Reading): string {
   if (reading.kind === "refused") {
-    return "NO SIGNAL, the library read no such Burmese lunar year.";
+    return refusedSentence("year");
   }
   if (reading.kind === "out-of-range") {
-    return `Year ${reading.year} has no date in this calendar: the library reads whole lunar years ${BURMESE_RANGE.firstWholeYear} to ${BURMESE_RANGE.lastWholeYear}.`;
+    return `Year ${reading.year} has ${NO_CALENDAR_DATE}. ${rangeSentence(BURMESE_RANGE.first, BURMESE_RANGE.last)}`;
   }
   const { facts, cursor } = reading;
   return [

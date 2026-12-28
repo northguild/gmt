@@ -1,14 +1,15 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
-import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
 import {
+  BIKRAM_SAMBAT_RANGE,
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-  HOLY_DAY_NOTE,
-} from "~/data/southeast-asian-lunar";
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+  BAHAI_PUBLISHED,
+  BAHAI_RANGE,
+  KALACAKRA_RANGE,
+  BURMESE_RANGE,
+} from "~/data/calendar-ranges";
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
@@ -352,19 +353,19 @@ describe("a date at the edge of a calendar's range", () => {
     const facts = converterFacts(lib, { date: "2015-03-20", locale: "en" });
     if (facts.kind !== "read") throw new Error(facts.kind);
     expect(facts.calendars.map((c) => [c.id, c.kind])).toEqual([
-      ["julian", "read"],
-      ["revised-julian", "read"],
       ["armenian", "read"],
       ["bahai", "refused"],
       ["bikram-sambat", "read"],
-      ["nanakshahi", "read"],
-      ["vietnamese", "read"],
       ["burmese", "read"],
+      ["julian", "read"],
       ["khmer-lunar", "read"],
       ["lao-lunar", "read"],
+      ["mongolian", "read"],
+      ["nanakshahi", "read"],
+      ["revised-julian", "read"],
       ["thai-lunar", "read"],
       ["tibetan", "read"],
-      ["mongolian", "read"],
+      ["vietnamese", "read"],
     ]);
   });
 

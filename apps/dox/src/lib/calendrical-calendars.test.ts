@@ -3,8 +3,8 @@
  * Counts are derived from the package's exports map, never typed.
  */
 
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
-import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
+import { BURMESE_RANGE, BIKRAM_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 import {
   CALENDRICAL_CALENDARS,
@@ -50,7 +50,7 @@ describe("CALENDRICAL_CALENDARS", () => {
       expect.arrayContaining([BURMESE_RANGE.first, BURMESE_RANGE.last]),
     );
     expect(calendarNames()).toMatch(
-      /Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan and Mongolian$/,
+      /^Armenian, Baháʼí, Bikram Sambat, Burmese, Julian, Khmer lunar, Lao lunar, Mongolian, Nanakshahi, Revised Julian, Thai lunar, Tibetan and Vietnamese$/,
     );
   });
 
@@ -75,9 +75,9 @@ describe("CALENDRICAL_CALENDARS", () => {
 
   it("gives a published limit to the Baháʼí and Bikram Sambat rows", () => {
     expect(
-      CALENDRICAL_CALENDARS.filter((r) => r.published !== null).map(
-        (r) => r.id,
-      ),
+      CALENDRICAL_CALENDARS.filter(
+        (r) => CALENDAR_FACTS[r.id].published !== null,
+      ).map((r) => r.id),
     ).toEqual(["bahai", "bikram-sambat"]);
   });
 

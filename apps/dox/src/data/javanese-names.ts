@@ -45,17 +45,6 @@ export const KURUP_NAMES: Readonly<Record<JavaneseKurup, string>> = {
   aboge: "Aboge",
 };
 
-/** The dates and years each count reads. Aboge has no last date. */
-export const KURUP_RANGE = {
-  asapon: {
-    first: "1936-03-24",
-    last: "2052-08-25",
-    firstYear: 1867,
-    lastYear: 1986,
-  },
-  aboge: { first: "1819-10-20", firstYear: 1747 },
-} as const;
-
 interface KurupUse {
   readonly text: string;
   readonly links: readonly { readonly text: string; readonly href: string }[];

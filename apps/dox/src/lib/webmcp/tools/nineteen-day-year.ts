@@ -8,6 +8,8 @@ import { publishedStatus } from "../../calendrical-published";
 import { showNineteenDayYearInput } from "../../dox-tool-schemas";
 import { YEAR_PRESETS, permalinkOf, readArgs } from "../../nineteen-day-year";
 import { callsOf, readingOf, yearReader } from "../../nineteen-day-year-read";
+import { BAHAI_RANGE } from "../../../data/calendar-ranges";
+import { outsideSentence } from "../../calendrical-text";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
@@ -40,7 +42,7 @@ export const def = definePageTool({
     const state = readArgs(args);
     const reading = readingOf(lib, yearReader(lib), state);
     const result =
-      reading.kind === "refused"
+      reading.kind !== "ok"
         ? { year: null, calls: callsOf(reading) }
         : {
             year: reading.facts.year,
@@ -68,9 +70,11 @@ export const def = definePageTool({
       input: { ...args, ...state },
       result: jsonSafe(result),
       notes:
-        reading.kind === "refused" && reading.of === "day"
-          ? ["The day is not a whole number inside the year."]
-          : [],
+        reading.kind === "outside"
+          ? [outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last)]
+          : reading.kind === "refused" && reading.of === "day"
+            ? ["The day is not a whole number inside the year."]
+            : [],
       link: encodeWidgetPermalink("nineteen-day-year", permalinkOf(state)),
     };
   },

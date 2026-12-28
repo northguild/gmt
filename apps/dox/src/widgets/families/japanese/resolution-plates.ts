@@ -5,8 +5,9 @@
  * `resolutionFrame` is the same plates for a tool whose values are not a day's reading: it takes
  * each plate's two values and state, and the line.
  */
+import { JAPANESE_RANGE } from "~/data/calendar-ranges";
 import { RESOLUTION_LABELS } from "~/data/japanese-lunisolar";
-import { NO_DATE } from "~/lib/calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, rangeSentence } from "~/lib/calendrical-text";
 import {
   lunarDateText,
   RESOLUTIONS,
@@ -17,14 +18,13 @@ import {
   variantPlates,
   type VariantFrame,
 } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { rokuyoText } from "./rokuyo-text";
 
 const AGREE = "All three resolutions give this lunar date and rokuyō.";
 const MONTHS_DIFFER = "The lunar dates differ. The rokuyō is the same.";
 const NAMES_DIFFER = "The rokuyō differs.";
 /** The line where a real date is outside the calendar's range; its plates read "no date". */
-const OUTSIDE = "No date in this calendar.";
+const OUTSIDE = `No date in this calendar. ${rangeSentence(JAPANESE_RANGE.first, JAPANESE_RANGE.last)}`;
 
 /** The lines a day's reading can show under the plates. */
 export const READING_LINES: readonly string[] = [

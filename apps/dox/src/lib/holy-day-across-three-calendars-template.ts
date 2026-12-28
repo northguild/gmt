@@ -3,6 +3,7 @@
  * page always shows, from kit builders only, with ids from `idScope(idPrefix)`.
  * `holy-day-across-three-calendars-mount.ts` wires it.
  */
+import { ORDER_HINT } from "./calendar-systems";
 import {
   HOLY_DAYS,
   HOLY_DAY_PRESETS,
@@ -58,10 +59,7 @@ const YEAR_SPAN = 100;
 export const PUBLISHED_EXCEPTION =
   "In 1995, 1996 and 1997 the published Thai calendar starts the lunar year one day before the general rule.";
 
-export const LANE_ORDER_NOTE =
-  "The three calendars are listed in alphabetical order: Khmer, Lao, Thai.";
-
-const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, HOLY_DAY_PRESETS);
+export const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, HOLY_DAY_PRESETS);
 
 /**
  * The widget's chrome, seeded with `args` so the first paint shows them. The plates and lanes are
@@ -142,13 +140,13 @@ export function renderHolyDayTemplate(
         gate: "hold",
       })}<div id="${id("apart")}">${apartLine(null, null)}</div><div id="${id("lanes-slot")}">${lanesPager(
         { id: id("lanes"), label: "The calls for each country", ...lanes },
-      )}</div>${holyKey()}<p class="${styles.note}">${LANE_ORDER_NOTE}</p><p class="${styles.note}">${PUBLISHED_EXCEPTION}</p><p class="${styles.note}">${HOLY_DAY_NOTE}</p>${toolLinks(
+      )}</div>${holyKey()}<p class="${styles.note}">${ORDER_HINT}</p><p class="${styles.note}">${PUBLISHED_EXCEPTION}</p><p class="${styles.note}">${HOLY_DAY_NOTE}</p>${toolLinks(
         {
           label: "More on these calendars",
           links: [
             {
               text: "Month codes",
-              href: pageHref("/tools/waxing-and-waning-dates/#month-codes"),
+              href: pageHref("/tools/waxing-and-waning-dates/"),
             },
           ],
         },

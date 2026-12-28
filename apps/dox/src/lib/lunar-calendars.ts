@@ -1,5 +1,5 @@
 /**
- * Every lunisolar calendar the lunar tools read, one row each: the calendar's label, what its
+ * Every lunisolar calendar the lunar tools read, one row each: the calendar's name, what its
  * year start is called, where its dates come from and, for a calendar whose rule has a start year,
  * the line a reader sees before it. The one list the lunar tools' chips, lanes and readers share.
  *
@@ -8,10 +8,14 @@
  * Code switches on `source`, never on `id`, so a new calendar is a row here and, where it has no
  * Temporal id, an adapter.
  *
- * Type-only imports: the module stays off the polyfill.
+ * No value import from gmt: the module stays off the polyfill.
  */
-import type { LunisolarCalendar } from "./calendar-systems";
-import type { LunisolarId } from "./calendrical-calendars";
+import {
+  byLabel,
+  calendarLabel,
+  type LunisolarCalendar,
+} from "./calendar-systems";
+import { calendricalRow, type LunisolarId } from "./calendrical-calendars";
 
 export type LunarCalendarId = LunisolarCalendar | LunisolarId;
 
@@ -32,24 +36,24 @@ type CalendricalRow = RowText & {
 };
 type LunarCalendarRow = SystemRow | CalendricalRow;
 
-export const LUNAR_CALENDARS = [
+export const LUNAR_CALENDARS = byLabel([
   {
     id: "chinese",
-    label: "Chinese",
+    label: calendarLabel("chinese"),
     yearStart: "Chinese New Year",
     source: "system",
     since: null,
   },
   {
     id: "dangi",
-    label: "Korean",
+    label: calendarLabel("dangi"),
     yearStart: "Seollal",
     source: "system",
     since: null,
   },
   {
     id: "vietnamese",
-    label: "Vietnamese",
+    label: calendricalRow("vietnamese").label,
     yearStart: "Tết",
     source: "calendrical",
     since: {
@@ -59,7 +63,7 @@ export const LUNAR_CALENDARS = [
   },
   {
     id: "burmese",
-    label: "Burmese",
+    label: calendricalRow("burmese").label,
     yearStart: "Lunar year start",
     source: "calendrical",
     since: {
@@ -69,28 +73,28 @@ export const LUNAR_CALENDARS = [
   },
   {
     id: "khmer-lunar",
-    label: "Khmer",
+    label: calendricalRow("khmer-lunar").label,
     yearStart: "Lunar year start",
     source: "calendrical",
     since: null,
   },
   {
     id: "lao-lunar",
-    label: "Lao",
+    label: calendricalRow("lao-lunar").label,
     yearStart: "Lunar year start",
     source: "calendrical",
     since: null,
   },
   {
     id: "thai-lunar",
-    label: "Thai",
+    label: calendricalRow("thai-lunar").label,
     yearStart: "Lunar year start",
     source: "calendrical",
     since: null,
   },
   {
     id: "tibetan",
-    label: "Tibetan",
+    label: calendricalRow("tibetan").label,
     yearStart: "Losar",
     source: "calendrical",
     since: {
@@ -100,7 +104,7 @@ export const LUNAR_CALENDARS = [
   },
   {
     id: "mongolian",
-    label: "Mongolian",
+    label: calendricalRow("mongolian").label,
     yearStart: "Tsagaan Sar",
     source: "calendrical",
     since: {
@@ -108,7 +112,7 @@ export const LUNAR_CALENDARS = [
       text: "Before 1989 the library follows the rule alone. Calendars printed at the time can differ.",
     },
   },
-] as const satisfies readonly LunarCalendarRow[];
+] as const satisfies readonly LunarCalendarRow[]);
 
 /** Two calendars set side by side, in the order a tool draws them. */
 export type LunarPair = readonly [LunarCalendarId, LunarCalendarId];

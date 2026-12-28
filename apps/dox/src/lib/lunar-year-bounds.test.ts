@@ -1,6 +1,8 @@
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
-import { THAI_LUNAR_RANGE } from "~/data/southeast-asian-lunar";
+import {
+  BURMESE_RANGE,
+  KALACAKRA_RANGE,
+  THAI_LUNAR_RANGE,
+} from "~/data/calendar-ranges";
 import {
   lunarYearBoundsAround,
   lunarYearBoundsAroundTyped,

@@ -45,7 +45,7 @@ describe("Four Moon Days Planner", () => {
     const view = await open("thai-2569", "52 moon days in 13 months");
     expect(summary()).toHaveTextContent("This year has month 8 twice.");
     expect(year()).toHaveValue("2569");
-    expect(calendar()).toHaveDisplayValue("Thai");
+    expect(calendar()).toHaveDisplayValue("Thai lunar");
     expect(screen.getByText(HOLY_DAY_NOTE)).toBeVisible();
     const lines = await copied();
     expect(lines).toHaveLength(53);
@@ -67,12 +67,12 @@ describe("Four Moon Days Planner", () => {
 
   it("keeps the days on screen when the calendar changes", async () => {
     await open("khmer-2569", "48 moon days");
-    await userEvent.selectOptions(calendar(), "Khmer");
+    await userEvent.selectOptions(calendar(), "Khmer lunar");
     await userEvent.clear(year());
     await userEvent.type(year(), "2570");
     await shows("52 moon days");
     const [first] = await copied();
-    await userEvent.selectOptions(calendar(), "Thai");
+    await userEvent.selectOptions(calendar(), "Thai lunar");
     await shows("Lunar year 2569: 52 moon days");
     expect(year()).toHaveValue("2569");
     expect((await copied())[0]).toBe(first);
@@ -97,7 +97,7 @@ describe("Four Moon Days Planner", () => {
   it("says NO SIGNAL for a cleared year", async () => {
     const view = await open("thai-2569", "52 moon days");
     await userEvent.clear(year());
-    await shows("No signal");
+    await shows("The library cannot read this year.");
     expect(within(view.root).getAllByText(/NO SIGNAL/).length).toBeGreaterThan(
       0,
     );

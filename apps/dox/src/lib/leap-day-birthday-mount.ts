@@ -75,6 +75,7 @@ import { loadMonthDayLib, type MonthDayLib } from "./month-day-lib";
 import { WIDEST_DATE } from "./widest-date";
 import { ROW_COUNT } from "./year-rows";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import { refusedSentence } from "./calendrical-text";
 
 export type { LeapDayArgs } from "./leap-day-birthday";
 
@@ -299,12 +300,12 @@ interface Controller {
 
 function sentenceOf(model: LeapModel, state: LeapState): string {
   if (model.stored === null) {
-    return `${state.value}: NO SIGNAL, no reader accepted this input.`;
+    return `${state.value}: ${refusedSentence("date")}`;
   }
   const rows = model.rows
     .map((r) =>
       r.year === null || r.gmt === null
-        ? `${r.year ?? "that year"}: NO SIGNAL, no date`
+        ? `${r.year ?? "that year"}: not read`
         : `${r.year}: ${r.gmt}, ${r.verdict}`,
     )
     .join("; ");

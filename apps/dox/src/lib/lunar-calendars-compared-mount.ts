@@ -13,6 +13,7 @@
  * reads nothing but the shown year, and only a typed year outside the slider reads new years.
  * The scan has its own `AbortController`, and unmounting aborts it too.
  */
+import { onwardLinks } from "./onward-links";
 import {
   button,
   findWidget,
@@ -41,10 +42,8 @@ import {
   presetYearCells,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import { COMPARED } from "~/data/lunar-pair";
 import { COMPARED_PRESETS } from "~/data/lunar-calendars-compared-presets";
@@ -181,7 +180,12 @@ export function renderLunarCalendarsComparedTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Lunar Calendars Compared", scope: idPrefix },

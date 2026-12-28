@@ -6,16 +6,12 @@
 import { html, table, type SafeHtml } from "~/widgets/builders";
 import { heldText } from "~/widgets/families/holiday/held-text";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/calendar-converter.module.css";
 import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
 import {
   ERA_SKIPPED_TEXT,
   NATIVE_FIELD_NAMES,
-  NO_DATE_TEXT,
   NO_ERA_TEXT,
   NO_MONTH_TEXT,
   eraText,
@@ -24,6 +20,7 @@ import {
 } from "./calendar-converter";
 import type { Samples } from "./calendar-converter-samples";
 import { NATIVE_REFUSED_TEXT, NO_NATIVE_TEXT } from "./native-temporal";
+import { SIGNAL_TEXT, NO_DATE } from "./calendrical-text";
 
 export const VERDICT_WORDS = [
   "same as written",
@@ -124,12 +121,7 @@ export function readsOf(model: ConverterModel, samples: Samples): SafeHtml {
 type BackKey = "from" | "date" | "verdict";
 
 function backCells(row: BackRow, samples: Samples) {
-  const dates = [
-    ...samples.written,
-    NO_DATE_TEXT,
-    ERA_SKIPPED_TEXT,
-    SIGNAL_TEXT,
-  ];
+  const dates = [...samples.written, NO_DATE, ERA_SKIPPED_TEXT, SIGNAL_TEXT];
   switch (row.kind) {
     case "signal":
       return {
@@ -143,7 +135,7 @@ function backCells(row: BackRow, samples: Samples) {
       };
     case "built": {
       // A refused build is `""`: a correct answer, shown as a word.
-      const text = row.date === "" ? NO_DATE_TEXT : row.date;
+      const text = row.date === "" ? NO_DATE : row.date;
       return {
         date: cell(text, dates),
         verdict: verdictCell(

@@ -62,9 +62,9 @@ describe("crescent month starts", () => {
     expect(example("A")).toBeChecked();
     expect(example("B")).not.toBeChecked();
     expect(
-      screen.getByRole("switch", { name: "T. Tabular calendar" }),
+      screen.getByRole("switch", { name: "T. Islamic (civil)" }),
     ).toBeChecked();
-    expect(page("M09 Ramadan")).toHaveTextContent("Tabular calendar");
+    expect(page("M09 Ramadan")).toHaveTextContent("Islamic (civil)");
     expect(page("M09 Ramadan")).not.toHaveTextContent("Umm al-Qura");
   });
 
@@ -72,7 +72,7 @@ describe("crescent month starts", () => {
     const view = await mount();
     await says(OPENING);
     await view.user.clear(yearBox());
-    await says("NO SIGNAL");
+    await says("The library cannot read this year.");
     await view.user.type(yearBox(), "1601");
     await says("Year 1601:");
     expect(page("M09 Ramadan")).toHaveTextContent("no table after 1600");
@@ -95,7 +95,7 @@ describe("crescent month starts", () => {
     expect(ends()).toBeInTheDocument();
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "2000");
-    await says("NO SIGNAL");
+    await says("The library cannot read this year.");
     expect(ends()).not.toBeInTheDocument();
   });
 
@@ -104,7 +104,7 @@ describe("crescent month starts", () => {
     await says(OPENING);
     await view.user.click(example("C"));
     await view.user.click(
-      screen.getByRole("switch", { name: "U. Umm al-Qura calendar" }),
+      screen.getByRole("switch", { name: "U. Islamic (Umm al-Qura)" }),
     );
     await says("M09 Ramadan starts on 2026-02-19.");
     await view.user.click(example("C"));

@@ -12,7 +12,7 @@
  * No DOM. The mount keeps one `yearReader` for its life, and the WebMCP tool calls the same
  * functions.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { fieldOf, readCall } from "./calendrical-calls";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { literal } from "./literal";

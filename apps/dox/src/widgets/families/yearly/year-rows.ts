@@ -14,9 +14,9 @@ import {
   type SafeHtml,
 } from "../../builders";
 import { reservedText } from "../holiday/reserved-text";
-import { SIGNAL_TEXT } from "../holiday/signal-plates";
 import styles from "./year-rows.module.css";
 import verdictStyles from "./year-verdict.module.css";
+import { SIGNAL_TEXT } from "~/lib/calendrical-text";
 
 /** A date cell: the library's date, or NO SIGNAL (amber, bracketed) when `value` is `null`. */
 export function heldDate(

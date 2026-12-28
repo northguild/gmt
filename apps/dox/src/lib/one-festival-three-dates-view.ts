@@ -9,7 +9,6 @@ import {
 import { html, type SafeHtml } from "~/widgets/builders";
 import { hold } from "~/widgets/builders/hold";
 import { pageTitle } from "~/widgets/builders/pager";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
   blankRows,
   heldPair,
@@ -30,7 +29,7 @@ import {
   type FestivalFacts,
   type TableRow,
 } from "./one-festival-three-dates";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import { lines, VARIANTS } from "./zoroastrian-reader";
 
 /** The longest year the library reads, for the slots that say a year. */

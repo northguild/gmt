@@ -9,6 +9,7 @@
  *
  * Kept free of Astro globals so vitest can import it directly.
  */
+import { EVIDENCE_TITLE, evidenceEntries, evidenceIds } from "./evidence-note";
 import {
   areas as pulseAreas,
   cardsIn as pulseCardsIn,
@@ -20,7 +21,6 @@ import {
   runsRead as pulseRunsRead,
   type PulseLife,
 } from "../data/pulse";
-import { filingRef as pulseFilingRef } from "../data/upstream-filings";
 import {
   beats as pulseBeats,
   beatsCaption,
@@ -67,15 +67,7 @@ import {
   groupWhatBreaks,
   stateLine,
 } from "../data/temporal-compat";
-import {
-  filedByUs,
-  filedPrs,
-  filingRef,
-  filings,
-  handledInGmt,
-  listings,
-  unaffectingGmt,
-} from "../data/upstream-filings";
+import { filingRef, filings, listings } from "../data/upstream-filings";
 import { tableMarkdown } from "./compare-table";
 import {
   compareTables,
@@ -89,13 +81,15 @@ import {
   zoneMatrixSummaryTable,
   zoneMatrixZoneTable,
 } from "./zone-matrix-tables";
-import { LISTING_COLUMNS, listingStatus } from "./upstream-status";
+import { tilesMarkdown } from "./figure-tiles";
+import { escapeMarkdownInline } from "./mdx-jsx-escape";
 import {
-  asDate,
-  contributionClause,
-  coverageClause,
-  unguardedClause,
-} from "./upstream-summary";
+  renderEngineBugs,
+  renderUpstreamFigures,
+  renderUpstreamTracker,
+} from "./mdx-jsx-upstream";
+import { LISTING_COLUMNS, listingStatus } from "./upstream-status";
+import { asDate } from "./upstream-summary";
 import {
   diffPairs,
   libraryProp,
@@ -104,6 +98,8 @@ import {
   temporalPairs,
   type CodePairView,
 } from "./migrate-view";
+
+export { escapeMarkdownInline };
 import { VERDICT_LABEL } from "../data/behaviour-matrix";
 import { zoneMatrixSummary } from "../data/zone-matrix";
 
@@ -336,15 +332,6 @@ function renderWhyDateBug(props: Record<string, string>): string {
   ].join("\n");
 }
 
-/** `<WhyGmtFigures />` as a Markdown list: each headline figure with what it counts. */
-function renderWhyGmtFigures(): string {
-  return [
-    "",
-    ...whyGmtFigures.map((f) => `- **${f.value}** ${f.label}`),
-    "",
-  ].join("\n");
-}
-
 /**
  * `<WhyDateAlternatives variant="…" />` as a Markdown table: the landing page's name and
  * foundation per library, or the full list with what each one is.
@@ -383,18 +370,6 @@ function renderLibraryCompare(props: Record<string, string>): string {
 }
 
 /**
- * Free text for one cell of a Markdown pipe table, so it reads the way the HTML page shows it.
- *
- * A backslash goes before each character Markdown would act on inside a cell: `\`, `` ` ``, `*`,
- * `_`, `~`, `[`, `]`, `<`, `&` and the `|` that ends a cell. Without it a reason such as
- * `a_b_c` or `[x](y)` becomes emphasis or a link in the `.md`, `llms.txt` and retrieval-chunk
- * output while the page prints the same words literally. Plain prose, digits, parentheses, `.`
- * and `#` pass through unchanged.
- */
-export const escapeMarkdownInline = (text: string): string =>
-  text.replace(/[\\`*_~[\]<&|]/g, "\\$&");
-
-/**
  * `<UpstreamDefects />` as a Markdown table.
  *
  * The page's whole argument is the table — which polyfill bugs GMT works around, and whether it
@@ -402,6 +377,21 @@ export const escapeMarkdownInline = (text: string): string =>
  * column" over nothing at all, and left the Dox chat with no answer to "which Temporal bugs does
  * GMT work around" (CORE-8 review, #253). Same three columns as the HTML, same source data.
  */
+function renderEvidenceNote(props: Record<string, string>): string {
+  const rows = evidenceEntries(evidenceIds(props.calendars ?? "")).map(
+    (entry) => {
+      const sources = entry.sources
+        .map(
+          (s) =>
+            `${s.href ? `[${s.title}](${s.href})` : s.title}, ${s.checked}`,
+        )
+        .join("; ");
+      return `- ${[`${entry.name}:`, sources && `${sources}.`, entry.computed, entry.range].filter(Boolean).join(" ")}`;
+    },
+  );
+  return `\n**${EVIDENCE_TITLE}**\n\n${rows.join("\n")}\n`;
+}
+
 function renderUpstreamDefects(): string {
   const rows = compatGroups.map((group) => {
     const sent = filings
@@ -578,17 +568,6 @@ function renderBehaviourMatrix(): string {
 }
 
 /**
- * `<UpstreamTracker />` keeps only its tally sentence.
- *
- * The filings table itself is a link list the prose below it already walks through, but the
- * sentence counting what we sent is stated nowhere else, and dropping the whole component took it
- * with it (CORE-8 review, #253).
- */
-function renderUpstreamTracker(): string {
-  return `\n**So far we have sent ${filedByUs} reports and fixes to Temporal and the projects it builds on, ${filedPrs} of them as ready-to-merge code changes${contributionClause}. ${coverageClause}: ${handledInGmt} through its own built-in fix, and ${unaffectingGmt} because the bug is in code GMT doesn't use.${unguardedClause}**\n`;
-}
-
-/**
  * `<UpstreamListings />` as a Markdown table: the pull requests GMT opened outside Temporal, with
  * the same columns as the page. The heading and the sentence above it are in the MDX.
  */
@@ -610,7 +589,7 @@ function pulseLife(life: PulseLife): string {
   if (life.kind === "permanent") return `Stays. ${life.why}`;
   if (life.kind === "condition") {
     const waited = filingsWaitedOn(life).map(
-      (f) => `[${pulseFilingRef(f)}](${f.url})`,
+      (f) => `[${filingRef(f)}](${f.url})`,
     );
     return `Retires when ${life.until}.${waited.length > 0 ? ` Waiting on ${waited.join(", ")}.` : ""}`;
   }
@@ -710,9 +689,12 @@ export function renderMdxComponents(body: string): string {
     });
   }
 
+  out = replaceElements(out, "EvidenceNote", renderEvidenceNote);
   out = replaceElements(out, "LibraryCompare", renderLibraryCompare);
   out = replaceElements(out, "UpstreamDefects", renderUpstreamDefects);
   out = replaceElements(out, "UpstreamTracker", renderUpstreamTracker);
+  out = replaceElements(out, "UpstreamFigures", renderUpstreamFigures);
+  out = replaceElements(out, "EngineBugs", renderEngineBugs);
   out = replaceElements(out, "Pulse", renderPulse);
   out = replaceElements(out, "UpstreamListings", renderUpstreamListings);
   out = replaceElements(out, "BundleSize", renderBundleSize);
@@ -734,7 +716,9 @@ export function renderMdxComponents(body: string): string {
   // stack — so they render rather than drop. They were invisible to the old nine-name gate.
   out = replaceElements(out, "WhyDateBug", renderWhyDateBug);
   // The headline figures under the /why-gmt intro, as a list.
-  out = replaceElements(out, "WhyGmtFigures", renderWhyGmtFigures);
+  out = replaceElements(out, "WhyGmtFigures", () =>
+    tilesMarkdown(whyGmtFigures),
+  );
   // Key points first, then the servers card and what the library does; the live parts have no text.
   out = replaceElements(
     out,

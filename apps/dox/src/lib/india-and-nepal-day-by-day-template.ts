@@ -3,6 +3,7 @@
  * kit builders only, with ids from `idScope(idPrefix)`. `india-and-nepal-day-by-day-mount.ts`
  * wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   INDIA_NEPAL_DEFAULT,
   INDIA_NEPAL_PRESETS,
@@ -21,7 +22,7 @@ import { scanLine } from "~/widgets/families/calendrical/scan-lanes";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
 import { datedDayInputs } from "./dated-day-inputs";
 import {
@@ -117,11 +118,6 @@ export function renderIndiaAndNepalDayByDayTemplate(
       label: "India and Nepal, Day by Day",
       scope: idPrefix,
     },
-    html`${inputs}${reading}${callsSection(
-      id,
-      dayControls.slot,
-      CALL_LINES,
-      "Every call behind the shown day",
-    )}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: dayControls.slot, maxCallLines: CALL_LINES, callsLabel: "Every call behind the shown day", links: onwardLinks(WIDGET_NAME) })}`,
   );
 }

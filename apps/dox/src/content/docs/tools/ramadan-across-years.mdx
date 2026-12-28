@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-islamic
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import RamadanAcrossYears from "../../../components/RamadanAcrossYears.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -34,7 +35,7 @@ Pick the first year and the rule in section 1. Section 2 draws the eight years, 
 
 **A year with no date** is one the rule gives no answer for. A value the library does not take reads NO SIGNAL under its field.
 
-To compare several rules in one year, use [Crescent Month Starts](/tools/crescent-month-starts/). For a month announced on another day than the computed one, use [Announced Month Start](/tools/announced-month-start/). To see how far a value can move before one month starts on another day, use [Crescent Threshold Map](/tools/crescent-threshold-map/). The [calendar systems guide](/guides/core-date-operations/calendar-systems/) lists the calendars.
+To compare several rules in one year, use [Crescent Month Starts](/tools/crescent-month-starts/). For a month announced on another day than the computed one, use [Announced Month Start](/tools/announced-month-start/). To see how far a value can move before one month starts on another day, use [Crescent Threshold Map](/tools/crescent-threshold-map/).
 
 **Worth trying:**
 
@@ -42,6 +43,8 @@ To compare several rules in one year, use [Crescent Month Starts](/tools/crescen
 - [The same years, anywhere on Earth](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22anywhere-1447%22%7D) — a crescent seen anywhere counts.
 - [From this year](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22from-this-year%22%7D) — eight years from your own date.
 - [The last eight years of the range](/tools/ramadan-across-years/?w=ramadan-across-years&wa=%7B%22preset%22%3A%22last-years%22%7D) — as far as the calendar reads.
+
+<EvidenceNote calendars="islamic-crescent" />
 
 </Fragment>
 

@@ -2,15 +2,13 @@
  * The Bikram Sambat Date Check's facts: one date given on either side, the other side, the months
  * of its year and the calls made. No DOM. Every date and every month length is a library call.
  */
+import { BIKRAM_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import type { BikramSambatCalendarDate } from "@northguild/gmt";
 import {
   BIKRAM_PRESETS,
   CUSTOM_PRESET_ID,
 } from "~/data/bikram-sambat-date-check-presets";
-import {
-  BIKRAM_SAMBAT_MONTHS,
-  BIKRAM_SAMBAT_RANGE,
-} from "~/data/nepal-calendars";
+import { BIKRAM_SAMBAT_MONTHS } from "~/data/nepal-calendars";
 import { BIKRAM_BANDS } from "~/data/nepal-evidence";
 import {
   bandLine,

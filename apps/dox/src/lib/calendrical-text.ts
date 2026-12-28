@@ -19,6 +19,39 @@ export const NO_CALENDAR_DATE = "no date in this calendar";
 /** The short form, for a slot too narrow for the sentence; a line beside it says the rest. */
 export const NO_DATE = "no date";
 
+/** The amber mark without its brackets, for a table cell or inside a sentence. */
+export const SIGNAL_WORD = "NO SIGNAL";
+
+/** The amber text of a value the library refused. */
+export const SIGNAL_TEXT = `⟨ ${SIGNAL_WORD} ⟩`;
+
+/** The amber text where one slot has to say what was refused. */
+export const signalText = (reason: string): string =>
+  `⟨ ${SIGNAL_WORD} — ${reason} ⟩`;
+
+/** The sentence a reader hears for text the library refused. */
+export const refusedSentence = (
+  what: "year" | "date" | "month" | "Long Count",
+): string => `The library cannot read this ${what}.`;
+
+/** Temporal's last day: a range that ends here has no end of its own to print. */
+const LAST_DAY_OF_TEMPORAL = "+275760-09-13";
+
+/** Which dates a calendar has, said beside a date it does not. */
+export const rangeSentence = (
+  first: string | number,
+  last: string | number,
+): string =>
+  String(last) === LAST_DAY_OF_TEMPORAL
+    ? `This calendar has dates from ${first} on.`
+    : `This calendar has dates from ${first} to ${last}.`;
+
+/** A year past a calendar's range: an answer with no date in it, and the range beside it. */
+export const outsideSentence = (
+  first: string | number,
+  last: string | number,
+): string => `That year has ${NO_CALENDAR_DATE}. ${rangeSentence(first, last)}`;
+
 /** What a text slot reads for a calendar the library has no format function for. */
 export const NO_LOCALE_TEXT = "no locale text";
 

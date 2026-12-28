@@ -7,19 +7,22 @@ import type { PrintedMonthPreset } from "~/lib/printed-month-state";
  * no body, country or feast, and uses month codes, not names.
  */
 
+/** Why the tool opens on its first preset. */
+export const openingNote = "Opens on the first calendar by name.";
+
 export const YEAR_GRID_PRESETS: readonly PrintedMonthPreset[] = [
+  {
+    id: "mongolian-2012",
+    label: "Mongolian 2012",
+    description:
+      "A year where several marks fall a day apart from the Tibetan ones.",
+    input: { calendar: "mongolian", year: 2012, month: "M02", day: 12 },
+  },
   {
     id: "tibetan-2012",
     label: "Tibetan 2012",
     description: "A year of 12 months, with M02 day 12 left out.",
     input: { calendar: "tibetan", year: 2012, month: "M02", day: 12 },
-  },
-  {
-    id: "mongolian-2012",
-    label: "Mongolian 2012",
-    description:
-      "The same year in the other calendar, where several marks fall a day apart.",
-    input: { calendar: "mongolian", year: 2012, month: "M02", day: 12 },
   },
   {
     id: "tibetan-2024",

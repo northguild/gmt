@@ -1,16 +1,12 @@
 /**
- * Pure facts for the Calendrical Arithmetic Bench.
- *
- * The reader sets a start date, an operation, the amounts, `overflow` and the unit the answer is
- * measured back in. The same sum runs in ISO (the plain `addDate` or `subtractDate`) and in each
- * calendar of the registry (the adapter's `add` or `subtract`). Every string is a library result
- * (`calendrical-lib.ts` returns `{ call, result }`); this module holds the state, the arguments a
- * link or the chat can seed, and `benchFacts`, which the mount and the WebMCP tool both call.
- *
- * No DOM. The module holds no month length, no leap rule and no Duration limit: the amounts are
- * passed as typed and the library judges them. `""` from one row is a correct answer, "no date";
- * NO SIGNAL is only for a start or amounts the library refused everywhere.
+ * Pure facts for the Calendrical Arithmetic Bench: the reader's sum, run in ISO (the plain
+ * `addDate` or `subtractDate`) and in each calendar of the registry, with the state, the arguments
+ * a link or the chat can seed, and `benchFacts`, which the mount and the WebMCP tool both call.
+ * No DOM, month length, leap rule or Duration limit: the library judges what is typed. `""` from
+ * one row is a correct answer, "no date"; NO SIGNAL is for text the library refused everywhere.
  */
+import { calendarRangeLineOfDates } from "./calendar-range";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
 import {
   BENCH_OPS,
   BENCH_OVERFLOWS,
@@ -26,7 +22,12 @@ import {
 } from "./calendrical-calendars";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { noteYearIn } from "./calendrical-published";
-import { LONG_OPTIONS, isoText } from "./calendrical-text";
+import {
+  LONG_OPTIONS,
+  isoText,
+  SIGNAL_TEXT,
+  NO_DATE,
+} from "./calendrical-text";
 import {
   BENCH_PRESETS,
   type BenchPreset,
@@ -174,12 +175,11 @@ interface BenchRowBase {
   /** The difference from the start to the result, in that calendar; `null` when no date. */
   back: CalendricalCall | null;
   /** The result string against the ISO row's: strings only, never a date comparison. */
-  vsIso: "same" | "differs" | "no date";
-  /**
-   * The year of the start or the result that the published note reads (`noteYearIn`), for a
-   * calendar with a published limit; `null` for one with none, or when either date has no year.
-   */
+  vsIso: "same" | "differs" | typeof NO_DATE;
+  /** The year the published note reads (`noteYearIn`); `null` with no limit or no year. */
   yearForNote: number | null;
+  /** Which days the calendar has, where the start or the sum is outside them; else `""`. */
+  rangeLine: string;
 }
 
 /**
@@ -207,7 +207,7 @@ export type BenchFacts =
 export const MAX_CALL_LINES = 1 + 3 * (1 + CALENDRICAL_CALENDARS.length);
 
 const vsIsoOf = (result: string, iso: string): BenchRow["vsIso"] =>
-  result === "" ? "no date" : result === iso ? "same" : "differs";
+  result === "" ? NO_DATE : result === iso ? "same" : "differs";
 
 /**
  * The same sum in ISO and in every calendar of the registry. `start-refused` when the plain
@@ -247,15 +247,20 @@ export function benchFacts(lib: CalendricalLib, input: BenchInput): BenchFacts {
                 input.unit,
               ),
             },
-      vsIso: isoResult.result === "" ? "no date" : "same",
+      vsIso: isoResult.result === "" ? NO_DATE : "same",
       yearForNote: null,
+      rangeLine: "",
     },
-    ...CALENDRICAL_CALENDARS.map(({ id, published }): BenchRow => {
+    ...CALENDRICAL_CALENDARS.map(({ id }): BenchRow => {
+      const { published } = CALENDAR_FACTS[id];
       const adapter = lib.adapters[id];
       const result = adapter[input.op](input.start, units, input.overflow);
       const has = result.result !== "";
       const base: BenchRowBase = {
         row: id,
+        rangeLine: has
+          ? ""
+          : calendarRangeLineOfDates(id, input.start, isoResult.result),
         result,
         back: has ? adapter.diff(input.start, result.result, input.unit) : null,
         vsIso: vsIsoOf(result.result, isoResult.result),
@@ -319,8 +324,6 @@ interface BenchVerdict {
   detail: string;
 }
 
-const NO_SIGNAL_TITLE = "⟨ NO SIGNAL ⟩";
-
 const noDateCount = (count: number): string =>
   `${count} ${count === 1 ? "gives" : "give"} no date`;
 
@@ -336,21 +339,21 @@ export function verdictText(facts: BenchFacts | null): BenchVerdict {
   if (facts.kind === "start-refused") {
     return {
       tone: "sentinel",
-      title: NO_SIGNAL_TITLE,
+      title: SIGNAL_TEXT,
       detail: "The library did not accept this start date.",
     };
   }
   if (facts.kind === "units-refused") {
     return {
       tone: "sentinel",
-      title: NO_SIGNAL_TITLE,
+      title: SIGNAL_TEXT,
       detail:
         "The library gave no date for these units, in ISO or in any calendar.",
     };
   }
   const calendars = facts.rows.filter((r) => r.row !== "iso");
   const differs = differingRows(facts.rows);
-  const none = calendars.filter((r) => r.vsIso === "no date").length;
+  const none = calendars.filter((r) => r.vsIso === NO_DATE).length;
   const iso = facts.rows[0]!;
   const lead =
     differs === 0 && none === 0
@@ -386,7 +389,7 @@ export function verdictSamples(): BenchVerdict[] {
     },
     {
       tone: "sentinel",
-      title: NO_SIGNAL_TITLE,
+      title: SIGNAL_TEXT,
       detail:
         "The library gave no date for these units, in ISO or in any calendar.",
     },

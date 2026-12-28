@@ -47,6 +47,8 @@ export type HolyFacts =
   | { kind: "refused" }
   | {
       kind: "ready";
+      /** The ISO year the dates were looked for in. */
+      year: number;
       countries: readonly CountryDay[];
       /** The days from the earliest date to the latest, or `null` with fewer than two dates. */
       spread: number | null;
@@ -64,7 +66,7 @@ function countryDay(
   const read = adapter.read(isoDateOfYear(year, "07-01"));
   const day: CountryDay = {
     id: c.id,
-    calendar: c.calendar,
+    calendar: c.label,
     country: c.country,
     iso: "",
     weekday: "",
@@ -142,6 +144,7 @@ export function holyDayFacts(lib: CalendricalLib, input: HolyInput): HolyFacts {
   });
   return {
     kind: "ready",
+    year,
     countries,
     spread:
       dates.length < 2 ? null : Math.max(...countries.map((c) => c.after ?? 0)),

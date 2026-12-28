@@ -1,6 +1,6 @@
 import { addDate } from "@northguild/gmt/plain/calculate";
 import { convertDateToRokuyo } from "@northguild/gmt/calendrical/japanese-lunisolar";
-import { JAPANESE_RANGE } from "./japanese-lunisolar";
+import { JAPANESE_RANGE } from "./calendar-ranges";
 import { ROKUYO_NAMES } from "./rokuyo-names";
 
 describe("ROKUYO_NAMES", () => {

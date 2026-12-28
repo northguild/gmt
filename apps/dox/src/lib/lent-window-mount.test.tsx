@@ -35,7 +35,7 @@ describe("lent window across years", () => {
       expect(summary()).toHaveTextContent("Years 1374 to 1381"),
     );
     expect(summary()).toHaveTextContent("windows of 89 to 89 days");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(view.root);
   });
 
@@ -65,12 +65,14 @@ describe("lent window across years", () => {
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent("Years 1374 to 1381"),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for a first year that is no whole number", async () => {
+  it("says a first year that is no whole number cannot be read", async () => {
     await mount({ firstYear: "abc" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
   });
 
   it("keeps focus on the pager's button when a new reading redraws the lanes", async () => {
