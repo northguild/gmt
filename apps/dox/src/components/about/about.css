@@ -134,6 +134,20 @@
   border-color: var(--gmt-border);
 }
 
+/* The white logo needs its dark plate where the palette may be light, whichever theme is on. */
+@media (forced-colors: active) {
+  .gmt-about-plate {
+    forced-color-adjust: none;
+    background: var(--gmt-void);
+  }
+}
+
+/* The status keeps a line of its own above the button, so its words never move the button. */
+.gmt-about-actions[share-title] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .gmt-about-status {
   min-block-size: 1lh;
   overflow-wrap: anywhere;

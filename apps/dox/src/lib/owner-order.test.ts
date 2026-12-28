@@ -9,7 +9,8 @@ import {
   type OwnerOrderDeps,
 } from "./owner-order";
 
-const PULLS = "pulls?state=closed&sort=updated&direction=desc&per_page=30";
+const search = (login: string): string =>
+  `search/issues?q=is%3Apr+is%3Amerged+author%3A${login}+repo%3Ao%2Fone+repo%3Ao%2Ftwo&sort=updated&order=desc&per_page=10`;
 
 const item = (login: string, location: string): string =>
   `<li data-login="${login}"><p data-location>${location}</p><a href="https://github.com/${login}">@${login}</a></li>`;
@@ -30,9 +31,10 @@ function render(): { list: HTMLElement; controller: AbortController } {
   return { list: fixture.first(), controller };
 }
 
-const merge = (login: string, merged_at: string | null) => ({
-  user: { login },
-  merged_at,
+/** A search answer listing pull requests merged at these times. */
+const merged = (...times: string[]) => ({
+  incomplete_results: false,
+  items: times.map((merged_at) => ({ pull_request: { merged_at } })),
 });
 
 /** The answer for each path: a body, or `{ status }` for a refusal. */
@@ -57,9 +59,9 @@ function memoryStorage(): OwnerOrderDeps["storage"] {
   };
 }
 
-const answers = (one: unknown, two: unknown): Answers => ({
-  [`repos/o/one/${PULLS}`]: one,
-  [`repos/o/two/${PULLS}`]: two,
+const answers = (ann: unknown, bea: unknown): Answers => ({
+  [search("ann")]: ann,
+  [search("bea")]: bea,
   "users/ann": { location: "Oslo" },
   "users/bea": { location: null },
 });
@@ -83,32 +85,24 @@ const NEW = "2026-06-01T00:00:00Z";
 const NEWEST = "2026-09-01T00:00:00Z";
 
 describe("mountOwnerOrder", () => {
-  it("puts first the owner with the newest merge across all the repos", async () => {
-    await run(
-      answers([merge("ann", NEW)], [merge("bea", NEWEST), merge("ann", OLD)]),
-    );
+  it("puts first the owner with the newest merge, wherever it is in the answer", async () => {
+    await run(answers(merged(NEW), merged(OLD, NEWEST)));
     expect(order()).toEqual(["@bea", "@ann"]);
   });
 
-  it("does not count a merge by anyone else, or a pull request that was not merged", async () => {
-    await run(
-      answers([merge("eve", NEWEST), merge("bea", null)], [merge("ann", OLD)]),
-    );
-    expect(order()).toEqual(["@ann", "@bea"]);
-  });
-
-  it("lets the other repos decide when one is down", async () => {
-    const given = answers([merge("bea", NEW)], []);
-    delete given[`repos/o/two/${PULLS}`];
-    await run(given);
+  it("puts an owner with no merge last", async () => {
+    await run(answers(merged(), merged(OLD)));
     expect(order()).toEqual(["@bea", "@ann"]);
   });
 
   it.each`
-    name                       | given
-    ${"everything is down"}    | ${{}}
-    ${"GitHub refuses (403)"}  | ${answers({ status: 403 }, { status: 403 })}
-    ${"the body is malformed"} | ${answers("nonsense", [null, { user: 1 }])}
+    name                                | given
+    ${"everything is down"}             | ${{}}
+    ${"GitHub refuses (403)"}           | ${answers({ status: 403 }, { status: 403 })}
+    ${"only one owner is answered for"} | ${answers({ status: 403 }, merged(NEW))}
+    ${"a search is incomplete"}         | ${answers({ ...merged(OLD), incomplete_results: true }, merged(NEW))}
+    ${"a body is malformed"}            | ${answers("nonsense", merged(NEW))}
+    ${"the items are malformed"}        | ${answers({ items: [null, { pull_request: 1 }] }, { items: [{}] })}
   `("keeps the order when $name", async ({ given }) => {
     await run(given);
     expect(order()).toEqual(["@ann", "@bea"]);
@@ -116,7 +110,7 @@ describe("mountOwnerOrder", () => {
 
   it("asks nothing when the session already holds the answers", async () => {
     const storage = memoryStorage();
-    const given = answers([merge("bea", NEW)], []);
+    const given = answers(merged(OLD), merged(NEW));
     await run(given, storage);
     for (const row of rows()) row.remove();
     const again = await run(given, storage);
@@ -128,7 +122,7 @@ describe("mountOwnerOrder", () => {
     const blocked = () => {
       throw new DOMException("blocked", "SecurityError");
     };
-    await run(answers([merge("bea", NEW)], []), {
+    await run(answers(merged(OLD), merged(NEW)), {
       getItem: blocked,
       setItem: blocked,
     });
@@ -136,7 +130,7 @@ describe("mountOwnerOrder", () => {
   });
 
   it("shows each profile's location, and empties the line where the profile has none", async () => {
-    await run(answers([], []));
+    await run(answers(merged(), merged()));
     expect(rows()[0]).toHaveTextContent("Oslo");
     expect(rows()[0]).not.toHaveTextContent("Espoo");
     expect(rows()[1]).not.toHaveTextContent("Vik");
@@ -153,7 +147,7 @@ describe("mountOwnerOrder", () => {
     await userEvent.tab();
     expect(screen.getByRole("link", { name: "@ann" })).toHaveFocus();
     await mountOwnerOrder(list, controller.signal, {
-      fetch: fakeFetch(answers([merge("bea", NEW)], [])),
+      fetch: fakeFetch(answers(merged(OLD), merged(NEW))),
       storage: memoryStorage(),
     });
     expect(order()).toEqual(["@ann", "@bea"]);
@@ -162,7 +156,7 @@ describe("mountOwnerOrder", () => {
 
   it("changes nothing when aborted while GitHub is answering", async () => {
     const { list, controller } = render();
-    const answer = fakeFetch(answers([merge("bea", NEW)], []));
+    const answer = fakeFetch(answers(merged(OLD), merged(NEW)));
     const fetch: OwnerOrderDeps["fetch"] = async (url, init) => {
       const response = await answer(url, init);
       controller.abort();

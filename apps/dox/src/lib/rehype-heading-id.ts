@@ -69,12 +69,17 @@ export default function rehypeHeadingId() {
   };
 }
 
-/** Each heading's set id, by the heading's text. Fenced code is not read. */
+/**
+ * Each heading's set id, by the heading's text. Fenced code is not read. A set id whose heading
+ * text is used twice on the page throws, because the text would not say which heading it is for.
+ */
 export function readHeadingIds(
   rawBody: string,
   file = "page",
 ): Map<string, string> {
   const ids = new Map<string, string>();
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
   let fence: string | undefined;
   let pending: string | undefined;
   for (const line of rawBody.split(/\r?\n/)) {
@@ -86,14 +91,21 @@ export function readHeadingIds(
     if (line.trim() === "") continue;
     const comment = SOURCE_LINE.exec(line.trim());
     const heading = HEADING_LINE.exec(line);
+    const text = heading?.[1].trim();
+    if (text !== undefined) (seen.has(text) ? repeated : seen).add(text);
     if (pending !== undefined) {
-      if (heading === null) throw noHeading(pending, file);
-      ids.set(heading[1].trim(), pending);
+      if (text === undefined) throw noHeading(pending, file);
+      ids.set(text, pending);
       pending = undefined;
     }
     if (comment !== null) pending = checkedId(comment[1], file);
     fence = marker;
   }
   if (pending !== undefined) throw noHeading(pending, file);
+  for (const [text, id] of ids)
+    if (repeated.has(text))
+      throw new Error(
+        `${file}: heading-id "${id}" is on a heading whose text, "${text}", is used more than once`,
+      );
   return ids;
 }

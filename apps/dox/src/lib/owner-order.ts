@@ -3,9 +3,12 @@
  * and shows each owner's current profile location. The page asks GitHub in the reader's browser,
  * because an order fixed at build time would go stale on every merge in another repo.
  *
+ * One search per owner, so an owner is found however long ago they merged. The search cannot sort
+ * by merge time, so the newest merge is taken from the ten most recently updated.
+ *
  * Markup: a list with `data-repos` (space-separated `owner/name`), its items with `data-login`,
- * each holding a `data-location` line. Pull requests by anyone else do not count. With no answer
- * (offline, rate limit, bad body, abort) the order and the built locations stay as they are.
+ * each holding a `data-location` line. Unless GitHub answers for every owner (offline, rate limit,
+ * bad body, abort) the order stays as it is; a location without an answer stays as built.
  */
 
 /** Shuffles the list before the first paint, so nobody is first by default while GitHub is asked. */
@@ -24,12 +27,6 @@ export interface OwnerOrderDeps {
   storage: Pick<Storage, "getItem" | "setItem">;
 }
 
-/** A merged pull request, cut down to what the order needs. */
-interface Merge {
-  login: string;
-  merged_at: string;
-}
-
 interface Profile {
   location: string;
 }
@@ -39,16 +36,23 @@ const KEY_PREFIX = "gmt:owner-order:";
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object";
 
-function pickMerges(body: unknown): Merge[] | null {
-  if (!Array.isArray(body)) return null;
-  return body.flatMap((pull: unknown) => {
-    if (!isRecord(pull) || !isRecord(pull.user)) return [];
-    const { login } = pull.user;
-    const { merged_at } = pull;
-    return typeof login === "string" && typeof merged_at === "string"
-      ? [{ login, merged_at }]
-      : [];
-  });
+/** The newest merge time in a search answer, "" when it lists none, or null for a bad body. */
+function pickLatestMerge(body: unknown): string | null {
+  if (!isRecord(body) || !Array.isArray(body.items)) return null;
+  if (body.incomplete_results === true) return null;
+  // RFC 3339 times in UTC with the same precision compare as text.
+  return body.items.reduce((latest: string, item: unknown) => {
+    const pull = isRecord(item) ? item.pull_request : undefined;
+    const at = isRecord(pull) ? pull.merged_at : undefined;
+    return typeof at === "string" && at > latest ? at : latest;
+  }, "");
+}
+
+function latestMergePath(login: string, repos: string[]): string {
+  const q = ["is:pr", "is:merged", `author:${login}`]
+    .concat(repos.map((repo) => `repo:${repo}`))
+    .join(" ");
+  return `search/issues?${new URLSearchParams({ q, sort: "updated", order: "desc", per_page: "10" })}`;
 }
 
 function pickProfile(body: unknown): Profile | null {
@@ -60,7 +64,7 @@ function pickProfile(body: unknown): Profile | null {
 
 /**
  * GitHub's answer to `path`, cut down by `pick`, or null. An answer is kept for the session:
- * GitHub allows 60 unsigned requests an hour per address.
+ * GitHub allows 60 unsigned requests an hour per address, and 10 searches a minute.
  */
 async function ask<T>(
   path: string,
@@ -103,25 +107,14 @@ async function orderByLatestMerge(
   deps: OwnerOrderDeps,
 ): Promise<void> {
   const repos = (list.dataset.repos ?? "").split(" ").filter(Boolean);
-  const logins = new Set(items.map(loginOf));
+  const logins = items.map(loginOf);
   const answers = await Promise.all(
-    repos.map((repo) =>
-      ask(
-        `repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=30`,
-        pickMerges,
-        signal,
-        deps,
-      ),
+    logins.map((login) =>
+      ask(latestMergePath(login, repos), pickLatestMerge, signal, deps),
     ),
   );
-  if (signal.aborted) return;
-
-  // RFC 3339 times in UTC with the same precision compare as text.
-  const latest = new Map<string, string>();
-  for (const { login, merged_at } of answers.flatMap((a) => a ?? []))
-    if (logins.has(login) && merged_at > (latest.get(login) ?? ""))
-      latest.set(login, merged_at);
-  if (latest.size === 0) return;
+  if (signal.aborted || answers.includes(null)) return;
+  const latest = new Map(logins.map((login, i) => [login, answers[i] ?? ""]));
 
   // Moving an item drops the focus inside it.
   if (list.contains(list.ownerDocument.activeElement)) return;

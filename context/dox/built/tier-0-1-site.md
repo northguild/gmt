@@ -162,7 +162,7 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
 - **A heading's id is set with a comment.** `{/* heading-id: support-us */}` on its own line above
   a heading sets the id and is removed (`src/lib/rehype-heading-id.ts`, first in
   `markdown.rehypePlugins`, so the anchor link, contents list and page search use it). A comment
-  with no heading below, or a malformed id, fails the build. The chat corpus builds its own
+  with no heading below, a malformed id, or a heading text the page uses twice fails the build. The chat corpus builds its own
   fragments, so `retrieval/guide-source-parse.ts` reads the same comments (`readHeadingIds`) and
   `guide-chunks.ts` uses them first. The `.md` twin has no fragments.
 - A code frame that opens a tab panel has a square start-start corner; the rule must win by

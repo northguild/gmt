@@ -59,10 +59,12 @@ describe("readHeadingIds", () => {
   });
 
   it.each`
-    body                                   | message
-    ${"{/* heading-id: A B */}\n## x"}     | ${"is not lower-case words"}
-    ${"{/* heading-id: a */}\ntext\n## x"} | ${"has no heading directly below it"}
-    ${"{/* heading-id: a */}\n"}           | ${"has no heading directly below it"}
+    body                                    | message
+    ${"{/* heading-id: A B */}\n## x"}      | ${"is not lower-case words"}
+    ${"{/* heading-id: a */}\ntext\n## x"}  | ${"has no heading directly below it"}
+    ${"{/* heading-id: a */}\n"}            | ${"has no heading directly below it"}
+    ${"## x\n{/* heading-id: a */}\n## x"}  | ${'heading-id "a" is on a heading whose text, "x", is used more than once'}
+    ${"{/* heading-id: a */}\n### x\n## x"} | ${"is used more than once"}
   `("refuses $body", ({ body, message }) => {
     expect(() => readHeadingIds(body, "page.mdx")).toThrow(message);
   });

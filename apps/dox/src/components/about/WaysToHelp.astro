@@ -22,10 +22,10 @@ const { star, share, discord } = WAYS;
 		<h3>{share.title}</h3>
 		<p>{share.text}</p>
 		<gmt-share class="gmt-about-actions" share-title={share.shareTitle} text={share.url}>
-			<LinkButton as="button" type="button" variant="secondary" data-cue>{share.button}</LinkButton>
 			<span class="gmt-about-status" role="status">
 				<noscript><Link href={share.url} isExternal={false}>{share.url}</Link></noscript>
 			</span>
+			<LinkButton as="button" type="button" variant="secondary" data-cue>{share.button}</LinkButton>
 		</gmt-share>
 	</div>
 	<div class="gmt-glass gmt-about-panel">

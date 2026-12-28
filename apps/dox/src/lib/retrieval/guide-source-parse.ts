@@ -24,7 +24,7 @@ export interface GuideSource {
   title: string;
   /** Markdown body with frontmatter already removed. */
   body: string;
-  /** The ids the page sets on headings (`lib/rehype-heading-id`), by heading text. */
+  /** The ids the page sets on headings (`lib/rehype-heading-id`), by heading text (unique on the page). */
   headingIds?: ReadonlyMap<string, string>;
 }
 

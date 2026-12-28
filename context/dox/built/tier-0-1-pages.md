@@ -18,12 +18,14 @@ Rules and traps for the guides, About, comparison and migration pages. Index: [i
   `scripts/about-built.test.ts`.
   - **Owner order** (`src/lib/owner-order.ts`): the owners are equal partners, so an inline script
     shuffles them before first paint, then the one with the newest merged pull request across
-    `OWNER_REPOS` goes first. With no answer from GitHub or no JavaScript the list stands. The
+    `OWNER_REPOS` goes first. It sends one small GitHub search per owner; listing each repo's pull
+    requests downloads megabytes and can miss an owner. Unless every owner has an answer, or with no
+    JavaScript, the list stands. The
     swap moves no box (`scripts/about-owners-holds.browser.test.ts`) and is skipped while focus is
     inside the list.
   - **Fiscal host logo**: the host's white logo, unchanged (its guidelines ban stretching,
-    cropping, recolouring and effects). No plate in the dark theme, a dark plate in the light one,
-    same box in both. Its credit is `OSE_LOGO` in `data-credits.ts`.
+    cropping, recolouring and effects). No plate in the dark theme, a dark plate in the light one
+    and in forced colours, same box in all. Its credit is `OSE_LOGO` in `data-credits.ts`.
 - `/compare/` and its text twin render from the same builders (`library-compare-tables.ts`,
   `mdx-jsx.ts`); figures come only from `gmt-stats.json` and `library-measurements.json`
   (`src/data/library-measurements.json` is the one source; a re-measurement edits it alone, then

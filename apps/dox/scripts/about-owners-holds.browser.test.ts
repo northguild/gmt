@@ -11,8 +11,9 @@ import {
 } from "./lib/holds-kit";
 
 /**
- * The About page's owners, in a real browser: the answer that swaps them moves no box, and both
- * show without JavaScript. GitHub is answered here; nothing reaches the network.
+ * The About page in a real browser: the answer that swaps the owners moves no box, both show
+ * without JavaScript, the share button holds still, and the white logo keeps a dark plate in
+ * forced colours. GitHub is answered here; nothing reaches the network.
  */
 
 const dist = distDirOrSkip();
@@ -38,7 +39,12 @@ async function fakeGitHub(page: Page): Promise<() => void> {
       headers: { "access-control-allow-origin": "*" },
       json: url.includes("/users/")
         ? { location: "Oslo" }
-        : [{ user: { login: second }, merged_at: "2026-09-01T00:00:00Z" }],
+        : {
+            incomplete_results: false,
+            items: url.includes(second)
+              ? [{ pull_request: { merged_at: "2026-09-01T00:00:00Z" } }]
+              : [],
+          },
     });
   });
   return release;
@@ -63,14 +69,23 @@ const logins = (page: Page) =>
 
 const site = builtSite(dist);
 
+/** Opens the page and waits until its layout is final. */
+async function openAbout(page: Page): Promise<void> {
+  await page.goto(`${site.base()}/about/`);
+  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
+}
+
 describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
   const engine = engineBrowser(dist, type);
-
-  it.each(WIDTHS)("swap without moving a box at %d px", async (width) => {
-    const page = await openPage(engine, site, null, {
+  const openStill = (width: number) =>
+    openPage(engine, site, null, {
       viewport: { width, height: 800 },
       reducedMotion: "reduce",
     });
+
+  it.each(WIDTHS)("swap without moving a box at %d px", async (width) => {
+    const page = await openStill(width);
     if (page === undefined) return;
     try {
       // No shuffle before the first paint, so the answer is what swaps them.
@@ -78,9 +93,7 @@ describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
         Math.random = () => 0.99;
       });
       const release = await fakeGitHub(page);
-      await page.goto(`${site.base()}/about/`);
-      await page.evaluate(() => document.fonts.ready);
-      await settle(page);
+      await openAbout(page);
       expect(await logins(page)).toEqual([first, second]);
       const before = await boxes(page);
 
@@ -127,11 +140,83 @@ describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
     }
   });
 
+  it.each([1440, 1152, 768, 375])(
+    "the share button holds still when it says the link was copied, or shows the address, at %d px",
+    async (width) => {
+      const page = await openStill(width);
+      if (page === undefined) return;
+      try {
+        // No share sheet; the clipboard takes the first copy and refuses the second.
+        await page.addInitScript(() => {
+          let copies = 0;
+          Object.defineProperty(Navigator.prototype, "share", {
+            value: undefined,
+          });
+          Object.defineProperty(navigator, "clipboard", {
+            value: {
+              writeText: async () => {
+                if (copies++ > 0) throw new Error("refused");
+              },
+            },
+          });
+        });
+        await fakeGitHub(page);
+        await openAbout(page);
+        const button = page.locator("gmt-share button");
+        const status = page.locator("gmt-share [role=status]");
+        const top = () =>
+          button.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+        const before = await top();
+
+        await button.click();
+        await expect.poll(() => status.textContent()).toBe("Link copied");
+        expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(EPSILON);
+
+        await button.click();
+        await expect.poll(() => status.textContent()).toContain("https://");
+        expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(EPSILON);
+      } finally {
+        await page.close();
+      }
+    },
+  );
+
+  it.each(["light", "dark"] as const)(
+    "the fiscal host's white logo keeps a dark plate in forced colours, %s theme",
+    async (theme) => {
+      const page = await openPage(engine, site, null, {
+        viewport: { width: 1280, height: 800 },
+        forcedColors: "active",
+        colorScheme: "light",
+      });
+      if (page === undefined) return;
+      try {
+        await page.addInitScript(
+          (value) => localStorage.setItem("starlight-theme", value),
+          theme,
+        );
+        await fakeGitHub(page);
+        await page.goto(`${site.base()}/about/`);
+        const plate = page.locator(".gmt-about-plate");
+        expect(
+          await plate.evaluate(() => document.documentElement.dataset.theme),
+        ).toBe(theme);
+        const channels = await plate.evaluate((el) =>
+          (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? []).map(
+            Number,
+          ),
+        );
+        // Opaque, and near black.
+        expect(channels).toHaveLength(3);
+        expect(Math.max(...channels)).toBeLessThan(48);
+      } finally {
+        await page.close();
+      }
+    },
+  );
+
   it("opens from the header heart by keyboard, in the same page", async () => {
-    const page = await openPage(engine, site, null, {
-      viewport: { width: 1280, height: 800 },
-      reducedMotion: "reduce",
-    });
+    const page = await openStill(1280);
     if (page === undefined) return;
     try {
       await fakeGitHub(page);
