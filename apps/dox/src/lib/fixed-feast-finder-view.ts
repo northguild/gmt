@@ -34,8 +34,8 @@ import {
   type FeastRow,
   type FeastState,
 } from "./fixed-feast-finder";
+import { ruleSource } from "./holiday-computed";
 import type { FeastYear } from "./fixed-feast-scan";
-import { literal } from "./literal";
 import { sampleRuns, type Run } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
 import { readersYear, sliderRange } from "./year-input";
@@ -244,7 +244,7 @@ function rowsOf(lane: FeastLane | undefined, runs: readonly Run[]) {
       {
         year: "all",
         landing: REFUSED,
-        call: `isValidHolidayRule(${literal(lane.rule)})`,
+        call: `isValidHolidayRule(${ruleSource(lane.rule)})`,
       },
     ];
   }

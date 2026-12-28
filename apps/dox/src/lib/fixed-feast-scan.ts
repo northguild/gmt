@@ -8,6 +8,7 @@
  * calendar rule: a lane the library refuses (`rule` is not valid) reads no date in any year.
  */
 import type { FeastLib, FeastRule, FeastRow } from "./fixed-feast-finder";
+import { libraryRule } from "./holiday-computed";
 
 /** One lane's dates in one year. */
 export interface FeastYear {
@@ -18,11 +19,11 @@ export interface FeastYear {
 
 /** A rule's ISO dates in one year: 0, 1 or 2. The one place the Finder asks the library. */
 export function datesIn(
-  lib: Pick<FeastLib, "holiday">,
+  lib: Pick<FeastLib, "holiday" | "computed">,
   rule: FeastRule["rule"],
   year: number,
 ): readonly string[] {
-  return lib.holiday.holidayDates(rule, year);
+  return lib.holiday.holidayDates(libraryRule(rule, lib.computed), year);
 }
 
 /** The thing that hands the thread back; `createSlicer()` is the page's, a test steps its own. */
@@ -41,7 +42,7 @@ export type KnownYears = Map<number, readonly FeastYear[]>;
  * `signal.aborted` to tell it from a complete one.
  */
 export async function scanFeast(
-  lib: Pick<FeastLib, "holiday">,
+  lib: Pick<FeastLib, "holiday" | "computed">,
   rules: readonly FeastRule[],
   fromYear: number,
   toYear: number,
@@ -50,7 +51,7 @@ export async function scanFeast(
   signal?: AbortSignal,
 ): Promise<FeastYear[]> {
   const valid = rules.filter(({ rule }) =>
-    lib.holiday.isValidHolidayRule(rule),
+    lib.holiday.isValidHolidayRule(libraryRule(rule, lib.computed)),
   );
   const years: FeastYear[] = [];
   for (let year = fromYear; year <= toYear; year += 1) {

@@ -95,7 +95,6 @@ import {
   type FeastView,
 } from "./fixed-feast-finder-view";
 import { scanFeast, type FeastYear, type KnownYears } from "./fixed-feast-scan";
-import { JULIAN_MONTH_CODES } from "./holiday-rule-builder";
 import type { MountFn } from "./widget-mount";
 import { readersYear } from "./year-input";
 import { createSlicer } from "./yield-to-main";
@@ -106,11 +105,17 @@ const WIDGET_NAME = "fixed-feast-finder";
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, FEAST_PRESETS);
 
+/** The months every lane's calendar has: `M01` to `M12`. */
+const MONTH_CODES: readonly string[] = Array.from(
+  { length: 12 },
+  (_, i) => `M${String(i + 1).padStart(2, "0")}`,
+);
+
 /** The month codes on offer, with the typed one added when it is none of them. */
 function monthOptions(selected: string) {
-  const list = JULIAN_MONTH_CODES.includes(selected)
-    ? JULIAN_MONTH_CODES
-    : [...JULIAN_MONTH_CODES, selected];
+  const list = MONTH_CODES.includes(selected)
+    ? MONTH_CODES
+    : [...MONTH_CODES, selected];
   return list.map((value) => ({ value, label: value }));
 }
 

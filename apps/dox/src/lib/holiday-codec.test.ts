@@ -8,15 +8,16 @@ import type {
   IsoWeekday,
   ObservancePolicy,
 } from "@northguild/gmt";
+import { libraryRule, loadComputedModules } from "./holiday-computed";
 import {
   MAX_RULES,
-  formatPolicyText,
   formatRuleLine,
   formatRuleLines,
-  parsePolicyText,
   parseRuleLine,
   parseRuleLines,
+  type StoredRule,
 } from "./holiday-codec";
+import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
 import { lib } from "~/test/holiday-lib";
 
 const WEEKDAYS: IsoWeekday[] = [1, 2, 3, 4, 5, 6, 7];
@@ -100,7 +101,7 @@ describe("policy text", () => {
 });
 
 describe("rule lines", () => {
-  const rules: HolidayRule[] = [
+  const rules: StoredRule[] = [
     { name: "Fixed", kind: "fixed", month: 3, day: 9 },
     {
       name: "Fixed shifted",
@@ -133,14 +134,24 @@ describe("rule lines", () => {
       n: "last",
     },
     { name: "Second to last", kind: "nthWeekday", month: 5, weekday: 1, n: -2 },
-    { name: "Easter minus two", kind: "easterRelative", offsetDays: -2 },
+    {
+      name: "Easter minus two",
+      kind: "easterRelative",
+      offsetDays: -2,
+      computus: "gregory",
+    },
     {
       name: "Julian plus one",
       kind: "easterRelative",
       offsetDays: 1,
       computus: "julian",
     },
-    { name: "Easter itself", kind: "easterRelative", offsetDays: 0 },
+    {
+      name: "Easter itself",
+      kind: "easterRelative",
+      offsetDays: 0,
+      computus: "gregory",
+    },
     {
       name: "One-off",
       kind: "dates",
@@ -149,16 +160,41 @@ describe("rule lines", () => {
     { name: "No dates", kind: "dates", dates: [] },
     {
       name: "Julian Christmas",
-      kind: "julianFixed",
+      kind: "computedFixed",
+      calendar: "julian",
       monthCode: "M12",
       day: 25,
     },
     {
       name: "Revised shifted",
-      kind: "revisedJulianFixed",
+      kind: "computedFixed",
+      calendar: "revised-julian",
       monthCode: "M03",
       day: 1,
       observed: { 6: "nextWorkingDay" },
+    },
+    {
+      name: "Versioned",
+      kind: "computedFixed",
+      calendar: "bangla",
+      version: "2019",
+      monthCode: "M01",
+      day: -1,
+    },
+    {
+      name: "Galungan",
+      kind: "computedCycle",
+      cycle: "balinese-pawukon",
+      wuku: 11,
+      dayOfWeek: 3,
+    },
+    {
+      name: "Kliwon Friday",
+      kind: "computedCycle",
+      cycle: "javanese-weton",
+      dayOfWeek: 5,
+      pasaran: 5,
+      observed: { 7: { next: 1 } },
     },
   ];
 
@@ -177,9 +213,19 @@ describe("rule lines", () => {
     );
     expect(formatRuleLine(rules[5]!)).toBe("Last Sunday;n;10;7;last");
     expect(formatRuleLine(rules[8]!)).toBe("Julian plus one;e;1;j");
+    expect(formatRuleLine(rules[7]!)).toBe("Easter minus two;e;-2;g");
     expect(formatRuleLine(rules[10]!)).toBe("One-off;d;2026-03-20,2026-04-02");
-    expect(formatRuleLine(rules[12]!)).toBe("Julian Christmas;j;M12;25");
-    expect(formatRuleLine(rules[13]!)).toBe("Revised shifted;r;M03;1;6w");
+    expect(formatRuleLine(rules[12]!)).toBe(
+      "Julian Christmas;x;julian;;;M12;25",
+    );
+    expect(formatRuleLine(rules[13]!)).toBe(
+      "Revised shifted;x;revised-julian;;;M03;1;6w",
+    );
+    expect(formatRuleLine(rules[14]!)).toBe("Versioned;x;bangla;2019;;M01;-1");
+    expect(formatRuleLine(rules[15]!)).toBe("Galungan;y;balinese-pawukon;11;3");
+    expect(formatRuleLine(rules[16]!)).toBe(
+      "Kliwon Friday;y;javanese-weton;5;5;7>1",
+    );
   });
 
   it("refuses a Julian-family line with a missing part", () => {
@@ -222,10 +268,15 @@ describe("rule lines", () => {
   });
 
   it("keeps `;`, `,`, `\\` and a line break in a name, calendar, month code or date", () => {
-    const escaped: HolidayRule[] = [
+    const escaped: StoredRule[] = [
       { name: "A;B,C", kind: "fixed", month: 1, day: 1 },
       { name: "Ends in \\", kind: "nthWeekday", month: 1, weekday: 1, n: 1 },
-      { name: "Two\nlines\r\n", kind: "easterRelative", offsetDays: 0 },
+      {
+        name: "Two\nlines\r\n",
+        kind: "easterRelative",
+        offsetDays: 0,
+        computus: "gregory",
+      },
       {
         name: "\\;",
         kind: "calendarFixed",
@@ -277,6 +328,11 @@ describe("rule lines", () => {
       "A;n;3;3;first",
       "A;n;x;3;3",
       "A;e",
+      "A;x;julian;;;M12",
+      "A;x;julian;;;M12;x",
+      "A;y;balinese-pawukon;1",
+      "A;y;other;1;1",
+      "A;j;M12",
       "A;e;1.5",
       "A;e;1;x",
       "A;e;1;j;extra",
@@ -288,7 +344,7 @@ describe("rule lines", () => {
   });
 
   it("keeps a half-filled row: a blank number is NaN, a blank calendar or month code empty", () => {
-    const blanks: HolidayRule[] = [
+    const blanks: StoredRule[] = [
       { name: "", kind: "fixed", month: Number.NaN, day: Number.NaN },
       { name: "A", kind: "fixed", month: 5, day: Number.NaN },
       {
@@ -300,6 +356,13 @@ describe("rule lines", () => {
       },
       { name: "A", kind: "nthWeekday", month: Number.NaN, weekday: 1, n: 1 },
       { name: "A", kind: "easterRelative", offsetDays: Number.NaN },
+      {
+        name: "A",
+        kind: "computedFixed",
+        calendar: "",
+        monthCode: "",
+        day: Number.NaN,
+      },
     ];
     for (const rule of blanks) {
       const line = formatRuleLine(rule);
@@ -319,13 +382,47 @@ describe("rule lines", () => {
     expect(lib.isValidHolidayRule(parseRuleLine("A;f;01-01"))).toBe(true);
   });
 
-  it("makes only rules the library accepts from what the editor writes", () => {
+  it("makes only rules the library accepts from what the editor writes", async () => {
+    const loaded = await loadComputedModules(rules);
     for (const rule of rules) {
-      expect(lib.isValidHolidayRule(parseRuleLine(formatRuleLine(rule)))).toBe(
-        lib.isValidHolidayRule(rule),
+      const read = parseRuleLine(formatRuleLine(rule))!;
+      expect(lib.isValidHolidayRule(libraryRule(read, loaded)), rule.name).toBe(
+        true,
       );
     }
   });
+
+  it("reads an Easter rule from before a computus was written as Gregorian", () => {
+    const gregorian = {
+      name: "A",
+      kind: "easterRelative",
+      offsetDays: 1,
+      computus: "gregory",
+    };
+    expect(parseRuleLine("A;e;1")).toEqual(gregorian);
+    expect(parseRuleLine("A;e;1;g")).toEqual(gregorian);
+    expect(formatRuleLine(parseRuleLine("A;e;1")!)).toBe("A;e;1;g");
+  });
+
+  // Christmas and 1 January of each calendar: the dates the older kinds gave.
+  it.each([
+    ["A;j;M12;25", "julian", "2024-01-07"],
+    ["A;r;M12;25", "revised-julian", "2024-12-25"],
+  ])(
+    "reads the older line %s as a computed rule",
+    async (line, calendar, date) => {
+      const rule = parseRuleLine(line)!;
+      expect(rule).toEqual({
+        name: "A",
+        kind: "computedFixed",
+        calendar,
+        monthCode: "M12",
+        day: 25,
+      });
+      const loaded = await loadComputedModules([rule]);
+      expect(lib.holidayDates(libraryRule(rule, loaded), 2024)).toContain(date);
+    },
+  );
 
   it("cuts a list of lines at MAX_RULES, in both directions", () => {
     const text = Array.from(
@@ -333,7 +430,7 @@ describe("rule lines", () => {
       (_, i) => `Day ${i + 1};f;01-${String(i + 1).padStart(2, "0")}`,
     ).join("\n");
     expect(parseRuleLines(text)).toHaveLength(MAX_RULES);
-    const parsed = parseRuleLines(text) as HolidayRule[];
+    const parsed = parseRuleLines(text) as StoredRule[];
     expect(formatRuleLines(parsed).split("\n")).toHaveLength(MAX_RULES);
     expect(formatRuleLines([...parsed, ...parsed]).split("\n")).toHaveLength(
       MAX_RULES,
@@ -358,7 +455,7 @@ describe("the library's expected values, through the codec", () => {
       "Spring day;f;05-01",
       "Winter day;f;12-25",
       "Winter day two;f;12-26",
-    ].map((line) => parseRuleLine(line)!);
+    ].map((line) => parseRuleLine(line) as HolidayRule);
     const calendar = lib.buildBusinessCalendar({
       timeZone: "UTC",
       weekend: [6, 7],
@@ -377,8 +474,8 @@ describe("the library's expected values, through the codec", () => {
 
   it("two adjacent holidays that move to the next working day, 2021", () => {
     const rules = [
-      parseRuleLine("First;f;12-25;6w 7w")!,
-      parseRuleLine("Second;f;12-26;6w 7w")!,
+      parseRuleLine("First;f;12-25;6w 7w") as HolidayRule,
+      parseRuleLine("Second;f;12-26;6w 7w") as HolidayRule,
     ];
     const calendar = lib.buildBusinessCalendar({
       timeZone: "UTC",
@@ -390,7 +487,7 @@ describe("the library's expected values, through the codec", () => {
   });
 
   it("a Saturday new year observed on the Friday before, read in 2027", () => {
-    const rule = parseRuleLine("Year start;f;01-01;6<5")!;
+    const rule = parseRuleLine("Year start;f;01-01;6<5") as HolidayRule;
     const calendar = lib.buildBusinessCalendar({
       timeZone: "UTC",
       weekend: [6, 7],
@@ -401,9 +498,11 @@ describe("the library's expected values, through the codec", () => {
   });
 
   it("another calendar's month and day, by its own rules", () => {
-    const first = parseRuleLine("Month start;c;islamic-umalqura;M10;1")!;
+    const first = parseRuleLine(
+      "Month start;c;islamic-umalqura;M10;1",
+    ) as HolidayRule;
     expect(lib.holidayDates(first, 2026)).toEqual(["2026-03-20"]);
-    const mid = parseRuleLine("Month middle;c;hebrew;M07;15")!;
+    const mid = parseRuleLine("Month middle;c;hebrew;M07;15") as HolidayRule;
     expect(lib.holidayDates(mid, 2026)).toEqual(["2026-04-02"]);
   });
 });

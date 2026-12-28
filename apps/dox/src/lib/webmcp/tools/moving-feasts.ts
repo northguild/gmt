@@ -9,18 +9,19 @@ import { NO_SIGNAL_TEXT } from "../../holiday-rule-builder";
 import {
   drawableMonths,
   easterPlates,
-  FEAST_PRESETS,
   feastMarks,
   gridMonths,
   nthModel,
-  nthSentence,
+  undrawnCount,
+} from "../../moving-feasts-read";
+import {
+  FEAST_PRESETS,
   permalinkOf,
   readArgs,
-  undrawnCount,
-  yearNote,
   yearOutside,
   yearTaken,
-} from "../../moving-feasts";
+} from "../../moving-feasts-state";
+import { nthSentence, yearNote } from "../../moving-feasts-words";
 import { yearNumber } from "../../year-input";
 import { seedNote } from "../seed-note";
 import { encodeWidgetPermalink } from "../../widget-permalink";

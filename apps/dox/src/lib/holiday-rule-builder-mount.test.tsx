@@ -189,10 +189,69 @@ describe("the midweek preset", () => {
 describe("the Julian preset", () => {
   it("offers a month and a day, and closes Monday 9 Jan 2023", async () => {
     const rendered = await mount({ preset: "julian-christmas" });
-    expect(screen.getByRole("combobox", { name: "Month" })).toHaveValue("M12");
+    expect(screen.getByRole("textbox", { name: "Month code" })).toHaveValue(
+      "M12",
+    );
     expect(
       closedIn("January 2023").some((s) => s.startsWith("Monday 9 January")),
     ).toBe(true);
+    await expectNoAxeViolations(rendered.root);
+  });
+});
+
+describe("Easter and computed calendars", () => {
+  const addRule = async (rendered: RenderedWidget, kind: string) => {
+    await rendered.user.click(screen.getByRole("button", { name: "Add rule" }));
+    const boxes = screen.getAllByRole("combobox", { name: /^Rule \d+ kind$/ });
+    await rendered.user.selectOptions(boxes.at(-1)!, kind);
+  };
+
+  it("asks for a computus before an Easter rule answers", async () => {
+    const rendered = await mount({ preset: "midweek" });
+    const before = ruleNames().length;
+    await addRule(rendered, "Days from Easter");
+    await setText(
+      rendered,
+      screen.getByRole("textbox", { name: "Days from Easter" }),
+      "1",
+    );
+    expect(result(before + 1)).toHaveTextContent("needs a computus chosen");
+    expect(output()).toHaveTextContent("null");
+    await rendered.user.click(screen.getByRole("radio", { name: "Gregorian" }));
+    expect(result(before + 1)).toHaveTextContent("Closes");
+    await expectNoAxeViolations(rendered.root);
+  });
+
+  it("loads a calendar chosen for a new rule and gives the library's date", async () => {
+    const rendered = await mount({
+      rules: [{ name: "A", kind: "fixed", month: 1, day: 1 }],
+      year: 2024,
+    });
+    await addRule(rendered, "Fixed day in a computed calendar");
+    await rendered.user.selectOptions(
+      screen.getByRole("combobox", { name: "Calendar" }),
+      "julian",
+    );
+    await setText(
+      rendered,
+      screen.getByRole("textbox", { name: "Month code" }),
+      "M12",
+    );
+    const day = screen.getAllByRole("textbox", { name: "Day" }).at(-1)!;
+    await setText(rendered, day, "25");
+    await vi.waitFor(() =>
+      expect(result(2)).toHaveTextContent("Closes Sun 7 Jan"),
+    );
+    await rendered.user.click(
+      screen
+        .getAllByRole("checkbox", { name: "Last day of the month" })
+        .at(-1)!,
+    );
+    expect(day).toHaveValue("");
+    // 31 December in the Julian calendar of 2023 is 13 January 2024.
+    await vi.waitFor(() =>
+      expect(result(2)).toHaveTextContent("Closes Sat 13 Jan"),
+    );
     await expectNoAxeViolations(rendered.root);
   });
 });

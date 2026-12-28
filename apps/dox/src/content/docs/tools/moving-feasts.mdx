@@ -29,7 +29,7 @@ Drag the year, or type one. The first two plates are the two Easter Sundays and 
 
 <Fragment slot="after">
 
-**Easter is the anchor.** Each toggle is an `easterRelative` rule run through [`holidayDates`](/reference/calendar/rules/holidayDates/) for the year. The Easter Sundays come from [`easterSunday`](/reference/calendar/rules/easterSunday/), and the distance between them from [`diffDate`](/reference/plain/calculate/diffDate/).
+**Easter is the anchor.** Each toggle is an `easterRelative` rule run through [`holidayDates`](/reference/calendar/rules/holidayDates/) for the year. The Easter Sundays come from [`easterSunday`](/reference/calendar/rules/easterSunday/), which takes the computus by name, `"gregory"` or `"julian"`, and the distance between them from [`diffDate`](/reference/plain/calculate/diffDate/).
 
 **Counting from the end.** An ordinal can be 1 to 5, or -1 to -5 counting back from the end of the month, or `last`. A month has at most five of a weekday, and some have only four, so a fifth Friday does not always exist. When it does not, the library returns an empty string and the plate says `NO SIGNAL`, with the reason held in place.
 

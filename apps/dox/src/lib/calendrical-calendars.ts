@@ -6,7 +6,6 @@
  * No value import from gmt, so it stays off the polyfill.
  * The heavy half, the adapters that call the library, is `calendrical-lib.ts`.
  */
-import type { HolidayRule } from "@northguild/gmt";
 import {
   BURMESE_RANGE,
   KALACAKRA_RANGE,
@@ -22,12 +21,6 @@ import type { CalendricalKind, KindField } from "./calendrical-kinds";
 /** The two ends of the range most calendars read, as ISO dates: a row's default `samples`. */
 const RANGE_ENDS = ["-271821-04-19", "+275760-09-13"] as const;
 
-/** The holiday kinds that name a month code and day in one computed calendar. */
-type CalendricalFixedKind = Exclude<
-  Extract<HolidayRule["kind"], `${string}Fixed`>,
-  "calendarFixed"
->;
-
 interface RowShape {
   readonly id: string;
   readonly label: string;
@@ -36,8 +29,8 @@ interface RowShape {
   readonly kind: CalendricalKind;
   /** Fields this calendar reads beyond its kind's. */
   readonly extraFields: readonly KindField[];
-  /** The holiday kind that names a month code and day here, or `null` when the library has none. */
-  readonly fixedKind: CalendricalFixedKind | null;
+  /** The Fixed Feast Finder shows a lane for this calendar. */
+  readonly feastLane: boolean;
   /**
    * The ISO dates a page reads to reserve its widths. The first two are the ends of the
    * calendar's range; the rest are dates whose fields are widest in some other way.
@@ -52,7 +45,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/julian",
     kind: "gregoryMonth",
     extraFields: [],
-    fixedKind: "julianFixed",
+    feastLane: true,
     samples: RANGE_ENDS,
   },
   {
@@ -61,7 +54,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/revised-julian",
     kind: "gregoryMonth",
     extraFields: [],
-    fixedKind: "revisedJulianFixed",
+    feastLane: true,
     samples: RANGE_ENDS,
   },
   {
@@ -70,7 +63,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/armenian",
     kind: "fixedMonth",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     samples: RANGE_ENDS,
   },
   {
@@ -79,7 +72,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/bahai",
     kind: "fixedMonth",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     // The ends of the range, then a day in a year of 4 extra days and one in a year of 5.
     samples: [BAHAI_RANGE.first, BAHAI_RANGE.last, "2016-02-26", "2018-03-01"],
   },
@@ -89,7 +82,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/bikram-sambat",
     kind: "solarMonth",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     samples: [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
   },
   {
@@ -98,7 +91,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/nanakshahi",
     kind: "solarMonth",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     samples: RANGE_ENDS,
   },
   {
@@ -107,7 +100,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/vietnamese",
     kind: "lunisolarMonth",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     // The ends of the range are common months, so a day of the leap month M02L follows them.
     samples: [RANGE_ENDS[0], RANGE_ENDS[1], "1985-03-21"],
   },
@@ -117,7 +110,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/burmese",
     kind: "lunisolarFortnight",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     // The ends of the range, then a day of the leap month M03L and a day of a waning fortnight.
     samples: [
       BURMESE_RANGE.first,
@@ -132,7 +125,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/khmer-lunar",
     kind: "buddhistFortnight",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
     samples: [
       KHMER_LUNAR_RANGE.first,
@@ -147,7 +140,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/lao-lunar",
     kind: "buddhistFortnight",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
     samples: [
       LAO_LUNAR_RANGE.first,
@@ -162,7 +155,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/thai-lunar",
     kind: "buddhistFortnight",
     extraFields: [],
-    fixedKind: null,
+    feastLane: false,
     // The ends of the range, then a day of the leap month M07L and a day of a waning fortnight.
     samples: [
       THAI_LUNAR_RANGE.first,
@@ -177,8 +170,8 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/tibetan",
     kind: "lunisolarPrintedDay",
     extraFields: [{ key: "royalYear", label: "Royal year" }],
-    fixedKind: null,
-    // The ends of the range, then a second of two and a day of the leap month M06L.
+    feastLane: false,
+    // The ends of the range, then a second of two and a day of the leap month M05L.
     samples: [
       KALACAKRA_RANGE.tibetan.first,
       KALACAKRA_RANGE.tibetan.last,
@@ -192,8 +185,8 @@ export const CALENDRICAL_CALENDARS = byLabel([
     module: "calendrical/mongolian",
     kind: "lunisolarPrintedDay",
     extraFields: [],
-    fixedKind: null,
-    // The ends of the range, then a day of the leap month M12L and a second of two.
+    feastLane: false,
+    // The ends of the range, then a day of the leap month M11L and a second of two.
     samples: [
       KALACAKRA_RANGE.mongolian.first,
       KALACAKRA_RANGE.mongolian.last,
@@ -282,18 +275,15 @@ const isGregoryMonth = (
 export const GREGORY_MONTH_CALENDARS: readonly GregoryMonthId[] =
   CALENDRICAL_CALENDARS.filter(isGregoryMonth).map((row) => row.id);
 
-type FixedKindRow = Extract<
-  CalendricalRow,
-  { fixedKind: CalendricalFixedKind }
->;
-const hasFixedKind = (row: CalendricalRow): row is FixedKindRow =>
-  row.fixedKind !== null;
+type FeastLaneRow = Extract<CalendricalRow, { feastLane: true }>;
+const hasFeastLane = (row: CalendricalRow): row is FeastLaneRow =>
+  row.feastLane;
 
-export type FixedKindId = FixedKindRow["id"];
+export type FeastLaneId = FeastLaneRow["id"];
 
-/** The rows the library has a holiday kind for: the Feast Finder's calendar lanes. */
-export const FIXED_KIND_CALENDARS: readonly FixedKindRow[] =
-  CALENDRICAL_CALENDARS.filter(hasFixedKind);
+/** The rows the Fixed Feast Finder shows beside the Gregorian lane. */
+export const FEAST_LANE_CALENDARS: readonly FeastLaneRow[] =
+  CALENDRICAL_CALENDARS.filter(hasFeastLane);
 
 /** The default of an exhaustive `switch` on a kind: a new kind fails `astro check` there. */
 export function unhandledKind(value: never): never {
@@ -308,8 +298,3 @@ export function calendarNames(): string {
     ? (last ?? "")
     : `${labels.join(", ")} and ${last}`;
 }
-
-/** A fixed kind the library has and no row names: `astro check` fails on a new one. */
-type Unnamed = Exclude<CalendricalFixedKind, CalendricalRow["fixedKind"]>;
-type FixedKindsAreComplete = [Unnamed] extends [never] ? true : Unnamed;
-export const fixedKindsAreComplete: FixedKindsAreComplete = true;

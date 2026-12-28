@@ -18,11 +18,8 @@
  */
 import type { HolidayRule, ObservancePolicy } from "@northguild/gmt";
 import { Temporal } from "@northguild/gmt";
-import {
-  formatPolicyText,
-  formatRuleLines,
-  parsePolicyText,
-} from "./holiday-codec";
+import { formatRuleLines } from "./holiday-codec";
+import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
 import type { HolidayLib } from "./holiday-lib";
 import {
   NO_SIGNAL_TEXT,
@@ -238,7 +235,7 @@ const fixedRule = (
   month: number,
   day: number,
   policy: ObservancePolicy | null,
-): HolidayRule => ({
+): Extract<HolidayRule, { kind: "fixed" }> => ({
   name,
   kind: "fixed",
   month,
@@ -877,7 +874,7 @@ export function builderHandoffHref(
   year: number | null,
 ): string | null {
   if (column === undefined || !column.valid || year === null) return null;
-  const rules: HolidayRule[] = [];
+  const rules: ReturnType<typeof fixedRule>[] = [];
   for (const h of state.holidays) {
     const month = integerOf(h.month);
     const day = integerOf(h.day);
@@ -908,7 +905,11 @@ export function compareHandoffHref(
   const month = integerOf(row.month);
   const day = integerOf(row.day);
   if (month === null || day === null) return null;
-  if (!lib.isValidHolidayRule(fixedRule("probe", month, day, null))) {
+  // The comparator takes a month and a day, so the month's last day has no link to it.
+  if (
+    day < 1 ||
+    !lib.isValidHolidayRule(fixedRule("probe", month, day, null))
+  ) {
     return null;
   }
   const first = year ?? COMPARATOR_PRESETS[0]!.from;

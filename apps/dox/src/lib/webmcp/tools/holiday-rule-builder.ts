@@ -3,6 +3,7 @@
  * year's calendar, from the same `holidayFacts` the page's redraw calls. The grid, the printed
  * calls and the Ledger hand-off are not part of it.
  */
+import type { z } from "zod";
 import { showHolidayRuleBuilderInput } from "../../dox-tool-schemas";
 import { loadHolidayLib } from "../../holiday-lib";
 import {
@@ -15,8 +16,11 @@ import {
   NO_SIGNAL_TEXT,
   YEAR_NOTE_INVALID,
   YEAR_NOTE_NULL,
+  YEAR_NOTE_UNANSWERED,
   movedCount,
 } from "../../holiday-rule-builder";
+import { loadComputedModules } from "../../holiday-computed";
+import { cannotTell } from "../../holiday-widgets";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
@@ -52,7 +56,7 @@ export const def = definePageTool<
   title: "Holiday Rule Builder",
   doxTool: "showHolidayRuleBuilder",
   returns:
-    "year, zone, weekend, rules (each with rule, valid, state, text and dates of unshifted, observed and walks), closedDays (null when a rule is not valid or the zone is unknown) and moved (dates the policies moved); state empty is a correct answer (no date that year), sentinel a rejected rule or shift",
+    "year, zone, weekend, rules (each with rule, valid, state, text and dates of unshifted, observed and walks), closedDays (null on an invalid rule or zone, or a date the library cannot tell) and moved (dates the policies moved); state empty means no date that year, sentinel a rejected rule or shift",
   calls: [
     "isValidHolidayRule",
     "holidayDates",
@@ -62,7 +66,10 @@ export const def = definePageTool<
   ],
   input: showHolidayRuleBuilderInput,
   example: {
-    rules: [...first.rules],
+    // A preset is complete, so its stored rules are what the schema takes.
+    rules: [...first.rules] as z.input<
+      typeof showHolidayRuleBuilderInput
+    >["rules"],
     weekend: [...first.weekend],
     year: first.year,
     zone: first.zone,
@@ -70,7 +77,8 @@ export const def = definePageTool<
   async run(args, signal) {
     const lib = await loadLibFor(loadHolidayLib, signal);
     const state = readArgs(args);
-    const facts = holidayFacts(state, lib);
+    const computed = await loadComputedModules(rulesOf(state));
+    const facts = holidayFacts(state, lib, computed);
     const notes: string[] = [];
     const left = (
       [
@@ -114,7 +122,7 @@ export const def = definePageTool<
     const rows = rules.map((rule, i) => {
       const row = attribution.rows[i];
       const line = row
-        ? rowResult(rule, row.valid, row.pairs, year)
+        ? rowResult(rule, row.valid, row.pairs, year, row.unanswered)
         : { state: "sentinel" as const, text: "" };
       if (line.state !== "signal") notes.push(line.text);
       return {
@@ -131,7 +139,11 @@ export const def = definePageTool<
     });
     if (attribution.full === null) {
       notes.push(
-        rows.every((row) => row.valid) ? zoneNote(state.zone) : YEAR_NOTE_NULL,
+        cannotTell(attribution)
+          ? YEAR_NOTE_UNANSWERED
+          : rows.every((row) => row.valid)
+            ? zoneNote(state.zone)
+            : YEAR_NOTE_NULL,
       );
     }
     return {

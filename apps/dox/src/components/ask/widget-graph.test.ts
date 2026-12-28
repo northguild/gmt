@@ -225,7 +225,10 @@ describe("the chat island's static import graph", () => {
       "lib/feasts-lib.ts",
       "lib/holiday-rule-builder.ts",
       "lib/observance-comparator.ts",
-      "lib/moving-feasts.ts",
+      "lib/moving-feasts-read.ts",
+      "lib/moving-feasts-state.ts",
+      "lib/moving-feasts-view.ts",
+      "lib/moving-feasts-words.ts",
       "lib/canada-clock-change.ts",
       "lib/canada-clock-change-mount.ts",
       "lib/canada-map.ts",
@@ -583,6 +586,24 @@ describe("the calendar of the day's static import graph", () => {
     expect(
       [...bare].filter(
         (s) => s.includes("temporal-polyfill") || s.startsWith("@northguild/"),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("the holiday rule builder's static import graph", () => {
+  const { files, bare } = staticGraph(
+    path.join(SRC, "lib/holiday-rule-builder-mount.ts"),
+  );
+
+  it("loads no calendar until a rule needs one", () => {
+    expect(
+      [...files].map((file) => path.relative(SRC, file)),
+      "the walk is real",
+    ).toContain("lib/holiday-computed.ts");
+    expect(
+      [...bare].filter((specifier) =>
+        specifier.startsWith("@northguild/gmt/calendrical"),
       ),
     ).toEqual([]);
   });

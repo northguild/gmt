@@ -16,7 +16,7 @@ import {
   setRange,
   type RenderedWidget,
 } from "~/test/render-widget";
-import { FEAST_OFFSETS } from "./moving-feasts";
+import { FEAST_OFFSETS } from "./moving-feasts-state";
 
 installJsdomShims();
 
@@ -96,7 +96,9 @@ describe("section 1", () => {
     expect(yearNote()).toHaveTextContent("neighbouring years");
     expect(picks().length).toBeGreaterThan(0);
     await setYear(rendered, "-271822");
-    expect(summary()).toHaveTextContent("no Easter placed");
+    expect(summary()).toHaveTextContent(
+      "That year has no date in this calendar",
+    );
     expect(picks()).toHaveLength(0);
     await expectNoAxeViolations(rendered.root);
   });

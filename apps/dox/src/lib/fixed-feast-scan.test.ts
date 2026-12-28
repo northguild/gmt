@@ -30,6 +30,7 @@ describe("scanFeast", () => {
     await scanFeast(lib, rules, 2050, 2150, known, slicer);
     const asked: number[] = [];
     const counting = {
+      ...lib,
       holiday: {
         ...lib.holiday,
         holidayDates: (
@@ -50,7 +51,7 @@ describe("scanFeast", () => {
   it("reads no date in any year for a lane the library refuses", async () => {
     const years = await scanFeast(
       lib,
-      feastRules("M02", 30),
+      feastRules("M01", 32),
       2024,
       2025,
       new Map(),

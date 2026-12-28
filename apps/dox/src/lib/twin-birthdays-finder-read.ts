@@ -60,7 +60,7 @@ export async function loadTwinLib(): Promise<TwinLib> {
 
 const HOLY_DAYS = [
   { key: "bab", name: "Birth of the Báb", fn: "birthOfTheBab" },
-  { key: "bahaullah", name: "Birth of Baháʼu'lláh", fn: "birthOfBahaullah" },
+  { key: "bahaullah", name: "Birth of Baháʼuʼlláh", fn: "birthOfBahaullah" },
 ] as const;
 
 /** One of the two days, placed on the axis. */
@@ -180,8 +180,10 @@ export interface Placed {
   eve: string;
 }
 
+type DatesRule = Extract<HolidayRule, { kind: "dates" }>;
+
 interface Closure {
-  rules: HolidayRule[];
+  rules: DatesRule[];
   /** Day before, the two days, day after; `null` when the library built no calendar. */
   days: readonly CalendarDay[] | null;
 }
@@ -251,7 +253,7 @@ function closureFacts(
   eves: readonly [string, string],
   weekend: string,
 ): { closure: Closure; calls: CalendricalCall[] } {
-  const rules: HolidayRule[] = lane.days.map((d) => ({
+  const rules: DatesRule[] = lane.days.map((d) => ({
     name: d.name,
     kind: "dates",
     dates: [d.iso],

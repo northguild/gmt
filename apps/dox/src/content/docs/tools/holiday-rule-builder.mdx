@@ -20,7 +20,7 @@ Holidays are rules. The observance shift decides which day closes, and calendars
 
 A holiday list is a set of dates, but a holiday is a rule: "1 January", "the second Monday of October", "two days before Easter" or a date in another calendar. The rule gives the date. A second rule, the observance shift, says what happens when that date falls on a day the business is already closed.
 
-Pick a preset or write your own rules. Each row gives a rule a name, a kind and its fields. A `fixed`, `calendarFixed`, `julianFixed` or `revisedJulianFixed` rule can also carry a shift, one choice per weekday. Under the rows the year is drawn on twelve months. A holiday that moved leaves a ghost on its own date and a closed day on the date it moved to, and both carry the rule's number. The last section prints the exact call and the calendar the library returns.
+Pick a preset or write your own rules. Each row gives a rule a name, a kind and its fields. A `fixed`, `calendarFixed`, `computedFixed` or `computedCycle` rule can also carry a shift, one choice per weekday. Under the rows the year is drawn on twelve months. A holiday that moved leaves a ghost on its own date and a closed day on the date it moved to, and both carry the rule's number. The last section prints the exact call and the calendar the library returns.
 
 </Fragment>
 
@@ -28,21 +28,23 @@ Pick a preset or write your own rules. Each row gives a rule a name, a kind and 
 
 <Fragment slot="after">
 
-**The rule.** A [`HolidayRule`](/reference/types/HolidayRule/) has one of five kinds, and [`holidayDates`](/reference/calendar/rules/holidayDates/) turns it into the dates it falls on in a year.
+**The rule.** A [`HolidayRule`](/reference/types/HolidayRule/) has one of seven kinds, and [`holidayDates`](/reference/calendar/rules/holidayDates/) turns it into the dates it falls on in a year.
 
-- `fixed`: a month and a day in the ISO calendar.
+- `fixed`: a month and a day in the ISO calendar. A day of `-1` is the month's last day.
 - `calendarFixed`: a month code and a day in another calendar, such as `M01` in the Hebrew or Islamic calendar.
-- `julianFixed`: a month code (`M01` to `M12`) and a day in the Julian calendar. A day the month lacks that year, such as 29 February in a common year, gives no date.
-- `revisedJulianFixed`: the same in the Revised Julian calendar.
+- `computedFixed`: a month code and a day in a calendar the library computes, such as Julian, Tibetan or Hindu lunisolar. A calendar with more than one version, such as a reckoning or a criterion, asks you to choose one. A day the month lacks that year, such as Julian 29 February in a common year, gives no date.
+- `computedCycle`: a day of a repeating cycle, the Balinese Pawukon or the Javanese weton. A year can hold it twice or more.
 - `nthWeekday`: the first, second, third, fourth, fifth or last weekday of a month.
-- `easterRelative`: a number of days before or after Easter, by the Gregorian or the Julian computus.
+- `easterRelative`: a number of days before or after Easter, by the Gregorian or the Julian computus. A new rule has neither chosen.
 - `dates`: a list of dates you give, for a day that no rule produces.
 
 [`buildBusinessCalendar`](/reference/calendar/rules/buildBusinessCalendar/) takes the rules, a weekend and a zone, and returns a [`BusinessCalendar`](/reference/types/BusinessCalendar/) that lists every closed date in the years you ask for.
 
-**A moved holiday closes one day.** A rule of any of those four kinds can carry an `observed` policy that maps a weekday to a shift: `{ previous: 5 }` moves to the Friday before, `{ next: 1 }` moves to the Monday after, and `"nextWorkingDay"` moves to the first day the calendar is open. The holiday is not closed twice. The calendar closes the observed date, and the date it started on is only a ghost in the grid. A shift can cross a year: 1 January 2028 falls on a Saturday, so with `6<5` the closed day is 31 December 2027 and it shows in the 2027 grid.
+**A moved holiday closes one day.** A `fixed`, `calendarFixed`, `computedFixed` or `computedCycle` rule can carry an `observed` policy that maps a weekday to a shift: `{ previous: 5 }` moves to the Friday before, `{ next: 1 }` moves to the Monday after, and `"nextWorkingDay"` moves to the first day the calendar is open. The holiday is not closed twice. The calendar closes the observed date, and the date it started on is only a ghost in the grid. A shift can cross a year: 1 January 2028 falls on a Saturday, so with `6<5` the closed day is 31 December 2027 and it shows in the 2027 grid.
 
 **Order decides which holiday takes which day, not which days close.** The shift `nextWorkingDay` moves to the first day that is open. The library places every holiday that does not walk first, then walks each rule's holidays in list order, past those days and the walks of the rules above it. In the opening preset, 25 and 26 December 2021 fall on a weekend and each moves to the next working day. The first moves to Monday 27 December, and the second finds that day closed and moves to Tuesday 28 December. Swap the rows and the same two days close, but each holiday lands on the other one. A `dates` rule for 27 December closes that day wherever it sits, so the shift of 26 December passes it and lands on 28 December. Use the arrows on each row to try it.
+
+**Rules on a computed calendar.** In the library, `computedFixed` and `computedCycle` rules hold two or one of your functions, not a calendar name. This tool builds them from the calendar you pick, loads that calendar's module then, and prints the functions in the calls. When the library cannot tell where a rule falls in a year, for example outside the calendar's range, the row says so and no calendar is built.
 
 **When there is no result.** A rule the library calls invalid, such as month 13 or a day that month does not have, shows `NO SIGNAL` with what to check. The row stays, the calendar is `null`, and the hand-off to the Free Time Ledger is off until every row is valid. That is different from a rule with no date in the year, such as a fifth Friday in a month that has four. That is a real answer, and the row says "No date" in plain text. A year outside 1900 to 2100 is `NO SIGNAL` too: every row and the calendar say so, and the grid is left unmarked rather than showing the last year.
 

@@ -61,9 +61,15 @@ describe("the fixed feast finder", () => {
   });
 
   it("says a day no calendar has cannot be read", async () => {
-    await mount({ monthCode: "M02", day: 30, year: 2024 });
+    await mount({ monthCode: "M01", day: 32, year: 2024 });
     await ready();
     expect(summary()).toHaveTextContent("cannot read this date");
+  });
+
+  it("says no date that year for 30 February, which no computed lane's rule rules out", async () => {
+    await mount({ monthCode: "M02", day: 30, year: 2024 });
+    await ready();
+    expect(summary()).toHaveTextContent("Julian in 2024: no date that year");
   });
 
   it("links each valid lane to the Holiday Rule Builder", async () => {

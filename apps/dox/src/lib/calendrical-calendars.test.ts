@@ -10,10 +10,9 @@ import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_IDS,
   CALENDRICAL_OUTSIDE_REGISTRY,
-  FIXED_KIND_CALENDARS,
+  FEAST_LANE_CALENDARS,
   GREGORY_MONTH_CALENDARS,
   calendarNames,
-  fixedKindsAreComplete,
 } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 
@@ -62,15 +61,11 @@ describe("CALENDRICAL_CALENDARS", () => {
     );
   });
 
-  it("lists exactly the rows with a holiday kind, each kind once", () => {
-    expect(FIXED_KIND_CALENDARS.map((r) => r.id)).toEqual(
-      CALENDRICAL_CALENDARS.filter((r) => r.fixedKind !== null).map(
-        (r) => r.id,
-      ),
-    );
-    const kinds = FIXED_KIND_CALENDARS.map((r) => r.fixedKind);
-    expect(new Set(kinds).size).toBe(kinds.length);
-    expect(fixedKindsAreComplete).toBe(true);
+  it("gives the Feast Finder a lane for the two calendars with a fixed Christmas", () => {
+    expect(FEAST_LANE_CALENDARS.map((r) => r.id)).toEqual([
+      "julian",
+      "revised-julian",
+    ]);
   });
 
   it("gives a published limit to the Baháʼí and Bikram Sambat rows", () => {

@@ -1,6 +1,6 @@
 /**
- * Text codecs the three holiday tools share: an observance policy as a short
- * line of tokens, and a holiday rule as one `;`-separated line.
+ * The text codec the three holiday tools share: a holiday rule as one `;`-separated line, with an
+ * observance policy as a short line of tokens (`holiday-codec-text.ts`).
  *
  * These turn a library value into text and back, so a rule can sit in a
  * permalink, a chat seed or a text field. They are not library rules: neither
@@ -12,114 +12,84 @@
  * draws. So does a half-filled row: a blank number is written as an empty
  * field and read back as `NaN`, a blank calendar or month code as `""`.
  *
+ * A rule that runs on a computed calendar is kept here as plain data, because the library's own
+ * rule of that kind holds functions (`holiday-computed.ts` builds them).
+ *
  * No gmt import (types only) and no DOM.
  */
 import type {
   CalendarSystem,
+  EasterComputus,
   HolidayRule,
   IsoWeekday,
   ObservancePolicy,
   WeekdayOrdinal,
 } from "@northguild/gmt";
+import {
+  escapeField,
+  formatPolicyText,
+  parsePolicyText,
+  splitUnescaped,
+  unescapeField,
+} from "./holiday-codec-text";
 
 /** The Builder's row limit, and the cap on chat and permalink seeds. It keeps
  *  12 rows readable and the `rules` permalink key under its cap. */
 export const MAX_RULES = 12;
 
-const WEEKDAYS: readonly IsoWeekday[] = [1, 2, 3, 4, 5, 6, 7];
-
-// ---------------------------------------------------------------------------
-// Policy text
-// ---------------------------------------------------------------------------
-
-const POLICY_TOKEN = /^([1-7])(?:<([1-7])|>([1-7])|(w))$/;
-
-/**
- * Policy text to a policy: space-separated tokens, `6<5` for
- * `{ 6: { previous: 5 } }`, `7>1` for `{ 7: { next: 1 } }` and `7w` for
- * `{ 7: "nextWorkingDay" }`. `""` is `{}`. `null` for any token it cannot
- * read, and for a weekday named twice.
- */
-export function parsePolicyText(text: string): ObservancePolicy | null {
-  const policy: ObservancePolicy = {};
-  const trimmed = text.trim();
-  if (trimmed === "") return policy;
-  for (const token of trimmed.split(/\s+/)) {
-    const match = POLICY_TOKEN.exec(token);
-    if (match === null) return null;
-    const weekday = Number(match[1]) as IsoWeekday;
-    if (policy[weekday] !== undefined) return null;
-    if (match[2] !== undefined) {
-      policy[weekday] = { previous: Number(match[2]) as IsoWeekday };
-    } else if (match[3] !== undefined) {
-      policy[weekday] = { next: Number(match[3]) as IsoWeekday };
-    } else {
-      policy[weekday] = "nextWorkingDay";
-    }
-  }
-  return policy;
+/** A month code and day in a computed calendar; `day: -1` is the month's last day. */
+export interface ComputedFixedRule {
+  name: string;
+  kind: "computedFixed";
+  calendar: string;
+  /** The reckoning, rule or criterion of a calendar that has more than one. */
+  version?: string;
+  /** The half of the month, where the calendar counts days by the half. */
+  fortnight?: string;
+  monthCode: string;
+  day: number;
+  observed?: ObservancePolicy;
 }
 
-/** A policy as text, tokens in ascending weekday order. `{}` is `""`. A shift
- *  of a shape the type does not allow is left out. */
-export function formatPolicyText(policy: ObservancePolicy): string {
-  const tokens: string[] = [];
-  for (const weekday of WEEKDAYS) {
-    const shift = policy[weekday];
-    if (shift === undefined) continue;
-    if (shift === "nextWorkingDay") {
-      tokens.push(`${weekday}w`);
-    } else if (typeof shift === "object" && shift !== null) {
-      if ("previous" in shift) tokens.push(`${weekday}<${shift.previous}`);
-      else if ("next" in shift) tokens.push(`${weekday}>${shift.next}`);
-    }
-  }
-  return tokens.join(" ");
-}
+/** A position of a repeating cycle. */
+export type ComputedCycleRule = {
+  name: string;
+  kind: "computedCycle";
+  observed?: ObservancePolicy;
+} & (
+  | { cycle: "balinese-pawukon"; wuku: number; dayOfWeek: number }
+  | { cycle: "javanese-weton"; dayOfWeek: number; pasaran: number }
+);
+
+type LibraryEasterRule = Extract<HolidayRule, { kind: "easterRelative" }>;
+
+/** An Easter rule; one still being written has no computus, and the library refuses it. */
+type StoredEasterRule = Omit<LibraryEasterRule, "computus"> & {
+  computus?: EasterComputus;
+};
+
+/** A holiday rule as the tools hold, link and send it: data only, no function. */
+export type StoredRule =
+  | Exclude<
+      HolidayRule,
+      { kind: "computedFixed" | "computedCycle" | "easterRelative" }
+    >
+  | StoredEasterRule
+  | ComputedFixedRule
+  | ComputedCycleRule;
 
 // ---------------------------------------------------------------------------
 // Rule lines
 // ---------------------------------------------------------------------------
 
-const ESCAPES: Readonly<Record<string, string>> = {
-  "\\": "\\\\",
-  ";": "\\;",
-  ",": "\\,",
-  "\n": "\\n",
-  "\r": "\\r",
-};
-
-/** Text as a line's field: `\`, `;` and `,` (the escape and the two
- *  separators) take a `\` before them, and a line break is `\n` or `\r`. */
-function escapeField(text: string): string {
-  return text.replace(/[\\;,\r\n]/g, (char) => ESCAPES[char]!);
-}
-
-/** A field as text: the inverse of `escapeField`. A `\` before any other
- *  character keeps that character, and a `\` at the end is kept. */
-function unescapeField(field: string): string {
-  return field.replace(/\\([\s\S])/g, (_, char: string) =>
-    char === "n" ? "\n" : char === "r" ? "\r" : char,
-  );
-}
-
-/** `text` cut at each `separator` that no `\` escapes, the escapes kept. */
-function splitUnescaped(text: string, separator: string): string[] {
-  const parts: string[] = [];
-  let start = 0;
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === "\\") i++;
-    else if (text[i] === separator) {
-      parts.push(text.slice(start, i));
-      start = i + 1;
-    }
-  }
-  parts.push(text.slice(start));
-  return parts;
-}
-
 const INTEGER = /^-?\d+$/;
-const MONTH_DAY = /^(\d*)-(\d*)$/;
+/** `MM-DD`; a day of `-1` is the month's last. */
+const MONTH_DAY = /^(\d*)-(-1|\d*)$/;
+/** An Easter line's last field; `""` is a computus not yet chosen. */
+const COMPUTUS_FIELDS: Readonly<Record<string, EasterComputus>> = {
+  g: "gregory",
+  j: "julian",
+};
 const ORDINALS: readonly string[] = [
   "1",
   "2",
@@ -156,18 +126,24 @@ function observedField(
 /** A number as its field: `""` for `NaN`, so a half-filled row keeps its
  *  place in a link. */
 const numberText = (n: number) => (Number.isNaN(n) ? "" : String(n));
-const pad2 = (n: number) => (Number.isNaN(n) ? "" : String(n).padStart(2, "0"));
+const pad2 = (n: number) =>
+  Number.isNaN(n) ? "" : n < 0 ? String(n) : String(n).padStart(2, "0");
 
 /**
  * One rule line to a rule: `name;kind;fields…[;policy]`.
  *
  * - `name;f;MM-DD[;policy]` is `fixed`;
  * - `name;c;calendar;monthCode;day[;policy]` is `calendarFixed`;
- * - `name;j;monthCode;day[;policy]` is `julianFixed` and `name;r;monthCode;day[;policy]`
- *   is `revisedJulianFixed`;
+ * - `name;x;calendar;version;fortnight;monthCode;day[;policy]` is `computedFixed`, the version
+ *   and the fortnight empty for a calendar without one;
+ * - `name;j;monthCode;day[;policy]` and `name;r;monthCode;day[;policy]`, which older links
+ *   carry, are `computedFixed` in the Julian and the Revised Julian calendar;
+ * - `name;y;balinese-pawukon;wuku;weekday[;policy]` and
+ *   `name;y;javanese-weton;weekday;pasaran[;policy]` are `computedCycle`;
  * - `name;n;month;weekday;ordinal` is `nthWeekday` (`ordinal` is `1`..`5`,
  *   `-1`..`-5` or `last`);
- * - `name;e;offset[;j]` is `easterRelative` (`j` means the Julian computus);
+ * - `name;e;offset;computus` is `easterRelative` (`g` Gregorian, `j` Julian, empty not yet
+ *   chosen); an older link without the last field is Gregorian;
  * - `name;d;date,date,…` is `dates`.
  *
  * In the name, a calendar, a month code or a date, `\;`, `\,` and `\\` are a
@@ -176,7 +152,7 @@ const pad2 = (n: number) => (Number.isNaN(n) ? "" : String(n).padStart(2, "0"));
  * a blank calendar or month code `""`. `null` for a line it cannot read.
  * Validity is the library's to decide.
  */
-export function parseRuleLine(line: string): HolidayRule | null {
+export function parseRuleLine(line: string): StoredRule | null {
   const parts = splitUnescaped(line, ";").map((part) => part.trim());
   const kind = parts[1];
   if (kind === undefined) return null;
@@ -214,9 +190,56 @@ export function parseRuleLine(line: string): HolidayRule | null {
       if (day === null || observed === null) return null;
       return {
         name,
-        kind: kind === "j" ? "julianFixed" : "revisedJulianFixed",
+        kind: "computedFixed",
+        calendar: kind === "j" ? "julian" : "revised-julian",
         monthCode: unescapeField(rest[0]!),
         day,
+        ...observed,
+      };
+    }
+    case "x": {
+      if (rest.length < 5 || rest.length > 6) return null;
+      const [calendar, version, fortnight, monthCode] = rest
+        .slice(0, 4)
+        .map(unescapeField) as [string, string, string, string];
+      const day = numberField(rest[4]!);
+      const observed = observedField(rest[5]);
+      if (day === null || observed === null) return null;
+      return {
+        name,
+        kind: "computedFixed",
+        calendar,
+        ...(version === "" ? {} : { version }),
+        ...(fortnight === "" ? {} : { fortnight }),
+        monthCode,
+        day,
+        ...observed,
+      };
+    }
+    case "y": {
+      if (rest.length < 3 || rest.length > 4) return null;
+      const first = numberField(rest[1]!);
+      const second = numberField(rest[2]!);
+      const observed = observedField(rest[3]);
+      if (first === null || second === null || observed === null) return null;
+      const cycle = rest[0]!;
+      if (cycle === "balinese-pawukon") {
+        return {
+          name,
+          kind: "computedCycle",
+          cycle,
+          wuku: first,
+          dayOfWeek: second,
+          ...observed,
+        };
+      }
+      if (cycle !== "javanese-weton") return null;
+      return {
+        name,
+        kind: "computedCycle",
+        cycle,
+        dayOfWeek: first,
+        pasaran: second,
         ...observed,
       };
     }
@@ -239,10 +262,20 @@ export function parseRuleLine(line: string): HolidayRule | null {
       if (rest.length < 1 || rest.length > 2) return null;
       const offsetDays = numberField(rest[0]!);
       if (offsetDays === null) return null;
-      if (rest.length === 1)
-        return { name, kind: "easterRelative", offsetDays };
-      if (rest[1] !== "j") return null;
-      return { name, kind: "easterRelative", offsetDays, computus: "julian" };
+      const field = rest[1];
+      // A link shared before a rule had to name its computus was Gregorian without saying so.
+      if (field === undefined) {
+        return {
+          name,
+          kind: "easterRelative",
+          offsetDays,
+          computus: "gregory",
+        };
+      }
+      if (field === "") return { name, kind: "easterRelative", offsetDays };
+      const computus = COMPUTUS_FIELDS[field];
+      if (computus === undefined) return null;
+      return { name, kind: "easterRelative", offsetDays, computus };
     }
     case "d": {
       if (rest.length !== 1) return null;
@@ -259,9 +292,9 @@ export function parseRuleLine(line: string): HolidayRule | null {
 
 /** A rule as one line, each text field escaped (`escapeField`). The inverse of
  *  `parseRuleLine`: `parseRuleLine(formatRuleLine(rule))` equals the rule,
- *  except that space around a text field, an empty date, an empty policy and
- *  a gregorian `computus` come back left out. */
-export function formatRuleLine(rule: HolidayRule): string {
+ *  except that space around a text field, an empty date and an empty policy
+ *  come back left out. */
+export function formatRuleLine(rule: StoredRule): string {
   const name = escapeField(rule.name.trim());
   const policy = (observed: ObservancePolicy | undefined): string[] => {
     const text = observed === undefined ? "" : formatPolicyText(observed);
@@ -284,15 +317,30 @@ export function formatRuleLine(rule: HolidayRule): string {
         numberText(rule.day),
         ...policy(rule.observed),
       ].join(";");
-    case "julianFixed":
-    case "revisedJulianFixed":
+    case "computedFixed":
       return [
         name,
-        rule.kind === "julianFixed" ? "j" : "r",
+        "x",
+        escapeField(rule.calendar),
+        escapeField(rule.version ?? ""),
+        escapeField(rule.fortnight ?? ""),
         escapeField(rule.monthCode),
         numberText(rule.day),
         ...policy(rule.observed),
       ].join(";");
+    case "computedCycle": {
+      const position =
+        rule.cycle === "balinese-pawukon"
+          ? [rule.wuku, rule.dayOfWeek]
+          : [rule.dayOfWeek, rule.pasaran];
+      return [
+        name,
+        "y",
+        rule.cycle,
+        ...position.map(numberText),
+        ...policy(rule.observed),
+      ].join(";");
+    }
     case "nthWeekday":
       return [
         name,
@@ -306,7 +354,11 @@ export function formatRuleLine(rule: HolidayRule): string {
         name,
         "e",
         numberText(rule.offsetDays),
-        ...(rule.computus === "julian" ? ["j"] : []),
+        rule.computus === undefined
+          ? ""
+          : rule.computus === "julian"
+            ? "j"
+            : "g",
       ].join(";");
     case "dates":
       return [name, "d", rule.dates.map(escapeField).join(",")].join(";");
@@ -315,7 +367,7 @@ export function formatRuleLine(rule: HolidayRule): string {
 
 /** Rule lines to rules, one slot per non-empty line (`null` where a line
  *  cannot be read), cut at `MAX_RULES`. */
-export function parseRuleLines(text: string): (HolidayRule | null)[] {
+export function parseRuleLines(text: string): (StoredRule | null)[] {
   return text
     .split(/\r?\n/)
     .filter((line) => line.trim() !== "")
@@ -324,6 +376,6 @@ export function parseRuleLines(text: string): (HolidayRule | null)[] {
 }
 
 /** Rules as lines, cut at `MAX_RULES`. */
-export function formatRuleLines(rules: readonly HolidayRule[]): string {
+export function formatRuleLines(rules: readonly StoredRule[]): string {
   return rules.slice(0, MAX_RULES).map(formatRuleLine).join("\n");
 }
