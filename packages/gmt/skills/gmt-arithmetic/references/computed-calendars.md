@@ -3,12 +3,29 @@
 Part of the [GMT Arithmetic skill](../SKILL.md). Each calendar below is carried as
 plain ISO dates.
 
+Every result that has a year has the fields a `Temporal.PlainDate` has: `year`,
+`month`, `monthCode`, `day`, `dayOfYear`, `daysInMonth`, `daysInYear`,
+`monthsInYear` and `inLeapYear`. Only Nepal Sambat gives `null` for some of them.
+
 - Julian and Revised Julian have no Temporal id, so they live in
   `@northguild/gmt/calendrical/julian` and `…/calendrical/revised-julian`
   (`convertDateTo…`, `buildDateFrom…`, `addDateIn…`, `subtractDateIn…`,
   `diffDateAsDurationIn…`, `formatDateIn…`). Input and output are plain ISO
-  dates: the ISO date carries the day. `holidayDates` with `julianFixed`
-  gives Julian 25 December as an ISO date (`2024-01-07` in 2024).
+  dates: the ISO date carries the day. A `computedFixed` holiday rule gives
+  Julian 25 December as an ISO date:
+
+  ```typescript
+  holidayDates(
+    {
+      name: "Christmas",
+      kind: "computedFixed",
+      convertDate: convertDateToJulianCalendar,
+      buildDate: (year) => buildDateFromJulianCalendarYear(year, "M12", 25),
+    },
+    2024,
+  ); // ["2024-01-07"]
+  ```
+
 - The Armenian calendar has no Temporal id either, so it lives in
   `@northguild/gmt/calendrical/armenian` (`convertDateTo…`, `buildDateFrom…`,
   `addDateIn…`, `subtractDateIn…`, `diffDateAsDurationIn…`; no format
@@ -19,8 +36,8 @@ plain ISO dates.
   (`convertDateTo…`, `buildDateFrom…`, `addDateIn…`, `subtractDateIn…`,
   `diffDateAsDurationIn…`; no format function), for years 172 to 361 BE;
   outside that range every function returns its sentinel. It has 19
-  months of 19 days plus Ayyám-i-Há (`M18L`, 4 or 5 days) before the last
-  month (`M19`). A Badíʿ day starts at sunset, so the ISO date is the one on
+  months of 19 days plus Ayyám-i-Há (`M19`, 4 or 5 days) before the last
+  month (`M20`). A Badíʿ day starts at sunset, so the ISO date is the one on
   which the day ends. `birthOfTheBab(year)` and `birthOfBahaullah(year)` give
   the Twin Holy Birthdays as ISO dates.
 - The Vietnamese lunar calendar has no Temporal id, so it lives in
@@ -30,7 +47,11 @@ plain ISO dates.
   `1985-01-21`, 30 days before the Chinese New Year. A leap month repeats
   the number before it with `L`. Adding one year to `1985-03-21` (`M02L`
   day 1) gives `1986-03-10` (`M02` day 1), or `""` with
-  `overflow: "reject"`, because 1986 has no `M02L`.
+  `overflow: "reject"`, because 1986 has no `M02L`. Northern Vietnam has
+  counted at UTC+7 since 1968 and all of Vietnam since 1976. Until then
+  Southern Vietnam counted at UTC+8, so four of its months between 1968 and
+  1975 start a day later, Tết of 1968 and 1969 among them. For those dates
+  use the `chinese` calendar.
 - The Japanese lunisolar calendar (kyūreki, 旧暦) lives in
   `@northguild/gmt/calendrical/japanese-lunisolar`, six functions for ISO
   `1888-02-12` to `2103-02-06`: `convertDateToJapaneseLunisolarCalendar`,
@@ -45,7 +66,8 @@ plain ISO dates.
   calendar with eras) or `chinese` (UTC+8) for these dates.
   `convertDateToJapaneseLunisolarCalendar("2025-07-25", "leap-month-11")`
   is year 2025, `M06L`, day 1.
-- The Burmese (Myanmar) calendar lives in `@northguild/gmt/calendrical/burmese`
+- The Burmese calendar (Burmese is its name in English; Myanmar is the
+  country) lives in `@northguild/gmt/calendrical/burmese`
   (the same five functions; no format function), for ISO `1855-04-15`
   (1217 ME) on; earlier dates return the sentinel. It has 12 lunar months
   (`M01` Tagu to `M12` Tabaung); a watat year adds `M03L` (the second
@@ -74,7 +96,8 @@ plain ISO dates.
   (1 to 30), `dayOfWeek` and the other nine weeks, all numbers with no name
   tables. `dayOfWeek` is ISO, Monday 1 to Sunday 7, and a wuku starts on
   Sunday, so `7` is its first day. `ekawara` is `null` on a date with no day in
-  the 1-day week. `buildDateFromBalinesePawukonOnOrBefore` and
+  the 1-day week. `pancawara` is the five-day week Java calls `pasaran`, with
+  the same numbers. `buildDateFromBalinesePawukonOnOrBefore` and
   `buildDateFromBalinesePawukonOnOrAfter` take `{ wuku, dayOfWeek }` and a date,
   which counts, and return `""` on invalid input. The Balinese day starts at
   sunrise: each ISO date means the day that begins at sunrise on it, so before
@@ -90,7 +113,7 @@ plain ISO dates.
   default: `"asapon"`, the Yogyakarta and Surakarta palaces' count (1936-03-24
   to 2052-08-25), or `"aboge"`, one day later (from 1819-10-20), which some
   communities keep. `convertDateToJavaneseWeton` gives the weekday and pasaran
-  (1 Legi to 5 Kliwon) as `{ dayOfWeek, pasaran }`, and
+  (1 Legi to 5 Kliwon, the same week as Bali's `pancawara`) as `{ dayOfWeek, pasaran }`, and
   `buildDateFromJavaneseWetonOnOrBefore` and
   `buildDateFromJavaneseWetonOnOrAfter` take that pair and a date, which counts,
   and find the nearest match; none of the three takes a kurup. The dates follow
@@ -115,15 +138,17 @@ plain ISO dates.
   `@northguild/gmt/calendrical/tibetan` and `…/calendrical/mongolian` (the
   same five functions; no format function), from ISO `1447-01-26`
   (Tibetan) and `1747-02-10` (Mongolian) on; earlier dates return the
-  sentinel. A day number can be skipped or printed on two days, so `day`
+  sentinel. Phugpa is the most widely used Tibetan reckoning, inside and
+  outside Tibet; another version can give other dates. New Genden is the
+  calendar used in Mongolia; Inner Mongolia reportedly uses another. A day number can be skipped or printed on two days, so `day`
   is not a count of days into the month: count with `dayOfYear` or date
   arithmetic. `repeatedDay` is `"first"`, `"second"` or `null`. Building a
   skipped number returns `""`; the second of two needs
   `{ repeatedDay: "second" }`. Arithmetic keeps the printed number: a
   number the target month skips becomes the day before it (or the month's
-  first day), or `""` with `overflow: "reject"`. A leap month comes before
-  the month of its number (`M06L`, then `M06`). Do not use `chinese` for
-  Losar or Tsagaan Sar.
+  first day), or `""` with `overflow: "reject"`. A leap month comes after
+  the month of its number (`M05`, then `M05L`), and `M00L` opens a year.
+  Do not use `chinese` for Losar or Tsagaan Sar.
   `convertDateToTibetanCalendar("2025-11-20")` is year 2025, `M09`, day
   30, `repeatedDay: "second"`;
   `buildDateFromTibetanCalendarYear(2025, "M09", 20)` is `""`.
@@ -133,24 +158,28 @@ plain ISO dates.
   default, and a missing one returns the sentinel. Pick by the document's
   date: before 14 April 1994 `"1988"`, before 14 April 2019 `"1994"`, after
   that `"2019"`. `convertDateToBanglaCalendar("2019-10-16", "2019")` is year
-  1426, `M06`, day 31. The calendar of West Bengal is astronomical and can
-  differ; GMT does not compute it.
+  1426, `M06`, day 31. West Bengal's Bengali calendar is astronomical, a
+  different calculation, so its dates can differ. GMT computes it in the
+  `hindu-solar` module, with the rule `"bengali"`: `2026-04-14` is 30 Chaitra
+  1432 there.
 - The Zoroastrian calendar lives in `@northguild/gmt/calendrical/zoroastrian`
   (the same five functions; no format function). Every one needs `variant`,
-  `"shahenshahi"`, `"kadmi"` or `"fasli"`; GMT has no default, and a missing
-  one returns the sentinel. Ask which community calendar is meant; never
-  guess. The five Gatha days that end the year are `M13`, and the Fasli leap
+  `"fasli"`, `"kadmi"` or `"shahenshahi"`; GMT has no default, and a missing
+  one returns the sentinel. Many Parsis keep Shahenshahi. Some Parsis have kept
+  Kadmi since the 1740s, and some in Yazd keep it. Fasli is tied to the
+  seasons; it was introduced in Bombay in 1906 and spread in Iran after 1930.
+  Ask which calendar is meant; never guess. The five Gatha days that end the year are `M13`, and the Fasli leap
   day is its sixth day. The same date next year is `{ years: 1 }`, not twelve
   months. `"fasli"` is not the Indian revenue year of that name.
   `convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi")` is year
   1396, `M01`, day 1.
-- The Nanakshahi calendar of 2003 lives in
+- The Nanakshahi calendar of 2003, also called Mool Nanakshahi, lives in
   `@northguild/gmt/calendrical/nanakshahi` (the same five functions; no
   format function, and no argument to choose). Its months start on fixed
   Gregorian dates, the year on 14 March, and `M12` has a 31st day in a leap
   year. `convertDateToNanakshahiCalendar("2026-12-26")` is year 558, `M10`,
   day 13. Another calendar has been published under the same name since
-  2010, with other month starts; GMT does not compute it.
+  2010, and Sikh communities keep one or the other. GMT computes the 2003 one.
 - Islamic months started by a crescent-visibility criterion live in
   `@northguild/gmt/calendrical/islamic-crescent`
   (`convertDateToIslamicCrescentCalendar`,
@@ -187,27 +216,42 @@ plain ISO dates.
   subtractDateInIslamicCrescentCalendar("2027-02-08", { years: 1 }, criterion); // "2026-02-19"
   diffDateAsDurationInIslamicCrescentCalendar("2026-02-19", "2027-02-08", "years", criterion); // "P1Y"
   ```
-- The Hindu lunisolar and solar calendars of India live in
+- The Hindu lunisolar calendars and the Indian solar calendars live in
   `@northguild/gmt/calendrical/hindu-lunisolar` and
   `@northguild/gmt/calendrical/hindu-solar`, five functions each and no format
-  function. Name the variant; there is no default. Lunisolar converting and
-  building take `reckoning`: `"shaka-amanta"`, `"vikram-purnimanta"` or
-  `"vikram-kartikadi"`; a date is a month code (`M03L` is an adhika month), a
-  `fortnight`, a `day` of 1 to 15 and `repeatedDay`, and building a skipped day
-  returns `""`. Every solar function takes `rule`: `"bengali"` (West Bengal, not
-  Bangladesh), `"malayalam"`, `"odia"` or `"tamil"`. Both cover about 1983 to
-  2123. A festival or a regional almanac can use another day.
+  function. India's civil national calendar is neither: it is Temporal's
+  `indian` (Saka). Name the variant; there is no default. Every lunisolar function
+  takes `reckoning`: `"shaka-amanta"`, `"vikram-purnimanta"` or
+  `"vikram-kartikadi"`. Adding, subtracting and diffing count its months, new
+  moon to new moon, or full moon to full moon in `"vikram-purnimanta"`, so the
+  same sum can give another date there. A date is a month code (`M02L` is an
+  adhika month, after `M02`), a `fortnight`, a `day` of 1 to 15 and
+  `repeatedDay`, and building a skipped day returns `""`. In
+  `"vikram-purnimanta"`, `month` and `monthCode` do not sort in date order:
+  `M02L` lies inside `M03`, and `M01` krishna ends the year. The solar calendars
+  are regional civil calendars used by people of every faith. Every solar
+  function takes `rule`: `"bengali"` (West Bengal, not Bangladesh), `"malayalam"`,
+  `"odia"` or `"tamil"`. Both cover about 1983 to
+  2123. For the lunisolar dates GMT uses one published method: the Indian
+  Calendar Reform Committee's, with sunrise at its Central Station (82°30′ E,
+  23°11′ N). Regional almanacs use other places and methods, so a printed date
+  can differ by a day or a month.
 - Bikram Sambat, Nepal's civil calendar, lives in
   `@northguild/gmt/calendrical/bikram-sambat`, for ISO 1943-04-14 to
   2123-04-15: months 1 to 12 of 29 to 32 days. Every date after 2027-04-13 is a
   prediction.
 - Nepal Sambat lives in `@northguild/gmt/calendrical/nepal-sambat`, for ISO
-  2025-04-14 to 2028-10-18: month codes (`M08L` is Anala, the leap month),
-  `fortnight` `"thva"` or `"ga"`. Every date after 2027-04-13 is a prediction,
-  and `daysInYear`, `monthsInYear` and `inLeapYear` are `null` from 2027-10-30.
+  2025-04-14 to 2028-10-18: month codes (`M07L` is Anala, the leap month),
+  `fortnight` `"thva"` or `"ga"`. Every date after 2027-04-13 is a prediction.
+  `daysInYear`, `monthsInYear` and `inLeapYear` are `null` from 2027-10-30 (NS
+  1148), because the range ends inside that year; `month` and `daysInMonth` are
+  never `null`.
 
   ```typescript
   buildDateFromHinduLunisolarCalendarYear(1948, "M01", "shukla", 2, "shaka-amanta"); // "2026-03-20"
+  addDateInHinduLunisolarCalendar("1984-01-19", { years: 1 }, "vikram-purnimanta"); // "1985-01-08"
+  addDateInHinduLunisolarCalendar("1984-01-19", { years: 1 }, "shaka-amanta"); // "1985-01-07"
+  diffDateAsDurationInHinduLunisolarCalendar("2025-10-22", "2026-11-10", "years", "shaka-amanta"); // "P1Y"
   convertDateToHinduSolarCalendar("2026-12-24", "tamil")?.day; // 9
   buildDateFromBikramSambatCalendarYear(2083, "M03", 32); // "2026-07-16"
   convertDateToNepalSambatCalendar("2025-10-22")?.year; // 1146

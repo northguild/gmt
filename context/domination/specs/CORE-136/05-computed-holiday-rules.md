@@ -45,8 +45,8 @@ are two, and every member except `observed` is required.
   nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) }
 ```
 
-A calendar with a variant closes over it: `(value) => convertDateToZoroastrianCalendar(value, "kadmi")`. The last day of a month is
-`subtractDate(buildDate…(year, nextMonth, 1), { days: 1 })` inside `buildDate`; show it in the docs.
+A calendar with a variant closes over it: `(value) => convertDateToZoroastrianCalendar(value, "kadmi")`. The last day of a month, where day 1 always exists,
+is `subtractDate(buildDate…(year, nextMonth, 1), { days: 1 })` inside `buildDate`; show it in the docs.
 
 GMT rule, all of the below: no standard describes a rule made of functions. RFC 7529 §4.1 (`SKIP=OMIT`) covers the skipped date.
 
@@ -72,6 +72,11 @@ calendar with a short range would then fail for years it covers. Per ISO year of
 | a member missing or not a function; `day`, `monthCode` in place of them | rule invalid |
 
 The last day of a year is `build…(year + 1, firstMonth, 1)` less one day, never the last day of `year - 1`; show it in the docs.
+
+Hindu lunisolar, Mongolian, Tibetan and Nepal Sambat skip days, so that one-line form loses the holiday there. A year's end takes the
+first date found among days 1 and 2 of the next year's opening leap month (`M00L`; `M07L` for `"vikram-kartikadi"`; Nepal Sambat has
+none) and then its first month, less one day, and throws when there is none. A month's end takes the month's own highest day (30, 29;
+Hindu and Nepal Sambat 15, 14 of the closing half), the `"second"` of a repeated one first.
 
 Sentinels: `holidayDates` `[]`, `buildBusinessCalendar` `null`, `isValidHolidayRule` `false`. `isValidHolidayRule` checks the shape
 only and does not call the functions; say so in its JSDoc.

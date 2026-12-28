@@ -1,6 +1,7 @@
 import { addBusinessDays } from "../../plain/calculate/addBusinessDays";
 import { Temporal } from "../../internal/temporal";
 import { isBusinessDay } from "../../plain/compare/isBusinessDay";
+import { julian, revisedJulian } from "../../test/computedHolidayRules";
 import { battleTestTimeZones } from "../../test/timeZoneMatrix";
 import { hostileProxy, revokedProxy } from "../../test/hostileValues";
 import type { BusinessCalendarSpec, HolidayRule } from "../../types";
@@ -46,8 +47,13 @@ describe("buildBusinessCalendar", () => {
     const rules: HolidayRule[] = [
       { name: "a", kind: "fixed", month: 1, day: 1, observed: SAT_FRI_SUN_MON },
       { name: "b", kind: "nthWeekday", month: 1, weekday: 1, n: 3 },
-      { name: "c", kind: "easterRelative", offsetDays: -2 },
-      { name: "d", kind: "easterRelative", offsetDays: 1 },
+      {
+        name: "c",
+        kind: "easterRelative",
+        offsetDays: -2,
+        computus: "gregory",
+      },
+      { name: "d", kind: "easterRelative", offsetDays: 1, computus: "gregory" },
       { name: "e", kind: "nthWeekday", month: 5, weekday: 1, n: "last" },
       { name: "f", kind: "fixed", month: 7, day: 4, observed: SAT_FRI_SUN_MON },
       { name: "g", kind: "nthWeekday", month: 9, weekday: 1, n: 1 },
@@ -131,11 +137,17 @@ describe("buildBusinessCalendar", () => {
         name: "Two days before Easter",
         kind: "easterRelative",
         offsetDays: -2,
+        computus: "gregory",
       },
-      { name: "Day after Easter", kind: "easterRelative", offsetDays: 1 },
-      { name: "Spring day", kind: "fixed", month: 5, day: 1 },
-      { name: "Winter day", kind: "fixed", month: 12, day: 25 },
-      { name: "Day after winter day", kind: "fixed", month: 12, day: 26 },
+      {
+        name: "Day after Easter",
+        kind: "easterRelative",
+        offsetDays: 1,
+        computus: "gregory",
+      },
+      { name: "1 May", kind: "fixed", month: 5, day: 1 },
+      { name: "25 December", kind: "fixed", month: 12, day: 25 },
+      { name: "26 December", kind: "fixed", month: 12, day: 26 },
     ];
 
     expect(
@@ -236,6 +248,7 @@ describe("buildBusinessCalendar", () => {
       name: "e",
       kind: "easterRelative",
       offsetDays: 0,
+      computus: "gregory",
     };
 
     it("accepts 400 years and gives 400 Easters", () => {
@@ -439,10 +452,10 @@ describe("buildBusinessCalendar", () => {
       );
     });
 
-    it("expands julianFixed and revisedJulianFixed rules over two years", () => {
+    it("expands Julian and Revised Julian computed rules over two years", () => {
       const rules: HolidayRule[] = [
-        { name: "j", kind: "julianFixed", monthCode: "M12", day: 25 },
-        { name: "r", kind: "revisedJulianFixed", monthCode: "M12", day: 25 },
+        { name: "j", ...julian("M12", 25) },
+        { name: "r", ...revisedJulian("M12", 25) },
       ];
 
       expect(buildBusinessCalendar(spec(rules, 2023, 2024))?.holidays).toEqual([
@@ -453,10 +466,8 @@ describe("buildBusinessCalendar", () => {
       ]);
     });
 
-    it("keeps both revisedJulianFixed dates of an ISO year that has two", () => {
-      const rules: HolidayRule[] = [
-        { name: "r", kind: "revisedJulianFixed", monthCode: "M01", day: 1 },
-      ];
+    it("keeps both Revised Julian new years of an ISO year that has two", () => {
+      const rules: HolidayRule[] = [{ name: "r", ...revisedJulian("M01", 1) }];
 
       expect(buildBusinessCalendar(spec(rules, 2800, 2800))?.holidays).toEqual([
         "2800-01-01",
@@ -519,8 +530,13 @@ describe("buildBusinessCalendar", () => {
 
   describe("agrees with the business-day functions", () => {
     const rules: HolidayRule[] = [
-      { name: "c", kind: "easterRelative", offsetDays: -2 },
-      { name: "d", kind: "easterRelative", offsetDays: 1 },
+      {
+        name: "c",
+        kind: "easterRelative",
+        offsetDays: -2,
+        computus: "gregory",
+      },
+      { name: "d", kind: "easterRelative", offsetDays: 1, computus: "gregory" },
     ];
     const calendar = buildBusinessCalendar(spec(rules, 2026, 2026));
 
@@ -749,43 +765,44 @@ describe("buildBusinessCalendar", () => {
     const valid = spec([fixed], 2026, 2026);
 
     it.each`
-      label                     | input
-      ${"null spec"}            | ${null}
-      ${"array spec"}           | ${[]}
-      ${"string spec"}          | ${"spec"}
-      ${"hostile proxy"}        | ${hostileProxy()}
-      ${"revoked proxy"}        | ${revokedProxy()}
-      ${"unknown zone"}         | ${{ ...valid, timeZone: "Mars/Base" }}
-      ${"numeric zone"}         | ${{ ...valid, timeZone: 1 }}
-      ${"empty zone"}           | ${{ ...valid, timeZone: "" }}
-      ${"zone with a space"}    | ${{ ...valid, timeZone: "UTC " }}
-      ${"zone missing"}         | ${{ ...valid, timeZone: undefined }}
-      ${"rule hostile proxy"}   | ${{ ...valid, rules: [hostileProxy()] }}
-      ${"rules as an object"}   | ${{ ...valid, rules: { length: 0 } }}
-      ${"fractional to"}        | ${{ ...valid, years: { from: 2026, to: 2026.5 } }}
-      ${"to missing"}           | ${{ ...valid, years: { from: 2026 } }}
-      ${"weekend [0]"}          | ${{ ...valid, weekend: [0] }}
-      ${"all seven weekdays"}   | ${{ ...valid, weekend: [1, 2, 3, 4, 5, 6, 7] }}
-      ${"weekend as a string"}  | ${{ ...valid, weekend: "6,7" }}
-      ${"weekend missing"}      | ${{ ...valid, weekend: undefined }}
-      ${"rules null"}           | ${{ ...valid, rules: null }}
-      ${"rule without fields"}  | ${{ ...valid, rules: [{ kind: "fixed" }] }}
-      ${"rule null"}            | ${{ ...valid, rules: [null] }}
-      ${"years missing"}        | ${{ ...valid, years: undefined }}
-      ${"years as an array"}    | ${{ ...valid, years: [2026, 2026] }}
-      ${"from after to"}        | ${{ ...valid, years: { from: 2027, to: 2026 } }}
-      ${"fractional from"}      | ${{ ...valid, years: { from: 2026.5, to: 2027 } }}
-      ${"year above the range"} | ${{ ...valid, years: { from: 275761, to: 275761 } }}
-      ${"year below the range"} | ${{ ...valid, years: { from: -271822, to: -271822 } }}
-      ${"to above the range"}   | ${{ ...valid, years: { from: 275760, to: 275761 } }}
-      ${"NaN from"}             | ${{ ...valid, years: { from: NaN, to: 2026 } }}
-      ${"Infinity to"}          | ${{ ...valid, years: { from: 2026, to: Infinity } }}
-      ${"string years"}         | ${{ ...valid, years: { from: "2026", to: "2026" } }}
-      ${"1e306 to"}             | ${{ ...valid, years: { from: 2026, to: 1e306 } }}
-      ${"-1e306 from"}          | ${{ ...valid, years: { from: -1e306, to: 2026 } }}
-      ${"MAX_VALUE to"}         | ${{ ...valid, years: { from: 0, to: Number.MAX_VALUE } }}
-      ${"-MAX_VALUE from"}      | ${{ ...valid, years: { from: -Number.MAX_VALUE, to: 0 } }}
-      ${"both extremes"}        | ${{ ...valid, years: { from: -Number.MAX_VALUE, to: Number.MAX_VALUE } }}
+      label                      | input
+      ${"null spec"}             | ${null}
+      ${"array spec"}            | ${[]}
+      ${"string spec"}           | ${"spec"}
+      ${"hostile proxy"}         | ${hostileProxy()}
+      ${"revoked proxy"}         | ${revokedProxy()}
+      ${"unknown zone"}          | ${{ ...valid, timeZone: "Mars/Base" }}
+      ${"numeric zone"}          | ${{ ...valid, timeZone: 1 }}
+      ${"empty zone"}            | ${{ ...valid, timeZone: "" }}
+      ${"zone with a space"}     | ${{ ...valid, timeZone: "UTC " }}
+      ${"zone missing"}          | ${{ ...valid, timeZone: undefined }}
+      ${"rule hostile proxy"}    | ${{ ...valid, rules: [hostileProxy()] }}
+      ${"rules as an object"}    | ${{ ...valid, rules: { length: 0 } }}
+      ${"fractional to"}         | ${{ ...valid, years: { from: 2026, to: 2026.5 } }}
+      ${"to missing"}            | ${{ ...valid, years: { from: 2026 } }}
+      ${"weekend [0]"}           | ${{ ...valid, weekend: [0] }}
+      ${"all seven weekdays"}    | ${{ ...valid, weekend: [1, 2, 3, 4, 5, 6, 7] }}
+      ${"weekend as a string"}   | ${{ ...valid, weekend: "6,7" }}
+      ${"weekend missing"}       | ${{ ...valid, weekend: undefined }}
+      ${"rules null"}            | ${{ ...valid, rules: null }}
+      ${"rule without fields"}   | ${{ ...valid, rules: [{ kind: "fixed" }] }}
+      ${"rule null"}             | ${{ ...valid, rules: [null] }}
+      ${"rule without computus"} | ${{ ...valid, rules: [{ name: "a", kind: "easterRelative", offsetDays: 0 }] }}
+      ${"years missing"}         | ${{ ...valid, years: undefined }}
+      ${"years as an array"}     | ${{ ...valid, years: [2026, 2026] }}
+      ${"from after to"}         | ${{ ...valid, years: { from: 2027, to: 2026 } }}
+      ${"fractional from"}       | ${{ ...valid, years: { from: 2026.5, to: 2027 } }}
+      ${"year above the range"}  | ${{ ...valid, years: { from: 275761, to: 275761 } }}
+      ${"year below the range"}  | ${{ ...valid, years: { from: -271822, to: -271822 } }}
+      ${"to above the range"}    | ${{ ...valid, years: { from: 275760, to: 275761 } }}
+      ${"NaN from"}              | ${{ ...valid, years: { from: NaN, to: 2026 } }}
+      ${"Infinity to"}           | ${{ ...valid, years: { from: 2026, to: Infinity } }}
+      ${"string years"}          | ${{ ...valid, years: { from: "2026", to: "2026" } }}
+      ${"1e306 to"}              | ${{ ...valid, years: { from: 2026, to: 1e306 } }}
+      ${"-1e306 from"}           | ${{ ...valid, years: { from: -1e306, to: 2026 } }}
+      ${"MAX_VALUE to"}          | ${{ ...valid, years: { from: 0, to: Number.MAX_VALUE } }}
+      ${"-MAX_VALUE from"}       | ${{ ...valid, years: { from: -Number.MAX_VALUE, to: 0 } }}
+      ${"both extremes"}         | ${{ ...valid, years: { from: -Number.MAX_VALUE, to: Number.MAX_VALUE } }}
     `("$label", ({ input }) => {
       expect(buildBusinessCalendar(input)).toBeNull();
     });

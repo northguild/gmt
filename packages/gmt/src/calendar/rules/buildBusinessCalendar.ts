@@ -35,17 +35,27 @@ function isYear(value: unknown): value is number {
  *   without `observed`.
  * - A holiday observed on a day outside `years` is not in the result; a holiday from the year
  *   before or after `years` that is observed inside it is.
- * - A year's holidays do not depend on the window: the build expands enough years before and
- *   one after `years` to see every shift that reaches into it.
+ * - When two windows both give a calendar, a year they share has the same holidays. Whether a
+ *   window gives one can depend on the window: with a computed rule, a longer one can read a
+ *   shift that a shorter one does not.
+ * - The functions of a `computedFixed` or `computedCycle` rule are asked for `years`, and only
+ *   as far past each end as a shift can reach, so a calendar with a short range answers for the
+ *   years it covers. Backwards that is 31 × (K + 1) days from 1 January of `years.from` when K
+ *   rules use `"nextWorkingDay"`, otherwise 6 days for a `next` or `previous` shift. Forwards it
+ *   is 6 days, for a `previous` shift only.
+ * - A shift of more than 31 days that starts before the days read is not seen. A computed rule
+ *   with dates a few days apart for months can make one: the earlier shifts are then taken to be
+ *   31 days at most, and the result is `null` where that still leaves it open.
  * - At most 400 years (one Gregorian cycle). The calendar is built in a single pass over the
  *   rules and years; nothing is cached between calls.
  * - Never throws.
  *
  * @param spec the zone, weekend, rules and inclusive range of ISO years
- * @returns the calendar, or `null` when any part of `spec` is invalid, the range exceeds 400 years, a `nextWorkingDay` shift moves a holiday more than 31 days (the check also covers the years just outside `years`: `years: { from: 2027, to: 2027 }` gives `null` for a 45-day shift in March 2026), or a shift inside `years` leaves Temporal's range
+ * @returns the calendar, or `null` when any part of `spec` is invalid, the range exceeds 400 years, a `nextWorkingDay` shift moves a holiday more than 31 days (the check also covers the years just outside `years`: `years: { from: 2027, to: 2027 }` gives `null` for a 45-day shift in March 2026), a shift inside `years` leaves Temporal's range, a function of a computed rule throws or gives no answer (`buildDate` giving a date of another calendar year is none), or dates of a computed rule further back than it is read could change the result
  *
- * @example buildBusinessCalendar({ timeZone: "Europe/Berlin", weekend: [6, 7], years: { from: 2026, to: 2026 }, rules: [{ name: "New year", kind: "fixed", month: 1, day: 1 }, { name: "Two days before Easter", kind: "easterRelative", offsetDays: -2 }, { name: "Day after Easter", kind: "easterRelative", offsetDays: 1 }, { name: "Spring day", kind: "fixed", month: 5, day: 1 }, { name: "Winter day", kind: "fixed", month: 12, day: 25 }, { name: "Day after winter day", kind: "fixed", month: 12, day: 26 }] }) // { weekend: [6, 7], holidays: ["2026-01-01", "2026-04-03", "2026-04-06", "2026-05-01", "2026-12-25", "2026-12-26"], timeZone: "Europe/Berlin" } — six fixed and Easter-relative closing days
+ * @example buildBusinessCalendar({ timeZone: "Europe/Berlin", weekend: [6, 7], years: { from: 2026, to: 2026 }, rules: [{ name: "New year", kind: "fixed", month: 1, day: 1 }, { name: "Two days before Easter", kind: "easterRelative", offsetDays: -2, computus: "gregory" }, { name: "Day after Easter", kind: "easterRelative", offsetDays: 1, computus: "gregory" }, { name: "1 May", kind: "fixed", month: 5, day: 1 }, { name: "25 December", kind: "fixed", month: 12, day: 25 }, { name: "26 December", kind: "fixed", month: 12, day: 26 }] }) // { weekend: [6, 7], holidays: ["2026-01-01", "2026-04-03", "2026-04-06", "2026-05-01", "2026-12-25", "2026-12-26"], timeZone: "Europe/Berlin" } — six fixed and Easter-relative closing days
  * @example buildBusinessCalendar({ timeZone: "UTC", weekend: [6, 7], years: { from: 2021, to: 2021 }, rules: [{ name: "a", kind: "fixed", month: 12, day: 25, observed: { 6: "nextWorkingDay", 7: "nextWorkingDay" } }, { name: "b", kind: "fixed", month: 12, day: 26, observed: { 6: "nextWorkingDay", 7: "nextWorkingDay" } }] })?.holidays // ["2021-12-27", "2021-12-28"] — the second shift passes the first, in either order
+ * @example buildBusinessCalendar({ timeZone: "UTC", weekend: [6, 7], years: { from: 2026, to: 2026 }, rules: [{ name: "Christmas", kind: "computedFixed", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, "M12", 25) }, { name: "Galungan", kind: "computedCycle", nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) }] })?.holidays // ["2026-01-07", "2026-06-17"]
  * @example buildBusinessCalendar({ timeZone: "UTC", weekend: [6, 7], rules: [], years: { from: 2027, to: 2026 } }) // null — from is after to
  */
 export function buildBusinessCalendar(
