@@ -163,6 +163,8 @@ export function stripMdx(
       // The span the generator puts round a quoted, hyphenated literal in prose (`"4-5-4"`) so
       // it never wraps after the hyphen; the text stays.
       .replace(/<span class="gmt-nobreak">([^<]*)<\/span>/g, "$1")
+      // An old anchor kept for a renamed heading.
+      .replace(/<span id="[^"]*"><\/span>\n\n/g, "")
       // Remove Starlight + playground component tags (keep inner text)
       .replace(
         /<\/?(Card|HomeCard|CardGrid|Tabs|TabItem|Aside|Steps|Playground|Icon)\b[^>]*>/g,

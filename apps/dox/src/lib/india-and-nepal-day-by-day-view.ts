@@ -20,6 +20,7 @@ import {
   type MonthFacts,
   type Overview,
 } from "./india-and-nepal-day-by-day";
+import { almanacLeapLine } from "./lunar-reader";
 import type { LunarDay, RailNode } from "./lunar-day-rail";
 
 const BLANK = "–";
@@ -43,6 +44,12 @@ const halfAndDay = (day: LunarDay, prediction: boolean): string =>
 const verdict = (differs: boolean): string =>
   differs ? "Different lunar days" : "Same lunar day";
 
+/** The verdict, with the almanac's number where India's month is a leap month. */
+const dayLine = (differs: boolean, indiaCode: string): string => {
+  const leap = almanacLeapLine(indiaCode);
+  return leap === "" ? verdict(differs) : `${verdict(differs)}.${leap}`;
+};
+
 export const indiaNepalPlates = variantPlates({
   labels: ["India", "Nepal"],
   topGhosts: [
@@ -56,7 +63,7 @@ export const indiaNepalPlates = variantPlates({
     NO_CALENDAR_DATE,
     SIGNAL_TEXT,
   ],
-  lineSamples: [verdict(true), OUTSIDE_LINE],
+  lineSamples: [dayLine(true, "M11L"), OUTSIDE_LINE],
 });
 
 const emptyPlate = {
@@ -99,7 +106,7 @@ export function platesOf(
     ],
     // The months are counted from two new years; only the half and the day are compared.
     ...(facts.differs ? { differs: "bottom" as const } : {}),
-    line: verdict(facts.differs),
+    line: dayLine(facts.differs, facts.india.monthCode),
   };
 }
 
@@ -130,7 +137,7 @@ export function summaryOf(facts: DayFacts): string {
   if (facts.kind === "outside")
     return `${facts.iso}: ${NO_CALENDAR_DATE}. ${OUTSIDE_LINE}`;
   const { iso, india, nepal, prediction, differs } = facts;
-  return `${iso}. India: ${indiaMonth(india)}, ${halfAndDay(india, false)}. Nepal: ${nepalMonth(nepal)}, ${halfAndDay(nepal, prediction)}. ${verdict(differs)}. ${yearLine(facts)}`;
+  return `${iso}. India: ${indiaMonth(india)}, ${halfAndDay(india, false)}. Nepal: ${nepalMonth(nepal)}, ${halfAndDay(nepal, prediction)}. ${dayLine(differs, india.monthCode).replace(/\.$/, "")}. ${yearLine(facts)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -159,7 +166,8 @@ function railWords(side: string, rail: readonly RailNode[]): string {
   return `${side} skips ${skipped.length === 0 ? "no number" : named(skipped)} and repeats ${repeated.length === 0 ? "no number" : named(repeated)}.`;
 }
 
-const RAIL_NAMES = "India's lunar days, civil days, Nepal's lunar days";
+const RAIL_NAMES =
+  "Hindu lunisolar lunar days, civil days, Nepal Sambat lunar days";
 const NAMES = {
   across: `Top to bottom: ${RAIL_NAMES}`,
   down: `Left to right: ${RAIL_NAMES}`,

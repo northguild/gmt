@@ -4,6 +4,7 @@
  */
 import { calendarRangeSentence } from "./calendar-range";
 import { LUNAR_CALENDARS } from "./lunar-calendars";
+import { almanacLeapName } from "./lunar-reader";
 import { type SafeHtml } from "~/widgets/builders";
 import {
   signalPlates,
@@ -63,8 +64,11 @@ export function platesOf(
     {
       caption: "Month",
       value: facts?.monthCode ?? (model.outOfRange ? NO_CALENDAR_DATE : null),
-      line: facts === null ? "" : facts.leap ? "leap month" : "common month",
-      lineSamples: ["common month"],
+      line:
+        facts === null
+          ? ""
+          : (facts.almanacName ?? (facts.leap ? "leap month" : "common month")),
+      lineSamples: ["common month", `the almanac's ${almanacLeapName("M11L")}`],
       series: 2,
       samples: MONTH_SAMPLES,
     },

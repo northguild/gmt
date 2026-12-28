@@ -55,13 +55,12 @@ import { WIDGET_NAME, dayValueText } from "./same-lunar-day-template";
 import {
   datesText,
   linkHrefs,
-  rowOfStep,
   statusOf,
-  stepLanes,
   stepPages,
   stepPlates,
   stepTable,
 } from "./same-lunar-day-view";
+import { rowOfStep, stepLanes } from "./same-lunar-day-lanes";
 import type { MountFn } from "./widget-mount";
 import { setToolLink } from "./widget-ui";
 import { readersDate } from "./year-input";

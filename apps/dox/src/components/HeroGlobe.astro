@@ -18,6 +18,8 @@
  * landing is locked; stacked, and without the script, the pager is not shown and every page reads
  * in order (gmt-home-stacked.css).
  */
+import { calendarFigures } from '../data/calendar-coverage';
+import { withBase } from '../lib/site';
 import Globe from './Globe.astro';
 import HeroActions from './HeroActions.astro';
 import HeroCopy from './HeroCopy.astro';
@@ -25,13 +27,20 @@ import HeroSpace from './HeroSpace.astro';
 
 const { data } = Astro.locals.starlightRoute.entry;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
+
+// The limits beside the tagline's claim, generated so the hero and the counts cannot disagree.
+const note = {
+	text: `${calendarFigures().withArithmetic} calendars with date arithmetic.`,
+	href: withBase('/compare/#calendars'),
+	label: 'Which ones, and their limits',
+};
 ---
 
 <div class="gmt-herostage gmt-theme-dark" data-gate="hero-stage">
 	<HeroSpace />
 	<div class="gmt-herostage-copy" data-gate="hero-copy">
 		<div class="gmt-herostage-intro" data-page="Intro">
-			<HeroCopy eyebrow="@northguild/gmt" data={{ title, tagline }} />
+			<HeroCopy eyebrow="@northguild/gmt" {note} data={{ title, tagline }} />
 		</div>
 		<slot />
 		<div class="gmt-hero-nav" data-hero-nav>

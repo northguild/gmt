@@ -27,6 +27,7 @@ import {
   type Reading,
   type ReadingBuilds,
 } from "./one-day-three-month-names";
+import { almanacLeapLine } from "./lunar-reader";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
 import {
@@ -44,11 +45,15 @@ const countWords = (n: number, noun: string): string =>
 const capital = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
+/** The almanac's number of each leap month among the readings, said once. */
+const leapWords = (readings: readonly Reading[]): string =>
+  [...new Set(readings.map((r) => r.monthCode))].map(almanacLeapLine).join("");
+
 /** What differs between the three readings of one day. */
 function differsLine(readings: readonly Reading[]): string {
   const months = new Set(readings.map((r) => r.monthCode)).size;
   const years = new Set(readings.map((r) => r.year)).size;
-  return `Same day, same half. ${capital(countWords(months, "month name"))}, ${countWords(years, "year number")}.`;
+  return `Same day, same half. ${capital(countWords(months, "month name"))}, ${countWords(years, "year number")}.${leapWords(readings)}`;
 }
 
 const halfAndDay = (r: Pick<Reading, "half" | "day" | "repeated">): string =>
@@ -70,7 +75,7 @@ export const namesPlates = variantPlates({
   ],
   bottomGhosts: ["bright half, day 15, second", NO_CALENDAR_DATE, SIGNAL_TEXT],
   lineSamples: [
-    "Same day, same half. Two month names, three year numbers.",
+    `Same day, same half. Two month names, three year numbers.${almanacLeapLine("M11L")}`,
     OUTSIDE_LINE,
   ],
 });
@@ -111,7 +116,7 @@ export function summaryOf(date: string, names: Names): string {
         `${HINDU_RECKONING_LABELS[r.reckoning]}: ${yearAndMonth(r)}, ${halfAndDay(r)}`,
     )
     .join(". ");
-  return `${date}. ${each}.`;
+  return `${date}. ${each}.${leapWords(names.readings)}`;
 }
 
 // ---------------------------------------------------------------------------

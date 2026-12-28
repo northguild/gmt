@@ -2,7 +2,7 @@
  * The Twin Birthdays Finder, mountable on its tool page and in the chat rail.
  *
  * The reader picks a Badíʿ year and a weekend. The tool draws that year and the four each side as
- * nine lanes on one axis, writes the Birth of the Báb and the Birth of Baháʼu'lláh as two plates,
+ * nine lanes on one axis, writes the Birth of the Báb and the Birth of Baháʼuʼlláh as two plates,
  * and shows a work calendar closed on both days: the day before, the two days and the day after,
  * each open or closed in words. Every date, weekday, code and answer is a library call; the
  * widget computes none (`twin-birthdays-finder-read.ts` reads them, `-view.ts` writes them).

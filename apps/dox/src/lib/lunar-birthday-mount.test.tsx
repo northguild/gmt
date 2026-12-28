@@ -56,6 +56,12 @@ describe("the plates and the table", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
+  it("says the almanac's number of a Tibetan leap month beside its code", async () => {
+    await mount({ birth: "2024-07-06", calendar: "tibetan" });
+    expect(screen.getByText("M05L")).toBeVisible();
+    expect(screen.getByText("the almanac's leap 6th month")).toBeVisible();
+  });
+
   it("reads the word no date for a date the library does not have, never NO SIGNAL", async () => {
     await mount({ preset: "leap-fourth", year: 2026 });
     expect(within(table()).getAllByText("no date").length).toBeGreaterThan(0);

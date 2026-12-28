@@ -1,8 +1,11 @@
 import { ogImageKey } from "./head-tags";
-import { SITE_CARD_LINE, ogCards, ogImageAlt } from "./og-cards";
+import { ogCards, ogImageAlt, siteCardLine } from "./og-cards";
+import { homeEntry } from "../../scripts/home-entry";
+
+const home = homeEntry();
 
 const cards = ogCards([
-  { id: "index", data: { title: "GMT" } },
+  home,
   {
     id: "guides/how-to/add-business-days",
     data: { title: "Add business days" },
@@ -15,10 +18,25 @@ const cards = ogCards([
 
 const alt = (id: string) => ogImageAlt(cards[ogImageKey(id)]);
 
+describe("siteCardLine", () => {
+  it("takes the first sentence, and the whole of a line with no stop", () => {
+    expect(siteCardLine("Version 1.0 of it. Then more.")).toBe(
+      "Version 1.0 of it.",
+    );
+    expect(siteCardLine("No stop here")).toBe("No stop here");
+  });
+
+  it("needs a home page with a tagline", () => {
+    expect(() => ogCards([{ id: "index", data: { title: "GMT" } }])).toThrow(
+      "tagline",
+    );
+  });
+});
+
 describe("ogImageAlt", () => {
   it("quotes the site line on the site card", () => {
     expect(alt("")).toBe(
-      `GMT share card: "${SITE_CARD_LINE}" over the Earth seen from above the North Atlantic.`,
+      `GMT share card: "${siteCardLine(home.data.hero.tagline)}" over the Earth seen from above the North Atlantic.`,
     );
   });
 
@@ -43,6 +61,7 @@ describe("ogImageAlt", () => {
 
 describe("changelog cards", () => {
   const changelog = ogCards([
+    home,
     { id: "changelog", data: { title: "Changelog" } },
     { id: "changelog/1-21", data: { title: "Changelog 1.21" } },
     { id: "changelog/lint-plugin", data: { title: "Changelog: lint-plugin" } },

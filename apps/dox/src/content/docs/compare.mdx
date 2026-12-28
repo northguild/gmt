@@ -4,6 +4,9 @@ description: How GMT's test suite, CI and capabilities compare with six other da
 industries: [core]
 ---
 
+import CalendarLimits from "../../components/CalendarLimits.astro";
+import CalendarSurvey from "../../components/CalendarSurvey.astro";
+import ComputedCalendars from "../../components/ComputedCalendars.astro";
 import LibraryCompare from "../../components/LibraryCompare.astro";
 import WhyDateAlternatives from "../../components/WhyDateAlternatives.astro";
 import {
@@ -11,6 +14,8 @@ import {
   competitorComparisons,
   executionRatio,
 } from "../../data/library-comparison";
+import { calendarFigures } from "../../data/calendar-coverage";
+import { probedReleases } from "../../lib/calendar-compare";
 import {
   formatCount,
   gmtStats,
@@ -24,6 +29,8 @@ import {
 
 {/* Every figure on this page comes from gmt-stats.json (GMT) or library-measurements.json (the other libraries), through the tables in lib/library-compare-tables.ts. Never type one in. */}
 
+export const calendars = calendarFigures();
+export const releases = probedReleases();
 export const measurementDates = measurementDateRange();
 export const zoneOffsets = zoneOffsetRange(gmtStats.timezoneList);
 
@@ -86,6 +93,30 @@ arithmetic). Where it says "None of the others", it means none of those four.
 <LibraryCompare table="covers" />
 
 <WhyDateAlternatives variant="full" />
+
+## Calendars
+
+GMT works in {calendars.total} calendar systems besides the Gregorian and does date arithmetic
+in {calendars.withArithmetic} of them. Of the {calendars.compared} libraries compared on this
+page, the next is {calendars.bestOtherName} with {calendars.bestOther}.
+
+<CalendarLimits />
+
+### Calendars that Temporal defines
+
+One row for each, in alphabetical order. ISO 8601 and Gregorian are left out, since every
+library has them. "Works in it" means the library converts a date into the calendar and adds to
+it; "Writes dates" means it can only print one. Probed on {calendars.measuredOn}: {releases}.
+
+<LibraryCompare table="calendars" />
+
+### Calendars Temporal does not define
+
+<ComputedCalendars />
+
+### Beyond these libraries
+
+<CalendarSurvey />
 
 ## Where GMT differs
 

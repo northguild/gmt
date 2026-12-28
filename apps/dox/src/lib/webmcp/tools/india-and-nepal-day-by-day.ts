@@ -1,5 +1,5 @@
 /**
- * WebMCP tool for `/tools/india-and-nepal-day-by-day/`: one day in India's lunar calendar and in
+ * WebMCP tool for `/tools/india-and-nepal-day-by-day/`: one day in the Hindu lunisolar calendar and in
  * Nepal Sambat, read by the same `dayOf` and `monthOf` the page's redraw calls.
  */
 import { showIndiaAndNepalDayByDayInput } from "../../dox-tool-schemas";

@@ -35,7 +35,7 @@ export const refusedSentence = (
 ): string => `The library cannot read this ${what}.`;
 
 /** Temporal's last day: a range that ends here has no end of its own to print. */
-const LAST_DAY_OF_TEMPORAL = "+275760-09-13";
+export const LAST_DAY_OF_TEMPORAL = "+275760-09-13";
 
 /** Which dates a calendar has, said beside a date it does not. */
 export const rangeSentence = (

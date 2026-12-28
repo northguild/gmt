@@ -1,6 +1,6 @@
 ---
 title: Twin Birthdays Finder
-description: Find the Birth of the Báb and the Birth of Baháʼu'lláh in any year, see how they move across nine years, and check a work calendar closed on both days.
+description: Find the Birth of the Báb and the Birth of Baháʼuʼlláh in any year, see how they move across nine years, and check a work calendar closed on both days.
 industries: [core]
 topic: calendars-bahai
 ---
@@ -20,7 +20,7 @@ The two days follow the Baháʼí year, not the ISO year, so a fixed date in a h
 
 <Fragment slot="intro">
 
-The Birth of the Báb and the Birth of Baháʼu'lláh are the Twin Holy Birthdays. They fall on two days in a row in the autumn, and the pair moves from year to year across about a month. [`birthOfTheBab`](/reference/calendrical/bahai/birthOfTheBab/) and [`birthOfBahaullah`](/reference/calendrical/bahai/birthOfBahaullah/) give each day as an ISO date for a Baháʼí year. This tool draws nine years at once, one lane for each, on one axis, so you can see the pair wander.
+The Birth of the Báb and the Birth of Baháʼuʼlláh are the Twin Holy Birthdays. They fall on two days in a row in the autumn, and the pair moves from year to year across about a month. [`birthOfTheBab`](/reference/calendrical/bahai/birthOfTheBab/) and [`birthOfBahaullah`](/reference/calendrical/bahai/birthOfBahaullah/) give each day as an ISO date for a Baháʼí year. This tool draws nine years at once, one lane for each, on one axis, so you can see the pair wander.
 
 Pick a preset, or type a Baháʼí year, or drag the slider. Section 2 shows the chosen year in the middle lane with four years each side, then the two days as plates, then a work calendar: the day before, the two days and the day after, each open or closed in words. Section 3 prints the calls made. Every date on the page is a library result.
 
@@ -39,7 +39,7 @@ Pick a preset, or type a Baháʼí year, or drag the slider. Section 2 shows the
 ```ts
 const rules = [
   { name: "Birth of the Báb", kind: "dates", dates: [birthOfTheBab(183)] },
-  { name: "Birth of Baháʼu'lláh", kind: "dates", dates: [birthOfBahaullah(183)] },
+  { name: "Birth of Baháʼuʼlláh", kind: "dates", dates: [birthOfBahaullah(183)] },
 ];
 const calendar = buildBusinessCalendar({
   timeZone: "UTC",

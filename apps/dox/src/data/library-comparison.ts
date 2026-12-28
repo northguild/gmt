@@ -63,14 +63,15 @@ export interface LibraryMeasurement {
   environmentFailures?: number;
   publicApi: { functions: number; methods: number; version: string };
   /**
-   * The calendar systems of the library's core package, probed at `version` (never a plugin
-   * package). Gregorian and ISO 8601 are left out: every library has them.
+   * The calendar systems of the core package (never a plugin), probed at `calendars.version`,
+   * else at `version`. Gregorian and ISO 8601 are left out: every library has them.
    */
   calendars: {
     /** Ids the library converts a date into and does date arithmetic in. */
     convertAndArithmetic: string[];
     /** Ids it can only write a date in (a format option or token), not convert to or add in. */
     formatOnly: string[];
+    version?: string;
     /** ISO date of the probe; the other figures keep their own `measuredOn`. */
     measuredOn: string;
     /** How the probe was run. */

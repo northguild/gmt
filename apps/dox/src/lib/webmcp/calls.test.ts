@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { COMPUTED_CALENDARS } from "~/data/computed-rule-calendars";
 import type { PageToolDef } from "./page-tool";
 
 const called = new Set<string>();
@@ -67,9 +68,49 @@ function inputsOf(def: PageToolDef): unknown[] {
   ];
 }
 
+/** A computed rule for every calendar and cycle: the last day, so each calendar's calls all run. */
+const COMPUTED_RULES = [
+  ...COMPUTED_CALENDARS.map((c) => ({
+    kind: "computedFixed",
+    name: c.id,
+    calendar: c.id,
+    version: c.version?.choices[0]?.value,
+    fortnight: c.fortnights?.[0]?.value,
+    monthCode: "M01",
+    day: -1,
+  })),
+  { kind: "computedCycle", name: "p", cycle: "balinese-pawukon", wuku: 11 },
+  { kind: "computedCycle", name: "w", cycle: "javanese-weton", pasaran: 5 },
+].map((rule) =>
+  rule.kind === "computedCycle" ? { ...rule, dayOfWeek: 3 } : rule,
+);
+
 const tools = import.meta.glob<{ def: PageToolDef }>("./tools/*.ts");
 
 describe("the calls a tool lists", () => {
+  it("runs a computed holiday rule in every calendar, and names what it ran", async () => {
+    const { def } = await tools["./tools/holiday-rule-builder.ts"]!();
+    called.clear();
+    for (const rule of COMPUTED_RULES) {
+      const args = def.input.parse({ rules: [rule], year: 2026 });
+      await def.run(args as never, new AbortController().signal);
+    }
+    const ran = COMPUTED_CALENDARS.flatMap((c) => [
+      `convertDateTo${c.fn}Calendar`,
+      `buildDateFrom${c.fn}CalendarYear`,
+    ]);
+    expect(ran.filter((name) => !called.has(name))).toEqual([]);
+    // The two calendar functions are named once, with X for the rule's calendar.
+    for (const template of ["convertDateToXCalendar", "XCalendarYear"]) {
+      expect(def.calls.join(" ")).toContain(template);
+    }
+    expect(
+      [...called].filter(
+        (name) => !ran.includes(name) && !lists(def.calls, name),
+      ),
+    ).toEqual([]);
+  });
+
   it.each(Object.keys(tools))(
     "%s names every library function it runs",
     async (file) => {

@@ -165,7 +165,7 @@ export function plateGhosts(lib: TwinLib): PlateGhosts {
   };
 }
 
-const CAPTIONS = ["Birth of the Báb", "Birth of Baháʼu'lláh"] as const;
+const CAPTIONS = ["Birth of the Báb", "Birth of Baháʼuʼlláh"] as const;
 
 /** The two plates; `null` and a refused year are NO SIGNAL. */
 export function twinPlates(

@@ -77,6 +77,13 @@ describe("India and Nepal, Day by Day", () => {
 
   itSetsAndKeepsEachPreset(INDIA_NEPAL_PRESETS, () => mount());
 
+  it("says the almanac's number of India's leap month beside its code", async () => {
+    await mount({ date: "2026-06-01" });
+    expect(sentence()).toHaveTextContent(
+      "The almanac's leap 3rd month; code M02L.",
+    );
+  });
+
   it("moves the day inside the month with the slider", async () => {
     await mount({ date: "2025-12-20" });
     setRange(slider(), 1);

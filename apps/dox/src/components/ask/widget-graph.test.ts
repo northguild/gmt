@@ -374,6 +374,7 @@ describe("the chat island's static import graph", () => {
       "lib/skipped-and-repeated-days-mount.ts",
       "lib/same-lunar-day.ts",
       "lib/same-lunar-day-state.ts",
+      "lib/same-lunar-day-lanes.ts",
       "lib/same-lunar-day-view.ts",
       "lib/same-lunar-day-mount.ts",
       "lib/waxing-and-waning-dates.ts",

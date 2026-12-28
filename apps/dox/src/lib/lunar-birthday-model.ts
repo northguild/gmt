@@ -22,7 +22,12 @@ import {
   type LunarCalendarId,
 } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
-import { isLeapCode, printed, type LunarFields } from "./lunar-reader";
+import {
+  isLeapCode,
+  printed,
+  printedLeap,
+  type LunarFields,
+} from "./lunar-reader";
 import { WIDEST_DATE, WIDEST_MONTH_CODE, widestWritten } from "./widest-date";
 import { yearNumber } from "./year-input";
 import { ROW_COUNT, yearSpan } from "./year-rows";
@@ -48,6 +53,8 @@ interface BirthFacts {
   /** The date as text in the locale (a calendar with no locale text gives its month code and day), `""` when none. */
   reads: string;
   leap: boolean;
+  /** What a Tibetan or Mongolian almanac calls the leap month, else `null`. */
+  almanacName: string | null;
   repeatedDay?: LunarFields["repeatedDay"];
 }
 
@@ -113,7 +120,13 @@ function readFacts(
   const reads = path.text(reading, state.birth, state.locale, calls);
   return {
     kind: "read",
-    facts: { ...reading, reads, leap: isLeapCode(reading.monthCode) },
+    facts: {
+      ...reading,
+      reads,
+      leap: isLeapCode(reading.monthCode),
+      almanacName:
+        printedLeap(state.calendar, reading.monthCode).leapName ?? null,
+    },
   };
 }
 

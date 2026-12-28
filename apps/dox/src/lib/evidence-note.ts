@@ -16,10 +16,16 @@ export const EVIDENCE_TITLE = "Checked against";
 /** Said of a calendar GMT computes itself and compared with no published table. */
 const COMPUTED_ONLY = "Computed by rule; no published table was opened.";
 
+/** Said after a calendar's sources: who keeps what. The guide section has the links. */
+const NOTES: Partial<Record<CalendarFactId, string>> = {
+  zoroastrian:
+    "Many Parsis keep Shahenshahi. Kadmi began with a group in Surat in 1746 that took up the count then used in Iran, and some in Yazd keep it. Fasli comes from a society founded in Bombay in 1906 and gained ground in Iran after 1930. A family or community may differ, so ask.",
+};
+
 interface EvidenceEntry {
   readonly name: string;
   readonly sources: readonly CalendarReference[];
-  /** Said where there is no source to list. */
+  /** Said after the sources: a calendar's note, or that none was opened. */
   readonly computed: string;
   /** The days it has, or `""` for a calendar with a date on every day. */
   readonly range: string;
@@ -66,7 +72,8 @@ export function evidenceEntries(
         name,
         sources,
         computed:
-          sources.length === 0 && !FROM_TEMPORAL.has(id) ? COMPUTED_ONLY : "",
+          NOTES[id] ??
+          (sources.length === 0 && !FROM_TEMPORAL.has(id) ? COMPUTED_ONLY : ""),
         range: rangeOf(id),
       };
     })

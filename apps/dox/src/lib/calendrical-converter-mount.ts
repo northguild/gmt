@@ -16,6 +16,7 @@
 import { link } from "../widgets/builders/link";
 import { onwardLinks } from "./onward-links";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
+import { printedLeap } from "./lunar-reader";
 import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import { fieldText } from "./calendrical-field-text";
 import {
@@ -210,6 +211,9 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
         const which = c.fields.find((f) => f.key === "repeatedDay");
         if (which !== undefined && which.value !== "null")
           parts.push(fieldText(which));
+        const month = c.fields.find((f) => f.key === "monthCode");
+        const almanac = printedLeap(c.id, String(month?.value)).leapName;
+        if (almanac !== undefined) parts.push(almanac);
         return `${label}: ${parts.join(", ")}.`;
       }
       default:

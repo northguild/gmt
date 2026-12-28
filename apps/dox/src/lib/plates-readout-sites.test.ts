@@ -852,7 +852,7 @@ describe("every tool's plates readout", () => {
           {
             "captions": [
               "Birth of the Báb",
-              "Birth of Baháʼu'lláh",
+              "Birth of Baháʼuʼlláh",
             ],
             "gate": "hold",
             "grows": true,

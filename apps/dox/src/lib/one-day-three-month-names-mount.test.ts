@@ -88,6 +88,9 @@ describe("One Day, Three Readings", () => {
     await user.click(previous());
     expect(date()).toHaveValue("2026-06-01");
     expect(status()).toHaveTextContent("Adhika Jyaishtha");
+    expect(status()).toHaveTextContent(
+      "The almanac's leap 3rd month; code M02L.",
+    );
     await user.click(next());
     expect(date()).toHaveValue("2026-07-01");
   });

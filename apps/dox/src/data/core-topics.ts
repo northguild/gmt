@@ -44,7 +44,7 @@ const CALENDAR_SUBTOPICS = [
   {
     id: "calendars-south-asia",
     label: "South Asia",
-    guide: "calendars-of-india-and-nepal",
+    guide: "hindu-and-nepali-calendars",
   },
   {
     id: "calendars-tibet-mongolia",
@@ -61,7 +61,7 @@ const CALENDAR_SUBTOPICS = [
     label: "Christian",
     guide: "julian-and-revised-julian-dates",
   },
-  { id: "calendars-bahai", label: "Baháʼí", guide: "baháí-dates" },
+  { id: "calendars-bahai", label: "Baháʼí", guide: "baháʼí-dates" },
   {
     id: "calendars-zoroastrian",
     label: "Zoroastrian",

@@ -28,6 +28,7 @@ import {
   verdictCell,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
+import { almanacLeapLine, printedLeap } from "./lunar-reader";
 import styles from "~/widgets/tools/calendrical-converter.module.css";
 import {
   CALENDRICAL_CALENDARS,
@@ -113,6 +114,8 @@ interface PageContent {
   textSamples: readonly string[];
   /** `null` for the ISO page: it builds nothing back. */
   back: readonly BackRow[] | null;
+  /** The almanac's name of a leap month, for the calendars that number it ahead. */
+  almanac: SafeHtml;
   /** The note about the calendar's published dates: it draws nothing when it has none. */
   note: SafeHtml;
 }
@@ -148,7 +151,8 @@ function backTable(calendar: string, rows: readonly BackRow[]): SafeHtml {
 
 function pageBody(c: PageContent): SafeHtml {
   return html`<div class="${styles.page}"
-    ><div class="${styles.fields}">${signalPlates(c.plates)}${c.note}</div
+    ><div class="${styles.fields}"
+      >${signalPlates(c.plates)}${c.almanac}${c.note}</div
     ><div class="${styles.reading}"
       ><p class="${styles.text}">${reservedText({
         text: c.text,
@@ -193,6 +197,26 @@ function textOf(facts: Extract<CalendarFacts, { kind: "read" }>): string {
   }
 }
 
+/**
+ * What the almanac calls a leap month, beside its code, for the two calendars an almanac numbers
+ * ahead. The line holds its room, so a leap month never moves the page.
+ */
+function almanacNote(id: CalendricalId, monthCode: string): SafeHtml {
+  const sample = almanacLeapLine("M11L").trim();
+  if (printedLeap(id, "M11L").leapName === undefined) return html``;
+  const said = printedLeap(id, monthCode).leapName
+    ? almanacLeapLine(monthCode).trim()
+    : "";
+  return html`<p>
+    ${reservedText({
+      text: said,
+      state: "live",
+      samples: [sample],
+      format: (text) => html`${text}`,
+    })}
+  </p>`;
+}
+
 /** A date the calendar does not have, with the days it has where that is why. */
 const noDateText = (range: string): string =>
   range === "" ? NO_CALENDAR_DATE : `${NO_CALENDAR_DATE}. ${range}`;
@@ -223,6 +247,7 @@ function calendarPage(
       textState: "signal",
       textSamples,
       back: backLabels.map((label) => ({ label, date: null, differs: null })),
+      almanac: almanacNote(id, ""),
       note: noteOf(null),
     });
   }
@@ -238,6 +263,7 @@ function calendarPage(
         date: NO_DATE,
         differs: null,
       })),
+      almanac: almanacNote(id, ""),
       note: noteOf(null),
     });
   }
@@ -258,6 +284,10 @@ function calendarPage(
         differs: built === undefined ? null : built.result !== date,
       };
     }),
+    almanac: almanacNote(
+      id,
+      String(facts.fields.find((r) => r.key === "monthCode")?.value ?? ""),
+    ),
     note: noteOf(yearOfFields(facts.fields)),
   });
 }
@@ -282,6 +312,7 @@ function isoPage(
     textState: iso === null ? "signal" : "live",
     textSamples: samples.text.iso,
     back: null,
+    almanac: html``,
     note: html``,
   });
 }

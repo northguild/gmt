@@ -37,12 +37,11 @@ import {
 } from "./same-lunar-day-state";
 import {
   linksOf,
-  stepKey,
-  stepLanes,
   stepPages,
   stepPlates,
   stepTable,
 } from "./same-lunar-day-view";
+import { stepKey, stepLanes } from "./same-lunar-day-lanes";
 import { openingNote } from "~/data/same-lunar-day-presets";
 
 export const WIDGET_NAME = "same-lunar-day";

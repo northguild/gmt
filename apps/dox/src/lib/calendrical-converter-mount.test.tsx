@@ -78,6 +78,14 @@ describe("the converter", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
+  it("says the almanac's number of a leap month beside its code", async () => {
+    await mount({ date: "2024-07-06" });
+    expect(summary()).toHaveTextContent("the almanac's leap 6th month");
+    expect(
+      screen.getByText("The almanac's leap 6th month; code M05L."),
+    ).toBeInTheDocument();
+  });
+
   it("follows a typed date", async () => {
     const rendered = await mount({ preset: "christmas-2024" });
     await settled();

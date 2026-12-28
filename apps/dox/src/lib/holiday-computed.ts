@@ -216,7 +216,7 @@ const call = (name: string, args: readonly unknown[]): string =>
   `${name}(${args.join(", ")})`;
 
 /** A computed rule as the source a reader would write, its functions included. */
-export function computedSource(rule: ComputedRule): string {
+function computedSource(rule: ComputedRule): string {
   const head = `{ name: ${literal(rule.name)}, kind: ${literal(rule.kind)},`;
   const observed =
     rule.observed === undefined

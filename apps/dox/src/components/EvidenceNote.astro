@@ -36,7 +36,9 @@ const entries = evidenceEntries(evidenceIds(Astro.props.calendars));
               {`, ${source.checked}`}
             </>
           ))}
-          {`${entry.sources.length > 0 ? "." : ""}${entry.computed} ${entry.range}`}
+          {[entry.sources.length > 0 ? "." : "", entry.computed, entry.range]
+            .filter((said, index) => index === 0 || said)
+            .join(" ")}
         </li>
       ))
     }

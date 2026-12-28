@@ -23,7 +23,7 @@ const files = readerFiles(
 
 /** The guide's own section: the rest of the page is about other calendars. */
 const guideSection = (): string =>
-  /^## Calendars of India and Nepal$[\s\S]*?(?=^## )/m.exec(
+  /^## Hindu and Nepali calendars$[\s\S]*?(?=^## )/m.exec(
     readerText(GUIDE),
   )?.[0] ?? "";
 

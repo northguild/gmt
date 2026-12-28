@@ -1,6 +1,6 @@
 /**
  * WebMCP tool for `/tools/twin-birthdays-finder/`: the Birth of the Báb and the Birth of
- * Baháʼu'lláh for one Badíʿ year, and a work calendar checked on the day before, both days and the
+ * Baháʼuʼlláh for one Badíʿ year, and a work calendar checked on the day before, both days and the
  * day after, read the way the page reads them, from the same `readingOf` the page's redraw calls.
  * Its `calls` are the lines the page's calls frame prints.
  */

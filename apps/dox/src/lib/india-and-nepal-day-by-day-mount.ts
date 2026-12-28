@@ -2,7 +2,7 @@
  * India and Nepal, Day by Day, mountable on its tool page and in the chat rail.
  *
  * The reader gives an ISO day (typed, an arrow that moves a Nepal Sambat month, a preset, the day
- * slider or a row of the overview) and reads it in India's lunar calendar and in Nepal Sambat, over
+ * slider or a row of the overview) and reads it in the Hindu lunisolar calendar and in Nepal Sambat, over
  * the whole Nepal Sambat month. Every date is a library call (`india-and-nepal-day-by-day.ts`
  * reads them, `-view.ts` and `-overview.ts` write them).
  *

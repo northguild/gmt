@@ -83,7 +83,7 @@ describe("calendar coverage", () => {
     expect(
       onlyGmtCalendars(GMT_CALENDARS, [writer]).map((c) => c.id),
     ).toContain("maya");
-    expect(calendarCoversLine([writer])).toBe("W only writes dates in 1");
+    expect(calendarCoversLine([writer])).toBe("W 1 (writes dates only)");
   });
 });
 

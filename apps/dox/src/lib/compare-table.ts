@@ -16,6 +16,8 @@ export interface Cell {
   href?: string;
   /** Never break inside the text (a date wraps after its hyphen otherwise). */
   nobreak?: boolean;
+  /** Draws the text beside a mark: what a library does with a calendar. */
+  mark?: "works" | "writes" | "none";
 }
 
 export interface CompareTable {
@@ -40,6 +42,8 @@ const cellTextHtml = (text: string): string =>
 
 /** One table cell as HTML. */
 export function cellHtml(cell: Cell): string {
+  if (cell.mark)
+    return `<span class="gmt-compare-mark" data-mark="${cell.mark}">${escapeHtml(cell.text)}</span>`;
   const inner = cell.code ? codeHtml(cell.text) : cellTextHtml(cell.text);
   const body = cell.nobreak ? nobreak(raw(inner)).toString() : inner;
   return cell.href ? link({ href: cell.href, body: raw(body) }).value : body;

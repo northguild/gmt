@@ -4,6 +4,7 @@
  * calls and the Ledger hand-off are not part of it.
  */
 import type { z } from "zod";
+import { COMPUTED_CYCLES } from "~/data/computed-rule-calendars";
 import { showHolidayRuleBuilderInput } from "../../dox-tool-schemas";
 import { loadHolidayLib } from "../../holiday-lib";
 import {
@@ -63,6 +64,17 @@ export const def = definePageTool<
     "observedDate",
     "buildBusinessCalendar",
     "areDatesEqual",
+    ...Object.values(COMPUTED_CYCLES).map((cycle) => cycle.fn),
+    // Too many calendars to name within the description's limit; `calendar` in the input lists them.
+    "convertDateToXCalendar and buildDateFromXCalendarYear, where X is a computed rule's calendar",
+  ],
+  argsSwaps: [
+    [
+      " (the reader's rules exactly as given, each with a name and a kind; leave an observance out unless the reader gave one)",
+      " (exactly as given)",
+    ],
+    ["ISO weekdays, ", ""],
+    [" Pass only rules, dates and policies the reader gave.", ""],
   ],
   input: showHolidayRuleBuilderInput,
   example: {

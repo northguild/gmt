@@ -76,7 +76,7 @@ export const KURUP_USERS: Readonly<Record<JavaneseKurup, KurupUse>> = {
 };
 
 export const RULE_NOTE =
-  "These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran court can differ by a day. Aboge dates before 24 March 1936 are not palace dates. One source says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two dates printed in 1937 and 1940 are a day behind the Asapon rule.";
+  "These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran palace can differ by a day. Aboge dates before 24 March 1936 are not palace dates. One source says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two dates printed in 1937 and 1940 are a day behind the Asapon rule.";
 
 export const SUNSET_NOTE =
   "A Javanese day begins at sunset. The name given here is that of the day whose daylight falls on the date. For a time after sunset, use the next date.";

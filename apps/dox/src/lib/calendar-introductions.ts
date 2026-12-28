@@ -8,6 +8,10 @@
  */
 import { CRESCENT_RANGE } from "../data/calendar-ranges";
 
+/** Where West Bengal's Bengali calendar, which the Bangla rules do not give, can be read. */
+export const WEST_BENGAL_POINTER =
+  "When Each Solar Month Begins shows its month starts.";
+
 /** The introduction of every calendar, keyed by module name, in the page's order. */
 export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
   armenian:
@@ -16,8 +20,7 @@ export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
     "The Baháʼí calendar, also called the Badíʿ calendar, is the solar calendar that Baháʼí communities use for their holy days. A year has 19 months of 19 days, with four or five extra days before the last month. The Gregorian year begins on 1 January; this year begins on the day of the March equinox in Tehran, and each day runs from sunset to sunset. Year 1 began in 1844.",
   "balinese-pawukon":
     "The Pawukon is the 210-day cycle that sets many holy days and family ceremonies in Bali. It has no years and no months: ten weeks, of one to ten days, run side by side, and the 7-day weeks, called wuku, have 30 names. The weeks of three, five, six and seven days repeat evenly; the other six do not. A day begins at sunrise, and a holy day set by the cycle can fall twice in one Gregorian year.",
-  bangla:
-    "The Bangla calendar is the solar calendar that Bangladesh prints beside the Gregorian date on official papers. A year has twelve months of 29 to 31 days and begins in mid-April, and from then to 31 December its number is 593 less than the Gregorian year. Its rule for month lengths changed in 1994 and in 2019, so one day can have different Bangla dates under different rules. The Bengali calendar used in West Bengal is astronomical, and its dates can differ.",
+  bangla: `The Bangla calendar is the solar calendar that Bangladesh prints beside the Gregorian date on official papers. A year has twelve months of 29 to 31 days and begins in mid-April, and from then to 31 December its number is 593 less than the Gregorian year. Its rule for month lengths changed in 1994 and in 2019, so one day can have different Bangla dates under different rules. The Bengali calendar used in West Bengal is astronomical, and its dates can differ; ${WEST_BENGAL_POINTER}`,
   "bikram-sambat":
     "The Bikram Sambat calendar is the solar calendar that Nepal prints on official papers and sets its public holidays by. A year has twelve months of 29 to 32 days, where a Gregorian month has 28 to 31, and begins in mid-April. From then to 31 December its number is 57 more than the Gregorian year, and 56 more before that. Dates run from April 1943 to April 2123, and every date from 14 April 2027 is a prediction.",
   burmese:
@@ -53,7 +56,7 @@ export const CALENDAR_INTRODUCTIONS: Readonly<Record<string, string>> = {
   tibetan:
     "The Tibetan calendar here is the Phugpa calendar, the lunisolar calendar that sets the dates of Losar, the new year, and of Buddhist holy days for many Tibetan communities. Its months follow the Moon and have 29 or 30 days, and a year has 12 months, or 13 with a leap month that comes before the month whose number it shares. A day takes its number from the lunar day at dawn, so a month can skip a number or print one twice, where a Gregorian month counts straight through. From 1900 to 2100 the year begins in February or March; it is numbered here by the Gregorian year it begins in, and Tibetan calendars print a count 127 higher.",
   vietnamese:
-    "The Vietnamese calendar (âm lịch) is a lunisolar calendar that sets the dates of Tết and other traditional festivals in Vietnam. Each month begins on the day of the new moon at UTC+7 and has 29 or 30 days, where a Gregorian month has 28 to 31. A year has 12 months, or 13 with a leap month that repeats the number of the month before it. The year begins at Tết, in January or February, and has the number of the Gregorian year it begins in.",
+    "The Vietnamese calendar (âm lịch) is a lunisolar calendar that sets the dates of Tết and other traditional festivals in Vietnam. Each month begins on the day of the new moon and has 29 or 30 days, where a Gregorian month has 28 to 31. A year has 12 months, or 13 with a leap month that repeats the number of the month before it; the year begins at Tết, in January or February, and has the number of the Gregorian year it begins in. Months start at UTC+7, which all of Vietnam has used since 1976; Southern Vietnam counted at UTC+8 until then.",
 };
 
 /**

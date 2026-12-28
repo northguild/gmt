@@ -18,12 +18,13 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { renderArtwork, renderCard } from "../src/lib/og-art";
-import { SITE_CARD_LINE } from "../src/lib/og-cards";
+import { ogCards } from "../src/lib/og-cards";
+import { homeEntry } from "./home-entry";
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const folder = resolve(appRoot, "assets", "share");
 
-const card = await renderCard({ kind: "site", line: SITE_CARD_LINE });
+const card = await renderCard(ogCards([homeEntry()]).site);
 const preview = await sharp(card)
   .resize(1280, 640, { fit: "cover", position: "bottom" })
   .png({ palette: true, quality: 100, compressionLevel: 9 })

@@ -10,6 +10,11 @@
  * Kept free of Astro globals so vitest can import it directly.
  */
 import { calendarFigures } from "../data/calendar-coverage";
+import {
+  calendarSurveyParagraphs,
+  computedCalendarRegions,
+  computedCalendarsIntro,
+} from "./calendar-compare";
 import { CALENDAR_OF_THE_DAY_EXAMPLE } from "./calendar-of-the-day-example";
 import { NO_CALENDAR_DATE } from "./calendrical-text";
 import { EVIDENCE_TITLE, evidenceEntries, evidenceIds } from "./evidence-note";
@@ -362,6 +367,19 @@ function renderWhyDateAlternatives(props: Record<string, string>): string {
     ...rows,
     "",
   ].join("\n");
+}
+
+/** `<ComputedCalendars />` as one list per region. */
+function renderComputedCalendars(): string {
+  const regions = computedCalendarRegions().flatMap((region) => [
+    "",
+    `#### ${region.name}`,
+    "",
+    ...region.calendars.map(
+      (c) => `- [${c.name}](${c.href}): ${c.range}${c.limit && `; ${c.limit}`}`,
+    ),
+  ]);
+  return ["", computedCalendarsIntro(), ...regions, ""].join("\n");
 }
 
 /** `<LibraryCompare table="…" />` as a Markdown table, or the notes list; see /compare. */
@@ -740,6 +758,13 @@ export function renderMdxComponents(body: string): string {
   );
   // The calendar of the day's dated example, and the converter the live figure stands in for.
   out = replaceElements(out, "CalendarOfTheDay", renderCalendarOfTheDay);
+  // The calendar section of /compare, from the builders its two components read.
+  out = replaceElements(out, "ComputedCalendars", renderComputedCalendars);
+  out = replaceElements(
+    out,
+    "CalendarSurvey",
+    () => `\n${calendarSurveyParagraphs().join("\n\n")}\n`,
+  );
   out = replaceElements(
     out,
     "CalendarLimits",

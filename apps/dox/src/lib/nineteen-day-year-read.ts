@@ -80,7 +80,7 @@ const FIRST_MONTH_CODE = "M01";
 
 const HOLY_DAYS = [
   ["bab", "Birth of the Báb", "birthOfTheBab"],
-  ["bahaullah", "Birth of Baháʼu'lláh", "birthOfBahaullah"],
+  ["bahaullah", "Birth of Baháʼuʼlláh", "birthOfBahaullah"],
 ] as const;
 
 /** The most calls the widest reading prints: the year's first build, a read and an `addDate` for each row but the last, the two holy days' call and read, and the chosen day's four. */

@@ -22,8 +22,8 @@ themes. The copy is left-aligned at every width, inset `clamp(1rem, 5vw, 5rem)`;
 
 **Hero copy.** `HeroCopy` gains an optional `eyebrow`; the words live in `index.mdx`. Eyebrow
 "@northguild/gmt" (.75rem, uppercase by CSS); `h1` "Give Me Temporal", `clamp(1.75rem, 2.8vw,
-2.5rem)`, two lines (`max-inline-size: 9em`); lede "The most tested and most precise date and time
-library for JavaScript. Typed functions from time zones to transport." (`32rem`); a `36rem` column. Actions: "Get
+2.5rem)`, two lines (`max-inline-size: 9em`); lede "The most tested date and time library for
+JavaScript. Time zones, transport and the world's calendars." (`32rem`); a `36rem` column. Actions: "Get
 started" (primary, right arrow) to the docs, "Ask Dox" (the Dox mark, `data-dox-cta`), "Prompt"
 (copy icon, `data-copy-prompt`, its `aria-label` naming the whole action). Every copy element is
 `--gmt-font-display` (Michroma, then its metric-matched fallback). **First paint is final:** one
