@@ -38,18 +38,41 @@ describe("badUrlsInHtml", () => {
     );
   });
 
-  it("keeps the landing exception to that one anchor", () => {
+  it("passes an anchor to worktree's docs", () => {
+    expect(
+      badUrlsInHtml('<a href="https://northguild.dev/worktree/">x</a>'),
+    ).toEqual([]);
+  });
+
+  it("passes a Markdown link and a bare address for each site link", () => {
+    for (const md of [
+      "[NorthGuild](https://northguild.dev/)",
+      "[docs](https://northguild.dev/worktree/)",
+      "See https://northguild.dev/ for more.",
+      "[id]: https://northguild.dev/worktree/",
+    ])
+      expect(badLinksInMarkdown(md), md).toEqual([]);
+  });
+
+  it("keeps the exception to those exact addresses, as links", () => {
     for (const html of [
       '<a href="https://northguild.dev">x</a>',
       '<a href="https://northguild.dev/about">x</a>',
+      '<a href="https://northguild.dev/worktree">x</a>',
+      '<a href="https://northguild.dev/worktree/install/">x</a>',
+      '<link href="https://northguild.dev/worktree/">',
       '<a href="/">x</a>',
       '<link href="https://northguild.dev/">',
       '<meta property="og:url" content="https://northguild.dev/">',
     ])
       expect(badUrlsInHtml(html), html).not.toEqual([]);
-    expect(
-      badLinksInMarkdown("See https://northguild.dev/ for more."),
-    ).not.toEqual([]);
+    for (const md of [
+      "[x](https://northguild.dev/about/)",
+      "[x](https://northguild.dev/worktree/install/)",
+      "See https://northguild.dev/worktree for more.",
+      '<img src="https://northguild.dev/">',
+    ])
+      expect(badLinksInMarkdown(md), md).not.toEqual([]);
     expect(
       badSitemapLocs(
         "<urlset><url><loc>https://northguild.dev/</loc></url></urlset>",

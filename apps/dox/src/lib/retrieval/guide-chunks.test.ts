@@ -76,3 +76,23 @@ describe("buildGuideChunks", () => {
     ]);
   });
 });
+
+describe("buildGuideChunks — a heading with a set id", () => {
+  it("uses it for that chunk's id and url, and slugs the headings round it", () => {
+    const chunks = buildGuideChunks([
+      {
+        ...SOURCE,
+        headingIds: new Map([["Locale-ordered parts", "parts"]]),
+      },
+    ]);
+    const set = chunks.find((c) => c.url === `${SOURCE.route}#parts`);
+    expect(set?.id).toBe(`${SOURCE.route}#parts`);
+    expect(set?.title).toBe("Formatting › Locale-ordered parts");
+    expect(chunks.map((c) => c.url)).toContain(
+      `${SOURCE.route}#absolute-formatting-with-locale`,
+    );
+    expect(chunks.map((c) => c.url)).not.toContain(
+      `${SOURCE.route}#locale-ordered-parts`,
+    );
+  });
+});

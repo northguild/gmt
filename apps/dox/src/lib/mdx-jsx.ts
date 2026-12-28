@@ -20,6 +20,14 @@ import {
   runsRead as pulseRunsRead,
   type PulseLife,
 } from "../data/pulse";
+import {
+  OWNERS,
+  PROJECTS,
+  SUPPORT,
+  WAYS,
+  profileUrl,
+  type Action,
+} from "../data/about";
 import { filingRef as pulseFilingRef } from "../data/upstream-filings";
 import {
   beats as pulseBeats,
@@ -658,6 +666,57 @@ function renderPulse(): string {
   return out.join("\n");
 }
 
+/** The About page's components as Markdown: each button is a link, the share button the address. */
+const markdownLink = ({ label, href }: Action): string => `[${label}](${href})`;
+
+const linkList = (actions: readonly Action[]): string =>
+  actions.map((action) => `- ${markdownLink(action)}`).join("\n");
+
+const blocks = (...parts: string[]): string => `\n${parts.join("\n\n")}\n`;
+
+function renderOwners(): string {
+  return blocks(
+    OWNERS.map(
+      ({ name, location, login }) =>
+        `- ${name}, ${location}: ${markdownLink({ label: `@${login}`, href: profileUrl(login) })}`,
+    ).join("\n"),
+  );
+}
+
+function renderSupport(): string {
+  const { text, action, host } = SUPPORT;
+  return blocks(
+    text,
+    markdownLink(action),
+    markdownLink({ label: host.name, href: host.href }),
+  );
+}
+
+function renderWaysToHelp(): string {
+  const { star, share, discord } = WAYS;
+  return blocks(
+    `### ${star.title}`,
+    star.text,
+    linkList(star.actions),
+    `### ${share.title}`,
+    share.text,
+    markdownLink({ label: share.url, href: share.url }),
+    `### ${discord.title}`,
+    discord.text,
+    markdownLink(discord.action),
+  );
+}
+
+function renderProjects(): string {
+  return blocks(
+    ...PROJECTS.flatMap(({ name, description, actions }) => [
+      `### ${name}`,
+      description,
+      linkList(actions),
+    ]),
+  );
+}
+
 /**
  * Render the components that carry prose, and unwrap the ones that don't.
  *
@@ -675,6 +734,10 @@ export function renderMdxComponents(body: string): string {
 
   out = replaceElements(out, "Mistake", renderMistake);
   out = replaceElements(out, "Scenario", renderScenario);
+  out = replaceElements(out, "Owners", renderOwners);
+  out = replaceElements(out, "Support", renderSupport);
+  out = replaceElements(out, "WaysToHelp", renderWaysToHelp);
+  out = replaceElements(out, "Projects", renderProjects);
 
   // A tool page's layout: the key point, the intro, the widget and the trailing text, each in a
   // named slot. On the page the key point is a titled aside naming its use case; here that title

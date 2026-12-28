@@ -1,5 +1,7 @@
 /* dataCredits: the info button on a drawing and its popup of sources (CORE-88).
    The popup is closed by default; native `popover` does Escape, outside click and focus return.
+   Its panel is the solid one (`gmt-popover`): it opens over the drawing, whose colours would
+   otherwise show through and take the text's contrast.
 
    stack         the fourth button of the globe's control stack. The globe module's zoom
                  rule sizes and colours it, so it matches its siblings.
@@ -120,6 +122,13 @@
 
   & dd {
     margin: 0;
+  }
+
+  /* A page or a slide may hold the popup outside a widget, where nothing else colours its links. */
+  & dd a {
+    color: var(--gmt-cyan-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 }
 

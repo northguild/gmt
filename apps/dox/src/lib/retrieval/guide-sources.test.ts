@@ -1,3 +1,4 @@
+import { buildGuideChunks } from "./guide-chunks";
 import { loadGuideSources } from "./guide-sources";
 
 describe("loadGuideSources", () => {
@@ -54,5 +55,12 @@ describe("loadGuideSources", () => {
         `${s.route} has a leftover multi-line import remnant`,
       ).not.toMatch(/^\}[ \t]*from[ \t]*["']/m);
     }
+  });
+
+  it("chunks the About page's sponsor section under its set id", () => {
+    const about = loadGuideSources().filter((s) => s.route === "/about/");
+    const ids = buildGuideChunks(about).map((c) => c.id);
+    expect(ids).toContain("/about/#support-us");
+    expect(ids).toContain("/about/#who-we-are");
   });
 });

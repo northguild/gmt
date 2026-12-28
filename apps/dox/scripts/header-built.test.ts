@@ -13,6 +13,8 @@ import { distDirOrSkip } from "./dist-dir";
  * `DOX_DIST_REQUIRED`.
  */
 const PAGES = ["index.html", "install/index.html", "dox/index.html"];
+/** The pages whose right-hand group is read: the About page too, where the heart is not a link. */
+const GROUP_PAGES = [...PAGES, "about/index.html"];
 
 /** A built page as a document, or `null` without a build (see `distDirOrSkip`). */
 const read = (page: string): Document | null => {
@@ -84,8 +86,8 @@ describe("the built header's site title", () => {
 });
 
 /**
- * The bar's item for the page being shown keeps its look but is not a link: "gmt" on the landing
- * and the Dox button on `/dox` are anchors with no `href` (no link role, no tab stop), marked
+ * The bar's item for the page being shown keeps its look but is not a link: "gmt" on the landing,
+ * the Dox button on `/dox` and the heart on `/about/` are anchors with no `href` (no link role, no tab stop), marked
  * `aria-current="page"`. Everywhere else both lead somewhere.
  */
 describe("the built header's current-page items", () => {
@@ -96,6 +98,12 @@ describe("the built header's current-page items", () => {
     ["dox/index.html", ".header .gmt-ask-dox-link", true],
     ["index.html", ".header .gmt-ask-dox-link", false],
     ["install/index.html", ".header .gmt-ask-dox-link", false],
+    ["about/index.html", '.header a[title="About and sponsor"]', true],
+    ["about/index.html", '.header a[title="GitHub"]', false],
+    ["about/index.html", '.header a[title="Discord"]', false],
+    ["about/index.html", ".header .gmt-ask-dox-link", false],
+    ["about/index.html", "a.site-title", false],
+    ["install/index.html", '.header a[title="About and sponsor"]', false],
   ])("%s %s current: %s", (page, selector, current) => {
     const doc = read(page);
     if (doc === null) return;
@@ -107,18 +115,14 @@ describe("the built header's current-page items", () => {
 });
 
 /**
- * The bar's right-hand group reads the places, nearest out, then the one control: Dox, GitHub,
- * Discord, Sponsor, Settings. Every item is icon-only, so each shows its name as its hover
- * tooltip, the same words as its accessible name.
+ * The bar's right-hand group reads the places, this site's first, then the one control: Dox, the
+ * About heart, GitHub, Discord, Settings. Every item is icon-only, so each shows its name as its
+ * hover tooltip, the same words as its accessible name.
  */
 describe("the built header's right-hand group", () => {
-  it.each(PAGES)("%s", (page) => {
-    const root = distDirOrSkip();
-    if (root === null) return;
-    const doc = new DOMParser().parseFromString(
-      readFileSync(resolve(root, "gmt", page), "utf8"),
-      "text/html",
-    );
+  it.each(GROUP_PAGES)("%s", (page) => {
+    const doc = read(page);
+    if (doc === null) return;
     const items = [
       ...doc.querySelectorAll<HTMLElement>(
         ".header .social-icons > a, .header .social-icons > [data-settings-control] > button",
@@ -129,9 +133,9 @@ describe("the built header's right-hand group", () => {
       el.querySelector(".sr-only")?.textContent?.trim();
     expect(items.map(name)).toEqual([
       "Chat with Dox",
+      "About and sponsor",
       "GitHub",
       "Discord",
-      "Sponsor",
       "Settings",
     ]);
     for (const item of items)
@@ -139,40 +143,46 @@ describe("the built header's right-hand group", () => {
   });
 });
 
+/** The header's link of one name. */
+const headerLink = (doc: Document, title: string) =>
+  doc.querySelector<HTMLAnchorElement>(
+    `.header .social-icons > a[title="${title}"]`,
+  )!;
+
 /**
- * The Sponsor heart is one more link like GitHub and Discord beside it: the same icon-button
- * classes, a filled 24-unit glyph hidden from assistive technology, and the Open Collective page
- * in a new tab that cannot reach back through `window.opener`.
+ * The heart is one more icon button like GitHub and Discord after it: the same classes and a
+ * filled 24-unit glyph hidden from assistive technology. It leads to a page of this site, so it
+ * opens in the same tab and says nothing with `rel`.
  */
-describe("the built header's Sponsor link", () => {
+describe("the built header's About link", () => {
   it.each(PAGES)("%s", (page) => {
     const doc = read(page);
     if (doc === null) return;
-    const links = [
-      ...doc.querySelectorAll<HTMLAnchorElement>(".header .social-icons > a"),
-    ];
-    const sponsor = links.find(
-      (a) => a.getAttribute("href") === "https://opencollective.com/northguild",
-    );
-    const discord = links.find((a) => a.getAttribute("title") === "Discord");
-    expect(sponsor).toBeDefined();
-    expect(discord).toBeDefined();
-    expect(discord!.nextElementSibling).toBe(sponsor);
-    expect(
-      sponsor!.nextElementSibling?.matches("[data-settings-control]"),
-    ).toBe(true);
-    expect(sponsor!.getAttribute("target")).toBe("_blank");
-    expect(sponsor!.getAttribute("rel")?.split(" ")).toEqual(
-      expect.arrayContaining(["noopener", "noreferrer"]),
-    );
-    expect(sponsor!.className).toBe(discord!.className);
-    const svg = sponsor!.querySelector("svg");
+    const about = headerLink(doc, "About and sponsor");
+    expect(about.getAttribute("href")).toBe("/gmt/about/");
+    expect(about.getAttribute("target")).toBeNull();
+    expect(about.getAttribute("rel")).toBeNull();
+    expect(about.className).toBe(headerLink(doc, "Discord").className);
+    expect(about.nextElementSibling).toBe(headerLink(doc, "GitHub"));
+    const svg = about.querySelector("svg");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(svg?.getAttribute("fill")).toBe("currentColor");
     expect(svg?.querySelector("path")?.getAttribute("d")).toMatch(
       /^M12 21\.35/,
     );
+  });
+
+  it.each(PAGES)("%s: GitHub and Discord open in a new tab", (page) => {
+    const doc = read(page);
+    if (doc === null) return;
+    for (const title of ["GitHub", "Discord"]) {
+      const link = headerLink(doc, title);
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")?.split(" ")).toEqual(
+        expect.arrayContaining(["me", "noopener", "noreferrer"]),
+      );
+    }
   });
 });
 
@@ -199,6 +209,17 @@ describe("the built mobile menu's Dox link", () => {
     const link = footer!.querySelector<HTMLAnchorElement>('a[href$="/dox/"]');
     expect(link).not.toBeNull();
     expect(link!.textContent).toContain("Chat with Dox");
+  });
+
+  it.each(MENU_PAGES)("%s: and the About heart", (page) => {
+    const doc = read(page);
+    if (doc === null) return;
+    const link = doc.querySelector<HTMLAnchorElement>(
+      '.mobile-preferences a[title="About and sponsor"]',
+    );
+    expect(link).not.toBeNull();
+    expect(link!.textContent).toContain("About and sponsor");
+    expect(link!.getAttribute("href")).toBe("/gmt/about/");
   });
 });
 

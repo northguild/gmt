@@ -24,9 +24,11 @@ import { pruneWidgetCss } from "./src/lib/prune-widget-css.ts";
 import { preloadLandingScripts } from "./src/lib/preload-landing-scripts.ts";
 import { gmtReferenceWatch } from "./src/lib/gmt-reference-watch.ts";
 import { devWorkerProxy } from "./src/lib/dev-worker-proxy.ts";
-import { SITE_BASE, SITE_ORIGIN, withBase } from "./src/lib/site.ts";
+import { SITE_BASE, SITE_ORIGIN, pageHref, withBase } from "./src/lib/site.ts";
 import { codeThemes } from "./src/lib/code-themes.ts";
-import { MIGRATE, START_HERE } from "./src/lib/section-order.ts";
+import { ABOUT, MIGRATE, START_HERE } from "./src/lib/section-order.ts";
+import rehypeHeadingId from "./src/lib/rehype-heading-id.ts";
+import { DISCORD_URL } from "./src/data/about.ts";
 
 // `site` + `base` make every Starlight link, the canonical tag, the sitemap
 // and Pagefind resolve under /gmt/. One module holds both, for the Worker and
@@ -81,8 +83,14 @@ export default defineConfig({
   outDir: "./dist/gmt",
   markdown: {
     // External links in Markdown and MDX open in a new tab, like ButtonLink's do. Every table
-    // sits in the site's table scroll box, so it fills the column.
-    rehypePlugins: [rehypeBaseLinks, rehypeExternalLinks, rehypeTableScroll],
+    // sits in the site's table scroll box, so it fills the column. A `heading-id` comment sets
+    // the id of the heading below it.
+    rehypePlugins: [
+      rehypeHeadingId,
+      rehypeBaseLinks,
+      rehypeExternalLinks,
+      rehypeTableScroll,
+    ],
   },
   vite: {
     server: {
@@ -175,6 +183,12 @@ export default defineConfig({
       lastUpdated: true,
       social: [
         {
+          // Starlight's schema takes only its own icon names; `Icon.astro` draws `heart` filled.
+          icon: "heart",
+          label: "About and sponsor",
+          href: pageHref("/about/"),
+        },
+        {
           icon: "github",
           label: "GitHub",
           href: "https://github.com/northguild/gmt",
@@ -182,13 +196,7 @@ export default defineConfig({
         {
           icon: "discord",
           label: "Discord",
-          href: "https://discord.gg/TdvQdP3t5a",
-        },
-        {
-          // Starlight's schema takes only its own icon names; `Icon.astro` draws `heart` filled.
-          icon: "heart",
-          label: "Sponsor",
-          href: "https://opencollective.com/northguild",
+          href: DISCORD_URL,
         },
       ],
       // The Dox crystal, hand-authored in public/favicon.svg. Without this
@@ -300,6 +308,7 @@ export default defineConfig({
             { slug: "changelog/gmt-biome", label: "gmt-biome" },
           ],
         },
+        { slug: ABOUT, label: "About and sponsor" },
       ],
       components: {
         Head: "./src/components/Head.astro",

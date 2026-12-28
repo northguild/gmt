@@ -2,7 +2,7 @@
  * The one rule for where a link opens: an external link opens in a new tab, so a reader following
  * a filing or a citation keeps the page open behind it, and the new tab cannot reach back through
  * `window.opener`. Every link home reads it: `Link.astro`, `ask/Link.tsx`, the widgets' `link`
- * builder, `ButtonLink`, `HeroActions` and the Markdown plugin (`rehype-external-links.ts`).
+ * builder, `ButtonLink`, `LinkButton` and the Markdown plugin (`rehype-external-links.ts`).
  *
  * "External" is an absolute `http(s)://` or protocol-relative `//` URL. Relative links, `#`
  * anchors and `mailto:` stay in the same tab.

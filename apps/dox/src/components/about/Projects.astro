@@ -1,0 +1,27 @@
+---
+/** NorthGuild's other projects, side by side. A northguild.dev address opens in the same tab. */
+import { PROJECTS } from '../../data/about';
+import { LANDING_URL } from '~/lib/site';
+import LinkButton from '../LinkButton.astro';
+import './about.css';
+---
+
+<div class="gmt-about-grid not-content">
+	{PROJECTS.map((project) => (
+		<div class="gmt-glass gmt-about-panel">
+			<h3>{project.name}</h3>
+			<p>{project.description}</p>
+			<div class="gmt-about-actions">
+				{project.actions.map((action) => (
+					<LinkButton
+						href={action.href}
+						variant="secondary"
+						isExternal={action.href.startsWith(LANDING_URL) ? false : undefined}
+					>
+						{action.label}
+					</LinkButton>
+				))}
+			</div>
+		</div>
+	))}
+</div>

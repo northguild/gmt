@@ -43,7 +43,9 @@ export function buildGuideChunks(sources: GuideSource[]): RetrievalChunk[] {
       const sectionStart = heading.index! + heading[0].length;
       const sectionEnd = headings[i + 1]?.index ?? source.body.length;
       const body = source.body.slice(sectionStart, sectionEnd).trim();
-      const slug = slugger.slug(headingText);
+      // A heading with a set id takes no slug from the slugger, as on the built page.
+      const slug =
+        source.headingIds?.get(headingText) ?? slugger.slug(headingText);
       chunks.push({
         id: `${source.route}#${slug}`,
         kind: "guide",

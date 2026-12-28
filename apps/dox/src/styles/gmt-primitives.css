@@ -29,6 +29,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   padding: 1px;
   background: linear-gradient(
     135deg,

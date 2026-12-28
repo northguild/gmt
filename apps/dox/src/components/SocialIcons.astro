@@ -3,15 +3,28 @@
 // which routes the absolute `href` through the external-link handling
 // (target="_blank" rel="noopener noreferrer"). Starlight's default renders a
 // bare same-tab <a>. Each takes its label as its hover tooltip too, as the Dox button and the
-// Settings gear beside them do.
+// Settings gear beside them do. A link to a page of this site opens in the same tab, and on that
+// page it is not a link. `gmt-org-link` marks the icons northguild.dev shows too. `rel="me"` says
+// "this profile is also us", so only an external link carries it.
 import config from 'virtual:starlight/user-config';
 import ButtonLink from './ButtonLink.astro';
+import { isExternalHref } from '~/lib/external-link';
+import { pageHref, stripBase } from '~/lib/site';
 
 const links = config.social ?? [];
+const shown = pageHref(stripBase(Astro.url.pathname));
 ---
 
 {
 	links.map(({ label, href, icon }) => (
-		<ButtonLink href={href} label={label} title={label} icon={icon} rel="me" />
+		<ButtonLink
+			href={href}
+			label={label}
+			title={label}
+			icon={icon}
+			class="gmt-org-link"
+			rel={isExternalHref(href) ? 'me' : undefined}
+			current={href === shown}
+		/>
 	))
 }

@@ -22,6 +22,14 @@ export interface BaseFailure {
 
 /** The header's NorthGuild link (#424); equal to `LANDING_URL` in `src/lib/site.ts`. */
 export const LANDING = `${ORIGIN}/`;
+/**
+ * The northguild.dev addresses outside `/gmt` that a page may link: the landing page and
+ * worktree's docs. Each is allowed exactly; anything longer under it is not.
+ */
+const SITE_LINKS: ReadonlySet<string> = new Set([
+  LANDING,
+  `${ORIGIN}/worktree/`,
+]);
 const LEGACY_HOST = "gmt-dox.northguild.workers.dev";
 
 /**
@@ -117,8 +125,8 @@ export function badUrlsInHtml(html: string): BaseFailure[] {
     ).toLowerCase();
     for (const [name, value] of props) {
       const where = `<${tagName}> ${name}`;
-      // The one exception to the rule below: an anchor to the landing page itself.
-      if (tagName === "a" && name === "href" && value === LANDING) continue;
+      // The one exception to the rule below: an anchor to one of the site links.
+      if (tagName === "a" && name === "href" && SITE_LINKS.has(value)) continue;
       if (URL_ATTRS.has(name)) check([value], where, out);
       else if (name === "srcset" || name === "imagesrcset")
         check(srcsetUrls(value), where, out);
@@ -183,24 +191,32 @@ function withoutFences(md: string): string {
 export function badLinksInMarkdown(md: string): BaseFailure[] {
   const out: BaseFailure[] = [];
   const prose = withoutFences(md);
+  // A site link passes as a link or a bare address.
+  const checkLink = (target: string, where: string) => {
+    if (!SITE_LINKS.has(target)) check([target], where, out);
+  };
 
   // Inline links and images: `](target)`, `](target "title")`, `](<target>)`.
   for (const m of prose.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g))
-    check([m[1]], "markdown link", out);
+    checkLink(m[1], "markdown link");
   // Reference definitions: `[id]: target`.
   for (const m of prose.matchAll(
     /^[ \t]{0,3}\[[^\]]+\]:[ \t]*<?(\S+?)>?(?:[ \t]+.*)?$/gm,
   ))
-    check([m[1]], "markdown reference", out);
+    checkLink(m[1], "markdown reference");
   // Raw HTML left in the page.
   for (const m of prose.matchAll(
     /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
-  ))
-    check([m[1] ?? m[2] ?? ""], "raw href/src", out);
+  )) {
+    const target = m[1] ?? m[2] ?? "";
+    if (m[0].startsWith("href")) checkLink(target, "raw href");
+    else check([target], "raw src", out);
+  }
   // Bare northguild.dev URLs.
   for (const m of prose.matchAll(
     /https:\/\/northguild\.dev(?:\/[^\s)<>"'\]`]*)?/g,
   )) {
+    if (SITE_LINKS.has(m[0])) continue;
     const why = judgeUrl(m[0]);
     if (why !== null) out.push({ value: m[0], where: `bare URL (${why})` });
   }
