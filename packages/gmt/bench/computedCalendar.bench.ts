@@ -79,6 +79,7 @@ import {
 } from "../src/internal/computedCalendar/tibetan";
 import {
   HINDU_LUNISOLAR_CALENDAR,
+  HINDU_PURNIMANTA_CALENDAR,
   hinduLunisolarFieldsAt,
 } from "../src/internal/computedCalendar/hinduLunisolar";
 import { hinduSolarCalendarOf } from "../src/internal/computedCalendar/hinduSolar";
@@ -1043,6 +1044,26 @@ describe("computed calendar: Hindu lunisolar", () => {
     HINDU_ADDS,
     untilRows(HINDU_LUNISOLAR_CALENDAR),
     ["1983-04-14", "2026-12-24", "2123-03-27"],
+  );
+  // Full-moon months, a view over the same table: flat too.
+  bench(
+    "hindu lunisolar, vikram-purnimanta add 1 year and until, full range",
+    () => {
+      const calendar = HINDU_PURNIMANTA_CALENDAR;
+      computedDateAdd(
+        calendar,
+        calendar.firstEpochDay,
+        { ...ZERO, years: 1 },
+        "constrain",
+      );
+      computedDateUntil(
+        calendar,
+        calendar.firstEpochDay,
+        calendar.lastEpochDay,
+        "year",
+      );
+    },
+    { time: 500 },
   );
 });
 

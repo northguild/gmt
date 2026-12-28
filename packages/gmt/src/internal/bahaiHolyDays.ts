@@ -38,7 +38,7 @@ function firstNewMoonAfter(jdUT: number): number {
 
 /**
  * The epoch day of the Birth of the Báb in a Badíʿ year, read as the ISO date on which the holy day
- * ends at sunset. The Birth of Baháʼu'lláh is the next day.
+ * ends at sunset. The Birth of Baháʼuʼlláh is the next day.
  *
  * The two days are "the first and the second day following the occurrence of the eighth new moon
  * after Naw-Rúz", with Tehran as the point of reference (Universal House of Justice, message of

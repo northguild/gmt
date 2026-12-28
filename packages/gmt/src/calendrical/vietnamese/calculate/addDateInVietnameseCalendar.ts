@@ -17,6 +17,10 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * - `units` takes the plural keys `years`, `months`, `weeks` and `days`, as `addDate` does.
  *   Whole numbers of one sign only; an unknown or time key returns `""`.
  * - `overflow` must be `"constrain"` or `"reject"`; any other value returns `""`.
+ * - Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam
+ *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
+ *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
+ *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
  * - Range: TC39 `ISODateWithinLimits`; a result outside it returns `""`.

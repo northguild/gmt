@@ -1,5 +1,5 @@
 /*
- * The Burmese (Myanmar) lunisolar calendar. A year has 12 months that alternate 29 and 30 days,
+ * The Burmese lunisolar calendar. A year has 12 months that alternate 29 and 30 days,
  * from Tagu (29) to Tabaung (30), 354 days in all. A watat year adds a 30-day first Waso before
  * Waso (384 days), and a big watat year also gives Nayon 30 days (385). First Waso is `M03L` and
  * Waso is `M04` in every year, so Waso's full moon, the start of Buddhist Lent, is always `M04` 15.

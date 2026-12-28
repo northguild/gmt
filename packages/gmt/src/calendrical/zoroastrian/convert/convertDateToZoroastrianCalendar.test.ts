@@ -69,6 +69,7 @@ describe("convertDateToZoroastrianCalendar", () => {
         dayOfYear,
         daysInMonth,
         daysInYear,
+        monthsInYear: 13,
         inLeapYear: daysInYear === 366,
       });
       expect(

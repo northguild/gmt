@@ -18,6 +18,8 @@ import type {
  * - Range: `1888-02-12` to `2103-02-06`; a date outside it is `null`. It starts in 1888 because
  *   lunar 1888 is the first year wholly on the UTC+9 civil day, Japan's from 1888-01-01; before
  *   that a date depends on the meridian chosen.
+ * - Checked against: National Astronomical Observatory of Japan, _暦Wiki_, month 8 day 15 of each
+ *   year to 2052 and the month starts of 1984-85 and 2014-15, and the almanac of 1908, _明治四十一年略本暦_.
  * - `resolution` names the leap month of the winter of 2033-34, which the calendar's rule cannot
  *   decide. Every date takes one, although only lunar 2033 and 2034 depend on it. The National
  *   Astronomical Observatory of Japan gives the three and chooses none; the Japan Association for

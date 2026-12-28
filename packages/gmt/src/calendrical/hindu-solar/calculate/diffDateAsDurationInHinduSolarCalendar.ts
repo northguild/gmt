@@ -9,6 +9,8 @@ import type { HinduSolarRule } from "../../../types/hindu-solar-calendar-date";
  * solar calendar.
  *
  * - Both dates are what `isValidDate` accepts: strict ISO 8601 calendar dates.
+ * - These are regional civil calendars, used by people of every faith. The name `hindu-solar`
+ *   follows the astronomical literature.
  * - `rule` names the region's rule, `"bengali"`, `"malayalam"`, `"odia"` or `"tamil"`. GMT has no
  *   default; a missing or unknown value returns `""`.
  * - A month starts by the moment the Sun enters a sidereal sign (the sankranti), judged from
@@ -37,13 +39,15 @@ import type { HinduSolarRule } from "../../../types/hindu-solar-calendar-date";
  * - Range, the years that begin in 1983 to 2122: `"odia"` and `"tamil"` 1983-04-14 to 2123-04-15,
  *   `"bengali"` 1983-04-15 to 2123-04-16, `"malayalam"` 1983-08-17 to 2123-08-18.
  * - Evidence: the month starts printed in _Rashtriya Panchang_ for April 1984 to March 1985, April
- *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 565
- *   agree, all of Bengali's and Tamil's among them. The others are seven starts of Medam
- *   printed a day before GMT's and four Odia starts printed a day after. Kerala's public holiday
- *   lists for 2021 and 2024 give 1 Medam on GMT's day. Every other year rests on the same rule and
- *   was not compared with an almanac.
- * - The day changes at midnight here, as printed dates do, so one day of the calendar is one ISO
- *   day.
+ *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 565 agree,
+ *   all of Bengali's and Tamil's among them. The others are seven starts of Medam printed a day
+ *   before GMT's and four Odia starts printed a day after, three of them in the 1941 Saka edition,
+ *   which prints other months by the rule GMT uses. Kerala's public holiday lists for 2021 and 2024
+ *   give 1 Medam on GMT's day. Every other year rests on the same rule and was not compared with an
+ *   almanac.
+ * - Each day of the calendar is one ISO date. The rule that picks a month's first day counts from
+ *   sunrise, so when the Sun enters the sign between midnight and sunrise, an Odia month starts on
+ *   the date before.
  * - `rule` is required because the four rules give months of different lengths. Both dates are
  *   read with it.
  * - Intl era/monthCode `NonISODateUntil`: whole years, then months, then days, each the largest

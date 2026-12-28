@@ -10,19 +10,23 @@ import type { MongolianCalendarDate } from "../../../types/mongolian-calendar-da
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. A date-time, an
  *   annotation, a zone or a value that is not a string is `null`.
- * - The calendar is New Genden (Tögsbuyant), the one used in Mongolia. It is not the Chinese-style
- *   calendar of Inner Mongolia.
+ * - The calendar is New Genden (Tögsbuyant), the one used in Mongolia. Inner Mongolia reportedly
+ *   uses another, the "yellow system", which seems to be a version of the Chinese calendar (Janson,
+ *   section A.11).
  * - The rule is that of Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285).
  * - A day runs from dawn to dawn and takes the number of the lunar day current at its dawn, so a
  *   number can be missing or printed on two days. The result is for the civil date whose dawn it
  *   is. A published almanac can differ by one day number when a lunar day ends close to dawn.
- * - A leap month takes the number of the month after it and comes first: `M06L`, then `M06`.
+ * - A leap month takes the number of the month before it and comes after it: `M05`, then
+ *   `M05L`. Almanacs print `M05L` as their leap sixth month.
  * - Evidence: New Years 1989-2026, a few dated days and Janson's calculated tables. No printed
  *   day-by-day almanac was found, so single day numbers are less well tested than New Years.
  * - `year` is the Gregorian year in which the calendar year starts, in all present use. The mean
  *   year is 365.2706 days (Janson section 12), so New Year drifts later by about a day in 35
  *   years; far in the future the two can part, and `year` is then a count.
  * - Range: `1747-02-10` (New Year 1747) to `+275760-09-13`; outside it, `null`.
+ * - Checked against: Mongolian Wikipedia, _Цагаан сар_, New Years 1989 to 2026, and Janson,
+ *   _Tibetan calendar mathematics_, Table 9.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2025-02-28"

@@ -117,6 +117,7 @@ function javaneseCalendar(data: KurupData): JavaneseCalendar {
       dayOfYear: r + 1,
       daysInMonth: daysInMonth(year, month),
       daysInYear: length,
+      monthsInYear: MONTHS_IN_YEAR,
       inLeapYear: length === 355,
       yearOfWindu: mod(year - BASE_YEAR, 8) + 1,
     };

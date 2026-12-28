@@ -160,13 +160,14 @@ describe("Islamic crescent fields", () => {
 
   // Malaysia's published months: 1447 starts 2025-06-27, Ramadan 2026-02-19, 1448 2026-06-17.
   it.each`
-    iso             | year    | month | monthCode | day   | dayOfYear | daysInMonth | daysInYear
-    ${"2025-06-27"} | ${1447} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${355}
-    ${"2026-02-18"} | ${1447} | ${8}  | ${"M08"}  | ${30} | ${237}    | ${30}       | ${355}
-    ${"2026-02-19"} | ${1447} | ${9}  | ${"M09"}  | ${1}  | ${238}    | ${30}       | ${355}
-    ${"2026-06-16"} | ${1447} | ${12} | ${"M12"}  | ${30} | ${355}    | ${30}       | ${355}
-    ${"2026-06-17"} | ${1448} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${354}
-  `("reads every field of $iso", ({ iso, ...fields }) => {
+    iso             | year    | month | monthCode | day   | dayOfYear | daysInMonth | daysInYear | inLeapYear
+    ${"2025-06-27"} | ${1447} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${355}     | ${true}
+    ${"2026-02-18"} | ${1447} | ${8}  | ${"M08"}  | ${30} | ${237}    | ${30}       | ${355}     | ${true}
+    ${"2026-02-19"} | ${1447} | ${9}  | ${"M09"}  | ${1}  | ${238}    | ${30}       | ${355}     | ${true}
+    ${"2026-06-16"} | ${1447} | ${12} | ${"M12"}  | ${30} | ${355}    | ${30}       | ${355}     | ${true}
+    ${"2026-06-17"} | ${1448} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${354}     | ${false}
+  `("reads every field of $iso", ({ iso, ...row }) => {
+    const fields = { ...row, monthsInYear: 12 };
     expect(MALAYSIA.fullFieldsAt(epochDayOfIso(iso))).toEqual(fields);
     expect(readIslamicCrescentDate(iso, KUALA_LUMPUR, undefined)).toEqual(
       fields,

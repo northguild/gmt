@@ -1,4 +1,8 @@
-/** A day's place in the Tzolkʼin, the 260-day count. */
+/**
+ * A day's place in the Tzolkʼin, the 260-day count.
+ *
+ * This cycle repeats and has no year number, so there are no year fields.
+ */
 export interface MayaTzolkinDate {
   /** Day number, 1 to 13. */
   number: number;
@@ -9,7 +13,11 @@ export interface MayaTzolkinDate {
   name: number;
 }
 
-/** A day's place in the Haabʼ, the 365-day count. */
+/**
+ * A day's place in the Haabʼ, the 365-day count.
+ *
+ * This cycle repeats: a day has a month, but the year is not numbered, so there are no year fields.
+ */
 export interface MayaHaabDate {
   /** Month as an ordinal, 1 to 19: 1 is Pop, 18 is Kumkʼu, 19 is Wayebʼ (5 days). */
   month: number;

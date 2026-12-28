@@ -11,11 +11,13 @@ import type { ZoroastrianCalendarVariant } from "../../../types/zoroastrian-cale
  *   leap month exists, so `"M05L"`, `"M14"`, `"m01"` and `"M1"` give `""`.
  * - A date that does not exist is `""`, never moved to a nearby day (Temporal `overflow:
  *   "reject"`).
- * - `variant` names the calendar:
- *   `"shahenshahi"` (365 days in every year, 30 days behind Kadmi),
- *   `"kadmi"` (365 days in every year, year 1 from 16 June 632 Julian) or
- *   `"fasli"` (new year on 21 March, with a leap day in a Gregorian leap year).
- *   GMT has no default; a missing or unknown value gives `""`.
+ * - `variant` names the calendar. No variant is the default, so ask which one a family or community
+ *   keeps; a missing or unknown value gives `""`.
+ *   `"fasli"` (new year on 21 March, with a leap day in a Gregorian leap year): tied to the
+ *   seasons; introduced in Bombay in 1906, and it spread in Iran after 1930.
+ *   `"kadmi"` (365 days in every year, year 1 from 16 June 632 Julian): kept by some Parsis since
+ *   the 1740s and by some in Yazd.
+ *   `"shahenshahi"` (365 days in every year, 30 days behind Kadmi): kept by many Parsis.
  * - `"fasli"` is not the Indian land-revenue "Fasli year", which runs from 1 July to 30 June.
  * - The five Gatha days are `M13`, days 1 to 5; the Fasli leap day is `M13` day 6. It falls on 20
  *   March of a Gregorian leap year, so 2000 has it and 1900 and 2100 do not.
@@ -33,7 +35,7 @@ import type { ZoroastrianCalendarVariant } from "../../../types/zoroastrian-cale
  * @param year years from Yazdegerd III
  * @param monthCode "M01" to "M13"
  * @param day day of the month, from 1
- * @param variant "shahenshahi", "kadmi" or "fasli"
+ * @param variant "fasli", "kadmi" or "shahenshahi"
  * @returns ISO 8601 date, or "" on invalid input
  *
  * @example buildDateFromZoroastrianCalendarYear(1396, "M01", 1, "shahenshahi") // "2026-08-15"

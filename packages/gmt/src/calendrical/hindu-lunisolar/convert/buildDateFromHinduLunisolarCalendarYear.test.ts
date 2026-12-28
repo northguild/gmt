@@ -18,8 +18,8 @@ describe("buildDateFromHinduLunisolarCalendarYear", () => {
     ${1948} | ${"M01"}  | ${"shukla"}  | ${1}  | ${"shaka-amanta"}      | ${""}           | ${"a skipped tithi"}
     ${2083} | ${"M03"}  | ${"krishna"} | ${1}  | ${"vikram-purnimanta"} | ${"2026-05-02"} | ${"full-moon months"}
     ${1948} | ${"M02"}  | ${"krishna"} | ${1}  | ${"shaka-amanta"}      | ${"2026-05-02"} | ${"new-moon months"}
-    ${1948} | ${"M03L"} | ${"shukla"}  | ${1}  | ${"shaka-amanta"}      | ${"2026-05-17"} | ${"an adhika month"}
-    ${1947} | ${"M03L"} | ${"shukla"}  | ${1}  | ${"shaka-amanta"}      | ${""}           | ${"no adhika month"}
+    ${1948} | ${"M02L"} | ${"shukla"}  | ${1}  | ${"shaka-amanta"}      | ${"2026-05-17"} | ${"an adhika month"}
+    ${1947} | ${"M02L"} | ${"shukla"}  | ${1}  | ${"shaka-amanta"}      | ${""}           | ${"no adhika month"}
     ${2083} | ${"M01"}  | ${"krishna"} | ${15} | ${"vikram-purnimanta"} | ${"2027-04-06"} | ${"the last day of the year"}
     ${2082} | ${"M08"}  | ${"shukla"}  | ${1}  | ${"vikram-kartikadi"}  | ${"2025-10-22"} | ${"Kartika New Year"}
     ${1947} | ${"M09"}  | ${"krishna"} | ${15} | ${"shaka-amanta"}      | ${"2025-12-19"} | ${"the first of two days"}
@@ -114,6 +114,10 @@ describe("buildDateFromHinduLunisolarCalendarYear", () => {
     ${1948.5}     | ${"M01"}  | ${"shukla"}  | ${2}   | ${"a fraction of a year"}
     ${1948}       | ${"M13"}  | ${"shukla"}  | ${2}   | ${"M13"}
     ${1948}       | ${"M00"}  | ${"shukla"}  | ${2}   | ${"M00"}
+    ${1948}       | ${"M11L"} | ${"shukla"}  | ${2}   | ${"a leap month past M10L"}
+    ${1948}       | ${"M12L"} | ${"shukla"}  | ${2}   | ${"M12L"}
+    ${1948}       | ${"m02L"} | ${"shukla"}  | ${2}   | ${"a lower-case leap code"}
+    ${1948}       | ${"M2L"}  | ${"shukla"}  | ${2}   | ${"a one-digit leap code"}
     ${1948}       | ${"M1"}   | ${"shukla"}  | ${2}   | ${"M1"}
     ${1948}       | ${"M03l"} | ${"shukla"}  | ${2}   | ${"a lower-case leap marker"}
     ${1948}       | ${1}      | ${"shukla"}  | ${2}   | ${"a month code that is a number"}

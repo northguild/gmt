@@ -14,17 +14,20 @@ import type { BahaiCalendarDate } from "../../../types/bahai-calendar-date";
  * - Range: 172 to 361 BE, ISO `2015-03-21` to `2205-03-20`; any other date is `null`. Before 172 BE
  *   the Baháʼí communities of the East and the West kept different dates. From 222 BE the dates are
  *   computed, and the Baháʼí World Centre has not published them yet.
+ * - Checked against: Baháʼí World Centre, _Badíʿ dates 172 to 221 BE_, Tables A and B.
  * - Each year starts on the day of the March equinox at Tehran, computed and not read from a table.
- * - Nineteen months of 19 days (`M01` to `M18`, then `M19`), with Ayyám-i-Há (`M18L`, 4 or 5 days)
- *   between `M18` and `M19`. As an ordinal, Ayyám-i-Há is month 19 and `M19` is month 20.
+ * - Nineteen months of 19 days (`M01` to `M18`, then `M20`), with Ayyám-i-Há (`M19`, 4 or 5 days)
+ *   between `M18` and `M20`. Each code holds the month's ordinal number.
+ * - Ayyám-i-Há occurs every year, so it has a plain code, `M19`. The community counts ʿAláʾ as the
+ *   19th month; its code here is `M20`, because Ayyám-i-Há has a code of its own.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2026-03-21"
  * @returns the date's Baháʼí calendar fields, or null on invalid input or a date outside the range
  *
- * @example convertDateToBahaiCalendar("2026-03-21") // { year: 183, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 19, daysInYear: 365, inLeapYear: false }
- * @example convertDateToBahaiCalendar("2016-02-26")?.monthCode // "M18L" (Ayyám-i-Há)
- * @example convertDateToBahaiCalendar("2016-03-01")?.month // 20 (ʿAláʾ, code "M19")
+ * @example convertDateToBahaiCalendar("2026-03-21") // { year: 183, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 19, daysInYear: 365, monthsInYear: 20, inLeapYear: false }
+ * @example convertDateToBahaiCalendar("2016-02-26")?.monthCode // "M19" (Ayyám-i-Há)
+ * @example convertDateToBahaiCalendar("2016-03-01")?.month // 20 (ʿAláʾ, code "M20")
  * @example convertDateToBahaiCalendar("2015-03-20") // null (before 172 BE)
  * @example convertDateToBahaiCalendar("2024-02-30") // null
  * @example convertDateToBahaiCalendar("2026-03-21T10:00") // null

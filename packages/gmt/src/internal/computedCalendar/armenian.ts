@@ -46,6 +46,7 @@ export interface ArmenianFields {
   dayOfYear: number;
   daysInMonth: number;
   daysInYear: 365;
+  monthsInYear: 13;
   inLeapYear: false;
 }
 
@@ -90,6 +91,7 @@ export function armenianFieldsAt(epochDay: number): ArmenianFields {
     dayOfYear: r + 1,
     daysInMonth: armenianDaysInMonth(year, month),
     daysInYear: DAYS_IN_YEAR,
+    monthsInYear: MONTHS_IN_YEAR,
     inLeapYear: false,
   };
 }

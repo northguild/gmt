@@ -21,6 +21,7 @@ export interface JulianFamilyFields {
   dayOfYear: number;
   daysInMonth: number;
   daysInYear: number;
+  monthsInYear: number;
   inLeapYear: boolean;
 }
 

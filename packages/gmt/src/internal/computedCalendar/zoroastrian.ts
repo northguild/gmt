@@ -30,7 +30,9 @@
  * and the older place of the Gatha days); R. Kadva, Compendium of Fasli Zoroastrian Monthly
  * Calendars 1379 to 1400 A.Y. (2009); the tables and 2026 calendar of avesta.org; the Zoroastrian
  * Association of Northern California (zanc.org, whose script is CC BY-NC-SA); and RE:ONLINE's
- * Khordad Sal and Navroze pages. Numbers compared, no code copied.
+ * Khordad Sal and Navroze pages. Numbers compared, no code copied. Who keeps which calendar:
+ * avesta.org/zcal.html, and p. 4 of R. Kadva's compendium of Bastani calendars
+ * (https://www.zoroastrian.ru/files/users/user5/bastani-3758-3768-zre.pdf).
  *
  * GMT computes this calendar itself because no CLDR id exists for it (an owner-approved exception
  * to the rule that GMT does not compute dates CLDR names). A CLDR type that every engine accepts
@@ -132,6 +134,7 @@ function zoroastrianCalendar(data: VariantData): ZoroastrianCalendar {
       dayOfYear: r + 1,
       daysInMonth: daysInMonth(year, month),
       daysInYear: inLeapYear ? 366 : 365,
+      monthsInYear: MONTHS_IN_YEAR,
       inLeapYear,
     };
   };

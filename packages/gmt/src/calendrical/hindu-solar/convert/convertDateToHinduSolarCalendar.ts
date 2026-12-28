@@ -13,6 +13,8 @@ import type {
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. A date-time, an
  *   annotation, a zone or a value that is not a string is `null`.
+ * - These are regional civil calendars, used by people of every faith. The name `hindu-solar`
+ *   follows the astronomical literature.
  * - `rule` names the region's rule, `"bengali"`, `"malayalam"`, `"odia"` or `"tamil"`. GMT has no
  *   default; a missing or unknown value is `null`.
  * - A month starts by the moment the Sun enters a sidereal sign (the sankranti), judged from
@@ -40,14 +42,18 @@ import type {
  * - North Malabar once began the Kollam year a month later (Kanni). `"malayalam"` uses Chingam.
  * - Range, the years that begin in 1983 to 2122: `"odia"` and `"tamil"` 1983-04-14 to 2123-04-15,
  *   `"bengali"` 1983-04-15 to 2123-04-16, `"malayalam"` 1983-08-17 to 2123-08-18.
+ * - Checked against: _Rashtriya Panchang_, April 1984 to March 1985, April 1992 to March 1993 and
+ *   April 2017 to March 2027.
  * - Evidence: the month starts printed in _Rashtriya Panchang_ for April 1984 to March 1985, April
- *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 565
- *   agree, all of Bengali's and Tamil's among them. The others are seven starts of Medam
- *   printed a day before GMT's and four Odia starts printed a day after. Kerala's public holiday
- *   lists for 2021 and 2024 give 1 Medam on GMT's day. Every other year rests on the same rule and
- *   was not compared with an almanac.
- * - The day changes at midnight here, as printed dates do, so one day of the calendar is one ISO
- *   day.
+ *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 565 agree,
+ *   all of Bengali's and Tamil's among them. The others are seven starts of Medam printed a day
+ *   before GMT's and four Odia starts printed a day after, three of them in the 1941 Saka edition,
+ *   which prints other months by the rule GMT uses. Kerala's public holiday lists for 2021 and 2024
+ *   give 1 Medam on GMT's day. Every other year rests on the same rule and was not compared with an
+ *   almanac.
+ * - Each day of the calendar is one ISO date. The rule that picks a month's first day counts from
+ *   sunrise, so when the Sun enters the sign between midnight and sunrise, an Odia month starts on
+ *   the date before.
  * - A date outside the range is `null`.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
@@ -55,7 +61,7 @@ import type {
  * @param rule "bengali", "malayalam", "odia" or "tamil"
  * @returns the date's solar calendar fields, or null on invalid input
  *
- * @example convertDateToHinduSolarCalendar("2026-12-24", "tamil") // { year: 5127, month: 9, monthCode: "M09", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+ * @example convertDateToHinduSolarCalendar("2026-12-24", "tamil") // { year: 5127, month: 9, monthCode: "M09", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, monthsInYear: 12, inLeapYear: false }
  * @example convertDateToHinduSolarCalendar("2026-12-24", "malayalam")?.year // 1202 (month 5, day 9)
  * @example convertDateToHinduSolarCalendar("2026-04-14", "bengali")?.day // 30 (30 Chaitra 1432)
  * @example convertDateToHinduSolarCalendar("1983-04-14", "bengali") // null (before the range)

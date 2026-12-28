@@ -5,8 +5,9 @@
  * A lunar month has 30 lunar days, each ending when the Moon has gained another 12 degrees on the
  * Sun. A civil day runs from dawn to dawn and is named by the lunar day current at its dawn, so a
  * number is skipped when two lunar days end on one civil day, and printed twice when none ends on
- * the first of two. A leap month takes the number of the month after it and comes first (`M06L`,
- * then `M06`).
+ * the first of two. A leap month comes before the common month whose number almanacs print it
+ * under, and its code is `MnnL`, the leap month after `Mnn` (Intl era/monthCode): `M05`, `M05L`
+ * (the almanac's leap sixth month), `M06`. `M00L` opens a year.
  *
  * Sources: Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285): section 5 for months
  * and leap months, section 6 for days, section 7 for the mean motions, the two correction tables
@@ -23,7 +24,7 @@ import type { MongolianCalendarDate } from "../../types/mongolian-calendar-date"
 import { MAX_EPOCH_DAY } from "../epochDay";
 import type { ComputedCalendar } from "./contract";
 import { lunarDayKey } from "./lunarDay";
-import { leapFirstMonthCodeKey, readMonthCode } from "./monthCode";
+import { monthCodeKey, readMonthCode } from "./monthCode";
 
 const floor = Math.floor;
 
@@ -257,11 +258,12 @@ export function kalacakraCalendar(
     assertReadable(epochDay);
     const n = monthAt(epochDay);
     const { year, number } = yearAndNumber(n);
+    const leap = isLeapMonth(n);
 
     return {
       year,
       month: n - firstMonth(year) + 1,
-      monthCode: `M${String(number).padStart(2, "0")}${isLeapMonth(n) ? "L" : ""}`,
+      monthCode: `M${String(leap ? number - 1 : number).padStart(2, "0")}${leap ? "L" : ""}`,
       day: dayKeyAt(n, epochDay),
     };
   };
@@ -309,10 +311,12 @@ export function kalacakraCalendar(
       overflow: "constrain" | "reject",
     ): number {
       const parts = readMonthCode(monthCode);
-      if (parts === null || parts.number > 12) {
+      // `M00L` to `M11L` and `M01` to `M12`.
+      const number = parts === null ? 0 : parts.number + (parts.isLeap ? 1 : 0);
+      if (parts === null || number > 12) {
         throw new RangeError("invalid month code");
       }
-      const common = commonMonth(year, parts.number);
+      const common = commonMonth(year, number);
       const hasLeap = isLeapMonth(common - 1);
       if (parts.isLeap && !hasLeap && overflow === "reject") {
         throw new RangeError("the year has no such leap month");
@@ -321,7 +325,7 @@ export function kalacakraCalendar(
 
       return n - firstMonth(year) + 1;
     },
-    monthCodeKey: leapFirstMonthCodeKey,
+    monthCodeKey,
     daysInMonth,
     regulateDay(
       year: number,

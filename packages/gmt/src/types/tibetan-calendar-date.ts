@@ -3,9 +3,12 @@
 export interface TibetanCalendarDate {
   /** Gregorian year in which the calendar year starts. */
   year: number;
-  /** Place of the month in its year, 1 to 13. After the leap month, it is one more than the number in `monthCode`. */
+  /** Place of the month in its year, 1 to 13. From the leap month on, it is one more than the number in `monthCode`. */
   month: number;
-  /** `M01` to `M12`; `MnnL` is the leap month, which comes before `Mnn`. */
+  /**
+   * `M01` to `M12`; `MnnL` is the leap month after `Mnn`; `M00L` opens the year.
+   * Almanacs print it under the name or number of the month after it, so `M05L` is their leap sixth month.
+   */
   monthCode: string;
   /** The printed lunar day, 1 to 30. A number can be missing or printed twice, so this is not the count of days into the month; use `dayOfYear` or date arithmetic to count days. */
   day: number;

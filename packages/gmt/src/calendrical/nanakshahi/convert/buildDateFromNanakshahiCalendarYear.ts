@@ -14,11 +14,11 @@ import { buildSolarDate } from "../../../internal/computedCalendar/solarMonths";
  * - `M01` to `M05` have 31 days and `M06` to `M12` 30. Phagun has 31 days when it holds 29
  *   February. A date that does not exist is `""`, never moved to a nearby day (Temporal
  *   `overflow: "reject"`).
- * - The calendar has been in official use since 2003. Some bodies replaced it in 2010 and others
- *   still keep it. Dates before 2003 are computed by the same rule. They do not match dates in
- *   historical Sikh documents, which use the Bikrami calendar.
- * - Another calendar has been published under this name since 2010. Its months start on other
- *   days, and GMT does not compute it.
+ * - This is the Nanakshahi calendar of 2003, also called Mool Nanakshahi. Another calendar has been
+ *   published under the same name since 2010, and Sikh communities keep one or the other. GMT
+ *   computes the 2003 one.
+ * - Dates before 2003 are computed by the same rule. They do not match dates in historical Sikh
+ *   documents, which use the Bikrami calendar.
  * - Returns the `Temporal.PlainDate#toString()` form, or `""` outside TC39 `ISODateWithinLimits`
  *   (`-271821-04-19` to `+275760-09-13`).
  * - Never throws. Cost: O(1).

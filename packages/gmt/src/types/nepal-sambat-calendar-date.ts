@@ -5,10 +5,13 @@
 export interface NepalSambatCalendarDate {
   /** NS year, 1145 to 1148. */
   year: number;
+  /** Place of the month in the year, from 1: a leap month counts as a month of its own. */
+  month: number;
   /**
    * `M01` (Kachhala), `M02` (Thinla), `M03` (Pohela), `M04` (Silla), `M05` (Chilla), `M06` (Chaula),
    * `M07` (Vachhala), `M08` (Tachhala), `M09` (Dilla), `M10` (Gunla), `M11` (Nyala) to `M12`
-   * (Kaula). `MnnL` is Anala, the leap month, before `Mnn`.
+   * (Kaula). `MnnL` is the leap month after `Mnn`, Anala; `M00L` opens the year.
+   * Nepal prints only the name Anala; the code is GMT's.
    */
   monthCode: string;
   /** `thva`, new moon to full moon, or `ga`, full moon to new moon. */
@@ -19,6 +22,8 @@ export interface NepalSambatCalendarDate {
   repeatedDay: "first" | "second" | null;
   /** Civil days into the year, 1 to 384. */
   dayOfYear: number;
+  /** Civil days in the month, 29 or 30. */
+  daysInMonth: number;
   /** Civil days in the year; `null` in NS 1148, whose end GMT does not know. */
   daysInYear: number | null;
   /** 12 or 13; `null` in NS 1148. */

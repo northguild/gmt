@@ -51,9 +51,12 @@ export function tithiMonthStartingOn(table: TithiMonthTable, firstDay: string) {
   if (i < 0 || i >= table.monthNumbers.length) return undefined;
   const places = (all: Uint8Array) =>
     Array.from(all.subarray(2 * i, 2 * i + 2)).filter((tithi) => tithi > 0);
+  // A leap month's table number is that of the common month after it.
+  const leap = table.leapMonths[i] === 1;
+  const number = table.monthNumbers[i] - (leap ? 1 : 0);
   return {
     year: table.years[i],
-    code: `M${String(table.monthNumbers[i]).padStart(2, "0")}${table.leapMonths[i] === 1 ? "L" : ""}`,
+    code: `M${String(number).padStart(2, "0")}${leap ? "L" : ""}`,
     days: table.monthStarts[i + 1] - epochDay,
     skipped: places(table.skippedTithis),
     repeated: places(table.repeatedTithis),

@@ -21,6 +21,7 @@ import type { LaoLunarCalendarDate } from "../../../types/southeast-asian-lunar-
  *   present that is in mid-April: CE + 543 from that day to 31 December, and CE + 542 before it.
  * - Range: from 1954-11-26 (day 1 of month 1 of 2498) to `+275760-09-13`; outside it,
  *   `null`. The range starts with the lunar year that holds the first published date checked.
+ * - Checked against: Dupertuis, _Le calcul du calendrier laotien_, 1955, 1956 and 1967.
  * - Each country announces its own holy days. This result is not an official calendar.
  * - Future years follow the rule. A date announced later that differs needs a new release of this
  *   library.

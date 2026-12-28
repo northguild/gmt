@@ -37,26 +37,31 @@ function followsInMonth(
 }
 
 /**
- * Whether `next` opens the month after `previous`. A leap month comes before the common month of
- * its number, so `Mnn` is followed by `M(nn+1)` or `M(nn+1)L`, `MnnL` by `Mnn`, and `M12` by `M01`
- * or `M01L` of the next year.
+ * Whether `next` opens the month after `previous`. A leap month follows the common month of its
+ * number, so `Mnn` is followed by `M(nn+1)` or `MnnL`, `MnnL` by `M(nn+1)`, and `M12` by `M01`
+ * or `M00L` of the next year.
  */
 function opensNextMonth(
   previous: KalacakraOracleFields,
   next: KalacakraOracleFields,
 ): boolean {
+  const number = Number(previous.monthCode.slice(1, 3));
+  const code = (n: number): string => `M${String(n).padStart(2, "0")}`;
+
   if (previous.monthCode.endsWith("L")) {
+    return next.year === previous.year && next.monthCode === code(number + 1);
+  }
+  if (number === 12) {
     return (
-      next.year === previous.year &&
-      next.monthCode === previous.monthCode.slice(0, -1)
+      next.year === previous.year + 1 &&
+      (next.monthCode === "M01" || next.monthCode === "M00L")
     );
   }
-  const number = Number(previous.monthCode.slice(1));
-  const following = `M${String((number % 12) + 1).padStart(2, "0")}`;
 
   return (
-    next.year === previous.year + (number === 12 ? 1 : 0) &&
-    (next.monthCode === following || next.monthCode === `${following}L`)
+    next.year === previous.year &&
+    (next.monthCode === code(number + 1) ||
+      next.monthCode === `${code(number)}L`)
   );
 }
 

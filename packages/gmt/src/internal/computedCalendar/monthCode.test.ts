@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  leapFirstMonthCodeKey,
-  monthCodeKey,
-  readMonthCode,
-} from "./monthCode";
+import { monthCodeKey, readMonthCode } from "./monthCode";
 
 describe("readMonthCode", () => {
   it.each`
@@ -15,6 +11,8 @@ describe("readMonthCode", () => {
     ${"M1"}            | ${"M1"}   | ${null}
     ${"m01"}           | ${"m01"}  | ${null}
     ${"M00"}           | ${"M00"}  | ${null}
+    ${"M00L"}          | ${"M00L"} | ${{ number: 0, isLeap: true }}
+    ${"M12L"}          | ${"M12L"} | ${{ number: 12, isLeap: true }}
     ${"M01l"}          | ${"M01l"} | ${null}
     ${"leading space"} | ${" M01"} | ${null}
     ${"M100"}          | ${"M100"} | ${null}
@@ -32,22 +30,11 @@ describe("monthCodeKey", () => {
     expect(monthCodeKey("M05L")).toBeLessThan(monthCodeKey("M06"));
   });
 
+  it("sorts M00L before M01", () => {
+    expect(monthCodeKey("M00L")).toBeLessThan(monthCodeKey("M01"));
+  });
+
   it("throws RangeError for text that is not a month code", () => {
     expect(() => monthCodeKey("M1")).toThrow(RangeError);
-  });
-});
-
-describe("leapFirstMonthCodeKey", () => {
-  it("sorts a leap month after the month before and before the common month of its number", () => {
-    expect(leapFirstMonthCodeKey("M04")).toBeLessThan(
-      leapFirstMonthCodeKey("M05L"),
-    );
-    expect(leapFirstMonthCodeKey("M05L")).toBeLessThan(
-      leapFirstMonthCodeKey("M05"),
-    );
-  });
-
-  it("throws RangeError for text that is not a month code in the leap-first order", () => {
-    expect(() => leapFirstMonthCodeKey("M1")).toThrow(RangeError);
   });
 });

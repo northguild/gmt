@@ -4,8 +4,9 @@
  *
  * - New moons and solar longitudes come from the JPL DE440 ephemeris, apparent and of date, with
  *   Skyfield 1.55.
- * - Each instant becomes a civil day at UTC+8 before 1968-01-01 and at UTC+7 from then. Then the
- *   rule of Reingold & Dershowitz, Calendrical Calculations 4th ed., ch. 19 "The Chinese
+ * - Each instant becomes a civil day at UTC+8 before 1968-01-01 and at UTC+7 from then, as
+ *   Northern Vietnam counted; the South counted at UTC+8 to the end of 1975. Then the rule of
+ *   Reingold & Dershowitz, Calendrical Calculations 4th ed., ch. 19 "The Chinese
  *   Calendar": a month starts on the civil day of the new moon; month 11 holds the winter solstice;
  *   with 13 months between solstices, the first without a principal term is the leap month.
  * - The same program at China's and Korea's offsets gives ICU4X's China table in 189 of 191 years

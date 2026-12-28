@@ -72,6 +72,7 @@ describe("convertDateToBanglaCalendar", () => {
         dayOfYear,
         daysInMonth,
         daysInYear,
+        monthsInYear: 12,
         inLeapYear: daysInYear === 366,
       });
     },

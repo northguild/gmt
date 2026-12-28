@@ -34,6 +34,7 @@ describe("convertDateToBikramSambatCalendar", () => {
         dayOfYear,
         daysInMonth,
         daysInYear,
+        monthsInYear: 12,
         inLeapYear: daysInYear === 366,
       });
     },

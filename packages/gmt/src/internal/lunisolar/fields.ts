@@ -88,7 +88,7 @@ export function monthCodeOfOrdinal(month: number, leapMonth: number): string {
  */
 export function parseMonthCode(monthCode: string): ParsedMonthCode {
   const parts = readMonthCode(monthCode);
-  if (parts === null || parts.number > 12) {
+  if (parts === null || parts.number < 1 || parts.number > 12) {
     throw new RangeError("invalid month code");
   }
   return parts;

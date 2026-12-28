@@ -12,6 +12,10 @@ import { buildVietnameseDateFromYear } from "../../../internal/computedCalendar/
  *   `"M1"` give `""`.
  * - A date that does not exist is `""`, never moved to a nearby day (Temporal `overflow:
  *   "reject"`). For example, `M12` of 1967 has no day 30.
+ * - Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam
+ *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
+ *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
+ *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
  * - From 2103 the new moons come from mean motion, so a date there can be a day off.

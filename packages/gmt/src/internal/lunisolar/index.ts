@@ -16,8 +16,7 @@
  *   these calendars and never reads one back from the host.
  * - It ports the calendar core of fullcalendar/temporal-polyfill#132 and nothing of its plumbing.
  *   There is no month-day search either: GMT's month-day and year-month kinds are ISO only.
- *   `formatMonthDay`, `formatYearMonth`, `getLocaleMonthNames` and `getLocaleEraNames` force
- *   `gregory`, so they never meet these calendars.
+ *   `formatMonthDay` and `formatYearMonth` force `gregory`, so they never meet these calendars.
  * - Where native Temporal disagrees with the Intl era/monthCode clause (a rounding case in
  *   temporal_rs 0.2.3, nodejs/node#67457), the clause wins.
  */

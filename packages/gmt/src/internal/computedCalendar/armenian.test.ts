@@ -28,6 +28,7 @@ describe("Armenian core anchors", () => {
       dayOfYear: 1,
       daysInMonth: 30,
       daysInYear: 365,
+      monthsInYear: 13,
       inLeapYear: false,
     });
     expect(ARMENIAN_EPOCH_DAY).toBe(-517_720);

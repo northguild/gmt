@@ -165,8 +165,8 @@ export const hinduLunisolarRows: readonly OracleRow<HinduLunisolarOracleFields>[
     // The 1940 Saka edition.
     row("2018-03-22", 1940, "M01", 5, null, RP_1940),
     row("2018-04-10", 1940, "M01", 25, "first", RP_1940),
-    row("2018-05-16", 1940, "M03L", 1, null, RP_1940),
-    row("2018-05-30", 1940, "M03L", 16, null, RP_1940),
+    row("2018-05-16", 1940, "M02L", 1, null, RP_1940),
+    row("2018-05-30", 1940, "M02L", 16, null, RP_1940),
     row("2018-06-14", 1940, "M03", 1, null, RP_1940),
     row("2018-07-07", 1940, "M03", 24, null, RP_1940),
     row("2018-10-03", 1940, "M06", 24, null, RP_1940),
@@ -179,7 +179,7 @@ export const hinduLunisolarRows: readonly OracleRow<HinduLunisolarOracleFields>[
     // The 1942 Saka edition.
     row("2020-04-10", 1942, "M01", 18, null, RP_1942),
     row("2020-07-07", 1942, "M04", 17, null, RP_1942),
-    row("2020-10-03", 1942, "M07L", 17, "first", RP_1942),
+    row("2020-10-03", 1942, "M06L", 17, "first", RP_1942),
     row("2021-01-20", 1942, "M10", 7, null, RP_1942),
     // The 1943 Saka edition.
     row("2021-04-10", 1942, "M12", 29, "first", RP_1943),
@@ -194,7 +194,7 @@ export const hinduLunisolarRows: readonly OracleRow<HinduLunisolarOracleFields>[
     // The 1945 Saka edition.
     row("2023-04-10", 1945, "M01", 19, null, RP_1945),
     row("2023-07-07", 1945, "M04", 20, null, RP_1945),
-    row("2023-07-18", 1945, "M05L", 1, null, RP_1945),
+    row("2023-07-18", 1945, "M04L", 1, null, RP_1945),
     row("2023-08-17", 1945, "M05", 1, null, RP_1945),
     row("2023-09-15", 1945, "M05", 30, "second", RP_1945),
     row("2023-10-03", 1945, "M06", 19, null, RP_1945),
@@ -223,8 +223,8 @@ export const hinduLunisolarRows: readonly OracleRow<HinduLunisolarOracleFields>[
     row("2026-04-21", 1948, "M02", 5, null, RP_1948),
     row("2026-05-04", 1948, "M02", 18, "first", RP_1948),
     row("2026-05-05", 1948, "M02", 18, "second", RP_1948),
-    row("2026-05-17", 1948, "M03L", 1, null, RP_1948),
-    row("2026-06-15", 1948, "M03L", 30, null, RP_1948),
+    row("2026-05-17", 1948, "M02L", 1, null, RP_1948),
+    row("2026-06-15", 1948, "M02L", 30, null, RP_1948),
     row("2026-06-16", 1948, "M03", 2, null, RP_1948),
     row("2026-07-07", 1948, "M03", 22, null, RP_1948),
     row("2026-10-03", 1948, "M06", 22, null, RP_1948),

@@ -18,6 +18,7 @@ describe("convertDateToArmenianCalendar", () => {
       dayOfYear: 151,
       daysInMonth: 30,
       daysInYear: 365,
+      monthsInYear: 13,
       inLeapYear: false,
     });
   });
@@ -46,6 +47,7 @@ describe("convertDateToArmenianCalendar", () => {
         daysInMonth,
         month: Number(monthCode.slice(1)),
         daysInYear: 365,
+        monthsInYear: 13,
         inLeapYear: false,
       });
     },

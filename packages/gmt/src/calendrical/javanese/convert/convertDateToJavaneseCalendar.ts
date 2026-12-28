@@ -4,7 +4,7 @@ import type {
   JavaneseKurup,
 } from "../../../types/javanese-calendar-date";
 
-// A palace feast or a court's marking of 1 Sura can differ from the fixed rule:
+// A palace's feast or its marking of 1 Sura can differ from the fixed rule:
 // https://kabar24.bisnis.com/read/20230718/79/1675929/jadwal-kirab-malam-1-suro-di-kraton-solo-dan-mangkunegaran-dilarang-pakai-baju-merah
 // https://www.metrotvnews.com/read/KXyCWj5E-kirab-pusaka-malam-1-suro-keraton-surakarta-di-digelar-besok-malam
 /**
@@ -21,7 +21,7 @@ import type {
  *   - `"aboge"`: the count some communities keep, one day later, from `1819-10-20`. Its dates
  *     before 1936 are not palace dates.
  * - The date is the calendar's fixed rule. A palace can hold a feast on the government's Islamic
- *   date instead, and the Mangkunegaran court has marked 1 Sura a day away from the Kasunanan. GMT
+ *   date instead, and the Mangkunegaran palace has marked 1 Sura a day away from the Kasunanan. GMT
  *   knows no rule for either.
  * - `"asapon"` applies the plain rule from the first day. One source says the palaces changed some
  *   month lengths around each Dal year. Dates published for Dal years from 2010 on follow the plain
@@ -31,14 +31,18 @@ import type {
  * - Months, from `M01`: Sura, Sapar, Mulud, Bakdamulud, Jumadilawal, Jumadilakhir, Rejeb, Ruwah,
  *   Pasa, Sawal, Dulkangidah, Besar.
  * - `yearOfWindu`, from 1: Alip, Ehe, Jimawal, Je, Dal, Be, Wawu, Jimakir.
+ * - Range: `"asapon"` `1936-03-24` to `2052-08-25`, `"aboge"` `1819-10-20` to `+275760-09-13`.
+ * - Checked against: _Kota Jogjakarta 200 Tahun_ (1956), 1827 to 1937; Kraton Yogyakarta, _Kalender
+ *   Jawa Sultan Agungan_; and the tables of two UIN Walisongo theses, by Fikrah for 2016 to 2020
+ *   and by Mubarok (2024) for `"aboge"`. Some printed dates differ from the rule by a day.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2026-06-17"
  * @param kurup "asapon" or "aboge"
  * @returns the date's Javanese calendar fields, or null on invalid input
  *
- * @example convertDateToJavaneseCalendar("2026-06-17", "asapon") // { year: 1960, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, inLeapYear: false, yearOfWindu: 6 }
- * @example convertDateToJavaneseCalendar("2026-06-17", "aboge") // { year: 1959, month: 12, monthCode: "M12", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, inLeapYear: true, yearOfWindu: 5 }
+ * @example convertDateToJavaneseCalendar("2026-06-17", "asapon") // { year: 1960, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, monthsInYear: 12, inLeapYear: false, yearOfWindu: 6 }
+ * @example convertDateToJavaneseCalendar("2026-06-17", "aboge") // { year: 1959, month: 12, monthCode: "M12", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: true, yearOfWindu: 5 }
  * @example convertDateToJavaneseCalendar("1936-03-23", "asapon") // null (before the kurup)
  */
 export function convertDateToJavaneseCalendar(

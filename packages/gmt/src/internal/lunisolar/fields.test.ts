@@ -8,6 +8,7 @@ import {
   fieldsInYears,
   lunisolarDateFromFields,
   lunisolarFieldsOf,
+  ordinalOfMonthCode,
 } from "./fields";
 import { isoOfString, stringOfIso } from "./testHelpers";
 import { lunisolarYear } from "./yearData";
@@ -40,6 +41,22 @@ describe("lunisolarFieldsOf", () => {
       RangeError,
     );
   });
+});
+
+describe("ordinalOfMonthCode", () => {
+  it.each`
+    overflow
+    ${"constrain"}
+    ${"reject"}
+  `(
+    "throws RangeError for M00L, no month of this calendar, with $overflow",
+    ({ overflow }) => {
+      const year = { newYearEpochDays: 0, monthLengths: 0xfff, leapMonth: 0 };
+      expect(() => ordinalOfMonthCode(year, "M00L", overflow)).toThrow(
+        RangeError,
+      );
+    },
+  );
 });
 
 describe("fieldsInYears", () => {
@@ -166,6 +183,7 @@ describe("lunisolarDateFromFields", () => {
   it.each([
     { monthCode: "M13" },
     { monthCode: "M00" },
+    { monthCode: "M00L" },
     { monthCode: "M5L" },
     { monthCode: "m05" },
   ])("throws RangeError for the month code $monthCode", ({ monthCode }) => {

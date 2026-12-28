@@ -9,7 +9,9 @@
  * `vietnamYears.ts`: a generated table for 1967-2102, China's years before it, and mean motion at
  * UTC+7 after it. Before 1968 the year, month and day are those of the Chinese calendar;
  * calendars printed at the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days
- * against China's 355.
+ * against China's 355. UTC+7 is the count of Northern Vietnam from 1968 and of all of Vietnam from
+ * 1976. Southern Vietnam counted at UTC+8 until then, so four of its months between 1968 and 1975
+ * start a day later; `chinese` has those dates.
  *
  * GMT computes this calendar itself because neither Temporal nor CLDR has an id for it (an
  * owner-approved exception to the rule that GMT does not compute dates CLDR names, as for

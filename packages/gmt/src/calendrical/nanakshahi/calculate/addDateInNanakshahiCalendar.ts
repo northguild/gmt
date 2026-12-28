@@ -14,11 +14,11 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   day. `"reject"` returns `""`. Any other value returns `""`.
  * - `units` takes the plural keys `years`, `months`, `weeks` and `days`, as `addDate` does.
  *   Whole numbers of one sign only; an unknown or time key returns `""`.
- * - The calendar has been in official use since 2003. Some bodies replaced it in 2010 and others
- *   still keep it. Dates before 2003 are computed by the same rule. They do not match dates in
- *   historical Sikh documents, which use the Bikrami calendar.
- * - Another calendar has been published under this name since 2010. Its months start on other
- *   days, and GMT does not compute it.
+ * - This is the Nanakshahi calendar of 2003, also called Mool Nanakshahi. Another calendar has been
+ *   published under the same name since 2010, and Sikh communities keep one or the other. GMT
+ *   computes the 2003 one.
+ * - Dates before 2003 are computed by the same rule. They do not match dates in historical Sikh
+ *   documents, which use the Bikrami calendar.
  * - Range: TC39 `ISODateWithinLimits`; a result outside it returns `""`.
  * - Cost: O(1) for any amount. Never throws.
  *

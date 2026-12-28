@@ -79,6 +79,7 @@ export function julianFieldsAt(epochDay: number): JulianFamilyFields {
     dayOfYear: epochDay - julianEpochDayOf(year, 1, 1) + 1,
     daysInMonth: julianDaysInMonth(year, month),
     daysInYear: inLeapYear ? 366 : 365,
+    monthsInYear: 12,
     inLeapYear,
   };
 }

@@ -4,18 +4,24 @@ import type { VietnameseCalendarDate } from "../../../types/vietnamese-calendar-
 /**
  * Read an ISO 8601 date as a date in the Vietnamese lunar calendar.
  *
- * The Vietnamese calendar sets its months by the new moon at UTC+7, the time of Hanoi, and Temporal
- * has no calendar id for it, so the fields come from an ISO date and the result is a plain object.
+ * The Vietnamese calendar sets its months by the new moon, and Temporal has no calendar id for it, so
+ * the fields come from an ISO date and the result is a plain object.
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. A date-time, an
  *   annotation, a zone or a value that is not a string is `null`.
- * - A month starts on the day of the new moon at UTC+7 and has 29 or 30 days.
+ * - A month starts on the day of the new moon and has 29 or 30 days.
  * - A leap month repeats the number of the month before it, with an `L`: `M02L` follows `M02`.
  * - Tết, the new year, is `M01` day 1.
+ * - Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam
+ *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
+ *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
+ *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
  * - From 2103 the new moons come from mean motion, so a date there can be a day off.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
+ * - Checked against: Ho Ngoc Duc, _Âm lịch Việt Nam qua các thời kỳ lịch sử_, and Aslaksen, _The
+ *   Mathematics of the Chinese Calendar_, 1968 to 1975.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2026-12-20"

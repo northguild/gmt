@@ -1,7 +1,8 @@
 /*
- * The Tibetan calendar in its Phugpa form, the one the Men-Tsee-Khang almanacs follow. Tsurphu,
- * Bhutanese and the other Tibetan versions are separate calendars. The rule, and why GMT computes
- * it, are in `kalacakra.ts`; this file holds the Phugpa starting values.
+ * The Tibetan calendar in its Phugpa form, the most common of the versions in use inside and outside
+ * Tibet (Janson, section 1), which the Men-Tsee-Khang almanacs follow. Tsurphu, Bhutanese and the
+ * other Tibetan versions are separate calendars. The rule, and why GMT computes it, are in
+ * `kalacakra.ts`; this file holds the Phugpa starting values.
  *
  * Sources: Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285): section 7 for the 1927
  * epoch, section A.1 for 1447 as the year Phugpa began, section 4 for the royal year. Edward Henning,

@@ -77,7 +77,7 @@ export const MONGOLIAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
   row("1989-02-07", 1989, "M01", 1, null, [listed]),
   row("2000-02-06", 2000, "M01", 1, null, [listed, TABLE_9]),
   row("2003-02-02", 2003, "M01", 1, null, [listed, TABLE_9]),
-  row("2006-01-30", 2006, "M01L", 1, null, [listed, TABLE_9]),
+  row("2006-01-30", 2006, "M00L", 1, null, [listed, TABLE_9]),
   row("2014-01-31", 2014, "M01", 1, null, [listed, TABLE_9]),
   row("2022-02-02", 2022, "M01", 1, null, [listed, TABLE_9]),
   // Day 1 is skipped, so the year opens on day 2.
@@ -102,13 +102,13 @@ export const MONGOLIAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
   row("2025-11-21", 2025, "M10", 1, null, [NEWS_2025_WINTER]),
   // A repeated day.
   row("2025-02-22", 2024, "M12", 24, "second", [CHECK]),
-  // The first day of a leap month, which comes before the month of the same number.
-  row("2000-08-30", 2000, "M08L", 1, null, [TABLE_7]),
-  row("2003-05-02", 2003, "M04L", 1, null, [TABLE_7]),
-  row("2008-09-30", 2008, "M09L", 1, null, [TABLE_7]),
-  row("2011-07-02", 2011, "M06L", 1, null, [TABLE_7]),
-  row("2016-11-30", 2016, "M11L", 1, null, [TABLE_7]),
-  row("2019-08-02", 2019, "M07L", 1, null, [TABLE_7]),
-  row("2022-05-01", 2022, "M04L", 1, null, [CHECK]),
-  row("2024-12-31", 2024, "M12L", 1, null, [CHECK]),
+  // The first day of a leap month `MnnL`. Almanacs print it under the number of the month after it.
+  row("2000-08-30", 2000, "M07L", 1, null, [TABLE_7]),
+  row("2003-05-02", 2003, "M03L", 1, null, [TABLE_7]),
+  row("2008-09-30", 2008, "M08L", 1, null, [TABLE_7]),
+  row("2011-07-02", 2011, "M05L", 1, null, [TABLE_7]),
+  row("2016-11-30", 2016, "M10L", 1, null, [TABLE_7]),
+  row("2019-08-02", 2019, "M06L", 1, null, [TABLE_7]),
+  row("2022-05-01", 2022, "M03L", 1, null, [CHECK]),
+  row("2024-12-31", 2024, "M11L", 1, null, [CHECK]),
 ];

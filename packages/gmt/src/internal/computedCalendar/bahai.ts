@@ -1,6 +1,6 @@
 /*
  * The Baháʼí (Badíʿ) calendar as GMT uses it: eighteen months of 19 days (`M01` to `M18`), the
- * intercalary days Ayyám-i-Há (`M18L`, 4 or 5 days), then ʿAláʾ (`M19`, 19 days). A year starts at
+ * intercalary days Ayyám-i-Há (`M19`, 4 or 5 days), then ʿAláʾ (`M20`, 19 days). A year starts at
  * Naw-Rúz, the Badíʿ day in which the March equinox falls at Tehran, so the length of Ayyám-i-Há is
  * what lies between two equinoxes and no arithmetic rule gives it.
  *
@@ -10,9 +10,10 @@
  * Sources: Kitáb-i-Aqdas, paragraph 16, Questions and Answers 35 (the equinox counts for the day
  * "even should this occur no more than one minute before sunset") and notes 25 to 28; Universal
  * House of Justice, message of 10 July 2014 (one worldwide practice from 172 BE, Tehran as the
- * point); Baháʼí World Centre, "Badíʿ dates 172 to 221 BE", which this core reproduces in full. The
- * months follow Intl era/monthCode: an extra month takes the code of the month before it plus `L`
- * and every common month keeps its number, so the nineteenth month stays `M19`.
+ * point); Baháʼí World Centre, "Badíʿ dates 172 to 221 BE", which this core reproduces in full.
+ * Month codes follow the form of Intl era/monthCode. Its leap form is for a month that only some
+ * years have, and Ayyám-i-Há occurs in every year, so it has a plain code, `M19`. The community
+ * counts ʿAláʾ as the 19th month; its code here is `M20`.
  *
  * GMT computes this calendar itself because no CLDR id exists for it (requested in CLDR-7710). A
  * CLDR type that every engine accepts would retire it; the calendar-id canary watches for that.
@@ -78,12 +79,13 @@ export interface BahaiFields {
   year: number;
   /** Ordinal month, 1 to 20: 19 is Ayyám-i-Há and 20 is ʿAláʾ. */
   month: number;
-  /** `M01` to `M18`, `M18L` for Ayyám-i-Há, `M19` for ʿAláʾ. */
+  /** `M01` to `M20`: `M19` is Ayyám-i-Há and `M20` is ʿAláʾ. */
   monthCode: string;
   day: number;
   dayOfYear: number;
   daysInMonth: number;
   daysInYear: number;
+  monthsInYear: number;
   /** Whether Ayyám-i-Há has 5 days. */
   inLeapYear: boolean;
 }
@@ -172,12 +174,7 @@ function bahaiEpochDayOf(year: number, month: number, day: number): number {
 
 /** The month code of an ordinal month, 1 to 20. */
 function monthCodeOf(month: number): string {
-  if (month === INTERCALARY_MONTH) {
-    return "M18L";
-  }
-  const number = month > INTERCALARY_MONTH ? month - 1 : month;
-
-  return `M${String(number).padStart(2, "0")}`;
+  return `M${String(month).padStart(2, "0")}`;
 }
 
 /**
@@ -186,14 +183,11 @@ function monthCodeOf(month: number): string {
  */
 function ordinalOf(monthCode: unknown): number | null {
   const parts = readMonthCode(monthCode);
-  if (parts === null || parts.number > 19) {
+  if (parts === null || parts.isLeap || parts.number > MONTHS_IN_YEAR) {
     return null;
   }
-  if (parts.isLeap) {
-    return parts.number === 18 ? INTERCALARY_MONTH : null;
-  }
 
-  return parts.number === 19 ? MONTHS_IN_YEAR : parts.number;
+  return parts.number;
 }
 
 /**
@@ -228,6 +222,7 @@ export function bahaiFieldsAt(epochDay: number): BahaiFields {
     dayOfYear: offset + 1,
     daysInMonth: month === INTERCALARY_MONTH ? extraDays : DAYS_IN_MONTH,
     daysInYear: DAYS_OF_COMMON_MONTHS + extraDays,
+    monthsInYear: MONTHS_IN_YEAR,
     inLeapYear: extraDays === 5,
   };
 }
@@ -287,7 +282,7 @@ export function readBahaiDate(value: unknown): BahaiFields | null {
 
 /**
  * The ISO date of a Baháʼí date given by year, month code and day, or `""` when the year is not a
- * whole number from 172 to 361, the month code is not `M01` to `M18`, `M18L` or `M19`, or the day
+ * whole number from 172 to 361, the month code is not `M01` to `M20`, or the day
  * does not exist.
  */
 export function buildBahaiDateFromYear(

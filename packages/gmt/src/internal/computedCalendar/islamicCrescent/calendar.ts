@@ -145,12 +145,15 @@ export function islamicCrescentCalendar(
     fullFieldsAt(epochDay) {
       const fields = fieldsAt(epochDay);
       const yearStart = startOf(lunationOf(fields.year, 1));
+      const daysInYear = startOf(lunationOf(fields.year + 1, 1)) - yearStart;
 
       return {
         ...fields,
         dayOfYear: epochDay - yearStart + 1,
         daysInMonth: daysInMonth(fields.year, fields.month),
-        daysInYear: startOf(lunationOf(fields.year + 1, 1)) - yearStart,
+        daysInYear,
+        monthsInYear: MONTHS_IN_YEAR,
+        inLeapYear: daysInYear > 354,
       };
     },
     ordinalOfMonthCode(_year, monthCode) {

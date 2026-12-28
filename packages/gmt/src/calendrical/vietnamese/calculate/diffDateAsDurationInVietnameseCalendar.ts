@@ -16,6 +16,10 @@ import type { DateDurationUnit } from "../../../types";
  * - No rounding: the result is exact in the largest unit asked for. Equal dates give `"PT0S"`; a
  *   `date2` before `date1` gives a leading `-`.
  * - An invalid date, or a `unit` that is not a date unit, returns `""`.
+ * - Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam
+ *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
+ *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
+ *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
  * - Cost: years, weeks and days O(1); months O(years between the dates), about 560 ms across the

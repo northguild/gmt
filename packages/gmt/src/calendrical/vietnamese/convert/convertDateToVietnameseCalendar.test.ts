@@ -6,6 +6,7 @@ import {
 } from "../../../internal/epochDay";
 import { lunisolarFieldsOf } from "../../../internal/lunisolar/fields";
 import { isoOfString } from "../../../internal/lunisolar/testHelpers";
+import { epochDayOfIso } from "../../../test/computedCalendar/oracle";
 import { NON_STRINGS } from "../../../test/nonStrings";
 import { buildDateFromVietnameseCalendarYear } from "./buildDateFromVietnameseCalendarYear";
 import { convertDateToVietnameseCalendar } from "./convertDateToVietnameseCalendar";
@@ -250,6 +251,47 @@ describe("convertDateToVietnameseCalendar", () => {
     ${""}
   `("returns null for '$value'", ({ value }) => {
     expect(convertDateToVietnameseCalendar(value)).toBeNull();
+  });
+
+  // Southern Vietnam printed its calendars at UTC+8, China's offset, to the end of 1975. Tết 1968 on
+  // both days, and the offsets with their years, are printed in Ho Ngoc Duc, "Âm lịch Việt Nam qua
+  // các thời kỳ lịch sử"
+  // (https://web.archive.org/web/2016/http://www.informatik.uni-leipzig.de/~duc/amlich/histcal.html)
+  // and in Helmer Aslaksen, "The Mathematics of the Chinese Calendar", pp. 28-29
+  // (https://web.archive.org/web/20190828014234/https://www.math.nus.edu.sg/aslaksen/calendar/cal.pdf).
+  it("starts exactly four months from 1968 to 1975 a day before chinese, Tết of 1968 and 1969 among them", () => {
+    const firstDays = (dayOf: (iso: string) => number) => {
+      const found: string[] = [];
+      const last = epochDayOfIso("1975-12-31");
+      for (let day = epochDayOfIso("1968-01-01"); day <= last; day++) {
+        const iso = isoDateString(day);
+        if (dayOf(iso) === 1) found.push(iso);
+      }
+      return found;
+    };
+    const vietnamese = firstDays(
+      (iso) => convertDateToVietnameseCalendar(iso)!.day,
+    );
+    const chinese = firstDays(
+      (iso) => lunisolarFieldsOf(isoOfString(iso), "chinese").day,
+    );
+    expect(vietnamese).toHaveLength(chinese.length);
+    expect(
+      vietnamese
+        .map((iso, i) => `${iso} / ${chinese[i]}`)
+        .filter((_, i) => vietnamese[i] !== chinese[i]),
+    ).toEqual([
+      "1968-01-29 / 1968-01-30",
+      "1969-02-16 / 1969-02-17",
+      "1974-12-13 / 1974-12-14",
+      "1975-04-11 / 1975-04-12",
+    ]);
+    for (const tet of ["1968-01-29", "1969-02-16"]) {
+      expect(convertDateToVietnameseCalendar(tet)).toMatchObject({
+        monthCode: "M01",
+        day: 1,
+      });
+    }
   });
 
   it("returns null for a value that is not a string", () => {

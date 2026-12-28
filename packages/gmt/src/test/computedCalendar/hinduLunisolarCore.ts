@@ -9,7 +9,7 @@ import { epochDayOfIso, type CalendarOracleCore } from "./oracle";
  * the harness's `CalendarOracleCore`. The `day` of a row is the tithi, 1 to 30.
  *
  * A tithi month follows the same rules of succession as a Kalacakra one: a tithi can be skipped or
- * repeated, and a leap month comes before the common month of its number.
+ * repeated, and a leap month follows the common month of its number.
  */
 
 const calendar = HINDU_LUNISOLAR_CALENDAR;

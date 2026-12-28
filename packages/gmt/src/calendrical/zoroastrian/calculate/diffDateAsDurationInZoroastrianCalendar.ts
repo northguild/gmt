@@ -9,10 +9,9 @@ import type { ZoroastrianCalendarVariant } from "../../../types/zoroastrian-cale
  * Zoroastrian calendar.
  *
  * - Both dates are what `isValidDate` accepts: strict ISO 8601 calendar dates.
- * - `variant` names the calendar, `"shahenshahi"`, `"kadmi"` or `"fasli"`, as in
- *   `convertDateToZoroastrianCalendar`.
- *   Both dates are read with the same variant. GMT has no default; a missing or unknown value
- *   returns `""`.
+ * - `variant` names the calendar, `"fasli"`, `"kadmi"` or `"shahenshahi"`, as in
+ *   `convertDateToZoroastrianCalendar`. Both dates are read with the same variant. GMT has no
+ *   default; a missing or unknown value returns `""`.
  * - `"fasli"` is the Fasli calendar of the Zoroastrians, not the Indian land-revenue "Fasli year".
  * - A month is one of the 13 parts of a year, so a year is `P13M` when the unit is months.
  * - Intl era/monthCode `NonISODateUntil`: whole years, then months, then days, each the largest
@@ -26,7 +25,7 @@ import type { ZoroastrianCalendarVariant } from "../../../types/zoroastrian-cale
  * @param date1 ISO 8601 start date
  * @param date2 ISO 8601 end date
  * @param unit the largest unit of the result: `"years"`, `"months"`, `"weeks"` or `"days"`
- * @param variant "shahenshahi", "kadmi" or "fasli"
+ * @param variant "fasli", "kadmi" or "shahenshahi"
  * @returns the ISO 8601 duration string, or "" on invalid input
  *
  * @example diffDateAsDurationInZoroastrianCalendar("2026-08-15", "2027-08-15", "months", "shahenshahi") // "P13M"

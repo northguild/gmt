@@ -5,15 +5,16 @@
  * calendar (its range, its table, its eras and its month names) stays with the caller.
  *
  * Inside the contract `day` is the sort key `lunarDayKey` gives, with the tithi counted 1 to 30
- * through the month, and a leap month sorts just before the common month of its number. A table may
- * start part way through its first year: ordinal months count the months the table holds, and a
+ * through the month. A table numbers a leap month as the common month that follows it; its month
+ * code is `MnnL`, the leap month after `Mnn` (Intl era/monthCode), so the leap month before month 1
+ * is `M00L`. A table may start part way through its first year: ordinal months count the months the table holds, and a
  * month it does not hold is a RangeError.
  */
 import { periodIndexOf } from "../epochDay";
 import type { TithiMonthTable } from "../lunisolar/tithiMonthTable";
 import type { ComputedCalendar } from "./contract";
 import { lunarDayKey } from "./lunarDay";
-import { leapFirstMonthCodeKey, readMonthCode } from "./monthCode";
+import { monthCodeKey, readMonthCode } from "./monthCode";
 
 /** What one calendar gives the factory. */
 export interface TithiMonthsDefinition {
@@ -31,7 +32,7 @@ export interface TithiDay {
   monthIndex: number;
   /** The table's year. */
   year: number;
-  /** 1 to 12. */
+  /** 1 to 12: of a leap month, the number of the common month after it. */
   monthNumber: number;
   isLeap: boolean;
   monthCode: string;
@@ -93,7 +94,7 @@ function daysOfTithi(
  * Civil days of month `index` before `tithi`: the offset of its first day, or, for a skipped tithi,
  * of the next one's. A month skips two numbers and repeats two at most.
  */
-function offsetOfTithi(
+export function offsetOfTithi(
   table: TithiMonthTable,
   index: number,
   tithi: number,
@@ -173,8 +174,10 @@ export function tithiMonthsCalendar(
 
   const monthCodeAt = (index: number): string => {
     const { monthNumbers, leapMonths } = months();
+    const leap = leapMonths[index] === 1;
+    const number = (monthNumbers[index] as number) - (leap ? 1 : 0);
 
-    return `M${String(monthNumbers[index]).padStart(2, "0")}${leapMonths[index] === 1 ? "L" : ""}`;
+    return `M${String(number).padStart(2, "0")}${leap ? "L" : ""}`;
   };
 
   const dayAt = (epochDay: number): TithiDay => {
@@ -250,8 +253,8 @@ export function tithiMonthsCalendar(
   };
 
   /**
-   * The table indexes of the common and leap months `number` between `start` and `end`, `-1` for
-   * one the span does not hold.
+   * The table indexes of the common and leap months the table numbers `number` between `start` and
+   * `end`, `-1` for one the span does not hold.
    */
   const monthsNumbered = (number: number, start: number, end: number) => {
     const { monthNumbers, leapMonths } = months();
@@ -276,7 +279,12 @@ export function tithiMonthsCalendar(
       throw new RangeError("invalid month code");
     }
     const [start, end] = yearSpan(year);
-    const { common, leap } = monthsNumbered(parts.number, start, end);
+    // `MnnL` is the table's leap month of the number after `nn`, and constrains to that number.
+    const { common, leap } = monthsNumbered(
+      parts.number + (parts.isLeap ? 1 : 0),
+      start,
+      end,
+    );
     if (parts.isLeap && leap < 0 && overflow === "reject") {
       throw new RangeError("the year has no such leap month");
     }
@@ -323,7 +331,7 @@ export function tithiMonthsCalendar(
       };
     },
     ordinalOfMonthCode,
-    monthCodeKey: leapFirstMonthCodeKey,
+    monthCodeKey,
     daysInMonth(year: number, month: number): number {
       const index = indexOf(year, month);
       const { monthStarts } = months();
