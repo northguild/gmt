@@ -148,6 +148,12 @@
   align-items: flex-start;
 }
 
+/* `not-content` keeps the prose link colour out, and the browser's own follows the system. */
+.gmt-about-owner a,
+.gmt-about-status a {
+  color: var(--gmt-cyan-ink);
+}
+
 .gmt-about-status {
   min-block-size: 1lh;
   overflow-wrap: anywhere;

@@ -69,6 +69,16 @@ const logins = (page: Page) =>
 
 const site = builtSite(dist);
 
+/** Opens the page as a visitor who chose `theme` before. */
+async function openInTheme(page: Page, theme: string): Promise<void> {
+  await page.addInitScript(
+    (value) => localStorage.setItem("starlight-theme", value),
+    theme,
+  );
+  await fakeGitHub(page);
+  await page.goto(`${site.base()}/about/`);
+}
+
 /** Opens the page and waits until its layout is final. */
 async function openAbout(page: Page): Promise<void> {
   await page.goto(`${site.base()}/about/`);
@@ -191,12 +201,7 @@ describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
       });
       if (page === undefined) return;
       try {
-        await page.addInitScript(
-          (value) => localStorage.setItem("starlight-theme", value),
-          theme,
-        );
-        await fakeGitHub(page);
-        await page.goto(`${site.base()}/about/`);
+        await openInTheme(page, theme);
         const plate = page.locator(".gmt-about-plate");
         expect(
           await plate.evaluate(() => document.documentElement.dataset.theme),
@@ -209,6 +214,45 @@ describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
         // Opaque, and near black.
         expect(channels).toHaveLength(3);
         expect(Math.max(...channels)).toBeLessThan(48);
+      } finally {
+        await page.close();
+      }
+    },
+  );
+
+  it.each`
+    theme      | javaScriptEnabled
+    ${"dark"}  | ${true}
+    ${"dark"}  | ${false}
+    ${"light"} | ${true}
+  `(
+    "links take the site's link colour, not the system's: $theme theme, JavaScript $javaScriptEnabled",
+    async ({ theme, javaScriptEnabled }) => {
+      const page = await openPage(engine, site, null, {
+        viewport: { width: 1280, height: 800 },
+        // The other scheme than the site's theme.
+        colorScheme: theme === "dark" ? "light" : "dark",
+        javaScriptEnabled,
+      });
+      if (page === undefined) return;
+      try {
+        await openInTheme(page, theme);
+        const { ink, links } = await page.evaluate(() => {
+          const probe = document.createElement("i");
+          probe.style.color = "var(--gmt-cyan-ink)";
+          document.querySelector("main")!.append(probe);
+          return {
+            ink: getComputedStyle(probe).color,
+            links: [
+              ...document.querySelectorAll(
+                ".gmt-about-owner a, .gmt-about-status a, .gmt-about-host dd a",
+              ),
+            ].map((a) => [a.textContent, getComputedStyle(a).color]),
+          };
+        });
+        // Two handles and the logo's credit, and the address where there is no share button to press.
+        expect(links).toHaveLength(javaScriptEnabled ? 3 : 4);
+        for (const [text, color] of links) expect(color, text!).toBe(ink);
       } finally {
         await page.close();
       }

@@ -121,6 +121,13 @@
   & dd {
     margin: 0;
   }
+
+  /* A page or a slide may hold the popup outside a widget, where nothing else colours its links. */
+  & dd a {
+    color: var(--gmt-cyan-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
 }
 
 @supports (top: anchor(top)) {

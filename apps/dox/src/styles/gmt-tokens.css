@@ -20,8 +20,8 @@
 :root,
 :root[data-home-carousel] .gmt-licence-note,
 .gmt-theme-dark {
-  /* ---- Color-scheme ---- */
-  color-scheme: light dark;
+  /* ---- Color-scheme: the site's theme, never the system's (the light one is below) ---- */
+  color-scheme: dark;
 
   /* ---- Six named roles (context/dox/reference/visual-design.md § "Colour") ---- */
   --gmt-void: #03080c;
@@ -808,6 +808,8 @@
    back; the bar itself stays dark. */
 [data-theme="light"] .gmt-theme-dark dialog,
 [data-theme="light"] {
+  color-scheme: light;
+
   /* ---- Color palette (inverted for light background) ---- */
   --gmt-void: #ffffff;
   --gmt-surface: #f5f5f5;
