@@ -15,6 +15,9 @@ import {
  *   the runtime's `Intl.DateTimeFormat`: the requested fields and widths are kept, and
  *   `timeZoneName` is ignored (a PlainDate has no zone).
  * - Accepts optional BCP 47 locale and Intl.DateTimeFormatOptions.
+ * - Takes a bare ISO date. To write it in another calendar, name the calendar in the locale; a
+ *   `[u-ca=…]` annotation on the value gives `""`. To drop an annotation first, call
+ *   `convertDateToCalendar(value, "iso8601")`.
  * - Returns "" for invalid input, for a `timeStyle` (with or without `dateStyle`) and for only
  *   time fields, where `PlainDate#toLocaleString` throws a TypeError.
  * - **Compatibility:** before 1.16.0 some locales and calendars lost a requested width (ja-JP with
@@ -43,6 +46,8 @@ import {
  * @example formatDate("2024-02-03", "hi-IN", { timeZoneName: "long" }) // "3/2/2024"
  * @example formatDate("2024-02-03", "en-GB", { dateStyle: "short", timeStyle: "short" }) // "" — a PlainDate has no time
  * @example formatDate("2024-02-03", "en-GB", { dateStyle: "short" }) // "03/02/2024" — the pre-1.16.0 text
+ * @example formatDate("2024-03-20", "en-u-ca-hebrew", { dateStyle: "long" }) // "10 Adar II 5784"
+ * @example formatDate("2024-03-20[u-ca=hebrew]", "en") // "" (name the calendar in the locale)
  * @example formatDate("invalid") // ""
  * @example formatDate("2024-02-03", ["fr-FR", "en-US"], { year: "numeric", month: "2-digit", day: "2-digit" }) // "03/02/2024" (the first listed locale)
  */

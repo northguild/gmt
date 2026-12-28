@@ -614,6 +614,26 @@ describe("formatDate", () => {
     },
   );
 
+  // bo-IN
+  it.each`
+    value           | options                                                  | expected                             | label
+    ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་"} | ${"dateStyle full"}
+    ${"2024-02-03"} | ${{ dateStyle: "long" }}                                 | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}        | ${"dateStyle long"}
+    ${"2024-02-03"} | ${{ dateStyle: "medium" }}                               | ${"2024 ལོའི་ཟླ་༢ཚེས་3"}                 | ${"dateStyle medium"}
+    ${"2024-02-03"} | ${{ dateStyle: "short" }}                                | ${"2024-02-03"}                      | ${"dateStyle short"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "long", day: "numeric" }}    | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}        | ${"year numeric, month long, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"2024 ལོའི་ཟླ་༢ཚེས་3"}                 | ${"year numeric, month short, day numeric"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "2-digit", day: "2-digit" }} | ${"2024-02-03"}                      | ${"year numeric, month 2-digit, day 2-digit"}
+    ${"2024-02-03"} | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"2024-02-03"}                      | ${"year numeric, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "numeric", day: "numeric" }} | ${"24-02-03"}                        | ${"year 2-digit, month numeric, day numeric"}
+    ${"2024-02-03"} | ${{ year: "2-digit", month: "2-digit", day: "2-digit" }} | ${"24-02-03"}                        | ${"year 2-digit, month 2-digit, day 2-digit"}
+  `(
+    "formats valid date $value for bo-IN with options $label to $expected",
+    ({ value, options, expected }) => {
+      expect(formatDate(value, MustTestLocales.boIN, options)).toBe(expected);
+    },
+  );
+
   it.each`
     value           | options                                                  | expected                    | label
     ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"শনিবার, ৩ ফেব্রুয়ারি, ২০২৪"} | ${"dateStyle full"}
@@ -749,6 +769,20 @@ describe("formatDate", () => {
     },
   );
 
+  // CLDR 48 pa-Arab: `EEEE, dd MMMM y`, `d MMMM y`, `d MMM y` and `dd/MM/y`, with arabext digits.
+  it.each`
+    value           | dateStyle   | expected
+    ${"2024-02-03"} | ${"full"}   | ${"ہفتہ, ۰۳ فروری ۲۰۲۴"}
+    ${"2024-02-03"} | ${"long"}   | ${"۳ فروری ۲۰۲۴"}
+    ${"2024-02-03"} | ${"medium"} | ${"۳ فروری ۲۰۲۴"}
+    ${"2024-02-03"} | ${"short"}  | ${"۰۳/۰۲/۲۰۲۴"}
+  `(
+    "formats $value for pa-Arab-PK with dateStyle $dateStyle to $expected",
+    ({ value, dateStyle, expected }) => {
+      expect(formatDate(value, "pa-Arab-PK", { dateStyle })).toBe(expected);
+    },
+  );
+
   it.each`
     value           | options                                                  | expected                    | label
     ${"2024-02-03"} | ${{ dateStyle: "full" }}                                 | ${"Sabtu, 3 Februari 2024"} | ${"dateStyle full"}
@@ -807,14 +841,15 @@ describe("formatDate", () => {
   );
 
   it.each`
-    invalidValue             | label
-    ${"not-a-date"}          | ${"'not-a-date'"}
-    ${"2024-02-30"}          | ${"'2024-02-30'"}
-    ${"2024-02-29T12:00:00"} | ${"'2024-02-29T12:00:00'"}
-    ${""}                    | ${"''"}
-    ${null}                  | ${"null"}
-    ${undefined}             | ${"undefined"}
-    ${true}                  | ${"true"}
+    invalidValue                 | label
+    ${"not-a-date"}              | ${"'not-a-date'"}
+    ${"2024-02-30"}              | ${"'2024-02-30'"}
+    ${"2024-02-29T12:00:00"}     | ${"'2024-02-29T12:00:00'"}
+    ${""}                        | ${"''"}
+    ${null}                      | ${"null"}
+    ${undefined}                 | ${"undefined"}
+    ${true}                      | ${"true"}
+    ${"2024-03-20[u-ca=hebrew]"} | ${"'2024-03-20[u-ca=hebrew]' (calendar annotation)"}
   `("returns an empty string for invalid date $label", ({ invalidValue }) => {
     expect(formatDate(invalidValue as never)).toBe("");
   });

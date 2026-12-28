@@ -20,6 +20,8 @@ import type { CalendarSystem } from "../../types";
  *   those three: `gregorian` is nine letters, past the 8-character limit on a Unicode
  *   locale-extension `type` subtag, and the other two are absent from ECMA-402's
  *   `AvailableCanonicalCalendars`. Use `gregory`, `islamic-tbla` and `roc`.
+ * - The `CalendarSystem` type lists the reliable years of `chinese`, `dangi`, `islamic-umalqura`
+ *   and `persian`.
  * - Returns "" on invalid input or an unsupported `calendar`.
  *
  * Compatibility: since 1.16.0 the string is RFC 9557. Earlier releases wrote the calendar's own
@@ -28,9 +30,7 @@ import type { CalendarSystem } from "../../types";
  * `ethiopic-amete-alem`; those strings are not converted.
  *
  * @param value ISO PlainDate string, optionally calendar-annotated
- * @param calendar target calendar id ("iso8601" | "gregory" | "hebrew" | "islamic-civil" |
- *   "islamic-tbla" | "islamic-umalqura" | "japanese" | "buddhist" | "roc" | "persian" |
- *   "indian" | "ethiopic" | "ethioaa" | "coptic")
+ * @param calendar target calendar id, one of the `CalendarSystem` ids
  * @returns RFC 9557 PlainDate string, or "" on invalid input
  *
  * @example convertDateToCalendar("2024-10-03", "hebrew") // "2024-10-03[u-ca=hebrew]"

@@ -50,6 +50,7 @@ describe("formatDateToParts", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -204,15 +205,16 @@ describe("formatDateToParts", () => {
 
   describe("invalid input", () => {
     it.each`
-      value           | label
-      ${"not-a-date"} | ${"'not-a-date'"}
-      ${"2024-13-01"} | ${"'2024-13-01'"}
-      ${"2024-02-30"} | ${"'2024-02-30'"}
-      ${""}           | ${"''"}
-      ${null}         | ${"null"}
-      ${undefined}    | ${"undefined"}
-      ${false}        | ${"false"}
-      ${[]}           | ${"[]"}
+      value                        | label
+      ${"not-a-date"}              | ${"'not-a-date'"}
+      ${"2024-13-01"}              | ${"'2024-13-01'"}
+      ${"2024-02-30"}              | ${"'2024-02-30'"}
+      ${""}                        | ${"''"}
+      ${null}                      | ${"null"}
+      ${undefined}                 | ${"undefined"}
+      ${false}                     | ${"false"}
+      ${[]}                        | ${"[]"}
+      ${"2024-03-20[u-ca=hebrew]"} | ${"'2024-03-20[u-ca=hebrew]' (calendar annotation)"}
     `("returns [] for invalid input: $label", ({ value }) => {
       expect(formatDateToParts(value as never)).toEqual([]);
     });
