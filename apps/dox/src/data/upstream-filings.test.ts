@@ -1104,14 +1104,11 @@ describe("engine bugs and calendar proposals", () => {
   it("counts calendars proposed by calendar, not by filing", () => {
     expect(
       distinctCalendars([
-        { calendar: "bahai" },
-        { calendar: "bahai" },
-        { calendar: "hindu" },
+        { calendar: ["bahai"] },
+        { calendar: ["bahai", "nanakshahi"] },
+        { calendar: ["hindu"] },
         {},
       ]),
-    ).toBe(2);
-    expect(distinctCalendars(filings)).toBeLessThanOrEqual(
-      filings.filter((f) => f.calendar).length,
-    );
+    ).toBe(3);
   });
 });
