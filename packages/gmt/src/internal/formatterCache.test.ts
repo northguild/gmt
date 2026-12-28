@@ -1,5 +1,6 @@
 import {
   cachedFormatter,
+  cachedHostRead,
   checkFormatterArguments,
   clearFormatterCache,
 } from "./formatterCache";
@@ -326,5 +327,58 @@ describe("checkFormatterArguments", () => {
       checkFormatterArguments("DateTimeFormat", "en-US", { dateStyle: "long" });
       checkFormatterArguments("DateTimeFormat", "en-US", { dateStyle: "long" });
     }).not.toThrow();
+  });
+});
+
+describe("cachedHostRead", () => {
+  beforeEach(() => {
+    clearFormatterCache();
+  });
+
+  it("reads once for the same name and key", () => {
+    const read = vi.fn(() => "113");
+    expect(cachedHostRead("year", ["en", "roc"], read)).toBe("113");
+    expect(cachedHostRead("year", ["en", "roc"], read)).toBe("113");
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads again for another name and for another key", () => {
+    cachedHostRead("year", ["en", "roc"], () => "113");
+    expect(cachedHostRead("era", ["en", "roc"], () => "Minguo")).toBe("Minguo");
+    expect(cachedHostRead("year", ["en", "gregory"], () => "2024")).toBe(
+      "2024",
+    );
+  });
+
+  it("keeps at most 256 answers for one name", () => {
+    const read = vi.fn(() => "first");
+    cachedHostRead("bound", [0], read);
+    for (let key = 1; key <= 256; key += 1) {
+      cachedHostRead("bound", [key], () => "other");
+    }
+    cachedHostRead("bound", [0], read);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not keep a read that throws", () => {
+    expect(() =>
+      cachedHostRead("throws", ["en"], () => {
+        throw new RangeError("no");
+      }),
+    ).toThrow(RangeError);
+    expect(cachedHostRead("throws", ["en"], () => "then")).toBe("then");
+  });
+
+  it("reads again after Intl.DateTimeFormat is replaced", () => {
+    cachedHostRead("replaced", ["en"], () => "host");
+    const Host = Intl.DateTimeFormat;
+    vi.spyOn(Intl, "DateTimeFormat").mockImplementation(function (
+      locale?: Intl.LocalesArgument,
+      options?,
+    ) {
+      return new Host(locale, options);
+    } as typeof Intl.DateTimeFormat);
+    expect(cachedHostRead("replaced", ["en"], () => "stub")).toBe("stub");
+    vi.restoreAllMocks();
   });
 });

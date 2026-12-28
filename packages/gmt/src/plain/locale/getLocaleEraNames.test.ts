@@ -1,5 +1,7 @@
 import { MustTestLocales } from "../../test";
 import { getLocaleEraNames } from "./getLocaleEraNames";
+import { MustTestCalendars } from "../../test/calendarMatrix";
+import { formatDateToParts } from "../format/formatDateToParts";
 
 describe("getLocaleEraNames", () => {
   it.each`
@@ -32,6 +34,7 @@ describe("getLocaleEraNames", () => {
     ${MustTestLocales.loLA} | ${["ກ່ອນຄຣິດສັກກະລາດ", "ຄຣິດສັກກະລາດ"]}                              | ${["ກ່ອນ ຄ.ສ.", "ຄ.ສ."]}       | ${["ກ່ອນ ຄ.ສ.", "ຄ.ສ."]}
     ${MustTestLocales.kmKH} | ${["មុន​គ្រិស្តសករាជ", "គ្រិស្តសករាជ"]}                                   | ${["មុន គ.ស.", "គ.ស."]}        | ${["មុន គ.ស.", "គ.ស."]}
     ${MustTestLocales.boCN} | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}                                          | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}        | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}
+    ${MustTestLocales.boIN} | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}                                          | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}        | ${["སྤྱི་ལོ་སྔོན་", "སྤྱི་ལོ་"]}
     ${MustTestLocales.bnBD} | ${["খ্রিস্টপূর্ব", "খ্রিস্টাব্দ"]}                                      | ${["খ্রিস্টপূর্ব", "খৃষ্টাব্দ"]}      | ${["খ্রিস্টপূর্ব", "খৃষ্টাব্দ"]}
     ${MustTestLocales.msMY} | ${["S.M.", "TM"]}                                               | ${["S.M.", "TM"]}             | ${["S.M.", "TM"]}
     ${MustTestLocales.idID} | ${["Sebelum Masehi", "Masehi"]}                                 | ${["SM", "M"]}                | ${["SM", "M"]}
@@ -39,6 +42,7 @@ describe("getLocaleEraNames", () => {
     ${MustTestLocales.neNP} | ${["ईसा पूर्व", "सन्"]}                                            | ${["ईसा पूर्व", "सन्"]}          | ${["ईसा पूर्व", "सन्"]}
     ${MustTestLocales.guIN} | ${["ઈસવીસન પૂર્વે", "ઇસવીસન"]}                                     | ${["ઈ.સ.પૂર્વે", "ઈ.સ."]}        | ${["ઇ સ પુ", "ઇસ"]}
     ${MustTestLocales.paIN} | ${["ਈਸਵੀ ਪੂਰਵ", "ਈਸਵੀ ਸੰਨ"]}                                      | ${["ਈ. ਪੂ.", "ਸੰਨ"]}            | ${["ਈ.ਪੂ.", "ਸੰਨ"]}
+    ${"pa-Arab-PK"}         | ${["ايساپورو", "سں"]}                                           | ${["ايساپورو", "سں"]}         | ${["ايساپورو", "سں"]}
     ${MustTestLocales.jvID} | ${["Sakdurunge Masehi", "Masehi"]}                              | ${["SM", "M"]}                | ${["SM", "M"]}
   `(
     "returns Gregorian era names (long/short/narrow) for $locale",
@@ -118,5 +122,102 @@ describe("getLocaleEraNames", () => {
     ${[42]}                                         | ${[]}
   `("returns $expected for locale list $locale", ({ locale, expected }) => {
     expect(getLocaleEraNames(locale)).toEqual(expected);
+  });
+});
+
+const JAPANESE = [
+  "Before Christ",
+  "Anno Domini",
+  "Meiji",
+  "Taishō",
+  "Shōwa",
+  "Heisei",
+  "Reiwa",
+];
+const JAPANESE_JA = ["紀元前", "西暦", "明治", "大正", "昭和", "平成", "令和"];
+
+// The eras `formatDate` prints for a Hijri calendar: the host may have no name before the Hijra.
+function hijriEras(calendar: string): string[] {
+  return ["0500-01-01", "2024-07-01"]
+    .map(
+      (date) =>
+        formatDateToParts(date, `en-u-ca-${calendar}`, { era: "long" }).find(
+          (p) => p.type === "era",
+        )?.value ?? "",
+    )
+    .filter((name) => name !== "");
+}
+
+describe("getLocaleEraNames with a -u-ca- calendar", () => {
+  it.each`
+    locale                        | expected
+    ${"th-TH-u-ca-buddhist"}      | ${["พุทธศักราช"]}
+    ${"en-u-ca-japanese"}         | ${JAPANESE}
+    ${"zh-TW-u-ca-roc"}           | ${["民國前", "民國"]}
+    ${"en-u-ca-islamic-umalqura"} | ${hijriEras("islamic-umalqura")}
+    ${"ja-JP-u-ca-japanese"}      | ${JAPANESE_JA}
+    ${"en-u-ca-gregory"}          | ${["Before Christ", "Anno Domini"]}
+    ${"en-u-ca-iso8601"}          | ${["Before Christ", "Anno Domini"]}
+    ${["en-u-ca-japanese", "en"]} | ${JAPANESE}
+    ${"en-u-ca-chinese"}          | ${[]}
+    ${"en-u-ca-dangi"}            | ${[]}
+    ${"en-u-ca-foo"}              | ${[]}
+    ${"en-u-ca-islamic"}          | ${[]}
+    ${"en-u-ca-islamic-rgsa"}     | ${[]}
+  `("reads the calendar of $locale", ({ locale, expected }) => {
+    expect(getLocaleEraNames(locale)).toEqual(expected);
+  });
+
+  it("returns the narrow Japanese era names, oldest first", () => {
+    expect(getLocaleEraNames("en-u-ca-japanese", "narrow")).toEqual([
+      "B",
+      "A",
+      "M",
+      "T",
+      "S",
+      "H",
+      "R",
+    ]);
+  });
+
+  it("ends the Hijri list with the era after the Hijra", () => {
+    expect(getLocaleEraNames("en-u-ca-islamic-umalqura").at(-1)).toBe(
+      "Anno Hegirae",
+    );
+  });
+
+  it("stays Gregorian for th-TH, which names no calendar", () => {
+    expect(getLocaleEraNames("th-TH")).toEqual(["ปีก่อนคริสตกาล", "คริสต์ศักราช"]);
+  });
+
+  // Intl Era and Month Code proposal, Table 2: the eras of each calendar.
+  it.each`
+    calendar                                 | length
+    ${MustTestCalendars.iso8601}             | ${2}
+    ${MustTestCalendars.gregory}             | ${2}
+    ${MustTestCalendars.hebrew}              | ${1}
+    ${MustTestCalendars["islamic-civil"]}    | ${hijriEras("islamic-civil").length}
+    ${MustTestCalendars["islamic-tbla"]}     | ${hijriEras("islamic-tbla").length}
+    ${MustTestCalendars["islamic-umalqura"]} | ${hijriEras("islamic-umalqura").length}
+    ${MustTestCalendars.japanese}            | ${7}
+    ${MustTestCalendars.buddhist}            | ${1}
+    ${MustTestCalendars.roc}                 | ${2}
+    ${MustTestCalendars.persian}             | ${1}
+    ${MustTestCalendars.indian}              | ${1}
+    ${MustTestCalendars.ethiopic}            | ${2}
+    ${MustTestCalendars.ethioaa}             | ${1}
+    ${MustTestCalendars.coptic}              | ${1}
+    ${MustTestCalendars.chinese}             | ${0}
+    ${MustTestCalendars.dangi}               | ${0}
+  `("returns $length era names for $calendar", ({ calendar, length }) => {
+    for (const style of ["long", "short", "narrow"] as const) {
+      const names = getLocaleEraNames(`en-u-ca-${calendar}`, style);
+      expect(names).toHaveLength(length);
+      expect(names).not.toContain("");
+    }
+  });
+
+  it("returns an empty array for an unknown style with a named calendar", () => {
+    expect(getLocaleEraNames("en-u-ca-japanese", "wide" as never)).toEqual([]);
   });
 });

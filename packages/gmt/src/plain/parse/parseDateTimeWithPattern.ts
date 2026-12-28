@@ -18,6 +18,27 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   use `formatDateTime`/`formatDateToParts`, which order fields per
  *   locale instead of hard-coding a field order (a token *formatter*,
  *   the inverse of this function, is deliberately out of scope for GMT).
+ * - **The calendar is the locale's.** A `-u-ca-` keyword names the calendar the text is written
+ *   in: `"20/03/2567"` in `th-TH-u-ca-buddhist` reads as `"2024-03-20"`. The result is always ISO
+ *   8601. Without the keyword, a locale whose own calendar is Gregorian is read as Gregorian, and
+ *   any other (`th-TH` Buddhist, `fa-IR` Persian) returns `""`, since the text could be in either.
+ *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
+ * - In a calendar with dates of its own, `yyyy` reads 1 to 4 digits (`令和6年`, and the host's
+ *   `元` for year 1), `M`, `MM`, `L` and `LL` read 1 to 13, and month and era names are that
+ *   calendar's. With `G` the year is the era year; without it, the calendar's own year. A `yy`
+ *   window counts in that calendar's years.
+ * - With `G`, a `"rolling"` window starts no lower than year 1, and a `yy` year below 1 returns
+ *   `""`. Neither Gregorian era has a year 0, so `0000 BC` returns `""`.
+ * - `japanese` needs a `G` token, since the year its dates print is the era year.
+ * - Some hosts print no era, so a date before a calendar's first year reads as a later one. Format
+ *   with `era` and use a `G` token.
+ * - A narrow era such as "EB" in `fr-u-ca-buddhist` is not read by `G`; quote it in the pattern.
+ * - Some hosts write a `chinese` or `dangi` year in a numeric date as its place in the 60-year
+ *   cycle (`fr`, `th`). There a written year of 1 to 60 returns `""`.
+ * - A month number is read only where the host writes that calendar's months as numbers. Hebrew
+ *   months are never read by number: use `MMMM` or `MMM`.
+ * - Where the host's long date has no year number (`de` and `pt` with `chinese` or `dangi`), no
+ *   numeric year is read and the result is `""`.
  * - Composed (NFC) and decomposed (NFD) text are read the same, in `value` and in `pattern`.
  * - A locale name is read as the locale writes it, or in upper or lower case by the locale's own
  *   casing rules or Unicode's default rules (`"EKİM"` or `"ekim"` in `tr`). Letter case is then ignored.
@@ -26,7 +47,7 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   `parseDateWithPattern`/`parseTimeWithPattern`, which each reject the
  *   other's tokens).
  * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس ۲۰۲۴"` in
- *   `fa-IR`); a mixed string, or another locale's digits, returns `""`.
+ *   `fa-IR-u-ca-gregory`); a mixed string, or another locale's digits, returns `""`.
  *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
@@ -118,6 +139,8 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * @example parseDateTimeWithPattern("31/02/2024 14:30:00", "dd/MM/yyyy HH:mm:ss") // "" (shape-valid, not a real date)
  * @example parseDateTimeWithPattern("not a date", "dd/MM/yyyy HH:mm:ss") // ""
  * @example parseDateTimeWithPattern("19 mai 2024 10:20", "d MMMM yyyy HH:mm", ["fr-FR", "en-US"]) // "2024-05-19T10:20:00"
+ * @example parseDateTimeWithPattern("20/03/2567 14:30", "dd/MM/yyyy HH:mm", "th-TH-u-ca-buddhist") // "2024-03-20T14:30:00"
+ * @example parseDateTimeWithPattern("20/03/2567 14:30", "dd/MM/yyyy HH:mm", "th-TH") // "" (name the calendar)
  */
 export function parseDateTimeWithPattern(
   value: string,

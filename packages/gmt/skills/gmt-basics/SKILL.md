@@ -136,6 +136,13 @@ input before you act on it.
   units the function's values have: `formatRelativeDate` day to year, `formatRelativeTime`
   second to hour, the others second to year. Any other unit returns `""`.
   `roundingMethod` is `"floor"`, `"ceil"` or `"round"`: any other value returns `""`.
+- `parseDateWithPattern`, `parseDateTimeWithPattern`, `parseYearMonthWithPattern` and
+  `parseMonthDayWithPattern` read a date in the locale's calendar and return ISO. `-u-ca-`
+  names it (`th-TH-u-ca-buddhist` reads `"20/03/2567"` as `"2024-03-20"`). A locale whose own
+  calendar is not Gregorian (`th-TH`, `fa-IR`) returns `""` without the keyword; add
+  `-u-ca-gregory` for Gregorian text. In a calendar with dates of its own, `japanese` needs a
+  `GG`/`GGGG` token, and the year-month and month-day parsers read only calendars whose months
+  are ISO months (`buddhist`, `roc`, `japanese`).
 - In a `parse*WithPattern` pattern, `''` is one literal quote, inside or outside
   quoted text (UTS #35), and not an empty separator: `"''yyyy-MM-dd''"` reads
   `"'2024-01-15'"`. Write adjacent fields with nothing between them, as in `"yyyyMMdd"`.

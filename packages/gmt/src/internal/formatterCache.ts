@@ -22,6 +22,8 @@ const MAX_ENTRIES_PER_KIND = 256;
 
 const formatters = new Map<FormatterKind, Map<string, object>>();
 const checked = new Map<FormatterKind, Set<string>>();
+/** What a formatter printed, kept by the read that asked (`cachedHostRead`). */
+const hostReads = new Map<string, Map<string, unknown>>();
 /** The `Intl[kind]` constructor each kind's entries were built with. */
 const builtWith = new Map<FormatterKind, unknown>();
 
@@ -35,6 +37,7 @@ function forgetIfReplaced(kind: FormatterKind): void {
   if (builtWith.get(kind) !== current) {
     formatters.delete(kind);
     checked.delete(kind);
+    if (kind === "DateTimeFormat") hostReads.clear();
     builtWith.set(kind, current);
   }
 }
@@ -332,10 +335,48 @@ export function checkFormatterArguments(
   seen.add(key);
 }
 
-/** Test seam: forget every cached formatter and every checked argument set. */
+/**
+ * What a date formatter prints for these arguments, read once. The answer must depend only on
+ * `key` and the host's locale data: it may not read the clock or a default locale or zone. Kept
+ * as the formatters are: at most 256 answers for each `name`, forgotten when
+ * `Intl.DateTimeFormat` is replaced. A read that throws is not kept.
+ *
+ * @param name the read, which has its own bound
+ * @param key everything the answer depends on, as JSON values
+ * (pass only strings and finite numbers, bare or in arrays and plain objects: `JSON.stringify`
+ * writes `undefined`, `null` and `NaN` in an array alike)
+ * @param read asks the formatter
+ * @returns the kept answer itself, so a caller that hands it on copies it
+ *
+ * @example cachedHostRead("year", ["en", "roc"], () => "113") // "113"
+ */
+export function cachedHostRead<T>(
+  name: string,
+  key: readonly unknown[],
+  read: () => T,
+): T {
+  forgetIfReplaced("DateTimeFormat");
+  const id = JSON.stringify(key);
+  let byKey = hostReads.get(name);
+  if (byKey?.has(id)) {
+    return byKey.get(id) as T;
+  }
+  const answer = read();
+  if (byKey === undefined) {
+    byKey = new Map();
+    hostReads.set(name, byKey);
+  } else if (byKey.size >= MAX_ENTRIES_PER_KIND) {
+    byKey.clear();
+  }
+  byKey.set(id, answer);
+  return answer;
+}
+
+/** Test seam: forget every cached formatter, host reading and checked argument set. */
 export function clearFormatterCache(): void {
   formatters.clear();
   checked.clear();
+  hostReads.clear();
   builtWith.clear();
   forgetLunisolarText();
   forgetWeekYearVerdicts();

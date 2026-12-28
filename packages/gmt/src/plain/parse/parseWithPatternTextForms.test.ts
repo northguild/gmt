@@ -185,8 +185,8 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     ${MustTestLocales.heIL}
     ${MustTestLocales.ruRU}
     ${MustTestLocales.trTR}
-    ${MustTestLocales.faIR}
-    ${MustTestLocales.thTH}
+    ${"fa-IR-u-ca-gregory"}
+    ${"th-TH-u-ca-gregory"}
     ${MustTestLocales.arEG}
     ${MustTestLocales.fiFI}
     ${MustTestLocales.ptBR}
@@ -196,6 +196,7 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     ${MustTestLocales.loLA}
     ${MustTestLocales.kmKH}
     ${MustTestLocales.boCN}
+    ${MustTestLocales.boIN}
     ${MustTestLocales.bnBD}
     ${MustTestLocales.msMY}
     ${MustTestLocales.idID}
@@ -255,10 +256,10 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     parse                        | value                | pattern          | locale                  | expected
     ${parseYearMonthWithPattern} | ${"Ιανουάριος 2024"} | ${"MMMM yyyy"}   | ${"el-GR"}              | ${"2024-01"}
     ${parseYearMonthWithPattern} | ${"Ιανουαρίου 2024"} | ${"MMMM yyyy"}   | ${"el-GR"}              | ${"2024-01"}
-    ${parseYearMonthWithPattern} | ${"ژانویهٔ 2024"}     | ${"MMMM yyyy"}   | ${MustTestLocales.faIR} | ${"2024-01"}
-    ${parseYearMonthWithPattern} | ${"ژانویه 2024"}     | ${"MMMM yyyy"}   | ${MustTestLocales.faIR} | ${"2024-01"}
-    ${parseDateWithPattern}      | ${"15 ژانویهٔ 2024"}  | ${"d MMMM yyyy"} | ${MustTestLocales.faIR} | ${"2024-01-15"}
-    ${parseDateWithPattern}      | ${"15 ژانویه 2024"}  | ${"d MMMM yyyy"} | ${MustTestLocales.faIR} | ${"2024-01-15"}
+    ${parseYearMonthWithPattern} | ${"ژانویهٔ 2024"}     | ${"MMMM yyyy"}   | ${"fa-IR-u-ca-gregory"} | ${"2024-01"}
+    ${parseYearMonthWithPattern} | ${"ژانویه 2024"}     | ${"MMMM yyyy"}   | ${"fa-IR-u-ca-gregory"} | ${"2024-01"}
+    ${parseDateWithPattern}      | ${"15 ژانویهٔ 2024"}  | ${"d MMMM yyyy"} | ${"fa-IR-u-ca-gregory"} | ${"2024-01-15"}
+    ${parseDateWithPattern}      | ${"15 ژانویه 2024"}  | ${"d MMMM yyyy"} | ${"fa-IR-u-ca-gregory"} | ${"2024-01-15"}
   `(
     "$parse.name reads '$value' of $locale in NFC and NFD as '$expected'",
     ({ parse, value, pattern, locale, expected }) => {
@@ -266,6 +267,21 @@ describe("pattern parsers read canonically equivalent text alike", () => {
         parse(nfc(value), pattern, locale),
         parse(nfd(value), pattern, locale),
       ]).toEqual([expected, expected]);
+    },
+  );
+
+  // Without the keyword these locales' dates are in their own calendar, so nothing is read.
+  it.each`
+    value               | locale
+    ${"15 ژانویه 2024"} | ${MustTestLocales.faIR}
+    ${"15 มกราคม 2024"} | ${MustTestLocales.thTH}
+  `(
+    "parseDateWithPattern reads no Gregorian date from '$value' of $locale",
+    ({ value, locale }) => {
+      expect([
+        parseDateWithPattern(nfc(value), "d MMMM yyyy", locale),
+        parseDateWithPattern(nfd(value), "d MMMM yyyy", locale),
+      ]).toEqual(["", ""]);
     },
   );
 

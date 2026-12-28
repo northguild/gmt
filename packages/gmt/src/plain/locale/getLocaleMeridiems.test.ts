@@ -47,6 +47,7 @@ describe("getLocaleMeridiems", () => {
     ${MustTestLocales.loLA} | ${"ກ່ອນທ່ຽງ"} | ${"ຫຼັງທ່ຽງ"}
     ${MustTestLocales.kmKH} | ${"AM"}     | ${"PM"}
     ${MustTestLocales.boCN} | ${"སྔ་དྲོ་"}   | ${"ཕྱི་དྲོ་"}
+    ${MustTestLocales.boIN} | ${"སྔ་དྲོ་"}   | ${"ཕྱི་དྲོ་"}
     ${MustTestLocales.bnBD} | ${"AM"}     | ${"PM"}
     ${MustTestLocales.msMY} | ${"PG"}     | ${"PTG"}
     ${MustTestLocales.idID} | ${"AM"}     | ${"PM"}
@@ -54,6 +55,7 @@ describe("getLocaleMeridiems", () => {
     ${MustTestLocales.neNP} | ${"पूर्वाह्न"} | ${"अपराह्न"}
     ${MustTestLocales.guIN} | ${"AM"}     | ${"PM"}
     ${MustTestLocales.paIN} | ${"AM"}     | ${"PM"}
+    ${"pa-Arab-PK"}         | ${"AM"}     | ${"PM"}
     ${MustTestLocales.jvID} | ${"Isuk"}   | ${"Wengi"}
   `("returns [$am, $pm] for $locale", ({ locale, am, pm }) => {
     const [actualAm, actualPm] = getLocaleMeridiems(locale);

@@ -6,4 +6,4 @@
 
 Month, weekday, AM/PM and era names written in capitals or lower case now parse by the locale's own casing rules, such as Turkish `EKİM`. Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`).
 
-Month names as `Intl` writes them beside a year now parse too. For example, `parseYearMonthWithPattern` reads Greek `"Ιανουάριος 2024"` and Persian `"ژانویهٔ 2024"` as `"2024-01"`, and `parseDateWithPattern` reads the Persian full date.
+Month names as `Intl` writes them beside a year now parse too. For example, `parseYearMonthWithPattern` reads Greek `"Ιανουάριος 2024"` and Persian `"ژانویهٔ 2024"` (in `fa-IR-u-ca-gregory`) as `"2024-01"`, and `parseDateWithPattern` reads the Persian full date.

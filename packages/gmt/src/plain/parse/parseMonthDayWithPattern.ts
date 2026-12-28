@@ -17,7 +17,7 @@ import { monthDayString } from "../../internal/monthDay";
  *   Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`).
  * - `--02-29` is valid: the month-day has no year, so 29 February exists. `--02-30` and
  *   `--04-31` do not, and return `""`.
- * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس"` in `fa-IR`); a mixed string returns `""`.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"۱۵ مارس"` in `fa-IR-u-ca-gregory`); a mixed string returns `""`.
  *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
@@ -44,11 +44,18 @@ import { monthDayString } from "../../internal/monthDay";
  *   `"d בMMMM"` and `"M月d日"` work.
  * - Month names match case-insensitively (UTS #35 Part 4, Parsing: "case variants should be
  *   accepted"): `"december 25"` against `"MMMM d"` gives `"--12-25"`.
- * - A `-u-ca-` locale extension is overridden to Gregorian:
- *   `parseMonthDayWithPattern("September 1", "MMMM d", "en-u-ca-islamic")` gives `"--09-01"`,
- *   and `"Ramadan 1"` gives `""`. A `-u-nu-` extension changes the names of a locale that writes
- *   its months with digits, as that locale prints them: in `"ja-JP-u-nu-hanidec"`, `"一二月25日"`
- *   against `"MMMMd日"` gives `"--12-25"` and `"12月25日"` gives `""`.
+ * - **The calendar is the locale's.** A `-u-ca-` keyword names the calendar the text is written
+ *   in: `"15 มีนาคม"` in `th-TH-u-ca-buddhist` reads as `"--03-15"`. The result is always ISO
+ *   8601. Without the keyword, a locale whose own calendar is Gregorian is read as Gregorian, and
+ *   any other (`th-TH` Buddhist, `fa-IR` Persian) returns `""`, since the text could be in either.
+ *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
+ * - A named calendar is read only when its months are ISO months (`buddhist`, `roc`,
+ *   `japanese`). Any other returns `""`, since an ISO `--MM-DD` cannot hold its month.
+ * - `formatYearMonth` and `formatMonthDay` write Gregorian months for every locale, so read their
+ *   output with `-u-ca-gregory` for a locale whose own calendar is another.
+ * - A `-u-nu-` extension changes the names of a locale that writes its months with digits, as
+ *   that locale prints them: in `"ja-JP-u-nu-hanidec"`, `"一二月25日"` against `"MMMMd日"` gives
+ *   `"--12-25"` and `"12月25日"` gives `""`.
  * - The pattern needs both a month and a day, otherwise `""`.
  * - Name tokens are locale-aware. If `locale` is omitted (or an empty list) and the pattern uses
  *   one, GMT reads English names in `"en"`. An ill-formed tag returns `""`.
@@ -63,6 +70,8 @@ import { monthDayString } from "../../internal/monthDay";
  * @example parseMonthDayWithPattern("25 décembre", "d MMMM", ["fr-FR", "en-US"]) // "--12-25"
  * @example parseMonthDayWithPattern("2/29", "M/d") // "--02-29"
  * @example parseMonthDayWithPattern("2/30", "M/d") // ""
+ * @example parseMonthDayWithPattern("15 มีนาคม", "d MMMM", "th-TH-u-ca-buddhist") // "--03-15"
+ * @example parseMonthDayWithPattern("September 1", "MMMM d", "en-u-ca-islamic") // "" (unsupported calendar id)
  * @example parseMonthDayWithPattern("25 décembre 2024", "d MMMM yyyy", "fr-FR") // "" (year token)
  */
 export function parseMonthDayWithPattern(

@@ -23,7 +23,8 @@ const marchName = (
   context: "standAlone" | "format",
 ): string => {
   const march = utcMs("2024-03-15T00:00:00Z");
-  const standAlone = new Intl.DateTimeFormat(`${locale}-u-ca-gregory`, {
+  const standAlone = new Intl.DateTimeFormat(locale, {
+    calendar: "gregory",
     month,
     timeZone: "UTC",
   }).format(march);
@@ -33,7 +34,8 @@ const marchName = (
   // A date with a day prints the format form. Where it prints the month as digits (zh, ja, pt-PT
   // short), the language has no separate form and the stand-alone text is the name.
   const printed =
-    new Intl.DateTimeFormat(`${locale}-u-ca-gregory`, {
+    new Intl.DateTimeFormat(locale, {
+      calendar: "gregory",
       day: "numeric",
       month,
       timeZone: "UTC",
@@ -367,8 +369,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
-      ${MustTestLocales.faIR}
-      ${MustTestLocales.thTH}
+      ${"fa-IR-u-ca-gregory"}
+      ${"th-TH-u-ca-gregory"}
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
@@ -378,6 +380,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -456,8 +459,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.arSA}
       ${MustTestLocales.heIL}
       ${MustTestLocales.trTR}
-      ${MustTestLocales.faIR}
-      ${MustTestLocales.thTH}
+      ${"fa-IR-u-ca-gregory"}
+      ${"th-TH-u-ca-gregory"}
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
@@ -467,6 +470,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -549,8 +553,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
-      ${MustTestLocales.faIR}
-      ${MustTestLocales.thTH}
+      ${"fa-IR-u-ca-gregory"}
+      ${"th-TH-u-ca-gregory"}
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
@@ -560,6 +564,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -625,8 +630,8 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
-      ${MustTestLocales.faIR}
-      ${MustTestLocales.thTH}
+      ${"fa-IR-u-ca-gregory"}
+      ${"th-TH-u-ca-gregory"}
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
@@ -636,6 +641,7 @@ describe("parseDateWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -858,7 +864,7 @@ describe("parseDateWithPattern reads back the Persian weekday formatDate writes"
       parseDateWithPattern(
         `${tuesday} 12/03/2024`,
         "EEEE dd/MM/yyyy",
-        MustTestLocales.faIR,
+        "fa-IR-u-ca-gregory",
       ),
     ).toBe("2024-03-12");
   });
@@ -869,16 +875,16 @@ describe("parseDateWithPattern reads back the Persian weekday formatDate writes"
 describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
   it.each`
     locale                  | value                                     | pattern                    | expected
-    ${MustTestLocales.faIR} | ${"15 مارس 2024"}                         | ${"d MMMM yyyy"}           | ${"2024-03-15"}
-    ${MustTestLocales.faIR} | ${"15 مه 2024"}                           | ${"d MMM yyyy"}            | ${"2024-05-15"}
-    ${MustTestLocales.faIR} | ${"0044-01-01 قبل از میلاد"}               | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
-    ${MustTestLocales.faIR} | ${"0044-01-01 ق.م."}                      | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
-    ${MustTestLocales.faIR} | ${"0044-01-01 میلادی"}                     | ${"yyyy-MM-dd GGGG"}       | ${"0044-01-01"}
-    ${MustTestLocales.thTH} | ${"15 มีนาคม 2024"}                        | ${"d MMMM yyyy"}           | ${"2024-03-15"}
-    ${MustTestLocales.thTH} | ${"15 พ.ค. 2024"}                         | ${"d MMM yyyy"}            | ${"2024-05-15"}
-    ${MustTestLocales.thTH} | ${"0044-01-01 ปีก่อนคริสตกาล"}               | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
-    ${MustTestLocales.thTH} | ${"0044-01-01 ก่อน ค.ศ."}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
-    ${MustTestLocales.thTH} | ${"0044-01-01 ค.ศ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${"fa-IR-u-ca-gregory"} | ${"15 مارس 2024"}                         | ${"d MMMM yyyy"}           | ${"2024-03-15"}
+    ${"fa-IR-u-ca-gregory"} | ${"15 مه 2024"}                           | ${"d MMM yyyy"}            | ${"2024-05-15"}
+    ${"fa-IR-u-ca-gregory"} | ${"0044-01-01 قبل از میلاد"}               | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${"fa-IR-u-ca-gregory"} | ${"0044-01-01 ق.م."}                      | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${"fa-IR-u-ca-gregory"} | ${"0044-01-01 میلادی"}                     | ${"yyyy-MM-dd GGGG"}       | ${"0044-01-01"}
+    ${"th-TH-u-ca-gregory"} | ${"15 มีนาคม 2024"}                        | ${"d MMMM yyyy"}           | ${"2024-03-15"}
+    ${"th-TH-u-ca-gregory"} | ${"15 พ.ค. 2024"}                         | ${"d MMM yyyy"}            | ${"2024-05-15"}
+    ${"th-TH-u-ca-gregory"} | ${"0044-01-01 ปีก่อนคริสตกาล"}               | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${"th-TH-u-ca-gregory"} | ${"0044-01-01 ก่อน ค.ศ."}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${"th-TH-u-ca-gregory"} | ${"0044-01-01 ค.ศ."}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.arEG} | ${"15 مارس 2024"}                         | ${"d MMMM yyyy"}           | ${"2024-03-15"}
     ${MustTestLocales.arEG} | ${"15 مايو 2024"}                         | ${"d MMM yyyy"}            | ${"2024-05-15"}
     ${MustTestLocales.arEG} | ${"0044-01-01 قبل الميلاد"}                | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
@@ -954,6 +960,19 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.boCN} | ${"0044-01-01 སྤྱི་ལོ་"}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}                 | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-02-03"}
     ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་3"}              | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-12-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་བ་དང་པོ་, 2024"}                    | ${"d MMMM, yyyy"}          | ${"2024-01-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་བ་བཅུ་པ་, 2024"}                    | ${"d MMMM, yyyy"}          | ${"2024-10-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་བ་བཅུ་གཅིག་པ་, 2024"}                | ${"d MMMM, yyyy"}          | ${"2024-11-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་བ་བཅུ་གཉིས་པ་, 2024"}                | ${"d MMMM, yyyy"}          | ${"2024-12-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་༡, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-01-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་༡༠, 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-10-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་༡༢, 2024"}                         | ${"d MMM, yyyy"}           | ${"2024-12-03"}
+    ${MustTestLocales.boIN} | ${"3 ཟླ་༢, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
+    ${MustTestLocales.boIN} | ${"0044-01-01 སྤྱི་ལོ་སྔོན་"}                   | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.boIN} | ${"0044-01-01 སྤྱི་ལོ་སྔོན་"}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
+    ${MustTestLocales.boIN} | ${"0044-01-01 སྤྱི་ལོ་"}                      | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
+    ${MustTestLocales.boIN} | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3"}                 | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-02-03"}
+    ${MustTestLocales.boIN} | ${"2024 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་3"}              | ${"yyyy MMMM'འི་ཚེས་'d"}     | ${"2024-12-03"}
     ${MustTestLocales.bnBD} | ${"0044-01-01 খৃষ্টাব্দ"}                     | ${"yyyy-MM-dd GG"}         | ${"0044-01-01"}
     ${MustTestLocales.bnBD} | ${"৩ জানুয়ারি ২০২৪"}                         | ${"d MMMM yyyy"}           | ${"2024-01-03"}
     ${MustTestLocales.bnBD} | ${"২০২৪ ফেব ৩"}                           | ${"yyyy MMM d"}            | ${"2024-02-03"}
@@ -1062,3 +1081,17 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
 function throwing(): never {
   throw new Error("hostile getter");
 }
+
+// Neither locale's default calendar is Gregorian, so its text could be in either calendar.
+describe("parseDateWithPattern with a locale whose own calendar is not Gregorian", () => {
+  it.each`
+    locale                  | value              | pattern
+    ${MustTestLocales.faIR} | ${"15 مارس 2024"}  | ${"d MMMM yyyy"}
+    ${MustTestLocales.thTH} | ${"15 มีนาคม 2024"} | ${"d MMMM yyyy"}
+  `(
+    "returns '' for '$value' against '$pattern' in $locale with no -u-ca- keyword",
+    ({ locale, value, pattern }) => {
+      expect(parseDateWithPattern(value, pattern, locale)).toBe("");
+    },
+  );
+});

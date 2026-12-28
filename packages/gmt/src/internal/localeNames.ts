@@ -9,7 +9,7 @@ import type { LocaleNameStyle } from "../plain/locale/getLocaleMonthNames";
 
 // Resolve the locale once, run `build` on it, and return `[]` for an invalid locale or any
 // failure (Core Rule 3: a hostile argument is invalid input, not an exception).
-function listFor(
+export function listFor(
   locale: string | string[],
   build: (resolvedLocale: string) => string[],
 ): string[] {
@@ -23,7 +23,7 @@ function listFor(
 
 // The width ECMA-402 GetOption reads: `"long"`, `"short"` or `"narrow"`. Any other value throws
 // RangeError, as `Intl` does, and every caller turns it into `[]`.
-function widthOf(style: LocaleNameStyle): "long" | "short" | "narrow" {
+export function widthOf(style: LocaleNameStyle): "long" | "short" | "narrow" {
   if (style === "long" || style === "short" || style === "narrow") {
     return style;
   }

@@ -4,6 +4,25 @@ import { readYearWindowOption, resolveYearWindow } from "./yearWindowStart";
 import { eraNamesFor, meridiemsFor, weekdayNamesFor } from "./localeNames";
 import { localeMonthNames } from "./localeMonthNames";
 import { nativeDigitsFor, readDigits, widenDigitSource } from "./localeDigits";
+import {
+  calendarPatternSources,
+  dateInCalendar,
+  calendarYearNow,
+  calendarYearText,
+  patternCalendarOf,
+  type CalendarPatternSource,
+  type CalendarTexts,
+} from "./patternCalendar";
+import {
+  buildNameAlternation,
+  escapeRegExp,
+  matchName,
+  namedValue,
+  spellingsOf,
+  toNFC,
+  type NamedValue,
+  type TokenKind,
+} from "./patternText";
 
 /**
  * Shared token-pattern engine for J11's `parse*WithPattern` family.
@@ -95,24 +114,6 @@ export interface ParsedPatternFields {
   second?: number;
   millisecond?: number;
 }
-
-type TokenKind =
-  | "yearFull"
-  | "yearShort"
-  | "monthNumber"
-  | "monthNameShort"
-  | "monthNameLong"
-  | "day"
-  | "hour24"
-  | "hour12"
-  | "minute"
-  | "second"
-  | "millisecond"
-  | "weekdayShort"
-  | "weekdayLong"
-  | "meridiem"
-  | "eraShort"
-  | "eraLong";
 
 interface TokenSpec {
   field: PatternField;
@@ -280,95 +281,9 @@ function tokenizePattern(pattern: string): PatternPart[] | null {
   return parts;
 }
 
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * Canonical composition (NFC). Canonically equivalent text must not be read differently
- * (Unicode conformance clause C6; UAX #15), and a `RegExp` compares code units, so the value,
- * the pattern and the locale's names are all brought to this one form. Never NFKC, which also
- * folds compatibility characters such as full-width digits.
- */
-function toNFC(text: string): string {
-  return text.normalize("NFC");
-}
-
 // UAX #15, Stream-Safe Text Format: no more than 30 combining marks in a row. No real text
 // holds more, and the cost of normalizing a longer run grows with the square of its length.
 const UNSAFE_MARK_RUN = /\p{M}{31}/u;
-
-/**
- * Build a case-insensitive alternation from a locale's name list.
- *
- * Names are sorted by descending length before joining with `|` so a
- * longer name is tried before a shorter one that happens to be its
- * prefix (e.g. a locale where a short-form weekday name is a strict
- * prefix of a longer name) — otherwise the regex engine's left-to-right
- * alternation would greedily commit to the shorter match and never
- * backtrack into the longer one.
- */
-function buildNameAlternation(names: readonly string[]): string {
-  return [...names]
-    .sort((a, b) => b.length - a.length)
-    .map((name) => escapeRegExp(name))
-    .join("|");
-}
-
-/** One value a name token can stand for: a month, AM or PM, BC or AD. */
-interface NamedValue {
-  /** The locale's own names for it. */
-  names: readonly string[];
-  /** Every spelling the regex accepts for it (`spellingsOf`). */
-  spellings: readonly string[];
-}
-
-/**
- * A name as written, and in upper and lower case by the locale's rules and by Unicode's default
- * rules. A `RegExp` `i` flag knows neither: Turkish capitalizes `i` as `İ`, Greek capitals drop
- * the tonos, and the default lower case of `İ` is `i` with a dot above. The `i` flag still
- * applies to each spelling.
- */
-function spellingsOf(name: string, locale: string): string[] {
-  const capitals = name.toLocaleUpperCase(locale);
-  const spellings = [
-    name,
-    capitals,
-    name.toLocaleLowerCase(locale),
-    name.toUpperCase(),
-    capitals.toLowerCase(),
-  ];
-  return [...new Set(spellings.map(toNFC))];
-}
-
-function namedValue(names: readonly string[], locale: string): NamedValue {
-  return {
-    names,
-    spellings: names.flatMap((name) => spellingsOf(name, locale)),
-  };
-}
-
-/**
- * The index of the value `raw` names, or -1 when it names none or more than one. A name itself wins over
- * another value's case variant. The second pass matches exactly as the pattern's regex does, so
- * whatever that accepts also resolves.
- */
-function matchName(raw: string, values: readonly NamedValue[]): number {
-  const indexesWhere = (test: (value: NamedValue) => boolean): number[] =>
-    values.flatMap((value, index) => (test(value) ? [index] : []));
-  const lower = raw.toLowerCase();
-  let hits = indexesWhere((value) =>
-    value.names.some((name) => name.toLowerCase() === lower),
-  );
-  if (hits.length === 0) {
-    hits = indexesWhere((value) =>
-      new RegExp(`^(?:${buildNameAlternation(value.spellings)})$`, "i").test(
-        raw,
-      ),
-    );
-  }
-  return hits.length === 1 ? (hits[0] as number) : -1;
-}
 
 interface CompiledToken {
   groupName: string;
@@ -400,6 +315,10 @@ function compilePattern(
   pattern: string,
   allowedFields: ReadonlySet<PatternField>,
   locale: string,
+  sourceFor?: (
+    kind: TokenKind,
+    regexSource: string | undefined,
+  ) => CalendarPatternSource | undefined,
 ): CompiledPattern | null {
   const parts = tokenizePattern(pattern);
   if (parts === null) return null;
@@ -451,11 +370,17 @@ function compilePattern(
 
     const groupName = `g${groupCounter++}`;
 
-    if (spec.regexSource) {
+    // A named calendar reads its years, months and eras by its own rules.
+    const own = sourceFor?.(spec.kind, spec.regexSource);
+    if (own !== undefined && "textSource" in own) {
+      regexPieces.push(`(?<${groupName}>${own.textSource})`);
+      tokens.push({ groupName, field: spec.field, kind: spec.kind });
+      continue;
+    }
+    const numeric = own?.digitSource ?? spec.regexSource;
+    if (numeric !== undefined) {
       const source =
-        digits === null
-          ? spec.regexSource
-          : widenDigitSource(spec.regexSource, digits);
+        digits === null ? numeric : widenDigitSource(numeric, digits);
       regexPieces.push(`(?<${groupName}>${source})`);
       tokens.push({ groupName, field: spec.field, kind: spec.kind });
       continue;
@@ -545,7 +470,9 @@ function compilePattern(
  * Returns `null` when a `yy` token matched and
  * the bag names no valid window: no standard says which century a
  * two-digit year belongs to, so without the caller's window the value
- * cannot be read. Reading a hostile bag throws; the public function's
+ * cannot be read. `hasEra` says the pattern has a `G` token, so the year read is an era year: no
+ * text writes one below 1, so a `"rolling"` window starts no lower than 1 and a year below 1
+ * returns `null`. Reading a hostile bag throws; the public function's
  * `try` turns that into its sentinel.
  */
 function resolvePatternFields(
@@ -553,6 +480,8 @@ function resolvePatternFields(
   tokens: CompiledToken[],
   yearWindow: unknown,
   digits: readonly string[] | null,
+  hasEra: boolean,
+  yearNow?: () => number,
 ): ParsedPatternFields | null {
   const rawGroups = (match.groups ?? {}) as Record<string, string | undefined>;
   // Numeric captures are ASCII 0-9 or the locale's own digits, one system
@@ -576,7 +505,7 @@ function resolvePatternFields(
 
   let hourIsTwelveHour = false;
   let meridiemIsPM = false;
-  let eraIsBCE = false;
+  let eraIsBCE: boolean | undefined; // undefined: no era was matched here
 
   for (const token of tokens) {
     const raw = groups[token.groupName];
@@ -589,9 +518,15 @@ function resolvePatternFields(
       case "yearShort": {
         // A pattern holds one year token at most (`compilePattern` rejects
         // a repeated field), so this resolves the window once.
-        const yearWindowStart = resolveYearWindow(yearWindow);
+        const yearWindowStart = resolveYearWindow(yearWindow, yearNow);
         if (yearWindowStart === null) return null;
-        fields.year = twoDigitYear(Number.parseInt(raw, 10), yearWindowStart);
+        fields.year = twoDigitYear(
+          Number.parseInt(raw, 10),
+          hasEra && yearWindow === "rolling"
+            ? Math.max(yearWindowStart, 1)
+            : yearWindowStart,
+        );
+        if (hasEra && fields.year < 1) return null;
         break;
       }
       case "monthNumber":
@@ -652,12 +587,91 @@ function resolvePatternFields(
     if (!meridiemIsPM && fields.hour === 12) fields.hour = 0;
   }
 
+  // A Gregorian era counts from 1: neither era has a year 0.
+  if (eraIsBCE !== undefined && fields.year !== undefined && fields.year < 1) {
+    return null;
+  }
+
   if (eraIsBCE && fields.year !== undefined) {
     // Proleptic Gregorian: 1 BCE = year 0, 2 BCE = year -1, etc.
     fields.year = 1 - fields.year;
   }
 
   return fields;
+}
+
+// No `locale` is required to parse a pattern containing only numeric
+// tokens, but a name-based token (MMM/MMMM/EEE/EEEE/a/GG/GGGG) needs
+// *some* locale to resolve against — default to "en" rather than
+// silently returning "" for every caller who didn't have another
+// locale in mind. CLDR's `en` holds the English month, weekday, era
+// and day-period names; a regional tag such as `en-US` adds none of
+// its own, so the default names the language and no one country
+// (coding-standards § International authority first). An empty
+// preference list names no locale either, so it takes that same
+// default: ECMA-402 ResolveLocale would answer `[]` with the *host*
+// locale, which would make a decoder of a fixed producer format read
+// differently on a French machine (house rule, ./resolveLocale.ts).
+function patternLocale(locale: LocalesArgument | undefined): string | null {
+  const omitted =
+    locale === undefined || (Array.isArray(locale) && locale.length === 0);
+  return omitted ? "en" : resolveLocale(locale);
+}
+
+// `parseValueWithPattern` for a calendar with dates of its own. The month and era names belong
+// to the calendar; every other capture is read as in a Gregorian one.
+function resolveNamedFields(
+  match: RegExpMatchArray,
+  compiled: NonNullable<ReturnType<typeof compilePattern>>,
+  { locale, calendar }: { locale: string; calendar: string },
+  yearWindow: Parameters<typeof resolveYearWindow>[0],
+  allowedFields: ReadonlySet<PatternField>,
+): ParsedPatternFields | null {
+  const hasEra = compiled.tokens.some((token) => token.field === "era");
+  const texts: CalendarTexts = {};
+  const groups: Record<string, string> = { ...match.groups };
+  let yearDigits: number | undefined;
+  const tokens = compiled.tokens.filter((token) => {
+    const text = groups[token.groupName] as string;
+    if (token.field === "month" && token.kind !== "monthNumber") {
+      texts.month = {
+        text,
+        width: token.kind === "monthNameLong" ? "long" : "short",
+      };
+      return false;
+    }
+    if (token.field === "era") {
+      texts.era = { text, width: token.kind === "eraLong" ? "long" : "short" };
+      return false;
+    }
+    if (token.field === "year") {
+      const year = calendarYearText(locale, calendar, text);
+      groups[token.groupName] = year;
+      yearDigits = Number(readDigits(year, compiled.digits)?.ascii);
+    }
+    return true;
+  });
+
+  const fields = resolvePatternFields(
+    Object.assign(match, { groups }),
+    tokens,
+    yearWindow,
+    compiled.digits,
+    hasEra,
+    () => calendarYearNow(calendar),
+  );
+  if (fields === null) return null;
+
+  const date = dateInCalendar(
+    locale,
+    calendar,
+    {
+      year: allowedFields.has("year"),
+      day: allowedFields.has("day"),
+    },
+    { ...texts, fields, yearDigits },
+  );
+  return date === null ? null : { ...fields, ...date };
 }
 
 /**
@@ -687,22 +701,15 @@ export function parseValueWithPattern(
   if (typeof value !== "string" || value.length === 0) return null;
   if (typeof pattern !== "string" || pattern.length === 0) return null;
 
-  // No `locale` is required to parse a pattern containing only numeric
-  // tokens, but a name-based token (MMM/MMMM/EEE/EEEE/a/GG/GGGG) needs
-  // *some* locale to resolve against — default to "en" rather than
-  // silently returning "" for every caller who didn't have another
-  // locale in mind. CLDR's `en` holds the English month, weekday, era
-  // and day-period names; a regional tag such as `en-US` adds none of
-  // its own, so the default names the language and no one country
-  // (coding-standards § International authority first). An empty
-  // preference list names no locale either, so it takes that same
-  // default: ECMA-402 ResolveLocale would answer `[]` with the *host*
-  // locale, which would make a decoder of a fixed producer format read
-  // differently on a French machine (house rule, ./resolveLocale.ts).
-  const omitted =
-    locale === undefined || (Array.isArray(locale) && locale.length === 0);
-  const resolvedLocale = omitted ? "en" : resolveLocale(locale);
+  const resolvedLocale = patternLocale(locale);
   if (resolvedLocale === null) return null;
+
+  // The calendar a date is read in: the one the tag names, else the locale's own when that is
+  // Gregorian. A time holds no date field, so it has no calendar to check.
+  const dated = allowedFields.has("month");
+  const calendar = dated ? patternCalendarOf(resolvedLocale) : "gregory";
+  if (calendar === null) return null;
+  const named = calendar === "gregory" ? null : calendar;
 
   // Refused before normalizing (see `UNSAFE_MARK_RUN`).
   if (UNSAFE_MARK_RUN.test(value) || UNSAFE_MARK_RUN.test(pattern)) return null;
@@ -712,6 +719,7 @@ export function parseValueWithPattern(
     toNFC(pattern),
     allowedFields,
     resolvedLocale,
+    named === null ? undefined : calendarPatternSources(resolvedLocale, named),
   );
   if (compiled === null) return null;
 
@@ -723,10 +731,22 @@ export function parseValueWithPattern(
   const window = readYearWindowOption(options);
   if (window === null) return null;
 
-  return resolvePatternFields(
+  const hasEra = compiled.tokens.some((token) => token.field === "era");
+  if (named === null) {
+    return resolvePatternFields(
+      match,
+      compiled.tokens,
+      window.yearWindow,
+      compiled.digits,
+      hasEra,
+    );
+  }
+
+  return resolveNamedFields(
     match,
-    compiled.tokens,
+    compiled,
+    { locale: resolvedLocale, calendar: named },
     window.yearWindow,
-    compiled.digits,
+    allowedFields,
   );
 }

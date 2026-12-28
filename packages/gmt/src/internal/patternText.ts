@@ -1,0 +1,114 @@
+// The text side of the `parse*WithPattern` readers: literal escaping, Unicode composition and the
+// matching of locale names. See `patternToken.ts` and `patternCalendar.ts`.
+
+/** The kind of value a pattern token reads. */
+export type TokenKind =
+  | "yearFull"
+  | "yearShort"
+  | "monthNumber"
+  | "monthNameShort"
+  | "monthNameLong"
+  | "day"
+  | "hour24"
+  | "hour12"
+  | "minute"
+  | "second"
+  | "millisecond"
+  | "weekdayShort"
+  | "weekdayLong"
+  | "meridiem"
+  | "eraShort"
+  | "eraLong";
+
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Canonical composition (NFC). Canonically equivalent text must not be read differently
+ * (Unicode conformance clause C6; UAX #15), and a `RegExp` compares code units, so the value,
+ * the pattern and the locale's names are all brought to this one form. Never NFKC, which also
+ * folds compatibility characters such as full-width digits.
+ */
+export function toNFC(text: string): string {
+  return text.normalize("NFC");
+}
+
+/**
+ * Build a case-insensitive alternation from a locale's name list.
+ *
+ * Names are sorted by descending length before joining with `|` so a
+ * longer name is tried before a shorter one that happens to be its
+ * prefix (e.g. a locale where a short-form weekday name is a strict
+ * prefix of a longer name) — otherwise the regex engine's left-to-right
+ * alternation would greedily commit to the shorter match and never
+ * backtrack into the longer one.
+ */
+export function buildNameAlternation(names: readonly string[]): string {
+  return [...names]
+    .sort((a, b) => b.length - a.length)
+    .map((name) => escapeRegExp(name))
+    .join("|");
+}
+
+/** One value a name token can stand for: a month, AM or PM, BC or AD. */
+export interface NamedValue {
+  /** The locale's own names for it. */
+  names: readonly string[];
+  /** Every spelling the regex accepts for it (`spellingsOf`). */
+  spellings: readonly string[];
+}
+
+/**
+ * A name as written, and in upper and lower case by the locale's rules and by Unicode's default
+ * rules. A `RegExp` `i` flag knows neither: Turkish capitalizes `i` as `İ`, Greek capitals drop
+ * the tonos, and the default lower case of `İ` is `i` with a dot above. The `i` flag still
+ * applies to each spelling.
+ */
+export function spellingsOf(name: string, locale: string): string[] {
+  const capitals = name.toLocaleUpperCase(locale);
+  const spellings = [
+    name,
+    capitals,
+    name.toLocaleLowerCase(locale),
+    name.toUpperCase(),
+    capitals.toLowerCase(),
+  ];
+  return [...new Set(spellings.map(toNFC))];
+}
+
+export function namedValue(
+  names: readonly string[],
+  locale: string,
+): NamedValue {
+  return {
+    names,
+    spellings: names.flatMap((name) => spellingsOf(name, locale)),
+  };
+}
+
+/**
+ * The indexes of the values `raw` names. A name itself wins over another value's case variant. The
+ * second pass matches exactly as the pattern's regex does, so whatever that accepts also resolves.
+ */
+export function matchingIndexes(
+  raw: string,
+  values: readonly NamedValue[],
+): number[] {
+  const indexesWhere = (test: (value: NamedValue) => boolean): number[] =>
+    values.flatMap((value, index) => (test(value) ? [index] : []));
+  const lower = raw.toLowerCase();
+  const hits = indexesWhere((value) =>
+    value.names.some((name) => name.toLowerCase() === lower),
+  );
+  if (hits.length > 0) return hits;
+  return indexesWhere((value) =>
+    new RegExp(`^(?:${buildNameAlternation(value.spellings)})$`, "i").test(raw),
+  );
+}
+
+/** The index of the value `raw` names, or -1 when it names none or more than one. */
+export function matchName(raw: string, values: readonly NamedValue[]): number {
+  const hits = matchingIndexes(raw, values);
+  return hits.length === 1 ? (hits[0] as number) : -1;
+}
