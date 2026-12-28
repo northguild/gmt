@@ -70,6 +70,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${true}
+    ${MustTestLocales.boIN} | ${false}
     ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${true}
     ${MustTestLocales.idID} | ${true}
@@ -77,6 +78,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.neNP} | ${true}
     ${MustTestLocales.guIN} | ${false}
     ${MustTestLocales.paIN} | ${false}
+    ${"pa-Arab-PK"}         | ${true}
     ${MustTestLocales.jvID} | ${true}
   `(
     "returns $expected for Saturday 2024-02-03 in $locale",
@@ -101,6 +103,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.loLA} | ${false}
     ${MustTestLocales.kmKH} | ${false}
     ${MustTestLocales.boCN} | ${false}
+    ${MustTestLocales.boIN} | ${false}
     ${MustTestLocales.bnBD} | ${false}
     ${MustTestLocales.msMY} | ${false}
     ${MustTestLocales.idID} | ${false}
@@ -133,6 +136,7 @@ describe("isWeekend", () => {
     ${MustTestLocales.loLA} | ${true}
     ${MustTestLocales.kmKH} | ${true}
     ${MustTestLocales.boCN} | ${true}
+    ${MustTestLocales.boIN} | ${true}
     ${MustTestLocales.bnBD} | ${true}
     ${MustTestLocales.msMY} | ${true}
     ${MustTestLocales.idID} | ${true}

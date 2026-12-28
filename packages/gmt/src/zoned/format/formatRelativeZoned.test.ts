@@ -101,6 +101,7 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.loLA} | ${"30 ນາທີກ່ອນ"}
       ${MustTestLocales.kmKH} | ${"30 នាទីមុន"}
       ${MustTestLocales.boCN} | ${"-30 min"}
+      ${MustTestLocales.boIN} | ${"-30 min"}
       ${MustTestLocales.bnBD} | ${"৩০ মিনিট আগে"}
       ${MustTestLocales.msMY} | ${"30 minit lalu"}
       ${MustTestLocales.idID} | ${"30 menit yang lalu"}
@@ -152,6 +153,7 @@ describe("formatRelativeZoned", () => {
       ${MustTestLocales.loLA} | ${"ໃນອີກ 30 ນາທີ"}
       ${MustTestLocales.kmKH} | ${"30 នាទីទៀត"}
       ${MustTestLocales.boCN} | ${"+30 min"}
+      ${MustTestLocales.boIN} | ${"+30 min"}
       ${MustTestLocales.bnBD} | ${"৩০ মিনিটে"}
       ${MustTestLocales.msMY} | ${"dalam 30 minit"}
       ${MustTestLocales.idID} | ${"dalam 30 menit"}

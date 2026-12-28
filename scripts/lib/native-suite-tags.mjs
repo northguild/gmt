@@ -700,6 +700,7 @@ export const KNOWN_HOST_FAILURES = [
     // bo-CN (Tibetan) is the same case: Chromium 153.0.8010.12's `supportedLocalesOf(["bo-CN"])` is `[]` and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.15.0 (ICU 78.3, CLDR 48.0)
     // and Mac WebKit 26.6 print `2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་`.
+    // bo-IN uses the same `bo` data, so it is the same case.
     // ne-NP (Nepali) is the same case: Chromium 153.0.8010.12's `Intl.DateTimeFormat.supportedLocalesOf(["ne-NP", "ne"])`
     // is `[]`, as are `Intl.NumberFormat`'s and `Intl.RelativeTimeFormat`'s for ne-NP, and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.12.1 (CLDR 48.0)
@@ -713,7 +714,7 @@ export const KNOWN_HOST_FAILURES = [
     legs: ["chromium"],
     reason:
       "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Javanese (jv), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) and Punjabi (pa) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP|pa-IN|jv-ID)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|jv|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|bo-IN|ne-NP|pa-IN|jv-ID)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|jv|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the

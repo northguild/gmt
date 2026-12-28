@@ -27,6 +27,7 @@ export const MustTestLocales = {
   loLA: "lo-LA",
   kmKH: "km-KH",
   boCN: "bo-CN",
+  boIN: "bo-IN",
   bnBD: "bn-BD",
   msMY: "ms-MY",
   idID: "id-ID",
@@ -89,6 +90,8 @@ export const MustTestLocaleTimezones = {
   [MustTestLocales.kmKH]: "Asia/Phnom_Penh",
   // one of China's two tzdb zones; Tibet keeps +08:00 all year
   [MustTestLocales.boCN]: "Asia/Shanghai",
+  // India's only tzdb zone; +05:30 all year
+  [MustTestLocales.boIN]: "Asia/Kolkata",
   // Bangladesh's only zone (tzdb asia); DST only in 2009; +06:00 since
   [MustTestLocales.bnBD]: "Asia/Dhaka",
   // tzdb links Asia/Kuala_Lumpur to Asia/Singapore; +08:00 all year
@@ -138,6 +141,7 @@ export const localeZonedDateTimeInputByLocale: Record<LocaleKey, string> = {
   [MustTestLocales.loLA]: "2024-02-03T14:30:45+07:00[Asia/Vientiane]",
   [MustTestLocales.kmKH]: "2024-02-03T14:30:45+07:00[Asia/Phnom_Penh]",
   [MustTestLocales.boCN]: "2024-02-03T14:30:45+08:00[Asia/Shanghai]",
+  [MustTestLocales.boIN]: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
   [MustTestLocales.bnBD]: "2024-02-03T14:30:45+06:00[Asia/Dhaka]",
   [MustTestLocales.msMY]: "2024-02-03T14:30:45+08:00[Asia/Kuala_Lumpur]",
   [MustTestLocales.idID]: "2024-02-03T14:30:45+07:00[Asia/Jakarta]",
@@ -263,6 +267,10 @@ export const localeZonedRangeInputByLocale: Record<
   [MustTestLocales.boCN]: {
     start: "2024-02-03T14:30:45+08:00[Asia/Shanghai]",
     end: "2024-02-03T16:46:15+08:00[Asia/Shanghai]",
+  },
+  [MustTestLocales.boIN]: {
+    start: "2024-02-03T14:30:45+05:30[Asia/Kolkata]",
+    end: "2024-02-03T16:46:15+05:30[Asia/Kolkata]",
   },
   [MustTestLocales.bnBD]: {
     start: "2024-02-03T14:30:45+06:00[Asia/Dhaka]",

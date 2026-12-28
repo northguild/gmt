@@ -32,6 +32,7 @@ describe("getLocaleFirstDayOfWeek", () => {
     ${MustTestLocales.loLA} | ${7}
     ${MustTestLocales.kmKH} | ${7}
     ${MustTestLocales.boCN} | ${1}
+    ${MustTestLocales.boIN} | ${7}
     ${MustTestLocales.bnBD} | ${7}
     ${MustTestLocales.msMY} | ${1}
     ${MustTestLocales.idID} | ${7}
@@ -39,6 +40,7 @@ describe("getLocaleFirstDayOfWeek", () => {
     ${MustTestLocales.neNP} | ${7}
     ${MustTestLocales.guIN} | ${7}
     ${MustTestLocales.paIN} | ${7}
+    ${"pa-Arab-PK"}         | ${7}
     ${MustTestLocales.jvID} | ${7}
   `("returns $expected for locale $locale", ({ locale, expected }) => {
     expect(getLocaleFirstDayOfWeek(locale)).toBe(expected);

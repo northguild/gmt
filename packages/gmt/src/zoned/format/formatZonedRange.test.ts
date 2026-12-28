@@ -504,6 +504,21 @@ describe("formatZonedRange", () => {
     },
   );
 
+  // bo-IN
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.boIN].start} | ${rangeByLocale[MustTestLocales.boIN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 2:30:45 ཕྱི་དྲོ་ GMT+5:30 - 4:46:15 ཕྱི་དྲོ་ GMT+5:30"}
+    ${rangeByLocale[MustTestLocales.boIN].start} | ${rangeByLocale[MustTestLocales.boIN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"2024-02-03 2:30-4:46 ཕྱི་དྲོ་"}
+    ${rangeByLocale[MustTestLocales.boIN].start} | ${rangeByLocale[MustTestLocales.boIN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 ཕྱི་དྲོ་ GMT+5:30"}
+  `(
+    "formats valid zoned datetime range for bo-IN with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.boIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   it.each`
     from                                         | to                                         | options                                                                | expected
     ${rangeByLocale[MustTestLocales.bnBD].start} | ${rangeByLocale[MustTestLocales.bnBD].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM GMT +৬ - ৪:৪৬:১৫ PM GMT +৬"}
