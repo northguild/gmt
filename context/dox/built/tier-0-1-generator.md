@@ -1,6 +1,6 @@
-# Tiers 0–1 · Reference generator, tables, industries, pages
+# Tiers 0–1 · Reference generator, tables, industries
 
-Rules and traps for generated content and the hand-written pages. Index: [index.md](index.md).
+Rules and traps for generated content. The hand-written pages: [tier-0-1-pages.md](tier-0-1-pages.md). Index: [index.md](index.md).
 
 ## Reference generator
 
@@ -103,7 +103,9 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
   word GMT in a sentence.
 - Every docs page shows Core or its industries under its title. A hand-written library-wide page
   declares `industries: [core]`; a page with no tag fails `page-industries-coverage.test.ts`
-  (never Core by default). Tags are computed in `route-data.ts`, never written into frontmatter.
+  (never Core by default). The one page with no tag is About (`NO_TAG` in that test): it is about
+  who builds the site, not a layer of the library. Tags are computed in `route-data.ts`, never
+  written into frontmatter.
 - The README "By industry:" line must link exactly the declared industries
   (`namespaceLinkProblems` rule 2 in `scripts/stats.mjs`).
 
@@ -137,31 +139,6 @@ Rules and traps for generated content and the hand-written pages. Index: [index.
   frames.
 - `.gmt-theme-dark` is listed last in the token block's selector list; `zone-map.fixture.ts` finds
   it by that literal.
-
-## Hand-written pages
-
-- Guides under `src/content/docs/guides/` hold every feature's explanation; READMEs hold none, so
-  a story that changes a function adds to a guide, never to a README. Industry guides are the
-  generated `guidesIndustriesSidebar`.
-- DST walkthroughs and holiday presets lead with London and Sydney; New York appears only as a
-  labelled peer or where the subject is a US code.
-- How-to guides carry `industries: [core]` and avoid generic words in titles and descriptions
-  (the refusal tests in `search.test.ts` count weak matches).
-- `/compare/` and its text twin render from the same builders (`library-compare-tables.ts`,
-  `mdx-jsx.ts`); figures come only from `gmt-stats.json` and `library-measurements.json`
-  (`src/data/library-measurements.json` is the one source; a re-measurement edits it alone, then
-  `pnpm stats:sync`). Its card list is `gmt-compare-grid`, not `-cards` (the site frames every
-  class holding `card`).
-- Migration pages draw data and compute nothing. Facts and links only, no adjective about another
-  library; clauses cite tc39.es, rfc-editor.org, unicode.org or iso.org only. The date-fns and
-  Luxon pages say `isValidDate("20240212")` is `false` on purpose. A page quotes a behaviour case
-  by id (`checkedLine("<id>")`), never by retyped result. Migration pages are not in the chat corpus.
-- **Behaviour matrix runner.** `scripts/behaviour-matrix/` is outside the workspace with exact
-  pins and its own `pnpm-workspace.yaml`; run it by hand with `TZ=Asia/Kolkata pnpm matrix`. It
-  exits 2 when the polyfill and native Temporal disagree or `TZ` is UTC. `date-ban`, oxlint's
-  date-library rule, fallow and Renovate skip it.
-- `agent-prompt.test.ts` keeps `AGENT_PROMPT` equal to the fenced prompt in `README.md`,
-  `packages/gmt/README.md` and `CONTRIBUTING.md`; change all three in one edit.
 
 ## Upstream and Pulse
 

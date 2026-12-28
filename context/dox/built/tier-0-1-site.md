@@ -83,7 +83,10 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
   in `dist-base.ts` fail `test:dist`. They share one predicate, `isPageLinkWithoutSlash`, with
   `resolveHref` for relative values, in `scripts/lib/page-links.mjs`. The `rendered-links` gate
   runs the same predicate over the links widgets render at run time.
-- The NorthGuild mark in the header links to `LANDING_URL`; the dist guard allows exactly that URL.
+- The `northguild.dev` addresses outside `/gmt` that a page may link are named in `SITE_LINKS`
+  (`build-utils/dist-base.ts`): the landing page (`LANDING_URL`) and
+  `https://northguild.dev/worktree/`. Each is allowed exactly, as an HTML anchor or a Markdown
+  link or bare address; a longer path under it fails.
 
 ## Head tags and share cards
 
@@ -151,7 +154,17 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
 
 - `src/lib/section-order.ts` is the one place that sets `START_HERE` and `MIGRATE`; a test fails
   if the config writes the entries out again. Group order: Start here, Guides, API Reference,
-  Industries, Tools, Scenarios, Mistakes, Migrate, Checks, Changelog.
+  Industries, Tools, Scenarios, Mistakes, Migrate, Checks, Changelog, then the About page
+  ("About and sponsor"), the last top-level entry.
+- `ABOUT` in `section-order.ts` keeps the page out of `topLevelPages()`. `llms.txt` lists it last
+  under "Optional"; `llms-full.txt` leaves it out, since it holds nothing an agent needs to write
+  code.
+- **A heading's id is set with a comment.** `{/* heading-id: support-us */}` on its own line above
+  a heading sets the id and is removed (`src/lib/rehype-heading-id.ts`, first in
+  `markdown.rehypePlugins`, so the anchor link, contents list and page search use it). A comment
+  with no heading below, or a malformed id, fails the build. The chat corpus builds its own
+  fragments, so `retrieval/guide-source-parse.ts` reads the same comments (`readHeadingIds`) and
+  `guide-chunks.ts` uses them first. The `.md` twin has no fragments.
 - A code frame that opens a tab panel has a square start-start corner; the rule must win by
   position (same specificity as the terminal rule), never `!important`.
 - `/why-gmt/` is a normal doc page with plain `##` headings; only the landing uses `splash`.

@@ -1,0 +1,41 @@
+---
+/**
+ * The owners, side by side. They are equal partners, so neither is always first: the list is
+ * shuffled before the first paint, then ordered by who had a pull request merged most recently
+ * (lib/owner-order.ts). Without JavaScript the built order shows.
+ */
+import { OWNERS, OWNER_REPOS, avatarUrl, profileUrl } from '../../data/about';
+import { OWNER_SHUFFLE_SOURCE } from '~/lib/owner-order';
+import Link from '../Link.astro';
+import './about.css';
+---
+
+<ul class="gmt-about-grid not-content" data-owner-order data-repos={OWNER_REPOS.join(' ')}>
+	{OWNERS.map((owner) => (
+		<li class="gmt-glass gmt-about-panel gmt-about-owner" data-login={owner.login}>
+			<img src={avatarUrl(owner.login)} alt="" width="96" height="96" loading="lazy" decoding="async" />
+			<div>
+				<p>{owner.name}</p>
+				<p class="gmt-about-location" data-location>{owner.location}</p>
+				<Link href={profileUrl(owner.login)}>@{owner.login}</Link>
+			</div>
+		</li>
+	))}
+</ul>
+<script is:inline set:html={OWNER_SHUFFLE_SOURCE} />
+
+<script>
+	import { mountOwnerOrder } from '~/lib/owner-order';
+
+	const controller = new AbortController();
+	for (const list of document.querySelectorAll<HTMLElement>('[data-owner-order]')) {
+		void mountOwnerOrder(list, controller.signal, {
+			fetch: (url, init) => fetch(url, init),
+			// Read on each call: reaching `sessionStorage` itself throws where storage is blocked.
+			storage: {
+				getItem: (key) => sessionStorage.getItem(key),
+				setItem: (key, value) => sessionStorage.setItem(key, value),
+			},
+		});
+	}
+</script>

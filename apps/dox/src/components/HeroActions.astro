@@ -7,7 +7,6 @@
  */
 import DoxMark from './DoxMark.astro';
 import LinkButton from './LinkButton.astro';
-import { linkTarget } from '~/lib/external-link';
 import { withBase } from '~/lib/site';
 
 export interface Action {
@@ -36,7 +35,6 @@ function withSiteBase(href: string) {
 		const href = withSiteBase(link);
 		// The entrance staggers the buttons by this number (gmt-entrance-freeze.css).
 		const order = `--ng-i: ${index}`;
-		const opens = linkTarget(href);
 		// The Dox CTA carries the crystal itself rather than a Starlight
 		// icon name — same mark as the header button and the chat, so the
 		// three entry points to Dox are recognisably one thing.
@@ -84,8 +82,6 @@ function withSiteBase(href: string) {
 				style={order}
 				class:list={[className]}
 				{...attrs}
-				target={opens.target}
-				rel={opens.rel}
 			>
 				{text}
 				{icon?.html && <Fragment set:html={icon.html} />}

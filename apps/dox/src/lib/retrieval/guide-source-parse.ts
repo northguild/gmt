@@ -11,6 +11,7 @@
  * implementation that drifts.
  */
 import { stripMdx } from "../page-markdown";
+import { readHeadingIds } from "../rehype-heading-id";
 
 /** One guide file's raw content, already stripped to frontmatter + body —
  * everything `guide-chunks.ts` needs and nothing it has to re-derive from a
@@ -23,6 +24,8 @@ export interface GuideSource {
   title: string;
   /** Markdown body with frontmatter already removed. */
   body: string;
+  /** The ids the page sets on headings (`lib/rehype-heading-id`), by heading text. */
+  headingIds?: ReadonlyMap<string, string>;
 }
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
@@ -70,5 +73,7 @@ export function toGuideSource(
     route: routeForPath(path),
     title: extractTitle(frontmatter),
     body: stripMdx(rawBody, vars),
+    // Read before `stripMdx`, which drops the comments that set them.
+    headingIds: readHeadingIds(rawBody, path),
   };
 }

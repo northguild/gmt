@@ -1,5 +1,5 @@
 import { INDUSTRY_LAYER_IDS } from "./industry-tags";
-import { MIGRATE, START_HERE } from "./section-order";
+import { ABOUT, MIGRATE, START_HERE } from "./section-order";
 
 /**
  * The "Start here", "Migrate" and "Industries" pages both `llms.txt` and `llms-full.txt` list. Their
@@ -27,13 +27,16 @@ const rank = (slug: string) =>
   LEADING.includes(slug) ? LEADING.indexOf(slug) : LEADING.length;
 
 /** Every top-level page under content/docs/ (no directory) that Start here shows, in sidebar order,
- * with its raw source. The pages the Migrate group lists are left out. */
+ * with its raw source. The pages the Migrate group lists are left out, and so is the About page. */
 export function topLevelPages(
   raw: Record<string, string>,
 ): { slug: string; source: string }[] {
   return Object.entries(raw)
     .map(([key, source]) => ({ slug: docsRelativePath(key), source }))
-    .filter(({ slug }) => !slug.includes("/") && !MIGRATE_SLUGS.has(slug))
+    .filter(
+      ({ slug }) =>
+        !slug.includes("/") && slug !== ABOUT && !MIGRATE_SLUGS.has(slug),
+    )
     .sort(
       (a, b) => rank(a.slug) - rank(b.slug) || a.slug.localeCompare(b.slug),
     );

@@ -886,6 +886,18 @@ Body text here.`;
       }
     });
 
+    it("llms.txt lists the About page last, under Optional, and llms-full.txt leaves it out", () => {
+      const distDir = distDirOrSkip();
+      if (distDir === null) return;
+      const llms = readFileSync(resolve(distDir, "llms.txt"), "utf8");
+      const optional = llms.slice(llms.indexOf("\n## Optional\n"));
+      const links = optional.split("\n").filter((l) => l.startsWith("- ["));
+      expect(links.at(-1)).toContain("/about.md)");
+      expect(llms.match(/\/about\.md\)/g)).toHaveLength(1);
+      const full = readFileSync(resolve(distDir, "llms-full.txt"), "utf8");
+      expect(full).not.toMatch(/^> source: \S+\/about\.md$/m);
+    });
+
     it("the changelog's .md twin keeps the memorial plate's logo and sentence without its wrapper", () => {
       const distDir = distDirOrSkip();
       if (distDir === null) return;
