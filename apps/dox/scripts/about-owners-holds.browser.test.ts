@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { OWNERS } from "../src/data/about";
+import { ratio } from "../src/test/token-contrast";
 import { tabKey, testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import {
@@ -12,8 +13,8 @@ import {
 
 /**
  * The About page in a real browser: the answer that swaps the owners moves no box, both show
- * without JavaScript, the share button holds still, and the white logo keeps a dark plate in
- * forced colours. GitHub is answered here; nothing reaches the network.
+ * without JavaScript, the share button holds still, the white logo keeps a dark plate in forced
+ * colours, and the logo's credit reads over that plate. GitHub is answered here; nothing reaches the network.
  */
 
 const dist = distDirOrSkip();
@@ -68,6 +69,13 @@ const logins = (page: Page) =>
     .evaluateAll((items) => items.map((li) => li.getAttribute("data-login")));
 
 const site = builtSite(dist);
+
+/** `rgb(r, g, b)` as `#rrggbb`. */
+const hex = (rgb: string) =>
+  `#${rgb
+    .match(/\d+/g)!
+    .map((channel) => Number(channel).toString(16).padStart(2, "0"))
+    .join("")}`;
 
 /** Opens the page as a visitor who chose `theme` before. */
 async function openInTheme(page: Page, theme: string): Promise<void> {
@@ -237,6 +245,13 @@ describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
       if (page === undefined) return;
       try {
         await openInTheme(page, theme);
+        // Native controls and scrollbars follow the site's theme too.
+        expect(
+          await page.evaluate(() => {
+            const root = document.documentElement;
+            return [root.dataset.theme, getComputedStyle(root).colorScheme];
+          }),
+        ).toEqual([theme, theme]);
         const { ink, links } = await page.evaluate(() => {
           const probe = document.createElement("i");
           probe.style.color = "var(--gmt-cyan-ink)";
@@ -253,6 +268,41 @@ describe.each(ENGINES)("the About page's owners in %s", (name, type) => {
         // Two handles and the logo's credit, and the address where there is no share button to press.
         expect(links).toHaveLength(javaScriptEnabled ? 3 : 4);
         for (const [text, color] of links) expect(color, text!).toBe(ink);
+      } finally {
+        await page.close();
+      }
+    },
+  );
+
+  it.each`
+    theme      | width
+    ${"light"} | ${1280}
+    ${"light"} | ${390}
+    ${"dark"}  | ${1280}
+    ${"dark"}  | ${390}
+  `(
+    "the logo's credit reads on a solid panel: $theme theme, $width px",
+    async ({ theme, width }) => {
+      const page = await openStill(width);
+      if (page === undefined) return;
+      try {
+        await openInTheme(page, theme);
+        await page.locator("[popovertarget=ose-logo-credits]").click();
+        const panel = page.locator("#ose-logo-credits");
+        await expect.poll(() => panel.isVisible()).toBe(true);
+        const { surface, inks } = await panel.evaluate((el) => ({
+          surface: getComputedStyle(el).backgroundColor,
+          inks: [...el.querySelectorAll("dt, dd, dd a")].map(
+            (text) => getComputedStyle(text).color,
+          ),
+        }));
+        // `rgb()` has no alpha, so nothing behind the panel shows through.
+        expect(surface).toMatch(/^rgb\(/);
+        expect(inks).toHaveLength(3);
+        for (const ink of inks)
+          expect(ratio(hex(ink), hex(surface)), ink).toBeGreaterThanOrEqual(
+            4.5,
+          );
       } finally {
         await page.close();
       }
