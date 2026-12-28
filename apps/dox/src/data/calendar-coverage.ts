@@ -17,6 +17,11 @@ import {
 } from "../lib/calendrical-calendars";
 import { byLabel, TEMPORAL_CALENDARS } from "../lib/calendar-systems";
 import { GMT_MODULES } from "../lib/gmt-modules";
+import {
+  CALENDAR_FACTS,
+  type CalendarFact,
+  type CalendarFactId,
+} from "./calendar-facts";
 import { libraryMeasurements } from "./library-comparison";
 
 /** One calendar GMT works in: its id and the name it goes by. */
@@ -97,6 +102,65 @@ function nameList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+/** A calendar's facts; a calendar with no row yet has nothing to say about itself. */
+const factOf = (id: string): CalendarFact | undefined =>
+  CALENDAR_FACTS[id as CalendarFactId];
+
+const limitedTo = (
+  gmt: readonly CoverageCalendar[],
+  limit: NonNullable<CalendarFact["limit"]>,
+) => gmt.filter((c) => factOf(c.id)?.limit === limit);
+
+const ISO_DATE = /^(\d{4})-(\d{2})-\d{2}$/;
+
+/**
+ * A calendar's range as the years a sentence can promise: the first year it answers in and the
+ * last Gregorian year it answers to the end of. Only a range of ISO dates that the calendar does
+ * not reach past by approximation has a length to compare.
+ */
+function answeredYears(calendar: CoverageCalendar) {
+  const fact = factOf(calendar.id);
+  if (!fact || fact.range === "all" || fact.outside) return [];
+  const first = ISO_DATE.exec(fact.range.first);
+  const last = ISO_DATE.exec(fact.range.last);
+  if (!first || !last) return [];
+  const months = (m: RegExpExecArray) => Number(m[1]) * 12 + Number(m[2]);
+  return [
+    {
+      name: calendar.name,
+      months: months(last) - months(first),
+      first: Number(first[1]),
+      last: Number(last[1]) - (fact.range.last.endsWith("-12-31") ? 0 : 1),
+    },
+  ];
+}
+
+/**
+ * What the counts do not say, in one paragraph: who converts only, the two calendars with the
+ * shortest ranges, and who needs a rule from the caller.
+ */
+function limitsSentence(gmt: readonly CoverageCalendar[]): string {
+  const convertOnly = limitedTo(gmt, "convert-only").map((c) => c.name);
+  const callerRule = limitedTo(gmt, "caller-rule").map((c) => c.name);
+  const shortest = gmt
+    .flatMap(answeredYears)
+    .sort((a, b) => a.months - b.months || a.name.localeCompare(b.name, "en"))
+    .slice(0, 2)
+    .map(
+      (r, i) =>
+        `${r.name}${i === 0 ? " answers" : ""} from ${r.first} to ${r.last}`,
+    );
+  return [
+    convertOnly.length > 0 &&
+      `${nameList(convertOnly)} ${convertOnly.length === 1 ? "converts" : "convert"} only.`,
+    shortest.length > 0 && `${nameList(shortest)}.`,
+    callerRule.length > 0 &&
+      `${nameList(callerRule)} ${callerRule.length === 1 ? "needs" : "need"} a visibility rule from you.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** The most calendars any one other library converts to or does arithmetic in. */
 function mostElsewhere(others: readonly LibraryCalendars[]): LibraryCalendars {
   return others.reduce((a, b) =>
@@ -115,8 +179,13 @@ export function calendarFigures(
   const librariesWithNone = others.filter(
     (l) => l.convertAndArithmetic.length === 0,
   );
+  const convertOnly = limitedTo(gmt, "convert-only");
   return {
     total: String(gmt.length),
+    compared: String(others.length),
+    withArithmetic: String(gmt.length - convertOnly.length),
+    convertOnlyNames: nameList(convertOnly.map((c) => c.name)),
+    limits: limitsSentence(gmt),
     temporal: String(gmt.length - computed.length),
     computed: String(computed.length),
     computedNames: nameList(computed.map((c) => c.name)),

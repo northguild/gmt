@@ -276,6 +276,13 @@ const ADAPTERS: {
     ),
 };
 
+/** One registry calendar's adapter, loading that calendar's module alone. */
+export function loadCalendricalAdapter<R extends CalendricalRow>(
+  id: R["id"],
+): Promise<AdapterByKind[R["kind"]]> {
+  return ADAPTERS[id]() as Promise<AdapterByKind[R["kind"]]>;
+}
+
 export async function loadCalendricalLib(): Promise<CalendricalLib> {
   try {
     const [format, calculate, parse] = await Promise.all([

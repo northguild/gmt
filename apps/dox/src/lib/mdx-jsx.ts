@@ -9,6 +9,9 @@
  *
  * Kept free of Astro globals so vitest can import it directly.
  */
+import { calendarFigures } from "../data/calendar-coverage";
+import { CALENDAR_OF_THE_DAY_EXAMPLE } from "./calendar-of-the-day-example";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import { EVIDENCE_TITLE, evidenceEntries, evidenceIds } from "./evidence-note";
 import {
   areas as pulseAreas,
@@ -637,6 +640,22 @@ function renderPulse(): string {
   return out.join("\n");
 }
 
+/** `<CalendarOfTheDay />` as Markdown: the server's dated example and the call behind it. */
+function renderCalendarOfTheDay(): string {
+  const { view } = CALENDAR_OF_THE_DAY_EXAMPLE;
+  return [
+    "",
+    `On ${view.date} in the ${view.calendar.name} calendar: ${view.writing.text ?? NO_CALENDAR_DATE}.`,
+    "",
+    "```ts",
+    view.writing.call,
+    "```",
+    "",
+    "[Convert any date to any of these calendars](/tools/calendrical-converter/)",
+    "",
+  ].join("\n");
+}
+
 /**
  * Render the components that carry prose, and unwrap the ones that don't.
  *
@@ -718,6 +737,14 @@ export function renderMdxComponents(body: string): string {
   // The headline figures under the /why-gmt intro, as a list.
   out = replaceElements(out, "WhyGmtFigures", () =>
     tilesMarkdown(whyGmtFigures),
+  );
+  // The calendar of the day's dated example, and the converter the live figure stands in for.
+  out = replaceElements(out, "CalendarOfTheDay", renderCalendarOfTheDay);
+  out = replaceElements(
+    out,
+    "CalendarLimits",
+    () =>
+      `\n${calendarFigures().limits} [The range of every calendar](/compare/#calendars)\n`,
   );
   // Key points first, then the servers card and what the library does; the live parts have no text.
   out = replaceElements(

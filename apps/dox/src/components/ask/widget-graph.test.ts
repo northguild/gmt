@@ -565,3 +565,25 @@ describe("the chat island's static import graph", () => {
     ).toEqual([]);
   });
 });
+
+/* The /why-gmt page's script for the calendar of the day. The library and each calendar's module
+   load by dynamic import, once the figure is in view, so none is part of the page's first load. */
+describe("the calendar of the day's static import graph", () => {
+  const { files, bare } = staticGraph(
+    path.join(SRC, "lib/calendar-of-the-day-mount.ts"),
+  );
+
+  it("reaches the calendar list, so the walk is real", () => {
+    expect([...files].map((file) => path.relative(SRC, file))).toContain(
+      "data/calendar-coverage.ts",
+    );
+  });
+
+  it("reaches no polyfill, library module or calendrical module", () => {
+    expect(
+      [...bare].filter(
+        (s) => s.includes("temporal-polyfill") || s.startsWith("@northguild/"),
+      ),
+    ).toEqual([]);
+  });
+});

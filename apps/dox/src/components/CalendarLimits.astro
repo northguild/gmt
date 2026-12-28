@@ -1,0 +1,12 @@
+---
+/**
+ * What a calendar count does not say: who converts only, which ranges are short and who needs a
+ * rule from the caller. A count of calendars stands beside this, or links to the table it links.
+ */
+import Link from "~/components/Link.astro";
+import { calendarFigures } from "../data/calendar-coverage";
+
+const { limits } = calendarFigures();
+---
+
+<p>{limits} <Link href="/compare/#calendars">The range of every calendar</Link></p>

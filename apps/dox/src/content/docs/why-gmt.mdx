@@ -1,6 +1,6 @@
 ---
 title: "Why GMT?"
-description: "Data-driven comparison of GMT against legacy date libraries — test volume, API surface, locale coverage, and testing rigor."
+description: "Data-driven comparison of GMT against legacy date libraries — test volume, API surface, locale coverage, calendars, and testing rigor."
 industries: [core]
 ---
 
@@ -16,6 +16,8 @@ import {
   suiteTestSvg,
   testExecutionSvg,
 } from "../../../scripts/render-charts";
+import CalendarLimits from "../../components/CalendarLimits.astro";
+import CalendarOfTheDay from "../../components/CalendarOfTheDay.astro";
 import ChartContainer from "../../components/ChartContainer.astro";
 import { chartSummary } from "../../widgets/builders/chart-key";
 import TimezoneMap from "../../components/TimezoneMap.astro";
@@ -83,6 +85,40 @@ The sections below make that concrete with data drawn from the library itself.
 ## The bug is the `Date` object
 
 <WhyDateBug variant="full" />
+
+## One day, in the world's calendars
+
+GMT works in {calendars.total} calendar systems besides the Gregorian, and does date arithmetic in {calendars.withArithmetic} of them.
+
+<CalendarOfTheDay />
+
+### What you can do
+
+- Convert a date into a calendar and back: [the calendar converter](/tools/calendrical-converter/).
+- Add, subtract and count between dates in it: [the arithmetic bench](/tools/calendrical-arithmetic-bench/).
+- Name the version your community or authority uses: [versions and rules](/guides/core-date-operations/calendar-systems/).
+- Build holiday rules in a calendar: [the holiday rule builder](/tools/holiday-rule-builder/).
+
+<ChartContainer
+  title="Calendars each compared library works in"
+  views={[
+    {
+      id: "calendars",
+      label: "Calendars",
+      chart: "calendar-coverage",
+      svg: calendarCoverageSvg,
+      legend: calendarCoverageLegendHtml,
+      summary: calendarCoverageSummaryHtml,
+      caption: `Each library's core package, without plugins, probed on ${calendars.measuredOn}. Solid: it converts to the calendar and adds in it. Hatched: GMT only converts to it, or another library only writes a date in it.`,
+    },
+  ]}
+/>
+
+None of the {calendars.compared} libraries we compare converts to or adds in {calendars.onlyCount} of these calendars.
+
+<CalendarLimits />
+
+[Compare every library](/compare/#calendars) · [Every calendar and how to convert between them](/guides/core-date-operations/calendar-systems/)
 
 ## CI test execution volume
 
@@ -190,29 +226,6 @@ GMT does not test every locale — there are hundreds, and most differ only in f
   summary={chartSummary(localeNameLines(gmtStats.localeList)).toString()}
 />
 
-## Calendars beyond Temporal
-
-Give GMT a date and it works in {calendars.total} calendar systems besides the Gregorian: it converts the date to them and back, and adds and subtracts in them, with the same strings in and out and the same plain failure value as the rest of GMT. Of these, {calendars.temporal} come from Temporal and {calendars.computed} are computed by GMT itself because no JavaScript engine has them: {calendars.computedNames}. Each follows a published reference and is tested against it. The Gregorian and ISO 8601 calendars are not counted, because every library has them.
-
-<ChartContainer
-  title="Calendar systems each library works in"
-  views={[
-    {
-      id: "calendars",
-      label: "Calendars",
-      chart: "calendar-coverage",
-      svg: calendarCoverageSvg,
-      legend: calendarCoverageLegendHtml,
-      summary: calendarCoverageSummaryHtml,
-      caption: `Each library's core package, without plugins, probed on ${calendars.measuredOn}. Solid: it converts to the calendar and adds in it. Hatched: it can only write a date in the calendar.`,
-    },
-  ]}
-/>
-
-The most any other library manages is {calendars.bestOther} ({calendars.bestOtherName}). {calendars.noneNames} cannot convert a date to any of them or add in one. A library that only writes dates in a calendar ({calendars.formatOnlyNote}) changes how the date prints, not how it adds. {calendars.onlyCount} calendars have no other library that converts to them or adds in them: {calendars.onlyNames}.
-
-[See every calendar and how to convert between them →](/guides/core-date-operations/calendar-systems/)
-
 ## Correct at the edges
 
 Most date bugs hide at the extremes, where ordinary tests never look. GMT tests them directly:
@@ -240,6 +253,7 @@ Most date bugs hide at the extremes, where ordinary tests never look. GMT tests 
 | **Timezones tested**  | {gmtStats.timezones} × every public function     | {timezoneRange.min} – {timezoneRange.max} files, tested in isolation{fullSuiteZoneNote} |
 | **Node versions**     | {gmtStats.nodes.join(", ")}                      | {nodeRange.min} – {nodeRange.max} |
 | **Public functions**  | {formatCount(gmtStats.functions)}                | {publicApiRange.min} – {publicApiRange.max}<sup><a href="#public-api-counts" aria-label="How public functions are counted">*</a></sup> |
+| **Calendar systems**  | {calendars.total}, {calendars.withArithmetic} with date arithmetic | {calendars.bestOther} at most ({calendars.bestOtherName}), of the libraries [compared](/compare/#calendars) |
 | **Time precision**    | Nanoseconds, exact as `bigint`                   | {competitorTimeResolutionLabel()}                                     |
 | **Sentinel contract** | `""` / `null` / `false` / `[]`                   | Throws `RangeError`                                                   |
 

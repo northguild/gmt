@@ -5,15 +5,21 @@ import {
   coverageSegments,
   coverageTooltip,
 } from "./calendar-coverage-charts";
-import { GMT_CALENDARS } from "../data/calendar-coverage";
+import { calendarFigures, GMT_CALENDARS } from "../data/calendar-coverage";
 
 describe("calendar coverage chart", () => {
-  it("puts GMT first with every calendar it works in", () => {
-    const [first] = coverageSegments();
-    expect(first).toMatchObject({
+  it("puts GMT first, converts-only calendars apart from those it adds in", () => {
+    const { withArithmetic } = calendarFigures();
+    const [adds, converts] = coverageSegments();
+    expect(adds).toMatchObject({
       library: "@northguild/gmt",
       series: "works",
-      count: GMT_CALENDARS.length,
+      count: Number(withArithmetic),
+    });
+    expect(converts).toMatchObject({
+      library: "@northguild/gmt",
+      series: "converts",
+      count: GMT_CALENDARS.length - Number(withArithmetic),
     });
   });
 
@@ -22,13 +28,14 @@ describe("calendar coverage chart", () => {
     const luxon = segments.find((s) => s.library === "Luxon");
     expect(coverageTooltip(luxon, segments).rows.map((r) => r.value)).toEqual([
       "0",
+      "0",
       String(
         segments.find((s) => s.library === "Luxon" && s.series === "writes")
           ?.count,
       ),
     ]);
     expect(calendarCoverageSummary(segments)).toContain(
-      `@northguild/gmt: converts and adds in ${GMT_CALENDARS.length} calendars, only writes dates in 0.`,
+      `@northguild/gmt: converts and adds in ${calendarFigures().withArithmetic} calendars, converts only in ${GMT_CALENDARS.length - Number(calendarFigures().withArithmetic)}, only writes dates in 0.`,
     );
   });
 

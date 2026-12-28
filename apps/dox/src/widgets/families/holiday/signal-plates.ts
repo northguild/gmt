@@ -82,8 +82,8 @@ export function signalPlates(
 }
 
 /**
- * Writes new values and lines into the plates `signalPlates` already put on the page, in place.
- * Each plate's state, value and line change and no node is replaced, so a live readout never
+ * Writes new captions, values and lines into the plates `signalPlates` already put on the page,
+ * in place. A caption with a swatch is left as drawn. Each plate's state, value and line change and no node is replaced, so a live readout never
  * steals focus or scroll from a plate. The plate's own markup stays here, next to `plate()`:
  * the shown span is the first child of the value `dd` and of the line `dd`. `root` holds the
  * `<dl>`; a plate with no match in the list, or a list longer than the row, is left alone.
@@ -98,7 +98,9 @@ export function paintSignalPlates(
     if (el === undefined) return;
     const lost = p.value === null;
     el.setAttribute("data-state", stateOf(p));
-    const [, value, line] = Array.from(el.children);
+    const [term, value, line] = Array.from(el.children);
+    if (p.pattern === undefined && term && term.textContent !== p.caption)
+      term.textContent = p.caption;
     const set = (dd: Element | undefined, text: string): void => {
       const shown = dd?.firstElementChild;
       if (shown && shown.textContent !== text) shown.textContent = text;

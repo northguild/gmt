@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { calendarSystems } from "../../../../packages/gmt/src/internal/calendarSystemIds";
 import {
@@ -84,5 +84,31 @@ describe("calendar coverage", () => {
       onlyGmtCalendars(GMT_CALENDARS, [writer]).map((c) => c.id),
     ).toContain("maya");
     expect(calendarCoversLine([writer])).toBe("W only writes dates in 1");
+  });
+});
+
+describe("what a calendar count does not say", () => {
+  it("counts date arithmetic as every calendar whose module adds, and Temporal's", () => {
+    const adds = calendricalSubpaths.filter((id) =>
+      existsSync(
+        resolve(
+          import.meta.dirname,
+          `../../../../packages/gmt/src/calendrical/${id}/calculate`,
+        ),
+      ),
+    );
+    const temporal = GMT_CALENDARS.filter((c) => !c.computed).length;
+    expect(calendarFigures().withArithmetic).toBe(
+      String(adds.length + temporal),
+    );
+  });
+
+  it("names who converts only, the two shortest ranges and who needs a rule", () => {
+    const { limits } = calendarFigures();
+    expect(limits).toContain("Balinese Pawukon and Maya convert only.");
+    expect(limits).toContain("Nepal Sambat");
+    expect(limits).toContain(
+      "Islamic (crescent visibility) needs a visibility rule from you.",
+    );
   });
 });

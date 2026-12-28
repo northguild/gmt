@@ -1,0 +1,33 @@
+---
+/**
+ * One date in the calendar of the day, on /why-gmt. The markup and wiring live in
+ * `lib/calendar-of-the-day-mount.ts`; the server writes a dated example, and the mount starts
+ * when the figure comes into view, so the library is not part of the page's first load.
+ */
+import { CALENDAR_OF_THE_DAY_EXAMPLE } from "../lib/calendar-of-the-day-example";
+import { renderCalendarOfTheDay } from "../lib/calendar-of-the-day-mount";
+
+const { view, samples } = CALENDAR_OF_THE_DAY_EXAMPLE;
+const html = renderCalendarOfTheDay("calendar-of-the-day", view, samples).value;
+---
+
+<Fragment set:html={html} />
+
+<script>
+  import {
+    CALENDAR_OF_THE_DAY,
+    mountCalendarOfTheDay,
+  } from "../lib/calendar-of-the-day-mount";
+  import { showUnavailable } from "../lib/widget-mount";
+  import { onceInView } from "../lib/once-in-view";
+
+  document
+    .querySelectorAll<HTMLElement>(`[${CALENDAR_OF_THE_DAY}]`)
+    .forEach((el) => {
+      onceInView(el, () => {
+        mountCalendarOfTheDay(el, undefined, new AbortController().signal).catch(
+          (error) => showUnavailable(el, error),
+        );
+      });
+    });
+</script>

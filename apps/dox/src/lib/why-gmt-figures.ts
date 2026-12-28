@@ -1,3 +1,4 @@
+import { calendarFigures } from "../data/calendar-coverage";
 import { formatCount, gmtStats } from "../data/gmt-stats";
 import type { Figure } from "./figure-tiles";
 import { formatOffset, zoneOffsetRange } from "./timezone-offset-range";
@@ -11,7 +12,7 @@ interface WhyGmtFigure extends Figure {
 }
 
 /**
- * The headline figures under the /why-gmt intro, all read from `gmt-stats.json`. The page
+ * The headline figures under the /why-gmt intro, read from `gmt-stats.json` and the calendar list. The page
  * (`WhyGmtFigures.astro`) and the text surfaces (`mdx-jsx.ts`) both render this list, so the
  * two cannot disagree.
  */
@@ -30,6 +31,11 @@ export const whyGmtFigures: readonly WhyGmtFigure[] = [
     value: formatCount(gmtStats.functions),
     label: "public functions",
     href: "#api-surface",
+  },
+  {
+    value: calendarFigures().withArithmetic,
+    label: "calendars with date arithmetic",
+    href: "#one-day-in-the-worlds-calendars",
   },
   {
     value: String(gmtStats.timezones),

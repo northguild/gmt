@@ -1,0 +1,27 @@
+/* The calendar of the day: its controls in two columns, one plate across the width. */
+
+.root {
+  display: grid;
+  gap: var(--gmt-space-3);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--gmt-space-3);
+}
+
+.plate > dl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Two lines of room, so a long calendar name in a button moves nothing below it. */
+.steps button {
+  flex: 1 1 12rem;
+  min-block-size: 3.75rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}
