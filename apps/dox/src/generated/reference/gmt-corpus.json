@@ -2430,7 +2430,7 @@
     "module": "bikram-sambat",
     "kind": "function",
     "signature": "convertDateToBikramSambatCalendar(value: string): BikramSambatCalendarDate | null",
-    "description": "Read an ISO 8601 date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.",
+    "description": "Read an ISO 8601 date as a date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.",
     "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/convert/convertDateToBikramSambatCalendar.ts",
     "examples": [
       {
@@ -2832,7 +2832,7 @@
     "module": "hindu-lunisolar",
     "kind": "function",
     "signature": "convertDateToHinduLunisolarCalendar(value: string, reckoning: HinduLunisolarReckoning): HinduLunisolarCalendarDate | null",
-    "description": "Read an ISO 8601 date in a Hindu lunisolar calendar: lunar months whose days are tithis.",
+    "description": "Read an ISO 8601 date as a date in a Hindu lunisolar calendar: lunar months whose days are tithis.",
     "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/convert/convertDateToHinduLunisolarCalendar.ts",
     "examples": [
       {
@@ -4806,7 +4806,7 @@
     "module": "nanakshahi",
     "kind": "function",
     "signature": "convertDateToNanakshahiCalendar(value: string): NanakshahiCalendarDate | null",
-    "description": "Convert an ISO date to its date in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "description": "Read an ISO 8601 date as a date in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
     "sourcePath": "packages/gmt/src/calendrical/nanakshahi/convert/convertDateToNanakshahiCalendar.ts",
     "examples": [
       {
@@ -4955,7 +4955,7 @@
     "module": "nepal-sambat",
     "kind": "function",
     "signature": "convertDateToNepalSambatCalendar(value: string): NepalSambatCalendarDate | null",
-    "description": "Read an ISO 8601 date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar people: lunar months whose days are lunar days, in a `thva` half (new moon to full moon) and a `ga` half (full moon to new moon).",
+    "description": "Read an ISO 8601 date as a date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar people: lunar months whose days are lunar days, in a `thva` half (new moon to full moon) and a `ga` half (full moon to new moon).",
     "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/convert/convertDateToNepalSambatCalendar.ts",
     "examples": [
       {
@@ -5617,6 +5617,10 @@
         "result": "\"2028-03-02\""
       },
       {
+        "call": "addDateInVietnameseCalendar(\"2103-02-06\", { days: 1 })",
+        "result": "\"\" (after the last day)"
+      },
+      {
         "call": "addDateInVietnameseCalendar(\"2024-02-30\", { days: 1 })",
         "result": "\"\""
       }
@@ -5654,6 +5658,10 @@
         "result": "\"-P2M\""
       },
       {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"2103-02-06\", \"2103-02-07\", \"days\")",
+        "result": "\"\""
+      },
+      {
         "call": "diffDateAsDurationInVietnameseCalendar(\"2024-02-30\", \"2026-12-20\", \"days\")",
         "result": "\"\""
       }
@@ -5689,6 +5697,10 @@
       {
         "call": "subtractDateInVietnameseCalendar(\"2026-12-20\", { days: 1 })",
         "result": "\"2026-12-19\""
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"1900-01-31\", { days: 1 })",
+        "result": "\"\" (before the first day)"
       },
       {
         "call": "subtractDateInVietnameseCalendar(\"2024-02-30\", { days: 1 })",
@@ -5730,6 +5742,10 @@
       {
         "call": "buildDateFromVietnameseCalendarYear(2026, \"M06L\", 1)",
         "result": "\"\" (2026 has no leap month)"
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(2103, \"M01\", 1)",
+        "result": "\"\""
       }
     ]
   },
@@ -5759,6 +5775,14 @@
       {
         "call": "convertDateToVietnameseCalendar(\"1985-01-20\")?.year",
         "result": "1984"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"1900-01-30\")",
+        "result": "null (before the first day)"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"2103-02-07\")",
+        "result": "null (after the last day)"
       },
       {
         "call": "convertDateToVietnameseCalendar(\"2024-02-30\")",
@@ -14749,8 +14773,12 @@
         "result": "\"\" (a CLDR alias Temporal does not accept; use \"gregory\")"
       },
       {
+        "call": "convertDateToCalendar(\"2024-10-03\", \"islamicc\" as never)",
+        "result": "\"2024-10-03[u-ca=islamic-civil]\""
+      },
+      {
         "call": "convertDateToCalendar(\"2024-10-03\", \"taiwan\" as never)",
-        "result": "\"\" (a CLDR alias Temporal does not accept; use \"roc\")"
+        "result": "\"\" (not a calendar id; use \"roc\")"
       },
       {
         "call": "convertDateToCalendar(\"invalid\", \"hebrew\")",
@@ -17854,6 +17882,10 @@
         "result": "[]"
       },
       {
+        "call": "getLocaleEraNames(\"en-u-ca-iso8601\")",
+        "result": "[]"
+      },
+      {
         "call": "getLocaleEraNames(\"not-a-locale-!!\")",
         "result": "[]"
       },
@@ -17921,7 +17953,7 @@
     "examples": [
       {
         "call": "getLocaleMonthNames(\"ja-JP\")",
-        "result": "[\"1月\", \"2月\", ... \"12月\"]"
+        "result": "[\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\", \"10月\", \"11月\", \"12月\"]"
       },
       {
         "call": "getLocaleMonthNames(\"de-DE\", \"short\")",
