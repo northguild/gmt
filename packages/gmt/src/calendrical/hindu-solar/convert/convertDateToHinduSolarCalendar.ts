@@ -21,10 +21,10 @@ import type {
  *   sunrise at one city for each region: Kolkata, Thiruvananthapuram, Bhubaneswar or Chennai. A
  *   private almanac that uses another place or an older reckoning can differ by a day at a month's
  *   start.
- * - `"malayalam"` starts the month on the next day when the Sun enters the sign 18 ghatikas (7 hours
- *   12 minutes) or more after sunrise, the limit that fits the starts printed in _Rashtriya
- *   Panchang_. Kerala's own calendars can differ by a day near that limit: they began 1199 on 17
- *   August 2023, and GMT gives 18 August.
+ * - `"malayalam"` starts the month on the next day when the Sun enters the sign after three fifths
+ *   of the daylight, sunrise to sunset, have passed. _Rashtriya Panchang_ starts 1 Makaram 1193 and
+ *   1 Chingam 1199 a day apart from Kerala's official dates, which GMT follows: 2018-01-15 and
+ *   2023-08-17.
  * - `M01` is Vaisakha for `"bengali"` and `"odia"`, Chittirai for `"tamil"` and Simha (Chingam) for
  *   `"malayalam"`. Years: Bengali San, Kollam, and Kali for `"odia"` and `"tamil"`, each counted
  *   from day 1 of month 1.
@@ -44,12 +44,12 @@ import type {
  * - Checked against: _Rashtriya Panchang_, April 1984 to March 1985, April 1992 to March 1993 and
  *   April 2017 to March 2027.
  * - Evidence: the month starts printed in _Rashtriya Panchang_ for April 1984 to March 1985, April
- *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 565 agree,
- *   all of Bengali's and Tamil's among them. The others are seven starts of Medam printed a day
- *   before GMT's and four Odia starts printed a day after, three of them in the 1941 Saka edition,
- *   which prints other months by the rule GMT uses. Kerala's public holiday lists for 2021 and 2024
- *   put Vishu on GMT's 1 Medam. Every other year rests on the same rule and was not compared with
- *   an almanac.
+ *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 563 agree,
+ *   all of Bengali's and Tamil's among them. The others are seven starts of Medam and 1 Makaram 1193
+ *   printed a day before GMT's, 1 Chingam 1199 printed a day after, and four Odia starts printed a
+ *   day after, three of them in the 1941 Saka edition, which prints other months by the rule GMT
+ *   uses. Kerala's public holiday lists for 2021 and 2024 put Vishu on GMT's 1 Medam. Every other
+ *   year rests on the same rule and was not compared with an almanac.
  * - Each day of the calendar is one ISO date. The rule that picks a month's first day counts from
  *   sunrise, so when the Sun enters the sign between midnight and sunrise, an Odia month starts on
  *   the date before.

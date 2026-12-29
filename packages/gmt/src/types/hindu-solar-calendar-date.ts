@@ -7,8 +7,8 @@
  *
  * - `"bengali"`: West Bengal. The month starts the day after a sankranti that comes before
  *   midnight, else a day later; a sankranti near midnight has its own cases. Sunrise at Kolkata.
- * - `"malayalam"`: Kerala. The month starts on the sankranti's day when it comes less than 18
- *   ghatikas (7 h 12 min) after sunrise, else the next day. Sunrise at Thiruvananthapuram.
+ * - `"malayalam"`: Kerala. The month starts on the sankranti's day when it comes before three fifths
+ *   of the daylight have passed, else the next day. Sunrise and sunset at Thiruvananthapuram.
  * - `"odia"`: Odisha. The month starts on the sankranti's day. Sunrise at Bhubaneswar.
  * - `"tamil"`: Tamil Nadu. The month starts on the sankranti's day when it comes before sunset,
  *   else the next day. Sunrise at Chennai.
