@@ -1466,7 +1466,7 @@
         "result": "false — Tishri has 30 days"
       },
       {
-        "call": "isValidHolidayRule({ name: \"Bad\", kind: \"calendarFixed\", calendar: \"chinese\", monthCode: \"M01\", day: 1 })",
+        "call": "isValidHolidayRule({ name: \"Spring Festival\", kind: \"calendarFixed\", calendar: \"chinese\", monthCode: \"M01\", day: 1 })",
         "result": "true — chinese is computed by GMT"
       },
       {
@@ -37983,7 +37983,7 @@
         "result": "\"\" (offset −00:44:30)"
       },
       {
-        "call": "formatRfc2822(\"-000001-06-15T12:00:00+00:00[UTC]\")",
+        "call": "formatRfc2822(\"1899-12-31T12:00:00+00:00[UTC]\")",
         "result": "\"\""
       },
       {
