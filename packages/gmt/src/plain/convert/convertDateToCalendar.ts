@@ -18,8 +18,8 @@ import type { CalendarSystem } from "../../types";
  *   (to `islamic-civil`) are canonicalized. `gregorian` is a CLDR alias that Temporal refuses;
  *   use `gregory`. `taiwan` and `islamic-tabular` are not calendar ids; use `roc` and
  *   `islamic-tbla`. All three return `""`.
- * - The `CalendarSystem` type lists the reliable years of `chinese`, `dangi`, `islamic-umalqura`
- *   and `persian`.
+ * - The `CalendarSystem` type lists the years `chinese`, `dangi`, `islamic-umalqura` and `persian`
+ *   are defined for, and where they differ from an almanac.
  * - Returns "" on invalid input or an unsupported `calendar`.
  *
  * Compatibility: since 1.16.0 the string is RFC 9557. Earlier releases wrote the calendar's own

@@ -67,7 +67,9 @@ describe("convertDateToMayaHaab", () => {
     const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1 - 18_980;
     for (let i = 0; i < 500; i++) {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-      const iso = isoDateString(MIN_EPOCH_DAY + (state % span));
+      const iso = isoDateString(
+        MIN_EPOCH_DAY + Math.floor((state / 2 ** 32) * span),
+      );
       const here = convertDateToMayaHaab(iso, 584283);
       expect(here).not.toBeNull();
       expect(convertDateToMayaHaab(plusDays(iso, 365), 584283)).toEqual(here);

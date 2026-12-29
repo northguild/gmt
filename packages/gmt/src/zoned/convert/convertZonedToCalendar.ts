@@ -16,8 +16,8 @@ import { calendarZonedOf } from "../../internal/calendarZonedString";
  *   `isValidCalendarZonedDateTime`), so conversions chain between calendars.
  * - `calendar` is a canonical calendar id; like Temporal's `withCalendar`, an alias or another
  *   letter case is canonicalized.
- * - The `CalendarSystem` type lists the reliable years of `chinese`, `dangi`, `islamic-umalqura`
- *   and `persian`.
+ * - The `CalendarSystem` type lists the years `chinese`, `dangi`, `islamic-umalqura` and `persian`
+ *   are defined for, and where they differ from an almanac.
  * - Returns "" on invalid input or an unsupported `calendar`.
  *
  * Compatibility: since 1.16.0 the string is RFC 9557. Earlier releases wrote the calendar's own

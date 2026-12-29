@@ -25,8 +25,9 @@ import type { MongolianCalendarDate } from "../../../types/mongolian-calendar-da
  *   year is 365.2706 days (Janson section 12), so New Year drifts later by about a day in 35
  *   years; far in the future the two can part, and `year` is then a count.
  * - Range: `1747-02-10` (New Year 1747) to `+275760-09-13`; outside it, `null`.
- * - Checked against: Mongolian Wikipedia, _Цагаан сар_, New Years 1989 to 2026, and Janson,
- *   _Tibetan calendar mathematics_, Table 9.
+ * - Checked against: Mongolian Wikipedia, _Цагаан сар_, New Years 1989 to 2025, and Janson,
+ *   _Tibetan calendar mathematics_, Table 9. For 2026 the first lists 17 February; Janson and a
+ *   Mongolian news report give the 18th, as GMT does.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2025-02-28"

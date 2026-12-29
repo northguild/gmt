@@ -31,7 +31,7 @@ function seededDays(): number[] {
   const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1;
   return Array.from({ length: 1000 }, () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return MIN_EPOCH_DAY + (state % span);
+    return MIN_EPOCH_DAY + Math.floor((state / 2 ** 32) * span);
   });
 }
 

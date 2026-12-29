@@ -218,7 +218,7 @@ operations.
       the month before it plus `L` (`M05L`); `parseMonthCodeFromCalendarDate`
       reads it. Formatting prints GMT's year, month and day in the runtime's
       own month and year names.
-    - Reliable years (Intl Era and Month Code, Table 1). Outside them a date is
+    - Defined years (Intl Era and Month Code, Table 1). Outside them a date is
       computed by an approximation, and it can differ from an almanac.
 
       | Calendar | Years |
@@ -227,6 +227,10 @@ operations.
       | `dangi` | 1900 to 2050 |
       | `islamic-umalqura` | 1300 to 1600 AH |
       | `persian` | 1206 to 1498 AP |
+
+      `islamic-umalqura` months match the calendar printed in Saudi Arabia
+      from 1420 to 1450 AH. In other years a month can start one or two days
+      from the printed one, so do not date an older document with it.
 
       The calendar functions give the same date on every host outside these
       years. Locale formatting of `persian` and `islamic-umalqura` uses the

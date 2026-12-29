@@ -89,7 +89,7 @@ describe("diffDateAsDurationInBahaiCalendar", () => {
       const next = (): string => {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
 
-        return isoOf(FIRST_EPOCH_DAY + (state % span));
+        return isoOf(FIRST_EPOCH_DAY + Math.floor((state / 2 ** 32) * span));
       };
       for (let i = 0; i < 300; i++) {
         const a = next();

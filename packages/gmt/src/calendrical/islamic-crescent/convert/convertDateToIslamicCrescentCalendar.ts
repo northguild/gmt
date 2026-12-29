@@ -17,9 +17,10 @@ import type {
  *   annotation, a zone or a value that is not a string is `null`.
  * - Range: 1438 to 1631 AH, about October 2016 to December 2204. The exact first and last ISO date
  *   depend on the criterion. Any other date is `null`.
- * - Checked against: the published calendars of Malaysia (1443 to 1449 AH), Türkiye (1443 to 1457)
- *   and Muhammadiyah (1447 to 1466), and month starts published in Indonesia (1448) and Singapore
- *   (1447).
+ * - Checked against: published month starts. Malaysia, 1443 to 1449 AH: 78 of 80 agree. Türkiye,
+ *   1443 to 1457: 173 of 174. Muhammadiyah, 1447 to 1466: 218 of 240. Indonesia, 1448: 12 of 12.
+ *   Singapore, 1447: 2 of 2. The altitude is geocentric for Muhammadiyah and topocentric for the
+ *   others.
  * - Returns a fresh object each call and never throws. An invalid `criterion` or `options` is
  *   `null`. Cost: the first call for a criterion computes the new moon and the crescent for a few
  *   dozen months at each place, and for up to 300 near 65 degrees of latitude. A `minimumAltitude`

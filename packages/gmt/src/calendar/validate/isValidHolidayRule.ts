@@ -35,7 +35,7 @@ import type { HolidayRule } from "../../types";
  * @example isValidHolidayRule({ name: "No dates yet", kind: "dates", dates: [] }) // true — an empty list is a rule
  * @example isValidHolidayRule({ name: "Bad", kind: "fixed", month: 2, day: 30 }) // false — no year has 30 February
  * @example isValidHolidayRule({ name: "Bad", kind: "calendarFixed", calendar: "hebrew", monthCode: "M01", day: 31 }) // false — Tishri has 30 days
- * @example isValidHolidayRule({ name: "Bad", kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }) // true — chinese is computed by GMT
+ * @example isValidHolidayRule({ name: "Spring Festival", kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }) // true — chinese is computed by GMT
  * @example isValidHolidayRule({ name: "Christmas", kind: "computedFixed", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, "M12", 25) }) // true
  * @example isValidHolidayRule({ name: "Galungan", kind: "computedCycle", nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) }) // true
  * @example isValidHolidayRule({ name: "Bad", kind: "computedCycle" }) // false — no nextDate

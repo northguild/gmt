@@ -29,7 +29,8 @@ import type { NepalSambatCalendarDate } from "../../../types/nepal-sambat-calend
  *   dropped month within a year, and no official source shows how Nepal names them. The range
  *   grows only with a new GMT release, once Nepal has published those months.
  * - Checked against: the 730 days published by Nepal's calendar committee, 2025-04-14 to
- *   2027-04-13.
+ *   2027-04-13. The committee's month table prints 2026-05-01 as `ga` 15 and its almanac as `thva`;
+ *   GMT returns `thva`, as for every other full-moon day.
  * - In NS 1148, from 2027-10-30, `daysInYear`, `monthsInYear` and `inLeapYear` are `null`: the
  *   leap month from 2028-10-19 may close that year or open the next, and no official source shows
  *   which. `dayOfYear` counts from the year's first day, so it is a number.

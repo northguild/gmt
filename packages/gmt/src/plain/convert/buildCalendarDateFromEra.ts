@@ -24,7 +24,8 @@ import type { EraCalendarSystem } from "../../types";
  *   `convertZonedToPlainDateTime` and names the calendar with `convertDateToCalendar`.
  * - `eraYear` and `day` must be integers, `era` and `monthCode` strings; nothing is converted.
  * - `calendar` is a calendar id; an alias or another letter case is canonicalized.
- * - The `CalendarSystem` type lists the reliable years of `islamic-umalqura` and `persian`.
+ * - The `CalendarSystem` type lists the years `islamic-umalqura` and `persian` are defined for, and
+ *   where they differ from an almanac.
  * - Returns "" on invalid input.
  *
  * @param era era code or alias, lowercase

@@ -377,7 +377,7 @@ export function isHebrewDateCompatNeeded(): boolean {
  * True when this runtime's ISO 8601 calendar prints no month name (defect D39, ICU-23262).
  *
  * The iso8601 calendar has the Gregorian months (Intl era/monthCode Table 1), so a `long` month
- * is the locale's month name. ICU 78 prints `en-u-ca-iso8601` 2024-02-24 as `2024  24`.
+ * is the locale's month name. Node 22 prints `en-u-ca-iso8601` 2024-02-24 as `2024  24`.
  */
 export function isIsoMonthNameCompatNeeded(): boolean {
   const options = {

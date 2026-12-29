@@ -119,7 +119,9 @@ describe("convertDateToMayaLongCount", () => {
     const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1;
     for (let i = 0; i < 1000; i++) {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-      const iso = isoDateString(MIN_EPOCH_DAY + (state % span));
+      const iso = isoDateString(
+        MIN_EPOCH_DAY + Math.floor((state / 2 ** 32) * span),
+      );
       const correlation = i % 2 === 0 ? 584283 : 584285;
       const longCount = convertDateToMayaLongCount(iso, correlation);
       expect(longCount).not.toBe("");

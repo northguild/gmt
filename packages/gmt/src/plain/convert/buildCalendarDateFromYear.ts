@@ -20,8 +20,8 @@ import type { CalendarSystem } from "../../types";
  * - `chinese` and `dangi` are computed by GMT (Intl era/monthCode §4.1.20 with `reject`); the year
  *   is the related ISO year, `M02L` names the leap month after M02, and a month code or day the year
  *   lacks is `""`.
- * - The `CalendarSystem` type lists the reliable years of `chinese`, `dangi`, `islamic-umalqura`
- *   and `persian`.
+ * - The `CalendarSystem` type lists the years `chinese`, `dangi`, `islamic-umalqura` and `persian`
+ *   are defined for, and where they differ from an almanac.
  * - Returns "" on invalid input.
  *
  * @param year calendar year (the proleptic year; zero and negative years exist)

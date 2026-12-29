@@ -109,7 +109,9 @@ describe("diffDateAsDurationInJulianCalendar", () => {
       return state;
     };
     const dayInRange = (): number =>
-      MIN_EPOCH_DAY + 1 + (next() % (MAX_EPOCH_DAY - MIN_EPOCH_DAY - 1));
+      MIN_EPOCH_DAY +
+      1 +
+      Math.floor((next() / 2 ** 32) * (MAX_EPOCH_DAY - MIN_EPOCH_DAY - 1));
     for (let index = 0; index < 2000; index++) {
       pairs.push([isoDateString(dayInRange()), isoDateString(dayInRange())]);
     }

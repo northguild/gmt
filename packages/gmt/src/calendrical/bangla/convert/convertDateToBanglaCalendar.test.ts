@@ -174,7 +174,9 @@ describe("convertDateToBanglaCalendar", () => {
       const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1;
       for (let i = 0; i < 500; i++) {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-        const iso = isoDateString(MIN_EPOCH_DAY + (state % span));
+        const iso = isoDateString(
+          MIN_EPOCH_DAY + Math.floor((state / 2 ** 32) * span),
+        );
         const f = convertDateToBanglaCalendar(iso, rule);
         expect(f).not.toBeNull();
         expect(

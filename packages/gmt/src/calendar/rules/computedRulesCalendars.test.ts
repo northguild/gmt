@@ -141,8 +141,12 @@ describe("computedFixed M01 1 matches a day-by-day walk", () => {
       buildDate,
     } as const;
 
+    const walked = years.map((year: number) => walk(convertDate, year));
+
+    // Nearly every year has a new year's day; a reader that gives nothing would match nothing.
+    expect(walked.flat().length).toBeGreaterThanOrEqual(years.length - 1);
     expect(years.map((year: number) => holidayDates(rule, year))).toEqual(
-      years.map((year: number) => walk(convertDate, year)),
+      walked,
     );
   });
 

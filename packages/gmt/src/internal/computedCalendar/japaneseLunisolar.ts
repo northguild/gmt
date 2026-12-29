@@ -4,7 +4,8 @@
  * has 12 or 13 months of 29 or 30 days; a leap month carries an `L` in its code (`M06L`) and
  * follows the month whose number it repeats. `year` is the ISO year in which the lunar year
  * begins, and there is no era. Japan abolished the calendar from 1873-01-01;
- * official calendars printed its dates until 1909 (NAOJ 暦Wiki, 太陰太陽暦).
+ * official calendars printed its dates until 1909 (NAOJ 暦Wiki,
+ * 旧暦併記をめぐる議論).
  *
  * Every rule comes from the lunisolar engine (`internal/lunisolar`), fed by the year sources in
  * `japanYears.ts`: a generated table for lunar 1888-2102, one source per naming of the months of

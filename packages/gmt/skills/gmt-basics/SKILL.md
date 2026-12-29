@@ -186,7 +186,8 @@ input before you act on it.
   The check is on the spelling and the instant. A reader's own range and precision
   still apply.
 - `formatRfc2822`, `formatHttpDate` and `formatRfc3339` return `""` for a year their
-  grammar cannot hold (before 0000, or after 9999 for RFC 3339 and HTTP).
+  grammar cannot hold (before 0000 or after 9999 for RFC 3339 and HTTP, before 1900 for
+  RFC 5322).
   `formatRfc3339` writes a sub-minute historical offset as the same instant at
   `+00:00`. Use Temporal's `toString()` when you need any year.
 - Text formatters follow ECMA-402 as Temporal amends it, so text equals the
