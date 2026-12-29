@@ -1,4 +1,5 @@
 import { fallbackTemplate, joinFallback } from "./rangeFallback";
+import { localTime } from "./repairedFormatter";
 import type { AddedRangeContext, AcrossErasContext } from "./rangeHooks";
 import { writeZone } from "./rangeZoneName";
 import { Temporal } from "./temporal";
@@ -21,13 +22,6 @@ import { formatRangeChecked } from "./weekYearRange";
 /** The first ISO year the japanese calendar prints a Japanese era for. */
 const FIRST_ERA_YEAR = 1873;
 
-/** The wall-clock time of an instant in a zone. */
-export function localTime(ms: number, timeZone: string) {
-  return Temporal.Instant.fromEpochMilliseconds(Math.trunc(ms))
-    .toZonedDateTimeISO(timeZone)
-    .toPlainDateTime();
-}
-
 /**
  * The range as the locale's fallback joins two single texts (UTS #35 Part 4), or `""` when the
  * joiner or a single is unavailable (the house value).
@@ -44,11 +38,27 @@ export function joinedTexts(
     : joinFallback(template, first, last);
 }
 
+/**
+ * The wrapper's two single texts, joined: what a range repair prints when it can write nothing
+ * shorter.
+ */
+export function joinedParts(
+  { resolved, parts }: AcrossErasContext,
+  a: number,
+  b: number,
+): string {
+  const text = (ms: number): string =>
+    parts(ms)
+      .map((part) => part.value)
+      .join("");
+  return joinedTexts(resolved, resolved.calendar, text(a), text(b));
+}
+
 /** A range's two wall-clock times. */
 export type Locals = readonly [Temporal.PlainDateTime, Temporal.PlainDateTime];
 
 /** A year every calendar here prints with three digits or more, after its last era began. */
-const STAND_YEAR = 3000;
+export const STAND_YEAR = 3000;
 
 /** A year of an earlier japanese era (Showa) that no engine prints wrongly. */
 const EARLIER_ERA_YEAR = 1927;
@@ -73,7 +83,7 @@ export function standLows(calendar: string, locals: Locals): [number, number] {
  * The wall-clock time in the first year from `from` with its month, day and weekday that `fits`,
  * or `null`. Every weekday of a 29 February comes round within the 400 years searched.
  */
-function sameDayFrom(
+export function sameDayFrom(
   local: Temporal.PlainDateTime,
   from: number,
   fits: (moved: Temporal.PlainDateTime) => boolean,
@@ -183,8 +193,9 @@ export function addedRangeText(
     return context.dated(a, b);
   }
   if (text === null || lows[0] === lows[1]) return null;
-  // A zone name no form reads leaves no right text: the house value, not the engine's range.
+  // A zone name no form reads leaves no right short text.
   return (
-    writeZone(context, text, [utcMs(stand[0]), utcMs(stand[1])], a, b) ?? ""
+    writeZone(context, text, [utcMs(stand[0]), utcMs(stand[1])], a, b) ??
+    joinedParts(context, a, b)
   );
 }

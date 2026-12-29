@@ -41,6 +41,8 @@ export interface RangeVerdict {
   readonly kind?: string | undefined;
   /** The probe classes whose range is wrong: `y` `M` `d` `a` `B` `h` `m` and `G` (the greatest differing field). */
   readonly classes: readonly string[];
+  /** The classes among them that only the wrap pairs flag: wrong only with an end at hour 0 or 12. */
+  readonly wrapOnly?: readonly string[];
 }
 
 type Probe = readonly [string, number, number];
@@ -692,15 +694,19 @@ export function rangeVerdict(
       kind ??= found;
     }
   }
+  const wrapOnly = new Set<string>();
   for (const [, a, b] of WRAP_PROBES) {
     if (droppedNumber(calls, a, b)) {
       const g = period && period(a) !== period(b) ? "B" : "h";
-      classes.add(g);
+      if (!classes.has(g)) {
+        wrapOnly.add(g);
+        classes.add(g);
+      }
       kind ??= "number";
     }
   }
   return classes.size
-    ? { flagged: true, kind, classes: [...classes] }
+    ? { flagged: true, kind, classes: [...classes], wrapOnly: [...wrapOnly] }
     : { flagged: false, classes: [] };
 }
 
@@ -719,10 +725,9 @@ function droppedNumber(calls: Calls, a: number, b: number): boolean {
 }
 
 /**
- * `"period"` when both singles print a flexible day period and the range prints no word of either
- * (a range may print the one period both times share once, or in another width: bn `দুপুর` for the
- * single's `দুপুরবেলায়`; never none: UTS #35 Part 4 builds each date's part from its single
- * pattern).
+ * `"period"` when both singles print a flexible day period and the range holds neither text in full.
+ * A range may print the one period both times share once, never in another width (bn `দুপুর` for the
+ * single's `দুপুরবেলায়`): UTS #35 Part 4 builds each date's part from its single pattern.
  */
 function droppedPeriod(
   calls: Calls,
@@ -732,13 +737,10 @@ function droppedPeriod(
 ): string | undefined {
   const printed = [a, b].flatMap((date) => {
     const text = period(date);
-    return text !== "" && calls.format(date).includes(text)
-      ? rangeRuns(text).filter(isWord)
-      : [];
+    return text !== "" && calls.format(date).includes(text) ? [text] : [];
   });
-  const words = rangeRuns(calls.range(a, b)).filter(isWord);
-  return printed.length === 0 ||
-    printed.some((t) => words.some((w) => t.startsWith(w) || w.startsWith(t)))
+  const range = calls.range(a, b);
+  return printed.length === 0 || printed.some((text) => range.includes(text))
     ? undefined
     : "period";
 }

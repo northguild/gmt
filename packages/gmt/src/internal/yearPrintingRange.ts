@@ -1,7 +1,15 @@
+import {
+  joinedParts,
+  type Locals,
+  sameDayFrom,
+  STAND_YEAR,
+  standIns,
+} from "./rangeAddedText";
+import { localTime } from "./repairedFormatter";
 import type { YearRangeContext } from "./rangeHooks";
 import { rangeFieldsEqual } from "./rangeFieldValues";
-import { fallbackTemplate, joinFallback } from "./rangeFallback";
-import { Temporal } from "./temporal";
+import { writtenRange } from "./rangeStandText";
+import type { Temporal } from "./temporal";
 import { formatRangeChecked } from "./weekYearRange";
 import { type DigitRun, digitRuns } from "./weekYearText";
 
@@ -11,18 +19,10 @@ import { type DigitRun, digitRuns } from "./weekYearText";
  * never carries it. Removing it retires only the range repairs of D25 and D27: delete this file
  * and its entry in the `registerRangeHooks` call.
  *
- * - Both ends before 1873: the Gregorian twin's range; under a style pattern with the Gregorian
- *   era written where the engine's japanese pattern puts its era for the same dates after 1872
- *   (ECMA-402 PartitionDateTimeRangePattern: the range collapses on the twin's own fields).
- * - One end before 1873: each end in its own era, joined by the locale's fallback (UTS #35 Part 4).
+ * - An end before 1873: the japanese formatter's own range of dates in later eras, with the true
+ *   years, eras and zone name written over (`rangeStandText.ts`), else the two singles joined.
  * - D27: an era year printed with one digit in a range gains the formatter's zero.
  */
-
-/** The first ISO year the japanese calendar prints a Japanese era for. */
-const FIRST_ERA_YEAR = 1873;
-
-/** The Gregorian cycle in years: a shift by whole cycles keeps the month, day and weekday. */
-const CYCLE = 400;
 
 /**
  * The starts of the one-digit runs of `runs` whose text differs in `other`'s runs, when `other` has
@@ -91,281 +91,138 @@ function paddedRange(
   return insertZeros(text, runs, starts, context.zero);
 }
 
-/**
- * The range as the locale's fallback writes it from the wrapper's own single texts, or `""` when
- * the joiner or a single is unavailable (the house value).
- */
-function joinedSingles(
-  context: YearRangeContext,
-  a: number,
-  b: number,
-): string {
-  const { locale, numberingSystem } = context.resolved;
-  const template = fallbackTemplate(locale, numberingSystem, "gregory");
-  const first = context.single(a);
-  const last = context.single(b);
-  return template === null || first === "" || last === ""
-    ? ""
-    : joinFallback(template, first, last);
-}
+/** The first year the japanese calendar writes in an era of its own. */
+const FIRST_JAPANESE_ERA_YEAR = 1873;
 
-/** The index of the next whole-word occurrence of `era` in `text` from `start`, or -1. */
-function eraAt(text: string, era: string, start = 0): number {
-  for (
-    let at = text.indexOf(era, start);
-    at >= 0;
-    at = text.indexOf(era, at + 1)
-  ) {
-    const wordBefore = /\p{L}$/u.test(text.slice(0, at));
-    const wordAfter = /^\p{L}/u.test(text.slice(at + era.length));
-    if (!wordBefore && !wordAfter) {
-      return at;
-    }
-  }
-  return -1;
-}
+/** A year of an earlier japanese era (Showa), for the end of a range that needs another era. */
+const EARLIER_ERA_YEAR = 1927;
 
-type Run = ReturnType<typeof digitRuns>[number];
+/** The same, later than Showa (Heisei), when the other end is a Showa date. */
+const LATER_ERA_YEAR = 1990;
 
 /**
- * The pair shifted by whole Gregorian cycles to after 1872, and on until both dates sit in one
- * Japanese era: a pair that straddles an era boundary (1912-07-30, 1926-12-25, 1989-01-08,
- * 2019-05-01) prints two eras where the pair itself prints one. Every date from 2019-05-01 on is
- * Reiwa, so the loop ends: at most two steps past the first cycle that lands after 1872.
+ * The years stand-ins are sought from, one japanese era each. An era's narrow name can also be
+ * another part of the range (`et` "R", Reiwa and Friday), so a later one is tried then.
  */
-function laterPair(
-  context: YearRangeContext,
-  a: number,
-  b: number,
-): [number, number] {
-  const { timeZone } = context.resolved;
-  const zoned = (ms: number) =>
-    Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
-  const startZoned = zoned(a);
-  const endZoned = zoned(b);
-  const lowest = Math.min(startZoned.year, endZoned.year);
-  let years = CYCLE * Math.max(1, Math.ceil((FIRST_ERA_YEAR - lowest) / CYCLE));
-  for (;;) {
-    const start = startZoned.add({ years }).epochMilliseconds;
-    const end = endZoned.add({ years }).epochMilliseconds;
-    if (
-      context.japaneseEraNames(start)[0] === context.japaneseEraNames(end)[0]
-    ) {
-      return [start, end];
-    }
-    years += CYCLE;
-  }
-}
-
-/** The digit run nearest to the era at `from` to `to`, and whether it lies before the era. */
-function nearestRun(
-  runs: readonly Run[],
-  from: number,
-  to: number,
-): { index: number; after: boolean } {
-  let best = { index: -1, after: false };
-  let bestGap = Number.POSITIVE_INFINITY;
-  for (const [index, run] of runs.entries()) {
-    if (from - run.end >= 0 && from - run.end < bestGap) {
-      best = { index, after: true };
-      bestGap = from - run.end;
-    }
-    if (run.start - to >= 0 && run.start - to < bestGap) {
-      best = { index, after: false };
-      bestGap = run.start - to;
-    }
-  }
-  return best;
-}
+const STAND_ERA_YEARS = [STAND_YEAR, LATER_ERA_YEAR, EARLIER_ERA_YEAR];
 
 /**
- * For each year run of the twin's range of the shifted pair, the run of its range of the true
- * pair that holds the same end's year; `undefined` at every other place. The two ranges need not
- * have as many runs: the zone of the true instants may be a local mean time with digits of its own
- * ("GMT-4:56:02" beside "EST"). `null` when a year does not occur as often in both.
+ * Two pairs of stand-ins, differing only in their years, for a range with an end before 1873. Such
+ * an end takes a later japanese era: the one from `year` for two dates of one Gregorian era, another
+ * for the earlier of a date BC and a date AD, and for an end whose other date is printed as it is.
  */
-function yearRunsInRange(
+function eraStands(
   context: YearRangeContext,
-  runsShifted: readonly Run[],
-  runsRange: readonly Run[],
-  pairs: readonly (readonly [shifted: number, ms: number])[],
-): (Run | undefined)[] | null {
-  const yearOf = (ms: number): string | undefined => {
-    const year = context.twin().formatToParts(ms);
-    const value = year.find((part) => part.type === "year")?.value ?? "";
-    return digitRuns(value, context.digitSet)[0]?.text;
+  locals: Locals,
+  before: readonly [boolean, boolean],
+  year: number,
+): [Locals, Locals] | null {
+  const short = (moved: Temporal.PlainDateTime): string =>
+    context.yearText(moved, true);
+  if (before[0] && before[1]) {
+    const lows: [number, number] = [year, year];
+    if (locals[0].year > 0 !== locals[1].year > 0) {
+      lows[locals[0].year < locals[1].year ? 0 : 1] =
+        year === EARLIER_ERA_YEAR ? LATER_ERA_YEAR : EARLIER_ERA_YEAR;
+    }
+    const stand = standIns(locals, lows, short);
+    const other = stand && standIns(locals, lows, short, stand);
+    return stand && other && [stand, other];
+  }
+  const end = before[0] ? 0 : 1;
+  const kept = locals[1 - end]!;
+  const low =
+    kept.year >= EARLIER_ERA_YEAR && kept.year < LATER_ERA_YEAR
+      ? LATER_ERA_YEAR
+      : EARLIER_ERA_YEAR;
+  const taken = [short(kept)];
+  const next = (from: number): Temporal.PlainDateTime | null => {
+    const found = sameDayFrom(
+      locals[end]!,
+      from,
+      (moved) => !taken.includes(short(moved)),
+    );
+    if (found !== null) taken.push(short(found));
+    return found;
   };
-  const aligned: (Run | undefined)[] = runsShifted.map(() => undefined);
-  for (const [shifted, ms] of pairs) {
-    const from = yearOf(shifted);
-    const to = yearOf(ms);
-    const places = runsShifted.flatMap((run, at) =>
-      run.text === from ? [at] : [],
-    );
-    const targets = runsRange.filter((run) => run.text === to);
-    if (places.length !== targets.length) {
-      return null;
-    }
-    for (const [nth, at] of places.entries()) {
-      aligned[at] = targets[nth];
+  const first = next(low);
+  const second = first && next(first.year + 1);
+  if (first === null || second === null) {
+    return null;
+  }
+  const pair = (moved: Temporal.PlainDateTime): Locals =>
+    end === 0 ? [moved, kept] : [kept, moved];
+  return [pair(first), pair(second)];
+}
+
+/** The engine's own range layout with the true years and eras written in, else `null`. */
+function standLayout(
+  context: YearRangeContext,
+  a: number,
+  b: number,
+  before: readonly [boolean, boolean],
+): string | null {
+  const { timeZone } = context.resolved;
+  const locals = [localTime(a, timeZone), localTime(b, timeZone)] as const;
+  const bothBefore = before[0] && before[1];
+  // D27 pads an era year the range of one kept date would leave unpadded.
+  if (context.pad && !bothBefore) {
+    return null;
+  }
+  // With one end kept, its own era decides the other's.
+  for (const year of bothBefore ? STAND_ERA_YEARS : [STAND_YEAR]) {
+    const stands = eraStands(context, locals, before, year);
+    const written =
+      stands &&
+      writtenRange(context, stands, [a, b], locals, (ms) =>
+        context.japaneseEraNames(ms),
+      );
+    if (written) {
+      return written;
     }
   }
-  return aligned;
+  return null;
 }
 
 /**
- * The twin's range with the Gregorian era written where the japanese range of the same dates,
- * shifted to after 1872, puts its era: next to the run of the same year, on the same side. `null`
- * when the shapes do not match (a year that occurs another number of times, an era name that is
- * not found, two different eras), and the caller joins the singles instead.
+ * A japanese range with one end before 1873 and one from 1873 on, read off the engine's range of
+ * the same options with a stand-in for the early end, so that the later date is the engine's own.
+ *
+ * @param context the wrapper's formatter state
+ * @param a the start in epoch milliseconds
+ * @param b the end in epoch milliseconds
+ * @returns the text, or `null` when the ends do not cross 1873 or the engine's text cannot be read
+ *
+ * @example crossingRangeText(context, Date.UTC(1700, 6, 18), Date.UTC(2025, 7, 9)) // "7/18/1700 AD – 8/9/7 Reiwa"
  */
-function spliceEra(
+export function crossingRangeText(
   context: YearRangeContext,
-  range: string,
   a: number,
   b: number,
 ): string | null {
-  const name = context.eraNameOf(a);
-  if (name === null || context.eraNameOf(b) !== name) {
-    return null;
-  }
-  const [a2, b2] = laterPair(context, a, b);
-  const japanese = formatRangeChecked(
-    context.formatter,
-    context.options,
-    a2,
-    b2,
-  );
-  const gregorian = formatRangeChecked(context.twin(), context.options, a2, b2);
-  if (japanese === null || gregorian === null) {
-    return null;
-  }
-  const era = context
-    .japaneseEraNames(a2)
-    .find((candidate) => eraAt(japanese, candidate) >= 0);
-  if (era === undefined) {
-    return null;
-  }
-  const runsJapanese = digitRuns(japanese, context.digitSet);
-  const runsGregorian = digitRuns(gregorian, context.digitSet);
-  if (runsJapanese.length !== runsGregorian.length) {
-    return null;
-  }
-  const runsRange = yearRunsInRange(
-    context,
-    runsGregorian,
-    digitRuns(range, context.digitSet),
-    [
-      [a2, a],
-      [b2, b],
-    ],
-  );
-  if (runsRange === null) {
-    return null;
-  }
-  const inserts = eraInserts(
-    japanese,
-    era,
-    name,
-    runsJapanese,
-    runsGregorian,
-    runsRange,
-  );
-  return inserts === null ? null : insertAll(range, inserts);
-}
-
-/** One insert: the era name beside the target run, with the glue the japanese text has when it is only space. */
-function eraInsert(
-  japanese: string,
-  [from, to]: readonly [number, number],
-  run: Run,
-  target: Run,
-  after: boolean,
-  name: string,
-): { at: number; text: string } {
-  const gap = after
-    ? japanese.slice(run.end, from)
-    : japanese.slice(to, run.start);
-  const glue = /^\s*$/u.test(gap) ? gap : "";
-  return after
-    ? { at: target.end, text: glue + name }
-    : { at: target.start, text: name + glue };
+  const { timeZone } = context.resolved;
+  const before = [a, b].map(
+    (ms) => localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR,
+  ) as [boolean, boolean];
+  return before[0] === before[1] ? null : standLayout(context, a, b, before);
 }
 
 /**
- * Where the Gregorian era goes in the twin's range: next to the run each japanese era sits next
- * to, on the same side with the same glue. `null` when an era has no run, or its run reads alike
- * in both calendars (nothing to place an era against), or no era occurs.
+ * A range with an end before 1873: the single when every field the range compares is equal
+ * (ECMA-402 PartitionDateTimeRangePattern; never the printed text), else the japanese formatter's
+ * own range of later dates with the true years, eras and zone name, else the two singles joined.
  */
-function eraInserts(
-  japanese: string,
-  era: string,
-  name: string,
-  runsJapanese: readonly Run[],
-  runsGregorian: readonly Run[],
-  runsRange: readonly (Run | undefined)[],
-): { at: number; text: string }[] | null {
-  const inserts: { at: number; text: string }[] = [];
-  for (
-    let from = eraAt(japanese, era);
-    from >= 0;
-    from = eraAt(japanese, era, from + era.length)
-  ) {
-    const to = from + era.length;
-    const { index, after } = nearestRun(runsJapanese, from, to);
-    const run = runsJapanese[index];
-    const target = runsRange[index];
-    if (
-      run === undefined ||
-      target === undefined ||
-      run.text === runsGregorian[index]?.text
-    ) {
-      return null;
-    }
-    inserts.push(eraInsert(japanese, [from, to], run, target, after, name));
-  }
-  return inserts.length === 0 ? null : inserts;
-}
-
-/** The text with each insert placed at its index, last index first so the others stay valid. */
-function insertAll(
-  text: string,
-  inserts: readonly { at: number; text: string }[],
+function beforeErasRange(
+  context: YearRangeContext,
+  a: number,
+  b: number,
+  before: readonly [boolean, boolean],
 ): string {
-  return inserts
-    .toSorted((x, y) => y.at - x.at)
-    .reduce(
-      (out, { at, text: added }) => out.slice(0, at) + added + out.slice(at),
-      text,
-    );
-}
-
-/**
- * Both ends before 1873 with the era written in: the single when the field values are equal (ECMA-402
- * PartitionDateTimeRangePattern; never the printed text), else the twin's
- * range with the era added, else the joined singles.
- */
-function eraTwinRange(
-  context: YearRangeContext,
-  a: number,
-  b: number,
-): string | null {
-  if (
-    rangeFieldsEqual(
-      context.options,
-      context.twin().resolvedOptions(),
-      a,
-      b,
-      true,
-    )
-  ) {
-    return context.twinText(a);
+  const gregorian = { ...context.resolved, calendar: "gregory" };
+  if (rangeFieldsEqual(context.options, gregorian, a, b, true)) {
+    return context.single(a);
   }
-  const range = formatRangeChecked(context.twin(), context.options, a, b);
-  if (range === null) {
-    return null;
-  }
-  return spliceEra(context, range, a, b) ?? joinedSingles(context, a, b);
+  return standLayout(context, a, b, before) ?? joinedParts(context, a, b);
 }
 
 /**
@@ -375,7 +232,7 @@ function eraTwinRange(
  * @param a the start in epoch milliseconds
  * @param b the end in epoch milliseconds
  * @param before whether the start and the end precede 1873-01-01
- * @returns the text, `""` when a joiner is unavailable, or `null` when a year run cannot be repaired
+ * @returns the text, `""` when a joiner is unavailable, or `null` when the year guard has no range
  *
  * @example yearRangeText(context, Date.UTC(1872, 11, 30), Date.UTC(1872, 11, 31), [true, true]) // "Dec 30 – 31, 1872 AD" for `en-u-ca-japanese` with `dateStyle: "medium"`
  */
@@ -385,13 +242,8 @@ export function yearRangeText(
   b: number,
   before: readonly [boolean, boolean],
 ): string | null {
-  if (before[0] && before[1]) {
-    return context.splicesEra
-      ? eraTwinRange(context, a, b)
-      : formatRangeChecked(context.twin(), context.options, a, b);
-  }
   if (before[0] || before[1]) {
-    return joinedSingles(context, a, b);
+    return beforeErasRange(context, a, b, before);
   }
   const text = formatRangeChecked(context.formatter, context.options, a, b);
   return text !== null && context.pad ? paddedRange(context, text, a, b) : text;

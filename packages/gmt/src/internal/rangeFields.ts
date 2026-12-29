@@ -1,8 +1,8 @@
 import { cachedFormatter } from "./formatterCache";
 import { DATE_KEYS, TIME_KEYS, verdictKey } from "./patternKey";
 import { timeFields } from "./rangeAddedFields";
-import { rangeVerdict } from "./rangeDetector";
-import { repairIsoMonthNames } from "./isoMonthNames";
+import { rangeVerdict, type RangeVerdict } from "./rangeDetector";
+import { fieldCheckOptions } from "./isoMonthNames";
 import {
   dayPeriodOf,
   forgetFieldReaders,
@@ -11,6 +11,7 @@ import {
 } from "./rangeFieldValues";
 import { rangeFromSingles } from "./rangeFallback";
 import { ensureRangeHooks, formatRangeChecked } from "./rangeRepairs";
+import { DATE_SHOWN, NUMERIC_DATE } from "./rangeSingles";
 import { isRangeFieldCompatNeeded } from "./temporalCompat/capabilities";
 
 /*
@@ -35,8 +36,10 @@ import { isRangeFieldCompatNeeded } from "./temporalCompat/capabilities";
  */
 const MAX_VERDICTS = 256;
 
-const verdicts = new Map<string, readonly string[]>();
+const verdicts = new Map<string, Verdict>();
 let verdictsBuiltWith: unknown;
+
+type Verdict = Pick<RangeVerdict, "classes" | "wrapOnly">;
 
 /** A UTC, zone-free clone of the formatter: the same pattern, with no zone to move an instant. */
 function cloneOf(
@@ -59,11 +62,10 @@ function cloneOf(
       Object.assign(twin, { [key]: options[key] });
     }
   }
-  // D39: the detector reads the clone, so it carries the month names too.
-  return repairIsoMonthNames(
-    new Intl.DateTimeFormat(resolved.locale, twin),
-    twin,
-    (locale, of) => new Intl.DateTimeFormat(locale, of),
+  // D39: the detector reads the engine's own ranges, with a month it can print.
+  return new Intl.DateTimeFormat(
+    resolved.locale,
+    fieldCheckOptions(twin, resolved.calendar),
   );
 }
 
@@ -113,7 +115,6 @@ function greatestClass(
 }
 
 /** The options that make a formatter print a date. */
-const DATE_SHOWN = ["weekday", "year", "month", "day", "dateStyle"] as const;
 
 /**
  * The formatter whose two singles are a range's parts. A range of times over two dates holds the
@@ -142,9 +143,7 @@ function singlesOf(
     calendar: resolved.calendar,
     numberingSystem: resolved.numberingSystem,
     timeZone: resolved.timeZone,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
+    ...NUMERIC_DATE,
   });
 }
 
@@ -152,7 +151,7 @@ function singlesOf(
 function wrongClasses(
   options: Intl.DateTimeFormatOptions,
   resolved: Intl.ResolvedDateTimeFormatOptions,
-): readonly string[] {
+): Verdict {
   if (verdictsBuiltWith !== Intl.DateTimeFormat) {
     verdicts.clear();
     forgetFieldReaders();
@@ -164,7 +163,7 @@ function wrongClasses(
     return known;
   }
   const clone = cloneOf(options, resolved);
-  const { classes } = rangeVerdict(
+  const verdict = rangeVerdict(
     {
       format: (ms) => clone.format(ms),
       formatRange: (a, b) => clone.formatRange(a, b),
@@ -181,8 +180,8 @@ function wrongClasses(
   if (verdicts.size >= MAX_VERDICTS) {
     verdicts.clear();
   }
-  verdicts.set(key, classes);
-  return classes;
+  verdicts.set(key, verdict);
+  return verdict;
 }
 
 /**
@@ -213,7 +212,7 @@ export function rangeFieldsText(
   }
   try {
     const resolved = formatter.resolvedOptions();
-    const classes = wrongClasses(options, resolved);
+    const { classes, wrapOnly } = wrongClasses(options, resolved);
     if (!classes.length) {
       return null;
     }
@@ -221,7 +220,13 @@ export function rangeFieldsText(
       return formatter.format(startMs);
     }
     const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
-    return classes.includes(differs)
+    // A class only the wrap pairs flag leaves the engine's range right at every other hour.
+    const unwrapped =
+      wrapOnly?.includes(differs) === true &&
+      [startMs, endMs].every(
+        (ms) => Number(localFieldsOf(resolved, ms)["hour"]) % 12 !== 0,
+      );
+    return classes.includes(differs) && !unwrapped
       ? rangeFromSingles(
           singlesOf(formatter, options, resolved, differs),
           startMs,

@@ -56,9 +56,11 @@ describe("formatZonedRange — D29 text never reaches the parts repair", () => {
   });
 
   it("gives the two single texts without calling repairRangeParts when D29 flags the range", () => {
-    broken.mockReturnValue("12:00 noon GMT \u2013 1:00 pm BST");
+    broken.mockReturnValue(
+      "12:00 noon Greenwich Mean Time \u2013 1:00 pm British Summer Time",
+    );
     expect(formatZonedRange(from, to, "en", options)).toBe(
-      "12:00 noon GMT - 1:00 pm BST",
+      "12:00 noon Greenwich Mean Time - 1:00 pm British Summer Time",
     );
     expect(repairSpy).not.toHaveBeenCalled();
   });

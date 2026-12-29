@@ -10,6 +10,7 @@ import { copticFieldTwin } from "./copticEra";
 import { epochTwin } from "./islamicEpochEra";
 import { repairHebrewDates } from "./hebrewDates";
 import { repairJulianCutover } from "./julianCutover";
+import { partValue } from "./formatterCache";
 
 /** At most this many cached readers; past it the map clears (a cost of one rebuild each). */
 const MAX_READERS = 256;
@@ -126,54 +127,20 @@ export function dayPeriodOf(
     }
     periodReaders.set(key, reader);
   }
-  return (
-    reader.formatToParts(ms).find((part) => part.type === "dayPeriod")?.value ??
-    ""
-  );
+  return partValue(reader, ms, "dayPeriod") ?? "";
 }
 
-/** A Table 6 row. */
-interface Row {
-  /** Whether the formatter's pattern prints this row's field. */
-  readonly printed: boolean;
-  /** The row's value for an instant. */
-  readonly value: (ms: number) => string;
-}
+/** A Table 6 row: whether the formatter's pattern prints its field, and its value for an instant. */
+type Row = readonly [boolean, (ms: number) => string];
 
-/** The names of the Table 6 rows whose field the formatter's pattern prints. */
-function printedRows(
-  options: Intl.DateTimeFormatOptions,
-  era: boolean,
-): ReadonlySet<string> {
-  const has = (...keys: (keyof Intl.DateTimeFormatOptions)[]): boolean =>
-    keys.some((key) => options[key] !== undefined);
-  const rows: readonly (readonly [string, boolean])[] = [
-    ["era", era],
-    ["year", has("year", "dateStyle")],
-    ["month", has("month", "dateStyle")],
-    // A weekday is read off the day.
-    ["day", has("day", "weekday", "dateStyle")],
-    ["ampm", has("hour", "timeStyle")],
-    ["dayperiod", has("hour", "timeStyle", "dayPeriod")],
-    ["hour", has("hour", "timeStyle")],
-    ["minute", has("minute", "second", "timeStyle")],
-    [
-      "second",
-      has("second", "fractionalSecondDigits") ||
-        (has("timeStyle") && options.timeStyle !== "short"),
-    ],
-    ["fractionalsecond", has("fractionalSecondDigits")],
-  ];
-  return new Set(rows.filter(([, printed]) => printed).map(([name]) => name));
-}
-
-/** The Table 6 rows of a formatter, in table order (ECMA-402 11.5.8). */
+/** The Table 6 rows, in the specification's order, for one formatter. */
 function rowsOf(
   options: Intl.DateTimeFormatOptions,
   resolved: FieldContext,
   era: boolean,
 ): readonly Row[] {
-  const printed = printedRows(options, era);
+  const has = (...keys: (keyof Intl.DateTimeFormatOptions)[]): boolean =>
+    keys.some((key) => options[key] !== undefined);
   const field =
     (...types: string[]) =>
     (ms: number): string => {
@@ -181,29 +148,36 @@ function rowsOf(
       return types.map((type) => fields[type] ?? "").join("|");
     };
   const fsd = options.fractionalSecondDigits;
-  const rows: readonly (readonly [string, Row["value"]])[] = [
-    ["era", field("era")],
-    ["year", field("year", "relatedYear", "yearName")],
-    ["month", field("month")],
-    ["day", field("day")],
-    ["ampm", (ms) => String(Number(localFieldsOf(resolved, ms)["hour"]) < 12)],
-    ["dayperiod", (ms) => dayPeriodOf(options, resolved, ms)],
-    ["hour", field("hour")],
-    ["minute", field("minute")],
-    ["second", field("second")],
+  return [
+    [era, field("era")],
+    [has("year", "dateStyle"), field("year", "relatedYear", "yearName")],
+    [has("month", "dateStyle"), field("month")],
+    [has("day", "weekday", "dateStyle"), field("day")],
+    // am or pm.
     [
-      "fractionalsecond",
-      // floor(millisecond × 10^(digits − 3)), the spec's value for the row.
+      has("hour", "timeStyle"),
+      (ms) => String(Number(localFieldsOf(resolved, ms)["hour"]) < 12),
+    ],
+    [
+      has("hour", "timeStyle", "dayPeriod"),
+      (ms) => dayPeriodOf(options, resolved, ms),
+    ],
+    [has("hour", "timeStyle"), field("hour")],
+    [has("minute", "second", "timeStyle"), field("minute")],
+    [
+      has("second", "fractionalSecondDigits") ||
+        (has("timeStyle") && options.timeStyle !== "short"),
+      field("second"),
+    ],
+    // floor(millisecond × 10^(digits − 3)), the spec's value for the row.
+    [
+      has("fractionalSecondDigits"),
       (ms) =>
         String(
           Math.floor((((ms % 1000) + 1000) % 1000) * 10 ** ((fsd ?? 3) - 3)),
         ),
     ],
   ];
-  return rows.map(([name, value]) => ({
-    printed: printed.has(name),
-    value,
-  }));
 }
 
 /**
@@ -231,8 +205,8 @@ export function rangeFieldsEqual(
   era: boolean = options.era !== undefined,
 ): boolean {
   const rows = rowsOf(options, resolved, era);
-  const last = rows.findLastIndex((row) => row.printed);
+  const last = rows.findLastIndex(([printed]) => printed);
   return rows
     .slice(0, last < 0 ? rows.length : last + 1)
-    .every((row) => row.value(startMs) === row.value(endMs));
+    .every(([, value]) => value(startMs) === value(endMs));
 }

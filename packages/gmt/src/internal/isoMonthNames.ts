@@ -1,3 +1,4 @@
+import { localTime } from "./repairedFormatter";
 import { markRangeHandled, rangeHooks } from "./rangeHooks";
 import { Temporal } from "./temporal";
 import { isIsoMonthNameCompatNeeded } from "./temporalCompat/capabilities";
@@ -42,16 +43,8 @@ export interface IsoMonthRangeContext {
   readonly named: boolean;
   /** The same formatter asked for a narrow month, which the engine prints. */
   readonly narrow: () => Intl.DateTimeFormat;
-  /** `narrow` with the year a range can add, or `null` when the options already give one. */
-  readonly datedNarrow: () => Intl.DateTimeFormat | null;
   /** A reader of the same locale with other options. */
   readonly readerOf: (options: Intl.DateTimeFormatOptions) => IsoMonthReader;
-  /** The month name of an instant, long or short, inside a date or standing alone. */
-  readonly nameOf: (
-    width: MonthWidth,
-    alone: boolean,
-    ms: number,
-  ) => string | undefined;
 }
 
 export type MonthWidth = "long" | "short";
@@ -144,7 +137,6 @@ function standingName(
   partsOf: PartsOf,
   locale: string,
   width: MonthWidth,
-  alone: boolean,
 ): string | undefined {
   const read = (tag: string, options: Intl.DateTimeFormatOptions) =>
     monthIn(partsOf, tag, options);
@@ -163,16 +155,6 @@ function standingName(
     }
     return standing;
   }
-  if (alone) {
-    const dated = read(locale, datedOptions(width));
-    if (
-      dated !== undefined &&
-      !ASCII_DIGITS.test(dated) &&
-      DIGITS.test(dated)
-    ) {
-      return dated;
-    }
-  }
   // The locale writes a number: its language's standard name (`1月`).
   const { language, script } = new Intl.Locale(locale).maximize();
   const named = read(`${language}-${script}`, { month: width });
@@ -181,12 +163,18 @@ function standingName(
     : named;
 }
 
+type MonthNameReader = (
+  width: MonthWidth,
+  alone: boolean,
+  ms: number,
+) => string | undefined;
+
 /** A month name as the locale's gregory calendar writes it, inside a date or standing alone. */
 function monthNameReader(
   locale: string,
   timeZone: string,
   build: BuildFormatter,
-): IsoMonthRangeContext["nameOf"] {
+): MonthNameReader {
   return (width, alone, ms) => {
     const partsOf = gregoryParts(timeZone, build, ms);
     if (!alone) {
@@ -198,7 +186,7 @@ function monthNameReader(
         }
       }
     }
-    return standingName(partsOf, locale, width, alone);
+    return standingName(partsOf, locale, width);
   };
 }
 
@@ -251,6 +239,8 @@ function canLoseMonth(
   return (
     writesName(askedWidth, resolved) ||
     month === "narrow" ||
+    // A narrow era before year 1 is lost too, with or without a month.
+    era === "narrow" ||
     (era !== undefined && (month ?? resolved.month) !== undefined) ||
     (month !== undefined &&
       TIME_FIELDS.some((field) => options[field] !== undefined))
@@ -264,26 +254,28 @@ const STYLE_FIELDS = {
   short: {},
 } as const;
 
+const TIME_STYLE = { hour: "numeric", minute: "2-digit" } as const;
+const TIME_STYLE_FIELDS = {
+  full: { ...TIME_STYLE, second: "2-digit", timeZoneName: "long" },
+  long: { ...TIME_STYLE, second: "2-digit", timeZoneName: "short" },
+  medium: { ...TIME_STYLE, second: "2-digit" },
+  short: TIME_STYLE,
+} as const;
+
 /** The options of the same layout with a narrow month. */
 function narrowOptions(
   options: Intl.DateTimeFormatOptions,
 ): Intl.DateTimeFormatOptions {
-  const { dateStyle, calendar, numberingSystem, timeZone } = options;
+  const { dateStyle, timeStyle, ...rest } = options;
   if (dateStyle !== undefined) {
     return {
+      ...rest,
       ...STYLE_FIELDS[dateStyle],
+      ...(timeStyle && TIME_STYLE_FIELDS[timeStyle]),
       month: "narrow",
-      calendar,
-      numberingSystem,
-      timeZone,
     };
   }
-  const narrow: Intl.DateTimeFormatOptions = { ...options, month: "narrow" };
-  // A weekday beside a month alone has no narrow layout of its own.
-  if (options.day === undefined && options.year === undefined) {
-    delete narrow.weekday;
-  }
-  return narrow;
+  return { ...options, month: "narrow" };
 }
 
 /** The type of the first part that is not a literal, walking from `from` by `step`. */
@@ -324,28 +316,33 @@ function monthIndex(
   return timeFirst ? broken.length : 0;
 }
 
-/** The month before the day with the narrow layout's gap between them, or `null`. */
-function beforeDay(
+/** The month before the field `next` with the layout's gap between them, or `null`. */
+function beforeField(
   broken: Intl.DateTimeFormatPart[],
+  next: Intl.DateTimeFormatPartTypes | undefined,
   gap: string,
   month: Intl.DateTimeFormatPart,
 ): Intl.DateTimeFormatPart[] | null {
-  const day = broken.findIndex((part) => part.type === "day");
-  if (day < 0) {
+  const at = broken.findIndex((part) => part.type === next);
+  if (at < 0) {
     return null;
   }
-  const before = broken[day - 1]?.type === "literal" ? broken[day - 1] : null;
+  const before = broken[at - 1]?.type === "literal" ? broken[at - 1] : null;
   const value = before?.value ?? "";
   return value.endsWith(gap)
     ? [
-        ...broken.slice(0, before === null ? day : day - 1),
+        ...broken.slice(0, before === null ? at : at - 1),
         ...literal(value.slice(0, value.length - gap.length)),
         month,
         ...literal(gap),
-        ...broken.slice(day),
+        ...broken.slice(at),
       ]
     : null;
 }
+
+/** The gap a layout writes between its month, at `at`, and the field after it. */
+const gapAfter = (layout: Intl.DateTimeFormatPart[], at: number): string =>
+  layout[at + 1]?.type === "literal" ? layout[at + 1].value : "";
 
 /** The engine's parts with the month `name` put where the narrow layout `twin` has it. */
 function withMonth(
@@ -357,8 +354,7 @@ function withMonth(
   const lead = twin[at - 1]?.type === "literal" ? twin[at - 1].value : "";
   const month: Intl.DateTimeFormatPart = { type: "month", value: name };
   if (neighbourType(twin, at + 1, 1) === "day") {
-    const gap = twin[at + 1].type === "literal" ? twin[at + 1].value : "";
-    const placed = beforeDay(broken, gap, month);
+    const placed = beforeField(broken, "day", gapAfter(twin, at), month);
     if (placed !== null) {
       return placed;
     }
@@ -392,9 +388,9 @@ function mergeLiterals(
 }
 
 /**
- * The engine's parts with the month put where `guide` has it, when `guide` is the same layout: the
- * engine's own with its month, and its era where this calendar has no name for one, taken out.
- * `null` when the two differ in a field's place or a literal.
+ * The engine's parts with the month put where `guide`, the locale's gregory layout, has it, when the
+ * two are one layout with the month, and the era this calendar has no name for, taken out. `null`
+ * when they differ in a field's place or a literal.
  */
 function placedBy(
   broken: Intl.DateTimeFormatPart[],
@@ -435,27 +431,112 @@ function placedBy(
   ];
 }
 
+/** Whether two layouts write the same fields in the same order, the month and era apart. */
+function sameOrder(
+  broken: Intl.DateTimeFormatPart[],
+  twin: Intl.DateTimeFormatPart[],
+): boolean {
+  const fields = (parts: Intl.DateTimeFormatPart[]): string =>
+    parts
+      .map((part) => part.type)
+      .filter((type) => !["literal", "month", "era"].includes(type))
+      .join();
+  return fields(broken) === fields(twin);
+}
+
 /**
- * The engine's parts with the month `name` put inside the brackets `twin` writes around its month,
- * where the engine's own text has them empty (Kashmiri's era beside a month), or `null`.
+ * The parts with the narrow era `name` put where the empty one stood: before the last space of the
+ * literal that leads to the year, or at the start where no year is written.
+ */
+function withEra(
+  parts: Intl.DateTimeFormatPart[],
+  name: string,
+): Intl.DateTimeFormatPart[] {
+  const year = parts.findIndex((part) => part.type === "year");
+  const era: Intl.DateTimeFormatPart = { type: "era", value: name };
+  if (parts[year - 1]?.type !== "literal") {
+    return [era, ...parts];
+  }
+  const { value } = parts[year - 1];
+  return [
+    ...parts.slice(0, year - 1),
+    ...literal(value.slice(0, -1)),
+    era,
+    ...literal(value.slice(-1)),
+    ...parts.slice(year),
+  ];
+}
+
+/**
+ * Whether a layout writes its month inside brackets, after the date: the pattern a skeleton with no
+ * layout of its own is given, which does not show where the month stands (vi `(Tháng: 12)`).
+ */
+const appendsMonth = (layout: Intl.DateTimeFormatPart[]): boolean =>
+  layout[
+    layout.findIndex((part) => part.type === "month") + 1
+  ]?.value.startsWith(")") === true;
+
+/**
+ * `placed`, when it writes the month on the side of the year and the day that `twin` does, or
+ * `null`. A gregory layout with the empty month and era taken out can be the engine's text while the
+ * ISO 8601 one writes the month on the other side of the year (Kashmiri).
+ */
+function onTwinSide(
+  placed: Intl.DateTimeFormatPart[] | null,
+  twin: Intl.DateTimeFormatPart[],
+): Intl.DateTimeFormatPart[] | null {
+  const monthFirst = (
+    parts: Intl.DateTimeFormatPart[],
+    type: Intl.DateTimeFormatPartTypes,
+  ): boolean | null => {
+    const month = parts.findIndex((part) => part.type === "month");
+    const other = parts.findIndex((part) => part.type === type);
+    return month < 0 || other < 0 ? null : month < other;
+  };
+  return placed !== null &&
+    (["year", "day"] as const).every(
+      (type) =>
+        (monthFirst(placed, type) ?? true) ===
+        (monthFirst(twin, type) ?? monthFirst(placed, type) ?? true),
+    )
+    ? placed
+    : null;
+}
+
+/**
+ * The engine's parts with the month put before the field the gregory layout writes it before, or
+ * `null` when that layout has its fields in another order.
+ */
+function byGregory(
+  broken: Intl.DateTimeFormatPart[],
+  gregory: Intl.DateTimeFormatPart[],
+  name: string,
+): Intl.DateTimeFormatPart[] | null {
+  const at = gregory.findIndex((part) => part.type === "month");
+  return at < 0 || !sameOrder(broken, gregory)
+    ? null
+    : beforeField(
+        broken,
+        neighbourType(gregory, at + 1, 1),
+        gapAfter(gregory, at),
+        { type: "month", value: name },
+      );
+}
+
+/**
+ * The engine's parts with the month `name` put inside the brackets the engine left empty
+ * (`(Month: )`, the layout of a month with no place of its own), or `null`.
  */
 function inBrackets(
   broken: Intl.DateTimeFormatPart[],
-  twin: Intl.DateTimeFormatPart[],
   name: string,
 ): Intl.DateTimeFormatPart[] | null {
-  const at = twin.findIndex((part) => part.type === "month");
-  const lead = twin[at - 1]?.type === "literal" ? twin[at - 1].value : "";
-  const open = lead.includes("(") ? lead.slice(lead.lastIndexOf("(")) : "";
-  if (open === "" || !twin[at + 1]?.value.startsWith(")")) {
-    return null;
-  }
-  const index = broken.findIndex((part) => part.value.includes(`${open})`));
+  const index = broken.findIndex((part) => /\([^()]*: \)/.test(part.value));
   if (index < 0) {
     return null;
   }
   const { value } = broken[index];
-  const split = value.indexOf(`${open})`) + open.length;
+  const split = value.search(/(?<=\([^()]*: )\)/);
   return [
     ...broken.slice(0, index),
     ...literal(value.slice(0, split)),
@@ -465,15 +546,42 @@ function inBrackets(
   ];
 }
 
+/**
+ * The engine's parts with the month `name` put where its separator still opens the text: an empty
+ * month at the start leaves it there, before the space that followed it. Two spaces at the start are
+ * the two around an empty month (`  at 6 am`), which goes between them. `null` for any other text.
+ */
+function atStart(
+  broken: Intl.DateTimeFormatPart[],
+  name: string,
+): Intl.DateTimeFormatPart[] | null {
+  const lead = broken[0];
+  if (broken.length < 2 || lead.type !== "literal") {
+    return null;
+  }
+  const spaces = lead.value.trim() === "";
+  if (!spaces && !/^\s\s/.test(lead.value)) {
+    return null;
+  }
+  const at = spaces ? -1 : 1;
+  return [
+    ...literal(lead.value.slice(0, at)),
+    { type: "month", value: name },
+    ...literal(lead.value.slice(at)),
+    ...broken.slice(1),
+  ];
+}
+
 function readerFor(
   formatter: Intl.DateTimeFormat,
   width: MonthWidth,
   narrow: () => Intl.DateTimeFormat,
   gregory: () => Intl.DateTimeFormat,
-  nameOf: IsoMonthRangeContext["nameOf"],
+  nameOf: MonthNameReader,
+  eraOf: (ms: number) => string | null,
   writesMonth = true,
 ): IsoMonthReader {
-  const parts = (ms: number): Intl.DateTimeFormatPart[] => {
+  const withName = (ms: number): Intl.DateTimeFormatPart[] => {
     const broken = formatter.formatToParts(ms);
     if (!writesMonth || valueOf(broken, "month") !== undefined) {
       return broken;
@@ -482,45 +590,76 @@ function readerFor(
     const alone = !broken.some(
       (part) => part.type === "year" || part.type === "day",
     );
-    const name =
-      valueOf(twin, "month") === undefined
-        ? undefined
-        : nameOf(width, alone, ms);
+    const name = nameOf(width, alone, ms);
     if (name === undefined) {
       return broken;
     }
-    // A narrow month can change the pattern that joins the date to the time: the locale's gregory
-    // layout is asked next, and the narrow layout's neighbouring fields last.
+    // A few narrow layouts leave out a month the asked width prints: brackets left empty, or else
+    // the separator at the start, show its place. Where the locale's gregory layout has no month
+    // either, neither does this one on a release that prints the names.
+    if (valueOf(twin, "month") === undefined) {
+      return (
+        inBrackets(broken, name) ??
+        (valueOf(gregory().formatToParts(ms), "month") === undefined
+          ? null
+          : atStart(broken, name)) ??
+        broken
+      );
+    }
+    // A narrow month can change the pattern that joins the date to the time: where it moves a field,
+    // the locale's gregory layout places the month, on the side of the year and day the narrow has it.
     return (
-      inBrackets(broken, twin, name) ??
-      placedBy(broken, twin, name) ??
-      placedBy(broken, gregory().formatToParts(ms), name) ??
+      inBrackets(broken, name) ??
+      (sameOrder(broken, twin)
+        ? null
+        : onTwinSide(
+            placedBy(broken, gregory().formatToParts(ms), name),
+            twin,
+          )) ??
+      (appendsMonth(twin)
+        ? (atStart(broken, name) ??
+          byGregory(broken, gregory().formatToParts(ms), name))
+        : null) ??
       withMonth(broken, twin, name)
     );
   };
-  const insertion = (ms: number): readonly [number, string] | null => {
+  const parts = (ms: number): Intl.DateTimeFormatPart[] => {
+    const named = withName(ms);
+    const era = eraOf(ms);
+    return era === null || valueOf(named, "era") !== undefined
+      ? named
+      : withEra(named, era);
+  };
+  /** The names the engine left out, each with its place in the engine's own text. */
+  const added = (ms: number): (readonly [number, string, string])[] => {
     const broken = formatter.formatToParts(ms);
-    if (!writesMonth || valueOf(broken, "month") !== undefined) {
-      return null;
+    const out: (readonly [number, string, string])[] = [];
+    let at = 0;
+    for (const part of parts(ms)) {
+      if (
+        (part.type === "month" || part.type === "era") &&
+        valueOf(broken, part.type) === undefined
+      ) {
+        out.push([at, part.value, part.type]);
+      } else {
+        at += part.value.length;
+      }
     }
-    const repaired = parts(ms);
-    const at = repaired.findIndex((part) => part.type === "month");
-    return at < 0
-      ? null
-      : [textOf(repaired.slice(0, at)).length, repaired[at].value];
+    return out;
   };
   return {
     broken: (ms) => textOf(formatter.formatToParts(ms)),
     parts,
-    insertion,
-    // Inserted into the engine's own text, which can write a space its parts do not.
-    format: (ms) => {
-      const text = formatter.format(ms);
-      const found = insertion(ms);
-      return found === null
-        ? text
-        : text.slice(0, found[0]) + found[1] + text.slice(found[0]);
+    insertion: (ms) => {
+      const month = added(ms).find((name) => name[2] === "month");
+      return month === undefined ? null : [month[0], month[1]];
     },
+    // Inserted into the engine's own text, which can write a space its parts do not.
+    format: (ms) =>
+      added(ms).reduceRight(
+        (text, [at, name]) => text.slice(0, at) + name + text.slice(at),
+        formatter.format(ms),
+      ),
   };
 }
 
@@ -531,6 +670,31 @@ const msOf = (date: Date | number | undefined): number =>
 const noRangeParts = (): never => {
   throw new TypeError("formatRangeToParts is not available");
 };
+
+/**
+ * The options the range field check (`rangeFields.ts`) builds its clone with. It reads the engine's
+ * own ranges, so where the month names are lost it asks for a narrow month, which the engine prints.
+ * A time with no day is asked for the day too: some locales write a lone narrow month beside a time
+ * as a number in a single date and as a letter in a range (ia `2, 7:05`, `f 5, 07:05`).
+ */
+export function fieldCheckOptions(
+  options: Intl.DateTimeFormatOptions,
+  calendar: string,
+): Intl.DateTimeFormatOptions {
+  const lost =
+    calendar === "iso8601" &&
+    isIsoMonthNameCompatNeeded() &&
+    // The engine writes a numeric month as a name where an era is asked.
+    (namedMonthWidth(options) !== null ||
+      (options.era !== undefined && options.month !== undefined));
+  if (!lost) {
+    return options;
+  }
+  const narrow = narrowOptions(options);
+  return narrow.hour !== undefined && narrow.day === undefined
+    ? { ...narrow, day: "numeric" }
+    : narrow;
+}
 
 /**
  * A stand-in for `formatter` that writes the month names, or `formatter` itself when it writes no
@@ -580,6 +744,14 @@ export function repairIsoMonthNames(
       (gregory ??= build(locale, { ...of, calendar: "gregory", timeZone }));
   };
   const nameOf = monthNameReader(locale, timeZone, build);
+  // Before year 1 the narrow era is the locale's gregory one, and it is lost with the months.
+  const eraOf = (of: Intl.DateTimeFormatOptions) => {
+    const gregory = gregoryOf(of);
+    return (ms: number): string | null =>
+      of.era === "narrow" && localTime(ms, timeZone).year < 1
+        ? (valueOf(gregory().formatToParts(ms), "era") ?? null)
+        : null;
+  };
   const narrow = narrowOf(asked);
   const reader = readerFor(
     formatter,
@@ -587,13 +759,10 @@ export function repairIsoMonthNames(
     narrow,
     gregoryOf(asked),
     nameOf,
+    eraOf(asked),
     writesMonth,
   );
   const readers = new Map<string, IsoMonthReader>();
-  const datedNarrow =
-    asked.dateStyle === undefined && asked.year === undefined
-      ? narrowOf({ ...asked, year: "numeric" })
-      : () => null;
   const context: IsoMonthRangeContext = {
     formatter,
     options: asked,
@@ -601,8 +770,6 @@ export function repairIsoMonthNames(
     reader,
     named: writesName(askedWidth, resolved),
     narrow,
-    datedNarrow,
-    nameOf,
     readerOf: (other) => {
       // A range asks for the same few field sets every call: each one's formatters are built once.
       const key = JSON.stringify(other);
@@ -614,6 +781,7 @@ export function repairIsoMonthNames(
           narrowOf(other),
           gregoryOf(other),
           nameOf,
+          eraOf(other),
         );
         readers.set(key, kept);
       }

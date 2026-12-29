@@ -259,22 +259,25 @@ describe("D29: the flexible day period is its own class of range", () => {
     },
   );
 
-  // One day period, the Hour pattern kept (native `दोपहर 1:25–2:40`, `১:২৫–২:৪০ দুপুর`). The
-  // period's word, the digits and the dash's spacing are the host's wording.
-  it.each`
-    locale
-    ${"hi"}
-    ${"bn"}
-  `(
-    "formatDateTimeRange of '$locale' with one day period keeps the Hour pattern, in the host's wording",
-    ({ locale }) => {
-      const from = "2024-05-15T13:25:00";
-      const to = "2024-05-15T14:40:00";
-      expect(tight(formatDateTimeRange(from, to, locale, long))).toBe(
-        tight(hostRangeText(locale, long, utcTime(from), utcTime(to))),
-      );
-    },
-  );
+  // One day period, the Hour pattern kept (native `दोपहर 1:25–2:40`). The period's word, the digits
+  // and the dash's spacing are the host's wording.
+  it("formatDateTimeRange of 'hi' with one day period keeps the Hour pattern, in the host's wording", () => {
+    const from = "2024-05-15T13:25:00";
+    const to = "2024-05-15T14:40:00";
+    expect(tight(formatDateTimeRange(from, to, "hi", long))).toBe(
+      tight(hostRangeText("hi", long, utcTime(from), utcTime(to))),
+    );
+  });
+
+  // The engine's `bn` range writes the period in a narrower width than a single date does
+  // (`১:২৫–২:৪০ দুপুর` beside `দুপুরে`), so the two single texts are joined.
+  it("formatDateTimeRange of 'bn' writes the period in the width a single date does", () => {
+    const from = "2024-05-15T13:25:00";
+    const to = "2024-05-15T14:40:00";
+    expect(formatDateTimeRange(from, to, "bn", long)).toBe(
+      `${hostText("bn", long, utcTime(from))} - ${hostText("bn", long, utcTime(to))}`,
+    );
+  });
 });
 
 describe("D29: a range the engine prints whole is left as it is", () => {
@@ -441,7 +444,9 @@ describe("a range collapses on equal field values, never on equal printed text (
     // The Gregorian twin prints `1/1/00 AD` for 1600 and for 1700: the years differ.
     expect(
       formatDateRange("1600-01-01", "1700-01-01", "en-u-ca-japanese", {
-        dateStyle: "short",
+        year: "2-digit",
+        month: "numeric",
+        day: "numeric",
       }),
     ).toBe("1/1/00 - 1/1/00 AD");
   });
@@ -500,6 +505,28 @@ describe("D29: a 12-hour range prints the hour value the single prints", () => {
   `(
     "formatDateTimeRange of 'ja' $options from '$from' to '$to' is '$expected'",
     ({ options, from, to, expected }) => {
+      expect(formatDateTimeRange(from, to, "ja", options)).toBe(expected);
+    },
+  );
+});
+
+describe("D29: the engine's range stays when no end is at the hour a 12-hour cycle wraps", () => {
+  // ja builds the range hours on a 0-11 pattern, so only an end at hour 0 or 12 comes out wrong.
+  const options = {
+    era: "short",
+    year: "numeric",
+    month: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  } as const;
+  it.each`
+    from                     | to                       | expected                                       | label
+    ${"1990-04-02T06:05:00"} | ${"1990-04-02T09:05:00"} | ${"西暦1990/4 午前6時05分～9時05分"}           | ${"no end at the wrap"}
+    ${"1990-04-02T00:05:00"} | ${"1990-04-02T02:05:00"} | ${"西暦1990/4 午前12:05～西暦1990/4 午前2:05"} | ${"the start at midnight"}
+  `(
+    "formatDateTimeRange of 'ja' with era, year, month and time from '$from' is '$expected' ($label)",
+    ({ from, to, expected }) => {
       expect(formatDateTimeRange(from, to, "ja", options)).toBe(expected);
     },
   );

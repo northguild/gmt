@@ -305,7 +305,8 @@ describe("a date whose zone name carries digits", () => {
 });
 
 // Greek writes a zone's long name for an hour-only date and its short one in a range; New York's
-// local mean time is GMT-4:56:02, and Tokyo's +09:18:59.
+// local mean time is GMT-4:56:02 (GMT-04:56:02 in the long width of a full time style), and
+// Tokyo's +09:18:59.
 describe("a range whose locale names a zone differently alone and in a range", () => {
   const ny = (time: string) => `1549-12-29T${time}-04:56:02[America/New_York]`;
   const sameDay = [ny("09:10:00"), ny("16:20:00")] as const;
@@ -323,9 +324,9 @@ describe("a range whose locale names a zone differently alone and in a range", (
     ${"el"}         | ${"buddhist"} | ${sameDay} | ${{ hour: "numeric", timeZoneName: "shortGeneric" }}                         | ${"Ώρα (Νέα Υόρκη)"}
     ${"el"}         | ${"roc"}      | ${sameDay} | ${{ hour: "numeric", hourCycle: "h23", timeZoneName: "short" }}              | ${"GMT-4:56:02"}
     ${"el"}         | ${"buddhist"} | ${sameDay} | ${{ month: "long", day: "numeric", hour: "numeric", timeZoneName: "short" }} | ${"GMT-4:56:02"}
-    ${"el"}         | ${"buddhist"} | ${sameDay} | ${{ dateStyle: "short", timeStyle: "full" }}                                 | ${"GMT-4:56:02"}
-    ${"el"}         | ${"roc"}      | ${sameDay} | ${{ dateStyle: "medium", timeStyle: "full" }}                                | ${"GMT-4:56:02"}
-    ${"el"}         | ${"japanese"} | ${sameDay} | ${{ dateStyle: "long", timeStyle: "full" }}                                  | ${"GMT-4:56:02"}
+    ${"el"}         | ${"buddhist"} | ${sameDay} | ${{ dateStyle: "short", timeStyle: "full" }}                                 | ${"GMT-04:56:02"}
+    ${"el"}         | ${"roc"}      | ${sameDay} | ${{ dateStyle: "medium", timeStyle: "full" }}                                | ${"GMT-04:56:02"}
+    ${"el"}         | ${"japanese"} | ${sameDay} | ${{ dateStyle: "long", timeStyle: "full" }}                                  | ${"GMT-04:56:02"}
     ${"el"}         | ${"buddhist"} | ${tokyo}   | ${{ hour: "numeric", timeZoneName: "short" }}                                | ${"GMT+9:18:59"}
   `(
     "names the true zone '$zone' in the $locale $calendar range with $options",

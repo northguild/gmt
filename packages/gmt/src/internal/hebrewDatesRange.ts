@@ -6,7 +6,8 @@ import {
   yearPartOf,
   type HebrewDate,
 } from "./hebrewDates";
-import { localTime, standRange, utcMs } from "./rangeAddedText";
+import { joinedParts, standRange, utcMs } from "./rangeAddedText";
+import { localTime } from "./repairedFormatter";
 import type { HebrewRangeContext } from "./rangeHooks";
 import { writeZone } from "./rangeZoneName";
 import { Temporal } from "./temporal";
@@ -139,7 +140,7 @@ function writeYears(
  * @param context the wrapper's state
  * @param a the start in epoch milliseconds
  * @param b the end in epoch milliseconds
- * @returns the text, or `null` when a year cannot be written or the year guard has no range
+ * @returns the text, or `null` when the year guard has no range for a repaired formatter's own dates
  *
  * @example hebrewRangeText(context, Date.parse("-005000-06-15T00:00:00Z"), Date.parse("-005000-06-16T00:00:00Z")) // "15 – 16 Tamuz -1240"
  */
@@ -162,11 +163,20 @@ export function hebrewRangeText(
   const stands = standPairs(ends);
   const first = standRange(context, stands[0]);
   const second = standRange(context, stands[1]);
-  if (first === null || second === null) {
-    return null;
-  }
-  const out = writeYears(first, second, yearsOf(context, ends, stands));
-  return out === null
-    ? null
-    : writeZone(context, out, [utcMs(stands[0][0]), utcMs(stands[0][1])], a, b);
+  const out =
+    first === null || second === null
+      ? null
+      : writeYears(first, second, yearsOf(context, ends, stands));
+  const text =
+    out === null
+      ? null
+      : writeZone(
+          context,
+          out,
+          [utcMs(stands[0][0]), utcMs(stands[0][1])],
+          a,
+          b,
+        );
+  // What cannot be written short is printed in full.
+  return text ?? joinedParts(context, a, b);
 }

@@ -1,5 +1,5 @@
 /*
- * CORE-112, D16, D17, D25 and D29: the text an engine puts between two dates of a range.
+ * D16, D17, D25 and D29: the text an engine puts between two dates of a range.
  *
  * UTS #35 `intervalFormatFallback` (`{0} – {1}`) and ECMA-402 PartitionDateTimeRangePattern give a
  * range whose two ends differ in a field the engine has no interval pattern for. A repair that has
@@ -25,7 +25,10 @@ const HELPER = {
 const FROM = 1718457900000; // 2024-06-15T13:25Z;
 const TO = 1718630700000; // 2024-06-17T13:25Z;
 const WORD = /[\p{Nd}\p{L}\p{M}]/u;
-const DIGIT = /\p{Nd}/u;
+// A digit of any numbering system. `hanidec` digits are not `\p{Nd}` (〇 is a letter number, 一
+// to 九 are letters), so they are listed.
+const DIGIT = /[\p{Nd}〇一二三四五六七八九]/u;
+const DIGITS_OR_ONE = new RegExp(`${DIGIT.source}+|[^]`, "gu");
 
 const templates = new Map<string, FallbackTemplate | null>();
 let templatesBuiltWith: unknown;
@@ -85,7 +88,7 @@ export function readTemplate(
   // 2. The range is one block written twice (digits masked) and a joiner.
   const masked: string[] = [];
   const at: number[] = [];
-  for (const match of range.matchAll(/\p{Nd}+|[^]/gu)) {
+  for (const match of range.matchAll(DIGITS_OR_ONE)) {
     masked.push(DIGIT.test(match[0]) ? "#" : match[0]);
     at.push(match.index);
   }
@@ -186,7 +189,8 @@ export function joinFallback(
 
 /**
  * The range as the locale's fallback writes it from the formatter's own single texts, or `""` when
- * the joiner or a single is unavailable (the house value).
+ * the joiner or a single is unavailable (the house value). One instant is written once (ECMA-402
+ * PartitionDateTimeRangePattern).
  *
  * @example rangeFromSingles(new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }), 1715731200000, 1715904000000) // "May 15, 2024 – May 17, 2024"
  */
@@ -199,6 +203,9 @@ export function rangeFromSingles(
     const { locale, numberingSystem, calendar } = formatter.resolvedOptions();
     const template = fallbackTemplate(locale, numberingSystem, calendar);
     const first = formatter.format(startMs);
+    if (startMs === endMs) {
+      return first;
+    }
     const last = formatter.format(endMs);
     return template === null || first === "" || last === ""
       ? ""

@@ -1,7 +1,7 @@
-import { markRangeHandled, rangeHooks } from "./rangeHooks";
+import { rangeHooks } from "./rangeHooks";
+import { localTime, repairedFormatter } from "./repairedFormatter";
 import { Temporal } from "./temporal";
 import { isJulianCutoverCompatNeeded } from "./temporalCompat/capabilities";
-import { toMilliseconds } from "./yearPrinting";
 import { yearNumerals, type YearNumerals } from "./yearDigits";
 
 /*
@@ -32,13 +32,6 @@ import { yearNumerals, type YearNumerals } from "./yearDigits";
  * file, `julianCutoverRange.ts`, the `cutoverRange` hook and the probe retires the workaround
  * without changing an output. The shared file stays for D25.
  */
-
-/** The range half answers a range call; a wrapped formatter has no range parts to give. */
-const noRangeParts = (): never => {
-  throw new TypeError(
-    "formatRangeToParts is not available on a formatter whose months and days are repaired",
-  );
-};
 
 /** The calendars ICU prints with Julian months and days before the change date. */
 const CALENDARS: ReadonlySet<string> = new Set(["buddhist", "japanese", "roc"]);
@@ -73,9 +66,7 @@ export function beforeChangeDate(
     return null;
   }
   try {
-    const local = Temporal.Instant.fromEpochMilliseconds(Math.trunc(ms))
-      .toZonedDateTimeISO(timeZone)
-      .toPlainDateTime();
+    const local = localTime(ms, timeZone);
     return Temporal.PlainDate.compare(local.toPlainDate(), CHANGE_DATE) < 0
       ? local
       : null;
@@ -194,11 +185,10 @@ export function repairJulianCutover(
     })
       .formatToParts(ms)
       .find((part) => part.type === "timeZoneName")?.value;
-    const wall = Temporal.Instant.fromEpochMilliseconds(Math.trunc(ms))
-      .toZonedDateTimeISO(timeZone)
-      .toPlainDateTime();
     return twin
-      .formatToParts(wall.toZonedDateTime("UTC").epochMilliseconds)
+      .formatToParts(
+        localTime(ms, timeZone).toZonedDateTime("UTC").epochMilliseconds,
+      )
       .map((part) =>
         part.type === "timeZoneName"
           ? { ...part, value: name ?? part.value }
@@ -250,31 +240,20 @@ export function repairJulianCutover(
     },
   };
 
-  const standIn: Intl.DateTimeFormat = {
-    format(date?: Date | number): string {
-      const ms = toMilliseconds(date);
-      return beforeChangeDate(ms, timeZone) === null
+  return repairedFormatter(
+    resolved,
+    (ms) =>
+      beforeChangeDate(ms, timeZone) === null
         ? formatter.format(ms)
         : partsOf(ms)
             .map((part) => part.value)
-            .join("");
-    },
-    formatToParts(date?: Date | number): Intl.DateTimeFormatPart[] {
-      return partsOf(toMilliseconds(date));
-    },
-    formatRange(start: Date | number, end: Date | number): string {
-      const a = toMilliseconds(start);
-      const b = toMilliseconds(end);
+            .join(""),
+    partsOf,
+    (a, b) => {
       const hooks = rangeHooks();
       return hooks === undefined
         ? formatter.formatRange(a, b)
         : (hooks.cutoverRange(context, a, b) ?? "");
     },
-    formatRangeToParts: noRangeParts,
-    resolvedOptions(): Intl.ResolvedDateTimeFormatOptions {
-      return resolved;
-    },
-  };
-  markRangeHandled(standIn);
-  return standIn;
+  );
 }

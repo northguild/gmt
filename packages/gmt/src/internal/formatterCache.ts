@@ -399,3 +399,16 @@ export function clearFormatterCache(): void {
   forgetLunisolarText();
   forgetWeekYearVerdicts();
 }
+
+/**
+ * The value of the first part of a type in a formatter's text of an instant.
+ *
+ * @example partValue(new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }), 0, "month") // "January"
+ */
+export function partValue(
+  formatter: Intl.DateTimeFormat,
+  ms: number,
+  type: Intl.DateTimeFormatPartTypes,
+): string | undefined {
+  return formatter.formatToParts(ms).find((part) => part.type === type)?.value;
+}

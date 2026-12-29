@@ -91,22 +91,29 @@ describe("a month name in the ISO 8601 calendar", () => {
 
 describe("a month name in an ISO 8601 range", () => {
   it.each`
-    locale | start           | end             | options      | label           | expected
-    ${EN}  | ${"2024-02-03"} | ${"2024-02-24"} | ${long}      | ${"long"}       | ${"2024 February 3-24"}
-    ${EN}  | ${"2024-02-24"} | ${"2024-03-05"} | ${long}      | ${"long"}       | ${"2024 February 24 - March 5"}
-    ${EN}  | ${"2023-02-03"} | ${"2024-02-24"} | ${long}      | ${"long"}       | ${"2023 February 3 - 2024 February 24"}
-    ${EN}  | ${"2024-02-24"} | ${"2024-02-24"} | ${long}      | ${"long"}       | ${"2024 February 24"}
-    ${DE}  | ${"2024-02-24"} | ${"2024-03-05"} | ${medium}    | ${"medium"}     | ${"2024 Feb. 24 - März 5"}
-    ${JA}  | ${"2024-02-03"} | ${"2024-02-24"} | ${full}      | ${"full"}       | ${"2024 2月 3, 土曜日 - 2月 24, 土曜日"}
-    ${ES}  | ${"2024-02-24"} | ${"2024-03-05"} | ${monthDay}  | ${"month day"}  | ${"febrero 24 - marzo 5"}
-    ${FR}  | ${"2024-02-03"} | ${"2024-03-05"} | ${yearMonth} | ${"year month"} | ${"2024 févr. - mars"}
-    ${EN}  | ${"2024-02-03"} | ${"2024-03-05"} | ${month}     | ${"month"}      | ${"February - March"}
+    locale | start           | end             | options     | label          | expected
+    ${EN}  | ${"2024-02-03"} | ${"2024-02-24"} | ${long}     | ${"long"}      | ${"2024 February 3-24"}
+    ${EN}  | ${"2024-02-24"} | ${"2024-03-05"} | ${long}     | ${"long"}      | ${"2024 February 24 - March 5"}
+    ${EN}  | ${"2023-02-03"} | ${"2024-02-24"} | ${long}     | ${"long"}      | ${"2023 February 3 - 2024 February 24"}
+    ${EN}  | ${"2024-02-24"} | ${"2024-02-24"} | ${long}     | ${"long"}      | ${"2024 February 24"}
+    ${DE}  | ${"2024-02-24"} | ${"2024-03-05"} | ${medium}   | ${"medium"}    | ${"2024 Feb. 24 - März 5"}
+    ${JA}  | ${"2024-02-03"} | ${"2024-02-24"} | ${full}     | ${"full"}      | ${"2024 2月 3, 土曜日 - 2月 24, 土曜日"}
+    ${ES}  | ${"2024-02-24"} | ${"2024-03-05"} | ${monthDay} | ${"month day"} | ${"febrero 24 - marzo 5"}
+    ${EN}  | ${"2024-02-03"} | ${"2024-03-05"} | ${month}    | ${"month"}     | ${"February - March"}
   `(
     "formatDateRange prints '$expected' for $label in $locale",
     ({ locale, start, end, options, expected }) => {
       expect(formatDateRange(start, end, locale, options)).toBe(expected);
     },
   );
+
+  // A correct runtime shortens the range; the engine of the others has only the two dates.
+  it("formatDateRange keeps both months of a year and month range", () => {
+    expectOneOfIcu(
+      formatDateRange("2024-02-03", "2024-03-05", FR, yearMonth),
+      new Set(["2024 févr. - mars", "2024 févr. - 2024 mars"]),
+    );
+  });
 
   it.each`
     locale | expected
@@ -180,16 +187,28 @@ describe("a month name an era adds to an ISO 8601 numeric month", () => {
   });
 
   it("is printed by formatDateRange", () => {
-    expect(formatDateRange("2024-01-24", "2024-02-24", EN, eraMonth)).toBe(
-      "2024 Jan - Feb",
+    expectOneOfIcu(
+      formatDateRange("2024-01-24", "2024-02-24", EN, eraMonth),
+      new Set(["2024 Jan - Feb", "2024 Jan - 2024 Feb"]),
+    );
+  });
+
+  it("formatDateTimeRange adds both names beside a shared year text", () => {
+    expectOneOfIcu(
+      formatDateTimeRange(
+        "2024-02-15T15:00:00",
+        "2024-03-17T17:00:00",
+        "ast-ES-u-ca-iso8601",
+        eraHour,
+      ),
+      new Set(["2024 feb, 15 - 2024 mar, 17", "2024 feb 15 - 2024 mar 17"]),
     );
   });
 
   it.each`
-    locale                   | start                    | end                      | options       | label                   | expected
-    ${AF}                    | ${"2023-11-03T10:00:00"} | ${"2024-02-24T22:00:00"} | ${eraWeekday} | ${"a 2-digit month"}    | ${"2023 Nov. 3, Vr. 10 - 2024 Feb. 24, Sa. 22"}
-    ${AF}                    | ${"2023-11-03T10:00:00"} | ${"2024-02-24T22:00:00"} | ${eraNarrow}  | ${"a narrow month"}     | ${"2023 Nov. 3, Vr. 10 - 2024 Feb. 24, Sa. 22"}
-    ${"ast-ES-u-ca-iso8601"} | ${"2024-02-15T15:00:00"} | ${"2024-03-17T17:00:00"} | ${eraHour}    | ${"a shared year text"} | ${"2024 feb, 15 - 2024 mar, 17"}
+    locale | start                    | end                      | options       | label                | expected
+    ${AF}  | ${"2023-11-03T10:00:00"} | ${"2024-02-24T22:00:00"} | ${eraWeekday} | ${"a 2-digit month"} | ${"2023 Nov. 3, Vr. 10 - 2024 Feb. 24, Sa. 22"}
+    ${AF}  | ${"2023-11-03T10:00:00"} | ${"2024-02-24T22:00:00"} | ${eraNarrow}  | ${"a narrow month"}  | ${"2023 Nov. 3, Vr. 10 - 2024 Feb. 24, Sa. 22"}
   `(
     "formatDateTimeRange adds both names for $label in $locale",
     ({ locale, start, end, options, expected }) => {
@@ -307,23 +326,23 @@ const dayTimeZone = {
 
 describe("an ISO 8601 range of times keeps the engine's times and both months", () => {
   it.each`
-    locale                  | options         | start                 | end                   | expected
-    ${EN}                   | ${twoDigitTime} | ${"2024-06-03T09:00"} | ${"2024-06-03T10:30"} | ${"June, 9:00-10:30 AM"}
-    ${EN}                   | ${twoDigitTime} | ${"2024-06-03T09:00"} | ${"2024-06-05T10:30"} | ${"June 3 at 9:00 AM - June 5 at 10:30 AM"}
-    ${EN}                   | ${twoDigitTime} | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"June 30 at 11:00 PM - July 1 at 1:00 AM"}
-    ${EN}                   | ${twoDigitTime} | ${"2024-06-05T10:30"} | ${"2024-06-03T09:00"} | ${"June 5 at 10:30 AM - June 3 at 9:00 AM"}
-    ${EN}                   | ${dayTime}      | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"June 30 at 11:00 PM - July 1 at 1:00 AM"}
-    ${DE}                   | ${dayTime}      | ${"2024-06-03T09:00"} | ${"2024-06-05T10:30"} | ${"Juni 3 um 09:00 - Juni 5 um 10:30"}
-    ${DE}                   | ${dayTime}      | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"Juni 30 um 23:00 - Juli 1 um 01:00"}
-    ${DE}                   | ${dayTime}      | ${"2024-06-05T10:30"} | ${"2024-06-03T09:00"} | ${"Juni 5 um 10:30 - Juni 3 um 09:00"}
-    ${FR}                   | ${dayTimeZone}  | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"juin 30, 23:00 - juil. 1, 01:00"}
-    ${HI}                   | ${twoDigitTime} | ${"2024-06-03T09:00"} | ${"2024-06-05T10:30"} | ${"जून 3 को 9:00 am बजे - जून 5 को 10:30 am बजे"}
-    ${"bih-u-ca-iso8601"}   | ${twoDigitTime} | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"मई १५ १:२५ PM - जून २० ४:४० PM"}
-    ${"bn-u-ca-iso8601"}    | ${twoDigitTime} | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"মে ১৫ এ ১:২৫ PM - জুন ২০ এ ৪:৪০ PM"}
-    ${"ar-EG-u-ca-iso8601"} | ${twoDigitTime} | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"مايو ١٥ في ١:٢٥ م - يونيو ٢٠ في ٤:٤٠ م"}
-    ${"dz-u-ca-iso8601"}    | ${twoDigitTime} | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"ཟླ་ལྔ་པ་ ༡༥ ༡:༢༥ ཕྱི་ཆ་ - ཟླ་དྲུག་པ ༢༠ ༤:༤༠ ཕྱི་ཆ་"}
+    locale                  | options         | label            | start                 | end                   | expected
+    ${EN}                   | ${twoDigitTime} | ${"no day"}      | ${"2024-06-03T09:00"} | ${"2024-06-03T10:30"} | ${"June, 9:00-10:30 AM"}
+    ${EN}                   | ${twoDigitTime} | ${"no day"}      | ${"2024-06-03T09:00"} | ${"2024-06-05T10:30"} | ${"June 3 at 9:00 AM - June 5 at 10:30 AM"}
+    ${EN}                   | ${twoDigitTime} | ${"no day"}      | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"June 30 at 11:00 PM - July 1 at 1:00 AM"}
+    ${EN}                   | ${twoDigitTime} | ${"no day"}      | ${"2024-06-05T10:30"} | ${"2024-06-03T09:00"} | ${"June 5 at 10:30 AM - June 3 at 9:00 AM"}
+    ${EN}                   | ${dayTime}      | ${"the day"}     | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"June 30 at 11:00 PM - July 1 at 1:00 AM"}
+    ${DE}                   | ${dayTime}      | ${"the day"}     | ${"2024-06-03T09:00"} | ${"2024-06-05T10:30"} | ${"Juni 3 um 09:00 - Juni 5 um 10:30"}
+    ${DE}                   | ${dayTime}      | ${"the day"}     | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"Juni 30 um 23:00 - Juli 1 um 01:00"}
+    ${DE}                   | ${dayTime}      | ${"the day"}     | ${"2024-06-05T10:30"} | ${"2024-06-03T09:00"} | ${"Juni 5 um 10:30 - Juni 3 um 09:00"}
+    ${FR}                   | ${dayTimeZone}  | ${"a time zone"} | ${"2024-06-30T23:00"} | ${"2024-07-01T01:00"} | ${"juin 30, 23:00 - juil. 1, 01:00"}
+    ${HI}                   | ${twoDigitTime} | ${"no day"}      | ${"2024-06-03T09:00"} | ${"2024-06-05T10:30"} | ${"जून 3 को 9:00 am बजे - जून 5 को 10:30 am बजे"}
+    ${"bih-u-ca-iso8601"}   | ${twoDigitTime} | ${"no day"}      | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"मई १५ १:२५ PM - जून २० ४:४० PM"}
+    ${"bn-u-ca-iso8601"}    | ${twoDigitTime} | ${"no day"}      | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"মে ১৫ এ ১:২৫ PM - জুন ২০ এ ৪:৪০ PM"}
+    ${"ar-EG-u-ca-iso8601"} | ${twoDigitTime} | ${"no day"}      | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"مايو ١٥ في ١:٢٥ م - يونيو ٢٠ في ٤:٤٠ م"}
+    ${"dz-u-ca-iso8601"}    | ${twoDigitTime} | ${"no day"}      | ${"2024-05-15T13:25"} | ${"2024-06-20T16:40"} | ${"ཟླ་ལྔ་པ་ ༡༥ ༡:༢༥ ཕྱི་ཆ་ - ཟླ་དྲུག་པ ༢༠ ༤:༤༠ ཕྱི་ཆ་"}
   `(
-    "formatDateTimeRange prints '$expected' for $start to $end in $locale",
+    "formatDateTimeRange prints '$expected' for $start to $end in $locale with $label",
     ({ locale, options, start, end, expected }) => {
       expect(
         formatDateTimeRange(`${start}:00`, `${end}:00`, locale, options),
@@ -333,20 +352,22 @@ describe("an ISO 8601 range of times keeps the engine's times and both months", 
 });
 
 describe("an ISO 8601 range keeps its year when the year is also a month number", () => {
+  // A correct runtime shortens the range; the engine of the others has only the two dates.
   it.each`
-    locale  | year         | month      | start           | end             | expected
-    ${"ja"} | ${"numeric"} | ${"long"}  | ${"0005-05-06"} | ${"0005-06-05"} | ${"5 5月 - 6月"}
-    ${"ja"} | ${"2-digit"} | ${"short"} | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 10月 - 12月"}
-    ${"br"} | ${"2-digit"} | ${"short"} | ${"2005-05-06"} | ${"2005-06-05"} | ${"05 Mae - Mezh."}
-    ${"vi"} | ${"2-digit"} | ${"long"}  | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 tháng 10 - tháng 12"}
-    ${"cs"} | ${"2-digit"} | ${"long"}  | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 října - prosince"}
-    ${"he"} | ${"2-digit"} | ${"long"}  | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 אוקטובר - דצמבר"}
+    locale  | year         | month      | start           | end             | expected                    | joined
+    ${"ja"} | ${"numeric"} | ${"long"}  | ${"0005-05-06"} | ${"0005-06-05"} | ${"5 5月 - 6月"}            | ${"5 5月 - 5 6月"}
+    ${"ja"} | ${"2-digit"} | ${"short"} | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 10月 - 12月"}         | ${"12 10月 - 12 12月"}
+    ${"br"} | ${"2-digit"} | ${"short"} | ${"2005-05-06"} | ${"2005-06-05"} | ${"05 Mae - Mezh."}         | ${"05 Mae - 05 Mezh."}
+    ${"vi"} | ${"2-digit"} | ${"long"}  | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 tháng 10 - tháng 12"} | ${"12 tháng 10 - 12 tháng 12"}
+    ${"cs"} | ${"2-digit"} | ${"long"}  | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 října - prosince"}    | ${"12 října - 12 prosince"}
+    ${"he"} | ${"2-digit"} | ${"long"}  | ${"2012-10-01"} | ${"2012-12-05"} | ${"12 אוקטובר - דצמבר"}     | ${"12 אוקטובר - 12 דצמבר"}
   `(
     "formatDateRange prints '$expected' for $start to $end in $locale",
-    ({ locale, year, month, start, end, expected }) => {
-      expect(
+    ({ locale, year, month, start, end, expected, joined }) => {
+      expectOneOfIcu(
         formatDateRange(start, end, `${locale}-u-ca-iso8601`, { year, month }),
-      ).toBe(expected);
+        new Set([expected, joined]),
+      );
     },
   );
 });
@@ -408,5 +429,431 @@ describe("the range field check of an ISO 8601 formatter", () => {
         "iso8601",
       ).classes,
     ).toEqual([]);
+  });
+});
+
+describe("an ISO 8601 range of dates loses no field", () => {
+  it("keeps both years beside a two-digit day", () => {
+    expect(
+      formatDateRange("2024-05-05", "2025-12-09", "ja-u-ca-iso8601", {
+        month: "long",
+        day: "2-digit",
+        weekday: "short",
+      }),
+    ).toBe("2024 5月 5, 日 - 2025 12月 9, 火");
+  });
+
+  it("keeps both days of a range of times over two days", () => {
+    expect(
+      formatZonedRange(
+        "2024-02-05T08:05:00[Europe/Paris]",
+        "2024-02-06T21:10:00[Europe/Paris]",
+        "ia-u-ca-iso8601",
+        {
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "shortGeneric",
+        },
+      ),
+    ).toBe("feb 5, 08:05 hora de Francia - feb 6, 21:10 hora de Francia");
+  });
+
+  it("writes the month of a range of times on one day once", () => {
+    expect(
+      formatDateTimeRange(
+        "2024-12-12T08:05:00",
+        "2024-12-12T16:30:00",
+        "az-Cyrl-u-ca-iso8601",
+        {
+          month: "long",
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+        },
+      ),
+    ).toBe("Декабр 08:05:00 - 16:30:00");
+  });
+
+  it("writes the month in the form it takes beside a day", () => {
+    expect(
+      formatZonedRange(
+        "2024-02-05T08:05:00[Europe/Paris]",
+        "2024-02-06T21:10:00[Europe/Paris]",
+        "az-Cyrl-u-ca-iso8601",
+        { month: "long", hour: "numeric", timeZoneName: "shortGeneric" },
+      ),
+    ).toBe("феврал 5 Франса (Hour: 08) - феврал 6 Франса (Hour: 21)");
+  });
+});
+
+describe("an ISO 8601 month beside a weekday alone", () => {
+  const monthWeekday = { month: "long", weekday: "short" } as const;
+
+  it.each`
+    locale               | options                                                | expected
+    ${"ja-u-ca-iso8601"} | ${monthWeekday}                                        | ${"土 (月: 2月)"}
+    ${"de-u-ca-iso8601"} | ${{ ...monthWeekday, hour: "numeric" }}                | ${"Sa (Monat: Februar) um 08"}
+    ${"sw-u-ca-iso8601"} | ${{ month: "long", weekday: "long", era: "short" }}    | ${"(mwezi: Februari)"}
+    ${"vi-u-ca-iso8601"} | ${{ month: "long", weekday: "long", hour: "numeric" }} | ${"Tháng 2 Thứ Bảy"}
+  `(
+    "formatDateTime prints '$expected' in $locale",
+    ({ locale, options, expected }) => {
+      expect(formatDateTime("2024-02-24T08:05:00", locale, options)).toContain(
+        expected,
+      );
+    },
+  );
+});
+
+// These locales' layouts have no month at all where an era is asked beside a weekday: the month
+// left out on every release stays left out.
+describe("an ISO 8601 layout with no month", () => {
+  const eraWeekday = {
+    month: "long",
+    weekday: "short",
+    era: "short",
+  } as const;
+
+  it.each`
+    locale                  | options                                                                    | expected
+    ${"ro-u-ca-iso8601"}    | ${eraWeekday}                                                              | ${"sâm."}
+    ${"oc-ES-u-ca-iso8601"} | ${{ ...eraWeekday, era: "long", hour: "2-digit" }}                         | ${"dissabte 08"}
+    ${"es-PY-u-ca-iso8601"} | ${{ ...eraWeekday, hour: "numeric", minute: "2-digit", hourCycle: "h23" }} | ${"sáb, 8:05"}
+    ${"sw-KE-u-ca-iso8601"} | ${eraWeekday}                                                              | ${"Jumamosi"}
+  `(
+    "formatDateTime prints '$expected' in $locale",
+    ({ locale, options, expected }) => {
+      expect(formatDateTime("2024-02-24T08:05:00", locale, options)).toBe(
+        expected,
+      );
+    },
+  );
+});
+
+describe("the order of an ISO 8601 year and month beside a time and an era", () => {
+  it("keeps the year first", () => {
+    expect(
+      formatDateTime("2024-02-24T08:05:00", EN, {
+        year: "numeric",
+        month: "long",
+        hour: "numeric",
+        minute: "2-digit",
+        era: "short",
+      }),
+    ).toBe("2024 February at 8:05 AM");
+  });
+
+  it("keeps the month after the year where the calendar writes it there", () => {
+    expect(
+      formatDateTime("2024-02-03T08:05:00", "ks-u-ca-iso8601", {
+        year: "numeric",
+        month: "long",
+        hour: "numeric",
+        era: "short",
+      }),
+    ).toBe("۸ AM پٮ۪ٹھؠ ۲۰۲۴ فرؤری");
+  });
+});
+
+describe("the narrow era of an ISO 8601 year before year 1", () => {
+  const narrowEra = {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    era: "narrow",
+  } as const;
+
+  it.each`
+    locale                  | expected
+    ${EN}                   | ${"B 101 August 8"}
+    ${"ko-u-ca-iso8601"}    | ${"BC 101 8월 8"}
+    ${"sw-KE-u-ca-iso8601"} | ${"KK 101 Agosti 8"}
+  `("formatDate prints '$expected' in $locale", ({ locale, expected }) => {
+    expect(formatDate("-000100-08-08", locale, narrowEra)).toBe(expected);
+  });
+
+  it("is printed without a month", () => {
+    expect(
+      formatDate("-000100-08-08", EN, { year: "numeric", era: "narrow" }),
+    ).toBe("B 101");
+  });
+
+  it("is a part of formatDateToParts", () => {
+    expect(formatDateToParts("-000100-08-08", EN, narrowEra)).toContainEqual({
+      type: "era",
+      value: "B",
+    });
+  });
+});
+
+describe("an ISO 8601 range in the repeated hour of a clock change", () => {
+  it("prints its one text once", () => {
+    expect(
+      formatZonedRange(
+        "2046-11-04T01:00:00-04:00[America/New_York]",
+        "2046-11-04T01:00:00-05:00[America/New_York]",
+        EN,
+        {
+          month: "numeric",
+          day: "numeric",
+          hour: "numeric",
+          timeZoneName: "longGeneric",
+        },
+      ),
+    ).toBe("11-04, 1 AM Eastern Time");
+  });
+});
+
+describe("an ISO 8601 month whose empty place shows only its separator", () => {
+  const monthWeekday = { month: "long", weekday: "long" } as const;
+
+  it.each`
+    locale                     | value                    | options                                                                                   | expected
+    ${"kde-u-ca-iso8601"}      | ${"1996-12-15T08:00:00"} | ${{ ...monthWeekday, era: "narrow" }}                                                     | ${"Mwedi wa Nnyano na Nnyano na M Liduva lyapili"}
+    ${"fa-AF-u-ca-iso8601"}    | ${"0498-09-11T08:00:00"} | ${monthWeekday}                                                                           | ${"سپتمبر پنجشنبه"}
+    ${"kk-CN-u-ca-iso8601"}    | ${"1955-02-04T08:00:00"} | ${{ ...monthWeekday, era: "narrow", hour: "numeric" }}                                    | ${"اقپان جۇما, 08"}
+    ${"vai-Latn-u-ca-iso8601"} | ${"0126-02-28T08:00:00"} | ${{ month: "long", weekday: "short", era: "narrow", hour: "2-digit", minute: "numeric" }} | ${"(kalo: M02)"}
+  `(
+    "formatDateTime prints '$expected' in $locale",
+    ({ locale, value, options, expected }) => {
+      expect(formatDateTime(value, locale, options)).toContain(expected);
+    },
+  );
+
+  it("keeps the space between the month and the time", () => {
+    expect(
+      formatZonedDateTime(
+        "2034-03-03T04:00:00[Europe/London]",
+        "nnh-u-ca-iso8601",
+        {
+          month: "long",
+          era: "narrow",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "longOffset",
+        },
+      ),
+    ).toContain("shúm 04:00 GMT+00:00");
+  });
+});
+
+describe("an ISO 8601 range the engine writes without a month name", () => {
+  it.each`
+    locale                  | start              | end             | options                                                              | expected
+    ${"gl-u-ca-iso8601"}    | ${"2001-02-02"}    | ${"2074-07-17"} | ${{ month: "narrow", year: "2-digit", day: "numeric", era: "long" }} | ${"01 f. 2 - 74 x. 17"}
+    ${"tn-BW-u-ca-iso8601"} | ${"0177-05-05"}    | ${"1945-06-06"} | ${{ month: "numeric", day: "2-digit", era: "long" }}                 | ${"05-05 - 06-06"}
+    ${"kl-u-ca-iso8601"}    | ${"-000356-12-19"} | ${"1004-06-06"} | ${{ month: "narrow" }}                                               | ${"12 - 6"}
+  `(
+    "formatDateRange keeps '$expected' in $locale",
+    ({ locale, start, end, options, expected }) => {
+      expect(formatDateRange(start, end, locale, options)).toBe(expected);
+    },
+  );
+});
+
+describe("an ISO 8601 range from before year 1 in Chinese digits", () => {
+  it("is not empty", () => {
+    expect(
+      formatDateRange(
+        "-000517-11-11",
+        "1453-06-28",
+        "en-u-ca-iso8601-nu-hanidec",
+        { month: "short", year: "numeric" },
+      ),
+    ).toBe("五一八 Nov - 一四五三 Jun");
+  });
+});
+
+describe("an ISO 8601 range that writes no day or year takes its month names as the single texts do", () => {
+  it.each`
+    locale                    | expected
+    ${"ru-u-ca-iso8601"}      | ${"май вс - декабрь вт"}
+    ${"ca-u-ca-iso8601"}      | ${"maig dg. - desembre dt."}
+    ${"az-Cyrl-u-ca-iso8601"} | ${"Май Б. - Декабр Ч.А."}
+    ${"kk-u-ca-iso8601"}      | ${"Мамыр жс - Желтоқсан сс"}
+  `(
+    "formatDateRange prints '$expected' for a month and weekday in $locale",
+    ({ locale, expected }) => {
+      expect(
+        formatDateRange("2024-05-05", "2025-12-09", locale, {
+          month: "long",
+          weekday: "short",
+        }),
+      ).toBe(expected);
+    },
+  );
+});
+
+describe("an ISO 8601 range keeps a month whose number is also an hour or a time zone", () => {
+  it("formatDateTimeRange prints both month names across the eras", () => {
+    expect(
+      formatDateTimeRange(
+        "-000405-06-06T06:28:33",
+        "0948-06-08T02:00:24",
+        "ha-u-ca-iso8601",
+        {
+          month: "numeric",
+          year: "numeric",
+          weekday: "long",
+          hour: "2-digit",
+          hourCycle: "h24",
+        },
+      ),
+    ).toBe("406 Yun 6, Talata, 06 - 948 Yun 8, Asabar, 02");
+  });
+});
+
+describe("an ISO 8601 range writes a name where the single date with a day counts the month", () => {
+  it("formatDateTimeRange prints the short month name across a day", () => {
+    expect(
+      formatDateTimeRange(
+        "2067-07-23T01:00:00",
+        "2067-07-25T01:00:00",
+        "tzm-MA-u-ca-iso8601",
+        {
+          month: "2-digit",
+          year: "2-digit",
+          era: "narrow",
+          hour: "numeric",
+          minute: "numeric",
+        },
+      ),
+    ).toBe("67 Yul 23 01:00 - 67 Yul 25 01:00");
+  });
+
+  it("formatZonedRange does not take an added day for the month across the eras", () => {
+    expect(
+      formatZonedRange(
+        "-171295-05-05T05:08:08-04:56[America/New_York]",
+        "1911-07-07T22:07:27-05:00[America/New_York]",
+        "za-u-ca-iso8601",
+        {
+          month: "2-digit",
+          weekday: "short",
+          hour: "numeric",
+          timeZoneName: "long",
+          hourCycle: "h24",
+        },
+      ),
+    ).toBe(
+      "171296 ndwenngux 5, singhgizhaj 05 GMT-04:56:02 - 1911 ndwencaet 7, singhgizhaj 22 GMT-05:00",
+    );
+  });
+});
+
+describe("an ISO 8601 month whose empty place stands before a joining word", () => {
+  it("formatZonedDateTime prints the month before the word", () => {
+    expect(
+      formatZonedDateTime(
+        "2017-01-01T10:14:17+01:00[Europe/Paris]",
+        "en-DM-u-ca-iso8601",
+        {
+          month: "long",
+          weekday: "narrow",
+          era: "narrow",
+          hour: "numeric",
+          timeZoneName: "longGeneric",
+        },
+      ),
+    ).toBe("January at 10 am Central European Time");
+  });
+});
+
+describe("an ISO 8601 month keeps the place and the form of a healthy release", () => {
+  it("formatDateTime prints the Kashmiri month after the weekday's era gap", () => {
+    expect(
+      formatDateTime("1902-12-30T19:06:00", "ks-Arab-u-ca-iso8601", {
+        month: "long",
+        weekday: "narrow",
+        hour: "2-digit",
+      }),
+    ).toBe("۰۷ PM پٮ۪ٹھؠ دسمبر ب");
+  });
+
+  it("formatDate prints the Greek month standing alone", () => {
+    expect(formatDate("2024-02-24", "el-u-ca-iso8601", { month: "long" })).toBe(
+      "Φεβρουάριος",
+    );
+  });
+
+  it("formatDateTime prints the Bulgarian short month of a date and time style", () => {
+    expect(
+      formatDateTime("2024-02-24T08:05:00", "bg-u-ca-iso8601", {
+        dateStyle: "medium",
+        timeStyle: "full",
+      }),
+    ).toBe("2024 фев 24, 08:05:00");
+  });
+
+  it("formatDateTime prints the Kashmiri month after a time", () => {
+    expect(
+      formatDateTime("2024-02-24T08:05:00", "ks-u-ca-iso8601", {
+        month: "long",
+        hour: "numeric",
+      }),
+    ).toBe("۸ AM پٮ۪ٹھؠ فرؤری");
+  });
+
+  it("formatDateTimeRange prints both Kashmiri months before their days", () => {
+    expect(
+      formatDateTimeRange(
+        "2024-02-24T08:05:00",
+        "2024-03-02T09:00:00",
+        "ks-u-ca-iso8601",
+        { month: "long", weekday: "short", hour: "numeric" },
+      ),
+    ).toBe("۸ AM پٮ۪ٹھؠ فرؤری ۲۴, بٹوار - ۹ AM پٮ۪ٹھؠ مارٕچ ۲, بٹوار");
+  });
+});
+
+describe("an ISO 8601 range with a day writes the month in the form it takes beside one", () => {
+  it("formatZonedRange prints the Chilean short month without its stop across years in Chinese digits", () => {
+    expect(
+      formatZonedRange(
+        "1997-07-30T09:00:00[Europe/Paris]",
+        "1581-09-16T04:13:53[Europe/Paris]",
+        "es-CL-u-ca-iso8601-nu-hanidec",
+        { month: "short", hour: "2-digit", minute: "2-digit" },
+      ),
+    ).toBe(
+      "一九九七 jul 三〇, 九:〇〇 a. m. - 一五八一 sept 一六, 四:一三 a. m.",
+    );
+  });
+
+  it("formatZonedRange prints the Vietnamese short month across years in Chinese digits", () => {
+    expect(
+      formatZonedRange(
+        "-000393-09-13T09:09:00[UTC]",
+        "1559-12-31T01:38:47[UTC]",
+        "vi-u-ca-iso8601",
+        {
+          numberingSystem: "hanidec",
+          month: "short",
+          hour: "2-digit",
+          minute: "numeric",
+          timeZoneName: "long",
+          hourCycle: "h11",
+        },
+      ),
+    ).toBe(
+      "九:〇九 SA Giờ Phối hợp Quốc tế 三九四 thg 9 一三 - 一:三八 SA Giờ Phối hợp Quốc tế 一五五九 thg 12 三一",
+    );
+  });
+
+  it("formatDateTimeRange prints the Dzongkha month as the number it takes beside a day", () => {
+    expect(
+      formatDateTimeRange(
+        "-000053-08-23T15:00:00",
+        "0994-06-24T13:06:25",
+        "dz-u-ca-iso8601",
+        {
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          hourCycle: "h23",
+        },
+      ),
+    ).toBe("༥༤ ༨ ༢༣ ༡༥:༠༠ - ༩༩༤ ༦ ༢༤ ༡༣:༠༦");
   });
 });

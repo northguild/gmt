@@ -1,3 +1,4 @@
+import { keepingDayPeriods } from "../../internal/rangeDayPeriods";
 import { formatRangeRepaired } from "../../internal/rangeFields";
 import { plainDateTimeOf } from "../../internal/inputChecks";
 import { normalizeRangeText } from "../../internal";
@@ -8,6 +9,7 @@ import {
   cachedFormatter,
   checkFormatterArguments,
 } from "../../internal/formatterCache";
+import { rangeFromDatedSingles } from "../../internal/rangeSingles";
 
 /**
  * Format a plain datetime range using the Temporal Intl.DateTimeFormat formatRange API.
@@ -72,13 +74,15 @@ export function formatDateTimeRange(
     checkFormatterArguments("DateTimeFormat", locale, read);
     const formatOptions = plainDateTimeFormatOptions(read);
     const formatter = cachedFormatter("DateTimeFormat", locale, formatOptions);
-    const out = formatRangeRepaired(
+    const ms1 = startParsed.toZonedDateTime("UTC").epochMilliseconds;
+    const ms2 = endParsed.toZonedDateTime("UTC").epochMilliseconds;
+    const out = formatRangeRepaired(formatter, formatOptions, ms1, ms2);
+    return normalizeRangeText(
+      out === null
+        ? rangeFromDatedSingles(locale, formatOptions, ms1, ms2)
+        : keepingDayPeriods(out, locale, formatOptions, ms1, ms2),
       formatter,
-      formatOptions,
-      startParsed.toZonedDateTime("UTC").epochMilliseconds,
-      endParsed.toZonedDateTime("UTC").epochMilliseconds,
     );
-    return out === null ? "" : normalizeRangeText(out, formatter);
   } catch {
     return "";
   }

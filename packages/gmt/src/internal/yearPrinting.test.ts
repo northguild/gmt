@@ -321,7 +321,7 @@ describe("D25: a styled range with both ends before 1873 collapses and keeps its
     locale                | options                    | start           | end             | expected
     ${"en-u-ca-japanese"} | ${{ dateStyle: "medium" }} | ${"1872-12-31"} | ${"1872-12-31"} | ${"Dec 31, 1872 AD"}
     ${"en-u-ca-japanese"} | ${{ dateStyle: "long" }}   | ${"1872-12-31"} | ${"1872-12-31"} | ${"December 31, 1872 AD"}
-    ${"ja-u-ca-japanese"} | ${{ dateStyle: "medium" }} | ${"1872-12-31"} | ${"1872-12-31"} | ${"西暦1872/12/31"}
+    ${"ja-u-ca-japanese"} | ${{ dateStyle: "medium" }} | ${"1872-12-31"} | ${"1872-12-31"} | ${"西暦1872年12月31日"}
     ${"en-u-ca-japanese"} | ${{ dateStyle: "medium" }} | ${"1872-12-30"} | ${"1872-12-31"} | ${"Dec 30 - 31, 1872 AD"}
     ${"en-u-ca-japanese"} | ${{ dateStyle: "long" }}   | ${"1872-12-30"} | ${"1872-12-31"} | ${"December 30 - 31, 1872 AD"}
     ${"ja-u-ca-japanese"} | ${{ dateStyle: "medium" }} | ${"1872-12-30"} | ${"1872-12-31"} | ${"西暦1872/12/30～1872/12/31"}
@@ -379,14 +379,14 @@ describe("D25: a styled range with both ends before 1873 collapses and keeps its
 });
 
 describe("D25: a range whose shifted twin would straddle a japanese era boundary", () => {
-  // The era is placed by the engine's range of the same dates 400 or more years later. A pair
-  // that moved across 1912-07-30, 1926-12-25, 1989-01-08 or 2019-05-01 prints two eras there, so
-  // the shift goes on until one era holds both. Each expected text is Node 26.12.1's Gregorian
-  // range of the dates with ` AD` at the end, where the engine's same-era range puts its era.
+  // The range is read off the engine's range of stand-in dates, one era holding both, and the
+  // Gregorian years and era are written in. Each expected text is Node 26.12.1's Gregorian range
+  // of the dates with ` AD` at the end, where the engine's same-era range puts its era; the short
+  // style has the japanese pattern's full year.
   it.each`
     start           | end             | dateStyle   | expected
     ${"1589-01-07"} | ${"1589-01-08"} | ${"medium"} | ${"Jan 7 - 8, 1589 AD"}
-    ${"1589-01-07"} | ${"1589-01-08"} | ${"short"}  | ${"1/7/89 - 1/8/89 AD"}
+    ${"1589-01-07"} | ${"1589-01-08"} | ${"short"}  | ${"1/7/1589 - 1/8/1589 AD"}
     ${"1619-04-30"} | ${"1619-05-01"} | ${"medium"} | ${"Apr 30 - May 1, 1619 AD"}
     ${"1619-04-30"} | ${"1619-05-01"} | ${"long"}   | ${"April 30 - May 1, 1619 AD"}
     ${"1619-04-30"} | ${"1619-05-01"} | ${"full"}   | ${"Tuesday, April 30 - Wednesday, May 1, 1619 AD"}
@@ -396,7 +396,7 @@ describe("D25: a range whose shifted twin would straddle a japanese era boundary
     ${"1512-07-29"} | ${"1512-07-30"} | ${"medium"} | ${"Jul 29 - 30, 1512 AD"}
     ${"1512-07-29"} | ${"1512-07-30"} | ${"long"}   | ${"July 29 - 30, 1512 AD"}
     ${"1512-07-29"} | ${"1512-07-30"} | ${"full"}   | ${"Monday, July 29 - Tuesday, July 30, 1512 AD"}
-    ${"1500-01-01"} | ${"1530-01-01"} | ${"short"}  | ${"1/1/00 - 1/1/30 AD"}
+    ${"1500-01-01"} | ${"1530-01-01"} | ${"short"}  | ${"1/1/1500 - 1/1/1530 AD"}
     ${"1500-01-01"} | ${"1530-01-01"} | ${"medium"} | ${"Jan 1, 1500 - Jan 1, 1530 AD"}
     ${"1588-06-01"} | ${"1589-06-01"} | ${"medium"} | ${"Jun 1, 1588 - Jun 1, 1589 AD"}
   `(
@@ -412,7 +412,7 @@ describe("D25: a range whose shifted twin would straddle a japanese era boundary
   it.each`
     locale                | expected
     ${"en-u-ca-japanese"} | ${"Jan 7, 1589 AD, 9:00 AM - Jan 8, 1589 AD, 11:30 AM"}
-    ${"ja-u-ca-japanese"} | ${"西暦1589/01/07 9:00～西暦1589/01/08 11:30"}
+    ${"ja-u-ca-japanese"} | ${"西暦1589/1/7 9:00～西暦1589/1/8 11:30"}
   `(
     "formatZonedRange of '$locale' 1589-01-07T09:00 to 1589-01-08T11:30 is '$expected'",
     ({ locale, expected }) => {
@@ -998,18 +998,18 @@ describe("D25, D26: the calendar option and formatCalendar reach the same repair
 
 // A japanese range of two times on one day writes the date once ("December 29, 3 Reiwa, 9:10:00 AM
 // EST - 4:20:00 PM EST"). Before 1873 it does too, with the Gregorian era beside the year, and the
-// zone's local mean time written as the engine's range writes it.
+// zone's local mean time in the long width a full time style asks, as a Gregorian range writes it.
 describe("D25: a styled range on one day before 1873 keeps the date once beside a named zone", () => {
   const newYork = "-04:56:02[America/New_York]";
   const tokyo = "+09:18:59[Asia/Tokyo]";
 
   it.each`
     locale                | style       | zone       | expected
-    ${"en-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"December 29, 1549 AD, 9:10:00 AM GMT-4:56:02 - 4:20:00 PM GMT-4:56:02"}
-    ${"en-u-ca-japanese"} | ${"medium"} | ${newYork} | ${"Dec 29, 1549 AD, 9:10:00 AM GMT-4:56:02 - 4:20:00 PM GMT-4:56:02"}
-    ${"de-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"29. Dezember 1549 n. Chr., 09:10:00 GMT-4:56:02 - 16:20:00 GMT-4:56:02"}
-    ${"ja-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"西暦1549/12/29 9:10:00 GMT-4:56:02～16:20:00 GMT-4:56:02"}
-    ${"en-u-ca-japanese"} | ${"long"}   | ${tokyo}   | ${"December 29, 1549 AD, 9:10:00 AM GMT+9:18:59 - 4:20:00 PM GMT+9:18:59"}
+    ${"en-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"December 29, 1549 AD, 9:10:00 AM GMT-04:56:02 - 4:20:00 PM GMT-04:56:02"}
+    ${"en-u-ca-japanese"} | ${"medium"} | ${newYork} | ${"Dec 29, 1549 AD, 9:10:00 AM GMT-04:56:02 - 4:20:00 PM GMT-04:56:02"}
+    ${"de-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"29. Dezember 1549 n. Chr., 09:10:00 GMT-04:56:02 - 16:20:00 GMT-04:56:02"}
+    ${"ja-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"西暦1549/12/29 9:10:00 GMT-04:56:02～16:20:00 GMT-04:56:02"}
+    ${"en-u-ca-japanese"} | ${"long"}   | ${tokyo}   | ${"December 29, 1549 AD, 9:10:00 AM GMT+09:18:59 - 4:20:00 PM GMT+09:18:59"}
   `(
     "formatZonedRange prints '$expected' for '$locale' with a $style date and a full time",
     ({ locale, style, zone, expected }) => {
@@ -1049,11 +1049,11 @@ describe("D25: a date before 1873 keeps the japanese order of day and month", ()
     ${"fi-u-ca-japanese"}       | ${{ era: "short", ...numeric }}   | ${"4.3.1850 jKr."}
     ${"yue-Hant-u-ca-japanese"} | ${{}}                             | ${"西元1850/3/4"}
     ${"yue-Hant-u-ca-japanese"} | ${padded}                         | ${"西元1850/03/04"}
-    ${"yue-Hant-u-ca-japanese"} | ${{ era: "short", ...numeric }}   | ${"西元4/3/1850"}
+    ${"yue-Hant-u-ca-japanese"} | ${{ era: "short", ...numeric }}   | ${"西元 4/3/1850"}
     ${"en-u-ca-japanese"}       | ${numeric}                        | ${"3/4/1850 AD"}
     ${"hy-u-ca-japanese"}       | ${{ ...numeric, month: "short" }} | ${"4 մրտ, 1850 թ., մ.թ."}
-    ${"th-u-ca-japanese"}       | ${{ dateStyle: "long" }}          | ${"4 มีนาคม ค.ศ. 1850"}
-    ${"my-u-ca-japanese"}       | ${{}}                             | ${"အဒေီ ၁၈၅၀/၃/၄"}
+    ${"th-u-ca-japanese"}       | ${{ dateStyle: "long" }}          | ${"4 มีนาคม ปีค.ศ. 1850"}
+    ${"my-u-ca-japanese"}       | ${{}}                             | ${"အဒေီ ၀၄/၀၃/၁၈၅၀"}
   `(
     "formats 1850-03-04 in $locale with $options as $expected",
     ({ locale, options, expected }) => {
@@ -1063,7 +1063,7 @@ describe("D25: a date before 1873 keeps the japanese order of day and month", ()
 
   it.each`
     locale                      | expected
-    ${"fi-u-ca-japanese"}       | ${"4.3.1850 jKr. - 5.3.1850 jKr."}
+    ${"fi-u-ca-japanese"}       | ${"4.3.1850-5.3.1850 jKr."}
     ${"yue-Hant-u-ca-japanese"} | ${"西元 1850/3/4至1850/3/5"}
   `(
     "formats the range of 4 and 5 March 1850 in $locale as $expected",

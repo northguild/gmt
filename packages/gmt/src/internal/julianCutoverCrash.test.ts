@@ -25,10 +25,13 @@ describe("ranges whose engine pattern holds the week-year letter", () => {
     ${"formatZonedRange"}    | ${[zoned("1860-01-01"), zoned("1860-01-02"), "my", time("japanese")]}            | ${["၁၈၆၀"]}
     ${"formatDateRange"}     | ${["1582-10-17", "1600-02-29", "kok", { calendar: "japanese", day: "numeric" }]} | ${["1582", "1600", "17", "29"]}
     ${"formatDateRange"}     | ${["1582-10-17", "1600-02-29", "kok", { calendar: "japanese", day: "2-digit" }]} | ${["1582", "1600", "17", "29"]}
-  `("$name prints the true dates for $args", ({ name, args, expected }) => {
-    const text = run(name as string, args as unknown[]);
-    for (const piece of expected as string[]) {
-      expect(text).toContain(piece);
-    }
-  });
+  `(
+    "$name prints $args.0 to $args.1 in $args.2 with calendar $args.3.calendar and day $args.3.day",
+    ({ name, args, expected }) => {
+      const text = run(name as string, args as unknown[]);
+      for (const piece of expected as string[]) {
+        expect(text).toContain(piece);
+      }
+    },
+  );
 });

@@ -1,7 +1,6 @@
 import { cachedFormatter } from "./formatterCache";
 import type { AcrossErasContext } from "./rangeHooks";
 import { formatRangeChecked } from "./weekYearRange";
-import { digitRuns, digitSetOf } from "./weekYearText";
 
 /*
  * The zone name of a range read off stand-in dates in UTC (`rangeAddedText.ts`), shared by the range
@@ -168,62 +167,9 @@ function zoneNames(
 }
 
 /**
- * Whether the stand-ins' range prints one value: the text of the start as a range with itself
- * (ECMA-402 PartitionDateTimeRangePattern: no field differs, so the start alone is formatted).
- */
-function printsOnce(
-  { options, twin }: AcrossErasContext,
-  [x, y]: readonly [number, number],
-): boolean {
-  const utc = { ...options, timeZone: "UTC" };
-  return (
-    formatRangeChecked(twin(), utc, x, y) ===
-    formatRangeChecked(twin(), utc, x, x)
-  );
-}
-
-const HOUR_MS = 3_600_000;
-
-/** Ways to change a stand-in's end that leave the range's layout as it is, likeliest first. */
-const END_STEPS = [HOUR_MS, -HOUR_MS, 24 * HOUR_MS, -24 * HOUR_MS];
-
-/**
- * Whether the range writes the end's time or date after the zone name it writes once: an engine
- * formats what precedes the first repeated field from the start and the rest from the end, so
- * such a name is the start's (`zh` "GMT-5 01–04", against `vi` "01h-03h EDT 3"). Found by moving
- * the end and seeing where the text first changes.
- */
-function endFollows(
-  { options, resolved, twin }: AcrossErasContext,
-  name: string,
-  [x, y]: readonly [number, number],
-): boolean {
-  const utc = { ...options, timeZone: "UTC" };
-  const digits = digitSetOf(resolved.numberingSystem);
-  const layout = (value: string): string =>
-    digitRuns(value, digits).reduceRight(
-      (out, run) => out.slice(0, run.start) + out.slice(run.end),
-      value,
-    );
-  // The stand-ins' own range, not the caller's text, whose years are written over.
-  const text = formatRangeChecked(twin(), utc, x, y);
-  if (text === null) return false;
-  const moved = END_STEPS.map((step) =>
-    formatRangeChecked(twin(), utc, x, y + step),
-  ).filter((other) => other !== null && other !== text) as string[];
-  const other =
-    moved.find((value) => layout(value) === layout(text)) ?? moved[0];
-  if (other === undefined) return false;
-  let same = 0;
-  while (same < text.length && text[same] === other[same]) same++;
-  return same > text.indexOf(name);
-}
-
-/**
- * The text of a range formatted in UTC with its zone name written as the true instants' one. A
- * range that prints one value takes the start's name: no zone name is compared, so the start
- * alone is formatted. Otherwise a range that names two zones names them in order, and one that
- * names a shared zone once takes the end's, or the start's when the end is written after it.
+ * The text of a range formatted in UTC with its zone names written as the true instants' ones, in
+ * order. A range with room for one name takes the start's: where the end has another,
+ * `formatZonedRange` writes the two single dates instead (`lacksZoneName`).
  *
  * @param context the wrapper's formatter state
  * @param text the range of the UTC stand-ins
@@ -245,15 +191,8 @@ export function writeZone(
   if (names === null) return null;
   const [moved, first, last] = names as [string?, string?, string?];
   if (moved === undefined) return text;
-  const pieces = text.split(moved);
-  if (first !== last && printsOnce(context, standMs)) {
-    return pieces.join(first);
-  }
-  if (pieces.length === 2) {
-    const start = first !== last && endFollows(context, moved, standMs);
-    return pieces.join(start ? first : last);
-  }
-  return pieces
+  return text
+    .split(moved)
     .map((piece, index) =>
       index === 0 ? piece : (index === 1 ? first : last) + piece,
     )

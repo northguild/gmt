@@ -1,3 +1,4 @@
+import { formatDateTimeRange } from "../../plain/format/formatDateTimeRange";
 import { formatZonedRange } from "./formatZonedRange";
 
 /*
@@ -45,7 +46,7 @@ describe("formatZonedRange on the day period branch", () => {
     ${"en-u-ca-gregory"}  | ${"2024-03-01"}    | ${"2024-03-02"}    | ${"March 1, 2024 at 10 in the morning UTC - March 2, 2024 at 11 in the morning UTC"}
     ${"en-u-ca-hebrew"}   | ${"-005000-06-15"} | ${"-005000-06-15"} | ${"15 Tamuz -1240, 10 in the morning UTC - 11 in the morning UTC"}
   `(
-    "prints the true days of $locale $from",
+    "prints the true days of $locale $from to $to",
     ({ locale, from, to, expected }) => {
       expect(range(locale, from, to)).toBe(expected);
     },
@@ -76,7 +77,7 @@ describe("formatZonedRange on the day period branch", () => {
       ${"en-u-ca-gregory"}  | ${"2024-03-01"}    | ${"2024-03-02"}    | ${"March 1, 2024 at 10 in the morning UTC - March 2, 2024 at 11 in the morning UTC"}
       ${"en-u-ca-hebrew"}   | ${"-005000-06-15"} | ${"-005000-06-15"} | ${"15 Tamuz -1240, 10 in the morning UTC - 11 in the morning UTC"}
     `(
-      "writes the flexible day period for $locale $from",
+      "writes the flexible day period for $locale $from to $to",
       ({ locale, from, to, expected }) => {
         expect(range(locale, from, to)).toBe(expected);
       },
@@ -171,6 +172,55 @@ describe("formatZonedRange where a range writes the period another way", () => {
           },
         ),
       ).toBe(expected);
+    },
+  );
+});
+
+// The same engine with no zone name asked for. Each end keeps its flexible period.
+describe("a range with no zone name on an engine that writes AM and PM", () => {
+  beforeEach(() => {
+    const prototype = Intl.DateTimeFormat.prototype;
+    const native = prototype.formatRange;
+    vi.spyOn(prototype, "formatRange").mockImplementation(
+      function (this: Intl.DateTimeFormat, start, end) {
+        return native
+          .call(this, start, end)
+          .replaceAll("in the morning", "AM")
+          .replaceAll("at night", "PM");
+      },
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const noZone = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    dayPeriod: "long",
+  } as const;
+
+  it.each`
+    label         | from                     | to
+    ${"two days"} | ${"2024-07-25T06:05:09"} | ${"2024-07-26T21:15:20"}
+    ${"one day"}  | ${"2024-07-25T06:05:09"} | ${"2024-07-25T21:15:20"}
+  `(
+    "formatDateTimeRange and formatZonedRange write the periods over $label",
+    ({ from, to }) => {
+      const plain = formatDateTimeRange(from, to, "en", noZone);
+      expect(plain).toContain("6 in the morning");
+      expect(plain).toContain("9 at night");
+      expect(plain).not.toMatch(/\b[AP]M\b/);
+      expect(
+        formatZonedRange(
+          `${from}+00:00[UTC]`,
+          `${to}+00:00[UTC]`,
+          "en",
+          noZone,
+        ),
+      ).toBe(plain);
     },
   );
 });

@@ -1,10 +1,10 @@
-import { markRangeHandled, rangeHooks } from "./rangeHooks";
+import { rangeHooks } from "./rangeHooks";
+import { localTime, repairedFormatter } from "./repairedFormatter";
 import { Temporal } from "./temporal";
 import {
   isHebrewDateCompatNeeded,
   isHebrewNearDateCompatNeeded,
 } from "./temporalCompat/capabilities";
-import { toMilliseconds } from "./yearPrinting";
 
 /*
  * Defect D38: ICU's Hebrew calendar counts the days to a new year with arithmetic that goes wrong
@@ -206,24 +206,21 @@ export function movedTo(
  * Tevet, unless the year is cut off by an end of the date range: the first year starts in Av.
  */
 function midYear(year: number, timeZone: string): number {
+  const noon = (monthCode: string): number =>
+    Temporal.PlainDate.from({
+      calendar: "hebrew",
+      year,
+      monthCode,
+      day: 15,
+    }).toZonedDateTime({ timeZone, plainTime: "12:00" }).epochMilliseconds;
   for (const monthCode of ["M04", "M10", "M01", "M12"]) {
     try {
-      return Temporal.PlainDate.from({
-        calendar: "hebrew",
-        year,
-        monthCode,
-        day: 15,
-      }).toZonedDateTime({ timeZone, plainTime: "12:00" }).epochMilliseconds;
+      return noon(monthCode);
     } catch {
       // Outside the date range: try another month.
     }
   }
-  return Temporal.PlainDate.from({
-    calendar: "hebrew",
-    year,
-    monthCode: "M07",
-    day: 15,
-  }).toZonedDateTime({ timeZone, plainTime: "12:00" }).epochMilliseconds;
+  return noon("M07");
 }
 
 /** The text of one part, when the formatter shows it. */
@@ -261,9 +258,7 @@ function miscountReader(timeZone: string): (ms: number) => HebrewDate | null {
       return null;
     }
     try {
-      const local = Temporal.Instant.fromEpochMilliseconds(Math.trunc(ms))
-        .toZonedDateTimeISO(timeZone)
-        .toPlainDateTime();
+      const local = localTime(ms, timeZone);
       const date = local.toPlainDate().withCalendar("hebrew");
       reader ??= hebrewReader(timeZone);
       return engineReads(reader, ms, date)
@@ -291,13 +286,6 @@ const FROM_DONOR: ReadonlySet<Intl.DateTimeFormatPartTypes> = new Set([
   "day",
   "weekday",
 ]);
-
-/** The range half answers a range call; a wrapped formatter has no range parts to give. */
-const noRangeParts = (): never => {
-  throw new TypeError(
-    "formatRangeToParts is not available on a formatter whose months and days are repaired",
-  );
-};
 
 /**
  * The formatter itself, or a wrapper that prints a Hebrew date the engine miscounts with its true
@@ -387,9 +375,9 @@ export function repairHebrewDates(
     miscounted,
   };
 
-  const standIn: Intl.DateTimeFormat = {
-    format(date?: Date | number): string {
-      const ms = toMilliseconds(date);
+  return repairedFormatter(
+    resolved,
+    (ms) => {
       const truth = miscounted(ms);
       return truth === null
         ? formatter.format(ms)
@@ -397,22 +385,12 @@ export function repairHebrewDates(
             .map((part) => part.value)
             .join("");
     },
-    formatToParts(date?: Date | number): Intl.DateTimeFormatPart[] {
-      return partsOf(toMilliseconds(date));
-    },
-    formatRange(start: Date | number, end: Date | number): string {
-      const a = toMilliseconds(start);
-      const b = toMilliseconds(end);
+    partsOf,
+    (a, b) => {
       const hooks = rangeHooks();
       return hooks === undefined
         ? formatter.formatRange(a, b)
         : (hooks.hebrewRange(context, a, b) ?? "");
     },
-    formatRangeToParts: noRangeParts,
-    resolvedOptions(): Intl.ResolvedDateTimeFormatOptions {
-      return resolved;
-    },
-  };
-  markRangeHandled(standIn);
-  return standIn;
+  );
 }

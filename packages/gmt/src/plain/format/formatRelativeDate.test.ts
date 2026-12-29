@@ -236,7 +236,7 @@ describe("formatRelativeDate", () => {
     ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"för 3 dagar sedan"}   | ${"default options"}
     ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"om 3 dagar"}          | ${"default options"}
     ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"för 3 d sedan"}       | ${"style short"}
-    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"- 3 d"}               | ${"style narrow"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"-3 d"}                | ${"style narrow"}
     ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"+3 d"}                | ${"style narrow"}
     ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"förra veckan"}        | ${"default options"}
     ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"nästa vecka"}         | ${"default options"}

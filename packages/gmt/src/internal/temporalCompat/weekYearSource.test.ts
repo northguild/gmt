@@ -5,8 +5,8 @@ import { sourceTree } from "../../test/sourceTree";
  * anywhere but the guarded places could reach `formatToParts` or `formatRangeToParts` on a `Y`
  * pattern, and V8 without commit 0426b0d1045d aborts the whole process there (nodejs/node#67076,
  * uncatchable). So library code builds a date formatter only through `cachedFormatter` (the guard's
- * hook), and the engine's range parts are called only where no week-year can be: the D17 branch of
- * `formatZonedRange` (SpiderMonkey only) and the probes. Comments are skipped.
+ * hook), and the engine's range parts are called only where no week-year can be: the D17 branch of the
+ * range functions (`rangeDayPeriods`, SpiderMonkey only) and the probes. Comments are skipped.
  */
 const files = [...sourceTree("src")].filter(
   ([name]) => !name.endsWith(".test.ts") && !name.startsWith("src/test/"),
@@ -50,7 +50,7 @@ describe("week-year source rule", () => {
         "src/internal/temporalCompat/probeRepros.ts",
         "src/internal/temporalCompat/repros.ts",
         // The engine's own formatter for the range parts of a stand-in carrier (D17 branch only).
-        "src/zoned/format/formatZonedRange.ts",
+        "src/internal/rangeDayPeriods.ts",
         // The host's own reading of a date's chinese or dangi fields.
         "src/internal/lunisolarText.ts",
         // D38: the engine's own reading of a date's hebrew fields, numbers only.
@@ -59,7 +59,7 @@ describe("week-year source rule", () => {
     ).toEqual([]);
   });
 
-  it("calls formatRangeToParts only in the probes and the zoned range D17 branch", () => {
+  it("calls formatRangeToParts only in the probes and the range D17 branch", () => {
     expect(
       found(/formatRangeToParts\(/, [
         "src/internal/temporalCompat/probeRepros.ts",
@@ -70,13 +70,13 @@ describe("week-year source rule", () => {
         "src/internal/copticEra.ts",
         // D32: the same, for the islamic epoch-day stand-in.
         "src/internal/islamicEpochEra.ts",
-        "src/zoned/format/formatZonedRange.ts",
+        "src/internal/rangeDayPeriods.ts",
         // the chinese and dangi stand-in prints a range from its twin's parts.
         "src/internal/lunisolarText.ts",
       ]),
     ).toEqual([]);
     const range = files.find(
-      ([name]) => name === "src/zoned/format/formatZonedRange.ts",
+      ([name]) => name === "src/internal/rangeDayPeriods.ts",
     );
     // The carrier's call, and the engine's own formatter when the carrier is a stand-in.
     expect(code(range?.[1] ?? "").match(/formatRangeToParts\(/g)).toHaveLength(

@@ -216,7 +216,7 @@ function zoneCount(text: string, at: number, minus: string): number {
 
 // ---------- zone names ----------
 
-/** Reads the zone names with a digit that a formatter can write at `ms`. */
+/** Reads the zone names that a formatter can write at `ms`. */
 type ZoneNames = (ms: number) => string[];
 
 const zoneReaders = new WeakMap<Intl.DateTimeFormat, ZoneNames | null>();
@@ -261,17 +261,15 @@ function zoneReaderOf(formatter: Intl.DateTimeFormat): ZoneNames | null {
     twins.flatMap((twin) =>
       twin
         .formatToParts(ms)
-        .filter(
-          (part) => part.type === "timeZoneName" && ANY_DIGIT.test(part.value),
-        )
+        .filter((part) => part.type === "timeZoneName")
         .map((part) => part.value),
     );
 }
 
 /**
- * `formatRange` with each zone name that has a digit written as letters, the length kept: an
- * offset name has digits on some dates and none on others (`GMT+1` beside `GMT`), and they are
- * never a year.
+ * `formatRange` with each zone name written as one run of letters, the length kept. A name is never
+ * a year, yet it changes with the date: an offset name has digits on some dates and none on others
+ * (`GMT+1` beside `GMT`), and a name in words has another number of words in summer.
  */
 function range(
   formatter: Intl.DateTimeFormat,

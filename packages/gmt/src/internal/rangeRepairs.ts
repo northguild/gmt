@@ -5,7 +5,7 @@ import { addedRangeText } from "./rangeAddedText";
 import { forgetFallbackTemplates } from "./rangeFallback";
 import { rangeHooks, registerRangeHooks } from "./rangeHooks";
 import { forgetWeekYearRange, formatRangeChecked } from "./weekYearRange";
-import { yearRangeText } from "./yearPrintingRange";
+import { crossingRangeText, yearRangeText } from "./yearPrintingRange";
 
 /*
  * CORE-112: the range repairs a range function carries, installed in one place. Each range
@@ -28,6 +28,7 @@ export function ensureRangeHooks(): void {
   if (rangeHooks() === undefined) {
     registerRangeHooks({
       checked: formatRangeChecked,
+      crossingRange: crossingRangeText,
       yearRange: yearRangeText,
       cutoverRange: cutoverRangeText,
       hebrewRange: hebrewRangeText,

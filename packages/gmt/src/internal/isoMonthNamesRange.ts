@@ -1,13 +1,19 @@
 import type { IsoMonthRangeContext, IsoMonthReader } from "./isoMonthNames";
-import { joinedTexts, localTime } from "./rangeAddedText";
+import { localTime } from "./repairedFormatter";
+import {
+  type FallbackTemplate,
+  fallbackTemplate,
+  joinFallback,
+} from "./rangeFallback";
 import { rangeHooks } from "./rangeHooks";
 
 /*
  * D39: a range of an ISO 8601 calendar formatter with its month names (`isoMonthNames.ts`).
  *
- * The engine's range loses the same names. A range of dates is read from the engine's narrow-month
- * range, which is whole, with each narrow month rewritten. A range that shows times is the engine's
- * own with the date's name put back where the single date has it.
+ * The engine's range loses the same names. Its own shortened layout is kept only where the engine
+ * proves the places of the names: its range is the two single texts around a joiner, or its
+ * narrow-month range, which is whole, is its range with the narrow months added. Every other range
+ * is written as the two complete single texts, joined.
  */
 
 const TIME_OPTIONS = [
@@ -18,15 +24,13 @@ const TIME_OPTIONS = [
   "dayPeriod",
   "timeZoneName",
   "timeStyle",
-  "hourCycle",
-  "hour12",
 ] as const;
 
-/** The options that give a range its times (`hourCycle` and `hour12` alone give none). */
+/** The options that give a range its times. */
 const showsTime = (options: Intl.DateTimeFormatOptions): boolean =>
   options.dateStyle !== undefined
     ? options.timeStyle !== undefined
-    : TIME_OPTIONS.slice(0, 7).some((key) => options[key] !== undefined);
+    : TIME_OPTIONS.some((key) => options[key] !== undefined);
 
 /** The engine's range with the week-year repaired, or `null` when the year guard has none. */
 const checkedRange = (
@@ -36,6 +40,11 @@ const checkedRange = (
   endMs: number,
 ): string | null =>
   rangeHooks()?.checked(formatter, options, startMs, endMs) ?? null;
+
+const DIGITS = /^\p{Nd}+$/u;
+
+// The Chinese decimal digits are letters or letter numbers to Unicode, not digits.
+const HANIDEC_RUNS = /[〇一二三四五六七八九]+/g;
 
 const monthOf = (parts: Intl.DateTimeFormatPart[]): string =>
   parts.find((part) => part.type === "month")?.value ?? "";
@@ -54,8 +63,10 @@ interface Single {
 
 function singleOf(reader: IsoMonthReader, ms: number): Single | null {
   const tokens = tokensOf(reader.broken(ms));
-  const [at, name] = reader.insertion(ms) ?? [0, ""];
-  return tokens.length === 0 ? null : { tokens, at, name };
+  const found = reader.insertion(ms);
+  return tokens.length === 0 || found === null
+    ? null
+    : { tokens, at: found[0], name: found[1] };
 }
 
 /**
@@ -92,16 +103,39 @@ function sideText(side: string, single: Single, zero: string): string | null {
     : side.slice(0, found) + single.name + side.slice(found);
 }
 
+const zeros = new Map<string, string>();
+
+// An `und` tag drops `-u-nu-` and writes an ASCII zero.
+function zeroOf({ resolved }: IsoMonthRangeContext): string {
+  const { numberingSystem } = resolved;
+  let zero = zeros.get(numberingSystem);
+  if (zero === undefined) {
+    zero = new Intl.NumberFormat(`en-u-nu-${numberingSystem}`).format(0);
+    zeros.set(numberingSystem, zero);
+  }
+  return zero;
+}
+
+/**
+ * The locale's fallback joiner. The template reader knows a digit as a Unicode decimal, which the
+ * Chinese ones are not: the joiner of the Latin digits is the same locale's.
+ */
+const joinerOf = ({
+  resolved,
+}: IsoMonthRangeContext): FallbackTemplate | null =>
+  fallbackTemplate(resolved.locale, resolved.numberingSystem, "iso8601") ??
+  fallbackTemplate(resolved.locale, "latn", "iso8601");
+
 /**
  * The range that is the two engine single texts around a joiner, each month put into the engine's
  * own side of the text, or `null`. The sides are tried longest first, one for each run of the text.
  */
 function joinedSingles(
-  text: string,
+  context: IsoMonthRangeContext,
   reader: IsoMonthReader,
+  text: string,
   a: number,
   b: number,
-  zero: string,
 ): string | null {
   const x = singleOf(reader, a);
   const y = singleOf(reader, b);
@@ -109,6 +143,8 @@ function joinedSingles(
   if (x === null || y === null || runs.length < x.tokens.length) {
     return null;
   }
+  const zero = zeroOf(context);
+  const fallback = joinerOf(context);
   // A side has the runs of its single, so it ends inside the run of that number.
   const lengths = runs.map((run) => run.length);
   const upTo = (count: number): number =>
@@ -131,545 +167,347 @@ function joinedSingles(
     const last = sideText(text.slice(start), y, zero);
     if (last !== null) {
       const joiner = text.slice(end, start);
-      // A field between them means they are only the ends of a longer pattern.
-      return /\p{Nd}/u.test(joiner) ? null : first + joiner + last;
+      // Another joiner means they are only the ends of a shortened layout, where an empty month's
+      // separator can stand for the space a single text has there.
+      return spaced(joiner) === spaced(fallback?.joiner ?? "")
+        ? first + joiner + last
+        : null;
     }
   }
   return null;
 }
 
-// An `und` tag drops `-u-nu-` and writes an ASCII zero.
-const zeroOf = ({ resolved }: IsoMonthRangeContext): string =>
-  new Intl.NumberFormat(`en-u-nu-${resolved.numberingSystem}`).format(0);
+/** An occurrence of a narrow month name in a range. */
+type Hit = readonly [index: number, name: string];
 
-/** Readers asked for the date fields a range of times can add. */
-function datedReaders(context: IsoMonthRangeContext): IsoMonthReader[] {
-  const { options } = context;
-  if (options.dateStyle !== undefined) {
-    return [];
+function hitsOf(text: string, names: readonly string[]): Hit[] {
+  const hits: Hit[] = [];
+  for (const name of new Set(names)) {
+    for (let i = text.indexOf(name); i >= 0; i = text.indexOf(name, i + 1)) {
+      hits.push([i, name]);
+    }
   }
-  const day = options.day === undefined ? { day: "numeric" as const } : {};
-  const year = options.year === undefined ? { year: "numeric" as const } : {};
-  // A range across eras writes the era's place, though this calendar has no era name.
-  const era =
-    options.era === undefined
-      ? [{ ...day, ...year, era: "short" as const }]
-      : [];
-  return [day, { ...day, ...year }, year, ...era]
-    .filter((added) => Object.keys(added).length > 0)
-    .map((added) => context.readerOf({ ...options, ...added }));
+  return hits.sort((x, y) => x[0] - y[0]);
 }
 
-const bare = (text: string): string =>
-  text.normalize("NFD").replace(/\p{Mn}/gu, "");
+/** `text` without the hits, or `null` when two of them overlap. */
+function without(text: string, hits: readonly Hit[]): string | null {
+  let out = "";
+  let at = 0;
+  for (const [index, name] of hits) {
+    if (index < at) {
+      return null;
+    }
+    out += text.slice(at, index);
+    at = index + name.length;
+  }
+  return out + text.slice(at);
+}
 
-/** Whether the engine's range already names the month, as some range patterns do. */
-function namesMonth(
+/**
+ * The engine's `text` with each date's month name at the places the hits have in the narrow range,
+ * or `null` when a date with a month of its own would get no place.
+ */
+function namedAt(
+  text: string,
+  hits: readonly Hit[],
+  narrow: readonly string[],
+  names: readonly string[],
+): string | null {
+  const owners = hits.map(([, name], nth) =>
+    narrow[0] === narrow[1] ? Math.min(nth, 1) : name === narrow[1] ? 1 : 0,
+  );
+  if (names[0] !== names[1] && new Set(owners).size < 2) {
+    return null;
+  }
+  let out = "";
+  let at = 0;
+  let removed = 0;
+  hits.forEach(([index, name], nth) => {
+    out += text.slice(at, index - removed) + names[owners[nth]];
+    at = index - removed;
+    removed += name.length;
+  });
+  return out + text.slice(at);
+}
+
+/**
+ * The engine's own range with its month names, where its narrow-month range proves their places:
+ * taking one or two narrow months out of that range leaves this one, and every such choice gives
+ * one text. `null` without that proof. `named` reads the names: a range that writes a day or a year
+ * writes the month in the form it takes beside one, and any other in the form of the single texts.
+ */
+function fromNarrow(
+  context: IsoMonthRangeContext,
+  named: IsoMonthReader,
+  text: string,
+  a: number,
+  b: number,
+): string | null {
+  const twin = context.narrow();
+  const range = checkedRange(twin, context.options, a, b);
+  const narrow = [a, b].map((ms) => monthOf(twin.formatToParts(ms)));
+  if (range === null || narrow.includes("")) {
+    return null;
+  }
+  // The engine writes a name in this place, also where the single text with a day counts the
+  // month: the number stands only where the name holds it (`month 8`).
+  const names = [a, b].map((ms) => {
+    const beside = monthOf(named.parts(ms));
+    if (!DIGITS.test(beside)) {
+      return beside;
+    }
+    const alone = monthOf(context.reader.parts(ms));
+    if (DIGITS.test(alone)) {
+      return null;
+    }
+    return alone.includes(beside) ? beside : alone;
+  });
+  if (names.includes(null)) {
+    return null;
+  }
+  const hits = hitsOf(range, narrow);
+  const sets = hits.flatMap((hit, i) => [
+    [hit],
+    ...hits.slice(i + 1).map((other) => [hit, other]),
+  ]);
+  // The narrow layout can write another kind of space than the named one.
+  const target = spaced(text);
+  const found = new Set(
+    sets.flatMap((set) => {
+      const rest = without(range, set);
+      return rest !== null && spaced(rest) === target
+        ? [namedAt(text, set, narrow, names as string[])]
+        : [];
+    }),
+  );
+  found.delete(null);
+  const [only] = found;
+  return found.size === 1 ? (only as string) : null;
+}
+
+/** A number without its leading zeros. */
+const bare = (context: IsoMonthRangeContext, value: string): string => {
+  const zero = zeroOf(context);
+  let at = 0;
+  while (value.startsWith(zero, at) && at + zero.length < value.length) {
+    at += zero.length;
+  }
+  return value.slice(at);
+};
+
+/** The numbers of the engine's range that its two single texts do not account for. */
+function extraNumbers(
   context: IsoMonthRangeContext,
   text: string,
-  ms: number,
-): boolean {
-  const plain = bare(text);
-  return (["long", "short"] as const).some((width) =>
-    [false, true].some((alone) => {
-      const name = context.nameOf(width, alone, ms);
-      return (
-        name !== undefined &&
-        !/^\p{Nd}+$/u.test(name) &&
-        plain.includes(bare(name))
-      );
+  a: number,
+  b: number,
+): ReadonlySet<string> {
+  const run =
+    context.resolved.numberingSystem === "hanidec" ? HANIDEC_RUNS : /\p{Nd}+/gu;
+  const numbers = (of: string): string[] =>
+    (of.match(run) ?? []).map((value) => bare(context, value));
+  const left = numbers(context.reader.broken(a)).concat(
+    numbers(context.reader.broken(b)),
+  );
+  return new Set(
+    numbers(text).filter((value) => {
+      const at = left.indexOf(value);
+      if (at < 0) {
+        return true;
+      }
+      left.splice(at, 1);
+      return false;
     }),
   );
 }
 
-/** Put the month back into a time range that writes the date once, after its times. */
-function afterTimes(
+/**
+ * The date fields a range adds to its options: the engine writes the day of a range of times over
+ * two dates, and the year where the two dates differ in it or its own range writes one.
+ */
+function addedFields(
   context: IsoMonthRangeContext,
-  text: string,
-  ms: number,
-): string | null {
-  const name = context.reader.insertion(ms)?.[1];
-  // The range opens with the separator that followed the empty month.
-  if (/^[\s,،]/u.test(text) && name !== undefined) {
-    return name + text;
-  }
-  if (context.options.dateStyle !== undefined) {
-    return null;
-  }
-  const dateOptions = { ...context.options };
-  for (const key of TIME_OPTIONS) {
-    delete dateOptions[key];
-  }
-  const date = context.readerOf(dateOptions);
-  const broken = date.broken(ms);
-  const whole = date.format(ms);
-  if (broken.trim() !== "" && broken !== whole && text.endsWith(broken)) {
-    return text.slice(0, -broken.length) + whole;
-  }
-  return /\s$/u.test(text) && name !== undefined ? text + name : null;
-}
-
-/** Put the month back into `text` at the start or end, as one of the single texts has it. */
-function asInSingle(
-  reader: IsoMonthReader,
-  text: string,
-  ms: number,
-): string | null {
-  const found = reader.insertion(ms);
-  if (found === null) {
-    return null;
-  }
-  const [at, name] = found;
-  const single = reader.broken(ms);
-  const insert = (index: number): string =>
-    text.slice(0, index) + name + text.slice(index);
-  if (at === 0 && /^[^\p{L}\p{N}]/u.test(text)) {
-    return name + text;
-  }
-  if (
-    text.startsWith(single.slice(0, at)) &&
-    (at > 0 || text.startsWith(single))
-  ) {
-    return insert(at);
-  }
-  return at > 0 && text.endsWith(single.slice(at))
-    ? insert(text.length - (single.length - at))
-    : null;
-}
-
-/**
- * How much of the single text places the month, closest first: through the field after the month,
- * up to that field where the range writes another one there, or the field before alone where the
- * range punctuates the two apart differently.
- */
-const PLACINGS = ["throughNext", "toNext", "before"] as const;
-
-/**
- * Put the month back between the fields either side of it in the single text, wherever the range
- * writes them. `last` looks from the end, where the range's second date is.
- */
-function fillHole(
-  reader: IsoMonthReader,
-  text: string,
-  ms: number,
-  last: boolean,
-  placing: (typeof PLACINGS)[number],
-): string | null {
-  const found = reader.insertion(ms);
-  if (found === null) {
-    return null;
-  }
-  const [at, name] = found;
-  const parts = reader.parts(ms);
-  const month = parts.findIndex((part) => part.type === "month");
-  let low = month - 1;
-  while (low > 0 && parts[low].type === "literal") {
-    low -= 1;
-  }
-  let next = month + 1;
-  while (next < parts.length && parts[next].type === "literal") {
-    next += 1;
-  }
-  const lengthTo = (end: number): number =>
-    parts.slice(0, end).reduce((sum, part) => sum + part.value.length, 0);
-  const start = lengthTo(Math.max(low, 0));
-  const end =
-    placing === "before"
-      ? at
-      : lengthTo(placing === "toNext" ? next : next + 1) - name.length;
-  const around = reader.broken(ms).slice(start, end);
-  if (at === 0 || around.trim() === "" || !text.includes(around)) {
-    return null;
-  }
-  const index =
-    (last ? text.lastIndexOf(around) : text.indexOf(around)) + at - start;
-  // The field before alone places the month only at a gap: a word there can be the name.
-  return placing === "before" && !/^[\s\p{P}]/u.test(text.slice(index))
-    ? null
-    : text.slice(0, index) + name + text.slice(index);
-}
-
-/** The closest placing of one date's month that any of the readers finds, or `null`. */
-function firstFill(
-  readers: readonly IsoMonthReader[],
-  text: string,
-  ms: number,
-  last: boolean,
-): string | null {
-  for (const placing of PLACINGS) {
-    for (const reader of readers) {
-      const filled = fillHole(reader, text, ms, last, placing);
-      if (filled !== null) {
-        return filled;
-      }
-    }
-  }
-  return null;
-}
-
-/**
- * The range with the month of each of its two dates put back, or `null` when neither is found. One
- * day has one month to put back.
- */
-function bothDates(
-  context: IsoMonthRangeContext,
-  readers: readonly IsoMonthReader[],
-  text: string,
+  text: string | null,
   a: number,
   b: number,
-): string | null {
-  const { timeZone } = context.resolved;
-  const sameDay = localTime(a, timeZone)
-    .toPlainDate()
-    .equals(localTime(b, timeZone).toPlainDate());
-  let out = text;
-  for (const [nth, ms] of (sameDay ? [a] : [a, b]).entries()) {
-    out = firstFill(readers, out, ms, nth > 0) ?? out;
+): Intl.DateTimeFormatOptions {
+  const { options, resolved } = context;
+  const x = localTime(a, resolved.timeZone);
+  const y = localTime(b, resolved.timeZone);
+  const added: Intl.DateTimeFormatOptions = {};
+  if (
+    options.dateStyle !== undefined ||
+    x.toPlainDate().equals(y.toPlainDate())
+  ) {
+    return added;
   }
-  return out === text ? null : out;
+  // With no range text the day is added: nothing shows which of the two the engine writes.
+  const extra = text === null ? null : extraNumbers(context, text, a, b);
+  const writes = (other: Intl.DateTimeFormatOptions, type: string): boolean => {
+    // No number to account for: those fields' formatters are not built.
+    if (extra === null || extra.size === 0) {
+      return extra === null;
+    }
+    const reader = context.readerOf({ ...options, ...other });
+    return reader
+      .parts(a)
+      .concat(reader.parts(b))
+      .some(
+        (part) => part.type === type && extra.has(bare(context, part.value)),
+      );
+  };
+  // The engine writes a day over two dates only in a range of times, and shows that it does by a
+  // number the single texts do not have.
+  if (
+    showsTime(options) &&
+    options.day === undefined &&
+    writes({ day: "numeric" }, "day")
+  ) {
+    added.day = "numeric";
+  }
+  if (
+    options.year === undefined &&
+    (x.year !== y.year || writes({ year: "numeric" }, "year"))
+  ) {
+    added.year = "numeric";
+  }
+  return added;
 }
 
-/** A range that shows times. */
-function timeRange(
+/** A single text without its time zone name. */
+const unzoned = (parts: Intl.DateTimeFormatPart[]): string =>
+  parts
+    .filter((part) => part.type !== "timeZoneName")
+    .map((part) => part.value)
+    .join("");
+
+/** The reader of the options with the date fields the range adds, or `null` when it adds none. */
+function datedReader(
   context: IsoMonthRangeContext,
-  text: string,
+  text: string | null,
+  a: number,
+  b: number,
+): IsoMonthReader | null {
+  const added = addedFields(context, text, a, b);
+  return Object.keys(added).length === 0
+    ? null
+    : context.readerOf({ ...context.options, ...added });
+}
+
+/**
+ * The two complete single texts of a range, joined. They print once when they are one text, and when
+ * they differ in the zone name alone and the engine's range is the start by itself.
+ */
+function completeRange(
+  context: IsoMonthRangeContext,
+  text: string | null,
   a: number,
   b: number,
 ): string {
-  const more = datedReaders(context);
-  for (const reader of more) {
-    const joined = joinedSingles(text, reader, a, b, zeroOf(context));
-    if (joined !== null) {
-      return joined;
-    }
+  const reader = datedReader(context, text, a, b) ?? context.reader;
+  const first = reader.format(a);
+  const last = reader.format(b);
+  const one =
+    first === last ||
+    (text === context.reader.broken(a) &&
+      unzoned(reader.parts(a)) === unzoned(reader.parts(b)));
+  if (one) {
+    return first;
   }
-  const found = fromNarrow(context, text, a, b);
-  if (found?.exact === true && !found.lost) {
-    return found.text;
-  }
-  const filled = bothDates(context, [context.reader, ...more], text, a, b);
-  if (filled !== null) {
-    return filled;
-  }
-  if (namesMonth(context, text, a)) {
-    return text;
-  }
-  const rewritten = afterTimes(context, text, a);
-  if (rewritten !== null) {
-    return rewritten;
-  }
-  for (const reader of [context.reader, ...more]) {
-    const placed = asInSingle(reader, text, a);
-    if (placed !== null) {
-      return placed;
-    }
-  }
-  return text;
+  const template = joinerOf(context);
+  return template === null || first === "" || last === ""
+    ? ""
+    : joinFallback(template, first, last);
 }
 
-/** An occurrence of a month in a range: its index, its text, and whether it is the end's. */
-type Hit = readonly [index: number, name: string, end?: boolean];
-
-/** The narrow month names in `text` that are not part of a longer word or number. */
-function wordHits(text: string, hits: Hit[]): Hit[] {
-  return hits.filter(([index, name]) => {
-    const before = /(?!\p{sc=Han})[\p{L}\p{M}\p{N}]$/u;
-    const after = /^(?!\p{sc=Han})[\p{L}\p{M}\p{N}]/u;
-    const end = index + name.length;
-    return (
-      !before.test(text.slice(Math.max(0, index - 2), index)) &&
-      !after.test(text.slice(end, end + 2))
-    );
-  });
-}
-
-type Field = Intl.DateTimeFormatPart;
-
-const fieldsOf = (parts: Intl.DateTimeFormatPart[]): Field[] =>
-  parts.filter((part) => part.type !== "literal");
-
-/** Where `value` stands in `text` from `from` on. */
-function placesOf(text: string, value: string, from: number): number[] {
-  const out: number[] = [];
-  for (
-    let i = text.indexOf(value, from);
-    i >= 0;
-    i = text.indexOf(value, i + 1)
-  ) {
-    out.push(i);
-  }
-  return out;
-}
-
-/**
- * The months of a range read from the fields of its two dates, in the order an interval pattern
- * writes them: the start's fields then the end's, a field the two share left out of the end where
- * it leads and out of the start where it trails, and no number left unexplained. So a year that is
- * the same digits as a month is never read as one, and a month written against its day is still
- * read. `null` unless exactly one reading exists.
- */
-function fieldHits(
-  text: string,
-  first: Field[],
-  second: Field[],
-): Hit[] | null {
-  if (first.length !== second.length) {
-    return null;
-  }
-  const differs = first.flatMap((field, i) =>
-    field.value === second[i].value ? [] : [i],
-  );
-  const lead = differs[0] ?? first.length;
-  const trail = differs[differs.length - 1] ?? -1;
-  const fields = [...first, ...second];
-  const mayBeLeftOut = (i: number): boolean =>
-    i < first.length ? i > trail : i - first.length < lead;
-  const readings = new Map<string, Hit[]>();
-  const read = (i: number, from: number, hits: Hit[]): void => {
-    if (readings.size > 1) {
-      return;
-    }
-    if (i === fields.length) {
-      if (!/\p{Nd}/u.test(text.slice(from))) {
-        readings.set(JSON.stringify(hits), hits);
-      }
-      return;
-    }
-    const { type, value } = fields[i];
-    if (mayBeLeftOut(i)) {
-      read(i + 1, from, hits);
-    }
-    for (const at of placesOf(text, value, from)) {
-      if (/\p{Nd}/u.test(text.slice(from, at))) {
-        return;
-      }
-      const found: Hit[] =
-        type === "month"
-          ? [...hits, [at, value, i >= first.length] as const]
-          : hits;
-      read(i + 1, at + value.length, found);
-    }
-  };
-  read(0, 0, []);
-  const [only] = readings.values();
-  return readings.size === 1 ? only : null;
-}
-
-type Dates = readonly [first: Field[], second: Field[]];
-
-/** The fields of the two dates of a range. */
-const datesOf = (
-  formatter: Intl.DateTimeFormat,
+const yearsOf = (
+  { resolved }: IsoMonthRangeContext,
   a: number,
   b: number,
-): Dates => [
-  fieldsOf(formatter.formatToParts(a)),
-  fieldsOf(formatter.formatToParts(b)),
+): readonly [number, number] => [
+  localTime(a, resolved.timeZone).year,
+  localTime(b, resolved.timeZone).year,
 ];
 
 /**
- * Which occurrences in the narrow range are its months: read from the fields, or, where the range
- * writes a field another way than a single date does, those whose removal leaves the engine's named
- * range, which has none. `exact` says that removal gives the engine's range.
+ * Whether the engine's range writes the month of each date as its single text does, a number or a
+ * narrow letter: every other field's numbers and words are counted off first.
  */
-function monthHits(
-  narrow: string,
-  emptied: string,
-  [first, second]: Dates,
-  withYear: () => Dates | null,
-): { readonly hits: Hit[]; readonly exact: boolean } {
-  // The named layout can write another kind of space than the narrow one.
-  const target = spaced(emptied);
-  const without = (set: Hit[]): string | null => {
-    let out = "";
-    let at = 0;
-    for (const [index, name] of set) {
-      if (index < at) {
-        return null;
-      }
-      out += narrow.slice(at, index);
-      at = index + name.length;
-    }
-    return spaced(out + narrow.slice(at));
-  };
-  const dated = (): Hit[] | null => {
-    const more = withYear();
-    return more === null ? null : fieldHits(narrow, ...more);
-  };
-  const read = fieldHits(narrow, first, second) ?? dated();
-  if (read !== null) {
-    return { hits: read, exact: without(read) === target };
-  }
-  const names = [first, second].map(monthOf);
-  // A month that is digits cannot be told from another number by its text.
-  if (names.some((name) => /\p{Nd}/u.test(name))) {
-    return { hits: [], exact: false };
-  }
-  const hits: Hit[] = [];
-  for (const name of new Set(names)) {
-    for (
-      let i = narrow.indexOf(name);
-      i >= 0;
-      i = narrow.indexOf(name, i + 1)
-    ) {
-      hits.push([i, name]);
-    }
-  }
-  hits.sort((x, y) => x[0] - y[0]);
-  for (let i = 0; i < hits.length; i += 1) {
-    for (let j = i + 1; j < hits.length; j += 1) {
-      if (without([hits[i], hits[j]]) === target) {
-        return { hits: [hits[i], hits[j]], exact: true };
-      }
-    }
-  }
-  const single = hits.find((hit) => without([hit]) === target);
-  return single === undefined
-    ? { hits: wordHits(narrow, hits), exact: false }
-    : { hits: [single], exact: true };
-}
-
-/**
- * The engine's narrow-month range with each narrow month rewritten. `exact` says the narrow range
- * without those months is the engine's named range, character for character.
- */
-function fromNarrow(
+function writesBothMonths(
   context: IsoMonthRangeContext,
   text: string,
-  a: number,
-  b: number,
-): {
-  readonly text: string;
-  readonly short: string;
-  readonly exact: boolean;
-  /** Two different months of which only one was found. */
-  readonly lost: boolean;
-} | null {
-  const narrow = context.narrow();
-  const short = checkedRange(narrow, context.options, a, b);
-  const dates = datesOf(narrow, a, b);
-  const [first, second] = dates;
-  const narrowNames = [first, second].map(monthOf);
-  if (short === null || narrowNames.includes("")) {
-    return null;
-  }
-  const names = [a, b].map((ms) => monthOf(context.reader.parts(ms)));
-  const { hits, exact } = monthHits(short, text, dates, () => {
-    const dated = context.datedNarrow();
-    return dated === null ? null : datesOf(dated, a, b);
-  });
-  // Where the layouts agree, the names go into the engine's own text; else into the narrow one.
-  const base = exact ? text : short;
-  let out = "";
-  let at = 0;
-  let removed = 0;
-  hits.forEach(([index, name, isEnd], nth) => {
-    const end =
-      isEnd ??
-      (narrowNames[0] === narrowNames[1] ? nth > 0 : name === narrowNames[1]);
-    const from = exact ? index - removed : index;
-    out += base.slice(at, from) + names[end ? 1 : 0];
-    at = exact ? from : from + name.length;
-    removed += name.length;
-  });
-  return {
-    text: out + base.slice(at),
-    short,
-    exact,
-    lost:
-      hits.length === 0 ||
-      (narrowNames[0] !== narrowNames[1] &&
-        hits.length < 2 &&
-        names[0] !== names[1]),
-  };
-}
-
-const unspaced = (text: string): string => text.replace(/\s/g, "");
-
-/** A range that shows dates only. */
-function dateRange(
-  context: IsoMonthRangeContext,
-  text: string,
-  a: number,
-  b: number,
-): string | null {
-  const found = fromNarrow(context, text, a, b);
-  if (found === null) {
-    return text;
-  }
-  const first = context.reader.format(a);
-  if (
-    first === context.reader.format(b) &&
-    found.short === context.narrow().format(a)
-  ) {
-    return first;
-  }
-  if (found.lost) {
-    return joinedTexts(
-      context.resolved,
-      "iso8601",
-      first,
-      context.reader.format(b),
-    );
-  }
-  // The narrow layout can space the text apart from the engine's own: keep the engine's.
-  const filled = found.exact
-    ? null
-    : bothDates(context, [context.reader], text, a, b);
-  return filled !== null && unspaced(filled) === unspaced(found.text)
-    ? filled
-    : found.text;
-}
-
-/**
- * Whether the engine adds an era's month name to a range of a numeric or narrow month: across the
- * eras of the proleptic calendar, or across years where an era is asked.
- */
-function addsName(
-  { options, resolved }: IsoMonthRangeContext,
   a: number,
   b: number,
 ): boolean {
-  const from = localTime(a, resolved.timeZone).year;
-  const to = localTime(b, resolved.timeZone).year;
-  return (
-    options.month !== undefined &&
-    (from < 1 !== to < 1 || (options.era !== undefined && from !== to))
+  const runs = (of: string): string[] =>
+    (of.match(/\p{Nd}+|[\p{L}\p{M}]+/gu) ?? []).map((run) =>
+      bare(context, run),
+    );
+  const left = runs(text);
+  const take = (value: string): boolean => {
+    const at = left.indexOf(value);
+    if (at >= 0) {
+      left.splice(at, 1);
+    }
+    return at >= 0;
+  };
+  // A range of times adds the day and the year: the singles with them, so that neither number is
+  // read as a month.
+  const reader = showsTime(context.options)
+    ? context.readerOf({ ...context.options, day: "numeric", year: "numeric" })
+    : context.reader;
+  const singles = [a, b].map((ms) => reader.parts(ms));
+  for (const parts of singles) {
+    for (const part of parts) {
+      if (part.type !== "month" && part.type !== "literal") {
+        runs(part.value).forEach(take);
+      }
+    }
+  }
+  // A single with no month at all has lost its name.
+  return singles.every(
+    (parts) => monthOf(parts) !== "" && runs(monthOf(parts)).every(take),
   );
 }
 
 /**
- * A range whose single texts write no month name. The engine writes one where it adds an era. A
- * narrow year and month range of one year can print the start alone (`2024 1` for January to
- * June): the two single texts are joined.
+ * Whether the range has an era name to print or a month name the single dates lack. This calendar
+ * names an era only when a narrow one is asked, before year 1. The engine writes a month name for a
+ * numeric or narrow month across the eras of the proleptic calendar, or across years where an era
+ * is asked.
  */
-function unnamedRange(
+function needsSingles(
   context: IsoMonthRangeContext,
   text: string,
   a: number,
   b: number,
-): string {
-  const { reader, resolved } = context;
-  const first = reader.format(a);
-  const last = reader.format(b);
-  if (text === first && first !== last) {
-    return joinedTexts(resolved, "iso8601", first, last);
+): boolean {
+  const { era, month } = context.options;
+  const [from, to] = yearsOf(context, a, b);
+  if (era === "narrow" && (from < 1 || to < 1)) {
+    return true;
   }
-  if (!addsName(context, a, b)) {
-    return text;
-  }
-  // A single date without the narrow month has the short name the era adds to the range.
-  const { options } = context;
-  const readers = datedReaders(
-    options.month === "narrow" && resolved.month === undefined
-      ? { ...context, options: { ...options, month: "short" } }
-      : context,
+  return (
+    !context.named &&
+    month !== undefined &&
+    (from < 1 !== to < 1 || (era !== undefined && from !== to)) &&
+    !writesBothMonths(context, text, a, b)
   );
-  return bothDates(context, readers, text, a, b) ?? text;
 }
 
+/** The context of the same range written with other options. */
+const withOptions = (
+  context: IsoMonthRangeContext,
+  options: Intl.DateTimeFormatOptions,
+): IsoMonthRangeContext => ({
+  ...context,
+  options,
+  reader: context.readerOf(options),
+});
+
 /**
- * The range text of an affected ISO 8601 formatter, or `null` when the year guard has no range.
+ * The range text of an affected ISO 8601 formatter.
  *
  * @example isoMonthRangeText(context, Date.UTC(2024, 1, 3), Date.UTC(2024, 1, 24)) // "2024 February 3–24"
  */
@@ -677,20 +515,53 @@ export function isoMonthRangeText(
   context: IsoMonthRangeContext,
   startMs: number,
   endMs: number,
-): string | null {
+): string {
   const { formatter, options, reader } = context;
   const text = checkedRange(formatter, options, startMs, endMs);
+  // The year guard reads a year beside the names, so without them it can have no range for a range
+  // the singles can write.
   if (text === null) {
-    return null;
+    return completeRange(context, text, startMs, endMs);
   }
-  const joined = joinedSingles(text, reader, startMs, endMs, zeroOf(context));
-  if (joined !== null) {
-    return joined;
+  if (needsSingles(context, text, startMs, endMs)) {
+    // Where the engine writes a name the singles lack, it writes a short one.
+    const named = context.named
+      ? context
+      : withOptions(context, { ...options, month: "short" });
+    return completeRange(
+      options.era === "narrow" ? context : named,
+      text,
+      startMs,
+      endMs,
+    );
+  }
+  const first = reader.format(startMs);
+  const same = first === reader.format(endMs);
+  const dated = datedReader(context, text, startMs, endMs);
+  // One single text for both dates, with no date field to add: it prints once.
+  if (same && dated === null) {
+    return first;
   }
   if (!context.named) {
-    return unnamedRange(context, text, startMs, endMs);
+    // A narrow year and month range of one year can print the start alone (`2024 1`).
+    // The engine prints once two dates that differ in the zone name alone.
+    return text === first &&
+      unzoned(reader.parts(startMs)) !== unzoned(reader.parts(endMs))
+      ? completeRange(context, text, startMs, endMs)
+      : text;
   }
-  return showsTime(options)
-    ? timeRange(context, text, startMs, endMs)
-    : dateRange(context, text, startMs, endMs);
+  return (
+    joinedSingles(context, reader, text, startMs, endMs) ??
+    (dated && joinedSingles(context, dated, text, startMs, endMs)) ??
+    fromNarrow(
+      context,
+      dated !== null && extraNumbers(context, text, startMs, endMs).size > 0
+        ? dated
+        : reader,
+      text,
+      startMs,
+      endMs,
+    ) ??
+    completeRange(context, text, startMs, endMs)
+  );
 }

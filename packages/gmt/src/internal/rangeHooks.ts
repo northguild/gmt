@@ -3,7 +3,7 @@ import type { IsoMonthRangeContext } from "./isoMonthNames";
 import type { Temporal } from "./temporal";
 
 /*
- * CORE-112: the seam between single formatting and range formatting. This file imports only a type, so
+ * The seam between single formatting and range formatting. This file imports only a type, so
  * a bundle that formats single dates carries only these few lines; the range repairs (D25 to D29
  * in a range, the week-year in a range) live in modules that `rangeRepairs.ts` installs here (D29 sits
  * above this seam, in `rangeFields.ts`). Every library range function calls `ensureRangeHooks`
@@ -16,26 +16,12 @@ import type { Temporal } from "./temporal";
  */
 
 /** The state `yearPrinting.ts` hands to the range repair of a wrapped formatter. */
-export interface YearRangeContext {
-  /** The formatter the wrapper stands in for. */
-  readonly formatter: Intl.DateTimeFormat;
-  /** The options it was built with. */
-  readonly options: Intl.DateTimeFormatOptions;
-  /** Its resolved options. */
-  readonly resolved: Intl.ResolvedDateTimeFormatOptions;
-  /** The Gregorian twin used for dates before the first Japanese era (D25). */
-  readonly twin: () => Intl.DateTimeFormat;
-  /** The Gregorian era name of a date before 1873 (`AD`), or `null` when none applies. */
-  readonly eraNameOf: (ms: number) => string | null;
+export interface YearRangeContext extends CutoverRangeContext {
   /**
    * The engine's japanese era names of an instant from 1873 on, longest first (`Shōwa`, `S`): a
    * range pattern may write an era in another width than the single pattern does.
    */
   readonly japaneseEraNames: (ms: number) => string[];
-  /** The twin's text of a date before 1873, with the Gregorian era written where the pattern puts it. */
-  readonly twinText: (ms: number) => string;
-  /** Whether the era is written into the twin's parts, and so into its range too. */
-  readonly splicesEra: boolean;
   /** Whether D27 pads the era year of this formatter. */
   readonly pad: boolean;
   /** The formatter's own single text of an instant, repaired. */
@@ -92,6 +78,12 @@ export interface RangeHooks {
   readonly checked: (
     formatter: Intl.DateTimeFormat,
     options: Intl.DateTimeFormatOptions,
+    startMs: number,
+    endMs: number,
+  ) => string | null;
+  /** The range of one end before 1873 and one after, as `yearRange` writes it, else `null`. */
+  readonly crossingRange: (
+    context: YearRangeContext,
     startMs: number,
     endMs: number,
   ) => string | null;

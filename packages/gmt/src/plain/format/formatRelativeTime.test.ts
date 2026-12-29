@@ -228,7 +228,7 @@ describe("formatRelativeTime", () => {
     ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"för 30 minuter sedan"}  | ${"default options"}
     ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"om 30 minuter"}         | ${"default options"}
     ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"för 30 min sen"}        | ${"style short"}
-    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"- 30 min"}              | ${"style narrow"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"-30 min"}               | ${"style narrow"}
     ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"+30 min"}               | ${"style narrow"}
     ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"för 45 sekunder sedan"} | ${"default options"}
     ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"om 45 sekunder"}        | ${"default options"}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatZonedDateTime } from "../zoned/format/formatZonedDateTime";
+import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import { cachedFormatter } from "./formatterCache";
 import { Temporal } from "./temporal";
 
@@ -68,4 +69,25 @@ describe("D24: a zone name with digits", () => {
       "BE ၃၀/၁၂/၄၃ GMT-၄:၅၆:၀၂",
     );
   });
+});
+
+// A zone name in words changes between summer and standard time too, and the two may not have the
+// same number of words. The years are Temporal's; the layout and the names are the engine's gl ones.
+describe("D24: zone names in a range", () => {
+  it.each`
+    calendar      | start                                          | end                                            | expected
+    ${"indian"}   | ${"1971-04-25T22:30:00+00:00[Africa/Algiers]"} | ${"1971-04-26T00:40:00+01:00[Africa/Algiers]"} | ${"domingo, 5 de Vaisakha de 1893 Śaka, 22:30:00 hora estándar de Europa Occidental - luns, 6 de Vaisakha de 1893 Śaka, 00:40:00 hora de verán de Europa Occidental"}
+    ${"ethiopic"} | ${"1971-04-24T17:00:00+00:00[Africa/Algiers]"} | ${"1971-04-28T02:00:00+01:00[Africa/Algiers]"} | ${"sábado, 16 de Miazia de 1963 AM, 17:00:00 hora estándar de Europa Occidental - mércores, 20 de Miazia de 1963 AM, 02:00:00 hora de verán de Europa Occidental"}
+    ${"indian"}   | ${"1974-12-31T23:30:00-01:00[Africa/Bissau]"}  | ${"1975-01-01T01:40:00+00:00[Africa/Bissau]"}  | ${"martes, 10 de Pausa de 1896 Śaka, 23:30:00 GMT-01:00 - mércores, 11 de Pausa de 1896 Śaka, 01:40:00 hora do meridiano de Greenwich"}
+  `(
+    "names both zones of the gl $calendar range from $start",
+    ({ calendar, start, end, expected }) => {
+      expect(
+        formatZonedRange(start, end, `gl-u-ca-${calendar}`, {
+          dateStyle: "full",
+          timeStyle: "full",
+        }),
+      ).toBe(expected);
+    },
+  );
 });
