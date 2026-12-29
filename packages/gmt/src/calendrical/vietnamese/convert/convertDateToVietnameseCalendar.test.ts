@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isoDateString, MIN_EPOCH_DAY } from "../../../internal/epochDay";
+import { isoDateString } from "../../../internal/epochDay";
 import { lunisolarFieldsOf } from "../../../internal/lunisolar/fields";
 import { isoOfString } from "../../../internal/lunisolar/testHelpers";
 import { epochDayOfIso } from "../../../test/computedCalendar/oracle";
@@ -141,16 +141,16 @@ const rows = [
     inLeapYear: false,
   },
   {
-    iso: "-271821-04-19",
-    year: -271_821,
-    month: 3,
-    monthCode: "M03",
-    day: 17,
-    dayOfYear: 76,
-    daysInMonth: 30,
-    daysInYear: 354,
-    monthsInYear: 12,
-    inLeapYear: false,
+    iso: "1900-01-31",
+    year: 1900,
+    month: 1,
+    monthCode: "M01",
+    day: 1,
+    dayOfYear: 1,
+    daysInMonth: 29,
+    daysInYear: 384,
+    monthsInYear: 13,
+    inLeapYear: true,
   },
   {
     iso: "2103-02-06",
@@ -245,6 +245,8 @@ describe("convertDateToVietnameseCalendar", () => {
     ${"2103-02-07"}
     ${"+275760-09-13"}
     ${"+275760-09-14"}
+    ${"1900-01-30"}
+    ${"-271821-04-19"}
     ${"-271821-04-18"}
     ${""}
   `("returns null for '$value'", ({ value }) => {
@@ -311,11 +313,12 @@ describe("convertDateToVietnameseCalendar", () => {
 
   it("round-trips 500 seeded days through the build function", () => {
     let state = 119;
-    const span = epochDayOfIso("2103-02-06") - MIN_EPOCH_DAY + 1;
+    const first = epochDayOfIso("1900-01-31");
+    const span = epochDayOfIso("2103-02-06") - first + 1;
     const problems: string[] = [];
     for (let i = 0; i < 500; i++) {
       state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
-      const iso = isoDateString(MIN_EPOCH_DAY + (state % span));
+      const iso = isoDateString(first + (state % span));
       const f = convertDateToVietnameseCalendar(iso);
       if (
         f === null ||

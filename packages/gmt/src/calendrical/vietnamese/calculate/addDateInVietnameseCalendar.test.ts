@@ -87,7 +87,10 @@ describe("addDateInVietnameseCalendar", () => {
     ${"2103-01-09"}               | ${{ months: 1 }}             | ${"a month past the last"}
     ${"2102-02-17"}               | ${{ years: 1 }}              | ${"a year past the last, constrained"}
     ${"2103-02-07"}               | ${{ days: -1 }}              | ${"a start after the table, adding back into it"}
-    ${"-271821-04-19"}            | ${{ days: -1 }}              | ${"before the first date"}
+    ${"1900-01-31"}               | ${{ days: -1 }}              | ${"before the first date"}
+    ${"1900-01-31"}               | ${{ months: -1 }}            | ${"a month before the first"}
+    ${"1901-02-19"}               | ${{ years: -2 }}             | ${"a year before the first"}
+    ${"1900-01-30"}               | ${{ days: 1 }}               | ${"a start before the table, adding into it"}
     ${"2026-12-20"}               | ${{ years: 1_000_000 }}      | ${"a million years"}
     ${"2026-12-20"}               | ${{ months: 4_294_967_295 }} | ${"the largest 32-bit month count"}
     ${"2026-12-20"}               | ${{}}                        | ${"no amounts"}

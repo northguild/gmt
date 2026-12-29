@@ -36,18 +36,19 @@ describe("subtractDateInVietnameseCalendar", () => {
   });
 
   it.each`
-    iso                | units                     | label
-    ${"-271821-04-19"} | ${{ days: 1 }}            | ${"before the first date"}
-    ${"2103-02-07"}    | ${{ days: 1 }}            | ${"a start after the table"}
-    ${"2103-02-06"}    | ${{ days: -1 }}           | ${"past the last date"}
-    ${"2102-02-17"}    | ${{ years: -1 }}          | ${"a year past the last"}
-    ${"2026-12-20"}    | ${{ years: 1, days: -1 }} | ${"mixed signs"}
-    ${"2026-12-20"}    | ${{ hours: 1 }}           | ${"a time key"}
-    ${"2024-02-30"}    | ${{ days: 1 }}            | ${"a date that does not exist"}
-    ${"2026-12-20"}    | ${{}}                     | ${"no amounts"}
-    ${"2026-12-20"}    | ${null}                   | ${"null units"}
-    ${"2026-12-20"}    | ${{ months: 1.5 }}        | ${"a fractional amount"}
-    ${"2026-12-20"}    | ${{ months: "1" }}        | ${"a string amount"}
+    iso             | units                     | label
+    ${"1900-01-31"} | ${{ days: 1 }}            | ${"before the first date"}
+    ${"1900-01-30"} | ${{ days: -1 }}           | ${"a start before the table"}
+    ${"2103-02-07"} | ${{ days: 1 }}            | ${"a start after the table"}
+    ${"2103-02-06"} | ${{ days: -1 }}           | ${"past the last date"}
+    ${"2102-02-17"} | ${{ years: -1 }}          | ${"a year past the last"}
+    ${"2026-12-20"} | ${{ years: 1, days: -1 }} | ${"mixed signs"}
+    ${"2026-12-20"} | ${{ hours: 1 }}           | ${"a time key"}
+    ${"2024-02-30"} | ${{ days: 1 }}            | ${"a date that does not exist"}
+    ${"2026-12-20"} | ${{}}                     | ${"no amounts"}
+    ${"2026-12-20"} | ${null}                   | ${"null units"}
+    ${"2026-12-20"} | ${{ months: 1.5 }}        | ${"a fractional amount"}
+    ${"2026-12-20"} | ${{ months: "1" }}        | ${"a string amount"}
   `("returns '' for $label", ({ iso, units }) => {
     expect(subtractDateInVietnameseCalendar(iso, units)).toBe("");
   });

@@ -21,9 +21,9 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
  *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
  *   calendar.
- * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
- *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - Range: `-271821-04-19` to `2103-02-06`, the last day of lunar 2102; a start or result
+ * - From 1900 to 1967 the year, month and day are those of the Chinese calendar; calendars printed at
+ *   the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
+ * - Range: `1900-01-31` to `2103-02-06`, lunar 1900 to lunar 2102; a start or result
  *   outside it returns `""`.
  * - Cost: years, weeks and days O(1); months O(|months| / 12). Never throws.
  *
@@ -37,7 +37,7 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * @example addDateInVietnameseCalendar("1985-03-21", { years: 1 }, { overflow: "reject" }) // ""
  * @example addDateInVietnameseCalendar("1985-01-21", { months: 13 }) // "1986-02-09"
  * @example addDateInVietnameseCalendar("2026-12-20", { years: 1, months: 2, weeks: 3, days: 4 }) // "2028-03-02"
- * @example addDateInVietnameseCalendar("2103-02-06", { days: 1 }) // ""
+ * @example addDateInVietnameseCalendar("2103-02-06", { days: 1 }) // "" (after the last day)
  * @example addDateInVietnameseCalendar("2024-02-30", { days: 1 }) // ""
  */
 export function addDateInVietnameseCalendar(

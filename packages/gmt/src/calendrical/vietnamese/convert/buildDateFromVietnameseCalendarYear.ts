@@ -16,9 +16,9 @@ import { buildVietnameseDateFromYear } from "../../../internal/computedCalendar/
  *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
  *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
  *   calendar.
- * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
- *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - Range: lunar years up to 2102, ISO `-271821-04-19` to `2103-02-06`; a date outside it is `""`.
+ * - From 1900 to 1967 the year, month and day are those of the Chinese calendar; calendars printed at
+ *   the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
+ * - Range: lunar years 1900 to 2102, ISO `1900-01-31` to `2103-02-06`; a date outside it is `""`.
  * - Returns the `Temporal.PlainDate#toString()` form.
  * - Never throws. Cost: O(1).
  *

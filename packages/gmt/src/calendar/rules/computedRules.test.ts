@@ -131,6 +131,9 @@ function closed(
 describe("computedFixed", () => {
   it.each`
     rule                    | year    | expected          | label
+    ${vietnameseNewYear}    | ${1899} | ${[]}             | ${"before the table"}
+    ${vietnameseNewYear}    | ${1900} | ${[]}             | ${"January before the table"}
+    ${vietnameseNewYear}    | ${1901} | ${["1901-02-19"]} | ${"Tet of the first covered year"}
     ${vietnameseNewYear}    | ${1968} | ${["1968-01-29"]} | ${"Tet"}
     ${vietnameseNewYear}    | ${2025} | ${["2025-01-29"]} | ${"Tet"}
     ${vietnameseNewYear}    | ${2026} | ${["2026-02-17"]} | ${"Tet"}

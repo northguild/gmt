@@ -82,21 +82,13 @@ describe("vietnamYearData", () => {
 });
 
 describe("vietnameseYear continuity", () => {
-  const ranges = [
-    { label: "1960-2101", first: 1960, last: 2101 },
-    { label: "the first 200 years", first: -271_830, last: -271_631 },
-  ];
-
-  it.each(ranges)(
-    "each New Year plus its days is the next New Year over $label",
-    ({ first, last }) => {
-      for (let year = first; year <= last; year++) {
-        expect(vietnameseYear(year).newYearEpochDays + daysInYear(year)).toBe(
-          vietnameseYear(year + 1).newYearEpochDays,
-        );
-      }
-    },
-  );
+  it("each New Year plus its days is the next New Year from 1900 to 2101", () => {
+    for (let year = 1900; year <= 2101; year++) {
+      expect(vietnameseYear(year).newYearEpochDays + daysInYear(year)).toBe(
+        vietnameseYear(year + 1).newYearEpochDays,
+      );
+    }
+  });
 });
 
 describe("vietnameseYear against chineseYear", () => {
@@ -138,13 +130,16 @@ describe("vietnameseYear against chineseYear", () => {
   });
 });
 
-describe("vietnameseYear after the table", () => {
-  it.each([{ year: 2103 }, { year: 2104 }, { year: 3000 }, { year: 275_760 }])(
-    "throws RangeError for $year",
-    ({ year }) => {
-      expect(() => vietnameseYear(year)).toThrow(RangeError);
-    },
-  );
+describe("vietnameseYear outside 1900 to 2102", () => {
+  it.each([
+    { year: -271_821 },
+    { year: 1899 },
+    { year: 2103 },
+    { year: 3000 },
+    { year: 275_760 },
+  ])("throws RangeError for $year", ({ year }) => {
+    expect(() => vietnameseYear(year)).toThrow(RangeError);
+  });
 });
 
 describe("vietnameseYear input and cache", () => {
@@ -157,7 +152,7 @@ describe("vietnameseYear input and cache", () => {
     expect(() => vietnameseYear(year)).toThrow(RangeError);
   });
 
-  it.each([{ year: 2000 }, { year: 2102 }, { year: -5000 }])(
+  it.each([{ year: 1900 }, { year: 2000 }, { year: 2102 }])(
     "returns the same data on two reads of $year",
     ({ year }) => {
       expect(vietnameseYear(year)).toEqual(vietnameseYear(year));

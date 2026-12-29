@@ -159,7 +159,7 @@ const CALENDARS: Calendar[] = [
   calendar(
     "vietnamese",
     convertDateToVietnameseCalendar,
-    FIRST_ISO_DATE,
+    "1900-01-31",
     "2103-02-06",
   ),
   ...(["shahenshahi", "kadmi", "fasli"] as const).map((variant) =>

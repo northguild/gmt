@@ -42,8 +42,9 @@ Every result that has a year has the fields a `Temporal.PlainDate` has: `year`,
   the Twin Holy Birthdays as ISO dates.
 - The Vietnamese lunar calendar has no Temporal id, so it lives in
   `@northguild/gmt/calendrical/vietnamese` (the same five functions; no
-  format function). The range ends at ISO `2103-02-06`, the last day of lunar
-  2102; a later date or year gives `null` or `""`. Do not use `chinese` for
+  format function), for ISO `1900-01-31` to `2103-02-06`, lunar 1900 to
+  2102; a date or year outside it gives `null` or `""`. From 1900 to 1967 its
+  dates are those of the Chinese calendar. Do not use `chinese` for
   Tết: months start on the new moon at UTC+7, not UTC+8, so some dates differ. Tết 1985 was
   `1985-01-21`, 30 days before the Chinese New Year. A leap month repeats
   the number before it with `L`. Adding one year to `1985-03-21` (`M02L`
@@ -70,8 +71,8 @@ Every result that has a year has the fields a `Temporal.PlainDate` has: `year`,
 - The Burmese calendar (also called the Myanmar calendar) lives in `@northguild/gmt/calendrical/burmese`
   (the same five functions; no format function), for ISO `1855-04-15`
   (1217 ME) on; earlier dates return the sentinel. It has 12 lunar months
-  (`M01` Tagu to `M12` Tabaung); a watat year adds `M03L` (the second
-  Waso) and a big watat year gives Nayon 30 days. The result also has
+  (`M01` Tagu to `M12` Tabaung); a watat year adds `M03L` (the first
+  Waso; `M04` is the second) and a big watat year gives Nayon 30 days. The result also has
   `solarYear` (the printed year, which changes on New Year's Day),
   `moonPhase` and `fortnightDay`: `convertDateToBurmeseCalendar("2026-04-17")`
   is year 1388, `M02`, day 2, waxing, fortnight day 2.

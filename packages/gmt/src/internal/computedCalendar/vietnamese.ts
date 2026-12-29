@@ -6,9 +6,9 @@
  * year (the ISO year in which the lunar year begins), and there is no era.
  *
  * Every rule comes from the lunisolar engine (`internal/lunisolar`), fed by the year source in
- * `vietnamYears.ts`: China's years before 1967 and a generated table for 1967-2102, where the
- * calendar ends (ISO 2103-02-06). Before 1968 the year, month and day are those of the Chinese calendar;
- * calendars printed at the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days
+ * `vietnamYears.ts`: China's years for lunar 1900-1966 and a generated table for 1967-2102. Outside
+ * the tables there is no date. Before 1968 the year, month and day are those of the Chinese
+ * calendar; calendars printed at the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days
  * against China's 355. UTC+7 is the count of Northern Vietnam from 1968 and of all of Vietnam from
  * 1976. Southern Vietnam counted at UTC+8 until then, so four of its months between 1968 and 1975
  * start a day later; `chinese` has those dates.
@@ -24,18 +24,19 @@ import {
   type TableLunisolarCalendar,
   type TableLunisolarFields,
 } from "./tableLunisolar";
-import { epochDayOfDate, MIN_EPOCH_DAY } from "../epochDay";
+import { epochDayOfDate } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
 import { VIETNAM_LAST_YEAR, vietnameseYear } from "../lunisolar/vietnamYears";
 
 /** Every field of a Vietnamese date. */
 export type VietnameseFields = TableLunisolarFields;
 
-// 2103-02-06, the last day of lunar 2102.
+// 1900-01-31, the first day of lunar 1900, and 2103-02-06, the last day of lunar 2102.
+const FIRST_EPOCH_DAY = -25_537;
 const LAST_EPOCH_DAY = 48_613;
 
 const RANGE = {
-  firstEpochDay: MIN_EPOCH_DAY,
+  firstEpochDay: FIRST_EPOCH_DAY,
   lastEpochDay: LAST_EPOCH_DAY,
   lastYear: VIETNAM_LAST_YEAR,
 };
@@ -46,7 +47,7 @@ export const VIETNAMESE_CALENDAR: TableLunisolarCalendar =
 
 /**
  * Every Vietnamese field of the date `epochDay` names.
- * @throws RangeError before `MIN_EPOCH_DAY` (TC39 `ISODateWithinLimits`) or after 2103-02-06
+ * @throws RangeError outside 1900-01-31 to 2103-02-06
  */
 export const vietnameseFieldsAt: (epochDay: number) => VietnameseFields =
   /* @__PURE__ */ tableFieldsReader(vietnameseYear, RANGE);
@@ -67,8 +68,7 @@ export function readVietnameseDate(value: unknown): VietnameseFields | null {
  * The ISO date of a Vietnamese date given by year, month code and day, or `""` as
  * `buildComputedDate` says.
  *
- * @throws RangeError for a year after 2102 or outside Temporal's range, or a month code the year
- * does not have; the public function catches it
+ * @throws RangeError for a year outside 1900 to 2102, or a month code the year does not have; the public function catches it
  */
 export function buildVietnameseDateFromYear(
   year: unknown,
