@@ -1,13 +1,13 @@
 {
   "entries": {
     "root": {
-      "minified": 634000
+      "minified": 680100
     },
     "isValidDate": {
       "minified": 67000
     },
     "formatDate": {
-      "minified": 107100
+      "minified": 122300
     },
     "businessDaysBetween": {
       "minified": 69600
@@ -82,7 +82,7 @@
       "minified": 88300
     },
     "convertDateToHinduLunisolarCalendar": {
-      "minified": 79100
+      "minified": 79200
     },
     "convertDateToHinduSolarCalendar": {
       "minified": 71300
@@ -94,7 +94,7 @@
       "minified": 71500
     },
     "convertDateToNanakshahiCalendar": {
-      "minified": 68500
+      "minified": 68600
     }
   },
   "absent": {
