@@ -608,3 +608,43 @@ describe("a range whose ends differ in a field a single date does not print", ()
     },
   );
 });
+
+/*
+ * A locale's time patterns can carry a flexible day period (UTS #35 `B`) that no option names: the
+ * zh-Hant `h` skeletons do. A period the range prints once must be true of both ends, so a range
+ * that holds only one end's period is the locale's fallback. CLDR's zh-Hant periods: 凌晨
+ * 00:00-05:00, 清晨 05:00-08:00, 中午 12:00-13:00, 下午 13:00-19:00, 晚上 19:00-24:00.
+ */
+describe("a flexible day period from a style or hour pattern is true of both ends", () => {
+  const style = { timeStyle: "short" } as const;
+  const hour = { hour: "numeric", hourCycle: "h12" } as const;
+  it.each`
+    locale       | options                                       | from       | to         | expected
+    ${"zh-TW"}   | ${style}                                      | ${"13:00"} | ${"19:00"} | ${"下午1:00 - 晚上7:00"}
+    ${"zh-Hant"} | ${style}                                      | ${"13:00"} | ${"19:00"} | ${"下午1:00 - 晚上7:00"}
+    ${"zh-TW"}   | ${style}                                      | ${"12:00"} | ${"19:00"} | ${"中午12:00 - 晚上7:00"}
+    ${"zh-TW"}   | ${style}                                      | ${"00:00"} | ${"07:00"} | ${"凌晨12:00 - 清晨7:00"}
+    ${"zh-TW"}   | ${hour}                                       | ${"12:00"} | ${"19:00"} | ${"下午12時 - 下午7時"}
+    ${"zh-TW"}   | ${{ dateStyle: "short", timeStyle: "short" }} | ${"13:00"} | ${"19:00"} | ${"2024/5/15 下午1:00 - 2024/5/15 晚上7:00"}
+  `(
+    "formatDateTimeRange and formatZonedRange of '$locale' with $options from '$from' to '$to' is '$expected'",
+    ({ locale, options, from, to, expected }) => {
+      const start = `2024-05-15T${from}:00`;
+      const end = `2024-05-15T${to}:00`;
+      expect(formatDateTimeRange(start, end, locale, options)).toBe(expected);
+      expect(
+        formatZonedRange(utcTime(start), utcTime(end), locale, options),
+      ).toBe(expected);
+    },
+  );
+
+  it("formatDateTimeRange of 'zh-TW' keeps one period where both ends share it", () => {
+    const text = formatDateTimeRange(
+      "2024-05-15T13:00:00",
+      "2024-05-15T18:00:00",
+      "zh-TW",
+      style,
+    );
+    expect(text.match(/下午/g)).toHaveLength(1);
+  });
+});

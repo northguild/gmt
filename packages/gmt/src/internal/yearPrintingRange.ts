@@ -106,30 +106,31 @@ const LATER_ERA_YEAR = 1990;
  */
 const STAND_ERA_YEARS = [STAND_YEAR, LATER_ERA_YEAR, EARLIER_ERA_YEAR];
 
-/**
- * Two pairs of stand-ins, differing only in their years, for a range with an end before 1873. Such
- * an end takes a later japanese era: the one from `year` for two dates of one Gregorian era, another
- * for the earlier of a date BC and a date AD, and for an end whose other date is printed as it is.
- */
-function eraStands(
-  context: YearRangeContext,
+/** The era year of a wall-clock time as stand-ins write it. */
+type ShortYear = (moved: Temporal.PlainDateTime) => string;
+
+/** Stand-ins for a range with both ends before 1873. */
+function standsForBoth(
   locals: Locals,
-  before: readonly [boolean, boolean],
   year: number,
+  short: ShortYear,
 ): [Locals, Locals] | null {
-  const short = (moved: Temporal.PlainDateTime): string =>
-    context.yearText(moved, true);
-  if (before[0] && before[1]) {
-    const lows: [number, number] = [year, year];
-    if (locals[0].year > 0 !== locals[1].year > 0) {
-      lows[locals[0].year < locals[1].year ? 0 : 1] =
-        year === EARLIER_ERA_YEAR ? LATER_ERA_YEAR : EARLIER_ERA_YEAR;
-    }
-    const stand = standIns(locals, lows, short);
-    const other = stand && standIns(locals, lows, short, stand);
-    return stand && other && [stand, other];
+  const lows: [number, number] = [year, year];
+  if (locals[0].year > 0 !== locals[1].year > 0) {
+    lows[locals[0].year < locals[1].year ? 0 : 1] =
+      year === EARLIER_ERA_YEAR ? LATER_ERA_YEAR : EARLIER_ERA_YEAR;
   }
-  const end = before[0] ? 0 : 1;
+  const stand = standIns(locals, lows, short);
+  const other = stand && standIns(locals, lows, short, stand);
+  return stand && other && [stand, other];
+}
+
+/** Stand-ins for the end at `end`, the one before 1873; the other is printed as it is. */
+function standsForOne(
+  locals: Locals,
+  end: 0 | 1,
+  short: ShortYear,
+): [Locals, Locals] | null {
   const kept = locals[1 - end]!;
   const low =
     kept.year >= EARLIER_ERA_YEAR && kept.year < LATER_ERA_YEAR
@@ -153,6 +154,23 @@ function eraStands(
   const pair = (moved: Temporal.PlainDateTime): Locals =>
     end === 0 ? [moved, kept] : [kept, moved];
   return [pair(first), pair(second)];
+}
+
+/**
+ * Two pairs of stand-ins, differing only in their years, for a range with an end before 1873. Such
+ * an end takes a later japanese era: the one from `year` for two dates of one Gregorian era, another
+ * for the earlier of a date BC and a date AD, and for an end whose other date is printed as it is.
+ */
+function eraStands(
+  context: YearRangeContext,
+  locals: Locals,
+  before: readonly [boolean, boolean],
+  year: number,
+): [Locals, Locals] | null {
+  const short: ShortYear = (moved) => context.yearText(moved, true);
+  return before[0] && before[1]
+    ? standsForBoth(locals, year, short)
+    : standsForOne(locals, before[0] ? 0 : 1, short);
 }
 
 /** The engine's own range layout with the true years and eras written in, else `null`. */

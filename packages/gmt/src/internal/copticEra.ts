@@ -277,7 +277,8 @@ function moveRange(
 
 /**
  * The formatter itself, or a wrapper that prints a coptic date before AM 1 with its signed year and
- * the era the engine names for AM, where the engine prints `1 - year` and no era (D31).
+ * the era the engine names for AM, where the engine prints `1 - year` and no era (D31). Ranges are
+ * repaired whatever the options name, as a range can add the year or the era.
  *
  * @param formatter the formatter the earlier repairs returned
  * @param callerOptions the options it was built with
@@ -299,12 +300,13 @@ export function repairCopticEra(
   const signed = isCopticEraCompatNeeded();
   if (
     resolved.calendar !== "coptic" ||
-    !showsEraOrYear(callerOptions) ||
     !(signed || isCopticEpochEraCompatNeeded())
   ) {
     return formatter;
   }
   const { timeZone, numberingSystem, locale } = resolved;
+  // A single with no era and no year is the engine's; its range can add either.
+  const dated = showsEraOrYear(callerOptions);
   const table = digitsOf(numberingSystem);
   const digitSet = digitSetOf(numberingSystem);
   const numerals = yearNumerals(locale, numberingSystem);
@@ -344,6 +346,25 @@ export function repairCopticEra(
     );
   };
 
+  /** The range text with its changed digit runs written as the true years, else `""`. */
+  const writtenYears = (
+    ends: readonly [Endpoint, Endpoint],
+    cycles: Parameters<typeof wantedYears>[1],
+    text: string,
+    laterText: string,
+  ): string => {
+    const runs = digitRuns(text, digitSet);
+    const twins = digitRuns(laterText, digitSet);
+    if (runs.length !== twins.length) {
+      return "";
+    }
+    const changed = runs.filter((run, at) => run.text !== twins[at]?.text);
+    const wanted = wantedYears(ends, cycles, changed.length);
+    return wanted === null
+      ? ""
+      : replaceYears(text, changed, wanted, table, numerals);
+  };
+
   const repairedRange = (start: number, end: number): string => {
     const from = endpointOf(start);
     const to = endpointOf(end);
@@ -357,26 +378,25 @@ export function repairCopticEra(
       return "";
     }
     const text = rangeOf(...first.ends);
-    const runs = digitRuns(text, digitSet);
-    const twins = digitRuns(rangeOf(...later.ends), digitSet);
-    if (runs.length !== twins.length) {
-      return "";
-    }
-    const changed = runs.filter((run, at) => run.text !== twins[at]?.text);
-    const wanted = wantedYears(ends, first.cycles, changed.length);
-    return wanted === null
-      ? ""
-      : replaceYears(text, changed, wanted, table, numerals);
+    const laterText = rangeOf(...later.ends);
+    // A whole cycle moves only the year, so the same text a cycle on prints none.
+    return text === laterText
+      ? text
+      : writtenYears(ends, first.cycles, text, laterText);
   };
 
   const standIn: Intl.DateTimeFormat = {
     format(date?: Date | number): string {
-      return partsOf(toMilliseconds(date))
-        .map((part) => part.value)
-        .join("");
+      return dated
+        ? partsOf(toMilliseconds(date))
+            .map((part) => part.value)
+            .join("")
+        : formatter.format(date);
     },
     formatToParts(date?: Date | number): Intl.DateTimeFormatPart[] {
-      return partsOf(toMilliseconds(date));
+      return dated
+        ? partsOf(toMilliseconds(date))
+        : formatter.formatToParts(date);
     },
     formatRange(start: Date | number, end: Date | number): string {
       return repairedRange(toMilliseconds(start), toMilliseconds(end));

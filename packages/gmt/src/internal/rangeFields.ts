@@ -1,4 +1,4 @@
-import { cachedFormatter } from "./formatterCache";
+import { cachedFormatter, partValue } from "./formatterCache";
 import { DATE_KEYS, TIME_KEYS, verdictKey } from "./patternKey";
 import { timeFields } from "./rangeAddedFields";
 import { rangeVerdict, type RangeVerdict } from "./rangeDetector";
@@ -114,8 +114,6 @@ function greatestClass(
   return differs("minute") ? "m" : null;
 }
 
-/** The options that make a formatter print a date. */
-
 /**
  * The formatter whose two singles are a range's parts. A range of times over two dates holds the
  * dates too: ECMA-402 PartitionDateTimeRangePattern takes the range pattern the locale records
@@ -184,6 +182,66 @@ function wrongClasses(
   return verdict;
 }
 
+/** The formatter's own day-period word for an instant, in the width its pattern writes. */
+function periodWordOf(
+  options: Intl.DateTimeFormatOptions,
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+  ms: number,
+): string {
+  if (options.dayPeriod !== undefined) {
+    return dayPeriodOf(options, resolved, ms);
+  }
+  const named: Intl.DateTimeFormatOptions = {
+    hour: "numeric",
+    minute: options.timeStyle === undefined ? options.minute : "2-digit",
+    dayPeriod: "short",
+  };
+  return dayPeriodOf(named, resolved, ms);
+}
+
+/** Whether a range can write a day period: one is asked, or the hours are of a 12-hour cycle. */
+const canWriteDayPeriod = (
+  options: Intl.DateTimeFormatOptions,
+  { hourCycle }: Intl.ResolvedDateTimeFormatOptions,
+): boolean =>
+  options.dayPeriod !== undefined || hourCycle === "h11" || hourCycle === "h12";
+
+/**
+ * Whether the engine's range prints once a day period that is true of one end only: zh-Hant writes
+ * `中午12時至7時` for 12:00 to 19:00, whose singles say AM and PM. A range pattern or a time style
+ * can carry a flexible period (UTS #35 `B`) that no option names, so every 12-hour formatter is
+ * asked. A word the other end's own single holds (an AM or PM both ends share) is true of both.
+ */
+function splitsDayPeriod(
+  formatter: Intl.DateTimeFormat,
+  options: Intl.DateTimeFormatOptions,
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+  startMs: number,
+  endMs: number,
+): boolean {
+  if (!canWriteDayPeriod(options, resolved)) {
+    return false;
+  }
+  const first = periodWordOf(options, resolved, startMs);
+  const last = periodWordOf(options, resolved, endMs);
+  if (first === last) {
+    return false;
+  }
+  const range = formatter.formatRange(startMs, endMs);
+  const showsFirst = range.includes(first);
+  if (showsFirst === range.includes(last)) {
+    return false;
+  }
+  const word = showsFirst ? first : last;
+  const otherMs = showsFirst ? endMs : startMs;
+  if (formatter.format(otherMs).includes(word)) {
+    return false;
+  }
+  // A range that names the other end by its own AM or PM says nothing untrue of it.
+  const own = partValue(formatter, otherMs, "dayPeriod");
+  return own !== undefined && !range.includes(own);
+}
+
 /**
  * The range text where the engine's range pattern drops, repeats or garbles a field (defect D29)
  * for this pair of instants, or `null` when the engine's own range is right and is to be used.
@@ -213,7 +271,8 @@ export function rangeFieldsText(
   try {
     const resolved = formatter.resolvedOptions();
     const { classes, wrapOnly } = wrongClasses(options, resolved);
-    if (!classes.length) {
+    const split = splitsDayPeriod(formatter, options, resolved, startMs, endMs);
+    if (!split && !classes.length) {
       return null;
     }
     if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
@@ -226,7 +285,7 @@ export function rangeFieldsText(
       [startMs, endMs].every(
         (ms) => Number(localFieldsOf(resolved, ms)["hour"]) % 12 !== 0,
       );
-    return classes.includes(differs) && !unwrapped
+    return split || (classes.includes(differs) && !unwrapped)
       ? rangeFromSingles(
           singlesOf(formatter, options, resolved, differs),
           startMs,

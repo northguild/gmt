@@ -126,6 +126,62 @@ const joinerOf = ({
   fallbackTemplate(resolved.locale, resolved.numberingSystem, "iso8601") ??
   fallbackTemplate(resolved.locale, "latn", "iso8601");
 
+/** The offset in `text` where its first `count` runs end. */
+const runsEnd = (runs: readonly string[], count: number): number =>
+  runs.slice(0, count).join("").length;
+
+/** A side of a range as its single text has it, and where it ends in the range. */
+interface Side {
+  readonly text: string;
+  readonly end: number;
+}
+
+/** The longest start of `text` that is the single `x`: it ends inside the run of its last number. */
+function firstSide(
+  text: string,
+  runs: readonly string[],
+  x: Single,
+  zero: string,
+): Side | null {
+  const shortest = runsEnd(runs, x.tokens.length - 1);
+  for (let end = runsEnd(runs, x.tokens.length); end > shortest; end -= 1) {
+    const side = sideText(text.slice(0, end), x, zero);
+    if (side !== null) {
+      return { text: side, end };
+    }
+  }
+  return null;
+}
+
+/** The longest end of `text` that is the single `y` and starts after `after`. */
+function lastSide(
+  text: string,
+  runs: readonly string[],
+  y: Single,
+  zero: string,
+  after: number,
+): { readonly text: string; readonly start: number } | null {
+  const from = runs.length - y.tokens.length;
+  const limit = runsEnd(runs, from + 1);
+  for (
+    let start = Math.max(after + 1, runsEnd(runs, from));
+    start < limit;
+    start += 1
+  ) {
+    const side = sideText(text.slice(start), y, zero);
+    if (side !== null) {
+      return { text: side, start };
+    }
+  }
+  return null;
+}
+
+/** Whether `joiner` is the locale's fallback one, one kind of space or another. */
+const isFallbackJoiner = (
+  context: IsoMonthRangeContext,
+  joiner: string,
+): boolean => spaced(joiner) === spaced(joinerOf(context)?.joiner ?? "");
+
 /**
  * The range that is the two engine single texts around a joiner, each month put into the engine's
  * own side of the text, or `null`. The sides are tried longest first, one for each run of the text.
@@ -144,37 +200,17 @@ function joinedSingles(
     return null;
   }
   const zero = zeroOf(context);
-  const fallback = joinerOf(context);
-  // A side has the runs of its single, so it ends inside the run of that number.
-  const lengths = runs.map((run) => run.length);
-  const upTo = (count: number): number =>
-    lengths.slice(0, count).reduce((sum, length) => sum + length, 0);
-  let first: string | null = null;
-  let end = upTo(x.tokens.length);
-  for (; first === null && end > upTo(x.tokens.length - 1); end -= 1) {
-    first = sideText(text.slice(0, end), x, zero);
-  }
-  if (first === null) {
+  const first = firstSide(text, runs, x, zero);
+  const last = first && lastSide(text, runs, y, zero, first.end);
+  if (first === null || last === null) {
     return null;
   }
-  end += 1;
-  const from = runs.length - y.tokens.length;
-  for (
-    let start = Math.max(end + 1, upTo(from));
-    start < upTo(from + 1);
-    start += 1
-  ) {
-    const last = sideText(text.slice(start), y, zero);
-    if (last !== null) {
-      const joiner = text.slice(end, start);
-      // Another joiner means they are only the ends of a shortened layout, where an empty month's
-      // separator can stand for the space a single text has there.
-      return spaced(joiner) === spaced(fallback?.joiner ?? "")
-        ? first + joiner + last
-        : null;
-    }
-  }
-  return null;
+  const joiner = text.slice(first.end, last.start);
+  // Another joiner means they are only the ends of a shortened layout, where an empty month's
+  // separator can stand for the space a single text has there.
+  return isFallbackJoiner(context, joiner)
+    ? first.text + joiner + last.text
+    : null;
 }
 
 /** An occurrence of a narrow month name in a range. */
@@ -323,6 +359,82 @@ function extraNumbers(
 }
 
 /**
+ * Whether the engine's range writes a day with no month in a layout of its own. A range that is its
+ * two single texts around a joiner has only what the singles have.
+ */
+function losesMonth(
+  { formatter, reader }: IsoMonthRangeContext,
+  text: string,
+  a: number,
+  b: number,
+): boolean {
+  const types = formatter.formatRangeToParts(a, b).map((part) => part.type);
+  const whole = spaced(text);
+  return (
+    types.includes("day") &&
+    !types.includes("month") &&
+    !(
+      whole.startsWith(spaced(reader.broken(a))) &&
+      whole.endsWith(spaced(reader.broken(b)))
+    )
+  );
+}
+
+/**
+ * Whether the engine's range writes a number of the `type` field that `other` asks for, which the
+ * single texts do not have. With no range text (`extra` is `null`) nothing shows it does not.
+ */
+function writesExtra(
+  context: IsoMonthRangeContext,
+  extra: ReadonlySet<string> | null,
+  other: Intl.DateTimeFormatOptions,
+  type: string,
+  a: number,
+  b: number,
+): boolean {
+  // No number to account for: those fields' formatters are not built.
+  if (extra === null || extra.size === 0) {
+    return extra === null;
+  }
+  const reader = context.readerOf({ ...context.options, ...other });
+  return reader
+    .parts(a)
+    .concat(reader.parts(b))
+    .some((part) => part.type === type && extra.has(bare(context, part.value)));
+}
+
+/**
+ * Whether the engine writes a day over two dates: only in a range of times, and it shows that it
+ * does by a number the single texts do not have.
+ */
+const addsDay = (
+  context: IsoMonthRangeContext,
+  extra: ReadonlySet<string> | null,
+  a: number,
+  b: number,
+): boolean =>
+  showsTime(context.options) &&
+  context.options.day === undefined &&
+  writesExtra(context, extra, { day: "numeric" }, "day", a, b);
+
+/** Whether a range of times brings a month that neither the options nor the formatter ask for. */
+function addsMonth(
+  context: IsoMonthRangeContext,
+  text: string | null,
+  a: number,
+  b: number,
+): boolean {
+  const { options, resolved } = context;
+  return (
+    showsTime(options) &&
+    options.month === undefined &&
+    resolved.month === undefined &&
+    text !== null &&
+    losesMonth(context, text, a, b)
+  );
+}
+
+/**
  * The date fields a range adds to its options: the engine writes the day of a range of times over
  * two dates, and the year where the two dates differ in it or its own range writes one.
  */
@@ -344,33 +456,18 @@ function addedFields(
   }
   // With no range text the day is added: nothing shows which of the two the engine writes.
   const extra = text === null ? null : extraNumbers(context, text, a, b);
-  const writes = (other: Intl.DateTimeFormatOptions, type: string): boolean => {
-    // No number to account for: those fields' formatters are not built.
-    if (extra === null || extra.size === 0) {
-      return extra === null;
-    }
-    const reader = context.readerOf({ ...options, ...other });
-    return reader
-      .parts(a)
-      .concat(reader.parts(b))
-      .some(
-        (part) => part.type === type && extra.has(bare(context, part.value)),
-      );
-  };
-  // The engine writes a day over two dates only in a range of times, and shows that it does by a
-  // number the single texts do not have.
-  if (
-    showsTime(options) &&
-    options.day === undefined &&
-    writes({ day: "numeric" }, "day")
-  ) {
+  if (addsDay(context, extra, a, b)) {
     added.day = "numeric";
   }
   if (
     options.year === undefined &&
-    (x.year !== y.year || writes({ year: "numeric" }, "year"))
+    (x.year !== y.year ||
+      writesExtra(context, extra, { year: "numeric" }, "year", a, b))
   ) {
     added.year = "numeric";
+  }
+  if (addsMonth(context, text, a, b)) {
+    added.month = "short";
   }
   return added;
 }
@@ -382,14 +479,11 @@ const unzoned = (parts: Intl.DateTimeFormatPart[]): string =>
     .map((part) => part.value)
     .join("");
 
-/** The reader of the options with the date fields the range adds, or `null` when it adds none. */
+/** The reader of the options with the date fields a range adds, or `null` when it adds none. */
 function datedReader(
   context: IsoMonthRangeContext,
-  text: string | null,
-  a: number,
-  b: number,
+  added: Intl.DateTimeFormatOptions,
 ): IsoMonthReader | null {
-  const added = addedFields(context, text, a, b);
   return Object.keys(added).length === 0
     ? null
     : context.readerOf({ ...context.options, ...added });
@@ -405,7 +499,8 @@ function completeRange(
   a: number,
   b: number,
 ): string {
-  const reader = datedReader(context, text, a, b) ?? context.reader;
+  const added = addedFields(context, text, a, b);
+  const reader = datedReader(context, added) ?? context.reader;
   const first = reader.format(a);
   const last = reader.format(b);
   const one =
@@ -506,6 +601,66 @@ const withOptions = (
   reader: context.readerOf(options),
 });
 
+/** The joined singles of a range that needs what only they can write. */
+function singlesRange(
+  context: IsoMonthRangeContext,
+  text: string,
+  a: number,
+  b: number,
+): string {
+  const { options } = context;
+  // Where the engine writes a name the singles lack, it writes a short one.
+  const named =
+    context.named || options.era === "narrow"
+      ? context
+      : withOptions(context, { ...options, month: "short" });
+  return completeRange(named, text, a, b);
+}
+
+/**
+ * The engine's own range of a formatter that writes no month name. A narrow year and month range of
+ * one year can print the start alone (`2024 1`), and the engine prints once two dates that differ
+ * in the zone name alone.
+ */
+function unnamedRange(
+  context: IsoMonthRangeContext,
+  text: string,
+  a: number,
+  b: number,
+): string {
+  const { reader } = context;
+  return text === reader.format(a) &&
+    unzoned(reader.parts(a)) !== unzoned(reader.parts(b))
+    ? completeRange(context, text, a, b)
+    : text;
+}
+
+/**
+ * The engine's range with its month names put back, else the two singles joined. `dated` reads the
+ * fields the range adds; a month it brings is a name the single dates lack.
+ */
+function namedRange(
+  context: IsoMonthRangeContext,
+  dated: IsoMonthReader | null,
+  bringsMonth: boolean,
+  text: string,
+  a: number,
+  b: number,
+): string {
+  const { reader } = context;
+  const beside =
+    dated !== null &&
+    (bringsMonth || extraNumbers(context, text, a, b).size > 0)
+      ? dated
+      : reader;
+  return (
+    joinedSingles(context, reader, text, a, b) ??
+    (dated && joinedSingles(context, dated, text, a, b)) ??
+    fromNarrow(context, beside, text, a, b) ??
+    completeRange(context, text, a, b)
+  );
+}
+
 /**
  * The range text of an affected ISO 8601 formatter.
  *
@@ -524,44 +679,18 @@ export function isoMonthRangeText(
     return completeRange(context, text, startMs, endMs);
   }
   if (needsSingles(context, text, startMs, endMs)) {
-    // Where the engine writes a name the singles lack, it writes a short one.
-    const named = context.named
-      ? context
-      : withOptions(context, { ...options, month: "short" });
-    return completeRange(
-      options.era === "narrow" ? context : named,
-      text,
-      startMs,
-      endMs,
-    );
+    return singlesRange(context, text, startMs, endMs);
   }
   const first = reader.format(startMs);
   const same = first === reader.format(endMs);
-  const dated = datedReader(context, text, startMs, endMs);
+  const added = addedFields(context, text, startMs, endMs);
+  const dated = datedReader(context, added);
   // One single text for both dates, with no date field to add: it prints once.
   if (same && dated === null) {
     return first;
   }
-  if (!context.named) {
-    // A narrow year and month range of one year can print the start alone (`2024 1`).
-    // The engine prints once two dates that differ in the zone name alone.
-    return text === first &&
-      unzoned(reader.parts(startMs)) !== unzoned(reader.parts(endMs))
-      ? completeRange(context, text, startMs, endMs)
-      : text;
-  }
-  return (
-    joinedSingles(context, reader, text, startMs, endMs) ??
-    (dated && joinedSingles(context, dated, text, startMs, endMs)) ??
-    fromNarrow(
-      context,
-      dated !== null && extraNumbers(context, text, startMs, endMs).size > 0
-        ? dated
-        : reader,
-      text,
-      startMs,
-      endMs,
-    ) ??
-    completeRange(context, text, startMs, endMs)
-  );
+  const bringsMonth = !context.named && added.month !== undefined;
+  return context.named || bringsMonth
+    ? namedRange(context, dated, bringsMonth, text, startMs, endMs)
+    : unnamedRange(context, text, startMs, endMs);
 }

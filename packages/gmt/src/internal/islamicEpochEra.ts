@@ -5,7 +5,7 @@ import { Temporal } from "./temporal";
 import { isIslamicEpochEraCompatNeeded } from "./temporalCompat/capabilities";
 import { digitRuns, digitSetOf, digitsOf } from "./weekYearText";
 import { yearNumerals, type YearNumerals } from "./yearDigits";
-import { showsEraOrYear, toMilliseconds } from "./yearPrinting";
+import { shiftedBy, toMilliseconds } from "./yearPrinting";
 
 /*
  * CORE-112, defect D32 (WebKit 331724): Intl era/monthCode Table 2 and 4.1.12 start the era `ah`
@@ -14,11 +14,12 @@ import { showsEraOrYear, toMilliseconds } from "./yearPrinting";
  * (0622-07-19T07:52:58Z, a day earlier for `islamic-tbla`), so the first hours of 1 Muharram print
  * year 0 in the era `Before Hijra`, and in a zone west of UTC the last hours of year 0 print `AH`.
  *
- * The repair is dormant behind `isIslamicEpochEraCompatNeeded()`. An islamic formatter that can
- * show an era or a year is wrapped; an instant whose local date is the epoch day or the day before,
- * or a later date of year 1 still before the engine's switch instant (a fixed offset east of
- * +16:07:02), is moved by whole 210-year cycles at the same wall-clock time (7 tabular cycles of 30 years are
- * 74417 days, exactly 10631 weeks, so month, day, weekday and time all stay). A date on or after
+ * The repair is dormant behind `isIslamicEpochEraCompatNeeded()`. An islamic formatter is wrapped,
+ * whatever the options name, as a range can add the year or the era. An instant whose local date is
+ * the epoch day or the day before, or a later date of year 1 still before the engine's switch
+ * instant (a fixed offset east of +16:07:02), is moved by whole 210-year cycles at the same
+ * wall-clock time (7 tabular cycles of 30 years are 74417 days, exactly 10631 weeks, so month, day,
+ * weekday and time all stay). A date on or after
  * the Hijra moves forward and a date before it moves backward, so the engine itself names the era
  * AH or `Before Hijra` and prints the pattern; only the year is written here, as 1 (year 0 is era
  * year 1 of `bh`), in the formatter's numbering system. GMT owns no digit and no era name. A range
@@ -26,9 +27,6 @@ import { showsEraOrYear, toMilliseconds } from "./yearPrinting";
  * prints the same text, so deleting this file, its hook in `formatterCache.ts` and the probe
  * retires the workaround without changing an output.
  */
-
-/** The days in 210 islamic years (7 cycles of 30 tabular years): 10631 whole weeks. */
-const CYCLE_DAYS = 74417;
 
 /** The years in one cycle. */
 const CYCLE_YEARS = 210;
@@ -75,24 +73,6 @@ function daysSinceEpoch(
       .toZonedDateTimeISO(timeZone)
       .toPlainDate()
       .since(epoch, { largestUnit: "days" }).days;
-  } catch {
-    return null;
-  }
-}
-
-/** The instant `cycles` cycles later (earlier when negative) at the same wall-clock time. */
-function shiftedBy(
-  ms: number,
-  timeZone: string,
-  cycles: number,
-): number | null {
-  try {
-    const start =
-      Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
-    const moved = start.add({ days: CYCLE_DAYS * cycles });
-    return moved.toPlainTime().equals(start.toPlainTime())
-      ? moved.epochMilliseconds
-      : null;
   } catch {
     return null;
   }
@@ -231,11 +211,7 @@ export function repairIslamicEpochEra(
     return formatter;
   }
   const epochText = EPOCH_DAY[resolved.calendar];
-  if (
-    epochText === undefined ||
-    !showsEraOrYear(callerOptions) ||
-    !isIslamicEpochEraCompatNeeded()
-  ) {
+  if (epochText === undefined || !isIslamicEpochEraCompatNeeded()) {
     return formatter;
   }
   const { timeZone, numberingSystem, locale } = resolved;
@@ -299,9 +275,14 @@ export function repairIslamicEpochEra(
       if (text === "") {
         return "";
       }
+      const laterText = rangeOf(...later);
+      // A whole cycle moves only the year, so equal texts print none.
+      if (text === laterText) {
+        return text;
+      }
       const rewritten = rewriteYears(
         text,
-        rangeOf(...later),
+        laterText,
         { digitSet, table, years },
         { cycles, moving, mixed },
       );

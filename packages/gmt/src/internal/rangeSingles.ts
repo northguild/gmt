@@ -1,7 +1,6 @@
 import { cachedFormatter } from "./formatterCache";
 import { rangeFromSingles } from "./rangeFallback";
 
-/** The options that make a formatter print a date. */
 /** The options that print a field of the date. */
 export const DATE_SHOWN = [
   "weekday",

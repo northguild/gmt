@@ -23,6 +23,17 @@ A range writes the day period in the width you ask for, as a single date does.
 - Before, `ar` with `{ hour: "numeric", dayPeriod: "long" }`, 06:00 to 21:00: `6 ص - 9 مساءً`
 - After: `6 صباحًا - 9 مساءً`
 
+A range no longer names one part of the day for both ends when it is true of one end only.
+
+- Before, `zh-TW`, 13:00 to 19:00 with `timeStyle: "short"`: `下午1:00-7:00`
+- After: `下午1:00 - 晚上7:00`
+
+A range adds the year when its dates need one. In the Coptic and Islamic calendars that added year is now right for dates before year 1.
+
+- Before, `en-u-ca-coptic`, `0079-03-20` to `0179-03-21` with `{ month: "long", day: "numeric" }`: `Baramhat 26, 206 - Baramhat 26, 106`
+- After: `Baramhat 26, -205 - Baramhat 26, -105 AM`
+- `en-u-ca-islamic-civil`, `0500-03-20` to `0600-03-21` with the same options returned negative years marked `AH`. It now returns `""`, as a single date before the Hijra does when it shows a year.
+
 In Firefox, a range with a flexible `dayPeriod` no longer prints AM or PM in its place, with or without a zone name.
 
 `timeStyle: "full"` gives the full zone name in a range.

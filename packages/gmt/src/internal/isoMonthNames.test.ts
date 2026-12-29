@@ -857,3 +857,36 @@ describe("an ISO 8601 range with a day writes the month in the form it takes bes
     ).toBe("༥༤ ༨ ༢༣ ༡༥:༠༠ - ༩༩༤ ༦ ༢༤ ༡༣:༠༦");
   });
 });
+
+// UTS #35: a range over two dates writes each date, and a date it writes keeps its month name. The
+// engine adds the date to a range of times: as numbers within one year, and with a month name
+// beside a year.
+describe("an ISO 8601 range of times that adds dates to a weekday with an era", () => {
+  const weekday = { weekday: "long", hour: "numeric" } as const;
+  const year = { year: "numeric", ...weekday } as const;
+  const APR_MAY = "2024 Apr 30, Tuesday, 1 PM - 2024 May 2, Thursday, 1 PM";
+
+  it.each`
+    end                   | options                                      | expected                                                   | label
+    ${"2024-05-02T13:00"} | ${{ era: "short", ...year }}                 | ${APR_MAY}                                                 | ${"a short era and a year"}
+    ${"2024-05-02T13:00"} | ${{ era: "short", day: "numeric", ...year }} | ${APR_MAY}                                                 | ${"a short era, a year and a day"}
+    ${"2024-05-02T13:00"} | ${{ era: "narrow", ...year }}                | ${APR_MAY}                                                 | ${"a narrow era and a year"}
+    ${"2025-05-02T13:00"} | ${{ era: "short", ...weekday }}              | ${"2024 Apr 30, Tuesday, 1 PM - 2025 May 2, Friday, 1 PM"} | ${"a short era across two years"}
+    ${"2024-05-02T13:00"} | ${{ era: "short", ...weekday }}              | ${"04-30, Tuesday, 1 PM - 05-02, Thursday, 1 PM"}          | ${"a short era in one year"}
+  `("writes both months with $label", ({ end, options, expected }) => {
+    expect(formatDateTimeRange("2024-04-30T13:00", end, EN, options)).toBe(
+      expected,
+    );
+  });
+
+  it("writes both months of a zoned range", () => {
+    expect(
+      formatZonedRange(
+        "1984-08-26T05:00:00-02:30[America/St_Johns]",
+        "1984-09-15T05:00:00-02:30[America/St_Johns]",
+        EN,
+        { era: "short", ...year },
+      ),
+    ).toBe("1984 Aug 26, Sunday, 5 AM - 1984 Sep 15, Saturday, 5 AM");
+  });
+});

@@ -242,7 +242,8 @@ function canLoseMonth(
     // A narrow era before year 1 is lost too, with or without a month.
     era === "narrow" ||
     (era !== undefined && (month ?? resolved.month) !== undefined) ||
-    (month !== undefined &&
+    // The range of a time over two dates adds them, and with them a month.
+    ((month !== undefined || era !== undefined) &&
       TIME_FIELDS.some((field) => options[field] !== undefined))
   );
 }
@@ -340,9 +341,29 @@ function beforeField(
     : null;
 }
 
-/** The gap a layout writes between its month, at `at`, and the field after it. */
-const gapAfter = (layout: Intl.DateTimeFormatPart[], at: number): string =>
-  layout[at + 1]?.type === "literal" ? layout[at + 1].value : "";
+/** The literal at `index`, or `""` when the part there is a field or there is none. */
+const literalAt = (parts: Intl.DateTimeFormatPart[], index: number): string =>
+  parts[index]?.type === "literal" ? parts[index].value : "";
+
+/**
+ * `broken` with `month` at `index`. The literal there is split after as many characters as `lead`,
+ * the literal the layout writes before its month, holds.
+ */
+function monthInto(
+  broken: Intl.DateTimeFormatPart[],
+  index: number,
+  lead: string,
+  month: Intl.DateTimeFormatPart,
+): Intl.DateTimeFormatPart[] {
+  const joined = literalAt(broken, index);
+  return [
+    ...broken.slice(0, index),
+    ...literal(joined.slice(0, lead.length)),
+    month,
+    ...literal(joined.slice(lead.length)),
+    ...broken.slice(joined === "" ? index : index + 1),
+  ];
+}
 
 /** The engine's parts with the month `name` put where the narrow layout `twin` has it. */
 function withMonth(
@@ -351,24 +372,16 @@ function withMonth(
   name: string,
 ): Intl.DateTimeFormatPart[] {
   const at = twin.findIndex((part) => part.type === "month");
-  const lead = twin[at - 1]?.type === "literal" ? twin[at - 1].value : "";
   const month: Intl.DateTimeFormatPart = { type: "month", value: name };
   if (neighbourType(twin, at + 1, 1) === "day") {
-    const placed = beforeField(broken, "day", gapAfter(twin, at), month);
+    const placed = beforeField(broken, "day", literalAt(twin, at + 1), month);
     if (placed !== null) {
       return placed;
     }
   }
   const index = monthIndex(broken, neighbourType(twin, at - 1, -1));
   // The two separators around the empty month run together as one literal: split it.
-  const joined = broken[index]?.type === "literal" ? broken[index].value : null;
-  return [
-    ...broken.slice(0, index),
-    ...literal((joined ?? "").slice(0, lead.length)),
-    month,
-    ...literal((joined ?? "").slice(lead.length)),
-    ...broken.slice(joined === null ? index : index + 1),
-  ];
+  return monthInto(broken, index, literalAt(twin, at - 1), month);
 }
 
 /** The parts with each run of literals as one. */
@@ -387,6 +400,19 @@ function mergeLiterals(
   return out;
 }
 
+/** Whether two layouts write the same parts, one engine's kind of space or another's. */
+const sameLayout = (
+  one: Intl.DateTimeFormatPart[],
+  other: Intl.DateTimeFormatPart[],
+): boolean =>
+  one.length === other.length &&
+  one.every(
+    (part, i) =>
+      part.type === other[i].type &&
+      (part.type !== "literal" ||
+        part.value.replace(/\s/g, " ") === other[i].value.replace(/\s/g, " ")),
+  );
+
 /**
  * The engine's parts with the month put where `guide`, the locale's gregory layout, has it, when the
  * two are one layout with the month, and the era this calendar has no name for, taken out. `null`
@@ -404,31 +430,14 @@ function placedBy(
   const at = layout.findIndex((part) => part.type === "month");
   const bare = mergeLiterals(layout.filter((part) => part.type !== "month"));
   // One engine can write another kind of space in each calendar.
-  const same =
-    bare.length === broken.length &&
-    bare.every(
-      (part, i) =>
-        part.type === broken[i].type &&
-        (part.type !== "literal" ||
-          part.value.replace(/\s/g, " ") ===
-            broken[i].value.replace(/\s/g, " ")),
-    );
-  if (at < 0 || !same) {
+  if (at < 0 || !sameLayout(bare, broken)) {
     return null;
   }
   const month: Intl.DateTimeFormatPart = { type: "month", value: name };
   // The literal the month stands in splits there; a month beside a field goes between.
-  const lead = layout[at - 1]?.type === "literal" ? layout[at - 1].value : "";
+  const lead = literalAt(layout, at - 1);
   const before = layout.slice(0, lead === "" ? at : at - 1);
-  const index = mergeLiterals(before).length;
-  const joined = broken[index]?.type === "literal" ? broken[index].value : "";
-  return [
-    ...broken.slice(0, index),
-    ...literal(joined.slice(0, lead.length)),
-    month,
-    ...literal(joined.slice(lead.length)),
-    ...broken.slice(joined === "" ? index : index + 1),
-  ];
+  return monthInto(broken, mergeLiterals(before).length, lead, month);
 }
 
 /** Whether two layouts write the same fields in the same order, the month and era apart. */
@@ -518,7 +527,7 @@ function byGregory(
     : beforeField(
         broken,
         neighbourType(gregory, at + 1, 1),
-        gapAfter(gregory, at),
+        literalAt(gregory, at + 1),
         { type: "month", value: name },
       );
 }
@@ -581,6 +590,39 @@ function readerFor(
   eraOf: (ms: number) => string | null,
   writesMonth = true,
 ): IsoMonthReader {
+  // A few narrow layouts leave out a month the asked width prints: brackets left empty, or else
+  // the separator at the start, show its place. Where the locale's gregory layout has no month
+  // either, neither does this one on a release that prints the names.
+  const withoutNarrowMonth = (
+    broken: Intl.DateTimeFormatPart[],
+    name: string,
+    ms: number,
+  ): Intl.DateTimeFormatPart[] =>
+    inBrackets(broken, name) ??
+    (valueOf(gregory().formatToParts(ms), "month") === undefined
+      ? null
+      : atStart(broken, name)) ??
+    broken;
+  // A narrow month can change the pattern that joins the date to the time: where it moves a field,
+  // the locale's gregory layout places the month, on the side of the year and day the narrow has it.
+  const byTwin = (
+    broken: Intl.DateTimeFormatPart[],
+    twin: Intl.DateTimeFormatPart[],
+    name: string,
+    ms: number,
+  ): Intl.DateTimeFormatPart[] =>
+    inBrackets(broken, name) ??
+    (sameOrder(broken, twin)
+      ? null
+      : onTwinSide(
+          placedBy(broken, gregory().formatToParts(ms), name),
+          twin,
+        )) ??
+    (appendsMonth(twin)
+      ? (atStart(broken, name) ??
+        byGregory(broken, gregory().formatToParts(ms), name))
+      : null) ??
+    withMonth(broken, twin, name);
   const withName = (ms: number): Intl.DateTimeFormatPart[] => {
     const broken = formatter.formatToParts(ms);
     if (!writesMonth || valueOf(broken, "month") !== undefined) {
@@ -594,34 +636,9 @@ function readerFor(
     if (name === undefined) {
       return broken;
     }
-    // A few narrow layouts leave out a month the asked width prints: brackets left empty, or else
-    // the separator at the start, show its place. Where the locale's gregory layout has no month
-    // either, neither does this one on a release that prints the names.
-    if (valueOf(twin, "month") === undefined) {
-      return (
-        inBrackets(broken, name) ??
-        (valueOf(gregory().formatToParts(ms), "month") === undefined
-          ? null
-          : atStart(broken, name)) ??
-        broken
-      );
-    }
-    // A narrow month can change the pattern that joins the date to the time: where it moves a field,
-    // the locale's gregory layout places the month, on the side of the year and day the narrow has it.
-    return (
-      inBrackets(broken, name) ??
-      (sameOrder(broken, twin)
-        ? null
-        : onTwinSide(
-            placedBy(broken, gregory().formatToParts(ms), name),
-            twin,
-          )) ??
-      (appendsMonth(twin)
-        ? (atStart(broken, name) ??
-          byGregory(broken, gregory().formatToParts(ms), name))
-        : null) ??
-      withMonth(broken, twin, name)
-    );
+    return valueOf(twin, "month") === undefined
+      ? withoutNarrowMonth(broken, name, ms)
+      : byTwin(broken, twin, name, ms);
   };
   const parts = (ms: number): Intl.DateTimeFormatPart[] => {
     const named = withName(ms);

@@ -6,11 +6,12 @@ const COMPACT_DASH =
   /(?<=(?![\u06F0-\u06F9])\p{Nd})[\u2010-\u2015\u2212](?=(?![\u06F0-\u06F9])\p{Nd})/gu;
 
 /**
- * A minus sign (U+2212) directly before a number, with no number before it: the sign of a year
- * before zero or of a zone offset (`fi` "20.4.−271278", `sv` "GMT−5"), not a range dash.
+ * A minus sign (U+2212) directly before a number and not directly after one: the sign of a year
+ * before zero or of a zone offset (`fi` "20.4.−271278", `sv` "GMT−5", "M11 −543"), not a range
+ * dash, which is spaced on both sides or on neither.
  */
 const MINUS_SIGN =
-  /(?<!\p{Nd}\s*)\u2212(?=[\p{Nd}\u3007\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D])/gu;
+  /(?<!\p{Nd})\u2212(?=[\p{Nd}\u3007\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D])/gu;
 
 /**
  * Normalize formatted date/time strings for stable comparisons.

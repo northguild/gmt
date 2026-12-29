@@ -1074,3 +1074,37 @@ describe("D25: a date before 1873 keeps the japanese order of day and month", ()
     },
   );
 });
+
+// D26 reads what the text prints, not what the options name: a range over two years adds the year.
+describe("D26: an islamic range that adds a year before the Hijra gives the empty value", () => {
+  const monthDay = { month: "long", day: "numeric" } as const;
+  const locale = "en-u-ca-islamic-civil";
+  const dates = (from: string, to: string): string =>
+    formatDateRange(from, to, locale, monthDay);
+  const times = (from: string, to: string): string =>
+    formatDateTimeRange(from, to, locale, { hour: "numeric" });
+
+  it.each`
+    name                            | text                                                         | label
+    ${"two years before the Hijra"} | ${() => dates("0500-03-20", "0600-03-21")}                   | ${"month and day"}
+    ${"a range that crosses it"}    | ${() => dates("0600-03-20", "2025-03-21")}                   | ${"month and day"}
+    ${"two days before the Hijra"}  | ${() => times("0600-03-20T10:00:00", "0600-03-21T11:00:00")} | ${"hour"}
+  `("$label over $name", ({ text }) => {
+    if (isIslamicEraCompatNeeded()) {
+      expect(text()).toBe("");
+    } else {
+      expect(text()).not.toMatch(/-\d/);
+    }
+  });
+
+  it.each`
+    text                                                         | expected                  | label
+    ${() => dates("0600-03-20", "0600-03-21")}                   | ${"Dhuʻl-Hijjah 25 - 26"} | ${"two days of one year"}
+    ${() => times("0600-03-20T10:00:00", "0600-03-20T11:00:00")} | ${"10 - 11 AM"}           | ${"two hours of one day"}
+  `(
+    "keeps '$expected', a range that prints no year, for $label before the Hijra",
+    ({ text, expected }) => {
+      expect(text()).toBe(expected);
+    },
+  );
+});
