@@ -18,11 +18,11 @@ import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import { calendricalRow } from "./calendrical-calendars";
 import type { CalendricalLib } from "./calendrical-lib";
+import { rangeSentence } from "./calendar-range";
 import {
   NO_CALENDAR_DATE,
   SIGNAL_TEXT,
   refusedSentence,
-  rangeSentence,
 } from "./calendrical-text";
 import {
   MAX_STRETCH,

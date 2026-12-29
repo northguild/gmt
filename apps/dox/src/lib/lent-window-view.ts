@@ -23,12 +23,12 @@ import {
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/lent-window.module.css";
+import { rangeSentence } from "./calendar-range";
 import {
   NO_CALENDAR_DATE,
   SIGNAL_TEXT,
   NO_DATE,
   refusedSentence,
-  rangeSentence,
 } from "./calendrical-text";
 import {
   YEAR_COUNT,

@@ -29,6 +29,7 @@ import {
   NEPAL_SAMBAT_RANGE,
   THAI_LUNAR_RANGE,
   UMALQURA_LAST_YEAR,
+  UMALQURA_PRINTED,
   VIETNAMESE_RANGE,
 } from "./calendar-ranges";
 import type { CalendarTopicId } from "./core-topics";
@@ -102,19 +103,20 @@ const ends = ({ first, last }: { first: string; last: string }) => ({
   range: { first, last },
 });
 
-/** A Temporal calendar's reliable years. */
-const reliable = (first: string, last: string): Extra => ({
+/** The years the Intl standard defines a Temporal calendar for. */
+const defined = (first: string, last: string, rangeNote?: string): Extra => ({
   range: { first, last },
   outside: "approximate",
+  ...(rangeNote === undefined ? {} : { rangeNote }),
 });
 
 export const CALENDAR_FACTS: Readonly<Record<CalendarFactId, CalendarFact>> = {
   iso8601: fact("iso8601", "calendars-compare"),
   gregory: fact("gregory", "calendars-compare"),
   hebrew: fact("hebrew", "calendars-compare"),
-  persian: fact("persian", "calendars-compare", reliable("1206 AP", "1498 AP")),
-  chinese: fact("chinese", "calendars-east-asia", reliable("1900", "2100")),
-  dangi: fact("dangi", "calendars-east-asia", reliable("1900", "2050")),
+  persian: fact("persian", "calendars-compare", defined("1206 AP", "1498 AP")),
+  chinese: fact("chinese", "calendars-east-asia", defined("1900", "2100")),
+  dangi: fact("dangi", "calendars-east-asia", defined("1900", "2050")),
   japanese: fact("japanese", "calendars-east-asia"),
   "japanese-lunisolar": fact("japanese-lunisolar", "calendars-east-asia", {
     ...ends(JAPANESE_RANGE),
@@ -211,7 +213,11 @@ export const CALENDAR_FACTS: Readonly<Record<CalendarFactId, CalendarFact>> = {
   "islamic-umalqura": fact(
     "islamic-umalqura",
     "calendars-islamic",
-    reliable("1300 AH", `${UMALQURA_LAST_YEAR} AH`),
+    defined(
+      "1300 AH",
+      `${UMALQURA_LAST_YEAR} AH`,
+      `Its months match the calendar printed in Saudi Arabia from ${UMALQURA_PRINTED.firstYear} to ${UMALQURA_PRINTED.lastYear} AH. In other years a month can start one or two days from the printed one.`,
+    ),
   ),
   armenian: fact("armenian", "calendars-christian"),
   coptic: fact("coptic", "calendars-christian"),

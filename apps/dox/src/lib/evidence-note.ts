@@ -9,7 +9,7 @@ import {
   CALENDRICAL_OUTSIDE_REGISTRY,
 } from "./calendrical-calendars";
 import { LUNISOLAR_CALENDARS, TEMPORAL_CALENDARS } from "./calendar-systems";
-import { rangeSentence } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
 
 export const EVIDENCE_TITLE = "Checked against";
 
@@ -55,7 +55,7 @@ function rangeOf(id: CalendarFactId): string {
   const said =
     outside === undefined
       ? rangeSentence(range.first, range.last)
-      : `Reliable from ${range.first} to ${range.last}. Outside those years it still gives a date, by an approximation.`;
+      : `The Intl standard defines it from ${range.first} to ${range.last}. Outside those years it still gives a date, by an approximation.`;
   return rangeNote === undefined ? said : `${said} ${rangeNote}`;
 }
 

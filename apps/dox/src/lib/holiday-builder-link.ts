@@ -2,7 +2,8 @@
  * The permalink that opens rules in the Holiday Rule Builder. The Feast Finder and the Baháʼí
  * day tools both hand their rules over through it, so the Builder's link has one writer.
  */
-import { formatRuleLines, type StoredRule } from "./holiday-codec";
+import { formatRuleLines } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
 import { YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
 import { encodeWidgetPermalink } from "./widget-permalink";
 

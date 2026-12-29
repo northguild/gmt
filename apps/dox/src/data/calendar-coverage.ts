@@ -114,11 +114,10 @@ const limitedTo = (
 const ISO_DATE = /^(\d{4})-(\d{2})-\d{2}$/;
 
 /**
- * A calendar's range as the years a sentence can promise: the first year it answers in and the
- * last Gregorian year it answers to the end of. Only a range of ISO dates that the calendar does
- * not reach past by approximation has a length to compare.
+ * A calendar's first and last ISO date, and the months between them. Only a range of ISO dates that
+ * the calendar does not reach past by approximation has a length to compare.
  */
-function answeredYears(calendar: CoverageCalendar) {
+function answeredDates(calendar: CoverageCalendar) {
   const fact = factOf(calendar.id);
   if (!fact || fact.range === "all" || fact.outside) return [];
   const first = ISO_DATE.exec(fact.range.first);
@@ -129,8 +128,8 @@ function answeredYears(calendar: CoverageCalendar) {
     {
       name: calendar.name,
       months: months(last) - months(first),
-      first: Number(first[1]),
-      last: Number(last[1]) - (fact.range.last.endsWith("-12-31") ? 0 : 1),
+      first: fact.range.first,
+      last: fact.range.last,
     },
   ];
 }
@@ -143,7 +142,7 @@ function limitsSentence(gmt: readonly CoverageCalendar[]): string {
   const convertOnly = limitedTo(gmt, "convert-only").map((c) => c.name);
   const callerRule = limitedTo(gmt, "caller-rule").map((c) => c.name);
   const shortest = gmt
-    .flatMap(answeredYears)
+    .flatMap(answeredDates)
     .sort((a, b) => a.months - b.months || a.name.localeCompare(b.name, "en"))
     .slice(0, 2)
     .map(

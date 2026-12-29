@@ -22,7 +22,7 @@ import {
 } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { holidayBuilderLink } from "./holiday-builder-link";
-import type { StoredRule } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
 import {
   libraryRule,
   loadComputedModules,

@@ -59,8 +59,9 @@ against the polyfill.
 installed copy still has it and uses its own code only if so. Every week, the polyfill-swap leg of
 the [weekly runs](https://github.com/northguild/gmt/actions/workflows/temporal-oracle.yml) tries each
 new release, and a workaround that is no longer needed is removed in a GMT release. GMT's answers are
-also compared with Chrome's built-in Temporal, date by date, across every calendar GMT supports: for
-GMT {gmtVersion} that comparison found no differences.
+also compared with Chrome's built-in Temporal in every calendar Temporal has: on sample days across
+Temporal's whole range, and in `chinese` and `dangi` on every day from 1900 to 2102. For GMT
+{gmtVersion} that comparison found no differences.
 
 These are rare edge cases, mostly at the very start or end of Temporal's range, in non-Gregorian
 calendars, in time zone history from before the 1850s, or where a zone changed its clocks twice

@@ -106,7 +106,9 @@ describe("what a calendar count does not say", () => {
   it("names who converts only, the two shortest ranges and who needs a rule", () => {
     const { limits } = calendarFigures();
     expect(limits).toContain("Balinese Pawukon and Maya convert only.");
-    expect(limits).toContain("Nepal Sambat");
+    expect(limits).toContain(
+      "Nepal Sambat answers from 2025-04-14 to 2028-10-18 and Hindu lunisolar from 1983-04-14 to 2123-03-27.",
+    );
     expect(limits).toContain(
       "Islamic (crescent visibility) needs a visibility rule from you.",
     );

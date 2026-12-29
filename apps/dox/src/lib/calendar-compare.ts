@@ -20,7 +20,7 @@ import {
 } from "../data/calendar-survey";
 import { CORE_TOPICS } from "../data/core-topics";
 import { byLabel } from "./calendar-systems";
-import { LAST_DAY_OF_TEMPORAL } from "./calendrical-text";
+import { LAST_DAY_OF_TEMPORAL } from "./calendar-range";
 import { plain, type Cell, type CompareTable } from "./compare-table";
 
 /** The dates GMT gives in a calendar, short enough for a cell or a list line. */

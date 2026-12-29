@@ -22,11 +22,11 @@ import { monthLane } from "~/widgets/families/calendrical/month-lane";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/watat-year-map.module.css";
+import { rangeSentence } from "./calendar-range";
 import {
   NO_CALENDAR_DATE,
   SIGNAL_TEXT,
   refusedSentence,
-  rangeSentence,
 } from "./calendrical-text";
 import { lunarYearNote } from "./lunar-calendars";
 import { isLeapCode } from "./lunar-reader";

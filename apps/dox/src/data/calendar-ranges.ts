@@ -150,6 +150,9 @@ export const CRESCENT_RANGE = { firstYear: 1438, lastYear: 1631 } as const;
  */
 export const UMALQURA_LAST_YEAR = 1600;
 
+/** The years whose `islamic-umalqura` months all start on the printed Saudi dates. */
+export const UMALQURA_PRINTED = { firstYear: 1420, lastYear: 1450 } as const;
+
 /** The three reckonings read the same days. */
 export const HINDU_LUNISOLAR_RANGE: CalendarRange = {
   first: "1983-04-14",

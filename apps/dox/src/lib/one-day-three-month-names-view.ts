@@ -30,11 +30,8 @@ import {
 import { almanacLeapLine } from "./lunar-reader";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
-import {
-  SIGNAL_TEXT,
-  NO_CALENDAR_DATE,
-  rangeSentence,
-} from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { SIGNAL_TEXT, NO_CALENDAR_DATE } from "./calendrical-text";
 
 const NO_SUCH_DAY = "no such day";
 const BLANK = "–";

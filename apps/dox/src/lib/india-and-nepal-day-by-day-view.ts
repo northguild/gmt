@@ -9,11 +9,8 @@ import type { SafeHtml } from "~/widgets/builders";
 import { dayThreads } from "~/widgets/families/calendrical/day-threads";
 import { moonMark } from "~/widgets/families/calendrical/moon-marks";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import {
-  NO_CALENDAR_DATE,
-  SIGNAL_TEXT,
-  rangeSentence,
-} from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import {
   NO_YEAR_LENGTH,
   type DayFacts,

@@ -20,12 +20,13 @@ import {
   LAO_LUNAR_RANGE,
   NEPAL_SAMBAT_RANGE,
   THAI_LUNAR_RANGE,
+  UMALQURA_PRINTED,
   VIETNAMESE_RANGE,
 } from "../../../../data/calendar-ranges";
 import { EVIDENCE_TEXT } from "../../../../data/nepal-evidence";
 
-GMT's `convertDateToCalendar` expresses a date in any of 16 calendar systems, using
-Temporal's native calendar support. Only `chinese` and `dangi` use tables of GMT's own.
+GMT's `convertDateToCalendar` expresses a date in any of 16 calendar systems, using the calendars
+of the Temporal polyfill it ships with. Only `chinese` and `dangi` use tables of GMT's own.
 
 ## Convert a date to another calendar
 
@@ -115,15 +116,24 @@ are properties of the date, so GMT never puts them in a string. No standard defi
 machine-readable date string with calendar-native digits, and such a string would be
 ambiguous: `5785-01-01[u-ca=hebrew]` is also a valid RFC 9557 string for ISO year 5785.
 
-When you need a field for display, format the date with `Intl.DateTimeFormat` and its
-`calendar` option, or read it from Temporal, which every GMT entry point re-exports:
+To show a date, use `formatDate`, as above. To read one field, use the function named after it:
 
 ```typescript
-import { Temporal } from "@northguild/gmt";
+import {
+  parseDayFromCalendarDate,
+  parseEraYearFromCalendarDate,
+  parseMonthCodeFromCalendarDate,
+  parseYearFromCalendarDate,
+} from "@northguild/gmt";
 
-Temporal.PlainDate.from("2024-10-03[u-ca=hebrew]").year; // 5785
-Temporal.PlainDate.from("2024-10-03[u-ca=japanese]").eraYear; // 6
+parseYearFromCalendarDate("2024-10-03[u-ca=hebrew]"); // 5785
+parseMonthCodeFromCalendarDate("2024-10-03[u-ca=hebrew]"); // "M01"
+parseDayFromCalendarDate("2024-10-03[u-ca=hebrew]"); // 1
+parseEraYearFromCalendarDate("2024-10-03[u-ca=japanese]"); // 6
 ```
+
+Do not read `chinese` or `dangi` dates from `Intl` or from the `Temporal` that GMT re-exports. They
+do not use GMT's tables, and on some days they are a day away from the published calendar.
 
 ## Three Islamic variants — not interchangeable
 
@@ -133,10 +143,14 @@ Temporal.PlainDate.from("2024-10-03[u-ca=japanese]").eraYear; // 6
   Abdulaziz City for Science and Technology ([R.H. van Gent](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_rules.htm)). It has calculated
   months for {CALENDAR_FACTS["islamic-umalqura"].range.first} to
   {CALENDAR_FACTS["islamic-umalqura"].range.last}, and outside those years it is `islamic-civil`
-  ([TC39 Intl era and monthCode](https://tc39.es/proposal-intl-era-monthcode/)).
+  ([TC39 Intl era and monthCode](https://tc39.es/proposal-intl-era-monthcode/)). Its months match
+  the calendar printed in Saudi Arabia from {UMALQURA_PRINTED.firstYear} to
+  {UMALQURA_PRINTED.lastYear} AH. In other years a month can start one or two days from the
+  printed one, so do not date an older document with it.
 
-Two other calendars have reliable years of their own: `persian` from
-{CALENDAR_FACTS.persian.range.first} to {CALENDAR_FACTS.persian.range.last}, and `dangi` from
+The same standard defines three other calendars for a span of years: `persian` from
+{CALENDAR_FACTS.persian.range.first} to {CALENDAR_FACTS.persian.range.last}, `chinese` from
+{CALENDAR_FACTS.chinese.range.first} to {CALENDAR_FACTS.chinese.range.last}, and `dangi` from
 {CALENDAR_FACTS.dangi.range.first} to {CALENDAR_FACTS.dangi.range.last}. Outside them each still
 gives a date, by an approximation.
 

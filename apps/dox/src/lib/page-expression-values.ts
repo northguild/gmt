@@ -16,11 +16,17 @@ import {
   BAHAI_PUBLISHED,
   BAHAI_RANGE,
   BIKRAM_SAMBAT_RANGE,
+  BURMESE_RANGE,
+  CRESCENT_RANGE,
   HINDU_LUNISOLAR_RANGE,
+  JAPANESE_RANGE,
   KHMER_LUNAR_RANGE,
+  KURUP_RANGE,
   LAO_LUNAR_RANGE,
   NEPAL_SAMBAT_RANGE,
   THAI_LUNAR_RANGE,
+  UMALQURA_PRINTED,
+  VIETNAMESE_RANGE,
 } from "../data/calendar-ranges";
 import { LIBRARY_IDS, checkedLine, matrix } from "../data/behaviour-matrix";
 import {
@@ -129,12 +135,23 @@ export function pageExpressionValues(): Record<string, string> {
     ...entries({
       BAHAI_RANGE,
       BIKRAM_SAMBAT_RANGE,
+      BURMESE_RANGE,
+      CRESCENT_RANGE,
       HINDU_LUNISOLAR_RANGE,
+      JAPANESE_RANGE,
       KHMER_LUNAR_RANGE,
       LAO_LUNAR_RANGE,
       NEPAL_SAMBAT_RANGE,
       THAI_LUNAR_RANGE,
+      UMALQURA_PRINTED,
+      VIETNAMESE_RANGE,
+      "KURUP_RANGE.asapon": KURUP_RANGE.asapon,
+      "KURUP_RANGE.aboge": KURUP_RANGE.aboge,
+      'CALENDAR_FACTS["islamic-umalqura"].range': CALENDAR_FACTS[
+        "islamic-umalqura"
+      ].range as object,
       "CALENDAR_FACTS.persian.range": CALENDAR_FACTS.persian.range as object,
+      "CALENDAR_FACTS.chinese.range": CALENDAR_FACTS.chinese.range as object,
       "CALENDAR_FACTS.dangi.range": CALENDAR_FACTS.dangi.range as object,
     }),
     "zoneMatrix.zones.length": String(zoneMatrixSummary.zones.length),

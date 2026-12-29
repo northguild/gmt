@@ -1,9 +1,22 @@
 /**
  * The line a tool says beside a day a calendar does not have: looked up once, in
  * `data/calendar-facts.ts`, and said only when the day is outside the calendar's range.
+ *
+ * The chat's tool schemas reach this module, so it imports no widget text or library code.
  */
 import { CALENDAR_FACTS, type CalendarFactId } from "~/data/calendar-facts";
-import { rangeSentence } from "./calendrical-text";
+
+/** Temporal's last day: a range that ends here has no end of its own to print. */
+export const LAST_DAY_OF_TEMPORAL = "+275760-09-13";
+
+/** Which dates a calendar has, said beside a date it does not. */
+export const rangeSentence = (
+  first: string | number,
+  last: string | number,
+): string =>
+  String(last) === LAST_DAY_OF_TEMPORAL
+    ? `This calendar has dates from ${first} on.`
+    : `This calendar has dates from ${first} to ${last}.`;
 
 interface IsoRange {
   readonly first: string;
@@ -41,7 +54,7 @@ export function calendarRangeSentence(id: CalendarFactId): string {
 
 /**
  * The range sentence of calendar `id` when it has no date for `isoDate`, else `""`. A calendar that
- * answers outside its reliable years has no such line.
+ * answers outside its defined years has no such line.
  */
 export function calendarRangeLine(id: CalendarFactId, isoDate: string): string {
   const { range, outside } = CALENDAR_FACTS[id];

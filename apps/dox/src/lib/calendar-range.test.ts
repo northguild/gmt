@@ -6,8 +6,8 @@ import {
   calendarRangeLineOfYear,
   calendarRangeSentence,
   outsideRangeLine,
+  rangeSentence,
 } from "./calendar-range";
-import { rangeSentence } from "./calendrical-text";
 
 const tibetan = CALENDAR_FACTS.tibetan.range as { first: string; last: string };
 const sentence = rangeSentence(tibetan.first, tibetan.last);

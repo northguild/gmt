@@ -6,7 +6,7 @@ import {
   BIKRAM_SAMBAT_RANGE,
   HINDU_SOLAR_RANGES,
 } from "~/data/calendar-ranges";
-import { outsideRangeLine } from "./calendar-range";
+import { outsideRangeLine, rangeSentence } from "./calendar-range";
 import { html, type SafeHtml } from "~/widgets/builders";
 import {
   type LanesPagerContent,
@@ -19,11 +19,7 @@ import {
   heldWord,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import {
-  NO_CALENDAR_DATE,
-  SIGNAL_TEXT,
-  rangeSentence,
-} from "./calendrical-text";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import {
   SOLAR_CALENDARS,
   type MonthStart,

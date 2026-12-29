@@ -15,8 +15,8 @@ import {
   formatRuleLines,
   parseRuleLine,
   parseRuleLines,
-  type StoredRule,
 } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
 import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
 import { lib } from "~/test/holiday-lib";
 

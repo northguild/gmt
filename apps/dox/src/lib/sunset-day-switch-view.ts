@@ -23,11 +23,8 @@ import { valueLabel } from "~/widgets/builders/timeline";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/sunset-day-switch.module.css";
-import {
-  NO_CALENDAR_DATE,
-  signalText,
-  rangeSentence,
-} from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE, signalText } from "./calendrical-text";
 import type {
   BadiDay,
   Phase,

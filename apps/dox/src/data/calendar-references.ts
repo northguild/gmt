@@ -17,10 +17,10 @@ const source = (
   href?: string,
 ): CalendarReference => ({ title, checked, ...(href && { href }) });
 
-const RELIABLE_YEARS = [
+const DEFINED_YEARS = [
   source(
     "Intl Era and Month Code proposal",
-    "Table 1, the years this calendar gives reliably",
+    "Table 1, the years it defines this calendar for",
     "https://tc39.es/proposal-intl-era-monthcode/",
   ),
 ];
@@ -49,10 +49,17 @@ const JANSON = (checked: string) =>
   );
 
 export const CALENDAR_REFERENCES = {
-  chinese: RELIABLE_YEARS,
-  dangi: RELIABLE_YEARS,
-  "islamic-umalqura": RELIABLE_YEARS,
-  persian: RELIABLE_YEARS,
+  chinese: DEFINED_YEARS,
+  dangi: DEFINED_YEARS,
+  "islamic-umalqura": [
+    ...DEFINED_YEARS,
+    source(
+      "R.H. van Gent, The Umm al-Qura Calendar of Saudi Arabia",
+      "the 1,740 month starts of 1356 to 1500 AH",
+      "https://webspace.science.uu.nl/~gent0113/islam/ummalqura.htm",
+    ),
+  ],
+  persian: DEFINED_YEARS,
   armenian: DERSHOWITZ,
   maya: DERSHOWITZ,
   bahai: [
@@ -110,22 +117,28 @@ export const CALENDAR_REFERENCES = {
   "islamic-crescent": [
     source(
       "Malaysia's published calendar",
-      "month starts, 1443 to 1449 AH",
+      "80 month starts, 1443 to 1449 AH; 78 agree",
       "https://www.e-solat.gov.my/",
     ),
     source(
       "Türkiye's published calendar",
-      "month starts, 1443 to 1457 AH",
+      "174 month starts, 1443 to 1457 AH; 173 agree",
       "https://vakithesaplama.diyanet.gov.tr/dini_gunler.php",
     ),
-    source("Muhammadiyah's calendar", "month starts, 1447 to 1466 AH"),
-    source("Month starts published in Indonesia", "1448 AH"),
-    source("Month starts published in Singapore", "1447 AH"),
+    source(
+      "Muhammadiyah's calendar",
+      "240 month starts, 1447 to 1466 AH; 218 agree",
+    ),
+    source(
+      "Month starts published in Indonesia",
+      "12, all of 1448 AH; all agree",
+    ),
+    source("Month starts published in Singapore", "2, of 1447 AH; both agree"),
   ],
   "japanese-lunisolar": [
     source(
       "National Astronomical Observatory of Japan, 中秋の名月とは",
-      "month 8 day 15 of each year to 2052",
+      "month 8 day 15 of the years it lists, 2011 to 2050",
       "https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html",
     ),
     source(
@@ -183,7 +196,7 @@ export const CALENDAR_REFERENCES = {
   mongolian: [
     source(
       "Mongolian Wikipedia, Цагаан сар",
-      "New Years, 1989 to 2026",
+      "New Years, 1989 to 2025; its date for 2026 is a day early",
       "https://mn.wikipedia.org/wiki/%D0%A6%D0%B0%D0%B3%D0%B0%D0%B0%D0%BD_%D1%81%D0%B0%D1%80",
     ),
     JANSON("Table 9. Single days are less tested"),

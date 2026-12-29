@@ -13,7 +13,7 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-A leap month is missing from most years, and a month does not always have a thirtieth day, so a lunar birthday has no date in some years. `addDate` has to choose: `constrain` moves the birthday to the nearest date that exists, and `reject` gives no date. The library leaves the choice to the caller and has no default.
+A leap month is missing from most years, and a month does not always have a thirtieth day, so a lunar birthday has no date in some years. `addDate` has to choose: `constrain`, the default, moves the birthday to the nearest date that exists, and `reject` gives no date.
 
 </Fragment>
 
@@ -39,7 +39,7 @@ A birth date in a lunisolar calendar has a month code and a day. A month code th
 
 **As text.** [`formatDate`](/reference/plain/format/formatDate/) writes the birth date in the locale and calendar you choose, such as the leap month and day in Chinese. The Vietnamese, Burmese, Tibetan and Mongolian calendars have no locale text, so a birth date there reads as the month code and the day.
 
-The Gregorian twin of this tool is [Leap-Day Birthday](/tools/leap-day-birthday/), where a 29 February birth has no date in most years. See also the [Calendar Converter](/tools/calendar-converter/) and the [Lunar New Year Finder](/tools/lunar-new-year-finder/).
+The Gregorian twin of this tool is [Leap-Day Birthday](/tools/leap-day-birthday/), because 29 February is missing from most years. See also the [Calendar Converter](/tools/calendar-converter/) and the [Lunar New Year Finder](/tools/lunar-new-year-finder/).
 
 **This page or Lunar Anniversary Dates?** This page starts from an ISO birth date in one calendar. It shows what adding years does when the month or day is missing. [Lunar Anniversary Dates](/tools/lunar-anniversary-dates/) starts from a lunar month and day, puts two calendars side by side and never moves a date.
 

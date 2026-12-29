@@ -19,7 +19,8 @@ import {
 } from "./calendrical-calendars";
 import type { CalendricalAdapter } from "./calendrical-lib";
 import { loadCalendricalAdapter } from "./calendrical-lib";
-import { LONG_OPTIONS, rangeSentence } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { LONG_OPTIONS } from "./calendrical-text";
 import { byLabel } from "./calendar-systems";
 import { GMT_MODULES } from "./gmt-modules";
 import { literal } from "./literal";

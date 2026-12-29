@@ -27,7 +27,8 @@ import {
 } from "~/widgets/families/calendrical/month-lane";
 import { rokuyoText } from "~/widgets/families/japanese/rokuyo-text";
 import styles from "~/widgets/tools/rokuyo-calendar.module.css";
-import { NO_CALENDAR_DATE, rangeSentence } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE } from "./calendrical-text";
 import type { DayReading } from "./japanese-reader";
 import type { RokuyoMonth, RokuyoMonthDay } from "./rokuyo-calendar";
 import { encodeWidgetPermalink } from "./widget-permalink";

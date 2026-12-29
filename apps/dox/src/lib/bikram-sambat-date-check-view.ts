@@ -23,12 +23,8 @@ import {
   type BikramBand,
 } from "./bikram-sambat-date-check-evidence";
 import { PATTERNS } from "./bikram-sambat-date-check-chart";
-import {
-  NO_DATE,
-  SIGNAL_TEXT,
-  NO_CALENDAR_DATE,
-  rangeSentence,
-} from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_DATE, SIGNAL_TEXT, NO_CALENDAR_DATE } from "./calendrical-text";
 import { SIGNAL_LOST } from "./clock-change-common";
 
 const PREDICTION = "prediction";

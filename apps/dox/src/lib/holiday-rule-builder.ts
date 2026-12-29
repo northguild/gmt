@@ -19,12 +19,8 @@ import type {
   WeekdayOrdinal,
 } from "@northguild/gmt";
 import { Temporal } from "@northguild/gmt";
-import {
-  MAX_RULES,
-  formatRuleLines,
-  parseRuleLines,
-  type StoredRule,
-} from "./holiday-codec";
+import { MAX_RULES, formatRuleLines, parseRuleLines } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
 import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
 import { computedCalendar, type CycleId } from "~/data/computed-rule-calendars";
 import {

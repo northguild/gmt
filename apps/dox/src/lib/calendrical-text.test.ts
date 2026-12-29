@@ -2,11 +2,11 @@
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { repeatedDayText } from "./calendrical-field-text";
+import { rangeSentence } from "./calendar-range";
 import {
   isoText,
   outsideSentence,
   printCalls,
-  rangeSentence,
   refusedSentence,
   sampleTexts,
   SIGNAL_TEXT,

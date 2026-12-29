@@ -53,12 +53,12 @@ if (result === null) {
 <Mistake
   severity="medium"
   title="Reading a calendar year out of the string"
-  description="convertDateToCalendar and convertZonedToCalendar write the RFC 9557 form: ISO digits, then a [u-ca=...] annotation. The digits are the ISO date in every calendar, so slicing the string gives the ISO year, never the Hebrew year or the Japanese era year. Read calendar fields from Temporal."
+  description="convertDateToCalendar and convertZonedToCalendar write the RFC 9557 form: ISO digits, then a [u-ca=...] annotation. The digits are the ISO date in every calendar, so slicing the string gives the ISO year, never the Hebrew year or the Japanese era year. Read a calendar field with the function named after it."
   wrongCode={`const jy = convertDateToCalendar("2024-03-15", "japanese").slice(0, 4); // "2024" — the ISO year, not the era year`}
-  rightCode={`import { convertDateToCalendar, Temporal } from "@northguild/gmt";
+  rightCode={`import { convertDateToCalendar, parseEraYearFromCalendarDate } from "@northguild/gmt";
 
 const jp = convertDateToCalendar("2024-03-15", "japanese"); // "2024-03-15[u-ca=japanese]"
-Temporal.PlainDate.from(jp).eraYear; // 6 — Reiwa 6`}
+parseEraYearFromCalendarDate(jp); // 6 — Reiwa 6`}
 />
 
 <Mistake

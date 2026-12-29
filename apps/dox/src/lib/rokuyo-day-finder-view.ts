@@ -28,11 +28,11 @@ import {
   type ResolutionFrame,
 } from "~/widgets/families/japanese/resolution-plates";
 import styles from "~/widgets/tools/rokuyo-day-finder.module.css";
+import { rangeSentence } from "./calendar-range";
 import {
   NO_CALENDAR_DATE,
   SIGNAL_TEXT,
   refusedSentence,
-  rangeSentence,
 } from "./calendrical-text";
 import { RESOLUTIONS } from "./japanese-reader";
 import {

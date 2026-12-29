@@ -1,8 +1,9 @@
 /**
  * What the calendrical tools share when they write a date as text: the options every calendar
  * and the ISO reference are written with, the plain `formatDate` call that is the reference, and
- * the texts a slot has to reserve room for. A calendar with no format function has no text to write. The calendars are the registry's, so a calendar added
- * there is written here with no edit.
+ * the texts a slot has to reserve room for. A calendar with no format function has no
+ * text to write. The calendars are the registry's, so a calendar added there is written here with
+ * no edit.
  */
 import {
   CALENDRICAL_CALENDARS,
@@ -11,6 +12,7 @@ import {
 } from "./calendrical-calendars";
 import type { CalendricalKind } from "./calendrical-kinds";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
+import { rangeSentence } from "./calendar-range";
 import { literal } from "./literal";
 
 /** What a date reads in a calendar whose range does not hold it: a correct answer, not an alarm. */
@@ -33,18 +35,6 @@ export const signalText = (reason: string): string =>
 export const refusedSentence = (
   what: "year" | "date" | "month" | "Long Count",
 ): string => `The library cannot read this ${what}.`;
-
-/** Temporal's last day: a range that ends here has no end of its own to print. */
-export const LAST_DAY_OF_TEMPORAL = "+275760-09-13";
-
-/** Which dates a calendar has, said beside a date it does not. */
-export const rangeSentence = (
-  first: string | number,
-  last: string | number,
-): string =>
-  String(last) === LAST_DAY_OF_TEMPORAL
-    ? `This calendar has dates from ${first} on.`
-    : `This calendar has dates from ${first} to ${last}.`;
 
 /** A year past a calendar's range: an answer with no date in it, and the range beside it. */
 export const outsideSentence = (

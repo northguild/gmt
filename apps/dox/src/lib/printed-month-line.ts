@@ -4,11 +4,8 @@
  * another month stands in for the one asked for. No DOM.
  */
 import { KALACAKRA_RANGE } from "~/data/calendar-ranges";
-import {
-  NO_CALENDAR_DATE,
-  SIGNAL_TEXT,
-  rangeSentence,
-} from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import { almanacLeapLine } from "./lunar-reader";
 import { substitutedNote, type PrintedDayId } from "./printed-days";
 

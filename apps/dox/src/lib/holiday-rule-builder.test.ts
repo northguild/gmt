@@ -2,7 +2,8 @@
  * The Holiday Rule Builder's pure module against the real library. Expected
  * dates are the library spec's; counts are derived, never literal.
  */
-import { MAX_RULES, parseRuleLine, type StoredRule } from "./holiday-codec";
+import { MAX_RULES, parseRuleLine } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
 import { libraryRule, loadComputedModules } from "./holiday-computed";
 import {
   BUILDER_PRESETS,

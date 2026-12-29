@@ -18,11 +18,8 @@ import {
 } from "~/widgets/families/calendrical/moon-marks";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/four-moon-days-planner.module.css";
-import {
-  NO_CALENDAR_DATE,
-  rangeSentence,
-  refusedSentence,
-} from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE, refusedSentence } from "./calendrical-text";
 import {
   MOON_PICK_WORDS,
   type MoonMonth,

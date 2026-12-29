@@ -21,7 +21,7 @@ import type {
   ComputedCycleRule,
   ComputedFixedRule,
   StoredRule,
-} from "./holiday-codec";
+} from "./holiday-stored-rule";
 import { literal } from "./literal";
 import { WidgetLoadError } from "./widget-mount";
 

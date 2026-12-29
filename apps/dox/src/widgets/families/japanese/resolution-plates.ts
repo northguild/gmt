@@ -7,7 +7,8 @@
  */
 import { JAPANESE_RANGE } from "~/data/calendar-ranges";
 import { RESOLUTION_LABELS } from "~/data/japanese-lunisolar";
-import { NO_DATE, SIGNAL_TEXT, rangeSentence } from "~/lib/calendrical-text";
+import { rangeSentence } from "~/lib/calendar-range";
+import { NO_DATE, SIGNAL_TEXT } from "~/lib/calendrical-text";
 import {
   lunarDateText,
   RESOLUTIONS,
