@@ -265,14 +265,16 @@ textarea::selection {
   }
 }
 
-/* The thin bar's thumb: GMT's cyan ink made translucent, at the worktree docs' strengths (48%
-   dark, 63% light). Declared per theme and again on a dark island, which keeps the dark value.
-   The page keeps the bar's room, so the header does not shift between a short page and a long
-   one. */
+/* The thin bar's thumb is a fill, so it takes `--gmt-cyan`, not the text-only `-ink`
+   (`gmt-tokens.css`). In the dark theme it is 48% cyan, 3.18:1 on the page and 3.26:1 on the
+   sidebar. The light cyan made translucent falls below 3:1 (63% measures 2.04:1 to 2.22:1), so
+   there the thumb is solid: 3.12:1 on `#ececec`, the darkest light surface. Declared
+   again on a dark island, which keeps the dark value. The page keeps the bar's room, so the header
+   does not shift between a short page and a long one. */
 :root {
   --gmt-scrollbar-thin-thumb: color-mix(
     in srgb,
-    var(--gmt-cyan-ink) 48%,
+    var(--gmt-cyan) 48%,
     transparent
   );
 
@@ -280,17 +282,13 @@ textarea::selection {
 }
 
 [data-theme="light"] {
-  --gmt-scrollbar-thin-thumb: color-mix(
-    in srgb,
-    var(--gmt-cyan-ink) 63%,
-    transparent
-  );
+  --gmt-scrollbar-thin-thumb: var(--gmt-cyan);
 }
 
 .gmt-theme-dark {
   --gmt-scrollbar-thin-thumb: color-mix(
     in srgb,
-    var(--gmt-cyan-ink) 48%,
+    var(--gmt-cyan) 48%,
     transparent
   );
 }
@@ -456,7 +454,7 @@ textarea::selection {
 [data-theme="light"]
   :root.is-scrolling
   :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical {
-  background: var(--gmt-cyan-ink);
+  background: var(--gmt-cyan-bright);
   background-clip: padding-box;
   border-color: transparent;
 }
