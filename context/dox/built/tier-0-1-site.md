@@ -101,12 +101,14 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
   `astro.config.mjs`, because hooks run in list order and Pagefind and the dist gates must read
   the final HTML. `og:image:alt` describes the card, never copies the page title.
   `scripts/share-preview.test.ts` checks every indexable page.
+- The share card's site line is the first sentence of `hero.tagline` (`content/docs/index.mdx`,
+  the one home of the tagline).
 - The share card is drawn with CanvasKit (`src/lib/og-art.ts` holds the look). Text sits inside
   x 285-915 (the square a preview app crops to). Nothing is shortened: `renderCard` throws when a
   title fits at no size. The PNG stays under WhatsApp's 300 KB. The Earth artwork is rebuilt by hand
   with `pnpm --filter dox exec tsx scripts/build-og-earth.ts`; it is not part of `generate`.
   `pnpm --filter dox run social-preview` rewrites the images in `apps/dox/assets/share/`; rerun it
-  after any change to `og-art.ts` or `og-earth.webp`.
+  after any change to the tagline, `og-art.ts` or `og-earth.webp`.
 - Every docs page gets one `<link rel="describedby" type="text/plain">` to its namespace
   `llms.txt` (root file elsewhere); the 404 page has none. No page has a `text/plain` alternate.
 - The 404 page drops its canonical and gets `noindex` in `route-data.ts`. The sitemap leaves out
@@ -168,6 +170,7 @@ Scripts on every page ship as one `page-shell` chunk: `PAGE_SHELL_SCRIPTS` (`src
 - A code frame that opens a tab panel has a square start-start corner; the rule must win by
   position (same specificity as the terminal rule), never `!important`.
 - `/why-gmt/` is a normal doc page with plain `##` headings; only the landing uses `splash`.
+  `CalendarOfTheDay.astro` imports the library only once in view.
 - `/bundle-size` shows GMT on each of the two polyfills, from `src/generated/bundle-size.json`
   (`scripts/bundle-size.mjs report`). Its `polyfills[]` holds one set per package, found by the
   `shipped` flag, never by index. `src/lib/bundle-size-figures.ts` holds every figure and imports

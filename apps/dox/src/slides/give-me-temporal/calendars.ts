@@ -7,15 +7,9 @@
  * come back as values; formatted text does not count. The verdict is the probe's, never typed here. `assertCalendarRecord` fails the
  * build when the record and the zone probe disagree.
  */
+import { GMT_CALENDARS } from "~/data/calendar-coverage";
 import { zoneProbe, type ProbeRecord } from "~/data/zone-probe";
-import {
-  CALENDRICAL_CALENDARS,
-  CALENDRICAL_OUTSIDE_REGISTRY,
-  type CalendricalId,
-} from "~/lib/calendrical-calendars";
 import snapshot from "./intl-date-calendars.json";
-
-type GmtCalendarId = CalendricalId | keyof typeof CALENDRICAL_OUTSIDE_REGISTRY;
 
 export const CALENDARS = ["persian", "japanese", "chinese", "indian"] as const;
 export type Calendar = (typeof CALENDARS)[number];
@@ -133,24 +127,18 @@ const count = (n: number): string => n.toLocaleString("en");
 const sentence = (text: string): string =>
   text.replace(/^./, (c) => c.toUpperCase());
 
-/** Every calendar GMT computes that Temporal does not cover, by module id and name. */
-export const GMT_CALENDARS: Readonly<Record<GmtCalendarId, string>> = {
-  ...(Object.fromEntries(
-    CALENDRICAL_CALENDARS.map((row) => [row.id, row.label]),
-  ) as Record<CalendricalId, string>),
-  ...CALENDRICAL_OUTSIDE_REGISTRY,
-};
+/** Every calendar GMT computes that Temporal does not cover. */
+export const computedCalendars = GMT_CALENDARS.filter((c) => c.computed);
 
 /** The ones the line names. */
-const NAMED: readonly GmtCalendarId[] = [
-  "burmese",
-  "hindu-lunisolar",
-  "khmer-lunar",
-  "tibetan",
-];
+const NAMED = ["burmese", "hindu-lunisolar", "khmer-lunar", "tibetan"];
+
+const named = computedCalendars
+  .filter((c) => NAMED.includes(c.id))
+  .map((c) => c.name);
 
 /** The calendars past Temporal, said to the audience. */
-export const moreCalendars = `GMT also computes ${Object.keys(GMT_CALENDARS).length} calendars that Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(NAMED.map((id) => GMT_CALENDARS[id]))}.`;
+export const moreCalendars = `GMT also computes ${computedCalendars.length} calendars that Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(named)}.`;
 
 /** One table cell, spanning `span` calendars: one mark: a tick for a pass, the count wrong, or a dash for not supported. */
 interface CalendarViewCell {

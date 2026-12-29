@@ -162,8 +162,10 @@ Rules and traps for generated content. The hand-written pages: [tier-0-1-pages.m
 - The defect table reads each group's `state` from `temporal-compat.json` (the canary owns state;
   the page never reads `failing`, `through` or a version to pick a badge). A reason never says
   "probe". The label is "Kept on purpose" ("Guarded" means the `gmtGuard` join).
-- Filing badges are derived from the filing's own fields (`src/lib/upstream-badges.ts`), never
-  hand-kept. Icons are inline Octicons (`src/lib/octicons.ts`), no icon font or CDN.
+- What a badge says is worked out from the filing's own fields, never hand-kept
+  (`src/lib/upstream-badges.ts`, which build scripts also read, so it takes no widget kit);
+  `lib/upstream-chip.ts` draws it with the kit `badge`. Icons are inline Octicons
+  (`src/lib/octicons.ts`), no icon font or CDN.
   An icon sits on the title's first line, within 2 px.
 - `/pulse/` lists every scheduled check from `scripts/lib/pulse.mjs`. `pnpm pulse:check` (CI Story
   consistency) fails on a scheduled workflow with no entry, a missing `Pulse check:` line, an

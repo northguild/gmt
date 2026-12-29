@@ -59,7 +59,7 @@ const YEAR_SPAN = 100;
 export const PUBLISHED_EXCEPTION =
   "In 1995, 1996 and 1997 the published Thai calendar starts the lunar year one day before the general rule.";
 
-export const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, HOLY_DAY_PRESETS);
+const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, HOLY_DAY_PRESETS);
 
 /**
  * The widget's chrome, seeded with `args` so the first paint shows them. The plates and lanes are

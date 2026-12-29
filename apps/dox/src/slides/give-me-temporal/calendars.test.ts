@@ -7,7 +7,7 @@ import {
   assertCalendarRecord,
   calendarExperiment,
   calendarRecord,
-  GMT_CALENDARS,
+  computedCalendars,
   moreCalendars,
   type CalendarRecord,
 } from "./calendars";
@@ -135,7 +135,7 @@ describe("experiment 5, calendars", () => {
   it("makes the footnote the calendars past Temporal", () => {
     expect(view.footnote).toBe(moreCalendars);
     expect(moreCalendars).toBe(
-      `GMT also computes ${Object.keys(GMT_CALENDARS).length} calendars that Temporal does not cover, such as Burmese, Hindu lunisolar, Khmer lunar and Tibetan.`,
+      `GMT also computes ${computedCalendars.length} calendars that Temporal does not cover, such as Burmese, Hindu lunisolar, Khmer lunar and Tibetan.`,
     );
   });
 
@@ -171,7 +171,7 @@ const PLANNED =
 
 /** The first word of each shipped calendar's name and id. */
 const shipped = new Set(
-  Object.entries(GMT_CALENDARS).flatMap(([id, label]) =>
+  computedCalendars.flatMap(({ id, name: label }) =>
     [id, label].map((name) => name.split(/[ -]/)[0]!.toLowerCase()),
   ),
 );
