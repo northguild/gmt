@@ -342,10 +342,10 @@ Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all 
 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968 and 1975
 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese` calendar.
 
-The library reads <code>{VIETNAMESE_RANGE.first}</code> to <code>{VIETNAMESE_RANGE.last}</code>, the last
-day of lunar 2102. A date outside that range is `null` or `""`.
+The library reads <code>{VIETNAMESE_RANGE.first}</code>, the first day of lunar 1900, to
+<code>{VIETNAMESE_RANGE.last}</code>, the last day of lunar 2102. A date outside that range is `null` or `""`.
 
-Before 1968 the year, month and day are China's, with one difference: lunar 1967 has 354 days,
+From 1900 to 1967 the year, month and day are China's, with one difference: lunar 1967 has 354 days,
 where China's has 355. The year is the related ISO year.
 Adding a year to a date in a leap month lands on a year that may have no such month. With
 `constrain` the date moves to the month with the same number, and with `reject` the result is

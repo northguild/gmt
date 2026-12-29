@@ -128,6 +128,19 @@ describe("wallMonth", () => {
     expect(monthOf("2103-01-15").note).toBeNull();
   });
 
+  it("reads the first Vietnamese day, and only the Chinese date the day before", () => {
+    const month = monthOf("1900-01-31");
+    expect(fieldsOf(dayOf(month, "1900-01-31"), 0)).toEqual({
+      code: "M01",
+      day: 1,
+    });
+    expect(dayOf(month, "1900-01-30").lunar[0]).toBeNull();
+    expect(dayOf(month, "1900-01-30").lunar[1]).not.toBeNull();
+    expect(monthOf("1899-12-15").note).toMatch(
+      /^Vietnamese: no date in this calendar/,
+    );
+  });
+
   it("gives the registry's line before the Vietnamese rule starts, and none after", () => {
     expect(monthOf("1960-05-05").note).toMatch(/China's dates/);
     expect(monthOf("2030-02-02").note).toBeNull();

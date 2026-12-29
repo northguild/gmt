@@ -17,10 +17,12 @@ import {
   type ComparedPreset,
 } from "~/data/lunar-calendars-compared-presets";
 import { isoJan1 } from "./calendar-lag-ruler";
+import { calendarRangeLineOfYear } from "./calendar-range";
 import { calendricalRow } from "./calendrical-calendars";
 import { literal } from "./literal";
 import {
   type LunarCalendarId,
+  lunarDaysNote,
   type LunarPair,
   lunarRow,
   lunarYearNote,
@@ -318,14 +320,14 @@ function readYear(
     days,
     calendars,
     stretches,
-    // Past a calendar's last year there is nothing to set the other against.
-    kinds: pair.some((id) => year > (lunarRow(id).endYear ?? Infinity))
+    // In a year a calendar has no date for every day of, there is nothing to set the other against.
+    kinds: pair.some((id) => calendarRangeLineOfYear(id, year) !== "")
       ? NO_KINDS
       : kinds,
     daysApart:
       from1 === undefined || from2 === undefined ? null : from2 - from1,
     isoMonths: isoMonths(lib, from),
-    note: lunarYearNote(pair, year),
+    note: lunarDaysNote(pair, year, from, `${from.slice(0, -5)}12-31`),
     calls: printed ?? [],
   };
 }

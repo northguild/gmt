@@ -192,7 +192,7 @@ describe("the calendar chips", () => {
 
   it("says why an early year is the library's own count, only for the Vietnamese calendar", async () => {
     const rendered = await mount({ preset: "vietnamese-leap", year: 1950 });
-    const note = /Before 1968 the library gives China's dates/;
+    const note = /From 1900 to 1967 the library gives China's dates/;
     expect(screen.getByText(note)).toBeVisible();
     await rendered.user.click(screen.getByRole("radio", { name: "Chinese" }));
     expect(screen.queryByText(note)).not.toBeInTheDocument();

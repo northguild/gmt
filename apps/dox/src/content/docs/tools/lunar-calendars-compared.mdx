@@ -33,9 +33,9 @@ To see any date in these or other calendars, use the [Calendar Converter](/tools
 
 **Why they differ.** Each calendar starts a month on the day of the astronomical new moon, in its own time zone: the Vietnamese calendar counts the new moon at UTC+7 and the Chinese calendar counts it at UTC+8. A new moon between 23:00 and 24:00 at UTC+7 falls on the next day at UTC+8, so the Chinese month starts a day later. The page does not work this out: each month start is a call to [`convertDateToVietnameseCalendar`](/reference/calendrical/vietnamese/convertDateToVietnameseCalendar/) or to [`convertDateToCalendar`](/reference/plain/convert/convertDateToCalendar/), and [`diffDate`](/reference/plain/calculate/diffDate/) counts the days between.
 
-**Years before the calendar's rule.** The Vietnamese calendar's rule starts in a year the page names under the plates. Before it the library gives the Chinese dates, so the page claims no difference for those years.
+**1900 to 1967.** For these years the library gives the Chinese dates as the Vietnamese ones, and the line under the plates says so.
 
-**Where the Vietnamese calendar ends.** GMT's Vietnamese dates end on 6 February 2103, the last day of lunar year 2102. For a later year the plates give no Vietnamese New Year, and the page compares nothing.
+**Where the Vietnamese calendar starts and ends.** GMT's Vietnamese dates start on 31 January 1900, the first day of lunar year 1900, and end on 6 February 2103, the last day of lunar year 2102. In 1900, 2103 and any year outside them the page claims no difference.
 
 **Scan.** The page reads the fifty years each side of the current year once, when it opens, and the strip and the jump buttons fill when it finishes. Moving the slider or choosing a preset reads nothing more; a typed year outside the slider is read on its own and has no jump buttons.
 

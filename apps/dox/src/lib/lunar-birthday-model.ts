@@ -205,19 +205,17 @@ export function buildModel(lib: LunarLib, state: BirthdayState): BirthModel {
     return birthRow(lib, facts, state, year, year === start ? calls : null);
   });
   const years = rows.flatMap((r) => (r.year === null ? [] : [r.year]));
-  const earliest = Math.min(facts?.year ?? Infinity, ...years);
+  const shown = facts === null ? years : [facts.year, ...years];
   return {
     facts,
     outOfRange,
     rangeLine: outOfRange ? calendarRangeLine(state.calendar, state.birth) : "",
     rows,
     calls,
-    // A birth date outside the range has its own line, so only the start line is added to it.
-    note: lunarYearNote(
-      [state.calendar],
-      earliest,
-      outOfRange ? -Infinity : Math.max(...years),
-    ),
+    // A birth date outside the range has its own line and no dates, so there is nothing to add.
+    note: outOfRange
+      ? null
+      : lunarYearNote([state.calendar], Math.min(...shown), Math.max(...shown)),
   };
 }
 

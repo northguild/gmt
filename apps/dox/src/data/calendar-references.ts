@@ -82,7 +82,12 @@ export const CALENDAR_REFERENCES = {
     "with the other almanac, 730 published days, 2025-04-14 to 2027-04-13",
   ),
   burmese: [
-    source("Irwin, The Burmese & Arakanese Calendars (1909)", "1855 to 1950"),
+    source("Irwin, The Burmese & Arakanese Calendars (1909)", "1855 to 1909"),
+    source(
+      "Yan Naing Aye, mmcal",
+      "the program's tables for the years after 1909",
+      "https://github.com/yan9a/mmcal",
+    ),
     source(
       "The Global New Light of Myanmar",
       "mastheads to 2026; the link is the issue of 20 April 2026, at a mirror",
@@ -92,9 +97,16 @@ export const CALENDAR_REFERENCES = {
   "hindu-lunisolar": PANCHANG(
     "22 March 1984 to 21 March 1985, 21 March 1992 to 21 March 1993 and 22 March 2017 to 20 April 2027. All agree but six days on which the almanac contradicts itself",
   ),
-  "hindu-solar": PANCHANG(
-    "576 month starts of April 1984 to March 1985, April 1992 to March 1993 and April 2017 to March 2027; 565 agree",
-  ),
+  "hindu-solar": [
+    ...PANCHANG(
+      "576 month starts of April 1984 to March 1985, April 1992 to March 1993 and April 2017 to March 2027; 563 agree",
+    ),
+    source(
+      "Kerala Gazette Extraordinary, 12 February 2018",
+      "its date, 29 Makaram 1193",
+      "https://prsindia.org/files/bills_acts/bills_states/kerala/2018/No.12-18.pdf",
+    ),
+  ],
   "islamic-crescent": [
     source(
       "Malaysia's published calendar",
@@ -194,6 +206,11 @@ export const CALENDAR_REFERENCES = {
     source("American Sikh Council calendar", "555 NS"),
   ],
   vietnamese: [
+    source(
+      "Ho Ngoc Duc, amlich-hnd.js",
+      "its table of lunar 1900 to 2102: 2,506 of 2,511 months start on the same day",
+      "https://web.archive.org/web/20161127224010/https://www.informatik.uni-leipzig.de/~duc/amlich/JavaScript/amlich-hnd.js",
+    ),
     source(
       "Ho Ngoc Duc, Âm lịch Việt Nam qua các thời kỳ lịch sử",
       "1968 to 1975",

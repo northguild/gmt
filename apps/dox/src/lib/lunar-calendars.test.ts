@@ -2,7 +2,7 @@ import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import {
   LUNAR_CALENDARS,
-  lunarMonthNote,
+  lunarDaysNote,
   lunarRow,
   lunarYearNote,
   type LunarCalendarId,
@@ -89,23 +89,64 @@ describe("the lunar calendars", () => {
   });
 });
 
-describe("the end of the Vietnamese calendar", () => {
-  const { last } = VIETNAMESE_RANGE;
+describe("where the Vietnamese calendar starts and ends", () => {
+  const { first, last } = VIETNAMESE_RANGE;
+  const line = `Vietnamese: no date in this calendar. ${calendarRangeSentence("vietnamese")}`;
+  const since = lunarRow("vietnamese").since!.text;
 
-  it("has a date on its last day and none the day after", () => {
+  it("has a date on its first and last days, and none the day before or after", () => {
     expect(calendarRangeLine("vietnamese", last)).toBe("");
     expect(calendarRangeLine("vietnamese", "2103-02-07")).toBe(
       calendarRangeSentence("vietnamese"),
     );
-    expect(last).toBe("2103-02-06");
+    expect(calendarRangeLine("vietnamese", first)).toBe("");
+    expect(calendarRangeLine("vietnamese", "1900-01-30")).toBe(
+      calendarRangeSentence("vietnamese"),
+    );
+    expect([first, last]).toEqual(["1900-01-31", "2103-02-06"]);
   });
 
-  it("says so for a year or a month past it, and not before", () => {
-    const line = `Vietnamese: no date in this calendar. ${calendarRangeSentence("vietnamese")}`;
+  it("says so for a year or a month past its end, and not before", () => {
     expect(lunarYearNote(["vietnamese"], 2102)).toBeNull();
     expect(lunarYearNote(["vietnamese"], 2103)).toBe(line);
-    expect(lunarMonthNote(["vietnamese"], 2103, "2103-01-31")).toBeNull();
-    expect(lunarMonthNote(["vietnamese"], 2103, "2103-02-28")).toBe(line);
+    expect(
+      lunarDaysNote(["vietnamese"], 2103, "2103-01-01", "2103-01-31"),
+    ).toBeNull();
+    expect(
+      lunarDaysNote(["vietnamese"], 2103, "2103-02-01", "2103-02-28"),
+    ).toBe(line);
     expect(lunarYearNote(["chinese"], 2103)).toBeNull();
+  });
+
+  it("says China's dates are given from its first day, and only that there is no date before it", () => {
+    expect(lunarYearNote(["vietnamese"], 1899)).toBe(line);
+    expect(lunarYearNote(["vietnamese"], 1900)).toBe(since);
+    expect(lunarYearNote(["vietnamese"], 1899, 1900)).toBe(`${since} ${line}`);
+    const days = (year: number, from: string, to: string) =>
+      lunarDaysNote(["vietnamese"], year, from, to);
+    expect(days(1899, "1899-12-01", "1899-12-31")).toBe(line);
+    expect(days(1900, "1900-01-01", "1900-01-31")).toBe(`${since} ${line}`);
+    expect(days(1900, "1900-02-01", "1900-02-28")).toBe(since);
+  });
+});
+
+describe("a year before a calendar's first", () => {
+  it("gives the line for no date alone, for every calendar that starts later", () => {
+    const starts = LUNAR_CALENDARS.filter((c) => c.firstYear !== undefined);
+    expect(starts.map((c) => c.id)).toEqual([
+      "burmese",
+      "khmer-lunar",
+      "lao-lunar",
+      "mongolian",
+      "thai-lunar",
+      "tibetan",
+      "vietnamese",
+    ]);
+    for (const { id, label, firstYear, since } of starts) {
+      expect(lunarYearNote([id], firstYear! - 1)).toBe(
+        `${label}: no date in this calendar. ${calendarRangeSentence(id)}`,
+      );
+      expect(lunarYearNote([id], firstYear!)).toBe(since?.text ?? null);
+    }
   });
 });

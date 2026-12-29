@@ -99,6 +99,17 @@ describe("one year", () => {
     expect(model(since.year).note).toBeNull();
   });
 
+  it("claims no difference in a year the Vietnamese calendar has no date for every day of", () => {
+    for (const year of [1899, 1900, 2103, 2104]) {
+      const read = model(year);
+      expect(read.kinds).toEqual({ newYear: false, leap: false, month: false });
+      expect(read.stretches).toEqual([]);
+      expect(read.note).toContain("Vietnamese: no date in this calendar.");
+    }
+    expect(model(1901).note).toBe(lunarRow("vietnamese").since!.text);
+    expect(model(2102).note).toBeNull();
+  });
+
   it("gives no model for text that is no year", () => {
     expect(comparedYear(lunarLib, COMPARED, Number.NaN)).toBeNull();
     expect(comparedYear(lunarLib, COMPARED, 1.5)).toBeNull();

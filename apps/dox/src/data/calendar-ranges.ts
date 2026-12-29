@@ -45,6 +45,8 @@ export const BAHAI_YEAR_BOUNDS = {
 export const BURMESE_RANGE = {
   first: "1855-04-15",
   last: "+275760-09-13",
+  /** The lunar year of `first`, the last day of Tagu. */
+  firstYear: 1217,
   /** The first lunar year whose 1 Tagu is in range. */
   firstWholeYear: 1218,
   /** The year of `last`, minus 1. */
@@ -89,10 +91,12 @@ export const JAPANESE_RANGE = {
   lastYear: 2103,
 } as const;
 
-/** From Temporal's first day to the last day of lunar 2102. */
 export const VIETNAMESE_RANGE = {
-  first: "-271821-04-19",
+  first: "1900-01-31",
   last: "2103-02-06",
+  /** The lunar years: day 1 of the first is `first`, and the last day of the last is `last`. */
+  firstYear: 1900,
+  lastYear: 2102,
 } as const;
 
 const LAST = "+275760-09-13";

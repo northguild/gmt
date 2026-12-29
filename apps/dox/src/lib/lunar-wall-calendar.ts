@@ -17,7 +17,7 @@ import {
   type WallPreset,
 } from "~/data/lunar-wall-calendar-presets";
 import { isoMonth, SETUP_LINES } from "./iso-month";
-import { lunarRow, lunarMonthNote, type LunarPair } from "./lunar-calendars";
+import { lunarRow, lunarDaysNote, type LunarPair } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
 import { lunarReader, type LunarFields } from "./lunar-reader";
 import { encodeWidgetPermalink } from "./widget-permalink";
@@ -182,7 +182,7 @@ export function wallMonth(
     selected,
     differing: days.filter((d) => d.differs).length,
     note: Number.isInteger(year)
-      ? lunarMonthNote(pair, year, days.at(-1)!.iso)
+      ? lunarDaysNote(pair, year, days[0]!.iso, days.at(-1)!.iso)
       : null,
     setup: month.setup,
   };

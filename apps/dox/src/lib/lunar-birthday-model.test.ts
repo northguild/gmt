@@ -114,7 +114,10 @@ describe("the line before a calendar's rule starts", () => {
         buildModel(lib, state({ calendar: id, ...over })).note;
       const since = lunarRow(id).since;
       if (since === null) {
-        expect(note({ birth: "1950-05-05", year: "2026" })).toBeNull();
+        // A year the calendar has dates in: three count Buddhist years, 543 ahead.
+        const { firstYear = 0 } = lunarRow(id);
+        const year = firstYear > 2026 ? "2569" : "2026";
+        expect(note({ birth: "1992-05-05", year })).toBeNull();
         continue;
       }
       const c = CASES[id as keyof typeof CASES];
