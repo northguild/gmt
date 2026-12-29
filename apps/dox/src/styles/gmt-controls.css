@@ -288,6 +288,28 @@ textarea::selection {
   overflow-y: scroll;
 }
 
+/* The scroll lock. Starlight locks the page with `overflow: hidden` on `body` while search is
+   open, and while the mobile menu is open below 50rem (`Search.astro`, `MobileMenuToggle.astro`).
+   That reaches the page only while the root's own overflow is `visible`, and here it is `scroll`,
+   so the root takes the lock instead: `hidden`, keeping the bar's room so the header does not
+   move. `body` stays `visible`, or it would become a scroll container of its own and move sticky
+   boxes. The `:has()` looks only at the root's own child, so it does not re-style the page. */
+body:is([data-search-modal-open], [data-mobile-menu-expanded]) {
+  overflow: visible;
+}
+
+:root:has(> body[data-search-modal-open]) {
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
+
+@media (width < 50rem) {
+  :root:has(> body[data-mobile-menu-expanded]) {
+    overflow-y: hidden;
+    scrollbar-gutter: stable;
+  }
+}
+
 .gmt-theme-dark {
   --gmt-scrollbar-thin-thumb: color-mix(
     in srgb,
