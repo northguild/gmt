@@ -31,7 +31,11 @@ import { almanacLeapLine } from "./lunar-reader";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
 import { rangeSentence } from "./calendar-range";
-import { SIGNAL_TEXT, NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  SIGNAL_TEXT,
+  NO_CALENDAR_DATE,
+  NO_CALENDAR_DATE_LABEL,
+} from "./calendrical-text";
 
 const NO_SUCH_DAY = "no such day";
 const BLANK = "–";
@@ -344,5 +348,5 @@ export const LANES_KEY = [
   { ...monthPattern("M01"), words: "Months take turns: filled," },
   { ...monthPattern("M02"), words: "then open" },
   { ...monthPattern("M01L"), words: "Leap month, crossed" },
-  { series: 2, pattern: "dotted", words: "No date in this calendar" },
+  { series: 2, pattern: "dotted", words: NO_CALENDAR_DATE_LABEL },
 ] as const;

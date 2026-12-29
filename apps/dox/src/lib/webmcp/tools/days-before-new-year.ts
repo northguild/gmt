@@ -6,6 +6,7 @@
 import { showDaysBeforeNewYearInput } from "../../dox-tool-schemas";
 import { loadZoroastrianLib } from "../../zoroastrian-lib";
 import { daysFacts, permalinkOf, readArgs } from "../../days-before-new-year";
+import { refusedSentence } from "../../calendrical-text";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
@@ -42,7 +43,7 @@ export const def = definePageTool({
       notes:
         kind === "read"
           ? [projection].filter(Boolean)
-          : [line || "The library cannot read this year."],
+          : [line || refusedSentence("year")],
       link: encodeWidgetPermalink("days-before-new-year", permalinkOf(state)),
     };
   },

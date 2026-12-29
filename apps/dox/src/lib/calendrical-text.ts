@@ -18,6 +18,9 @@ import { literal } from "./literal";
 /** What a date reads in a calendar whose range does not hold it: a correct answer, not an alarm. */
 export const NO_CALENDAR_DATE = "no date in this calendar";
 
+/** The same words where they open a sentence or label a legend. */
+export const NO_CALENDAR_DATE_LABEL = "No date in this calendar";
+
 /** The short form, for a slot too narrow for the sentence; a line beside it says the rest. */
 export const NO_DATE = "no date";
 
@@ -33,7 +36,7 @@ export const signalText = (reason: string): string =>
 
 /** The sentence a reader hears for text the library refused. */
 export const refusedSentence = (
-  what: "year" | "date" | "month" | "Long Count",
+  what: "year" | "date" | "month" | "day and year" | "Long Count",
 ): string => `The library cannot read this ${what}.`;
 
 /** A year past a calendar's range: an answer with no date in it, and the range beside it. */

@@ -17,6 +17,7 @@ import {
 } from "~/data/holy-day-across-three-calendars-presets";
 import { fieldOf, monthCodeOf, readCall } from "./calendrical-calls";
 import type { CalendricalLib } from "./calendrical-lib";
+import { NO_CALENDAR_DATE_LABEL } from "./calendrical-text";
 import { isoDayWindow, type IsoDayWindow } from "./iso-day-window";
 import { literal } from "./literal";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
@@ -162,7 +163,7 @@ type ReadyFacts = Extract<HolyFacts, { kind: "ready" }>;
 /** Which countries share a date, and how far the others are from them. */
 export function sentenceOf(facts: ReadyFacts): string {
   const dated = facts.countries.filter((c) => c.after !== null);
-  if (dated.length === 0) return "No date in this calendar";
+  if (dated.length === 0) return NO_CALENDAR_DATE_LABEL;
   if (dated.length === 1) return `Only ${dated[0]!.country} has a date here`;
   // The largest group of one date first; among equals, the earliest.
   const groups = [...new Set(dated.map((c) => c.after!))]

@@ -24,7 +24,12 @@ import {
 } from "./bikram-sambat-date-check-evidence";
 import { PATTERNS } from "./bikram-sambat-date-check-chart";
 import { rangeSentence } from "./calendar-range";
-import { NO_DATE, SIGNAL_TEXT, NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_DATE,
+  SIGNAL_TEXT,
+  NO_CALENDAR_DATE,
+  NO_CALENDAR_DATE_LABEL,
+} from "./calendrical-text";
 import { SIGNAL_LOST } from "./clock-change-common";
 
 const PREDICTION = "prediction";
@@ -115,7 +120,7 @@ export function answerText(facts: BikramFacts | null): string {
   }
 }
 
-const OUTSIDE_ANSWER = `No date in this calendar. ${rangeSentence(BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last)}`;
+const OUTSIDE_ANSWER = `${NO_CALENDAR_DATE_LABEL}. ${rangeSentence(BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last)}`;
 
 const ANSWER_SAMPLES = [SIGNAL_LOST, OUTSIDE_ANSWER];
 

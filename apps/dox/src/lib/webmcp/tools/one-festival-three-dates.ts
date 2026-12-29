@@ -10,6 +10,7 @@ import {
   permalinkOf,
   readArgs,
 } from "../../one-festival-three-dates";
+import { refusedSentence } from "../../calendrical-text";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
@@ -41,7 +42,7 @@ export const def = definePageTool({
       notes:
         kind === "read"
           ? [projection].filter(Boolean)
-          : [line || "The library cannot read this day and year."],
+          : [line || refusedSentence("day and year")],
       link: encodeWidgetPermalink(
         "one-festival-three-dates",
         permalinkOf(state),

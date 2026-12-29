@@ -9,6 +9,7 @@ import {
   readArgs,
 } from "../../birthday-by-sunrise";
 import { showBirthdayBySunriseInput } from "../../dox-tool-schemas";
+import { refusedSentence } from "../../calendrical-text";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { loadZoroastrianLib } from "../../zoroastrian-lib";
 import { jsonSafe } from "../json-safe";
@@ -44,7 +45,7 @@ export const def = definePageTool({
       notes:
         kind === "read"
           ? [birthdayLine, projection].filter(Boolean)
-          : [line || "The library cannot read this date."],
+          : [line || refusedSentence("date")],
       link: encodeWidgetPermalink("birthday-by-sunrise", permalinkOf(state)),
     };
   },

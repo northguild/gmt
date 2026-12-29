@@ -31,6 +31,7 @@ import styles from "~/widgets/tools/rokuyo-day-finder.module.css";
 import { rangeSentence } from "./calendar-range";
 import {
   NO_CALENDAR_DATE,
+  NO_CALENDAR_DATE_LABEL,
   SIGNAL_TEXT,
   refusedSentence,
 } from "./calendrical-text";
@@ -50,7 +51,7 @@ export const PAGE_ROWS = 12;
 const CHOOSE_NAME = "Choose a day name";
 const CHOOSE_DAY = "Choose a day from the list.";
 const NO_DAY = "No day in this month.";
-const NO_DATE_MONTH = "No date in this calendar in this month.";
+const NO_DATE_MONTH = `${NO_CALENDAR_DATE_LABEL} in this month.`;
 const NO_COUNT = "—";
 
 /** The written month and weekday names: the library's, for a fixed year that starts on a Monday. */
