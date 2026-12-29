@@ -1,6 +1,9 @@
 /* The resize handle: no width of its own, so the layout is unchanged. Its hit
-   area straddles the rail's border, which lights up on hover, focus and drag.
-   The drag state is `data-resizing` on the handle itself, set by RailResizer. */
+   area starts at the rail's border and reaches into the rail, not back over the
+   transcript, whose thin scrollbar sits against that border and must stay
+   draggable. The border lights up on hover, focus and drag; the line takes no
+   pointer events, so it does not reach over the scrollbar either. The drag
+   state is `data-resizing` on the handle itself, set by RailResizer. */
 .resizer {
   position: relative;
   flex: 0 0 0;
@@ -12,7 +15,7 @@
     content: "";
     position: absolute;
     inset-block: 0;
-    inset-inline-start: -0.375rem;
+    inset-inline-start: 0;
     inline-size: 0.75rem;
   }
 
@@ -23,6 +26,7 @@
     inset-inline-start: -1px;
     inline-size: 3px;
     background: transparent;
+    pointer-events: none;
     transition: background var(--gmt-duration-fast) var(--gmt-easing);
   }
 
