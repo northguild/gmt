@@ -6,8 +6,9 @@ import { builtSite, engineBrowser, openPage, settle } from "./lib/holds-kit";
 /**
  * The page's scroll lock, which the root's `overflow-y: scroll` (gmt-controls.css, the scrollbar)
  * must not break: while search or the mobile menu is open, wheeling over the page leaves it
- * where it was. And the thin scrollbar of the chat transcript is free to drag: the rail's resize
- * handle beside it reaches into the rail, not over the bar.
+ * where it was, and a page with no bar (/dox, a deck) keeps its width. And the thin scrollbar of
+ * the chat transcript is free to drag: the rail's resize handle beside it reaches into the rail,
+ * not over the bar.
  */
 
 const dist = distDirOrSkip();
@@ -67,6 +68,31 @@ describe.each(ENGINES)("the page's scroll lock in %s", (_name, type) => {
       await page.close();
     }
   });
+
+  it.each(["/dox/", "/slides/give-me-temporal/"])(
+    "keeps %s, which has no bar, as wide while search is open",
+    async (path) => {
+      const page = await openPage(engine, site, path, {
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: "reduce",
+      });
+      if (page === undefined) return;
+      try {
+        await settle(page);
+        const width = () =>
+          page.evaluate(() => document.body.getBoundingClientRect().width);
+        const closed = await width();
+        await page
+          .locator("site-search button[data-open-modal]")
+          .first()
+          .click();
+        await page.locator("dialog[open]").waitFor({ state: "visible" });
+        expect(await width()).toBe(closed);
+      } finally {
+        await page.close();
+      }
+    },
+  );
 
   it("leaves the chat transcript's scrollbar to the transcript", async () => {
     const page = await openPage(engine, site, "/dox/", {

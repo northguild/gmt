@@ -277,7 +277,9 @@ export default defineConfig({
             };
             window.addEventListener('scroll', scrolling, { passive: true });
             // Starlight locks the page with attributes on body; the root's scrollbar rules
-            // (gmt-controls.css) need them on the root, as data-scroll-lock.
+            // (gmt-controls.css) need them on the root, as data-scroll-lock. Only a page that has
+            // the bar gets it: /dox and the decks never scroll (root overflow hidden), and the
+            // lock's gutter would add room there for a bar that was never shown.
             const lock = () => {
               const body = document.body;
               const kind = body.hasAttribute('data-search-modal-open')
@@ -285,7 +287,9 @@ export default defineConfig({
                 : body.hasAttribute('data-mobile-menu-expanded')
                   ? 'menu'
                   : null;
-              if (kind) el.dataset.scrollLock = kind;
+              const barred =
+                el.dataset.scrollLock !== undefined || getComputedStyle(el).overflowY === 'scroll';
+              if (kind && barred) el.dataset.scrollLock = kind;
               else delete el.dataset.scrollLock;
             };
             const watch = () => {

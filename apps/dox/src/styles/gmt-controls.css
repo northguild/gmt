@@ -294,22 +294,33 @@ textarea::selection {
    open, and while the mobile menu is open below 50rem (`Search.astro`, `MobileMenuToggle.astro`).
    That reaches the page only while the root's own overflow is `visible`, and here it is `scroll`,
    so the root takes the lock instead: `hidden`, keeping the bar's room so the header does not
-   move. A head script (`astro.config.mjs`) copies the lock to the root as `data-scroll-lock`.
-   `body` stays `visible`, or it would become a scroll container of its own and move sticky
-   boxes. */
-body:is([data-search-modal-open], [data-mobile-menu-expanded]) {
+   move. A head script (`astro.config.mjs`) copies the lock to the root as `data-scroll-lock`, and
+   only on a page that has the bar: on /dox and the decks the root is already `hidden`, so there
+   Starlight's own lock stands and no room is added. `body` stays `visible` under the root's lock,
+   or it would become a scroll container of its own and move sticky boxes. While locked, the kept
+   room takes the colour of what covers the page, as one solid colour, because Chromium paints
+   only the background colour there: the teal over the page at the search scrim's strength
+   (`--gmt-glass-scrim`, 8% dark and 10% light), or at the menu pane's (8%). */
+:root[data-scroll-lock]
+  body:is([data-search-modal-open], [data-mobile-menu-expanded]) {
   overflow: visible;
 }
 
 :root[data-scroll-lock="search"] {
   overflow-y: hidden;
   scrollbar-gutter: stable;
+  background-color: color-mix(in srgb, var(--gmt-teal) 8%, var(--gmt-void));
+}
+
+[data-theme="light"][data-scroll-lock="search"] {
+  background-color: color-mix(in srgb, var(--gmt-teal) 10%, var(--gmt-void));
 }
 
 @media (width < 50rem) {
   :root[data-scroll-lock="menu"] {
     overflow-y: hidden;
     scrollbar-gutter: stable;
+    background-color: color-mix(in srgb, var(--gmt-teal) 8%, var(--gmt-void));
   }
 }
 
