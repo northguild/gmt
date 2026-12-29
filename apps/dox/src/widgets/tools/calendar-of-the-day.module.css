@@ -1,24 +1,14 @@
-/* The calendar of the day: its controls in two columns, one plate across the width. */
-
-.root {
-  display: grid;
-  gap: var(--gmt-space-3);
-}
-
-.controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: var(--gmt-space-3);
-}
+/* The calendar of the day: one plate across the width, and the two step buttons. */
 
 .plate > dl {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Two lines of room, so a long calendar name in a button moves nothing below it. */
+/* Two lines of room inside the button's own padding and border, so a long calendar name moves
+   nothing below it on a phone. */
 .steps button {
   flex: 1 1 12rem;
-  min-block-size: 3.75rem;
+  min-block-size: calc(2lh + 1rem + 2px);
 }
 
 .note {

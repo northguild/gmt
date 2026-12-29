@@ -10,11 +10,14 @@ import {
   buttonRow,
   dateInput,
   field,
+  fieldGrid,
+  findWidget,
   hint,
   html,
   idScope,
   paintCodeFrame,
   select,
+  widget,
   type SafeHtml,
 } from "../widgets/builders";
 import { defineElements } from "../widgets/define";
@@ -45,7 +48,8 @@ import {
   type MountFn,
 } from "./widget-mount";
 
-export const CALENDAR_OF_THE_DAY = "data-calendar-of-the-day";
+/** The figure's `data-widget` name. */
+export const CALENDAR_OF_THE_DAY = "calendar-of-the-day";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -92,13 +96,17 @@ export function renderCalendarOfTheDay(
   const { offered, leftOut } = dayCalendars();
   const current = view.calendar.id;
   const to = (steps: number) => stepCalendar(offered, current, steps);
-  return html`<div class="${styles.root}" data-calendar-of-the-day="${idPrefix}">
-    <div class="${styles.controls}">
-      ${field({
-        id: id("date"),
-        label: "Date",
-        control: (c) => dateInput({ ...c, value: view.date }),
-      })}
+  return widget(
+    {
+      name: CALENDAR_OF_THE_DAY,
+      label: "Calendar of the day",
+      scope: idPrefix,
+    },
+    html`${fieldGrid(html`${field({
+      id: id("date"),
+      label: "Date",
+      control: (c) => dateInput({ ...c, value: view.date }),
+    })}
       ${field({
         id: id("calendar"),
         label: "Calendar",
@@ -109,15 +117,14 @@ export function renderCalendarOfTheDay(
             value: current,
             options: offered.map((o) => ({ value: o.id, label: o.name })),
           }),
-      })}
-    </div>
-    <div class="${styles.plate}" id="${id("plate")}">${signalPlates([plateOf(view, samples)])}</div>
+      })}`)}
+    <div class="${styles.plate}" id="${id("plate")}">${signalPlates([plateOf(view, samples)], { gate: "hold" })}</div>
     <div class="${styles.steps}">${buttonRow(
       html`${button({ id: id("previous"), label: goLabel("Previous", to(-1)) })}${button({ id: id("next"), label: goLabel("Next", to(1)) })}`,
     )}</div>
     <div id="${id("calls")}">${callsFrame(view.writing.call, 1, samples.call)}</div>
-    <p class="${styles.note}">It opens on a different calendar each day. ${leftOutSentence(leftOut)}</p>
-  </div>`;
+    <p class="${styles.note}">It opens on a different calendar each day. ${leftOutSentence(leftOut)}</p>`,
+  );
 }
 
 /** Writes the example's own words into a button without replacing it, so focus stays. */
@@ -130,12 +137,7 @@ function relabel(el: HTMLElement, label: string): void {
  * picks is kept from then on.
  */
 export const mountCalendarOfTheDay: MountFn = async (root, _args, signal) => {
-  const el = root.matches(`[${CALENDAR_OF_THE_DAY}]`)
-    ? root
-    : root.querySelector<HTMLElement>(`[${CALENDAR_OF_THE_DAY}]`)!;
-  const id = idScope(el.getAttribute(CALENDAR_OF_THE_DAY)!);
-  const part = <T extends HTMLElement = HTMLElement>(local: string): T =>
-    el.querySelector<T>(`#${CSS.escape(id(local))}`)!;
+  const { el, part } = findWidget(root, CALENDAR_OF_THE_DAY);
   const controller = new AbortController();
   signal.addEventListener("abort", () => controller.abort(), {
     once: true,

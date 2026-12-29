@@ -70,6 +70,7 @@ const { figures, label, compact } = Astro.props as Props;
   /* Starlight's prose spacing and the glowing list tick (gmt-content.css) are for
      bullets; these items are tiles. */
   .gmt-figure-tiles li {
+    container-type: inline-size;
     margin: 0;
     padding: 0;
   }
@@ -110,6 +111,12 @@ const { figures, label, compact } = Astro.props as Props;
     line-height: 1.1;
     color: var(--gmt-cyan-ink);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Scaled to its tile, so a seven-digit figure stays on one line. */
+  .gmt-figures:not([data-compact]) .gmt-figure-value {
+    font-size: min(1.5rem, 10.5cqi);
+    white-space: nowrap;
   }
 
   .gmt-figure-label {

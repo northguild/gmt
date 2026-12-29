@@ -5,10 +5,13 @@
  * when the figure comes into view, so the library is not part of the page's first load.
  */
 import { CALENDAR_OF_THE_DAY_EXAMPLE } from "../lib/calendar-of-the-day-example";
-import { renderCalendarOfTheDay } from "../lib/calendar-of-the-day-mount";
+import {
+  CALENDAR_OF_THE_DAY,
+  renderCalendarOfTheDay,
+} from "../lib/calendar-of-the-day-mount";
 
 const { view, samples } = CALENDAR_OF_THE_DAY_EXAMPLE;
-const html = renderCalendarOfTheDay("calendar-of-the-day", view, samples).value;
+const html = renderCalendarOfTheDay(CALENDAR_OF_THE_DAY, view, samples).value;
 ---
 
 <Fragment set:html={html} />
@@ -22,7 +25,7 @@ const html = renderCalendarOfTheDay("calendar-of-the-day", view, samples).value;
   import { onceInView } from "../lib/once-in-view";
 
   document
-    .querySelectorAll<HTMLElement>(`[${CALENDAR_OF_THE_DAY}]`)
+    .querySelectorAll<HTMLElement>(`[data-widget="${CALENDAR_OF_THE_DAY}"]`)
     .forEach((el) => {
       onceInView(el, () => {
         mountCalendarOfTheDay(el, undefined, new AbortController().signal).catch(
