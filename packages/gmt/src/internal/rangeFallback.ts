@@ -1,5 +1,5 @@
 /*
- * CORE-112, D25 and D29: the text an engine puts between two dates of a range.
+ * CORE-112, D16, D17, D25 and D29: the text an engine puts between two dates of a range.
  *
  * UTS #35 `intervalFormatFallback` (`{0} – {1}`) and ECMA-402 PartitionDateTimeRangePattern give a
  * range whose two ends differ in a field the engine has no interval pattern for. A repair that has
@@ -34,6 +34,20 @@ let templatesBuiltWith: unknown;
 export function forgetFallbackTemplates(): void {
   templates.clear();
   templatesBuiltWith = undefined;
+}
+
+/**
+ * Whether `text` sits in `range` as whole words, not inside a longer word.
+ *
+ * @example holdsWhole("10:00 AM UTC", "10:00 AM") // true
+ * @example holdsWhole("10:00 AMish UTC", "10:00 AM") // false
+ */
+export function holdsWhole(range: string, text: string): boolean {
+  let at = range.indexOf(text);
+  while (at >= 0 && !isWhole(range, at, text)) {
+    at = range.indexOf(text, at + 1);
+  }
+  return at >= 0;
 }
 
 /** Whether a single's text sits in the range as whole words (not inside a longer word). */
@@ -168,4 +182,28 @@ export function joinFallback(
   last: string,
 ): string {
   return template.prefix + first + template.joiner + last + template.suffix;
+}
+
+/**
+ * The range as the locale's fallback writes it from the formatter's own single texts, or `""` when
+ * the joiner or a single is unavailable (the house value).
+ *
+ * @example rangeFromSingles(new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }), 1715731200000, 1715904000000) // "May 15, 2024 – May 17, 2024"
+ */
+export function rangeFromSingles(
+  formatter: Intl.DateTimeFormat,
+  startMs: number,
+  endMs: number,
+): string {
+  try {
+    const { locale, numberingSystem, calendar } = formatter.resolvedOptions();
+    const template = fallbackTemplate(locale, numberingSystem, calendar);
+    const first = formatter.format(startMs);
+    const last = formatter.format(endMs);
+    return template === null || first === "" || last === ""
+      ? ""
+      : joinFallback(template, first, last);
+  } catch {
+    return "";
+  }
 }

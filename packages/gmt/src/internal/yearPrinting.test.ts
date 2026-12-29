@@ -995,3 +995,82 @@ describe("D25, D26: the calendar option and formatCalendar reach the same repair
     );
   });
 });
+
+// A japanese range of two times on one day writes the date once ("December 29, 3 Reiwa, 9:10:00 AM
+// EST - 4:20:00 PM EST"). Before 1873 it does too, with the Gregorian era beside the year, and the
+// zone's local mean time written as the engine's range writes it.
+describe("D25: a styled range on one day before 1873 keeps the date once beside a named zone", () => {
+  const newYork = "-04:56:02[America/New_York]";
+  const tokyo = "+09:18:59[Asia/Tokyo]";
+
+  it.each`
+    locale                | style       | zone       | expected
+    ${"en-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"December 29, 1549 AD, 9:10:00 AM GMT-4:56:02 - 4:20:00 PM GMT-4:56:02"}
+    ${"en-u-ca-japanese"} | ${"medium"} | ${newYork} | ${"Dec 29, 1549 AD, 9:10:00 AM GMT-4:56:02 - 4:20:00 PM GMT-4:56:02"}
+    ${"de-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"29. Dezember 1549 n. Chr., 09:10:00 GMT-4:56:02 - 16:20:00 GMT-4:56:02"}
+    ${"ja-u-ca-japanese"} | ${"long"}   | ${newYork} | ${"西暦1549/12/29 9:10:00 GMT-4:56:02～16:20:00 GMT-4:56:02"}
+    ${"en-u-ca-japanese"} | ${"long"}   | ${tokyo}   | ${"December 29, 1549 AD, 9:10:00 AM GMT+9:18:59 - 4:20:00 PM GMT+9:18:59"}
+  `(
+    "formatZonedRange prints '$expected' for '$locale' with a $style date and a full time",
+    ({ locale, style, zone, expected }) => {
+      expect(
+        formatZonedRange(
+          `1549-12-29T09:10:00${zone}`,
+          `1549-12-29T16:20:00${zone}`,
+          locale,
+          { dateStyle: style, timeStyle: "full" },
+        ),
+      ).toBe(expected);
+    },
+  );
+});
+
+/*
+ * A field pattern before 1873 keeps the order of day and month the japanese calendar uses. The
+ * Gregorian pattern with an era can order them the other way (`fi` "3.4.1850 jKr." beside the
+ * japanese "4.3.6 Reiwa"), so the era is then written into the pattern without one. Where the
+ * japanese pattern itself has that order (`yue-Hant` with an explicit era), it stays. `hy` writes
+ * its year sign "թ." once: the japanese pattern holds it between the year and the era. A range
+ * whose twin prints the year once, where the japanese range prints it at each end, is its two
+ * singles joined (`fi`).
+ */
+describe("D25: a date before 1873 keeps the japanese order of day and month", () => {
+  const numeric = {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  } as const;
+  const padded = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+
+  it.each`
+    locale                      | options                           | expected
+    ${"fi-u-ca-japanese"}       | ${{}}                             | ${"4.3.1850 jKr."}
+    ${"fi-u-ca-japanese"}       | ${padded}                         | ${"04.03.1850 jKr."}
+    ${"fi-u-ca-japanese"}       | ${{ era: "short", ...numeric }}   | ${"4.3.1850 jKr."}
+    ${"yue-Hant-u-ca-japanese"} | ${{}}                             | ${"西元1850/3/4"}
+    ${"yue-Hant-u-ca-japanese"} | ${padded}                         | ${"西元1850/03/04"}
+    ${"yue-Hant-u-ca-japanese"} | ${{ era: "short", ...numeric }}   | ${"西元4/3/1850"}
+    ${"en-u-ca-japanese"}       | ${numeric}                        | ${"3/4/1850 AD"}
+    ${"hy-u-ca-japanese"}       | ${{ ...numeric, month: "short" }} | ${"4 մրտ, 1850 թ., մ.թ."}
+    ${"th-u-ca-japanese"}       | ${{ dateStyle: "long" }}          | ${"4 มีนาคม ค.ศ. 1850"}
+    ${"my-u-ca-japanese"}       | ${{}}                             | ${"အဒေီ ၁၈၅၀/၃/၄"}
+  `(
+    "formats 1850-03-04 in $locale with $options as $expected",
+    ({ locale, options, expected }) => {
+      expect(formatDate("1850-03-04", locale, options)).toBe(expected);
+    },
+  );
+
+  it.each`
+    locale                      | expected
+    ${"fi-u-ca-japanese"}       | ${"4.3.1850 jKr. - 5.3.1850 jKr."}
+    ${"yue-Hant-u-ca-japanese"} | ${"西元 1850/3/4至1850/3/5"}
+  `(
+    "formats the range of 4 and 5 March 1850 in $locale as $expected",
+    ({ locale, expected }) => {
+      expect(formatDateRange("1850-03-04", "1850-03-05", locale, numeric)).toBe(
+        expected,
+      );
+    },
+  );
+});

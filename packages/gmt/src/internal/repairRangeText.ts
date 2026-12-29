@@ -35,6 +35,23 @@ function findHits(
   return hits.sort((first, second) => first.index - second.index);
 }
 
+/** The carrier-name hits of a range text with each one's endpoint; empty when they cannot be attributed. */
+function attributedHits(text: string, start: string, end: string): Hit[] {
+  if (start !== end) {
+    const first: readonly [string, Endpoint] = [start, "a"];
+    const second: readonly [string, Endpoint] = [end, "b"];
+    return findHits(
+      text,
+      start.length >= end.length ? [first, second] : [second, first],
+    );
+  }
+  const hits = findHits(text, [[start, null]]);
+  if (hits.length > 2) {
+    return [];
+  }
+  return hits.map((hit, index) => ({ ...hit, who: index === 0 ? "a" : "b" }));
+}
+
 /**
  * The range text with the carrier's zone names replaced by the requested ones (defect D16,
  * ICU-20548: an affected engine keeps the `short` zone name in a range and drops the requested
@@ -43,9 +60,9 @@ function findHits(
  * Each hit is attributed to an endpoint by a GMT rule, the same attribution `repairRangeParts` reads
  * off the parts (CORE-112):
  *
- * - Carrier names that differ: a name printed for one endpoint only is that endpoint's
- *   (ECMA-402 PartitionDateTimeRangePattern gives each part one source). The longer name is found
- *   first, so a name inside the other is not a second hit.
+ * - Carrier names that differ: a name printed for one endpoint only is that endpoint's (ECMA-402
+ *   PartitionDateTimeRangePattern gives each part one source). The longer name is found first, so a
+ *   name inside the other is not a second hit. No hit cannot be attributed.
  * - Carrier names that are equal: two hits are the start's then the end's, because an interval
  *   pattern writes the start's fields before the end's (UTS #35 Part 4 §2.6); one hit is a shared
  *   part and takes the start's; no hit or more than two cannot be attributed.
@@ -69,29 +86,9 @@ export function repairRangeText(
   if (start === undefined || end === undefined) {
     return null;
   }
-  let hits: Hit[];
-  if (start === end) {
-    hits = findHits(text, [[start, null]]);
-    if (hits.length === 2) {
-      hits[0]!.who = "a";
-      hits[1]!.who = "b";
-    } else if (hits.length === 1) {
-      hits[0]!.who = "a";
-    } else {
-      return null;
-    }
-  } else {
-    const names: (readonly [string, Endpoint])[] =
-      start.length >= end.length
-        ? [
-            [start, "a"],
-            [end, "b"],
-          ]
-        : [
-            [end, "b"],
-            [start, "a"],
-          ];
-    hits = findHits(text, names);
+  const hits = attributedHits(text, start, end);
+  if (hits.length === 0) {
+    return null;
   }
   let out = "";
   let at = 0;

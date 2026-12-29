@@ -11,6 +11,7 @@ import {
   formatRangeChecked,
 } from "../../internal/rangeRepairs";
 import { rangeFieldsText } from "../../internal/rangeFields";
+import { holdsWhole, rangeFromSingles } from "../../internal/rangeFallback";
 import { repairRangeText } from "../../internal/repairRangeText";
 import {
   isRangeDayPeriodCompatNeeded,
@@ -49,9 +50,9 @@ function ownFormatter(
 
 /**
  * The carrier's range parts. A formatter whose years are repaired (CORE-112, D23 to D27) is a
- * stand-in with no range parts method (it throws a `TypeError`), so the engine's own formatter,
- * which needs no year repair for a day period or a zone name, gives them. The host that turns this
- * repair on is SpiderMonkey, which has no week-year abort on range parts (D23).
+ * stand-in with no range parts method (it throws a `TypeError`), so the engine's own formatter
+ * gives them: these parts are only read where it prints the same dates (`isDateRepaired`). The
+ * host that turns this repair on is SpiderMonkey, which has no week-year abort on range parts (D23).
  */
 function rangePartsOf(
   carrier: Intl.DateTimeFormat,
@@ -112,14 +113,58 @@ function rangeWithRepairedParts(
   );
 }
 
+/** The options that make a formatter print a date. */
+const DATE_SHOWN = ["weekday", "year", "month", "day", "dateStyle"] as const;
+
+/**
+ * A range that cannot be repaired in place, written from the two single dates. Times over two days
+ * keep their dates, as a range's own pattern does, so a formatter of times alone is asked for a
+ * numeric year, month and day there.
+ *
+ * @returns the range, or `""` when there is none
+ */
+function rangeFromDatedSingles(
+  locale: string | string[] | undefined,
+  formatOptions: Intl.DateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): string {
+  const want = cachedFormatter("DateTimeFormat", locale, formatOptions);
+  if (DATE_SHOWN.some((key) => formatOptions[key] !== undefined)) {
+    return rangeFromSingles(want, ms1, ms2);
+  }
+  const { calendar, timeZone } = formatOptions;
+  const numeric = {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  } as const;
+  const date = cachedFormatter("DateTimeFormat", locale, {
+    calendar,
+    timeZone,
+    ...numeric,
+  });
+  return rangeFromSingles(
+    date.format(ms1) === date.format(ms2)
+      ? want
+      : cachedFormatter("DateTimeFormat", locale, {
+          ...formatOptions,
+          ...numeric,
+        }),
+    ms1,
+    ms2,
+  );
+}
+
 /**
  * The range with the carrier's `short` zone names replaced by the requested ones (defect D16),
  * read off the `formatRange` string by `repairRangeText`, with no range parts call. A range
  * pattern is not visible through `resolvedOptions`, so a V8 that aborts on a week-of-year year
  * field (CORE-112, defect D23) cannot be told which range parts call is safe: this one makes none.
- * The zone names come from single-date parts, which `cachedFormatter` guards.
+ * The zone names come from single-date parts, which `cachedFormatter` guards. A range whose zone
+ * names cannot be found is written from its two single dates.
  *
- * @returns the repaired range, or `""` when a zone name cannot be given to an endpoint
+ * @returns the repaired range, or `""` when there is no range
  */
 function rangeWithRepairedZoneNames(
   locale: string | string[] | undefined,
@@ -135,19 +180,128 @@ function rangeWithRepairedZoneNames(
   if (text === null) {
     return "";
   }
+  const namesOf = (formatter: Intl.DateTimeFormat) =>
+    [
+      zoneNameOf(formatter.formatToParts(ms1)),
+      zoneNameOf(formatter.formatToParts(ms2)),
+    ] as const;
+  const wanted = namesOf(want);
+  const repairWith = (names: Intl.DateTimeFormat): string | null =>
+    repairRangeText(text, namesOf(names), wanted);
+  // A range can write a name a single date does not: `el` writes `GMT-4` in a range and a long
+  // name for some single times: with a 24-hour clock in any calendar, or outside the Gregorian
+  // calendar. So the names of the Gregorian calendar are read next, then those of its 12-hour
+  // clock.
+  const gregory = { ...carrierOptions, calendar: "gregory" };
   return (
-    repairRangeText(
-      text,
-      [
-        zoneNameOf(carrier.formatToParts(ms1)),
-        zoneNameOf(carrier.formatToParts(ms2)),
-      ],
-      [
-        zoneNameOf(want.formatToParts(ms1)),
-        zoneNameOf(want.formatToParts(ms2)),
-      ],
-    ) ?? ""
+    repairWith(carrier) ??
+    repairWith(cachedFormatter("DateTimeFormat", locale, gregory)) ??
+    repairWith(
+      cachedFormatter("DateTimeFormat", locale, {
+        ...gregory,
+        hour12: undefined,
+        hourCycle: "h12",
+      }),
+    ) ??
+    rangeFromDatedSingles(locale, formatOptions, ms1, ms2)
   );
+}
+
+/**
+ * Whether a repair writes either end's date otherwise than the engine does. The engine's own range
+ * parts then carry the wrong date. The date is asked for, since a range over two days prints it
+ * when the options name none.
+ */
+function isDateRepaired(
+  locale: string | string[] | undefined,
+  formatOptions: Intl.DateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): boolean {
+  const dated: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    ...formatOptions,
+  };
+  const repaired = cachedFormatter("DateTimeFormat", locale, dated);
+  const own = ownFormatter(locale, dated);
+  return [ms1, ms2].some((ms) => repaired.format(ms) !== own.format(ms));
+}
+
+/** The part types of a time of day. */
+const TIME_PARTS = new Set<string>([
+  "hour",
+  "minute",
+  "second",
+  "fractionalSecond",
+  "dayPeriod",
+]);
+
+/**
+ * The time of day with its day period as a single date writes it, or `undefined` without a day
+ * period. A day period alone also matches other words (`AM` is a Hebrew era, `م` a letter of
+ * `مارس`).
+ */
+function timeWithDayPeriod(
+  formatter: Intl.DateTimeFormat,
+  ms: number,
+): string | undefined {
+  const parts = formatter.formatToParts(ms);
+  if (!parts.some((part) => part.type === "dayPeriod")) return undefined;
+  const first = parts.findIndex((part) => TIME_PARTS.has(part.type));
+  const last = parts.findLastIndex((part) => TIME_PARTS.has(part.type));
+  return parts
+    .slice(first, last + 1)
+    .map((part) => part.value)
+    .join("");
+}
+
+/**
+ * The range with AM and PM written as the flexible day periods (defect D17), read off the
+ * `formatRange` string, which the date repairs write in the engine's own layout. An affected engine
+ * prints each end whole, so the start's time comes first. A range that does not end up holding
+ * both times as the single dates write them (a period in another width, an hour padded otherwise)
+ * is written from its two single dates.
+ *
+ * @returns the repaired range, or `""` when there is no range
+ */
+function rangeWithRepairedDayPeriods(
+  want: Intl.DateTimeFormat,
+  locale: string | string[] | undefined,
+  formatOptions: Intl.DateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): string {
+  const text = formatRangeChecked(want, formatOptions, ms1, ms2);
+  if (text === null) {
+    return "";
+  }
+  const plain = cachedFormatter("DateTimeFormat", locale, {
+    ...formatOptions,
+    dayPeriod: undefined,
+    hour: formatOptions.hour ?? "numeric",
+    hour12: true,
+  });
+  const wanted = [
+    timeWithDayPeriod(want, ms1),
+    timeWithDayPeriod(want, ms2),
+  ] as const;
+  const holdsBoth = (range: string): boolean =>
+    wanted.every((time) => time !== undefined && holdsWhole(range, time));
+  // Neither date writes a day period (a 24-hour clock), so there is none to replace; or the engine
+  // wrote the flexible day periods itself.
+  if (wanted.every((time) => time === undefined) || holdsBoth(text)) {
+    return text;
+  }
+  const repaired = repairRangeText(
+    text,
+    [timeWithDayPeriod(plain, ms1), timeWithDayPeriod(plain, ms2)],
+    wanted,
+  );
+  return repaired !== null && holdsBoth(repaired)
+    ? repaired
+    : rangeFromDatedSingles(locale, formatOptions, ms1, ms2);
 }
 
 /**
@@ -191,10 +345,13 @@ function zonedRangeText(
   if (fields !== null) {
     out = fields;
   } else if (dayPeriods) {
-    out = rangeWithRepairedParts(locale, formatOptions, ms1, ms2, {
-      zoneNames,
-      dayPeriods,
-    });
+    const want = cachedFormatter("DateTimeFormat", locale, formatOptions);
+    out = isDateRepaired(locale, formatOptions, ms1, ms2)
+      ? rangeWithRepairedDayPeriods(want, locale, formatOptions, ms1, ms2)
+      : rangeWithRepairedParts(locale, formatOptions, ms1, ms2, {
+          zoneNames,
+          dayPeriods,
+        });
   } else if (zoneNames) {
     out = rangeWithRepairedZoneNames(locale, formatOptions, ms1, ms2);
   } else {

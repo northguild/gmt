@@ -1,3 +1,9 @@
+import {
+  eraLayoutOf,
+  inJapanesePattern,
+  seatEra,
+  type EraLayout,
+} from "./eraLayout";
 import { Temporal } from "./temporal";
 import {
   isIslamicEraCompatNeeded,
@@ -5,6 +11,7 @@ import {
   isJapaneseTwoDigitYearCompatNeeded,
   isRelatedYearWidthCompatNeeded,
 } from "./temporalCompat/capabilities";
+import { japaneseDatedOptions } from "./rangeAddedFields";
 import { markRangeHandled, rangeHooks } from "./rangeHooks";
 import { digitSetOf, digitsOf } from "./weekYearText";
 
@@ -22,7 +29,9 @@ import { digitSetOf, digitsOf } from "./weekYearText";
  * - D25 (ICU-23341, ICU-23619): the japanese calendar prints Japanese eras before 1873-01-01. Intl
  *   era/monthCode Table 2 as amended by tc39/proposal-intl-era-monthcode#86 (test262
  *   tc39/test262#4877) uses the Gregorian eras up to and including 1872-12-31. Those dates format
- *   through a `calendar: "gregory"` twin.
+ *   through a `calendar: "gregory"` twin. A range that adds a year or an era neither date prints (a
+ *   month and day across two years, a time across two days) with an end before 1873 is printed by
+ *   a formatter asked for them, so the added era is repaired too.
  * - D26 (ICU-23327): an islamic calendar prints a date before the Hijra as a negative year; the
  *   specification gives the era `bh`, which this engine cannot name, so the date has no printable
  *   year and the house empty value answers (`""`, or `[]` for parts).
@@ -112,34 +121,6 @@ function zonedAt(ms: number, timeZone: string): Temporal.ZonedDateTime {
 }
 
 /**
- * Where a japanese pattern puts its era relative to the year: after it or before it, and the
- * literal between them. `null` when the pattern prints no era. Read from the engine's own parts of
- * a date after 1873 (the era of a date before it is what the twin supplies).
- */
-function eraSeatOf(
-  formatter: Intl.DateTimeFormat,
-): { after: boolean; glue: string } | null {
-  try {
-    const parts = formatter.formatToParts(1720569600000); // 2024-07-10
-    const era = parts.findIndex((part) => part.type === "era");
-    const year = parts.findIndex((part) => part.type === "year");
-    if (era < 0 || year < 0) {
-      return null;
-    }
-    const between = parts.slice(Math.min(era, year) + 1, Math.max(era, year));
-    return {
-      after: era > year,
-      glue:
-        between.length === 1 && between[0]?.type === "literal"
-          ? between[0].value
-          : "",
-    };
-  } catch {
-    return null;
-  }
-}
-
-/**
  * The formatter itself, or a wrapper that repairs the years of D25, D26 and D27 where the engine
  * prints them wrongly.
  *
@@ -166,6 +147,9 @@ export function repairYearPrinting(
   const japanese = calendar === "japanese";
   const era =
     japanese && showsEraOrYear(callerOptions) && isJapaneseEraCompatNeeded();
+  // D25 too: a formatter with no year still prints one in a range across years or days.
+  const addedEra =
+    japanese && !showsEraOrYear(callerOptions) && isJapaneseEraCompatNeeded();
   const islamic =
     calendar.startsWith("islamic") &&
     showsEraOrYear(callerOptions) &&
@@ -175,26 +159,25 @@ export function repairYearPrinting(
     callerOptions.year === "2-digit" &&
     new Intl.Locale(resolved.locale).language === "ja" &&
     isJapaneseTwoDigitYearCompatNeeded();
-  if (!era && !islamic && !pad) {
+  if (!era && !islamic && !pad && !addedEra) {
     return formatter;
   }
   const zero = digitsOf(numberingSystem)[0] ?? "0";
   const digitSet = digitSetOf(numberingSystem);
-  const styled =
-    callerOptions.dateStyle !== undefined ||
-    callerOptions.timeStyle !== undefined;
   // The japanese pattern prints an era with its year, so the twin of a date before 1873 does too
-  // (`1872 AD`): a field pattern gets `era: "short"`; a style pattern cannot be combined with
-  // `era`, so the era is written where the japanese pattern puts it (`eraSplice`).
-  const eraSeat =
-    era && callerOptions.era === undefined ? eraSeatOf(formatter) : null;
+  // (`1872 AD`); `eraLayout.ts` says how.
+  let layout: EraLayout | undefined;
+  const eraLayout = (): EraLayout =>
+    (layout ??= era
+      ? eraLayoutOf(formatter, callerOptions, twinOf)
+      : {
+          options: { ...callerOptions, calendar: "gregory" },
+          seat: null,
+          dated: null,
+        });
   let gregorian: Intl.DateTimeFormat | undefined;
   const twin = (): Intl.DateTimeFormat =>
-    (gregorian ??= twinOf({
-      ...callerOptions,
-      calendar: "gregory",
-      ...(eraSeat !== null && !styled ? { era: "short" as const } : {}),
-    }));
+    (gregorian ??= twinOf(eraLayout().options));
   let eraName: Intl.DateTimeFormat | undefined;
   const japaneseForms: Intl.DateTimeFormat[] = [];
   const japaneseEraNames = (ms: number): string[] => {
@@ -216,44 +199,35 @@ export function repairYearPrinting(
   const eraPart = (ms: number): Intl.DateTimeFormatPart | undefined => {
     eraName ??= twinOf({
       calendar: "gregory",
-      era: "short",
+      era: callerOptions.era ?? "short",
       year: "numeric",
       timeZone,
     });
     return eraName.formatToParts(ms).find((part) => part.type === "era");
   };
-  /** The twin's parts of a date before 1873, with the Gregorian era added to a style pattern. */
+  /** The japanese pattern with the Gregorian year and era, where the layout asks for it. */
+  const patterned = (ms: number): Intl.DateTimeFormatPart[] | null =>
+    inJapanesePattern(formatter, ms, twin().formatToParts(ms), eraPart(ms));
+  /** The twin's parts of a date before 1873, with the Gregorian era written in where it needs it. */
   const twinParts = (ms: number): Intl.DateTimeFormatPart[] => {
+    const { seat, dated } = eraLayout();
+    if (dated !== null) {
+      return patterned(ms) ?? twinOf(dated).formatToParts(ms);
+    }
     const parts = twin().formatToParts(ms);
-    if (eraSeat === null || !styled) {
-      return parts;
-    }
-    const name = eraPart(ms);
-    const at = parts.findIndex((part) => part.type === "year");
-    if (name === undefined || at < 0) {
-      return parts;
-    }
-    const extra: Intl.DateTimeFormatPart[] = eraSeat.after
-      ? [
-          ...(eraSeat.glue
-            ? [{ type: "literal" as const, value: eraSeat.glue }]
-            : []),
-          name,
-        ]
-      : [
-          name,
-          ...(eraSeat.glue
-            ? [{ type: "literal" as const, value: eraSeat.glue }]
-            : []),
-        ];
-    return parts.toSpliced(eraSeat.after ? at + 1 : at, 0, ...extra);
+    return seat === null ? parts : seatEra(parts, seat, eraPart(ms));
   };
-  const twinText = (ms: number): string =>
-    eraSeat !== null && styled
-      ? twinParts(ms)
-          .map((part) => part.value)
-          .join("")
-      : twin().format(ms);
+  const twinText = (ms: number): string => {
+    const { seat, dated } = eraLayout();
+    if (seat === null) {
+      return twin().format(ms);
+    }
+    const parts = dated === null ? twinParts(ms) : patterned(ms);
+    if (parts === null && dated !== null) {
+      return twinOf(dated).format(ms);
+    }
+    return (parts ?? []).map((part) => part.value).join("");
+  };
 
   /** D25: the instant is before the first Japanese era (ISO year in the formatter's zone). */
   const beforeEras = (ms: number): boolean =>
@@ -331,6 +305,24 @@ export function repairYearPrinting(
       if (hooks === undefined) {
         return formatter.formatRange(a, b);
       }
+      const added = addedEra
+        ? hooks.addedRange(
+            {
+              formatter,
+              options: callerOptions,
+              resolved,
+              twin: () => twinOf({ ...callerOptions, timeZone: "UTC" }),
+              dated: (x, y) =>
+                twinOf(japaneseDatedOptions(callerOptions)).formatRange(x, y),
+              parts: (ms) => standIn.formatToParts(ms),
+            },
+            a,
+            b,
+          )
+        : null;
+      if (added !== null) {
+        return added;
+      }
       const text = hooks.yearRange(
         {
           formatter,
@@ -340,8 +332,7 @@ export function repairYearPrinting(
           eraNameOf: (ms) => eraPart(ms)?.value ?? null,
           japaneseEraNames,
           twinText,
-          eraSeat: eraSeat !== null,
-          styled,
+          splicesEra: eraLayout().seat !== null,
           pad,
           single: (ms) => standIn.format(ms),
           zero,

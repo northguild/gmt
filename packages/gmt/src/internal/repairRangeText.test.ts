@@ -118,3 +118,15 @@ describe("repairRangeText", () => {
     ).toBeNull();
   });
 });
+
+describe("repairRangeText with no name to replace", () => {
+  it("returns null when the carrier names differ and the text holds neither", () => {
+    expect(
+      repairRangeText(
+        "12:00–13:00 GMT-4",
+        ["Eastern Daylight Time", "Eastern Standard Time"],
+        ["a", "b"],
+      ),
+    ).toBeNull();
+  });
+});

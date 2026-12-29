@@ -324,6 +324,77 @@ export function isCopticEpochEraCompatNeeded(): boolean {
 }
 
 /**
+ * True when this runtime prints a buddhist, roc or japanese date before 1582-10-15 with Julian
+ * months and days (defect D37).
+ *
+ * The Intl era/monthCode proposal gives all three calendars the ISO calendar's months and days, and
+ * its section 1, Table 1 says "All calendar types must use a proleptic reckoning". ICU's
+ * `GregorianCalendar` subclasses keep the Julian calendar before the change date, so `en-u-ca-buddhist` prints December 19 for ISO
+ * 1549-12-29. The probe compares each calendar's month and day with 12 and 29.
+ */
+export function isJulianCutoverCompatNeeded(): boolean {
+  const options = { month: "numeric", day: "numeric" } as const;
+  return engineDefect("D37", () =>
+    ["buddhist", "japanese", "roc"].some(
+      (calendar) =>
+        textAt(`en-u-ca-${calendar}`, options, [1549, 12, 29]) !== "12/29",
+    ),
+  );
+}
+
+/** The day of the month the runtime's Hebrew calendar prints for an ISO date. */
+function hebrewDay(date: readonly [number, number, number]): string {
+  return textAt("en-u-ca-hebrew-nu-latn", { day: "numeric" }, date);
+}
+
+/**
+ * True when this runtime's Hebrew calendar miscounts days near our own time (defect D38,
+ * ICU-23069, fixed in ICU 78.1): ISO 2045-12-04 is 25 Kislev, and ICU 77 reads 24.
+ */
+export function isHebrewNearDateCompatNeeded(): boolean {
+  return engineDefect("D38 near", () => hebrewDay([2045, 12, 4]) !== "25");
+}
+
+/**
+ * True when this runtime's Hebrew calendar miscounts days (defect D38).
+ *
+ * The Intl era/monthCode proposal gives `hebrew` the Hebrew arithmetic in every year (Dershowitz and
+ * Reingold, Calendrical Calculations, chapter 8). ICU reads ISO -005000-06-15 as 14 Tamuz for 15,
+ * and the first day of year 88370 (ISO +084610-09-25) as 2 Tishri. The probe reads both days, and
+ * the near one of `isHebrewNearDateCompatNeeded`.
+ */
+export function isHebrewDateCompatNeeded(): boolean {
+  return (
+    engineDefect(
+      "D38",
+      () =>
+        hebrewDay([-5000, 6, 15]) !== "15" || hebrewDay([84610, 9, 25]) !== "1",
+    ) || isHebrewNearDateCompatNeeded()
+  );
+}
+
+/**
+ * True when this runtime's ISO 8601 calendar prints no month name (defect D39, ICU-23262).
+ *
+ * The iso8601 calendar has the Gregorian months (Intl era/monthCode Table 1), so a `long` month
+ * is the locale's month name. ICU 78 prints `en-u-ca-iso8601` 2024-02-24 as `2024  24`.
+ */
+export function isIsoMonthNameCompatNeeded(): boolean {
+  const options = {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  } as const;
+  return engineDefect(
+    "D39",
+    () =>
+      !textAt("en-u-ca-iso8601-nu-latn", options, [2024, 2, 24]).includes(
+        "February",
+      ),
+  );
+}
+
+/**
  * True when this runtime does not pad a Japanese era year under `year: "2-digit"` (defect D27,
  * ICU-23620).
  *

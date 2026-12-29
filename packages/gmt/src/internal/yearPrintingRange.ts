@@ -11,11 +11,9 @@ import { type DigitRun, digitRuns } from "./weekYearText";
  * never carries it. Removing it retires only the range repairs of D25 and D27: delete this file
  * and its entry in the `registerRangeHooks` call.
  *
- * - Both ends before 1873: a field pattern takes the Gregorian twin's range; a style pattern takes
- *   it too, with the Gregorian era written where the engine's japanese pattern puts its era for
- *   the same dates 400 years or more later (ECMA-402 PartitionDateTimeRangePattern: the range
- *   collapses on the twin's own fields, and one era follows the one year the collapsed pattern
- *   prints).
+ * - Both ends before 1873: the Gregorian twin's range; under a style pattern with the Gregorian
+ *   era written where the engine's japanese pattern puts its era for the same dates after 1872
+ *   (ECMA-402 PartitionDateTimeRangePattern: the range collapses on the twin's own fields).
  * - One end before 1873: each end in its own era, joined by the locale's fallback (UTS #35 Part 4).
  * - D27: an era year printed with one digit in a range gains the formatter's zero.
  */
@@ -63,10 +61,9 @@ function insertZeros(
 }
 
 /**
- * D27 in a range: the digit run that changes when an endpoint moves by whole years is an era
- * year; one digit gains a zero. Each way of moving the endpoints (both, only the first, only the
- * second) counts only when the number of digit runs is the same, so a year that prints as 元 is
- * left alone.
+ * D27 in a range: a digit run that changes when an endpoint moves by whole years is an era year,
+ * and one digit gains a zero. A move (both ends, the first, the second) counts only when the
+ * number of digit runs stays the same, so a year that prints as 元 is left alone.
  */
 function paddedRange(
   context: YearRangeContext,
@@ -182,12 +179,45 @@ function nearestRun(
 }
 
 /**
- * The twin's range with the Gregorian era written where the engine's japanese pattern puts its
- * era. The japanese range of the same two dates shifted by whole Gregorian cycles to after 1872
- * shows where: each occurrence of the Japanese era name sits next to one digit run (a year), on
- * one side, with a glue between. The twin's range has the same digit runs, so the Gregorian era
- * goes next to the same run. `null` when the two shapes do not match (another number of runs, an
- * era name that is not found, two different eras), and the caller joins the singles instead.
+ * For each year run of the twin's range of the shifted pair, the run of its range of the true
+ * pair that holds the same end's year; `undefined` at every other place. The two ranges need not
+ * have as many runs: the zone of the true instants may be a local mean time with digits of its own
+ * ("GMT-4:56:02" beside "EST"). `null` when a year does not occur as often in both.
+ */
+function yearRunsInRange(
+  context: YearRangeContext,
+  runsShifted: readonly Run[],
+  runsRange: readonly Run[],
+  pairs: readonly (readonly [shifted: number, ms: number])[],
+): (Run | undefined)[] | null {
+  const yearOf = (ms: number): string | undefined => {
+    const year = context.twin().formatToParts(ms);
+    const value = year.find((part) => part.type === "year")?.value ?? "";
+    return digitRuns(value, context.digitSet)[0]?.text;
+  };
+  const aligned: (Run | undefined)[] = runsShifted.map(() => undefined);
+  for (const [shifted, ms] of pairs) {
+    const from = yearOf(shifted);
+    const to = yearOf(ms);
+    const places = runsShifted.flatMap((run, at) =>
+      run.text === from ? [at] : [],
+    );
+    const targets = runsRange.filter((run) => run.text === to);
+    if (places.length !== targets.length) {
+      return null;
+    }
+    for (const [nth, at] of places.entries()) {
+      aligned[at] = targets[nth];
+    }
+  }
+  return aligned;
+}
+
+/**
+ * The twin's range with the Gregorian era written where the japanese range of the same dates,
+ * shifted to after 1872, puts its era: next to the run of the same year, on the same side. `null`
+ * when the shapes do not match (a year that occurs another number of times, an era name that is
+ * not found, two different eras), and the caller joins the singles instead.
  */
 function spliceEra(
   context: YearRangeContext,
@@ -218,11 +248,19 @@ function spliceEra(
   }
   const runsJapanese = digitRuns(japanese, context.digitSet);
   const runsGregorian = digitRuns(gregorian, context.digitSet);
-  const runsRange = digitRuns(range, context.digitSet);
-  if (
-    runsJapanese.length !== runsGregorian.length ||
-    runsGregorian.length !== runsRange.length
-  ) {
+  if (runsJapanese.length !== runsGregorian.length) {
+    return null;
+  }
+  const runsRange = yearRunsInRange(
+    context,
+    runsGregorian,
+    digitRuns(range, context.digitSet),
+    [
+      [a2, a],
+      [b2, b],
+    ],
+  );
+  if (runsRange === null) {
     return null;
   }
   const inserts = eraInserts(
@@ -265,7 +303,7 @@ function eraInserts(
   name: string,
   runsJapanese: readonly Run[],
   runsGregorian: readonly Run[],
-  runsRange: readonly Run[],
+  runsRange: readonly (Run | undefined)[],
 ): { at: number; text: string }[] | null {
   const inserts: { at: number; text: string }[] = [];
   for (
@@ -303,7 +341,7 @@ function insertAll(
 }
 
 /**
- * Both ends before 1873 under a style pattern: the single when the field values are equal (ECMA-402
+ * Both ends before 1873 with the era written in: the single when the field values are equal (ECMA-402
  * PartitionDateTimeRangePattern; never the printed text), else the twin's
  * range with the era added, else the joined singles.
  */
@@ -348,7 +386,7 @@ export function yearRangeText(
   before: readonly [boolean, boolean],
 ): string | null {
   if (before[0] && before[1]) {
-    return context.eraSeat && context.styled
+    return context.splicesEra
       ? eraTwinRange(context, a, b)
       : formatRangeChecked(context.twin(), context.options, a, b);
   }

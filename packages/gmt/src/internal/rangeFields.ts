@@ -1,12 +1,15 @@
+import { cachedFormatter } from "./formatterCache";
 import { DATE_KEYS, TIME_KEYS, verdictKey } from "./patternKey";
+import { timeFields } from "./rangeAddedFields";
 import { rangeVerdict } from "./rangeDetector";
+import { repairIsoMonthNames } from "./isoMonthNames";
 import {
   dayPeriodOf,
   forgetFieldReaders,
   localFieldsOf,
   rangeFieldsEqual,
 } from "./rangeFieldValues";
-import { fallbackTemplate, joinFallback } from "./rangeFallback";
+import { rangeFromSingles } from "./rangeFallback";
 import { ensureRangeHooks, formatRangeChecked } from "./rangeRepairs";
 import { isRangeFieldCompatNeeded } from "./temporalCompat/capabilities";
 
@@ -56,7 +59,12 @@ function cloneOf(
       Object.assign(twin, { [key]: options[key] });
     }
   }
-  return new Intl.DateTimeFormat(resolved.locale, twin);
+  // D39: the detector reads the clone, so it carries the month names too.
+  return repairIsoMonthNames(
+    new Intl.DateTimeFormat(resolved.locale, twin),
+    twin,
+    (locale, of) => new Intl.DateTimeFormat(locale, of),
+  );
 }
 
 /**
@@ -102,6 +110,42 @@ function greatestClass(
     return "h";
   }
   return differs("minute") ? "m" : null;
+}
+
+/** The options that make a formatter print a date. */
+const DATE_SHOWN = ["weekday", "year", "month", "day", "dateStyle"] as const;
+
+/**
+ * The formatter whose two singles are a range's parts. A range of times over two dates holds the
+ * dates too: ECMA-402 PartitionDateTimeRangePattern takes the range pattern the locale records
+ * for the greatest field that differs, and the engine's records for a date field write a numeric
+ * date. So a formatter of times alone is asked for a numeric year, month and day.
+ */
+function singlesOf(
+  formatter: Intl.DateTimeFormat,
+  options: Intl.DateTimeFormatOptions,
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+  differs: string,
+): Intl.DateTimeFormat {
+  if (
+    !["G", "y", "M", "d"].includes(differs) ||
+    DATE_SHOWN.some((key) => options[key] !== undefined) ||
+    // A zone name alone still gets the default date (ECMA-402 CreateDateTimeFormat).
+    !TIME_KEYS.some(
+      (key) => key !== "timeZoneName" && options[key] !== undefined,
+    )
+  ) {
+    return formatter;
+  }
+  return cachedFormatter("DateTimeFormat", resolved.locale, {
+    ...timeFields(options),
+    calendar: resolved.calendar,
+    numberingSystem: resolved.numberingSystem,
+    timeZone: resolved.timeZone,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  });
 }
 
 /** The classes of range this formatter's pattern gets wrong, kept per pattern. */
@@ -176,36 +220,16 @@ export function rangeFieldsText(
     if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
       return formatter.format(startMs);
     }
-    const wrong = classes.includes(
-      greatestClass(options, resolved, startMs, endMs) ?? "",
-    );
-    return wrong ? rangeFromSingles(formatter, startMs, endMs) : null;
+    const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
+    return classes.includes(differs)
+      ? rangeFromSingles(
+          singlesOf(formatter, options, resolved, differs),
+          startMs,
+          endMs,
+        )
+      : null;
   } catch {
     return null;
-  }
-}
-
-/**
- * The range as the locale's fallback writes it from the formatter's own single texts, or `""` when
- * the joiner or a single is unavailable (the house value).
- *
- * @example rangeFromSingles(new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }), 1715731200000, 1715904000000) // "May 15, 2024 – May 17, 2024"
- */
-export function rangeFromSingles(
-  formatter: Intl.DateTimeFormat,
-  startMs: number,
-  endMs: number,
-): string {
-  try {
-    const { locale, numberingSystem, calendar } = formatter.resolvedOptions();
-    const template = fallbackTemplate(locale, numberingSystem, calendar);
-    const first = formatter.format(startMs);
-    const last = formatter.format(endMs);
-    return template === null || first === "" || last === ""
-      ? ""
-      : joinFallback(template, first, last);
-  } catch {
-    return "";
   }
 }
 

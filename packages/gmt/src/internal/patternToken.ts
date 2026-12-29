@@ -291,6 +291,8 @@ interface CompiledToken {
   kind: TokenKind;
   /** Name tokens only: the values in order (January first; AM, PM; BC, AD). */
   values?: readonly NamedValue[];
+  /** A number stands beside this token with no literal between. */
+  besideNumber?: boolean;
 }
 
 interface CompiledPattern {
@@ -298,6 +300,14 @@ interface CompiledPattern {
   digits: readonly string[] | null;
   regex: RegExp;
   tokens: CompiledToken[];
+}
+
+// Whether a pattern part is a token written as a number.
+function isNumber(part: PatternPart | undefined): boolean {
+  return (
+    part?.type === "token" &&
+    TOKEN_TABLE[`${part.letter}${part.length}`]?.regexSource !== undefined
+  );
 }
 
 /**
@@ -339,7 +349,7 @@ function compilePattern(
     return true;
   };
 
-  for (const part of parts) {
+  for (const [index, part] of parts.entries()) {
     if (part.type === "literal") {
       literal += part.text ?? "";
       continue;
@@ -374,7 +384,13 @@ function compilePattern(
     const own = sourceFor?.(spec.kind, spec.regexSource);
     if (own !== undefined && "textSource" in own) {
       regexPieces.push(`(?<${groupName}>${own.textSource})`);
-      tokens.push({ groupName, field: spec.field, kind: spec.kind });
+      const besideNumber = [parts[index - 1], parts[index + 1]].some(isNumber);
+      tokens.push({
+        groupName,
+        field: spec.field,
+        kind: spec.kind,
+        besideNumber,
+      });
       continue;
     }
     const numeric = own?.digitSource ?? spec.regexSource;
@@ -631,9 +647,12 @@ function resolveNamedFields(
   const texts: CalendarTexts = {};
   const groups: Record<string, string> = { ...match.groups };
   let yearDigits: number | undefined;
+  let ambiguous = false;
   const tokens = compiled.tokens.filter((token) => {
     const text = groups[token.groupName] as string;
     if (token.field === "month" && token.kind !== "monthNumber") {
+      // A name written as digits (`cs` "11") beside a number splits more than one way.
+      ambiguous ||= token.besideNumber === true && /^\p{Nd}+$/u.test(text);
       texts.month = {
         text,
         width: token.kind === "monthNameLong" ? "long" : "short",
@@ -651,6 +670,7 @@ function resolveNamedFields(
     }
     return true;
   });
+  if (ambiguous) return null;
 
   const fields = resolvePatternFields(
     Object.assign(match, { groups }),

@@ -6,6 +6,9 @@ import { repairCopticEra } from "./copticEra";
 import { repairIslamicEpochEra } from "./islamicEpochEra";
 import { forgetLunisolarText, repairLunisolarDates } from "./lunisolarText";
 import { repairEraYearNumerals } from "./japaneseNumerals";
+import { repairHebrewDates } from "./hebrewDates";
+import { repairIsoMonthNames } from "./isoMonthNames";
+import { repairJulianCutover } from "./julianCutover";
 import { repairYearPrinting, widenRelatedYear } from "./yearPrinting";
 
 /** The `Intl` formatter classes this module builds. */
@@ -153,12 +156,27 @@ function construct(
         locale,
         options as Intl.DateTimeFormatOptions,
       );
-      const guarded = guardedDateTimeFormat(built, builtOptions);
+      const twinOf = (twin: Intl.DateTimeFormatOptions) =>
+        cachedFormatter("DateTimeFormat", built, twin);
+      // D37 and D38 sit under the year repairs: they print some dates through this formatter.
+      const dated = repairHebrewDates(
+        repairJulianCutover(
+          guardedDateTimeFormat(built, builtOptions),
+          builtOptions,
+          twinOf,
+        ),
+        builtOptions,
+        twinOf,
+      );
+      // D39: the month names of the iso8601 calendar.
+      const guarded = repairIsoMonthNames(
+        dated,
+        builtOptions,
+        guardedDateTimeFormat,
+      );
       const repaired = repairIslamicEpochEra(
         repairCopticEra(
-          repairYearPrinting(guarded, builtOptions, (twin) =>
-            cachedFormatter("DateTimeFormat", built, twin),
-          ),
+          repairYearPrinting(guarded, builtOptions, twinOf),
           builtOptions,
         ),
         builtOptions,

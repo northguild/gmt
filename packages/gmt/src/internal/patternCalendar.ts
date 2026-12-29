@@ -3,7 +3,7 @@
 import { calendarDateFromEra } from "./calendarDateFromEra";
 import { eraNamesOf, monthNamesOfYear, namedCalendarOf } from "./calendarNames";
 import { cachedFormatter, cachedHostRead } from "./formatterCache";
-import { nativeDigitsFor } from "./localeDigits";
+import { nativeDigitsFor, readDigits } from "./localeDigits";
 import {
   buildNameAlternation,
   matchName,
@@ -15,6 +15,7 @@ import {
 import { Temporal } from "./temporal";
 import { calendarDateFromMonthCode, calendarFieldsOf } from "./temporalCompat";
 import type { CalendarSystem } from "../types";
+import type { LocaleNameStyle } from "../plain/locale/getLocaleMonthNames";
 
 /** A date the calendar's number forms are read from; any modern date serves. */
 const MODERN_DATE = "2024-07-01";
@@ -119,8 +120,16 @@ export function calendarYearText(
   return text === firstYearWord(locale, calendar) ? "1" : text;
 }
 
+// Whether a form written as digits is the number of its own month (`cs` "10" beside "říj"). Any
+// other number, and any number for a leap month, names nothing.
+function isOwnNumber(name: string, locale: string, code: string): boolean {
+  const read = readDigits(name, nativeDigitsFor(locale));
+  return read !== null && Number(read.ascii) === Number(code.slice(1));
+}
+
 // The names each month of one calendar year goes by, in any of the four contexts the Gregorian
-// reader uses (UTS #35 Part 4, Parsing Dates and Times). A form written as a number is no name.
+// reader uses (UTS #35 Part 4, Parsing Dates and Times). A form written as a number is a name only
+// as the month's own number.
 function monthNamesByCode(
   locale: string,
   calendar: string,
@@ -159,7 +168,11 @@ function readMonthNames(
     codes.map((code) => {
       const names = lists
         .map((list) => toNFC(list.get(code) ?? ""))
-        .filter((name) => name !== "" && !/^\p{Nd}+$/u.test(name));
+        .filter(
+          (name) =>
+            name !== "" &&
+            (!/^\p{Nd}+$/u.test(name) || isOwnNumber(name, locale, code)),
+        );
       return [code, [...new Set(names)]];
     }),
   );
@@ -195,8 +208,9 @@ function hasIsoMonths(calendar: string, year: number): boolean {
   });
 }
 
-// The year whose month names and numbers stand for a year's. ISO months are named alike in every
-// year, so a modern year answers for them: hosts write Julian months before 1582-10-15 (`roc`).
+// The year whose month names and numbers stand for a year's. ISO months are one set of months, so
+// a modern year answers for them in every year: a host's list can differ with the era it writes
+// the year in (`eu` japanese before 1873), and the accepted names must not depend on the year read.
 function hostYear(calendar: string, year: number): number {
   return cachedHostRead("hostYear", [calendar, year], () =>
     hasIsoMonths(calendar, year) ? modernYear(calendar) : year,
@@ -348,18 +362,36 @@ function monthCodeNamed(
   return months[matchName(text, values)]?.[0] ?? null;
 }
 
-// The code of the era a name stands for. Two eras may share a name; the later one is read.
+// The codes of the eras whose name of one width is the text, in era order.
+function eraCodesNamed(
+  locale: string,
+  calendar: string,
+  text: string,
+  width: LocaleNameStyle,
+): string[] {
+  const eras = [...eraNamesOf(locale, calendar, width)];
+  return matchingIndexes(
+    text,
+    eras.map(([, name]) => namedValue([toNFC(name)], locale)),
+  ).map((index) => eras[index]![0]);
+}
+
+// The code of the era a name stands for. Two eras may share a name; the later one is read. A name
+// of another width than the token's is read when it fits one era only (UTS #35 Part 4, Parsing
+// Dates and Times: `is` writes the narrow "f.K." in a short date).
 function eraCodeNamed(
   locale: string,
   calendar: string,
   { text, width }: CalendarText,
 ): string | null {
-  const eras = [...eraNamesOf(locale, calendar, width)];
-  const hits = matchingIndexes(
-    text,
-    eras.map(([, name]) => namedValue([toNFC(name)], locale)),
+  const asked = eraCodesNamed(locale, calendar, text, width).at(-1);
+  if (asked !== undefined) return asked;
+  const others = new Set(
+    (["narrow", "short", "long"] as const).flatMap((other) =>
+      eraCodesNamed(locale, calendar, text, other),
+    ),
   );
-  return eras[hits.at(-1) ?? -1]?.[0] ?? null;
+  return others.size === 1 ? [...others][0]! : null;
 }
 
 // The calendar year of a year read from text, or null when the text does not say which year it

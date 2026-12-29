@@ -28,10 +28,14 @@ vi.mock("./temporalCompat/capabilities", async (importOriginal) => ({
   isIslamicCalendarResolutionCompatNeeded: () => probes.needed,
   isRelatedYearWidthCompatNeeded: () => probes.needed,
   isRangeFieldCompatNeeded: () => probes.needed,
+  isJulianCutoverCompatNeeded: () => probes.needed,
+  isHebrewDateCompatNeeded: () => probes.needed,
+  isIsoMonthNameCompatNeeded: () => probes.needed,
 }));
 
 const era = { era: "short", year: "numeric", timeZone: "UTC" } as const;
 const twoDigit = { year: "2-digit", timeZone: "UTC" } as const;
+const longDate = { dateStyle: "long", timeZone: "UTC" } as const;
 
 describe("year printing is dormant on a fixed engine", () => {
   it.each`
@@ -43,6 +47,8 @@ describe("year printing is dormant on a fixed engine", () => {
     ${"en-u-ca-coptic"}           | ${era}      | ${"D31 coptic"}
     ${"en-u-ca-islamic-tbla"}     | ${era}      | ${"D32 islamic-tbla"}
     ${"ja-u-ca-japanese-nu-arab"} | ${era}      | ${"D27 ja japanese nu-arab"}
+    ${"en-u-ca-hebrew"}           | ${era}      | ${"D38 hebrew"}
+    ${"en-u-ca-iso8601"}          | ${longDate} | ${"D39 iso8601"}
   `(
     "returns the engine's own formatter for $label when its probe passes",
     async ({ locale, options }) => {
@@ -70,13 +76,21 @@ describe("year printing is dormant on a fixed engine", () => {
   );
 
   it.each`
-    locale                        | options     | label
-    ${"en-u-ca-japanese"}         | ${era}      | ${"D25 japanese"}
-    ${"en-u-ca-islamic-civil"}    | ${era}      | ${"D26 islamic-civil"}
-    ${"ja-u-ca-japanese"}         | ${twoDigit} | ${"D27 ja japanese"}
-    ${"ja-u-ca-japanese-nu-arab"} | ${era}      | ${"D27 ja japanese nu-arab"}
-    ${"en-u-ca-coptic"}           | ${era}      | ${"D31 coptic"}
-    ${"en-u-ca-islamic-tbla"}     | ${era}      | ${"D32 islamic-tbla"}
+    locale                        | options                                    | label
+    ${"en-u-ca-japanese"}         | ${era}                                     | ${"D25 japanese"}
+    ${"en-u-ca-islamic-civil"}    | ${era}                                     | ${"D26 islamic-civil"}
+    ${"ja-u-ca-japanese"}         | ${twoDigit}                                | ${"D27 ja japanese"}
+    ${"ja-u-ca-japanese-nu-arab"} | ${era}                                     | ${"D27 ja japanese nu-arab"}
+    ${"en-u-ca-coptic"}           | ${era}                                     | ${"D31 coptic"}
+    ${"en-u-ca-islamic-tbla"}     | ${era}                                     | ${"D32 islamic-tbla"}
+    ${"en-u-ca-buddhist"}         | ${era}                                     | ${"D37 buddhist"}
+    ${"en-u-ca-roc"}              | ${era}                                     | ${"D37 roc"}
+    ${"en-u-ca-japanese"}         | ${{ month: "long", timeZone: "UTC" }}      | ${"D37 japanese month only"}
+    ${"en-u-ca-japanese"}         | ${{ hour: "numeric", timeZone: "UTC" }}    | ${"D25 and D37 japanese time only"}
+    ${"en-u-ca-buddhist"}         | ${{ timeStyle: "short", timeZone: "UTC" }} | ${"D37 buddhist time only"}
+    ${"en-u-ca-hebrew"}           | ${era}                                     | ${"D38 hebrew"}
+    ${"en-u-ca-hebrew"}           | ${{ timeStyle: "short", timeZone: "UTC" }} | ${"D38 hebrew time only"}
+    ${"en-u-ca-iso8601"}          | ${longDate}                                | ${"D39 iso8601"}
   `(
     "wraps the formatter for $label when its probe fails",
     async ({ locale, options }) => {
@@ -88,13 +102,14 @@ describe("year printing is dormant on a fixed engine", () => {
   );
 
   it.each`
-    locale                    | options                               | label
-    ${"en-u-ca-gregory"}      | ${era}                                | ${"gregory with era"}
-    ${"en-u-ca-japanese"}     | ${{ month: "long", timeZone: "UTC" }} | ${"japanese month only"}
-    ${"ja-u-ca-gregory"}      | ${twoDigit}                           | ${"ja gregory 2-digit"}
-    ${"en-u-ca-coptic"}       | ${{ month: "long", timeZone: "UTC" }} | ${"coptic month only"}
-    ${"en-u-ca-islamic-tbla"} | ${{ month: "long", timeZone: "UTC" }} | ${"islamic-tbla month only"}
-    ${"en-u-ca-ethiopic"}     | ${era}                                | ${"ethiopic with era"}
+    locale                    | options                                    | label
+    ${"en-u-ca-gregory"}      | ${era}                                     | ${"gregory with era"}
+    ${"en-u-ca-gregory"}      | ${{ timeStyle: "short", timeZone: "UTC" }} | ${"gregory time only"}
+    ${"ja-u-ca-gregory"}      | ${twoDigit}                                | ${"ja gregory 2-digit"}
+    ${"en-u-ca-coptic"}       | ${{ month: "long", timeZone: "UTC" }}      | ${"coptic month only"}
+    ${"en-u-ca-islamic-tbla"} | ${{ month: "long", timeZone: "UTC" }}      | ${"islamic-tbla month only"}
+    ${"en-u-ca-ethiopic"}     | ${era}                                     | ${"ethiopic with era"}
+    ${"en-u-ca-iso8601"}      | ${{ month: "numeric", timeZone: "UTC" }}   | ${"iso8601 numeric month"}
   `(
     "wraps nothing for $label even when every probe fails",
     async ({ locale, options }) => {
@@ -121,7 +136,10 @@ describe("every public format function is the engine's own on a fixed engine", (
     ${"ja-u-ca-japanese"}         | ${{ year: "2-digit" }}               | ${"2019-04-30"}    | ${"2020-05-01"}
     ${"en-u-ca-coptic"}           | ${{ era: "short", year: "numeric" }} | ${"-000001-07-10"} | ${"0001-07-10"}
     ${"en-u-ca-coptic"}           | ${{ era: "short", year: "numeric" }} | ${"0284-08-29"}    | ${"0284-09-10"}
+    ${"en-u-ca-hebrew"}           | ${{ era: "short", year: "numeric" }} | ${"-005000-06-15"} | ${"-005000-06-16"}
     ${"en-u-ca-islamic-tbla"}     | ${{ era: "short", year: "numeric" }} | ${"0622-07-18"}    | ${"0622-07-19"}
+    ${"en-u-ca-buddhist"}         | ${{ dateStyle: "long" }}             | ${"1549-12-29"}    | ${"1582-10-20"}
+    ${"en-u-ca-roc"}              | ${{ dateStyle: "long" }}             | ${"1500-03-01"}    | ${"1920-01-02"}
   `(
     "formatDate, its parts and the three ranges equal the engine for '$locale' $options at $start to $end",
     async ({ locale, options, start, end }) => {

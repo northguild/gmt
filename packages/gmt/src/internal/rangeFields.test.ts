@@ -504,3 +504,80 @@ describe("D29: a 12-hour range prints the hour value the single prints", () => {
     },
   );
 });
+
+describe("D29: a broken time-only range across two days keeps both dates", () => {
+  // A range of times whose dates differ holds the dates: the locale's range patterns for a differing
+  // date carry them (ECMA-402 PartitionDateTimeRangePattern, UTS #35 Interval Formats). The repair
+  // asks for them as a numeric year, month and day. Each expected date is the ISO date in the
+  // calendar (BE is ISO + 543), in the layout the engine's own single format of those fields prints.
+  const long = { dayPeriod: "long", hour: "numeric" } as const;
+  const minutes = { ...long, minute: "2-digit" } as const;
+
+  it.each`
+    locale                 | options    | from                     | to                       | expected                                             | label
+    ${"bgc"}               | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"२०२४-०७-१० ६ तडके - २०२४-०७-१२ ६ तडके"}             | ${"bgc day period and hour"}
+    ${"sa"}                | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"१०/७/२०२४, पूर्वाह्न ६ - १२/७/२०२४, पूर्वाह्न ६"}       | ${"sa day period and hour"}
+    ${"doi"}               | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"10/7/2024, 6 सवेर - 12/7/2024, 6 सवेर"}             | ${"doi day period and hour"}
+    ${"ur"}                | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"10/7/2024، 6 صبح میں - 12/7/2024، 6 صبح میں"}     | ${"ur day period and hour"}
+    ${"bgc-u-ca-buddhist"} | ${minutes} | ${"2024-12-31T06:00:00"} | ${"2025-01-02T06:30:00"} | ${"BE २५६७-१२-३१ ६:०० तडके - BE २५६८-०१-०२ ६:३० तडके"} | ${"bgc buddhist across a year"}
+  `(
+    "formatDateTimeRange and formatZonedRange print both dates ($label)",
+    ({ locale, options, from, to, expected }) => {
+      expect(formatDateTimeRange(from, to, locale, options)).toBe(expected);
+      expect(
+        formatZonedRange(utcTime(from), utcTime(to), locale, options),
+      ).toBe(expected);
+    },
+  );
+});
+
+// ECMA-402 PartitionDateTimeRangePattern takes two dates for one only where no field its range
+// pattern holds differs. A pattern of a month and an hour has no day field, yet its range holds the
+// day, so a row the single format leaves out must not end the comparison. ISO 2024-07-25 is a
+// Thursday and 2024-07-27 a Saturday.
+describe("a range whose ends differ in a field a single date does not print", () => {
+  const month = {
+    month: "long",
+    hour: "numeric",
+    dayPeriod: "long",
+  } as const;
+  const from = "2024-07-25T06:00:00";
+  const to = "2024-07-27T09:00:00";
+  const sameDay = "2024-07-25T09:00:00";
+  const sameClock = "2024-07-27T06:00:00";
+
+  it.each`
+    options                                                | to           | expected                                                       | label
+    ${month}                                               | ${sameDay}   | ${"July, 6 - 9 in the morning"}                                | ${"month and hour, one day"}
+    ${month}                                               | ${to}        | ${"July 25 at 6 in the morning - July 27 at 9 in the morning"} | ${"month and hour, two days"}
+    ${month}                                               | ${sameClock} | ${"July 25 at 6 in the morning - July 27 at 6 in the morning"} | ${"month and hour, equal clock times"}
+    ${{ year: "numeric", ...month }}                       | ${sameDay}   | ${"July 2024, 6 - 9 in the morning"}                           | ${"year, month and hour, one day"}
+    ${{ month: "long", hour: "numeric" }}                  | ${sameClock} | ${"July 25 at 6 AM - July 27 at 6 AM"}                         | ${"month and hour without a day period"}
+    ${{ year: "numeric", hour: "numeric" }}                | ${sameDay}   | ${"2024, 6 - 9 AM"}                                            | ${"year and hour"}
+    ${{ era: "short", hour: "numeric" }}                   | ${sameDay}   | ${"AD, 6 - 9 AM"}                                              | ${"era and hour"}
+    ${{ era: "short", day: "numeric", hour: "numeric" }}   | ${sameDay}   | ${"AD (day: 25), 6 - 9 AM"}                                    | ${"era, day and hour"}
+    ${{ era: "short", weekday: "short", hour: "numeric" }} | ${sameDay}   | ${"AD Thu, 6 - 9 AM"}                                          | ${"era, weekday and hour"}
+  `(
+    "formatDateTimeRange and formatZonedRange keep both hours ($label)",
+    ({ options, to: end, expected }) => {
+      expect(formatDateTimeRange(from, end, "en", options)).toBe(expected);
+      expect(formatZonedRange(utcTime(from), utcTime(end), "en", options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    options                                | expected
+    ${{ month: "long" }}                   | ${"July"}
+    ${{ month: "long", year: "numeric" }}  | ${"July 2024"}
+    ${{ weekday: "short", month: "long" }} | ${"July Thu - July Sat"}
+  `(
+    "formatDateRange of 25 to 27 July with $options",
+    ({ options, expected }) => {
+      expect(formatDateRange("2024-07-25", "2024-07-27", "en", options)).toBe(
+        expected,
+      );
+    },
+  );
+});

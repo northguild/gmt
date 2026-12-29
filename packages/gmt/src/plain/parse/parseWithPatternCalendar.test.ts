@@ -255,6 +255,7 @@ function withMonthNames(
 function patternOf(
   parts: readonly { type: string; value: string }[],
   eraToken: string,
+  monthToken?: string,
 ): string {
   let pattern = "";
   let literal = "";
@@ -264,7 +265,7 @@ function patternOf(
   };
   const tokens: Record<string, (value: string) => string> = {
     day: () => "d",
-    month: (value) => (/^\p{Nd}+$/u.test(value) ? "M" : "MMMM"),
+    month: (value) => monthToken ?? (/^\p{Nd}+$/u.test(value) ? "M" : "MMMM"),
     monthName: () => "MMMM",
     year: () => "yyyy",
     relatedYear: () => "yyyy",
@@ -275,7 +276,8 @@ function patternOf(
   for (const { type, value } of shown) {
     const token = tokens[type];
     if (token === undefined) {
-      literal += value;
+      // Some runtimes' parts hold U+202F where `formatDate` returns a space.
+      literal += value.replaceAll("\u202f", " ");
       continue;
     }
     flush();
@@ -400,6 +402,117 @@ describe("formatDate numeric-month text parses back to the date or to ''", () =>
     }
     expect(wrong).toEqual([]);
   });
+});
+
+// A short month name a host writes as the month's own number (`cs` "10" beside "říj"), read back
+// by `MMM`. `dz` writes December in ASCII digits beside its own.
+const numberNameRows = [
+  "bg",
+  "cs",
+  "dz",
+  "ja",
+  "mn",
+  "rm",
+  "sk",
+  "yue",
+  "zh",
+].flatMap((locale) =>
+  ["buddhist", "roc"].map((calendar) => ({
+    tag: `${locale}-u-ca-${calendar}`,
+  })),
+);
+
+describe("formatDate short-month text parses back with MMM", () => {
+  it.each(numberNameRows)("round-trips every month in $tag", ({ tag }) => {
+    const options = {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      era: "short",
+    } as const;
+    const results: string[] = [];
+    const expected: string[] = [];
+    for (let month = 1; month <= 12; month++) {
+      const date = `2024-${String(month).padStart(2, "0")}-10`;
+      const text = formatDate(date, tag, options);
+      const pattern = patternOf(
+        formatDateToParts(date, tag, options),
+        "GG",
+        "MMM",
+      );
+      expected.push(`${text} [${pattern}] ${date}`);
+      results.push(
+        `${text} [${pattern}] ${parseDateWithPattern(text, pattern, tag)}`,
+      );
+    }
+    expect(results).toEqual(expected);
+  });
+
+  it.each`
+    value              | pattern            | locale                | expected
+    ${"༡༠ ༧ ༢༥༦༧ BE"}  | ${"d MMM yyyy GG"} | ${"dz-u-ca-buddhist"} | ${"2024-07-10"}
+    ${"༡༠ 12 ༢༥༦༧ BE"} | ${"d MMM yyyy GG"} | ${"dz-u-ca-buddhist"} | ${"2024-12-10"}
+    ${"10 07 2567 BE"} | ${"d MMM yyyy GG"} | ${"bg-u-ca-buddhist"} | ${"2024-07-10"}
+    ${"10 13 2567 BE"} | ${"d MMM yyyy GG"} | ${"bg-u-ca-buddhist"} | ${""}
+  `(
+    "returns '$expected' for '$value' against '$pattern' in $locale",
+    ({ value, pattern, locale, expected }) => {
+      expect(parseDateWithPattern(value, pattern, locale)).toBe(expected);
+    },
+  );
+});
+
+// With no literal between a month written as a number and the number beside it, the digits split
+// more than one way ("112" is 11 and 2, or 1 and 12), so the text names no date.
+describe("parseDateWithPattern with a numeric month name beside a number", () => {
+  it.each`
+    value          | pattern         | expected
+    ${"2567-112"}  | ${"yyyy-MMMd"}  | ${""}
+    ${"2567-1031"} | ${"yyyy-MMMd"}  | ${""}
+    ${"112-2567"}  | ${"dMMM-yyyy"}  | ${""}
+    ${"2567-11 2"} | ${"yyyy-MMM d"} | ${"2024-11-02"}
+  `(
+    "returns '$expected' for '$value' against '$pattern'",
+    ({ value, pattern, expected }) => {
+      expect(parseDateWithPattern(value, pattern, "cs-u-ca-buddhist")).toBe(
+        expected,
+      );
+    },
+  );
+});
+
+// `dateStyle: "short"` writes the narrow era in some locales (`is` roc "f.K.", `lv` "pirms rep.").
+describe("formatDate short-style text before an era's first year parses back", () => {
+  it.each`
+    tag              | date
+    ${"is-u-ca-roc"} | ${"1911-07-10"}
+    ${"lv-u-ca-roc"} | ${"1911-07-10"}
+    ${"is-u-ca-roc"} | ${"1549-12-29"}
+    ${"lv-u-ca-roc"} | ${"1549-12-29"}
+  `("round-trips $date in $tag", ({ date, tag }) => {
+    const options = { dateStyle: "short" } as const;
+    const text = formatDate(date, tag, options);
+    const pattern = patternOf(formatDateToParts(date, tag, options), "GG", "M");
+    expect(parseDateWithPattern(text, pattern, tag)).toBe(date);
+  });
+});
+
+// A host may list other names beside a year than it does alone, and by the era of that year (`eu`
+// japanese writes the wide word as its short month before 1873). The names read are one set for
+// every year, so 1700 reads what 2024 reads.
+describe("parseDateWithPattern reads one set of ISO month names in every year", () => {
+  it.each`
+    value                       | expected
+    ${"K.o. 1700 urt. 15"}      | ${"1700-01-15"}
+    ${"K.o. 1700 urtarrila 15"} | ${"1700-01-15"}
+  `(
+    "returns '$expected' for '$value' in eu japanese",
+    ({ value, expected }) => {
+      expect(
+        parseDateWithPattern(value, "GG yyyy MMM d", "eu-u-ca-japanese"),
+      ).toBe(expected);
+    },
+  );
 });
 
 describe(

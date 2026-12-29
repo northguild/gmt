@@ -214,11 +214,85 @@ function zoneCount(text: string, at: number, minus: string): number {
   return count;
 }
 
-const range = (
+// ---------- zone names ----------
+
+/** Reads the zone names with a digit that a formatter can write at `ms`. */
+type ZoneNames = (ms: number) => string[];
+
+const zoneReaders = new WeakMap<Intl.DateTimeFormat, ZoneNames | null>();
+
+/** The zone name width a formatter asks for, or `undefined` when it prints no zone name. */
+function zoneStyleOf(
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+): Intl.DateTimeFormatOptions["timeZoneName"] {
+  if (resolved.timeStyle === "full") {
+    return "long";
+  }
+  return resolved.timeStyle === "long"
+    ? "short"
+    : (resolved.timeZoneName as Intl.DateTimeFormatOptions["timeZoneName"]);
+}
+
+/**
+ * A reader of the formatter's zone names from formatters of the hour alone, which print no year. A
+ * range can write a narrower name than the one asked for, or the Gregorian calendar's.
+ */
+function zoneReaderOf(formatter: Intl.DateTimeFormat): ZoneNames | null {
+  const resolved = formatter.resolvedOptions();
+  const style = zoneStyleOf(resolved);
+  if (style === undefined) {
+    return null;
+  }
+  const { locale, calendar, numberingSystem, timeZone, hourCycle } = resolved;
+  const twins = [...new Set([calendar, "gregory"])].flatMap((twinCalendar) =>
+    [...new Set([style, "short", "shortOffset"] as const)].map(
+      (timeZoneName) =>
+        new Intl.DateTimeFormat(locale, {
+          calendar: twinCalendar,
+          numberingSystem,
+          timeZone,
+          hourCycle,
+          hour: "numeric",
+          timeZoneName,
+        } as Intl.DateTimeFormatOptions),
+    ),
+  );
+  return (ms) =>
+    twins.flatMap((twin) =>
+      twin
+        .formatToParts(ms)
+        .filter(
+          (part) => part.type === "timeZoneName" && ANY_DIGIT.test(part.value),
+        )
+        .map((part) => part.value),
+    );
+}
+
+/**
+ * `formatRange` with each zone name that has a digit written as letters, the length kept: an
+ * offset name has digits on some dates and none on others (`GMT+1` beside `GMT`), and they are
+ * never a year.
+ */
+function range(
   formatter: Intl.DateTimeFormat,
   start: number,
   end: number,
-): string => formatter.formatRange(start, end);
+): string {
+  let reader = zoneReaders.get(formatter);
+  if (reader === undefined) {
+    reader = zoneReaderOf(formatter);
+    zoneReaders.set(formatter, reader);
+  }
+  let text = formatter.formatRange(start, end);
+  if (reader === null) {
+    return text;
+  }
+  const names = [...new Set([...reader(start), ...reader(end)])];
+  for (const name of names.sort((a, b) => b.length - a.length)) {
+    text = text.replaceAll(name, "Z".repeat(name.length));
+  }
+  return text;
+}
 
 function monthDayText(ms: number, env: Env): string {
   let text = env.monthDay.get(ms);
@@ -1324,7 +1398,8 @@ export function repairRangeYear(
     if (!checked.wrong.every((wrong) => isWholeWeekYear(wrong, env))) {
       return null;
     }
-    let out = checked.located.text;
+    // The located text has its zone names masked; the offsets are the same in the engine's own.
+    let out = formatter.formatRange(startMs, endMs);
     for (const wrong of checked.wrong.toSorted(
       (x, y) => y.run.start - x.run.start,
     )) {

@@ -1,5 +1,9 @@
+import type { HebrewDate } from "./hebrewDates";
+import type { IsoMonthRangeContext } from "./isoMonthNames";
+import type { Temporal } from "./temporal";
+
 /*
- * CORE-112: the seam between single formatting and range formatting. This file imports nothing, so
+ * CORE-112: the seam between single formatting and range formatting. This file imports only a type, so
  * a bundle that formats single dates carries only these few lines; the range repairs (D25 to D29
  * in a range, the week-year in a range) live in modules that `rangeRepairs.ts` installs here (D29 sits
  * above this seam, in `rangeFields.ts`). Every library range function calls `ensureRangeHooks`
@@ -30,10 +34,8 @@ export interface YearRangeContext {
   readonly japaneseEraNames: (ms: number) => string[];
   /** The twin's text of a date before 1873, with the Gregorian era written where the pattern puts it. */
   readonly twinText: (ms: number) => string;
-  /** Whether the pattern prints an era (D25 is on for this formatter). */
-  readonly eraSeat: boolean;
-  /** Whether the options use `dateStyle` or `timeStyle`. */
-  readonly styled: boolean;
+  /** Whether the era is written into the twin's parts, and so into its range too. */
+  readonly splicesEra: boolean;
   /** Whether D27 pads the era year of this formatter. */
   readonly pad: boolean;
   /** The formatter's own single text of an instant, repaired. */
@@ -44,6 +46,44 @@ export interface YearRangeContext {
   readonly digitSet: ReadonlySet<string>;
   /** The instants shifted by whole years that keep date and time, or `null`. */
   readonly shiftOf: (ms: number) => number | null;
+}
+
+/** A wrapped formatter as the range repairs of two eras read it. */
+export interface AcrossErasContext {
+  /** The options it was built with. */
+  readonly options: Intl.DateTimeFormatOptions;
+  /** Its resolved options. */
+  readonly resolved: Intl.ResolvedDateTimeFormatOptions;
+  /** The same formatter in UTC, for moved pairs. */
+  readonly twin: () => Intl.DateTimeFormat;
+  /** The wrapper's own single-date parts of an instant, repaired. */
+  readonly parts: (ms: number) => Intl.DateTimeFormatPart[];
+}
+
+/** A formatter whose range can add fields its two dates do not print (D25). */
+export interface AddedRangeContext extends AcrossErasContext {
+  readonly formatter: Intl.DateTimeFormat;
+  /** The range of the formatter asked for the year and era too. */
+  readonly dated: (startMs: number, endMs: number) => string;
+}
+
+/** The state `julianCutover.ts` hands to the range repair of a wrapped formatter (D37). */
+export interface CutoverRangeContext extends AcrossErasContext {
+  /** The formatter the wrapper stands in for. */
+  readonly formatter: Intl.DateTimeFormat;
+  /** The calendar's year of a wall-clock time, written in the formatter's numbering system. */
+  readonly yearText: (
+    local: Temporal.PlainDateTime,
+    twoDigit: boolean,
+  ) => string;
+}
+
+/** The state `hebrewDates.ts` hands to the range repair of a wrapped formatter (D38). */
+export interface HebrewRangeContext extends AcrossErasContext {
+  /** The formatter the wrapper stands in for. */
+  readonly formatter: Intl.DateTimeFormat;
+  /** The true Hebrew date of an instant the engine miscounts, else `null`. */
+  readonly miscounted: (ms: number) => HebrewDate | null;
 }
 
 /** What `rangeRepairs.ts` installs. */
@@ -61,6 +101,30 @@ export interface RangeHooks {
     startMs: number,
     endMs: number,
     before: readonly [boolean, boolean],
+  ) => string | null;
+  /** The range text of a formatter D37 wraps. */
+  readonly cutoverRange: (
+    context: CutoverRangeContext,
+    startMs: number,
+    endMs: number,
+  ) => string | null;
+  /** The range text of a formatter D38 wraps. */
+  readonly hebrewRange: (
+    context: HebrewRangeContext,
+    startMs: number,
+    endMs: number,
+  ) => string | null;
+  /** The range text of a formatter D39 wraps. */
+  readonly isoMonthRange: (
+    context: IsoMonthRangeContext,
+    startMs: number,
+    endMs: number,
+  ) => string | null;
+  /** D25: the range of a formatter that shows no year, or `null` to leave it as it is. */
+  readonly addedRange: (
+    context: AddedRangeContext,
+    startMs: number,
+    endMs: number,
   ) => string | null;
   /** The range modules' own caches, forgotten with the formatters. */
   readonly forget: readonly (() => void)[];

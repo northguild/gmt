@@ -5,6 +5,7 @@ import {
   isCopticEraCompatNeeded,
 } from "./temporalCompat/capabilities";
 import { digitRuns, digitSetOf, digitsOf, type DigitRun } from "./weekYearText";
+import { yearNumerals, type YearNumerals } from "./yearDigits";
 import { showsEraOrYear, toMilliseconds } from "./yearPrinting";
 
 /*
@@ -228,7 +229,7 @@ function replaceYears(
   changed: readonly DigitRun[],
   wanted: readonly Printed[],
   table: readonly string[],
-  yearText: (year: number, twoDigit: boolean) => string,
+  numerals: YearNumerals,
 ): string {
   const twoDigit = changed.every((run) => [...run.text].length <= 2);
   let result = text;
@@ -241,10 +242,7 @@ function replaceYears(
     ) {
       return "";
     }
-    result =
-      result.slice(0, run.start) +
-      yearText(target.year, twoDigit) +
-      result.slice(run.end);
+    result = numerals.over(result, run, numerals.write(target.year, twoDigit));
   }
   return result;
 }
@@ -309,14 +307,7 @@ export function repairCopticEra(
   const { timeZone, numberingSystem, locale } = resolved;
   const table = digitsOf(numberingSystem);
   const digitSet = digitSetOf(numberingSystem);
-  const numberOptions = { numberingSystem, useGrouping: false } as const;
-  const full = new Intl.NumberFormat(locale, numberOptions);
-  const two = new Intl.NumberFormat(locale, {
-    ...numberOptions,
-    minimumIntegerDigits: 2,
-  });
-  const negative = full.format(-1);
-  const minus = negative.slice(0, negative.search(/\p{Nd}/u));
+  const numerals = yearNumerals(locale, numberingSystem);
 
   const endpointOf = (ms: number): Endpoint | null => {
     const year = copticYearAt(ms, timeZone);
@@ -324,11 +315,6 @@ export function repairCopticEra(
       ? null
       : { ms, year, before: atRisk(ms, timeZone, year, signed) };
   };
-
-  /** A coptic year as ECMA-402 FormatNumeric writes it: signed, `2-digit` the last two digits. */
-  const yearText = (year: number, twoDigit: boolean): string =>
-    (year < 0 ? minus : "") +
-    (twoDigit ? two.format(Math.abs(year) % 100) : full.format(Math.abs(year)));
 
   const partsOf = (ms: number): Intl.DateTimeFormatPart[] => {
     const point = endpointOf(ms);
@@ -340,13 +326,14 @@ export function repairCopticEra(
     if (moved === null) {
       return formatter.formatToParts(ms);
     }
-    return formatter
-      .formatToParts(moved)
-      .map((part) =>
-        part.type === "year"
-          ? { ...part, value: yearText(year, [...part.value].length <= 2) }
-          : part,
-      );
+    return formatter.formatToParts(moved).map((part) =>
+      part.type === "year"
+        ? {
+            ...part,
+            value: numerals.write(year, numerals.isTwoDigit(part.value)),
+          }
+        : part,
+    );
   };
 
   const rangeOf = (a: number, b: number): string => {
@@ -379,7 +366,7 @@ export function repairCopticEra(
     const wanted = wantedYears(ends, first.cycles, changed.length);
     return wanted === null
       ? ""
-      : replaceYears(text, changed, wanted, table, yearText);
+      : replaceYears(text, changed, wanted, table, numerals);
   };
 
   const standIn: Intl.DateTimeFormat = {

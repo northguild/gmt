@@ -4,6 +4,7 @@ import { markRangeHandled, rangeHooks } from "./rangeHooks";
 import { Temporal } from "./temporal";
 import { isIslamicEpochEraCompatNeeded } from "./temporalCompat/capabilities";
 import { digitRuns, digitSetOf, digitsOf } from "./weekYearText";
+import { yearNumerals, type YearNumerals } from "./yearDigits";
 import { showsEraOrYear, toMilliseconds } from "./yearPrinting";
 
 /*
@@ -101,8 +102,7 @@ function shiftedBy(
 interface Numerals {
   readonly digitSet: ReadonlySet<string>;
   readonly table: readonly string[];
-  readonly one: string;
-  readonly twoDigitOne: string;
+  readonly years: YearNumerals;
 }
 
 /** What `rewriteYears` knows of the moved range: the cycles, how many ends moved, and whether both sides. */
@@ -128,7 +128,7 @@ function valueOf(run: string, table: readonly string[]): number {
 function rewriteYears(
   text: string,
   later: string,
-  { digitSet, table, one, twoDigitOne }: Numerals,
+  { digitSet, table, years }: Numerals,
   { cycles, moving, mixed }: Moves,
 ): string | null {
   const runs = digitRuns(text, digitSet);
@@ -152,10 +152,7 @@ function rewriteYears(
   }
   let result = text;
   for (const run of changed.toReversed()) {
-    result =
-      result.slice(0, run.start) +
-      (twoDigit ? twoDigitOne : one) +
-      result.slice(run.end);
+    result = years.over(result, run, years.write(1, twoDigit));
   }
   return result;
 }
@@ -245,12 +242,7 @@ export function repairIslamicEpochEra(
   const epoch = Temporal.PlainDate.from(epochText);
   const table = digitsOf(numberingSystem);
   const digitSet = digitSetOf(numberingSystem);
-  const numberOptions = { numberingSystem, useGrouping: false } as const;
-  const one = new Intl.NumberFormat(locale, numberOptions).format(1);
-  const twoDigitOne = new Intl.NumberFormat(locale, {
-    ...numberOptions,
-    minimumIntegerDigits: 2,
-  }).format(1);
+  const years = yearNumerals(locale, numberingSystem);
 
   const partsOf = (ms: number): Intl.DateTimeFormatPart[] => {
     const days = daysSinceEpoch(ms, timeZone, epoch);
@@ -265,7 +257,7 @@ export function repairIslamicEpochEra(
       .formatToParts(moved)
       .map((part) =>
         part.type === "year"
-          ? { ...part, value: [...part.value].length <= 2 ? twoDigitOne : one }
+          ? { ...part, value: years.write(1, years.isTwoDigit(part.value)) }
           : part,
       );
   };
@@ -310,7 +302,7 @@ export function repairIslamicEpochEra(
       const rewritten = rewriteYears(
         text,
         rangeOf(...later),
-        { digitSet, table, one, twoDigitOne },
+        { digitSet, table, years },
         { cycles, moving, mixed },
       );
       if (rewritten !== null) {

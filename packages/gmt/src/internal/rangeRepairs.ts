@@ -1,3 +1,7 @@
+import { hebrewRangeText } from "./hebrewDatesRange";
+import { isoMonthRangeText } from "./isoMonthNamesRange";
+import { cutoverRangeText } from "./julianCutoverRange";
+import { addedRangeText } from "./rangeAddedText";
 import { forgetFallbackTemplates } from "./rangeFallback";
 import { rangeHooks, registerRangeHooks } from "./rangeHooks";
 import { forgetWeekYearRange, formatRangeChecked } from "./weekYearRange";
@@ -25,6 +29,10 @@ export function ensureRangeHooks(): void {
     registerRangeHooks({
       checked: formatRangeChecked,
       yearRange: yearRangeText,
+      cutoverRange: cutoverRangeText,
+      hebrewRange: hebrewRangeText,
+      isoMonthRange: isoMonthRangeText,
+      addedRange: addedRangeText,
       forget: [forgetWeekYearRange, forgetFallbackTemplates],
     });
   }
