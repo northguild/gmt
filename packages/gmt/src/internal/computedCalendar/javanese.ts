@@ -14,8 +14,7 @@
  * - `"asapon"` ends on 25 August 2052: the kurup's last day, 30 Besar 1986, is dropped, so 1986 has
  *   354 days. The sources used give no rule for the kurup after it beyond its first weekday and
  *   pasaran (Monday Pahing), so GMT reads no date there.
- * - `"aboge"` continues after 1866 with no dropped day, as the communities that keep it do. Its
- *   dates before 1936 are not palace dates: the palaces' calendars then differed and were irregular.
+ * - `"aboge"` continues after 1866 with no dropped day, as the communities that keep it do.
  * - GMT applies the plain rule throughout. Proudfoot says the palaces changed some month lengths
  *   around each Dal year; the Yogyakarta palace's article states no such exception, and dates
  *   published for the Dal years of 2010, 2017 and 2025 follow the plain rule. Two dates printed in

@@ -62,7 +62,7 @@ export const BURMESE_FIRST_EPOCH_DAY = -41_899;
 /**
  * The years `burmeseYear` reads: the lunar year of the first day, less a margin for the watat walk
  * and the arithmetic that steps a year past either end, to past the lunar year of +275760-09-13
- * (275111).
+ * (275110).
  */
 const FIRST_YEAR = 1205;
 const LAST_YEAR = 275_200;

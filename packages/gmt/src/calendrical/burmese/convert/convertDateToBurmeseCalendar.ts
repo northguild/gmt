@@ -21,8 +21,9 @@ import type { BurmeseCalendarDate } from "../../../types/burmese-calendar-date";
  * - Future years follow the 1312 ME rule; the Board can still announce an exception.
  * - Range: ME 1217 New Year's Day, `1855-04-15`, to `+275760-09-13`; outside it, `null`. No
  *   published dates were found for the eras before 1100 ME, so the range starts at 1217 ME.
- * - Checked against: Irwin, _The Burmese & Arakanese Calendars_ (1909), 1855 to 1950, and the
- *   mastheads of _The Global New Light of Myanmar_, to 2026.
+ * - Checked against: Irwin, _The Burmese & Arakanese Calendars_ (1909), 1855 to 1909; the tables of
+ *   Yan Naing Aye's program mmcal, for later years; and the mastheads of _The Global New Light of
+ *   Myanmar_, to 2026.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2026-12-21"

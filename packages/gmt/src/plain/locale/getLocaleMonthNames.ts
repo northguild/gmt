@@ -30,7 +30,7 @@ export type LocaleNameStyle = "long" | "short" | "narrow";
  * @param style Optional name style: `"long"` (default), `"short"`, or `"narrow"`
  * @returns the month names in calendar order, or `[]` on invalid input
  *
- * @example getLocaleMonthNames("ja-JP") // ["1月", "2月", ... "12月"]
+ * @example getLocaleMonthNames("ja-JP") // ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
  * @example getLocaleMonthNames("de-DE", "short") // ["Jan", "Feb", "Mär", ... "Dez"]
  * @example getLocaleMonthNames("fr-FR", "narrow") // ["J", "F", "M", ... "D"]
  * @example getLocaleMonthNames("en-u-ca-hebrew") // ["Tishri", "Heshvan", "Kislev", ... "Elul"]

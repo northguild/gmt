@@ -18,8 +18,7 @@ import type {
  * - `kurup` names the count. GMT has no default; a missing or unknown value gives `null`, and so
  *   does a date outside the kurup's range.
  *   - `"asapon"`: the count of the Yogyakarta and Surakarta palaces, `1936-03-24` to `2052-08-25`.
- *   - `"aboge"`: the count some communities keep, one day later, from `1819-10-20`. Its dates
- *     before 1936 are not palace dates.
+ *   - `"aboge"`: the count some communities keep, one day later, from `1819-10-20`.
  * - The date is the calendar's fixed rule. A palace can hold a feast on the government's Islamic
  *   date instead. The Mangkunegaran palace of Surakarta can differ: its eve of 1 Sura was a day
  *   earlier in 2023, and on the same day in 2022, 2024 and 2025. GMT knows no rule for either
