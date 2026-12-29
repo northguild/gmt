@@ -74,7 +74,7 @@ import {
 import { blankModel, platesOf, tableOf } from "./lunar-birthday-tables";
 import { NO_CALENDAR_DATE, refusedSentence } from "./calendrical-text";
 import { ORDER_HINT } from "./calendar-systems";
-import { LUNAR_CALENDARS, sinceNote } from "./lunar-calendars";
+import { LUNAR_CALENDARS, lunarYearNote } from "./lunar-calendars";
 import { loadLunarLib, type LunarLib } from "./lunar-lib";
 import type { MountFn } from "./widget-mount";
 import { openingNote } from "~/data/lunar-birthday-presets";
@@ -96,11 +96,12 @@ function callsOf(text: string): SafeHtml {
   return callsFrame(text, SIZER_LINES);
 }
 
-/** The widest line any calendar can show for a year before its rule starts. */
+/** The widest line the calendars can show for years their rules do not cover. */
 const WIDEST_NOTE =
-  sinceNote(
+  lunarYearNote(
     LUNAR_CALENDARS.map((c) => c.id),
-    Number.NEGATIVE_INFINITY,
+    -Infinity,
+    Infinity,
   ) ?? "";
 
 /** The line under the plates. Its slot is always reserved, so the page never moves. */

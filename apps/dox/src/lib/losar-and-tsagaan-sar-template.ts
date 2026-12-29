@@ -46,7 +46,7 @@ import {
   yearsAxis,
   type LosarView,
 } from "./losar-and-tsagaan-sar-view";
-import { sinceNote } from "./lunar-calendars";
+import { lunarYearNote } from "./lunar-calendars";
 import { readersYear, slidingBounds, yearNumber } from "./year-input";
 
 export const WIDGET_NAME = "losar-and-tsagaan-sar";
@@ -63,7 +63,7 @@ export const JUMPS = [
 ] as const;
 
 /** Every note the years before a calendar came into force can show. */
-const NOTES = sinceNote(PAIR, Number.NEGATIVE_INFINITY) ?? "";
+const NOTES = lunarYearNote(PAIR, -Infinity, Infinity) ?? "";
 
 /** The first years the slider offers, round the reader's year. */
 export const sliderBounds = () =>

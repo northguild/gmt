@@ -1976,7 +1976,7 @@ export const showCrescentMonthStartsInput = z.object({
   preset: presetArg,
   year: crescentArg(
     16,
-    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+    `The year of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
   ),
   shown: crescentArg(
     16,
@@ -1994,7 +1994,7 @@ export const showAnnouncedMonthStartInput = z.object({
   preset: presetArg,
   year: crescentArg(
     16,
-    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+    `The year of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
   ),
   month: crescentArg(8, "The month code, M01 to M12"),
   announced: crescentArg(16, "The announced first day of the month, ISO date"),
@@ -2013,7 +2013,7 @@ export const showRamadanAcrossYearsInput = z.object({
   preset: presetArg,
   firstYear: crescentArg(
     16,
-    `The first of the eight years of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1)}`,
+    `The first of the eight years of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1)}`,
   ),
   year: crescentArg(16, "The year whose page is shown"),
   ...crescentShape,
@@ -2027,7 +2027,7 @@ export const showCrescentThresholdMapInput = z.object({
   preset: presetArg,
   year: crescentArg(
     16,
-    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+    `The year of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
   ),
   month: crescentArg(8, "The month code, M01 to M12"),
   ...crescentShape,
@@ -3864,28 +3864,28 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showCrescentMonthStarts",
     purpose:
-      "Shows the twelve month starts of one Hijri year under several crescent-visibility rules, the Umm al-Qura calendar and the tabular calendar side by side, with the gap between them, all computed by GMT.",
+      "Shows the twelve month starts of one Islamic year under several crescent-visibility rules, the Umm al-Qura calendar and the tabular calendar side by side, with the gap between them, all computed by GMT.",
     when: "the reader asks why two calendars using a crescent rule begin Ramadan or another month differently, when a month starts under given values, or how crescent rules compare with Umm al-Qura.",
     args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
   },
   {
     name: "showAnnouncedMonthStart",
     purpose:
-      "Shows whether a Hijri month's announced first day can replace the computed one under a crescent-visibility rule, and which months then start on another day or run another length, all computed by GMT.",
+      "Shows whether an Islamic month's announced first day can replace the computed one under a crescent-visibility rule, and which months then start on another day or run another length, all computed by GMT.",
     when: "the reader says a month, such as Ramadan or Shawwal, was announced or sighted on another day than computed, and asks what that changes or how to pass it.",
     args: "preset, or year, month (a code), announced (ISO date), before (the month before's announced ISO date, only if the reader gave it) and the reader's own values as given. Never invent an announced date.",
   },
   {
     name: "showRamadanAcrossYears",
     purpose:
-      "Shows the first and last day of month M09, Ramadan, in eight Hijri years under one crescent-visibility rule, its length and how many days earlier it starts each year, all computed by GMT.",
+      "Shows the first and last day of month M09, Ramadan, in eight Islamic years under one crescent-visibility rule, its length and how many days earlier it starts each year, all computed by GMT.",
     when: "the reader asks when Ramadan or M09 falls over several years, how it moves through the ISO year, or which ISO year has it twice.",
-    args: "preset, or firstYear (a Hijri year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
+    args: "preset, or firstYear (an Islamic year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
   },
   {
     name: "showCrescentThresholdMap",
     purpose:
-      "Maps the date one Hijri month starts at one place for every pair of least altitude and least elongation, and shows the date for one pair, all computed by GMT.",
+      "Maps the date one Islamic month starts at one place for every pair of least altitude and least elongation, and shows the date for one pair, all computed by GMT.",
     when: "the reader asks how much the choice of a 3\u00b0 or 5\u00b0 altitude, or a 6.4\u00b0 or 8\u00b0 elongation, matters for a month, or how far a value can move before the month starts on another day.",
     args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name. An edge on the map is not a measurement of the Moon that evening.",
   },

@@ -20,6 +20,7 @@ const RANGED = CALENDRICAL_CALENDARS.flatMap(({ id }) => {
 });
 
 /** The last day the runtime holds has no day after it. */
+const FIRST_DAY = "-271821-04-19";
 const LAST_DAY = "+275760-09-13";
 
 describe("calendar facts", () => {
@@ -60,9 +61,11 @@ describe("calendar facts", () => {
       const adapter = (await loadCalendricalLib()).adapters[id];
       expect(adapter.read(first).kind).toBe("read");
       expect(adapter.read(last).kind).toBe("read");
-      const before = addDate(first, { days: -1 });
-      expect(before).not.toBe("");
-      expect(adapter.read(before).kind).toBe("refused");
+      if (first !== FIRST_DAY) {
+        const before = addDate(first, { days: -1 });
+        expect(before).not.toBe("");
+        expect(adapter.read(before).kind).toBe("refused");
+      }
       if (last !== LAST_DAY) {
         const after = addDate(last, { days: 1 });
         expect(after).not.toBe("");

@@ -19,7 +19,7 @@ const COMPUTED_ONLY = "Computed by rule; no published table was opened.";
 /** Said after a calendar's sources: who keeps what. The guide section has the links. */
 const NOTES: Partial<Record<CalendarFactId, string>> = {
   zoroastrian:
-    "Many Parsis keep Shahenshahi. Kadmi began with a group in Surat in 1746 that took up the count then used in Iran, and some in Yazd keep it. Fasli comes from a society founded in Bombay in 1906 and gained ground in Iran after 1930. A family or community may differ, so ask.",
+    "Many Parsis keep Shahenshahi. Kadmi began with a group in and around Surat that took up the count then used in Iran, in 1745 or 1746 (sources differ), and some in Yazd keep it. Fasli dates from 1906 in Bombay and gained ground in Iran after 1930. A family or community may differ, so ask.",
 };
 
 interface EvidenceEntry {

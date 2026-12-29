@@ -30,10 +30,12 @@
 import { withBase } from "./site";
 import { WIDGET_PAGE_PATHS, type WidgetKind } from "./widget-kinds";
 import {
+  BOOLEAN_SEED_KEYS,
   EMPTY_KEYS_BY_KIND,
   EMPTY_LIST_KEYS,
   KIND_STRING_CAPS,
   LONG_STRING_KEYS,
+  NUMBER_SEED_KEYS,
 } from "./widget-seed-keys";
 
 export { WIDGET_PAGE_PATHS, type WidgetKind };
@@ -196,11 +198,11 @@ export function seedFromLocation(
       value.length <= cap
     ) {
       out[key] = value;
+    } else if (typeof value === "number" && Number.isFinite(value)) {
+      out[key] = NUMBER_SEED_KEYS[kind]?.includes(key) ? value : String(value);
     } else if (
-      typeof value === "number" &&
-      Number.isInteger(value) &&
-      value >= 1900 &&
-      value <= 2100
+      typeof value === "boolean" &&
+      BOOLEAN_SEED_KEYS[kind]?.includes(key)
     ) {
       out[key] = value;
     }

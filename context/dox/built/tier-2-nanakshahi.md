@@ -11,7 +11,7 @@ Two tools for the Nanakshahi calendar of 2003: Printed Nanakshahi Date Check (do
 - **No organisation or author is named** on a page, widget, preset, chat text or the guide. `lib/nanakshahi-words.test.ts` reads the files.
 - **Observances.** Presets hold only observances with a fixed Nanakshahi date: New Year Day, every Parkash entry and both Shaheedi entries that name a Guru, with the names as the linked list prints them. An observance on a lunar date is left out.
 - **The library answers; the site draws.** No month length, leap rule or year offset on the site; `1468` appears nowhere in `apps/dox/src`.
-- **Dates before 1999, year 0 and negative years are computed** like any other, and the page says so once.
+- **Early years, year 0 and negative years are computed** like any other, and the page says so once.
 - **Month names are Dox data** (`data/nanakshahi-calendar.ts`). A slot reads `M12 Phagun`; a printed call holds `"M12"`.
 - **No Nanakshahi lane in When Each Solar Month Begins.** Its months start on the same dates every year.
 
@@ -20,7 +20,7 @@ Two tools for the Nanakshahi calendar of 2003: Printed Nanakshahi Date Check (do
 - **Which calendars.** Every registry row of kind `gregoryMonth`, `fixedMonth` or `solarMonth`, in registry order, then each Bangla rule. It is a rule, not a list: a new solar calendar appears from its registry row. Calendars whose months follow the Moon are left out, because their dates move every year. No lane is a default or a reference.
 - **What a day is.** `same`, `different` or `none` against the same ISO month and day a year before, found with `addDate`; 29 February is `leap`, with nothing to compare. The sentences are chosen from the facts and hold for any pattern of days.
 - **Common years** keep the last leap year's lanes, drawn quieter, and say so. The leap year is found through the library (`leapYearAtOrBefore` in `lib/year-input.ts`).
-- **29 February sits in the lane's second row** (`under` on `monthLane`), or it covers the Baháʼí `M18L` label.
+- **29 February sits in the lane's second row** (`under` on `monthLane`), or it covers the Baháʼí `M19` label.
 
 ## Shared blocks
 

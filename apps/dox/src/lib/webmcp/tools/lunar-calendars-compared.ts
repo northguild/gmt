@@ -22,7 +22,7 @@ export const def = definePageTool({
   title: "Lunar Calendars Compared",
   doxTool: "showLunarCalendarsCompared",
   returns:
-    "year (the year read, or null for text the library refuses), calendars (one per calendar: its New Year as an ISO date and a weekday, and its leap month codes), daysApart (the second New Year minus the first, in days), differs (the stretches of days the two read differently, each with its first and last ISO date and what differs) and note (a calendar's line where it has no rule for the year)",
+    "year (the year read, or null for text the library refuses), calendars (one per calendar: its New Year as an ISO date and a weekday, and its leap month codes), daysApart (the second New Year minus the first, in days), differs (the stretches of days the two read differently, each with its first and last ISO date and what differs) and note (a calendar's line where it has no rule or date for the year)",
   calls: [
     "convertDateToCalendar",
     "addDate",

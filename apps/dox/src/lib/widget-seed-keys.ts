@@ -220,3 +220,23 @@ export const EMPTY_KEYS_BY_KIND: Readonly<
   gtfstrip: new Set(["stopTimes", "date", "zone"]),
   ptpclock: new Set(["seconds", "nanoseconds", "offset", "instant"]),
 };
+
+/**
+ * The keys a page reads as a number or a switch. A permalink's other numbers reach the page as
+ * the text they were written as, and the page judges them like typed text.
+ */
+export const NUMBER_SEED_KEYS: Partial<Record<WidgetKind, readonly string[]>> =
+  {
+    cronzone: ["year"],
+    dst: ["year"],
+    "galungan-across-the-years": ["wuku", "dayOfWeek"],
+    "maya-twin-wheels": ["day"],
+    "weton-wheel": ["weekday", "pasaran"],
+  };
+
+export const BOOLEAN_SEED_KEYS: Partial<Record<WidgetKind, readonly string[]>> =
+  {
+    "balinese-birthday": ["beforeSunrise"],
+    "lunar-wall-calendar": ["compare"],
+    "weton-wheel": ["afterSunset"],
+  };

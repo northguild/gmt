@@ -160,95 +160,105 @@ function numberOf(text: string): number {
   return text.trim() === "" ? Number.NaN : Number(text);
 }
 
+type WithPolicy = { observed?: ObservancePolicy };
+
+/** The row's observance policy, left out when it is blank or the kind takes none. */
+function policyOfRow(row: RowState): WithPolicy {
+  const observed = hasPolicy(row.kind) ? parsePolicyText(row.policy) : null;
+  return observed !== null && Object.keys(observed).length > 0
+    ? { observed }
+    : {};
+}
+
+function computedFixedOfRow(row: RowState): StoredRule {
+  const calendar = computedCalendar(row.calendar);
+  return {
+    name: row.name,
+    kind: "computedFixed",
+    calendar: row.calendar,
+    ...(calendar?.version !== undefined && row.version !== ""
+      ? { version: row.version }
+      : {}),
+    ...(calendar?.fortnights !== undefined && row.fortnight !== ""
+      ? { fortnight: row.fortnight }
+      : {}),
+    monthCode: row.monthCode,
+    day: numberOf(row.day),
+    ...policyOfRow(row),
+  };
+}
+
+function computedCycleOfRow(row: RowState): StoredRule {
+  const rule = { name: row.name, kind: "computedCycle" as const };
+  const dayOfWeek = numberOf(row.weekday);
+  return row.cycle === "balinese-pawukon"
+    ? {
+        ...rule,
+        cycle: row.cycle,
+        wuku: numberOf(row.wuku),
+        dayOfWeek,
+        ...policyOfRow(row),
+      }
+    : {
+        ...rule,
+        cycle: row.cycle,
+        dayOfWeek,
+        pasaran: numberOf(row.pasaran),
+        ...policyOfRow(row),
+      };
+}
+
+/** How a row of each kind becomes its rule. */
+const RULE_OF_KIND: Record<RuleKind, (row: RowState) => StoredRule> = {
+  fixed: (row) => ({
+    name: row.name,
+    kind: "fixed",
+    month: numberOf(row.month),
+    day: numberOf(row.day),
+    ...policyOfRow(row),
+  }),
+  calendarFixed: (row) => ({
+    name: row.name,
+    kind: "calendarFixed",
+    calendar: row.calendar as CalendarSystem,
+    monthCode: row.monthCode,
+    day: numberOf(row.day),
+    ...policyOfRow(row),
+  }),
+  computedFixed: computedFixedOfRow,
+  computedCycle: computedCycleOfRow,
+  nthWeekday: (row) => ({
+    name: row.name,
+    kind: "nthWeekday",
+    month: numberOf(row.month),
+    weekday: numberOf(row.weekday) as IsoWeekday,
+    n: (row.ordinal === "last"
+      ? "last"
+      : numberOf(row.ordinal)) as WeekdayOrdinal,
+  }),
+  easterRelative: (row) => ({
+    name: row.name,
+    kind: "easterRelative",
+    offsetDays: numberOf(row.offset),
+    ...(row.computus === "" ? {} : { computus: row.computus }),
+  }),
+  dates: (row) => ({
+    name: row.name,
+    kind: "dates",
+    dates: row.dates
+      .split(/[\s,]+/)
+      .map((date) => date.trim())
+      .filter((date) => date !== ""),
+  }),
+};
+
 /**
  * The rule a row asks for. A blank policy is left out of the rule, never
  * filled in. Text that is not a number gives `NaN`, which the library judges
  * (`isValidHolidayRule` is `false`).
  */
 export function ruleOfRow(row: RowState): StoredRule {
-  const observed = hasPolicy(row.kind) ? parsePolicyText(row.policy) : null;
-  const withPolicy: { observed?: ObservancePolicy } =
-    observed !== null && Object.keys(observed).length > 0 ? { observed } : {};
-  switch (row.kind) {
-    case "fixed":
-      return {
-        name: row.name,
-        kind: "fixed",
-        month: numberOf(row.month),
-        day: numberOf(row.day),
-        ...withPolicy,
-      };
-    case "calendarFixed":
-      return {
-        name: row.name,
-        kind: "calendarFixed",
-        calendar: row.calendar as CalendarSystem,
-        monthCode: row.monthCode,
-        day: numberOf(row.day),
-        ...withPolicy,
-      };
-    case "computedFixed": {
-      const calendar = computedCalendar(row.calendar);
-      return {
-        name: row.name,
-        kind: "computedFixed",
-        calendar: row.calendar,
-        ...(calendar?.version !== undefined && row.version !== ""
-          ? { version: row.version }
-          : {}),
-        ...(calendar?.fortnights !== undefined && row.fortnight !== ""
-          ? { fortnight: row.fortnight }
-          : {}),
-        monthCode: row.monthCode,
-        day: numberOf(row.day),
-        ...withPolicy,
-      };
-    }
-    case "computedCycle":
-      return row.cycle === "balinese-pawukon"
-        ? {
-            name: row.name,
-            kind: "computedCycle",
-            cycle: row.cycle,
-            wuku: numberOf(row.wuku),
-            dayOfWeek: numberOf(row.weekday),
-            ...withPolicy,
-          }
-        : {
-            name: row.name,
-            kind: "computedCycle",
-            cycle: row.cycle,
-            dayOfWeek: numberOf(row.weekday),
-            pasaran: numberOf(row.pasaran),
-            ...withPolicy,
-          };
-    case "nthWeekday":
-      return {
-        name: row.name,
-        kind: "nthWeekday",
-        month: numberOf(row.month),
-        weekday: numberOf(row.weekday) as IsoWeekday,
-        n: (row.ordinal === "last"
-          ? "last"
-          : numberOf(row.ordinal)) as WeekdayOrdinal,
-      };
-    case "easterRelative":
-      return {
-        name: row.name,
-        kind: "easterRelative",
-        offsetDays: numberOf(row.offset),
-        ...(row.computus === "" ? {} : { computus: row.computus }),
-      };
-    case "dates":
-      return {
-        name: row.name,
-        kind: "dates",
-        dates: row.dates
-          .split(/[\s,]+/)
-          .map((date) => date.trim())
-          .filter((date) => date !== ""),
-      };
-  }
+  return RULE_OF_KIND[row.kind](row);
 }
 
 /** The computus a rule names, in the library's spelling; `""` when it names none it takes. */

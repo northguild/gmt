@@ -5,8 +5,9 @@
  * `toolLinks`); `twin-birthdays-finder-mount.ts` places it.
  *
  * Every date, weekday, code and answer is the library's, read by `twin-birthdays-finder-read.ts`.
- * A year the library has no days for is NO SIGNAL on the plates and an empty lane; two days that
- * do not overlap in a calendar are never drawn as NO SIGNAL.
+ * Text that is no whole year is NO SIGNAL on the plates, and a whole year past the library's range
+ * reads "no date in this calendar"; both leave the lanes empty. Two days that are closed on a
+ * weekend are a correct answer, never drawn as NO SIGNAL.
  */
 import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/calendar-ranges";
 import { isComputed } from "./published-limit";

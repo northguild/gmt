@@ -25,7 +25,7 @@ import {
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
-import { lunarRow, type LunarPair } from "./lunar-calendars";
+import { lunarRow, type LunarPair, lunarYearNote } from "./lunar-calendars";
 import {
   type AnniversaryModel,
   type AnniversaryRow,
@@ -173,7 +173,9 @@ export function lineSamples(pair: LunarPair): {
   const next = [none, split, { next: [2000, 2000] }].map((m) =>
     nextText(model(m.next), state, pair),
   );
-  const notes = pair.flatMap((id) => lunarRow(id).since?.text ?? []);
+  const notes = pair.flatMap(
+    (id) => lunarYearNote([id], -Infinity, Infinity) ?? [],
+  );
   return { sentence, next, note: [...notes, notes.join(" ")] };
 }
 

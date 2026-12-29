@@ -29,6 +29,7 @@ import {
   NEPAL_SAMBAT_RANGE,
   THAI_LUNAR_RANGE,
   UMALQURA_LAST_YEAR,
+  VIETNAMESE_RANGE,
 } from "./calendar-ranges";
 import type { CalendarTopicId } from "./core-topics";
 import { BIKRAM_SAMBAT_PUBLISHED } from "./nepal-evidence";
@@ -124,7 +125,7 @@ export const CALENDAR_FACTS: Readonly<Record<CalendarFactId, CalendarFact>> = {
     ),
   }),
   roc: fact("roc", "calendars-east-asia"),
-  vietnamese: fact("vietnamese", "calendars-east-asia"),
+  vietnamese: fact("vietnamese", "calendars-east-asia", ends(VIETNAMESE_RANGE)),
   "balinese-pawukon": fact("balinese-pawukon", "calendars-southeast-asia", {
     limit: "convert-only",
     ...example("convertDateToBalinesePawukon"),

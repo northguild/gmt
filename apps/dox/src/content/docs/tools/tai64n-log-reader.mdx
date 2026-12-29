@@ -30,7 +30,7 @@ Paste up to 12 log lines, or pick a preset. The label is the text before the fir
 
 **Labels are TAI.** Bernstein's [TAI64 and TAI64N pages](https://cr.yp.to/libtai/tai64.html) define a label as 2^62 plus the TAI seconds since 1970-01-01 00:00:00 TAI, then four bytes of nanoseconds, and optionally four of attoseconds. TAI has no leap seconds and UTC has had 27 inserted since 1972, so the offset grows: 36 s for the whole of 2016 and 37 s from 2017-01-01. Every row shows the figure for its own instant, and no single figure covers a log that crosses a change.
 
-**Inside an inserted second.** The last minute of 2016 had 61 seconds, and UTC names the extra one `23:59:60`. The label `@40000000586846a400000000` is that second, and `fromTai64n` returns `2016-12-31T23:59:60Z` for it. The row is marked as inside an inserted second. The [IERS Bulletin C](https://hpiers.obspm.fr/iers/bul/bulc/bulletinc.dat) announces each one, and the BIPM keeps the [TAI − UTC table](https://webtai.bipm.org/ftp/pub/tai/other-products/utc-tai/utc-tai.pdf).
+**Inside an inserted second.** The last minute of 2016 had 61 seconds, and UTC names the extra one `23:59:60`. The label `@40000000586846a400000000` is that second, and `fromTai64n` returns `2016-12-31T23:59:60Z` for it. The row is marked as inside an inserted second. The [IERS Bulletin C](https://hpiers.obspm.fr/iers/bul/bulc/bulletinc.dat) announces each one, and the IERS keeps the [history of TAI − UTC](https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history).
 
 **Before 1972 there is no label to read.** UTC as we know it, with whole-second steps, starts on 1972-01-01. A label that names an earlier moment has no UTC instant to give, so the library returns an empty string and the row shows `NO SIGNAL`.
 

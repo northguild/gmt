@@ -18,7 +18,7 @@ import { BIRTHDAY_PRESETS } from "~/data/lunar-birthday-presets";
 import type { BirthdayState } from "./lunar-birthday";
 import {
   LUNAR_CALENDARS,
-  sinceNote,
+  lunarYearNote,
   type LunarCalendarId,
 } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
@@ -212,7 +212,12 @@ export function buildModel(lib: LunarLib, state: BirthdayState): BirthModel {
     rangeLine: outOfRange ? calendarRangeLine(state.calendar, state.birth) : "",
     rows,
     calls,
-    note: sinceNote([state.calendar], earliest),
+    // A birth date outside the range has its own line, so only the start line is added to it.
+    note: lunarYearNote(
+      [state.calendar],
+      earliest,
+      outOfRange ? -Infinity : Math.max(...years),
+    ),
   };
 }
 

@@ -207,3 +207,21 @@ describe("the width samples", () => {
     ).toBe(true);
   });
 });
+
+describe("the end of the Vietnamese calendar", () => {
+  it("dates the birthday in lunar year 2102 and not in 2103", () => {
+    const model = buildModel(lib, state({ birth: "2000-03-06", year: "2102" }));
+    expect(rowOf(model, 2102).exact).not.toBe("no date");
+    expect(rowOf(model, 2103).exact).toBe("no date");
+    expect(model.note).toMatch(/Vietnamese: no date in this calendar/);
+  });
+
+  it("reads no birth date after the last day, and says the range", () => {
+    expect(buildModel(lib, state({ birth: "2103-02-06" })).outOfRange).toBe(
+      false,
+    );
+    const after = buildModel(lib, state({ birth: "2103-02-07" }));
+    expect(after.outOfRange).toBe(true);
+    expect(after.rangeLine).toMatch(/2103/);
+  });
+});

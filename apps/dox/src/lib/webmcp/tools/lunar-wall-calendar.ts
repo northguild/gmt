@@ -26,7 +26,7 @@ export const def = definePageTool({
   title: "Lunar Wall Calendar",
   doxTool: "showLunarWallCalendar",
   returns:
-    "month (the month's name, or null for a date the library refuses), selected (the ISO date chosen), days (every day of the month: its ISO date and, for each calendar, its lunar year, month code and day, or null where the library gives none), differing (the ISO dates on which the two calendars read the day differently) and note (a calendar's line where it has no rule for the year)",
+    "month (the month's name, or null for a date the library refuses), selected (the ISO date chosen), days (every day of the month: its ISO date and, for each calendar, its lunar year, month code and day, or null where the library gives none), differing (the ISO dates on which the two calendars read the day differently) and note (a calendar's line where it has no rule or date for the year)",
   calls: [
     "getDaysInMonth",
     "addDate",

@@ -232,3 +232,17 @@ describe("the strip and the jump", () => {
     expect(turns).toBe(3);
   });
 });
+
+describe("the end of the Vietnamese calendar", () => {
+  it("compares its last lunar year and nothing after it", () => {
+    expect(model(2102).calendars[0]!.newYear).not.toBeNull();
+    expect(model(2102).note).toBeNull();
+    const after = model(2104);
+    expect(after.calendars[0]!.newYear).toBeNull();
+    expect(after.calendars[1]!.newYear).not.toBeNull();
+    expect(after.note).toMatch(/^Vietnamese: no date in this calendar/);
+    expect(strongest(yearKinds(newKnown(), COMPARED, 2104, lunarLib))).toBe(
+      "none",
+    );
+  });
+});

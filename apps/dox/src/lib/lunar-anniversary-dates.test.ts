@@ -142,3 +142,13 @@ describe("the presets and the permalink", () => {
     });
   });
 });
+
+describe("the end of the Vietnamese calendar", () => {
+  it("gives the last lunar year both dates and the next only the Chinese one", () => {
+    const { rows, note } = model(state("M01", 1, 2102));
+    expect(rows[0]!.dates[0]).not.toBeNull();
+    expect(rows[1]!.dates[0]).toBeNull();
+    expect(rows[1]!.dates[1]).not.toBeNull();
+    expect(note).toMatch(/^Vietnamese: no date in this calendar/);
+  });
+});

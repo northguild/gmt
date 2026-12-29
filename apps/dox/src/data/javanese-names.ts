@@ -4,7 +4,8 @@
  * loads.
  *
  * Who uses each count, from the Yogyakarta palace's article on the Sultan Agung calendar
- * (kratonjogja.id), an Antara report and Rizki Mubarok's thesis, UIN Walisongo; the links are in
+ * (kratonjogja.id), an Antara report, and the theses of Atina Zahiratul Fikrah and Rizki Mubarok,
+ * UIN Walisongo; the links are in
  * `KURUP_USERS`. These words are the whole claim: quote or shorten them and add nothing.
  */
 import type { JavaneseKurup } from "@northguild/gmt";
@@ -52,11 +53,15 @@ interface KurupUse {
 
 export const KURUP_USERS: Readonly<Record<JavaneseKurup, KurupUse>> = {
   asapon: {
-    text: "The Yogyakarta and Surakarta palaces have used this count since 24 March 1936.",
+    text: "The Yogyakarta and Surakarta palaces use this count. The Yogyakarta palace dates it from 1936.",
     links: [
       {
         text: "Yogyakarta palace's article",
         href: "https://www.kratonjogja.id/ragam/21-kalender-jawa-sultan-agungan/",
+      },
+      {
+        text: "Fikrah thesis on the Surakarta palace",
+        href: "https://eprints.walisongo.ac.id/29616/1/Tesis_2002048011_Atina_Zahiratul_Fikrah.pdf",
       },
     ],
   },
@@ -76,7 +81,7 @@ export const KURUP_USERS: Readonly<Record<JavaneseKurup, KurupUse>> = {
 };
 
 export const RULE_NOTE =
-  "These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran palace can differ by a day. Aboge dates before 24 March 1936 are not palace dates. One source says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two dates printed in 1937 and 1940 are a day behind the Asapon rule.";
+  "These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran palace of Surakarta can differ: its eve of 1 Sura was a day earlier in 2023, and on the same day in 2022, 2024 and 2025. One source says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two dates printed in 1937 and 1940 are a day behind the Asapon rule.";
 
 export const SUNSET_NOTE =
   "A Javanese day begins at sunset. The name given here is that of the day whose daylight falls on the date. For a time after sunset, use the next date.";

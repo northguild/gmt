@@ -8,6 +8,7 @@ import {
   BAHAI_RANGE,
   KALACAKRA_RANGE,
   BURMESE_RANGE,
+  VIETNAMESE_RANGE,
 } from "~/data/calendar-ranges";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
@@ -81,6 +82,7 @@ const RANGES: Record<string, readonly [string, string]> = {
   "bikram-sambat": [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
   // The preset dates are four-digit years, which sort before the last day's extended year as text.
   burmese: [BURMESE_RANGE.first, "9999-12-31"],
+  vietnamese: [VIETNAMESE_RANGE.first, VIETNAMESE_RANGE.last],
   "khmer-lunar": [KHMER_LUNAR_RANGE.first, "9999-12-31"],
   "lao-lunar": [LAO_LUNAR_RANGE.first, "9999-12-31"],
   "thai-lunar": [THAI_LUNAR_RANGE.first, "9999-12-31"],

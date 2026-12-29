@@ -113,6 +113,28 @@ interface FeastMarks {
   calls: string[];
 }
 
+/** The marks by date, and the computi that landed on each. */
+interface Marked {
+  marks: Record<string, CellMark>;
+  hit: Map<string, Set<EasterComputus>>;
+}
+
+/** Puts one series' offset on a date: its chip, its words and its computus. */
+function markDate(
+  { marks, hit }: Marked,
+  date: string,
+  computus: EasterComputus,
+  offset: number,
+): void {
+  const series = computus === "julian" ? "Julian" : "Gregorian";
+  const mark = (marks[date] ??= { chips: [], words: [] });
+  (mark.chips as string[]).push(`${series[0]}${offsetText(offset)}`);
+  (mark.words as string[]).push(`${series} ${offsetLabel(offset)}`);
+  const set = hit.get(date) ?? new Set<EasterComputus>();
+  set.add(computus);
+  hit.set(date, set);
+}
+
 /**
  * One `holidayDates` call per toggled offset and series. A date a Gregorian
  * offset and a Julian offset both land on carries the crosshatch (series 3) and
@@ -124,8 +146,7 @@ export function feastMarks(
   offsets: readonly number[],
   choice: ComputusChoice,
 ): FeastMarks {
-  const marks: Record<string, CellMark> = {};
-  const hit = new Map<string, Set<EasterComputus>>();
+  const marked: Marked = { marks: {}, hit: new Map() };
   const dates: string[] = [];
   const calls: string[] = [];
   for (const computus of seriesOf(choice)) {
@@ -137,19 +158,11 @@ export function feastMarks(
       );
       for (const date of found) {
         dates.push(date);
-        const mark = (marks[date] ??= { chips: [], words: [] });
-        (mark.chips as string[]).push(
-          `${computus === "julian" ? "J" : "G"}${offsetText(offset)}`,
-        );
-        (mark.words as string[]).push(
-          `${computus === "julian" ? "Julian" : "Gregorian"} ${offsetLabel(offset)}`,
-        );
-        const set = hit.get(date) ?? new Set<EasterComputus>();
-        set.add(computus);
-        hit.set(date, set);
+        markDate(marked, date, computus, offset);
       }
     }
   }
+  const { marks, hit } = marked;
   for (const [date, set] of hit) {
     marks[date]!.pick =
       set.size > 1 ? BOTH_SERIES : SERIES[[...set][0] as EasterComputus];

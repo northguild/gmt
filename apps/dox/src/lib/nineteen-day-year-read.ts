@@ -4,8 +4,9 @@
  * The tool asks the library for the year's first day, then walks the year one month code at a
  * time: each row starts the day after the last one ends (`addDate` by the length the library
  * read). Every row's code and length, the year's length and the two holy days come from the
- * library; the module holds no month code, no month length and no leap rule. A year the library
- * refuses (`""` from the build) is the signal state, and the printed call says so.
+ * library; the module holds no month code, no month length and no leap rule. The build answers `""`
+ * for text that is no whole year (the signal state) and for a whole year past the range ("no date in
+ * this calendar"), and the printed call says so.
  *
  * No DOM. The mount keeps one `yearReader` for its life, so a day that moves inside a year reads
  * no row again, and the WebMCP tool calls the same functions.

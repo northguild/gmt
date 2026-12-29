@@ -106,6 +106,8 @@ export interface WalkSteps {
   iso(date: string, calls: string[]): string;
   days(from: string, next: string, calls: string[]): number | null;
   yearOf(date: string, calls: string[]): string;
+  /** The length of the calendar's last month, which has no next month to count to. */
+  daysToEnd?(from: string, calls: string[]): number | null;
 }
 
 /**
@@ -125,7 +127,10 @@ function walkMonths(
     const next = steps.next(first, calls);
     const code = steps.code(first, calls);
     const iso = steps.iso(first, calls);
-    const days = next === "" ? null : steps.days(first, next, calls);
+    const days =
+      next === ""
+        ? (steps.daysToEnd?.(first, calls) ?? null)
+        : steps.days(first, next, calls);
     rows.push({ year, code, first: iso, days, startsYear: step === 0 });
     if (next === "") break;
     if (steps.yearOf(next, calls) !== String(year)) break;
@@ -294,6 +299,7 @@ function readOf(
 function calendricalSteps(
   adapter: LunisolarAdapter,
   plain: CalendricalLib["plain"],
+  lastDay: string | undefined,
 ): WalkSteps {
   // Each date is read once and the reading serves its code and, as the next date, its year.
   const reads = new Map<string, Read | null>();
@@ -317,6 +323,14 @@ function calendricalSteps(
     iso: (date) => date,
     days: (from, next, calls) => civilDays(plain, from, next, calls),
     yearOf: (date, calls) => readOnce(date, calls)?.year ?? "",
+    ...(lastDay === undefined
+      ? {}
+      : {
+          daysToEnd(from: string, calls: string[]): number | null {
+            const between = civilDays(plain, from, lastDay, calls);
+            return between === null ? null : between + 1;
+          },
+        }),
   };
 }
 
@@ -329,7 +343,7 @@ export function calendricalReader(
   const steps =
     adapter.kind === "lunisolarPrintedDay"
       ? printedDaySteps(adapter, plain)
-      : calendricalSteps(adapter, plain);
+      : calendricalSteps(adapter, plain, lunarRow(id).lastDay);
   return {
     id,
     months: (year, calls) => walkMonths(steps, year, calls),

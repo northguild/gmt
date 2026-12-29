@@ -1,6 +1,6 @@
 ---
 title: Crescent Month Starts
-description: See when each month of one Hijri year starts under several crescent rules, the Umm al-Qura calendar, Saudi Arabia's civil calendar, and the tabular calendar side by side, and why two rules with the same two numbers can start a month on different days.
+description: See when each month of one Islamic year starts under several crescent rules, the Umm al-Qura calendar and the tabular calendar side by side, and why two rules with the same two numbers can start a month on different days.
 industries: [core]
 topic: calendars-islamic
 ---
@@ -31,7 +31,7 @@ Pick a year and switch sources on and off, or press a preset. Section 2 draws th
 
 **The months.** Each row is one month. The left mark is the earliest date any source gives, and a mark further right is that many days later. The letters on a mark name the sources that give the date. Pick a row, or step through the pages, to read one month.
 
-**The sources.** Four example rules, a rule of your own, and two calendars that need no rule from you: `islamic-umalqura`, the Umm al-Qura calendar, Saudi Arabia's civil calendar, and `islamic-civil`, a tabular calendar that counts months by arithmetic. Both are read with [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/). The Umm al-Qura table ends with the year 1600, and the page gives no date for it after that.
+**The sources.** Four example rules, a rule of your own, and two calendars that need no rule from you: `islamic-umalqura`, the Umm al-Qura calendar, whose months are calculated by King Abdulaziz City for Science and Technology ([R.H. van Gent](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_rules.htm)), and `islamic-civil`, a tabular calendar that counts months by arithmetic. Both are read with [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/). The Umm al-Qura table ends with the year 1600, and the page gives no date for it after that.
 
 **Days in a month.** For a rule, [`convertDateToIslamicCrescentCalendar`](/reference/calendrical/islamic-crescent/convertDateToIslamicCrescentCalendar/) reads the length of the month that starts on the date. For a calendar it is the days from this start to the next, counted by [`diffDate`](/reference/plain/calculate/diffDate/).
 

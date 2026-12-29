@@ -5,7 +5,11 @@ import {
 } from "~/data/calendar-ranges";
 import { lunarLib } from "~/test/lunar-lib";
 import { LUNISOLAR_CALENDARS } from "./calendar-systems";
-import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
+import {
+  LUNAR_CALENDARS,
+  lunarRow,
+  type LunarCalendarId,
+} from "./lunar-calendars";
 import { scanRangeOf } from "./lunar-new-year-finder-scan";
 import {
   almanacLeapLine,
@@ -47,6 +51,11 @@ describe("the months of a year", () => {
       const shift = Math.max(0, (FIRST_WHOLE_YEAR[id] ?? min) - min);
       for (let year = min + shift; year <= max + shift; year += 1) {
         const months = reader.months(year, []);
+        // A calendar whose dates end first has no month in a later year.
+        if (year > (lunarRow(id).endYear ?? Infinity)) {
+          expect(months).toEqual([]);
+          continue;
+        }
         expect(months.length).toBeLessThanOrEqual(SLOT_COUNT);
         expect(months.length).toBeGreaterThanOrEqual(12);
         for (const m of months) expect(m.days).toBeGreaterThanOrEqual(29);

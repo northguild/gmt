@@ -2,9 +2,13 @@ import { LUNISOLAR_CALENDARS } from "./calendar-systems";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import {
   LUNAR_CALENDARS,
+  lunarMonthNote,
   lunarRow,
+  lunarYearNote,
   type LunarCalendarId,
 } from "./lunar-calendars";
+import { calendarRangeLine, calendarRangeSentence } from "./calendar-range";
+import { VIETNAMESE_RANGE } from "~/data/calendar-ranges";
 
 describe("the lunar calendars", () => {
   it("has one row for every lunisolar calendar and every lunisolar-month calendar, once", () => {
@@ -82,5 +86,26 @@ describe("the lunar calendars", () => {
   it("finds a row by id and throws for an id with none", () => {
     expect(lunarRow("dangi").label).toBe("Dangi (Korean)");
     expect(() => lunarRow("nope" as never)).toThrow(/nope/);
+  });
+});
+
+describe("the end of the Vietnamese calendar", () => {
+  const { last } = VIETNAMESE_RANGE;
+
+  it("has a date on its last day and none the day after", () => {
+    expect(calendarRangeLine("vietnamese", last)).toBe("");
+    expect(calendarRangeLine("vietnamese", "2103-02-07")).toBe(
+      calendarRangeSentence("vietnamese"),
+    );
+    expect(last).toBe("2103-02-06");
+  });
+
+  it("says so for a year or a month past it, and not before", () => {
+    const line = `Vietnamese: no date in this calendar. ${calendarRangeSentence("vietnamese")}`;
+    expect(lunarYearNote(["vietnamese"], 2102)).toBeNull();
+    expect(lunarYearNote(["vietnamese"], 2103)).toBe(line);
+    expect(lunarMonthNote(["vietnamese"], 2103, "2103-01-31")).toBeNull();
+    expect(lunarMonthNote(["vietnamese"], 2103, "2103-02-28")).toBe(line);
+    expect(lunarYearNote(["chinese"], 2103)).toBeNull();
   });
 });

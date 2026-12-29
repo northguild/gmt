@@ -11,11 +11,16 @@ import {
   BAHAI_PUBLISHED,
   BAHAI_RANGE,
   BIKRAM_SAMBAT_RANGE,
+  BURMESE_RANGE,
+  CRESCENT_RANGE,
   HINDU_LUNISOLAR_RANGE,
+  JAPANESE_RANGE,
   KHMER_LUNAR_RANGE,
+  KURUP_RANGE,
   LAO_LUNAR_RANGE,
   NEPAL_SAMBAT_RANGE,
   THAI_LUNAR_RANGE,
+  VIETNAMESE_RANGE,
 } from "../../../../data/calendar-ranges";
 import { EVIDENCE_TEXT } from "../../../../data/nepal-evidence";
 
@@ -57,7 +62,7 @@ Temporal's `withCalendar` does (`"ethiopic-amete-alem"` writes `[u-ca=ethioaa]`,
 `gregorian`, `taiwan` and `islamic-tabular` are not calendar ids and return the sentinel.
 `islamic` and `islamic-rgsa` are not supported.
 
-Dangi is the traditional Korean calendar; Koreans call it 음력, the lunar calendar.
+Dangi is the traditional Korean calendar.
 
 GMT computes `chinese` and `dangi` dates itself: from the ICU4X year tables for 1900–2102,
 and from the mean motion of the Sun and Moon outside them. Every runtime gives the same
@@ -124,14 +129,16 @@ Temporal.PlainDate.from("2024-10-03[u-ca=japanese]").eraYear; // 6
 
 - `"islamic-civil"` — fixed 30-year leap-year cycle, Friday epoch.
 - `"islamic-tbla"` — same arithmetic, Thursday epoch one day earlier.
-- `"islamic-umalqura"` — the Umm al-Qura calendar, Saudi Arabia's civil calendar. It has calculated
-  months for 1300 to 1600 AH, and outside those years it is `islamic-civil`
+- `"islamic-umalqura"` — the Umm al-Qura calendar, whose months are calculated by King
+  Abdulaziz City for Science and Technology ([R.H. van Gent](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_rules.htm)). It has calculated
+  months for {CALENDAR_FACTS["islamic-umalqura"].range.first} to
+  {CALENDAR_FACTS["islamic-umalqura"].range.last}, and outside those years it is `islamic-civil`
   ([TC39 Intl era and monthCode](https://tc39.es/proposal-intl-era-monthcode/)).
 
 Two other calendars have reliable years of their own: `persian` from
 {CALENDAR_FACTS.persian.range.first} to {CALENDAR_FACTS.persian.range.last}, and `dangi` from
 {CALENDAR_FACTS.dangi.range.first} to {CALENDAR_FACTS.dangi.range.last}. Outside them each still
-gives a date, by an approximation. CLDR now writes Hijri where this page writes Islamic.
+gives a date, by an approximation.
 
 On ISO 2020-02-24, `islamic-civil` reads day 29 of month 6 of 1441, `islamic-tbla` reads
 day 1 of month 7, and `islamic-umalqura` reads day 30 of month 6.
@@ -180,7 +187,7 @@ const criterion: CrescentCriterion = {
 };
 
 convertDateToIslamicCrescentCalendar("2026-02-19", criterion);
-// { year: 1447, month: 9, monthCode: "M09", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355 }
+// { year: 1447, month: 9, monthCode: "M09", monthsInYear: 12, day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355, inLeapYear: true }
 buildDateFromIslamicCrescentCalendarYear(1447, "M09", 1, criterion); // "2026-02-19"
 
 // An announced month start replaces the computed one.
@@ -199,7 +206,7 @@ date: pass it in `monthStarts`.
 
 The limits:
 
-- The years are 1438 to 1631 AH.
+- The years are {CRESCENT_RANGE.firstYear} to {CRESCENT_RANGE.lastYear} AH.
 - `minimumAltitude` is measured without refraction, and the horizon is at sea level.
 - An Islamic day starts at sunset. An ISO date stands for the Islamic day of its daylight hours.
 
@@ -250,8 +257,10 @@ holidayDates(
     buildDate: (year) => buildDateFromJulianCalendarYear(year, "M12", 25),
   },
   2024,
-); // ["2024-01-07"]
+);
 ```
+
+For 2024 the call returns `["2024-01-07"]`.
 
 ## Armenian dates
 
@@ -267,7 +276,7 @@ diffs. It has no format function. Try it in the
 ```ts
 import { convertDateToArmenianCalendar } from "@northguild/gmt/calendrical/armenian";
 
-convertDateToArmenianCalendar("2026-12-18"); // { year: 1476, month: 6, monthCode: "M06", day: 1, dayOfYear: 151, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToArmenianCalendar("2026-12-18"); // { year: 1476, month: 6, monthCode: "M06", monthsInYear: 13, day: 1, dayOfYear: 151, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
 ```
 
 <span id="baháí-dates"></span>
@@ -301,9 +310,11 @@ Dates up to year {BAHAI_PUBLISHED.yearLabel} are published by {BAHAI_PUBLISHED.p
 a table of dates and the rule that sets them. Later dates are the library's computation by that
 rule, and the two tools say so beside the date: "Computed by the library".
 
-Two holy days are fixed in this calendar: the Birth of the Báb and the Birth of Baháʼuʼlláh. Their
-ISO dates move from year to year, and `birthOfTheBab` and `birthOfBahaullah` return them for a
-Badíʿ year. The [Twin Birthdays Finder](/tools/twin-birthdays-finder/) draws nine years of them on
+Two holy days move in this calendar: the Birth of the Báb and the Birth of Baháʼuʼlláh fall on
+the first and second day after the eighth new moon after Naw-Rúz, judged at Tehran
+([letter of 10 July 2014](https://www.bahai.org/library/authoritative-texts/the-universal-house-of-justice/messages/20140710_001/20140710_001.pdf)).
+Both their Badíʿ and their ISO dates change from year to year, and `birthOfTheBab` and
+`birthOfBahaullah` return the ISO dates for a Badíʿ year. The [Twin Birthdays Finder](/tools/twin-birthdays-finder/) draws nine years of them on
 one axis and checks a work calendar closed on both days.
 
 A Badíʿ day runs from sunset to sunset, and the functions take a date, so a moment after sunset is
@@ -314,7 +325,7 @@ sunset time you trust for the place, and shows which day the moment is in.
 import { convertDateToBahaiCalendar } from "@northguild/gmt/calendrical/bahai";
 
 convertDateToBahaiCalendar("2026-12-20");
-// { year: 183, month: 15, monthCode: "M15", day: 9, dayOfYear: 275, daysInMonth: 19,
+// { year: 183, month: 15, monthCode: "M15", monthsInYear: 20, day: 9, dayOfYear: 275, daysInMonth: 19,
 //   daysInYear: 365, inLeapYear: false }
 ```
 
@@ -330,6 +341,9 @@ no format function.
 Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam since
 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968 and 1975
 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese` calendar.
+
+The library reads <code>{VIETNAMESE_RANGE.first}</code> to <code>{VIETNAMESE_RANGE.last}</code>, the last
+day of lunar 2102. A date outside that range is `null` or `""`.
 
 Before 1968 the year, month and day are China's, with one difference: lunar 1967 has 354 days,
 where China's has 355. The year is the related ISO year.
@@ -356,10 +370,10 @@ parseMonthCodeFromCalendarDate(convertDateToCalendar("1985-01-21", "chinese")); 
 The Burmese calendar has no Temporal id, so a date in it is carried as its ISO 8601 date
 and read through `@northguild/gmt/calendrical/burmese`. Each month starts at a new moon and has 29
 or 30 days. A common year has 12 months, and a watat year has 13: it adds a second Waso month,
-which takes the code `M03L`. The library reads dates from 1217 ME, which starts on `1855-04-15`,
+which takes the code `M03L`. The library reads dates from 1217 ME, which starts on <code>{BURMESE_RANGE.first}</code>,
 so an earlier date gives `null`, and a year before the range builds `""`. A date in a year with no
-such month builds `""` too: 1378 has no `M03L`. Burmese is the calendar's name in English;
-Myanmar is the country.
+such month builds `""` too: 1378 has no `M03L`. It is also called the Myanmar
+calendar.
 
 `year` is the lunar year, and `solarYear` is the year printed on calendars. They differ in the
 days of Tagu before New Year, when the lunar year has moved on and the printed year has not.
@@ -491,7 +505,7 @@ months of the winter of 2033-34, and three readings of it exist: `"leap-month-11
 [`JapaneseLunisolarResolution`](/reference/types/JapaneseLunisolarResolution/) says what each one
 does and where they come from. Only lunar 2033 and 2034 depend on the choice.
 
-The library reads `1888-02-12` to `2103-02-06`. A date outside the range, a month or day the year
+The library reads <code>{JAPANESE_RANGE.first}</code> to <code>{JAPANESE_RANGE.last}</code>. A date outside the range, a month or day the year
 does not have, and a missing resolution give `null` from the read and `""` from the build and from
 the rokuyō call.
 
@@ -611,8 +625,8 @@ import {
 } from "@northguild/gmt/calendrical/bangla";
 
 // One ISO date, two Bangla dates
-convertDateToBanglaCalendar("2019-10-16", "1994"); // { year: 1426, month: 7, monthCode: "M07", day: 1, dayOfYear: 186, daysInMonth: 30, daysInYear: 366, inLeapYear: true }
-convertDateToBanglaCalendar("2019-10-16", "2019"); // { year: 1426, month: 6, monthCode: "M06", day: 31, dayOfYear: 186, daysInMonth: 31, daysInYear: 366, inLeapYear: true }
+convertDateToBanglaCalendar("2019-10-16", "1994"); // { year: 1426, month: 7, monthCode: "M07", monthsInYear: 12, day: 1, dayOfYear: 186, daysInMonth: 30, daysInYear: 366, inLeapYear: true }
+convertDateToBanglaCalendar("2019-10-16", "2019"); // { year: 1426, month: 6, monthCode: "M06", monthsInYear: 12, day: 31, dayOfYear: 186, daysInMonth: 31, daysInYear: 366, inLeapYear: true }
 buildDateFromBanglaCalendarYear(1434, "M01", 1, "2019"); // "2027-04-14"
 // A day one rule has and another does not
 buildDateFromBanglaCalendarYear(1429, "M06", 31, "2019"); // "2022-10-16"
@@ -635,10 +649,11 @@ A year is 12 months of 30 days, then the Gatha days as month code `M13`. Communi
 variants, and every call takes one, with no default.
 
 Many Parsis keep Shahenshahi ([source](https://www.avesta.org/zcal.html)). Kadmi began with a group
-in Surat in 1746 that took up the count then used in Iran (same source), and some in Yazd keep it
-([Kadva, p. 4](https://www.zoroastrian.ru/files/users/user5/bastani-3758-3768-zre.pdf)). Fasli comes
-from a society founded in Bombay in 1906 and gained ground in Iran after 1930 (same page). A family
-or community may differ, so ask.
+in and around Surat that took up the count then used in Iran, in 1745 or 1746 (sources differ:
+[avesta.org](https://www.avesta.org/zcal.html) says 1746,
+[Kadva, p. 3](https://www.zoroastrian.ru/files/users/user5/bastani-3758-3768-zre.pdf) says 1745).
+Some in Yazd keep it ([Kadva, p. 4](https://www.zoroastrian.ru/files/users/user5/bastani-3758-3768-zre.pdf)). Fasli dates from 1906 in
+Bombay and gained ground in Iran after 1930 (same page). A family or community may differ, so ask.
 
 | `variant` | Year 1 began (ISO) | Days in a year | Gatha days |
 | --- | --- | --- | --- |
@@ -661,9 +676,9 @@ import {
 } from "@northguild/gmt/calendrical/zoroastrian";
 
 // One ISO date, three Zoroastrian dates
-convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi"); // { year: 1396, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
-convertDateToZoroastrianCalendar("2026-08-15", "kadmi"); // { year: 1396, month: 2, monthCode: "M02", day: 1, dayOfYear: 31, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
-convertDateToZoroastrianCalendar("2026-08-15", "fasli"); // { year: 1396, month: 5, monthCode: "M05", day: 28, dayOfYear: 148, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi"); // { year: 1396, month: 1, monthCode: "M01", monthsInYear: 13, day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToZoroastrianCalendar("2026-08-15", "kadmi"); // { year: 1396, month: 2, monthCode: "M02", monthsInYear: 13, day: 1, dayOfYear: 31, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToZoroastrianCalendar("2026-08-15", "fasli"); // { year: 1396, month: 5, monthCode: "M05", monthsInYear: 13, day: 28, dayOfYear: 148, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
 // The Fasli leap day
 buildDateFromZoroastrianCalendarYear(1393, "M13", 6, "fasli"); // "2024-03-20"
 addDateInZoroastrianCalendar("2026-08-15", { years: 1 }, "shahenshahi"); // "2027-08-15"
@@ -682,7 +697,7 @@ calendar's fields, builds an ISO date from a year, month code and day, adds, sub
 It has no format function and no month names.
 
 **Which calendar this is.** This is the
-[Nanakshahi calendar of 2003](https://web.archive.org/web/20161123090331/http://www.purewal.biz/fixed_sangrand_dates.pdf),
+[Nanakshahi calendar of 2003](https://web.archive.org/web/20161123081826/http://www.purewal.biz/Gurbani_and_Nanakshahi_Calendar.pdf),
 also called Mool Nanakshahi. Every month starts on a fixed Gregorian date.
 
 [Another calendar has been published under the same name since 2010](https://www.tribuneindia.com/news/archive/community/nanakshahi-calendar-released-374766),
@@ -703,8 +718,7 @@ and Sikh communities keep one or the other. GMT computes the 2003 one.
 | `M11` | Magh | 13 January | 30 |
 | `M12` | Phagun | 12 February | 30, and 31 in a leap year |
 
-The calendar has been in official use since 14 April 2003. Some bodies replaced it in 2010 and
-others still keep it. Earlier dates are the rule run backwards, and they do not match historical
+The fixed month starts apply from 14 March 2003. Earlier dates are the rule run backwards, and they do not match historical
 Sikh documents, which use the Bikrami calendar.
 
 ```ts
@@ -715,8 +729,8 @@ import {
 } from "@northguild/gmt/calendrical/nanakshahi";
 
 // The 31st day of Phagun, the last day of a leap year
-convertDateToNanakshahiCalendar("2024-03-13"); // { year: 555, month: 12, monthCode: "M12", day: 31, dayOfYear: 366, daysInMonth: 31, daysInYear: 366, inLeapYear: true }
-convertDateToNanakshahiCalendar("2026-12-26"); // { year: 558, month: 10, monthCode: "M10", day: 13, dayOfYear: 288, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
+convertDateToNanakshahiCalendar("2024-03-13"); // { year: 555, month: 12, monthCode: "M12", monthsInYear: 12, day: 31, dayOfYear: 366, daysInMonth: 31, daysInYear: 366, inLeapYear: true }
+convertDateToNanakshahiCalendar("2026-12-26"); // { year: 558, month: 10, monthCode: "M10", monthsInYear: 12, day: 13, dayOfYear: 288, daysInMonth: 30, daysInYear: 365, inLeapYear: false }
 buildDateFromNanakshahiCalendarYear(558, "M01", 1); // "2026-03-14"
 buildDateFromNanakshahiCalendarYear(556, "M12", 31); // ""
 addDateInNanakshahiCalendar("2024-03-13", { years: 1 }); // "2025-03-13"
@@ -757,8 +771,8 @@ import {
 } from "@northguild/gmt/calendrical/hindu-lunisolar";
 
 convertDateToHinduLunisolarCalendar("2025-12-20", "shaka-amanta");
-// { year: 1947, monthCode: "M09", fortnight: "krishna", day: 15, repeatedDay: "second",
-//   dayOfYear: 266, daysInYear: 355, monthsInYear: 12, inLeapYear: false }
+// { year: 1947, month: 9, monthCode: "M09", fortnight: "krishna", day: 15, repeatedDay: "second",
+//   dayOfYear: 266, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: false }
 buildDateFromHinduLunisolarCalendarYear(1947, "M09", "krishna", 15, "shaka-amanta"); // "2025-12-19"
 buildDateFromHinduLunisolarCalendarYear(1948, "M01", "shukla", 1, "shaka-amanta"); // "" (skipped)
 ```
@@ -776,7 +790,7 @@ almanac that uses another place or an older reckoning can start a month a day ea
 import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hindu-solar";
 
 convertDateToHinduSolarCalendar("2026-12-24", "tamil");
-// { year: 5127, month: 9, monthCode: "M09", day: 9, dayOfYear: 255, daysInMonth: 30,
+// { year: 5127, month: 9, monthCode: "M09", monthsInYear: 12, day: 9, dayOfYear: 255, daysInMonth: 30,
 //   daysInYear: 365, inLeapYear: false }
 ```
 
@@ -797,7 +811,7 @@ import {
 } from "@northguild/gmt/calendrical/bikram-sambat";
 
 convertDateToBikramSambatCalendar("2026-12-24");
-// { year: 2083, month: 9, monthCode: "M09", day: 9, dayOfYear: 255, daysInMonth: 30,
+// { year: 2083, month: 9, monthCode: "M09", monthsInYear: 12, day: 9, dayOfYear: 255, daysInMonth: 30,
 //   daysInYear: 365, inLeapYear: false }
 buildDateFromBikramSambatCalendarYear(2084, "M01", 1); // "2027-04-14"
 ```
@@ -812,8 +826,8 @@ shrinks. The extra month is `Anala`, and its code ends in `L`. Dates run from
 import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
 
 convertDateToNepalSambatCalendar("2026-12-24");
-// { year: 1147, monthCode: "M02", fortnight: "thva", day: 15, repeatedDay: null,
-//   dayOfYear: 45, daysInYear: 354, monthsInYear: 12, inLeapYear: false }
+// { year: 1147, month: 2, monthCode: "M02", fortnight: "thva", day: 15, repeatedDay: null,
+//   dayOfYear: 45, daysInMonth: 30, daysInYear: 354, monthsInYear: 12, inLeapYear: false }
 ```
 
 Read one day in all three lunisolar reckonings with
@@ -870,7 +884,7 @@ comes round again on the [Balinese Birthday](/tools/balinese-birthday/).
 
 ## Javanese dates
 
-The Javanese calendar of Sultan Agung has no `Temporal` calendar id, so it has functions of its own. It has two counts, called kurup, a day apart. Every calendar call names one, and GMT has no default. The Yogyakarta and Surakarta palaces have used `"asapon"` since 24 March 1936. `"aboge"` is the older count, one day later, and some communities keep it, among them villages in Banyumas and the Kasepuhan palace in Cirebon.
+The Javanese calendar of Sultan Agung has no `Temporal` calendar id, so it has functions of its own. It has two counts, called kurup, a day apart. Every calendar call names one, and GMT has no default. The Yogyakarta and Surakarta palaces use `"asapon"`, and the Yogyakarta palace dates it from 1936. `"aboge"` is the older count, one day later, and some communities keep it, among them villages in Banyumas and the Kasepuhan palace in Cirebon.
 
 A year has twelve months, Sura to Besar, of 30 and 29 days in turn, and 354 days. In years 2, 5 and 8 of the eight-year windu, Besar has 30 days and the year 355. The exception is 1986 under `"asapon"`, the last year of that count: its Besar has 29 days and the year 354. `yearOfWindu` is a year's place in the windu. A day begins at sunset: the ISO date is the one whose daylight the day holds, so for a time after sunset, use the next date.
 
@@ -884,9 +898,9 @@ import {
 } from "@northguild/gmt/calendrical/javanese";
 
 // 1 Sura 1960
-convertDateToJavaneseCalendar("2026-06-17", "asapon"); // { year: 1960, month: 1, monthCode: "M01", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, inLeapYear: false, yearOfWindu: 6 }
+convertDateToJavaneseCalendar("2026-06-17", "asapon"); // { year: 1960, month: 1, monthCode: "M01", monthsInYear: 12, day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, inLeapYear: false, yearOfWindu: 6 }
 // 30 Besar 1959
-convertDateToJavaneseCalendar("2026-06-17", "aboge"); // { year: 1959, month: 12, monthCode: "M12", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, inLeapYear: true, yearOfWindu: 5 }
+convertDateToJavaneseCalendar("2026-06-17", "aboge"); // { year: 1959, month: 12, monthCode: "M12", monthsInYear: 12, day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, inLeapYear: true, yearOfWindu: 5 }
 buildDateFromJavaneseCalendarYear(1960, "M03", 12, "asapon"); // "2026-08-26"
 
 // The weton: the weekday and the five-day market day (pasaran)
@@ -900,9 +914,9 @@ convertDateToJavaneseCalendar("2052-08-26", "asapon"); // null
 
 Bali's five-day week, `pancawara`, is the same week Java calls `pasaran`.
 
-A weton is the same in both counts, so its functions take no kurup. `"asapon"` dates run from `1936-03-24` to `2052-08-25`, and `"aboge"` dates from `1819-10-20` onwards. A date outside a count's range, text that is no date and a missing or unknown kurup give `null` from a conversion and `""` from a function that returns a date.
+A weton is the same in both counts, so its functions take no kurup. `"asapon"` dates run from <code>{KURUP_RANGE.asapon.first}</code> to <code>{KURUP_RANGE.asapon.last}</code>, and `"aboge"` dates from <code>{KURUP_RANGE.aboge.first}</code> onwards. A date outside a count's range, text that is no date and a missing or unknown kurup give `null` from a conversion and `""` from a function that returns a date.
 
-These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran palace can differ by a day. Aboge dates before 24 March 1936 are not palace dates. One source says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two dates printed in 1937 and 1940 are a day behind the Asapon rule.
+These dates follow the calendar's fixed rule. A palace can hold a feast on another day, and the Mangkunegaran palace of Surakarta can differ: its eve of 1 Sura was a day earlier than the other Surakarta palace's in 2023 (the [Mangkunegaran eve on 18 July](https://jateng.antaranews.com/berita/500496/paundrakarna-pimpin-kirab-pusaka-malam-1-sura-mangkunegaran), the [other on 19 July](https://www.detik.com/jateng/berita/d-6831609/kirab-malam-1-suro-keraton-solo-5-kebo-bule-jadi-cucuk-lampah)), and on the same day in [2022](https://www.detik.com/jateng/berita/d-6200654/gibran-bakal-ikut-kirab-malam-1-suro-di-keraton-solo-mangkunegaran), [2024](https://www.metrotvnews.com/read/kpLCW4jV-keraton-solo-dan-pura-mangkunegaran-peringati-1-suro-minggu-malam) and [2025](https://www.detik.com/jateng/budaya/d-7981911/kirab-malam-1-suro-2025-mangkunegaran-dan-keraton-solo-ini-jadwal-rutenya). [One source](https://mcp.anu.edu.au/proudfoot/calendars.html) says the palaces changed some month lengths around each Dal year, the fifth year of the windu; these dates do not. Two printed dates, of [1937](https://id.wikisource.org/wiki/Halaman:Kota_Jogjakarta_200_Tahun_(1956).pdf/195) and [1940](https://jurnal.uinsu.ac.id/index.php/juspi/article/download/5601/3013), are a day behind the Asapon rule.
 
 - [Javanese Month Starts](/tools/javanese-month-starts/): which day does each month begin on, beside the Islamic month?
 - [The Eight-Year Windu](/tools/eight-year-windu/): which weton does each year of a windu begin on?

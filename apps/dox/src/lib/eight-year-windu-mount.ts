@@ -48,7 +48,7 @@ import {
 import type { JavaneseLib } from "./javanese-lib";
 import { KURUPS, readersJavaneseYear } from "./javanese-reader";
 import { javaneseToolMount } from "./javanese-tool-mount";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { readersDate } from "./year-input";
 
@@ -83,7 +83,7 @@ function setupWidget(
 
   let state: WinduState = { year: ownYear };
   let facts: WinduFacts = winduFacts(ownYear, read);
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(false), signal);
 
   wireCalls(widgetEl, signal);
   const years = wireYearControl(
@@ -94,18 +94,7 @@ function setupWidget(
       state = { ...state, year: text };
       if (!fromSlider) {
         draw(true);
-      } else if (!pending) {
-        pending = true;
-        afterFrames(
-          window,
-          1,
-          () => {
-            pending = false;
-            draw(false);
-          },
-          signal,
-        );
-      }
+      } else queueDraw();
     },
     { bounds: YEAR_BOUNDS },
   );

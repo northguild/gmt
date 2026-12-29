@@ -66,7 +66,7 @@ import {
   summaryOf,
   tableOf,
 } from "./one-festival-three-dates-view";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { INTEGER, yearNumber } from "./year-input";
 import { loadZoroastrianLib, type ZoroastrianLib } from "./zoroastrian-lib";
@@ -88,7 +88,7 @@ function setupWidget(
   const heading = el("reading-heading");
 
   let state = readArgs({});
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(), signal);
   /** What the chart shows or is being built for: the day's name, month code and number. */
   let shown: string | null = null;
   /** The lines of each month and day already built. */
@@ -188,18 +188,7 @@ function setupWidget(
     state = { ...state, year };
     if (!fromSlider) {
       draw();
-    } else if (!pending) {
-      pending = true;
-      afterFrames(
-        window,
-        1,
-        () => {
-          pending = false;
-          draw();
-        },
-        signal,
-      );
-    }
+    } else queueDraw();
   }
 
   widgetEl.addEventListener(

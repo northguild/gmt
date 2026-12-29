@@ -1044,24 +1044,45 @@ function setupWidget(
     return null;
   }
 
+  function setComputus(node: HTMLElement, row: RowState): void {
+    const chosen = node.querySelector<HTMLInputElement>("input:checked");
+    row.computus = (chosen?.value ?? "") as RowState["computus"];
+  }
+
+  /** The "last day of the month" tick, which takes the typed day's place. */
+  function setLastDay(node: HTMLElement, row: RowState, i: number): void {
+    const last = node.querySelector<HTMLInputElement>("input")?.checked;
+    const typed = rowPart<HTMLInputElement>(i, "day");
+    row.day = last === true ? LAST_DAY : (typed?.value ?? "");
+    if (last === true && typed) typed.value = "";
+  }
+
+  /** These change which fields the row has, so the row is drawn again. */
+  const reshapes = (row: RowState, key: string): boolean =>
+    key === "cycle" || (key === "calendar" && row.kind === "computedFixed");
+
+  /** What else on the row follows a typed field. */
+  function followField(row: RowState, i: number, key: string): void {
+    if (key === "day") {
+      const tick = rowPart(i, "last")?.querySelector("input");
+      if (tick) tick.checked = false;
+    }
+    if (key === "offset") {
+      const note = rowPart(i, "offset-hint");
+      if (note) note.textContent = easterLabel(row.offset);
+    }
+  }
+
   function setField(node: HTMLElement, i: number, key: string): void {
     const row = state.rows[i];
     if (!row) return;
     if (key === "computus") {
-      const chosen = node.querySelector<HTMLInputElement>("input:checked");
-      row.computus = (chosen?.value ?? "") as RowState["computus"];
+      setComputus(node, row);
     } else if (key === "last") {
-      const last = node.querySelector<HTMLInputElement>("input")?.checked;
-      const typed = rowPart<HTMLInputElement>(i, "day");
-      row.day = last === true ? LAST_DAY : (typed?.value ?? "");
-      if (last === true && typed) typed.value = "";
+      setLastDay(node, row, i);
     } else if (isFieldKey(key)) {
       const value = (node as HTMLInputElement).value;
-      // These change which fields the row has, so the row is drawn again.
-      if (
-        key === "cycle" ||
-        (key === "calendar" && row.kind === "computedFixed")
-      ) {
+      if (reshapes(row, key)) {
         if (value === row[key]) return;
         row[key] = value as never;
         row.version = "";
@@ -1070,14 +1091,7 @@ function setupWidget(
         return;
       }
       row[key] = value as never;
-      if (key === "day") {
-        const tick = rowPart(i, "last")?.querySelector("input");
-        if (tick) tick.checked = false;
-      }
-      if (key === "offset") {
-        const note = rowPart(i, "offset-hint");
-        if (note) note.textContent = easterLabel(row.offset);
-      }
+      followField(row, i, key);
     }
     recompute();
   }

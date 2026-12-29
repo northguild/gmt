@@ -89,6 +89,12 @@ export const JAPANESE_RANGE = {
   lastYear: 2103,
 } as const;
 
+/** From Temporal's first day to the last day of lunar 2102. */
+export const VIETNAMESE_RANGE = {
+  first: "-271821-04-19",
+  last: "2103-02-06",
+} as const;
+
 const LAST = "+275760-09-13";
 
 export const KALACAKRA_RANGE = {

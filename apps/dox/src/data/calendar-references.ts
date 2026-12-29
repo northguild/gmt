@@ -25,11 +25,9 @@ const RELIABLE_YEARS = [
   ),
 ];
 
-const NEPAL_ALMANAC = (title: string, checked: string) =>
-  source(
-    title,
-    checked,
-    "https://web.archive.org/web/20261019130315/https://npns.gov.np/pages/panchanga-of-the-year-2083-5/",
+const NEPAL_ALMANACS = (checked: string) =>
+  OFFICIAL_SOURCES.almanacs.map(({ title, href }) =>
+    source(title, checked, href),
   );
 
 const DERSHOWITZ = [
@@ -65,34 +63,30 @@ export const CALENDAR_REFERENCES = {
     ),
   ],
   "balinese-pawukon": [
-    source("Kalender Bali", "month pages of 2026", "https://kalenderbali.com/"),
+    source(
+      "Kalender Bali",
+      "month pages of 2026, from January",
+      "https://kalenderbali.com/?bl=1&th=2026",
+    ),
   ],
   bangla: [
     source("Bangladesh Gazette", "notices that print both dates, 1988 to 2024"),
   ],
   "bikram-sambat": [
-    source(
-      OFFICIAL_SOURCES.notices[3].title,
-      "Nepal's holiday notices, 2080 to 2083 BS",
-      OFFICIAL_SOURCES.notices[3].href,
+    ...OFFICIAL_SOURCES.notices.map(({ title, href }) =>
+      source(title, "Nepal's holiday notice for the year", href),
     ),
-    NEPAL_ALMANAC(
-      OFFICIAL_SOURCES.almanacs[1].title,
-      "the National Panchanga, 2080 to 2083 BS",
-    ),
+    ...NEPAL_ALMANACS("the year's months in the National Panchanga"),
   ],
-  "nepal-sambat": [
-    NEPAL_ALMANAC(
-      "Almanac of Nepal's calendar committee",
-      "730 published days, 2025-04-14 to 2027-04-13",
-    ),
-  ],
+  "nepal-sambat": NEPAL_ALMANACS(
+    "with the other almanac, 730 published days, 2025-04-14 to 2027-04-13",
+  ),
   burmese: [
     source("Irwin, The Burmese & Arakanese Calendars (1909)", "1855 to 1950"),
     source(
       "The Global New Light of Myanmar",
-      "mastheads, to 2026",
-      "https://www.gnlm.com.mm/",
+      "mastheads to 2026; the link is the issue of 20 April 2026, at a mirror",
+      "https://uzo.sakura.ne.jp/burma/nlm/nlm_data/gnlm_2026/gnlm_04_2026/gnlm_20_04_2026.pdf",
     ),
   ],
   "hindu-lunisolar": PANCHANG(
@@ -110,7 +104,7 @@ export const CALENDAR_REFERENCES = {
     source(
       "Türkiye's published calendar",
       "month starts, 1443 to 1457 AH",
-      "https://vakithesaplama.diyanet.gov.tr/",
+      "https://vakithesaplama.diyanet.gov.tr/dini_gunler.php",
     ),
     source("Muhammadiyah's calendar", "month starts, 1447 to 1466 AH"),
     source("Month starts published in Indonesia", "1448 AH"),
@@ -118,9 +112,14 @@ export const CALENDAR_REFERENCES = {
   ],
   "japanese-lunisolar": [
     source(
-      "National Astronomical Observatory of Japan, 暦Wiki",
-      "month 8 day 15 of each year to 2052, and month starts of 1984-85 and 2014-15",
-      "https://eco.mtk.nao.ac.jp/koyomi/wiki/",
+      "National Astronomical Observatory of Japan, 中秋の名月とは",
+      "month 8 day 15 of each year to 2052",
+      "https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html",
+    ),
+    source(
+      "National Astronomical Observatory of Japan, 旧暦2033年問題について",
+      "month starts of 1984-85 and 2014-15",
+      "https://eco.mtk.nao.ac.jp/koyomi/topics/html/topics2014.html",
     ),
     source("明治四十一年略本暦", "the almanac of 1908"),
   ],
@@ -130,6 +129,11 @@ export const CALENDAR_REFERENCES = {
       "Yogyakarta palace, Kalender Jawa Sultan Agungan",
       "the current count; some printed dates differ by a day",
       "https://www.kratonjogja.id/ragam/21-kalender-jawa-sultan-agungan/",
+    ),
+    source(
+      "Fikrah (2024), thesis at UIN Walisongo",
+      "the Surakarta palace's use of the current count",
+      "https://eprints.walisongo.ac.id/29616/1/Tesis_2002048011_Atina_Zahiratul_Fikrah.pdf",
     ),
     source(
       "Mubarok (2024), thesis at UIN Walisongo",
@@ -151,6 +155,11 @@ export const CALENDAR_REFERENCES = {
   ],
   "lao-lunar": [
     source("Dupertuis, Le calcul du calendrier laotien", "1955, 1956 and 1967"),
+    source(
+      "Dated reports, among them the KPL news agency's",
+      "2015, 2019 and 2022 to 2026",
+      "https://kpl.gov.la/En/detail.aspx?id=84443",
+    ),
   ],
   "thai-lunar": [
     source(
@@ -178,13 +187,8 @@ export const CALENDAR_REFERENCES = {
   ],
   nanakshahi: [
     source(
-      "Purewal, fixed Sangrand dates",
-      "tables for 535 and 545 NS",
-      "https://web.archive.org/web/20161123090331/http://www.purewal.biz/fixed_sangrand_dates.pdf",
-    ),
-    source(
       "Purewal, Gurbani and Nanakshahi Calendar",
-      "his almanac for 2017",
+      "the twelve fixed month starts",
       "https://web.archive.org/web/20161123081826/http://www.purewal.biz/Gurbani_and_Nanakshahi_Calendar.pdf",
     ),
     source("American Sikh Council calendar", "555 NS"),
@@ -197,15 +201,20 @@ export const CALENDAR_REFERENCES = {
     ),
     source(
       "Aslaksen, The Mathematics of the Chinese Calendar",
-      "1968 to 1975",
+      "Tết 1968",
       "https://web.archive.org/web/20190828014234/https://www.math.nus.edu.sg/aslaksen/calendar/cal.pdf",
     ),
   ],
   zoroastrian: [
     source(
       "avesta.org, Zoroastrian calendar",
-      "New Years, 2016 to 2021",
+      "New Years, 2016 to 2021, and Surat in 1746",
       "https://www.avesta.org/zcal.html",
+    ),
+    source(
+      "Kadva, Compendium of Zoroastrian monthly calendars",
+      "pages 3 and 4: Surat in 1745, Yazd, and Fasli from 1906",
+      "https://www.zoroastrian.ru/files/users/user5/bastani-3758-3768-zre.pdf",
     ),
   ],
 } as const;

@@ -1,7 +1,7 @@
 /**
  * Every lunisolar calendar the lunar tools read, one row each: the calendar's name, what its
- * year start is called, where its dates come from and, for a calendar whose rule has a start year,
- * the line a reader sees before it. The one list the lunar tools' chips, lanes and readers share.
+ * year start is called, where its dates come from, for a calendar whose rule has a start year the
+ * line a reader sees before it, and for one whose dates end its last year. The one list the lunar tools' chips, lanes and readers share.
  *
  * `source` says how the site reaches the calendar: `system` calendars take an RFC 9557 string
  * from the plain calendar functions, `calendrical` calendars have their own module and adapter.
@@ -10,6 +10,8 @@
  *
  * No value import from gmt: the module stays off the polyfill.
  */
+import { calendarRangeLine, calendarRangeSentence } from "./calendar-range";
+import { VIETNAMESE_RANGE } from "~/data/calendar-ranges";
 import {
   byLabel,
   calendarLabel,
@@ -25,6 +27,10 @@ interface RowText {
   readonly yearStart: string;
   /** The year the library's rule starts, and the line shown for earlier years; `null` for none. */
   readonly since: { readonly year: number; readonly text: string } | null;
+  /** The last lunar year the calendar has dates for, where it ends before the others. */
+  readonly endYear?: number;
+  /** The last ISO date the calendar has, where its dates end with lunar year `endYear`. */
+  readonly lastDay?: string;
 }
 type SystemRow = RowText & {
   readonly id: LunisolarCalendar;
@@ -60,6 +66,8 @@ export const LUNAR_CALENDARS = byLabel([
       year: 1968,
       text: "Before 1968 the library gives China's dates. Calendars printed at the time can differ.",
     },
+    endYear: 2102,
+    lastDay: VIETNAMESE_RANGE.last,
   },
   {
     id: "burmese",
@@ -117,19 +125,46 @@ export const LUNAR_CALENDARS = byLabel([
 /** Two calendars set side by side, in the order a tool draws them. */
 export type LunarPair = readonly [LunarCalendarId, LunarCalendarId];
 
-/**
- * The line each calendar shows for a year before its rule starts, each line once; `null` for none.
- * A year of `-Infinity` gives every line, the widest a reserved slot must hold.
- */
-export function sinceNote(
+/** The lines of a pair's rows, each once: the start line before `year`, the end line where `ended`. */
+function notesOf(
   ids: readonly LunarCalendarId[],
   year: number,
+  ended: (row: LunarCalendarRow) => boolean,
 ): string | null {
   const lines = ids.flatMap((id) => {
-    const since = lunarRow(id).since;
-    return since !== null && year < since.year ? [since.text] : [];
+    const row = lunarRow(id);
+    const { since } = row;
+    const start = since !== null && year < since.year ? [since.text] : [];
+    return row.endYear !== undefined && ended(row)
+      ? [
+          ...start,
+          `${row.label}: no date in this calendar. ${calendarRangeSentence(id)}`,
+        ]
+      : start;
   });
   return lines.length === 0 ? null : [...new Set(lines)].join(" ");
+}
+
+/**
+ * The lines for the lunar years `first` to `last`: each calendar's line for a year before its rule
+ * starts or after its dates end; `null` for none. From `-Infinity` to `Infinity` gives every line,
+ * the widest a reserved slot must hold.
+ */
+export function lunarYearNote(
+  ids: readonly LunarCalendarId[],
+  first: number,
+  last: number = first,
+): string | null {
+  return notesOf(ids, first, (row) => last > row.endYear!);
+}
+
+/** The same lines for a page of days in ISO year `year` whose last day is `lastDay`. */
+export function lunarMonthNote(
+  ids: readonly LunarCalendarId[],
+  year: number,
+  lastDay: string,
+): string | null {
+  return notesOf(ids, year, (row) => calendarRangeLine(row.id, lastDay) !== "");
 }
 
 /** The row of an id. */

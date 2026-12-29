@@ -22,7 +22,7 @@ import {
   wirePresetChange,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import {
   isSeeded,
   leapFacts,
@@ -68,7 +68,7 @@ function setupWidget(
   let reading: YearReading | null = null;
   /** The calendar whose page is open. */
   let open = lib.lanes[0]!.id;
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(true), signal);
 
   const dayText: DayText = (iso) =>
     lib.calendrical.plain.formatDate(iso, "en-GB", {
@@ -129,18 +129,7 @@ function setupWidget(
     state = { year };
     if (!fromSlider) {
       draw();
-    } else if (!pending) {
-      pending = true;
-      afterFrames(
-        window,
-        1,
-        () => {
-          pending = false;
-          draw(true);
-        },
-        signal,
-      );
-    }
+    } else queueDraw();
   }
 
   wirePresetChange(

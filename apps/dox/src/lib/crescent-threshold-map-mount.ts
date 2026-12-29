@@ -61,7 +61,7 @@ import {
   thresholdPlates,
   WIDGET_NAME,
 } from "./crescent-threshold-map-view";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 
 export type { CrescentThresholdMapArgs } from "./crescent-threshold-map-state";
@@ -96,7 +96,6 @@ function setupWidget(
   let wanted = "";
   let read = "";
   let caption = startCaption(state.month);
-  let queued = false;
   const kept = new Map<string, MapFacts>();
 
   function paintAnswer(): void {
@@ -187,19 +186,7 @@ function setupWidget(
   }
 
   /** A drag moves the pair many times a frame; only the last is read. */
-  function queuePoint(): void {
-    if (queued) return;
-    queued = true;
-    afterFrames(
-      window,
-      1,
-      () => {
-        queued = false;
-        drawPoint();
-      },
-      signal,
-    );
-  }
+  const queuePoint = oncePerFrame(window, drawPoint, signal);
 
   function settle(): void {
     presetEl.value = matchPreset(state);

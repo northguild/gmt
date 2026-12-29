@@ -129,6 +129,159 @@ const numberText = (n: number) => (Number.isNaN(n) ? "" : String(n));
 const pad2 = (n: number) =>
   Number.isNaN(n) ? "" : n < 0 ? String(n) : String(n).padStart(2, "0");
 
+/** A line's name and the fields after its kind, to that kind's rule. */
+type LineParser = (name: string, rest: string[]) => StoredRule | null;
+
+const parseFixed: LineParser = (name, rest) => {
+  if (rest.length < 1 || rest.length > 2) return null;
+  const md = MONTH_DAY.exec(rest[0]!);
+  const month = md === null ? null : numberField(md[1]!);
+  const day = md === null ? null : numberField(md[2]!);
+  const observed = observedField(rest[1]);
+  if (month === null || day === null || observed === null) return null;
+  return { name, kind: "fixed", month, day, ...observed };
+};
+
+const parseCalendarFixed: LineParser = (name, rest) => {
+  if (rest.length < 3 || rest.length > 4) return null;
+  const day = numberField(rest[2]!);
+  const observed = observedField(rest[3]);
+  if (day === null || observed === null) return null;
+  return {
+    name,
+    kind: "calendarFixed",
+    calendar: unescapeField(rest[0]!) as CalendarSystem,
+    monthCode: unescapeField(rest[1]!),
+    day,
+    ...observed,
+  };
+};
+
+/** An older link's `j` or `r` line: a month code and day in that one calendar. */
+const parseOlderComputed =
+  (calendar: string): LineParser =>
+  (name, rest) => {
+    if (rest.length < 2 || rest.length > 3) return null;
+    const day = numberField(rest[1]!);
+    const observed = observedField(rest[2]);
+    if (day === null || observed === null) return null;
+    return {
+      name,
+      kind: "computedFixed",
+      calendar,
+      monthCode: unescapeField(rest[0]!),
+      day,
+      ...observed,
+    };
+  };
+
+const parseComputedFixed: LineParser = (name, rest) => {
+  if (rest.length < 5 || rest.length > 6) return null;
+  const [calendar, version, fortnight, monthCode] = rest
+    .slice(0, 4)
+    .map(unescapeField) as [string, string, string, string];
+  const day = numberField(rest[4]!);
+  const observed = observedField(rest[5]);
+  if (day === null || observed === null) return null;
+  return {
+    name,
+    kind: "computedFixed",
+    calendar,
+    ...(version === "" ? {} : { version }),
+    ...(fortnight === "" ? {} : { fortnight }),
+    monthCode,
+    day,
+    ...observed,
+  };
+};
+
+const parseCycle: LineParser = (name, rest) => {
+  if (rest.length < 3 || rest.length > 4) return null;
+  const first = numberField(rest[1]!);
+  const second = numberField(rest[2]!);
+  const observed = observedField(rest[3]);
+  if (first === null || second === null || observed === null) return null;
+  const rule = { name, kind: "computedCycle" as const };
+  switch (rest[0]) {
+    case "balinese-pawukon":
+      return {
+        ...rule,
+        cycle: "balinese-pawukon",
+        wuku: first,
+        dayOfWeek: second,
+        ...observed,
+      };
+    case "javanese-weton":
+      return {
+        ...rule,
+        cycle: "javanese-weton",
+        dayOfWeek: first,
+        pasaran: second,
+        ...observed,
+      };
+    default:
+      return null;
+  }
+};
+
+const parseNthWeekday: LineParser = (name, rest) => {
+  if (rest.length !== 3) return null;
+  const month = numberField(rest[0]!);
+  const weekday = rest[1]!;
+  const ordinal = rest[2]!;
+  if (month === null || !/^[1-7]$/.test(weekday)) return null;
+  if (!ORDINALS.includes(ordinal)) return null;
+  return {
+    name,
+    kind: "nthWeekday",
+    month,
+    weekday: Number(weekday) as IsoWeekday,
+    n: (ordinal === "last" ? "last" : Number(ordinal)) as WeekdayOrdinal,
+  };
+};
+
+const parseEaster: LineParser = (name, rest) => {
+  if (rest.length < 1 || rest.length > 2) return null;
+  const offsetDays = numberField(rest[0]!);
+  if (offsetDays === null) return null;
+  const field = rest[1];
+  // A link shared before a rule had to name its computus was Gregorian without saying so.
+  if (field === undefined) {
+    return {
+      name,
+      kind: "easterRelative",
+      offsetDays,
+      computus: "gregory",
+    };
+  }
+  if (field === "") return { name, kind: "easterRelative", offsetDays };
+  const computus = COMPUTUS_FIELDS[field];
+  if (computus === undefined) return null;
+  return { name, kind: "easterRelative", offsetDays, computus };
+};
+
+const parseDates: LineParser = (name, rest) => {
+  if (rest.length !== 1) return null;
+  const dates = splitUnescaped(rest[0]!, ",")
+    .map((date) => date.trim())
+    .filter((date) => date !== "")
+    .map(unescapeField);
+  return { name, kind: "dates", dates };
+};
+
+/** The parser of each kind letter. */
+const LINE_PARSERS: ReadonlyMap<string, LineParser> = new Map([
+  ["f", parseFixed],
+  ["c", parseCalendarFixed],
+  ["j", parseOlderComputed("julian")],
+  ["r", parseOlderComputed("revised-julian")],
+  ["x", parseComputedFixed],
+  ["y", parseCycle],
+  ["n", parseNthWeekday],
+  ["e", parseEaster],
+  ["d", parseDates],
+]);
+
 /**
  * One rule line to a rule: `name;kind;fields…[;policy]`.
  *
@@ -154,140 +307,9 @@ const pad2 = (n: number) =>
  */
 export function parseRuleLine(line: string): StoredRule | null {
   const parts = splitUnescaped(line, ";").map((part) => part.trim());
-  const kind = parts[1];
-  if (kind === undefined) return null;
-  const name = unescapeField(parts[0]!);
-  const rest = parts.slice(2);
-  switch (kind) {
-    case "f": {
-      if (rest.length < 1 || rest.length > 2) return null;
-      const md = MONTH_DAY.exec(rest[0]!);
-      const month = md === null ? null : numberField(md[1]!);
-      const day = md === null ? null : numberField(md[2]!);
-      const observed = observedField(rest[1]);
-      if (month === null || day === null || observed === null) return null;
-      return { name, kind: "fixed", month, day, ...observed };
-    }
-    case "c": {
-      if (rest.length < 3 || rest.length > 4) return null;
-      const day = numberField(rest[2]!);
-      const observed = observedField(rest[3]);
-      if (day === null || observed === null) return null;
-      return {
-        name,
-        kind: "calendarFixed",
-        calendar: unescapeField(rest[0]!) as CalendarSystem,
-        monthCode: unescapeField(rest[1]!),
-        day,
-        ...observed,
-      };
-    }
-    case "j":
-    case "r": {
-      if (rest.length < 2 || rest.length > 3) return null;
-      const day = numberField(rest[1]!);
-      const observed = observedField(rest[2]);
-      if (day === null || observed === null) return null;
-      return {
-        name,
-        kind: "computedFixed",
-        calendar: kind === "j" ? "julian" : "revised-julian",
-        monthCode: unescapeField(rest[0]!),
-        day,
-        ...observed,
-      };
-    }
-    case "x": {
-      if (rest.length < 5 || rest.length > 6) return null;
-      const [calendar, version, fortnight, monthCode] = rest
-        .slice(0, 4)
-        .map(unescapeField) as [string, string, string, string];
-      const day = numberField(rest[4]!);
-      const observed = observedField(rest[5]);
-      if (day === null || observed === null) return null;
-      return {
-        name,
-        kind: "computedFixed",
-        calendar,
-        ...(version === "" ? {} : { version }),
-        ...(fortnight === "" ? {} : { fortnight }),
-        monthCode,
-        day,
-        ...observed,
-      };
-    }
-    case "y": {
-      if (rest.length < 3 || rest.length > 4) return null;
-      const first = numberField(rest[1]!);
-      const second = numberField(rest[2]!);
-      const observed = observedField(rest[3]);
-      if (first === null || second === null || observed === null) return null;
-      const cycle = rest[0]!;
-      if (cycle === "balinese-pawukon") {
-        return {
-          name,
-          kind: "computedCycle",
-          cycle,
-          wuku: first,
-          dayOfWeek: second,
-          ...observed,
-        };
-      }
-      if (cycle !== "javanese-weton") return null;
-      return {
-        name,
-        kind: "computedCycle",
-        cycle,
-        dayOfWeek: first,
-        pasaran: second,
-        ...observed,
-      };
-    }
-    case "n": {
-      if (rest.length !== 3) return null;
-      const month = numberField(rest[0]!);
-      const weekday = rest[1]!;
-      const ordinal = rest[2]!;
-      if (month === null || !/^[1-7]$/.test(weekday)) return null;
-      if (!ORDINALS.includes(ordinal)) return null;
-      return {
-        name,
-        kind: "nthWeekday",
-        month,
-        weekday: Number(weekday) as IsoWeekday,
-        n: (ordinal === "last" ? "last" : Number(ordinal)) as WeekdayOrdinal,
-      };
-    }
-    case "e": {
-      if (rest.length < 1 || rest.length > 2) return null;
-      const offsetDays = numberField(rest[0]!);
-      if (offsetDays === null) return null;
-      const field = rest[1];
-      // A link shared before a rule had to name its computus was Gregorian without saying so.
-      if (field === undefined) {
-        return {
-          name,
-          kind: "easterRelative",
-          offsetDays,
-          computus: "gregory",
-        };
-      }
-      if (field === "") return { name, kind: "easterRelative", offsetDays };
-      const computus = COMPUTUS_FIELDS[field];
-      if (computus === undefined) return null;
-      return { name, kind: "easterRelative", offsetDays, computus };
-    }
-    case "d": {
-      if (rest.length !== 1) return null;
-      const dates = splitUnescaped(rest[0]!, ",")
-        .map((date) => date.trim())
-        .filter((date) => date !== "")
-        .map(unescapeField);
-      return { name, kind: "dates", dates };
-    }
-    default:
-      return null;
-  }
+  const parse = LINE_PARSERS.get(parts[1] ?? "");
+  if (parse === undefined) return null;
+  return parse(unescapeField(parts[0]!), parts.slice(2));
 }
 
 /** A rule as one line, each text field escaped (`escapeField`). The inverse of

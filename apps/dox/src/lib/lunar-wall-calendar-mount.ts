@@ -48,7 +48,7 @@ import {
   calendarToolMount,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { lunarRow, sinceNote } from "./lunar-calendars";
+import { lunarRow, lunarYearNote } from "./lunar-calendars";
 import { loadLunarLib, type LunarLib } from "./lunar-lib";
 import {
   callsOf,
@@ -84,7 +84,7 @@ const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, WALL_PRESETS);
 const MAX_CALL_LINES = maxCallLines(COMPARED);
 
 /** The widest note any calendar of the pair can show, so the held line keeps its box. */
-const WIDEST_NOTE = sinceNote(COMPARED, Number.NEGATIVE_INFINITY) ?? "";
+const WIDEST_NOTE = lunarYearNote(COMPARED, -Infinity, Infinity) ?? "";
 
 const SECOND_LABEL = lunarRow(COMPARED[1]).label;
 

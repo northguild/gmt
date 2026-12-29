@@ -54,22 +54,33 @@ export const NO_DIFFERING_YEAR = `No different year in the ${SEARCH_YEARS} years
 const WIDEST_DATE = "+275760-09-13";
 const CALL_LINES = 4;
 
+type ReadCountry = CountryDay | undefined;
+
+/** A plate's date: `null` for refused text, blank before the library has read. */
+function plateValue(facts: HolyFacts | null, day: ReadCountry): string | null {
+  if (facts?.kind === "refused") return null;
+  return day === undefined ? "" : day.iso || NO_CALENDAR_DATE;
+}
+
+/** Under the date: its weekday, or the calendar's range where the year is outside it. */
+function plateLine(
+  facts: HolyFacts | null,
+  calendar: (typeof HOLY_CALENDARS)[number]["id"],
+  day: ReadCountry,
+): string {
+  return facts?.kind === "ready" && day?.iso === ""
+    ? calendarRangeLineOfYear(calendar, facts.year)
+    : (day?.weekday ?? "");
+}
+
 /** The three plates; `null` facts before the library has read, blank and the same size. */
 export function datePlates(facts: HolyFacts | null): SignalPlate[] {
   return HOLY_CALENDARS.map((c, i): SignalPlate => {
     const day = facts?.kind === "ready" ? facts.countries[i] : undefined;
     return {
       caption: c.country,
-      value:
-        facts?.kind === "refused"
-          ? null
-          : day === undefined
-            ? ""
-            : day.iso || NO_CALENDAR_DATE,
-      line:
-        facts?.kind === "ready" && day?.iso === ""
-          ? calendarRangeLineOfYear(c.id, facts.year)
-          : (day?.weekday ?? ""),
+      value: plateValue(facts, day),
+      line: plateLine(facts, c.id, day),
       lineSamples: ["Wednesday", calendarRangeSentence(c.id)],
       series: 1,
       samples: [WIDEST_DATE, NO_CALENDAR_DATE],

@@ -14,6 +14,7 @@ import {
   THAI_LUNAR_RANGE,
   BAHAI_RANGE,
   BIKRAM_SAMBAT_RANGE,
+  VIETNAMESE_RANGE,
 } from "~/data/calendar-ranges";
 import { byLabel } from "./calendar-systems";
 import type { CalendricalKind, KindField } from "./calendrical-kinds";
@@ -102,7 +103,7 @@ export const CALENDRICAL_CALENDARS = byLabel([
     extraFields: [],
     feastLane: false,
     // The ends of the range are common months, so a day of the leap month M02L follows them.
-    samples: [RANGE_ENDS[0], RANGE_ENDS[1], "1985-03-21"],
+    samples: [RANGE_ENDS[0], VIETNAMESE_RANGE.last, "1985-03-21"],
   },
   {
     id: "burmese",

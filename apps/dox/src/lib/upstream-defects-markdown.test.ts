@@ -45,7 +45,8 @@ describe("<UpstreamDefects /> as Markdown", () => {
       const expected = {
         "still-needed": "✓ Yes",
         removable: "No",
-        "out-of-scope": `✓ Yes, on ${(group.engines ?? []).map(engineLabel).join(" and ")}`,
+        // Scoped to some releases of a runtime, or else to some engines.
+        "out-of-scope": `✓ Yes, on ${group.releases ?? (group.engines ?? []).map(engineLabel).join(" and ")}`,
       }[group.state];
       expect(cell.startsWith(`${expected} — `), groupLabel(group)).toBe(true);
     });

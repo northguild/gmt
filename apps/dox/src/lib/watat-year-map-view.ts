@@ -28,7 +28,7 @@ import {
   refusedSentence,
   rangeSentence,
 } from "./calendrical-text";
-import { sinceNote } from "./lunar-calendars";
+import { lunarYearNote } from "./lunar-calendars";
 import { isLeapCode } from "./lunar-reader";
 import { monthRowsPage } from "./month-rows-page";
 import {
@@ -172,11 +172,11 @@ export function yearGrid(
 /** The line about the rule's start, for a window that starts before it; one slot that keeps its room. */
 export function sinceLine(window: WatatWindow | null): SafeHtml {
   const text =
-    window === null ? null : sinceNote(["burmese"], window.firstYear);
+    window === null ? null : lunarYearNote(["burmese"], window.firstYear);
   return reservedText({
     text: text ?? "",
     state: text === null ? "off" : "live",
-    samples: [sinceNote(["burmese"], -Infinity) ?? ""],
+    samples: [lunarYearNote(["burmese"], -Infinity, Infinity) ?? ""],
   });
 }
 
