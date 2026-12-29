@@ -859,3 +859,23 @@ describe("buildBusinessCalendar", () => {
     },
   );
 });
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("buildBusinessCalendar with a hole in the list", () => {
+  it.each`
+    list                                           | label
+    ${Object.assign(new Array(3), { 0: 6, 2: 7 })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: 6 })}       | ${"a hole first"}
+    ${new Array(1)}                                | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                      | ${"2**32 - 1 holes, without walking them"}
+  `("returns null for '$label'", ({ list }) => {
+    expect(
+      buildBusinessCalendar({
+        timeZone: "UTC",
+        weekend: list,
+        rules: [{ name: "a", kind: "fixed", month: 1, day: 1 }],
+        years: { from: 2026, to: 2026 },
+      }),
+    ).toBeNull();
+  });
+});

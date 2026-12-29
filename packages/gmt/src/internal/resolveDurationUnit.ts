@@ -8,6 +8,7 @@ import {
   isDateTimeDurationUnitName,
   TIME_DURATION_UNITS,
 } from "./unitNames";
+import { parseEvery } from "./parseEvery";
 
 /**
  * Normalize a duration unit string to its plural form.
@@ -48,13 +49,16 @@ function largestOf<T extends string>(
   try {
     if (!Array.isArray(units) || units.length === 0) return "";
 
-    const plurals: unknown[] = units.map((unit) => resolveDurationUnit(unit));
-    const known = plurals.every(
-      (unit) =>
-        typeof unit === "string" && (order as readonly string[]).includes(unit),
-    );
+    const plurals = parseEvery(units, (unit) => {
+      const plural = resolveDurationUnit(unit);
+      return (order as readonly unknown[]).includes(plural)
+        ? (plural as T)
+        : null;
+    });
 
-    return known ? (order.find((unit) => plurals.includes(unit)) ?? "") : "";
+    return plurals === null
+      ? ""
+      : (order.find((unit) => plurals.includes(unit)) ?? "");
   } catch {
     return "";
   }

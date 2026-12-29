@@ -1,6 +1,7 @@
 import { plainTimeOf } from "../../internal/inputChecks";
 import { timeIntervalOf } from "../../internal/intervalChecks";
 import { Temporal } from "../../internal/temporal";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Split a time interval at arbitrary `points`, producing consecutive sub-intervals.
@@ -62,21 +63,11 @@ export function intervalSplitAtTime(
       return [];
     }
 
-    if (!points.every((point) => typeof point === "string")) {
+    const parsedPoints = parseEvery(points, (point) =>
+      typeof point === "string" ? plainTimeOf(point) : null,
+    );
+    if (parsedPoints === null) {
       return [];
-    }
-
-    const parsedPoints: Temporal.PlainTime[] = [];
-    for (let index = 0; index < points.length; index++) {
-      if (!(index in points)) {
-        continue;
-      }
-      const point = points[index];
-      const parsedPoint = plainTimeOf(point);
-      if (parsedPoint === null) {
-        return [];
-      }
-      parsedPoints[index] = parsedPoint;
     }
 
     try {

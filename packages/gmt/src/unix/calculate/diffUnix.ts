@@ -17,6 +17,7 @@ import { isDateTimeDurationUnitName } from "../../internal/unitNames";
 import type { DateTimeDurationUnit, RoundingOptions } from "../../types";
 import type { UnixUnit } from "../validate/isValidUnixUnit";
 import { isOptionsArgument } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the difference between two Unix timestamps measured in the given unit.
@@ -109,11 +110,12 @@ export function diffUnix(
     if (frame === null || epochUnit === null) return null;
 
     const requested: unknown[] = Array.isArray(units) ? units : [units];
-    const plurals = requested.map((unit) =>
-      typeof unit === "string" ? resolveDurationUnit(unit) : "",
-    );
+    const plurals = parseEvery(requested, (unit) => {
+      const plural = typeof unit === "string" ? resolveDurationUnit(unit) : "";
+      return isDateTimeDurationUnitName(plural) ? plural : null;
+    });
 
-    if (!plurals.every(isDateTimeDurationUnitName)) {
+    if (plurals === null) {
       return null;
     }
 

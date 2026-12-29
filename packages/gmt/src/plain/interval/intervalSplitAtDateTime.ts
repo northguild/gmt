@@ -1,6 +1,7 @@
 import { plainDateTimeOf } from "../../internal/inputChecks";
 import { dateTimeIntervalOf } from "../../internal/intervalChecks";
 import { Temporal } from "../../internal/temporal";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Split a datetime interval at arbitrary `points`, producing consecutive sub-intervals.
@@ -60,21 +61,11 @@ export function intervalSplitAtDateTime(
       return [];
     }
 
-    if (!points.every((point) => typeof point === "string")) {
+    const parsedPoints = parseEvery(points, (point) =>
+      typeof point === "string" ? plainDateTimeOf(point) : null,
+    );
+    if (parsedPoints === null) {
       return [];
-    }
-
-    const parsedPoints: Temporal.PlainDateTime[] = [];
-    for (let index = 0; index < points.length; index++) {
-      if (!(index in points)) {
-        continue;
-      }
-      const point = points[index];
-      const parsedPoint = plainDateTimeOf(point);
-      if (parsedPoint === null) {
-        return [];
-      }
-      parsedPoints[index] = parsedPoint;
     }
 
     try {

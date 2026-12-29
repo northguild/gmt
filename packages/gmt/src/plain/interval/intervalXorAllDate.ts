@@ -7,6 +7,7 @@ import {
   halfOpenXor,
 } from "../../internal";
 import { isObject } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the symmetric difference across a list of date intervals — the set of dates covered
@@ -57,22 +58,14 @@ export function intervalXorAllDate(
       return [];
     }
 
-    const parsed: Array<{
-      start: Temporal.PlainDate;
-      end: Temporal.PlainDate;
-    }> = [];
-    for (let index = 0; index < intervals.length; index++) {
-      if (!(index in intervals)) {
-        continue;
-      }
-      const interval = intervals[index];
+    const parsed = parseEvery(intervals, (interval) => {
       const bounds = isObject(interval)
-        ? dateIntervalOf(interval.start, interval.end)
+        ? dateIntervalOf(interval.start as string, interval.end as string)
         : null;
-      if (bounds === null) {
-        return [];
-      }
-      parsed[index] = { start: bounds[0], end: bounds[1] };
+      return bounds === null ? null : { start: bounds[0], end: bounds[1] };
+    });
+    if (parsed === null) {
+      return [];
     }
 
     const calendar = calendarOfAllDateValues(

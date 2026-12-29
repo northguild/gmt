@@ -84,13 +84,17 @@ describe("intervalSplitAtTime on a zero-length interval", () => {
       ]);
     },
   );
+});
 
-  it("skips a hole in a sparse list instead of rejecting it", () => {
-    const sparse: string[] = [];
-    sparse[1] = "05:00";
-    expect(intervalSplitAtTime("01:00", "10:00", sparse)).toEqual([
-      { start: "01:00:00", end: "05:00:00" },
-      { start: "05:00:00", end: "10:00:00" },
-    ]);
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("intervalSplitAtTime with a hole in the list", () => {
+  it.each`
+    list                                                       | label
+    ${Object.assign(new Array(3), { 0: "03:00", 2: "05:00" })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: "03:00" })}             | ${"a hole first"}
+    ${new Array(1)}                                            | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                  | ${"2**32 - 1 holes, without walking them"}
+  `("returns [] for '$label'", ({ list }) => {
+    expect(intervalSplitAtTime("01:00", "07:00", list)).toEqual([]);
   });
 });
