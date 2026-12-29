@@ -64,5 +64,5 @@ const SOURCES_PER_COLUMN = 4;
 export function dataCredits(o: DataCreditsOptions): SafeHtml {
   if (o.credits.length === 0) return html``;
   return html`<button type="button" class="${styles.button}" data-placement="${o.placement}" popovertarget="${o.id}" data-cue aria-label="${o.label ?? "Data credits"}" aria-expanded="false">${raw(ICON)}</button
-    ><div id="${o.id}" class="gmt-glass ${styles.panel}" data-placement="${o.placement}" data-columns="${Math.min(MAX_COLUMNS, Math.ceil(o.credits.length / SOURCES_PER_COLUMN))}" data-credits-panel popover>${o.lead}${creditList(o.credits)}</div>`;
+    ><div id="${o.id}" class="gmt-popover ${styles.panel}" data-placement="${o.placement}" data-columns="${Math.min(MAX_COLUMNS, Math.ceil(o.credits.length / SOURCES_PER_COLUMN))}" data-credits-panel popover>${o.lead}${creditList(o.credits)}</div>`;
 }

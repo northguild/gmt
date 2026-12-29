@@ -1,3 +1,4 @@
+import { OWNERS, PROJECTS, SUPPORT, WAYS } from "../data/about";
 import { alternativesStack } from "../data/date-alternatives";
 import { dateFaults } from "../data/date-faults";
 import { competitorComparisons } from "../data/library-comparison";
@@ -158,5 +159,36 @@ describe("what a calendar tool was checked against in the text surfaces", () => 
       expect(md).toContain(source.title);
       if (source.href) expect(md).toContain(`](${source.href})`);
     }
+  });
+});
+
+describe("the About page in the text surfaces", () => {
+  const md = renderMdxComponents(
+    "<Owners />\n<Support />\n<WaysToHelp />\n<Projects />",
+  );
+
+  it("leaves no component tag behind", () => {
+    expect(md).not.toMatch(/<[A-Z]/);
+  });
+
+  it("lists each owner with the location and profile link", () => {
+    for (const owner of OWNERS) {
+      expect(md).toContain(owner.name);
+      expect(md).toContain(owner.location);
+      expect(md).toContain(`(https://github.com/${owner.login})`);
+    }
+  });
+
+  it("writes every button as a link, and the share button as its address", () => {
+    const actions = [
+      SUPPORT.action,
+      ...WAYS.star.actions,
+      WAYS.discord.action,
+      ...PROJECTS.flatMap((p) => p.actions),
+    ];
+    for (const { label, href } of actions)
+      expect(md).toContain(`[${label}](${href})`);
+    expect(md).toContain(`[${WAYS.share.url}](${WAYS.share.url})`);
+    expect(md).not.toContain(WAYS.share.button);
   });
 });

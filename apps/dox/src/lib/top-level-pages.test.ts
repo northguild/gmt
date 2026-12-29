@@ -131,6 +131,16 @@ describe("migratePages", () => {
   });
 });
 
+describe("topLevelPages and the About page", () => {
+  it("leaves it out, for llms.txt to list under Optional", () => {
+    const raw = {
+      "../content/docs/about.mdx": "a",
+      "../content/docs/alpha.mdx": "b",
+    };
+    expect(topLevelPages(raw)).toEqual([{ slug: "alpha", source: "b" }]);
+  });
+});
+
 describe("the sidebar config", () => {
   const config = readFileSync(
     new URL("../../astro.config.mjs", import.meta.url),

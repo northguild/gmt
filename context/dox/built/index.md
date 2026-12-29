@@ -77,7 +77,8 @@ change.
 | File | Holds |
 | --- | --- |
 | [tier-0-1-site.md](tier-0-1-site.md) | Workspace, deploy, base path, head tags and share cards, changelog pages, sidebar |
-| [tier-0-1-generator.md](tier-0-1-generator.md) | Reference generator, tables, industries, AI surface, landing carousel, hand-written pages, upstream, Pulse |
+| [tier-0-1-generator.md](tier-0-1-generator.md) | Reference generator, tables, industries, AI surface, landing carousel, upstream, Pulse |
+| [tier-0-1-pages.md](tier-0-1-pages.md) | Hand-written pages: guides, About, comparison, migration |
 | [tier-2-platform.md](tier-2-platform.md) | Component kit, global sheets, widget tests, test isolation, element identity, playground, Escape |
 | [tier-2-tools.md](tier-2-tools.md) | Rules for every tool, registering a tool, industry tags, permalinks, traps |
 | [tier-2-calendrical.md](tier-2-calendrical.md) | Calendrical tools: the calendar registry, adapters, `lanesPager`, Lag Ruler, Feast Finder, Baháʼí tools |

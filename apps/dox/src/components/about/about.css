@@ -1,0 +1,161 @@
+/*
+ * The About page's blocks: the panel, the grid of panels and the row of buttons, each written
+ * once. The roots carry `not-content`, so the prose spacing of the page stays out of them.
+ */
+
+/* The page is kept short: less room above the headings after the owners than a guide page leaves. */
+.sl-markdown-content > .gmt-about-grid ~ .sl-heading-wrapper.level-h2 {
+  margin-block-start: var(--gmt-space-8);
+}
+
+.gmt-about-panel {
+  --gmt-glass-tint: var(--gmt-fill-subtle);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gmt-space-3);
+  min-inline-size: 0;
+
+  & h3,
+  & p {
+    margin: 0;
+  }
+
+  & h3 {
+    color: var(--gmt-ice);
+    font-size: var(--sl-text-xl);
+  }
+
+  & p {
+    color: var(--gmt-ice-dim);
+  }
+}
+
+.gmt-about-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--gmt-about-panel-min, 20rem)), 1fr)
+  );
+  grid-auto-rows: 1fr;
+  gap: var(--gmt-space-4);
+  margin: var(--gmt-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Three narrower panels, so they share one row on a laptop. */
+.gmt-about-ways {
+  --gmt-about-panel-min: 15rem;
+}
+
+/* Buttons sit along the panel's bottom edge, whatever the words above them take. */
+.gmt-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gmt-space-3);
+  margin-block-start: auto;
+
+  /* The share control is a button, so the site's link colour does not reach it. */
+  & .sl-link-button {
+    margin: 0;
+    color: var(--gmt-cyan-ink);
+  }
+}
+
+.gmt-about-owner {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gmt-space-4);
+  overflow-wrap: anywhere;
+
+  & img {
+    flex: none;
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: var(--gmt-radius-sm);
+    corner-shape: bevel;
+    background: var(--gmt-fill-subtle);
+  }
+}
+
+/* An empty location keeps its line, so the panel does not shrink when the profile has none. */
+.gmt-about-location {
+  min-block-size: 1lh;
+
+  &:empty {
+    visibility: hidden;
+  }
+}
+
+.gmt-about-support {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gmt-space-6);
+  margin: var(--gmt-space-4) 0;
+}
+
+.gmt-about-support-text {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: var(--gmt-space-4);
+}
+
+/* The credit button sits beside the plate, never over the logo's clear space. */
+.gmt-about-host {
+  position: relative;
+  padding-inline-end: calc(2rem + var(--gmt-space-4));
+}
+
+/*
+ * The logo is the white one. On the dark theme it sits straight on the panel; the light theme puts
+ * a dark plate under it. The clear space and the box are the same in both.
+ */
+.gmt-about-plate {
+  display: block;
+  padding: 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--gmt-radius-sm);
+  corner-shape: bevel;
+
+  & img {
+    display: block;
+    inline-size: 200px;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}
+
+:root[data-theme="light"] .gmt-about-plate {
+  background: var(--gmt-void);
+  border-color: var(--gmt-border);
+}
+
+/* The white logo needs its dark plate where the palette may be light, whichever theme is on. */
+@media (forced-colors: active) {
+  .gmt-about-plate {
+    forced-color-adjust: none;
+    background: var(--gmt-void);
+  }
+}
+
+/* The status keeps a line of its own above the button, so its words never move the button. */
+.gmt-about-actions[share-title] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* `not-content` keeps the prose link colour out, and the browser's own follows the system. */
+.gmt-about-owner a,
+.gmt-about-status a {
+  color: var(--gmt-cyan-ink);
+}
+
+.gmt-about-status {
+  min-block-size: 1lh;
+  overflow-wrap: anywhere;
+  color: var(--gmt-ice-dim);
+}

@@ -1,4 +1,5 @@
 ---
+import { linkTarget } from '~/lib/external-link';
 import Icon from './Icon.astro';
 
 const {
@@ -7,15 +8,22 @@ const {
 	icon,
 	iconPlacement = 'end',
 	variant = 'primary',
-	target,
+	href,
+	rel,
+	isExternal,
 	...attrs
 } = Astro.props;
+
+// As a link, it opens where every link does (`linkTarget`); `isExternal` overrides the address.
+const opens = Tag === 'a' ? linkTarget(href, rel, isExternal) : undefined;
 ---
 
 <Tag
 	class:list={['sl-link-button not-content', variant, className]}
 	{...attrs}
-	target={Tag === 'a' ? target : undefined}
+	href={href}
+	target={opens?.target}
+	rel={opens ? opens.rel : rel}
 >
 	{icon && iconPlacement === 'start' && <Icon name={icon} size="1.5rem" />}
 	<slot />

@@ -1,0 +1,34 @@
+---
+/**
+ * How to give money, and who holds it: the Open Collective button beside the fiscal host's logo.
+ * The logo is the host's own white one, unchanged, with its clear space around it: straight on the
+ * panel in the dark theme, on a dark plate in the light one.
+ */
+import { SUPPORT } from '../../data/about';
+import logoUrl from '../../assets/ose-logo-white.svg?url';
+import { OSE_LOGO, renderDataCreditsHtml } from '~/lib/data-credits';
+import Link from '../Link.astro';
+import LinkButton from '../LinkButton.astro';
+import './about.css';
+---
+
+<div class="gmt-glass gmt-about-panel gmt-about-support not-content">
+	<div class="gmt-about-support-text">
+		<p>{SUPPORT.text}</p>
+		<div class="gmt-about-actions">
+			<LinkButton href={SUPPORT.action.href}>{SUPPORT.action.label}</LinkButton>
+		</div>
+	</div>
+	<div class="gmt-about-host">
+		<Link href={SUPPORT.host.href} class="gmt-about-plate gmt-theme-dark">
+			<img src={logoUrl} alt={SUPPORT.host.name} width="200" height="74" />
+		</Link>
+		<Fragment set:html={renderDataCreditsHtml([OSE_LOGO], { id: 'ose-logo-credits', placement: 'corner' })} />
+	</div>
+</div>
+
+<script>
+	import { watchDataCredits } from '~/lib/data-credits';
+
+	watchDataCredits();
+</script>

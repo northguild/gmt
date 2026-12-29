@@ -1,0 +1,44 @@
+---
+/** Three ways to help that cost nothing, side by side, each with its buttons at the bottom. */
+import { WAYS } from '../../data/about';
+import Link from '../Link.astro';
+import LinkButton from '../LinkButton.astro';
+import './about.css';
+
+const { star, share, discord } = WAYS;
+---
+
+<div class="gmt-about-grid gmt-about-ways not-content">
+	<div class="gmt-glass gmt-about-panel">
+		<h3>{star.title}</h3>
+		<p>{star.text}</p>
+		<div class="gmt-about-actions">
+			{star.actions.map((action) => (
+				<LinkButton href={action.href} variant="secondary">{action.label}</LinkButton>
+			))}
+		</div>
+	</div>
+	<div class="gmt-glass gmt-about-panel">
+		<h3>{share.title}</h3>
+		<p>{share.text}</p>
+		<gmt-share class="gmt-about-actions" share-title={share.shareTitle} text={share.url}>
+			<span class="gmt-about-status" role="status">
+				<noscript><Link href={share.url} isExternal={false}>{share.url}</Link></noscript>
+			</span>
+			<LinkButton as="button" type="button" variant="secondary" data-cue>{share.button}</LinkButton>
+		</gmt-share>
+	</div>
+	<div class="gmt-glass gmt-about-panel">
+		<h3>{discord.title}</h3>
+		<p>{discord.text}</p>
+		<div class="gmt-about-actions">
+			<LinkButton href={discord.action.href} variant="secondary">{discord.action.label}</LinkButton>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { defineElements } from '~/widgets/define';
+
+	defineElements();
+</script>

@@ -18,6 +18,7 @@ import {
   MOON_IMAGERY,
   NE_TAG,
   NIGHT_SKY,
+  OSE_LOGO,
   DISTANT_ORBITS,
   PASS_ORBITS,
   PLANET_ORBITS,
@@ -237,6 +238,18 @@ describe("the small body credit", () => {
         hidden: true,
       }),
     ).toHaveAttribute("href", "https://www.minorplanetcenter.net/");
+  });
+});
+
+describe("the fiscal host's logo credit", () => {
+  it("says the main logo is unchanged and links the brand guidelines", () => {
+    show([OSE_LOGO], { id: "c", placement: "corner" });
+    expect(text("Open Source Europe logo")).toHaveTextContent(
+      "The main logo, unchanged, used under its brand guidelines.",
+    );
+    expect(
+      screen.getByRole("link", { name: "brand guidelines", hidden: true }),
+    ).toHaveAttribute("href", "https://www.opensourceeurope.org/brand/");
   });
 });
 

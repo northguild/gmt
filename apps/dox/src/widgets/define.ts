@@ -17,6 +17,7 @@ import { GmtPlane } from "./primitives/plane/plane";
 import { GmtPreset } from "./primitives/preset/preset";
 import { GmtRange } from "./primitives/range/range";
 import { GmtReadout } from "./primitives/readout/readout";
+import { GmtShare, SHARE_TAG } from "./primitives/share/share";
 
 export const ELEMENTS = {
   "gmt-range": GmtRange,
@@ -29,6 +30,7 @@ export const ELEMENTS = {
   "gmt-listbox": GmtListbox,
   "gmt-combobox": GmtCombobox,
   "gmt-plane": GmtPlane,
+  [SHARE_TAG]: GmtShare,
 } as const satisfies Record<string, CustomElementConstructor>;
 
 export function defineElements(): void {

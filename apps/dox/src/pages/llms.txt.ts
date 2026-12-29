@@ -10,10 +10,12 @@ import {
 import {
   industryPages,
   migratePages,
+  docsRelativePath,
   topLevelPages,
 } from "~/lib/top-level-pages";
 import { namespaceSummary } from "~/lib/namespace-summary";
 import { RAW, directoryLinks, linkTo } from "~/lib/llms-pages";
+import { ABOUT } from "~/lib/section-order";
 
 /** What the first line under the title says the package is. */
 const SUMMARY =
@@ -39,6 +41,10 @@ export const GET: APIRoute = () => {
   const industryLinks = industryPages(RAW).map(({ slug, source }) =>
     linkTo(base, slug, source),
   );
+
+  const about = Object.entries(RAW)
+    .filter(([key]) => docsRelativePath(key) === ABOUT)
+    .map(([, source]) => linkTo(base, ABOUT, source));
 
   const sections: LlmsSection[] = [
     { heading: "Start here", links: startHere.map(({ link }) => link) },
@@ -87,10 +93,14 @@ export const GET: APIRoute = () => {
     // `Optional` is the llmstxt.org name for links a reader may skip when context is short.
     {
       heading: "Optional",
-      links: directoryLinks(base, "changelog", {
-        indexFirst: true,
-        indexPagesOnly: true,
-      }),
+      links: [
+        ...directoryLinks(base, "changelog", {
+          indexFirst: true,
+          indexPagesOnly: true,
+        }),
+        // Who builds GMT and how to support the work: no help with writing code, so last.
+        ...about,
+      ],
     },
   ];
 

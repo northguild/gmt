@@ -34,6 +34,19 @@ export { NE_TAG, TBB_TAG };
 /** The HYG v4.4 commit the star list comes from (see `context/dox/built/tier-4-zones.md`, "Boundary data"). */
 export const HYG_COMMIT = "53e3df311869e813ace5f1ad2ec4ce909f13256c";
 
+/** The fiscal host's logo on the About page, used under its brand guidelines. */
+export const OSE_LOGO: DataCredit = {
+  label: "Open Source Europe logo",
+  parts: [
+    "The main logo, unchanged, used under its ",
+    {
+      text: "brand guidelines",
+      href: "https://www.opensourceeurope.org/brand/",
+    },
+    ".",
+  ],
+};
+
 export const TZ_BOUNDARIES: DataCredit = {
   label: "Time zone boundaries",
   parts: [
