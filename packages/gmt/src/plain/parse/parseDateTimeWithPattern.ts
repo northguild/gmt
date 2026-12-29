@@ -74,8 +74,8 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * | `ss` | second | 2 digits | 00–59 | |
  * | `s` | second | 1-2 digits | 0–59 | |
  * | `SSS` | millisecond | 3 digits | 000–999 | |
- * | `EEEE` | weekday name (long) | locale | — | consumed, NOT cross-validated against the date (see below) |
- * | `EEE` | weekday name (short) | locale | — | same |
+ * | `EEEE` | weekday name (long) | locale | — | Reads the name a date writes (`fi` "tiistaina") and the stand-alone name ("tiistai"); consumed, NOT cross-validated against the date (see below) |
+ * | `EEE` | weekday name (short) | locale | — | Same two forms, abbreviated (`de` "Di." and "Di") |
  * | `a` | meridiem | locale | — | `getLocaleMeridiems(locale)` → `[AM-label, PM-label]` |
  * | `GGGG` | era name (long) | locale | — | BCE label ⇒ final year = 1 − parsed year |
  * | `GG` | era name (short) | locale | — | same resolution |

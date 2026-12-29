@@ -23,7 +23,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - Range: TC39 `ISODateWithinLimits`; a result outside it returns `""`.
+ * - Range: `-271821-04-19` to `2103-02-06`, the last day of lunar 2102; a start or result
+ *   outside it returns `""`.
  * - Cost: years, weeks and days O(1); months O(|months| / 12). Never throws.
  *
  * @param value ISO 8601 calendar date, such as "2026-12-20"
@@ -36,6 +37,7 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * @example subtractDateInVietnameseCalendar("2025-07-25", { years: 2 }, { overflow: "reject" }) // ""
  * @example subtractDateInVietnameseCalendar("1968-01-29", { months: 1 }) // "1967-12-31"
  * @example subtractDateInVietnameseCalendar("2026-12-20", { days: 1 }) // "2026-12-19"
+ * @example subtractDateInVietnameseCalendar("2103-02-07", { days: 1 }) // ""
  * @example subtractDateInVietnameseCalendar("2024-02-30", { days: 1 }) // ""
  */
 export function subtractDateInVietnameseCalendar(

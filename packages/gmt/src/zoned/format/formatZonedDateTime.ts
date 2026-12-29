@@ -17,6 +17,9 @@ import { zonedDateTimeOf } from "../../internal/zonedWallClock";
  *   `ZonedDateTime#toLocaleString` throws a TypeError.
  * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
  *   otherwise), and no-break, narrow and thin spaces become U+0020.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `""`.
  * - **Compatibility:** before 1.16.0 some locales and calendars lost a requested width (ja-JP with
  *   the japanese calendar and `month: "long"` gave `"R6/2"`) and `era` alone dropped the time and
  *   zone name. Pass the fields the old text showed to keep it. To render in another zone, use

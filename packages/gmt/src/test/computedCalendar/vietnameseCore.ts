@@ -17,7 +17,8 @@ import type { VietnameseOracleFields } from "./vietnameseRows";
  */
 export const vietnameseOracleCore: CalendarOracleCore<VietnameseOracleFields> =
   {
-    range: TEMPORAL_RANGE,
+    // The year table ends with lunar 2102.
+    range: { first: TEMPORAL_RANGE.first, last: "2103-02-06" },
     toFields: (iso) => vietnameseOracleCore.fieldsAt(epochDayOfIso(iso)),
     fromFields: (fields) =>
       isoDateString(vietnameseOracleCore.epochDayOf(fields)),

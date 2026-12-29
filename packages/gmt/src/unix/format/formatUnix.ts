@@ -49,6 +49,9 @@ export interface FormatUnixOptions extends Intl.DateTimeFormatOptions {
  *   format does (`timeZoneName` is ignored); with it, as the ZonedDateTime format does (a short
  *   zone name is added to the defaults). Either way the requested fields and style widths are kept,
  *   and `era` alone still gets the date and time defaults.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `""`.
  * - **Compatibility:** before 1.16.0 some locales and calendars lost a requested width (ja-JP with
  *   the japanese calendar and `month: "long"` gave `"R6/2"`), a `long`/`full` `timeStyle` replaced
  *   the `dateStyle` width, `era` alone dropped the time, and `timeZoneName` alone without

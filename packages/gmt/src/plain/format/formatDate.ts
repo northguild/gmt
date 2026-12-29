@@ -20,6 +20,9 @@ import {
  *   `convertDateToCalendar(value, "iso8601")`.
  * - Returns "" for invalid input, for a `timeStyle` (with or without `dateStyle`) and for only
  *   time fields, where `PlainDate#toLocaleString` throws a TypeError.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `""`.
  * - **Compatibility:** before 1.16.0 some locales and calendars lost a requested width (ja-JP with
  *   the japanese calendar and `month: "long"` gave `"R6/2"`), `timeZoneName` alone returned `""`,
  *   and a `timeStyle` beside `dateStyle` was ignored. Pass the numeric fields to keep the numeric

@@ -18,8 +18,8 @@ import type { VietnameseCalendarDate } from "../../../types/vietnamese-calendar-
  *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - From 2103 the new moons come from mean motion, so a date there can be a day off.
- * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
+ * - Range: `-271821-04-19` to `2103-02-06`, the last day of lunar 2102; a date outside it is
+ *   `null`.
  * - Checked against: Ho Ngoc Duc, _Âm lịch Việt Nam qua các thời kỳ lịch sử_, and Aslaksen, _The
  *   Mathematics of the Chinese Calendar_, 1968 to 1975.
  * - Returns a fresh object each call and never throws. Cost: O(1).
@@ -31,6 +31,7 @@ import type { VietnameseCalendarDate } from "../../../types/vietnamese-calendar-
  * @example convertDateToVietnameseCalendar("1985-01-21")?.monthCode // "M01"
  * @example convertDateToVietnameseCalendar("1985-03-21")?.monthCode // "M02L"
  * @example convertDateToVietnameseCalendar("1985-01-20")?.year // 1984
+ * @example convertDateToVietnameseCalendar("2103-02-07") // null
  * @example convertDateToVietnameseCalendar("2024-02-30") // null
  * @example convertDateToVietnameseCalendar("2024-01-07T00:00") // null
  */

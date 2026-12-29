@@ -1,6 +1,8 @@
 /*
  * The Javanese (Sultan Agung) calendar by its fixed rule, under either of two counts (kurup). They
- * share the rule and differ by one day. The Yogyakarta and Surakarta palaces use `"asapon"`.
+ * share the rule and differ by one day. The Yogyakarta and Surakarta palaces use `"asapon"`, which
+ * the Yogyakarta palace dates from 1936. The Mangkunegaran palace of Surakarta can differ: its eve
+ * of 1 Sura was a day earlier in 2023, and on the same day in 2022, 2024 and 2025.
  *
  * | Kurup    | First day               | Weekday and pasaran | Last day                      |
  * | -------- | ----------------------- | ------------------- | ----------------------------- |
@@ -32,17 +34,13 @@
  * to the rule that GMT does not compute dates CLDR names). A CLDR type that every engine accepts
  * would retire it.
  */
+import { buildComputedDate } from "./buildDate";
 import { clampDay } from "./clampDay";
 import type {
   JavaneseCalendarDate,
   JavaneseKurup,
 } from "../../types/javanese-calendar-date";
-import {
-  epochDayOf,
-  epochDayOfDate,
-  isoDateString,
-  MAX_EPOCH_DAY,
-} from "../epochDay";
+import { epochDayOf, epochDayOfDate, MAX_EPOCH_DAY } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
 import type { ComputedCalendar } from "./contract";
 import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
@@ -223,6 +221,8 @@ export function readJavaneseDate(
  * The ISO date of a Javanese date given by year, month code and day of `kurup`, or `""` when `kurup`
  * names none, the year or day is not an integer, the month code is not `M01` to `M12`, the day does
  * not exist, or the date is outside the kurup's range.
+ *
+ * @throws RangeError for a month code the calendar does not have; the public function catches it
  */
 export function buildJavaneseDateFromYear(
   year: unknown,
@@ -231,25 +231,8 @@ export function buildJavaneseDateFromYear(
   kurup: unknown,
 ): string {
   const calendar = javaneseCalendarOf(kurup);
-  const month = ordinalOfJavaneseMonthCode(monthCode);
-  // fallow-ignore-next-line code-duplication -- the same build guard as zoroastrian.ts, over another calendar and argument
-  if (
-    calendar === null ||
-    month === null ||
-    !Number.isInteger(year) ||
-    !Number.isInteger(day)
-  ) {
-    return "";
-  }
-  // fallow-ignore-next-line code-duplication -- the same day and range checks as the other build functions, over another calendar
-  const y = year as number;
-  const d = day as number;
-  if (d < 1 || d > calendar.daysInMonth(y, month)) {
-    return "";
-  }
-  const epochDay = calendar.epochDayOf(y, month, d);
 
-  return epochDay >= calendar.firstEpochDay && epochDay <= calendar.lastEpochDay
-    ? isoDateString(epochDay)
-    : "";
+  return calendar === null
+    ? ""
+    : buildComputedDate(calendar, year, monthCode, day);
 }

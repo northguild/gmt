@@ -104,6 +104,40 @@ export function meridiemsFor(locale: string | string[]): string[] {
   });
 }
 
+// The seven weekday names as a date writes them, in any order: the format context (UTS #35 Part 4,
+// Date Field Symbol Table, `E`), which some locales spell differently from the stand-alone name
+// `weekdayNamesFor` gives (`c`): `fi` "tiistaina" beside "tiistai".
+export function writtenWeekdayNamesFor(
+  locale: string,
+  style: LocaleNameStyle,
+): string[] {
+  return listFor(locale, (resolvedLocale) => {
+    const formatter = cachedFormatter("DateTimeFormat", resolvedLocale, {
+      weekday: widthOf(style),
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      calendar: "gregory",
+      timeZone: "UTC",
+    });
+    // 15 to 21 January 2024, one of each weekday.
+    return [15, 16, 17, 18, 19, 20, 21].map((day) => {
+      const noon = zonedDateTimeFrom({
+        year: 2024,
+        month: 1,
+        day,
+        hour: 12,
+        timeZone: "UTC",
+      });
+      return (
+        formatter
+          .formatToParts(noon.toInstant().epochMilliseconds)
+          .find((part) => part.type === "weekday")?.value ?? ""
+      );
+    });
+  });
+}
+
 // The names of one locale; see the public function of the same name.
 export function weekdayNamesFor(
   locale: string | string[],

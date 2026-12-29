@@ -157,7 +157,7 @@ describe("getLocaleEraNames with a -u-ca- calendar", () => {
     ${"en-u-ca-islamic-umalqura"} | ${hijriEras("islamic-umalqura")}
     ${"ja-JP-u-ca-japanese"}      | ${JAPANESE_JA}
     ${"en-u-ca-gregory"}          | ${["Before Christ", "Anno Domini"]}
-    ${"en-u-ca-iso8601"}          | ${["Before Christ", "Anno Domini"]}
+    ${"en-u-ca-iso8601"}          | ${[]}
     ${["en-u-ca-japanese", "en"]} | ${JAPANESE}
     ${"en-u-ca-chinese"}          | ${[]}
     ${"en-u-ca-dangi"}            | ${[]}
@@ -193,7 +193,7 @@ describe("getLocaleEraNames with a -u-ca- calendar", () => {
   // Intl Era and Month Code proposal, Table 2: the eras of each calendar.
   it.each`
     calendar                                 | length
-    ${MustTestCalendars.iso8601}             | ${2}
+    ${MustTestCalendars.iso8601}             | ${0}
     ${MustTestCalendars.gregory}             | ${2}
     ${MustTestCalendars.hebrew}              | ${1}
     ${MustTestCalendars["islamic-civil"]}    | ${hijriEras("islamic-civil").length}

@@ -7,9 +7,9 @@ import type { CalendarSystem } from "../../types";
  *
  * - Returns the RFC 9557 string `Temporal.PlainDate#toString()` writes: the digits are the ISO 8601 date
  *   and the `[u-ca=<id>]` annotation names the calendar (RFC 9557 §3.3); `iso8601` has none.
- * - `monthCode` is a Table 5 month code: `"M01"` to `"M12"`, `"M13"` where the calendar has a
- *   thirteenth month, `"M05L"` for Adar I in a Hebrew leap year, and `"M01L"` to `"M12L"` for a
- *   `chinese` or `dangi` leap month. A month code, not a month number, because a number shifts
+ * - `monthCode` is `"M01"` to `"M12"`, or an additional month code (Intl era/monthCode Table 3):
+ *   `"M13"` where the calendar has a thirteenth month, `"M05L"` for Adar I in a Hebrew leap year,
+ *   and `"M01L"` to `"M12L"` for a `chinese` or `dangi` leap month. A month code, not a month number, because a number shifts
  *   in a leap year and the code does not.
  * - A date that does not exist is `""`, never moved to a nearby day (RFC 5545 §3.3.10, RFC 7529
  *   §4.1): Hebrew `M05L` in a common year, Persian `M12` 30 in a common year, February 30.

@@ -1,10 +1,6 @@
-import {
-  epochDayOfDate,
-  isoDateString,
-  MAX_EPOCH_DAY,
-  MIN_EPOCH_DAY,
-} from "../epochDay";
+import { epochDayOfDate } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
+import { buildComputedDate } from "./buildDate";
 import type { ComputedCalendar } from "./contract";
 import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
 import { readMonthCode } from "./monthCode";
@@ -64,39 +60,10 @@ export function readJulianFamilyDate(
 }
 
 /**
- * The ISO date of a Julian-family date given by year, month code and day, or `""` when any part is
- * not an integer or string of the right kind, the month code is not `M01` to `M12`, the day does
- * not exist, or the date is outside Temporal's range.
- */
-export function buildJulianFamilyDateFromYear(
-  calendar: JulianFamilyCalendar,
-  year: unknown,
-  monthCode: unknown,
-  day: unknown,
-): string {
-  if (!Number.isInteger(year) || !Number.isInteger(day)) {
-    return "";
-  }
-  const parts = readMonthCode(monthCode);
-  if (parts === null || parts.isLeap || parts.number > 12) {
-    return "";
-  }
-  const y = year as number;
-  const d = day as number;
-  if (d < 1 || d > calendar.daysInMonth(y, parts.number)) {
-    return "";
-  }
-  const epochDay = calendar.epochDayOf(y, parts.number, d);
-  if (epochDay < MIN_EPOCH_DAY || epochDay > MAX_EPOCH_DAY) {
-    return "";
-  }
-
-  return isoDateString(epochDay);
-}
-
-/**
- * As `buildJulianFamilyDateFromYear`, from an era (`ce`, `ad`, `bce`, `bc`, lowercase) and an era
- * year; `1 - eraYear` is the year for a `bce` era. The era year is not range-checked.
+ * As `buildComputedDate`, from an era (`ce`, `ad`, `bce`, `bc`, lowercase) and an era year;
+ * `1 - eraYear` is the year for a `bce` era. The era year is not range-checked.
+ *
+ * @throws RangeError for a month code the calendar does not have; the public function catches it
  */
 export function buildJulianFamilyDateFromEra(
   calendar: JulianFamilyCalendar,
@@ -114,12 +81,7 @@ export function buildJulianFamilyDateFromEra(
   }
   const n = eraYear as number;
 
-  return buildJulianFamilyDateFromYear(
-    calendar,
-    base === "ce" ? n : 1 - n,
-    monthCode,
-    day,
-  );
+  return buildComputedDate(calendar, base === "ce" ? n : 1 - n, monthCode, day);
 }
 
 /** Month code to ordinal for the twelve-month calendars; any other code is a `RangeError`. */

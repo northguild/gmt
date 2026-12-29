@@ -592,39 +592,36 @@ describe("holidayDates", () => {
     },
   );
 
-  // A calendar read at a Temporal range limit may be unreliable (polyfill Hebrew years before 1);
-  // what must hold is that the call never throws and returns at most the year's own dates.
+  // The expected dates come from the arithmetic calendar rules (Reingold and Dershowitz, Calendrical
+  // Calculations), computed apart from the library. An empty list means day 1 of that month falls
+  // outside Temporal's date range in that year. Umm al-Qura past its tables is the civil calendar.
   it.each`
-    calendar              | monthCode | year
-    ${"hebrew"}           | ${"M07"}  | ${-271821}
-    ${"hebrew"}           | ${"M07"}  | ${275760}
-    ${"hebrew"}           | ${"M07"}  | ${270000}
-    ${"islamic-civil"}    | ${"M10"}  | ${-271821}
-    ${"islamic-civil"}    | ${"M10"}  | ${275760}
-    ${"islamic-umalqura"} | ${"M10"}  | ${-271821}
-    ${"islamic-umalqura"} | ${"M10"}  | ${275760}
-    ${"persian"}          | ${"M01"}  | ${-271821}
-    ${"persian"}          | ${"M01"}  | ${275760}
-    ${"indian"}           | ${"M01"}  | ${-271821}
-    ${"indian"}           | ${"M01"}  | ${275760}
-    ${"ethioaa"}          | ${"M13"}  | ${-271821}
-    ${"ethioaa"}          | ${"M13"}  | ${275760}
-    ${"coptic"}           | ${"M13"}  | ${-271821}
-    ${"roc"}              | ${"M12"}  | ${-271821}
-    ${"japanese"}         | ${"M12"}  | ${275760}
+    calendar              | monthCode | year       | expected
+    ${"hebrew"}           | ${"M07"}  | ${-271821} | ${[]}
+    ${"hebrew"}           | ${"M07"}  | ${275760}  | ${["+275760-07-06"]}
+    ${"hebrew"}           | ${"M07"}  | ${270000}  | ${["+270000-05-16"]}
+    ${"islamic-civil"}    | ${"M10"}  | ${-271821} | ${["-271821-10-23"]}
+    ${"islamic-civil"}    | ${"M10"}  | ${275760}  | ${["+275760-01-29"]}
+    ${"islamic-umalqura"} | ${"M10"}  | ${-271821} | ${["-271821-10-23"]}
+    ${"islamic-umalqura"} | ${"M10"}  | ${275760}  | ${["+275760-01-29"]}
+    ${"persian"}          | ${"M01"}  | ${-271821} | ${[]}
+    ${"persian"}          | ${"M01"}  | ${275760}  | ${["+275760-02-29"]}
+    ${"indian"}           | ${"M01"}  | ${-271821} | ${[]}
+    ${"indian"}           | ${"M01"}  | ${275760}  | ${["+275760-03-21"]}
+    ${"ethioaa"}          | ${"M13"}  | ${-271821} | ${[]}
+    ${"ethioaa"}          | ${"M13"}  | ${275760}  | ${["+275760-04-20"]}
+    ${"coptic"}           | ${"M13"}  | ${-271821} | ${[]}
+    ${"roc"}              | ${"M12"}  | ${-271821} | ${["-271821-12-01"]}
+    ${"japanese"}         | ${"M12"}  | ${275760}  | ${[]}
   `(
-    "calendarFixed $calendar $monthCode at year $year stays inside that ISO year",
-    ({ calendar, monthCode, year }) => {
-      const dates = holidayDates(
-        { name: "x", kind: "calendarFixed", calendar, monthCode, day: 1 },
-        year,
-      );
-      const sign = year < 0 ? "-" : "+";
-      const prefix = `${sign}${String(Math.abs(year)).padStart(6, "0")}-`;
-
-      expect(dates.length).toBeLessThanOrEqual(2);
-      expect(dates.every((date) => date.startsWith(prefix))).toBe(true);
-      expect([...dates].sort()).toEqual(dates);
+    "calendarFixed $calendar $monthCode at year $year gives $expected",
+    ({ calendar, monthCode, year, expected }) => {
+      expect(
+        holidayDates(
+          { name: "x", kind: "calendarFixed", calendar, monthCode, day: 1 },
+          year,
+        ),
+      ).toEqual(expected);
     },
   );
 

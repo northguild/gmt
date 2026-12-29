@@ -9,14 +9,14 @@ import type { EraCalendarSystem } from "../../types";
  *   and the `[u-ca=<id>]` annotation names the calendar (RFC 9557 §3.3).
  * - `era` is a Table 2 code or alias, lowercase, exactly: `"reiwa"`, `"heisei"`, `"showa"`,
  *   `"taisho"`, `"meiji"`, `"ce"` or `"ad"`, `"bce"` or `"bc"`, `"ap"`, `"shaka"`, `"roc"`,
- *   `"broc"`, `"am"`, `"aa"`, `"be"`, `"ah"`, `"bh"`. `"REIWA"` is `""` (compat guard, D36).
+ *   `"broc"`, `"am"`, `"aa"`, `"be"`, `"ah"`, `"bh"`. `"REIWA"` is `""`.
  *   `iso8601`, `chinese` and `dangi` have no era (Intl era/monthCode §1.1 Table 1), so they are
  *   `""`; the `calendar` type leaves them out.
  * - The era year is not range-checked (Intl era/monthCode §4.1.24): `heisei` 32 is 2020, and the
  *   date reads back as `reiwa` 2.
- * - `monthCode` is a Table 5 month code: `"M01"` to `"M12"`, `"M13"` where the calendar has a
- *   thirteenth month, `"M05L"` for Adar I in a Hebrew leap year. A month code, not a month
- *   number, because a number shifts in a Hebrew leap year and the code does not.
+ * - `monthCode` is `"M01"` to `"M12"`, or an additional month code (Intl era/monthCode Table 3):
+ *   `"M13"` where the calendar has a thirteenth month, `"M05L"` for Adar I in a Hebrew leap year.
+ *   A month code, not a month number, because a number shifts in a Hebrew leap year and the code does not.
  * - A date that does not exist is `""`, never moved to a nearby day (RFC 5545 §3.3.10, RFC 7529
  *   §4.1): Hebrew `M05L` in a common year, Persian `M12` 30 in a common year, February 30.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.

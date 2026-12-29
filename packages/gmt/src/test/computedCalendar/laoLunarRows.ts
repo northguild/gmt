@@ -1,5 +1,5 @@
 // Sources: printed Lao calendars of 1955, 1956 and 1967, as Dupertuis reproduces them, and dated
-// reports of 2015-2026, each opened. The sources print the waxing or waning day; the rows use the
+// reports of 2015, 2019 and 2022 to 2026, each opened. The sources print the waxing or waning day; the rows use the
 // day of the month, so the 7th waning day is day 22.
 //
 // The formula source is the rule as Dupertuis gives it.
@@ -72,6 +72,28 @@ export const LAO_LUNAR_ROWS: readonly OracleRow<LaoLunarOracleFields>[] = [
     ],
     note: "One report puts day 15 of month 12 on 25 November 2015, another on 24 November 2015.",
   },
+  // The report dates Ork Phansa, which is the full moon of month 11.
+  row(
+    "2019-10-13",
+    2562,
+    "M11",
+    15,
+    2562,
+    published(
+      "VNA on People's Army Newspaper, https://en.qdnd.vn/asean-community/asean-news/lao-people-celebrate-end-of-buddhist-lent-510401",
+    ),
+  ),
+  // "Monday this week" in a report of 11 October 2022, which names the lunar day.
+  row(
+    "2022-10-10",
+    2565,
+    "M11",
+    15,
+    2565,
+    published(
+      "Vientiane Times, https://vientianetimes.org.la/freeContent/FreeConten197_Endof.php",
+    ),
+  ),
   row(
     "2023-05-04",
     2566,

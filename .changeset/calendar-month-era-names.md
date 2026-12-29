@@ -8,7 +8,8 @@
 - `getLocaleMonthNames("en-u-ca-hebrew")` returns `Tishri` to `Elul`. `coptic`, `ethiopic` and
   `ethioaa` have 13 names. A leap month's name is left out; format a date in that month to read it.
 - `getLocaleEraNames("en-u-ca-japanese")` returns the two eras before Meiji (`Before Christ`,
-  `Anno Domini`), then `Meiji` to `Reiwa`. `chinese` and `dangi` have no eras and return `[]`.
+  `Anno Domini`), then `Meiji` to `Reiwa`. `chinese`, `dangi`
+  and `iso8601` have no eras and return `[]`.
 - An Islamic calendar lists the era names `formatDate` prints. Some hosts have no name for the era
   before the Hijra, and then only `Anno Hegirae` is listed.
 - A tag that names `islamic`, `islamic-rgsa` or an unknown calendar now returns `[]`.

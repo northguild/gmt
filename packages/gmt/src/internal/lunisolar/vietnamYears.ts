@@ -16,19 +16,21 @@
  *
  * The table starts in 1967, not 1968: the last month of lunar 1967 begins on 1967-12-31, and its
  * closing new moon falls under the new rule, so that month has 29 days against China's 30.
- * Years before 1967 are those of `chineseYear`; from 2103 the mean-motion rule at UTC+7 applies.
+ * Years before 1967 are those of `chineseYear`. The table, and the calendar, end with lunar 2102, on
+ * 2103-02-06, where GMT's other lunisolar tables end; mean motion past it would give wrong months
+ * without a sign.
  */
 import {
   cachedYearSource,
   chineseYear,
-  computeMeanYearData,
   type LunisolarYearSource,
   unpackYearData,
 } from "./yearData";
 
 /** The first year of `vietnamYearData`. */
 const VIETNAM_YEAR_DATA_START = 1967;
-const VIETNAM_UTC_OFFSET_MILLI = 25_200_000; // UTC+7
+/** The last year of `vietnamYearData`. */
+export const VIETNAM_LAST_YEAR = 2102;
 
 /**
  * Vietnamese lunar calendar, 1967-2102: 136 years of 5 base-36 digits each, packed as in
@@ -44,13 +46,18 @@ export const vietnamYearData =
   "212lm167ad0c8qy1soqy0zfrp2f5p11hfe50nrfx23ws51bsfe0ezl11vi5h13eiy09afp1n2c60tmxi29hzq1emk50ku5w212vo" +
   "167xh0f05m1pua30wlg72cazv1hfff0nrh623wx61bsr80huzp1vhhh10kuj069ez1n0rx0tjsb29i2d";
 
-/** The year data of the Vietnamese lunar calendar: `chineseYear` before 1967, mean motion at UTC+7 after 2102. */
+/**
+ * The year data of the Vietnamese lunar calendar, `chineseYear` before 1967. The source throws
+ * RangeError for a year after 2102, outside Temporal's range or not an integer.
+ */
 export const vietnameseYear: LunisolarYearSource =
-  /* @__PURE__ */ cachedYearSource(
-    (year) =>
-      year < VIETNAM_YEAR_DATA_START
-        ? chineseYear(year)
-        : (unpackYearData(vietnamYearData, VIETNAM_YEAR_DATA_START, year) ??
-          computeMeanYearData(VIETNAM_UTC_OFFSET_MILLI, year)),
-    VIETNAM_YEAR_DATA_START,
-  );
+  /* @__PURE__ */ cachedYearSource((year) => {
+    if (year < VIETNAM_YEAR_DATA_START) {
+      return chineseYear(year);
+    }
+    const data = unpackYearData(vietnamYearData, VIETNAM_YEAR_DATA_START, year);
+    if (data === undefined) {
+      throw new RangeError("year after the Vietnamese table");
+    }
+    return data;
+  }, VIETNAM_YEAR_DATA_START);

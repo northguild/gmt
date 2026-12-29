@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  isoDateString,
-  MAX_EPOCH_DAY,
-  MIN_EPOCH_DAY,
-} from "../../../internal/epochDay";
+import { isoDateString, MIN_EPOCH_DAY } from "../../../internal/epochDay";
 import { lunisolarFieldsOf } from "../../../internal/lunisolar/fields";
 import { isoOfString } from "../../../internal/lunisolar/testHelpers";
 import { epochDayOfIso } from "../../../test/computedCalendar/oracle";
@@ -157,14 +153,14 @@ const rows = [
     inLeapYear: false,
   },
   {
-    iso: "+275760-09-13",
-    year: 275_760,
-    month: 7,
-    monthCode: "M07",
-    day: 30,
-    dayOfYear: 207,
-    daysInMonth: 30,
-    daysInYear: 354,
+    iso: "2103-02-06",
+    year: 2102,
+    month: 12,
+    monthCode: "M12",
+    day: 29,
+    dayOfYear: 355,
+    daysInMonth: 29,
+    daysInYear: 355,
     monthsInYear: 12,
     inLeapYear: false,
   },
@@ -246,6 +242,8 @@ describe("convertDateToVietnameseCalendar", () => {
     ${"2024-02-30"}
     ${"2024-01-07T00:00"}
     ${"2026-12-20[u-ca=chinese]"}
+    ${"2103-02-07"}
+    ${"+275760-09-13"}
     ${"+275760-09-14"}
     ${"-271821-04-18"}
     ${""}
@@ -313,7 +311,7 @@ describe("convertDateToVietnameseCalendar", () => {
 
   it("round-trips 500 seeded days through the build function", () => {
     let state = 119;
-    const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1;
+    const span = epochDayOfIso("2103-02-06") - MIN_EPOCH_DAY + 1;
     const problems: string[] = [];
     for (let i = 0; i < 500; i++) {
       state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
@@ -327,5 +325,24 @@ describe("convertDateToVietnameseCalendar", () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it("round-trips every day of lunar 2102, the last year, and reads none after it", () => {
+    const first = epochDayOfIso("2102-02-17");
+    const last = epochDayOfIso("2103-02-06");
+    const problems: string[] = [];
+    for (let day = first; day <= last; day++) {
+      const iso = isoDateString(day);
+      const fields = convertDateToVietnameseCalendar(iso)!;
+      const back = buildDateFromVietnameseCalendarYear(
+        fields.year,
+        fields.monthCode,
+        fields.day,
+      );
+      if (fields.year !== 2102 || back !== iso) problems.push(iso);
+    }
+    expect(problems).toEqual([]);
+    expect(last - first + 1).toBe(355);
+    expect(convertDateToVietnameseCalendar(isoDateString(last + 1))).toBeNull();
   });
 });

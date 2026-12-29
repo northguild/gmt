@@ -21,8 +21,9 @@ import type {
  *   - `"aboge"`: the count some communities keep, one day later, from `1819-10-20`. Its dates
  *     before 1936 are not palace dates.
  * - The date is the calendar's fixed rule. A palace can hold a feast on the government's Islamic
- *   date instead, and the Mangkunegaran palace has marked 1 Sura a day away from the Kasunanan. GMT
- *   knows no rule for either.
+ *   date instead. The Mangkunegaran palace of Surakarta can differ: its eve of 1 Sura was a day
+ *   earlier in 2023, and on the same day in 2022, 2024 and 2025. GMT knows no rule for either
+ *   difference.
  * - `"asapon"` applies the plain rule from the first day. One source says the palaces changed some
  *   month lengths around each Dal year. Dates published for Dal years from 2010 on follow the plain
  *   rule; two dates printed in 1937 and 1940 are a day behind it.

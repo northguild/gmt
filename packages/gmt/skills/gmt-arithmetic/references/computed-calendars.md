@@ -42,8 +42,9 @@ Every result that has a year has the fields a `Temporal.PlainDate` has: `year`,
   the Twin Holy Birthdays as ISO dates.
 - The Vietnamese lunar calendar has no Temporal id, so it lives in
   `@northguild/gmt/calendrical/vietnamese` (the same five functions; no
-  format function). Do not use `chinese` for Tết: months start on the new
-  moon at UTC+7, not UTC+8, so some dates differ. Tết 1985 was
+  format function). The range ends at ISO `2103-02-06`, the last day of lunar
+  2102; a later date or year gives `null` or `""`. Do not use `chinese` for
+  Tết: months start on the new moon at UTC+7, not UTC+8, so some dates differ. Tết 1985 was
   `1985-01-21`, 30 days before the Chinese New Year. A leap month repeats
   the number before it with `L`. Adding one year to `1985-03-21` (`M02L`
   day 1) gives `1986-03-10` (`M02` day 1), or `""` with
@@ -66,8 +67,7 @@ Every result that has a year has the fields a `Temporal.PlainDate` has: `year`,
   calendar with eras) or `chinese` (UTC+8) for these dates.
   `convertDateToJapaneseLunisolarCalendar("2025-07-25", "leap-month-11")`
   is year 2025, `M06L`, day 1.
-- The Burmese calendar (Burmese is its name in English; Myanmar is the
-  country) lives in `@northguild/gmt/calendrical/burmese`
+- The Burmese calendar (also called the Myanmar calendar) lives in `@northguild/gmt/calendrical/burmese`
   (the same five functions; no format function), for ISO `1855-04-15`
   (1217 ME) on; earlier dates return the sentinel. It has 12 lunar months
   (`M01` Tagu to `M12` Tabaung); a watat year adds `M03L` (the second
@@ -112,7 +112,10 @@ Every result that has a year has the fields a `Temporal.PlainDate` has: `year`,
   groups of eight years (windu). Every calendar call names the kurup, with no
   default: `"asapon"`, the Yogyakarta and Surakarta palaces' count (1936-03-24
   to 2052-08-25), or `"aboge"`, one day later (from 1819-10-20), which some
-  communities keep. `convertDateToJavaneseWeton` gives the weekday and pasaran
+  communities keep. The Mangkunegaran palace of
+  Surakarta can differ: its eve of 1 Sura was a day earlier in 2023, and on the
+  same day in 2022, 2024 and 2025.
+  `convertDateToJavaneseWeton` gives the weekday and pasaran
   (1 Legi to 5 Kliwon, the same week as Bali's `pancawara`) as `{ dayOfWeek, pasaran }`, and
   `buildDateFromJavaneseWetonOnOrBefore` and
   `buildDateFromJavaneseWetonOnOrAfter` take that pair and a date, which counts,

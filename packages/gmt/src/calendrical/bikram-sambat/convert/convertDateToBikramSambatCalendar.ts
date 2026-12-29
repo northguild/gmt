@@ -3,7 +3,7 @@ import { readSolarDate } from "../../../internal/computedCalendar/solarMonths";
 import type { BikramSambatCalendarDate } from "../../../types/bikram-sambat-calendar-date";
 
 /**
- * Read an ISO 8601 date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.
+ * Read an ISO 8601 date as a date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.
  *
  * - Accepts a plain ISO date (`YYYY-MM-DD`). A date-time, an annotation or an impossible date is
  *   rejected.

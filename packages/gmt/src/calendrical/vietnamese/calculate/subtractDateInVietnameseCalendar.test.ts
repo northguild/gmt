@@ -16,6 +16,8 @@ describe("subtractDateInVietnameseCalendar", () => {
     ${"1968-01-29"} | ${{ months: 1 }} | ${"1967-12-31"} | ${"across the change of offset"}
     ${"2026-12-20"} | ${{ days: 1 }}   | ${"2026-12-19"} | ${"one day"}
     ${"2026-12-20"} | ${{ months: 1 }} | ${"2026-11-20"} | ${"one month"}
+    ${"2103-02-06"} | ${{ days: 1 }}   | ${"2103-02-05"} | ${"back from the last date"}
+    ${"2103-01-09"} | ${{ months: 1 }} | ${"2102-12-10"} | ${"2102 M12 1 -> M11 1"}
   `(
     "subtracts $units from $iso as $expected ($vietnamese)",
     ({ iso, units, expected }) => {
@@ -36,6 +38,9 @@ describe("subtractDateInVietnameseCalendar", () => {
   it.each`
     iso                | units                     | label
     ${"-271821-04-19"} | ${{ days: 1 }}            | ${"before the first date"}
+    ${"2103-02-07"}    | ${{ days: 1 }}            | ${"a start after the table"}
+    ${"2103-02-06"}    | ${{ days: -1 }}           | ${"past the last date"}
+    ${"2102-02-17"}    | ${{ years: -1 }}          | ${"a year past the last"}
     ${"2026-12-20"}    | ${{ years: 1, days: -1 }} | ${"mixed signs"}
     ${"2026-12-20"}    | ${{ hours: 1 }}           | ${"a time key"}
     ${"2024-02-30"}    | ${{ days: 1 }}            | ${"a date that does not exist"}

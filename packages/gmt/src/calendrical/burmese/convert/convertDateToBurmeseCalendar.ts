@@ -9,7 +9,7 @@ import type { BurmeseCalendarDate } from "../../../types/burmese-calendar-date";
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. A date-time, an
  *   annotation, a zone or a value that is not a string is `null`.
- * - Burmese is the calendar's name in English; Myanmar is the country.
+ * - The calendar is also called the Myanmar calendar.
  * - A month runs from new moon to new moon: waxing days 1–14, full moon on 15, waning after.
  * - A watat year adds the intercalary month `M03L` (1st Waso) before Waso, and a big watat year
  *   also gives Nayon 30 days.

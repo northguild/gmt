@@ -1,5 +1,5 @@
 import { LAO_LUNAR_CALENDAR } from "../../../internal/computedCalendar/laoLunar";
-import { buildMoonMonthsDate } from "../../../internal/computedCalendar/moonMonths";
+import { buildComputedDate } from "../../../internal/computedCalendar/buildDate";
 
 /**
  * Build the ISO 8601 date of a Lao lunar calendar year, month code and day.
@@ -37,7 +37,7 @@ export function buildDateFromLaoLunarCalendarYear(
   day: number,
 ): string {
   try {
-    return buildMoonMonthsDate(LAO_LUNAR_CALENDAR, year, monthCode, day);
+    return buildComputedDate(LAO_LUNAR_CALENDAR, year, monthCode, day);
   } catch {
     return "";
   }

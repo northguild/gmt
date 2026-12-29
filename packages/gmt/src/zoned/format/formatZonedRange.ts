@@ -103,6 +103,9 @@ function zonedRangeText(
  *   has room for one: `"1:30 AM GMT+1 - 3:00 AM GMT"`, not `"1:30 - 3:00 AM GMT"`.
  * - Returns "" for invalid input, mismatched timezones, or a `timeZone` option (a ZonedDateTime
  *   keeps its own zone).
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `""`.
  * - **Compatibility:** before 1.21.0 on V8 and JSC, `long`, `longGeneric` and the offset zone names
  *   came out short or missing in ranges, and on Firefox a `dayPeriod` with a `timeZoneName` came out
  *   as AM or PM. Before 1.16.0 some locales lost a requested width (zh-CN with

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { describeSuriyayatraCalendar } from "../../test/computedCalendar/suriyayatraChecks";
 import { epochDayOf, isoDateString, MAX_EPOCH_DAY } from "../epochDay";
 import { isoOfString } from "../lunisolar/testHelpers";
-import { buildMoonMonthsDate } from "./moonMonths";
+import { buildComputedDate } from "./buildDate";
 import {
   KHMER_LUNAR_CALENDAR,
   KHMER_LUNAR_FIRST_EPOCH_DAY,
@@ -118,7 +118,7 @@ describe("Khmer lunar builder", () => {
     "builds ($year, '$monthCode', $day) as '$expected'",
     ({ year, monthCode, day, expected }) => {
       expect(
-        buildMoonMonthsDate(KHMER_LUNAR_CALENDAR, year, monthCode, day),
+        buildComputedDate(KHMER_LUNAR_CALENDAR, year, monthCode, day),
       ).toBe(expected);
     },
   );
@@ -136,7 +136,7 @@ describe("Khmer lunar builder", () => {
     "building ($year, '$monthCode', 1) throws RangeError",
     ({ year, monthCode }) => {
       expect(() =>
-        buildMoonMonthsDate(KHMER_LUNAR_CALENDAR, year, monthCode, 1),
+        buildComputedDate(KHMER_LUNAR_CALENDAR, year, monthCode, 1),
       ).toThrow(RangeError);
     },
   );

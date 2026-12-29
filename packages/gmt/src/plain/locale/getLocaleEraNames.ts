@@ -13,7 +13,9 @@ import type { LocaleNameStyle } from "./getLocaleMonthNames";
  * - The eras are all of the calendar's own, each as `formatDate` prints it. One the host cannot
  *   name is left out: some hosts have no name for the Islamic era before the Hijra. Two eras the
  *   host prints alike are both listed.
- * - `chinese` and `dangi` have no eras, so they give `[]`.
+ * - `chinese`, `dangi` and `iso8601` have no eras, so they give `[]`.
+ * - `iso8601` text has no era to tell years apart: in `"en-u-ca-iso8601"`, `formatDate` writes the
+ *   years -100 and 101 as the same text. Name `gregory`, or nothing, for text with an era.
  * - Returns `[]` if `locale` is not a well-formed BCP 47 tag (ECMA-402 `IsWellFormedLanguageTag`),
  *   or names a calendar outside `CalendarSystem` (`islamic`, `islamic-rgsa`).
  *   A well-formed tag with no matching locale data is not an error: it falls back to the host's
@@ -29,6 +31,7 @@ import type { LocaleNameStyle } from "./getLocaleMonthNames";
  * @example getLocaleEraNames("th-TH-u-ca-buddhist") // ["พุทธศักราช"]
  * @example getLocaleEraNames("en-u-ca-japanese") // ["Before Christ", "Anno Domini", "Meiji", "Taishō", "Shōwa", "Heisei", "Reiwa"]
  * @example getLocaleEraNames("en-u-ca-chinese") // []
+ * @example getLocaleEraNames("en-u-ca-iso8601") // []
  * @example getLocaleEraNames("not-a-locale-!!") // []
  * @example getLocaleEraNames(["fr-FR", "en-US"]) // ["avant Jésus-Christ", "après Jésus-Christ"]
  */

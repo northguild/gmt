@@ -10,7 +10,7 @@ import type {
 } from "../../../types/hindu-lunisolar-calendar-date";
 
 /**
- * Read an ISO 8601 date in a Hindu lunisolar calendar: lunar months whose days are tithis.
+ * Read an ISO 8601 date as a date in a Hindu lunisolar calendar: lunar months whose days are tithis.
  *
  * Temporal has no calendar id for this calendar, so the fields come back as data. Temporal's
  * `indian` calendar is a different one: a solar civil calendar.

@@ -22,6 +22,8 @@ import type { DateDurationUnit } from "../../../types";
  *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
+ * - Range: `-271821-04-19` to `2103-02-06`, the last day of lunar 2102; a date outside it
+ *   returns `""`.
  * - Cost: years, weeks and days O(1); months O(years between the dates), about 560 ms across the
  *   whole range. Never throws.
  *
@@ -35,6 +37,7 @@ import type { DateDurationUnit } from "../../../types";
  * @example diffDateAsDurationInVietnameseCalendar("2025-07-25", "2026-07-14", "years") // "P12M" (2025 M06L 1 -> 2026 M06 1)
  * @example diffDateAsDurationInVietnameseCalendar("1985-01-21", "1985-04-20", "weeks") // "P12W5D"
  * @example diffDateAsDurationInVietnameseCalendar("1985-03-21", "1985-01-21", "months") // "-P2M"
+ * @example diffDateAsDurationInVietnameseCalendar("2103-02-06", "2103-02-07", "days") // ""
  * @example diffDateAsDurationInVietnameseCalendar("2024-02-30", "2026-12-20", "days") // ""
  */
 export function diffDateAsDurationInVietnameseCalendar(

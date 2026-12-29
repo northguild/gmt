@@ -13,28 +13,19 @@
  * 7 and A.3 of the paper.
  */
 
+// fallow-ignore-file code-duplication -- oracle rows: the same call over each calendar's own published dates
 import type { KalacakraOracleFields } from "./kalacakraCore";
-import type { OracleRow, OracleSource } from "./oracle";
-
-const JANSON =
-  'Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285)';
-
-const published = (cite: string, agrees = true): OracleSource => ({
-  cite,
-  kind: "published",
-  agrees,
-});
-const formula = (cite: string): OracleSource => ({
-  cite,
-  kind: "formula",
-  agrees: true,
-});
+import {
+  formula,
+  JANSON,
+  published,
+  rowsCheckedAgainst,
+  TABLE_7,
+  TABLE_9,
+} from "./kalacakraRows";
+import type { OracleRow } from "./oracle";
 
 const CHECK = formula(`${JANSON}, formulas of sections 5 to 7 and A.3`);
-/** New Years 2000 to 2030. */
-const TABLE_9 = formula(`${JANSON}, section A.13, Table 9`);
-/** The leap months of 2000 to 2020: the month number, not the date of its first day. */
-const TABLE_7 = formula(`${JANSON}, section A.13, Table 7`);
 /**
  * Article 70(2) prints both the Gregorian date, 12 February 1992, and the ninth day of the first
  * spring month.
@@ -54,23 +45,7 @@ const MEDEE_2026 = published(
 const UBN_2024 = published("https://ubn.mn/p/68150");
 const NEWS_2025_WINTER = published("https://news.mn/r/2831716/");
 
-function row(
-  iso: string,
-  year: number,
-  monthCode: string,
-  day: number,
-  repeatedDay: "first" | "second" | null,
-  sources: OracleSource[],
-  note = "",
-): OracleRow<KalacakraOracleFields> {
-  return {
-    iso,
-    fields: { year, monthCode, day, repeatedDay },
-    sources,
-    checkedAgainst: [CHECK],
-    note,
-  };
-}
+const row = rowsCheckedAgainst(CHECK);
 
 export const MONGOLIAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
   // New Years.

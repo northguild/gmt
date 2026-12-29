@@ -4,7 +4,7 @@ import { plainDateOf } from "../../../internal/inputChecks";
 import type { NepalSambatCalendarDate } from "../../../types/nepal-sambat-calendar-date";
 
 /**
- * Read an ISO 8601 date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar
+ * Read an ISO 8601 date as a date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar
  * people: lunar months whose days are lunar days, in a `thva` half (new moon to full moon) and a
  * `ga` half (full moon to new moon).
  *

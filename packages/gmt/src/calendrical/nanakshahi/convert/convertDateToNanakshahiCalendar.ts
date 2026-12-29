@@ -3,7 +3,7 @@ import { readSolarDate } from "../../../internal/computedCalendar/solarMonths";
 import type { NanakshahiCalendarDate } from "../../../types/nanakshahi-calendar-date";
 
 /**
- * Convert an ISO date to its date in the Nanakshahi calendar of 2003, also called Mool
+ * Read an ISO 8601 date as a date in the Nanakshahi calendar of 2003, also called Mool
  * Nanakshahi.
  *
  * Temporal has no calendar id for this calendar, so the fields come from an ISO date and the

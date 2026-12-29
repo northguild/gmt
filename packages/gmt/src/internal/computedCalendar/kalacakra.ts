@@ -20,6 +20,7 @@
  * every engine accepts would retire each (requested in CLDR-11440 and CLDR-19976); the calendar-id
  * canary watches.
  */
+import { mod } from "./mod";
 import type { MongolianCalendarDate } from "../../types/mongolian-calendar-date";
 import { MAX_EPOCH_DAY } from "../epochDay";
 import type { ComputedCalendar } from "./contract";
@@ -92,11 +93,6 @@ const LUNAR_DAYS = 30;
 const LUNAR_CYCLE = 67;
 const SOLAR_CYCLE = 65;
 
-/** `a` modulo `b`, from 0 up for any sign of `a`. */
-function mod(a: number, b: number): number {
-  return a - b * floor(a / b);
-}
-
 /**
  * A correction table read at `index`, times `step`. The table rises over a quarter turn, mirrors
  * back to 0 at the half turn and repeats with a minus sign; between entries it is a straight line.
@@ -158,6 +154,24 @@ function lunarDayEnd(
     SUN_SCALE * correction(SUN_TABLE, SUN_STEP, sunIndex);
 
   return julianDay + floor(rest / TRUE_DAY) - JDN_OF_EPOCH_DAY_0;
+}
+
+/**
+ * The month a code belongs to, 1 to 12, and whether it is the leap one: `M00L` to `M11L` and `M01`
+ * to `M12`. A leap month precedes the common month it is named for, so `M00L` belongs to month 1.
+ */
+function kalacakraMonthOf(monthCode: string): {
+  number: number;
+  isLeap: boolean;
+} {
+  const parts = readMonthCode(monthCode);
+  if (parts !== null) {
+    const number = parts.number + (parts.isLeap ? 1 : 0);
+    if (number <= 12) {
+      return { number, isLeap: parts.isLeap };
+    }
+  }
+  throw new RangeError("invalid month code");
 }
 
 /** The calendar `constants` describe. Every member is O(1). */
@@ -310,18 +324,13 @@ export function kalacakraCalendar(
       monthCode: string,
       overflow: "constrain" | "reject",
     ): number {
-      const parts = readMonthCode(monthCode);
-      // `M00L` to `M11L` and `M01` to `M12`.
-      const number = parts === null ? 0 : parts.number + (parts.isLeap ? 1 : 0);
-      if (parts === null || number > 12) {
-        throw new RangeError("invalid month code");
-      }
+      const { number, isLeap } = kalacakraMonthOf(monthCode);
       const common = commonMonth(year, number);
-      const hasLeap = isLeapMonth(common - 1);
-      if (parts.isLeap && !hasLeap && overflow === "reject") {
+      const hasLeap = isLeap && isLeapMonth(common - 1);
+      if (isLeap && !hasLeap && overflow === "reject") {
         throw new RangeError("the year has no such leap month");
       }
-      const n = parts.isLeap && hasLeap ? common - 1 : common;
+      const n = hasLeap ? common - 1 : common;
 
       return n - firstMonth(year) + 1;
     },

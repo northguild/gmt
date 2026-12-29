@@ -134,6 +134,8 @@ describe("computedFixed", () => {
     ${vietnameseNewYear}    | ${1968} | ${["1968-01-29"]} | ${"Tet"}
     ${vietnameseNewYear}    | ${2025} | ${["2025-01-29"]} | ${"Tet"}
     ${vietnameseNewYear}    | ${2026} | ${["2026-02-17"]} | ${"Tet"}
+    ${vietnameseNewYear}    | ${2102} | ${["2102-02-17"]} | ${"Tet of the last covered year"}
+    ${vietnameseNewYear}    | ${2103} | ${[]}             | ${"past the table"}
     ${nanakshahiNewYear}    | ${2026} | ${["2026-03-14"]} | ${"1 Chet"}
     ${bengaliNewYear}       | ${2026} | ${["2026-04-15"]} | ${"1 Boishakh, Hindu solar rule"}
     ${nepalSambatNewYear}   | ${2024} | ${[]}             | ${"Nepal Sambat, before its range"}

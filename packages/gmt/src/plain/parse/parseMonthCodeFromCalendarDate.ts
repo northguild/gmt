@@ -7,7 +7,7 @@ import { calendarFieldsOf } from "../../internal/temporalCompat";
  *
  * - The digits are the ISO 8601 date; the `[u-ca=<id>]` annotation names the calendar (RFC 9557
  *   §3.3). A date-time is read as its date.
- * - The month code (Table 5): `M01`-`M12`, `M13` in the Coptic and Ethiopic calendars, `M05L` for the Hebrew leap month, `M01L`-`M12L` for a Chinese or Dangi leap month.
+ * - The month code: `M01`-`M12`, or one of Intl era/monthCode Table 3: `M13` in the Coptic and Ethiopic calendars, `M05L` for the Hebrew leap month, `M01L`-`M12L` for a Chinese or Dangi leap month.
  * - Accepts what `isValidCalendarDate` accepts, including `chinese` and `dangi`, which GMT computes itself. Read through the GMT engine, never the host.
  * - Returns "" on invalid input.
  *

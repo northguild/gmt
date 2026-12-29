@@ -18,6 +18,9 @@ import { rangeFromDatedSingles } from "../../internal/rangeSingles";
  * - Formats as Temporal's ECMA-402 PlainDate format does, through the runtime's
  *   `Intl.DateTimeFormat#formatRange`: `timeZoneName` is ignored, and a `timeStyle` without
  *   `dateStyle`, or only time fields, returns `""`.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `""`.
  * - **Compatibility:** before 1.16.0 `timeZoneName` alone returned `""`; only that sentinel
  *   became a value.
  * - Locale elides shared fields between `start` and `end` (e.g. same month/year).

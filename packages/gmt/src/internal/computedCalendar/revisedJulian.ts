@@ -17,6 +17,7 @@
  * the rule that GMT does not compute dates CLDR names). A CLDR type every engine accepts would retire it; the `revised-julian` canary row
  * watches for that.
  */
+import { mod } from "./mod";
 import {
   balanceJulianFamilyMonth,
   julianFamilyMonthsBetween,
@@ -29,8 +30,6 @@ import { clampDay } from "./clampDay";
 import { monthCodeKey } from "./monthCode";
 
 const floor = Math.floor;
-const mod = (a: number, b: number): number => a - b * floor(a / b);
-
 /** Epoch day of Revised Julian 0-03-01, which is also ISO 0000-03-01. */
 const E_RJ = -719_468;
 /** Leap days before March 1 of March-based year `y`, counted from year 0. */

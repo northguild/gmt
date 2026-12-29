@@ -1,7 +1,12 @@
 import { type LocalesArgument, resolveLocale } from "./resolveLocale";
 import { twoDigitYear } from "./twoDigitYear";
 import { readYearWindowOption, resolveYearWindow } from "./yearWindowStart";
-import { eraNamesFor, meridiemsFor, weekdayNamesFor } from "./localeNames";
+import {
+  eraNamesFor,
+  meridiemsFor,
+  weekdayNamesFor,
+  writtenWeekdayNamesFor,
+} from "./localeNames";
 import { localeMonthNames } from "./localeMonthNames";
 import { nativeDigitsFor, readDigits, widenDigitSource } from "./localeDigits";
 import {
@@ -429,16 +434,18 @@ function compilePattern(
     }
 
     if (spec.kind === "weekdayShort" || spec.kind === "weekdayLong") {
-      const names = weekdayNamesFor(
-        locale,
-        spec.kind === "weekdayLong" ? "long" : "short",
-      ).map(toNFC);
-      if (names.length !== 7) return null;
+      // Both forms, as for month names: the name a date writes ("tiistaina") and
+      // the stand-alone name ("tiistai").
+      const width = spec.kind === "weekdayLong" ? "long" : "short";
+      const standAlone = weekdayNamesFor(locale, width);
+      if (standAlone.length !== 7) return null;
+      const written = writtenWeekdayNamesFor(locale, width);
+      const names = [...new Set([...standAlone, ...written].map(toNFC))];
       // Deliberate scope limit: the weekday name is consumed and matched
       // against the pattern (so the overall shape still has to line up)
       // but is NOT cross-validated against the constructed date — that
       // would require a second weekday-index-to-ISO-dayOfWeek mapping
-      // layer this story does not build. No capturing group is created;
+      // layer this parser does not have. No capturing group is created;
       // nothing about this token feeds `resolvePatternFields`.
       const spellings = names.flatMap((name) => spellingsOf(name, locale));
       regexPieces.push(`(?:${buildNameAlternation(spellings)})`);
@@ -634,6 +641,36 @@ function patternLocale(locale: LocalesArgument | undefined): string | null {
   return omitted ? "en" : resolveLocale(locale);
 }
 
+// A month or era written as one of the calendar's names.
+function isCalendarName(token: CompiledToken): boolean {
+  return (
+    token.field === "era" ||
+    (token.field === "month" && token.kind !== "monthNumber")
+  );
+}
+
+// The month and era names a match captured, or `null` when a month name written as digits (`cs`
+// "11") stands beside a number, which splits more than one way.
+function readCalendarNames(
+  tokens: readonly CompiledToken[],
+  groups: Record<string, string>,
+): CalendarTexts | null {
+  const texts: CalendarTexts = {};
+  for (const token of tokens.filter(isCalendarName)) {
+    const text = groups[token.groupName]!;
+    if (token.field === "era") {
+      texts.era = { text, width: token.kind === "eraLong" ? "long" : "short" };
+      continue;
+    }
+    if (token.besideNumber === true && /^\p{Nd}+$/u.test(text)) return null;
+    texts.month = {
+      text,
+      width: token.kind === "monthNameLong" ? "long" : "short",
+    };
+  }
+  return texts;
+}
+
 // `parseValueWithPattern` for a calendar with dates of its own. The month and era names belong
 // to the calendar; every other capture is read as in a Gregorian one.
 function resolveNamedFields(
@@ -644,33 +681,18 @@ function resolveNamedFields(
   allowedFields: ReadonlySet<PatternField>,
 ): ParsedPatternFields | null {
   const hasEra = compiled.tokens.some((token) => token.field === "era");
-  const texts: CalendarTexts = {};
   const groups: Record<string, string> = { ...match.groups };
+  const texts = readCalendarNames(compiled.tokens, groups);
+  if (texts === null) return null;
+
+  const tokens = compiled.tokens.filter((token) => !isCalendarName(token));
   let yearDigits: number | undefined;
-  let ambiguous = false;
-  const tokens = compiled.tokens.filter((token) => {
-    const text = groups[token.groupName] as string;
-    if (token.field === "month" && token.kind !== "monthNumber") {
-      // A name written as digits (`cs` "11") beside a number splits more than one way.
-      ambiguous ||= token.besideNumber === true && /^\p{Nd}+$/u.test(text);
-      texts.month = {
-        text,
-        width: token.kind === "monthNameLong" ? "long" : "short",
-      };
-      return false;
-    }
-    if (token.field === "era") {
-      texts.era = { text, width: token.kind === "eraLong" ? "long" : "short" };
-      return false;
-    }
-    if (token.field === "year") {
-      const year = calendarYearText(locale, calendar, text);
-      groups[token.groupName] = year;
-      yearDigits = Number(readDigits(year, compiled.digits)?.ascii);
-    }
-    return true;
-  });
-  if (ambiguous) return null;
+  for (const token of tokens) {
+    if (token.field !== "year") continue;
+    const year = calendarYearText(locale, calendar, groups[token.groupName]!);
+    groups[token.groupName] = year;
+    yearDigits = Number(readDigits(year, compiled.digits)?.ascii);
+  }
 
   const fields = resolvePatternFields(
     Object.assign(match, { groups }),

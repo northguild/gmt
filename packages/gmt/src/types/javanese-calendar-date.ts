@@ -3,7 +3,7 @@ import type { IsoWeekday } from "./operating-schedule";
 /**
  * The count of the Javanese calendar a call is made in.
  *
- * - `"asapon"`: the count of the Yogyakarta and Surakarta palaces since 24 March 1936.
+ * - `"asapon"`: the count of the Yogyakarta and Surakarta palaces, read from 24 March 1936.
  * - `"aboge"`: the older count, one day later, which some communities keep.
  */
 export type JavaneseKurup = "asapon" | "aboge";

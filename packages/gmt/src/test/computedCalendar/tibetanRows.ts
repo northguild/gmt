@@ -17,30 +17,21 @@
  * here in the Gregorian one.
  */
 
+// fallow-ignore-file code-duplication -- oracle rows: the same call over each calendar's own published dates
 import type { KalacakraOracleFields } from "./kalacakraCore";
+import {
+  formula,
+  JANSON,
+  published,
+  rowsCheckedAgainst,
+  TABLE_7,
+  TABLE_9,
+} from "./kalacakraRows";
 import type { OracleRow, OracleSource } from "./oracle";
-
-const JANSON =
-  'Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285)';
-
-const published = (cite: string, agrees = true): OracleSource => ({
-  cite,
-  kind: "published",
-  agrees,
-});
-const formula = (cite: string, agrees = true): OracleSource => ({
-  cite,
-  kind: "formula",
-  agrees,
-});
 
 const CHECK = formula(`${JANSON}, formulas of sections 5 to 7`);
 /** New Years 1927 to 2046. */
 const TABLE_1 = formula(`${JANSON}, section 1, Table 1`);
-/** New Years 2000 to 2030. */
-const TABLE_9 = formula(`${JANSON}, section A.13, Table 9`);
-/** The leap months of 2000 to 2020: the month number, not the date of its first day. */
-const TABLE_7 = formula(`${JANSON}, section A.13, Table 7`);
 const ALMANAC_2003 = published(
   "Tibetan almanac for 2003, month 9, as transcribed by Élie Roux in comment 169437 on Unicode issue ICU-22275 (https://unicode-org.atlassian.net/browse/ICU-22275)",
 );
@@ -69,23 +60,7 @@ const moonStep = (prints: string): string =>
 const fpmtDiffers = (prints: number): string =>
   `FPMT prints ${prints}. A lunar day ends within 75 minutes of the start of this civil day, and the cause of the difference has not been found.`;
 
-function row(
-  iso: string,
-  year: number,
-  monthCode: string,
-  day: number,
-  repeatedDay: "first" | "second" | null,
-  sources: OracleSource[],
-  note = "",
-): OracleRow<KalacakraOracleFields> {
-  return {
-    iso,
-    fields: { year, monthCode, day, repeatedDay },
-    sources,
-    checkedAgainst: [CHECK],
-    note,
-  };
-}
+const row = rowsCheckedAgainst(CHECK);
 
 export const TIBETAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
   // Years before the first printed almanac compared.

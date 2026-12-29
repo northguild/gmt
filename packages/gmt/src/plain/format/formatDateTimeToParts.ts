@@ -42,6 +42,9 @@ import {
  *   Node 22 and 24 form, written as `"\u202f"` so the difference is visible. Treat the two
  *   characters as equal when you compare parts.
  * - Returns `[]` for invalid input.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `[]`.
  * - **Compatibility:** before 1.16.0 a call with no field options returned only the date parts.
  *   Pass `{ year: "numeric", month: "numeric", day: "numeric" }` to keep that output.
  * - **Compatibility:** before 1.16.0 a `"long"`/`"full"` `timeStyle` added the internal UTC anchor

@@ -235,7 +235,14 @@ operations.
       year 5785 with no error: regenerate stored values from their ISO dates.
     - Values naming different calendars: differences (`diffDate*`,
       `intervalCount*`, `intervalLength*`, `splitIntervalByUnit*`,
-      `intervalOverlappingDays*`) return the sentinel; ordering accepts them.
+      `intervalOverlappingDays*`) return the sentinel.
+    - Comparing annotated values: `isValidDateInterval` and the predicates
+      `intervalContainsDate`, `intervalsOverlapDate`, `intervalEngulfsDate`,
+      `intervalAbutsDate` compare them by day, as do `intervalContainsZoned`,
+      `intervalsOverlapZoned`, `intervalEngulfsZoned` and `intervalAbutsZoned`
+      by instant. The ordering functions take no calendar annotation, on one
+      calendar or two: `isBeforeDate` gives `false`, `clampDate` `""`,
+      `closestDateTo` `""`, and `sortDates` leaves the value out.
     - Month arithmetic of any size in range is safe:
       `addDate("2024-01-15[u-ca=persian]", { months: 3000000 })` is
       `"+252023-12-27[u-ca=persian]"`.

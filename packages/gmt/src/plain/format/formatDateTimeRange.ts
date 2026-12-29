@@ -19,6 +19,9 @@ import { rangeFromDatedSingles } from "../../internal/rangeSingles";
  * - Formats as Temporal's ECMA-402 PlainDateTime format does, through the runtime's
  *   `Intl.DateTimeFormat#formatRange`: the requested fields and style widths are kept, `era`
  *   alone still gets the date and time defaults, and `timeZoneName` is ignored.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `""`.
  * - **Compatibility:** before 1.16.0 some locales lost a requested width (zh-CN with
  *   `{ year: "numeric", month: "long" }` gave `"2024/2"`), `era` alone dropped the time, and
  *   `timeZoneName` alone returned `""`. Pass the fields the old text showed to keep it.

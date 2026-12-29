@@ -225,7 +225,8 @@ export function calendarEraNamesFor(
   return listFor(locale, (resolvedLocale) => {
     const calendar = namedCalendarOf(resolvedLocale);
     if (calendar === undefined) return [];
-    if (isGregorianNamed(calendar)) {
+    // `iso8601` has Gregorian months but no eras, so it takes the walk below, which finds none.
+    if (calendar === null || calendar === "gregory") {
       return eraNamesFor(resolvedLocale, style);
     }
     return [...eraNamesOf(resolvedLocale, calendar, widthOf(style)).values()];

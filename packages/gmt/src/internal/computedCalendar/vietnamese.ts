@@ -6,8 +6,8 @@
  * year (the ISO year in which the lunar year begins), and there is no era.
  *
  * Every rule comes from the lunisolar engine (`internal/lunisolar`), fed by the year source in
- * `vietnamYears.ts`: a generated table for 1967-2102, China's years before it, and mean motion at
- * UTC+7 after it. Before 1968 the year, month and day are those of the Chinese calendar;
+ * `vietnamYears.ts`: China's years before 1967 and a generated table for 1967-2102, where the
+ * calendar ends (ISO 2103-02-06). Before 1968 the year, month and day are those of the Chinese calendar;
  * calendars printed at the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days
  * against China's 355. UTC+7 is the count of Northern Vietnam from 1968 and of all of Vietnam from
  * 1976. Southern Vietnam counted at UTC+8 until then, so four of its months between 1968 and 1975
@@ -17,63 +17,45 @@
  * owner-approved exception to the rule that GMT does not compute dates CLDR names, as for
  * Armenian). A CLDR id that every engine accepts would retire it; the calendar-id canary watches.
  */
-import type { ComputedCalendar } from "./contract";
+import { buildComputedDate } from "./buildDate";
 import {
-  MAX_EPOCH_DAY,
-  MIN_EPOCH_DAY,
-  epochDayOfDate,
-  isoDateString,
-} from "../epochDay";
+  tableFieldsReader,
+  tableLunisolarCalendar,
+  type TableLunisolarCalendar,
+  type TableLunisolarFields,
+} from "./tableLunisolar";
+import { epochDayOfDate, MIN_EPOCH_DAY } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
-import {
-  fieldsInYears,
-  isoOfEpochDay,
-  ordinalOfMonthCode,
-} from "../lunisolar/fields";
-import type { LunisolarFields } from "../lunisolar/fields";
-import { lunisolarCalendar } from "../lunisolar/arithmetic";
-import { vietnameseYear } from "../lunisolar/vietnamYears";
-import {
-  computeDaysInMonth,
-  countDaysBeforeMonth,
-} from "../lunisolar/yearData";
+import { VIETNAM_LAST_YEAR, vietnameseYear } from "../lunisolar/vietnamYears";
 
 /** Every field of a Vietnamese date. */
-export interface VietnameseFields extends LunisolarFields {
-  /** Day of the year, from 1. */
-  dayOfYear: number;
-}
+export type VietnameseFields = TableLunisolarFields;
+
+// 2103-02-06, the last day of lunar 2102.
+const LAST_EPOCH_DAY = 48_613;
+
+const RANGE = {
+  firstEpochDay: MIN_EPOCH_DAY,
+  lastEpochDay: LAST_EPOCH_DAY,
+  lastYear: VIETNAM_LAST_YEAR,
+};
+
+/** The Vietnamese calendar for the shared add and until algorithms. */
+export const VIETNAMESE_CALENDAR: TableLunisolarCalendar =
+  /* @__PURE__ */ tableLunisolarCalendar(vietnameseYear, RANGE);
 
 /**
  * Every Vietnamese field of the date `epochDay` names.
- * @throws RangeError outside `MIN_EPOCH_DAY` to `MAX_EPOCH_DAY` (TC39 `ISODateWithinLimits`)
+ * @throws RangeError before `MIN_EPOCH_DAY` (TC39 `ISODateWithinLimits`) or after 2103-02-06
  */
-export function vietnameseFieldsAt(epochDay: number): VietnameseFields {
-  const fields = fieldsInYears(
-    epochDay,
-    isoOfEpochDay(epochDay).year,
-    vietnameseYear,
-  );
-  return {
-    year: fields.year,
-    month: fields.month,
-    monthCode: fields.monthCode,
-    day: fields.day,
-    dayOfYear: epochDay - vietnameseYear(fields.year).newYearEpochDays + 1,
-    daysInMonth: fields.daysInMonth,
-    daysInYear: fields.daysInYear,
-    monthsInYear: fields.monthsInYear,
-    inLeapYear: fields.inLeapYear,
-  };
-}
-
-/** The Vietnamese calendar for the shared add and until algorithms. */
-export const VIETNAMESE_CALENDAR: ComputedCalendar =
-  /* @__PURE__ */ lunisolarCalendar(vietnameseYear);
+export const vietnameseFieldsAt: (epochDay: number) => VietnameseFields =
+  /* @__PURE__ */ tableFieldsReader(vietnameseYear, RANGE);
 
 /**
  * Read an ISO date string (`plainDateOf`) as a Vietnamese date; `null` for anything `plainDateOf`
- * refuses or a date outside Temporal's range.
+ * refuses.
+ *
+ * @throws RangeError for a date outside the calendar's range; the public function catches it
  */
 export function readVietnameseDate(value: unknown): VietnameseFields | null {
   const date = plainDateOf(value);
@@ -82,39 +64,16 @@ export function readVietnameseDate(value: unknown): VietnameseFields | null {
 }
 
 /**
- * The ISO date of a Vietnamese date given by year, month code and day, or `""` when the year or
- * day is not an integer, the month code is not a string, the day does not exist in the month, or
- * the date is outside Temporal's range. It never clamps.
+ * The ISO date of a Vietnamese date given by year, month code and day, or `""` as
+ * `buildComputedDate` says.
  *
- * @throws RangeError for a year outside the engine's range or a month code the year does not have
- * (an invalid code, `M13`, a leap month the year lacks); the public function catches it
+ * @throws RangeError for a year after 2102 or outside Temporal's range, or a month code the year
+ * does not have; the public function catches it
  */
 export function buildVietnameseDateFromYear(
   year: unknown,
   monthCode: unknown,
   day: unknown,
 ): string {
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(day) ||
-    typeof monthCode !== "string"
-  ) {
-    return "";
-  }
-  const data = vietnameseYear(year as number);
-  const month = ordinalOfMonthCode(data, monthCode, "reject");
-  const d = day as number;
-  if (d < 1 || d > computeDaysInMonth(data.monthLengths, month)) {
-    return "";
-  }
-  const epochDay =
-    data.newYearEpochDays +
-    countDaysBeforeMonth(data.monthLengths, month) +
-    d -
-    1;
-  if (epochDay < MIN_EPOCH_DAY || epochDay > MAX_EPOCH_DAY) {
-    return "";
-  }
-
-  return isoDateString(epochDay);
+  return buildComputedDate(VIETNAMESE_CALENDAR, year, monthCode, day);
 }

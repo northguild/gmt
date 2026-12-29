@@ -41,9 +41,9 @@ export type EasterComputus = "gregory" | "julian";
  * - `"fixed"`: the same ISO month and day every year. A date a year lacks (29 February in a common
  *   year) is skipped, never moved.
  * - `"calendarFixed"`: the same month code and day in another calendar's year (1 Shawwal in
- *   `islamic-umalqura`, the civil calendar of Saudi Arabia), computed by the calendar's rules. A
- *   date a year lacks is skipped. Where the month starts on a sighting, list the announced dates
- *   with the `"dates"` kind.
+ *   `islamic-umalqura`, whose months are calculated by King Abdulaziz City for Science and
+ *   Technology), computed by the calendar's rules. A date a year lacks is skipped. Where the
+ *   month starts on a sighting, list the announced dates with the `"dates"` kind.
  * - `"computedFixed"`: the same date of a calendar's year, computed by two functions of the
  *   caller's: `convertDate` reads a date's calendar year and `buildDate` gives the ISO date of the
  *   holiday in a year. Pass a `convertDateTo…Calendar` and a call to the matching

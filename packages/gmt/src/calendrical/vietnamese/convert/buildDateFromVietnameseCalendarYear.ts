@@ -18,9 +18,8 @@ import { buildVietnameseDateFromYear } from "../../../internal/computedCalendar/
  *   calendar.
  * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
  *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - From 2103 the new moons come from mean motion, so a date there can be a day off.
- * - Returns the `Temporal.PlainDate#toString()` form, or `""` outside TC39 `ISODateWithinLimits`
- *   (`-271821-04-19` to `+275760-09-13`).
+ * - Range: lunar years up to 2102, ISO `-271821-04-19` to `2103-02-06`; a date outside it is `""`.
+ * - Returns the `Temporal.PlainDate#toString()` form.
  * - Never throws. Cost: O(1).
  *
  * @param year related ISO year of the lunar year
@@ -34,6 +33,7 @@ import { buildVietnameseDateFromYear } from "../../../internal/computedCalendar/
  * @example buildDateFromVietnameseCalendarYear(1967, "M12", 29) // "1968-01-28"
  * @example buildDateFromVietnameseCalendarYear(1967, "M12", 30) // "" (that month has 29 days)
  * @example buildDateFromVietnameseCalendarYear(2026, "M06L", 1) // "" (2026 has no leap month)
+ * @example buildDateFromVietnameseCalendarYear(2103, "M01", 1) // ""
  */
 export function buildDateFromVietnameseCalendarYear(
   year: number,

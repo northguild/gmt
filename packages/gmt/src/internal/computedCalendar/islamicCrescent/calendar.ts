@@ -5,8 +5,9 @@
  * An Islamic day runs from sunset to sunset. It is read as the ISO date that holds its daylight
  * part, as the published tables of Malaysia and Türkiye do.
  *
- * Temporal's Islamic calendars are other calendars: `islamic-umalqura` is Saudi Arabia's table, and
- * `islamic-civil` and `islamic-tbla` count by a fixed 30-year cycle.
+ * Temporal's Islamic calendars are other calendars: the months of `islamic-umalqura` are calculated
+ * by King Abdulaziz City for Science and Technology, and `islamic-civil` and `islamic-tbla` count
+ * by a fixed 30-year cycle.
  */
 import type { IslamicCrescentCalendarDate } from "../../../types/islamic-crescent-calendar";
 import { EPOCH_JD } from "../../astronomy/deltaT";

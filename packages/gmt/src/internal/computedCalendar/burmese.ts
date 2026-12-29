@@ -23,9 +23,9 @@
  * owner-approved exception to the rule that GMT does not compute dates CLDR names). A CLDR id that
  * every engine accepts would retire it; the calendar-id canary watches.
  */
+import { buildComputedDate } from "./buildDate";
 import type { ComputedCalendar } from "./contract";
 import {
-  buildMoonMonthsDate,
   moonDayOf,
   moonMonthsCalendar,
   type MoonPhase,
@@ -267,5 +267,5 @@ export function buildBurmeseDateFromYear(
   monthCode: unknown,
   day: unknown,
 ): string {
-  return buildMoonMonthsDate(BURMESE_CALENDAR, year, monthCode, day);
+  return buildComputedDate(BURMESE_CALENDAR, year, monthCode, day);
 }

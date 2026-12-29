@@ -156,7 +156,12 @@ const CALENDARS: Calendar[] = [
   calendar("revised-julian", convertDateToRevisedJulianCalendar),
   calendar("thai-lunar", convertDateToThaiLunarCalendar, "1991-12-07"),
   calendar("tibetan", convertDateToTibetanCalendar, "1447-01-26"),
-  calendar("vietnamese", convertDateToVietnameseCalendar),
+  calendar(
+    "vietnamese",
+    convertDateToVietnameseCalendar,
+    FIRST_ISO_DATE,
+    "2103-02-06",
+  ),
   ...(["shahenshahi", "kadmi", "fasli"] as const).map((variant) =>
     calendar(`zoroastrian ${variant}`, (iso) =>
       convertDateToZoroastrianCalendar(iso, variant),

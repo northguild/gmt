@@ -388,28 +388,30 @@ describe("parseHolidayRule calendar resolution", () => {
 });
 
 describe("holidayEpochDays at the end of the range", () => {
+  // Day 1 of the month in 275760, from the arithmetic calendar rules (Reingold and Dershowitz,
+  // Calendrical Calculations). Hebrew M01 falls after 13 September, the last day Temporal holds.
   it.each`
-    calendar
-    ${"hebrew"}
-    ${"islamic-civil"}
-    ${"persian"}
+    calendar           | monthCode | dates        | label
+    ${"hebrew"}        | ${"M01"}  | ${[]}        | ${"[]"}
+    ${"hebrew"}        | ${"M07"}  | ${[[7, 6]]}  | ${"[[7, 6]]"}
+    ${"islamic-civil"} | ${"M01"}  | ${[[4, 26]]} | ${"[[4, 26]]"}
+    ${"persian"}       | ${"M01"}  | ${[[2, 29]]} | ${"[[2, 29]]"}
   `(
-    "calendarFixed $calendar in 275760 stays in that year and never throws",
-    ({ calendar }) => {
+    "calendarFixed $calendar $monthCode in 275760 gives month and day $label",
+    ({ calendar, monthCode, dates }) => {
       const rule = resolve({
         name: "x",
         kind: "calendarFixed",
         calendar,
-        monthCode: "M01",
+        monthCode,
         day: 1,
       });
-      const days = holidayEpochDays(rule, 275760, null);
 
-      expect(days).not.toBeNull();
-      for (const day of days ?? []) {
-        expect(day).toBeGreaterThanOrEqual(epochDayOf(275760, 1, 1));
-        expect(day).toBeLessThanOrEqual(MAX_EPOCH_DAY);
-      }
+      expect(holidayEpochDays(rule, 275760, null)).toEqual(
+        (dates as [number, number][]).map(([month, day]) =>
+          epochDayOf(275760, month, day),
+        ),
+      );
     },
   );
 });

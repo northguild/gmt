@@ -652,6 +652,18 @@ function throwing(): never {
 }
 
 // Neither locale's default calendar is Gregorian, so its text could be in either calendar.
+describe("parseDateTimeWithPattern weekday names in the format context", () => {
+  it("reads fi's format weekday name, as a date writes it", () => {
+    expect(
+      parseDateTimeWithPattern(
+        "tiistaina 3.1.1905 14.30",
+        "EEEE d.M.yyyy HH.mm",
+        "fi",
+      ),
+    ).toBe("1905-01-03T14:30:00");
+  });
+});
+
 describe("parseDateTimeWithPattern with a locale whose own calendar is not Gregorian", () => {
   it.each`
     locale                  | value                   | pattern

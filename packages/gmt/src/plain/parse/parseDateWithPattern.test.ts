@@ -606,6 +606,29 @@ describe("parseDateWithPattern", () => {
     });
   });
 
+  // UTS #35 Part 4, Date Field Symbol Table: `E` is the format context and `c` the stand-alone
+  // one. A date writes the format name; 1905-01-02 was a Monday and 1905-01-03 a Tuesday.
+  describe("weekday names in the format context and the stand-alone context", () => {
+    it.each`
+      locale     | context          | value                      | pattern            | expected
+      ${"fi"}    | ${"format"}      | ${"tiistaina 3.1.1905"}    | ${"EEEE d.M.yyyy"} | ${"1905-01-03"}
+      ${"fi"}    | ${"stand-alone"} | ${"tiistai 3.1.1905"}      | ${"EEEE d.M.yyyy"} | ${"1905-01-03"}
+      ${"yo"}    | ${"format"}      | ${"Ọjọ́ Ìsẹ́gun 3.1.1905"}   | ${"EEEE d.M.yyyy"} | ${"1905-01-03"}
+      ${"yo"}    | ${"stand-alone"} | ${"Ìsẹ́gun 3.1.1905"}       | ${"EEEE d.M.yyyy"} | ${"1905-01-03"}
+      ${"km"}    | ${"format"}      | ${"ច័ន្ទ 2.1.1905"}           | ${"EEEE d.M.yyyy"} | ${"1905-01-02"}
+      ${"km"}    | ${"stand-alone"} | ${"ចន្ទ 2.1.1905"}           | ${"EEEE d.M.yyyy"} | ${"1905-01-02"}
+      ${"ml"}    | ${"format"}      | ${"ചൊവ്വാഴ്ച 3.1.1905"}       | ${"EEEE d.M.yyyy"} | ${"1905-01-03"}
+      ${"ml"}    | ${"stand-alone"} | ${"ചൊവ്വാഴ്\u200cച 3.1.1905"} | ${"EEEE d.M.yyyy"} | ${"1905-01-03"}
+      ${"de-DE"} | ${"format"}      | ${"Di. 3.1.1905"}          | ${"EEE d.M.yyyy"}  | ${"1905-01-03"}
+      ${"de-DE"} | ${"stand-alone"} | ${"Di 3.1.1905"}           | ${"EEE d.M.yyyy"}  | ${"1905-01-03"}
+    `(
+      "reads the $context weekday name of $locale",
+      ({ value, pattern, locale, expected }) => {
+        expect(parseDateWithPattern(value, pattern, locale)).toBe(expected);
+      },
+    );
+  });
+
   describe("era name tokens (GG / GGGG) — locale matrix", () => {
     // Era labels are looked up live via getLocaleEraNames (the same
     // lookup parseDateWithPattern uses internally) rather than hardcoded,

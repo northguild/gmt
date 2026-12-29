@@ -230,20 +230,23 @@ function printSteps(workaround) {
   );
 }
 
+/** Why passing probes do not make an out-of-scope group removable. */
+function outOfScopeReason({ releases, engines }) {
+  if (releases) {
+    return `only ${releases} have this defect and this run is not on one of them. Passing here does not make the workaround removable; its removal trigger above decides.`;
+  }
+  const only = engines.join(" and ");
+  return `this defect is ${only} only and this run is on ${ENGINE}. Passing here does not make the workaround removable; the weekly run's compat check in ${only} (its temporal-compat-<leg> verdict) decides.`;
+}
+
 /**
  * The verdict under one group's probes: out of scope on this engine, removable with its steps, or
  * how many probes still fail.
  */
 function printGroupVerdict({ workaround, results, passing, state }) {
-  if (state === "out-of-scope" && workaround.releases) {
-    console.log(
-      `  => OUT OF SCOPE: all ${results.length} probes return the spec value, but only ${workaround.releases} have this defect and this run is not on one of them. Passing here does not make the workaround removable; its removal trigger above decides. Keep the workaround; no removal steps.`,
-    );
-    return;
-  }
   if (state === "out-of-scope") {
     console.log(
-      `  => OUT OF SCOPE: all ${results.length} probes return the spec value, but this defect is ${workaround.engines.join(" and ")} only and this run is on ${ENGINE}. Passing here does not make the workaround removable; the weekly run's compat check in ${workaround.engines.join(" and ")} (its temporal-compat-<leg> verdict) decides. Keep the workaround; no removal steps.`,
+      `  => OUT OF SCOPE: all ${results.length} probes return the spec value, but ${outOfScopeReason(workaround)} Keep the workaround; no removal steps.`,
     );
     return;
   }
