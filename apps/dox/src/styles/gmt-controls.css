@@ -337,11 +337,14 @@ textarea::selection {
   --gmt-scrollbar-thin-thumb: var(--gmt-cyan);
 }
 
-/* The landing is dark edge to edge in both themes, locked (`gmt-home-carousel.css`) or stacked
-   (`gmt-home-stacked.css`): the hero, a dark island, holds the whole page. The bar's clear track
-   shows the page's own background, which is white in the light theme, so here it is the
-   header's dark backdrop. `data-has-hero` is on the landing only (`dox.css`). */
-:root[data-has-hero] {
+/* Two pages are dark edge to edge in both themes: the landing, locked (`gmt-home-carousel.css`)
+   or stacked (`gmt-home-stacked.css`), where the hero holds the whole page, and a deck's presenter
+   view, whose console fills it. The bar's clear track shows the page's own background, which is
+   white in the light theme, so there it is the header's dark backdrop. The landing is told by
+   `data-entrance`, which the arrival script (`lib/arrival.ts`) sets on the landing only; not by
+   `data-has-hero`, which Starlight's 404 page has too. The presenter view is `data-presenter`
+   (`slides.css`). This comes after the lock's colours, so these pages stay dark while locked. */
+:root:is([data-entrance], [data-presenter]) {
   background-color: var(--gmt-header-backdrop);
 }
 
