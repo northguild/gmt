@@ -177,6 +177,7 @@ export function sinceLine(window: WatatWindow | null): SafeHtml {
     text: text ?? "",
     state: text === null ? "off" : "live",
     samples: [lunarYearNote(["burmese"], -Infinity, Infinity) ?? ""],
+    wrap: true,
   });
 }
 
@@ -305,7 +306,7 @@ export function yearPages(facts: WatatYearFacts | null): PageSpec[] {
     {
       row: YEAR_ROW,
       label: ready === null ? "Year" : `Year ${ready.year}`,
-      body: html`<p class="${styles.line}">${reservedText({ text: daysLine(facts), samples: LINE_SAMPLES })}</p><p class="${styles.line}">${reservedText({ text: nayonLine(facts), samples: LINE_SAMPLES })}</p>${monthRowsPage(
+      body: html`<p class="${styles.line}">${reservedText({ text: daysLine(facts), samples: LINE_SAMPLES, wrap: true })}</p><p class="${styles.line}">${reservedText({ text: nayonLine(facts), samples: LINE_SAMPLES, wrap: true })}</p>${monthRowsPage(
         ready === null ? "Months" : `Months of ${ready.year}`,
         ready?.months ?? [],
       )}`,

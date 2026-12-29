@@ -134,6 +134,7 @@ export function renderMayaCorrelationSplitTemplate(
           {
             text: "",
             samples: [NO_SIGNAL_VALUE],
+            wrap: true,
           },
         )}</p>`,
     })}${correlationField({
@@ -253,6 +254,7 @@ function setupWidget(
         text: refused ? NO_SIGNAL_VALUE : "",
         state: refused ? "signal" : "live",
         samples: [NO_SIGNAL_VALUE],
+        wrap: true,
       }),
     );
     if (refused) valueEl.setAttribute("aria-invalid", "true");

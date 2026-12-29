@@ -4,6 +4,7 @@
  * (`Samples`, measured at mount), so a new date, calendar or locale redraws nothing's size.
  */
 import { html, table, type SafeHtml } from "~/widgets/builders";
+import { nobreak } from "~/widgets/builders/nobreak";
 import { heldText } from "~/widgets/families/holiday/held-text";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
@@ -66,6 +67,14 @@ export function platesOf(
   ];
 }
 
+/** A date and its calendar annotation: one line where it fits, else a line for each. */
+const annotated = (text: string): SafeHtml => {
+  const at = text.indexOf("[");
+  return at < 1
+    ? nobreak(html`${text}`)
+    : html`${nobreak(html`${text.slice(0, at)}`)}<wbr>${nobreak(html`${text.slice(at)}`)}`;
+};
+
 /** A cell of words: `off` keeps its room and shows nothing. */
 function cell(
   text: string,
@@ -73,7 +82,7 @@ function cell(
   state: "live" | "signal" | "off" = "live",
 ): SafeHtml {
   return html`<span class="${styles.word}"
-    >${reservedText({ text, state, samples })}</span
+    >${reservedText({ text, state, samples, format: annotated })}</span
   >`;
 }
 
@@ -205,17 +214,19 @@ export function nativeNoteHeld(model: ConverterModel): SafeHtml {
 export function nativeOf(model: ConverterModel, samples: Samples): SafeHtml {
   const read = model.native.kind === "read" ? model.native.fields : null;
   const words = [
-    ...samples.written,
     NO_ERA_TEXT,
     ...samples.year,
     ...samples.monthCode,
+    ...samples.day,
   ];
   const rows = NATIVE_FIELD_NAMES.map((name, i) => {
     const f = read?.[i];
+    // The first row is the date as written, the only one with an annotation.
+    const held = i === 0 ? samples.written : words;
     return {
       field: name,
-      mine: cell(f?.mine ?? "", words, f === undefined ? "off" : "live"),
-      theirs: cell(f?.value ?? "", words, f === undefined ? "off" : "live"),
+      mine: cell(f?.mine ?? "", held, f === undefined ? "off" : "live"),
+      theirs: cell(f?.value ?? "", held, f === undefined ? "off" : "live"),
       verdict: verdictCell(
         f === undefined
           ? ""
@@ -238,6 +249,7 @@ export function nativeOf(model: ConverterModel, samples: Samples): SafeHtml {
     rows,
     rowHeader: "field",
     layout: "fixed",
+    widths: ["17%", "30%", "30%", "23%"],
     gate: "grid",
   });
 }

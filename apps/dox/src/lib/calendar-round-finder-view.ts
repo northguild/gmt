@@ -134,7 +134,12 @@ const STATUS_SAMPLES = [
 ];
 
 export const statusLine = (s: Status): SafeHtml =>
-  reservedText({ text: s.text, state: s.state, samples: STATUS_SAMPLES });
+  reservedText({
+    text: s.text,
+    state: s.state,
+    samples: STATUS_SAMPLES,
+    wrap: true,
+  });
 
 /** Which fields hold text the library cannot read yet, for `aria-invalid`. */
 export const typedProblems = (input: FinderInput): FinderField[] =>
@@ -268,6 +273,7 @@ function cyclePage(
       value: facts === null ? null : gapText(facts.gaps[row]),
       lines: [],
       series: "none",
+      quiet: true,
       unbroken: true,
       samples: ["000000 days"],
       words: [],
@@ -277,7 +283,7 @@ function cyclePage(
       value: l?.kind === "match" ? countText(lane.length) : null,
       lines: [],
       series: "none",
-      unbroken: true,
+      quiet: true,
       samples: [countText(1000)],
       words: [],
     },

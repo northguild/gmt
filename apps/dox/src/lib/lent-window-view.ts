@@ -273,10 +273,12 @@ function trapLines(year: LentYear | null): SafeHtml {
     text: place,
     state: place === "" ? "off" : "live",
     samples: [PLACE_SAMPLE],
+    wrap: true,
   })}</p><p>${reservedText({
     text: sentence,
     state: sentence === "" ? "off" : "live",
     samples: [LEAP_SAMPLE],
+    wrap: true,
   })}</p></div>`;
 }
 

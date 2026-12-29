@@ -20,8 +20,10 @@
   font-family: var(--gmt-font-mono);
 }
 
+/* Words wrap in the first day's column, where a date never does. */
 .muted {
   color: var(--gmt-ice-dim);
+  white-space: normal;
 }
 
 .signal {

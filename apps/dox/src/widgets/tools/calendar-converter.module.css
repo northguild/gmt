@@ -28,10 +28,11 @@
 .rows {
   min-inline-size: 0;
 
-  /* The tables lay their columns out once, as shares of their width. Each cell needs about
-     7rem; below this width the table scrolls in its region instead of cutting a cell. */
+  /* The tables lay their columns out once, as shares of their width. This width holds the
+     longest calendar annotation and the verdicts; below it the table scrolls in its region
+     instead of cutting a cell. */
   & table {
-    min-inline-size: 48rem;
+    min-inline-size: 41rem;
   }
 }
 
