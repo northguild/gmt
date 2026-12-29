@@ -35,6 +35,8 @@ Rules and traps for the guides, About, comparison and migration pages. Index: [i
   (`data/calendar-coverage.ts`, with ranges and limits from `CALENDAR_FACTS`), and the other
   libraries' lists from their measurements. Packages outside the page are a hand-kept, dated list
   (`data/calendar-survey.ts`). Gregorian and ISO 8601 are not counted.
+- A count of calendars sits beside its limits or a link to them. A hand-written "most calendars"
+  claim says it counts date arithmetic: a converter-only package lists more calendars than GMT.
 - Migration pages draw data and compute nothing. Facts and links only, no adjective about another
   library; clauses cite tc39.es, rfc-editor.org, unicode.org or iso.org only. The date-fns and
   Luxon pages say `isValidDate("20240212")` is `false` on purpose. A page quotes a behaviour case

@@ -18,6 +18,16 @@ Avoid `while` loops in new code. Prefer `for` loops or array methods (`map`, `fi
 - **Measure what you add.** A function with a span-dependent loop gets a `packages/gmt/bench/` row for a short, a 1-year and a 10-year input. The handoff gives the numbers and the size delta of each touched entry from `pnpm size --files <entry>`. Put no timing assertion in an `it` row: it is flaky across the CI matrix.
 - **The existing rows are the contract when optimising.** A rewrite keeps every row green on the full zone matrix. Old against new over random inputs is a check, never an expected value.
 
+## Calendar Ranges
+
+What a calendar rests on decides which dates it answers:
+
+- **A fixed arithmetic rule** reads every date.
+- **Tables, sky positions or records:** the range starts where the sources start, and ends where they or the computation stop. Outside it a function returns `null` or `""`.
+- **A calendar built into Temporal** answers every date by the Temporal specification, and its JSDoc states the years its standard defines.
+
+Where a calendar has a home authority, GMT's dates follow it.
+
 ## Plain / Zoned Separation
 
 - `plain/` — timezone-free operations (`PlainDate`, `PlainTime`, `PlainDateTime`)
