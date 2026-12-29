@@ -29,7 +29,6 @@ import {
   type LunisolarCalendar,
 } from "./calendar-systems";
 import { calendricalRow, type LunisolarId } from "./calendrical-calendars";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
 
 export type LunarCalendarId = LunisolarCalendar | LunisolarId;
 
@@ -163,7 +162,10 @@ function notesOf(
     return [
       ...(beforeRule && row.since !== null ? [row.since.text] : []),
       ...(outside
-        ? [`${row.label}: ${NO_CALENDAR_DATE}. ${calendarRangeSentence(id)}`]
+        ? [
+            // Written out: the chat's tool schemas load this module, and `calendrical-text` is widget text.
+            `${row.label}: no date in this calendar. ${calendarRangeSentence(id)}`,
+          ]
         : []),
     ];
   });
