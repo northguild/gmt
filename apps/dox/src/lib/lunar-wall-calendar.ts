@@ -135,7 +135,7 @@ export interface WallMonth {
   setup: readonly string[];
 }
 
-/** The first reading of a day with the lunar fields compared; `null` for a calendar it lacks. */
+/** Whether both calendars read the day and give it another month code or day. */
 function differsIn(lunar: readonly (LunarFields | null)[]): boolean {
   const [a, b] = lunar;
   if (!a || !b) return false;

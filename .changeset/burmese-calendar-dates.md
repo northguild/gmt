@@ -12,4 +12,4 @@ GMT computes the calendar itself, with the published rule that reproduces the ca
 
 There is no format function, because CLDR has no id or month names for the Burmese calendar and GMT keeps no name tables of its own. The weekly calendar-id canary now watches for one.
 
-Importing only `convertDateToBurmeseCalendar` adds about 3.1 kB minified over the polyfill alone.
+Importing only `convertDateToBurmeseCalendar` adds about 3.2 kB minified over the polyfill alone.
