@@ -235,6 +235,12 @@ function printSteps(workaround) {
  * how many probes still fail.
  */
 function printGroupVerdict({ workaround, results, passing, state }) {
+  if (state === "out-of-scope" && workaround.releases) {
+    console.log(
+      `  => OUT OF SCOPE: all ${results.length} probes return the spec value, but only ${workaround.releases} have this defect and this run is not on one of them. Passing here does not make the workaround removable; its removal trigger above decides. Keep the workaround; no removal steps.`,
+    );
+    return;
+  }
   if (state === "out-of-scope") {
     console.log(
       `  => OUT OF SCOPE: all ${results.length} probes return the spec value, but this defect is ${workaround.engines.join(" and ")} only and this run is on ${ENGINE}. Passing here does not make the workaround removable; the weekly run's compat check in ${workaround.engines.join(" and ")} (its temporal-compat-<leg> verdict) decides. Keep the workaround; no removal steps.`,
@@ -274,13 +280,13 @@ function printRemovalSummary(removable, stillNeeded, outOfScope = []) {
   );
 }
 
-/** How many groups are out of scope on this engine, and which. */
+/** How many groups are out of scope on this run, and which. */
 function keptGroupsDetail(outOfScope) {
   const ids = outOfScope
     .map((workaround) => workaround.defects.join("+"))
     .join(", ");
   return outOfScope.length > 0
-    ? `, ${outOfScope.length} out of scope on ${ENGINE}: ${ids}`
+    ? `, ${outOfScope.length} out of scope on this runtime: ${ids}`
     : "";
 }
 
@@ -293,6 +299,7 @@ function withStates(groups) {
         probes: group.results.length,
         failing: group.results.length - group.passing,
         engines: group.workaround.engines,
+        releases: group.workaround.releases,
       },
       ENGINE,
     ),

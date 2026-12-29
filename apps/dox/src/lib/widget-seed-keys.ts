@@ -42,7 +42,7 @@ export const EMPTY_LIST_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The string bound for the two CORE-56 tools, in place of the default 64: a
+ * The string bound for the two id decoder tools, in place of the default 64: a
  * zoned value runs to about 70 characters, so their fields and links take 96.
  * Other tools keep 64.
  */

@@ -1,4 +1,5 @@
 import { workaroundState } from "../../../../scripts/lib/workaround-state.mjs";
+import { WORKAROUNDS } from "../../../../scripts/lib/workarounds.mjs";
 
 /**
  * The state of a workaround group on the engine a run is on. A failing probe is evidence on any
@@ -24,5 +25,26 @@ describe("workaroundState", () => {
     ${{ probes: 1, failing: 0 }}                       | ${"v8"}      | ${"removable"}    | ${"no engine scope"}
   `("$branch: engine $engine is $state", ({ group, engine, state }) => {
     expect(workaroundState(group, engine)).toEqual({ state });
+  });
+
+  const releases = "some Node 22 releases";
+
+  it.each`
+    failing | engine       | state             | branch
+    ${0}    | ${"v8"}      | ${"out-of-scope"} | ${"a Node without the defect"}
+    ${0}    | ${"firefox"} | ${"out-of-scope"} | ${"a browser"}
+    ${1}    | ${"v8"}      | ${"still-needed"} | ${"a Node with the defect"}
+  `(
+    "a group scoped to releases, on $branch: is $state",
+    ({ failing, engine, state }) => {
+      expect(workaroundState({ probes: 1, failing, releases }, engine)).toEqual(
+        { state },
+      );
+    },
+  );
+
+  it("never calls the ISO 8601 month names removable from passing probes", () => {
+    const group = WORKAROUNDS.find((w) => w.defects.includes("D39"));
+    expect(group?.releases).toBe(releases);
   });
 });

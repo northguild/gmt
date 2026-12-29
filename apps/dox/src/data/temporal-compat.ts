@@ -45,6 +45,11 @@ export interface CompatGroup {
    * rather than `removable`: its probes pass there because the defect does not show there.
    */
   engines?: readonly string[];
+  /**
+   * Present when only some releases of a runtime show the defect, in words. Such a row says
+   * `out-of-scope` on every host: probes on one release say nothing about another.
+   */
+  releases?: string;
 }
 
 type SnapshotRow = (typeof snapshot.groups)[number];
@@ -64,7 +69,8 @@ export const toCompatGroup = (row: SnapshotRow): CompatGroup => {
   }
   if (
     state === "out-of-scope" &&
-    !(row as { engines?: string[] }).engines?.length
+    !(row as { engines?: string[] }).engines?.length &&
+    !(row as { releases?: string }).releases
   ) {
     throw new Error(
       `temporal-compat.json: group ${label} has state "out-of-scope" but no engines — run pnpm compat:snapshot`,
@@ -107,6 +113,12 @@ export const stateLine = (g: CompatGroup): { badge: string; count: string } => {
     case "removable":
       return { badge: "No", count: `${g.probes} of ${g.probes} checks pass` };
     case "out-of-scope":
+      if (g.releases) {
+        return {
+          badge: `✓ Yes, on ${g.releases}`,
+          count: `${g.probes} ${g.probes === 1 ? "check, which fails" : "checks, which fail"} only on those releases`,
+        };
+      }
       return {
         badge: `✓ Yes, on ${(g.engines ?? []).map(engineLabel).join(" and ")}`,
         count: `${g.probes} of ${g.probes} checks pass on Node, which does not show this defect`,

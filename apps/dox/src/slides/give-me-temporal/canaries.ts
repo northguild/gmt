@@ -15,6 +15,8 @@ export interface CanaryInput {
   readonly failing: number;
   /** The engines that show the bug, when only some do. */
   readonly engines?: readonly string[];
+  /** The releases that show the bug, when only some do. */
+  readonly releases?: string;
 }
 
 interface CanaryGroup {
@@ -77,6 +79,6 @@ export const canaryGroups = (groups: readonly CanaryInput[]): CanaryGroup[] =>
       quiet: g.probes - g.failing,
       scope: g.engines?.length
         ? `${g.engines.map(engineLabel).join(" and ")} only`
-        : undefined,
+        : g.releases && `${g.releases} only`,
     };
   });
