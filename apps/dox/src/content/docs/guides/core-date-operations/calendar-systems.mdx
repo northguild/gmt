@@ -126,10 +126,10 @@ import {
   parseYearFromCalendarDate,
 } from "@northguild/gmt";
 
-parseYearFromCalendarDate("2024-10-03[u-ca=hebrew]"); // 5785
+parseYearFromCalendarDate("2024-10-03[u-ca=hebrew]"); // "5785"
 parseMonthCodeFromCalendarDate("2024-10-03[u-ca=hebrew]"); // "M01"
-parseDayFromCalendarDate("2024-10-03[u-ca=hebrew]"); // 1
-parseEraYearFromCalendarDate("2024-10-03[u-ca=japanese]"); // 6
+parseDayFromCalendarDate("2024-10-03[u-ca=hebrew]"); // "1"
+parseEraYearFromCalendarDate("2024-10-03[u-ca=japanese]"); // "6"
 ```
 
 Do not read `chinese` or `dangi` dates from `Intl` or from the `Temporal` that GMT re-exports. They
