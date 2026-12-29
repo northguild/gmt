@@ -140,6 +140,31 @@
       "probes": 1,
       "failing": 1,
       "state": "still-needed"
+    },
+    {
+      "defects": ["D37"],
+      "title": "D37 — buddhist, roc and japanese dates before 1582-10-15 print with Julian months and days (internal/julianCutover.ts)",
+      "trigger": "every engine's compat verdict passes every D37 repro: en-u-ca-buddhist, en-u-ca-roc and en-u-ca-japanese print 12/29 for ISO 1549-12-29",
+      "probes": 3,
+      "failing": 3,
+      "state": "still-needed"
+    },
+    {
+      "defects": ["D38"],
+      "title": "D38 — Hebrew dates before year 1 and some far future ones print a day or two early (internal/hebrewDates.ts)",
+      "trigger": "every engine's compat verdict passes every D38 repro: en-u-ca-hebrew prints day 15 for ISO -005000-06-15, day 1 for ISO +084610-09-25 (both need unicode-org/icu PR 4069: ICU-23007, ICU-23070, ICU-22441, ships in ICU 79.1) and day 25 for ISO 2045-12-04 (ICU-23069, fixed in ICU 78.1)",
+      "probes": 3,
+      "failing": 2,
+      "state": "still-needed"
+    },
+    {
+      "defects": ["D39"],
+      "title": "D39 — ISO 8601 calendar dates print no month name (internal/isoMonthNames.ts)",
+      "trigger": "the supported Node 22 minimum carries nodejs/node#64678 (or Node 22 is no longer supported), and every engine's compat verdict passes the D39 repro: en-u-ca-iso8601 prints February for 2024-02-24",
+      "probes": 1,
+      "failing": 0,
+      "state": "out-of-scope",
+      "releases": "some Node 22 releases"
     }
   ]
 }

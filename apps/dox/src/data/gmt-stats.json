@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 95022,
-  "files": 1242,
-  "executions": 2850660,
+  "tests": 96650,
+  "files": 1266,
+  "executions": 2899500,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [
@@ -17,7 +17,7 @@
     "Pacific/Chatham",
     "Pacific/Apia"
   ],
-  "locales": 36,
+  "locales": 37,
   "localeList": [
     "en-US",
     "en-GB",
@@ -47,6 +47,7 @@
     "lo-LA",
     "km-KH",
     "bo-CN",
+    "bo-IN",
     "bn-BD",
     "ms-MY",
     "id-ID",
