@@ -124,8 +124,8 @@ function monthPage(
   });
   const tallest = sources.map((source) => ({
     name: lettered(source),
-    first: NO_TABLE,
-    days: "not read",
+    first: mutedCell(NO_TABLE),
+    days: mutedCell("not read"),
   }));
   return {
     row: code,

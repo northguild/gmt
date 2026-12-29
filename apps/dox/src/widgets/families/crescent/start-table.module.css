@@ -15,6 +15,12 @@
   letter-spacing: normal;
 }
 
+/* The length stands at its column's end, so the room before it is spare: the narrowest phone needs
+   it for the header. */
+.root tr > :last-child {
+  padding-inline-start: 0;
+}
+
 .letter {
   color: var(--gmt-ice);
   font-family: var(--gmt-font-mono);

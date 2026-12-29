@@ -18,6 +18,7 @@ import {
   PREDICTION_NOTE,
 } from "~/data/crescent-examples";
 import {
+  hold,
   html,
   idScope,
   section,
@@ -61,9 +62,10 @@ import {
 import {
   announcedPlates,
   announcedValue,
+  LONGEST_WORDS,
   stripItems,
 } from "./announced-month-start-plates";
-import { MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
+import { DATE_SAMPLE, MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
 import {
   CUSTOM_PRESET_ID,
   matchPreset,
@@ -143,40 +145,61 @@ const changeText = (month: FollowedMonth): string => {
   return month.changes.length === 0 ? "no change" : month.changes.join("; ");
 };
 
-function monthBody(
+/**
+ * A month's table, with room for the longest words each row can hold, so a typed date or a year
+ * moves nothing.
+ */
+function monthTable(
   facts: AnnouncedFacts | null,
   month: FollowedMonth | undefined,
 ): SafeHtml {
   const [computed, announced] = SEQUENCES;
-  return html`${startTable({
-    caption:
-      month === undefined
-        ? "Month"
-        : `${monthLabel(month.code)}, year ${month.year}`,
-    rowsAre: "Sequence",
-    rows: [
-      {
-        name: lettered(computed),
-        first: month?.computed.start ?? "",
-        days: month === undefined ? "" : lengthCell(month.computed),
-      },
-      {
-        name: lettered(announced),
-        first:
-          month === undefined
-            ? ""
-            : (month.announced?.start ??
-              mutedCell(announcedValue(facts!) ?? SIGNAL_WORD)),
-        days: month?.announced ? lengthCell(month.announced) : "",
-      },
-    ],
-  })}<p class="${styles.change}">${reservedText({
+  const caption =
+    month === undefined
+      ? "Month"
+      : `${monthLabel(month.code)}, year ${month.year}`;
+  const drawn = (
+    ...cells: readonly { first: SafeHtml | string; days: SafeHtml | string }[]
+  ) =>
+    startTable({
+      caption,
+      rowsAre: "Sequence",
+      rows: [computed, announced].map((sequence, i) => ({
+        name: lettered(sequence),
+        ...cells[i]!,
+      })),
+    });
+  const live =
+    month === undefined
+      ? drawn({ first: "", days: "" }, { first: "", days: "" })
+      : drawn(
+          { first: month.computed.start, days: lengthCell(month.computed) },
+          {
+            first:
+              month.announced?.start ??
+              mutedCell(announcedValue(facts!) ?? SIGNAL_WORD),
+            days: month.announced ? lengthCell(month.announced) : "",
+          },
+        );
+  return hold(
+    live,
+    LONGEST_WORDS.map((words) => {
+      const cells = { first: mutedCell(words), days: mutedCell(NOT_READ) };
+      return drawn({ ...cells, first: DATE_SAMPLE }, cells);
+    }),
+  );
+}
+
+const monthBody = (
+  facts: AnnouncedFacts | null,
+  month: FollowedMonth | undefined,
+): SafeHtml =>
+  html`${monthTable(facts, month)}<p class="${styles.change}">${reservedText({
     text: month === undefined ? "" : changeText(month),
     state: "live",
     samples: CHANGE_SAMPLES,
     wrap: true,
   })}</p>`;
-}
 
 /** The six lanes and pages, for `facts` or for none before the library has read. */
 export function announcedLanes(
