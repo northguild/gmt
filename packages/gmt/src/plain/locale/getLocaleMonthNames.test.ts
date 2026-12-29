@@ -1,6 +1,7 @@
 import { MustTestLocales } from "../../test";
 import { MustTestCalendars } from "../../test/calendarMatrix";
 import { Temporal } from "../../internal/temporal";
+import { formatDate } from "../format/formatDate";
 import { getLocaleMonthNames } from "./getLocaleMonthNames";
 
 describe("getLocaleMonthNames", () => {
@@ -346,6 +347,34 @@ describe("getLocaleMonthNames with a -u-ca- calendar", () => {
     ${"en-u-ca-gregorian"}      | ${[]}
   `("reads the calendar of $locale", ({ locale, expected }) => {
     expect(getLocaleMonthNames(locale)).toEqual(expected);
+  });
+
+  // These locales write a month name another way in the ISO calendar's patterns than in the
+  // Gregorian ones: `bg` short "03" and "март".
+  it.each`
+    locale               | style
+    ${"bg-u-ca-iso8601"} | ${"short"}
+    ${"lt-u-ca-iso8601"} | ${"short"}
+    ${"lt-u-ca-iso8601"} | ${"narrow"}
+    ${"ja-u-ca-iso8601"} | ${"narrow"}
+    ${"el-u-ca-iso8601"} | ${"long"}
+    ${"dz-u-ca-iso8601"} | ${"long"}
+    ${"bg-u-ca-gregory"} | ${"short"}
+  `(
+    "lists the $style names of $locale as formatDate prints them",
+    ({ locale, style }) => {
+      expect(getLocaleMonthNames(locale, style)).toEqual(
+        Array.from({ length: 12 }, (_, month) =>
+          formatDate(`2024-${String(month + 1).padStart(2, "0")}-15`, locale, {
+            month: style,
+          }),
+        ),
+      );
+    },
+  );
+
+  it("writes bg short ISO months as names", () => {
+    expect(getLocaleMonthNames("bg-u-ca-iso8601", "short")[2]).toBe("март");
   });
 
   it("keeps the month suffix of ja-JP-u-ca-japanese", () => {

@@ -16,6 +16,8 @@ import {
  * - Formats as Temporal's ECMA-402 PlainMonthDay format does: only `month` and `day` are kept, at
  *   noon UTC on the ISO date in the 1972 reference year (so `--02-29` formats). The year is never
  *   printed.
+ * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - **Gregorian rule (GMT).** Always formats through the Gregorian calendar, which names the same
  *   month and day as the ISO one. ICU formats `calendar: "iso8601"` without the locale's month-day
  *   pattern (Node prints `" 25"`, browsers `Dezember 25` for de-DE), and

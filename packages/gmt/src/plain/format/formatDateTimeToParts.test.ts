@@ -1,6 +1,7 @@
 import { normalizeDateTime } from "../../internal";
 import { expectDateTimeEqual, MustTestLocales } from "../../test";
 import { hostDateTimeText, numericPartValues } from "../../test/hostIntl";
+import { formatDateTime } from "./formatDateTime";
 import { formatDateTimeToParts } from "./formatDateTimeToParts";
 
 const OPTIONS = { dateStyle: "medium", timeStyle: "short" } as const;
@@ -263,19 +264,19 @@ describe("formatDateTimeToParts", () => {
       ${MustTestLocales.arSA} | ${"ar-SA"}
       ${MustTestLocales.heIL} | ${"he-IL"}
     `(
-      "returns string-valued parts for RTL locale $description",
+      "returns the parts of the text for RTL locale $description",
       ({ locale }) => {
         const parts = formatDateTimeToParts(
           "2024-03-15T14:30:00",
           locale,
           OPTIONS,
         );
-        expect(parts.length).toBeGreaterThan(0);
+        expect(parts.map((part) => part.type)).toEqual(
+          expect.arrayContaining(["day", "month", "year"]),
+        );
         expect(
-          parts.every(
-            (p) => typeof p.type === "string" && typeof p.value === "string",
-          ),
-        ).toBe(true);
+          normalizeDateTime(parts.map((part) => part.value).join("")),
+        ).toBe(formatDateTime("2024-03-15T14:30:00", locale, OPTIONS));
       },
     );
   });

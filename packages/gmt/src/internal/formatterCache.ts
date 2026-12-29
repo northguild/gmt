@@ -45,13 +45,23 @@ function forgetIfReplaced(kind: FormatterKind): void {
   }
 }
 
-/** The options to build with: widened (D28) when the formatter's calendar is chinese or dangi. */
+/**
+ * The options to build with: widened (D28) when the formatter prints a chinese or dangi related
+ * year. Some locales print the year of the 60-year cycle instead (`fr-CA` "23/01/01"), a `year`
+ * part whose two digits are what the caller asked for.
+ */
 function widened(
   native: Intl.DateTimeFormat,
   options: Intl.DateTimeFormatOptions,
 ): Intl.DateTimeFormatOptions {
   try {
-    return widenRelatedYear(options, native.resolvedOptions().calendar);
+    const wide = widenRelatedYear(options, native.resolvedOptions().calendar);
+    return wide === options ||
+      guardDateTimeFormat(native, options)
+        .formatToParts(0)
+        .some((part) => (part.type as string) === "relatedYear")
+      ? wide
+      : options;
   } catch {
     return options;
   }

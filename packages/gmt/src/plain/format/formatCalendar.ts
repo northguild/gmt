@@ -40,6 +40,8 @@ const ABS_DAY_THRESHOLD = 6;
  *   hardcoded "at". The day label comes from `Intl.RelativeTimeFormat`
  *   (`numeric: "auto"`), so it reads "Today"/"Tomorrow"/"Yesterday" near
  *   the boundary and "in N days"/"N days ago" further out, all locale-native.
+ * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - Beyond `±6` days, falls back to an absolute `dateStyle: "long"` +
  *   `timeStyle` string with no relative wording. The one-week limit is
  *   GMT's own rule, not a standard's: from 7 days out a date is easier to
@@ -58,7 +60,7 @@ const ABS_DAY_THRESHOLD = 6;
  *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
  *   and the time of day come from the real date.
  *   It returns `""` when the host cannot write any date of that year (far from today, the
- *   host's ICU4C throws for most dates of a year from about +070784).
+ *   host's ICU4C throws for some dates from about +069272 and for most from about +070784).
  *
  * @param value ISO PlainDateTime string to format
  * @param locale optional: BCP 47 locale tag, or a preference list of tags (ECMA-402)

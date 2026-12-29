@@ -695,32 +695,31 @@ describe("parseDateWithPattern", () => {
           ),
         ).toBe("0044-01-01");
 
-        // A minority of locales render the same label for both BCE and
-        // CE (e.g. de-DE, zh-CN) — there the BCE branch is inherently
-        // indistinguishable from CE, so resolution deliberately treats it
-        // as CE (no adjustment) rather than guessing "always BCE". Only
-        // locales with genuinely distinct labels can prove the year
-        // subtraction.
-        if (bceLong.toLowerCase() !== ceLong.toLowerCase()) {
+        for (const [bce, token] of [
+          [bceLong, "GGGG"],
+          [bceShort, "GG"],
+        ]) {
           expect(
             parseDateWithPattern(
-              `0044-01-01 ${bceLong}`,
-              "yyyy-MM-dd GGGG",
-              locale,
-            ),
-          ).toBe("-000043-01-01");
-        }
-        if (bceShort.toLowerCase() !== ceShort.toLowerCase()) {
-          expect(
-            parseDateWithPattern(
-              `0044-01-01 ${bceShort}`,
-              "yyyy-MM-dd GG",
+              `0044-01-01 ${bce}`,
+              `yyyy-MM-dd ${token}`,
               locale,
             ),
           ).toBe("-000043-01-01");
         }
       },
     );
+  });
+
+  // `bg` short names are digits in the Gregorian patterns and words in the ISO ones.
+  it("reads a month name the ISO calendar prints", () => {
+    const text = formatDate("2025-01-03", "bg-u-ca-iso8601", {
+      month: "short",
+    });
+    expect(text).toBe("яну");
+    expect(
+      parseDateWithPattern(`3 ${text} 2025`, "d MMM yyyy", "bg-u-ca-iso8601"),
+    ).toBe("2025-01-03");
   });
 
   describe("literal text", () => {
@@ -966,6 +965,7 @@ describe("parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR", () => {
     ${MustTestLocales.kmKH} | ${"3 កុម្ភៈ, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
     ${MustTestLocales.bnBD} | ${"3 ফেব, 2024"}                          | ${"d MMM, yyyy"}           | ${"2024-02-03"}
     ${MustTestLocales.kmKH} | ${"0044-01-01 មុន​គ្រិស្តសករាជ"}                | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
+    ${MustTestLocales.kmKH} | ${"0044-01-01 មុនគ្រិស្តសករាជ"}                | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.bnBD} | ${"0044-01-01 খ্রিস্টপূর্ব"}                  | ${"yyyy-MM-dd GGGG"}       | ${"-000043-01-01"}
     ${MustTestLocales.kmKH} | ${"0044-01-01 មុន គ.ស."}                   | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}
     ${MustTestLocales.bnBD} | ${"0044-01-01 খ্রিস্টপূর্ব"}                  | ${"yyyy-MM-dd GG"}         | ${"-000043-01-01"}

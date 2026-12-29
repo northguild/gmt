@@ -14,7 +14,7 @@ import type { LocaleNameStyle } from "./getLocaleMonthNames";
  *   name is left out: some hosts have no name for the Islamic era before the Hijra. Two eras the
  *   host prints alike are both listed.
  * - `chinese`, `dangi` and `iso8601` have no eras, so they give `[]`.
- * - `iso8601` text has no era to tell years apart: in `"en-u-ca-iso8601"`, `formatDate` writes the
+ * - `iso8601` text has no era to count on (some hosts print a narrow one): in `"en-u-ca-iso8601"`, `formatDate` writes the
  *   years -100 and 101 as the same text. Name `gregory`, or nothing, for text with an era.
  * - Returns `[]` if `locale` is not a well-formed BCP 47 tag (ECMA-402 `IsWellFormedLanguageTag`),
  *   or names a calendar outside `CalendarSystem` (`islamic`, `islamic-rgsa`).

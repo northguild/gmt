@@ -29,10 +29,18 @@ export function escapeRegExp(text: string): string {
  * (Unicode conformance clause C6; UAX #15), and a `RegExp` compares code units, so the value,
  * the pattern and the locale's names are all brought to this one form. Never NFKC, which also
  * folds compatibility characters such as full-width digits.
+ *
+ * A zero-width space goes too, as in `normalizeDateTime`: the host writes one inside the Khmer
+ * era name, and `formatDate` prints the name without it.
  */
-export function toNFC(text: string): string {
-  return text.normalize("NFC");
+export function toMatchText(text: string): string {
+  return text.normalize("NFC").replaceAll("\u200B", "");
 }
+
+/** The space characters a name can hold; `normalizeDateTime` prints each as a plain space. */
+const SPACES = " \\u00A0\\u2002-\\u200A\\u202F";
+const NAME_SPACE = new RegExp(`[${SPACES}]`, "g");
+const SPACE_CLASS = `[${SPACES}]`;
 
 /**
  * Build a case-insensitive alternation from a locale's name list.
@@ -43,11 +51,14 @@ export function toNFC(text: string): string {
  * prefix of a longer name) — otherwise the regex engine's left-to-right
  * alternation would greedily commit to the shorter match and never
  * backtrack into the longer one.
+ *
+ * A space inside a name matches every space `normalizeDateTime` prints as a plain one: `es`
+ * writes "a. m." with a narrow no-break space, and `formatTime` with a plain one.
  */
 export function buildNameAlternation(names: readonly string[]): string {
   return [...names]
     .sort((a, b) => b.length - a.length)
-    .map((name) => escapeRegExp(name))
+    .map((name) => escapeRegExp(name).replace(NAME_SPACE, SPACE_CLASS))
     .join("|");
 }
 
@@ -74,7 +85,7 @@ export function spellingsOf(name: string, locale: string): string[] {
     name.toUpperCase(),
     capitals.toLowerCase(),
   ];
-  return [...new Set(spellings.map(toNFC))];
+  return [...new Set(spellings.map(toMatchText))];
 }
 
 export function namedValue(

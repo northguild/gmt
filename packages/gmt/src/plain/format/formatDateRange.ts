@@ -26,7 +26,7 @@ import { rangeFromDatedSingles } from "../../internal/rangeSingles";
  * - Locale elides shared fields between `start` and `end` (e.g. same month/year).
  * - Returns "" for invalid input on either endpoint.
  * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
- *   otherwise), and no-break, narrow and thin spaces become U+0020. In a right-to-left locale the
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed. In a right-to-left locale the
  *   dash is also spaced between digits 0-9, or the page would show the range backwards.
  * - `options` null returns `""`, as ECMA-402's CoerceOptionsToObject rejects it. Any
  *   other non-object — a string, a number, a boolean — formats with the defaults, as
@@ -36,7 +36,7 @@ import { rangeFromDatedSingles } from "../../internal/rangeSingles";
  *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
  *   and the time of day come from the real date.
  *   It returns `""` when the host cannot write any date of that year (far from today, the
- *   host's ICU4C throws for most dates of a year from about +070784).
+ *   host's ICU4C throws for some dates from about +069272 and for most from about +070784).
  *
  * @param start ISO PlainDate string (range start)
  * @param end ISO PlainDate string (range end)

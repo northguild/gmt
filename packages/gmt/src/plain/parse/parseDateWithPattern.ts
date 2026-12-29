@@ -25,14 +25,14 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
  * - In a calendar with dates of its own, `yyyy` reads 1 to 4 digits (`令和6年`, and the host's
  *   `元` for year 1), `M`, `MM`, `L` and `LL` read 1 to 13, and month and era names are that
- *   calendar's. With `G` the year is the era year; without it, the calendar's own year. A `yy`
+ *   calendar's. With `GG` or `GGGG` the year is the era year; without it, the calendar's own year. A `yy`
  *   window counts in that calendar's years.
- * - With `G`, a `"rolling"` window starts no lower than year 1, and a `yy` year below 1 returns
+ * - With an era token, a `"rolling"` window starts no lower than year 1, and a `yy` year below 1 returns
  *   `""`. Neither Gregorian era has a year 0, so `0000 BC` returns `""`.
- * - `japanese` needs a `G` token, since the year its dates print is the era year.
+ * - `japanese` needs a `GG` or `GGGG` token, since the year its dates print is the era year.
  * - Some hosts print no era, so a date before a calendar's first year reads as a later one. Format
- *   with `era` and use a `G` token.
- * - A narrow era such as "EB" in `fr-u-ca-buddhist` is not read by `G`; quote it in the pattern.
+ *   with `era` and use a `GG` or `GGGG` token.
+ * - A narrow era such as "EB" in `fr-u-ca-buddhist` is not read by `GG`; quote it in the pattern.
  * - Some hosts write a `chinese` or `dangi` year in a numeric date as its place in the 60-year
  *   cycle (`fr`, `th`). There a written year of 1 to 60 returns `""`.
  * - A month number is read only where the host writes that calendar's months as numbers. Hebrew

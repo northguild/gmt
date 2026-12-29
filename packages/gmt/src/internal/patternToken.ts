@@ -24,7 +24,7 @@ import {
   matchName,
   namedValue,
   spellingsOf,
-  toNFC,
+  toMatchText,
   type NamedValue,
   type TokenKind,
 } from "./patternText";
@@ -349,7 +349,7 @@ function compilePattern(
   let literal = "";
   const addLiteral = (): boolean => {
     if (UNSAFE_MARK_RUN.test(literal)) return false;
-    regexPieces.push(escapeRegExp(toNFC(literal)));
+    regexPieces.push(escapeRegExp(toMatchText(literal)));
     literal = "";
     return true;
   };
@@ -424,7 +424,7 @@ function compilePattern(
         lists.inFullDate,
       ];
       const values = lists.format.map((_, month) => {
-        const names = forms.map((list) => toNFC(list[month] as string));
+        const names = forms.map((list) => toMatchText(list[month] as string));
         return namedValue([...new Set(names)], locale);
       });
       const union = new Set(values.flatMap((value) => value.spellings));
@@ -440,7 +440,7 @@ function compilePattern(
       const standAlone = weekdayNamesFor(locale, width);
       if (standAlone.length !== 7) return null;
       const written = writtenWeekdayNamesFor(locale, width);
-      const names = [...new Set([...standAlone, ...written].map(toNFC))];
+      const names = [...new Set([...standAlone, ...written].map(toMatchText))];
       // Deliberate scope limit: the weekday name is consumed and matched
       // against the pattern (so the overall shape still has to line up)
       // but is NOT cross-validated against the constructed date — that
@@ -457,7 +457,7 @@ function compilePattern(
       spec.kind === "meridiem"
         ? meridiemsFor(locale)
         : eraNamesFor(locale, spec.kind === "eraLong" ? "long" : "short")
-    ).map(toNFC);
+    ).map(toMatchText);
     if (names.length !== 2) return null;
     const values = names.map((name) => namedValue([name], locale));
     const spellings = values.flatMap((value) => value.spellings);
@@ -758,14 +758,14 @@ export function parseValueWithPattern(
 
   // Before tokenizing: a decomposed "é" would otherwise split into the token letter `e`.
   const compiled = compilePattern(
-    toNFC(pattern),
+    toMatchText(pattern),
     allowedFields,
     resolvedLocale,
     named === null ? undefined : calendarPatternSources(resolvedLocale, named),
   );
   if (compiled === null) return null;
 
-  const match = toNFC(value).match(compiled.regex);
+  const match = toMatchText(value).match(compiled.regex);
   if (match === null) return null;
 
   // Read once, and checked whether or not the pattern has a `yy`: a value the types reject

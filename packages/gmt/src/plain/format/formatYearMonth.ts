@@ -14,6 +14,8 @@ import {
  *
  * - Formats as Temporal's ECMA-402 PlainYearMonth format does: only `year`, `month` and `era` are
  *   kept, at noon UTC on the first of the month.
+ * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - **Gregorian rule (GMT).** Always formats through the Gregorian calendar, which names the same
  *   year and month as the ISO one. ICU formats `calendar: "iso8601"` without the locale's
  *   year-month pattern (Node prints `"1970 "` with no month name), and

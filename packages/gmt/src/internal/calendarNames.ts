@@ -3,6 +3,7 @@
 import { canonicalCalendarSystem } from "./calendarSystemIds";
 import { cachedFormatter, cachedHostRead } from "./formatterCache";
 import { eraNamesFor, listFor, monthNamesFor, widthOf } from "./localeNames";
+import { normalizeDateTime } from "./normalizeDateTime";
 import { Temporal } from "./temporal";
 import {
   calendarDateAdd,
@@ -24,16 +25,16 @@ const MODERN_DATE = "2024-07-01";
 /** A date in the newest era of every calendar, where the walk back through the eras starts. */
 const FAR_DATE = "9999-12-31";
 
-// The `part` of an ISO date as the formatter prints it, or `""` when it prints none.
+// The `part` of an ISO date, spelled as `formatDate` prints it; `""` when there is none.
 function partOf(
   formatter: Intl.DateTimeFormat,
   date: Temporal.PlainDate,
   part: "month" | "era",
 ): string {
-  return (
+  return normalizeDateTime(
     formatter
       .formatToParts(date.toZonedDateTime("UTC").epochMilliseconds)
-      .find((candidate) => candidate.type === part)?.value ?? ""
+      .find((candidate) => candidate.type === part)?.value ?? "",
   );
 }
 
@@ -198,7 +199,7 @@ export function calendarMonthNamesFor(
     const calendar = namedCalendarOf(resolvedLocale);
     if (calendar === undefined) return [];
     if (isGregorianNamed(calendar)) {
-      return monthNamesFor(resolvedLocale, style);
+      return monthNamesFor(resolvedLocale, style, calendar ?? "gregory");
     }
 
     const width = widthOf(style);

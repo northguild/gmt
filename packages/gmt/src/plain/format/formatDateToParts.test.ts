@@ -1,6 +1,7 @@
 import { normalizeDateTime } from "../../internal";
 import { expectDateTimeEqual, MustTestLocales } from "../../test";
 import { hostDateText, numericPartValues } from "../../test/hostIntl";
+import { formatDate } from "./formatDate";
 import { formatDateToParts } from "./formatDateToParts";
 
 // 2024-02-03 in each locale's default calendar (CLDR 48 calendarPreferenceData; ECMA-402
@@ -95,15 +96,15 @@ describe("formatDateToParts", () => {
       ${MustTestLocales.arSA} | ${"ar-SA"}
       ${MustTestLocales.heIL} | ${"he-IL"}
     `(
-      "returns string-valued parts for RTL locale $description",
+      "returns the parts of the text for RTL locale $description",
       ({ locale }) => {
         const parts = formatDateToParts("2024-03-15", locale);
-        expect(parts.length).toBeGreaterThan(0);
+        expect(parts.map((part) => part.type)).toEqual(
+          expect.arrayContaining(["day", "month", "year"]),
+        );
         expect(
-          parts.every(
-            (p) => typeof p.type === "string" && typeof p.value === "string",
-          ),
-        ).toBe(true);
+          normalizeDateTime(parts.map((part) => part.value).join("")),
+        ).toBe(formatDate("2024-03-15", locale));
       },
     );
   });

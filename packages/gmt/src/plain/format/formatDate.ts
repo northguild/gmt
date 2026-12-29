@@ -19,7 +19,11 @@ import {
  *   `[u-ca=…]` annotation on the value gives `""`. To drop an annotation first, call
  *   `convertDateToCalendar(value, "iso8601")`.
  * - Returns "" for invalid input, for a `timeStyle` (with or without `dateStyle`) and for only
- *   time fields, where `PlainDate#toLocaleString` throws a TypeError.
+ *   time fields, where `PlainDate#toLocaleString` throws a TypeError. Returns "" too for the first
+ *   date of the range, `-271821-04-19`: its midnight UTC is before the first instant, so
+ *   `PlainDate#toLocaleString` throws a RangeError.
+ * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
  *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
  *   result is `""`.
@@ -35,7 +39,7 @@ import {
  *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
  *   and the time of day come from the real date.
  *   It returns `""` when the host cannot write any date of that year (far from today, the
- *   host's ICU4C throws for most dates of a year from about +070784).
+ *   host's ICU4C throws for some dates from about +069272 and for most from about +070784).
  *
  * @param value ISO PlainDate string
  * @param locale optional BCP 47 locale identifier (default: runtime default), or a preference list of tags (ECMA-402)

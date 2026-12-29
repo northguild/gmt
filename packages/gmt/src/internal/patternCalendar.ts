@@ -9,7 +9,7 @@ import {
   matchName,
   matchingIndexes,
   namedValue,
-  toNFC,
+  toMatchText,
   type TokenKind,
 } from "./patternText";
 import { Temporal } from "./temporal";
@@ -167,7 +167,7 @@ function readMonthNames(
   return new Map(
     codes.map((code) => {
       const names = lists
-        .map((list) => toNFC(list.get(code) ?? ""))
+        .map((list) => toMatchText(list.get(code) ?? ""))
         .filter(
           (name) =>
             name !== "" &&
@@ -236,7 +236,7 @@ export function calendarPatternSources(
   const word = firstYearWord(locale, calendar);
   const yearFull = {
     digitSource:
-      word === null ? YEAR_SOURCE : `(?:${YEAR_SOURCE}|${toNFC(word)})`,
+      word === null ? YEAR_SOURCE : `(?:${YEAR_SOURCE}|${toMatchText(word)})`,
   };
   // Two years in a row hold a leap and a common year of the Hebrew calendar.
   const months = (width: CalendarText["width"]) => {
@@ -255,7 +255,7 @@ export function calendarPatternSources(
   const eras = (width: CalendarText["width"]) => ({
     textSource: nameSource(
       locale,
-      [...eraNamesOf(locale, calendar, width).values()].map(toNFC),
+      [...eraNamesOf(locale, calendar, width).values()].map(toMatchText),
     ),
   });
   const sources: Partial<Record<TokenKind, () => CalendarPatternSource>> = {
@@ -372,7 +372,7 @@ function eraCodesNamed(
   const eras = [...eraNamesOf(locale, calendar, width)];
   return matchingIndexes(
     text,
-    eras.map(([, name]) => namedValue([toNFC(name)], locale)),
+    eras.map(([, name]) => namedValue([toMatchText(name)], locale)),
   ).map((index) => eras[index]![0]);
 }
 

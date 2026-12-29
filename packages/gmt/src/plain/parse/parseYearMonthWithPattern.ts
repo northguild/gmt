@@ -46,11 +46,11 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
  * - In a calendar with dates of its own, `yyyy` reads 1 to 4 digits, and `GG`/`GGGG` qualify it
  *   as an era year. `japanese` needs one.
- * - With `G`, a `"rolling"` window starts no lower than year 1, and a `yy` year below 1 returns
+ * - With an era token, a `"rolling"` window starts no lower than year 1, and a `yy` year below 1 returns
  *   `""`. Neither Gregorian era has a year 0, so `0000 BC` returns `""`.
  * - Some hosts print no era, so a date before a calendar's first year reads as a later one. Format
- *   with `era` and use a `G` token.
- * - A narrow era such as "EB" in `fr-u-ca-buddhist` is not read by `G`; quote it in the pattern.
+ *   with `era` and use a `GG` or `GGGG` token.
+ * - A narrow era such as "EB" in `fr-u-ca-buddhist` is not read by `GG`; quote it in the pattern.
  * - A named calendar is read only when its months are ISO months (`buddhist`, `roc`,
  *   `japanese`). Any other returns `""`, since an ISO `YYYY-MM` cannot hold its month.
  * - `formatYearMonth` and `formatMonthDay` write Gregorian months for every locale, so read their

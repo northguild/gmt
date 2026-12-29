@@ -24,7 +24,7 @@ import {
  * - Accepts optional BCP 47 locale and Intl.DateTimeFormatOptions.
  * - Returns "" for invalid input.
  * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
- *   otherwise), and no-break, narrow and thin spaces become U+0020.
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - `options` null returns `""`, as ECMA-402's CoerceOptionsToObject rejects it. Any
  *   other non-object — a string, a number, a boolean — formats with the defaults, as
  *   `Intl.DateTimeFormat` does: CoerceOptionsToObject calls ToObject on it and the wrapper
@@ -33,7 +33,7 @@ import {
  *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
  *   and the time of day come from the real date.
  *   It returns `""` when the host cannot write any date of that year (far from today, the
- *   host's ICU4C throws for most dates of a year from about +070784).
+ *   host's ICU4C throws for some dates from about +069272 and for most from about +070784).
  *
  * @param value ISO PlainDateTime string
  * @param locale optional BCP 47 locale identifier (default: runtime default), or a preference list of tags (ECMA-402)

@@ -5,6 +5,8 @@ import {
   localeZonedDateTimeInputByLocale,
   MustTestLocales,
 } from "../../test";
+import { normalizeDateTime } from "../../internal/normalizeDateTime";
+import { formatZonedDateTime } from "./formatZonedDateTime";
 import { formatZonedToParts } from "./formatZonedToParts";
 
 const OPTIONS = { dateStyle: "medium", timeStyle: "short" } as const;
@@ -152,19 +154,25 @@ describe("formatZonedToParts", () => {
       ${MustTestLocales.arSA} | ${"ar-SA"}
       ${MustTestLocales.heIL} | ${"he-IL"}
     `(
-      "returns string-valued parts for RTL locale $description",
+      "returns the parts of the text for RTL locale $description",
       ({ locale }) => {
         const parts = formatZonedToParts(
           valueByLocale[locale as keyof typeof valueByLocale],
           locale,
           OPTIONS,
         );
-        expect(parts.length).toBeGreaterThan(0);
+        expect(parts.map((part) => part.type)).toEqual(
+          expect.arrayContaining(["day", "month", "year"]),
+        );
         expect(
-          parts.every(
-            (p) => typeof p.type === "string" && typeof p.value === "string",
+          normalizeDateTime(parts.map((part) => part.value).join("")),
+        ).toBe(
+          formatZonedDateTime(
+            valueByLocale[locale as keyof typeof valueByLocale],
+            locale,
+            OPTIONS,
           ),
-        ).toBe(true);
+        );
       },
     );
   });

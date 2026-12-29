@@ -57,15 +57,16 @@ describe("formatRfc2822", () => {
     );
   });
 
-  describe("year = 4*DIGIT, unsigned (RFC 5322 §3.3)", () => {
-    // 0000-01-01 and 10000-01-01 are Saturdays: 0001-01-01 is a Monday and
-    // year 0 has 366 days; 8000 years are 20 whole 400-year cycles from
+  describe("year = 4*DIGIT, 1900 or later (RFC 5322 §3.3)", () => {
+    // 1900-01-01 is a Monday; 10000-01-01 is a Saturday, 20 whole 400-year cycles from
     // 2000-01-01, a Saturday.
     it.each`
       value                                  | expected
       ${"-000001-06-15T12:00:00+00:00[UTC]"} | ${""}
       ${"-271821-04-20T00:00:00+00:00[UTC]"} | ${""}
-      ${"0000-01-01T00:00:00+00:00[UTC]"}    | ${"Sat, 01 Jan 0000 00:00:00 +0000"}
+      ${"0000-01-01T00:00:00+00:00[UTC]"}    | ${""}
+      ${"1899-12-31T23:59:59+00:00[UTC]"}    | ${""}
+      ${"1900-01-01T00:00:00+00:00[UTC]"}    | ${"Mon, 01 Jan 1900 00:00:00 +0000"}
       ${"+010000-01-01T00:00:00+00:00[UTC]"} | ${"Sat, 01 Jan 10000 00:00:00 +0000"}
     `(
       "$value → '$expected'",

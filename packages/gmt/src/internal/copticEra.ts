@@ -1,4 +1,5 @@
 import { markRangeHandled, rangeHooks } from "./rangeHooks";
+import { shiftedByDays } from "./shiftedByDays";
 import { Temporal } from "./temporal";
 import {
   isCopticEpochEraCompatNeeded,
@@ -70,24 +71,6 @@ function copticYearAt(ms: number, timeZone: string): number | null {
   }
 }
 
-/** The instant `cycles` cycles later at the same wall-clock time, or `null` when there is none. */
-function shiftedBy(
-  ms: number,
-  timeZone: string,
-  cycles: number,
-): number | null {
-  try {
-    const start =
-      Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
-    const moved = start.add({ days: CYCLE_DAYS * cycles });
-    return moved.toPlainTime().equals(start.toPlainTime())
-      ? moved.epochMilliseconds
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 /** The cycles that bring a coptic year to `SHIFT_TO_YEAR` or later. */
 function cyclesFor(year: number): number {
   return Math.ceil((SHIFT_TO_YEAR - year) / CYCLE_YEARS);
@@ -153,7 +136,7 @@ export function copticEpochTwin(
   if (!isCopticEpochEraCompatNeeded() || !isEpochDay(ms, timeZone)) {
     return null;
   }
-  const moved = shiftedBy(ms, timeZone, cyclesFor(1));
+  const moved = shiftedByDays(ms, timeZone, CYCLE_DAYS * cyclesFor(1));
   return moved === null ? null : { ms: moved, year: 1 };
 }
 
@@ -178,7 +161,7 @@ export function copticFieldTwin(
   if (year === null || year > 0) {
     return null;
   }
-  const moved = shiftedBy(ms, timeZone, cyclesFor(year));
+  const moved = shiftedByDays(ms, timeZone, CYCLE_DAYS * cyclesFor(year));
   return moved === null ? null : { ms: moved, year };
 }
 
@@ -259,8 +242,8 @@ function moveRange(
 ): { ends: [number, number]; cycles: [number, number] } | null {
   const common = cyclesFor(Math.min(a.year, b.year)) + extra;
   const together = [
-    shiftedBy(a.ms, timeZone, common),
-    shiftedBy(b.ms, timeZone, common),
+    shiftedByDays(a.ms, timeZone, CYCLE_DAYS * common),
+    shiftedByDays(b.ms, timeZone, CYCLE_DAYS * common),
   ];
   if (together[0] !== null && together[1] !== null) {
     return { ends: [together[0], together[1]], cycles: [common, common] };
@@ -268,7 +251,9 @@ function moveRange(
   const cyclesOf = (end: Endpoint): number =>
     end.before ? cyclesFor(end.year) + extra : 0;
   const own = [a, b].map((end) =>
-    end.before ? shiftedBy(end.ms, timeZone, cyclesOf(end)) : end.ms,
+    end.before
+      ? shiftedByDays(end.ms, timeZone, CYCLE_DAYS * cyclesOf(end))
+      : end.ms,
   );
   return own[0] !== null && own[1] !== null
     ? { ends: [own[0], own[1]], cycles: [cyclesOf(a), cyclesOf(b)] }
@@ -324,7 +309,7 @@ export function repairCopticEra(
       return formatter.formatToParts(ms);
     }
     const { year } = point;
-    const moved = shiftedBy(ms, timeZone, cyclesFor(year));
+    const moved = shiftedByDays(ms, timeZone, CYCLE_DAYS * cyclesFor(year));
     if (moved === null) {
       return formatter.formatToParts(ms);
     }

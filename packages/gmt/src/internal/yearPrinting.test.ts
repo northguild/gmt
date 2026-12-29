@@ -903,6 +903,29 @@ describe("D28: chinese and dangi related year at full width under year 2-digit",
     },
   );
 
+  // These locales write a numeric date with the year of the 60-year cycle: 1984 and 2044 are year 1
+  // (jia-zi), 2024 is year 41. That is a `year` part, and two digits were asked for.
+  it.each`
+    locale                  | iso             | expected
+    ${"fr-CA-u-ca-chinese"} | ${"1984-02-02"} | ${"01/01/01"}
+    ${"fr-CA-u-ca-dangi"}   | ${"1984-02-02"} | ${"01/01/01"}
+    ${"th-u-ca-chinese"}    | ${"1984-02-02"} | ${"01-01-01"}
+    ${"th-u-ca-dangi"}      | ${"1984-02-02"} | ${"01-01-01"}
+    ${"pl-u-ca-chinese"}    | ${"1984-02-02"} | ${"01.01.01"}
+    ${"fr-CA-u-ca-chinese"} | ${"2024-02-10"} | ${"01/01/41"}
+  `(
+    "keeps the two digits of a cycle year: $locale $iso",
+    ({ locale, iso, expected }) => {
+      expect(
+        formatDate(iso, locale, {
+          year: "2-digit",
+          month: "2-digit",
+          day: "2-digit",
+        }),
+      ).toBe(expected);
+    },
+  );
+
   it("leaves a gregory year 2-digit and a chinese year numeric untouched", () => {
     expect(
       formatDate("2024-07-10", "en-u-ca-gregory", { year: "2-digit" }),

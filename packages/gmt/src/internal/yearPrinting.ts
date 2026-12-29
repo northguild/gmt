@@ -9,6 +9,7 @@ import {
 import { japaneseDatedOptions } from "./rangeAddedFields";
 import { rangeHooks } from "./rangeHooks";
 import { repairedFormatter, toMilliseconds } from "./repairedFormatter";
+import { shiftedByDays } from "./shiftedByDays";
 import { digitSetOf, digitsOf } from "./weekYearText";
 
 /*
@@ -74,30 +75,7 @@ export { toMilliseconds };
  * The days in 210 islamic years (7 cycles of 30 tabular years): 10631 whole weeks, so month, day
  * and weekday stay.
  */
-const CYCLE_DAYS = 74417;
-
-/**
- * The instant `cycles` 210-year cycles later (earlier when negative) at the same wall-clock time,
- * or `null` when there is none.
- *
- * @example shiftedBy(Date.UTC(622, 6, 19), "UTC", 1) // the instant 74417 days later
- */
-export function shiftedBy(
-  ms: number,
-  timeZone: string,
-  cycles: number,
-): number | null {
-  try {
-    const start =
-      Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
-    const moved = start.add({ days: CYCLE_DAYS * cycles });
-    return moved.toPlainTime().equals(start.toPlainTime())
-      ? moved.epochMilliseconds
-      : null;
-  } catch {
-    return null;
-  }
-}
+export const ISLAMIC_CYCLE_DAYS = 74417;
 
 /** The first date the japanese calendar prints a Japanese era for: ISO 1873 (Meiji 6). */
 const FIRST_JAPANESE_ERA_YEAR = 1873;
@@ -316,8 +294,8 @@ export function repairYearPrinting(
 
   /** Whether a range's text changes 210 years on, so it prints a year (D26). */
   function printsYear(a: number, b: number, text: string): boolean {
-    const laterA = shiftedBy(a, timeZone, 1);
-    const laterB = shiftedBy(b, timeZone, 1);
+    const laterA = shiftedByDays(a, timeZone, ISLAMIC_CYCLE_DAYS);
+    const laterB = shiftedByDays(b, timeZone, ISLAMIC_CYCLE_DAYS);
     return (
       laterA === null || laterB === null || rangeText(laterA, laterB) !== text
     );

@@ -16,7 +16,7 @@ import { zonedDateTimeOf } from "../../internal/zonedWallClock";
  * - Returns "" for invalid input, and for a `timeZone` option, where
  *   `ZonedDateTime#toLocaleString` throws a TypeError.
  * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
- *   otherwise), and no-break, narrow and thin spaces become U+0020.
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
  *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
  *   result is `""`.
@@ -30,7 +30,7 @@ import { zonedDateTimeOf } from "../../internal/zonedWallClock";
  *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
  *   and the time of day come from the real date.
  *   It returns `""` when the host cannot write any date of that year (far from today, the
- *   host's ICU4C throws for most dates of a year from about +070784).
+ *   host's ICU4C throws for some dates from about +069272 and for most from about +070784).
  *
  * @param value zoned ISO 8601 datetime string
  * @param locale optional locale tag (e.g. "en-GB", "ja-JP"), or a preference list of tags (ECMA-402)

@@ -5,7 +5,8 @@ import { Temporal } from "./temporal";
 import { isIslamicEpochEraCompatNeeded } from "./temporalCompat/capabilities";
 import { digitRuns, digitSetOf, digitsOf } from "./weekYearText";
 import { yearNumerals, type YearNumerals } from "./yearDigits";
-import { shiftedBy, toMilliseconds } from "./yearPrinting";
+import { shiftedByDays } from "./shiftedByDays";
+import { ISLAMIC_CYCLE_DAYS, toMilliseconds } from "./yearPrinting";
 
 /*
  * CORE-112, defect D32 (WebKit 331724): Intl era/monthCode Table 2 and 4.1.12 start the era `ah`
@@ -184,7 +185,7 @@ export function epochTwin(
     return null;
   }
   const side = kindOf(days) === 1 ? 1 : -1;
-  const moved = shiftedBy(ms, timeZone, side);
+  const moved = shiftedByDays(ms, timeZone, ISLAMIC_CYCLE_DAYS * side);
   return moved === null ? null : { ms: moved, side };
 }
 
@@ -225,7 +226,11 @@ export function repairIslamicEpochEra(
     if (!isAtRisk(days, ms, resolved.calendar)) {
       return formatter.formatToParts(ms);
     }
-    const moved = shiftedBy(ms, timeZone, kindOf(days));
+    const moved = shiftedByDays(
+      ms,
+      timeZone,
+      ISLAMIC_CYCLE_DAYS * kindOf(days),
+    );
     if (moved === null) {
       return formatter.formatToParts(ms);
     }
@@ -261,7 +266,11 @@ export function repairIslamicEpochEra(
       const out = ends.map((ms, at) =>
         kinds[at] === 0
           ? ms
-          : shiftedBy(ms, timeZone, (kinds[at] as number) * cycles),
+          : shiftedByDays(
+              ms,
+              timeZone,
+              ISLAMIC_CYCLE_DAYS * (kinds[at] as number) * cycles,
+            ),
       );
       return out[0] === null || out[1] === null ? null : [out[0], out[1]];
     };
