@@ -276,6 +276,27 @@ export default defineConfig({
               t = setTimeout(() => el.classList.remove('is-scrolling'), 500);
             };
             window.addEventListener('scroll', scrolling, { passive: true });
+            // Starlight locks the page with attributes on body; the root's scrollbar rules
+            // (gmt-controls.css) need them on the root, as data-scroll-lock.
+            const lock = () => {
+              const body = document.body;
+              const kind = body.hasAttribute('data-search-modal-open')
+                ? 'search'
+                : body.hasAttribute('data-mobile-menu-expanded')
+                  ? 'menu'
+                  : null;
+              if (kind) el.dataset.scrollLock = kind;
+              else delete el.dataset.scrollLock;
+            };
+            const watch = () => {
+              lock();
+              new MutationObserver(lock).observe(document.body, {
+                attributes: true,
+                attributeFilter: ['data-search-modal-open', 'data-mobile-menu-expanded'],
+              });
+            };
+            if (document.body) watch();
+            else document.addEventListener('DOMContentLoaded', watch, { once: true });
           })();`,
         },
       ],
