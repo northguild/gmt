@@ -572,39 +572,37 @@
 }
 
 /* ---- Scrollbar ----
- * The app's scrollbar (gmt-controls.css) is a deliberately sharp-cornered slab:
- * 20px wide, square thumb, a 4px border of the track colour standing in for
- * inset padding. Those rules are global, so the geometry already
- * reaches this element and only the corners need pinning (`border-radius: 0`,
- * against a UA/Tailwind default rounding them inside the island).
+ * The transcript scrolls up and down, so it takes the app's thin vertical bar
+ * (gmt-controls.css), the same bar as the page and the sidebar. It sets no
+ * `scrollbar-color`: in Chromium that drops every `::-webkit-scrollbar` rule on
+ * the element, the thin bar's included.
  *
- * The *colour* does need overriding, though. At rest the app's thumb and track
- * are the same token — the thumb is a ghost until `html.is-scrolling` brightens
- * it. That class is set by a scroll listener on the page, and on /dox the page
- * never scrolls (the transcript does), so the thumb here would stay invisible
- * forever. Resting at the `-hover` value is the same visual result the rest of
- * the site gives a reader who is actually scrolling.
+ * A box in the transcript that scrolls sideways gets the app's horizontal
+ * blade. That thumb is a ghost at rest until `html.is-scrolling` brightens it,
+ * and on /dox the page never scrolls (the transcript does), so it would stay
+ * invisible. Here it rests at the `-hover` value, the look the rest of the site
+ * gives a reader who is scrolling, with square corners against a UA or Tailwind
+ * default rounding them inside the island.
  */
 .gmt-hive-scroll > div {
   scroll-padding-block-end: var(--gmt-hive-cover-licence);
-  scrollbar-color: var(--gmt-scrollbar-thumb-hover) var(--gmt-scrollbar-track);
 }
 
-.gmt-hive-scroll ::-webkit-scrollbar-thumb,
-.gmt-hive-scroll::-webkit-scrollbar-thumb {
+.gmt-hive-scroll ::-webkit-scrollbar-thumb:horizontal,
+.gmt-hive-scroll::-webkit-scrollbar-thumb:horizontal {
   border-radius: 0;
   background: var(--gmt-scrollbar-thumb-hover);
   border-color: var(--gmt-scrollbar-track);
 }
 
 /* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- scrollbar thumb cannot take focus */
-.gmt-hive-scroll ::-webkit-scrollbar-thumb:hover,
-.gmt-hive-scroll::-webkit-scrollbar-thumb:hover {
+.gmt-hive-scroll ::-webkit-scrollbar-thumb:horizontal:hover,
+.gmt-hive-scroll::-webkit-scrollbar-thumb:horizontal:hover {
   background: color(from var(--gmt-cyan) srgb r g b / 30%);
 }
 
-.gmt-hive-scroll ::-webkit-scrollbar-track,
-.gmt-hive-scroll::-webkit-scrollbar-track {
+.gmt-hive-scroll ::-webkit-scrollbar-track:horizontal,
+.gmt-hive-scroll::-webkit-scrollbar-track:horizontal {
   border-radius: 0;
 }
 
