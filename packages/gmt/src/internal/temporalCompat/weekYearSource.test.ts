@@ -73,6 +73,8 @@ describe("week-year source rule", () => {
         "src/internal/rangeDayPeriods.ts",
         // the chinese and dangi stand-in prints a range from its twin's parts.
         "src/internal/lunisolarText.ts",
+        // D39: asks whether the engine's own range names the month beside the day.
+        "src/internal/isoMonthNamesRange.ts",
       ]),
     ).toEqual([]);
     const range = files.find(
