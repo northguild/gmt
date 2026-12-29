@@ -118,8 +118,12 @@ desktop.
   (the Dox button's and the theme toggle's look) that opens a top-layer popover with a full
   bevelled border, anchored under it. Its icon shows the state.
 - **A select has a chevron**, never the system arrow.
-- Scrollbars keep the chunky `::-webkit-scrollbar` treatment. Do not add `scrollbar-color`: in
-  Chromium it overrides the webkit styling wholesale.
+- Scrollbars are styled with `::-webkit-scrollbar` (`gmt-controls.css`). Vertical bars are thin
+  (11px, Chrome's `scrollbar-width: thin`): a clear track and a rounded `--gmt-cyan` thumb, 48% in
+  the dark theme and solid in the light one, as on northguild.dev and the worktree docs.
+  Horizontal bars keep the 20px blade. The page always has its vertical bar (`overflow-y: scroll`
+  on `:root`). Do not add `scrollbar-color` or `scrollbar-width` to an element that has a
+  horizontal bar: in Chromium either one drops the webkit styling wholesale, the blade included.
 - Blocky caret via `caret-color`.
 
 ## Widget chrome

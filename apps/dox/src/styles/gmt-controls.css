@@ -254,13 +254,14 @@ textarea::selection {
 
 /* This rule is what switches a browser to the styled bar. A 300 px phone keeps the browser's own,
    drawn over the page, because less width would undo the month's room (see `dox.css`).
-   `inline-size` is the width of a vertical bar, `block-size` the height of a horizontal one:
-   vertical bars are thin, as on the worktree docs, and horizontal bars keep the 20px blade.
-   Chrome drops these rules on an element that sets `scrollbar-width` or `scrollbar-color`, so the
-   two sizes are set here and not through those properties. */
+   `inline-size` is the width of a vertical bar, `block-size` the height of a horizontal one.
+   Vertical bars are thin: 11px, the width Chrome gives `scrollbar-width: thin`, so they match
+   northguild.dev and the worktree docs. Horizontal bars keep the 20px blade. The sizes are set
+   here and not through `scrollbar-width` or `scrollbar-color`, because Chrome drops every
+   `::-webkit-scrollbar` rule on an element that sets either, and the blade would go with them. */
 @media (width > 20rem) {
   ::-webkit-scrollbar {
-    inline-size: 10px;
+    inline-size: 11px;
     block-size: 20px;
   }
 }
@@ -268,9 +269,15 @@ textarea::selection {
 /* The thin bar's thumb is a fill, so it takes `--gmt-cyan`, not the text-only `-ink`
    (`gmt-tokens.css`). In the dark theme it is 48% cyan, 3.18:1 on the page and 3.26:1 on the
    sidebar. The light cyan made translucent falls below 3:1 (63% measures 2.04:1 to 2.22:1), so
-   there the thumb is solid: 3.12:1 on `#ececec`, the darkest light surface. Declared
-   again on a dark island, which keeps the dark value. The page keeps the bar's room, so the header
-   does not shift between a short page and a long one. */
+   there the thumb is solid: 3.12:1 on `#ececec`, the darkest light surface. A dark island keeps
+   the dark value, except the search dialog, which takes the light tokens back in the light
+   theme (`gmt-tokens.css`), so it is named with the light rule.
+
+   The page always has its vertical bar (`overflow-y: scroll`), so the header does not shift
+   between a short page and a long one, as on northguild.dev and the worktree docs. On a page that
+   does not scroll the track is clear and there is no thumb. It is `overflow-y` and not
+   `scrollbar-gutter: stable`, because Chromium keeps the gutter's room even when it hides the bar,
+   as the browser tests run it, and a page 15px narrower there fails their box checks. */
 :root {
   --gmt-scrollbar-thin-thumb: color-mix(
     in srgb,
@@ -278,11 +285,7 @@ textarea::selection {
     transparent
   );
 
-  scrollbar-gutter: stable;
-}
-
-[data-theme="light"] {
-  --gmt-scrollbar-thin-thumb: var(--gmt-cyan);
+  overflow-y: scroll;
 }
 
 .gmt-theme-dark {
@@ -293,29 +296,63 @@ textarea::selection {
   );
 }
 
+[data-theme="light"],
+[data-theme="light"] .gmt-theme-dark dialog {
+  --gmt-scrollbar-thin-thumb: var(--gmt-cyan);
+}
+
+/* The locked landing (`gmt-home-carousel.css`) never scrolls and is dark edge to edge in both
+   themes. The bar's clear track shows the page's own background, which is white in the light
+   theme, so here it is the header's dark backdrop. */
+:root[data-home-carousel] {
+  background-color: var(--gmt-header-backdrop);
+}
+
 /* Firefox has no `::-webkit-scrollbar`, so there every bar is the thin one. */
 @supports not selector(::-webkit-scrollbar) {
-  :root {
-    scrollbar-color: var(--gmt-scrollbar-thin-thumb) transparent;
-  }
-
   * {
     scrollbar-width: thin;
+    scrollbar-color: var(--gmt-scrollbar-thin-thumb) transparent;
   }
 }
 
-::-webkit-scrollbar-track {
+/* ---- The thin vertical bar: a clear track and a rounded thumb, inset 2px by a clear border.
+   It does not brighten while the page scrolls, as on the worktree docs; it brightens on hover. */
+::-webkit-scrollbar-track:vertical {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+  background: var(--gmt-scrollbar-thin-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+/* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- scrollbar thumb cannot take focus */
+::-webkit-scrollbar-thumb:vertical:hover {
+  background: var(--gmt-cyan-bright);
+  background-clip: padding-box;
+}
+
+/* ---- The horizontal blade: square, 20px, faint until hovered or while the page scrolls. Every
+   rule is `:horizontal`, so none of them reaches the thin bar above. `is-scrolling` is on the
+   page's root only while it scrolls (`astro.config.mjs`). It is matched as `.is-scrolling`, and
+   in the light theme as `[data-theme="light"].is-scrolling`, because Chromium and WebKit never
+   match `:root` as the ancestor of a scrollbar part, and `data-theme` is on the root itself, not
+   on an ancestor of it. ---- */
+::-webkit-scrollbar-track:horizontal {
   background: var(--gmt-scrollbar-track);
 }
 
-::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb:horizontal {
   background: var(--gmt-scrollbar-thumb);
   border: 4px solid var(--gmt-scrollbar-thumb);
 }
 
 /* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- scrollbar thumb cannot take focus */
-::-webkit-scrollbar-thumb:hover,
-:root.is-scrolling ::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb:horizontal:hover,
+.is-scrolling ::-webkit-scrollbar-thumb:horizontal {
   background: var(--gmt-scrollbar-thumb-hover);
   border-color: var(--gmt-scrollbar-thumb-hover);
 }
@@ -343,7 +380,8 @@ textarea::selection {
 /* Light mode — swap the hard-coded dark-teal wash for the light-mode cyan so
    the track/thumb read as the same restrained cool tint, not flat grey. A dark
    island keeps the dark scrollbar above; the exclusion adds no specificity. */
-[data-theme="light"] :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-track,
+[data-theme="light"]
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-track:horizontal,
 [data-theme="light"] :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-corner {
   background: var(--gmt-hairline-faint);
 }
@@ -361,17 +399,17 @@ textarea::selection {
     var(--gmt-hairline-faint);
 }
 
-[data-theme="light"] :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb {
+[data-theme="light"]
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:horizontal {
   background: color(from var(--gmt-cyan) srgb r g b / 22%);
   border-color: var(--gmt-hairline-faint);
 }
 
 /* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- scrollbar thumb cannot take focus */
 [data-theme="light"]
-  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:hover,
-[data-theme="light"]
-  :root.is-scrolling
-  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb {
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:horizontal:hover,
+[data-theme="light"].is-scrolling
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:horizontal {
   background: var(--gmt-border-strong);
   border-color: var(--gmt-border-strong);
 }
@@ -423,38 +461,4 @@ textarea::selection {
   border-end-start-radius: var(--gmt-pre-radius, var(--gmt-radius-lg));
   border-end-end-radius: var(--gmt-pre-radius, var(--gmt-radius-lg));
   corner-shape: bevel;
-}
-
-/*
- * Vertical scrollbars — the thin bar: a clear track and a rounded accent thumb,
- * inset 2px by a clear border. Last in the section so it wins over the blade's
- * track and thumb above; the light-theme selectors repeat it at their own
- * specificity. The corner stays the blade's, as it sits under a horizontal bar.
- */
-::-webkit-scrollbar-track:vertical,
-[data-theme="light"]
-  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-track:vertical {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb:vertical,
-[data-theme="light"]
-  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical {
-  background: var(--gmt-scrollbar-thin-thumb);
-  background-clip: padding-box;
-  border: 2px solid transparent;
-  border-radius: 999px;
-}
-
-/* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- scrollbar thumb cannot take focus */
-::-webkit-scrollbar-thumb:vertical:hover,
-:root.is-scrolling ::-webkit-scrollbar-thumb:vertical,
-[data-theme="light"]
-  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical:hover,
-[data-theme="light"]
-  :root.is-scrolling
-  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical {
-  background: var(--gmt-cyan-bright);
-  background-clip: padding-box;
-  border-color: transparent;
 }

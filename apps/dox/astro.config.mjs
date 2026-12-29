@@ -269,13 +269,13 @@ export default defineConfig({
           tag: "script",
           content: `(() => {
             const el = document.documentElement;
-            el.classList.add('is-scrolling');
             let t;
-            const end = () => {
+            const scrolling = () => {
+              el.classList.add('is-scrolling');
               clearTimeout(t);
               t = setTimeout(() => el.classList.remove('is-scrolling'), 500);
             };
-            window.addEventListener('scroll', end, { passive: true });
+            window.addEventListener('scroll', scrolling, { passive: true });
           })();`,
         },
       ],
