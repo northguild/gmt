@@ -11,6 +11,7 @@ import {
   compareBoxes,
   engineBrowser,
   entered,
+  expectPageFits,
   measureSource,
   openPage,
   settle,
@@ -203,7 +204,7 @@ interface SliderHolds {
 /**
  * The hold test of a tool with a preset menu and a slider: for every preset, a sweep over the
  * whole slider, the real keys and a pointer drag there and back, at 300, 390, 1280 and 1440 px
- * and in both themes. The sweep is stepped from inside the page: one `evaluate` per preset sets
+ * and in both themes, then `expectPageFits`. The sweep is stepped from inside the page: one `evaluate` per preset sets
  * the slider's value, sends its bubbling `input` event, waits one frame and measures. The tests
  * run concurrently, each on its own page.
  */
@@ -326,6 +327,7 @@ export function defineSliderHolds(
           }
         }
         expect(moved).toEqual([]);
+        await expectPageFits(page, expect);
         await o.after?.(page, width, expect);
       } finally {
         await page.close();
