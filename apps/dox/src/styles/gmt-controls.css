@@ -253,11 +253,56 @@ textarea::selection {
 /* ---- Scrollbar ---- */
 
 /* This rule is what switches a browser to the styled bar. A 300 px phone keeps the browser's own,
-   drawn over the page, because 20px less width would undo the month's room (see `dox.css`). */
+   drawn over the page, because less width would undo the month's room (see `dox.css`).
+   `inline-size` is the width of a vertical bar, `block-size` the height of a horizontal one:
+   vertical bars are thin, as on the worktree docs, and horizontal bars keep the 20px blade.
+   Chrome drops these rules on an element that sets `scrollbar-width` or `scrollbar-color`, so the
+   two sizes are set here and not through those properties. */
 @media (width > 20rem) {
   ::-webkit-scrollbar {
-    inline-size: 20px;
+    inline-size: 10px;
     block-size: 20px;
+  }
+}
+
+/* The thin bar's thumb: GMT's cyan ink made translucent, at the worktree docs' strengths (48%
+   dark, 63% light). Declared per theme and again on a dark island, which keeps the dark value.
+   The page keeps the bar's room, so the header does not shift between a short page and a long
+   one. */
+:root {
+  --gmt-scrollbar-thin-thumb: color-mix(
+    in srgb,
+    var(--gmt-cyan-ink) 48%,
+    transparent
+  );
+
+  scrollbar-gutter: stable;
+}
+
+[data-theme="light"] {
+  --gmt-scrollbar-thin-thumb: color-mix(
+    in srgb,
+    var(--gmt-cyan-ink) 63%,
+    transparent
+  );
+}
+
+.gmt-theme-dark {
+  --gmt-scrollbar-thin-thumb: color-mix(
+    in srgb,
+    var(--gmt-cyan-ink) 48%,
+    transparent
+  );
+}
+
+/* Firefox has no `::-webkit-scrollbar`, so there every bar is the thin one. */
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--gmt-scrollbar-thin-thumb) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
   }
 }
 
@@ -383,46 +428,35 @@ textarea::selection {
 }
 
 /*
- * Left sidebar vertical scrollbar — square on the left (against the content),
- * rounded on the right (outer edge) with --gmt-radius-lg. Scoped to :vertical
- * so the horizontal scrollbar (if any) keeps the global radius. corner-shape:
- * bevel can't be applied to ::-webkit-scrollbar-* pseudo-elements, so we match
- * with border-radius alone.
+ * Vertical scrollbars — the thin bar: a clear track and a rounded accent thumb,
+ * inset 2px by a clear border. Last in the section so it wins over the blade's
+ * track and thumb above; the light-theme selectors repeat it at their own
+ * specificity. The corner stays the blade's, as it sits under a horizontal bar.
  */
-.sidebar-pane::-webkit-scrollbar-track:vertical {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  border-start-end-radius: var(--gmt-radius-lg);
-  border-end-end-radius: var(--gmt-radius-lg);
-  corner-shape: bevel;
+::-webkit-scrollbar-track:vertical,
+[data-theme="light"]
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-track:vertical {
+  background: transparent;
 }
 
-.sidebar-pane::-webkit-scrollbar-thumb:vertical {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  border-start-end-radius: var(--gmt-radius-lg);
-  border-end-end-radius: var(--gmt-radius-lg);
-  corner-shape: bevel;
+::-webkit-scrollbar-thumb:vertical,
+[data-theme="light"]
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical {
+  background: var(--gmt-scrollbar-thin-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
 }
 
-/*
- * Body (app-level) vertical scrollbar — rounded on the left, square on the right
- * (toward the content). The opposite of the sidebar's treatment. corner-shape:
- * bevel can't be applied to ::-webkit-scrollbar-* pseudo-elements, so we match
- * with border-radius alone.
- */
-body::-webkit-scrollbar-track:vertical {
-  border-start-end-radius: var(--gmt-radius-lg);
-  border-end-end-radius: var(--gmt-radius-lg);
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  corner-shape: bevel;
-}
-
-body::-webkit-scrollbar-thumb:vertical {
-  border-start-end-radius: var(--gmt-radius-lg);
-  border-end-end-radius: var(--gmt-radius-lg);
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  corner-shape: bevel;
+/* stylelint-disable-next-line a11y/selector-pseudo-class-focus -- scrollbar thumb cannot take focus */
+::-webkit-scrollbar-thumb:vertical:hover,
+:root.is-scrolling ::-webkit-scrollbar-thumb:vertical,
+[data-theme="light"]
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical:hover,
+[data-theme="light"]
+  :root.is-scrolling
+  :not(:where(.gmt-theme-dark *))::-webkit-scrollbar-thumb:vertical {
+  background: var(--gmt-cyan-ink);
+  background-clip: padding-box;
+  border-color: transparent;
 }
