@@ -224,6 +224,11 @@
   }
 }
 
+/* Clear of the chosen point and its ring. */
+:where(.mark[data-kind="point"][aria-current="true"]) + .value[data-from] {
+  margin-inline-start: 0.75rem;
+}
+
 /* A lane with a second row: the bands and their labels keep the first, and what is marked
    `under` has the second to itself. */
 :where(.lane[data-under]) {
