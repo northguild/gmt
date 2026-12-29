@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { DECKS } from "../src/slides/decks";
 import { testEngines } from "./lib/browser-launch.mjs";
 import { distDirOrSkip } from "./dist-dir";
 import { builtSite, engineBrowser, openPage, settle } from "./lib/holds-kit";
@@ -69,7 +70,7 @@ describe.each(ENGINES)("the page's scroll lock in %s", (_name, type) => {
     }
   });
 
-  it.each(["/dox/", "/slides/give-me-temporal/"])(
+  it.each(["/dox/", `/slides/${DECKS[0]!.slug}/`])(
     "keeps %s, which has no bar, as wide while search is open",
     async (path) => {
       const page = await openPage(engine, site, path, {
