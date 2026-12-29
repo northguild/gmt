@@ -258,8 +258,10 @@ textarea::selection {
    Vertical bars are thin: 11px, the width Chrome gives `scrollbar-width: thin`, so they match
    northguild.dev and the worktree docs. Horizontal bars keep the 20px blade. The sizes are set
    here and not through `scrollbar-width` or `scrollbar-color`, because Chrome drops every
-   `::-webkit-scrollbar` rule on an element that sets either, and the blade would go with them. */
-@media (width > 20rem) {
+   `::-webkit-scrollbar` rule on an element that sets either, and the blade would go with them.
+   Under forced colours the browser keeps its own bar: there a styled thumb is painted in the
+   page's colour and disappears, while the browser's own follows the system colours. */
+@media (width > 20rem) and (forced-colors: none) {
   ::-webkit-scrollbar {
     inline-size: 11px;
     block-size: 20px;
@@ -324,10 +326,11 @@ body:is([data-search-modal-open], [data-mobile-menu-expanded]) {
   --gmt-scrollbar-thin-thumb: var(--gmt-cyan);
 }
 
-/* The locked landing (`gmt-home-carousel.css`) never scrolls and is dark edge to edge in both
-   themes. The bar's clear track shows the page's own background, which is white in the light
-   theme, so here it is the header's dark backdrop. */
-:root[data-home-carousel] {
+/* The landing is dark edge to edge in both themes, locked (`gmt-home-carousel.css`) or stacked
+   (`gmt-home-stacked.css`): the hero, a dark island, holds the whole page. The bar's clear track
+   shows the page's own background, which is white in the light theme, so here it is the
+   header's dark backdrop. `data-has-hero` is on the landing only (`dox.css`). */
+:root[data-has-hero] {
   background-color: var(--gmt-header-backdrop);
 }
 

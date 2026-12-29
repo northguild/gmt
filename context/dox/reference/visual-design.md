@@ -124,6 +124,8 @@ desktop.
   Horizontal bars keep the 20px blade. The page always has its vertical bar (`overflow-y: scroll`
   on `:root`). Do not add `scrollbar-color` or `scrollbar-width` to an element that has a
   horizontal bar: in Chromium either one drops the webkit styling wholesale, the blade included.
+  Under forced colours the browser's own bar shows: a styled thumb would take the page's colour
+  and disappear.
 - Blocky caret via `caret-color`.
 
 ## Widget chrome

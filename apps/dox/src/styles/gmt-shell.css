@@ -392,9 +392,9 @@ mobile-starlight-toc nav {
 
 /* The narrowest phones (320px): the title, the search button, the gear and the menu button must
    all fit, so the bar's gaps (and the room kept for the menu button) shrink and its side padding
-   takes 12px. A classic scrollbar on a docs page takes more (11px from 20rem up, the browser's own
-   below it), so the gaps take a quarter, the mark is a little smaller and the wordmark sits at the
-   12px text floor. */
+   takes 12px. A classic scrollbar on a docs page takes more (11px above 20rem, the browser's own
+   at 20rem and below), so the gaps take a quarter, the mark is a little smaller and the wordmark
+   sits at the 12px text floor. */
 @media (width < 24rem) {
   :root {
     --sl-nav-gap: 0.25rem;
