@@ -48,6 +48,8 @@ import { monthDayString } from "../../internal/monthDay";
  *   in: `"15 มีนาคม"` in `th-TH-u-ca-buddhist` reads as `"--03-15"`. The result is always ISO
  *   8601. Without the keyword, a locale whose own calendar is Gregorian is read as Gregorian, and
  *   any other (`th-TH` Buddhist, `fa-IR` Persian) returns `""`, since the text could be in either.
+ *   The engine decides what a locale's own calendar is: `ar-SA` is Islamic in Safari and Gregorian
+ *   in Node, Chrome and Firefox, so name the calendar for a result that is the same in every engine.
  *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
  * - A named calendar is read only when its months are ISO months (`buddhist`, `roc`,
  *   `japanese`). Any other returns `""`, since an ISO `--MM-DD` cannot hold its month.

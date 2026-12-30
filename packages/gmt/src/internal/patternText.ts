@@ -70,6 +70,24 @@ export interface NamedValue {
   spellings: readonly string[];
 }
 
+/** Accents and breathings Greek capitals leave out. The dialytika (U+0308) stays. */
+const GREEK_ACCENTS = /[\u0300\u0301\u0313\u0314\u0342]/g;
+/** An accented vowel before a plain iota or upsilon: `άι`. */
+const GREEK_HIATUS = /([ΑΕΟΥ])\u0301([ΙΥ])(?![\u0301\u0308])/g;
+
+/**
+ * A Greek name in capitals: no accents, and a dialytika where the accent alone kept two vowels
+ * apart (`Μάιος` is `ΜΑΪΟΣ`). Written out here because ECMA-402 TransformCase leaves the Greek
+ * mapping to the runtime, and Firefox has none.
+ */
+function greekCapitals(name: string): string {
+  return name
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(GREEK_HIATUS, "$1$2\u0308")
+    .replace(GREEK_ACCENTS, "");
+}
+
 /**
  * A name as written, and in upper and lower case by the locale's rules and by Unicode's default
  * rules. A `RegExp` `i` flag knows neither: Turkish capitalizes `i` as `İ`, Greek capitals drop
@@ -77,7 +95,9 @@ export interface NamedValue {
  * applies to each spelling.
  */
 export function spellingsOf(name: string, locale: string): string[] {
-  const capitals = name.toLocaleUpperCase(locale);
+  const capitals = /^el\b/i.test(locale)
+    ? greekCapitals(name)
+    : name.toLocaleUpperCase(locale);
   const spellings = [
     name,
     capitals,

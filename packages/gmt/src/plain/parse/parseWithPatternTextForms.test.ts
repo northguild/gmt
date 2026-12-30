@@ -256,6 +256,7 @@ describe("pattern parsers read canonically equivalent text alike", () => {
     parse                        | value                | pattern          | locale                  | expected
     ${parseYearMonthWithPattern} | ${"Ιανουάριος 2024"} | ${"MMMM yyyy"}   | ${"el-GR"}              | ${"2024-01"}
     ${parseYearMonthWithPattern} | ${"Ιανουαρίου 2024"} | ${"MMMM yyyy"}   | ${"el-GR"}              | ${"2024-01"}
+    ${parseYearMonthWithPattern} | ${"ΜΑΪΟΣ 2024"}      | ${"MMMM yyyy"}   | ${"el-GR"}              | ${"2024-05"}
     ${parseYearMonthWithPattern} | ${"ژانویهٔ 2024"}     | ${"MMMM yyyy"}   | ${"fa-IR-u-ca-gregory"} | ${"2024-01"}
     ${parseYearMonthWithPattern} | ${"ژانویه 2024"}     | ${"MMMM yyyy"}   | ${"fa-IR-u-ca-gregory"} | ${"2024-01"}
     ${parseDateWithPattern}      | ${"15 ژانویهٔ 2024"}  | ${"d MMMM yyyy"} | ${"fa-IR-u-ca-gregory"} | ${"2024-01-15"}

@@ -63,15 +63,17 @@ export interface CalendarTexts {
  * @example patternCalendarOf("th-TH") // null
  */
 export function patternCalendarOf(locale: string): CalendarSystem | null {
-  const named = namedCalendarOf(locale);
-  if (named === undefined) return null;
-  const calendar =
-    named ??
-    cachedFormatter("DateTimeFormat", locale, {
-      timeZone: "UTC",
-    }).resolvedOptions().calendar;
-  if (calendar === "gregory" || calendar === "iso8601") return "gregory";
-  return named;
+  // Every parse asks, so the answer is kept for each tag.
+  return cachedHostRead("patternCalendar", [locale], () => {
+    const named = namedCalendarOf(locale);
+    if (named === undefined) return null;
+    const calendar =
+      named ??
+      cachedFormatter("DateTimeFormat", locale, {
+        timeZone: "UTC",
+      }).resolvedOptions().calendar;
+    return calendar === "gregory" || calendar === "iso8601" ? "gregory" : named;
+  });
 }
 
 // One part of an ISO date as the host writes it in a calendar, or "" when it writes none.

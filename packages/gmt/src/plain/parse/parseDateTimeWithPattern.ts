@@ -22,6 +22,8 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   in: `"20/03/2567"` in `th-TH-u-ca-buddhist` reads as `"2024-03-20"`. The result is always ISO
  *   8601. Without the keyword, a locale whose own calendar is Gregorian is read as Gregorian, and
  *   any other (`th-TH` Buddhist, `fa-IR` Persian) returns `""`, since the text could be in either.
+ *   The engine decides what a locale's own calendar is: `ar-SA` is Islamic in Safari and Gregorian
+ *   in Node, Chrome and Firefox, so name the calendar for a result that is the same in every engine.
  *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
  * - In a calendar with dates of its own, `yyyy` reads 1 to 4 digits (`令和6年`, and the host's
  *   `元` for year 1), `M`, `MM`, `L` and `LL` read 1 to 13, and month and era names are that
