@@ -12,15 +12,15 @@ import { localTime } from "./repairedFormatter";
  *
  * @example addedClass({ calendar: "japanese", timeZone: "UTC" }, "G", Date.UTC(1000, 2, 5), Date.UTC(2020, 2, 5)) // "y"
  */
-export function addedClass<T extends string>(
+export function addedClass(
   {
     calendar,
     timeZone,
   }: Pick<Intl.ResolvedDateTimeFormatOptions, "calendar" | "timeZone">,
-  differs: T,
+  differs: DateClass,
   startMs: number,
   endMs: number,
-): T | DateClass {
+): DateClass {
   if (calendar !== "japanese") {
     return differs;
   }

@@ -114,6 +114,56 @@ describe("a month and day in two eras names no year", () => {
     },
   );
 
+  // BC and AD are two eras in the japanese calendar as in the Gregorian one, and so are BC and Reiwa.
+  it.each`
+    start              | end                | numbers
+    ${"-000043-03-15"} | ${"0044-03-15"}    | ${["15", "15"]}
+    ${"0044-03-15"}    | ${"-000043-03-15"} | ${["15", "15"]}
+    ${"-000043-03-15"} | ${"2024-03-05"}    | ${["15", "5"]}
+  `(
+    "names no year of a japanese range from BC: $start to $end",
+    ({ start, end, numbers }) => {
+      for (const language of ["en", "de"]) {
+        const locale = `${language}-u-ca-japanese`;
+        const options = { month: "long", day: "numeric" } as const;
+        const texts = threeRanges(start, end, locale, options);
+        expect(new Set(texts).size).toBe(1);
+        expect(texts[0]!.match(/\d+/g)).toEqual(numbers);
+      }
+    },
+  );
+
+  // An engine starts eras of its own in these years (Meiji in 1868), but they are counted in AD: each
+  // is one year, as 1867 is.
+  it.each`
+    start           | end
+    ${"0701-02-05"} | ${"0701-12-05"}
+    ${"1716-03-05"} | ${"1716-12-05"}
+    ${"1864-02-05"} | ${"1864-12-05"}
+    ${"1865-03-05"} | ${"1865-12-05"}
+    ${"1865-04-05"} | ${"1865-04-25"}
+    ${"1868-03-05"} | ${"1868-12-05"}
+    ${"1868-12-05"} | ${"1868-03-05"}
+  `(
+    "prints a japanese range inside one year before 1873 as in 1867: $start to $end",
+    ({ start, end }) => {
+      const in1867 = (date: string): string => date.replace(/^\d+/, "1867");
+      for (const language of ["ja", "en", "de", "wae"]) {
+        const locale = `${language}-u-ca-japanese`;
+        for (const options of [
+          { day: "numeric" },
+          { day: "numeric", hour: "numeric" },
+          { month: "long", day: "numeric" },
+          { month: "long" },
+        ] as const) {
+          expect(threeRanges(start, end, locale, options)).toEqual(
+            threeRanges(in1867(start), in1867(end), locale, options),
+          );
+        }
+      }
+    },
+  );
+
   // `ja` writes a range in numbers, shorter than its single dates.
   it.each`
     start           | end             | numbers

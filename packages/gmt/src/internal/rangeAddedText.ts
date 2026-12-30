@@ -159,8 +159,8 @@ export function standRange(
 /**
  * The D25 half of a japanese formatter that shows no era or year of its own, for a range with an
  * end before 1873: the text of the formatter asked for the year and era when the range prints a
- * year, the range as the engine writes two eras (BC and a later one) when they add nothing, else
- * `null` (the range stands).
+ * year, the range as the engine writes two eras (BC and a later one) or one year when they add
+ * nothing, else `null` (the range stands).
  *
  * @param context the wrapper's formatter, and its dated and single texts
  * @param a the start in epoch milliseconds
@@ -195,7 +195,9 @@ export function addedRangeText(
   if (text !== standRange(context, other)) {
     return context.dated(a, b);
   }
-  if (text === null || lows[0] === lows[1]) return null;
+  // An engine can start an era of its own inside one AD year (1868): its range then names both.
+  const sameYear = locals[0].year === locals[1].year && locals[0].year > 0;
+  if (text === null || (lows[0] === lows[1] && !sameYear)) return null;
   // A zone name no form reads leaves no right short text.
   return (
     writeZone(context, text, [utcMs(stand[0]), utcMs(stand[1])], a, b) ??

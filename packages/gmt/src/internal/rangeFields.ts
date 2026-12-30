@@ -78,7 +78,7 @@ function cloneOf(
  * The class of the greatest field that differs between two instants in the formatter's calendar and
  * zone, named as the detector's probes are: `G` era, `y` year, `M` month, `d` day, `a` AM or PM,
  * `B` flexible day period, `h` hour, `m` minute; `null` when only seconds or less differ. The order
- * is ECMA-402 Table 6.
+ * is ECMA-402 Table 6, and the eras are the calendar's own (`addedClass`).
  */
 function greatestClass(
   options: Intl.DateTimeFormatOptions,
@@ -92,7 +92,7 @@ function greatestClass(
     types.some((type) => x[type] !== y[type]);
   const date = greatestDateClass(x, y);
   if (date !== null) {
-    return date;
+    return addedClass(resolved, date, startMs, endMs);
   }
   if (
     Math.floor(Number(x["hour"]) / 12) !== Math.floor(Number(y["hour"]) / 12)
@@ -265,12 +265,7 @@ function wrongClassText(
     );
   return split || (classes.includes(differs) && !unwrapped)
     ? rangeFromSingles(
-        singlesOf(
-          formatter,
-          options,
-          resolved,
-          addedClass(resolved, differs, startMs, endMs),
-        ),
+        singlesOf(formatter, options, resolved, differs),
         startMs,
         endMs,
       )
@@ -293,12 +288,7 @@ function lostFieldText(
     return formatter.format(startMs);
   }
   const text = formatRangeChecked(formatter, options, startMs, endMs);
-  const differs = addedClass(
-    resolved,
-    greatestClass(options, resolved, startMs, endMs) ?? "",
-    startMs,
-    endMs,
-  );
+  const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
   const singles = singlesOf(formatter, options, resolved, differs);
   return text !== null &&
     losesField(
