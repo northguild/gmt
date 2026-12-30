@@ -5,7 +5,7 @@ import {
   STAND_YEAR,
   standIns,
 } from "./rangeAddedText";
-import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
+import { beforeJapaneseEras } from "./eraLayout";
 import { localTime } from "./repairedFormatter";
 import type { YearRangeContext } from "./rangeHooks";
 import { rangeFieldsEqual } from "./rangeFieldValues";
@@ -115,8 +115,11 @@ function standsForBoth(
 ): [Locals, Locals] | null {
   const lows: [number, number] = [year, year];
   if (locals[0].year > 0 !== locals[1].year > 0) {
-    lows[locals[0].year < locals[1].year ? 0 : 1] =
-      year === EARLIER_ERA_YEAR ? LATER_ERA_YEAR : EARLIER_ERA_YEAR;
+    const earlier = locals[0].year < locals[1].year ? 0 : 1;
+    // The date BC takes the earlier of two eras: Showa, or Heisei before Reiwa.
+    const last = year === EARLIER_ERA_YEAR;
+    lows[earlier] = last ? LATER_ERA_YEAR : EARLIER_ERA_YEAR;
+    lows[1 - earlier] = last ? STAND_YEAR : year;
   }
   const stand = standIns(locals, lows, short);
   const other = stand && standIns(locals, lows, short, stand);
@@ -130,8 +133,9 @@ function standsForOne(
   short: ShortYear,
 ): [Locals, Locals] | null {
   const kept = locals[1 - end]!;
+  // Its era, not its year: Showa ends and Heisei begins inside 1989.
   const low =
-    kept.year >= EARLIER_ERA_YEAR && kept.year < LATER_ERA_YEAR
+    kept.withCalendar("japanese").era === "showa"
       ? LATER_ERA_YEAR
       : EARLIER_ERA_YEAR;
   const taken = [short(kept)];
@@ -218,9 +222,10 @@ export function crossingRangeText(
   b: number,
 ): string | null {
   const { timeZone } = context.resolved;
-  const before = [a, b].map(
-    (ms) => localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR,
-  ) as [boolean, boolean];
+  const before = [
+    beforeJapaneseEras(a, timeZone),
+    beforeJapaneseEras(b, timeZone),
+  ] as const;
   return before[0] === before[1] ? null : standLayout(context, a, b, before);
 }
 

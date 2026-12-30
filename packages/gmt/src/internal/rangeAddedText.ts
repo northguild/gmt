@@ -1,3 +1,4 @@
+import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
 import { fallbackTemplate, joinFallback } from "./rangeFallback";
 import { localTime } from "./repairedFormatter";
 import type { AddedRangeContext, AcrossErasContext } from "./rangeHooks";
@@ -18,9 +19,6 @@ import { formatRangeChecked } from "./weekYearRange";
  * `Y` where the single pattern does not, V8 without commit 0426b0d1045d aborts the process in
  * `formatRangeToParts` on it (defect D23), and WebKit types that field `unknown`.
  */
-
-/** The first ISO year the japanese calendar prints a Japanese era for. */
-const FIRST_ERA_YEAR = 1873;
 
 /**
  * The range as the locale's fallback joins two single texts (UTS #35 Part 4), or `""` when the
@@ -176,7 +174,7 @@ export function addedRangeText(
 ): string | null {
   const { timeZone, calendar } = context.resolved;
   const locals = [localTime(a, timeZone), localTime(b, timeZone)] as const;
-  if (locals.every((local) => local.year >= FIRST_ERA_YEAR)) {
+  if (locals.every((local) => local.year >= FIRST_JAPANESE_ERA_YEAR)) {
     return null;
   }
   // AD runs on under the eras of Japan (`addedClass`): from it to one of them is years, not eras.

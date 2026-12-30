@@ -140,10 +140,16 @@ function writeYears(
  */
 const SHORT_LATIN = /^\p{Script=Latin}{1,2}$/u;
 
-/** The text with every occurrence of an era name replaced. */
+/**
+ * The text with every occurrence of an era name replaced. A letter of another script beside a Latin
+ * name is no part of its word (`yue` `S 4年至R 985年`).
+ */
 function replaceEra(text: string, name: string, era: string): string {
   return SHORT_LATIN.test(name)
-    ? text.replace(new RegExp(`(?<!\\p{L})${name}(?!\\p{L})`, "gu"), () => era)
+    ? text.replace(
+        new RegExp(`(?<!\\p{Script=Latin})${name}(?!\\p{Script=Latin})`, "gu"),
+        () => era,
+      )
     : text.replaceAll(name, () => era);
 }
 
@@ -173,6 +179,8 @@ function writeEras(
 ): string | null {
   let out = text;
   const written: string[] = [];
+  // A mark stands for each end's era until every name is read: `S.M.` holds the name `S`.
+  const names: Record<string, string> = {};
   for (const [end, ms] of trueMs.entries()) {
     const standMs = utcMs(stand[end]!);
     const standing = partOf(context.twin().formatToParts(standMs), "era");
@@ -206,16 +214,18 @@ function writeEras(
       return null;
     }
     const before = out;
+    const mark = end ? "\uE001" : "\uE000";
     for (const form of forms) {
-      out = replaceEra(out, form, era);
+      out = replaceEra(out, form, mark);
     }
     // Two ends of one stand-in era: the first pass has already written both.
     if (out === before && !forms.some((form) => written.includes(form))) {
       return null;
     }
     written.push(...forms);
+    names[mark] = era;
   }
-  return out;
+  return out.replace(/[\uE000\uE001]/gu, (mark) => names[mark]!);
 }
 
 /**

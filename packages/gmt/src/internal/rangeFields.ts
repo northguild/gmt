@@ -2,16 +2,16 @@ import { cachedFormatter, partValue } from "./formatterCache";
 import { DATE_KEYS, TIME_KEYS, verdictKey } from "./patternKey";
 import { fieldsAdded, timeFields } from "./rangeAddedFields";
 import { rangeVerdict, type RangeVerdict } from "./rangeDetector";
+import { beforeJapaneseEras } from "./eraLayout";
 import { fieldCheckOptions } from "./isoMonthNames";
 import {
   dayPeriodOf,
   forgetFieldReaders,
-  greatestDateClass,
   localFieldsOf,
   rangeFieldsEqual,
 } from "./rangeFieldValues";
 import { rangeFromSingles } from "./rangeFallback";
-import { addedClass } from "./rangeSingles";
+import { dateClassBetween } from "./rangeSingles";
 import { ensureRangeHooks, formatRangeChecked } from "./rangeRepairs";
 import { losesField } from "./rangeLoss";
 import {
@@ -86,14 +86,12 @@ function greatestClass(
   startMs: number,
   endMs: number,
 ): string | null {
+  const date = dateClassBetween(resolved, startMs, endMs);
+  if (date !== null) {
+    return date;
+  }
   const x = localFieldsOf(resolved, startMs);
   const y = localFieldsOf(resolved, endMs);
-  const differs = (...types: string[]): boolean =>
-    types.some((type) => x[type] !== y[type]);
-  const date = greatestDateClass(x, y);
-  if (date !== null) {
-    return addedClass(resolved, date, startMs, endMs);
-  }
   if (
     Math.floor(Number(x["hour"]) / 12) !== Math.floor(Number(y["hour"]) / 12)
   ) {
@@ -105,10 +103,10 @@ function greatestClass(
   ) {
     return "B";
   }
-  if (differs("hour")) {
+  if (x["hour"] !== y["hour"]) {
     return "h";
   }
-  return differs("minute") ? "m" : null;
+  return x["minute"] !== y["minute"] ? "m" : null;
 }
 
 /**
@@ -240,8 +238,11 @@ function splitsDayPeriod(
   return own !== undefined && !range.includes(own);
 }
 
-/** The text of a range whose class of difference this pattern gets wrong, else `null`. */
-function wrongClassText(
+/**
+ * The text of a range the engine prints wrong, else `null`: for its class of difference (the
+ * verdict of the pattern), or for these two dates alone (`losesField`).
+ */
+function repairedText(
   formatter: Intl.DateTimeFormat,
   options: Intl.DateTimeFormatOptions,
   resolved: Intl.ResolvedDateTimeFormatOptions,
@@ -250,54 +251,49 @@ function wrongClassText(
 ): string | null {
   const { classes, wrapOnly } = wrongClasses(options, resolved);
   const split = splitsDayPeriod(formatter, options, resolved, startMs, endMs);
-  if (!split && !classes.length) {
-    return null;
-  }
-  if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
-    return formatter.format(startMs);
-  }
-  const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
-  // A class only the wrap pairs flag leaves the engine's range right at every other hour.
-  const unwrapped =
-    wrapOnly?.includes(differs) === true &&
-    [startMs, endMs].every(
-      (ms) => Number(localFieldsOf(resolved, ms)["hour"]) % 12 !== 0,
-    );
-  return split || (classes.includes(differs) && !unwrapped)
-    ? rangeFromSingles(
-        singlesOf(formatter, options, resolved, differs),
-        startMs,
-        endMs,
-      )
-    : null;
-}
-
-/** The text of a range the engine prints wrong for these two dates alone, else `null`. */
-function lostFieldText(
-  formatter: Intl.DateTimeFormat,
-  options: Intl.DateTimeFormatOptions,
-  resolved: Intl.ResolvedDateTimeFormatOptions,
-  startMs: number,
-  endMs: number,
-): string | null {
-  if (!isRangeLossCompatNeeded()) {
+  const canLose = isRangeLossCompatNeeded();
+  if (!split && !classes.length && !canLose) {
     return null;
   }
   if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
     // A range that runs back within a month of 1582 is `October - September 1582` otherwise.
     return formatter.format(startMs);
   }
-  const text = formatRangeChecked(formatter, options, startMs, endMs);
   const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
+  // A japanese range across 1873 is written from dates of two eras, whatever `addedClass` calls it.
+  const asked =
+    resolved.calendar === "japanese" &&
+    beforeJapaneseEras(startMs, resolved.timeZone) !==
+      beforeJapaneseEras(endMs, resolved.timeZone)
+      ? "G"
+      : differs;
+  // A class only the wrap pairs flag leaves the engine's range right at every other hour.
+  const unwrapped =
+    wrapOnly?.includes(differs) === true &&
+    [startMs, endMs].every(
+      (ms) => Number(localFieldsOf(resolved, ms)["hour"]) % 12 !== 0,
+    );
+  const wrong =
+    split ||
+    (classes.some((each) => each === differs || each === asked) && !unwrapped);
+  if (!wrong && !canLose) {
+    return null;
+  }
   const singles = singlesOf(formatter, options, resolved, differs);
-  return text !== null &&
-    losesField(
-      { text, formatter, options, resolved, differs, singles },
-      startMs,
-      endMs,
-    )
-    ? rangeFromSingles(singles, startMs, endMs)
-    : null;
+  if (!wrong) {
+    const text = formatRangeChecked(formatter, options, startMs, endMs);
+    if (
+      text === null ||
+      !losesField(
+        { text, formatter, options, resolved, differs, singles },
+        startMs,
+        endMs,
+      )
+    ) {
+      return null;
+    }
+  }
+  return rangeFromSingles(singles, startMs, endMs);
 }
 
 /**
@@ -332,8 +328,7 @@ export function rangeFieldsText(
     const resolved = formatter.resolvedOptions();
     return completesOwnDates(options, resolved)
       ? null
-      : (wrongClassText(formatter, options, resolved, startMs, endMs) ??
-          lostFieldText(formatter, options, resolved, startMs, endMs));
+      : repairedText(formatter, options, resolved, startMs, endMs);
   } catch {
     return null;
   }

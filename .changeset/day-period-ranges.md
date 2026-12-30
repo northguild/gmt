@@ -45,6 +45,7 @@ A month and day over two years prints both years in locales that left them out.
 - Years before 1873 in the `japanese` calendar are counted in AD, and that decides which ranges name a year. With `en-u-ca-japanese` and `{ month: "long", day: "numeric" }`:
   - From an AD year before 1873 to another year, both years are printed. `1872-03-05` to `1873-03-05` was `March 5, 5 - March 5, 6 Meiji` and is now `March 5, 1872 AD - March 5, 6 Meiji`.
   - From BC to a later era, the month and day are printed alone, as for any two eras. `-000043-03-15` to `0044-03-15` was `March 17, -687 - March 17, -600 Taika (645-650)` and is now `March 15 - March 15`.
+  - A month and year from BC to a later era names both eras, also in languages that print no era with a month and year. `gd-u-ca-japanese`, `-000043-03-05` to `0044-04-05` with `{ year: "numeric", month: "long" }`, was `Am Màrt 44 - An Giblean 44` and is now `Am Màrt 44 RC - An Giblean 44 AD`.
   - Inside one year in which the runtime starts an era of its own, such as 1868, the range prints as in any other single year. `1868-03-05` to `1868-12-05` with `{ day: "numeric" }` was `3/5/4 Keiō (1865-1868) - 12/5/1 Meiji` and is now `3/5 - 12/5`.
 
 In Safari on macOS, three ranges are now right.

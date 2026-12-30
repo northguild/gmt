@@ -164,6 +164,157 @@ describe("a month and day in two eras names no year", () => {
     },
   );
 
+  // The engine takes such a range for one of two eras, whatever the calendar says: in these languages
+  // its pattern for two eras drops an era or moves it to the other date.
+  it.each`
+    language | options                                                  | start           | end
+    ${"ko"}  | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"1868-03-05"} | ${"2024-03-05"}
+    ${"ca"}  | ${{ dateStyle: "long" }}                                 | ${"1867-03-05"} | ${"1926-12-26"}
+    ${"ca"}  | ${{ dateStyle: "long" }}                                 | ${"1926-12-26"} | ${"1867-03-05"}
+    ${"hr"}  | ${{ dateStyle: "medium" }}                               | ${"1867-03-05"} | ${"1926-12-26"}
+    ${"tr"}  | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"1860-03-05"} | ${"2019-05-01"}
+    ${"tr"}  | ${{ year: "numeric", month: "numeric", day: "numeric" }} | ${"1872-12-31"} | ${"1873-01-01"}
+    ${"ko"}  | ${{ year: "numeric", month: "short", day: "numeric" }}   | ${"1872-12-31"} | ${"1873-01-01"}
+    ${"ca"}  | ${{ dateStyle: "long" }}                                 | ${"1873-01-01"} | ${"1872-12-31"}
+    ${"hr"}  | ${{ dateStyle: "medium" }}                               | ${"1873-01-01"} | ${"1872-12-31"}
+  `(
+    "$language prints both dates of a japanese range from before 1873 in full: $start to $end",
+    ({ language, options, start, end }) => {
+      const locale = `${language}-u-ca-japanese`;
+      const runs = (text: string) => text.match(/[\p{L}\p{M}\p{Nd}]+/gu) ?? [];
+      const singles = [start, end].flatMap((date) =>
+        runs(formatDate(date, locale, options)),
+      );
+      expect(singles.length).toBeGreaterThan(6);
+      for (const text of threeRanges(start, end, locale, options)) {
+        expect(runs(text)).toEqual(singles);
+      }
+    },
+  );
+
+  // The first and the last day of each era of Japan: era year 1 begins inside a Gregorian year.
+  describe.each(["1867-03-05", "-000043-03-15"])(
+    "a japanese range from %s names the era of its other date",
+    (early) => {
+      it.each([
+        "1873-01-01",
+        "1912-07-29",
+        "1912-07-30",
+        "1926-12-24",
+        "1926-12-25",
+        "1989-01-07",
+        "1989-01-08",
+        "2019-04-30",
+        "2019-05-01",
+      ])("%s", (late) => {
+        const options = { dateStyle: "long" } as const;
+        const locale = "en-u-ca-japanese";
+        const [first, last] = [early, late].map((date) =>
+          formatDate(date, locale, options),
+        );
+        // Some hosts write the era before the year in one date and after it in a range.
+        const words = (text: string) =>
+          text.match(/[\p{L}\p{N}]+/gu)!.toSorted();
+        const dates = (text: string) => text.split(/\s[-–]\s/).map(words);
+        for (const text of threeRanges(early, late, locale, options)) {
+          expect(dates(text)).toEqual([words(first!), words(last!)]);
+        }
+        for (const text of threeRanges(late, early, locale, options)) {
+          expect(dates(text)).toEqual([words(last!), words(first!)]);
+        }
+      });
+    },
+  );
+
+  // The month and year of these languages name no era in this calendar; 44 stands on both sides.
+  it.each`
+    locale   | options
+    ${"te"}  | ${{ year: "numeric", month: "long" }}
+    ${"os"}  | ${{ year: "numeric", month: "long" }}
+    ${"kea"} | ${{ year: "numeric", month: "long" }}
+    ${"gd"}  | ${{ year: "numeric", month: "long" }}
+    ${"fur"} | ${{ year: "numeric", month: "long" }}
+    ${"yue"} | ${{ year: "numeric", era: "narrow" }}
+    ${"yue"} | ${{ year: "numeric", era: "short" }}
+  `(
+    "a $locale japanese range between 44 BC and a later era names both eras with $options",
+    ({ locale, options }) => {
+      const eras = (calendar: string, date: string): string[] =>
+        (["long", "short", "narrow"] as const).map(
+          (era) =>
+            cachedFormatter("DateTimeFormat", `${locale}-u-ca-${calendar}`, {
+              era,
+              timeZone: "UTC",
+            })
+              .formatToParts(convertUtcToUnix(`${date}T00:00:00Z`)!)
+              .find((part) => part.type === "era")!.value,
+        );
+      const early = "-000043-03-05";
+      const bc = eras("gregory", early);
+      for (const [calendar, late] of [
+        ["gregory", "0044-03-05"],
+        ["japanese", "2024-03-05"],
+      ] as const) {
+        const other = eras(calendar, late);
+        const texts = [[early, late] as const, [late, early] as const].flatMap(
+          ([start, end]) =>
+            threeRanges(start, end, `${locale}-u-ca-japanese`, options),
+        );
+        for (const text of texts) {
+          const rest = bc
+            .map((era) => text.replace(era, ""))
+            .filter((each) => each !== text);
+          expect(rest).not.toEqual([]);
+          expect(
+            rest.some((each) => other.some((era) => each.includes(era))),
+          ).toBe(true);
+        }
+      }
+    },
+  );
+
+  // `ms` writes BC as `S.M.`, which holds the narrow name of Shōwa.
+  it.each`
+    start              | end
+    ${"1873-01-01"}    | ${"-000043-03-05"}
+    ${"-000043-03-05"} | ${"1873-01-01"}
+    ${"-000043-03-05"} | ${"1950-01-01"}
+    ${"-000043-03-05"} | ${"0044-03-05"}
+  `(
+    "a ms japanese range from $start to $end writes BC as the single date does",
+    ({ start, end }) => {
+      const options = { dateStyle: "medium" } as const;
+      const locale = "ms-u-ca-japanese";
+      const era = cachedFormatter("DateTimeFormat", "ms-u-ca-gregory", {
+        era: "short",
+        timeZone: "UTC",
+      })
+        .formatToParts(convertUtcToUnix("-000043-03-05T00:00:00Z")!)
+        .find((part) => part.type === "era")!.value;
+      for (const text of threeRanges(start, end, locale, options)) {
+        expect(text.split(era)).toHaveLength(2);
+        expect(text.replace(era, "")).not.toMatch(/\.\s*\p{L}|\p{L}\./u);
+      }
+    },
+  );
+
+  // Both dates are in AD, which can print once. Some hosts write the later date of any range of this
+  // calendar as month, year, day, so the order is the one of two years of Reiwa.
+  it("prints the year, month and day of a ko japanese range before 1873 in the order of a later one", () => {
+    const locale = "ko-u-ca-japanese";
+    const options = { dateStyle: "long" } as const;
+    const inReiwa = threeRanges("2020-03-05", "2021-03-05", locale, options);
+    const before = threeRanges("1868-03-05", "1869-03-05", locale, options);
+    const years: Record<string, string> = { "2": "1868", "3": "1869" };
+    for (const [index, text] of before.entries()) {
+      expect(text.match(/\d+년?/g)).toEqual(
+        inReiwa[index]!.match(/\d+년?/g)!.map((run) =>
+          run.endsWith("년") ? `${years[run.slice(0, -1)]!}년` : run,
+        ),
+      );
+    }
+  });
+
   // `ja` writes a range in numbers, shorter than its single dates.
   it.each`
     start           | end             | numbers

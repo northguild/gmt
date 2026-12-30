@@ -1,5 +1,5 @@
-import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
-import { cachedFormatter } from "./formatterCache";
+import { beforeJapaneseEras, FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
+import { cachedFormatter, partValue } from "./formatterCache";
 import { type DateClass, fieldsAdded, timeFields } from "./rangeAddedFields";
 import { plainSpaces, rangeFromSingles } from "./rangeFallback";
 import { greatestDateClass, localFieldsOf } from "./rangeFieldValues";
@@ -43,8 +43,13 @@ export function addedClass(
       : "M";
 }
 
-/** The class of the greatest date field that differs between two instants, in the formatter's zone. */
-function dateClassBetween(
+/**
+ * The class of the greatest date field that differs between two instants, in the formatter's zone,
+ * with the calendar's own eras (`addedClass`); `null` on one day.
+ *
+ * @example dateClassBetween(new Intl.DateTimeFormat("en", { timeZone: "UTC" }).resolvedOptions(), 0, 86_400_000) // "d"
+ */
+export function dateClassBetween(
   resolved: Intl.ResolvedDateTimeFormatOptions,
   ms1: number,
   ms2: number,
@@ -54,6 +59,33 @@ function dateClassBetween(
     localFieldsOf(resolved, ms2),
   );
   return greatest === null ? null : addedClass(resolved, greatest, ms1, ms2);
+}
+
+/**
+ * The date fields a range of these options adds to each of its ends (`fieldsAdded`), and the class
+ * of the greatest date field in which the ends differ (`dateClassBetween`). The month and year of a
+ * japanese date name no era in some languages (`te`), and a range from BC to AD would then
+ * print 44 BC and AD 44 alike: it adds the era as the Gregorian calendar does.
+ */
+function addedTo(
+  want: Intl.DateTimeFormat,
+  options: Intl.DateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): [ReturnType<typeof fieldsAdded>, DateClass | null] {
+  const resolved = want.resolvedOptions();
+  const { calendar, timeZone } = resolved;
+  const greatest = dateClassBetween(resolved, ms1, ms2);
+  const first = Math.min(ms1, ms2);
+  const namesNoEra =
+    calendar === "japanese" &&
+    greatest === "G" &&
+    beforeJapaneseEras(first, timeZone) &&
+    partValue(want, first, "era") === undefined;
+  return [
+    fieldsAdded(options, namesNoEra ? "gregory" : calendar, greatest),
+    greatest,
+  ];
 }
 
 /** The date options, each with the class of the date field it prints. */
@@ -108,9 +140,7 @@ export function lacksDate(
   ms1: number,
   ms2: number,
 ): boolean {
-  const resolved = want.resolvedOptions();
-  const greatest = dateClassBetween(resolved, ms1, ms2);
-  const added = fieldsAdded(options, resolved.calendar, greatest);
+  const [added] = addedTo(want, options, ms1, ms2);
   return (
     Object.keys(added).length > 0 &&
     plainSpaces(text) === plainSpaces(rangeFromSingles(want, ms1, ms2))
@@ -137,9 +167,7 @@ export function rangeFromDatedSingles(
   ms2: number,
 ): string {
   const want = cachedFormatter("DateTimeFormat", locale, formatOptions);
-  const resolved = want.resolvedOptions();
-  const greatest = dateClassBetween(resolved, ms1, ms2);
-  const added = fieldsAdded(formatOptions, resolved.calendar, greatest);
+  const [added, greatest] = addedTo(want, formatOptions, ms1, ms2);
   if (Object.keys(added).length > 0) {
     return rangeFromSingles(
       cachedFormatter("DateTimeFormat", locale, {
