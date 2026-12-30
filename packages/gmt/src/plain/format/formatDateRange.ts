@@ -8,7 +8,7 @@ import {
   cachedFormatter,
   checkFormatterArguments,
 } from "../../internal/formatterCache";
-import { rangeFromDatedSingles } from "../../internal/rangeSingles";
+import { keepingDates } from "../../internal/rangeSingles";
 
 /**
  * Format a plain date range using the Temporal Intl.DateTimeFormat formatRange API.
@@ -79,8 +79,13 @@ export function formatDateRange(
     const ms1 = startParsed.toZonedDateTime("UTC").epochMilliseconds;
     const ms2 = endParsed.toZonedDateTime("UTC").epochMilliseconds;
     return normalizeRangeText(
-      formatRangeRepaired(formatter, resolved, ms1, ms2) ??
-        rangeFromDatedSingles(locale, resolved, ms1, ms2),
+      keepingDates(
+        formatRangeRepaired(formatter, resolved, ms1, ms2),
+        locale,
+        resolved,
+        ms1,
+        ms2,
+      ),
       formatter,
     );
   } catch {

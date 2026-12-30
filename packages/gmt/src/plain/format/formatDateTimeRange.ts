@@ -9,7 +9,7 @@ import {
   cachedFormatter,
   checkFormatterArguments,
 } from "../../internal/formatterCache";
-import { rangeFromDatedSingles } from "../../internal/rangeSingles";
+import { keepingDates } from "../../internal/rangeSingles";
 
 /**
  * Format a plain datetime range using the Temporal Intl.DateTimeFormat formatRange API.
@@ -81,9 +81,15 @@ export function formatDateTimeRange(
     const ms2 = endParsed.toZonedDateTime("UTC").epochMilliseconds;
     const out = formatRangeRepaired(formatter, formatOptions, ms1, ms2);
     return normalizeRangeText(
-      out === null
-        ? rangeFromDatedSingles(locale, formatOptions, ms1, ms2)
-        : keepingDayPeriods(out, locale, formatOptions, ms1, ms2),
+      keepingDates(
+        out === null
+          ? null
+          : keepingDayPeriods(out, locale, formatOptions, ms1, ms2),
+        locale,
+        formatOptions,
+        ms1,
+        ms2,
+      ),
       formatter,
     );
   } catch {

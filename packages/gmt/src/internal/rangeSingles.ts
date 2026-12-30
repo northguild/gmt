@@ -1,7 +1,31 @@
+import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
 import { cachedFormatter } from "./formatterCache";
 import { type DateClass, fieldsAdded, timeFields } from "./rangeAddedFields";
 import { plainSpaces, rangeFromSingles } from "./rangeFallback";
 import { greatestDateClass, localFieldsOf } from "./rangeFieldValues";
+import { localTime } from "./repairedFormatter";
+
+/**
+ * The class the added fields are read by, where the engine's own eras are not the calendar's: a
+ * japanese date before 1873 is in a Gregorian era (D25).
+ *
+ * @example addedClass({ calendar: "japanese", timeZone: "UTC" }, "y", Date.UTC(1872, 11, 31), Date.UTC(1873, 0, 1)) // "G"
+ */
+export function addedClass<T extends string>(
+  {
+    calendar,
+    timeZone,
+  }: Pick<Intl.ResolvedDateTimeFormatOptions, "calendar" | "timeZone">,
+  differs: T,
+  startMs: number,
+  endMs: number,
+): T | "G" {
+  const beforeEras = (ms: number): boolean =>
+    localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
+  return calendar === "japanese" && beforeEras(startMs) !== beforeEras(endMs)
+    ? "G"
+    : differs;
+}
 
 /** The class of the greatest date field that differs between two instants, in the formatter's zone. */
 function dateClassBetween(
@@ -9,10 +33,11 @@ function dateClassBetween(
   ms1: number,
   ms2: number,
 ): DateClass | null {
-  return greatestDateClass(
+  const greatest = greatestDateClass(
     localFieldsOf(resolved, ms1),
     localFieldsOf(resolved, ms2),
   );
+  return greatest === null ? null : addedClass(resolved, greatest, ms1, ms2);
 }
 
 /** The date options, each with the class of the date field it prints. */
@@ -113,4 +138,30 @@ export function rangeFromDatedSingles(
   return first === want.format(ms2) && printsOneDate(formatOptions, greatest)
     ? first
     : rangeFromSingles(want, ms1, ms2);
+}
+
+/**
+ * The text of a range with the date that tells its ends apart: the two dated singles where there is
+ * no text, or where it leaves that date out (`lacksDate`). Every range function ends with it.
+ *
+ * @param text the range as printed or repaired, `null` when it could not be
+ * @param locale the locale or locale list
+ * @param formatOptions the options of the range, zone already set
+ * @param ms1 the start in epoch milliseconds
+ * @param ms2 the end in epoch milliseconds
+ * @returns the range, or `""` when there is none
+ *
+ * @example keepingDates("6 AM – 6 AM", "en", { hour: "numeric", timeZone: "UTC" }, 21_600_000, 108_000_000) // "1/1/1970, 6 AM – 1/2/1970, 6 AM"
+ */
+export function keepingDates(
+  text: string | null,
+  locale: string | string[] | undefined,
+  formatOptions: Intl.DateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): string {
+  const want = cachedFormatter("DateTimeFormat", locale, formatOptions);
+  return text === null || lacksDate(text, want, formatOptions, ms1, ms2)
+    ? rangeFromDatedSingles(locale, formatOptions, ms1, ms2)
+    : text;
 }

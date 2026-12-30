@@ -40,10 +40,16 @@ export interface PrintedRange {
 const YEAR_PARTS: ReadonlySet<string> = new Set(["year", "relatedYear"]);
 
 /**
- * The calendars whose range counts an end before 1582-10-15 as Julian when it runs back in time.
- * The other calendars with that Gregorian cutover are read by their own check (D37).
+ * The calendars with ICU's Gregorian cutover: a range counts an end before 1582-10-15 as Julian when
+ * it runs back in time, also on an engine that prints the single dates of all five right (no D37).
  */
-const BACKWARDS_WRONG: ReadonlySet<string> = new Set(["gregory", "iso8601"]);
+const BACKWARDS_WRONG: ReadonlySet<string> = new Set([
+  "gregory",
+  "iso8601",
+  "buddhist",
+  "japanese",
+  "roc",
+]);
 
 /** The start of 1 Muharram AH 1 (ISO 0622-07-15, the earliest any islamic calendar puts it). */
 const HIJRA_MS = Temporal.Instant.from(

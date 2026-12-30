@@ -81,6 +81,26 @@ describe("fieldsAdded", () => {
     },
   );
 
+  // An engine counts the years of these calendars through year 1 in one era, so it adds the year.
+  it.each`
+    calendar              | expected
+    ${"islamic-civil"}    | ${{ year: n }}
+    ${"islamic-tbla"}     | ${{ year: n }}
+    ${"islamic-umalqura"} | ${{ year: n }}
+    ${"coptic"}           | ${{ year: n }}
+    ${"roc"}              | ${{}}
+    ${"ethiopic"}         | ${{}}
+    ${"japanese"}         | ${{}}
+    ${"gregory"}          | ${{}}
+  `(
+    "a month and day in two $calendar eras adds $expected",
+    ({ calendar, expected }) => {
+      expect(fieldsAdded({ month: "long", day: n }, calendar, "G")).toEqual(
+        expected,
+      );
+    },
+  );
+
   it.each(["a", "h", "m", null])("adds nothing where %s differs", (differs) => {
     expect(fieldsAdded({ hour: n }, "gregory", differs)).toEqual({});
   });

@@ -136,6 +136,13 @@ type AddedFields = Pick<
 const ERA_ON_REQUEST: ReadonlySet<string> = new Set(["gregory", "iso8601"]);
 
 /**
+ * Whether two eras of this calendar differ by a year alone in a range. An engine counts coptic and
+ * islamic years through year 1 in one era, so its range is the one for two years.
+ */
+const countsOneEra = (calendar: string): boolean =>
+  calendar === "coptic" || calendar.startsWith("islamic");
+
+/**
  * The date fields a range writes that its options do not name, so that its two ends print apart. An
  * engine takes the range pattern for the greatest field that differs (ECMA-402
  * PartitionDateTimeRangePattern), and that pattern holds:
@@ -145,7 +152,8 @@ const ERA_ON_REQUEST: ReadonlySet<string> = new Set(["gregory", "iso8601"]);
  *   added to it, but a month without a year takes its day.
  * - beside times alone, the whole date; beside a minute, a second or a day period that has no hour
  *   and has a date field, nothing.
- * - beside a day, the month and the year where they differ, and beside a year the era.
+ * - beside a day, the month and the year where they differ, and beside a year the era. A month and
+ *   day in two eras name no year, except in coptic and islamic, whose eras differ as years do.
  * - beside a month or a weekday alone, nothing: `March – March` is the range of March in two years.
  *
  * @param options the options a formatter was built with
@@ -161,7 +169,8 @@ export function fieldsAdded(
   calendar: string,
   differs: string | null,
 ): AddedFields {
-  const at = ADDED.findIndex(([name]) => name === differs);
+  const greatest = differs === "G" && countsOneEra(calendar) ? "y" : differs;
+  const at = ADDED.findIndex(([name]) => name === greatest);
   if (at < 0 || options.dateStyle !== undefined) {
     return {};
   }
@@ -181,11 +190,11 @@ export function fieldsAdded(
   if (options.hour !== undefined || options.timeStyle !== undefined) {
     const shown =
       options[ADDED[at]![1]] !== undefined ||
-      (differs === "G" && ownEra && year !== undefined);
+      (greatest === "G" && ownEra && year !== undefined);
     if (!shown) {
       return missing(at);
     }
-    return differs === "M" && year === undefined ? missing(3) : {};
+    return greatest === "M" && year === undefined ? missing(3) : {};
   }
   if (times || era !== undefined) {
     return {};
@@ -193,7 +202,7 @@ export function fieldsAdded(
   if (year !== undefined) {
     const dated =
       day === undefined ? weekday === undefined : month !== undefined;
-    return differs === "G" && dated && !ownEra ? { era: "short" } : {};
+    return greatest === "G" && dated && !ownEra ? { era: "short" } : {};
   }
   if (day === undefined || (weekday !== undefined && month === undefined)) {
     return {};
@@ -201,5 +210,5 @@ export function fieldsAdded(
   if (month === undefined) {
     return missing(at);
   }
-  return differs === "y" ? { year: "numeric" } : {};
+  return greatest === "y" ? { year: "numeric" } : {};
 }

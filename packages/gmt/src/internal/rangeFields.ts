@@ -1,6 +1,5 @@
 import { cachedFormatter, partValue } from "./formatterCache";
 import { DATE_KEYS, TIME_KEYS, verdictKey } from "./patternKey";
-import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
 import { fieldsAdded, timeFields } from "./rangeAddedFields";
 import { rangeVerdict, type RangeVerdict } from "./rangeDetector";
 import { fieldCheckOptions } from "./isoMonthNames";
@@ -12,7 +11,7 @@ import {
   rangeFieldsEqual,
 } from "./rangeFieldValues";
 import { rangeFromSingles } from "./rangeFallback";
-import { localTime } from "./repairedFormatter";
+import { addedClass } from "./rangeSingles";
 import { ensureRangeHooks, formatRangeChecked } from "./rangeRepairs";
 import { losesField } from "./rangeLoss";
 import {
@@ -110,27 +109,6 @@ function greatestClass(
     return "h";
   }
   return differs("minute") ? "m" : null;
-}
-
-/**
- * The class the added fields are read by, where the engine's own eras are not the calendar's: a
- * japanese date before 1873 is in a Gregorian era (D25), and coptic has one era on both sides of
- * its year 1.
- */
-function addedClass(
-  { calendar, timeZone }: Intl.ResolvedDateTimeFormatOptions,
-  differs: string,
-  startMs: number,
-  endMs: number,
-): string {
-  if (calendar === "coptic" && differs === "G") {
-    return "y";
-  }
-  const beforeEras = (ms: number): boolean =>
-    localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
-  return calendar === "japanese" && beforeEras(startMs) !== beforeEras(endMs)
-    ? "G"
-    : differs;
 }
 
 /**

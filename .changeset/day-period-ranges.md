@@ -9,10 +9,9 @@ A range over two days with only time options keeps both dates.
 - Before, `formatDateTimeRange`, `bgc`, 10 to 12 July at 06:00 with `{ hour: "numeric", dayPeriod: "long" }`: `६ तडके - ६ तडके`
 - After: `२०२४-०७-१० ६ तडके - २०२४-०७-१२ ६ तडके`
 
-A range no longer drops its end when the two dates differ only after a field the options leave out. This affects `formatDateRange`, `formatDateTimeRange` and `formatZonedRange`.
+A range with an hour or `timeStyle`, or with time fields alone, no longer drops its end when the two dates differ only in a field the options leave out. GMT adds the date fields that tell the two ends apart. This affects `formatDateTimeRange` and `formatZonedRange`.
 
-- With an hour or `timeStyle`, or with time fields alone, GMT adds the date fields that tell the two ends apart.
-- With a minute, second or day period but no hour, beside a date field, GMT adds no field.
+With a minute, second or day period but no hour, beside a date field, GMT adds no field. It prints both ends with the fields you asked for, so the two can read the same.
 
 - Before, `en`, 25 July 06:00 to 09:00 with `{ month: "long", hour: "numeric", dayPeriod: "long" }`: `July at 6 in the morning`
 - After: `July, 6 - 9 in the morning`
@@ -41,12 +40,14 @@ A month and day over two years prints both years in locales that left them out.
 
 - Before, `as`, `2023-03-05` to `2024-03-05` with `{ weekday: "short", month: "long", day: "numeric" }`: `দেও, ৫ মাৰ্চ - মঙ্গল, ৫ মাৰ্চ`
 - After: `দেও, ৫ মাৰ্চ, ২০২৩ - মঙ্গল, ৫ মাৰ্চ, ২০২৪`
+- `fa`, `2018-03-05` to `2020-03-05` with `{ month: "long", day: "numeric" }`, was `۱۴ اسفند تا ۱۵ اسفند` and is now `۱۴ اسفند ۱۳۹۶ تا ۱۵ اسفند ۱۳۹۸`. `formatDateRange`, `formatDateTimeRange` and `formatZonedRange` now give the same text.
+- Two dates in different eras, such as 2018 and 2020 in the `japanese` calendar, still print the month and day only, as the runtime does. The Coptic calendar prints both years, because it has one era.
 
 In Safari on macOS, three ranges are now right.
 
 - A month and day over two years in the Buddhist calendar prints both years. `en-u-ca-buddhist`, 20 March 2024 to 21 March 2025, was `March 20 - March 21`.
-- A range that runs back to a date before 15 October 1582 prints that date as a single date does. `en`, `1997-07-30` to `1581-09-10`, was `Jul 30, 1997 - Aug 31, 1581` and is now `Jul 30, 1997 - Sep 10, 1581`.
-- A range before the Hijra names its era. `en-u-ca-islamic-civil`, `0600-03-20` to `0601-03-20` with `{ year: "numeric" }`, was `-23 - -21 AH` and is now `24 Before Hijra - 22 Before Hijra`. Other runtimes have no name for that era, and there the result is `""`.
+- A range that runs back to a date before 15 October 1582 prints that date as a single date does, in the Gregorian, ISO, Buddhist, Japanese and ROC calendars. `en`, `1997-07-30` to `1581-09-10`, was `Jul 30, 1997 - Aug 31, 1581` and is now `Jul 30, 1997 - Sep 10, 1581`.
+- A range before the Hijra names its era. `en-u-ca-islamic-civil`, `0600-03-20` to `0601-03-20` with `{ year: "numeric" }`, was `-23 - -21 AH` and is now `24 Before Hijra - 22 Before Hijra`. A month and day from before the Hijra to after it prints both years: `en-u-ca-islamic-civil`, `0600-07-18` to `0623-07-08` with `{ month: "long", day: "numeric" }`, is `Rabiʻ II 26, 23 Before Hijra - Muharram 1, 2 AH`. Other runtimes have no name for that era, and there the result is `""`.
 
 In Firefox, a range with a flexible `dayPeriod` no longer prints AM or PM in its place, with or without a zone name.
 
