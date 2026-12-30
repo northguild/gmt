@@ -6,7 +6,9 @@
  * A filter button is a toggle (`aria-pressed`): pressing it shows its group, pressing it again
  * shows every card. The count line is a polite live region.
  */
-import { FIRST_CARDS } from "./upstream-cards";
+
+/** How many cards show before "Show all". Kept here, as `upstream-cards.ts` loads every filing. */
+export const FIRST_CARDS = 12;
 
 export function mountUpstreamFilter(
   root: HTMLElement,

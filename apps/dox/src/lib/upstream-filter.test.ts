@@ -5,8 +5,8 @@ import { filings } from "../data/upstream-filings";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { button } from "../widgets/builders/button";
 import { html, setHtml } from "../widgets/builders/html";
-import { CARD_FILTERS, FIRST_CARDS, cardFilter } from "./upstream-cards";
-import { mountUpstreamFilter } from "./upstream-filter";
+import { CARD_FILTERS, cardFilter } from "./upstream-cards";
+import { FIRST_CARDS, mountUpstreamFilter } from "./upstream-filter";
 
 /** The tracker's markup, as `UpstreamTracker.astro` writes it, with one card per real filing. */
 function render(): {

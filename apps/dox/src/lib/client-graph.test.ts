@@ -102,4 +102,12 @@ describe("the client import graph", () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it("keeps the filings data out of the /upstream/ filter script", () => {
+    // The cards are in the HTML, so the script needs none of the text they were built from.
+    const { files } = reachableFrom(path.join(SRC, "lib/upstream-filter.ts"));
+    expect([...files].map((file) => path.relative(SRC, file))).not.toContain(
+      "data/upstream-filings.ts",
+    );
+  });
 });

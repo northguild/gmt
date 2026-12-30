@@ -14,9 +14,6 @@ export const CARD_FILTERS = [
 
 type CardFilter = (typeof CARD_FILTERS)[number]["id"];
 
-/** How many cards show before "Show all". */
-export const FIRST_CARDS = 12;
-
 /** The repositories of the Temporal standard and its polyfills. */
 const TEMPORAL_GROUPS: ReadonlySet<string> = new Set([
   "js-temporal/temporal-polyfill",
