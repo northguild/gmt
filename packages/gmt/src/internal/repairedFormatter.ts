@@ -3,8 +3,8 @@ import { Temporal } from "./temporal";
 
 /*
  * What the formatter wrappers of D25, D37 and D38 share: the shape of a repaired formatter, the
- * time value a call takes and the wall-clock time of an instant, which D29 and D39 read
- * too. It goes with the last of the five.
+ * time value a call takes and the wall-clock time of an instant, which the other repairs of a
+ * formatted year or range read too. It goes with the last file that imports it.
  */
 
 /** A time value as `Intl` reads it: a number, a `Date`, or `undefined` for now. */

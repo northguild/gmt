@@ -55,11 +55,7 @@ function standPairs(ends: Ends): [Stand, Stand] {
       donors.set(year, previous);
     }
     return ends.map((end) =>
-      Temporal.Instant.fromEpochMilliseconds(
-        movedTo(end, donors.get(end.date.year)!, "UTC"),
-      )
-        .toZonedDateTimeISO("UTC")
-        .toPlainDateTime(),
+      localTime(movedTo(end, donors.get(end.date.year)!, "UTC"), "UTC"),
     ) as unknown as Stand;
   };
   return [pair(), pair()];

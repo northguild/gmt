@@ -1,4 +1,8 @@
-import { beforeErasParts, FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
+import {
+  beforeErasParts,
+  beforeJapaneseEras,
+  FIRST_JAPANESE_ERA_YEAR,
+} from "./eraLayout";
 import { Temporal } from "./temporal";
 import {
   isIslamicEraCompatNeeded,
@@ -8,7 +12,11 @@ import {
 } from "./temporalCompat/capabilities";
 import { japaneseDatedOptions } from "./rangeAddedFields";
 import { rangeHooks } from "./rangeHooks";
-import { repairedFormatter, toMilliseconds } from "./repairedFormatter";
+import {
+  localTime,
+  repairedFormatter,
+  toMilliseconds,
+} from "./repairedFormatter";
 import { shiftedByDays } from "./shiftedByDays";
 import { digitSetOf, digitsOf } from "./weekYearText";
 
@@ -105,13 +113,6 @@ export function widenRelatedYear(
   return callerOptions;
 }
 
-/** The ISO year (in the formatter's zone) and the Hijra check of an instant. */
-function zonedAt(ms: number, timeZone: string): Temporal.ZonedDateTime {
-  return Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(
-    timeZone,
-  );
-}
-
 /**
  * The formatter itself, or a wrapper that repairs the years of D25, D26 and D27 where the engine
  * prints them wrongly.
@@ -184,7 +185,7 @@ export function repairYearPrinting(
       .join("");
   /** A date's parts with its era, which a range across 1873 writes unasked. */
   const datedParts = (ms: number): Intl.DateTimeFormatPart[] =>
-    zonedAt(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR
+    beforeJapaneseEras(ms, timeZone)
       ? beforeErasParts(
           // A `timeStyle` takes no field beside it, so the fields are asked for by name.
           {
@@ -213,7 +214,7 @@ export function repairYearPrinting(
 
   /** D25: the instant is before the first Japanese era (ISO year in the formatter's zone). */
   const beforeEras = (ms: number): boolean =>
-    era && zonedAt(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
+    era && beforeJapaneseEras(ms, timeZone);
 
   /** D26: the instant is before the Hijra, decided by Temporal (era `bh`, or year 0 or less). */
   const beforeHijra = (ms: number): boolean => {
@@ -221,7 +222,7 @@ export function repairYearPrinting(
       return false;
     }
     try {
-      const date = zonedAt(ms, timeZone).withCalendar(calendar);
+      const date = localTime(ms, timeZone).withCalendar(calendar);
       return date.era === "bh" || date.year <= 0;
     } catch {
       return false;
@@ -236,7 +237,8 @@ export function repairYearPrinting(
 
   /** The instants shifted by whole years that keep date and time, or `null` when none does. */
   const shiftOf = (ms: number): number | null => {
-    const start = zonedAt(ms, timeZone);
+    const start =
+      Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
     for (const years of SHIFTS) {
       const moved = start.add({ years });
       if (

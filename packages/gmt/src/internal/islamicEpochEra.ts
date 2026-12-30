@@ -5,6 +5,7 @@ import { Temporal } from "./temporal";
 import { isIslamicEpochEraCompatNeeded } from "./temporalCompat/capabilities";
 import { digitRuns, digitSetOf, digitsOf } from "./weekYearText";
 import { yearNumerals, type YearNumerals } from "./yearDigits";
+import { localTime } from "./repairedFormatter";
 import { shiftedByDays } from "./shiftedByDays";
 import { ISLAMIC_CYCLE_DAYS, toMilliseconds } from "./yearPrinting";
 
@@ -74,8 +75,7 @@ function daysSinceEpoch(
   epoch: Temporal.PlainDate,
 ): number | null {
   try {
-    return Temporal.Instant.fromEpochMilliseconds(ms)
-      .toZonedDateTimeISO(timeZone)
+    return localTime(ms, timeZone)
       .toPlainDate()
       .since(epoch, { largestUnit: "days" }).days;
   } catch {

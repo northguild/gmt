@@ -1,4 +1,5 @@
 import { markRangeHandled, rangeHooks } from "./rangeHooks";
+import { localTime } from "./repairedFormatter";
 import { shiftedByDays } from "./shiftedByDays";
 import { Temporal } from "./temporal";
 import {
@@ -62,9 +63,7 @@ const COPTIC_YEAR_BIAS = 5776;
 function copticYearAt(ms: number, timeZone: string): number | null {
   try {
     return (
-      Temporal.Instant.fromEpochMilliseconds(ms)
-        .toZonedDateTimeISO(timeZone)
-        .withCalendar("ethioaa").year - COPTIC_YEAR_BIAS
+      localTime(ms, timeZone).withCalendar("ethioaa").year - COPTIC_YEAR_BIAS
     );
   } catch {
     return null;
@@ -92,9 +91,7 @@ function valueOf(run: string, table: readonly string[]): number {
  */
 function isEpochDay(ms: number, timeZone: string): boolean {
   try {
-    const date = Temporal.Instant.fromEpochMilliseconds(ms)
-      .toZonedDateTimeISO(timeZone)
-      .toPlainDate();
+    const date = localTime(ms, timeZone).toPlainDate();
     return (
       date.equals(EPOCH_DAY) ||
       (ms < ENGINE_ERA_SWITCH_MS &&

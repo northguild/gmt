@@ -12,6 +12,15 @@ import type { Temporal } from "./temporal";
 /** The first year the japanese calendar names by a Japanese era (Temporal; D25). */
 export const FIRST_JAPANESE_ERA_YEAR = 1873;
 
+/**
+ * Whether an instant is before the first Japanese era, by its ISO year in the zone.
+ *
+ * @example beforeJapaneseEras(0, "UTC") // false
+ */
+export function beforeJapaneseEras(ms: number, timeZone: string): boolean {
+  return localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
+}
+
 /** A year from which every japanese date is in one era, Reiwa. */
 const LATER_YEAR = 2400;
 
