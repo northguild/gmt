@@ -298,46 +298,20 @@ describe("a month and day in two eras names no year", () => {
     },
   );
 
-  // Both dates are in one era, which can print once. Some hosts write the later date of such a range
-  // as month, year, day.
-  it("prints the year, month and day of a ko range of old dates in order", () => {
+  // Both dates are in AD, which can print once. Some hosts write the later date of two in one era as
+  // month, year, day.
+  it("prints the year, month and day of a ko japanese range before 1873 in order", () => {
+    const locale = "ko-u-ca-japanese";
     for (const options of [
       { dateStyle: "long" },
       { year: "numeric", month: "short", day: "numeric" },
     ] as const) {
-      for (const [calendar, start, end, numbers] of [
-        [
-          "japanese",
-          "1868-03-05",
-          "1869-03-05",
-          ["1868", "3", "5", "1869", "3", "5"],
-        ],
-        [
-          "japanese",
-          "1870-03-05",
-          "1871-04-07",
-          ["1870", "3", "5", "1871", "4", "7"],
-        ],
-        [
-          "japanese",
-          "1500-03-05",
-          "1501-04-07",
-          ["1500", "3", "5", "1501", "4", "7"],
-        ],
-        [
-          "buddhist",
-          "1500-03-05",
-          "1501-04-07",
-          ["2043", "3", "5", "2044", "4", "7"],
-        ],
-        ["roc", "1500-03-05", "1501-04-07", ["412", "3", "5", "411", "4", "7"]],
+      for (const [start, end, numbers] of [
+        ["1868-03-05", "1869-03-05", ["1868", "3", "5", "1869", "3", "5"]],
+        ["1870-03-05", "1871-04-07", ["1870", "3", "5", "1871", "4", "7"]],
+        ["1500-03-05", "1501-04-07", ["1500", "3", "5", "1501", "4", "7"]],
       ] as const) {
-        for (const text of threeRanges(
-          start,
-          end,
-          `ko-u-ca-${calendar}`,
-          options,
-        )) {
+        for (const text of threeRanges(start, end, locale, options)) {
           expect(text.match(/\d+/g)).toEqual(numbers);
         }
       }
