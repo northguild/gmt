@@ -42,7 +42,10 @@ A month and day over two years prints both years in locales that left them out.
 - After: `দেও, ৫ মাৰ্চ, ২০২৩ - মঙ্গল, ৫ মাৰ্চ, ২০২৪`
 - `fa`, `2018-03-05` to `2020-03-05` with `{ month: "long", day: "numeric" }`, was `۱۴ اسفند تا ۱۵ اسفند` and is now `۱۴ اسفند ۱۳۹۶ تا ۱۵ اسفند ۱۳۹۸`. `formatDateRange`, `formatDateTimeRange` and `formatZonedRange` now give the same text.
 - Two dates in different eras, such as 2018 and 2020 in the `japanese` calendar, still print the month and day only, as the runtime does. The Coptic calendar prints both years, because it has one era.
-- A `japanese` range that starts or ends before 1873 prints the year and era of both dates, because those years are counted in AD. `en-u-ca-japanese`, `1872-03-05` to `1873-03-05` with `{ month: "long", day: "numeric" }`, was `March 5, 5 - March 5, 6 Meiji` and is now `March 5, 1872 AD - March 5, 6 Meiji`.
+- Years before 1873 in the `japanese` calendar are counted in AD, and that decides which ranges name a year. With `en-u-ca-japanese` and `{ month: "long", day: "numeric" }`:
+  - From an AD year before 1873 to another year, both years are printed. `1872-03-05` to `1873-03-05` was `March 5, 5 - March 5, 6 Meiji` and is now `March 5, 1872 AD - March 5, 6 Meiji`.
+  - From BC to a later era, the month and day are printed alone, as for any two eras. `-000043-03-15` to `0044-03-15` was `March 17, -687 - March 17, -600 Taika (645-650)` and is now `March 15 - March 15`.
+  - Inside one year in which the runtime starts an era of its own, such as 1868, the range prints as in any other single year. `1868-03-05` to `1868-12-05` with `{ day: "numeric" }` was `3/5/4 Keiō (1865-1868) - 12/5/1 Meiji` and is now `3/5 - 12/5`.
 
 In Safari on macOS, three ranges are now right.
 
