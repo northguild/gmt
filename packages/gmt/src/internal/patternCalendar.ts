@@ -2,6 +2,7 @@
 // a locale tag names with `-u-ca-`. Every name and number form is the host's.
 import { calendarDateFromEra } from "./calendarDateFromEra";
 import { eraNamesOf, monthNamesOfYear, namedCalendarOf } from "./calendarNames";
+import { canonicalCalendarSystem } from "./calendarSystemIds";
 import { cachedFormatter, cachedHostRead } from "./formatterCache";
 import { nativeDigitsFor, readDigits } from "./localeDigits";
 import {
@@ -52,7 +53,8 @@ export interface CalendarTexts {
 /**
  * The calendar a locale tag's dates are read in.
  *
- * A `-u-ca-` keyword decides (ECMA-402 ResolveLocale). Without one the text could be in the
+ * A `-u-ca-` keyword decides (ECMA-402 ResolveLocale), and a calendar with years of its own is read
+ * only where the host has data for the locale. Without one the text could be in the
  * locale's default calendar or in the Gregorian one, and the default is host data, so only a
  * locale whose default is Gregorian is read.
  *
@@ -72,7 +74,14 @@ export function patternCalendarOf(locale: string): CalendarSystem | null {
       cachedFormatter("DateTimeFormat", locale, {
         timeZone: "UTC",
       }).resolvedOptions().calendar;
-    return calendar === "gregory" || calendar === "iso8601" ? "gregory" : named;
+    if (calendar !== "gregory" && calendar !== "iso8601") return named;
+    // A keyword the host dropped still says the text is not Gregorian.
+    const asked = canonicalCalendarSystem(
+      new Intl.Locale(locale).calendar ?? "",
+    );
+    return asked === null || asked === "gregory" || asked === "iso8601"
+      ? "gregory"
+      : null;
   });
 }
 

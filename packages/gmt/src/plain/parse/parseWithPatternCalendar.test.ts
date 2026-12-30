@@ -497,6 +497,21 @@ describe("formatDate short-style text before an era's first year parses back", (
   });
 });
 
+// `tlh` (Klingon) has no locale data in any engine, so its text is the default locale's Gregorian
+// text. A date in a calendar with years of its own is not read as a Gregorian one.
+describe("parse*WithPattern with a tag the host has no locale data for", () => {
+  it.each`
+    tag                    | value           | expected
+    ${"tlh"}               | ${"2024-02-10"} | ${"2024-02-10"}
+    ${"tlh-u-ca-iso8601"}  | ${"2024-02-10"} | ${"2024-02-10"}
+    ${"tlh-u-ca-gregory"}  | ${"2024-02-10"} | ${"2024-02-10"}
+    ${"tlh-u-ca-buddhist"} | ${"2567-02-10"} | ${""}
+    ${"tlh-u-ca-islamic"}  | ${"1445-07-29"} | ${""}
+  `("reads '$value' in $tag as '$expected'", ({ tag, value, expected }) => {
+    expect(parseDateWithPattern(value, "yyyy-MM-dd", tag)).toBe(expected);
+  });
+});
+
 // A host may list other names beside a year than it does alone, and by the era of that year (`eu`
 // japanese writes the wide word as its short month before 1873). The names read are one set for
 // every year, so 1700 reads what 2024 reads.

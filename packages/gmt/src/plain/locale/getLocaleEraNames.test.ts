@@ -112,6 +112,22 @@ describe("getLocaleEraNames", () => {
     expect(getLocaleEraNames("not-a-locale")).toHaveLength(2);
   });
 
+  // `tlh` (Klingon) has no locale data in any engine. ECMA-402 `ResolveLocale` drops the keywords of
+  // such a tag with its language, so `formatDate` prints the default locale's Gregorian text.
+  it.each`
+    tag
+    ${"tlh-u-ca-japanese"}
+    ${"tlh-u-ca-hebrew"}
+    ${"tlh-u-ca-iso8601"}
+  `("lists the names $tag falls back to", ({ tag }) => {
+    expect(getLocaleEraNames(tag)).toHaveLength(2);
+    expect(getLocaleEraNames(tag)).toEqual(getLocaleEraNames("tlh"));
+  });
+
+  it("returns [] for a calendar outside CalendarSystem in a tag with no locale data", () => {
+    expect(getLocaleEraNames("tlh-u-ca-islamic")).toEqual([]);
+  });
+
   // ECMA-402 CanonicalizeLocaleList: `locale` may be a preference list; the first tag with locale
   // data is read (en-US weeks start on Sunday, fr-FR on Monday, ar-EG weekends are Friday and
   // Saturday: Intl.Locale#getWeekInfo), and a malformed tag anywhere in the list is invalid input.

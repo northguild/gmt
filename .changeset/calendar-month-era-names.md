@@ -14,6 +14,8 @@
   before the Hijra, and then only `Anno Hegirae` is listed.
 - A tag that names `islamic`, `islamic-rgsa` or an unknown calendar now returns `[]`.
 - A tag with no `-u-ca-` subtag returns the Gregorian names, as before.
+- A tag in a language the runtime has no data for, such as `dz-u-ca-japanese` in Chrome, returns the
+  default locale's Gregorian names, because that is what `formatDate` prints for it.
 
 ## Breaking changes
 

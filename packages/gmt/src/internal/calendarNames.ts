@@ -45,8 +45,9 @@ function partOf(
  * The calendar a tag names with `-u-ca-` (UTS #35 `ca` key), as a canonical id.
  *
  * @param resolvedLocale a well-formed BCP 47 tag
- * @returns the calendar; `null` when the tag names none (no `ca` key, or one with no value);
- *   `undefined` when it names a calendar GMT does not support or the host does not read
+ * @returns the calendar; `null` when the tag names none (no `ca` key, or one with no value) or the
+ *   host has no data for the locale, as ECMA-402 ResolveLocale then drops its keywords; `undefined`
+ *   when it names a calendar GMT does not support or the host does not read
  *
  * @example namedCalendarOf("en-u-ca-islamicc") // "islamic-civil"
  * @example namedCalendarOf("th-TH") // null
@@ -63,7 +64,10 @@ export function namedCalendarOf(
   const read = cachedFormatter("DateTimeFormat", resolvedLocale, {
     timeZone: "UTC",
   }).resolvedOptions().calendar;
-  return canonicalCalendarSystem(read) === canonical ? canonical : undefined;
+  if (canonicalCalendarSystem(read) === canonical) return canonical;
+  return Intl.DateTimeFormat.supportedLocalesOf(resolvedLocale).length === 0
+    ? null
+    : undefined;
 }
 
 /**

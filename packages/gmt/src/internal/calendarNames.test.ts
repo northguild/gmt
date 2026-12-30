@@ -49,6 +49,8 @@ describe("namedCalendarOf", () => {
     ${"en-u-ca-islamic"}             | ${undefined}
     ${"en-u-ca-islamic-rgsa"}        | ${undefined}
     ${"en-u-ca-foo"}                 | ${undefined}
+    ${"tlh-u-ca-hebrew"}             | ${null}
+    ${"tlh-u-ca-islamic"}            | ${undefined}
   `("reads $expected from '$tag'", ({ tag, expected }) => {
     expect(namedCalendarOf(tag)).toBe(expected);
   });
