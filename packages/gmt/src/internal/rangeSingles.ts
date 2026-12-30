@@ -7,9 +7,10 @@ import { localTime } from "./repairedFormatter";
 
 /**
  * The class the added fields are read by, where the engine's own eras are not the calendar's: a
- * japanese date before 1873 is in a Gregorian era (D25).
+ * japanese date before 1873 is in a Gregorian era (D25). AD runs on under the eras of Japan, so a
+ * range from it to one of them is two years apart, not two eras, and names both.
  *
- * @example addedClass({ calendar: "japanese", timeZone: "UTC" }, "y", Date.UTC(1872, 11, 31), Date.UTC(1873, 0, 1)) // "G"
+ * @example addedClass({ calendar: "japanese", timeZone: "UTC" }, "G", Date.UTC(1000, 2, 5), Date.UTC(2020, 2, 5)) // "y"
  */
 export function addedClass<T extends string>(
   {
@@ -19,12 +20,27 @@ export function addedClass<T extends string>(
   differs: T,
   startMs: number,
   endMs: number,
-): T | "G" {
-  const beforeEras = (ms: number): boolean =>
-    localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
-  return calendar === "japanese" && beforeEras(startMs) !== beforeEras(endMs)
-    ? "G"
-    : differs;
+): T | DateClass {
+  if (calendar !== "japanese") {
+    return differs;
+  }
+  const start = localTime(startMs, timeZone);
+  const end = localTime(endMs, timeZone);
+  if (Math.min(start.year, end.year) >= FIRST_JAPANESE_ERA_YEAR) {
+    return differs;
+  }
+  if (start.year > 0 !== end.year > 0) {
+    return "G";
+  }
+  if (start.year !== end.year) {
+    return "y";
+  }
+  // One Gregorian year in which the engine starts an era of its own (1868).
+  return differs !== "G" && differs !== "y"
+    ? differs
+    : start.month === end.month
+      ? "d"
+      : "M";
 }
 
 /** The class of the greatest date field that differs between two instants, in the formatter's zone. */
@@ -144,7 +160,7 @@ export function rangeFromDatedSingles(
  * The text of a range with the date that tells its ends apart: the two dated singles where there is
  * no text, or where it leaves that date out (`lacksDate`). Every range function ends with it.
  *
- * @param text the range as printed or repaired, `null` when it could not be
+ * @param text the range as printed or repaired, `null` or `""` when it could not be
  * @param locale the locale or locale list
  * @param formatOptions the options of the range, zone already set
  * @param ms1 the start in epoch milliseconds
@@ -161,7 +177,7 @@ export function keepingDates(
   ms2: number,
 ): string {
   const want = cachedFormatter("DateTimeFormat", locale, formatOptions);
-  return text === null || lacksDate(text, want, formatOptions, ms1, ms2)
+  return !text || lacksDate(text, want, formatOptions, ms1, ms2)
     ? rangeFromDatedSingles(locale, formatOptions, ms1, ms2)
     : text;
 }

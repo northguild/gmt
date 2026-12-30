@@ -144,7 +144,7 @@ describe("fields a range adds", () => {
     start           | end             | calendar      | expected
     ${"1500-12-31"} | ${"1501-01-01"} | ${"buddhist"} | ${"Dec 31, 2043 - Jan 1, 2044 BE"}
     ${"1500-03-01"} | ${"2024-02-29"} | ${"roc"}      | ${"Mar 1 - Feb 29"}
-    ${"1500-03-01"} | ${"2024-02-29"} | ${"japanese"} | ${"Mar 1 - Feb 29"}
+    ${"1500-03-01"} | ${"2024-02-29"} | ${"japanese"} | ${"Mar 1, 1500 AD - Feb 29, 6 Reiwa"}
   `(
     "prints a $calendar month-and-day range '$start' to '$end' as '$expected'",
     ({ start, end, calendar, expected }) => {
@@ -179,6 +179,27 @@ describe("fields a range adds", () => {
 
 // D25: japanese dates before 1873-01-01 take the Gregorian eras, also in a year a range adds.
 describe("japanese years a range adds before 1873", () => {
+  // AD runs on under the eras of Japan, so the range names the year and era of both dates.
+  it.each`
+    start           | end             | locale  | expected
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"en"} | ${"Dec 29, 1549 AD - Mar 5, 6 Reiwa"}
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"de"} | ${"n. Chr. 1549 Dez. 29 - Reiwa 6 März 5"}
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"fr"} | ${"29 déc. 1549 ap. J.-C. à 5 mars 6 Reiwa"}
+    ${"1700-12-29"} | ${"2024-03-05"} | ${"en"} | ${"Dec 29, 1700 AD - Mar 5, 6 Reiwa"}
+    ${"1872-12-31"} | ${"1873-01-01"} | ${"en"} | ${"Dec 31, 1872 AD - Jan 1, 6 Meiji"}
+  `(
+    "prints a $locale month-and-day range '$start' to '$end' as '$expected'",
+    ({ start, end, locale, expected }) => {
+      expect(
+        formatDateRange(start, end, locale, {
+          calendar: "japanese",
+          month: "short",
+          day: "numeric",
+        }),
+      ).toBe(expected);
+    },
+  );
+
   it("prints a month-and-day range across 1701 with Gregorian eras", () => {
     expect(
       formatDateRange("1700-12-31", "1701-01-01", "en", {
@@ -289,20 +310,14 @@ describe("ranges that add the whole date", () => {
   });
 });
 
-// A month and day across two eras prints no year: the engine writes roc and japanese that way.
+// A month and day across two eras prints no year, as the engine writes roc.
 describe("month-and-day ranges across two eras", () => {
   it.each`
-    start           | end             | calendar      | locale  | expected
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"}      | ${"en"} | ${"Dec 29 - Mar 5"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"}      | ${"de"} | ${"29. Dez. - 5. März"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"}      | ${"fr"} | ${"29 déc. - 5 mars"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"}      | ${"ja"} | ${"12/29～3/5"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"japanese"} | ${"en"} | ${"Dec 29 - Mar 5"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"japanese"} | ${"de"} | ${"29. Dez. - 5. März"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"japanese"} | ${"fr"} | ${"29 déc. - 5 mars"}
-    ${"1549-12-29"} | ${"2024-03-05"} | ${"japanese"} | ${"ja"} | ${"12/29～3/5"}
-    ${"1700-12-29"} | ${"2024-03-05"} | ${"japanese"} | ${"en"} | ${"Dec 29 - Mar 5"}
-    ${"1872-12-31"} | ${"1873-01-01"} | ${"japanese"} | ${"en"} | ${"Dec 31 - Jan 1"}
+    start           | end             | calendar | locale  | expected
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"} | ${"en"} | ${"Dec 29 - Mar 5"}
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"} | ${"de"} | ${"29. Dez. - 5. März"}
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"} | ${"fr"} | ${"29 déc. - 5 mars"}
+    ${"1549-12-29"} | ${"2024-03-05"} | ${"roc"} | ${"ja"} | ${"12/29～3/5"}
   `(
     "prints $locale $calendar '$start' to '$end' as '$expected'",
     ({ start, end, calendar, locale, expected }) => {

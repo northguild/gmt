@@ -5,9 +5,27 @@ import { formatDateTimeRange } from "../plain/format/formatDateTimeRange";
 import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import { cachedFormatter } from "./formatterCache";
 import { losesField } from "./rangeLoss";
+import type { DateTimeFormatOptions } from "../types";
 
 // D29, by pair: ranges an engine prints wrong for two dates alone. Every expected value is a date
 // arithmetic fact (a year number, a day), so the rows hold on every engine.
+
+/** The same two dates as printed by the date, the date-time and the zoned range function. */
+const threeRanges = (
+  start: string,
+  end: string,
+  locale: string,
+  options: DateTimeFormatOptions,
+): string[] => [
+  formatDateRange(start, end, locale, options),
+  formatDateTimeRange(`${start}T00:00`, `${end}T00:00`, locale, options),
+  formatZonedRange(
+    `${start}T00:00+00:00[UTC]`,
+    `${end}T00:00+00:00[UTC]`,
+    locale,
+    options,
+  ),
+];
 
 describe("a month and day a year apart names both years", () => {
   it.each`
@@ -48,21 +66,7 @@ describe("the three range functions print one text for the same dates", () => {
       day: "numeric",
       numberingSystem: "latn",
     } as const;
-    const texts = [
-      formatDateRange("2018-03-05", "2020-03-05", locale, options),
-      formatDateTimeRange(
-        "2018-03-05T00:00",
-        "2020-03-05T00:00",
-        locale,
-        options,
-      ),
-      formatZonedRange(
-        "2018-03-05T00:00+00:00[UTC]",
-        "2020-03-05T00:00+00:00[UTC]",
-        locale,
-        options,
-      ),
-    ];
+    const texts = threeRanges("2018-03-05", "2020-03-05", locale, options);
     expect(new Set(texts).size).toBe(1);
     expect(texts[0]!.match(/\d{4}/g)).toEqual(years);
   });
@@ -74,7 +78,7 @@ describe("a month and day in two eras names no year", () => {
   it.each`
     calendar      | start              | end             | days
     ${"gregory"}  | ${"-000010-07-10"} | ${"0010-07-10"} | ${["10", "10"]}
-    ${"japanese"} | ${"1872-12-31"}    | ${"1873-01-01"} | ${["31", "1"]}
+    ${"japanese"} | ${"2018-07-10"}    | ${"2020-07-10"} | ${["10", "10"]}
     ${"roc"}      | ${"1911-12-31"}    | ${"1912-01-01"} | ${["31", "1"]}
     ${"ethiopic"} | ${"0005-07-10"}    | ${"2024-07-10"} | ${["18", "3"]}
   `("$calendar $start to $end", ({ calendar, start, end, days }) => {
@@ -87,6 +91,64 @@ describe("a month and day in two eras names no year", () => {
       expect(text.match(/\d+/g)).toEqual(days);
     }
   });
+
+  // A japanese date before 1873 is in the Gregorian era AD, which runs on under the eras of Japan.
+  it.each`
+    start           | end             | numbers
+    ${"1872-03-05"} | ${"1873-03-05"} | ${["5", "1872", "5", "6"]}
+    ${"1872-12-31"} | ${"1873-01-01"} | ${["31", "1872", "1", "6"]}
+    ${"1873-03-05"} | ${"1872-03-05"} | ${["5", "6", "5", "1872"]}
+    ${"1000-03-05"} | ${"2020-03-05"} | ${["5", "1000", "5", "2"]}
+    ${"1865-03-05"} | ${"1870-03-05"} | ${["5", "1865", "5", "1870"]}
+    ${"1868-03-05"} | ${"1868-12-05"} | ${["5", "5"]}
+  `(
+    "names the years of a japanese range from before 1873: $start to $end",
+    ({ start, end, numbers }) => {
+      const texts = threeRanges(start, end, "en-u-ca-japanese", {
+        month: "long",
+        day: "numeric",
+      });
+      expect(new Set(texts).size).toBe(1);
+      expect(texts[0]!.match(/\d+/g)).toEqual(numbers);
+      expect(texts[0]!.includes("AD")).toBe(numbers.length > 2);
+    },
+  );
+
+  // `ja` writes a range in numbers, shorter than its single dates.
+  it.each`
+    start           | end             | numbers
+    ${"1872-03-05"} | ${"1873-03-05"} | ${[1872, 3, 5, 6, 3, 5]}
+    ${"1872-12-31"} | ${"1873-01-01"} | ${[1872, 12, 31, 6, 1, 1]}
+    ${"1000-03-05"} | ${"2020-03-05"} | ${[1000, 3, 5, 2, 3, 5]}
+  `(
+    "names the years of a ja japanese range from before 1873: $start to $end",
+    ({ start, end, numbers }) => {
+      const texts = threeRanges(start, end, "ja-u-ca-japanese", {
+        month: "long",
+        day: "numeric",
+      });
+      expect(new Set(texts).size).toBe(1);
+      expect(texts[0]!.match(/\d+/g)?.map(Number)).toEqual(numbers);
+      expect(texts[0]).toContain("西暦");
+    },
+  );
+
+  // `ja` writes the year in a range of months. Where the era has no name that text is refused, and
+  // the two months are left, as every other language writes them.
+  it.each(["ja", "ko", "en"])(
+    "gives one answer for a month alone across the Hijra: %s",
+    (language) => {
+      const texts = threeRanges(
+        "0600-07-18",
+        "0623-07-08",
+        `${language}-u-ca-islamic-civil`,
+        { month: "long" },
+      );
+      expect(new Set(texts).size).toBe(1);
+      expect(texts[0]).not.toBe("");
+      expect(texts[0]).not.toMatch(/-\d/);
+    },
+  );
 
   it("names both years of a coptic range across its year 1", () => {
     const text = formatDateRange("0283-08-28", "0284-08-29", "en-u-ca-coptic", {
@@ -105,21 +167,7 @@ describe("a month and day in two eras names no year", () => {
       for (const language of ["en", "de", "ar", "ja"]) {
         const locale = `${language}-u-ca-${calendar}-nu-latn`;
         const options = { month: "long", day: "numeric" } as const;
-        const texts = [
-          formatDateRange("0600-07-18", "0623-07-08", locale, options),
-          formatDateTimeRange(
-            "0600-07-18T00:00",
-            "0623-07-08T00:00",
-            locale,
-            options,
-          ),
-          formatZonedRange(
-            "0600-07-18T00:00+00:00[UTC]",
-            "0623-07-08T00:00+00:00[UTC]",
-            locale,
-            options,
-          ),
-        ];
+        const texts = threeRanges("0600-07-18", "0623-07-08", locale, options);
         expect(new Set(texts).size).toBe(1);
         expect(texts[0]).toMatch(
           named ? /(?<!\d)23(?!\d).*(?<!\d)2(?!\d)/ : /^$/,
@@ -153,6 +201,17 @@ describe("a range back in time to a date before 1582-10-15 keeps both dates", ()
   `("$locale $options", ({ locale, options, wanted }) => {
     const text = formatDateRange("1997-07-30", "1581-09-10", locale, options);
     expect(text.match(/\d+/g)).toEqual(wanted);
+  });
+
+  it.each`
+    locale               | numbers
+    ${"en"}              | ${["1582"]}
+    ${"en-u-ca-iso8601"} | ${["1582"]}
+  `("one month of 1582 is that month: $locale", ({ locale, numbers }) => {
+    const options = { year: "numeric", month: "long" } as const;
+    const text = formatDateRange("1582-10-20", "1582-10-01", locale, options);
+    expect(text).toBe(formatDate("1582-10-01", locale, options));
+    expect(text.match(/\d+/g)).toEqual(numbers);
   });
 
   it("leaves a range back in time after 1582 as it is", () => {

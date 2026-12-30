@@ -159,8 +159,8 @@ export function standRange(
 /**
  * The D25 half of a japanese formatter that shows no era or year of its own, for a range with an
  * end before 1873: the text of the formatter asked for the year and era when the range prints a
- * year, the range as the engine writes two eras when they add nothing, else `null` (the range
- * stands).
+ * year, the range as the engine writes two eras (BC and a later one) when they add nothing, else
+ * `null` (the range stands).
  *
  * @param context the wrapper's formatter, and its dated and single texts
  * @param a the start in epoch milliseconds
@@ -179,7 +179,10 @@ export function addedRangeText(
   if (locals.every((local) => local.year >= FIRST_ERA_YEAR)) {
     return null;
   }
-  const lows = standLows(calendar, locals);
+  // AD runs on under the eras of Japan (`addedClass`): from it to one of them is years, not eras.
+  const lows: readonly [number, number] = locals.every(({ year }) => year > 0)
+    ? [STAND_YEAR, STAND_YEAR]
+    : standLows(calendar, locals);
   const short = (moved: Temporal.PlainDateTime): string =>
     String(moved.year % 100);
   const stand = standIns(locals, lows, short);

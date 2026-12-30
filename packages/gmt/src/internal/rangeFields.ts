@@ -285,11 +285,12 @@ function lostFieldText(
   startMs: number,
   endMs: number,
 ): string | null {
-  if (
-    !isRangeLossCompatNeeded() ||
-    rangeFieldsEqual(options, resolved, startMs, endMs)
-  ) {
+  if (!isRangeLossCompatNeeded()) {
     return null;
+  }
+  if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
+    // A range that runs back within a month of 1582 is `October - September 1582` otherwise.
+    return formatter.format(startMs);
   }
   const text = formatRangeChecked(formatter, options, startMs, endMs);
   const differs = addedClass(
