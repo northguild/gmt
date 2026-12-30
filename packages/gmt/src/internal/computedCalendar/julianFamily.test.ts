@@ -1,9 +1,9 @@
+import { buildComputedDate } from "./buildDate";
 import { describe, expect, it } from "vitest";
 import { JULIAN_CALENDAR } from "./julian";
 import {
   balanceJulianFamilyMonth,
   buildJulianFamilyDateFromEra,
-  buildJulianFamilyDateFromYear,
   julianFamilyMonthsBetween,
   ordinalOfJulianFamilyMonthCode,
   readJulianFamilyDate,
@@ -80,11 +80,11 @@ describe("ordinalOfJulianFamilyMonthCode", () => {
   );
 });
 
-describe("buildJulianFamilyDateFromYear and Era", () => {
+describe("buildJulianFamilyDateFromEra", () => {
   it("builds the same date from a year and from its era", () => {
-    expect(
-      buildJulianFamilyDateFromYear(JULIAN_CALENDAR, 2023, "M12", 25),
-    ).toBe("2024-01-07");
+    expect(buildComputedDate(JULIAN_CALENDAR, 2023, "M12", 25)).toBe(
+      "2024-01-07",
+    );
     expect(
       buildJulianFamilyDateFromEra(JULIAN_CALENDAR, "ce", 2023, "M12", 25),
     ).toBe("2024-01-07");

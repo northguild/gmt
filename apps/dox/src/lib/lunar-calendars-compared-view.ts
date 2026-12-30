@@ -36,10 +36,9 @@ import {
   type KnownYears,
 } from "./lunar-calendars-compared";
 import { monthRowsPage } from "./month-rows-page";
-import { isLeapCode } from "./lunar-reader";
+import { isLeapCode, printedLeap } from "./lunar-reader";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
-
-export const NO_DATE = "no date";
+import { NO_DATE, refusedSentence } from "./calendrical-text";
 
 /** What one draw needs; `model` is `null` before the library loads or for a year it refused. */
 export interface ComparedView {
@@ -136,7 +135,7 @@ export function comparedPlates(view: ComparedView): SignalPlate[] {
 /** The sentence about the two New Years, for the status. */
 export function newYearsSentence(view: ComparedView): string {
   const { model } = view;
-  if (model === null) return "NO SIGNAL, the library read no such year.";
+  if (model === null) return refusedSentence("year");
   const [first, second] = view.pair.map((id) => lunarRow(id).yearStart) as [
     string,
     string,
@@ -163,6 +162,7 @@ const comparedMonths = (c: ComparedCalendar | undefined): ComparedMonth[] =>
     first: row.first,
     length: row.days,
     leap: isLeapCode(row.code),
+    ...printedLeap(c!.id, row.code),
     opensYear: run.startsYear && !run.startsBefore,
   }));
 

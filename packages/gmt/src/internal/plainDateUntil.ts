@@ -70,8 +70,9 @@ function lunisolarUntil(
 }
 
 /**
- * `start.until(end, { largestUnit, ...rounding })` for two PlainDates in the same calendar: the
- * polyfill's own `until`, whose date arithmetic and rounding follow TC39 `DifferenceTemporalPlainDate`.
+ * `start.until(end, { largestUnit, ...rounding })` for two PlainDates in the same calendar, with
+ * the date arithmetic and rounding of TC39 `DifferenceTemporalPlainDate`. `chinese` and `dangi`
+ * use GMT's own engine; every other calendar uses the polyfill's `until`.
  *
  * @param start PlainDate the difference starts from
  * @param end PlainDate in the same calendar

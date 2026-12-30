@@ -1,3 +1,4 @@
+import { namedCalendarOf } from "./calendarNames";
 import { monthNamesFor } from "./localeNames";
 import { cachedFormatter } from "./formatterCache";
 import { Temporal } from "./temporal";
@@ -25,6 +26,7 @@ const ALL_DIGITS = /^\p{Nd}+$/u;
 // The month part of each month's 15th (`days`, in epoch milliseconds), printed beside `fields`.
 function namesBeside(
   locale: string,
+  calendar: "gregory" | "iso8601",
   width: "long" | "short",
   standAlone: readonly string[],
   days: readonly number[],
@@ -33,7 +35,7 @@ function namesBeside(
   const formatter = cachedFormatter("DateTimeFormat", locale, {
     month: width,
     ...fields,
-    calendar: "gregory",
+    calendar,
     numberingSystem: "latn",
     timeZone: "UTC",
   });
@@ -73,7 +75,10 @@ export function localeMonthNames(
   width: "long" | "short",
 ): LocaleMonthNames | null {
   try {
-    const standAlone = monthNamesFor(locale, width);
+    // A tag that names `iso8601` prints the names of that calendar's own patterns.
+    const calendar =
+      namedCalendarOf(locale) === "iso8601" ? "iso8601" : "gregory";
+    const standAlone = monthNamesFor(locale, width, calendar);
     if (standAlone.length !== 12) return null;
 
     const days = standAlone.map(
@@ -85,7 +90,7 @@ export function localeMonthNames(
         }).toZonedDateTime("UTC").epochMilliseconds,
     );
     const beside = (fields: Intl.DateTimeFormatOptions): string[] =>
-      namesBeside(locale, width, standAlone, days, fields);
+      namesBeside(locale, calendar, width, standAlone, days, fields);
     const format = beside({ day: "numeric" });
     const besideYear = beside({ year: "numeric" });
     const inFullDate = beside({ day: "numeric", year: "numeric" });

@@ -9,6 +9,7 @@
  * `renderAlmanacYearGridTemplate` writes the markup from kit builders only, with ids from
  * `idScope(idPrefix)`; `mount` finds its parts by those ids.
  */
+import { onwardLinks } from "./onward-links";
 import {
   dayGrid,
   paintDayGrid,
@@ -31,10 +32,8 @@ import {
   paintSignalPlates,
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import styles from "~/widgets/tools/almanac-year-grid.module.css";
 import {
   MAX_CALL_LINES,
@@ -73,6 +72,7 @@ import { printCalls } from "./calendrical-text";
 import { LAST_NUMBER } from "./printed-days";
 import type { MountFn } from "./widget-mount";
 import { setToolLink } from "./widget-ui";
+import { openingNote } from "~/data/almanac-year-grid-presets";
 
 export type { AlmanacYearGridArgs } from "./almanac-year-grid-state";
 
@@ -102,6 +102,7 @@ export function renderAlmanacYearGridTemplate(
       id,
       classes: { controls: styles.controls, wide: styles.wide },
       presets: YEAR_GRID_PRESETS,
+      note: openingNote,
       state,
       day: { label: "Printed day number", max: LAST_NUMBER },
     }),
@@ -145,7 +146,7 @@ export function renderAlmanacYearGridTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Almanac Year Grid", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(id, styles.slot, MAX_CALL_LINES, "Every call behind the chosen cell")}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot, maxCallLines: MAX_CALL_LINES, callsLabel: "Every call behind the chosen cell", links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

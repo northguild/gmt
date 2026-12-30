@@ -11,6 +11,8 @@
 export interface CoreSubtopic {
   id: string;
   label: string;
+  /** The heading of the calendar systems guide that covers these calendars, as its anchor. */
+  guide?: string;
 }
 
 /** A section of Core. */
@@ -21,6 +23,54 @@ export interface CoreTopic extends CoreSubtopic {
   icon: string;
   subtopics?: readonly CoreSubtopic[];
 }
+
+/** The headings of the Calendars section; a calendar's row in `calendar-facts.ts` names one. */
+const CALENDAR_SUBTOPICS = [
+  {
+    id: "calendars-compare",
+    label: "Compare and convert",
+    guide: "convert-a-date-to-another-calendar",
+  },
+  {
+    id: "calendars-east-asia",
+    label: "East Asia",
+    guide: "japanese-lunisolar-dates-and-rokuyō",
+  },
+  {
+    id: "calendars-southeast-asia",
+    label: "Southeast Asia",
+    guide: "thai-lao-and-khmer-lunar-dates",
+  },
+  {
+    id: "calendars-south-asia",
+    label: "South Asia",
+    guide: "hindu-and-nepali-calendars",
+  },
+  {
+    id: "calendars-tibet-mongolia",
+    label: "Tibet and Mongolia",
+    guide: "tibetan-and-mongolian-dates",
+  },
+  {
+    id: "calendars-islamic",
+    label: "Islamic",
+    guide: "islamic-dates-by-crescent-visibility",
+  },
+  {
+    id: "calendars-christian",
+    label: "Christian",
+    guide: "julian-and-revised-julian-dates",
+  },
+  { id: "calendars-bahai", label: "Baháʼí", guide: "baháʼí-dates" },
+  {
+    id: "calendars-zoroastrian",
+    label: "Zoroastrian",
+    guide: "zoroastrian-dates",
+  },
+  { id: "calendars-maya", label: "Maya", guide: "maya-dates" },
+] as const satisfies readonly CoreSubtopic[];
+
+export type CalendarTopicId = (typeof CALENDAR_SUBTOPICS)[number]["id"];
 
 export const CORE_TOPICS: readonly CoreTopic[] = [
   {
@@ -62,17 +112,6 @@ export const CORE_TOPICS: readonly CoreTopic[] = [
     definition:
       "Dates in calendars used around the world, compared and converted.",
     icon: "topic-calendars",
-    subtopics: [
-      { id: "calendars-compare", label: "Compare and convert" },
-      { id: "calendars-east-asia", label: "East Asia" },
-      { id: "calendars-southeast-asia", label: "Southeast Asia" },
-      { id: "calendars-south-asia", label: "South Asia" },
-      { id: "calendars-tibet-mongolia", label: "Tibet and Mongolia" },
-      { id: "calendars-islamic", label: "Islamic" },
-      { id: "calendars-christian", label: "Christian" },
-      { id: "calendars-bahai", label: "Baháʼí" },
-      { id: "calendars-zoroastrian", label: "Zoroastrian" },
-      { id: "calendars-maya", label: "Maya" },
-    ],
+    subtopics: CALENDAR_SUBTOPICS,
   },
 ];

@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CALENDAR_SYSTEMS, calendarListIsComplete } from "./calendar-systems";
+import {
+  byLabel,
+  CALENDAR_SYSTEMS,
+  calendarLabel,
+  calendarListIsComplete,
+  TEMPORAL_CALENDARS,
+} from "./calendar-systems";
+import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 
 /** The ids the library's `CalendarSystem` type names, read from its source. */
 function libraryIds(): string[] {
@@ -24,5 +31,28 @@ describe("CALENDAR_SYSTEMS", () => {
     expect(new Set(CALENDAR_SYSTEMS).size).toBe(CALENDAR_SYSTEMS.length);
     expect([...CALENDAR_SYSTEMS].sort()).toEqual([...ids].sort());
     expect(calendarListIsComplete).toBe(true);
+  });
+});
+
+describe("calendar names", () => {
+  it("gives every id one name", () => {
+    const ids = TEMPORAL_CALENDARS.map((c) => c.id);
+    expect(ids.map(calendarLabel)).toEqual(
+      TEMPORAL_CALENDARS.map((c) => c.label),
+    );
+  });
+
+  it("gives no two calendars the same name, built in or computed", () => {
+    const labels = [...TEMPORAL_CALENDARS, ...CALENDRICAL_CALENDARS].map(
+      (c) => c.label,
+    );
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it("orders rows by their names", () => {
+    const labels = byLabel(
+      ["Ethiopic", "Dangi (Korean)", "Coptic"].map((label) => ({ label })),
+    ).map((row) => row.label);
+    expect(labels).toEqual(["Coptic", "Dangi (Korean)", "Ethiopic"]);
   });
 });

@@ -24,6 +24,8 @@ const CYCLE: readonly Rokuyo[] = [
  * - `value` is a strict ISO 8601 calendar date. A date-time, an annotation, a zone or a value that
  *   is not a string is `""`.
  * - Range: `1888-02-12` to `2103-02-06`; a date outside it is `""`.
+ * - Checked against: the first-day names of the National Diet Library, _日本の暦_, on the month starts
+ *   of 2014-15 from the National Astronomical Observatory of Japan.
  * - `resolution` names the leap month of the winter of 2033-34, as for
  *   `convertDateToJapaneseLunisolarCalendar`. The month number decides the result, so the three
  *   differ from 2033-08-25 to 2034-02-18. Every date takes one; a missing or unknown value is `""`.

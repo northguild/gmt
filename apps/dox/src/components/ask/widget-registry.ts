@@ -1285,6 +1285,7 @@ const observanceEntry = defineWidget<ObservanceComparatorArgs>({
 
 const movingFeastsEntry = defineWidget<MovingFeastsArgs>({
   title: "Moving feasts",
+  /* Shorter than the page name, `moving-feasts`: saved chats hold this id, so it stays. */
   kind: "feasts",
   parse: parseWith(showMovingFeastsInput),
   /* Seeded in the template and again by the mount: every argument is a control value. There is deliberately no `validate`: a month with no such weekday is this widget's own NO SIGNAL, with its reason. */
@@ -1461,6 +1462,7 @@ const leapDayEntry = defineWidget<LeapDayArgs>({
 
 const lunarNewYearEntry = defineWidget<LunarNewYearArgs>({
   title: "Lunar New Year Finder",
+  /* Shorter than the page name, `lunar-new-year-finder`: saved chats hold this id, so it stays. */
   kind: "lunar-new-year",
   parse: parseWith(showLunarNewYearFinderInput),
   /* Every argument is a control value; a year the library places nowhere is the widget's own
@@ -1517,6 +1519,7 @@ const calendricalConverterEntry = defineWidget<CalendricalConverterArgs>({
 
 const calendricalBenchEntry = defineWidget<CalendricalBenchArgs>({
   title: "Calendrical Arithmetic Bench",
+  /* Shorter than the page name, `calendrical-arithmetic-bench`: saved chats hold this id, so it stays. */
   kind: "calendrical-bench",
   parse: parseWith(showCalendricalBenchInput),
   /* Every argument is a control value; a start or amounts the library refuses are the widget's
@@ -1686,6 +1689,7 @@ const waxingAndWaningDatesEntry = defineWidget<WaxingAndWaningDatesArgs>({
 
 const lentWindowEntry = defineWidget<LentWindowArgs>({
   title: "Lent Window Across Years",
+  /* Shorter than the page name, `lent-window-across-years`: saved chats hold this id, so it stays. */
   kind: "lent-window",
   parse: parseWith(showLentWindowInput),
   load: () =>

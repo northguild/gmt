@@ -94,6 +94,31 @@ export function digitSetOf(numberingSystem: string): ReadonlySet<string> {
   return new Set(digitsOf(numberingSystem));
 }
 
+/** The text a number carries before its digits, as ECMA-402 FormatNumeric prints it: a minus, `az` words. */
+export function numberPrefix(
+  locale: string,
+  numberingSystem: string,
+  value: number,
+): string {
+  const text = new Intl.NumberFormat(locale, {
+    numberingSystem,
+    useGrouping: false,
+  }).format(value);
+  return text.slice(0, text.search(ANY_DIGIT));
+}
+
+/** How many copies of the minus text `minus` end at position `at`. */
+export function minusCount(text: string, at: number, minus: string): number {
+  let count = 0;
+  while (
+    minus.length > 0 &&
+    text.slice(0, at - minus.length * count).endsWith(minus)
+  ) {
+    count++;
+  }
+  return count;
+}
+
 /**
  * A root-locale formatter that prints the year alone in a calendar: its single digit run at a date
  * is the calendar's year as ICU counts it, the same calendar arithmetic that prints the month and
@@ -102,6 +127,8 @@ export function digitSetOf(numberingSystem: string): ReadonlySet<string> {
 export interface Reference {
   readonly format: Intl.DateTimeFormat;
   readonly digits: ReadonlySet<string>;
+  /** The minus the root locale writes before a negative year. */
+  readonly minus: string;
 }
 
 /** The reference for a calendar, numbering system and time zone, built once. */
@@ -121,6 +148,7 @@ export function referenceFor(
         timeZone,
       }),
       digits: digitSetOf(numberingSystem),
+      minus: numberPrefix("und", numberingSystem, -1),
     };
     if (references.size >= MAX_CACHED) {
       references.clear();
@@ -154,10 +182,24 @@ function yearRunsOf(text: string, digits: ReadonlySet<string>): DigitRun[] {
   return free.length > 0 ? free : runs;
 }
 
-/** The calendar year the reference prints at `ms`, or `null` when it prints no single number. */
+/** The calendar year the reference prints at `ms` and its sign, or `null` when it prints no single number. */
+function signedReferenceYear(
+  reference: Reference,
+  ms: number,
+): { digits: string; negative: boolean } | null {
+  const text = reference.format.format(ms);
+  const [run, ...others] = yearRunsOf(text, reference.digits);
+  return run === undefined || others.length > 0
+    ? null
+    : {
+        digits: run.text,
+        negative: minusCount(text, run.start, reference.minus) > 0,
+      };
+}
+
+/** The digits of the calendar year the reference prints at `ms`, or `null` when it prints no single number. */
 export function referenceYear(reference: Reference, ms: number): string | null {
-  const runs = yearRunsOf(reference.format.format(ms), reference.digits);
-  return runs.length === 1 ? (runs[0]?.text ?? null) : null;
+  return signedReferenceYear(reference, ms)?.digits ?? null;
 }
 
 /** An era-and-year text with its year removed, so two eras compare by name alone. */
@@ -258,6 +300,11 @@ export interface WeekYearAnalysis {
   readonly yearRuns: readonly number[];
   /** How each year run is written, in the order of `yearRuns`. */
   readonly styles: readonly YearStyle[];
+  /** The text before a negative and before any other year, in the formatter's locale. */
+  readonly minus: string;
+  readonly plain: string;
+  /** How many minus texts the pattern itself puts before each year run (`29-12-2024` has one). */
+  readonly dashes: readonly number[];
   /** The field each digit run holds. */
   readonly labels: readonly RunLabel[];
   /** The digit run count of the formatter's text. */
@@ -333,7 +380,9 @@ export function analyse(
   }
   const first = anchorYear(calendar);
   const midYear = zoned(dateIn(calendar, first, 6, 1)).epochMilliseconds;
-  const midRuns = runsOf(midYear);
+  const midText = mask(format(midYear), midYear);
+  const midRuns = digitRuns(midText, digits);
+  const minus = numberPrefix(resolved.locale, numberingSystem, -1);
   const midYearText = referenceYear(reference, midYear);
   const styles = yearRuns.map((index) =>
     styleOf(midRuns[index]?.text ?? "", midYearText),
@@ -369,20 +418,24 @@ export function analyse(
     reference,
     yearRuns,
     styles,
+    minus,
+    plain: numberPrefix(resolved.locale, numberingSystem, 1),
+    dashes: yearRuns.map((index) =>
+      minusCount(midText, midRuns[index]?.start ?? 0, minus),
+    ),
     labels,
     count: base.length,
     mask,
   };
 }
 
-/** The year as ECMA-402 writes it for a style: `numeric` is the reference's run, `2-digit` its last two digits, padded. */
-function yearText(
+/** The year's digits as ECMA-402 writes them for a style: `numeric` is the reference's run, `2-digit` its last two digits, padded. */
+function yearDigits(
   analysis: WeekYearAnalysis,
-  ms: number,
+  year: string,
   style: YearStyle,
-): string | null {
-  const year = referenceYear(analysis.reference, ms);
-  if (year === null || style.kind === "full") {
+): string {
+  if (style.kind === "full") {
     return year;
   }
   return codePointLength(year) >= 2
@@ -409,7 +462,8 @@ export interface RepairedText {
 }
 
 /**
- * `text` with every year run holding the calendar year, or `null` when the run count differs from
+ * `text` with every year run holding the calendar year and that year's sign, not the week-year's
+ * (ISO -600 is 601 BC, and the week-year there is -599), or `null` when the run count differs from
  * the analysis (the text has a shape it did not read: the data canary fails on any such date, so a
  * CLDR change that causes one is caught, not shipped).
  */
@@ -419,7 +473,8 @@ export function repairText(
   ms: number,
 ): RepairedText | null {
   const runs = digitRuns(analysis.mask(text, ms), analysis.digits);
-  if (runs.length !== analysis.count) {
+  const year = signedReferenceYear(analysis.reference, ms);
+  if (runs.length !== analysis.count || year === null) {
     return null;
   }
   let out = "";
@@ -428,16 +483,25 @@ export function repairText(
   for (const [n, index] of analysis.yearRuns.entries()) {
     const style = analysis.styles[n];
     const run = runs[index];
-    const value = style === undefined ? null : yearText(analysis, ms, style);
-    if (style === undefined || run === undefined || value === null) {
+    if (style === undefined || run === undefined) {
       return null;
     }
+    let value = yearDigits(analysis, year.digits, style);
     let from = run.start;
     let to = run.end;
     if (style.glued === "start") {
       to = run.end - (style.rest ?? 0);
     } else if (style.glued === "end") {
       from = run.start + (style.rest ?? 0);
+    }
+    if (from === run.start) {
+      const { minus, plain } = analysis;
+      const signed = minusCount(text, from, minus) > (analysis.dashes[n] ?? 0);
+      const ahead = signed ? minus : plain;
+      if (text.slice(position, from).endsWith(ahead)) {
+        from -= ahead.length;
+        value = (year.negative ? minus : plain) + value;
+      }
     }
     out += text.slice(position, from);
     edits.push({

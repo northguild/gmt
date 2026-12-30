@@ -54,7 +54,7 @@ export const def = definePageTool({
             days: date?.daysInYear ?? null,
           })),
         })),
-        calls: callsOf(facts, state.kurup).split("\n"),
+        calls: callsOf(facts).split("\n"),
       }),
       notes:
         facts.place === null

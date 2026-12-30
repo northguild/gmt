@@ -48,7 +48,7 @@ import {
   type CalendarToolController,
 } from "./calendar-tool-mount";
 import { overflowOf } from "./overflow-choices";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { loadZoroastrianLib, type ZoroastrianLib } from "./zoroastrian-lib";
 
@@ -70,7 +70,7 @@ function setupWidget(
   const chart = el("chart");
 
   let state = readArgs({});
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(), signal);
   let drawn = "";
   let labels = new AbortController();
 
@@ -83,18 +83,7 @@ function setupWidget(
       state = { ...state, first: value };
       if (!fromSlider) {
         draw();
-      } else if (!pending) {
-        pending = true;
-        afterFrames(
-          window,
-          1,
-          () => {
-            pending = false;
-            draw();
-          },
-          signal,
-        );
-      }
+      } else queueDraw();
     },
     { bounds: FIRST_BOUNDS },
   );

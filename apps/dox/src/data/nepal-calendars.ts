@@ -7,7 +7,6 @@
  * https://npns.gov.np/pages/newari-months-of-the-year-2083
  */
 import { monthNames, type MonthNames } from "../lib/month-names";
-import type { CalendarRange } from "./hindu-calendars";
 
 export const BIKRAM_SAMBAT_MONTHS: MonthNames = monthNames([
   "Vaishakh",
@@ -42,13 +41,3 @@ export const NEPAL_SAMBAT_MONTHS: MonthNames = monthNames(
   ],
   () => "Anala",
 );
-
-export const BIKRAM_SAMBAT_RANGE: CalendarRange = {
-  first: "1943-04-14",
-  last: "2123-04-15",
-};
-
-export const NEPAL_SAMBAT_RANGE: CalendarRange = {
-  first: "2025-04-14",
-  last: "2028-10-18",
-};

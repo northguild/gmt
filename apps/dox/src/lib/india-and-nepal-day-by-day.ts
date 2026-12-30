@@ -1,12 +1,12 @@
 /**
- * India and Nepal, Day by Day's facts: one civil day in India's lunar calendar and in Nepal
+ * India and Nepal, Day by Day's facts: one civil day in the Hindu lunisolar calendar and in Nepal
  * Sambat, the Nepal Sambat month that holds it, and every day the two differ. The mount and the
  * page's WebMCP tool both read these. No DOM; every date is a library call.
  *
  * A day differs when the half or the lunar day differs. A repeated day alone is no difference,
  * and month codes are never compared: each calendar numbers its months from its own new year.
  */
-import { NEPAL_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { NEPAL_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import { isPrediction } from "~/data/nepal-evidence";
 import {
   INDIA_NEPAL_DEFAULT,
@@ -37,7 +37,7 @@ export const matchPreset = (date: string): string =>
 export const readArgs = (args: IndiaNepalArgs): IndiaNepalState =>
   presets.readArgs(args, INDIA_NEPAL_DEFAULT.date!);
 
-/** India's reckoning read here. The other two print the same half and day. */
+/** The Hindu lunisolar reckoning read here. The other two print the same half and day. */
 const RECKONING = "shaka-amanta";
 
 /** The sentence said wherever a year of Nepal Sambat has no length. */

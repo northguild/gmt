@@ -9,12 +9,10 @@ import type {
   DayGridOptions,
   DayGridRow,
 } from "~/widgets/families/calendrical/day-grid";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import type { GridFacts, YearRead } from "./almanac-year-grid";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT, NO_DATE } from "./calendrical-text";
+import { almanacLeapLine } from "./lunar-reader";
 import {
   LAST_NUMBER,
   civilDaysOf,
@@ -22,12 +20,16 @@ import {
   type PrintedMonth,
 } from "./printed-days";
 import {
-  OUTSIDE_SENTENCE,
+  OUTSIDE_SAMPLES,
   printedMonthLine,
   type PrintedMonthLine,
 } from "./printed-month-line";
 import { encodeWidgetPermalink } from "./widget-permalink";
-import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
+import {
+  WIDEST_DATE,
+  WIDEST_LEAP_CODE,
+  WIDEST_MONTH_CODE,
+} from "./widest-date";
 
 type Reading = Extract<GridFacts, { kind: "ok" }>;
 
@@ -35,7 +37,6 @@ type Reading = Extract<GridFacts, { kind: "ok" }>;
 export const ROW_COUNT = 13;
 
 const ONCE_TEXT = "printed once";
-export const NO_DATE = "no date";
 
 export const LEGEND: DayGridOptions["legend"] = [
   ["marked", "Skipped"],
@@ -140,8 +141,8 @@ export const totalsOf = (facts: GridFacts, asked: string): PrintedMonthLine =>
   printedMonthLine(facts, asked, ({ grid }) => totalsText(grid));
 
 export const TOTALS_SIZERS: readonly string[] = [
-  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped 30, printed twice 30, 390 days.`,
-  OUTSIDE_SENTENCE,
+  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped 30, printed twice 30, 390 days.${almanacLeapLine(WIDEST_LEAP_CODE)}`,
+  ...OUTSIDE_SAMPLES,
   SIGNAL_TEXT,
 ];
 

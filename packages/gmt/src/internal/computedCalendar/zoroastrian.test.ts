@@ -125,6 +125,7 @@ describe("Zoroastrian core", () => {
     expect(calendar.epochDayOf(year + 1, 1, 1) - first).toBe(days);
     expect(calendar.fullFieldsAt(first)).toMatchObject({
       daysInYear: days,
+      monthsInYear: 13,
       inLeapYear: days === 366,
     });
   });

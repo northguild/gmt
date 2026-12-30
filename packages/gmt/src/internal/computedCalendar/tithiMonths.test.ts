@@ -6,8 +6,8 @@ import { joinTithi, splitTithi, tithiMonthsCalendar } from "./tithiMonths";
 
 /*
  * A table that starts at month 6 of year 1145, on epoch day 1000: seven months of 1145, then the 13
- * of 1146, whose leap month is 8. The calendar's range starts inside the first month and ends inside
- * the last.
+ * of 1146, whose leap month has the table digit 8: it comes before the common month 8, so its code
+ * is M07L. The calendar's range starts inside the first month and ends inside the last.
  *
  * | index | month     | first day | days | skipped | repeated |
  * | 0     | 1145 M06  | 1000      | 29   | 1       |          |
@@ -62,7 +62,7 @@ describe("tithiMonthsCalendar", () => {
     ${1087}  | ${1145} | ${8}        | ${"M08"}  | ${false} | ${30} | ${"first"}
     ${1088}  | ${1145} | ${8}        | ${"M08"}  | ${false} | ${30} | ${"second"}
     ${1209}  | ${1146} | ${1}        | ${"M01"}  | ${false} | ${1}  | ${null}
-    ${1419}  | ${1146} | ${8}        | ${"M08L"} | ${true}  | ${1}  | ${null}
+    ${1419}  | ${1146} | ${8}        | ${"M07L"} | ${true}  | ${1}  | ${null}
     ${1449}  | ${1146} | ${8}        | ${"M08"}  | ${false} | ${1}  | ${null}
   `(
     "reads day $epochDay as $year $monthCode tithi $tithi, $repeatedDay",
@@ -147,7 +147,7 @@ describe("tithiMonthsCalendar", () => {
     ${1145} | ${"M06"}  | ${1}
     ${1145} | ${"M12"}  | ${7}
     ${1146} | ${"M01"}  | ${1}
-    ${1146} | ${"M08L"} | ${8}
+    ${1146} | ${"M07L"} | ${8}
     ${1146} | ${"M08"}  | ${9}
     ${1146} | ${"M12"}  | ${13}
   `("places $code of $year at $ordinal", ({ year, code, ordinal }) => {
@@ -156,8 +156,8 @@ describe("tithiMonthsCalendar", () => {
   });
 
   it("moves a leap month the year lacks to the common month only under constrain", () => {
-    expect(calendar.ordinalOfMonthCode(1145, "M08L", "constrain")).toBe(3);
-    expect(() => calendar.ordinalOfMonthCode(1145, "M08L", "reject")).toThrow(
+    expect(calendar.ordinalOfMonthCode(1145, "M07L", "constrain")).toBe(3);
+    expect(() => calendar.ordinalOfMonthCode(1145, "M07L", "reject")).toThrow(
       RangeError,
     );
   });
@@ -165,7 +165,7 @@ describe("tithiMonthsCalendar", () => {
   it.each`
     year    | code      | why
     ${1145} | ${"M05"}  | ${"before the table's first month"}
-    ${1145} | ${"M05L"} | ${"a leap month before the table's first month"}
+    ${1145} | ${"M04L"} | ${"a leap month before the table's first month"}
     ${1144} | ${"M06"}  | ${"a year before the table"}
     ${1147} | ${"M06"}  | ${"a year after the table"}
     ${1146} | ${"M13"}  | ${"month 13"}
@@ -206,7 +206,7 @@ describe("tithiMonthsCalendar", () => {
     ${1145} | ${"M06"}  | ${12} | ${false} | ${1010}
     ${1145} | ${"M07"}  | ${15} | ${false} | ${1042}
     ${1145} | ${"M07"}  | ${15} | ${true}  | ${1043}
-    ${1146} | ${"M08L"} | ${1}  | ${false} | ${1419}
+    ${1146} | ${"M07L"} | ${1}  | ${false} | ${1419}
   `(
     "builds $year $code tithi $tithi, second $second, as day $epochDay",
     ({ year, code, tithi, second, epochDay }) => {
@@ -220,7 +220,7 @@ describe("tithiMonthsCalendar", () => {
     year    | code      | tithi | second   | why
     ${1145} | ${"M07"}  | ${3}  | ${false} | ${"a skipped tithi"}
     ${1145} | ${"M07"}  | ${4}  | ${true}  | ${"a second day of a tithi with one"}
-    ${1145} | ${"M08L"} | ${1}  | ${false} | ${"no such leap month"}
+    ${1145} | ${"M07L"} | ${1}  | ${false} | ${"no such leap month"}
     ${1145} | ${"M06"}  | ${2}  | ${false} | ${"a day of the table before the range"}
     ${1146} | ${"M12"}  | ${30} | ${false} | ${"a day of the table after the range"}
   `(

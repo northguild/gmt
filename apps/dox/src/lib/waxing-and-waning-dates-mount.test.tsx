@@ -68,13 +68,15 @@ describe("waxing and waning dates", () => {
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent("has no such day: 29 days read"),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     expect(screen.getByText("M01 has 29 days: no day matches.")).toBeVisible();
   });
 
-  it("reads NO SIGNAL for text the library refuses, and recovers", async () => {
+  it("says text the library refuses cannot be read, and recovers", async () => {
     const view = await mount({ preset: "m12-waxing-5", year: "abc" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this date."),
+    );
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "1386");
     await vi.waitFor(() => expect(summary()).toHaveTextContent("2025-03-03"));
@@ -85,7 +87,7 @@ describe("waxing and waning dates", () => {
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent("has no date in this calendar"),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
   it("reads another day when the half and the day change", async () => {
@@ -173,7 +175,7 @@ describe("waxing and waning dates", () => {
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent("no date in this calendar"),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(view.root);
   });
 

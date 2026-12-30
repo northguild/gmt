@@ -125,7 +125,7 @@ parseDateWithPattern("'2024-01-15'", "''yyyy-MM-dd''");
 // "2024-01-15" — the pattern's '' is a literal ' on each side
 ```
 
-A `locale` parameter (default `"en-US"`) controls name-token matching:
+A `locale` parameter (default `"en"`) controls name-token matching:
 
 ```typescript
 parseDateWithPattern("15. März 2024", "dd. MMMM yyyy", "de-DE");
@@ -134,6 +134,22 @@ parseDateWithPattern("15. März 2024", "dd. MMMM yyyy", "de-DE");
 parseDateWithPattern("15 марта 2024", "d MMMM yyyy", "ru-RU");
 // "2024-03-15" — MMMM also reads the genitive form that follows a day
 ```
+
+Some locales use a calendar of their own: `fa-IR` writes Persian years and `th-TH` Buddhist ones.
+The text does not say which calendar its year is in, so the parsers return `""` for these locales
+until you name one. `fa-IR-u-ca-gregory` reads `۲۰۲۴` as 2024; `fa-IR-u-ca-persian` reads `۱۴۰۳` as a
+Persian year.
+
+```typescript
+import { parseDateWithPattern } from "@northguild/gmt";
+
+parseDateWithPattern("۲۰۲۴/۰۳/۲۰", "yyyy/MM/dd", "fa-IR"); // ""
+parseDateWithPattern("۲۰۲۴/۰۳/۲۰", "yyyy/MM/dd", "fa-IR-u-ca-gregory"); // "2024-03-20"
+parseDateWithPattern("۱۴۰۳/۰۱/۰۱", "yyyy/MM/dd", "fa-IR-u-ca-persian"); // "2024-03-20"
+```
+
+A tag names the calendar with `-u-ca-`, and the result is always ISO 8601. A year-month or month-day
+pattern reads only a calendar whose months are ISO months, so it reads no Persian text.
 
 Composed (NFC) and decomposed (NFD) text are read the same, in the value and in the
 pattern. A locale name can also be written in capitals or lower case, by the locale's own

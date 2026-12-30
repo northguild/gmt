@@ -1,6 +1,8 @@
 /*
  * The Javanese (Sultan Agung) calendar by its fixed rule, under either of two counts (kurup). They
- * share the rule and differ by one day. The Yogyakarta and Surakarta palaces use `"asapon"`.
+ * share the rule and differ by one day. The Yogyakarta and Surakarta palaces use `"asapon"`, which
+ * the Yogyakarta palace dates from 1936. The Mangkunegaran palace of Surakarta can differ: its eve
+ * of 1 Sura was a day earlier in 2023, and on the same day in 2022, 2024 and 2025.
  *
  * | Kurup    | First day               | Weekday and pasaran | Last day                      |
  * | -------- | ----------------------- | ------------------- | ----------------------------- |
@@ -12,8 +14,7 @@
  * - `"asapon"` ends on 25 August 2052: the kurup's last day, 30 Besar 1986, is dropped, so 1986 has
  *   354 days. The sources used give no rule for the kurup after it beyond its first weekday and
  *   pasaran (Monday Pahing), so GMT reads no date there.
- * - `"aboge"` continues after 1866 with no dropped day, as the communities that keep it do. Its
- *   dates before 1936 are not palace dates: the palaces' calendars then differed and were irregular.
+ * - `"aboge"` continues after 1866 with no dropped day, as the communities that keep it do.
  * - GMT applies the plain rule throughout. Proudfoot says the palaces changed some month lengths
  *   around each Dal year; the Yogyakarta palace's article states no such exception, and dates
  *   published for the Dal years of 2010, 2017 and 2025 follow the plain rule. Two dates printed in
@@ -32,17 +33,13 @@
  * to the rule that GMT does not compute dates CLDR names). A CLDR type that every engine accepts
  * would retire it.
  */
+import { buildComputedDate } from "./buildDate";
 import { clampDay } from "./clampDay";
 import type {
   JavaneseCalendarDate,
   JavaneseKurup,
 } from "../../types/javanese-calendar-date";
-import {
-  epochDayOf,
-  epochDayOfDate,
-  isoDateString,
-  MAX_EPOCH_DAY,
-} from "../epochDay";
+import { epochDayOf, epochDayOfDate, MAX_EPOCH_DAY } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
 import type { ComputedCalendar } from "./contract";
 import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
@@ -117,6 +114,7 @@ function javaneseCalendar(data: KurupData): JavaneseCalendar {
       dayOfYear: r + 1,
       daysInMonth: daysInMonth(year, month),
       daysInYear: length,
+      monthsInYear: MONTHS_IN_YEAR,
       inLeapYear: length === 355,
       yearOfWindu: mod(year - BASE_YEAR, 8) + 1,
     };
@@ -222,6 +220,8 @@ export function readJavaneseDate(
  * The ISO date of a Javanese date given by year, month code and day of `kurup`, or `""` when `kurup`
  * names none, the year or day is not an integer, the month code is not `M01` to `M12`, the day does
  * not exist, or the date is outside the kurup's range.
+ *
+ * @throws RangeError for a month code the calendar does not have; the public function catches it
  */
 export function buildJavaneseDateFromYear(
   year: unknown,
@@ -230,25 +230,8 @@ export function buildJavaneseDateFromYear(
   kurup: unknown,
 ): string {
   const calendar = javaneseCalendarOf(kurup);
-  const month = ordinalOfJavaneseMonthCode(monthCode);
-  // fallow-ignore-next-line code-duplication -- the same build guard as zoroastrian.ts, over another calendar and argument
-  if (
-    calendar === null ||
-    month === null ||
-    !Number.isInteger(year) ||
-    !Number.isInteger(day)
-  ) {
-    return "";
-  }
-  // fallow-ignore-next-line code-duplication -- the same day and range checks as the other build functions, over another calendar
-  const y = year as number;
-  const d = day as number;
-  if (d < 1 || d > calendar.daysInMonth(y, month)) {
-    return "";
-  }
-  const epochDay = calendar.epochDayOf(y, month, d);
 
-  return epochDay >= calendar.firstEpochDay && epochDay <= calendar.lastEpochDay
-    ? isoDateString(epochDay)
-    : "";
+  return calendar === null
+    ? ""
+    : buildComputedDate(calendar, year, monthCode, day);
 }

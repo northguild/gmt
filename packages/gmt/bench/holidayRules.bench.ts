@@ -1,4 +1,6 @@
 import { buildBusinessCalendar } from "../src/calendar/rules";
+import { buildDateFromJavaneseWetonOnOrAfter } from "../src/calendrical/javanese";
+import { julian } from "../src/test/computedHolidayRules";
 import type { BusinessCalendarSpec, HolidayRule } from "../src/types";
 import { bench } from "./fixtures";
 
@@ -9,8 +11,8 @@ const NEXT_WORKING = { 6: "nextWorkingDay", 7: "nextWorkingDay" } as const;
 const elevenRules: HolidayRule[] = [
   { name: "a", kind: "fixed", month: 1, day: 1, observed: SAT_FRI_SUN_MON },
   { name: "b", kind: "nthWeekday", month: 1, weekday: 1, n: 3 },
-  { name: "c", kind: "easterRelative", offsetDays: -2 },
-  { name: "d", kind: "easterRelative", offsetDays: 1 },
+  { name: "c", kind: "easterRelative", offsetDays: -2, computus: "gregory" },
+  { name: "d", kind: "easterRelative", offsetDays: 1, computus: "gregory" },
   { name: "e", kind: "nthWeekday", month: 5, weekday: 1, n: "last" },
   { name: "f", kind: "fixed", month: 7, day: 4, observed: SAT_FRI_SUN_MON },
   { name: "g", kind: "nthWeekday", month: 9, weekday: 1, n: 1 },
@@ -22,8 +24,8 @@ const elevenRules: HolidayRule[] = [
 
 const sixRules: HolidayRule[] = [
   { name: "a", kind: "fixed", month: 1, day: 1 },
-  { name: "b", kind: "easterRelative", offsetDays: -2 },
-  { name: "c", kind: "easterRelative", offsetDays: 1 },
+  { name: "b", kind: "easterRelative", offsetDays: -2, computus: "gregory" },
+  { name: "c", kind: "easterRelative", offsetDays: 1, computus: "gregory" },
   { name: "d", kind: "fixed", month: 5, day: 1 },
   { name: "e", kind: "fixed", month: 12, day: 25 },
   { name: "f", kind: "fixed", month: 12, day: 26 },
@@ -79,15 +81,31 @@ describe("buildBusinessCalendar", () => {
     { time: 500 },
   );
 
-  const julian = specFor(
-    [{ name: "j", kind: "julianFixed", monthCode: "M12", day: 25 }],
-    10,
-  );
-  bench(
-    "one julianFixed rule, 10 years",
-    () => {
-      buildBusinessCalendar(julian);
-    },
-    { time: 500 },
-  );
+  const computed: [string, HolidayRule][] = [
+    ["computedFixed Julian", { name: "c", ...julian("M12", 25) }],
+    [
+      "computedCycle weton",
+      {
+        name: "w",
+        kind: "computedCycle",
+        nextDate: (from) =>
+          buildDateFromJavaneseWetonOnOrAfter(
+            { dayOfWeek: 2, pasaran: 5 },
+            from,
+          ),
+      },
+    ],
+  ];
+  for (const [label, rule] of computed) {
+    for (const years of [1, 10]) {
+      const spec = specFor([rule], years);
+      bench(
+        `one ${label} rule, ${years === 1 ? "1 year" : "10 years"}`,
+        () => {
+          buildBusinessCalendar(spec);
+        },
+        { time: 500 },
+      );
+    }
+  }
 });

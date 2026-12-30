@@ -20,6 +20,7 @@ import {
   type CycleMapState,
 } from "./pawukon-cycle-map";
 import { dayText } from "./pawukon-reader";
+import { refusedSentence } from "./calendrical-text";
 
 export const KEY_ITEMS = [
   { mark: daySwatch("chosen"), words: "Falls on your week days" },
@@ -123,7 +124,7 @@ export const dayValueText = (facts: CycleFacts): string =>
 
 /** The sentence a screen reader hears: the day and the count. */
 export function sentenceOf(facts: CycleFacts, state: CycleMapState): string {
-  if (facts.day === null) return "NO SIGNAL, the library read no date.";
+  if (facts.day === null) return refusedSentence("date");
   const count = countText(facts, state);
   const stop = count.endsWith(".") ? "" : ".";
   return `${shownText(facts)}, day ${facts.day.day} of the cycle. ${count}${stop}`;

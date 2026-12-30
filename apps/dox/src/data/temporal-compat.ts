@@ -45,6 +45,11 @@ export interface CompatGroup {
    * rather than `removable`: its probes pass there because the defect does not show there.
    */
   engines?: readonly string[];
+  /**
+   * Present when only some releases of a runtime show the defect, in words. Such a row says
+   * `out-of-scope` on every host: probes on one release say nothing about another.
+   */
+  releases?: string;
 }
 
 type SnapshotRow = (typeof snapshot.groups)[number];
@@ -64,7 +69,8 @@ export const toCompatGroup = (row: SnapshotRow): CompatGroup => {
   }
   if (
     state === "out-of-scope" &&
-    !(row as { engines?: string[] }).engines?.length
+    !(row as { engines?: string[] }).engines?.length &&
+    !(row as { releases?: string }).releases
   ) {
     throw new Error(
       `temporal-compat.json: group ${label} has state "out-of-scope" but no engines — run pnpm compat:snapshot`,
@@ -107,6 +113,12 @@ export const stateLine = (g: CompatGroup): { badge: string; count: string } => {
     case "removable":
       return { badge: "No", count: `${g.probes} of ${g.probes} checks pass` };
     case "out-of-scope":
+      if (g.releases) {
+        return {
+          badge: `✓ Yes, on ${g.releases}`,
+          count: `${g.probes} ${g.probes === 1 ? "check, which fails" : "checks, which fail"} only on those releases`,
+        };
+      }
       return {
         badge: `✓ Yes, on ${(g.engines ?? []).map(engineLabel).join(" and ")}`,
         count: `${g.probes} of ${g.probes} checks pass on Node, which does not show this defect`,
@@ -183,6 +195,9 @@ const WHAT_BREAKS: Readonly<Record<string, string>> = {
   D32: "Islamic calendar dates on the first day of the year 1 AH (ISO 0622-07-19, and 0622-07-18 for islamic-tbla), which Safari prints for its first hours as the year 0 Before Hijra, and, west of UTC, the last hours of the day before as AH. GMT prints year 1 AH for the whole day",
   D34: "Coptic calendar dates on the first day of the year 1 AM (ISO 284-08-29), which Safari prints for its first hours with the long era name Anno Martyrum, and ranges across that day, which Safari prints with the era twice. GMT prints AM for the whole day",
   D36: "Building a date from an era written in capitals, with spaces or as one letter, which the polyfill accepts and the standard refuses",
+  D37: "Buddhist, Minguo and Japanese calendar dates before 15 October 1582, which Node, Chrome and Safari print with the Julian month and day, ten days apart in the 1500s. GMT prints the same day as Temporal",
+  D38: "Hebrew calendar dates before Hebrew year 1 (about 3761 BCE) and in some far future years, which Node, Chrome and Safari print a day or two early, so ISO -005000-06-15 reads 14 Tamuz instead of 15 Tamuz. Before ICU 78 (Node 22.22.0 and earlier) some days in ordinary years are wrong too, so ISO 2045-12-04 reads 24 Kislev instead of 25. GMT prints the same day as Temporal",
+  D39: "Month names in the ISO 8601 calendar, which Node 22.22.1 to 22.24.0 leave out, so a long en-u-ca-iso8601 date for 2024-02-24 reads 2024  24. GMT prints 2024 February 24",
 };
 
 /** The plain-language line for a group, falling back to the canary's own wording. */

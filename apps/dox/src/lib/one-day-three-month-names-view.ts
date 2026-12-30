@@ -2,6 +2,7 @@
  * What One Day, Three Readings shows, from its facts: the three plates, the half-month ribbon,
  * a lane and a page per reckoning and the status sentence. Kit builders only; no library call.
  */
+import { HINDU_LUNISOLAR_RANGE } from "~/data/calendar-ranges";
 import {
   HINDU_LUNAR_MONTHS,
   HINDU_RECKONING_LABELS,
@@ -17,7 +18,6 @@ import { monthLane } from "~/widgets/families/calendrical/month-lane";
 import { moonMark } from "~/widgets/families/calendrical/moon-marks";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { yearTable } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/one-day-three-month-names.module.css";
 import {
@@ -27,10 +27,16 @@ import {
   type Reading,
   type ReadingBuilds,
 } from "./one-day-three-month-names";
+import { almanacLeapLine } from "./lunar-reader";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
 import { WIDEST_DATE } from "./widest-date";
+import { rangeSentence } from "./calendar-range";
+import {
+  SIGNAL_TEXT,
+  NO_CALENDAR_DATE,
+  NO_CALENDAR_DATE_LABEL,
+} from "./calendrical-text";
 
-const NO_DATE = "no date in this calendar";
 const NO_SUCH_DAY = "no such day";
 const BLANK = "–";
 
@@ -40,11 +46,15 @@ const countWords = (n: number, noun: string): string =>
 const capital = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
+/** The almanac's number of each leap month among the readings, said once. */
+const leapWords = (readings: readonly Reading[]): string =>
+  [...new Set(readings.map((r) => r.monthCode))].map(almanacLeapLine).join("");
+
 /** What differs between the three readings of one day. */
 function differsLine(readings: readonly Reading[]): string {
   const months = new Set(readings.map((r) => r.monthCode)).size;
   const years = new Set(readings.map((r) => r.year)).size;
-  return `Same day, same half. ${capital(countWords(months, "month name"))}, ${countWords(years, "year number")}.`;
+  return `Same day, same half. ${capital(countWords(months, "month name"))}, ${countWords(years, "year number")}.${leapWords(readings)}`;
 }
 
 const halfAndDay = (r: Pick<Reading, "half" | "day" | "repeated">): string =>
@@ -52,19 +62,21 @@ const halfAndDay = (r: Pick<Reading, "half" | "day" | "repeated">): string =>
 
 const yearAndMonth = (r: Reading): string => `${r.year} ${r.month}`;
 
-const OUTSIDE_LINE =
-  "This date is outside the range these calendars are read in.";
+const OUTSIDE_LINE = rangeSentence(
+  HINDU_LUNISOLAR_RANGE.first,
+  HINDU_LUNISOLAR_RANGE.last,
+);
 
 export const namesPlates = variantPlates({
   labels: RECKONINGS.map((reckoning) => HINDU_RECKONING_LABELS[reckoning]),
   topGhosts: [
     ...HINDU_LUNAR_MONTHS.samples.map((month) => `0000 ${month}`),
-    NO_DATE,
+    NO_CALENDAR_DATE,
     SIGNAL_TEXT,
   ],
-  bottomGhosts: ["bright half, day 15, second", NO_DATE, SIGNAL_TEXT],
+  bottomGhosts: ["bright half, day 15, second", NO_CALENDAR_DATE, SIGNAL_TEXT],
   lineSamples: [
-    "Same day, same half. Two month names, three year numbers.",
+    `Same day, same half. Two month names, three year numbers.${almanacLeapLine("M11L")}`,
     OUTSIDE_LINE,
   ],
 });
@@ -78,7 +90,7 @@ export function platesOf(
     return namesPlates.uniform(SIGNAL_TEXT, "signal");
   }
   if (names.kind === "outside") {
-    return namesPlates.uniform(NO_DATE, "muted", OUTSIDE_LINE);
+    return namesPlates.uniform(NO_CALENDAR_DATE, "muted", OUTSIDE_LINE);
   }
   return {
     plates: names.readings.map((r) => ({
@@ -97,14 +109,15 @@ export function platesOf(
 /** The one sentence a screen reader hears after a redraw. */
 export function summaryOf(date: string, names: Names): string {
   if (names.kind === "refused") return "The text is not a date.";
-  if (names.kind === "outside") return `${date}: ${OUTSIDE_LINE}`;
+  if (names.kind === "outside")
+    return `${date}: ${NO_CALENDAR_DATE}. ${OUTSIDE_LINE}`;
   const each = names.readings
     .map(
       (r) =>
         `${HINDU_RECKONING_LABELS[r.reckoning]}: ${yearAndMonth(r)}, ${halfAndDay(r)}`,
     )
     .join(". ");
-  return `${date}. ${each}.`;
+  return `${date}. ${each}.${leapWords(names.readings)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -335,5 +348,5 @@ export const LANES_KEY = [
   { ...monthPattern("M01"), words: "Months take turns: filled," },
   { ...monthPattern("M02"), words: "then open" },
   { ...monthPattern("M01L"), words: "Leap month, crossed" },
-  { series: 2, pattern: "dotted", words: "No date in this calendar" },
+  { series: 2, pattern: "dotted", words: NO_CALENDAR_DATE_LABEL },
 ] as const;

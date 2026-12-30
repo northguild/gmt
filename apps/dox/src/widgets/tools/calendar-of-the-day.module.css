@@ -1,0 +1,17 @@
+/* The calendar of the day: one plate across the width, and the two step buttons. */
+
+.plate > dl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Two lines of room inside the button's own padding and border, so a long calendar name moves
+   nothing below it on a phone. */
+.steps button {
+  flex: 1 1 12rem;
+  min-block-size: calc(2lh + 1rem + 2px);
+}
+
+.note {
+  margin: 0;
+  color: var(--gmt-ice-dim);
+}

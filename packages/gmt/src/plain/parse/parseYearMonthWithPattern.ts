@@ -18,7 +18,7 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *   casing rules or Unicode's default rules (`"EKİM"` or `"ekim"` in `tr`). Letter case is then ignored.
  *   Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`).
  * - The pattern needs both a year and a month, otherwise `""`.
- * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"مارس ۲۰۲۴"` in `fa-IR`); a mixed string returns `""`.
+ * - Digits are ASCII 0–9 or the locale's own digits, one system per string (`"مارس ۲۰۲۴"` in `fa-IR-u-ca-gregory`); a mixed string returns `""`.
  *   A digit system whose digits take two UTF-16 units (such as `adlm`) is read as ASCII only.
  *
  * ### Token table
@@ -38,7 +38,25 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  *
  * - Literal text follows UTS #35: text in `'single quotes'` is a literal, `''` is one literal
  *   quote, and a quote that never closes makes the pattern malformed (`""`).
- * - Month names match case-insensitively. A `-u-ca-` locale extension is overridden to Gregorian.
+ * - Month names match case-insensitively.
+ * - **The calendar is the locale's.** A `-u-ca-` keyword names the calendar the text is written
+ *   in: `"03/2567"` in `th-TH-u-ca-buddhist` reads as `"2024-03"`. The result is always ISO
+ *   8601. Without the keyword, a locale whose own calendar is Gregorian is read as Gregorian, and
+ *   any other (`th-TH` Buddhist, `fa-IR` Persian) returns `""`, since the text could be in either.
+ *   The engine decides what a locale's own calendar is: `ar-SA` is Islamic in Safari and Gregorian
+ *   in Node, Chrome and Firefox, so name the calendar for a result that is the same in every engine.
+ *   An omitted `locale` is `"en"`, Gregorian. An unsupported calendar id (`islamic`) returns `""`.
+ * - In a calendar with dates of its own, `yyyy` reads 1 to 4 digits, and `GG`/`GGGG` qualify it
+ *   as an era year. `japanese` needs one.
+ * - With an era token, a `"rolling"` window starts no lower than year 1, and a `yy` year below 1 returns
+ *   `""`. Neither Gregorian era has a year 0, so `0000 BC` returns `""`.
+ * - Some hosts print no era, so a date before a calendar's first year reads as a later one. Format
+ *   with `era` and use a `GG` or `GGGG` token.
+ * - A narrow era such as "EB" in `fr-u-ca-buddhist` is not read by `GG`; quote it in the pattern.
+ * - A named calendar is read only when its months are ISO months (`buddhist`, `roc`,
+ *   `japanese`). Any other returns `""`, since an ISO `YYYY-MM` cannot hold its month.
+ * - `formatYearMonth` and `formatMonthDay` write Gregorian months for every locale, so read their
+ *   output with `-u-ca-gregory` for a locale whose own calendar is another.
  * - Name tokens are locale-aware. If `locale` is omitted (or an empty list) and the pattern uses
  *   one, GMT reads English names in `"en"`. An ill-formed tag returns `""`.
  *
@@ -52,6 +70,8 @@ import type { TwoDigitYearOptions } from "../../types/two-digit-year";
  * @example parseYearMonthWithPattern("octobre 2026", "MMMM yyyy", "fr") // "2026-10"
  * @example parseYearMonthWithPattern("10/26", "MM/yy", undefined, { yearWindow: 1950 }) // "2026-10"
  * @example parseYearMonthWithPattern("13/2026", "MM/yyyy") // ""
+ * @example parseYearMonthWithPattern("มีนาคม 2567", "MMMM yyyy", "th-TH-u-ca-buddhist") // "2024-03"
+ * @example parseYearMonthWithPattern("10/1403", "MM/yyyy", "fa-IR-u-ca-persian") // "" (a Persian month spans two ISO months)
  * @example parseYearMonthWithPattern("1 octobre 2026", "d MMMM yyyy", "fr-FR") // "" (day token)
  */
 export function parseYearMonthWithPattern(

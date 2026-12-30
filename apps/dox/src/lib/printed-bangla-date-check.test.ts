@@ -45,7 +45,7 @@ describe("the Printed Bangla Date Check's facts", () => {
     ["no-iso", "The rules give two ISO dates."],
     [
       "no-rule",
-      "No rule gives this pair. The paper may follow another calendar, such as West Bengal's.",
+      "No rule gives this pair. The paper may follow another calendar, such as West Bengal's. When Each Solar Month Begins shows its month starts.",
     ],
   ])("says what preset %s gives", (preset, sentence) => {
     expect(line(readArgs({ preset }))).toBe(sentence);

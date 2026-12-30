@@ -1,10 +1,13 @@
 import { markRangeHandled, rangeHooks } from "./rangeHooks";
+import { localTime } from "./repairedFormatter";
+import { shiftedByDays } from "./shiftedByDays";
 import { Temporal } from "./temporal";
 import {
   isCopticEpochEraCompatNeeded,
   isCopticEraCompatNeeded,
 } from "./temporalCompat/capabilities";
 import { digitRuns, digitSetOf, digitsOf, type DigitRun } from "./weekYearText";
+import { yearNumerals, type YearNumerals } from "./yearDigits";
 import { showsEraOrYear, toMilliseconds } from "./yearPrinting";
 
 /*
@@ -60,28 +63,8 @@ const COPTIC_YEAR_BIAS = 5776;
 function copticYearAt(ms: number, timeZone: string): number | null {
   try {
     return (
-      Temporal.Instant.fromEpochMilliseconds(ms)
-        .toZonedDateTimeISO(timeZone)
-        .withCalendar("ethioaa").year - COPTIC_YEAR_BIAS
+      localTime(ms, timeZone).withCalendar("ethioaa").year - COPTIC_YEAR_BIAS
     );
-  } catch {
-    return null;
-  }
-}
-
-/** The instant `cycles` cycles later at the same wall-clock time, or `null` when there is none. */
-function shiftedBy(
-  ms: number,
-  timeZone: string,
-  cycles: number,
-): number | null {
-  try {
-    const start =
-      Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
-    const moved = start.add({ days: CYCLE_DAYS * cycles });
-    return moved.toPlainTime().equals(start.toPlainTime())
-      ? moved.epochMilliseconds
-      : null;
   } catch {
     return null;
   }
@@ -108,9 +91,7 @@ function valueOf(run: string, table: readonly string[]): number {
  */
 function isEpochDay(ms: number, timeZone: string): boolean {
   try {
-    const date = Temporal.Instant.fromEpochMilliseconds(ms)
-      .toZonedDateTimeISO(timeZone)
-      .toPlainDate();
+    const date = localTime(ms, timeZone).toPlainDate();
     return (
       date.equals(EPOCH_DAY) ||
       (ms < ENGINE_ERA_SWITCH_MS &&
@@ -152,7 +133,7 @@ export function copticEpochTwin(
   if (!isCopticEpochEraCompatNeeded() || !isEpochDay(ms, timeZone)) {
     return null;
   }
-  const moved = shiftedBy(ms, timeZone, cyclesFor(1));
+  const moved = shiftedByDays(ms, timeZone, CYCLE_DAYS * cyclesFor(1));
   return moved === null ? null : { ms: moved, year: 1 };
 }
 
@@ -177,7 +158,7 @@ export function copticFieldTwin(
   if (year === null || year > 0) {
     return null;
   }
-  const moved = shiftedBy(ms, timeZone, cyclesFor(year));
+  const moved = shiftedByDays(ms, timeZone, CYCLE_DAYS * cyclesFor(year));
   return moved === null ? null : { ms: moved, year };
 }
 
@@ -228,7 +209,7 @@ function replaceYears(
   changed: readonly DigitRun[],
   wanted: readonly Printed[],
   table: readonly string[],
-  yearText: (year: number, twoDigit: boolean) => string,
+  numerals: YearNumerals,
 ): string {
   const twoDigit = changed.every((run) => [...run.text].length <= 2);
   let result = text;
@@ -241,10 +222,7 @@ function replaceYears(
     ) {
       return "";
     }
-    result =
-      result.slice(0, run.start) +
-      yearText(target.year, twoDigit) +
-      result.slice(run.end);
+    result = numerals.over(result, run, numerals.write(target.year, twoDigit));
   }
   return result;
 }
@@ -261,8 +239,8 @@ function moveRange(
 ): { ends: [number, number]; cycles: [number, number] } | null {
   const common = cyclesFor(Math.min(a.year, b.year)) + extra;
   const together = [
-    shiftedBy(a.ms, timeZone, common),
-    shiftedBy(b.ms, timeZone, common),
+    shiftedByDays(a.ms, timeZone, CYCLE_DAYS * common),
+    shiftedByDays(b.ms, timeZone, CYCLE_DAYS * common),
   ];
   if (together[0] !== null && together[1] !== null) {
     return { ends: [together[0], together[1]], cycles: [common, common] };
@@ -270,7 +248,9 @@ function moveRange(
   const cyclesOf = (end: Endpoint): number =>
     end.before ? cyclesFor(end.year) + extra : 0;
   const own = [a, b].map((end) =>
-    end.before ? shiftedBy(end.ms, timeZone, cyclesOf(end)) : end.ms,
+    end.before
+      ? shiftedByDays(end.ms, timeZone, CYCLE_DAYS * cyclesOf(end))
+      : end.ms,
   );
   return own[0] !== null && own[1] !== null
     ? { ends: [own[0], own[1]], cycles: [cyclesOf(a), cyclesOf(b)] }
@@ -279,7 +259,8 @@ function moveRange(
 
 /**
  * The formatter itself, or a wrapper that prints a coptic date before AM 1 with its signed year and
- * the era the engine names for AM, where the engine prints `1 - year` and no era (D31).
+ * the era the engine names for AM, where the engine prints `1 - year` and no era (D31). Ranges are
+ * repaired whatever the options name, as a range can add the year or the era.
  *
  * @param formatter the formatter the earlier repairs returned
  * @param callerOptions the options it was built with
@@ -301,22 +282,16 @@ export function repairCopticEra(
   const signed = isCopticEraCompatNeeded();
   if (
     resolved.calendar !== "coptic" ||
-    !showsEraOrYear(callerOptions) ||
     !(signed || isCopticEpochEraCompatNeeded())
   ) {
     return formatter;
   }
   const { timeZone, numberingSystem, locale } = resolved;
+  // A single with no era and no year is the engine's; its range can add either.
+  const dated = showsEraOrYear(callerOptions);
   const table = digitsOf(numberingSystem);
   const digitSet = digitSetOf(numberingSystem);
-  const numberOptions = { numberingSystem, useGrouping: false } as const;
-  const full = new Intl.NumberFormat(locale, numberOptions);
-  const two = new Intl.NumberFormat(locale, {
-    ...numberOptions,
-    minimumIntegerDigits: 2,
-  });
-  const negative = full.format(-1);
-  const minus = negative.slice(0, negative.search(/\p{Nd}/u));
+  const numerals = yearNumerals(locale, numberingSystem);
 
   const endpointOf = (ms: number): Endpoint | null => {
     const year = copticYearAt(ms, timeZone);
@@ -325,28 +300,24 @@ export function repairCopticEra(
       : { ms, year, before: atRisk(ms, timeZone, year, signed) };
   };
 
-  /** A coptic year as ECMA-402 FormatNumeric writes it: signed, `2-digit` the last two digits. */
-  const yearText = (year: number, twoDigit: boolean): string =>
-    (year < 0 ? minus : "") +
-    (twoDigit ? two.format(Math.abs(year) % 100) : full.format(Math.abs(year)));
-
   const partsOf = (ms: number): Intl.DateTimeFormatPart[] => {
     const point = endpointOf(ms);
     if (point === null || !point.before) {
       return formatter.formatToParts(ms);
     }
     const { year } = point;
-    const moved = shiftedBy(ms, timeZone, cyclesFor(year));
+    const moved = shiftedByDays(ms, timeZone, CYCLE_DAYS * cyclesFor(year));
     if (moved === null) {
       return formatter.formatToParts(ms);
     }
-    return formatter
-      .formatToParts(moved)
-      .map((part) =>
-        part.type === "year"
-          ? { ...part, value: yearText(year, [...part.value].length <= 2) }
-          : part,
-      );
+    return formatter.formatToParts(moved).map((part) =>
+      part.type === "year"
+        ? {
+            ...part,
+            value: numerals.write(year, numerals.isTwoDigit(part.value)),
+          }
+        : part,
+    );
   };
 
   const rangeOf = (a: number, b: number): string => {
@@ -355,6 +326,25 @@ export function repairCopticEra(
       (hooks ? hooks.checked(formatter, callerOptions, a, b) : null) ??
       formatter.formatRange(a, b)
     );
+  };
+
+  /** The range text with its changed digit runs written as the true years, else `""`. */
+  const writtenYears = (
+    ends: readonly [Endpoint, Endpoint],
+    cycles: Parameters<typeof wantedYears>[1],
+    text: string,
+    laterText: string,
+  ): string => {
+    const runs = digitRuns(text, digitSet);
+    const twins = digitRuns(laterText, digitSet);
+    if (runs.length !== twins.length) {
+      return "";
+    }
+    const changed = runs.filter((run, at) => run.text !== twins[at]?.text);
+    const wanted = wantedYears(ends, cycles, changed.length);
+    return wanted === null
+      ? ""
+      : replaceYears(text, changed, wanted, table, numerals);
   };
 
   const repairedRange = (start: number, end: number): string => {
@@ -370,26 +360,25 @@ export function repairCopticEra(
       return "";
     }
     const text = rangeOf(...first.ends);
-    const runs = digitRuns(text, digitSet);
-    const twins = digitRuns(rangeOf(...later.ends), digitSet);
-    if (runs.length !== twins.length) {
-      return "";
-    }
-    const changed = runs.filter((run, at) => run.text !== twins[at]?.text);
-    const wanted = wantedYears(ends, first.cycles, changed.length);
-    return wanted === null
-      ? ""
-      : replaceYears(text, changed, wanted, table, yearText);
+    const laterText = rangeOf(...later.ends);
+    // A whole cycle moves only the year, so the same text a cycle on prints none.
+    return text === laterText
+      ? text
+      : writtenYears(ends, first.cycles, text, laterText);
   };
 
   const standIn: Intl.DateTimeFormat = {
     format(date?: Date | number): string {
-      return partsOf(toMilliseconds(date))
-        .map((part) => part.value)
-        .join("");
+      return dated
+        ? partsOf(toMilliseconds(date))
+            .map((part) => part.value)
+            .join("")
+        : formatter.format(date);
     },
     formatToParts(date?: Date | number): Intl.DateTimeFormatPart[] {
-      return partsOf(toMilliseconds(date));
+      return dated
+        ? partsOf(toMilliseconds(date))
+        : formatter.formatToParts(date);
     },
     formatRange(start: Date | number, end: Date | number): string {
       return repairedRange(toMilliseconds(start), toMilliseconds(end));

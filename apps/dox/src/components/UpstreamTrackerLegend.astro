@@ -1,26 +1,26 @@
 ---
 /**
- * What each badge in the tracker means, and where the table's numbers come from.
+ * What each badge in the tracker means, and where the cards' figures come from.
  *
- * Its own component so `UpstreamTracker.astro` stays the table it is named for. The wording is
- * deliberate on one point: a closed row is not a rejected one, and saying so here is the only
+ * Its own component so `UpstreamTracker.astro` stays the list it is named for. The wording is
+ * deliberate on one point: a closed card is not a rejected one, and saying so here is the only
  * place the page explains what GitHub's bare "Closed" actually meant.
  */
 import { checkedOn, sourceClause } from "../lib/upstream-summary";
 ---
 
 <p class="gmt-table-note">
-  The badge at the end of a card is the state GitHub reports. <strong>Guarded</strong>:
+  The badge on top of a card is the state its tracker reports. <strong>Guarded</strong>:
   GMT gives you the correct answer today, whichever polyfill version you have installed.{" "}
   <strong>Not affected</strong>: the bug is in code GMT doesn't use.{" "}
   <strong>No GMT workaround</strong>: the bug can reach a GMT user and GMT has no fix for it
-  yet; the card says what to expect.{" "}
+  yet; its details say what to expect.{" "}
   <strong>Fix filed upstream</strong>: we have written the fix and the polyfill's
   maintainers have it; it reaches you with the next polyfill release.{" "}
   <strong>Reported upstream</strong>: we sent the maintainers the bug and a way to
   reproduce it. A card marked <strong>Theirs</strong> is a report someone else opened,
   where our part was the evidence rather than the fix.
-  Each closed card says why it closed, because GitHub's "Closed" alone doesn't say whether a
+  A closed card's details say why it closed, because "Closed" alone doesn't say whether a
   report was fixed, answered or turned down. We read each report's state from GitHub every
   time this site is built (last checked {checkedOn} UTC{sourceClause}). The comment count is
   the replies from the project's maintainers and other users.

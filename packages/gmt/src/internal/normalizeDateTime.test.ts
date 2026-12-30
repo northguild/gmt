@@ -1,3 +1,4 @@
+import { formatDateRange } from "../plain/format/formatDateRange";
 import { MustTestLocales } from "../test/localeMatrix";
 import { normalizeDateTime, normalizeRangeText } from "./normalizeDateTime";
 
@@ -24,6 +25,11 @@ describe("normalizeDateTime", () => {
     ${"AM\u2013PM"}                                                    | ${"AM - PM"}
     ${"AM\u2014PM"}                                                    | ${"AM - PM"}
     ${"AM\u2212PM"}                                                    | ${"AM - PM"}
+    ${"20.4.\u2212271278"}                                             | ${"20.4.-271278"}
+    ${"GMT\u22125"}                                                    | ${"GMT-5"}
+    ${"\u2212100\u2013\u2212200"}                                      | ${"-100 - -200"}
+    ${"\u2212\u4E8C\u4E03"}                                            | ${"-\u4E8C\u4E03"}
+    ${"100 \u2212 200"}                                                | ${"100 - 200"}
     ${"A\u2009B"}                                                      | ${"A B"}
     ${"A\u2002B"}                                                      | ${"A B"}
     ${"A\u2003B"}                                                      | ${"A B"}
@@ -202,8 +208,38 @@ describe("normalizeDateTime", () => {
   });
 });
 
+// A U+2212 that opens a number after a space is its sign, also where the word before is a number.
+// A dash that joins two numbers is spaced on both sides or on neither.
+describe("a minus sign after a number and a space", () => {
+  it.each`
+    input                                        | expected                      | label
+    ${"21. M11 \u2212543\u20133. M12 \u2212542"} | ${"21. M11 -543-3. M12 -542"} | ${"an era-less year in a range"}
+    ${"P 11. 10 \u2212621 \u015Aaka"}            | ${"P 11. 10 -621 \u015Aaka"}  | ${"a single date"}
+    ${"5 \u2212 7"}                              | ${"5 - 7"}                    | ${"a spaced joiner"}
+    ${"5\u22127"}                                | ${"5-7"}                      | ${"a compact joiner"}
+  `("normalizes $label to '$expected'", ({ input, expected }) => {
+    expect(normalizeDateTime(input)).toBe(expected);
+  });
+});
+
 // UAX #9 W4 reads "14:30-16:46" as one left-to-right number, so a right-to-left page shows the
 // range backwards. A spaced dash keeps the two ends apart.
+describe("a year before zero keeps its minus sign (U+2212)", () => {
+  it.each`
+    end                | expected
+    ${"-271821-04-20"} | ${"20.4.-271278 BE"}
+    ${"-271821-04-21"} | ${"20.4.-271278-21.4.-271278 BE"}
+  `("formatDateRange to $end in fi is '$expected'", ({ end, expected }) => {
+    const options = {
+      calendar: "buddhist",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    } as const;
+    expect(formatDateRange("-271821-04-20", end, "fi", options)).toBe(expected);
+  });
+});
+
 describe("normalizeRangeText", () => {
   it.each`
     locale            | input                           | expected

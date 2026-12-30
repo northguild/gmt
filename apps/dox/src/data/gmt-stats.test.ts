@@ -152,14 +152,14 @@ describe("industry figures", () => {
 });
 
 describe("formatNamespaceList", () => {
-  it("lists namespaces as code, joined as prose", () => {
+  it("lists namespaces by name, joined as prose", () => {
     expect(
       formatNamespaceList([
         { namespace: "plain", count: 2 },
         { namespace: "zoned", count: 1 },
         { namespace: "utc", count: 1 },
       ]),
-    ).toBe("`plain`, `zoned`, and `utc`");
+    ).toBe("plain, zoned, and utc");
   });
 });
 

@@ -27,10 +27,16 @@ Rules and traps for the guides, About, comparison and migration pages. Index: [i
     cropping, recolouring and effects). No plate in the dark theme, a dark plate in the light one
     and in forced colours, same box in all. Its credit is `OSE_LOGO` in `data-credits.ts`.
 - `/compare/` and its text twin render from the same builders (`library-compare-tables.ts`,
-  `mdx-jsx.ts`); figures come only from `gmt-stats.json` and `library-measurements.json`
+  `mdx-jsx.ts`); measured figures come only from `gmt-stats.json` and `library-measurements.json`
   (`src/data/library-measurements.json` is the one source; a re-measurement edits it alone, then
   `pnpm stats:sync`). Its card list is `gmt-compare-grid`, not `-cards` (the site frames every
   class holding `card`).
+- Its Calendars section has three lists. GMT's calendars and counts are worked out from the code
+  (`data/calendar-coverage.ts`, with ranges and limits from `CALENDAR_FACTS`), and the other
+  libraries' lists from their measurements. Packages outside the page are a hand-kept, dated list
+  (`data/calendar-survey.ts`). Gregorian and ISO 8601 are not counted.
+- A count of calendars sits beside its limits or a link to them. A hand-written "most calendars"
+  claim says it counts date arithmetic: a converter-only package lists more calendars than GMT.
 - Migration pages draw data and compute nothing. Facts and links only, no adjective about another
   library; clauses cite tc39.es, rfc-editor.org, unicode.org or iso.org only. The date-fns and
   Luxon pages say `isValidDate("20240212")` is `false` on purpose. A page quotes a behaviour case

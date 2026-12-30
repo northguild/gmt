@@ -130,11 +130,11 @@ describe("Galungan across the years", () => {
     expect(preset()).toHaveDisplayValue(/Kuningan/);
   });
 
-  it("reads NO SIGNAL for a first year that is no integer, and recovers", async () => {
+  it("says a first year that is no integer cannot be read, and recovers", async () => {
     const view = await on2025();
     await view.user.clear(firstYear());
     await view.user.type(firstYear(), "20x6");
-    await reads("NO SIGNAL");
+    await reads("The library cannot read this year.");
     await view.user.clear(firstYear());
     await view.user.type(firstYear(), "2026");
     await reads("Years with two dates");

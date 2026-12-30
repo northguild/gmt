@@ -1,3 +1,8 @@
+import {
+  beforeErasParts,
+  beforeJapaneseEras,
+  FIRST_JAPANESE_ERA_YEAR,
+} from "./eraLayout";
 import { Temporal } from "./temporal";
 import {
   isIslamicEraCompatNeeded,
@@ -5,7 +10,14 @@ import {
   isJapaneseTwoDigitYearCompatNeeded,
   isRelatedYearWidthCompatNeeded,
 } from "./temporalCompat/capabilities";
-import { markRangeHandled, rangeHooks } from "./rangeHooks";
+import { japaneseDatedOptions } from "./rangeAddedFields";
+import { rangeHooks } from "./rangeHooks";
+import {
+  localTime,
+  repairedFormatter,
+  toMilliseconds,
+} from "./repairedFormatter";
+import { shiftedByDays } from "./shiftedByDays";
 import { digitSetOf, digitsOf } from "./weekYearText";
 
 /*
@@ -22,7 +34,9 @@ import { digitSetOf, digitsOf } from "./weekYearText";
  * - D25 (ICU-23341, ICU-23619): the japanese calendar prints Japanese eras before 1873-01-01. Intl
  *   era/monthCode Table 2 as amended by tc39/proposal-intl-era-monthcode#86 (test262
  *   tc39/test262#4877) uses the Gregorian eras up to and including 1872-12-31. Those dates format
- *   through a `calendar: "gregory"` twin.
+ *   through a `calendar: "gregory"` twin. A range that adds a year or an era neither date prints (a
+ *   month and day across two years, a time across two days) with an end before 1873 is printed by
+ *   a formatter asked for them, so the added era is repaired too.
  * - D26 (ICU-23327): an islamic calendar prints a date before the Hijra as a negative year; the
  *   specification gives the era `bh`, which this engine cannot name, so the date has no printable
  *   year and the house empty value answers (`""`, or `[]` for parts).
@@ -63,18 +77,13 @@ export function showsEraOrYear(options: Intl.DateTimeFormatOptions): boolean {
   );
 }
 
-/** A time value as `Intl` reads it: a number, a `Date`, or `undefined` for now. */
-export function toMilliseconds(date: Date | number | undefined): number {
-  if (typeof date === "number") {
-    return date;
-  }
-  return date === undefined
-    ? Temporal.Now.instant().epochMilliseconds
-    : Number(date);
-}
+export { toMilliseconds };
 
-/** The first date the japanese calendar prints a Japanese era for: ISO 1873 (Meiji 6). */
-const FIRST_JAPANESE_ERA_YEAR = 1873;
+/**
+ * The days in 210 islamic years (7 cycles of 30 tabular years): 10631 whole weeks, so month, day
+ * and weekday stay.
+ */
+export const ISLAMIC_CYCLE_DAYS = 74417;
 
 /** The year shifts D27 tries to find an endpoint the same day of the year, at the same time. */
 const SHIFTS = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40] as const;
@@ -104,41 +113,6 @@ export function widenRelatedYear(
   return callerOptions;
 }
 
-/** The ISO year (in the formatter's zone) and the Hijra check of an instant. */
-function zonedAt(ms: number, timeZone: string): Temporal.ZonedDateTime {
-  return Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(
-    timeZone,
-  );
-}
-
-/**
- * Where a japanese pattern puts its era relative to the year: after it or before it, and the
- * literal between them. `null` when the pattern prints no era. Read from the engine's own parts of
- * a date after 1873 (the era of a date before it is what the twin supplies).
- */
-function eraSeatOf(
-  formatter: Intl.DateTimeFormat,
-): { after: boolean; glue: string } | null {
-  try {
-    const parts = formatter.formatToParts(1720569600000); // 2024-07-10
-    const era = parts.findIndex((part) => part.type === "era");
-    const year = parts.findIndex((part) => part.type === "year");
-    if (era < 0 || year < 0) {
-      return null;
-    }
-    const between = parts.slice(Math.min(era, year) + 1, Math.max(era, year));
-    return {
-      after: era > year,
-      glue:
-        between.length === 1 && between[0]?.type === "literal"
-          ? between[0].value
-          : "",
-    };
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The formatter itself, or a wrapper that repairs the years of D25, D26 and D27 where the engine
  * prints them wrongly.
@@ -166,36 +140,24 @@ export function repairYearPrinting(
   const japanese = calendar === "japanese";
   const era =
     japanese && showsEraOrYear(callerOptions) && isJapaneseEraCompatNeeded();
-  const islamic =
-    calendar.startsWith("islamic") &&
-    showsEraOrYear(callerOptions) &&
-    isIslamicEraCompatNeeded();
+  // D25 too: a formatter with no year still prints one in a range across years or days.
+  const addedEra =
+    japanese && !showsEraOrYear(callerOptions) && isJapaneseEraCompatNeeded();
+  const hijraCalendar =
+    calendar.startsWith("islamic") && isIslamicEraCompatNeeded();
+  const islamic = hijraCalendar && showsEraOrYear(callerOptions);
+  // D26 too: a formatter with no year still prints one in a range across years or days.
+  const addedHijra = hijraCalendar && !islamic;
   const pad =
     japanese &&
     callerOptions.year === "2-digit" &&
     new Intl.Locale(resolved.locale).language === "ja" &&
     isJapaneseTwoDigitYearCompatNeeded();
-  if (!era && !islamic && !pad) {
+  if (!era && !hijraCalendar && !pad && !addedEra) {
     return formatter;
   }
   const zero = digitsOf(numberingSystem)[0] ?? "0";
   const digitSet = digitSetOf(numberingSystem);
-  const styled =
-    callerOptions.dateStyle !== undefined ||
-    callerOptions.timeStyle !== undefined;
-  // The japanese pattern prints an era with its year, so the twin of a date before 1873 does too
-  // (`1872 AD`): a field pattern gets `era: "short"`; a style pattern cannot be combined with
-  // `era`, so the era is written where the japanese pattern puts it (`eraSplice`).
-  const eraSeat =
-    era && callerOptions.era === undefined ? eraSeatOf(formatter) : null;
-  let gregorian: Intl.DateTimeFormat | undefined;
-  const twin = (): Intl.DateTimeFormat =>
-    (gregorian ??= twinOf({
-      ...callerOptions,
-      calendar: "gregory",
-      ...(eraSeat !== null && !styled ? { era: "short" as const } : {}),
-    }));
-  let eraName: Intl.DateTimeFormat | undefined;
   const japaneseForms: Intl.DateTimeFormat[] = [];
   const japaneseEraNames = (ms: number): string[] => {
     if (japaneseForms.length === 0) {
@@ -213,59 +175,54 @@ export function repairYearPrinting(
     );
     return [...new Set(names)].toSorted((x, y) => y.length - x.length);
   };
-  const eraPart = (ms: number): Intl.DateTimeFormatPart | undefined => {
-    eraName ??= twinOf({
-      calendar: "gregory",
-      era: "short",
-      year: "numeric",
-      timeZone,
-    });
-    return eraName.formatToParts(ms).find((part) => part.type === "era");
+  const zoneOptions = { ...callerOptions, timeZone };
+  /** The parts of a date before 1873 (`eraLayout.ts`). */
+  const beforeParts = (ms: number): Intl.DateTimeFormatPart[] =>
+    beforeErasParts(zoneOptions, ms, twinOf);
+  const beforeText = (ms: number): string =>
+    beforeParts(ms)
+      .map((part) => part.value)
+      .join("");
+  /** A date's parts with its era, which a range across 1873 writes unasked. */
+  const datedParts = (ms: number): Intl.DateTimeFormatPart[] =>
+    beforeJapaneseEras(ms, timeZone)
+      ? beforeErasParts(
+          // A `timeStyle` takes no field beside it, so the fields are asked for by name.
+          {
+            ...japaneseDatedOptions(zoneOptions),
+            era: zoneOptions.era ?? "short",
+            year: "numeric",
+          },
+          ms,
+          twinOf,
+        )
+      : standIn.formatToParts(ms);
+  /** The year of a wall-clock time as its era writes it, for the range repair. */
+  const yearText = (
+    local: Temporal.PlainDateTime,
+    twoDigit: boolean,
+  ): string => {
+    const parts = twinOf({
+      calendar: local.year < FIRST_JAPANESE_ERA_YEAR ? "gregory" : "japanese",
+      numberingSystem: callerOptions.numberingSystem,
+      timeZone: "UTC",
+      era: callerOptions.era ?? "short",
+      year: twoDigit ? "2-digit" : "numeric",
+    }).formatToParts(local.toZonedDateTime("UTC").epochMilliseconds);
+    return parts.find((part) => part.type === "year")?.value ?? "";
   };
-  /** The twin's parts of a date before 1873, with the Gregorian era added to a style pattern. */
-  const twinParts = (ms: number): Intl.DateTimeFormatPart[] => {
-    const parts = twin().formatToParts(ms);
-    if (eraSeat === null || !styled) {
-      return parts;
-    }
-    const name = eraPart(ms);
-    const at = parts.findIndex((part) => part.type === "year");
-    if (name === undefined || at < 0) {
-      return parts;
-    }
-    const extra: Intl.DateTimeFormatPart[] = eraSeat.after
-      ? [
-          ...(eraSeat.glue
-            ? [{ type: "literal" as const, value: eraSeat.glue }]
-            : []),
-          name,
-        ]
-      : [
-          name,
-          ...(eraSeat.glue
-            ? [{ type: "literal" as const, value: eraSeat.glue }]
-            : []),
-        ];
-    return parts.toSpliced(eraSeat.after ? at + 1 : at, 0, ...extra);
-  };
-  const twinText = (ms: number): string =>
-    eraSeat !== null && styled
-      ? twinParts(ms)
-          .map((part) => part.value)
-          .join("")
-      : twin().format(ms);
 
   /** D25: the instant is before the first Japanese era (ISO year in the formatter's zone). */
   const beforeEras = (ms: number): boolean =>
-    era && zonedAt(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
+    era && beforeJapaneseEras(ms, timeZone);
 
   /** D26: the instant is before the Hijra, decided by Temporal (era `bh`, or year 0 or less). */
   const beforeHijra = (ms: number): boolean => {
-    if (!islamic) {
+    if (!hijraCalendar) {
       return false;
     }
     try {
-      const date = zonedAt(ms, timeZone).withCalendar(calendar);
+      const date = localTime(ms, timeZone).withCalendar(calendar);
       return date.era === "bh" || date.year <= 0;
     } catch {
       return false;
@@ -280,7 +237,8 @@ export function repairYearPrinting(
 
   /** The instants shifted by whole years that keep date and time, or `null` when none does. */
   const shiftOf = (ms: number): number | null => {
-    const start = zonedAt(ms, timeZone);
+    const start =
+      Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
     for (const years of SHIFTS) {
       const moved = start.add({ years });
       if (
@@ -294,14 +252,14 @@ export function repairYearPrinting(
     return null;
   };
 
-  const standIn: Intl.DateTimeFormat = {
-    format(date?: Date | number): string {
-      const ms = toMilliseconds(date);
-      if (beforeHijra(ms)) {
+  const standIn: Intl.DateTimeFormat = repairedFormatter(
+    resolved,
+    (ms) => {
+      if (islamic && beforeHijra(ms)) {
         return "";
       }
       if (beforeEras(ms)) {
-        return twinText(ms);
+        return beforeText(ms);
       }
       return pad
         ? formatter
@@ -310,59 +268,86 @@ export function repairYearPrinting(
             .join("")
         : formatter.format(ms);
     },
-    formatToParts(date?: Date | number): Intl.DateTimeFormatPart[] {
-      const ms = toMilliseconds(date);
-      if (beforeHijra(ms)) {
+    (ms) => {
+      if (islamic && beforeHijra(ms)) {
         return [];
       }
       if (beforeEras(ms)) {
-        return twinParts(ms);
+        return beforeParts(ms);
       }
       const parts = formatter.formatToParts(ms);
       return pad ? parts.map(padPart) : parts;
     },
-    formatRange(start: Date | number, end: Date | number): string {
-      const a = toMilliseconds(start);
-      const b = toMilliseconds(end);
-      if (beforeHijra(a) || beforeHijra(b)) {
+    (a, b) => {
+      if (!beforeHijra(a) && !beforeHijra(b)) {
+        return rangeText(a, b);
+      }
+      if (!addedHijra) {
         return "";
       }
-      const hooks = rangeHooks();
-      if (hooks === undefined) {
-        return formatter.formatRange(a, b);
-      }
-      const text = hooks.yearRange(
-        {
-          formatter,
-          options: callerOptions,
-          resolved,
-          twin,
-          eraNameOf: (ms) => eraPart(ms)?.value ?? null,
-          japaneseEraNames,
-          twinText,
-          eraSeat: eraSeat !== null,
-          styled,
-          pad,
-          single: (ms) => standIn.format(ms),
-          zero,
-          digitSet,
-          shiftOf,
-        },
-        a,
-        b,
-        [beforeEras(a), beforeEras(b)],
-      );
-      return text ?? "";
+      const text = rangeText(a, b);
+      return printsYear(a, b, text) ? "" : text;
     },
-    formatRangeToParts(): never {
-      throw new TypeError(
-        "formatRangeToParts is not available on a formatter whose years are repaired (CORE-112)",
-      );
-    },
-    resolvedOptions(): Intl.ResolvedDateTimeFormatOptions {
-      return resolved;
-    },
-  };
-  markRangeHandled(standIn);
+  );
   return standIn;
+
+  /** Whether a range's text changes 210 years on, so it prints a year (D26). */
+  function printsYear(a: number, b: number, text: string): boolean {
+    const laterA = shiftedByDays(a, timeZone, ISLAMIC_CYCLE_DAYS);
+    const laterB = shiftedByDays(b, timeZone, ISLAMIC_CYCLE_DAYS);
+    return (
+      laterA === null || laterB === null || rangeText(laterA, laterB) !== text
+    );
+  }
+
+  /** The range as the D25, D27 and D29 repairs write it. */
+  function rangeText(a: number, b: number): string {
+    const hooks = rangeHooks();
+    if (hooks === undefined) {
+      return formatter.formatRange(a, b);
+    }
+    const context = {
+      formatter,
+      options: callerOptions,
+      resolved,
+      twin: () => twinOf({ ...callerOptions, timeZone: "UTC" }),
+      parts: (ms: number) => standIn.formatToParts(ms),
+      yearText,
+      japaneseEraNames,
+      addedEraName: (ms: number) =>
+        beforeEras(ms)
+          ? twinOf({
+              timeZone,
+              calendar: "gregory",
+              era: "short",
+              year: "numeric",
+            })
+              .formatToParts(ms)
+              .find((part) => part.type === "era")?.value
+          : undefined,
+      pad,
+      single: (ms: number) => standIn.format(ms),
+      zero,
+      digitSet,
+      shiftOf,
+    };
+    const added = addedEra
+      ? hooks.addedRange(
+          {
+            ...context,
+            // One end before 1873 and one after keeps the later date as the engine writes it.
+            dated: (x, y) =>
+              hooks.crossingRange({ ...context, parts: datedParts }, x, y) ??
+              twinOf(japaneseDatedOptions(callerOptions)).formatRange(x, y),
+          },
+          a,
+          b,
+        )
+      : null;
+    if (added !== null) {
+      return added;
+    }
+    const text = hooks.yearRange(context, a, b, [beforeEras(a), beforeEras(b)]);
+    return text ?? "";
+  }
 }

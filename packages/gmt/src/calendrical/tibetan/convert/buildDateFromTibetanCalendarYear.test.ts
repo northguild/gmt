@@ -9,10 +9,10 @@ describe("buildDateFromTibetanCalendarYear", () => {
     ${2025}   | ${"M09"}  | ${30} | ${undefined} | ${"2025-11-19"}
     ${2025}   | ${"M09"}  | ${30} | ${"first"}   | ${"2025-11-19"}
     ${2025}   | ${"M09"}  | ${30} | ${"second"}  | ${"2025-11-20"}
-    ${2000}   | ${"M01L"} | ${1}  | ${undefined} | ${"2000-02-06"}
+    ${2000}   | ${"M00L"} | ${1}  | ${undefined} | ${"2000-02-06"}
     ${2024}   | ${"M04"}  | ${15} | ${undefined} | ${"2024-05-23"}
     ${1447}   | ${"M01"}  | ${1}  | ${undefined} | ${"1447-01-26"}
-    ${2000}   | ${"M01L"} | ${30} | ${"second"}  | ${"2000-03-06"}
+    ${2000}   | ${"M00L"} | ${30} | ${"second"}  | ${"2000-03-06"}
     ${2000}   | ${"M01"}  | ${1}  | ${undefined} | ${"2000-03-07"}
     ${1977}   | ${"M01"}  | ${2}  | ${undefined} | ${"1977-02-19"}
     ${1977}   | ${"M01"}  | ${2}  | ${"second"}  | ${"1977-02-20"}
@@ -44,7 +44,7 @@ describe("buildDateFromTibetanCalendarYear", () => {
     year                       | monthCode | day                         | repeatedDay  | why
     ${2025}                    | ${"M09"}  | ${20}                       | ${undefined} | ${"20 is skipped"}
     ${2025}                    | ${"M09"}  | ${19}                       | ${"second"}  | ${"19 is not repeated"}
-    ${2025}                    | ${"M01L"} | ${1}                        | ${undefined} | ${"no such leap month"}
+    ${2025}                    | ${"M00L"} | ${1}                        | ${undefined} | ${"no such leap month"}
     ${1446}                    | ${"M12"}  | ${1}                        | ${undefined} | ${"the year before the range"}
     ${-1_000_000_000}          | ${"M01"}  | ${1}                        | ${undefined} | ${"a huge negative year"}
     ${275_740}                 | ${"M01"}  | ${1}                        | ${undefined} | ${"past the last date"}
@@ -56,6 +56,10 @@ describe("buildDateFromTibetanCalendarYear", () => {
     ${"2025"}                  | ${"M01"}  | ${2}                        | ${undefined} | ${"string year"}
     ${2025}                    | ${"M13"}  | ${2}                        | ${undefined} | ${"M13"}
     ${2025}                    | ${"M00"}  | ${2}                        | ${undefined} | ${"M00"}
+    ${2025}                    | ${"M12L"} | ${2}                        | ${undefined} | ${"a leap month past M11L"}
+    ${2025}                    | ${"M13L"} | ${2}                        | ${undefined} | ${"M13L"}
+    ${2025}                    | ${"m02L"} | ${2}                        | ${undefined} | ${"a lower-case leap code"}
+    ${2025}                    | ${"M2L"}  | ${2}                        | ${undefined} | ${"a one-digit leap code"}
     ${2025}                    | ${"m01"}  | ${2}                        | ${undefined} | ${"lowercase"}
     ${2025}                    | ${"M1"}   | ${2}                        | ${undefined} | ${"one digit"}
     ${2025}                    | ${"M01l"} | ${2}                        | ${undefined} | ${"lowercase leap"}
@@ -121,12 +125,12 @@ describe("buildDateFromTibetanCalendarYear", () => {
     }
   });
 
-  it("finds New Year of every year 2000 to 2090 at the first of M01L 1, M01L 2, M01 1 and M01 2", () => {
+  it("finds New Year of every year 2000 to 2090 at the first of M00L 1, M00L 2, M01 1 and M01 2", () => {
     const notNewYear: number[] = [];
     for (let year = 2000; year <= 2090; year++) {
       const first =
-        buildDateFromTibetanCalendarYear(year, "M01L", 1) ||
-        buildDateFromTibetanCalendarYear(year, "M01L", 2) ||
+        buildDateFromTibetanCalendarYear(year, "M00L", 1) ||
+        buildDateFromTibetanCalendarYear(year, "M00L", 2) ||
         buildDateFromTibetanCalendarYear(year, "M01", 1) ||
         buildDateFromTibetanCalendarYear(year, "M01", 2);
       if (convertDateToTibetanCalendar(first)?.dayOfYear !== 1) {
@@ -137,11 +141,11 @@ describe("buildDateFromTibetanCalendarYear", () => {
     expect(notNewYear).toEqual([]);
   });
 
-  it("finds New Year 2084 at M01L day 2, because M01L day 1 is skipped", () => {
-    expect(buildDateFromTibetanCalendarYear(2084, "M01L", 1)).toBe("");
+  it("finds New Year 2084 at M00L day 2, because M00L day 1 is skipped", () => {
+    expect(buildDateFromTibetanCalendarYear(2084, "M00L", 1)).toBe("");
     expect(
       convertDateToTibetanCalendar(
-        buildDateFromTibetanCalendarYear(2084, "M01L", 2),
+        buildDateFromTibetanCalendarYear(2084, "M00L", 2),
       )?.dayOfYear,
     ).toBe(1);
   });

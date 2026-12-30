@@ -1,5 +1,5 @@
 /** Watat Year Map's facts against the real library, and the scan against a counting stub. */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { WATAT_PRESETS } from "~/data/watat-year-map-presets";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { NO_CALENDAR_DATE } from "./calendrical-text";

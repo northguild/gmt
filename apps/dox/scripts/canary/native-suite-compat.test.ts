@@ -159,11 +159,17 @@ describe("groupResults", () => {
     expect(states.D19).toBe("out-of-scope");
     expect(states.D32).toBe("out-of-scope");
     expect(states.D34).toBe("out-of-scope");
+    // Scoped to some Node releases rather than to an engine: out of scope wherever it passes.
+    expect(states.D39).toBe("out-of-scope");
     expect(
       Object.entries(states)
         .filter(
           ([id]) =>
-            id !== "D17" && id !== "D19" && id !== "D32" && id !== "D34",
+            id !== "D17" &&
+            id !== "D19" &&
+            id !== "D32" &&
+            id !== "D34" &&
+            id !== "D39",
         )
         .every(([, state]) => state === "removable"),
     ).toBe(true);
@@ -308,8 +314,8 @@ describe("runBrowserCompat with a fake browser", () => {
     expect(verdict.counts).toEqual({
       workarounds: WORKAROUNDS.length,
       stillNeeded: 0,
-      removable: WORKAROUNDS.length - 2,
-      outOfScope: 2,
+      removable: WORKAROUNDS.length - 3,
+      outOfScope: 3,
     });
     expect(verdict.workarounds.find((w) => w.id === "D17")).toMatchObject({
       state: "out-of-scope",

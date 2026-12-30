@@ -22,6 +22,7 @@ describe("convertDateToJavaneseCalendar", () => {
       dayOfYear: 1,
       daysInMonth: 30,
       daysInYear: 354,
+      monthsInYear: 12,
       inLeapYear: false,
       yearOfWindu: 6,
     });

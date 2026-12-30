@@ -3,7 +3,7 @@
  * label describes what is read and never the result; the facts test reads each preset against the
  * library.
  */
-import { CRESCENT_RANGE } from "./crescent-examples";
+import { CRESCENT_RANGE } from "./calendar-ranges";
 
 export interface RamadanPreset {
   id: string;
@@ -13,6 +13,10 @@ export interface RamadanPreset {
   firstYear: number | null;
   example: string;
 }
+
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on example crescent values, not the rule of any authority.";
 
 /** The first is the one the tool opens with. */
 export const RAMADAN_PRESETS: readonly RamadanPreset[] = [

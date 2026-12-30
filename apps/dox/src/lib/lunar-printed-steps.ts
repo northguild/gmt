@@ -61,7 +61,7 @@ export function printedDaySteps(
       if (built === "") return "";
       const dayOfYear = Number(readOnce(built, calls)?.["dayOfYear"]);
       if (!Number.isInteger(dayOfYear)) return "";
-      // A year that opens on a leap first month started before its `M01`.
+      // A year that opens on a leap month, `M00L`, started before its `M01`.
       if (dayOfYear === 1) return built;
       const days = dayOfYear - 1;
       const first = plain.subtractDate(built, { days });

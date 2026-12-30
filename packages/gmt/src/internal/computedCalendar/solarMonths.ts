@@ -24,6 +24,7 @@ export interface SolarMonthsDate {
   dayOfYear: number;
   daysInMonth: number;
   daysInYear: number;
+  monthsInYear: number;
   inLeapYear: boolean;
 }
 
@@ -93,6 +94,7 @@ export function solarMonthsCalendar(
       dayOfYear: epochDay - yearStart + 1,
       daysInMonth: daysInMonth(year, month),
       daysInYear,
+      monthsInYear: MONTHS_IN_YEAR,
       inLeapYear: daysInYear === 366,
     };
   };

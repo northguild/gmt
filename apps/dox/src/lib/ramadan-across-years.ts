@@ -5,7 +5,7 @@
  *
  * Every date and count is the library's. No DOM and no clock: the reader's date is passed in.
  */
-import { CRESCENT_RANGE } from "~/data/crescent-examples";
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { printedCall } from "./call-probes";
 import { daysApart, refusedField, startOf } from "./crescent-calls";

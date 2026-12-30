@@ -49,7 +49,6 @@ const year = () =>
 const slider = () =>
   screen.getByRole("slider", { name: "Javanese year slider" });
 const preset = () => screen.getByRole("combobox", { name: /Preset/ });
-const radio = (name: string) => screen.getByRole("radio", { name });
 const status = () => screen.getByRole("status");
 const step = (word: "Previous" | "Next") =>
   screen.getByRole("button", { name: new RegExp(`^${word} windu`) });
@@ -59,8 +58,10 @@ const marks = () =>
     .map((li) => li.textContent);
 const lengths = (count = "Asapon") =>
   screen.getByRole("table", { name: `Days in each month, ${count}` });
-const months = () => screen.getByRole("table", { name: /^Months of / });
-const firstMonth = () => within(months()).getAllByRole("row")[1];
+const months = (count = "Asapon") =>
+  screen.getByRole("table", { name: new RegExp(`^Months of .*, ${count}$`) });
+const firstMonth = (count?: string) =>
+  within(months(count)).getAllByRole("row")[1];
 const yearNames = () =>
   within(lengths())
     .getAllByRole("button")
@@ -73,11 +74,14 @@ const cellsOf = (name: string) =>
     .map((cell) => cell.textContent?.trim());
 
 describe("The Eight-Year Windu", () => {
-  it("opens on the reader's Javanese year, in the Asapon count", async () => {
+  it("opens on the reader's Javanese year, with neither count chosen", async () => {
     const w = await mount();
     expect(year()).toHaveValue("1960");
     expect(preset()).toHaveDisplayValue("This windu");
-    expect(radio("Asapon")).toBeChecked();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(firstMonth("Asapon")).toHaveTextContent("Sura2026-06-17");
+    expect(firstMonth("Aboge")).toHaveTextContent("Sura2026-06-18");
+    expect(lengths("Aboge")).toBeVisible();
     expect(status()).toHaveTextContent(
       "1960, year 6 of 8, Be. 1 Sura is 2026-06-17 in Asapon. 1 Sura is 2026-06-18 in Aboge.",
     );
@@ -86,35 +90,22 @@ describe("The Eight-Year Windu", () => {
   });
 
   it.each([
-    ["first-asapon-windu", "1867", "Asapon"],
-    ["last-asapon-windu", "1986", "Asapon"],
-    ["aboge-goes-on", "1987", "Aboge"],
-    ["this-windu", "1960", "Asapon"],
-  ])("opens the preset %s on year %s", async (id, expected, count) => {
+    ["first-asapon-windu", "1867"],
+    ["last-asapon-windu", "1986"],
+    ["aboge-goes-on", "1987"],
+    ["this-windu", "1960"],
+  ])("opens the preset %s on year %s", async (id, expected) => {
     const { user } = await mount({ year: "1900" });
     await user.selectOptions(preset(), id);
     expect(year()).toHaveValue(expected);
-    expect(radio(count)).toBeChecked();
     expect(preset()).toHaveValue(id);
   });
 
-  it("opens a link on its year and count, and writes them back", async () => {
-    const w = await mount({ year: "1987", kurup: "aboge" });
+  it("opens a link on its year, and writes it back", async () => {
+    const w = await mount({ year: "1987" });
     expect(year()).toHaveValue("1987");
-    expect(radio("Aboge")).toBeChecked();
     expect(screen.getByText(/Asapon has no date for this year/)).toBeVisible();
-    expect(argsOfLink(w.permalink())).toEqual({ year: "1987", kurup: "aboge" });
-  });
-
-  it("changes the months with the count, and nothing in the grid or the plates", async () => {
-    const { user } = await mount();
-    const before = { marks: marks() };
-    expect(firstMonth()).toHaveTextContent("Sura2026-06-17");
-    await user.click(radio("Aboge"));
-    expect(firstMonth()).toHaveTextContent("Sura2026-06-18");
-    expect(lengths("Aboge")).toBeVisible();
-    expect(marks()).toEqual(before.marks);
-    expect(screen.getByText("1 Sura is 2026-06-17")).toBeVisible();
+    expect(argsOfLink(w.permalink())).toEqual({ year: "1987" });
   });
 
   it("writes every month's length and each year's total", async () => {
@@ -136,14 +127,14 @@ describe("The Eight-Year Windu", () => {
     ]);
     expect(cellsOf("1959 Dal").slice(11)).toEqual(["30", "355"]);
     expect(
-      screen.getByText(/Months take turns at 30 and 29/),
+      screen.getAllByText(/Months take turns at 30 and 29/)[0],
     ).not.toHaveTextContent("drops that day");
   });
 
   it("says where the last Asapon year drops its day", async () => {
     await mount({ year: "1980" });
     expect(cellsOf("1986 Jimakir").slice(11)).toEqual(["29", "354"]);
-    expect(screen.getByText(/Months take turns/)).toHaveTextContent(
+    expect(screen.getAllByText(/Months take turns/)[0]).toHaveTextContent(
       "1986, the last Asapon year, drops that day.",
     );
   });
@@ -155,7 +146,7 @@ describe("The Eight-Year Windu", () => {
     expect(
       screen.getAllByText("Dates for the years 1867 to 1986.")[0],
     ).toBeVisible();
-    expect(screen.getByText(/Months take turns/)).toHaveTextContent(
+    expect(screen.getAllByText(/Months take turns/)[0]).toHaveTextContent(
       "A dash is a month the count has no date for.",
     );
     await expectNoAxeViolations(w.root);
@@ -189,11 +180,11 @@ describe("The Eight-Year Windu", () => {
       "1985 Wawu",
       "1986 Jimakir",
     ]);
-    screen.getByRole("button", { name: "1982 Je" }).focus();
+    within(lengths()).getByRole("button", { name: "1982 Je" }).focus();
     await user.keyboard("{Enter}");
     expect(year()).toHaveValue("1982");
     expect(status()).toHaveTextContent("year 4 of 8, Je.");
-    const pressed = screen.getByRole("button", { name: "1982 Je" });
+    const pressed = within(lengths()).getByRole("button", { name: "1982 Je" });
     expect(pressed).toHaveFocus();
     expect(pressed).toBePressed();
   });
@@ -201,10 +192,10 @@ describe("The Eight-Year Windu", () => {
   it("shows NO SIGNAL for text that is no year", async () => {
     const { user, ...w } = await mount();
     await user.clear(year());
-    expect(status()).toHaveTextContent("No signal.");
+    expect(status()).toHaveTextContent("The library cannot read this year.");
     expect(screen.getAllByText(/NO SIGNAL/).length).toBeGreaterThan(0);
     expect(marks()).toEqual([]);
     expect(step("Next")).toBeDisabled();
-    expect(argsOfLink(w.permalink())).toEqual({ year: "", kurup: "asapon" });
+    expect(argsOfLink(w.permalink())).toEqual({ year: "" });
   });
 });

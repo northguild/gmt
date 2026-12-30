@@ -17,10 +17,11 @@ import {
   type AttributionSpec,
   type CellMark,
 } from "./holiday-widgets";
-import { parsePolicyText } from "./holiday-codec";
+import { parsePolicyText } from "./holiday-codec-text";
 import { lib } from "~/test/holiday-lib";
 
-const rule = (line: string): HolidayRule => parseRuleLine(line)!;
+// These lines are all of kinds the library takes as they are stored.
+const rule = (line: string): HolidayRule => parseRuleLine(line) as HolidayRule;
 
 function spec(rules: HolidayRule[]): AttributionSpec {
   return { timeZone: "UTC", weekend: [6, 7], rules };

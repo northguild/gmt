@@ -12,8 +12,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   day is regulated once (`constrain` clamps to the month's last day: 4 or 5 in Ayyám-i-Há;
  *   `reject` returns `""`), then `7 * weeks + days`. A month of 19 days never clamps.
  * - Days and weeks are civil days: 7 days a week, straight through Ayyám-i-Há.
- * - A month is one of the 20 ordinal months, so Ayyám-i-Há (`M18L`) counts as a month: `M18` plus 1
- *   month is `M18L` and plus 2 is `M19`. A year is always 20 months. To reach the next 19-day
+ * - A month is one of the 20 ordinal months, so Ayyám-i-Há (`M19`) counts as a month: `M18` plus 1
+ *   month is `M19` and plus 2 is `M20`. A year is always 20 months. To reach the next 19-day
  *   month from `M18`, add 2 months there, or build the date from its code with
  *   `buildDateFromBahaiCalendarYear`. Temporal treats every intercalary month this way; the
  *   Kitáb-i-Aqdas says only that these days are not bounded by the limits of the year and its months.
@@ -29,8 +29,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * @param options how a day past the end of the month is handled
  * @returns the ISO 8601 date after the addition, or "" on invalid input
  *
- * @example addDateInBahaiCalendar("2016-02-08", { months: 1 }) // "2016-02-27" (172 M18 2 -> M18L 2, Ayyám-i-Há counts as a month)
- * @example addDateInBahaiCalendar("2016-02-25", { months: 1 }) // "2016-02-29" (M18 19 -> M18L 4, clamped)
+ * @example addDateInBahaiCalendar("2016-02-08", { months: 1 }) // "2016-02-27" (172 M18 2 -> M19 2, Ayyám-i-Há counts as a month)
+ * @example addDateInBahaiCalendar("2016-02-25", { months: 1 }) // "2016-02-29" (M18 19 -> M19 4, clamped)
  * @example addDateInBahaiCalendar("2016-02-25", { months: 1 }, { overflow: "reject" }) // ""
  * @example addDateInBahaiCalendar("2026-12-20", { years: 1, months: 1, days: 1 }) // "2028-01-09"
  * @example addDateInBahaiCalendar("2205-03-20", { days: 1 }) // "" (after 361 BE)

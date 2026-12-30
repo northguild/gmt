@@ -100,13 +100,13 @@ describe("losar and tsagaan sar", () => {
     expect(counts()).toHaveTextContent("7 with no date");
   });
 
-  it("reads NO SIGNAL only for typed text that is no year", async () => {
+  it("says it cannot read only typed text that is no year", async () => {
     await mount({});
     await ready();
     const user = userEvent.setup();
     await user.clear(firstYear());
     await user.type(firstYear(), "20x");
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this year.");
   });
 
   it("opens a row's year from the keyboard", async () => {
@@ -158,7 +158,7 @@ describe("losar and tsagaan sar", () => {
     await userEvent.type(firstYear(), "x");
     for (const release of held.splice(0)) release();
     await new Promise((flushed) => setTimeout(flushed, 0));
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this year.");
     expect(counts()).toHaveTextContent(/^$/);
     expect(held).toHaveLength(0);
   });

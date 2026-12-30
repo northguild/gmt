@@ -63,7 +63,7 @@ describe("the bench", () => {
     const rendered = await mount({ preset: "leap-day-reject" });
     await settled();
     expect(summary()).toHaveTextContent("julian no date");
-    expect(verdict()).not.toHaveTextContent("NO SIGNAL");
+    expect(verdict()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(rendered.root);
   });
 
@@ -109,7 +109,7 @@ describe("the bench", () => {
       await rendered.user.selectOptions(preset(), p.id);
       expect(preset()).toHaveValue(p.id);
       await vi.waitFor(() =>
-        expect(verdict()).not.toHaveTextContent("NO SIGNAL"),
+        expect(verdict()).not.toHaveTextContent(/NO SIGNAL|cannot read/),
       );
     }
   });

@@ -225,7 +225,10 @@ describe("the chat island's static import graph", () => {
       "lib/feasts-lib.ts",
       "lib/holiday-rule-builder.ts",
       "lib/observance-comparator.ts",
-      "lib/moving-feasts.ts",
+      "lib/moving-feasts-read.ts",
+      "lib/moving-feasts-state.ts",
+      "lib/moving-feasts-view.ts",
+      "lib/moving-feasts-words.ts",
       "lib/canada-clock-change.ts",
       "lib/canada-clock-change-mount.ts",
       "lib/canada-map.ts",
@@ -262,15 +265,15 @@ describe("the chat island's static import graph", () => {
       "lib/native-temporal.ts",
       "lib/year-input.ts",
       "lib/lunar-new-year-finder.ts",
-      "lib/lunar-new-year-finder-presets.ts",
+      "data/lunar-new-year-finder-presets.ts",
       "lib/lunar-new-year-finder-mount.ts",
       "lib/widest-date.ts",
       "lib/calendar-converter.ts",
-      "lib/calendar-converter-presets.ts",
+      "data/calendar-converter-presets.ts",
       "lib/calendar-converter-tables.ts",
       "lib/calendar-converter-mount.ts",
       "lib/lunar-birthday.ts",
-      "lib/lunar-birthday-presets.ts",
+      "data/lunar-birthday-presets.ts",
       "lib/lunar-birthday-tables.ts",
       "lib/lunar-birthday-mount.ts",
       "lib/lunar-birthday-model.ts",
@@ -371,6 +374,7 @@ describe("the chat island's static import graph", () => {
       "lib/skipped-and-repeated-days-mount.ts",
       "lib/same-lunar-day.ts",
       "lib/same-lunar-day-state.ts",
+      "lib/same-lunar-day-lanes.ts",
       "lib/same-lunar-day-view.ts",
       "lib/same-lunar-day-mount.ts",
       "lib/waxing-and-waning-dates.ts",
@@ -561,6 +565,46 @@ describe("the chat island's static import graph", () => {
           s === "temporal-polyfill" ||
           s.startsWith("temporal-polyfill/") ||
           s === "@northguild/gmt",
+      ),
+    ).toEqual([]);
+  });
+});
+
+/* The /why-gmt page's script for the calendar of the day. The library and each calendar's module
+   load by dynamic import, once the figure is in view, so none is part of the page's first load. */
+describe("the calendar of the day's static import graph", () => {
+  const { files, bare } = staticGraph(
+    path.join(SRC, "lib/calendar-of-the-day-mount.ts"),
+  );
+
+  it("reaches the calendar list, so the walk is real", () => {
+    expect([...files].map((file) => path.relative(SRC, file))).toContain(
+      "data/calendar-coverage.ts",
+    );
+  });
+
+  it("reaches no polyfill, library module or calendrical module", () => {
+    expect(
+      [...bare].filter(
+        (s) => s.includes("temporal-polyfill") || s.startsWith("@northguild/"),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("the holiday rule builder's static import graph", () => {
+  const { files, bare } = staticGraph(
+    path.join(SRC, "lib/holiday-rule-builder-mount.ts"),
+  );
+
+  it("loads no calendar until a rule needs one", () => {
+    expect(
+      [...files].map((file) => path.relative(SRC, file)),
+      "the walk is real",
+    ).toContain("lib/holiday-computed.ts");
+    expect(
+      [...bare].filter((specifier) =>
+        specifier.startsWith("@northguild/gmt/calendrical"),
       ),
     ).toEqual([]);
   });

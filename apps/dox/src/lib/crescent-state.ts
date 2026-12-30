@@ -3,8 +3,9 @@
  * same keys carry it in a permalink and in the chat. Only number text is read here; whether a
  * value is acceptable is the library's answer.
  */
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
 import type { CrescentCriterion } from "@northguild/gmt/types";
-import { CRESCENT_EXAMPLES, CRESCENT_RANGE } from "~/data/crescent-examples";
+import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
 import { numberOf } from "./call-probes";
 import {
   CRESCENT_FIELDS,

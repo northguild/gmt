@@ -47,6 +47,21 @@ export function hostText(
   );
 }
 
+/** The host's own text of one part, such as its zone name; `""` where it prints none. */
+export function hostPart(
+  locale: string,
+  options: Options,
+  zoned: string,
+  type: Intl.DateTimeFormatPartTypes,
+): string {
+  const { ms, timeZone } = zonedInput(zoned);
+  return (
+    hostFormatter(locale, { ...options, timeZone })
+      .formatToParts(ms)
+      .find((part) => part.type === type)?.value ?? ""
+  );
+}
+
 /** The host's text for a calendar date (`YYYY-MM-DD`), printed in UTC. */
 export function hostDateText(
   locale: string | readonly string[],

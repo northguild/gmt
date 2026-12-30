@@ -17,7 +17,7 @@ import {
   type WallPreset,
 } from "~/data/lunar-wall-calendar-presets";
 import { isoMonth, SETUP_LINES } from "./iso-month";
-import { lunarRow, sinceNote, type LunarPair } from "./lunar-calendars";
+import { lunarRow, lunarDaysNote, type LunarPair } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
 import { lunarReader, type LunarFields } from "./lunar-reader";
 import { encodeWidgetPermalink } from "./widget-permalink";
@@ -135,7 +135,7 @@ export interface WallMonth {
   setup: readonly string[];
 }
 
-/** The first reading of a day with the lunar fields compared; `null` for a calendar it lacks. */
+/** Whether both calendars read the day and give it another month code or day. */
 function differsIn(lunar: readonly (LunarFields | null)[]): boolean {
   const [a, b] = lunar;
   if (!a || !b) return false;
@@ -181,7 +181,9 @@ export function wallMonth(
     days,
     selected,
     differing: days.filter((d) => d.differs).length,
-    note: Number.isInteger(year) ? sinceNote(pair, year) : null,
+    note: Number.isInteger(year)
+      ? lunarDaysNote(pair, year, days[0]!.iso, days.at(-1)!.iso)
+      : null,
     setup: month.setup,
   };
 }

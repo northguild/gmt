@@ -7,7 +7,7 @@ The no-manual-parsing rule has narrow exceptions. Each one keeps the three rules
 "Manual string parsing" is forbidden everywhere in GMT **except** the `parseDateWithPattern` / `parseDateTimeWithPattern` / `parseTimeWithPattern` family (`packages/gmt/src/plain/parse/`, engine in `packages/gmt/src/internal/patternToken.ts`), because Temporal has no `fromFormat`-style equivalent and this is the only way to decode a caller-supplied token pattern. The exception is bound by three rules, not a blanket carve-out:
 
 1. The regex is built **from the pattern string itself** at call time — never hand-rolled per-format string slicing.
-2. Extracted fields are **always** handed to `Temporal.*.from(fields, { overflow: "reject" })` for final construction and validation — a regex match only proves shape, never validity (e.g. `"02/31/2024"` matches `"MM/dd/yyyy"` but is not a real date). Parsers reject; arithmetic clamps — see [§ Calendar & zone semantics](./calendar-and-zones.md#calendar--zone-semantics).
+2. Extracted fields are **always** handed to `Temporal.*.from(fields, { overflow: "reject" })` for final construction and validation — a regex match only proves shape, never validity (e.g. `"02/31/2024"` matches `"MM/dd/yyyy"` but is not a real date). A named calendar's fields go through that calendar's builder, which rejects too. Parsers reject; arithmetic clamps — see [§ Calendar & zone semantics](./calendar-and-zones.md#calendar--zone-semantics).
 3. The try-catch and sentinel-return rules above are unchanged.
 
 This prohibition stands for every other function in the library.

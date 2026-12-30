@@ -89,19 +89,21 @@ export function policyNeedsCalendar(policy: ResolvedObservancePolicy): boolean {
 
 /**
  * Observed epoch day, the same day when no shift applies, or `null` (out of range, no calendar,
- * walk failed). `{ next: d }` moves 1..6 days later, `{ previous: d }` 1..6 days earlier. Throws
- * a `RangeError` when a `nextWorkingDay` walk passes Temporal's range.
+ * walk failed). `{ next: d }` moves 1..6 days later, `{ previous: d }` 1..6 days earlier. A
+ * `nextWorkingDay` walk starts after `after`, for a day already taken past `day`. Throws a
+ * `RangeError` when the walk passes Temporal's range.
  */
 export function observedEpochDay(
   day: number,
   policy: ResolvedObservancePolicy,
   calendar: ResolvedBusinessCalendar | null,
+  after = day,
 ): number | null {
   const shift = policy[isoWeekdayOf(day)];
   let result: number | null = day;
 
   if (shift === "nextWorkingDay") {
-    result = calendar === null ? null : nextBusinessEpochDay(day, calendar);
+    result = calendar === null ? null : nextBusinessEpochDay(after, calendar);
   } else if (shift !== undefined) {
     const weekday = isoWeekdayOf(day);
 

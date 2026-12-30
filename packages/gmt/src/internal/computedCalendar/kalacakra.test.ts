@@ -218,19 +218,65 @@ describe("year lengths", () => {
   );
 });
 
+describe("month codes in date order", () => {
+  it.each`
+    name           | firstYear | newYearsInLeapMonth
+    ${"Tibetan"}   | ${1899}   | ${[1935, 1954, 2000, 2019, 2065, 2084]}
+    ${"Mongolian"} | ${1900}   | ${[1922, 1941, 1987, 2006, 2052, 2071]}
+  `(
+    "$name $firstYear to 2110 codes ascend in every year, with M00L opening $newYearsInLeapMonth",
+    ({
+      name,
+      firstYear,
+      newYearsInLeapMonth,
+    }: {
+      name: Name;
+      firstYear: number;
+      newYearsInLeapMonth: number[];
+    }) => {
+      const calendar = CALENDARS[name];
+      const problems: string[] = [];
+      const opening: number[] = [];
+      let leapMonths = 0;
+      // Tibetan 1899 ends in civil 1900, and its leap month M10L holds 1900-01-01.
+      for (let year = firstYear; year <= 2110; year++) {
+        const { monthsInYear } = calendar.fullFieldsAt(
+          monthStart(name, year, 1),
+        );
+        let previous = -1;
+        for (let month = 1; month <= monthsInYear; month++) {
+          const { monthCode } = calendar.fieldsAt(
+            monthStart(name, year, month),
+          );
+          const key = calendar.monthCodeKey(monthCode);
+          if (key <= previous) problems.push(`${year} ${monthCode}`);
+          previous = key;
+          leapMonths += monthCode.endsWith("L") ? 1 : 0;
+          if (monthCode === "M00L") opening.push(year);
+        }
+      }
+      expect(problems).toEqual([]);
+      expect({ leapMonths, opening }).toEqual({
+        leapMonths: 78,
+        opening: newYearsInLeapMonth,
+      });
+    },
+  );
+});
+
 describe("month codes", () => {
   // Janson §A.13, leap months.
   it.each`
     name           | year    | monthCode | overflow       | expected
     ${"Tibetan"}   | ${2024} | ${"M05"}  | ${"reject"}    | ${5}
-    ${"Tibetan"}   | ${2024} | ${"M06L"} | ${"reject"}    | ${6}
+    ${"Tibetan"}   | ${2024} | ${"M05L"} | ${"reject"}    | ${6}
     ${"Tibetan"}   | ${2024} | ${"M06"}  | ${"reject"}    | ${7}
     ${"Tibetan"}   | ${2024} | ${"M12"}  | ${"reject"}    | ${13}
-    ${"Tibetan"}   | ${2025} | ${"M06L"} | ${"constrain"} | ${6}
-    ${"Tibetan"}   | ${2024} | ${"M07L"} | ${"constrain"} | ${8}
-    ${"Tibetan"}   | ${2000} | ${"M01L"} | ${"reject"}    | ${1}
-    ${"Mongolian"} | ${2024} | ${"M12L"} | ${"reject"}    | ${12}
-    ${"Mongolian"} | ${2006} | ${"M01L"} | ${"reject"}    | ${1}
+    ${"Tibetan"}   | ${2025} | ${"M05L"} | ${"constrain"} | ${6}
+    ${"Tibetan"}   | ${2024} | ${"M06L"} | ${"constrain"} | ${8}
+    ${"Tibetan"}   | ${2000} | ${"M00L"} | ${"reject"}    | ${1}
+    ${"Mongolian"} | ${2024} | ${"M11L"} | ${"reject"}    | ${12}
+    ${"Mongolian"} | ${2006} | ${"M00L"} | ${"reject"}    | ${1}
   `(
     "$name $year $monthCode under $overflow is month $expected",
     ({ name, year, monthCode, overflow, expected }) => {
@@ -242,8 +288,9 @@ describe("month codes", () => {
 
   it.each`
     monthCode | overflow
-    ${"M06L"} | ${"reject"}
+    ${"M05L"} | ${"reject"}
     ${"M13"}  | ${"constrain"}
+    ${"M12L"} | ${"constrain"}
     ${"M13L"} | ${"constrain"}
     ${"M00"}  | ${"constrain"}
     ${"m01"}  | ${"constrain"}
@@ -257,8 +304,8 @@ describe("month codes", () => {
     },
   );
 
-  it("a leap month sorts before its namesake and after the month before", () => {
-    const codes = ["M05", "M06L", "M06", "M07L", "M07"];
+  it("a leap month sorts after the month of its number and before the next", () => {
+    const codes = ["M05", "M05L", "M06", "M06L", "M07"];
     expect(codes.map(TIBETAN_CALENDAR.monthCodeKey)).toEqual([
       10, 11, 12, 13, 14,
     ]);

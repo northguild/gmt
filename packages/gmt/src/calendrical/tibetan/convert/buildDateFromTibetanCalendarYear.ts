@@ -19,16 +19,18 @@ import { TIBETAN_CALENDAR } from "../../../internal/computedCalendar/tibetan";
  *   `"second"`, `null` or `undefined`. `null` is accepted so that a converted date's
  *   `repeatedDay` can be passed straight back.
  * - New Year's Day is the first day of the year, whatever its number. When the year starts with a
- *   leap month, that day is in `M01L`; otherwise it is in `M01`. Ask for `M01L` day 1, then
- *   `M01L` day 2, then `M01` day 1, then `M01` day 2, and take the first that is not `""`: day 1
+ *   leap month, that day is in `M00L`; otherwise it is in `M01`. Ask for `M00L` day 1, then
+ *   `M00L` day 2, then `M01` day 1, then `M01` day 2, and take the first that is not `""`: day 1
  *   can be skipped, and no month skips both.
- * - The calendar is the Phugpa form, which the Men-Tsee-Khang almanacs follow. It is not the
- *   Tsurphu, the Bhutanese or another Tibetan calendar.
+ * - The calendar is the Phugpa form, the most common of the versions in use inside and outside
+ *   Tibet (Janson, section 1). The Men-Tsee-Khang almanacs follow it. Tsurphu, Bhutanese and the
+ *   other Tibetan calendars are different, and GMT does not compute them.
  * - The rule is that of Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285).
  * - A day runs from dawn to dawn and takes the number of the lunar day current at its dawn, so a
  *   number can be missing or printed on two days. The result is for the civil date whose dawn it
  *   is. A published almanac can differ by one day number when a lunar day ends close to dawn.
- * - A leap month takes the number of the month after it and comes first: `M06L`, then `M06`.
+ * - A leap month takes the number of the month before it and comes after it: `M05`, then
+ *   `M05L`. Almanacs print `M05L` as their leap sixth month.
  * - Evidence: the rule matches a page of a printed 2003 almanac and 1,823 of 1,826 days of a
  *   published calendar for 2022-2026. No printed almanac from before 2003 was checked; earlier
  *   dates rest on the rule and on the starting values of texts from 1681, 1687 and 1927.
@@ -47,10 +49,10 @@ import { TIBETAN_CALENDAR } from "../../../internal/computedCalendar/tibetan";
  * @example buildDateFromTibetanCalendarYear(2025, "M01", 1) // "2025-02-28"
  * @example buildDateFromTibetanCalendarYear(2025, "M09", 30) // "2025-11-19"
  * @example buildDateFromTibetanCalendarYear(2025, "M09", 30, { repeatedDay: "second" }) // "2025-11-20"
- * @example buildDateFromTibetanCalendarYear(2000, "M01L", 1) // "2000-02-06"
+ * @example buildDateFromTibetanCalendarYear(2000, "M00L", 1) // "2000-02-06"
  * @example buildDateFromTibetanCalendarYear(2025, "M09", 20) // "" (20 is skipped)
  * @example buildDateFromTibetanCalendarYear(2025, "M09", 19, { repeatedDay: "second" }) // "" (19 is not repeated)
- * @example buildDateFromTibetanCalendarYear(2025, "M01L", 1) // "" (no such leap month)
+ * @example buildDateFromTibetanCalendarYear(2025, "M00L", 1) // "" (no such leap month)
  * @example buildDateFromTibetanCalendarYear(1446, "M12", 1) // "" (before the range)
  */
 export function buildDateFromTibetanCalendarYear(

@@ -9,16 +9,18 @@ import type { HinduSolarRule } from "../../../types/hindu-solar-calendar-date";
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. The result is an ISO
  *   8601 date too; the solar calendar is the unit system the amounts are counted in.
+ * - These are regional civil calendars, used by people of every faith. The name `hindu-solar`
+ *   follows the astronomical literature.
  * - `rule` names the region's rule, `"bengali"`, `"malayalam"`, `"odia"` or `"tamil"`. GMT has no
  *   default; a missing or unknown value returns `""`.
  * - A month starts by the moment the Sun enters a sidereal sign (the sankranti), judged from
  *   sunrise at one city for each region: Kolkata, Thiruvananthapuram, Bhubaneswar or Chennai. A
  *   private almanac that uses another place or an older reckoning can differ by a day at a month's
  *   start.
- * - `"malayalam"` starts the month on the next day when the Sun enters the sign 18 ghatikas (7 hours
- *   12 minutes) or more after sunrise, the limit that fits the starts printed in _Rashtriya
- *   Panchang_. Kerala's own calendars can differ by a day near that limit: they began 1199 on 17
- *   August 2023, and GMT gives 18 August.
+ * - `"malayalam"` starts the month on the next day when the Sun enters the sign after three fifths
+ *   of the daylight, sunrise to sunset, have passed. _Rashtriya Panchang_ starts 1 Makaram 1193 and
+ *   1 Chingam 1199 a day apart from Kerala's official dates, which GMT follows: 2018-01-15 and
+ *   2023-08-17.
  * - `M01` is Vaisakha for `"bengali"` and `"odia"`, Chittirai for `"tamil"` and Simha (Chingam) for
  *   `"malayalam"`. Years: Bengali San, Kollam, and Kali for `"odia"` and `"tamil"`, each counted
  *   from day 1 of month 1.
@@ -33,17 +35,18 @@ import type { HinduSolarRule } from "../../../types/hindu-solar-calendar-date";
  *   2025-04-13 gives 5126, while the all-India Kali year of _Rashtriya Panchang_ changes on 14
  *   April. The new year festival, Pana Sankranti, can also be the day after 1 Vaisakha: Odisha kept
  *   it on 14 April 2025.
- * - North Malabar once began the Kollam year a month later (Kanni). `"malayalam"` uses Chingam.
  * - Range, the years that begin in 1983 to 2122: `"odia"` and `"tamil"` 1983-04-14 to 2123-04-15,
  *   `"bengali"` 1983-04-15 to 2123-04-16, `"malayalam"` 1983-08-17 to 2123-08-18.
  * - Evidence: the month starts printed in _Rashtriya Panchang_ for April 1984 to March 1985, April
- *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 565
- *   agree, all of Bengali's and Tamil's among them. The others are seven starts of Medam
- *   printed a day before GMT's and four Odia starts printed a day after. Kerala's public holiday
- *   lists for 2021 and 2024 give 1 Medam on GMT's day. Every other year rests on the same rule and
- *   was not compared with an almanac.
- * - The day changes at midnight here, as printed dates do, so one day of the calendar is one ISO
- *   day.
+ *   1992 to March 1993, and April 2017 to March 2027 were compared: 576 starts, of which 563 agree,
+ *   all of Bengali's and Tamil's among them. The others are seven starts of Medam and 1 Makaram 1193
+ *   printed a day before GMT's, 1 Chingam 1199 printed a day after, and four Odia starts printed a
+ *   day after, three of them in the 1941 Saka edition, which prints other months by the rule GMT
+ *   uses. Kerala's public holiday lists for 2021 and 2024 put Vishu on GMT's 1 Medam. Every other year rests on the same rule and was not compared with
+ *   an almanac.
+ * - Each day of the calendar is one ISO date. The rule that picks a month's first day counts from
+ *   sunrise, so when the Sun enters the sign between midnight and sunrise, an Odia month starts on
+ *   the date before.
  * - `rule` is required because the four rules give months of different lengths, so the same
  *   addition can land on different days. The date and the result are read with it.
  * - Intl era/monthCode order: the years first (keeping the month), then the months, then

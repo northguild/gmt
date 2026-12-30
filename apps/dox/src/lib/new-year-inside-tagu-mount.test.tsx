@@ -59,12 +59,14 @@ describe("new year inside Tagu", () => {
         "M02 3, ISO 2018-04-17, prints 1380.",
       ),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for text the library refuses, and recovers", async () => {
+  it("says text the library refuses cannot be read, and recovers", async () => {
     const view = await mount({ year: "abc" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "1386");
     await vi.waitFor(() =>
@@ -77,7 +79,7 @@ describe("new year inside Tagu", () => {
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent("has no date in this calendar"),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     expect(screen.getAllByText("no date in this calendar")[0]).toBeVisible();
   });
 

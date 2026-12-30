@@ -4,10 +4,9 @@
  */
 import { MONTH_LINE_SAMPLES, RULE_LABELS } from "~/data/bangla-calendar";
 import { banglaDateText, RULE_LINES, RULES } from "~/lib/bangla-reader";
-import { NO_DATE } from "~/lib/calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "~/lib/calendrical-text";
 import { WIDEST_DATE } from "~/lib/widest-date";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 
 const labels = RULES.map((rule) => RULE_LABELS[rule]);
 

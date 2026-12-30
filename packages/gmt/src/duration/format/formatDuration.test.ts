@@ -49,6 +49,10 @@ describe("formatDuration", () => {
     expect(formatDuration("PT30M", MustTestLocales.boCN)).toBe("30 min");
   });
 
+  it("renders the single unit PT30M for locale bo-IN", () => {
+    expect(formatDuration("PT30M", MustTestLocales.boIN)).toBe("30 min");
+  });
+
   it("renders PT30M for locale ms-MY", () => {
     expect(formatDuration("PT30M", MustTestLocales.msMY)).toBe("30 minit");
   });

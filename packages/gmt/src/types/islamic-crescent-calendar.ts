@@ -97,4 +97,8 @@ export interface IslamicCrescentCalendarDate {
   daysInMonth: number;
   /** Days in the year: the sum of its twelve months. */
   daysInYear: number;
+  /** Always 12. */
+  monthsInYear: number;
+  /** True when the year has more than 354 days. */
+  inLeapYear: boolean;
 }

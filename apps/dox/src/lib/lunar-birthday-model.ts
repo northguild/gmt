@@ -9,33 +9,38 @@
  * month-code grammar and no leap rule: a leap month is a code that ends in `L`, compared as a
  * string, and a month or day moved is a code or date that differs from the stored one.
  */
+import { calendarRangeLine } from "./calendar-range";
 import type { CalendarLib } from "./calendar-lib";
-import { NO_DATE_TEXT } from "./calendar-converter";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, NO_DATE } from "./calendrical-text";
 import { literal } from "./literal";
 import { birthPath, type LaterDate } from "./lunar-birthday-paths";
-import { BIRTHDAY_PRESETS } from "./lunar-birthday-presets";
+import { BIRTHDAY_PRESETS } from "~/data/lunar-birthday-presets";
 import type { BirthdayState } from "./lunar-birthday";
 import {
   LUNAR_CALENDARS,
-  sinceNote,
+  lunarYearNote,
   type LunarCalendarId,
 } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
-import { isLeapCode, printed, type LunarFields } from "./lunar-reader";
+import {
+  isLeapCode,
+  printed,
+  printedLeap,
+  type LunarFields,
+} from "./lunar-reader";
 import { WIDEST_DATE, WIDEST_MONTH_CODE, widestWritten } from "./widest-date";
 import { yearNumber } from "./year-input";
 import { ROW_COUNT, yearSpan } from "./year-rows";
 
 /** What each year's row says about the birthday. */
-export type Verdict = "kept" | "month moved" | "day moved" | "no date";
+export type Verdict = "kept" | "month moved" | "day moved" | typeof NO_DATE;
 
 /** Every word a verdict slot can show, for its hidden sizer. */
 export const VERDICT_WORDS: readonly Verdict[] = [
   "kept",
   "month moved",
   "day moved",
-  "no date",
+  NO_DATE,
 ];
 
 /** The birth date in the calendar, as the library read it. */
@@ -48,10 +53,12 @@ interface BirthFacts {
   /** The date as text in the locale (a calendar with no locale text gives its month code and day), `""` when none. */
   reads: string;
   leap: boolean;
+  /** What a Tibetan or Mongolian almanac calls the leap month, else `null`. */
+  almanacName: string | null;
   repeatedDay?: LunarFields["repeatedDay"];
 }
 
-/** A date cell: an ISO date, `NO_DATE_TEXT` for a date the library does not have, `null` for no signal. */
+/** A date cell: an ISO date, `NO_DATE` for a date the library does not have, `null` for no signal. */
 export type Cell = string | null;
 
 export interface BirthRow {
@@ -70,6 +77,8 @@ export interface BirthModel {
   facts: BirthFacts | null;
   /** True when the date is a valid ISO date that the calendar's range does not hold: a correct answer, not NO SIGNAL. */
   outOfRange: boolean;
+  /** Which days the calendar has, where the birth date is not one of them; else `""`. */
+  rangeLine: string;
   rows: BirthRow[];
   /** The calls to print, in the order they ran. */
   calls: string[];
@@ -81,7 +90,7 @@ export interface BirthModel {
 export const BLANK_ROW: BirthRow = {
   year: null,
   exact: null,
-  verdict: "no date",
+  verdict: NO_DATE,
   constrain: null,
   constrainCode: null,
   reject: null,
@@ -111,7 +120,13 @@ function readFacts(
   const reads = path.text(reading, state.birth, state.locale, calls);
   return {
     kind: "read",
-    facts: { ...reading, reads, leap: isLeapCode(reading.monthCode) },
+    facts: {
+      ...reading,
+      reads,
+      leap: isLeapCode(reading.monthCode),
+      almanacName:
+        printedLeap(state.calendar, reading.monthCode).leapName ?? null,
+    },
   };
 }
 
@@ -119,9 +134,9 @@ function readFacts(
 const outOfRangeRow = (year: number): BirthRow => ({
   ...BLANK_ROW,
   year: Number.isInteger(year) ? year : null,
-  exact: NO_DATE_TEXT,
-  constrain: NO_DATE_TEXT,
-  reject: NO_DATE_TEXT,
+  exact: NO_DATE,
+  constrain: NO_DATE,
+  reject: NO_DATE,
 });
 
 /**
@@ -159,11 +174,11 @@ function birthRow(
   const rejected = path.later(facts, years, "reject", calls);
   return {
     year,
-    exact: exact === "" ? NO_DATE_TEXT : exact,
+    exact: exact === "" ? NO_DATE : exact,
     verdict: verdictOf(exact, constrained, facts.monthCode),
-    constrain: constrained?.iso ?? NO_DATE_TEXT,
+    constrain: constrained?.iso ?? NO_DATE,
     constrainCode: constrained?.code ?? null,
-    reject: rejected?.iso ?? NO_DATE_TEXT,
+    reject: rejected?.iso ?? NO_DATE,
   };
 }
 
@@ -174,7 +189,7 @@ function verdictOf(
   monthCode: string,
 ): Verdict {
   if (exact !== "") return "kept";
-  if (constrained === null) return "no date";
+  if (constrained === null) return NO_DATE;
   return constrained.code === monthCode ? "day moved" : "month moved";
 }
 
@@ -190,13 +205,17 @@ export function buildModel(lib: LunarLib, state: BirthdayState): BirthModel {
     return birthRow(lib, facts, state, year, year === start ? calls : null);
   });
   const years = rows.flatMap((r) => (r.year === null ? [] : [r.year]));
-  const earliest = Math.min(facts?.year ?? Infinity, ...years);
+  const shown = facts === null ? years : [facts.year, ...years];
   return {
     facts,
     outOfRange,
+    rangeLine: outOfRange ? calendarRangeLine(state.calendar, state.birth) : "",
     rows,
     calls,
-    note: sinceNote([state.calendar], earliest),
+    // A birth date outside the range has its own line and no dates, so there is nothing to add.
+    note: outOfRange
+      ? null
+      : lunarYearNote([state.calendar], Math.min(...shown), Math.max(...shown)),
   };
 }
 

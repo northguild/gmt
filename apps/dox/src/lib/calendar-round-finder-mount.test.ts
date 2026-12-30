@@ -52,7 +52,7 @@ describe("Calendar Round Finder", () => {
     ).toBeGreaterThan(0);
     expect(
       screen.getByRole("status", { name: "Summary" }),
-    ).not.toHaveTextContent(/NO SIGNAL/);
+    ).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
   it("steps one Calendar Round earlier, then disables the step at the range start", async () => {

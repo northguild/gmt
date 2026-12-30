@@ -11,7 +11,8 @@
  * widget with the mount's `signal`. The window is read in slices under a scan controller that is
  * chained to the mount's signal, and a year is read once for the life of the mount.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { onwardLinks } from "./onward-links";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import {
   paintDayGrid,
   wireDayGrid,
@@ -47,10 +48,8 @@ import {
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/watat-year-map.module.css";
@@ -195,7 +194,12 @@ export function renderWatatYearMapTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Watat Year Map", scope: idPrefix },

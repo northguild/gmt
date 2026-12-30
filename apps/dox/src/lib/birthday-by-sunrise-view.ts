@@ -13,7 +13,6 @@ import { hold } from "~/widgets/builders/hold";
 import type { LanesPagerContent } from "~/widgets/families/calendrical/lanes-pager";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { yearDateLanes } from "~/widgets/families/calendrical/year-date-lanes";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { zoroastrianPlates } from "~/widgets/families/zoroastrian/variant-plates";
 import {
   AFTER_LINE,
@@ -29,7 +28,7 @@ import {
   SHOWN_LINE,
   type BirthdayFacts,
 } from "./birthday-by-sunrise";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 import { lines, VARIANTS, zoroastrianDateText } from "./zoroastrian-reader";
 
@@ -155,7 +154,7 @@ export const projectionSlot = (text: string): SafeHtml =>
 export function summaryOf(facts: BirthdayFacts): string {
   if (facts.kind === "empty") return facts.line;
   if (facts.kind === "refused") {
-    return "No signal. The library cannot read this date.";
+    return `No signal. ${refusedSentence("date")}`;
   }
   const answers = facts.rows.map((row) => {
     const name = CALENDAR_NAMES[row.variant];

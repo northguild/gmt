@@ -9,6 +9,7 @@
  * Kept free of Astro globals so vitest can import it directly.
  */
 import { calendarCoversLine } from "../data/calendar-coverage";
+import { temporalCalendarsTable } from "./calendar-compare";
 import { formatCount, gmtStats, runsPerTest } from "../data/gmt-stats";
 import {
   combinedCompetitorExecutions,
@@ -28,7 +29,12 @@ import {
 } from "./compare-table";
 import { pageHref } from "./site";
 
-export type CompareTableId = "overview" | "measured" | "differs" | "covers";
+export type CompareTableId =
+  | "overview"
+  | "measured"
+  | "differs"
+  | "covers"
+  | "calendars";
 
 /** Tables whose first column is a sentence, not a short name, so it must wrap. */
 export const PROSE_TABLES: readonly CompareTableId[] = ["covers", "differs"];
@@ -243,10 +249,10 @@ export function differsTable(): CompareTable {
 
 /** What each library covers: the capability comparison with the four libraries checked. */
 function coversTable(): CompareTable {
-  const row = (capability: string, also: string): Cell[] => [
+  const row = (capability: string, also: string, href?: string): Cell[] => [
     plain(capability),
     plain("Yes"),
-    plain(also),
+    { ...plain(also), href },
   ];
   return {
     head: ["Capability", "GMT", "Also has it"],
@@ -284,6 +290,7 @@ function coversTable(): CompareTable {
       row(
         "Non-Gregorian calendar systems (conversion and calendar-aware interval and duration math)",
         calendarCoversLine(),
+        "#calendars",
       ),
     ],
   };
@@ -303,6 +310,7 @@ export const compareTables: Record<CompareTableId, () => CompareTable> = {
   measured: measuredTable,
   differs: differsTable,
   covers: coversTable,
+  calendars: () => temporalCalendarsTable(),
 };
 
 /** The per-library notes under the measurement table. */

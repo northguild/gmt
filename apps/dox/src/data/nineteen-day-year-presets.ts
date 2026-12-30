@@ -28,7 +28,7 @@ export const YEAR_PRESETS: readonly YearPreset[] = [
     id: "extra-days-4",
     label: "Four extra days",
     description:
-      "Year 172 has 365 days. Its extra days are M18L, which has 4 days, from 2016-02-26 to 2016-02-29.",
+      "Year 172 has 365 days. Its extra days are M19, which has 4 days, from 2016-02-26 to 2016-02-29.",
     year: 172,
     day: 343,
     locale: "en",
@@ -37,7 +37,7 @@ export const YEAR_PRESETS: readonly YearPreset[] = [
     id: "extra-days-5",
     label: "Five extra days",
     description:
-      "Year 174 has 366 days. Its M18L has 5 days, and the fifth is 2018-03-01.",
+      "Year 174 has 366 days. Its M19 has 5 days, and the fifth is 2018-03-01.",
     year: 174,
     day: 347,
     locale: "en",
@@ -46,7 +46,7 @@ export const YEAR_PRESETS: readonly YearPreset[] = [
     id: "last-published",
     label: "Last published year",
     description:
-      "Year 221 is the last year with published dates. Its last day is day 19 of M19, 2065-03-19.",
+      "Year 221 is the last year with published dates. Its last day is day 19 of M20, 2065-03-19.",
     year: 221,
     day: 365,
     locale: "en",

@@ -9,10 +9,9 @@ import type { ZoroastrianCalendarVariant } from "../../../types/zoroastrian-cale
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. The result is an ISO
  *   8601 date too; the Zoroastrian calendar is the unit system the amounts are counted in.
- * - `variant` names the calendar, `"shahenshahi"`, `"kadmi"` or `"fasli"`, as in
- *   `convertDateToZoroastrianCalendar`.
- *   The date and the result are read with it. GMT has no default; a missing or unknown value
- *   returns `""`.
+ * - `variant` names the calendar, `"fasli"`, `"kadmi"` or `"shahenshahi"`, as in
+ *   `convertDateToZoroastrianCalendar`. The date and the result are read with it. GMT has no
+ *   default; a missing or unknown value returns `""`.
  * - `"fasli"` is the Fasli calendar of the Zoroastrians, not the Indian land-revenue "Fasli year".
  *   Its leap day is `M13` day 6, on 20 March.
  * - A month is one of the 13 parts of a year. One month after a date of `M12` is in `M13`, where a
@@ -30,7 +29,7 @@ import type { ZoroastrianCalendarVariant } from "../../../types/zoroastrian-cale
  *
  * @param value ISO 8601 calendar date, such as "2026-08-15"
  * @param units the amounts to add, such as `{ months: 1 }`
- * @param variant "shahenshahi", "kadmi" or "fasli"
+ * @param variant "fasli", "kadmi" or "shahenshahi"
  * @param options how a day past the end of the month is handled
  * @returns the ISO 8601 date after the addition, or "" on invalid input
  *

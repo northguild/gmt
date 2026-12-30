@@ -69,7 +69,7 @@ import {
   yearsAxis,
   type LosarView,
 } from "./losar-and-tsagaan-sar-view";
-import { sinceNote, type LunarCalendarId } from "./lunar-calendars";
+import { lunarYearNote, type LunarCalendarId } from "./lunar-calendars";
 import type { KnownLunarYears } from "./lunar-scan";
 import type { MountFn } from "./widget-mount";
 import { yearNumber } from "./year-input";
@@ -160,7 +160,7 @@ function setupWidget(
     paintHeldText(el("counts"), countsOf(view), "ok");
     paintHeldText(
       el("note"),
-      view.from === null ? "" : (sinceNote(PAIR, view.year) ?? ""),
+      view.from === null ? "" : (lunarYearNote(PAIR, view.year) ?? ""),
       "note",
     );
     // Written only when it changes, so a screen reader hears each year once.

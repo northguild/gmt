@@ -1,12 +1,11 @@
+import { HINDU_LUNISOLAR_RANGE, HINDU_SOLAR_RANGES } from "./calendar-ranges";
 import { convertDateToHinduLunisolarCalendar } from "@northguild/gmt/calendrical/hindu-lunisolar";
 import { convertDateToHinduSolarCalendar } from "@northguild/gmt/calendrical/hindu-solar";
 import { addDate, subtractDate } from "@northguild/gmt/plain/calculate";
 import {
   HINDU_LUNAR_MONTHS,
-  HINDU_LUNISOLAR_RANGE,
   HINDU_RECKONING_LABELS,
   HINDU_SOLAR_MONTHS,
-  HINDU_SOLAR_RANGES,
   HINDU_SOLAR_RULE_LABELS,
 } from "./hindu-calendars";
 
@@ -43,7 +42,7 @@ describe("the ranges", () => {
 describe("the names", () => {
   it("has twelve lunisolar months and names a leap month Adhika", () => {
     expect(HINDU_LUNAR_MONTHS.months).toHaveLength(12);
-    expect(HINDU_LUNAR_MONTHS.textOf("M03L")).toBe("M03L Adhika Jyaishtha");
+    expect(HINDU_LUNAR_MONTHS.textOf("M02L")).toBe("M02L Adhika Jyaishtha");
   });
 
   it("names every month code a rule returns across one of its years", () => {

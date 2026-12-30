@@ -57,3 +57,28 @@ export function afterFrames(
   };
   step(count);
 }
+
+/**
+ * `fn` on the next frame, however many times it is asked for before then. A dragged slider asks
+ * many times a frame, and only the last reading is drawn.
+ */
+export function oncePerFrame(
+  win: Pick<Frames, "requestAnimationFrame">,
+  fn: () => void,
+  signal?: AbortSignal,
+): () => void {
+  let pending = false;
+  return () => {
+    if (pending) return;
+    pending = true;
+    afterFrames(
+      win,
+      1,
+      () => {
+        pending = false;
+        fn();
+      },
+      signal,
+    );
+  };
+}

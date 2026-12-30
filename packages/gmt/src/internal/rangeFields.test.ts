@@ -4,6 +4,7 @@ import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import {
   hostDateText,
   hostPlainRangeText,
+  hostPart,
   hostRangeText,
   hostText,
 } from "../test/hostIntl";
@@ -47,6 +48,26 @@ const joinedTimes = (
   `${hostText(locale, options, utcTime(from))} - ${hostText(locale, options, utcTime(to))}`;
 /** A range with the dash's spacing taken out: whether the dash has spaces is the host's wording. */
 const tight = (text: string): string => text.replace(/\s*-\s*/g, "-");
+
+/**
+ * The range a day period keeps its width in: the host's own, or the two single texts where the
+ * host's range writes the period in another width than a single date does (Safari's `hi` range has
+ * `दोप॰` beside the single's `दोपहर`).
+ */
+const rangeInSingleWidth = (
+  locale: string,
+  options: Intl.DateTimeFormatOptions,
+  from: string,
+  to: string,
+): string => {
+  const range = hostRangeText(locale, options, from, to);
+  const words = [from, to].map((zoned) =>
+    hostPart(locale, options, zoned, "dayPeriod"),
+  );
+  return words.every((word) => range.includes(word))
+    ? range
+    : `${hostText(locale, options, from)} - ${hostText(locale, options, to)}`;
+};
 
 describe("D29: a broken range prints as the two single dates joined by the locale's fallback", () => {
   it.each`
@@ -199,7 +220,6 @@ describe("D29: a flagged pattern keeps the engine's range for a class it prints 
 
   it.each`
     from            | to              | shape
-    ${"2024-07-10"} | ${"2024-07-10"} | ${"one date twice prints one single"}
     ${"2024-07-10"} | ${"2025-07-10"} | ${"years apart"}
     ${"2024-07-10"} | ${"2024-08-10"} | ${"months apart"}
   `(
@@ -211,17 +231,31 @@ describe("D29: a flagged pattern keeps the engine's range for a class it prints 
     },
   );
 
+  // ECMA-402 PartitionDateTimeRangePattern: equal dates are one single text. Safari on macOS 26 writes
+  // the `hi` range as `1:25-1:25`, so the expected text is the host's single date, not its range.
+  it("formatDateRange of 'yo' prints one date twice as the host's single date", () => {
+    expect(formatDateRange("2024-07-10", "2024-07-10", "yo", yo)).toBe(
+      hostText("yo", yo, utc("2024-07-10")),
+    );
+  });
+
+  it("formatDateTimeRange of 'hi' prints one time twice as the host's single time", () => {
+    const time = "2024-05-15T13:25:00";
+    expect(formatDateTimeRange(time, time, "hi", hi)).toBe(
+      hostText("hi", hi, utcTime(time)),
+    );
+  });
+
   // Whether the dash of `1:25-1:40` has spaces, and the word for the period, are the host's.
   it.each`
     from                     | to                       | shape
-    ${"2024-05-15T13:25:00"} | ${"2024-05-15T13:25:00"} | ${"one time twice prints one single"}
     ${"2024-05-15T13:25:00"} | ${"2024-05-15T13:40:00"} | ${"minutes apart"}
     ${"2024-05-15T09:25:00"} | ${"2024-05-15T16:40:00"} | ${"day periods apart"}
   `(
     "formatDateTimeRange of 'hi' $shape ($from to $to) is the host's range",
     ({ from, to }) => {
       expect(tight(formatDateTimeRange(from, to, "hi", hi))).toBe(
-        tight(hostRangeText("hi", hi, utcTime(from), utcTime(to))),
+        tight(rangeInSingleWidth("hi", hi, utcTime(from), utcTime(to))),
       );
     },
   );
@@ -259,22 +293,25 @@ describe("D29: the flexible day period is its own class of range", () => {
     },
   );
 
-  // One day period, the Hour pattern kept (native `दोपहर 1:25–2:40`, `১:২৫–২:৪০ দুপুর`). The
-  // period's word, the digits and the dash's spacing are the host's wording.
-  it.each`
-    locale
-    ${"hi"}
-    ${"bn"}
-  `(
-    "formatDateTimeRange of '$locale' with one day period keeps the Hour pattern, in the host's wording",
-    ({ locale }) => {
-      const from = "2024-05-15T13:25:00";
-      const to = "2024-05-15T14:40:00";
-      expect(tight(formatDateTimeRange(from, to, locale, long))).toBe(
-        tight(hostRangeText(locale, long, utcTime(from), utcTime(to))),
-      );
-    },
-  );
+  // One day period, the Hour pattern kept (native `दोपहर 1:25–2:40`). The period's word, the digits
+  // and the dash's spacing are the host's wording.
+  it("formatDateTimeRange of 'hi' with one day period keeps the Hour pattern, in the host's wording", () => {
+    const from = "2024-05-15T13:25:00";
+    const to = "2024-05-15T14:40:00";
+    expect(tight(formatDateTimeRange(from, to, "hi", long))).toBe(
+      tight(rangeInSingleWidth("hi", long, utcTime(from), utcTime(to))),
+    );
+  });
+
+  // The engine's `bn` range writes the period in a narrower width than a single date does
+  // (`১:২৫–২:৪০ দুপুর` beside `দুপুরে`), so the two single texts are joined.
+  it("formatDateTimeRange of 'bn' writes the period in the width a single date does", () => {
+    const from = "2024-05-15T13:25:00";
+    const to = "2024-05-15T14:40:00";
+    expect(formatDateTimeRange(from, to, "bn", long)).toBe(
+      `${hostText("bn", long, utcTime(from))} - ${hostText("bn", long, utcTime(to))}`,
+    );
+  });
 });
 
 describe("D29: a range the engine prints whole is left as it is", () => {
@@ -441,7 +478,9 @@ describe("a range collapses on equal field values, never on equal printed text (
     // The Gregorian twin prints `1/1/00 AD` for 1600 and for 1700: the years differ.
     expect(
       formatDateRange("1600-01-01", "1700-01-01", "en-u-ca-japanese", {
-        dateStyle: "short",
+        year: "2-digit",
+        month: "numeric",
+        day: "numeric",
       }),
     ).toBe("1/1/00 - 1/1/00 AD");
   });
@@ -501,6 +540,225 @@ describe("D29: a 12-hour range prints the hour value the single prints", () => {
     "formatDateTimeRange of 'ja' $options from '$from' to '$to' is '$expected'",
     ({ options, from, to, expected }) => {
       expect(formatDateTimeRange(from, to, "ja", options)).toBe(expected);
+    },
+  );
+});
+
+describe("D29: the engine's range stays when no end is at the hour a 12-hour cycle wraps", () => {
+  // ja builds the range hours on a 0-11 pattern, so only an end at hour 0 or 12 comes out wrong.
+  const options = {
+    era: "short",
+    year: "numeric",
+    month: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  } as const;
+  it.each`
+    from                     | to                       | expected                                       | label
+    ${"1990-04-02T06:05:00"} | ${"1990-04-02T09:05:00"} | ${"西暦1990/4 午前6時05分～9時05分"}           | ${"no end at the wrap"}
+    ${"1990-04-02T00:05:00"} | ${"1990-04-02T02:05:00"} | ${"西暦1990/4 午前12:05～西暦1990/4 午前2:05"} | ${"the start at midnight"}
+  `(
+    "formatDateTimeRange of 'ja' with era, year, month and time from '$from' is '$expected' ($label)",
+    ({ from, to, expected }) => {
+      expect(formatDateTimeRange(from, to, "ja", options)).toBe(expected);
+    },
+  );
+});
+
+describe("D29: a broken time-only range across two days keeps both dates", () => {
+  // A range of times whose dates differ holds the dates: the locale's range patterns for a differing
+  // date carry them (ECMA-402 PartitionDateTimeRangePattern, UTS #35 Interval Formats). The repair
+  // asks for them as a numeric year, month and day. Each expected date is the ISO date in the
+  // calendar (BE is ISO + 543), in the layout the engine's own single format of those fields prints.
+  const long = { dayPeriod: "long", hour: "numeric" } as const;
+  const minutes = { ...long, minute: "2-digit" } as const;
+
+  it.each`
+    locale                 | options    | from                     | to                       | expected                                             | label
+    ${"bgc"}               | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"२०२४-०७-१० ६ तडके - २०२४-०७-१२ ६ तडके"}             | ${"bgc day period and hour"}
+    ${"sa"}                | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"१०/७/२०२४, पूर्वाह्न ६ - १२/७/२०२४, पूर्वाह्न ६"}       | ${"sa day period and hour"}
+    ${"doi"}               | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"10/7/2024, 6 सवेर - 12/7/2024, 6 सवेर"}             | ${"doi day period and hour"}
+    ${"ur"}                | ${long}    | ${"2024-07-10T06:00:00"} | ${"2024-07-12T06:30:00"} | ${"10/7/2024، 6 صبح میں - 12/7/2024، 6 صبح میں"}     | ${"ur day period and hour"}
+    ${"bgc-u-ca-buddhist"} | ${minutes} | ${"2024-12-31T06:00:00"} | ${"2025-01-02T06:30:00"} | ${"BE २५६७-१२-३१ ६:०० तडके - BE २५६८-०१-०२ ६:३० तडके"} | ${"bgc buddhist across a year"}
+  `(
+    "formatDateTimeRange and formatZonedRange print both dates ($label)",
+    ({ locale, options, from, to, expected }) => {
+      expect(formatDateTimeRange(from, to, locale, options)).toBe(expected);
+      expect(
+        formatZonedRange(utcTime(from), utcTime(to), locale, options),
+      ).toBe(expected);
+    },
+  );
+});
+
+// ECMA-402 PartitionDateTimeRangePattern takes two dates for one only where no field its range
+// pattern holds differs. A pattern of a month and an hour has no day field, yet its range holds the
+// day, so a row the single format leaves out must not end the comparison. ISO 2024-07-25 is a
+// Thursday and 2024-07-27 a Saturday.
+describe("a range whose ends differ in a field a single date does not print", () => {
+  const month = {
+    month: "long",
+    hour: "numeric",
+    dayPeriod: "long",
+  } as const;
+  const from = "2024-07-25T06:00:00";
+  const to = "2024-07-27T09:00:00";
+  const sameDay = "2024-07-25T09:00:00";
+  const sameClock = "2024-07-27T06:00:00";
+
+  it.each`
+    options                                                | to           | expected                                                       | label
+    ${month}                                               | ${sameDay}   | ${"July, 6 - 9 in the morning"}                                | ${"month and hour, one day"}
+    ${month}                                               | ${to}        | ${"July 25 at 6 in the morning - July 27 at 9 in the morning"} | ${"month and hour, two days"}
+    ${month}                                               | ${sameClock} | ${"July 25 at 6 in the morning - July 27 at 6 in the morning"} | ${"month and hour, equal clock times"}
+    ${{ year: "numeric", ...month }}                       | ${sameDay}   | ${"July 2024, 6 - 9 in the morning"}                           | ${"year, month and hour, one day"}
+    ${{ month: "long", hour: "numeric" }}                  | ${sameClock} | ${"July 25 at 6 AM - July 27 at 6 AM"}                         | ${"month and hour without a day period"}
+    ${{ year: "numeric", hour: "numeric" }}                | ${sameDay}   | ${"2024, 6 - 9 AM"}                                            | ${"year and hour"}
+    ${{ era: "short", hour: "numeric" }}                   | ${sameDay}   | ${"AD, 6 - 9 AM"}                                              | ${"era and hour"}
+    ${{ era: "short", day: "numeric", hour: "numeric" }}   | ${sameDay}   | ${"AD (day: 25), 6 - 9 AM"}                                    | ${"era, day and hour"}
+    ${{ era: "short", weekday: "short", hour: "numeric" }} | ${sameDay}   | ${"AD Thu, 6 - 9 AM"}                                          | ${"era, weekday and hour"}
+  `(
+    "formatDateTimeRange and formatZonedRange keep both hours ($label)",
+    ({ options, to: end, expected }) => {
+      expect(formatDateTimeRange(from, end, "en", options)).toBe(expected);
+      expect(formatZonedRange(utcTime(from), utcTime(end), "en", options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each`
+    options                               | expected
+    ${{ month: "long" }}                  | ${"July"}
+    ${{ month: "long", year: "numeric" }} | ${"July 2024"}
+  `(
+    "formatDateRange of 25 to 27 July with $options",
+    ({ options, expected }) => {
+      expect(formatDateRange("2024-07-25", "2024-07-27", "en", options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  it("formatDateRange of 25 to 27 July with a weekday and month writes both dates", () => {
+    const text = formatDateRange("2024-07-25", "2024-07-27", "en", {
+      weekday: "short",
+      month: "long",
+    });
+    // The place of the month is the engine's: `July Thu`, `July, Thu` or `Thu (month: July)`.
+    expect(
+      text.split(" - ").map((end) => end.match(/July|Thu|Sat/g)?.sort()),
+    ).toEqual([
+      ["July", "Thu"],
+      ["July", "Sat"],
+    ]);
+  });
+});
+
+/*
+ * A locale's time patterns can carry a flexible day period (UTS #35 `B`) that no option names: the
+ * zh-Hant `h` skeletons do. A period the range prints once must be true of both ends, so a range
+ * that holds only one end's period is the locale's fallback. CLDR's zh-Hant periods: 凌晨
+ * 00:00-05:00, 清晨 05:00-08:00, 中午 12:00-13:00, 下午 13:00-19:00, 晚上 19:00-24:00.
+ */
+describe("a flexible day period from a style or hour pattern is true of both ends", () => {
+  const style = { timeStyle: "short" } as const;
+  const hour = { hour: "numeric", hourCycle: "h12" } as const;
+  it.each`
+    locale       | options                                       | from       | to         | expected
+    ${"zh-TW"}   | ${style}                                      | ${"13:00"} | ${"19:00"} | ${"下午1:00 - 晚上7:00"}
+    ${"zh-Hant"} | ${style}                                      | ${"13:00"} | ${"19:00"} | ${"下午1:00 - 晚上7:00"}
+    ${"zh-TW"}   | ${style}                                      | ${"12:00"} | ${"19:00"} | ${"中午12:00 - 晚上7:00"}
+    ${"zh-TW"}   | ${style}                                      | ${"00:00"} | ${"07:00"} | ${"凌晨12:00 - 清晨7:00"}
+    ${"zh-TW"}   | ${hour}                                       | ${"12:00"} | ${"19:00"} | ${"下午12時 - 下午7時"}
+    ${"zh-TW"}   | ${{ dateStyle: "short", timeStyle: "short" }} | ${"13:00"} | ${"19:00"} | ${"2024/5/15 下午1:00 - 2024/5/15 晚上7:00"}
+  `(
+    "formatDateTimeRange and formatZonedRange of '$locale' with $options from '$from' to '$to' is '$expected'",
+    ({ locale, options, from, to, expected }) => {
+      const start = `2024-05-15T${from}:00`;
+      const end = `2024-05-15T${to}:00`;
+      expect(formatDateTimeRange(start, end, locale, options)).toBe(expected);
+      expect(
+        formatZonedRange(utcTime(start), utcTime(end), locale, options),
+      ).toBe(expected);
+    },
+  );
+
+  it("formatDateTimeRange of 'zh-TW' keeps one period where both ends share it", () => {
+    const text = formatDateTimeRange(
+      "2024-05-15T13:00:00",
+      "2024-05-15T18:00:00",
+      "zh-TW",
+      style,
+    );
+    expect(text.match(/下午/g)).toHaveLength(1);
+  });
+});
+
+/*
+ * A range of dates tells its two ends apart: a month and day a year apart print both years, and a
+ * month and hour on two days print both days, as the engine does where its interval data is right.
+ * The text is then the locale's single dates with the added field, joined.
+ */
+describe("a rebuilt range prints the field that tells its two dates apart", () => {
+  it.each`
+    locale              | options                                                | label
+    ${"en"}             | ${{ weekday: "short", month: "long", day: "numeric" }} | ${"weekday, month and day"}
+    ${"as"}             | ${{ weekday: "short", month: "long", day: "numeric" }} | ${"weekday, month and day"}
+    ${"yo"}             | ${{ weekday: "short", month: "long", day: "numeric" }} | ${"weekday, month and day"}
+    ${"mn-u-ca-hebrew"} | ${{ month: "long", day: "numeric" }}                   | ${"month and day"}
+  `(
+    "formatDateRange of '$locale' with $label prints the year of dates a year apart",
+    ({ locale, options }) => {
+      expect(formatDateRange("2023-03-05", "2024-03-05", locale, options)).toBe(
+        joinedDates(
+          locale,
+          { ...options, year: "numeric" },
+          "2023-03-05",
+          "2024-03-05",
+        ),
+      );
+    },
+  );
+
+  // The host orders these ranges in its own way, so only the two years are pinned.
+  it.each`
+    locale                       | from      | to
+    ${"zh-u-ca-iso8601"}         | ${"2023"} | ${"2024"}
+    ${"zh-Hans-SG-u-ca-iso8601"} | ${"2023"} | ${"2024"}
+    ${"lt-u-ca-hebrew"}          | ${"5783"} | ${"5784"}
+  `(
+    "the date, date-time and zoned ranges of '$locale' print $from and $to",
+    ({ locale, from, to }) => {
+      const options = { month: "long", day: "numeric" } as const;
+      const start = "2023-03-05T06:00:00";
+      const end = "2024-03-05T06:00:00";
+      const years = new RegExp(`${from}.* - .*${to}`, "u");
+
+      expect(
+        formatDateRange("2023-03-05", "2024-03-05", locale, options),
+      ).toMatch(years);
+      expect(formatDateTimeRange(start, end, locale, options)).toMatch(years);
+      expect(
+        formatZonedRange(utcTime(start), utcTime(end), locale, options),
+      ).toMatch(years);
+    },
+  );
+
+  it.each`
+    locale               | end
+    ${"ia"}              | ${"2024-04-11T06:00:00"}
+    ${"ps-u-ca-gregory"} | ${"2024-04-11T06:00:00"}
+  `(
+    "formatDateTimeRange of '$locale' with a month and hour prints the day of both ends",
+    ({ locale, end }) => {
+      const options = { month: "narrow", hour: "numeric" } as const;
+      const start = "2024-04-10T06:00:00";
+
+      expect(formatDateTimeRange(start, end, locale, options)).toBe(
+        joinedTimes(locale, { ...options, day: "numeric" }, start, end),
+      );
     },
   );
 });

@@ -12,7 +12,11 @@ export interface BalinesePawukonPosition {
   dayOfWeek: IsoWeekday;
 }
 
-/** A day's place in the Pawukon cycle and in each of its ten weeks. Every number counts from 1. */
+/**
+ * A day's place in the Pawukon cycle and in each of its ten weeks. Every number counts from 1.
+ *
+ * This cycle repeats and has no year number, so there are no year fields.
+ */
 export interface BalinesePawukonDate extends BalinesePawukonPosition {
   /** The day of the cycle, 1 to 210; 1 is the Sunday of Sinta. */
   day: number;
@@ -24,7 +28,10 @@ export interface BalinesePawukonDate extends BalinesePawukonPosition {
   triwara: number;
   /** The 4-day week: 1 Sri, 2 Laba, 3 Jaya, 4 Menala. */
   caturwara: number;
-  /** The 5-day week: 1 Umanis, 2 Paing, 3 Pon, 4 Wage, 5 Kliwon. */
+  /**
+   * The 5-day week: 1 Umanis, 2 Paing, 3 Pon, 4 Wage, 5 Kliwon. It is the same week as Java's
+   * `pasaran`, with the same numbers.
+   */
   pancawara: number;
   /** The 6-day week: 1 Tungleh, 2 Aryang, 3 Urukung, 4 Paniron, 5 Was, 6 Maulu. */
   sadwara: number;

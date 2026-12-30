@@ -210,18 +210,43 @@ operations.
       a date that does not exist (`M05L` in a non-leap Hebrew year) is `""`,
       never moved. Era codes are lowercase and matched exactly; `iso8601` has
       no era, so the era readers return `""`. Month codes are `M01`-`M12`,
-      `M13` and `M05L`, not month numbers.
+      `M13`, `M05L` (Hebrew)
+      and `M01L`-`M12L` (Chinese, Dangi), not month numbers.
     - `chinese` and `dangi` are computed by GMT, so they give the same date on
       every machine. They have no era: the era readers and `buildCalendarDateFromEra`
       return `""`, and the year is the related ISO year. A leap month's code is
       the month before it plus `L` (`M05L`); `parseMonthCodeFromCalendarDate`
       reads it. Formatting prints GMT's year, month and day in the runtime's
       own month and year names.
+    - Defined years (Intl Era and Month Code, Table 1). Outside them a date is
+      computed by an approximation, and it can differ from an almanac.
+
+      | Calendar | Years |
+      | --- | --- |
+      | `chinese` | 1900 to 2100 |
+      | `dangi` | 1900 to 2050 |
+      | `islamic-umalqura` | 1300 to 1600 AH |
+      | `persian` | 1206 to 1498 AP |
+
+      `islamic-umalqura` months match the calendar printed in Saudi Arabia
+      from 1420 to 1450 AH. In other years a month can start one or two days
+      from the printed one, so do not date an older document with it.
+
+      The calendar functions give the same date on every host outside these
+      years. Locale formatting of `persian` and `islamic-umalqura` uses the
+      runtime's own calendar data, so its text can differ between hosts.
     - A string written before 1.16.0 (`"5785-01-01[u-ca=hebrew]"`) reads as ISO
       year 5785 with no error: regenerate stored values from their ISO dates.
     - Values naming different calendars: differences (`diffDate*`,
       `intervalCount*`, `intervalLength*`, `splitIntervalByUnit*`,
-      `intervalOverlappingDays*`) return the sentinel; ordering accepts them.
+      `intervalOverlappingDays*`) return the sentinel.
+    - Comparing annotated values: `isValidDateInterval` and the predicates
+      `intervalContainsDate`, `intervalsOverlapDate`, `intervalEngulfsDate`,
+      `intervalAbutsDate` compare them by day, as do `intervalContainsZoned`,
+      `intervalsOverlapZoned`, `intervalEngulfsZoned` and `intervalAbutsZoned`
+      by instant. The ordering functions take no calendar annotation, on one
+      calendar or two: `isBeforeDate` gives `false`, `clampDate` `""`,
+      `closestDateTo` `""`, and `sortDates` leaves the value out.
     - Month arithmetic of any size in range is safe:
       `addDate("2024-01-15[u-ca=persian]", { months: 3000000 })` is
       `"+252023-12-27[u-ca=persian]"`.
@@ -312,21 +337,37 @@ operations.
     `@northguild/gmt/calendar/rules` turns rules into dates and into the
     `BusinessCalendar` above. A `HolidayRule` has a `name` and one `kind`:
     `fixed` (month, day), `calendarFixed` (a `CalendarSystem`, a month code and
-    a day), `julianFixed` and `revisedJulianFixed` (a month code and a day in
-    that calendar; movable feasts are `easterRelative` with
-    `computus: "julian"`), `nthWeekday` (month, ISO weekday, ordinal `1..5`,
-    `-1..-5` or `"last"`), `easterRelative` (`offsetDays`, optional
-    `computus`) or `dates`. A `fixed`, `calendarFixed`, `julianFixed` or
-    `revisedJulianFixed` rule may carry `observed`, an `ObservancePolicy`
-    keyed by ISO weekday. There is no default policy, and a moved holiday closes
-    only its observed date.
+    a day), `nthWeekday` (month, ISO weekday, ordinal `1..5`, `-1..-5` or
+    `"last"`), `easterRelative` (`offsetDays` and a required `computus`,
+    `"gregory"` or `"julian"`), `computedFixed`, `computedCycle` or `dates`.
+    For a calendar with its own `calendrical/*` subpath, `computedFixed` takes
+    `convertDate` (that calendar's `convertDateTo…Calendar`) and `buildDate`
+    (a year to an ISO date in that year, `""` for none; no `monthCode` or `day` members).
+    `computedCycle` takes `nextDate`, the first date on or after another. Close
+    a calendar that takes a variant over it. The `day` of `fixed` and
+    `calendarFixed` may be negative, counting from the month's end (`-1` is the
+    last day); inside `buildDate`, a month's last day is the next month's first
+    less one day, and a year's the next year's first less one day. Hindu
+    lunisolar, Mongolian, Tibetan and Nepal Sambat skip days, so day 1 can be
+    `""` there: for a year's end, take the first of days 1 and 2 of the next
+    opening leap month (`M00L`, `M07L` for `vikram-kartikadi`) or first month (`M01`, `M08`)
+    that exists, and throw if none does; for a month's end, take its own highest
+    day (30, 29; Hindu and Nepal Sambat 15, 14 of the closing half, which is
+    `shukla` in a `vikram-purnimanta` month without `L`), a repeated one
+    `"second"` first. A date a year lacks is skipped. A `fixed`, `calendarFixed`,
+    `computedFixed` or `computedCycle` rule may carry `observed`, an
+    `ObservancePolicy` keyed by ISO weekday. There is no default policy, and a
+    moved holiday closes only its observed date. Rules with functions cannot be
+    stored as JSON: store the dates `holidayDates` returns as a `dates` rule.
 
     ```typescript
     nthWeekdayOfMonth(2026, 3, 7, "last"); // "2026-03-29"
-    easterSunday(2024, { computus: "julian" }); // "2024-05-05"
+    easterSunday(2024, "julian"); // "2024-05-05"
+    holidayDates({ name: "New Year's Eve", kind: "calendarFixed", calendar: "chinese", monthCode: "M12", day: -1 }, 2025); // ["2025-01-28"]
     observedDate("2027-12-25", { 6: { previous: 5 }, 7: { next: 1 } }); // "2027-12-24"
-    holidayDates({ name: "Christmas", kind: "julianFixed", monthCode: "M12", day: 25 }, 2024); // ["2024-01-07"]
-    holidayDates({ name: "Good Friday", kind: "easterRelative", offsetDays: -2 }, 2024); // ["2024-03-29"]
+    holidayDates({ name: "Christmas", kind: "computedFixed", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, "M12", 25) }, 2024); // ["2024-01-07"]
+    holidayDates({ name: "Galungan", kind: "computedCycle", nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) }, 2026); // ["2026-06-17"]
+    holidayDates({ name: "Good Friday", kind: "easterRelative", offsetDays: -2, computus: "gregory" }, 2024); // ["2024-03-29"]
     buildBusinessCalendar({
       timeZone: "UTC",
       weekend: [6, 7],

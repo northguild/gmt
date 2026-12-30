@@ -11,9 +11,10 @@
  * island already bundles. It must not reach `scripts/` — see
  * `client-graph.test.ts`.
  */
+import { COMPUTED_CALENDARS } from "~/data/computed-rule-calendars";
 import { MONTHS, monthText } from "../data/bangla-calendar";
 import { MONTH_CHOICES as NANAKSHAHI_MONTHS } from "../data/nanakshahi-calendar";
-import { CRESCENT_RANGE } from "../data/crescent-examples";
+import { CRESCENT_RANGE, NEPAL_SAMBAT_RANGE } from "../data/calendar-ranges";
 import { ROKUYO_NAMES } from "../data/rokuyo-names";
 import {
   FORTNIGHT_CALENDARS,
@@ -979,13 +980,29 @@ const observancePolicySchema = z.object({
   7: observanceShiftSchema.optional(),
 });
 
-/** One `HolidayRule`, as the library types it. */
+/** A day of the month, or `-1` for its last. */
+const monthDaySchema = z.union([
+  z.number().int().min(1).max(31),
+  z.literal(-1),
+]);
+
+/** The `version` each computed calendar that has one takes. */
+const COMPUTED_VERSIONS = COMPUTED_CALENDARS.flatMap((c) =>
+  c.version === undefined
+    ? []
+    : [`${c.id}: ${c.version.choices.map((v) => v.value).join(" | ")}`],
+).join("; ");
+
+/**
+ * One holiday rule as plain data: the library's rule, except that the two computed kinds name a
+ * calendar or a cycle and the tool builds their functions.
+ */
 const holidayRuleSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("fixed"),
     name: z.string().max(64),
     month: z.number().int().min(1).max(12),
-    day: z.number().int().min(1).max(31),
+    day: monthDaySchema,
     observed: observancePolicySchema.optional(),
   }),
   z.object({
@@ -993,14 +1010,33 @@ const holidayRuleSchema = z.discriminatedUnion("kind", [
     name: z.string().max(64),
     calendar: z.string().min(1).max(32),
     monthCode: z.string().regex(/^M\d{2}L?$/),
-    day: z.number().int().min(1).max(31),
+    day: monthDaySchema,
     observed: observancePolicySchema.optional(),
   }),
   z.object({
-    kind: z.enum(["julianFixed", "revisedJulianFixed"]),
+    kind: z.literal("computedFixed"),
     name: z.string().max(64),
-    monthCode: z.string().regex(/^M(0[1-9]|1[0-2])$/),
-    day: z.number().int().min(1).max(31),
+    calendar: z.enum(
+      COMPUTED_CALENDARS.map((c) => c.id) as [string, ...string[]],
+    ),
+    version: z.string().max(64).optional().describe(COMPUTED_VERSIONS),
+    fortnight: z
+      .string()
+      .max(16)
+      .optional()
+      .describe("shukla or krishna; thva or ga for nepal-sambat"),
+    monthCode: z.string().regex(/^M\d{2}L?$/),
+    day: z.union([z.number().int().min(1).max(32), z.literal(-1)]),
+    observed: observancePolicySchema.optional(),
+  }),
+  z.object({
+    kind: z.literal("computedCycle"),
+    name: z.string().max(64),
+    cycle: z.enum(["balinese-pawukon", "javanese-weton"]),
+    /** ISO weekday, 1 to 7. */
+    dayOfWeek: isoWeekdaySchema,
+    wuku: z.number().int().min(1).max(30).optional(),
+    pasaran: z.number().int().min(1).max(5).optional(),
     observed: observancePolicySchema.optional(),
   }),
   z.object({
@@ -1014,7 +1050,7 @@ const holidayRuleSchema = z.discriminatedUnion("kind", [
     kind: z.literal("easterRelative"),
     name: z.string().max(64),
     offsetDays: z.number().int().min(-400).max(400),
-    computus: z.enum(["gregorian", "julian"]).optional(),
+    computus: z.enum(["gregory", "julian"]),
   }),
   z.object({
     kind: z.literal("dates"),
@@ -1940,7 +1976,7 @@ export const showCrescentMonthStartsInput = z.object({
   preset: presetArg,
   year: crescentArg(
     16,
-    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+    `The year of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
   ),
   shown: crescentArg(
     16,
@@ -1958,7 +1994,7 @@ export const showAnnouncedMonthStartInput = z.object({
   preset: presetArg,
   year: crescentArg(
     16,
-    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+    `The year of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
   ),
   month: crescentArg(8, "The month code, M01 to M12"),
   announced: crescentArg(16, "The announced first day of the month, ISO date"),
@@ -1977,7 +2013,7 @@ export const showRamadanAcrossYearsInput = z.object({
   preset: presetArg,
   firstYear: crescentArg(
     16,
-    `The first of the eight years of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1)}`,
+    `The first of the eight years of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear - (YEAR_COUNT - 1)}`,
   ),
   year: crescentArg(16, "The year whose page is shown"),
   ...crescentShape,
@@ -1991,7 +2027,7 @@ export const showCrescentThresholdMapInput = z.object({
   preset: presetArg,
   year: crescentArg(
     16,
-    `The year of the Hijri calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
+    `The year of the Islamic calendar, ${CRESCENT_RANGE.firstYear} to ${CRESCENT_RANGE.lastYear}`,
   ),
   month: crescentArg(8, "The month code, M01 to M12"),
   ...crescentShape,
@@ -2695,7 +2731,7 @@ export const showWhenEachSolarMonthBeginsInput = z.object({
 });
 
 /**
- * India and Nepal, Day by Day: one ISO day, read in India's lunar calendar and in Nepal Sambat.
+ * India and Nepal, Day by Day: one ISO day, read in the Hindu lunisolar calendar and in Nepal Sambat.
  * Every key is the permalink key.
  */
 export const showIndiaAndNepalDayByDayInput = z.object({
@@ -2704,7 +2740,7 @@ export const showIndiaAndNepalDayByDayInput = z.object({
     .max(32)
     .optional()
     .describe(
-      "An ISO date from 2025-04-14 to 2028-10-18, when the reader named one.",
+      `An ISO date from ${NEPAL_SAMBAT_RANGE.first} to ${NEPAL_SAMBAT_RANGE.last}, when the reader named one.`,
     ),
   preset: presetArg,
 });
@@ -2824,7 +2860,7 @@ export const showJavaneseMonthStartsInput = z.object({
 });
 
 /**
- * The Eight-Year Windu: a Javanese year, the count its months are read in, and an optional preset id.
+ * The Eight-Year Windu: a Javanese year and an optional preset id.
  * Every key is the permalink key. The library judges the year.
  */
 export const showEightYearWinduInput = z.object({
@@ -2833,12 +2869,6 @@ export const showEightYearWinduInput = z.object({
     .optional()
     .describe(
       "The Javanese year the reader named. Send none when they ask about this year.",
-    ),
-  kurup: z
-    .enum(["asapon", "aboge"])
-    .optional()
-    .describe(
-      "The count the month lengths are read in. Both counts are always shown.",
     ),
   preset: presetArg,
 });
@@ -3639,7 +3669,7 @@ export const DOX_TOOL_DOCS: {
     name: "showFixedFeastFinder",
     purpose:
       "Shows where one month code and day land in the Gregorian, Julian and Revised Julian calendars for a chosen year and fifty years either side, including years where it lands twice or not at all.",
-    when: "the reader asks which ISO day is Julian Christmas, what 7 January is, whether a feast date moves between calendars, a year with no such day, or names julianFixed or revisedJulianFixed.",
+    when: "the reader asks which ISO day is Julian Christmas, what 7 January is, whether a feast date moves between calendars, a year with no such day, or names buildDateFromJulianCalendarYear.",
     args: "monthCode, day, year (as given), locale or preset. Never default a month, day or year the reader did not name.",
   },
   {
@@ -3652,8 +3682,8 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showTwinBirthdaysFinder",
     purpose:
-      "Shows the Birth of the Báb and the Birth of Baháʼu'lláh, two consecutive days, for a chosen Baháʼí year and four years either side on one axis, with a work calendar checked for the day before, both days and the day after, all computed by GMT.",
-    when: "the reader asks when the birth of the Báb or of Baháʼu'lláh falls in a year, or wants a work calendar closed on them, or names birthOfTheBab or birthOfBahaullah. The input is a Baháʼí (Badíʿ) year: the two days of ISO year 2026 are in Baháʼí year 183, and a reader who gives an ISO year goes in isoYear.",
+      "Shows the Birth of the Báb and the Birth of Baháʼuʼlláh, two consecutive days, for a chosen Baháʼí year and four years either side on one axis, with a work calendar checked for the day before, both days and the day after, all computed by GMT.",
+    when: "the reader asks when the birth of the Báb or of Baháʼuʼlláh falls in a year, or wants a work calendar closed on them, or names birthOfTheBab or birthOfBahaullah. The input is a Baháʼí (Badíʿ) year: the two days of ISO year 2026 are in Baháʼí year 183, and a reader who gives an ISO year goes in isoYear.",
     args: "year (a Baháʼí year), isoYear, weekend (6,7 or 5,6 or 7), locale (as given) or preset. Never default a year or a weekend the reader did not name.",
   },
   {
@@ -3688,21 +3718,21 @@ export const DOX_TOOL_DOCS: {
     name: "showNewYearInsideTagu",
     purpose:
       "Shows the first two months of a Burmese lunar year as two rows of days, with the days that still print the old year marked, the day the printed year changes, and for a cursor day its lunar year, its printed year (solarYear) and its ISO date, all computed by GMT.",
-    when: "the reader asks which Burmese or Myanmar year to store or print for a date, why year and solarYear differ, what year is printed on a day in M01 or M02, when the printed year changes, or names convertDateToBurmeseCalendar, buildDateFromBurmeseCalendarYear or solarYear.",
+    when: "the reader asks which Burmese year to store or print for a date, why year and solarYear differ, what year is printed on a day in M01 or M02, when the printed year changes, or names convertDateToBurmeseCalendar, buildDateFromBurmeseCalendarYear or solarYear.",
     args: "year (a lunar year, as given), day (counted from M01 1, as given) or preset. Never default a year or a day the reader did not name.",
   },
   {
     name: "showWatatYearMap",
     purpose:
       "Shows a window of Burmese years as rows of nineteen, each marked common, watat (the extra month) or big watat (the extra month and the extra day), and for a chosen year its month lengths and days in the year, all computed by GMT.",
-    when: "the reader asks which Burmese or Myanmar years have the extra month or the extra day, which years are watat or leap, how long a Burmese year is, where the intercalary Waso month falls, or how the leap years run.",
+    when: "the reader asks which Burmese years have the extra month or the extra day, which years are watat or leap, how long a Burmese year is, where the intercalary Waso month falls, or how the leap years run.",
     args: "firstYear (the first year of the window, as given), year (the chosen year, as given) or preset. Never default a year the reader did not name.",
   },
   {
     name: "showWaxingAndWaningDates",
     purpose:
       "Finds the ISO date of a Burmese, Khmer, Lao or Thai day written by its fortnight (month code, waxing or waning, fortnight day, in a lunar year), or writes an ISO date by its fortnight, and draws the month as a waxing row and a waning row with the full and new moon days marked, all computed by GMT.",
-    when: "the reader asks which date a Burmese (Myanmar), Khmer, Lao or Thai lunar day like waxing 5 is, which day is a full or new moon, or how a date is written by fortnight, lazan or lagwe.",
+    when: "the reader asks which date a Burmese, Khmer, Lao or Thai lunar day like waxing 5 is, which day is a full or new moon, or how a date is written by fortnight, lazan or lagwe.",
     args: "calendar (burmese, khmer-lunar, lao-lunar or thai-lunar), from (fortnight or iso), year, monthCode, half, fortnightDay, date (as given) or preset. Never default one the reader did not name.",
   },
   {
@@ -3834,28 +3864,28 @@ export const DOX_TOOL_DOCS: {
   {
     name: "showCrescentMonthStarts",
     purpose:
-      "Shows the twelve month starts of one Hijri year under several crescent-visibility rules, the Umm al-Qura calendar and the tabular calendar side by side, with the gap between them, all computed by GMT.",
+      "Shows the twelve month starts of one Islamic year under several crescent-visibility rules, the Umm al-Qura calendar and the tabular calendar side by side, with the gap between them, all computed by GMT.",
     when: "the reader asks why two calendars using a crescent rule begin Ramadan or another month differently, when a month starts under given values, or how crescent rules compare with Umm al-Qura.",
     args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
   },
   {
     name: "showAnnouncedMonthStart",
     purpose:
-      "Shows whether a Hijri month's announced first day can replace the computed one under a crescent-visibility rule, and which months then start on another day or run another length, all computed by GMT.",
+      "Shows whether an Islamic month's announced first day can replace the computed one under a crescent-visibility rule, and which months then start on another day or run another length, all computed by GMT.",
     when: "the reader says a month, such as Ramadan or Shawwal, was announced or sighted on another day than computed, and asks what that changes or how to pass it.",
     args: "preset, or year, month (a code), announced (ISO date), before (the month before's announced ISO date, only if the reader gave it) and the reader's own values as given. Never invent an announced date.",
   },
   {
     name: "showRamadanAcrossYears",
     purpose:
-      "Shows the first and last day of month M09, Ramadan, in eight Hijri years under one crescent-visibility rule, its length and how many days earlier it starts each year, all computed by GMT.",
+      "Shows the first and last day of month M09, Ramadan, in eight Islamic years under one crescent-visibility rule, its length and how many days earlier it starts each year, all computed by GMT.",
     when: "the reader asks when Ramadan or M09 falls over several years, how it moves through the ISO year, or which ISO year has it twice.",
-    args: "preset, or firstYear (a Hijri year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
+    args: "preset, or firstYear (an Islamic year) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name.",
   },
   {
     name: "showCrescentThresholdMap",
     purpose:
-      "Maps the date one Hijri month starts at one place for every pair of least altitude and least elongation, and shows the date for one pair, all computed by GMT.",
+      "Maps the date one Islamic month starts at one place for every pair of least altitude and least elongation, and shows the date for one pair, all computed by GMT.",
     when: "the reader asks how much the choice of a 3\u00b0 or 5\u00b0 altitude, or a 6.4\u00b0 or 8\u00b0 elongation, matters for a month, or how far a value can move before the month starts on another day.",
     args: "preset, or year, month (a code) and the reader's own altitude, elongation, frames and place as given. Never assume a rule or a place the reader did not name. An edge on the map is not a measurement of the Moon that evening.",
   },
@@ -3863,7 +3893,7 @@ export const DOX_TOOL_DOCS: {
     name: "showOneDayThreeMonthNames",
     purpose:
       "Reads one ISO day in the Hindu lunisolar calendar three ways (Shaka year with months ending at the new moon, Vikram year with months ending at the full moon, Vikram year from Kartika), all computed by GMT, and shows where the month name and the year number differ.",
-    when: "the reader asks what month or year a day is in India's lunar calendar, or why two almanacs give different months or years for the same day.",
+    when: "the reader asks what month or year a day is in the Hindu lunisolar calendar, or why two almanacs give different months or years for the same day.",
     args: "date (ISO) when the reader named a day, or preset. With neither the tool reads today. Report all three readings. Never choose or recommend one.",
   },
   {
@@ -3882,8 +3912,7 @@ export const DOX_TOOL_DOCS: {
   },
   {
     name: "showIndiaAndNepalDayByDay",
-    purpose:
-      "Reads one civil day in India's lunar calendar and in Nepal Sambat, over the whole Nepal Sambat month, and finds every day from 2025-04-14 to 2028-10-18 on which the printed half or lunar day differs, all computed by GMT.",
+    purpose: `Reads one civil day in the Hindu lunisolar calendar and in Nepal Sambat, over the whole Nepal Sambat month, and finds every day from ${NEPAL_SAMBAT_RANGE.first} to ${NEPAL_SAMBAT_RANGE.last} on which the printed half or lunar day differs, all computed by GMT.`,
     when: "the reader asks whether India and Nepal print the same lunar day or tithi on a date, on which days they differ, or how long a Nepal Sambat year such as 1148 is.",
     args: "date (ISO) if a day was named, or preset; with neither it opens on 2025-12-20. Nepal Sambat 1148 has no length from the library: say why. Call a predicted Nepal day a prediction. Neither calendar is wrong.",
   },
@@ -3969,7 +3998,7 @@ export const DOX_TOOL_DOCS: {
     purpose:
       "Shows the eight years of a Javanese windu: the weton each begins on under the two counts, Asapon and Aboge, and the months of each year, all read from GMT.",
     when: "the reader asks about a windu, or which weton a Javanese new year falls on.",
-    args: "year (Javanese) if one was named, kurup for the month lengths, or preset. Name both counts and prefer neither.",
+    args: "year (Javanese) if one was named, or preset. Name both counts and prefer neither.",
   },
   {
     name: "showWetonWheel",

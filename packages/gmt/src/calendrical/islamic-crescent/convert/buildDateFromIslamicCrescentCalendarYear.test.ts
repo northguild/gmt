@@ -81,6 +81,7 @@ describe("buildDateFromIslamicCrescentCalendarYear", () => {
   });
 
   it("returns '' for a month code that is not a string", () => {
+    expect.hasAssertions();
     for (const [kind, make] of NON_STRINGS) {
       expect(
         buildDateFromIslamicCrescentCalendarYear(
@@ -122,6 +123,7 @@ describe("buildDateFromIslamicCrescentCalendarYear", () => {
   );
 
   it("returns '' for a value that is not a criterion", () => {
+    expect.hasAssertions();
     for (const [kind, make] of BAD_CRITERIA) {
       expect(
         buildDateFromIslamicCrescentCalendarYear(
@@ -137,6 +139,7 @@ describe("buildDateFromIslamicCrescentCalendarYear", () => {
   });
 
   it("returns '' for options that are not an object or do not fit", () => {
+    expect.hasAssertions();
     for (const [kind, make] of BAD_OPTIONS) {
       expect(
         buildDateFromIslamicCrescentCalendarYear(

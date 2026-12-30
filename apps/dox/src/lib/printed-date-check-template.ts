@@ -2,6 +2,7 @@
  * A printed date check's markup: the controls, the answer section and the calls, from kit
  * builders only, with ids from `idScope(idPrefix)`. `printed-date-check-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   field,
   html,
@@ -24,14 +25,15 @@ import type { variantPlates } from "~/widgets/families/calendrical/variant-plate
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import type {
   PrintedArgs,
   PrintedPreset,
   PrintedState,
 } from "./printed-date-check";
+import { signalText } from "./calendrical-text";
 
-const DATE_ERROR = "⟨ NO SIGNAL — date refused ⟩";
+const DATE_ERROR = signalText("date refused");
 
 /** The ISO date field's own error, in a slot that is always laid out. */
 export function dateError(refused: boolean): SafeHtml {
@@ -137,12 +139,13 @@ function markup<Facts>(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    layout.slot,
-    config.callLines,
-    "Every call behind the answer",
-  );
+    slotClass: layout.slot,
+    maxCallLines: config.callLines,
+    callsLabel: "Every call behind the answer",
+    links: onwardLinks(config.widget),
+  });
 
   return widget(
     {

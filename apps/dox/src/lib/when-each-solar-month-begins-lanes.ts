@@ -11,7 +11,7 @@ import {
   type LaneSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
 import { along, monthLane } from "~/widgets/families/calendrical/month-lane";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, NO_CALENDAR_DATE_LABEL } from "./calendrical-text";
 import type { KeyedRun } from "./sample-runs";
 import {
   SOLAR_CALENDARS,
@@ -193,7 +193,7 @@ export const MONTH_KEY = [
   { ...FIRST_DAY_MARK, words: "Day 1, with its ISO day beside it" },
   { series: 1, ringed: true, words: "The chosen day" },
   { ...PREDICTED_MARK, words: "Prediction" },
-  { ...NO_DATE_MARK, words: "No date in this calendar" },
+  { ...NO_DATE_MARK, words: NO_CALENDAR_DATE_LABEL },
 ] as const;
 
 /** The key under the year strip. */

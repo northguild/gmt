@@ -40,6 +40,11 @@ const epochOf = (iso: string): number => {
   return epochDayOf(year, month, day);
 };
 
+/** 1900-01-31, the first day of lunar 1900, where the year table starts. */
+const FIRST_DAY = epochOf("1900-01-31");
+/** 2103-02-06, the last day of lunar 2102, where the year table ends. */
+const LAST_DAY = epochOf("2103-02-06");
+
 describe("Vietnamese core field shape", () => {
   it("returns the nine public fields, in the order of VietnameseCalendarDate", () => {
     expectTypeOf<VietnameseFields>().toEqualTypeOf<
@@ -74,29 +79,29 @@ describe("Vietnamese core anchors", () => {
     });
   });
 
-  it("reads -271821-04-19 as year -271821 M03 17, day 76 of 354", () => {
-    expect(vietnameseFieldsAt(MIN_EPOCH_DAY)).toEqual({
-      year: -271_821,
-      month: 3,
-      monthCode: "M03",
-      day: 17,
-      dayOfYear: 76,
-      daysInMonth: 30,
-      daysInYear: 354,
-      monthsInYear: 12,
-      inLeapYear: false,
+  it("reads 1900-01-31, the first day of the table, as 1900 M01 1", () => {
+    expect(vietnameseFieldsAt(FIRST_DAY)).toEqual({
+      year: 1900,
+      month: 1,
+      monthCode: "M01",
+      day: 1,
+      dayOfYear: 1,
+      daysInMonth: 29,
+      daysInYear: 384,
+      monthsInYear: 13,
+      inLeapYear: true,
     });
   });
 
-  it("reads +275760-09-13 as year 275760 M07 30, day 207 of 354", () => {
-    expect(vietnameseFieldsAt(MAX_EPOCH_DAY)).toEqual({
-      year: 275_760,
-      month: 7,
-      monthCode: "M07",
-      day: 30,
-      dayOfYear: 207,
-      daysInMonth: 30,
-      daysInYear: 354,
+  it("reads 2103-02-06, the last day of the table, as 2102 M12 29", () => {
+    expect(vietnameseFieldsAt(LAST_DAY)).toEqual({
+      year: 2102,
+      month: 12,
+      monthCode: "M12",
+      day: 29,
+      dayOfYear: 355,
+      daysInMonth: 29,
+      daysInYear: 355,
       monthsInYear: 12,
       inLeapYear: false,
     });
@@ -122,18 +127,34 @@ describe("Vietnamese core anchors", () => {
 describe("Vietnamese core range", () => {
   it.each`
     epochDay
-    ${MIN_EPOCH_DAY - 1}
-    ${MAX_EPOCH_DAY + 1}
+    ${MIN_EPOCH_DAY}
+    ${FIRST_DAY - 1}
+    ${LAST_DAY + 1}
+    ${MAX_EPOCH_DAY}
+    ${Number.NaN}
   `("vietnameseFieldsAt($epochDay) throws RangeError", ({ epochDay }) => {
     expect(() => vietnameseFieldsAt(epochDay)).toThrow(RangeError);
   });
 
+  it.each([
+    { year: -271_821 },
+    { year: 1899 },
+    { year: 2103 },
+    { year: 275_760 },
+  ])(
+    "throws RangeError building M01 1 of $year, outside the table",
+    ({ year }) => {
+      expect(() => buildVietnameseDateFromYear(year, "M01", 1)).toThrow(
+        RangeError,
+      );
+    },
+  );
+
   it.each`
-    year        | monthCode | day   | expected
-    ${-271_821} | ${"M03"}  | ${17} | ${"-271821-04-19"}
-    ${-271_821} | ${"M03"}  | ${16} | ${""}
-    ${275_760}  | ${"M07"}  | ${30} | ${"+275760-09-13"}
-    ${275_760}  | ${"M08"}  | ${1}  | ${""}
+    year    | monthCode | day   | expected
+    ${1900} | ${"M01"}  | ${1}  | ${"1900-01-31"}
+    ${2102} | ${"M12"}  | ${29} | ${"2103-02-06"}
+    ${2102} | ${"M12"}  | ${30} | ${""}
   `(
     "builds $year $monthCode $day as '$expected'",
     ({ year, monthCode, day, expected }) => {
@@ -144,8 +165,8 @@ describe("Vietnamese core range", () => {
 
 describe("Vietnamese core round trips", () => {
   const blocks = Array.from({ length: 21 }, (_, i) => ({
-    first: 1899 + i * 10,
-    last: Math.min(1899 + i * 10 + 9, 2109),
+    first: 1900 + i * 10,
+    last: Math.min(1900 + i * 10 + 9, 2103),
   }));
 
   it.each(blocks)(
@@ -153,8 +174,8 @@ describe("Vietnamese core round trips", () => {
     ({ first, last }) => {
       const problems: string[] = [];
       for (
-        let day = epochDayOf(first, 1, 1);
-        day <= epochDayOf(last, 12, 31);
+        let day = Math.max(epochDayOf(first, 1, 1), FIRST_DAY);
+        day <= Math.min(epochDayOf(last, 12, 31), LAST_DAY);
         day++
       ) {
         const { year, monthCode, day: dayOfMonth } = vietnameseFieldsAt(day);
@@ -166,27 +187,12 @@ describe("Vietnamese core round trips", () => {
       expect(problems).toEqual([]);
     },
   );
-
-  it.each([
-    { end: "first", start: MIN_EPOCH_DAY },
-    { end: "last", start: MAX_EPOCH_DAY - 1_999 },
-  ])("2,000 days at the $end end of the range round-trip", ({ start }) => {
-    const problems: string[] = [];
-    for (let day = start; day < start + 2_000; day++) {
-      const { year, monthCode, day: dayOfMonth } = vietnameseFieldsAt(day);
-      const back = buildVietnameseDateFromYear(year, monthCode, dayOfMonth);
-      if (back !== isoDateString(day)) {
-        problems.push(`${isoDateString(day)} came back as ${back}`);
-      }
-    }
-    expect(problems).toEqual([]);
-  });
 });
 
 describe("Vietnamese year shape", () => {
-  it("holds for 1960 to 2110: lengths add up, leap years have one L code after its number", () => {
+  it("holds for 1900 to 2101: lengths add up, leap years have one L code after its number", () => {
     const problems: string[] = [];
-    for (let year = 1960; year <= 2110; year++) {
+    for (let year = 1900; year <= 2101; year++) {
       const newYear = VIETNAMESE_CALENDAR.epochDayOf(year, 1, 1);
       const fields = vietnameseFieldsAt(newYear);
       const { monthsInYear } = fields;
@@ -225,8 +231,8 @@ describe("Vietnamese year shape", () => {
 
 describe("Vietnamese inverse of add and diff", () => {
   const units = ["year", "month", "week", "day"] as const;
-  const FIRST = epochDayOf(1940, 1, 1);
-  const SPAN = epochDayOf(2110, 1, 1) - FIRST;
+  const FIRST = FIRST_DAY;
+  const SPAN = LAST_DAY + 1 - FIRST;
   const pairs = (() => {
     const next = seeded(119);
     return Array.from({ length: 10_000 }, () => ({
@@ -278,13 +284,10 @@ describe("Vietnamese inverse of add and diff", () => {
 
 describe("Vietnamese against chinese", () => {
   const LAST_SHARED = epochOf("1967-12-30");
-  const FIRST_AFTER_TABLE = epochOf("2103-02-07");
 
-  it("gives chinese's year, code and day for 2,000 seeded dates up to 1967-12-30", () => {
-    const next = seeded(1967);
+  it("gives chinese's year, code and day on every date from 1900-01-31 to 1967-12-30", () => {
     const problems: string[] = [];
-    for (let i = 0; i < 2_000; i++) {
-      const day = MIN_EPOCH_DAY + next(LAST_SHARED - MIN_EPOCH_DAY + 1);
+    for (let day = FIRST_DAY; day <= LAST_SHARED; day++) {
       const iso = isoDateString(day);
       const { year, monthCode, day: dayOfMonth } = vietnameseFieldsAt(day);
       const china = lunisolarFieldsOf(isoOfString(iso), "chinese");
@@ -301,7 +304,7 @@ describe("Vietnamese against chinese", () => {
 
   it("reads 1,917 days from 1967-12-31 to 2103-02-06 differently from chinese", () => {
     let differing = 0;
-    for (let day = epochOf("1967-12-31"); day < FIRST_AFTER_TABLE; day++) {
+    for (let day = epochOf("1967-12-31"); day <= LAST_DAY; day++) {
       const { year, monthCode, day: dayOfMonth } = vietnameseFieldsAt(day);
       const china = lunisolarFieldsOf(
         isoOfString(isoDateString(day)),

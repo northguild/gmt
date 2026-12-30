@@ -2,6 +2,7 @@ import { dateIntervalOf } from "../../internal/intervalChecks";
 import { calendarDateOf } from "../../internal/calendarDateString";
 import { Temporal } from "../../internal/temporal";
 import { calendarOfAllDateValues, formatDateInCalendar } from "../../internal";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Split a date interval at arbitrary `points`, producing consecutive sub-intervals.
@@ -67,21 +68,11 @@ export function intervalSplitAtDate(
       return [];
     }
 
-    if (!points.every((point) => typeof point === "string")) {
+    const parsedPoints = parseEvery(points, (point) =>
+      typeof point === "string" ? calendarDateOf(point) : null,
+    );
+    if (parsedPoints === null) {
       return [];
-    }
-
-    const parsedPoints: Temporal.PlainDate[] = [];
-    for (let index = 0; index < points.length; index++) {
-      if (!(index in points)) {
-        continue;
-      }
-      const point = points[index];
-      const parsedPoint = calendarDateOf(point);
-      if (parsedPoint === null) {
-        return [];
-      }
-      parsedPoints[index] = parsedPoint;
     }
 
     const calendar = calendarOfAllDateValues([start, end, ...points]);

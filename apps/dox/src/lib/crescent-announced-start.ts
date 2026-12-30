@@ -7,11 +7,12 @@ import type {
   CrescentCriterion,
   CrescentMonthStart,
 } from "@northguild/gmt/types";
-import { CRESCENT_RANGE } from "~/data/crescent-examples";
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
 import { formatCount } from "~/data/gmt-stats";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { daysApart, previousMonth, startOf } from "./crescent-calls";
 import type { CrescentLib } from "./crescent-lib";
+import { signalText } from "./calendrical-text";
 
 /** What the library makes of a typed date. A refused date is a date, only not one it takes. */
 export type Verdict =
@@ -143,7 +144,7 @@ interface DateError {
 
 const NOT_A_DATE: DateError = {
   code: "refused",
-  text: "⟨ NO SIGNAL — not a date the library reads ⟩",
+  text: signalText("not a date the library reads"),
 };
 
 /** The longest lines a date field shows, so its error keeps its room. */

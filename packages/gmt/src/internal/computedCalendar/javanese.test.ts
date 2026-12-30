@@ -78,6 +78,7 @@ describe("Javanese core year starts", () => {
         year,
         dayOfYear: 1,
         daysInYear: days,
+        monthsInYear: 12,
         inLeapYear: days === 355,
         yearOfWindu: year - 1954,
       });
@@ -135,6 +136,7 @@ describe("Javanese asapon core", () => {
       month: 12,
       day: 29,
       daysInYear: 354,
+      monthsInYear: 12,
       inLeapYear: false,
     });
   });

@@ -9,7 +9,8 @@ import {
   titleForLayout,
   type OgBox,
 } from "./og-art";
-import { SITE_CARD_LINE, ogCards, type OgDocEntry } from "./og-cards";
+import { ogCards, siteCardLine, type OgDocEntry } from "./og-cards";
+import { homeEntry } from "../../scripts/home-entry";
 
 const docsRoot = resolve("src/content/docs");
 
@@ -32,12 +33,16 @@ function docs(): OgDocEntry[] {
         .replace(/\/index$/, "");
       return {
         id: typeof data.slug === "string" ? data.slug : rel,
-        data: { title: String(data.title ?? "") },
+        data: {
+          title: String(data.title ?? ""),
+          hero: data.hero as { tagline?: string } | undefined,
+        },
       };
     });
 }
 
 const cards = ogCards(docs());
+const SITE_CARD_LINE = siteCardLine(homeEntry().data.hero.tagline);
 const keys = Object.keys(cards);
 
 const inside = (box: OgBox) =>
@@ -87,12 +92,6 @@ describe("share card layout", () => {
     for (const key of keys.filter((k) => k !== "site")) {
       expect(Object.keys(cards[key]).sort()).toEqual(["kind", "title"]);
     }
-  });
-
-  it("keeps the site line the first sentence of the home hero's tagline", () => {
-    const home = readFileSync(resolve(docsRoot, "index.mdx"), "utf8");
-    const tagline = /^\s*tagline:\s*(.+)$/m.exec(home)?.[1];
-    expect(tagline?.startsWith(SITE_CARD_LINE)).toBe(true);
   });
 
   it("breaks a title at a space, never after a hyphen", async () => {

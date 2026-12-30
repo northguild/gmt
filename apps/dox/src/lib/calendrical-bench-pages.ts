@@ -7,6 +7,8 @@
  * A row with no date for the sum reads "no date" (a correct answer, lit). NO SIGNAL is only the
  * page drawn before the library, a start or amounts the library refused, or a locale it refused.
  */
+import { calendarRangeSentence } from "./calendar-range";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
 import { html, type SafeHtml } from "~/widgets/builders";
 import {
   signalPlates,
@@ -16,7 +18,6 @@ import { publishedNote } from "~/widgets/families/calendrical/published-note";
 import type { PageSpec } from "~/widgets/families/calendrical/lanes-pager";
 import { verdictCell } from "~/widgets/families/yearly/year-rows";
 import styles from "~/widgets/tools/calendrical-bench.module.css";
-import { NO_DATE_TEXT } from "./calendar-converter";
 import { BENCH_UNITS } from "./calendrical-bench-options";
 import type { BenchFacts, BenchRow } from "./calendrical-bench";
 import { BENCH_ROWS } from "./calendrical-bench-lanes";
@@ -31,6 +32,7 @@ import {
   NO_LOCALE_TEXT,
   sampleTexts,
   siteWordsOfKind,
+  NO_DATE,
 } from "./calendrical-text";
 import { WIDEST_DATE } from "./widest-date";
 
@@ -93,11 +95,7 @@ export function measureSamples(
   };
 }
 
-const VERDICT_WORDS = [
-  "same as ISO",
-  "differs from ISO",
-  NO_DATE_TEXT,
-] as const;
+const VERDICT_WORDS = ["same as ISO", "differs from ISO", NO_DATE] as const;
 
 interface Cells {
   result: string | null;
@@ -106,6 +104,8 @@ interface Cells {
   vsIso: BenchRow["vsIso"] | null;
   /** The year the published note reads; `null` keeps its room and shows nothing. */
   year: number | null;
+  /** Under the result: the days the calendar has, where it has none for this sum. */
+  range?: string;
 }
 
 /** What a row with a date reads as: the library's text, or the site's word where it has none. */
@@ -128,11 +128,12 @@ function cellsOf(row: BenchRow | null): Cells {
     return { result: null, readAs: null, back: null, vsIso: null, year: null };
   if (row.result.result === "") {
     return {
-      result: NO_DATE_TEXT,
-      readAs: NO_DATE_TEXT,
-      back: NO_DATE_TEXT,
+      result: NO_DATE,
+      readAs: NO_DATE,
+      back: NO_DATE,
       vsIso: row.vsIso,
       year: null,
+      range: row.rangeLine,
     };
   }
   const reads = (c: { result: string } | null): string | null =>
@@ -146,28 +147,34 @@ function cellsOf(row: BenchRow | null): Cells {
   };
 }
 
-function plates(c: Cells, samples: readonly string[], back: readonly string[]) {
+function plates(
+  c: Cells,
+  samples: readonly string[],
+  back: readonly string[],
+  rangeSample: string,
+) {
   const list: SignalPlate[] = [
     {
       caption: "Result",
       value: c.result,
-      line: "",
+      line: c.range ?? "",
+      lineSamples: [rangeSample],
       series: 1,
-      samples: [WIDEST_DATE, NO_DATE_TEXT],
+      samples: [WIDEST_DATE, NO_DATE],
     },
     {
       caption: "Reads as",
       value: c.readAs,
       line: "",
       series: 2,
-      samples: [...samples, NO_DATE_TEXT],
+      samples: [...samples, NO_DATE],
     },
     {
       caption: "Back",
       value: c.back,
       line: "",
       series: 3,
-      samples: [...back, NO_DATE_TEXT],
+      samples: [...back, NO_DATE],
     },
   ];
   return signalPlates(list);
@@ -200,9 +207,10 @@ export function benchPages(
         cells,
         samples.text[row as "iso" | CalendricalId],
         samples.back[row as "iso" | CalendricalId],
+        row === "iso" ? "" : calendarRangeSentence(row as CalendricalId),
       )}${row === "iso" ? "" : againstIso(cells.vsIso)}${publishedNote({
         limit:
-          CALENDRICAL_CALENDARS.find((c) => c.id === row)?.published ?? null,
+          row === "iso" ? null : CALENDAR_FACTS[row as CalendricalId].published,
         year: cells.year,
       })}</div>`,
     };

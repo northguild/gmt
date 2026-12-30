@@ -7,12 +7,11 @@
  * The state badge follows GitHub's own states and icons, in the site's tones: green for open,
  * purple for merged and for a closed issue, grey for a draft and for a pull request closed
  * without merging. Kept out of the components so every branch is covered by
- * `upstream-badges.test.ts`.
+ * `upstream-badges.test.ts`, and free of the widget kit, whose stylesheets a build script that reads
+ * the page as Markdown cannot load: `upstream-chip.ts` draws a spec.
  */
 import { stateLine, type CompatGroup } from "~/data/temporal-compat";
 import type { GitHubFiling, UpstreamFiling } from "~/data/upstream-filings";
-import { badge } from "../widgets/builders/badge";
-import type { SafeHtml } from "../widgets/builders/html";
 import type { OcticonName } from "./octicons";
 
 type Tone = "neutral" | "spring" | "purple";
@@ -176,19 +175,4 @@ export function defectBadge(group: CompatGroup): BadgeSpec {
     tone: DEFECT_TONE[group.state],
     ...(checked ? { icon: "check" as const } : {}),
   };
-}
-
-/** A spec as the kit chip; `fill` is the state badge's solid pill, `wrap` for a narrow column. */
-export function chip(
-  spec: BadgeSpec,
-  opts: { fill?: boolean; wrap?: boolean } = {},
-): SafeHtml {
-  return badge({
-    text: spec.text,
-    tone: spec.tone,
-    ...(spec.icon ? { icon: spec.icon } : {}),
-    ...(spec.dim ? { dim: true } : {}),
-    ...(opts.fill ? { fill: true } : {}),
-    ...(opts.wrap ? { wrap: true } : {}),
-  });
 }

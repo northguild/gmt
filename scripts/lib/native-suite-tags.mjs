@@ -58,7 +58,7 @@ const AJ_ANCHOR =
  * polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
  * that fail on Firefox 155 (SpiderMonkey) and pass on the
  * polyfill are P: SpiderMonkey accepts a zoned string whose local date is -271821-04-19, where the
- * spec refuses it (Bugzilla 1998020). 62 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
+ * spec refuses it (Bugzilla 1998020). 112 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
  * the polyfill, on both WebKit legs. They are S (six: JavaScriptCore adds a year to Dhu al-Hijjah 30 of a year before the Hijra as
  * 13 months) and T (one: it throws adding a year to the last day of Chaitra in a far-past Indian year);
  * both fail on Playwright's Linux build and on the Mac build, so the rows name both WebKit legs. S is filed
@@ -66,8 +66,9 @@ const AJ_ANCHOR =
  * Two are AE, on both WebKit legs: ICU4C 75 or later (Apple's libicucore, and Ubuntu 26.04's ICU 78.2
  * under the Linux build) counts every Persian year before year 0 as a leap year, so adding a month to day 30
  * of Bahman, or subtracting one from day 30 of Farvardin, in a year before year 0 throws. Both are filed as
- * ICU-23609. Thirty are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
- * the Hebrew calendar from ICU4C (ICU-23007). Eight are AH (`Duration.compare` throws when the days go past the
+ * ICU-23609. Eighty are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
+ * the Hebrew calendar from ICU4C (ICU-23007). One of the eighty is tagged on the Mac leg only: on Linux its test
+ * fails on the polyfill too, for its locale data (`webkit-locale-pattern-data`). Eight are AH (`Duration.compare` throws when the days go past the
  * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and three
  * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH, AI and AJ are not filed yet.
  * Evidence: the records.
@@ -666,7 +667,362 @@ export const KNOWN_NATIVE_FAILURES = [
     defect: AJ_ANCHOR,
     upstream: null,
   },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-005000-06-15) is 15 Tamuz -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-003761-11-16) is 30 Kislev 0",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-003761-11-17) is 1 Tevet 0",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-003761-09-07) is 19 Tishri 0",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-003761-08-20) is 1 Tishri 0",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-005002-10-18) is 30 Heshvan -1241",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-005000-01-04) is 1 Adar I -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-005000-02-02) is 30 Adar I -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(-005000-08-27) is 29 Elul -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(+084609-12-04) is 1 Tevet 88369",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(+084610-09-25) is 1 Tishri 88370",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(+189393-11-23) is 28 Elul 193151",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDate(+189393-11-24) is 29 Elul 193151",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day keeps the weekday",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatDateToParts gives the true day",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day prints a two-digit month-day-year",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatZonedDateTime(-005000-06-15T23:30:00+00:00[UTC]) keeps the time",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatZonedDateTime(+084610-09-25T00:15:00+00:00[UTC]) keeps the time",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew date the engine miscounts prints the true day formatZonedDateTime(+189393-11-23T10:00:00+00:00[UTC]) keeps the time",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatDateRange(-005000-06-15, -005000-06-16) is 15 - 16 Tamuz -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatDateRange(-005000-06-15, -004999-06-05) is 15 Tamuz -1240 - 15 Tamuz -1239",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatDateRange(-003761-11-16, -003761-11-17) is 30 Kislev - 1 Tevet 0",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatDateRange(-005002-11-17, -005001-11-06) is 30 Kislev -1241 - 1 Tevet -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatDateRange(-005000-06-15, 2024-03-15) is 15 Tamuz -1240 - 5 Adar II 5784",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatDateRange(+084610-09-24, +084610-09-25) is 29 Elul 88369 - 1 Tishri 88370",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatZonedRange(-005000-06-15, -005000-06-16) is 15 - 16 Tamuz -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a Hebrew range with a miscounted end prints the true days formatZonedRange(+189393-11-23, +189393-11-24) is 28 - 29 Elul 193151",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew text reads back parseDateWithPattern round-trips -003761-11-16",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew text reads back parseDateWithPattern round-trips -003761-08-20",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a date the engine reads right keeps the engine's own text formatDate(-003761-11-17) is the engine's text",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew range keeps the engine's layout formatZonedRange in he with { dateStyle: 'long' } is 15 - 16 בתמוז -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew range keeps the engine's layout formatZonedRange in he with { timeStyle: 'short' } is 15 בתמוז -1240, 10:20 - 16 בתמוז -1240,…",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew range keeps the engine's layout formatZonedRange in my with { year: 'numeric', …(2) } is AM ၁၅/၁၁/-၁၂၄၀ - AM ၁၆/၁၁/-၁၂၄၀",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew range keeps the engine's layout formatZonedRange in gl with { dateStyle: 'full' } is domingo, 15 de Tamuz de -1240 AM - luns…",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew range keeps the engine's layout names both zones and both dates with { timeStyle: 'long' }",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a two-digit year of a whole century before year 0 keeps its sign formatDateRange(-004861-10-30, -004861-11-02) with two-digit years is 9 - 12 Kislev -00",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a two-digit year of a whole century before year 0 keeps its sign formatDateRange(-004861-10-30, -004760-11-02) with two-digit years is 9 Kislev -00 - 19 Kislev -99",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a range from the first days of the supported range prints formatDateRange(-271821-04-20, -005000-06-15) from the range's edge is 5 Av -268058 - 15 Tamuz -1240",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a range from the first days of the supported range prints formatDateRange(-005000-06-15, -271821-04-20) from the range's edge is 15 Tamuz -1240 - 5 Av -268058",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a range from the first days of the supported range prints prints it for zoned values",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDatesDayPeriod.test.ts",
+    test: "formatZonedRange with a day period prints the true Hebrew days",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/weekYearZoneNames.test.ts",
+    test: "D24: a zone name with digits writes the gl Hebrew date and zone of +084610-09-26T10:20:30+01:00[Europe/Lon…",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/weekYearZoneNames.test.ts",
+    test: "D24: a zone name with digits writes the gl Hebrew date and zone of -005000-06-15T10:20:30+09:18:59[Asia/To…",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/plain/parse/parseWithPatternCalendar.test.ts",
+    test: "parseDateWithPattern reading year 0 of a calendar returns '-003761-08-24' for '0 Tishri 5' against 'yyyy MMMM d' in en-u-ca-hebrew",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/zoned/format/formatZonedRangeDayPeriod.test.ts",
+    test: "formatZonedRange on the day period branch prints the true days of en-u-ca-hebrew -005000-06-15 to -005000-06-16",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/zoned/format/formatZonedRangeDayPeriod.test.ts",
+    test: "formatZonedRange on the day period branch prints the true days of en-u-ca-hebrew -005000-06-15 to -005000-06-15",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/zoned/format/formatZonedRangeDayPeriod.test.ts",
+    test: "formatZonedRange on the day period branch an engine that writes AM in a range writes the flexible day period for en-u-ca-hebrew -005000-06-15 to -005000-06-16",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/zoned/format/formatZonedRangeDayPeriod.test.ts",
+    test: "formatZonedRange on the day period branch an engine that writes AM in a range writes the flexible day period for en-u-ca-hebrew -005000-06-15 to -005000-06-15",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
+  {
+    file: "src/zoned/format/formatZonedRangeDayPeriod.test.ts",
+    test: "formatZonedRange where AM is also the era's name writes the flexible day period and keeps the era",
+    legs: ["webkit", "webkit-macos"],
+    defect: D4_ANCHOR,
+    upstream: ICU_23007,
+  },
 ];
+
+/**
+ * A pattern that matches these full test names and nothing else.
+ * @param {...string} names
+ */
+function exactly(...names) {
+  const escaped = names.map((name) =>
+    name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+  );
+  return new RegExp(`^(?:${escaped.join("|")})$`);
+}
+
 /**
  * A group of tests that fail on both engines in a runtime, for one stated reason. `id` is
  * kebab-case and unique; `reason` is one plain sentence naming the runtime and the data it lacks;
@@ -700,6 +1056,7 @@ export const KNOWN_HOST_FAILURES = [
     // bo-CN (Tibetan) is the same case: Chromium 153.0.8010.12's `supportedLocalesOf(["bo-CN"])` is `[]` and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.15.0 (ICU 78.3, CLDR 48.0)
     // and Mac WebKit 26.6 print `2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་`.
+    // bo-IN uses the same `bo` data, so it is the same case.
     // ne-NP (Nepali) is the same case: Chromium 153.0.8010.12's `Intl.DateTimeFormat.supportedLocalesOf(["ne-NP", "ne"])`
     // is `[]`, as are `Intl.NumberFormat`'s and `Intl.RelativeTimeFormat`'s for ne-NP, and it prints
     // `Saturday, February 3, 2024` for `dateStyle: "full"` (resolved locale "en-US") where Node 26.12.1 (CLDR 48.0)
@@ -713,7 +1070,7 @@ export const KNOWN_HOST_FAILURES = [
     legs: ["chromium"],
     reason:
       "Chromium ships no locale data for Icelandic (is), Armenian (hy), Yoruba (yo), Friulian (fur), Bodo (brx), Scottish Gaelic (gd), Galician (gl), Colognian (ksh), Sardinian (sc), Burmese (my), Lao (lo), Khmer (km), Tibetan (bo), Nepali (ne), Javanese (jv), Ganda (lg), Luyia (luy), Sango (sg), Shambala (ksb) or Syriac (syr) and only reduced Konkani (kok) and Punjabi (pa) data, so formats in them fall back to English or to the reduced patterns.",
-    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|ne-NP|pa-IN|jv-ID)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|jv|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
+    test: /\b(?:is-IS|hy-AM|my-MM|lo-LA|km-KH|bo-CN|bo-IN|ne-NP|pa-IN|jv-ID)\b|(?:^|[\s'(])(?:yo|fur|brx|gd|gl|ksh|sc|my|bo|ne|pa|jv|lg|luy|sg|ksb|syr|kok)(?:-[A-Za-z0-9-]+)?(?=[\s')]|$)|gives the calendar year from format|makes formatRangeToParts throw|prints the calendar year beside a zone name, in a child process/,
   },
   {
     // Evidence, Firefox 155.0 (Playwright 1.63.0), CI run 43900915538, both engines: kok prints the
@@ -957,6 +1314,21 @@ export const KNOWN_HOST_FAILURES = [
     test: /getLocaleWeekdayNames returns 7 weekday names \(long\/short\/narrow\) for pt-PT/,
   },
   {
+    // Evidence, Mac WebKit 26.6 on the macOS 26.7.3 runner, both engines, beside Node 26.15.0 (ICU 78.3,
+    // CLDR 48): vi writes the hour `01h` for `01 giờ`, and gd `07u` for `07`. Linux WebKit's ICU 78.2 writes
+    // the same two. Mac WebKit 26.6 on macOS 27.0.1 has CLDR 48's text for both, so this is the older macOS's
+    // locale data.
+    id: "webkit-macos-26-hour-patterns",
+    legs: ["webkit-macos"],
+    reason:
+      "The Mac runner's macOS 26 locale data writes the hour in Vietnamese and Scottish Gaelic in another way than CLDR 48.",
+    file: /\/(?:formatZonedRange|rangeZoneName)\.test\.ts$/,
+    test: exactly(
+      "a repaired range with its date and hour across a clock change names both zones in vi-u-ca-hebrew",
+      "formatZonedRange where a zone name changes its digits across the range writes 2023-05-01T07:30:00+01:00[Africa/Casabl… to 2025-03-12T18:45:00+00:00[Africa/Casabl… in gd with both zone names",
+    ),
+  },
+  {
     // Evidence, Mac WebKit 26.6 against Node 26.12.1 (CLDR 48.0), 12-hour day periods: zh-CN and zh-TW at
     // 03:30 and 00:30 print "凌晨" where Node prints "上午" (zh.xml gregorian abbreviated am "上午", pm "下午");
     // he-IL prints "אח׳" for PM where Node prints "PM" (he.xml inherits root's `PM`); pt-PT prints "PM" where
@@ -1145,16 +1517,472 @@ export const KNOWN_HOST_FAILURES = [
     test: /\b(?:zh-u-ca-(?:chinese|dangi) (?:as|are|join to|falls back to two dates:)|ja-u-ca-(?:chinese|dangi) (?:as|are)) '/,
   },
   {
-    // Evidence, Linux WebKit 26.6, CI run 50014980949, both engines: a time beside a chinese or dangi date in
-    // ko prints `정유년 2월 1일 AM 10:30` where Node 26.12.1 (ICU 78.3, CLDR 48) and Mac WebKit 26.6 print
-    // `정유년 2월 1일 오전 10:30`. The ko rows with no time of day pass, and so does the locale matrix, which
-    // compares ko-KR dates and times with the host's own text.
-    id: "webkit-ko-lunisolar-day-period",
+    // Evidence, Linux WebKit 26.6 (Playwright 1.63.0), both engines, CI runs 50014980949 and 52716894284: it reads
+    // Ubuntu 26.04's ICU 78.2, whose ko data has `AM` and `PM` where Node 26.15.0 (ICU 78.3, CLDR 48) and Mac
+    // WebKit 26.6 have `오전` and `오후`: `PM 2시` for `오후 2시`, `정유년 2월 1일 AM 10:30` for `정유년 2월 1일 오전 10:30`.
+    // So a Korean day period also does not parse there, in either Unicode form. The other ko rows allow both spellings.
+    id: "webkit-ko-day-period",
     legs: ["webkit"],
     reason:
-      "Linux WebKit prints the day period beside a Korean chinese-calendar or dangi date as AM where CLDR 48 has 오전.",
-    file: /\/test\/lunisolarText\.test\.ts$/,
-    test: /\bko-u-ca-(?:chinese|dangi) (?:are|falls back to two dates:) '.*오전/,
+      "Linux WebKit's Korean data has AM and PM where CLDR 48 has 오전 and 오후, so formatted text differs and the CLDR 48 text does not parse.",
+    file: /\/(?:lunisolarText|parseWithPatternTextForms)\.test\.ts$/,
+    test: /\bko-u-ca-(?:chinese|dangi) (?:are|falls back to two dates:) '.*오전|^pattern parsers read canonically equivalent text alike parseTimeWithPattern reads NFD '[^']+' against 'a hh:mm' in ko-KR as '14:30:00'$/,
+  },
+  {
+    // Evidence, Firefox 155.0 and Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines: with
+    // `-u-ca-iso8601` the runtime's own text has an era name or a 24-hour time that Node 26.15.0 (ICU 78.3,
+    // CLDR 48) leaves out: `AD 2024 Feb` for `2024 Feb`, `d.Hr. sâm.` for `sâm.`, and
+    // `2024 February 24, 12:00-17:00` for `2024 February 24, 12:00-5:00 PM`. The month names are right in all.
+    // Chromium 153.0.8010.12 is the same case (`AD 2024 Feb`, `d.Hr. sâm.`), and Linux WebKit 26.6 (Playwright 1.63.0,
+    // Ubuntu 26.04's ICU 78.2) is for the 24-hour time (`2024 February 24 at 12:00 - …`), both on both engines.
+    // Chromium has no data for some of the languages here (bih, dz, ha, ks, tn-BW, tzm, za), so it prints those rows in English.
+    id: "iso8601-calendar-text",
+    legs: ["chromium", "firefox", "webkit", "webkit-macos"],
+    reason:
+      "Chromium, Firefox and WebKit write an era name or a 24-hour time in ISO 8601 calendar texts where CLDR 48 has none.",
+    file: /\/isoMonthNames\.test\.ts$/,
+    test: exactly(
+      "a month name an era adds to an ISO 8601 numeric month formatDateTimeRange adds both names beside a shared year text",
+      "a month name an era adds to an ISO 8601 numeric month formatDateTimeRange adds both names for a 2-digit month in af-u-ca-iso8601",
+      "a month name an era adds to an ISO 8601 numeric month formatDateTimeRange adds both names for a narrow month in af-u-ca-iso8601",
+      "a month name an era adds to an ISO 8601 numeric month is a part of formatDateToParts",
+      "a month name an era adds to an ISO 8601 numeric month is printed by formatDate",
+      "a month name an era adds to an ISO 8601 numeric month is printed by formatDateRange",
+      "a month name in an ISO 8601 range formatDateTimeRange prints '101 July 10 at 2 PM - 2025 July 10 at 2…' for across eras in en-US-u-ca-iso8601",
+      "a month name in an ISO 8601 range formatDateTimeRange prints '2024 February 24, 12:00-5:00 PM'",
+      "a month name in an ISO 8601 range formatDateTimeRange prints 'lúc 14 101 tháng 7 10 - lúc 14 2025 thá…' for across eras in vi-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'Jumamosi' in sw-KE-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'dissabte 08' in oc-ES-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'sáb, 8:05' in es-PY-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'sâm.' in ro-u-ca-iso8601",
+      "an ISO 8601 month whose empty place stands before a joining word formatZonedDateTime prints the month before the word",
+      "an ISO 8601 range from before year 1 in Chinese digits is not empty",
+      "an ISO 8601 range keeps a month whose number is also an hour or a time zone formatDateTimeRange prints both month names across the eras",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'مايو ١٥ في ١:٢٥ م - يونيو ٢٠ في ٤:٤٠ م' for 2024-05-15T13:25 to 2024-06-20T16:40 in ar-EG-u-ca-iso8601 with no day",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'मई १५ १:२५ PM - जून २० ४:४० PM' for 2024-05-15T13:25 to 2024-06-20T16:40 in bih-u-ca-iso8601 with no day",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'মে ১৫ এ ১:২৫ PM - জুন ২০ এ ৪:৪০ PM' for 2024-05-15T13:25 to 2024-06-20T16:40 in bn-u-ca-iso8601 with no day",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months of a zoned range",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a narrow era and a year",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era across two years",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era and a year",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era in one year",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era, a year and a day",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'maig dg. - desembre dt.' for a month and weekday in ca-u-ca-iso8601",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'май вс - декабрь вт' for a month and weekday in ru-u-ca-iso8601",
+      "an ISO 8601 range the engine writes without a month name formatDateRange keeps '01 f. 2 - 74 x. 17' in gl-u-ca-iso8601",
+      "an ISO 8601 range the engine writes without a month name formatDateRange keeps '05-05 - 06-06' in tn-BW-u-ca-iso8601",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatDateTimeRange prints the Dzongkha month as the number it takes beside a day",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatZonedRange prints the Vietnamese short month across years in Chinese digits",
+      "an ISO 8601 range writes a name where the single date with a day counts the month formatDateTimeRange prints the short month name across a day",
+      "an ISO 8601 range writes a name where the single date with a day counts the month formatZonedRange does not take an added day for the month across the eras",
+      "the month names of an ISO 8601 range of two dates with times are both printed by formatDateTimeRange",
+      "the month names of an ISO 8601 range of two dates with times are both printed by formatZonedRange with a full time",
+      "the order of an ISO 8601 year and month beside a time and an era keeps the month after the year where the calendar writes it there",
+      "the order of an ISO 8601 year and month beside a time and an era keeps the year first",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '9:00 AM पेठ (माह: जून)' in ks-Deva",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '۳:۰۵ PM پٮ۪ٹھؠ (رؠتھ: فرؤری)' in ks-Arab-IN",
+    ),
+  },
+  {
+    // Evidence, Firefox 155.0 (Playwright 1.63.0), both engines: its own ranges in the ISO 8601 calendar
+    // have the years in a month-only range (`2024 December - 2025 March`), no day in a month and hour range
+    // (`June at 11:00 PM - July at 1:00 AM`), and a labelled month beside a weekday (`жс (ай: Мамыр)`),
+    // where Node 26.15.0 (ICU 78.3, CLDR 48) prints `December - March`, `June 30 at 11:00 PM - July 1 at 1:00 AM`
+    // and `Мамыр жс`.
+    id: "firefox-iso8601-calendar-text",
+    legs: ["firefox"],
+    reason:
+      "Firefox's ISO 8601 calendar ranges show other fields, and join a month to a weekday in another way, than CLDR 48.",
+    file: /\/isoMonthNames\.test\.ts$/,
+    test: exactly(
+      "a month name in an ISO 8601 range formatDateRange prints '12月 - 3月' for month in ja-JP-u-ca-iso8601",
+      "a month name in an ISO 8601 range formatDateRange prints 'December - March' for month in en-US-u-ca-iso8601",
+      "a month name in an ISO 8601 range formatDateRange prints 'March - March' for month in en-US-u-ca-iso8601",
+      "a month name in an ISO 8601 range formatDateRange prints 'März - März' for month in de-DE-u-ca-iso8601",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTimeRange prints both Kashmiri months before their days",
+      "an ISO 8601 range of dates loses no field writes the month in the form it takes beside a day",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'June 30 at 11:00 PM - July 1 at 1:00 AM' for 2024-06-30T23:00 to 2024-07-01T01:00 in en-US-u-ca-iso8601 with no day",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'ཟླ་ལྔ་པ་ ༡༥ ༡:༢༥ ཕྱི་ཆ་ - ཟླ་དྲུག་པ ༢༠ …' for 2024-05-15T13:25 to 2024-06-20T16:40 in dz-u-ca-iso8601 with no day",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'Май Б. - Декабр Ч.А.' for a month and weekday in az-Cyrl-u-ca-iso8601",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'Мамыр жс - Желтоқсан сс' for a month and weekday in kk-u-ca-iso8601",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines: a date and a time in the
+    // ISO 8601 calendar are joined in another way (`juin 30 à 23:00`, `ଜାନୁଆରୀ ବୁଧବାର, 12 AM`, `जून 3, 9:00 सुबह`)
+    // than on Node 26.15.0 (ICU 78.3, CLDR 48): `juin 30, 23:00`, `12 AM ଠାରେ ଜାନୁଆରୀ ବୁଧବାର`, `जून 3 को 9:00 am बजे`.
+    // es-CL prints `〇九:〇〇 a.m.` and `sep.` where Node prints `九:〇〇 a. m.` and `sept`.
+    id: "webkit-macos-iso8601-calendar-text",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit joins a date to a time in ISO 8601 calendar texts in another way than CLDR 48.",
+    file: /\/isoMonthNames\.test\.ts$/,
+    test: exactly(
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'juin 30, 23:00 - juil. 1, 01:00' for 2024-06-30T23:00 to 2024-07-01T01:00 in fr-FR-u-ca-iso8601 with a time zone",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'जून 3 को 9:00 am बजे - जून 5 को 10:30 a…' for 2024-06-03T09:00 to 2024-06-05T10:30 in hi-IN-u-ca-iso8601 with no day",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatZonedRange prints the Chilean short month without its stop across years in Chinese digits",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '12 AM ଠାରେ ଜାନୁଆରୀ ବୁଧବାର' in or-IN",
+    ),
+  },
+  {
+    // Evidence, Firefox 155.0 (Playwright 1.63.0), both engines: el prints `Ώρα (New York)` and, with
+    // `shortOffset`, `GMT-4` in a range, where Node 26.15.0 (ICU 78.3, CLDR 48) prints `Ώρα (Νέα Υόρκη)` and
+    // `GMT-04:00`. The missing city name is the one of `browser-zone-city-names`.
+    id: "firefox-greek-zone-names",
+    legs: ["firefox"],
+    reason:
+      "Firefox's Greek data has the English city name and a one-digit offset in a range's zone name.",
+    file: /\/(?:julianCutoverStandIn|formatZonedRange)\.test\.ts$/,
+    test: exactly(
+      "a range whose locale names a zone differently alone and in a range names the true zone 'Ώρα (Νέα Υόρκη)' in the el buddhist range with { hour: 'numeric', …(1) }",
+      "formatZonedRange where Greek names the zone writes the 24-hour range for el with timeZoneName shortOffset and calendar undefined",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-buddhist with shortOffset",
+    ),
+  },
+  {
+    // Evidence, Firefox 155.0 (Playwright 1.63.0), both engines, its own text beside that of Node 26.15.0 (ICU
+    // 78.3, CLDR 48): fi `4. - 5.3.1850 jKr.` for `4.3.1850-5.3.1850 jKr.`; ja `12月29日～3月5日` for `12/29～3/5`,
+    // `午前0時05分～2時05分` for `午前12:05～…午前2:05` and `9時10分00秒` for `9:10:00`; vi with a comma before the year;
+    // et `2.4 1700` for `2.4.1700`; eo-001 `1850-01-09` for `09 Jan 1850`; pa-PK with the era before the year;
+    // gu-IN `02:30:45 PM` for `2:30:45 PM`; my with AM once in a
+    // Hebrew range; and ro, whose own Hebrew range has `3 a.m.` where its own single dates have `03 a.m.`.
+    id: "firefox-date-range-pattern-data",
+    legs: ["firefox"],
+    reason:
+      "Firefox's bundled locale data has other date, time and range patterns than CLDR 48 for these locales.",
+    file: /\/(?:hebrewDates|japaneseEraOrder|julianCutover|julianCutoverStandIn|normalizeDateTime|rangeFields|yearPrinting|formatZonedDateTime|formatZonedRangeZoneStyle)\.test\.ts$/,
+    test: exactly(
+      "D25: a date before 1873 keeps the japanese order of day and month formats the range of 4 and 5 March 1850 in fi-u-ca-japanese as 4.3.1850-5.3.1850 jKr.",
+      "D25: a styled range on one day before 1873 keeps the date once beside a named zone formatZonedRange prints '西暦1549/12/29 9:10:00 GMT-04:56:02～16:20…' for 'ja-u-ca-japanese' with a long date and a full time",
+      "D29: the engine's range stays when no end is at the hour a 12-hour cycle wraps formatDateTimeRange of 'ja' with era, year, month and time from '1990-04-02T00:05:00' is '西暦1990/4 午前12:05～西暦1990/4 午前2:05' (the start at midnight)",
+      "a repaired Hebrew range keeps the engine's layout formatZonedRange in my with { year: 'numeric', …(2) } is AM ၁၅/၁၁/-၁၂၄၀ - AM ၁၆/၁၁/-၁၂၄၀",
+      "a year before zero keeps its minus sign (U+2212) formatDateRange to -271821-04-21 in fi is '20.4.-271278-21.4.-271278 BE'",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+05:30[Asia/Kolkata] for gu-IN with options undefined to 3/2/2024 2:30:45 PM IST",
+      "formatZonedRange: a range the year check cannot read is not blank writes both ends of a Hebrew range whose zone names differ in shape",
+      "japanese field order before 1873 prints '1850-03-04' to '1850-03-05' in fi as '4.3.1850-5.3.1850 jKr.'",
+      "japanese ranges across 1873 keeps the engine's text of the later date from '1582-10-11T09:00:00' to '2019-09-18T12:00:00' in pa-PK: '۱۱ 10 ۱۵۸۲ سں ۹ AM - ۱۸ 9 ۱ Reiwa ۱۲ PM'",
+      'japanese same-day range whose narrow era is also the weekday writes the day once in et: "R, 2.4.1700 pKr 11 AM - 3 PM"',
+      "japanese same-day time ranges before 1873 prints the day once from '1850-01-09T00:00:00' to '1850-01-09T09:00:00' in eo-001: 'm, 09 Jan 1850 n.e., 00-09'",
+      "month-and-day ranges across two eras prints ja roc '1549-12-29' to '2024-03-05' as '12/29～3/5'",
+      "ranges with a digit in the weekday name prints vi buddhist '1549-12-29' to '1549-12-31' with { weekday: 'short', …(3) } as 'Thứ 5, 29 thg 12 - Thứ 7, 31 thg 12 209…'",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines: in the japanese calendar its
+    // own text has the era before the year (`3/4/AD1850`, `December 29, AD 1549`, `BC 2`, `March Reiwa 6`,
+    // es-PA `4/3/d.C. 1872`), where Node 26.15.0 (ICU 78.3, CLDR 48) prints `3/4/1850 AD`,
+    // `December 29, 1549 AD`, `2 BC`, `March 6 Reiwa` and `04/03/1872 d.C.`.
+    id: "webkit-macos-japanese-gregorian-era-order",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit writes the era before the year in japanese calendar dates where CLDR 48 has it after the year.",
+    file: /\/(?:japaneseEraOrder|julianCutover|julianCutoverStandIn|yearPrinting|formatZonedRange|formatZonedRangeDayPeriod)\.test\.ts$/,
+    test: exactly(
+      "D25: a date before 1873 keeps the japanese order of day and month formats 1850-03-04 in en-u-ca-japanese with { year: 'numeric', …(2) } as 3/4/1850 AD",
+      "D25: a styled range on one day before 1873 keeps the date once beside a named zone formatZonedRange prints '29. Dezember 1549 n. Chr., 09:10:00 GMT…' for 'de-u-ca-japanese' with a long date and a full time",
+      "D25: a styled range on one day before 1873 keeps the date once beside a named zone formatZonedRange prints 'Dec 29, 1549 AD, 9:10:00 AM GMT-04:56:0…' for 'en-u-ca-japanese' with a medium date and a full time",
+      "D25: a styled range on one day before 1873 keeps the date once beside a named zone formatZonedRange prints 'December 29, 1549 AD, 9:10:00 AM GMT+09…' for 'en-u-ca-japanese' with a long date and a full time",
+      "D25: a styled range on one day before 1873 keeps the date once beside a named zone formatZonedRange prints 'December 29, 1549 AD, 9:10:00 AM GMT-04…' for 'en-u-ca-japanese' with a long date and a full time",
+      "D25: japanese dates before 1873-01-01 print Gregorian eras prints a zoned date before 1873 with the Gregorian era",
+      "D25: japanese dates before 1873-01-01 print Gregorian eras splits the Gregorian era and year of a pre-1873 date into era and year parts",
+      "D25: more dates, locales and functions prints a plain date-time before 1873 with the Gregorian era",
+      "D25: more dates, locales and functions types the year part of a pre-1873 date in a non-Latin numbering system as year",
+      "fields a range adds dates a japanese time-only range with the true days: '12/29/1549 AD, 10:00 AM - 12/31/1549 AD…'",
+      "formatZonedRange on the day period branch an engine that writes AM in a range writes the flexible day period for en-u-ca-japanese 1800-03-01 to 1800-03-02",
+      "formatZonedRange on the day period branch prints the true days of en-u-ca-japanese 1800-03-01 to 1800-03-02",
+      "formatZonedRange where a zone name has digits on some dates only keeps the range of the japanese calendar in Africa/Casablanca as March 6 Reiwa at 7 AM GMT+1 - July 6 Re…",
+      "formatZonedRange where a zone name has digits on some dates only keeps the range of the japanese calendar in Africa/El_Aaiun as March 6 Reiwa at 7 AM GMT+01:00 - July …",
+      "japanese dates a range adds take the engine's era width prints 1549-12-29 to 2024-02-29 with { hour: 'numeric' } as '12/29/1549 AD, 10 AM - 2/29/6 R, 10 AM'",
+      "japanese dates a range adds take the engine's era width prints 1549-12-29 to 2024-02-29 with { timeStyle: 'short' } as '12/29/1549 AD, 10:00 AM - 2/29/6 R, 10:…'",
+      "japanese field order before 1873 prints '1872-03-04' in es-PA as '04/03/1872 d.C.'",
+      "japanese years a range adds before 1873 dates a time-only range across 1700 days with Gregorian eras",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines: ja prints `西暦1872/12/31`,
+    // `西暦1700/07/10`, `12/29～3/05` and `午前0時05分～2時05分`, where Node 26.15.0 (ICU 78.3, CLDR 48) prints
+    // `西暦1872年12月31日`, `西暦1700/7/10`, `12/29～3/5` and `午前12:05～…午前2:05`.
+    id: "webkit-macos-ja-date-patterns",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit's Japanese data has other date and time patterns than CLDR 48 for dates with an era.",
+    file: /\/(?:julianCutover|rangeFields|yearPrinting|formatDateTimeRange)\.test\.ts$/,
+    test: exactly(
+      "D25: a range whose shifted twin would straddle a japanese era boundary formatZonedRange of 'ja-u-ca-japanese' 1589-01-07T09:00 to 1589-01-08T11:30 is '西暦1589/1/7 9:00～西暦1589/1/8 11:30'",
+      "D25: a styled range with both ends before 1873 collapses and keeps its era the three range functions print 'ja-u-ca-japanese' { dateStyle: 'medium' } 1872-12-31 to 1872-12-31 as '西暦1872年12月31日'",
+      "D29: the engine's range stays when no end is at the hour a 12-hour cycle wraps formatDateTimeRange of 'ja' with era, year, month and time from '1990-04-02T00:05:00' is '西暦1990/4 午前12:05～西暦1990/4 午前2:05' (the start at midnight)",
+      "formatDateTimeRange with an option that is an object prints the Gregorian era in a ja japanese date-time range before 1873: 西暦1700/7/10 9:05～西暦1700/7/12 10:06",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines: el prints `10 πμ - 12 μμ`
+    // where Node 26.15.0 (ICU 78.3, CLDR 48) prints `10 π.μ. - 12 μ.μ.`. The zone names agree.
+    id: "webkit-macos-greek-day-period",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit writes the Greek day periods without stops (πμ) where CLDR 48 has them (π.μ.).",
+    file: /\/(?:julianCutoverStandIn|formatZonedRange)\.test\.ts$/,
+    test: exactly(
+      "a range whose locale names a zone differently alone and in a range prints the el buddhist same-day range with the zone's own name",
+      "formatZonedRange where Greek names the zone names both zones across a clock change in the buddhist calendar",
+      "formatZonedRange where Greek names the zone names both zones across a clock change in the japanese calendar",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-polyton-u-ca-roc with long",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-buddhist with long",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-buddhist with longGeneric",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-buddhist with longOffset",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-buddhist with shortOffset",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-hebrew with long",
+      "formatZonedRange where a single date and a range name the zone differently names the zone for el-u-ca-japanese with longOffset",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines: Europe/London in winter is
+    // `GMT+0` with `timeZoneName: "short"` and `GMT+00:00` with `long`, where Node 26.15.0 (ICU 78.3, CLDR 48)
+    // prints `GMT` and `Greenwich Mean Time`. Its summer names agree (`GMT+1`, `British Summer Time`).
+    id: "webkit-macos-london-winter-zone-name",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit names London's winter time by its offset, GMT+0, where CLDR 48 has GMT.",
+    file: /\/formatZonedRangeClockChange\.test\.ts$/,
+    test: exactly(
+      "formatZonedRange: a same-day range across a clock change keeps one name where both ends have the same one",
+      "formatZonedRange: a same-day range across a clock change keeps the engine's text where it names both zones already",
+      "formatZonedRange: a same-day range across a clock change names both zones in en-US with a long name: 1:30 AM British Summer Time - 3:00 AM G…",
+      "formatZonedRange: a same-day range across a clock change names both zones in en-US with a short name: 1:30 AM GMT+1 - 3:00 AM GMT",
+      "formatZonedRange: a same-day range across a clock change tells the two passes of a repeated hour apart",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 and Linux WebKit 26.6 on Ubuntu 26.04 (Playwright 1.63.0), both
+    // engines: for the first day of year 1 of an Islamic calendar in az with `arab` digits, its own text says
+    // `Before Hijra` beside the year 1. GMT prints `AH`, which is right: year 1 is in the era AH (Intl era/monthCode,
+    // Table 1). The rows compare GMT with the host's text.
+    id: "webkit-az-arab-first-year-era",
+    legs: ["webkit", "webkit-macos"],
+    reason:
+      "WebKit names the era of the first Islamic day Before Hijra where the year is 1 AH, so GMT's right text differs from the host's.",
+    file: /\/decoratedYears\.test\.ts$/,
+    test: exactly(
+      "the first day of year 1 of an islamic calendar in az arab digits formatDate writes a 2-digit year as the host does",
+      "the first day of year 1 of an islamic calendar in az arab digits formatDate writes a numeric year as the host does",
+    ),
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on macOS 27.0.1 (Playwright 1.63.0), both engines, its own text beside that of Node
+    // 26.15.0 (ICU 78.3, CLDR 48): zh-TW `民國前 363年` for `民國前363年`, `中午12時 - 晚上7時` for `下午12時 - 下午7時`,
+    // and a date written once in a day's range; roc ranges in de, asa and fi (`v. VR China 363 Dezember`,
+    // `Desemba 363`, `31.12.412-1.1.411`); vi `10h` for `10 giờ`; ur with the hour after the day period; en `AD, Thu`
+    // for `AD Thu`, `Dec 29 at GMT-04:56:02`, and whole years where a japanese range has `2-digit`; es-CO `a.m.`;
+    // ro, whose own Hebrew range has `3 a.m.` where its own single dates have `03 a.m.`; Hebrew days in
+    // he as `14`; Chinese month days in Latin digits and `02月`.
+    id: "webkit-macos-locale-pattern-data",
+    legs: ["webkit-macos"],
+    reason:
+      "Mac WebKit's locale data has other date, day period and range patterns than CLDR 48 for these locales.",
+    file: /\/(?:hebrewDates|julianCutover|julianCutoverStandIn|rangeFields|getLocaleMeridiems|parseWithPatternCalendar|formatZonedRangeZoneStyle)\.test\.ts$/,
+    test: exactly(
+      "D29: a broken time-only range across two days keeps both dates formatDateTimeRange and formatZonedRange print both dates (ur day period and hour)",
+      "a Hebrew date the engine miscounts prints the true day prints the true day in he-u-ca-hebrew",
+      "a flexible day period from a style or hour pattern is true of both ends formatDateTimeRange and formatZonedRange of 'zh-TW' with { dateStyle: 'short', …(1) } from '13:00' to '19:00' is '2024/5/15 下午1:00 - 2024/5/15 晚上7:00'",
+      "a flexible day period from a style or hour pattern is true of both ends formatDateTimeRange and formatZonedRange of 'zh-TW' with { hour: 'numeric', hourCycle: 'h12' } from '12:00' to '19:00' is '下午12時 - 下午7時'",
+      "a range collapses on equal field values, never on equal printed text (ECMA-402 PartitionDateTimeRangePattern) formatDateRange of japanese-calendar years before 1873 that print the same short year keeps both ends",
+      "a range whose ends differ in a field a single date does not print formatDateTimeRange and formatZonedRange keep both hours (era, weekday and hour)",
+      "formatDate before the ICU change date zh-TW roc prints 1549-12-29 as '民國前363年12月29日'",
+      "formatDate short-month text parses back with MMM round-trips every month in zh-u-ca-buddhist",
+      "formatDate text parses back to the date round-trips zh-CN-u-ca-chinese",
+      "formatZonedRange: a range the year check cannot read is not blank writes both ends of a Hebrew range whose zone names differ in shape",
+      "getLocaleMeridiems spells the es-CO labels as formatTime prints them",
+      "ranges across two eras without a year writes the true zone name once",
+      "ranges with a digit in the weekday name prints vi buddhist '1549-12-29' to '1549-12-31' with { weekday: 'short', hour: 'numeric' } as '10 giờ Thứ 5, ngày 29 - 10 giờ Thứ 7, n…'",
+      "roc ranges before the change date keep the engine's layout prints asa '1549-12-29' to '1912-01-01' with { year: 'numeric', month: 'long' } as 'BROC 363 Desemba - ROC 1 Januari'",
+      "roc ranges before the change date keep the engine's layout prints de '1549-12-29' to '1549-12-31' with { dateStyle: 'short' } as 'v. VR China 63-12-29 - 63-12-31'",
+      "roc ranges before the change date keep the engine's layout prints de '1549-12-29' to '1912-01-01' with { year: 'numeric', month: 'long' } as 'BROC 363 Dezember - Minguo 1 Januar'",
+      "roc ranges that add a year and era within one era prints a fi month-and-day range in the engine's own layout",
+    ),
+  },
+  {
+    // Evidence, Chromium 153.0.8010.12 (Playwright 1.63.0), both engines: its own text of any date in
+    // `he-u-ca-hebrew` with a `dateStyle` is the year and a time, `57840524 12:00 AM` for 2024-02-03 in `full`,
+    // `long`, `medium` and `short`. With `day`, `month` and `year` it prints `24 בשבט 5784`. Node 26.15.0 (ICU
+    // 78.3, CLDR 48) prints Hebrew letters for the day in both.
+    id: "chromium-hebrew-date-style",
+    legs: ["chromium"],
+    reason:
+      "Chromium's Hebrew data has no date styles for the Hebrew calendar, so its own text is a run of digits and a time.",
+    file: /\/hebrewDates\.test\.ts$/,
+    test: exactly(
+      "a Hebrew date the engine miscounts prints the true day prints the true day in he-u-ca-hebrew",
+      "a repaired Hebrew range keeps the engine's layout formatZonedRange in he with { dateStyle: 'long' } is 15 - 16 בתמוז -1240",
+    ),
+  },
+  {
+    // Evidence, Chromium 153.0.8010.12 (Playwright 1.63.0), both engines: `Ώρα (New York)` where Node 26.15.0 (ICU
+    // 78.3, CLDR 48) prints `Ώρα (Νέα Υόρκη)`. It is the missing city name of `browser-zone-city-names`, in a
+    // range.
+    id: "chromium-greek-zone-city",
+    legs: ["chromium"],
+    reason:
+      "Chromium ships no localised city names for time zones, so a Greek range names New York in English.",
+    file: /\/julianCutoverStandIn\.test\.ts$/,
+    test: exactly(
+      "a range whose locale names a zone differently alone and in a range names the true zone 'Ώρα (Νέα Υόρκη)' in the el buddhist range with { hour: 'numeric', …(1) }",
+    ),
+  },
+  {
+    // Evidence, Chromium 153.0.8010.12 (Playwright 1.63.0), both engines, its own text beside that of Node 26.15.0
+    // (ICU 78.3, CLDR 48): vi `01h` for `01 giờ`, and ro, whose own Hebrew range has `3 a.m.` where its own single
+    // dates have `03 a.m.`.
+    id: "chromium-hour-patterns",
+    legs: ["chromium"],
+    reason:
+      "Chromium's locale data writes the hour in another way than CLDR 48 in Vietnamese and in a Romanian Hebrew range.",
+    file: /\/(?:formatZonedRangeZoneStyle|rangeZoneName)\.test\.ts$/,
+    test: exactly(
+      "a repaired range with its date and hour across a clock change names both zones in vi-u-ca-hebrew",
+      "formatZonedRange: a range the year check cannot read is not blank writes both ends of a Hebrew range whose zone names differ in shape",
+    ),
+  },
+  {
+    // Evidence, Chromium 153.0.8010.12 (Playwright 1.63.0), both engines: its
+    // `Intl.DateTimeFormat.supportedLocalesOf` lists az, az-Cyrl, bs and kk, but their data is cut down:
+    // `dateStyle: "full"` prints `2024 M02 3, Sat` in az, bs and kk, and the short buddhist date is `BE
+    // 2567-02-03`. az has no words around the digits of the `arab` system (`AM -٢٨٥ Epep ١٨` for `AM ١٨ Epep
+    // -٢٨٥`), and az-Cyrl names the zone's country `FR` for `Франса`. Node 26.15.0 (ICU 78.3, CLDR 48) has the
+    // full data.
+    id: "chromium-reduced-calendar-data",
+    legs: ["chromium"],
+    reason:
+      "Chromium has only reduced Azerbaijani (az), Bosnian (bs) and Kazakh (kk) data, so dates in them have the reduced patterns, month codes and zone names.",
+    file: /\/(?:decoratedYears|isoMonthNames|julianCutoverStandIn|rangeFallback)\.test\.ts$/,
+    test: exactly(
+      "a coptic year before AM 1 in az arab digits formatDate writes a 2-digit year once, signed",
+      "a coptic year before AM 1 in az arab digits formatDate writes a numeric year once, signed",
+      "a coptic year before AM 1 in az arab digits formatDateRange writes each 2-digit year once up to -000001-08-20",
+      "a coptic year before AM 1 in az arab digits formatDateRange writes each 2-digit year once up to 0000-08-20",
+      "a coptic year before AM 1 in az arab digits formatDateRange writes each 2-digit year once up to 2000-08-20",
+      "a coptic year before AM 1 in az arab digits formatDateRange writes each numeric year once up to 0000-08-20",
+      "a coptic year before AM 1 in az arab digits formatDateRange writes each numeric year once up to 2000-08-20",
+      "a negative year in a numbering system the engine decorates writes the sign of an az buddhist range before the words",
+      "a negative year in a numbering system the engine decorates writes the sign of an az buddhist single date once, before the words",
+      "a range in a numbering system the engine decorates dates an az buddhist range in arab digits",
+      "a range written in hanidec digits, which are not Unicode decimal digits keeps both ends of a short Buddhist range",
+      "a two-digit year in a numbering system the engine decorates prints the buddhist az range '1549-12-29' to '1549-12-29' with { numberingSystem: 'arab', …(3) } as [ '٢٩', '٩٢' ]",
+      "a two-digit year in a numbering system the engine decorates prints the roc az range '1549-12-29' to '1549-12-29' with { numberingSystem: 'arab', …(3) } as [ '٢٩', '٦٣' ]",
+      "a two-digit year in a numbering system the engine decorates prints the roc az range '1549-12-29' to '1551-12-29' with { numberingSystem: 'arab', …(3) } as [ '٢٩', '٦٣', '٢٩', '٦١' ]",
+      "a two-digit year in a numbering system the engine decorates writes the two-digit year of an az zoned date and range",
+      "an ISO 8601 range of dates loses no field writes the month in the form it takes beside a day",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'Мамыр жс - Желтоқсан сс' for a month and weekday in kk-u-ca-iso8601",
+    ),
+  },
+  {
+    // Evidence, Chromium 153.0.8010.12 (Playwright 1.63.0), both engines: `Intl.DateTimeFormat.supportedLocalesOf`
+    // is `[]` for each language in these rows (asa, ast, bgc, br, doi, dz, eo, eu, fo, gl, hy, ia, ie, is, kde, kgp,
+    // kl, km, ks, mg, mn, nd, nnh, or, ps, rm, sa, vai, yue, zu), so the runtime prints the text of en-US, its
+    // default: `4/3/1850 AD` for `西元1850/4/3`. Node 26.15.0 (ICU 78.3, CLDR 48) has data for all of them. An `-AF`
+    // tag also loses its Persian calendar, so ps-AF reads a Gregorian date. The languages of the locale matrices
+    // are in `chromium-reduced-locale-data`.
+    id: "chromium-missing-languages",
+    legs: ["chromium"],
+    reason:
+      "Chromium ships no locale data for these languages, so dates in them are in English.",
+    file: /\/(?:isoMonthNames|japaneseEraOrder|julianCutover|julianCutoverDigits|julianCutoverStandIn|parseDateWithPattern|parseWithPatternCalendar|rangeFields|weekYearZoneNames|yearPrinting)\.test\.ts$/,
+    test: exactly(
+      "D24: a zone name with digits writes the buddhist year beside GMT-04:56:02 in format and in the parts",
+      "D24: a zone name with digits writes the hebrew year beside GMT+9:18:59 in format and in the parts",
+      "D24: a zone name with digits writes the japanese year beside GMT+10:30 in format and in the parts",
+      "D25: a date before 1873 keeps the japanese order of day and month formats 1850-03-04 in hy-u-ca-japanese with { year: 'numeric', …(2) } as 4 մրտ, 1850 թ., մ.թ.",
+      "D25: a date before 1873 keeps the japanese order of day and month formats 1850-03-04 in yue-Hant-u-ca-japanese with { era: 'short', year: 'numeric', …(2) } as 西元 4/3/1850",
+      "D25: a date before 1873 keeps the japanese order of day and month formats 1850-03-04 in yue-Hant-u-ca-japanese with { year: 'numeric', …(2) } as 西元1850/03/04",
+      "D25: a date before 1873 keeps the japanese order of day and month formats 1850-03-04 in yue-Hant-u-ca-japanese with {} as 西元1850/3/4",
+      "D25: a date before 1873 keeps the japanese order of day and month formats the range of 4 and 5 March 1850 in yue-Hant-u-ca-japanese as 西元 1850/3/4至1850/3/5",
+      "D29: a broken time-only range across two days keeps both dates formatDateTimeRange and formatZonedRange print both dates (bgc buddhist across a year)",
+      "D29: a broken time-only range across two days keeps both dates formatDateTimeRange and formatZonedRange print both dates (bgc day period and hour)",
+      "D29: a broken time-only range across two days keeps both dates formatDateTimeRange and formatZonedRange print both dates (doi day period and hour)",
+      "D29: a broken time-only range across two days keeps both dates formatDateTimeRange and formatZonedRange print both dates (sa day period and hour)",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTime prints the Kashmiri month after a time",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTime prints the Kashmiri month after the weekday's era gap",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTimeRange prints both Kashmiri months before their days",
+      "an ISO 8601 month whose empty place shows only its separator formatDateTime prints '(kalo: M02)' in vai-Latn-u-ca-iso8601",
+      "an ISO 8601 month whose empty place shows only its separator formatDateTime prints 'Mwedi wa Nnyano na Nnyano na M Liduva l…' in kde-u-ca-iso8601",
+      "an ISO 8601 month whose empty place shows only its separator keeps the space between the month and the time",
+      "an ISO 8601 range keeps its year when the year is also a month number formatDateRange prints '05 Mae - Mezh.' for 2005-05-06 to 2005-06-05 in br",
+      "an ISO 8601 range of dates loses no field keeps both days of a range of times over two days",
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'ཟླ་ལྔ་པ་ ༡༥ ༡:༢༥ ཕྱི་ཆ་ - ཟླ་དྲུག་པ ༢༠ …' for 2024-05-15T13:25 to 2024-06-20T16:40 in dz-u-ca-iso8601 with no day",
+      "an ISO 8601 range the engine writes without a month name formatDateRange keeps '12 - 6' in kl-u-ca-iso8601",
+      "an ISO 8601 short month that is a number is the locale's own in Dzongkha with medium",
+      "an ISO 8601 short month that is a number is the locale's own in Dzongkha with year month day",
+      "japanese field order before 1873 prints '1850-04-03' in yue-Hant as '西元1850/4/3'",
+      "japanese ranges across 1873 keeps the engine's text of the later date from '1500-11-28T15:30:00' to '2020-11-25T12:30:00' in kgp: '28/11/1500 C.kk. 15 - 25/11/2 Reiwa 12'",
+      "japanese ranges across 1873 keeps the engine's text of the later date from '1872-12-19T00:00:00' to '2026-03-04T00:00:00' in ks-Deva-IN: 'AD 1872-12-19 - Reiwa 8-03-04'",
+      "japanese ranges before 1873 that print an era their two dates do not prints '1700-03-04' to '1872-05-06' in fo with { year: 'numeric', month: 'short' } in the eras [ 'e.Kr.' ]",
+      "japanese ranges whose narrow era is also a month keeps the month from '1500-10-05T21:00:09' to '2025-09-19T02:00:00' in ie: 'e.C. 1500 O 5 21 - R 7 S 19 02'",
+      "japanese ranges whose narrow era is also a month keeps the month from '2025-09-19T02:00:00' to '1500-10-05T21:00:09' in ie: 'R 7 S 19 02 - e.C. 1500 O 5 21'",
+      "japanese same-day time ranges before 1873 prints the day once from '1850-01-09T00:00:00' to '1850-01-09T09:00:00' in eo-001: 'm, 09 Jan 1850 n.e., 00-09'",
+      "japanese same-day time ranges before 1873 prints the day once from '1850-09-20T00:00:00' to '1850-09-20T09:05:00' in eo: 've, 20 Sep 1850 n.e., 00-09'",
+      "japanese same-day time ranges before 1873 prints the day once from '1850-09-20T00:00:00' to '1850-09-20T09:05:07' in mg-MG: 'AD 1850 Sep 20 00:00:00 - 09:05:07'",
+      "parseDateWithPattern in the calendar the locale names returns '' for '2024-03-20' against 'yyyy-MM-dd' in ps-AF",
+      "parseDateWithPattern weekday names in the format context and the stand-alone context reads the format weekday name of km",
+      "parseDateWithPattern weekday names in the format context and the stand-alone context reads the stand-alone weekday name of km",
+      "ranges that join a year's digits to the month's prints 1549-12-29 to 1549-12-31 in buddhist as '209212'",
+      "ranges that join a year's digits to the month's prints 1549-12-29 to 1549-12-31 in buddhist as '9212'",
+      "ranges that join a year's digits to the month's prints 1549-12-29 to 1550-03-04 in buddhist as '209212 ULwesine - 20933 UMgqibelo'",
+      "ranges that join a year's digits to the month's prints 1549-12-29 to 2024-03-04 in roc as '36312 ULwesine - 1133 UMsombuluko'",
+      "ranges that join a year's digits to the month's prints a zoned range with a two-digit year, a time and a zone name",
+      "ranges with a two-digit year prints ast buddhist as 29/12/92 - 31/12/92 era budista",
+      "roc ranges before the change date keep the engine's layout prints an asa zoned range with { hour: 'numeric' } as '29/12/363 10 - 31/12/363 10'",
+      "roc ranges before the change date keep the engine's layout prints an asa zoned range with { timeStyle: 'short' } as '29/12/363 10:00 - 31/12/363 10:00'",
+      "roc ranges before the change date keep the engine's layout prints asa '1549-12-29' to '1912-01-01' with { year: 'numeric', month: 'long' } as 'BROC 363 Desemba - ROC 1 Januari'",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '12 AM ଠାରେ ଜାନୁଆରୀ ବୁଧବାର' in or-IN",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '3 PM पेठ अगस्त बटवार' in ks-Deva",
+    ),
+  },
+  {
+    // Evidence, Chromium 153.0.8010.12 (Playwright 1.63.0), both engines: the languages of these rows (dz, eu, is,
+    // mn, rm, yue) are among those without data in `chromium-missing-languages`, so the runtime resolves the tag to
+    // en-US and drops its calendar: `formatDate("2024-07-10", "mn-u-ca-roc", ...)` is `Jul 10, 2024 AD`. The parser
+    // reads a named calendar only where the runtime has it for that language, so it returns `""` for any text with
+    // such a tag; `mn-u-ca-gregory` reads that one. Node does the same for `tlh-u-ca-buddhist`.
+    id: "chromium-missing-languages-parsing",
+    legs: ["chromium"],
+    reason:
+      "Chromium ships no locale data for these languages, so the parser refuses a tag that names another calendar and returns an empty string.",
+    file: /\/parseWithPatternCalendar\.test\.ts$/,
+    test: exactly(
+      "formatDate short-month text parses back with MMM returns '2024-07-10' for '༡༠ ༧ ༢༥༦༧ BE' against 'd MMM yyyy GG' in dz-u-ca-buddhist",
+      "formatDate short-month text parses back with MMM returns '2024-12-10' for '༡༠ 12 ༢༥༦༧ BE' against 'd MMM yyyy GG' in dz-u-ca-buddhist",
+      "formatDate short-month text parses back with MMM round-trips every month in dz-u-ca-buddhist",
+      "formatDate short-month text parses back with MMM round-trips every month in dz-u-ca-roc",
+      "formatDate short-month text parses back with MMM round-trips every month in mn-u-ca-buddhist",
+      "formatDate short-month text parses back with MMM round-trips every month in mn-u-ca-roc",
+      "formatDate short-month text parses back with MMM round-trips every month in rm-u-ca-buddhist",
+      "formatDate short-month text parses back with MMM round-trips every month in rm-u-ca-roc",
+      "formatDate short-month text parses back with MMM round-trips every month in yue-u-ca-buddhist",
+      "formatDate short-month text parses back with MMM round-trips every month in yue-u-ca-roc",
+      "formatDate short-style text before an era's first year parses back round-trips 1549-12-29 in is-u-ca-roc",
+      "formatDate short-style text before an era's first year parses back round-trips 1911-07-10 in is-u-ca-roc",
+      "parseDateWithPattern reads one set of ISO month names in every year returns '1700-01-15' for 'K.o. 1700 urt. 15' in eu japanese",
+      "parseDateWithPattern reads one set of ISO month names in every year returns '1700-01-15' for 'K.o. 1700 urtarrila 15' in eu japanese",
+    ),
+  },
+  {
+    // Evidence, Linux WebKit 26.6 (Playwright 1.63.0, Ubuntu 26.04's ICU 78.2), both engines, its own text beside
+    // that of Node 26.15.0 (ICU 78.3, CLDR 48): vi `01h` for `01 giờ`; gd `07u` for `07`; Hebrew days in he as
+    // `15` for `ט״ו` (the day is right on the polyfill); ja `午前0時05分～2時05分` for `午前12:05～…午前2:05`; ro, whose own
+    // Hebrew range has `3 a.m.` where its own single dates have `03 a.m.`; and es-CL September as `〇九` for `九` in
+    // Chinese digits.
+    id: "webkit-locale-pattern-data",
+    legs: ["webkit"],
+    reason:
+      "The ICU data under Linux WebKit has other hour, day and range patterns than CLDR 48 for these locales.",
+    file: /\/(?:formatZonedRange|formatZonedRangeZoneStyle|hebrewDates|isoMonthNames|rangeFields|rangeZoneName)\.test\.ts$/,
+    test: exactly(
+      "D29: the engine's range stays when no end is at the hour a 12-hour cycle wraps formatDateTimeRange of 'ja' with era, year, month and time from '1990-04-02T00:05:00' is '西暦1990/4 午前12:05～西暦1990/4 午前2:05' (the start at midnight)",
+      "a Hebrew date the engine miscounts prints the true day prints the true day in he-u-ca-hebrew",
+      "a repaired range with its date and hour across a clock change names both zones in vi-u-ca-hebrew",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatZonedRange prints the Chilean short month without its stop across years in Chinese digits",
+      "formatZonedRange where a zone name changes its digits across the range writes 2023-05-01T07:30:00+01:00[Africa/Casabl… to 2025-03-12T18:45:00+00:00[Africa/Casabl… in gd with both zone names",
+      "formatZonedRange: a range the year check cannot read is not blank writes both ends of a Hebrew range whose zone names differ in shape",
+    ),
   },
 ];
 

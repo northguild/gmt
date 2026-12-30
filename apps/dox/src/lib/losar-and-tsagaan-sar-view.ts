@@ -31,10 +31,9 @@ import {
   type YearPair,
 } from "./losar-and-tsagaan-sar";
 import { lunarRow, type LunarPair } from "./lunar-calendars";
-import { isLeapCode } from "./lunar-reader";
+import { isLeapCode, printedLeap } from "./lunar-reader";
 import { WIDEST_DATE } from "./widest-date";
-
-export const NO_DATE = "no date in this calendar";
+import { NO_CALENDAR_DATE, refusedSentence } from "./calendrical-text";
 
 /** What one draw needs. `from` is the first year shown, `null` while the typed text is no year. */
 export type LosarView = {
@@ -113,7 +112,7 @@ function yearMarks(
     marks.push(
       iso === null || place === null
         ? {
-            label: `${name} ${p.year}: ${NO_DATE}`,
+            label: `${name} ${p.year}: ${NO_CALENDAR_DATE}`,
             at: 0,
             span: 1,
             series,
@@ -141,7 +140,9 @@ export function yearLanes(view: LosarView): LaneSpec[] {
       label,
       marks: view.status === "read" && p !== null ? yearMarks(view, p) : [],
       values:
-        p?.kind === "missing" ? [{ text: NO_DATE, at: 0.5, keep: true }] : [],
+        p?.kind === "missing"
+          ? [{ text: NO_CALENDAR_DATE, at: 0.5, keep: true }]
+          : [],
     };
   });
 }
@@ -165,7 +166,7 @@ function yearSentence(view: LosarView, p: YearPair): string {
   const [a, b] = names(view.pair);
   if (p.kind === "missing") {
     const who = p.which === "both" ? `${a} and ${b}` : p.which === "a" ? a : b;
-    return `In ${p.year} ${who} ${p.which === "both" ? "have" : "has"} ${NO_DATE}.`;
+    return `In ${p.year} ${who} ${p.which === "both" ? "have" : "has"} ${NO_CALENDAR_DATE}.`;
   }
   return p.apart === 0
     ? `In ${p.year} ${a} and ${b} fall on the same day, ${p.a}.`
@@ -191,7 +192,7 @@ export function yearPages(view: LosarView): PageSpec[] {
 /** The status sentence: what the chosen year reads. */
 export function sentenceOf(view: LosarView): string {
   if (view.status === "refused") {
-    return "NO SIGNAL, the typed text is no year.";
+    return refusedSentence("year");
   }
   return view.status === "read" ? yearSentence(view, view.chosen.pair) : "";
 }
@@ -205,11 +206,11 @@ export function losarPlates(view: LosarView): SignalPlate[] {
   const [a, b] = names(view.pair);
   const newYear = (i: 0 | 1): SignalPlate => ({
     caption: [a, b][i]!,
-    value: p === null ? blank : ([p.a, p.b][i] ?? NO_DATE),
+    value: p === null ? blank : ([p.a, p.b][i] ?? NO_CALENDAR_DATE),
     line: p === null ? "" : WHOSE[i],
     lineSamples: [...WHOSE],
     series: (i + 1) as 1 | 2,
-    samples: [WIDEST_DATE, NO_DATE],
+    samples: [WIDEST_DATE, NO_CALENDAR_DATE],
   });
   const firstLine = [`${a} first`, `${b} first`, "on the same day"];
   return [
@@ -221,7 +222,7 @@ export function losarPlates(view: LosarView): SignalPlate[] {
           ? blank
           : p.kind === "both"
             ? days(Math.abs(p.apart))
-            : NO_DATE,
+            : NO_CALENDAR_DATE,
       line:
         p === null || p.kind !== "both"
           ? ""
@@ -230,7 +231,7 @@ export function losarPlates(view: LosarView): SignalPlate[] {
             : `${p.apart > 0 ? a : b} first`,
       lineSamples: firstLine,
       series: 3,
-      samples: [days(59), NO_DATE],
+      samples: [days(59), NO_CALENDAR_DATE],
     },
     newYear(1),
   ];
@@ -251,6 +252,7 @@ export function monthLanes(view: LosarView): {
     months: (chosen?.months[i] ?? []).map((m) => ({
       ...m,
       leap: isLeapCode(m.code),
+      ...printedLeap(id, m.code),
     })),
   })) as [ComparedSide, ComparedSide];
   const lanes = comparedMonthLanes({

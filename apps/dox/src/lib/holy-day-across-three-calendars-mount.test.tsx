@@ -11,10 +11,8 @@ import {
 } from "~/components/ask/widget-registry";
 import { installJsdomShims } from "~/test/jsdom-shims";
 import { expectNoAxeViolations, widgetFixture } from "~/test/render-widget";
-import {
-  LANE_ORDER_NOTE,
-  PUBLISHED_EXCEPTION,
-} from "./holy-day-across-three-calendars-template";
+import { ORDER_HINT } from "./calendar-systems";
+import { PUBLISHED_EXCEPTION } from "./holy-day-across-three-calendars-template";
 import { NO_DIFFERING_YEAR } from "./holy-day-across-three-calendars-view";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 
@@ -42,7 +40,7 @@ describe("Holy Day Across Three Calendars", () => {
     expect(summary()).toHaveTextContent("Cambodia 2026-05-01, Friday");
     expect(summary()).toHaveTextContent("Laos 2026-05-01, Friday");
     expect(summary()).toHaveTextContent("Thailand 2026-05-31, Sunday");
-    for (const note of [HOLY_DAY_NOTE, LANE_ORDER_NOTE, PUBLISHED_EXCEPTION]) {
+    for (const note of [HOLY_DAY_NOTE, ORDER_HINT, PUBLISHED_EXCEPTION]) {
       expect(screen.getByText(note)).toBeVisible();
     }
     await expectNoAxeViolations(view.root);
@@ -81,10 +79,10 @@ describe("Holy Day Across Three Calendars", () => {
     await shows("Cambodia no date in this calendar");
   });
 
-  it("says NO SIGNAL for a cleared year", async () => {
+  it("says a cleared year cannot be read", async () => {
     await open("visakha-2025", "Same day in all three");
     await userEvent.clear(year());
-    await shows("NO SIGNAL");
+    await shows("The library cannot read this year.");
   });
 
   it("moves to the next year in which the dates differ", async () => {
@@ -118,8 +116,8 @@ describe("Holy Day Across Three Calendars", () => {
   it("draws the lanes in alphabetical order", async () => {
     const view = await open("visakha-2026", "30 days later");
     const lanes = within(view.root)
-      .getAllByText(/^(Khmer|Lao|Thai)$/)
+      .getAllByText(/^(Khmer|Lao|Thai) lunar$/)
       .map((el) => el.textContent);
-    expect(lanes).toEqual(["Khmer", "Lao", "Thai"]);
+    expect(lanes).toEqual(["Khmer lunar", "Lao lunar", "Thai lunar"]);
   });
 });

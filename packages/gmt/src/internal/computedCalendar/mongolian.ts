@@ -1,8 +1,9 @@
 /*
  * The Mongolian calendar in its New Genden (Tögsbuyant) form, the one used in Mongolia, from the
- * text of Sumpa Khenpo Yeshe Paljor with its epoch in 1747. Inner Mongolia's calendar is a
- * different, Chinese-style one. The rule, and why GMT computes it, are in `kalacakra.ts`; this file
- * holds the New Genden starting values.
+ * text of Sumpa Khenpo Yeshe Paljor with its epoch in 1747. Inner Mongolia reportedly
+ * uses another, the "yellow system", which seems to be a version of the Chinese calendar (Janson,
+ * section A.11). The rule, and why GMT computes it, are in `kalacakra.ts`; this file holds the New
+ * Genden starting values.
  *
  * Sources: Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285), section A.3. Edward
  * Henning, kalacakra.org, "Tibetan Calendar Epochs", "New Genden Calculations", gives the same

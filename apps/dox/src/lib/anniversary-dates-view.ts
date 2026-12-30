@@ -3,9 +3,8 @@
  * years later and where they land. Kit builders only; no library call.
  */
 import type { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import type { LaterRow, YearsFacts } from "./anniversary-dates";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "./calendrical-text";
 
 type Plates = ReturnType<typeof variantPlates>;
 type Frame = Parameters<Plates["frame"]>[0];

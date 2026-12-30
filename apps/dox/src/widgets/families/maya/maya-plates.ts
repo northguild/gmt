@@ -11,6 +11,7 @@ import { html } from "../../builders/html";
 import { correlationEnds, dateEnds, type DayReading } from "~/lib/maya-calls";
 import type { MayaLib } from "~/lib/maya-lib";
 import styles from "./maya-plates.module.css";
+import { SIGNAL_TEXT } from "~/lib/calendrical-text";
 
 /** A reading, with the ISO date it is of when the date plate is shown. */
 export type MayaPlatesReading =
@@ -40,14 +41,12 @@ interface MayaPlatesOptions {
   ghosts: MayaGhosts;
 }
 
-const LOST = "⟨ NO SIGNAL ⟩";
-
 function list(
   o: Pick<MayaPlatesOptions, "withDate" | "reading" | "ghosts">,
 ): Plate[] {
   const r = o.reading;
   const value = (read: (x: Extract<DayReading, { kind: "read" }>) => string) =>
-    r.kind === "blank" ? null : r.kind === "refused" ? LOST : read(r);
+    r.kind === "blank" ? null : r.kind === "refused" ? SIGNAL_TEXT : read(r);
   const plate = (
     caption: string,
     sample: string,
@@ -56,8 +55,8 @@ function list(
     caption,
     value: text,
     lines: [],
-    samples: [sample, LOST],
-    words: [LOST],
+    samples: [sample, SIGNAL_TEXT],
+    words: [SIGNAL_TEXT],
     unbroken: true,
   });
   const out = [
@@ -85,7 +84,7 @@ function list(
         r.kind === "blank" || r.iso === undefined
           ? null
           : r.kind === "refused"
-            ? LOST
+            ? SIGNAL_TEXT
             : r.iso,
       ),
     );

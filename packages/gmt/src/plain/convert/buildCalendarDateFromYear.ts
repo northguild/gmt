@@ -7,9 +7,10 @@ import type { CalendarSystem } from "../../types";
  *
  * - Returns the RFC 9557 string `Temporal.PlainDate#toString()` writes: the digits are the ISO 8601 date
  *   and the `[u-ca=<id>]` annotation names the calendar (RFC 9557 §3.3); `iso8601` has none.
- * - `monthCode` is a Table 5 month code: `"M01"` to `"M12"`, `"M13"` where the calendar has a
- *   thirteenth month, `"M05L"` for Adar I in a Hebrew leap year. A month code, not a month
- *   number, because a number shifts in a Hebrew leap year and the code does not.
+ * - `monthCode` is `"M01"` to `"M12"`, or an additional month code (Intl era/monthCode Table 3):
+ *   `"M13"` where the calendar has a thirteenth month, `"M05L"` for Adar I in a Hebrew leap year,
+ *   and `"M01L"` to `"M12L"` for a `chinese` or `dangi` leap month. A month code, not a month number, because a number shifts
+ *   in a leap year and the code does not.
  * - A date that does not exist is `""`, never moved to a nearby day (RFC 5545 §3.3.10, RFC 7529
  *   §4.1): Hebrew `M05L` in a common year, Persian `M12` 30 in a common year, February 30.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
@@ -19,10 +20,12 @@ import type { CalendarSystem } from "../../types";
  * - `chinese` and `dangi` are computed by GMT (Intl era/monthCode §4.1.20 with `reject`); the year
  *   is the related ISO year, `M02L` names the leap month after M02, and a month code or day the year
  *   lacks is `""`.
+ * - The `CalendarSystem` type lists the years `chinese`, `dangi`, `islamic-umalqura` and `persian`
+ *   are defined for, and where they differ from an almanac.
  * - Returns "" on invalid input.
  *
  * @param year calendar year (the proleptic year; zero and negative years exist)
- * @param monthCode month code: "M01".."M13", or "M05L"
+ * @param monthCode month code: "M01".."M13", "M05L" (hebrew) or "M01L".."M12L" (chinese, dangi)
  * @param day day of the month, from 1
  * @param calendar target calendar id
  * @returns RFC 9557 PlainDate string, or "" on invalid input

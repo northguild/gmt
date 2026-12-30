@@ -10,7 +10,8 @@
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`. A year's stretch is read once for the life of the mount.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { onwardLinks } from "./onward-links";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import {
   paintDayGrid,
   wireDayGrid,
@@ -35,10 +36,8 @@ import {
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { numberInput } from "~/widgets/families/timescale/number-input";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
@@ -172,7 +171,12 @@ export function renderNewYearInsideTaguTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "New Year Inside Tagu", scope: idPrefix },

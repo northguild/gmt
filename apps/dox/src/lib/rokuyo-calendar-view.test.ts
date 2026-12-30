@@ -57,7 +57,7 @@ describe("caption and runs", () => {
       "The three resolutions name these days differently.",
     );
     expect(caption(month("1888-01-01"))).toBe(
-      "No day of this ISO month has a date in this calendar.",
+      "No day of this ISO month has a date in this calendar. This calendar has dates from 1888-02-12 to 2103-02-06.",
     );
     expect(caption(null)).toBe("");
   });

@@ -2,6 +2,7 @@
  * The Bikram Sambat Date Check's markup: the controls, the answer section and the calls, from kit
  * builders only, with ids from `idScope(idPrefix)`. `bikram-sambat-date-check-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   BIKRAM_PRESETS,
   CUSTOM_PRESET_ID,
@@ -23,7 +24,7 @@ import layout from "~/widgets/families/calendrical/day-controls.module.css";
 import { lanesPager } from "~/widgets/families/calendrical/lanes-pager";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import styles from "~/widgets/tools/bikram-sambat-date-check.module.css";
 import {
@@ -125,12 +126,13 @@ export function renderBikramSambatDateCheckTemplate(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    layout.slot,
-    CALLS_LINES,
-    "Every call behind this date",
-  );
+    slotClass: layout.slot,
+    maxCallLines: CALLS_LINES,
+    callsLabel: "Every call behind this date",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     {

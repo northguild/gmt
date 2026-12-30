@@ -19,7 +19,7 @@ import {
 } from "~/data/lunar-anniversary-dates-presets";
 import { isoJan1 } from "./calendar-lag-ruler";
 import { literal } from "./literal";
-import { type LunarPair, sinceNote } from "./lunar-calendars";
+import { type LunarPair, lunarYearNote } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
 import { lunarReader, printed, type LunarReader } from "./lunar-reader";
 import type { KnownLunarYears } from "./lunar-scan";
@@ -336,7 +336,7 @@ export function anniversary(
     ticks,
     weekdays,
     next,
-    note: sinceNote(pair, first),
+    note: lunarYearNote(pair, first, first + ROW_COUNT - 1),
     calls,
   };
 }

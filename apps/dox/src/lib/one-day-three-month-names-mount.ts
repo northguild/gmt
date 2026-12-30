@@ -77,8 +77,13 @@ function setupWidget(
     lib.calendar.formatDate(iso, "en", { month: "short" });
 
   const paintControls = wire({
+    // One step for the page's three readings: a month counted from new moon to new moon.
     step: (date, months) =>
-      lib.hindu.addDateInHinduLunisolarCalendar(date, { months }),
+      lib.hindu.addDateInHinduLunisolarCalendar(
+        date,
+        { months },
+        "shaka-amanta",
+      ),
     matchPreset,
     presetDate,
     apply,

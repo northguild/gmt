@@ -14,12 +14,12 @@ import type { CalendarSystem } from "../../types";
  *   so conversions chain between calendars.
  * - `calendar` is a canonical calendar id; like Temporal's `withCalendar`, an alias or another
  *   letter case is canonicalized (`"ethiopic-amete-alem"` writes `[u-ca=ethioaa]`).
- * - **Only one of CLDR's four legacy calendar aliases works, and that is Temporal's rule, not
- *   GMT's.** `ethiopic-amete-alem` canonicalizes to `ethioaa`; `gregorian`, `islamic-tabular` and
- *   `taiwan` return `""`. Chromium 153 and `temporal-polyfill` 1.0.9 both throw `RangeError` for
- *   those three: `gregorian` is nine letters, past the 8-character limit on a Unicode
- *   locale-extension `type` subtag, and the other two are absent from ECMA-402's
- *   `AvailableCanonicalCalendars`. Use `gregory`, `islamic-tbla` and `roc`.
+ * - Temporal decides which aliases are read. `ethiopic-amete-alem` (to `ethioaa`) and `islamicc`
+ *   (to `islamic-civil`) are canonicalized. `gregorian` is a CLDR alias that Temporal refuses;
+ *   use `gregory`. `taiwan` and `islamic-tabular` are not calendar ids; use `roc` and
+ *   `islamic-tbla`. All three return `""`.
+ * - The `CalendarSystem` type lists the years `chinese`, `dangi`, `islamic-umalqura` and `persian`
+ *   are defined for, and where they differ from an almanac.
  * - Returns "" on invalid input or an unsupported `calendar`.
  *
  * Compatibility: since 1.16.0 the string is RFC 9557. Earlier releases wrote the calendar's own
@@ -28,9 +28,7 @@ import type { CalendarSystem } from "../../types";
  * `ethiopic-amete-alem`; those strings are not converted.
  *
  * @param value ISO PlainDate string, optionally calendar-annotated
- * @param calendar target calendar id ("iso8601" | "gregory" | "hebrew" | "islamic-civil" |
- *   "islamic-tbla" | "islamic-umalqura" | "japanese" | "buddhist" | "roc" | "persian" |
- *   "indian" | "ethiopic" | "ethioaa" | "coptic")
+ * @param calendar target calendar id, one of the `CalendarSystem` ids
  * @returns RFC 9557 PlainDate string, or "" on invalid input
  *
  * @example convertDateToCalendar("2024-10-03", "hebrew") // "2024-10-03[u-ca=hebrew]"
@@ -42,7 +40,8 @@ import type { CalendarSystem } from "../../types";
  * @example convertDateToCalendar("2024-10-03", "ethiopic-amete-alem" as never) // "2024-10-03[u-ca=ethioaa]"
  * @example convertDateToCalendar("0006-10-03[u-ca=japanese;era=reiwa]", "iso8601") // "" (not RFC 9557)
  * @example convertDateToCalendar("2024-10-03", "gregorian" as never) // "" (a CLDR alias Temporal does not accept; use "gregory")
- * @example convertDateToCalendar("2024-10-03", "taiwan" as never) // "" (a CLDR alias Temporal does not accept; use "roc")
+ * @example convertDateToCalendar("2024-10-03", "islamicc" as never) // "2024-10-03[u-ca=islamic-civil]"
+ * @example convertDateToCalendar("2024-10-03", "taiwan" as never) // "" (not a calendar id; use "roc")
  * @example convertDateToCalendar("invalid", "hebrew") // ""
  */
 export function convertDateToCalendar(

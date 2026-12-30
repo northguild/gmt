@@ -55,13 +55,12 @@ import { WIDGET_NAME, dayValueText } from "./same-lunar-day-template";
 import {
   datesText,
   linkHrefs,
-  rowOfStep,
   statusOf,
-  stepLanes,
   stepPages,
   stepPlates,
   stepTable,
 } from "./same-lunar-day-view";
+import { rowOfStep, stepLanes } from "./same-lunar-day-lanes";
 import type { MountFn } from "./widget-mount";
 import { setToolLink } from "./widget-ui";
 import { readersDate } from "./year-input";
@@ -105,7 +104,7 @@ function setupWidget(
   /** What follows the shown page: its plates, its calls and the status sentence. */
   function drawStep(): void {
     const step = shownStep();
-    paintSignalPlates(el("plates"), stepPlates(facts, step));
+    paintSignalPlates(el("plates"), stepPlates(facts, step, state.calendar));
     const calls =
       facts?.kind === "ready" ? facts.calls[step]! : (facts?.calls ?? []);
     setHtml(

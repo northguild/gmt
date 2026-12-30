@@ -10,7 +10,7 @@ describe("convertDateToNanakshahiCalendar", () => {
     ${"2000-02-29"}    | ${531}     | ${"M12"}  | ${18} | ${353}    | ${31}       | ${366}     | ${"the leap day of a century leap year"}
     ${"2000-03-13"}    | ${531}     | ${"M12"}  | ${31} | ${366}    | ${31}       | ${366}     | ${"31 Phagun"}
     ${"2003-03-13"}    | ${534}     | ${"M12"}  | ${30} | ${365}    | ${30}       | ${365}     | ${"the end of a common year"}
-    ${"2003-04-14"}    | ${535}     | ${"M02"}  | ${1}  | ${32}     | ${31}       | ${366}     | ${"the first official day"}
+    ${"2003-04-14"}    | ${535}     | ${"M02"}  | ${1}  | ${32}     | ${31}       | ${366}     | ${"1 Vaisakh 535"}
     ${"2004-02-28"}    | ${535}     | ${"M12"}  | ${17} | ${352}    | ${31}       | ${366}     | ${"the day before the leap day"}
     ${"2004-02-29"}    | ${535}     | ${"M12"}  | ${18} | ${353}    | ${31}       | ${366}     | ${"the leap day"}
     ${"2004-03-01"}    | ${535}     | ${"M12"}  | ${19} | ${354}    | ${31}       | ${366}     | ${"the day after the leap day"}
@@ -39,6 +39,7 @@ describe("convertDateToNanakshahiCalendar", () => {
         dayOfYear,
         daysInMonth,
         daysInYear,
+        monthsInYear: 12,
         inLeapYear: daysInYear === 366,
       });
     },

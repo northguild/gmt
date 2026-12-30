@@ -4,22 +4,26 @@
  * (`signalPlates`, `dayGrid`, `reservedText`, `toolLinks`); `nineteen-day-year-mount.ts` places it.
  *
  * Every date, month code and length is the library's, read by `nineteen-day-year-read.ts`. A year the
- * library refused is NO SIGNAL; a year with no extra days would read "none", a correct answer.
+ * library refused is NO SIGNAL, a year past the range has no date; a year with no extra days would read "none", a correct answer.
  */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import {
   dayGrid,
   type DayGridRow,
 } from "~/widgets/families/calendrical/day-grid";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import type { BahaiLib } from "./bahai-lib";
-import { NO_LOCALE_TEXT, sampleTexts } from "./calendrical-text";
+import {
+  NO_LOCALE_TEXT,
+  sampleTexts,
+  SIGNAL_TEXT,
+  outsideSentence,
+  refusedSentence,
+  NO_CALENDAR_DATE,
+} from "./calendrical-text";
 import { localeList } from "./curated-timezones";
 import { PRESET_LOCALES } from "./nineteen-day-year";
 import { extraRow, type Reading } from "./nineteen-day-year-read";
@@ -75,31 +79,40 @@ export function dayPlates(
 ): SignalPlate[] {
   const ok = reading?.kind === "ok" ? reading : null;
   const extra = ok === null ? null : extraRow(ok.facts);
+  // A year past the range is an answer with no date in it, not a refusal.
+  const outside = reading?.kind === "outside";
+  const none = outside ? NO_CALENDAR_DATE : null;
   return [
     {
-      caption: "Badíʿ day",
-      value: ok && `${ok.facts.year} ${ok.day.code} ${ok.day.day}`,
+      caption: "Baháʼí day",
+      value: ok ? `${ok.facts.year} ${ok.day.code} ${ok.day.day}` : none,
       line: ok ? `day ${ok.day.dayOfYear} of ${ok.facts.days}` : "",
       lineSamples: ghosts.line,
+      muted: outside,
       series: 1,
-      samples: ghosts.badi,
+      samples: [...ghosts.badi, NO_CALENDAR_DATE],
     },
     {
       caption: "ISO date",
-      value: ok && ok.day.iso,
+      value: ok ? ok.day.iso : none,
       line: ok ? ok.day.text || NO_LOCALE_TEXT : "",
       lineSamples: [...ghosts.text, NO_LOCALE_TEXT],
+      muted: outside,
       series: 2,
-      samples: ghosts.iso,
+      samples: [...ghosts.iso, NO_CALENDAR_DATE],
     },
     {
       caption: "Extra days",
-      value:
-        ok && (extra ? `${extra.days} days in ${extra.code}` : NO_EXTRA_DAYS),
+      value: ok
+        ? extra
+          ? `${extra.days} days in ${extra.code}`
+          : NO_EXTRA_DAYS
+        : none,
       line: extra ? `from ${extra.first}` : "",
       lineSamples: ghosts.iso.map((d) => `from ${d}`),
+      muted: outside,
       series: 3,
-      samples: ghosts.extra,
+      samples: [...ghosts.extra, NO_CALENDAR_DATE],
     },
   ];
 }
@@ -173,10 +186,12 @@ export function yearGrid(part: string, reading: Reading | null): SafeHtml {
 export function sunsetLine(reading: Reading | null): SafeHtml {
   const text = (eve: string): string => `This day starts at sunset on ${eve}.`;
   const ok = reading?.kind === "ok" ? reading : null;
+  const outside = outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last);
+  const unread = reading?.kind === "outside" ? outside : SIGNAL_TEXT;
   return reservedText({
-    text: ok ? text(ok.day.eve) : SIGNAL_TEXT,
-    state: ok ? "live" : "signal",
-    samples: [text(BAHAI_RANGE.last)],
+    text: ok ? text(ok.day.eve) : unread,
+    state: ok || unread === outside ? "live" : "signal",
+    samples: [text(BAHAI_RANGE.last), outside],
     // The line wraps on a narrow screen, and the held cell keeps the room of its wrapped height.
     format: (line) => html`${line}`,
   });
@@ -184,10 +199,13 @@ export function sunsetLine(reading: Reading | null): SafeHtml {
 
 /** The sentence a screen reader hears for the chosen day. */
 export function sentenceOf(reading: Reading): string {
+  if (reading.kind === "outside") {
+    return outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last);
+  }
   if (reading.kind === "refused") {
     return reading.of === "year"
-      ? "NO SIGNAL, the library read no such Baháʼí year."
-      : "NO SIGNAL, the year has no such day.";
+      ? refusedSentence("year")
+      : "The year has no such day.";
   }
   const { facts, day } = reading;
   const extra = extraRow(facts);

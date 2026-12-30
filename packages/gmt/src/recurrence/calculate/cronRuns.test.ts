@@ -1008,3 +1008,31 @@ describe("cronRuns, a sparse schedule finds every run inside a count of 1 to 10,
     },
   );
 });
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+// No field holds more entries than its range, so a longer list is refused before it is copied.
+describe("cronRuns with a field list longer than the field's range", () => {
+  it.each`
+    field           | length
+    ${"minute"}     | ${2 ** 32 - 1}
+    ${"hour"}       | ${2 ** 32 - 1}
+    ${"dayOfMonth"} | ${2 ** 32 - 1}
+    ${"month"}      | ${2 ** 32 - 1}
+    ${"dayOfWeek"}  | ${2 ** 32 - 1}
+  `("returns [] at once when $field has $length holes", ({ field, length }) => {
+    const parsed = cron("* * * * *");
+    const expression = {
+      ...parsed,
+      [field]: { values: new Array(length), star: false },
+    };
+
+    expect(
+      cronRuns(
+        expression,
+        "UTC",
+        { after: "2025-01-01T00:00:00Z", count: 1 },
+        "crontabMatch",
+      ),
+    ).toEqual([]);
+  });
+});

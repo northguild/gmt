@@ -173,7 +173,7 @@ describe("maya twin wheels", () => {
     await vi.waitFor(() =>
       expect(status()).toHaveTextContent("No earlier Calendar Round in range"),
     );
-    expect(status()).not.toHaveTextContent("NO SIGNAL");
+    expect(status()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     expect(slider()).toBeDisabled();
   });
 
@@ -187,7 +187,9 @@ describe("maya twin wheels", () => {
     );
     expect(endBox()).toBeInvalid();
     await user.clear(endBox());
-    await vi.waitFor(() => expect(status()).not.toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(status()).not.toHaveTextContent(/NO SIGNAL|cannot read/),
+    );
   });
 
   it("says a correlation that is not a number is not a number", async () => {
@@ -206,7 +208,7 @@ describe("maya twin wheels", () => {
       await vi.waitFor(() =>
         expect(status()).toHaveTextContent(/Day 0 of|No earlier/),
       );
-      expect(status()).not.toHaveTextContent("NO SIGNAL");
+      expect(status()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
       destroy();
     }
   });

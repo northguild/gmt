@@ -41,7 +41,7 @@ The clause under each pair is the rule GMT follows for that call.
 
 ## Using both from one import
 
-GMT re-exports `Temporal`, `Intl` and `toTemporalInstant` from its root, taken from the polyfill. Code that needs a Temporal object and a GMT function can take both from `@northguild/gmt`.
+GMT re-exports `Temporal`, `Intl` and `toTemporalInstant` from its root, taken from the polyfill. Code that needs a Temporal object and a GMT function can take both from `@northguild/gmt`. The re-exported `Temporal` is the polyfill's own, without GMT's corrections, so convert and read `chinese` and `dangi` dates with [GMT's functions](/guides/core-date-operations/calendar-systems/#calendar-fields-are-read-values).
 
 ```js
 import { Temporal, toTemporalInstant } from "@northguild/gmt";

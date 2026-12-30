@@ -1,12 +1,13 @@
 # Third-party notices
 
-`@northguild/gmt` ships data from one third-party project. Its licence text follows.
+`@northguild/gmt` ships data or code from two third-party projects. Their licence texts follow.
 
 ## ICU4X `icu_calendar` year tables
 
 - **What:** the Chinese and Korean (dangi) calendar year tables in `src/internal/lunisolar/yearTables.ts`: the packed month lengths, leap months and New Year days for 1900-2102.
 - **Source:** the `icu_calendar` crate, module `cal/east_asian_traditional` (`china_data.rs`, `korea_data.rs`, `qing_data.rs`), <https://github.com/unicode-org/icu4x/tree/icu%402.2.0/components/calendar/src/cal/east_asian_traditional>.
-- **Release:** ICU4X `icu@2.2.0` (`icu_calendar` 2.2.0). The three files are unchanged through 2.4.0.
+- **Rule:** the mean-motion rule and its constants in `src/internal/lunisolar/yearData.ts`, from `simple.rs` in the same module.
+- **Release:** ICU4X `icu@2.2.0` (`icu_calendar` 2.2.0). All of these files, `simple.rs` included, are unchanged through 2.4.0.
 - **Copyright:** Copyright © 2020-2024 Unicode, Inc.
 - **Licence:** Unicode License v3 (SPDX `Unicode-3.0`).
 
@@ -57,4 +58,36 @@ SPDX-License-Identifier: Unicode-3.0
 
 Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+```
+
+## mmcal
+
+- **What:** the era constants and exception tables in `src/internal/computedCalendar/burmese.ts`.
+- **Source:** Yan Naing Aye, mmcal, <https://github.com/yan9a/mmcal>.
+- **Release:** mmcal version 20260909.
+- **Copyright:** Copyright (c) 2018 Yan Naing Aye.
+- **Licence:** MIT (SPDX `MIT`).
+
+```text
+MIT License
+
+Copyright (c) 2018 Yan Naing Aye
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

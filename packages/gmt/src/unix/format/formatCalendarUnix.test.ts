@@ -156,6 +156,7 @@ describe("formatCalendarUnix", () => {
       ${MustTestLocales.loLA} | ${"ມື້ອື່ນ, 14:30"}
       ${MustTestLocales.kmKH} | ${"ថ្ងៃស្អែក នៅម៉ោង 2:30 PM"}
       ${MustTestLocales.boCN} | ${"སང་ཉིན་ 14:30"}
+      ${MustTestLocales.boIN} | ${"སང་ཉིན་ 2:30 ཕྱི་དྲོ་"}
       ${MustTestLocales.bnBD} | ${"আগামীকাল এ ২:৩০ PM"}
       ${MustTestLocales.msMY} | ${"esok pada 2:30 PTG"}
       ${MustTestLocales.idID} | ${"besok pukul 14.30"}

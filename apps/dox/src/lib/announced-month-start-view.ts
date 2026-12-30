@@ -6,15 +6,19 @@
  * Every date and count is the library's, read by `announced-month-start.ts`. A date the library
  * does not take is a correct answer in muted words; only text that is not a date is NO SIGNAL.
  */
-import { ANNOUNCED_PRESETS } from "~/data/announced-month-start-presets";
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
+import {
+  ANNOUNCED_PRESETS,
+  openingNote,
+} from "~/data/announced-month-start-presets";
 import {
   CRESCENT_EXAMPLES,
-  CRESCENT_RANGE,
   EXAMPLE_NOTE,
   monthLabel,
   PREDICTION_NOTE,
 } from "~/data/crescent-examples";
 import {
+  hold,
   html,
   idScope,
   section,
@@ -58,9 +62,10 @@ import {
 import {
   announcedPlates,
   announcedValue,
+  LONGEST_WORDS,
   stripItems,
 } from "./announced-month-start-plates";
-import { MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
+import { DATE_SAMPLE, MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
 import {
   CUSTOM_PRESET_ID,
   matchPreset,
@@ -70,6 +75,7 @@ import {
 import { DATE_ERRORS } from "./crescent-announced-start";
 import { MONTH_CODES } from "./crescent-month-starts";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { refusedSentence, SIGNAL_WORD } from "./calendrical-text";
 
 export const WIDGET_NAME = "announced-month-start";
 
@@ -139,40 +145,61 @@ const changeText = (month: FollowedMonth): string => {
   return month.changes.length === 0 ? "no change" : month.changes.join("; ");
 };
 
-function monthBody(
+/**
+ * A month's table, with room for the longest words each row can hold, so a typed date or a year
+ * moves nothing.
+ */
+function monthTable(
   facts: AnnouncedFacts | null,
   month: FollowedMonth | undefined,
 ): SafeHtml {
   const [computed, announced] = SEQUENCES;
-  return html`${startTable({
-    caption:
-      month === undefined
-        ? "Month"
-        : `${monthLabel(month.code)}, year ${month.year}`,
-    rowsAre: "Sequence",
-    rows: [
-      {
-        name: lettered(computed),
-        first: month?.computed.start ?? "",
-        days: month === undefined ? "" : lengthCell(month.computed),
-      },
-      {
-        name: lettered(announced),
-        first:
-          month === undefined
-            ? ""
-            : (month.announced?.start ??
-              mutedCell(announcedValue(facts!) ?? "NO SIGNAL")),
-        days: month?.announced ? lengthCell(month.announced) : "",
-      },
-    ],
-  })}<p class="${styles.change}">${reservedText({
+  const caption =
+    month === undefined
+      ? "Month"
+      : `${monthLabel(month.code)}, year ${month.year}`;
+  const drawn = (
+    ...cells: readonly { first: SafeHtml | string; days: SafeHtml | string }[]
+  ) =>
+    startTable({
+      caption,
+      rowsAre: "Sequence",
+      rows: [computed, announced].map((sequence, i) => ({
+        name: lettered(sequence),
+        ...cells[i]!,
+      })),
+    });
+  const live =
+    month === undefined
+      ? drawn({ first: "", days: "" }, { first: "", days: "" })
+      : drawn(
+          { first: month.computed.start, days: lengthCell(month.computed) },
+          {
+            first:
+              month.announced?.start ??
+              mutedCell(announcedValue(facts!) ?? SIGNAL_WORD),
+            days: month.announced ? lengthCell(month.announced) : "",
+          },
+        );
+  return hold(
+    live,
+    LONGEST_WORDS.map((words) => {
+      const cells = { first: mutedCell(words), days: mutedCell(NOT_READ) };
+      return drawn({ ...cells, first: DATE_SAMPLE }, cells);
+    }),
+  );
+}
+
+const monthBody = (
+  facts: AnnouncedFacts | null,
+  month: FollowedMonth | undefined,
+): SafeHtml =>
+  html`${monthTable(facts, month)}<p class="${styles.change}">${reservedText({
     text: month === undefined ? "" : changeText(month),
     state: "live",
     samples: CHANGE_SAMPLES,
     wrap: true,
   })}</p>`;
-}
 
 /** The six lanes and pages, for `facts` or for none before the library has read. */
 export function announcedLanes(
@@ -210,9 +237,9 @@ const ONLY_COMPUTED = "so only the computed months are drawn.";
 
 /** The one sentence under the chart: from which month the two agree again. */
 export function outcomeOf(facts: AnnouncedFacts): string {
-  if (facts.year === null) return "NO SIGNAL, the library reads no such year.";
+  if (facts.year === null) return refusedSentence("year");
   if (criterionLost(facts)) {
-    return "NO SIGNAL on a value of the rule, so nothing is compared.";
+    return `${SIGNAL_WORD} on a value of the rule, so nothing is compared.`;
   }
   if (facts.computed === null) {
     return "The computed month has no date, so nothing is compared.";
@@ -221,7 +248,7 @@ export function outcomeOf(facts: AnnouncedFacts): string {
     const { status } = facts.verdict;
     if (status === "blank") return `No announced date, ${ONLY_COMPUTED}`;
     return status === "not-a-date"
-      ? `NO SIGNAL on the announced date, ${ONLY_COMPUTED}`
+      ? `${SIGNAL_WORD} on the announced date, ${ONLY_COMPUTED}`
       : `The announced date is not accepted, ${ONLY_COMPUTED}`;
   }
   if (facts.months.every((m) => m.changes.length === 0)) {
@@ -250,7 +277,7 @@ export function sentenceOf(facts: AnnouncedFacts): string {
   const [computed, announced] = announcedPlates(facts);
   const reason =
     facts.verdict.status === "refused" ? ` ${facts.verdict.reason}` : "";
-  return `Computed ${computed!.value ?? "NO SIGNAL"}, announced ${announced!.value ?? "NO SIGNAL"}.${reason} ${outcomeOf(facts)}`;
+  return `Computed ${computed!.value ?? SIGNAL_WORD}, announced ${announced!.value ?? SIGNAL_WORD}.${reason} ${outcomeOf(facts)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -283,6 +310,7 @@ export function renderAnnouncedMonthStartTemplate(
       cellClass: styles.wide!,
       preset: matchPreset(state),
       options: presetChoices(CUSTOM_PRESET_ID, ANNOUNCED_PRESETS),
+      note: openingNote,
       year: state.year,
       month: state.month,
     })}<div>${dateField("announced", "Announced first day")}</div><div class="${styles.wide}">${switchField(

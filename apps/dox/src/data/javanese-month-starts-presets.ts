@@ -40,6 +40,10 @@ const preset = (
   example: OPENING_EXAMPLE,
 });
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example crescent rule for the third row, not the rule of any authority.";
+
 export const JAVANESE_STARTS_PRESETS: readonly JavaneseStartsPreset[] = [
   {
     id: "this-year",
@@ -65,7 +69,7 @@ export const JAVANESE_STARTS_PRESETS: readonly JavaneseStartsPreset[] = [
   preset(
     "typed-start",
     "A typed start, a day early",
-    "1959 with 18 February 2026 typed for Pasa: an example to try, not a date anyone announced.",
+    "1959 with 18 February 2026 typed for Pasa, a day before the Islamic rule's start: an example to try, not a date anyone announced.",
     1959,
     "2026-02-18",
   ),

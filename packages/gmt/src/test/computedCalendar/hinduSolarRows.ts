@@ -4,8 +4,8 @@
  * Month starts, and the Bengali and Kollam years, come from three years of the _Rashtriya Panchang_
  * (India Meteorological Department, Positional Astronomy Centre): April 1984 to March 1985, April
  * 1992 to March 1993 and April 2025 to March 2026, with single month starts from other editions that
- * decide a rule or open a year. Some Malayalam days come from the Government of Kerala's public
- * holiday lists.
+ * decide a rule or open a year. Some Malayalam days come from the Government of Kerala: its public
+ * holiday lists, a gazette date and a new year it kept.
  *
  * Where the Panchang prints only the Kollam year that begins within the edition, the days before the
  * first of Chingam are counted as one less: 1159, 1167 and 1200, before its printed 1160, 1168 and
@@ -47,6 +47,8 @@ const KERALA_NEW_YEAR_2023 =
  * applied the rule of each calendar to the Sun's and Moon's positions from the Swiss Ephemeris
  * 2.10.03 (pyswisseph, its built-in Moshier model), and only the resulting dates were compared.
  * All rows match. It confirms the month and day only: its years come from the same fixed offsets.
+ * The Malayalam rows were run again on 2026-12-29 with the limit of three fifths of the daylight,
+ * and all match.
  */
 const CHECK: OracleSource = {
   cite: "Swiss Ephemeris 2.10.03 positions under the calendar's month-start rule, computed by separate code written for the test",
@@ -157,15 +159,29 @@ export const HINDU_SOLAR_BENGALI_ROWS: readonly OracleRow<HinduSolarOracleFields
     start("2026-07-17", 1433, 4, 1948),
   ];
 
-/** The start of Kollam 1199: the Panchang and Kerala's own calendars are a day apart. */
-const KOLLAM_1199: OracleRow<HinduSolarOracleFields> = {
-  ...start("2023-08-18", 1199, 1, 1945),
-  sources: [
-    { cite: panchang(1945), kind: "published", agrees: true },
-    { cite: KERALA_NEW_YEAR_2023, kind: "published", agrees: false },
-  ],
-  note: "Kerala kept 1 Chingam 1199 on 17 August 2023. The Sun entered the sign just after the 18-ghatika limit, so the rule and the Rashtriya Panchang give the next day.",
-};
+const KERALA_GAZETTE_2018 =
+  "Kerala Gazette Extraordinary Vol. VII No. 347, 12 February 2018, dated 29 Makaram 1193, https://prsindia.org/files/bills_acts/bills_states/kerala/2018/No.12-18.pdf";
+
+/**
+ * A month start on which Kerala's own date and the _Rashtriya Panchang_ are a day apart. The row
+ * holds Kerala's.
+ */
+function keralaStart(
+  iso: string,
+  year: number,
+  month: number,
+  kerala: string,
+  almanac: string,
+  note: string,
+): OracleRow<HinduSolarOracleFields> {
+  return {
+    ...row(iso, year, code(month), 1, kerala, note),
+    sources: [
+      { cite: kerala, kind: "published", agrees: true },
+      { cite: almanac, kind: "published", agrees: false },
+    ],
+  };
+}
 
 export const HINDU_SOLAR_MALAYALAM_ROWS: readonly OracleRow<HinduSolarOracleFields>[] =
   [
@@ -204,18 +220,34 @@ export const HINDU_SOLAR_MALAYALAM_ROWS: readonly OracleRow<HinduSolarOracleFiel
       "2025-08-17",
       "2025-09-17",
       "2025-10-18",
-      "2025-11-17", // Decided by the 18-ghatika limit.
+      "2025-11-17",
       "2025-12-16",
       "2026-01-15",
       "2026-02-13",
       "2026-03-15",
     ]),
     start("2026-08-17", 1202, 1, 1948),
-    // Decided by the 18-ghatika limit.
     start("2019-09-17", 1195, 2, 1941),
     start("2021-10-17", 1197, 3, 1943),
     start("2021-11-16", 1197, 4, 1943),
-    KOLLAM_1199,
+    // The Sun entered the sign after three fifths of the daylight, and before 18 ghatikas.
+    keralaStart(
+      "2018-01-15",
+      1193,
+      6,
+      KERALA_GAZETTE_2018,
+      `${RP_1939}, page x`,
+      "The gazette's date puts 1 Makaram 1193 on 15 January 2018. The Rashtriya Panchang prints 14 January.",
+    ),
+    // The Sun entered the sign before three fifths of the daylight, and after 18 ghatikas.
+    keralaStart(
+      "2023-08-17",
+      1199,
+      1,
+      KERALA_NEW_YEAR_2023,
+      panchang(1945),
+      "Kerala kept 1 Chingam 1199 on 17 August 2023. The Rashtriya Panchang prints 18 August.",
+    ),
     start("2023-09-18", 1199, 2, 1945),
     // Kerala's holiday lists.
     row("2021-01-02", 1196, "M05", 18, KERALA_2021),

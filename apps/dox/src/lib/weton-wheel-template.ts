@@ -32,6 +32,7 @@ import {
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
 import { range } from "~/widgets/primitives/range/range";
+import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import styles from "~/widgets/tools/weton-wheel.module.css";
 import { NO_DATE } from "./calendrical-text";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
@@ -189,7 +190,7 @@ export function renderWetonWheelTemplate(
     { name: WIDGET_NAME, label: "Weton Wheel", scope: idPrefix },
     html`${inputs}${reading}${round}${returns}${toolFooter({
       id,
-      slotClass: styles.slot!,
+      slotClass: layout.slot!,
       maxCallLines: MAX_CALL_LINES,
       callsLabel: "Every call behind this weton",
       callsHeading: "5. The calls",

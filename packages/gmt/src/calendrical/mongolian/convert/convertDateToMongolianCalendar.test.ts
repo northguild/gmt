@@ -27,7 +27,7 @@ describe("convertDateToMongolianCalendar", () => {
     iso             | fields                                                                                         | why
     ${"2025-03-01"} | ${{ year: 2025, monthCode: "M01", day: 2, dayOfYear: 1, daysInMonth: 29 }}                     | ${"1 is skipped at New Year"}
     ${"2025-02-22"} | ${{ year: 2024, month: 13, monthCode: "M12", day: 24, repeatedDay: "second", dayOfYear: 379 }} | ${"the 13th month"}
-    ${"2006-01-30"} | ${{ year: 2006, month: 1, monthCode: "M01L", day: 1, dayOfYear: 1 }}                           | ${"New Year in a leap month"}
+    ${"2006-01-30"} | ${{ year: 2006, month: 1, monthCode: "M00L", day: 1, dayOfYear: 1 }}                           | ${"New Year in a leap month"}
     ${"2006-03-01"} | ${{ year: 2006, month: 2, monthCode: "M01", day: 2, dayOfYear: 31 }}                           | ${"1 is skipped after the leap month"}
     ${"2011-02-03"} | ${{ year: 2011, monthCode: "M01", day: 1, repeatedDay: "first" }}                              | ${"a month before the Tibetan New Year"}
     ${"1992-02-12"} | ${{ year: 1992, monthCode: "M01", day: 9 }}                                                    | ${"Janson A.3 footnote"}

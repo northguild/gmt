@@ -17,10 +17,10 @@ import {
   setRange,
   type RenderedWidget,
 } from "~/test/render-widget";
-import { SIGNAL_TEXT as NO_SIGNAL_SHORT } from "~/widgets/families/holiday/signal-plates";
 import { ROW_COUNT } from "./year-rows";
 import type { MonthDayLib } from "./month-day-lib";
 import { monthDayLib } from "~/test/month-day-lib";
+import { SIGNAL_TEXT as NO_SIGNAL_SHORT } from "./calendrical-text";
 
 const recorded: { name: string; args: unknown[] }[] = [];
 
@@ -144,7 +144,7 @@ describe("the plates and the rows", () => {
 describe("NO SIGNAL against an empty result", () => {
   it("a value no reader accepts is NO SIGNAL on every cell, with the reason", async () => {
     const rendered = await mount({ value: "--02-30" });
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this date.");
     for (const row of bodyRows()) expect(isSignal(cellsOf(row)[0]!)).toBe(true);
     expect(reason()).toHaveTextContent("NO SIGNAL");
     await expectNoAxeViolations(rendered.root);
@@ -162,7 +162,7 @@ describe("NO SIGNAL against an empty result", () => {
     const rendered = await mount({ value: "12-25", year: 2025 });
     const first = bodyRows()[0]!;
     expect(summary()).toHaveTextContent("2025: 2025-12-25, kept");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     for (const cell of cellsOf(first)) expect(isSignal(cell)).toBe(false);
     expect(cellsOf(first)[2]).toHaveTextContent("2025-12-25");
     await expectNoAxeViolations(rendered.root);

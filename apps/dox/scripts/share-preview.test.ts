@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { imageHash } from "../src/lib/og-image-version";
-import { SITE_CARD_LINE } from "../src/lib/og-cards";
+import { siteCardLine } from "../src/lib/og-cards";
 import { SITE_URL } from "../src/lib/site";
 import { attributesOf } from "./build-utils/head-tags-scan";
 import { distDirOrSkip as distRootOrSkip } from "./dist-dir";
+import { homeEntry } from "./home-entry";
 
 /**
  * The share tags of every indexable built page, read off `dist/gmt`: one each of the locale, the
@@ -14,6 +15,8 @@ import { distDirOrSkip as distRootOrSkip } from "./dist-dir";
  *
  * Needs a build; each test returns early without one and throws under `DOX_DIST_REQUIRED`.
  */
+
+const SITE_CARD_LINE = siteCardLine(homeEntry().data.hero.tagline);
 
 type Meta = { key: string; content: string };
 

@@ -18,10 +18,11 @@ describe("monthNames", () => {
     expect(plain.samples).toEqual(["M01 Alpha", "M02 Beta"]);
   });
 
-  it("names a leap month by the calendar's rule and reserves room for it", () => {
-    expect(leaping.nameOf("M02L")).toBe("Adhika Beta");
-    expect(leaping.textOf("M01L")).toBe("M01L Adhika Alpha");
-    expect(leaping.samples).toContain("M02L Adhika Beta");
-    expect(leaping.samples).toHaveLength(4);
+  it("names a leap month after the month that follows it, and reserves room for it", () => {
+    expect(leaping.nameOf("M01L")).toBe("Adhika Beta");
+    expect(leaping.textOf("M00L")).toBe("M00L Adhika Alpha");
+    expect(leaping.nameOf("M02L")).toBe("Adhika Alpha");
+    expect(leaping.samples).toContain("M00L Adhika Alpha");
+    expect(leaping.samples).toHaveLength(5);
   });
 });

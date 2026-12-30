@@ -23,6 +23,7 @@ import type {
   HolidayRule,
   ObservancePolicy,
   WeekdayOrdinal,
+  EasterComputus,
 } from "@northguild/gmt";
 import { GMT_MODULES } from "./gmt-modules";
 import { WidgetLoadError } from "./widget-mount";
@@ -36,10 +37,7 @@ export interface HolidayLib {
     weekday: number,
     n: WeekdayOrdinal,
   ): string;
-  easterSunday(
-    year: number,
-    options?: { computus?: "gregorian" | "julian" },
-  ): string;
+  easterSunday(year: number, computus: EasterComputus): string;
   observedDate(
     isoDate: string,
     policy: ObservancePolicy,

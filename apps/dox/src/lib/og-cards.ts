@@ -4,22 +4,26 @@
  * other card is its title. Pure and free of `astro:`
  * imports, so the `/og/…` route and the layout test both read it.
  */
-import { ogImageKey } from "./head-tags";
+import { isHomeId, ogImageKey } from "./head-tags";
 import type { OgCard } from "./og-art";
-
-/** The line under `GMT` on the site card: the first sentence of the home hero's tagline. */
-export const SITE_CARD_LINE =
-  "The most tested and most precise date and time library for JavaScript.";
 
 /** A docs page as the cards read it: its route id and its frontmatter. */
 export type OgDocEntry = {
   id: string;
-  data: { title: string };
+  data: { title: string; hero?: { tagline?: string } };
 };
 
+/** The line under `GMT` on the site card: the first sentence of the home hero's tagline. */
+export function siteCardLine(tagline: string): string {
+  return /^.*?[.!?](?=\s|$)/.exec(tagline)?.[0] ?? tagline;
+}
+
 export function ogCards(docs: readonly OgDocEntry[]): Record<string, OgCard> {
+  const tagline = docs.find((entry) => isHomeId(entry.id))?.data.hero?.tagline;
+  if (!tagline)
+    throw new Error("The share cards need the home page's hero tagline.");
   const cards: Record<string, OgCard> = {
-    site: { kind: "site", line: SITE_CARD_LINE },
+    site: { kind: "site", line: siteCardLine(tagline) },
   };
   for (const entry of docs) {
     const key = ogImageKey(entry.id);

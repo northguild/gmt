@@ -1,211 +1,104 @@
 ---
 title: Helping fix Temporal
 description: >
-  GMT helps fix the Temporal standard and its polyfill: the bugs we found, how
-  GMT already gives you the correct answer, and a live tracker of the fixes we
-  sent back.
+  GMT helps fix the Temporal standard and its polyfill: the bugs we found,
+  which ones GMT works around, and a live tracker of the fixes we sent back.
 slug: upstream
 industries: [core]
 ---
 
+import EngineBugs from "../../components/EngineBugs.astro";
 import UpstreamDefects from "../../components/UpstreamDefects.astro";
+import UpstreamFigures from "../../components/UpstreamFigures.astro";
 import UpstreamListings from "../../components/UpstreamListings.astro";
 import UpstreamTracker from "../../components/UpstreamTracker.astro";
 import { gmtVersion } from "../../generated/versions";
 import { polyfillFigures } from "../../lib/bundle-size-figures";
 
-GMT is built on [Temporal](https://tc39.es/proposal-temporal/), the new JavaScript date and
-time standard. Node and some browsers now have Temporal built in, but GMT runs on the community
-[`temporal-polyfill`](https://github.com/fullcalendar/temporal-polyfill) {polyfillFigures.shippedVersion}
-everywhere, so it gives the same answer on every runtime. Every week, GMT's whole test suite also runs on the built-in
-engines.
+When a test finds a bug in Temporal, in an engine or in the language data, we report it. For most of them, GMT already gives the standard's answer; the figures count the ones it does not.
 
-**If you use GMT, there is nothing on this page for you to do.** The polyfill has a handful of bugs
-in rare corners of the calendar. GMT spots each one and gives you the right answer anyway. The rest
-of this page is the detail: which bugs, and what we have done to get them fixed for everyone.
-
-We test GMT against the Temporal standard itself, never against the polyfill, so we can see when the
-polyfill is wrong. When it is, we send the fix to the people who maintain the polyfill, and to the
-Temporal standard's own reference code where the same bug lives there too.
-
-## Which bugs GMT still works around
-
-Each row is one bug in the polyfill, together with the code GMT runs instead so that you still get
-the right answer.
-
-The middle column says whether GMT still needs that code. GMT includes a small test for each bug and
-runs it against the polyfill version it depends on; the numbers are what those tests returned when
-this page was built. When the polyfill fixes a bug, the row changes on its own.
-
-<UpstreamDefects />
-
-**Still needed?** shows what GMT's own tests for that bug returned against the polyfill version it
-depends on. A dash under **What we sent** means we had nothing to send to the polyfill: someone had
-already fixed the bug, it cannot reach anyone using GMT, or the bug is in a browser's or Node's own
-date formatting. Those reports are listed under [Native engines](#native-engines). **Kept on
-purpose** means every check passes, but only because the polyfill version GMT depends on cannot show
-that bug yet. GMT keeps its fix until someone has checked a newer release.
-
-## How a fix reaches you
-
-`temporal-polyfill` publishes fixes in its regular patch releases. Every week, GMT's upgrade check
-(the polyfill-swap leg of the [weekly runs](https://github.com/northguild/gmt/actions/workflows/temporal-oracle.yml))
-runs the test for every bug in the table above, and GMT's whole test suite, against each new
-release. When every test for a bug passes, GMT marks that workaround as removable and takes it out in
-a GMT release. Until then, GMT's own code covers the bug.
-
-The maintainers of `@js-temporal/polyfill`, which GMT ran on before, asked us to send fixes to the
-Temporal standard first, because they were bringing that polyfill back in line with the standard one
-change at a time. That is why several of the pull requests below were closed with thanks instead of
-merged. None was turned down; each was sent where it would do more good.
-
-## Why this polyfill
-
-From {polyfillFigures.firstShippedGmt}, GMT runs on [`temporal-polyfill`](https://github.com/fullcalendar/temporal-polyfill) {polyfillFigures.shippedVersion} from FullCalendar, imported from `temporal-polyfill/full/implementation`. GMT releases up to {polyfillFigures.previousGmt} ran on [`@js-temporal/polyfill`](https://github.com/js-temporal/temporal-polyfill) {polyfillFigures.previousVersion}. There are three reasons. Month arithmetic takes bounded time on `temporal-polyfill` for any amount inside Temporal's range, where `@js-temporal/polyfill` steps through months in a loop that can run for a long time on a very large amount. `temporal-polyfill` has a maintained release line: it fixed every bug we reported to it up to November 2026, each in its next release. And it is smaller, {polyfillFigures.floorGzipped} gzipped against {polyfillFigures.previousFloorGzipped}, which is {polyfillFigures.floorDifferenceGzipped} less on every import. The [bundle size](/bundle-size/#why-gmt-uses-temporal-polyfill) page has the figures for each function.
-
-On Node, GMT's whole test suite passes on `temporal-polyfill` with no test failing that passes on `@js-temporal/polyfill`, and its UTC offsets match `Intl.DateTimeFormat` in every time zone, on every day from 1970 to ten years ahead. Three limits remain, and GMT works around each one. An amount of months outside Temporal's range still makes the polyfill do work that grows with the amount before it throws, so GMT refuses those amounts first. A length measured from a time in an hour that happens twice gets an answer in two cases where the standard has none, so GMT returns its empty value there. The third, which its maintainers closed as a known limitation (FullCalendar #118, not our report), is that it can treat a link name such as `Asia/Calcutta` as a different zone from `Asia/Kolkata`. GMT's own probe sees it in WebKit, as `Etc/UTC` not equal to `UTC`, and GMT corrects that comparison there.
-
-Comparing every calendar's years with Node's built-in Temporal found two more differences in `temporal-polyfill`, and we sent a fix for each. From 1502 AP (2123), 78 Persian years are leap years where the built-in Temporal makes the next year the leap year, so each next year starts a day late. We reported it as [#127](https://github.com/fullcalendar/temporal-polyfill/issues/127), and our fix, [#131](https://github.com/fullcalendar/temporal-polyfill/pull/131), was released on 29 November 2026. Chinese and Dangi dates are read from `Intl.DateTimeFormat`, which disagrees with the built-in Temporal in some years: it puts Chinese New Year 2027 on 7 February, not 6 February. We reported it as [#128](https://github.com/fullcalendar/temporal-polyfill/issues/128) and sent a fix as [#132](https://github.com/fullcalendar/temporal-polyfill/pull/132). The maintainer keeps these two calendars on `Intl.DateTimeFormat` on purpose, so that a date's fields always match how the same runtime formats it, and closed #128 as working as intended. GMT computes Chinese and Dangi dates itself, from the same ICU4X year tables, so its dates do not change with the runtime. The full comparison is in GMT's repository:
-[`temporal-polyfill-swap.md`](https://github.com/northguild/gmt/blob/main/context/domination/research/temporal-polyfill-swap.md).
-
-Building dates from era names found one more. `temporal-polyfill` lower-cases an era and strips its spaces and symbols before it matches it, and reads `a` and `b` as `ce` and `bce`, so `REIWA`, `AD` or `a` builds a date where the built-in Temporal throws. We reported it as [#139](https://github.com/fullcalendar/temporal-polyfill/issues/139) on 10 December 2026. Until a release matches the era exactly, GMT checks the era itself and returns its empty value for one the standard refuses.
+<UpstreamFigures />
 
 ## What we sent, and what happened to it
 
-Sometimes a fix is already written and waiting, and another pull request would only add noise. What
-helps then is evidence: a way to reproduce the bug, and measurements of what the pending fix
-changes. Those are listed here too, marked as someone else's work.
+Sometimes a fix is already written and waiting. What helps then is evidence, a way to reproduce the
+bug and measurements of what the fix changes, so those are listed too, marked as someone else's work.
 
 <UpstreamTracker />
+
+## Native engines
+
+Every week, GMT runs its whole test suite on the Temporal built into Node 26, Chromium, Firefox,
+WebKit on Linux and WebKit on macOS. A failure that no known bug explains opens an issue in GMT's
+repository. The [weekly runs](https://github.com/northguild/gmt/actions/workflows/temporal-oracle.yml)
+list the exact engine versions, and [Pulse](/pulse/) says what each check watches and when it
+retires. These are the bugs in the engines themselves.
+
+<EngineBugs />
+
+## Which bugs GMT still works around
+
+Each row is one bug in the polyfill, with the code GMT runs instead so that you still get the right
+answer. **Still needed?** shows what GMT's own tests for that bug returned against the polyfill
+version it depends on, so the row changes on its own when a release fixes the bug. A dash under
+**What we sent** means there was nothing to send to the polyfill: someone had already fixed the bug,
+it cannot reach anyone using GMT, or it is in an [engine's](#native-engines) own date formatting.
+**Kept on purpose** means every check passes only because the polyfill version GMT depends on cannot
+show that bug yet, so GMT keeps its fix until someone has checked a newer release.
+
+<UpstreamDefects />
+
+## How it works
+
+GMT is built on [Temporal](https://tc39.es/proposal-temporal/), and runs on the community
+[`temporal-polyfill`](https://github.com/fullcalendar/temporal-polyfill) {polyfillFigures.shippedVersion}
+everywhere, so it gives the same answer on every runtime. We test GMT against the standard, never
+against the polyfill.
+
+**You don't need to do anything.** Where the polyfill has a bug, GMT first checks whether the
+installed copy still has it and uses its own code only if so. Every week, the polyfill-swap leg of
+the [weekly runs](https://github.com/northguild/gmt/actions/workflows/temporal-oracle.yml) tries each
+new release, and a workaround that is no longer needed is removed in a GMT release. GMT's answers are
+also compared with Chrome's built-in Temporal in every calendar Temporal has: on sample days across
+Temporal's whole range, and in `chinese` and `dangi` on every day from 1900 to 2102. For GMT
+{gmtVersion} that comparison found no differences.
+
+These are rare edge cases, mostly at the very start or end of Temporal's range, in non-Gregorian
+calendars, in time zone history from before the 1850s, or where a zone changed its clocks twice
+within a few weeks. Each fix is tested on a real build of the polyfill, with and without the change,
+with the report's own example. The correct answer comes from the standard, its test suite (test262)
+and Chrome's Temporal, never from the polyfill.
+
+### Why this polyfill
+
+From {polyfillFigures.firstShippedGmt}, GMT runs on `temporal-polyfill` {polyfillFigures.shippedVersion}
+from FullCalendar; releases up to {polyfillFigures.previousGmt} ran on
+[`@js-temporal/polyfill`](https://github.com/js-temporal/temporal-polyfill) {polyfillFigures.previousVersion}.
+Month arithmetic takes bounded time for any amount inside Temporal's range, it has a
+maintained release line, and it is {polyfillFigures.floorGzipped} gzipped against
+{polyfillFigures.previousFloorGzipped}, which is {polyfillFigures.floorDifferenceGzipped} less on
+every import ([bundle size](/bundle-size/#why-gmt-uses-temporal-polyfill)).
+
+GMT covers the limits found in the move: it refuses an amount of months too large for Temporal before
+the polyfill works on it, returns its empty value where the standard has no answer for a repeated
+hour, matches era names exactly ([#139](https://github.com/fullcalendar/temporal-polyfill/issues/139)),
+corrects the `Etc/UTC` and `UTC` comparison in WebKit (FullCalendar #118, not our report), and
+computes Chinese and Dangi dates itself from the ICU4X year tables. We also reported Persian leap
+years ([#127](https://github.com/fullcalendar/temporal-polyfill/issues/127), fixed by
+[#131](https://github.com/fullcalendar/temporal-polyfill/pull/131)) and Chinese New Year
+([#128](https://github.com/fullcalendar/temporal-polyfill/issues/128), closed as working as
+intended). Each report is written up in
+[`temporal-polyfill-swap.md`](https://github.com/northguild/gmt/blob/main/context/domination/research/temporal-polyfill-swap.md)
+and, for `@js-temporal/polyfill`,
+[`js-temporal-polyfill-bugs.md`](https://github.com/northguild/gmt/blob/main/context/domination/js-temporal-polyfill-bugs.md).
+Fixes for that polyfill also go to the standard's own
+[reference code](https://github.com/tc39/proposal-temporal) where the same bug lives there.
 
 ## Beyond Temporal
 
 GMT also asks other projects to list it when a list or comparison should include it: by a pull request, or by an issue where only collaborators may open one.
 
 <UpstreamListings />
-
-## What this means for you
-
-**You don't need to do anything.** Where the polyfill has one of these bugs, GMT uses its own
-correct code instead. The first time it needs a fix, it checks whether the installed polyfill still has that
-bug; where the bug is gone, GMT uses the polyfill directly. You get the same correct answer either
-way.
-
-So when a polyfill release carries these fixes, GMT's extra code simply stops being used. Your
-results don't change, which is the point: there is nothing here for you to keep track of.
-
-These checks run on their own, so nobody has to remember them. Every bug on this page has a test
-that runs against the installed polyfill, and GMT's answers are compared with the Temporal built
-into Chrome — date by date, across every calendar GMT supports. For GMT {gmtVersion} that comparison
-found no differences.
-
-## Native engines
-
-Every week, GMT runs its whole test suite on the Temporal built into Node 26, Chromium,
-Firefox, WebKit on Linux and WebKit on macOS, and expects the same answers it gets on the polyfill. A failure that no known bug
-explains opens an issue in GMT's repository. Each run lists the exact engine versions it used:
-see the [weekly runs](https://github.com/northguild/gmt/actions/workflows/temporal-oracle.yml),
-and [Pulse](/pulse/) for what each check watches and when it retires.
-
-The built-in engines have a few bugs of their own. We report each one we find. The list so far:
-
-- [`unicode-org/icu4x#8620`](https://github.com/unicode-org/icu4x/issues/8620): Node and Chromium
-  reject a one-letter annotation key, such as `[a=bc]`, which the standard allows.
-- [`boa-dev/temporal#529`](https://github.com/boa-dev/temporal/issues/529): Node and Chromium
-  accept the calendar `islamic`, which the standard says to reject.
-- Node 26 throws when it rounds to the day on a date that starts twice, such as 6 November 2010
-  in `America/Goose_Bay`. Chromium 153 already has the fix, so a later Node will have it too.
-- [`nodejs/node#67457`](https://github.com/nodejs/node/issues/67457): Node 26 adds an extra month
-  or week when it rounds up a length that is a whole number of years, months or weeks. From
-  1 January 2000 to 1 January 2001, rounded up to months, it gives one year and one month. The fix
-  is in `temporal_rs`, the Temporal code that Node and Chromium share. Node 26.14.0, released on
-  30 November 2026, has it, and the report was closed as fixed on 10 December 2026.
-- [`nodejs/node#67076`](https://github.com/nodejs/node/issues/67076): Node 22, 24 and 26 stop with
-  a crash when they split a date into parts in a few languages, such as Burmese with the Buddhist
-  calendar, or Galician with the Hebrew calendar and a full date. These languages' date patterns
-  print the year a week belongs to (see the next item). V8, the JavaScript engine in Node and
-  Chromium, has the fix, and Chromium 158 has it. The report asks Node to take it.
-- In CLDR, the data every engine formats dates with, some languages' date patterns print the year
-  a week belongs to instead of the calendar year. Scottish Gaelic, for example, prints December
-  2025 for 30 December 2024, and Telugu with the Buddhist calendar prints 2026 all year instead of
-  2569. Node, Chromium and Safari all print it. Someone else reported two of these languages as
-  [CLDR-19873](https://unicode-org.atlassian.net/browse/CLDR-19873), and
-  [our comment there](https://unicode-org.atlassian.net/browse/CLDR-19873?focusedCommentId=213171)
-  adds the rest. CLDR 49.1, published on 23 December 2026, has the fix; an engine prints the right
-  year once it ships that data.
-- Node, Chromium and Safari print a few other years wrong. Japanese calendar dates before 1873
-  come out in a Japanese era such as Meiji 5, where the standard gives the Gregorian era;
-  [`ICU-23341`](https://unicode-org.atlassian.net/browse/ICU-23341) fixes the years before Meiji
-  in ICU 79.1. Node and Chromium print Islamic dates before the Hijra as a negative year
-  ([`ICU-23327`](https://unicode-org.atlassian.net/browse/ICU-23327)). In Japanese, a two-digit
-  year in the Japanese calendar prints as 令和6年 instead of 令和06年, and the Chinese and Korean
-  calendars pad the Gregorian year shown beside the cycle year, such as 05 for the year 5. We
-  reported these two as [`ICU-23620`](https://unicode-org.atlassian.net/browse/ICU-23620) and
-  [`ICU-23621`](https://unicode-org.atlassian.net/browse/ICU-23621), and Meiji 1 to 5 as
-  [`ICU-23619`](https://unicode-org.atlassian.net/browse/ICU-23619).
-- [`tc39/ecma402#1116`](https://github.com/tc39/ecma402/issues/1116): the standard's rule for
-  years before 1 fits only calendars that count those years backwards in an era of their own, such
-  as BC. It asks to limit the rule to those calendars.
-- [`ICU-20548`](https://unicode-org.atlassian.net/browse/ICU-20548): Node, Chromium and Safari
-  shorten a long zone name in a time range, and drop an offset name such as `GMT-5`.
-- [Bugzilla 1998020](https://bugzilla.mozilla.org/show_bug.cgi?id=1998020): Firefox accepts a
-  zoned date on 19 April −271821, just outside the range the standard allows.
-- [Bugzilla 2085525](https://bugzilla.mozilla.org/show_bug.cgi?id=2085525): Firefox prints AM and
-  PM in a time range that asks for a day period such as "in the morning", when a zone name is shown.
-- WebKit, on Linux and on macOS, adds a year to the 30th of Dhu al-Hijjah in an Islamic year
-  before the Hijra as 13 months, so the result lands a month late. The report to WebKit is pending.
-- WebKit, on Linux and on macOS, throws when it adds a year to the last day of Chaitra in a year
-  before about 4800 BCE. The report to WebKit is pending.
-- [WebKit bug 330688](https://bugs.webkit.org/show_bug.cgi?id=330688): WebKit on Linux, and
-  Safari on macOS 27, reject the time zone ids `CST6CDT`, `EST5EDT`, `MST7MDT` and `PST8PDT`,
-  which the time zone database still defines.
-- [`ICU-23609`](https://unicode-org.atlassian.net/browse/ICU-23609): ICU 75 and later, which WebKit on macOS uses for calendar arithmetic, counts
-  every Persian year before year 0 (621 CE) as a leap year. Adding a month to the 30th of Bahman,
-  the 11th month, in such a year then throws instead of giving the 29th of Esfand. We also
-  reported it on [ICU's support list](https://groups.google.com/a/unicode.org/g/icu-support/c/IJBZUe3T4WY).
-
-GMT gives the standard's answer in every case.
-
-## What kind of bugs are these?
-
-These are the bugs we found. They are rare edge cases. Most only show up:
-
-- near the very first or very last date Temporal can represent (around the year 275,000);
-- in non-Gregorian calendars, such as Hebrew, Persian, Islamic or Japanese;
-- in time zone history from before the 1850s; or
-- in a time zone whose clocks changed twice within a few weeks, such as `Africa/El_Aaiun` in 1976.
-
-Temporal is a large, carefully designed standard, and the polyfill is a big piece of work.
-Finding bugs like these is normal. We found them because GMT tests the unusual corners that
-most code never reaches.
-
-We sent them to three places:
-
-- **The runtime GMT is on** ([`fullcalendar/temporal-polyfill`](https://github.com/fullcalendar/temporal-polyfill)).
-  Every bug we reported there is fixed.
-- **The polyfill GMT ran on before** ([`js-temporal/temporal-polyfill`](https://github.com/js-temporal/temporal-polyfill)),
-  the package that many other projects install. Some of its fixes are already written but
-  not yet in a published release, so we've asked for a new release. That would also fix two
-  bugs other users had already reported.
-- **The Temporal proposal** ([`tc39/proposal-temporal`](https://github.com/tc39/proposal-temporal)),
-  which has its own reference copy of the same code. Where a bug exists there too, we reported
-  it with the same fix, so it's corrected at the source. We also asked one question about the
-  standard's own text: it refuses a string that it writes itself, for a few hours at the very
-  start of the range.
-
-## How we check each fix
-
-- The correct answer comes from the Temporal standard, its official test suite (test262) and the
-  Temporal built into Chrome. We never use the polyfill's own answer as the reference.
-- Each fix is tested on a real build of the polyfill, with and without the change, using the
-  exact example in the report.
-- We also check that the fix doesn't change any answer that was already right.
-
-Every example and fix is written up in full in GMT's repository:
-[`js-temporal-polyfill-bugs.md`](https://github.com/northguild/gmt/blob/main/context/domination/js-temporal-polyfill-bugs.md)
-for the `@js-temporal/polyfill` reports, and
-[`temporal-polyfill-swap.md`](https://github.com/northguild/gmt/blob/main/context/domination/research/temporal-polyfill-swap.md)
-for the `temporal-polyfill` reports and the comparison.
 
 See also: [Why GMT?](/why-gmt/) · [Correct at the edges](/guides/concepts/correct-at-the-edges/) ·
 [Standards](/guides/concepts/standards/)

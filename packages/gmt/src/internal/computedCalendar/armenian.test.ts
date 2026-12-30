@@ -1,3 +1,4 @@
+import { buildComputedDate } from "./buildDate";
 import { describe, expect, it } from "vitest";
 import { armenianOracleCore } from "../../test/computedCalendar/armenianCore";
 import { armenianRows } from "../../test/computedCalendar/armenianRows";
@@ -9,7 +10,6 @@ import {
   armenianDaysInMonth,
   armenianEpochDayOf,
   armenianFieldsAt,
-  buildArmenianDateFromYear,
   readArmenianDate,
 } from "./armenian";
 
@@ -28,6 +28,7 @@ describe("Armenian core anchors", () => {
       dayOfYear: 1,
       daysInMonth: 30,
       daysInYear: 365,
+      monthsInYear: 13,
       inLeapYear: false,
     });
     expect(ARMENIAN_EPOCH_DAY).toBe(-517_720);
@@ -162,11 +163,18 @@ describe("Armenian date helpers", () => {
     year    | monthCode | day  | expected
     ${1476} | ${"M13"}  | ${5} | ${"2027-07-20"}
     ${1476} | ${"M13"}  | ${6} | ${""}
-    ${1476} | ${"M14"}  | ${1} | ${""}
   `(
     "builds $year $monthCode $day as '$expected'",
     ({ year, monthCode, day, expected }) => {
-      expect(buildArmenianDateFromYear(year, monthCode, day)).toBe(expected);
+      expect(buildComputedDate(ARMENIAN_CALENDAR, year, monthCode, day)).toBe(
+        expected,
+      );
     },
   );
+
+  it("throws for a month code the calendar does not have", () => {
+    expect(() => buildComputedDate(ARMENIAN_CALENDAR, 1476, "M14", 1)).toThrow(
+      RangeError,
+    );
+  });
 });

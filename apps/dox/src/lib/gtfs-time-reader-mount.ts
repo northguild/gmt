@@ -38,7 +38,6 @@ import {
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import {
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
@@ -96,6 +95,7 @@ import { loadRailLib, type RailLib } from "./rail-lib";
 import { withBase } from "./site";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
 import { link } from "~/widgets/builders/link";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 export type { GtfsTimeReaderArgs } from "./gtfs-time-reader";
 

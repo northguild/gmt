@@ -11,7 +11,7 @@ import {
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-} from "~/data/southeast-asian-lunar";
+} from "~/data/calendar-ranges";
 import { fieldOf, readCall } from "./calendrical-calls";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
 import { readMonth, type FortnightReading } from "./fortnight-month";

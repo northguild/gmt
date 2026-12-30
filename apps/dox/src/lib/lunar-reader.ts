@@ -67,6 +67,31 @@ export function isLeapCode(code: string): boolean {
   return code.endsWith("L");
 }
 
+/**
+ * What a Tibetan or Mongolian almanac calls a leap month: it prints it under the number of the
+ * month after it, so `M04L` is the leap 5th month and `M00L` the leap 1st.
+ */
+export function almanacLeapName(code: string): string {
+  const printed = (Number(code.slice(1, -1)) % 12) + 1;
+  const suffix = ["st", "nd", "rd"][printed - 1] ?? "th";
+  return `leap ${printed}${suffix} month`;
+}
+
+/** A compared month's name for its leap month, for the two calendars an almanac numbers ahead. */
+export const printedLeap = (
+  calendar: string,
+  code: string,
+): { leapName?: string } =>
+  (calendar === "tibetan" || calendar === "mongolian") && isLeapCode(code)
+    ? { leapName: `the almanac's ${almanacLeapName(code)}` }
+    : {};
+
+/** Both names of a leap month, or nothing for an ordinary one. */
+export const almanacLeapLine = (code: string): string =>
+  isLeapCode(code)
+    ? ` The almanac's ${almanacLeapName(code)}; code ${code}.`
+    : "";
+
 /** The leap month: the code the walk found that is a leap code, as a string. */
 export function leapOf(months: readonly MonthRow[]): string | null {
   return months.find((m) => isLeapCode(m.code))?.code ?? null;
@@ -81,6 +106,8 @@ export interface WalkSteps {
   iso(date: string, calls: string[]): string;
   days(from: string, next: string, calls: string[]): number | null;
   yearOf(date: string, calls: string[]): string;
+  /** The length of the calendar's last month, which has no next month to count to. */
+  daysToEnd?(from: string, calls: string[]): number | null;
 }
 
 /**
@@ -100,7 +127,10 @@ function walkMonths(
     const next = steps.next(first, calls);
     const code = steps.code(first, calls);
     const iso = steps.iso(first, calls);
-    const days = next === "" ? null : steps.days(first, next, calls);
+    const days =
+      next === ""
+        ? (steps.daysToEnd?.(first, calls) ?? null)
+        : steps.days(first, next, calls);
     rows.push({ year, code, first: iso, days, startsYear: step === 0 });
     if (next === "") break;
     if (steps.yearOf(next, calls) !== String(year)) break;
@@ -269,6 +299,7 @@ function readOf(
 function calendricalSteps(
   adapter: LunisolarAdapter,
   plain: CalendricalLib["plain"],
+  lastDay: string | undefined,
 ): WalkSteps {
   // Each date is read once and the reading serves its code and, as the next date, its year.
   const reads = new Map<string, Read | null>();
@@ -292,6 +323,14 @@ function calendricalSteps(
     iso: (date) => date,
     days: (from, next, calls) => civilDays(plain, from, next, calls),
     yearOf: (date, calls) => readOnce(date, calls)?.year ?? "",
+    ...(lastDay === undefined
+      ? {}
+      : {
+          daysToEnd(from: string, calls: string[]): number | null {
+            const between = civilDays(plain, from, lastDay, calls);
+            return between === null ? null : between + 1;
+          },
+        }),
   };
 }
 
@@ -304,7 +343,7 @@ export function calendricalReader(
   const steps =
     adapter.kind === "lunisolarPrintedDay"
       ? printedDaySteps(adapter, plain)
-      : calendricalSteps(adapter, plain);
+      : calendricalSteps(adapter, plain, lunarRow(id).lastDay);
   return {
     id,
     months: (year, calls) => walkMonths(steps, year, calls),

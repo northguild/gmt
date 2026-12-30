@@ -35,7 +35,7 @@ describe("watat year map", () => {
       expect(summary()).toHaveTextContent("Years 1292 to 1481"),
     );
     expect(summary()).toHaveTextContent("Year 1377 is a big watat year");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(view.root);
   });
 
@@ -77,21 +77,25 @@ describe("watat year map", () => {
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent("Years 1216 to 1405"),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for text the library refuses, and recovers", async () => {
+  it("says text the library refuses cannot be read, and recovers", async () => {
     const view = await mount({ preset: "since-1312", year: "abc" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     await view.user.clear(chosen());
     await view.user.type(chosen(), "1377");
     await vi.waitFor(() => expect(summary()).toHaveTextContent("Year 1377 is"));
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for a first year that is no whole number", async () => {
+  it("says a first year that is no whole number cannot be read", async () => {
     await mount({ firstYear: "abc", year: "1377" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     expect(firstYear()).toHaveValue("abc");
   });
 });

@@ -55,6 +55,7 @@ type Twin = {
   format: Intl.DateTimeFormat;
   index: number;
   numeric: boolean;
+  zone: boolean;
 };
 type Field = { type: string; keys: string[] };
 
@@ -177,6 +178,7 @@ function buildTwins(
           numeric:
             (own.month === "numeric" || own.month === "2-digit") &&
             own.era === undefined,
+          zone: own.timeZoneName !== undefined,
         });
       }
     } catch {
@@ -335,9 +337,9 @@ function varyingNames(
 }
 
 /**
- * A formatter's text at a time value with the digits of each name in `varyingNames` hidden, the
- * length kept: its digit runs are then the same on every date, which `analyse` and `repairText`
- * need. A name is found where no digit touches it (ksb narrow weekday `3` beside a day `13`).
+ * A formatter's text at a time value with the digits of each name in `varyingNames`, and of the
+ * zone name (`GMT` beside `GMT+1`, `GMT-5` beside `GMT-4:56:02`), hidden, the length kept: its
+ * digit runs are then the same on every date, which `analyse` and `repairText` need. A name is found where no digit touches it (ksb narrow weekday `3` beside a day `13`).
  *
  * @param options the options the formatter was built with
  * @param resolved its resolved options
@@ -363,11 +365,11 @@ export function createNameMask(
     // Twins of one field print it once: ksb narrow weekday `1` from two twins on Chaitra 1 is one
     // name, and the day's `1` stays.
     const hidden = new Set<string>();
-    for (const { type, key, value } of varying.size === 0
-      ? []
-      : candidatesFrom(twins, ms)) {
+    const read = varying.size === 0 ? twins.filter((twin) => twin.zone) : twins;
+    for (const { type, key, value } of candidatesFrom(read, ms)) {
       const name = `${type}:${value}`;
-      if (!varying.has(key) || hidden.has(name)) {
+      const hides = type === "timeZoneName" || varying.has(key);
+      if (!hides || hidden.has(name)) {
         continue;
       }
       hidden.add(name);

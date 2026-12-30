@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { zoneProbe } from "~/data/zone-probe";
-import { CALENDRICAL_CALENDARS } from "~/lib/calendrical-calendars";
 import {
   CALENDARS,
   assertCalendarRecord,
   calendarExperiment,
   calendarRecord,
-  nextCalendars,
+  computedCalendars,
+  moreCalendars,
   type CalendarRecord,
 } from "./calendars";
 
@@ -132,17 +132,11 @@ describe("experiment 5, calendars", () => {
     expect(row("gmt").cells.map((c) => c.value)).toEqual(["✓", "✓", "✓", "✓"]);
   });
 
-  it("makes the footnote the calendars GMT adds next", () => {
-    expect(view.footnote).toBe(nextCalendars);
-    expect(nextCalendars).toBe(
-      "Coming to GMT: calendars Temporal does not cover, such as Hindu, Thai, Lao and Khmer.",
+  it("makes the footnote the calendars past Temporal", () => {
+    expect(view.footnote).toBe(moreCalendars);
+    expect(moreCalendars).toBe(
+      `GMT also computes ${computedCalendars.length} calendars that Temporal does not cover, such as Burmese, Hindu lunisolar, Khmer lunar and Tibetan.`,
     );
-  });
-
-  it("lists no calendar the library already ships", () => {
-    for (const { label } of CALENDRICAL_CALENDARS) {
-      expect(nextCalendars).not.toContain(label);
-    }
   });
 
   it("puts each sweep's size in its column header", () => {
@@ -168,5 +162,50 @@ describe("experiment 5, calendars", () => {
     expect(view.fed).toContain(`${ids.length} libraries`);
     expect(view.fed).toContain("built from its calendar fields and read back");
     expect(view.fed).toContain("native Temporal on Node 26.");
+  });
+});
+
+/** A sentence that says something is still to come. */
+const PLANNED =
+  /\b(coming to|adds? next|planned|will (add|ship)|not yet in)\b/i;
+
+/** The first word of each shipped calendar's name and id. */
+const shipped = new Set(
+  computedCalendars.flatMap(({ id, name: label }) =>
+    [id, label].map((name) => name.split(/[ -]/)[0]!.toLowerCase()),
+  ),
+);
+
+/** The shipped calendars that `text` says are still to come. */
+const promised = (text: string): string[] =>
+  text
+    .split(/(?<=[.!?])\s+|\n\s*\n/)
+    .filter((sentence) => PLANNED.test(sentence))
+    .flatMap((sentence) => sentence.match(/\p{L}+/gu) ?? [])
+    .filter((word) => shipped.has(word.toLowerCase()));
+
+const slides = resolve(import.meta.dirname, "..");
+const sources = readdirSync(slides, { recursive: true, encoding: "utf8" })
+  .filter((file) => /\.(astro|tsx?|mdx?)$/.test(file) && !/\.test\./.test(file))
+  .map((file) => [file, readFileSync(resolve(slides, file), "utf8")] as const);
+
+describe("what the slides say about calendars to come", () => {
+  it("reads the deck's sources", () => {
+    expect(sources.map(([file]) => file)).toContain(
+      "give-me-temporal/calendars.ts",
+    );
+  });
+
+  it.each(sources)("promises no shipped calendar in %s", (_file, text) => {
+    expect(text).not.toContain("Coming to GMT");
+    expect(promised(text)).toEqual([]);
+  });
+
+  it("catches the sentence that once named four shipped calendars", () => {
+    expect(
+      promised(
+        "Coming to GMT: calendars Temporal does not cover, such as Hindu, Thai, Lao and Khmer.",
+      ),
+    ).toEqual(["Hindu", "Thai", "Lao", "Khmer"]);
   });
 });

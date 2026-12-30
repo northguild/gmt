@@ -2,10 +2,13 @@
  * The rule that says on which day an Indian solar month starts, after the Sun enters a sidereal
  * sign (the sankranti). Each rule uses sunrise at one city of its region.
  *
+ * Indian solar calendars: regional civil calendars used by people of every faith. The name follows
+ * the astronomical literature.
+ *
  * - `"bengali"`: West Bengal. The month starts the day after a sankranti that comes before
  *   midnight, else a day later; a sankranti near midnight has its own cases. Sunrise at Kolkata.
- * - `"malayalam"`: Kerala. The month starts on the sankranti's day when it comes less than 18
- *   ghatikas (7 h 12 min) after sunrise, else the next day. Sunrise at Thiruvananthapuram.
+ * - `"malayalam"`: Kerala. The month starts on the sankranti's day when it comes before three fifths
+ *   of the daylight have passed, else the next day. Sunrise and sunset at Thiruvananthapuram.
  * - `"odia"`: Odisha. The month starts on the sankranti's day. Sunrise at Bhubaneswar.
  * - `"tamil"`: Tamil Nadu. The month starts on the sankranti's day when it comes before sunset,
  *   else the next day. Sunrise at Chennai.
@@ -31,6 +34,8 @@ export interface HinduSolarCalendarDate {
   daysInMonth: number;
   /** 365 or 366. */
   daysInYear: number;
+  /** Always 12. */
+  monthsInYear: number;
   /** Whether the year has 366 days. */
   inLeapYear: boolean;
 }

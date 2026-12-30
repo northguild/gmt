@@ -71,7 +71,7 @@ describe("ramadan across years", () => {
     await says("Year 1447:");
     const list = screen.getByRole("tablist");
     await view.user.clear(firstYear());
-    await says("NO SIGNAL, the library read no such years.");
+    await says("The library cannot read this year.");
     expect(screen.getAllByRole("tab", { name: "Year" })).toHaveLength(8);
     expect(screen.getByRole("tablist")).toBe(list);
     expect(firstYear()).toHaveFocus();
@@ -89,12 +89,12 @@ describe("ramadan across years", () => {
     expect(firstYear()).toHaveValue("1624");
   });
 
-  it("says NO SIGNAL under a value the library does not take", async () => {
+  it("says a value the library does not take is refused, under it", async () => {
     const view = await mount();
     await says("Year 1447:");
     await view.user.clear(latitude());
     await view.user.type(latitude(), "200");
-    await says("NO SIGNAL on a value of the rule, so no year is read.");
+    await says("A value of the rule is refused, so no year is read.");
     expect(latitude()).toHaveAccessibleDescription(/NO SIGNAL/);
     expect(tab("1447")).toBeInTheDocument();
   });
@@ -107,14 +107,14 @@ describe("ramadan across years", () => {
     await says("Year 1631:");
     const zone = screen.getByRole("textbox", { name: "Time zone" });
     await view.user.clear(zone);
-    await says("NO SIGNAL on a value of the rule, so no year is read.");
+    await says("A value of the rule is refused, so no year is read.");
     expect(zone).toBeInvalid();
     expect(zone).toHaveAccessibleDescription(/Nothing entered/);
     await view.user.type(zone, "Mars/Base");
     await vi.waitFor(() =>
       expect(zone).toHaveAccessibleDescription(/refused by the library/),
     );
-    await says("NO SIGNAL on a value of the rule, so no year is read.");
+    await says("A value of the rule is refused, so no year is read.");
   });
 
   it("reopens what its link copies", async () => {

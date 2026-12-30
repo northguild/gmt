@@ -30,12 +30,15 @@
  * and the older place of the Gatha days); R. Kadva, Compendium of Fasli Zoroastrian Monthly
  * Calendars 1379 to 1400 A.Y. (2009); the tables and 2026 calendar of avesta.org; the Zoroastrian
  * Association of Northern California (zanc.org, whose script is CC BY-NC-SA); and RE:ONLINE's
- * Khordad Sal and Navroze pages. Numbers compared, no code copied.
+ * Khordad Sal and Navroze pages. Numbers compared, no code copied. Who keeps which calendar:
+ * avesta.org/zcal.html, and p. 4 of R. Kadva's compendium of Bastani calendars
+ * (https://www.zoroastrian.ru/files/users/user5/bastani-3758-3768-zre.pdf).
  *
  * GMT computes this calendar itself because no CLDR id exists for it (an owner-approved exception
  * to the rule that GMT does not compute dates CLDR names). A CLDR type that every engine accepts
  * would retire it.
  */
+import { buildComputedDate } from "./buildDate";
 import { clampDay } from "./clampDay";
 import type {
   ZoroastrianCalendarDate,
@@ -44,7 +47,6 @@ import type {
 import {
   epochDayOf,
   epochDayOfDate,
-  isoDateString,
   isoFieldsOf,
   MAX_EPOCH_DAY,
   MIN_EPOCH_DAY,
@@ -99,7 +101,7 @@ export type ZoroastrianCalendar = ComputedCalendar & {
 
 /** The calendar of one variant; every member is O(1). */
 function zoroastrianCalendar(data: VariantData): ZoroastrianCalendar {
-  // fallow-ignore-next-line code-duplication -- the same isLeap closure as bangla.ts, over another calendar's year starts
+  // fallow-ignore-next-line code-duplication -- the same leap test as longMonthYears.ts, over another calendar's year starts
   const { yearStart, yearOf } = data;
 
   const isLeap = (year: number): boolean =>
@@ -127,11 +129,12 @@ function zoroastrianCalendar(data: VariantData): ZoroastrianCalendar {
       year,
       month,
       monthCode: `M${String(month).padStart(2, "0")}`,
-      // fallow-ignore-next-line code-duplication -- the same date fields as bangla.ts; each core states its own
+      // fallow-ignore-next-line code-duplication -- the same date fields as longMonthYears.ts; each core states its own
       day: r - DAYS_IN_MONTH * (month - 1) + 1,
       dayOfYear: r + 1,
       daysInMonth: daysInMonth(year, month),
       daysInYear: inLeapYear ? 366 : 365,
+      monthsInYear: MONTHS_IN_YEAR,
       inLeapYear,
     };
   };
@@ -139,7 +142,7 @@ function zoroastrianCalendar(data: VariantData): ZoroastrianCalendar {
   return Object.freeze({
     firstEpochDay: MIN_EPOCH_DAY,
     lastEpochDay: MAX_EPOCH_DAY,
-    // fallow-ignore-next-line code-duplication -- the same calendar members as bangla.ts and solarMonths.ts
+    // fallow-ignore-next-line code-duplication -- the same calendar members as javanese.ts and longMonthYears.ts
     fullFieldsAt,
     fieldsAt(epochDay: number) {
       const { year, month, monthCode, day } = fullFieldsAt(epochDay);
@@ -148,7 +151,7 @@ function zoroastrianCalendar(data: VariantData): ZoroastrianCalendar {
     },
     // Every year has `M01` to `M13`, so `overflow` never changes the answer.
     ordinalOfMonthCode(_year: number, monthCode: string) {
-      // fallow-ignore-next-line code-duplication -- the same month-code refusal as bangla.ts; the error names the calendar
+      // fallow-ignore-next-line code-duplication -- the same month-code refusal as javanese.ts; the error names the calendar
       const month = ordinalOfZoroastrianMonthCode(monthCode);
       if (month === null) {
         throw new RangeError(`Invalid Zoroastrian month code: ${monthCode}`);
@@ -228,6 +231,8 @@ export function readZoroastrianDate(
  * The ISO date of a Zoroastrian date given by year, month code and day of `variant`, or `""` when
  * `variant` names none, the year or day is not an integer, the month code is not `M01` to `M13`,
  * the day does not exist, or the date is outside Temporal's range.
+ *
+ * @throws RangeError for a month code the calendar does not have; the public function catches it
  */
 export function buildZoroastrianDateFromYear(
   year: unknown,
@@ -236,26 +241,8 @@ export function buildZoroastrianDateFromYear(
   variant: unknown,
 ): string {
   const calendar = zoroastrianCalendarOf(variant);
-  // fallow-ignore-next-line code-duplication -- the same build guard as bangla.ts, over another calendar and argument
-  const month = ordinalOfZoroastrianMonthCode(monthCode);
-  if (
-    calendar === null ||
-    month === null ||
-    !Number.isInteger(year) ||
-    !Number.isInteger(day)
-  ) {
-    return "";
-  }
-  // fallow-ignore-next-line code-duplication -- the same day bounds check as bangla.ts and solarMonths.ts
-  const y = year as number;
-  const d = day as number;
-  if (d < 1 || d > calendar.daysInMonth(y, month)) {
-    return "";
-  }
-  const epochDay = calendar.epochDayOf(y, month, d);
-  if (epochDay < MIN_EPOCH_DAY || epochDay > MAX_EPOCH_DAY) {
-    return "";
-  }
 
-  return isoDateString(epochDay);
+  return calendar === null
+    ? ""
+    : buildComputedDate(calendar, year, monthCode, day);
 }

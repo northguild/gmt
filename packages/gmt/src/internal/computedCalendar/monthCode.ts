@@ -6,9 +6,9 @@ export interface MonthCodeParts {
 
 /**
  * The grammar of a month code alone: Intl era/monthCode `ParseMonthCode` restricted to month
- * numbers 1-99 (Temporal's grammar also admits `M00L`, which no GMT calendar has): `M`, two ASCII
- * digits `01`-`99`, then an optional `L`. Anything else, a non-string included, is `null`. Each calendar
- * then checks its own month range.
+ * numbers below 100: `M`, two ASCII digits, then an optional `L`. `00` is a number only with `L`:
+ * `M00L` is the leap month before `M01`, and `M00` is no month. Anything else, a non-string
+ * included, is `null`. Each calendar then checks its own month range.
  */
 export function readMonthCode(code: unknown): MonthCodeParts | null {
   if (typeof code !== "string") {
@@ -19,7 +19,7 @@ export function readMonthCode(code: unknown): MonthCodeParts | null {
     return null;
   }
   const number = Number(match[1]);
-  if (number < 1) {
+  if (number === 0 && match[2] === undefined) {
     return null;
   }
   return { number, isLeap: match[2] === "L" };
@@ -37,19 +37,4 @@ export function monthCodeKey(code: string): number {
     throw new RangeError("invalid month code");
   }
   return parts.number * 2 + (parts.isLeap ? 1 : 0);
-}
-
-/**
- * Sort key of a month code in a calendar whose leap month comes first: `MnnL` sorts after the month
- * before and just before `Mnn`.
- *
- * @throws RangeError for text that is not a month code
- */
-export function leapFirstMonthCodeKey(monthCode: string): number {
-  const parts = readMonthCode(monthCode);
-  if (parts === null) {
-    throw new RangeError("invalid month code");
-  }
-
-  return 2 * parts.number - (parts.isLeap ? 1 : 0);
 }

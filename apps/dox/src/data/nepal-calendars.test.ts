@@ -1,12 +1,8 @@
+import { BIKRAM_SAMBAT_RANGE, NEPAL_SAMBAT_RANGE } from "./calendar-ranges";
 import { convertDateToBikramSambatCalendar } from "@northguild/gmt/calendrical/bikram-sambat";
 import { convertDateToNepalSambatCalendar } from "@northguild/gmt/calendrical/nepal-sambat";
 import { addDate, subtractDate } from "@northguild/gmt/plain/calculate";
-import {
-  BIKRAM_SAMBAT_MONTHS,
-  BIKRAM_SAMBAT_RANGE,
-  NEPAL_SAMBAT_MONTHS,
-  NEPAL_SAMBAT_RANGE,
-} from "./nepal-calendars";
+import { BIKRAM_SAMBAT_MONTHS, NEPAL_SAMBAT_MONTHS } from "./nepal-calendars";
 
 describe.each([
   ["Bikram Sambat", convertDateToBikramSambatCalendar, BIKRAM_SAMBAT_RANGE],
@@ -28,7 +24,7 @@ describe("the names", () => {
 
   it("calls a Nepal Sambat leap month Anala", () => {
     const read = convertDateToNepalSambatCalendar("2026-05-17")!;
-    expect(read.monthCode).toBe("M08L");
-    expect(NEPAL_SAMBAT_MONTHS.textOf(read.monthCode)).toBe("M08L Anala");
+    expect(read.monthCode).toBe("M07L");
+    expect(NEPAL_SAMBAT_MONTHS.textOf(read.monthCode)).toBe("M07L Anala");
   });
 });

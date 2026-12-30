@@ -15,10 +15,17 @@ export interface HinduLunisolarCalendarDate {
   /** Year of the reckoning's era, as elapsed years: the number almanacs print. */
   year: number;
   /**
-   * `M01` (Chaitra) to `M12` (Phalguna) in every reckoning; `MnnL` is the adhika month. It comes
-   * before `Mnn` in the two new-moon reckonings. In `"vikram-purnimanta"` it sits inside `Mnn`,
-   * between its krishna and shukla fortnights, and `M01` krishna is the last fortnight of the year,
-   * so sorting by month code does not give date order there.
+   * Place of the month in the reckoning's year, from 1. In `"vikram-purnimanta"` it is the place of
+   * the month code in the year's codes, not date order: Chaitra has one number in both halves, though
+   * its dark half ends the year. That number is 1, or 2 in a year that opens with `M00L`.
+   */
+  month: number;
+  /**
+   * `M01` (Chaitra) to `M12` (Phalguna) in every reckoning; `MnnL` is the leap month after `Mnn`;
+   * `M00L` opens the year. It is the adhika month, and almanacs print it under the name or number
+   * of the month after it, so `M05L` is their leap sixth month. In `"vikram-kartikadi"` the year
+   * starts at `M08`, and in `"vikram-purnimanta"` the leap month sits inside the common month, so
+   * sorting by code does not give date order there.
    */
   monthCode: string;
   /** Bright half (`shukla`, new moon to full moon) or dark half (`krishna`). */
@@ -29,6 +36,12 @@ export interface HinduLunisolarCalendarDate {
   repeatedDay: "first" | "second" | null;
   /** Civil days into the reckoning's year, 1 to 385. */
   dayOfYear: number;
+  /**
+   * Civil days in the month, 29 or 30. In `"vikram-purnimanta"` they are those of the month's two
+   * halves, 28 to 31: a leap month can lie between them, and Chaitra's bright half is in the next
+   * year.
+   */
+  daysInMonth: number;
   /** Civil days in the reckoning's year: 354, 355, 383, 384 or 385. */
   daysInYear: number;
   /** 12 or 13. */

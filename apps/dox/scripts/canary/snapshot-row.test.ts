@@ -56,4 +56,21 @@ describe("snapshotRow", () => {
     const row = snapshotRow(scoped, { probes: 1, failing: 0 });
     expect(row.engines).not.toBe(scoped.engines);
   });
+
+  it.each`
+    failing | host
+    ${0}    | ${"without the defect"}
+    ${1}    | ${"with the defect"}
+  `(
+    "records the same row for a group scoped to releases on a Node $host",
+    ({ failing }) => {
+      const scoped = { ...plain, releases: "some Node 22 releases" };
+      expect(snapshotRow(scoped, { probes: 1, failing })).toEqual({
+        ...scoped,
+        probes: 1,
+        failing: 0,
+        state: "out-of-scope",
+      });
+    },
+  );
 });

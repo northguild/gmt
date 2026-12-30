@@ -22,7 +22,7 @@ import styles from "~/widgets/tools/long-count-odometer.module.css";
 import { type CorrelationError } from "~/widgets/families/maya/correlation-field";
 import type { MayaPlatesReading } from "~/widgets/families/maya/maya-plates";
 import type { CalendricalCall } from "./calendrical-adapter-types";
-import { printCalls } from "./calendrical-text";
+import { printCalls, SIGNAL_TEXT } from "./calendrical-text";
 import { encodeWidgetPermalink } from "./widget-permalink";
 import type {
   OdometerState,
@@ -206,13 +206,13 @@ export function verdictOf(
     case "correlation-refused":
       return {
         tone: "sentinel",
-        title: "⟨ NO SIGNAL ⟩",
+        title: SIGNAL_TEXT,
         detail: "The library refused this correlation.",
       };
     case "long-count-refused":
       return {
         tone: "sentinel",
-        title: "⟨ NO SIGNAL ⟩",
+        title: SIGNAL_TEXT,
         detail: "The library refused this Long Count.",
       };
     case "out-of-range":

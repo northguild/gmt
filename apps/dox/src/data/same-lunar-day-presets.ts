@@ -17,7 +17,17 @@ export interface SameLunarDayPreset {
   } | null;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote = "Opens on the first calendar by name.";
+
 export const SAME_LUNAR_DAY_PRESETS: readonly SameLunarDayPreset[] = [
+  {
+    id: "mongolian-28-2012",
+    label: "Mongolian day 28 from 2012",
+    description: "Printed twice in one month and skipped in another.",
+    calendar: "mongolian",
+    start: { year: 2012, monthCode: "M01", day: 28 },
+  },
   {
     id: "tibetan-25-2012",
     label: "Tibetan day 25 from 2012",
@@ -39,13 +49,6 @@ export const SAME_LUNAR_DAY_PRESETS: readonly SameLunarDayPreset[] = [
     description: "One month prints the number twice.",
     calendar: "tibetan",
     start: { year: 2025, monthCode: "M01", day: 30 },
-  },
-  {
-    id: "mongolian-28-2012",
-    label: "Mongolian day 28 from 2012",
-    description: "Printed twice in one month and skipped in another.",
-    calendar: "mongolian",
-    start: { year: 2012, monthCode: "M01", day: 28 },
   },
   {
     id: "tibetan-5-second-2012",

@@ -1,9 +1,10 @@
+import { JAPANESE_RANGE } from "./calendar-ranges";
 import {
   buildDateFromJapaneseLunisolarCalendarYear,
   convertDateToJapaneseLunisolarCalendar,
 } from "@northguild/gmt/calendrical/japanese-lunisolar";
 import { RESOLUTIONS } from "~/lib/japanese-reader";
-import { JAPANESE_RANGE, RESOLUTION_LABELS } from "./japanese-lunisolar";
+import { RESOLUTION_LABELS } from "./japanese-lunisolar";
 
 describe("the Japanese lunisolar facts", () => {
   it.each(RESOLUTIONS)("ends where the library ends under %s", (resolution) => {

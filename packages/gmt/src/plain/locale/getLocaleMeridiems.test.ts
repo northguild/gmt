@@ -4,16 +4,9 @@ import {
   expectOneOfDateTimeIcu,
   oneOfIcu,
 } from "../../test";
+import { formatTime } from "../format/formatTime";
+import { parseDateTimeWithPattern } from "../parse/parseDateTimeWithPattern";
 import { getLocaleMeridiems } from "./getLocaleMeridiems";
-
-// es-ES's AM/PM markers use a space between "a."/"p." and "m." whose exact character varies by
-// runtime: U+202F (narrow no-break space, ICU 78 on Node 24), a regular space (ICU 78 on Node 26,
-// whose V8 replaces U+202F — see `test/icuVariants.ts`), and U+00A0 (no-break space, ICU 77 / CLDR
-// 47, from the original golden, not re-run here). Spelled out with explicit escapes (rather than
-// literal invisible characters) so the distinction survives editors/diffs that normalize
-// whitespace.
-const esAm = ["a. m.", "a.\u00a0m.", "a.\u202fm."];
-const esPm = ["p. m.", "p.\u00a0m.", "p.\u202fm."];
 
 describe("getLocaleMeridiems", () => {
   // One label per locale on every supported runtime. CJK labels go through
@@ -47,6 +40,7 @@ describe("getLocaleMeridiems", () => {
     ${MustTestLocales.loLA} | ${"ກ່ອນທ່ຽງ"} | ${"ຫຼັງທ່ຽງ"}
     ${MustTestLocales.kmKH} | ${"AM"}     | ${"PM"}
     ${MustTestLocales.boCN} | ${"སྔ་དྲོ་"}   | ${"ཕྱི་དྲོ་"}
+    ${MustTestLocales.boIN} | ${"སྔ་དྲོ་"}   | ${"ཕྱི་དྲོ་"}
     ${MustTestLocales.bnBD} | ${"AM"}     | ${"PM"}
     ${MustTestLocales.msMY} | ${"PG"}     | ${"PTG"}
     ${MustTestLocales.idID} | ${"AM"}     | ${"PM"}
@@ -54,6 +48,7 @@ describe("getLocaleMeridiems", () => {
     ${MustTestLocales.neNP} | ${"पूर्वाह्न"} | ${"अपराह्न"}
     ${MustTestLocales.guIN} | ${"AM"}     | ${"PM"}
     ${MustTestLocales.paIN} | ${"AM"}     | ${"PM"}
+    ${"pa-Arab-PK"}         | ${"AM"}     | ${"PM"}
     ${MustTestLocales.jvID} | ${"Isuk"}   | ${"Wengi"}
   `("returns [$am, $pm] for $locale", ({ locale, am, pm }) => {
     const [actualAm, actualPm] = getLocaleMeridiems(locale);
@@ -61,12 +56,10 @@ describe("getLocaleMeridiems", () => {
     expectDateTimeEqual(actualPm, pm);
   });
 
-  // Labels whose wording or spacing differs between runtimes: es-ES spacing
-  // (see `esAm`/`esPm` above) and pt-PT, where CLDR changed "da manhã"/"da
-  // tarde" (ICU 77 / CLDR 47) to "a.m."/"p.m." (ICU 78 / CLDR 48).
+  // pt-PT, where CLDR changed "da manhã"/"da tarde" (ICU 77 / CLDR 47) to "a.m."/"p.m."
+  // (ICU 78 / CLDR 48).
   it.each`
     locale                  | am                              | pm
-    ${MustTestLocales.esES} | ${oneOfIcu(...esAm)}            | ${oneOfIcu(...esPm)}
     ${MustTestLocales.ptPT} | ${oneOfIcu("a.m.", "da manhã")} | ${oneOfIcu("p.m.", "da tarde")}
   `(
     "returns [AM-label, PM-label] for $locale as one of the known ICU variants",
@@ -74,6 +67,33 @@ describe("getLocaleMeridiems", () => {
       const [actualAm, actualPm] = getLocaleMeridiems(locale);
       expectOneOfDateTimeIcu(actualAm, am);
       expectOneOfDateTimeIcu(actualPm, pm);
+    },
+  );
+
+  // CLDR writes a no-break space inside these labels, which `formatTime` prints as a plain space.
+  it.each`
+    locale                  | am         | pm
+    ${MustTestLocales.esES} | ${"a. m."} | ${"p. m."}
+    ${"es-AR"}              | ${"a. m."} | ${"p. m."}
+    ${"es-CO"}              | ${"a. m."} | ${"p. m."}
+    ${"ca-ES"}              | ${"a. m."} | ${"p. m."}
+  `(
+    "spells the $locale labels as formatTime prints them",
+    ({ locale, am, pm }) => {
+      const options = {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      } as const;
+      expect(getLocaleMeridiems(locale)).toEqual([am, pm]);
+      expect(formatTime("09:05:00", locale, options)).toBe(`9:05 ${am}`);
+      expect(
+        parseDateTimeWithPattern(
+          `2024-01-01 09:05 ${pm}`,
+          "yyyy-MM-dd hh:mm a",
+          locale,
+        ),
+      ).toBe("2024-01-01T21:05:00");
     },
   );
 

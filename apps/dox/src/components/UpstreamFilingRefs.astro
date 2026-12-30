@@ -13,7 +13,7 @@ interface Props {
   filing: UpstreamFiling;
 }
 
-// See `UpstreamFilingRow.astro`: `Astro.props` is untyped in this app, so `Props` is applied here.
+// See `UpstreamCard.astro`: `Astro.props` is untyped in this app, so `Props` is applied here.
 const { filing } = Astro.props as Props;
 
 /** `"owner/repo#number"` as the short label and URL the table shows. */

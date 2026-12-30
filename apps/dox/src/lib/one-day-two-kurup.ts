@@ -4,7 +4,7 @@
  * the day. No DOM; every date is a library call.
  */
 import type { JavaneseCalendarDate, JavaneseWeton } from "@northguild/gmt";
-import { KURUP_RANGE } from "~/data/javanese-names";
+import { KURUP_RANGE } from "~/data/calendar-ranges";
 import { TWO_KURUP_PRESETS } from "~/data/one-day-two-kurup-presets";
 import { printCalls } from "./calendrical-text";
 import { datedPresets, type DatedArgs, type DatedState } from "./dated-presets";

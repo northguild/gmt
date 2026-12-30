@@ -1,8 +1,7 @@
 import { lunarLib as lib } from "~/test/lunar-lib";
 import { rerunMatches } from "~/test/rerun-call";
 import { BIRTHDAY_PRESETS, presetState } from "./lunar-birthday";
-import { NO_DATE_TEXT } from "./calendar-converter";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, NO_DATE } from "./calendrical-text";
 import {
   buildModel,
   carryYear,
@@ -115,7 +114,10 @@ describe("the line before a calendar's rule starts", () => {
         buildModel(lib, state({ calendar: id, ...over })).note;
       const since = lunarRow(id).since;
       if (since === null) {
-        expect(note({ birth: "1950-05-05", year: "2026" })).toBeNull();
+        // A year the calendar has dates in: three count Buddhist years, 543 ahead.
+        const { firstYear = 0 } = lunarRow(id);
+        const year = firstYear > 2026 ? "2569" : "2026";
+        expect(note({ birth: "1992-05-05", year })).toBeNull();
         continue;
       }
       const c = CASES[id as keyof typeof CASES];
@@ -165,9 +167,7 @@ describe("a birth before the Burmese range", () => {
     expect(model.outOfRange).toBe(true);
     expect(model.facts).toBeNull();
     expect(
-      model.rows.every(
-        (r) => r.exact === NO_DATE_TEXT && r.reject === NO_DATE_TEXT,
-      ),
+      model.rows.every((r) => r.exact === NO_DATE && r.reject === NO_DATE),
     ).toBe(true);
   });
 });
@@ -208,5 +208,23 @@ describe("the width samples", () => {
         s.includes("[u-ca="),
       ),
     ).toBe(true);
+  });
+});
+
+describe("the end of the Vietnamese calendar", () => {
+  it("dates the birthday in lunar year 2102 and not in 2103", () => {
+    const model = buildModel(lib, state({ birth: "2000-03-06", year: "2102" }));
+    expect(rowOf(model, 2102).exact).not.toBe("no date");
+    expect(rowOf(model, 2103).exact).toBe("no date");
+    expect(model.note).toMatch(/Vietnamese: no date in this calendar/);
+  });
+
+  it("reads no birth date after the last day, and says the range", () => {
+    expect(buildModel(lib, state({ birth: "2103-02-06" })).outOfRange).toBe(
+      false,
+    );
+    const after = buildModel(lib, state({ birth: "2103-02-07" }));
+    expect(after.outOfRange).toBe(true);
+    expect(after.rangeLine).toMatch(/2103/);
   });
 });

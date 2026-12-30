@@ -30,7 +30,15 @@ export const def = definePageTool({
   doxTool: "showFixedFeastFinder",
   returns:
     "year (the year read, or null for text the library refuses) and calendars (one per calendar: valid, whether the library accepts the month code and day, dates, the ISO dates it falls on in that year, none, one or two, and reads, the same in words in the locale)",
-  calls: ["isValidHolidayRule", "holidayDates", "formatDate"],
+  calls: [
+    "isValidHolidayRule",
+    "holidayDates",
+    "formatDate",
+    "convertDateToJulianCalendar",
+    "buildDateFromJulianCalendarYear",
+    "convertDateToRevisedJulianCalendar",
+    "buildDateFromRevisedJulianCalendarYear",
+  ],
   input: showFixedFeastFinderInput,
   example: { preset: "dec-25-1100" },
   async run(args, signal) {

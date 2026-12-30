@@ -108,7 +108,15 @@ interface RuleAttribution {
   /** Every occurrence with its unshifted or its observed date in the year,
    *  ascending by unshifted date. */
   pairs: RulePair[];
+  /** The library cannot tell where this rule falls in the year, which is not "no date". */
+  unanswered?: boolean;
 }
+
+/** No calendar because the library cannot tell a rule's date, with every rule valid. */
+export const cannotTell = (attribution: Attribution): boolean =>
+  attribution.full === null &&
+  attribution.rows.every((row) => row.valid) &&
+  attribution.rows.some((row) => row.unanswered === true);
 
 export interface Attribution {
   /** The whole calendar for the year. `null` when the span or a shift failed. */
@@ -185,7 +193,23 @@ export function attributeRules(
     rules,
     years: { from: year, to: year },
   });
-  return { full, rows: attributeRows(lib, spec, year) };
+  const rows = attributeRows(lib, spec, year);
+  if (full !== null) return { full, rows };
+  return {
+    full,
+    rows: rows.map((row, i) => {
+      if (!row.valid || row.pairs.length > 0) return row;
+      // `holidayDates` answers `[]` both for no date and for "cannot tell"; a calendar of the
+      // rule alone is `null` only for the second.
+      const alone = lib.buildBusinessCalendar({
+        timeZone: "UTC",
+        weekend,
+        rules: [withoutObserved(rules[i]!)],
+        years: { from: year, to: year },
+      });
+      return { ...row, unanswered: alone === null };
+    }),
+  };
 }
 
 /**

@@ -77,7 +77,7 @@ describe("searchChunks — guide retrieval", () => {
       ).toBe(true);
       const [, fragment] = chunk.url.split("#");
       if (fragment !== undefined) {
-        expect(fragment).toMatch(/^[\p{Ll}\p{N}][\p{Ll}\p{N}-]*$/u);
+        expect(fragment).toMatch(/^[\p{Ll}\p{N}][\p{Ll}\p{Lm}\p{N}-]*$/u);
       }
     }
   });

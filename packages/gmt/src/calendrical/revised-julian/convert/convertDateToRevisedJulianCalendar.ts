@@ -13,6 +13,7 @@ import type { RevisedJulianCalendarDate } from "../../../types/revised-julian-ca
  *   annotation, a zone or a value that is not a string is `null`.
  * - Years start on January 1 and year 0 is 1 BCE (`era: "bce"`, `eraYear: 1`).
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
+ * - Computed by rule; no published table was compared.
  * - Returns a fresh object each call and never throws.
  *
  * @param value ISO 8601 calendar date, such as "2024-12-25"
@@ -20,7 +21,7 @@ import type { RevisedJulianCalendarDate } from "../../../types/revised-julian-ca
  *
  * @see convertDateToJulianCalendar for the Julian calendar
  *
- * @example convertDateToRevisedJulianCalendar("2800-02-29") // { year: 2800, month: 3, monthCode: "M03", day: 1, dayOfYear: 60, daysInMonth: 31, daysInYear: 365, inLeapYear: false, era: "ce", eraYear: 2800 }
+ * @example convertDateToRevisedJulianCalendar("2800-02-29") // { year: 2800, month: 3, monthCode: "M03", day: 1, dayOfYear: 60, daysInMonth: 31, daysInYear: 365, monthsInYear: 12, inLeapYear: false, era: "ce", eraYear: 2800 }
  * @example convertDateToRevisedJulianCalendar("2900-02-28")?.day // 29
  * @example convertDateToRevisedJulianCalendar("2900-02-28")?.inLeapYear // true
  * @example convertDateToRevisedJulianCalendar("2024-02-30") // null

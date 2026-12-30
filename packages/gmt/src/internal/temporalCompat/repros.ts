@@ -40,8 +40,12 @@ export type BoundedWorkDefectId = "D9";
  * (`formatterCache.ts`): `islamic` and `islamic-rgsa` resolve as Intl era/monthCode says. D31
  * (`copticEra.ts`): the coptic calendar prints `1 - year` and no era before AM 1 (ICU-23277). D32
  * (`islamicEpochEra.ts`): JavaScriptCore changes the Islamic era in the middle of the first day of year 1
- * (WebKit 331724). D34 (`copticEra.ts`): JavaScriptCore changes the Coptic era in the middle of 1 Tout AM 1
- * (WebKit 331724).
+ * (WebKit 331724). D37
+ * (`julianCutover.ts`): the buddhist, roc and japanese calendars print Julian months and days
+ * before 1582-10-15. D34 (`copticEra.ts`): JavaScriptCore changes the Coptic era in the middle of 1 Tout AM 1
+ * (WebKit 331724). D38
+ * (`hebrewDates.ts`): ICU prints a wrong Hebrew day for dates before year 1 and in some far-future
+ * years, and before ICU 78.1 in some years near our own time. D39 (`isoMonthNames.ts`): the iso8601 calendar prints no month name (ICU-23262).
  */
 export type CanaryDefectId =
   | "D23"
@@ -54,7 +58,10 @@ export type CanaryDefectId =
   | "D30"
   | "D31"
   | "D32"
-  | "D34";
+  | "D34"
+  | "D37"
+  | "D38"
+  | "D39";
 
 export interface Repro extends Omit<ProbeRepro, "defect"> {
   defect: DefectId | BoundedWorkDefectId | CanaryDefectId;
@@ -378,6 +385,56 @@ const yearPrintingRepros: readonly Repro[] = [
           .replace(/[\p{Nd}\p{Pd}\p{Z}−]/gu, "");
       return eraAt(0) === eraAt(23) ? "one era" : "two eras";
     },
+  },
+  ...(["buddhist", "japanese", "roc"] as const).map((calendar): Repro => ({
+    defect: "D37",
+    calendar: "iso8601",
+    name: `${calendar}MonthAndDayBefore1582`,
+    expected: "12/29",
+    run: () =>
+      printed(
+        `en-u-ca-${calendar}`,
+        { month: "numeric", day: "numeric" },
+        [1549, 12, 29],
+      ),
+  })),
+  {
+    defect: "D38",
+    calendar: "iso8601",
+    name: "hebrewDayBeforeYear1",
+    expected: "15",
+    run: () =>
+      printed("en-u-ca-hebrew-nu-latn", { day: "numeric" }, [-5000, 6, 15]),
+  },
+  {
+    defect: "D38",
+    calendar: "iso8601",
+    name: "hebrewDayIn2045",
+    expected: "25",
+    run: () =>
+      printed("en-u-ca-hebrew-nu-latn", { day: "numeric" }, [2045, 12, 4]),
+  },
+  {
+    defect: "D38",
+    calendar: "iso8601",
+    name: "hebrewNewYearFarFuture",
+    expected: "1",
+    run: () =>
+      printed("en-u-ca-hebrew-nu-latn", { day: "numeric" }, [84610, 9, 25]),
+  },
+  {
+    defect: "D39",
+    calendar: "iso8601",
+    name: "isoMonthName",
+    expected: "February",
+    run: () =>
+      /February/.exec(
+        printed(
+          "en-u-ca-iso8601-nu-latn",
+          { year: "numeric", month: "long", day: "numeric" },
+          [2024, 2, 24],
+        ),
+      )?.[0] ?? "",
   },
   {
     defect: "D27",

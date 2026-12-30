@@ -7,52 +7,38 @@
  * date is a correct answer, drawn hatched or dotted and written "no date"; amber is the text the
  * library refused. `null` facts are a widget that has not read yet: every part is laid out blank.
  */
+import { calendarRangeSentence } from "./calendar-range";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
-import { chartKey } from "~/widgets/builders/chart-key";
-import type {
-  LaneMark,
-  LaneSpec,
-  PageSpec,
-} from "~/widgets/families/calendrical/lanes-pager";
+import type { PageSpec } from "~/widgets/families/calendrical/lanes-pager";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   heldDate,
   verdictCell,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  NO_DATE,
+  refusedSentence,
+} from "./calendrical-text";
 import {
   dateOfStep,
   happenedText,
-  NO_DATE,
-  STEP_COUNT,
   type SameDayFacts,
   type SameDayStart,
   type SameDayStep,
+  type PrintedDayId,
 } from "./same-lunar-day";
+import { rowOfStep, startOf, stepsOf } from "./same-lunar-day-lanes";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { almanacLeapLine } from "./lunar-reader";
+import { WIDEST_LEAP_CODE } from "./widest-date";
 
 const WIDEST_DATE = "+275760-09-13";
 const WIDEST_CODE = "M12L";
 const DATE_SAMPLES = [WIDEST_DATE, NO_CALENDAR_DATE, NO_DATE, SIGNAL_TEXT];
-
-/** The day numbers a rail shows: the kept one and its neighbours, inside 1 to 30. */
-const RAIL_SLOTS = 3;
-const LAST_RAIL_START = 28;
-
-export const rowOfStep = (step: number): string => `s${step}`;
-
-const stepsOf = (facts: SameDayFacts | null): (SameDayStep | null)[] =>
-  facts?.kind === "ready"
-    ? [...facts.steps]
-    : Array.from({ length: STEP_COUNT }, () => null);
-
-const startOf = (facts: SameDayFacts | null): SameDayStart | null =>
-  facts?.kind === "ready" ? facts.start : null;
 
 const placeOfOther = (place: "first" | "second"): "first" | "second" =>
   place === "first" ? "second" : "first";
@@ -67,7 +53,7 @@ const HAPPENED_SAMPLES = [
 ];
 
 /** The step in words, with the reason where it has no date or moved. */
-function sentenceOfStep(step: SameDayStep, day: number): string {
+function wordsOfStep(step: SameDayStep, day: number): string {
   switch (step.kind) {
     case "once":
       return `${step.code} prints day ${day} once: ${step.date}.`;
@@ -84,121 +70,17 @@ function sentenceOfStep(step: SameDayStep, day: number): string {
   }
 }
 
+/** The step in words, and both names of its month where that is a leap one. */
+const sentenceOfStep = (step: SameDayStep, day: number): string =>
+  step.kind === "outside"
+    ? wordsOfStep(step, day)
+    : `${wordsOfStep(step, day)}${almanacLeapLine(step.code)}`;
+
 const SENTENCE_SAMPLES = [
-  `${WIDEST_CODE} prints day 30 twice. The library gives the second, ${WIDEST_DATE}; the first is ${WIDEST_DATE}.`,
+  `${WIDEST_CODE} prints day 30 twice. The library gives the second, ${WIDEST_DATE}; the first is ${WIDEST_DATE}.${almanacLeapLine(WIDEST_LEAP_CODE)}`,
   `${WIDEST_CODE} has no day 30. Constrain moved the date to day 29: ${WIDEST_DATE}.`,
   `No date: this month, ${WIDEST_CODE}, prints day 30 once, and the start is the second of two.`,
 ];
-
-// ---------------------------------------------------------------------------
-// The lanes
-// ---------------------------------------------------------------------------
-
-function laneOf(
-  step: SameDayStep | null,
-  index: number,
-  start: SameDayStart | null,
-): LaneSpec {
-  const code = step !== null && "code" in step ? step.code : `+${index}`;
-  const lane = { row: rowOfStep(index), label: code };
-  if (step === null || start === null) {
-    return { ...lane, marks: [], values: [] };
-  }
-  if (step.kind === "outside") {
-    return {
-      ...lane,
-      marks: [
-        {
-          label: NO_CALENDAR_DATE,
-          at: 0,
-          span: 1,
-          series: 1,
-          empty: true,
-        },
-      ],
-      values: [],
-    };
-  }
-  const { day } = start;
-  const low = Math.max(1, Math.min(LAST_RAIL_START, day - 1));
-  const slot = (number: number): number =>
-    Math.max(0, Math.min(RAIL_SLOTS - 1, number - low));
-  const span = 1 / RAIL_SLOTS;
-  const box = (number: number, part = 0, parts = 1) => ({
-    at: (slot(number) + part / parts) * span,
-    span: span / parts,
-  });
-  const centre = (number: number): number => (slot(number) + 0.5) * span;
-  const kept = { text: String(day), at: centre(day) };
-  const skipped: LaneMark = {
-    label: `${code} day ${day} skipped`,
-    ...box(day),
-    series: 2,
-    pattern: "hatch",
-  };
-  switch (step.kind) {
-    case "once":
-      return {
-        ...lane,
-        marks: [
-          { label: `${code} day ${day}, ${step.date}`, ...box(day), series: 1 },
-        ],
-        values: [kept],
-      };
-    case "twice": {
-      // The first of the two is drawn first; the one the library returned is solid.
-      const marks = (["first", "second"] as const).map((place, i): LaneMark => {
-        const given = place === step.place;
-        return {
-          label: `${code} day ${day}, ${place} of two, ${given ? step.date : step.other}`,
-          ...box(day, i, 2),
-          series: 1,
-          pattern: given ? "solid" : "outline",
-        };
-      });
-      return { ...lane, marks, values: [kept] };
-    }
-    case "moved":
-      return {
-        ...lane,
-        marks: [
-          skipped,
-          {
-            label: `moved to ${code} day ${step.number}, ${step.date}`,
-            ...box(step.number),
-            series: 3,
-            pattern: "cross",
-          },
-        ],
-        values: [
-          {
-            text: slot(step.number) < slot(day) ? "←" : "→",
-            at: centre(day),
-          },
-          { text: String(step.number), at: centre(step.number) },
-        ],
-      };
-    case "none":
-      return {
-        ...lane,
-        marks: [
-          step.why === "skipped"
-            ? skipped
-            : {
-                label: `${code} day ${day} printed once`,
-                ...box(day),
-                series: 1,
-                empty: true,
-              },
-        ],
-        values: [{ text: NO_DATE, at: 0.5 }],
-      };
-  }
-}
-
-/** One lane for each step; blank lanes keep the panel's size before the library has read. */
-export const stepLanes = (facts: SameDayFacts | null): LaneSpec[] =>
-  stepsOf(facts).map((step, i) => laneOf(step, i, startOf(facts)));
 
 /** The page of each step: the step in words. */
 export function stepPages(facts: SameDayFacts | null): PageSpec[] {
@@ -225,15 +107,6 @@ export function stepPages(facts: SameDayFacts | null): PageSpec[] {
   });
 }
 
-export const stepKey = (): SafeHtml =>
-  chartKey([
-    { series: 1, words: "Kept date" },
-    { series: 1, pattern: "outline", words: "The other of two" },
-    { series: 2, pattern: "hatch", words: "Number skipped" },
-    { series: 3, pattern: "cross", words: "Moved to" },
-    { series: 1, pattern: "dotted", words: "No second of two" },
-  ]);
-
 // ---------------------------------------------------------------------------
 // The chosen step's plates and the status sentence
 // ---------------------------------------------------------------------------
@@ -259,7 +132,11 @@ const numberText = (step: SameDayStep, start: SameDayStart): string => {
 export function stepPlates(
   facts: SameDayFacts | null,
   index: number,
+  calendar: PrintedDayId, // whose range is said beside a date it does not have
 ): SignalPlate[] {
+  const outside =
+    facts?.kind === "out-of-range" ||
+    (facts?.kind === "ready" && facts.steps[index]!.kind === "outside");
   return [
     {
       caption: "Date",
@@ -276,7 +153,8 @@ export function stepPlates(
     {
       caption: "Month and number",
       value: answer(facts, index, numberText),
-      line: "",
+      line: outside ? calendarRangeSentence(calendar) : "",
+      lineSamples: [calendarRangeSentence(calendar)],
       series: 2,
       samples: [`${WIDEST_CODE} day 30`, NO_CALENDAR_DATE],
     },
@@ -296,7 +174,7 @@ export function stepPlates(
 export function statusOf(facts: SameDayFacts | null, index: number): string {
   if (facts === null) return "";
   if (facts.kind === "refused") {
-    return "NO SIGNAL, the library read no such date.";
+    return refusedSentence("date");
   }
   if (facts.kind === "out-of-range") return `${NO_CALENDAR_DATE}.`;
   const { start, steps } = facts;

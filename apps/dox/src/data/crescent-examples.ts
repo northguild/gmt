@@ -92,12 +92,3 @@ export const monthLabel = (code: string): string => {
   const name = MONTH_NAMES[code];
   return name === undefined ? code : `${code} ${name}`;
 };
-
-/** The years the calendar reads, needed at build time for a year slider. */
-export const CRESCENT_RANGE = { firstYear: 1438, lastYear: 1631 } as const;
-
-/**
- * The last year for which `islamic-umalqura` reads its own table. After it, Temporal's Umm al-Qura
- * calendar is the tabular civil one (https://tc39.es/proposal-intl-era-monthcode/).
- */
-export const UMALQURA_LAST_YEAR = 1600;

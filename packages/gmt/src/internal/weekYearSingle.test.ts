@@ -264,3 +264,37 @@ describe("single date, week-year patterns", () => {
     },
   );
 });
+
+/*
+ * The week-year of a date long ago is negative where the calendar's own year is not: ISO -600 is
+ * 601 BC, 2512 before Minguo and 4893 Amete Alem. The sign printed is the calendar year's, so a
+ * year that counts from an era has none, and only -57 BE keeps one.
+ */
+describe("single date, the sign of a year long ago", () => {
+  it.each`
+    locale  | calendar      | options                                                                           | iso                | year      | label
+    ${"gd"} | ${"gregory"}  | ${{ year: "numeric", month: "short" }}                                            | ${"-000600-12-29"} | ${"601"}  | ${"month name and year"}
+    ${"sc"} | ${"gregory"}  | ${{ year: "numeric", month: "numeric" }}                                          | ${"-000600-12-29"} | ${"601"}  | ${"numeric"}
+    ${"sc"} | ${"gregory"}  | ${{ year: "numeric", month: "numeric" }}                                          | ${"-000005-06-10"} | ${"6"}    | ${"numeric, mid-year"}
+    ${"gl"} | ${"roc"}      | ${{ dateStyle: "full" }}                                                          | ${"-000600-12-29"} | ${"2512"} | ${"full"}
+    ${"te"} | ${"roc"}      | ${{ year: "numeric", month: "long" }}                                             | ${"-000600-12-29"} | ${"2512"} | ${"month name and year"}
+    ${"gl"} | ${"ethiopic"} | ${{ dateStyle: "full" }}                                                          | ${"-000600-12-29"} | ${"4893"} | ${"full"}
+    ${"te"} | ${"ethiopic"} | ${{ year: "numeric", month: "long" }}                                             | ${"-000005-06-10"} | ${"5487"} | ${"month name and year"}
+    ${"my"} | ${"ethiopic"} | ${{ year: "2-digit", month: "numeric", day: "numeric", numberingSystem: "latn" }} | ${"-000600-12-29"} | ${"93"}   | ${"2-digit"}
+    ${"gl"} | ${"buddhist"} | ${{ dateStyle: "full" }}                                                          | ${"-000600-12-29"} | ${"-57"}  | ${"full"}
+    ${"te"} | ${"buddhist"} | ${{ year: "numeric", month: "long" }}                                             | ${"-000600-12-29"} | ${"-57"}  | ${"month name and year"}
+  `(
+    "prints the $calendar year $year for $iso in $locale ($label)",
+    ({ locale, calendar, options, iso, year }) => {
+      const all = { ...options, calendar };
+      const parts = formatDateToParts(iso, locale, all);
+
+      expect(parts.filter((part) => part.type === "year")).toEqual([
+        { type: "year", value: year },
+      ]);
+      expect(formatDate(iso, locale, all).match(/[-\u2212]/gu) ?? []).toEqual(
+        year.startsWith("-") ? ["-"] : [],
+      );
+    },
+  );
+});

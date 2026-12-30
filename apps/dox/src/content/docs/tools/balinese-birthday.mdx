@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-southeast-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import BalineseBirthday from "../../../components/BalineseBirthday.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -18,7 +19,7 @@ A Balinese birthday comes round every 210 days, on a different date from the cal
 
 <Fragment slot="intro">
 
-Balinese Hindus mark a birthday by the Pawukon. The ceremony is the otonan, and it follows the wuku and days of the birth, so it returns once in each cycle of 210 days ([I Made Widiantara, JKKB vol. 1 no. 1, 2024](https://ojs.uhnsugriwa.ac.id/index.php/JKKB/article/download/3735/2460/15637), in Indonesian). [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads the day of a birth and [`buildDateFromBalinesePawukonOnOrAfter`](/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter/) finds each return.
+Balinese Hindus mark a birthday by the Pawukon. The ceremony is the otonan, and it follows the wuku and days of the birth, so it returns once in each cycle of 210 days ([NOW! Bali, 2016](https://www.nowbali.co.id/otonan-birthday-celebrations-balinese-way/)). [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads the day of a birth and [`buildDateFromBalinesePawukonOnOrAfter`](/reference/calendrical/balinese-pawukon/buildDateFromBalinesePawukonOnOrAfter/) finds each return.
 
 In section 1 enter a date of birth. Section 2 names its day. Section 3 lists the next four returns of that day and the calendar birthdays that fall in the same stretch, each with its own Pawukon day. Section 4 prints the calls made.
 
@@ -43,6 +44,8 @@ To see the whole cycle that holds a date, open [Pawukon Cycle Map](/tools/pawuko
 - [Born at Galungan](/tools/balinese-birthday/?w=balinese-birthday&wa=%7B%22preset%22%3A%22galungan-2026%22%7D) — 17 June 2026, with returns on 13 January and 11 August 2027.
 - [Born on 29 February](/tools/balinese-birthday/?w=balinese-birthday&wa=%7B%22preset%22%3A%22leap-day%22%7D) — the calendar birthday moves to 28 February in common years.
 - [29 February, before sunrise](/tools/balinese-birthday/?w=balinese-birthday&wa=%7B%22preset%22%3A%22leap-day-before-sunrise%22%7D) — the Balinese day is that of 28 February.
+
+<EvidenceNote calendars="balinese-pawukon" />
 
 </Fragment>
 

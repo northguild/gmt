@@ -11,6 +11,7 @@ import { html, type SafeHtml } from "../../builders/html";
 import { tick } from "../../builders/timeline";
 import type { LaneSpec } from "./lanes-pager";
 import type { DayGroup, SourceDay } from "./month-day-groups";
+import { NO_DATE, SIGNAL_WORD } from "~/lib/calendrical-text";
 
 interface MonthStartPoint {
   /** The ISO date of the month's first day. */
@@ -69,7 +70,7 @@ function rowLane(
   const words =
     note ??
     (widest === undefined
-      ? "no date"
+      ? NO_DATE
       : dates.length === 1
         ? "all agree"
         : later(widest.at));
@@ -119,7 +120,7 @@ export function monthRows(o: { rows: readonly MonthRow[]; days: number }): {
 /** What a month's row says when no source gives it a date. */
 function emptyNote(sources: readonly SourceDay[]): string {
   if (sources.length === 0) return "no source on";
-  return sources.every((s) => s.status === "refused") ? "NO SIGNAL" : "no date";
+  return sources.every((s) => s.status === "refused") ? SIGNAL_WORD : NO_DATE;
 }
 
 /** What a row with one date says when its sources do not all agree on it. */

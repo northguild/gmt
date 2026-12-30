@@ -3,13 +3,14 @@
  * rule, each with its length, weekday and pasaran, or the reason there is none. Every date and
  * count is the library's. No DOM.
  */
+import { KURUP_RANGE } from "~/data/calendar-ranges";
 import type {
   CrescentCriterion,
   CrescentMonthStart,
   JavaneseKurup,
   JavaneseWeton,
 } from "@northguild/gmt/types";
-import { KURUP_NAMES, KURUP_RANGE, MONTHS } from "~/data/javanese-names";
+import { KURUP_NAMES, MONTHS } from "~/data/javanese-names";
 import {
   groupDays,
   type DayGroup,

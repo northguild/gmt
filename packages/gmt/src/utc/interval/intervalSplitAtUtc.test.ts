@@ -123,3 +123,18 @@ describe("intervalSplitAtUtc on a zero-length interval", () => {
     },
   );
 });
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("intervalSplitAtUtc with a hole in the list", () => {
+  it.each`
+    list                                                                                     | label
+    ${Object.assign(new Array(3), { 0: "2026-02-01T00:00:00Z", 2: "2026-03-01T00:00:00Z" })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: "2026-02-01T00:00:00Z" })}                            | ${"a hole first"}
+    ${new Array(1)}                                                                          | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                                                | ${"2**32 - 1 holes, without walking them"}
+  `("returns [] for '$label'", ({ list }) => {
+    expect(
+      intervalSplitAtUtc("2026-01-01T00:00:00Z", "2026-04-01T00:00:00Z", list),
+    ).toEqual([]);
+  });
+});

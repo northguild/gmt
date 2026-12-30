@@ -6,8 +6,9 @@
  * Every date and count is the library's. It refuses a date without saying why, so a reason is
  * stated only after asking it again. No DOM.
  */
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
 import type { CrescentMonthStart } from "@northguild/gmt/types";
-import { CRESCENT_RANGE, monthLabel } from "~/data/crescent-examples";
+import { monthLabel } from "~/data/crescent-examples";
 import {
   at,
   judge,

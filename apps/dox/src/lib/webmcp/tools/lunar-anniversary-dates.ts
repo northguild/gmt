@@ -75,7 +75,7 @@ export const def = definePageTool({
               })),
         next: model === null ? null : model.next,
       }),
-      notes: [],
+      notes: model === null || model.note === null ? [] : [model.note],
       link: encodeWidgetPermalink(
         "lunar-anniversary-dates",
         permalinkOf(state),

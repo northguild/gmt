@@ -3,36 +3,41 @@ import { feastsLib as lib } from "~/test/holiday-lib";
 import { showMovingFeastsInput } from "./dox-tools";
 import { readArgs as readBuilderArgs } from "./holiday-rule-builder";
 import {
+  builderHandoff,
+  builderRules,
+  callsSizerText,
+  drawableMonths,
+  easterCalls,
+  easterPlates,
+  feastMarks,
+  gridMonths,
+  nthModel,
+  undrawnCount,
+} from "./moving-feasts-read";
+import {
   CUSTOM_PRESET_ID,
   FEAST_OFFSETS,
   FEAST_PRESETS,
   GRID_FROM,
   GRID_TO,
-  NOTE_NOT_TAKEN,
-  builderHandoff,
-  builderRules,
-  callsSizerText,
-  easterCalls,
-  easterPlates,
-  feastMarks,
-  drawableMonths,
-  gridMonths,
   matchPreset,
-  nthModel,
-  nthLineSamples,
-  nthNoteSizers,
-  nthSentence,
   ORDINAL_VALUES,
   permalinkOf,
   presetState,
   readArgs,
   seriesOf,
-  undrawnCount,
-  yearNote,
   yearOfDate,
   yearTaken,
+} from "./moving-feasts-state";
+import {
   APART_SIDES,
-} from "./moving-feasts";
+  NOTE_NOT_TAKEN,
+  NOTE_OUTSIDE,
+  nthLineSamples,
+  nthNoteSizers,
+  nthSentence,
+  yearNote,
+} from "./moving-feasts-words";
 import { sliderRange } from "./year-input";
 import { encodeWidgetPermalink, seedFromLocation } from "./widget-permalink";
 
@@ -180,6 +185,22 @@ describe("arguments and the permalink", () => {
     expect(matchPreset(state)).toBe(CUSTOM_PRESET_ID);
   });
 
+  it("reads the reckoning of a link shared under the old spelling", () => {
+    expect(readArgs({ computus: "gregorian" }).computus).toBe("gregory");
+    expect(permalinkOf(readArgs({ computus: "gregorian" })).computus).toBe(
+      "gregory",
+    );
+  });
+
+  it("states the reckoning in both printed Easter calls", () => {
+    expect(easterCalls(lib, 2024)).toEqual([
+      'easterSunday(2024, "gregory"); // "2024-03-31"',
+      'easterSunday(2024, "julian"); // "2024-05-05"',
+      'areDatesEqual("2024-03-31", "2024-05-05"); // false',
+      'diffDate("2024-03-31", "2024-05-05", "days"); // 35',
+    ]);
+  });
+
   it("drops an offset the page does not offer", () => {
     expect(readArgs({ offsets: "99" }).offsets).toEqual(readArgs({}).offsets);
   });
@@ -223,7 +244,7 @@ describe("the Builder hand-off", () => {
     expect(builder.rows.length).toBe(state.offsets.length);
     for (const row of builder.rows) {
       expect(row.kind).toBe("easterRelative");
-      expect(row.julian).toBe(true);
+      expect(row.computus).toBe("julian");
     }
     expect(builder.rows.map((r) => Number(r.offset))).toEqual(state.offsets);
     expect(builder.weekend).toEqual([6, 7]);
@@ -293,6 +314,18 @@ describe("years near the ends of what the library takes", () => {
     }
   });
 
+  it("says letters were not taken, never that the year has no date", () => {
+    const text = yearNote({
+      year: "soon",
+      taken: false,
+      gregorian: null,
+      julian: null,
+      outside: 0,
+      undrawn: 0,
+    });
+    expect(text).toBe(NOTE_NOT_TAKEN);
+  });
+
   it("-271815: the note names the plate whose date leaves the year", () => {
     const r = note(-271815);
     for (const date of [r.plates.gregorian, r.plates.julian]) {
@@ -321,13 +354,13 @@ describe("years near the ends of what the library takes", () => {
     expect(r.text).toContain("neighbouring years");
   });
 
-  it("-271822 and 275761 are not taken: full NO SIGNAL, no grid months", () => {
+  it("-271822 and 275761 are not taken: no date, the range beside it, no grid months", () => {
     for (const year of [-271822, 275761]) {
       expect(yearTaken(year)).toBe(false);
       const plates = easterPlates(lib, year);
       expect(plates.gregorian).toBeNull();
       expect(plates.julian).toBeNull();
-      expect(note(year).text).toBe(NOTE_NOT_TAKEN);
+      expect(note(year).text).toBe(NOTE_OUTSIDE);
     }
   });
 });

@@ -29,15 +29,19 @@ interface PresetOptions extends GateOption {
   options: readonly PresetOption[];
   /** The selected value; defaults to the first option. */
   value?: string;
+  /** A fixed line under the description, such as why the tool opens where it does. */
+  note?: string;
 }
 
 export function preset(o: PresetOptions): SafeHtml {
   const selected =
     o.options.find((opt) => opt.value === o.value) ?? o.options[0];
   const descId = `${o.id}-description`;
+  const noteId = `${o.id}-note`;
+  const describedBy = o.note === undefined ? descId : `${descId} ${noteId}`;
   return html`<gmt-preset class="${styles.root}" ${gateAttr(o.gate)}
     ><label class="${styles.label}" for="${o.id}">${o.label}</label
-    ><select class="${styles.select}" id="${o.id}" aria-describedby="${descId}"
+    ><select class="${styles.select}" id="${o.id}" aria-describedby="${describedBy}"
       >${o.options.map(
         (opt) =>
           html`<option
@@ -53,7 +57,11 @@ export function preset(o: PresetOptions): SafeHtml {
         (opt) =>
           html`<span class="${styles.ghost}" aria-hidden="true">${opt.description}</span>`,
       )}</div
-    ></gmt-preset
+    >${
+      o.note === undefined
+        ? ""
+        : html`<p class="${styles.note}" id="${noteId}">${o.note}</p>`
+    }</gmt-preset
   >`;
 }
 

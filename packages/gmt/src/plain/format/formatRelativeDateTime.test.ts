@@ -229,7 +229,7 @@ describe("formatRelativeDateTime", () => {
     ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"för 30 minuter sedan"}  | ${"default options"}
     ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"om 30 minuter"}         | ${"default options"}
     ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"för 30 min sen"}        | ${"style short"}
-    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"- 30 min"}              | ${"style narrow"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"-30 min"}               | ${"style narrow"}
     ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"+30 min"}               | ${"style narrow"}
     ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"för 45 sekunder sedan"} | ${"default options"}
     ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"om 45 sekunder"}        | ${"default options"}
@@ -701,6 +701,29 @@ describe("formatRelativeDateTime", () => {
     "formats $value for bo-CN with $label as $expected",
     ({ value, options, expected }) => {
       expect(formatRelativeDateTime(value, MustTestLocales.boCN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // bo-IN
+  it.each`
+    value                    | options                                         | expected     | label
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF }}                           | ${"-30 min"} | ${"default options"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF }}                           | ${"+30 min"} | ${"default options"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "short" as const }}  | ${"-30 min"} | ${"style short"}
+    ${"2024-03-15T11:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"-30 min"} | ${"style narrow"}
+    ${"2024-03-15T12:30:00"} | ${{ reference: REF, style: "narrow" as const }} | ${"+30 min"} | ${"style narrow"}
+    ${"2024-03-15T11:59:15"} | ${{ reference: REF }}                           | ${"-45 s"}   | ${"default options"}
+    ${"2024-03-15T12:00:45"} | ${{ reference: REF }}                           | ${"+45 s"}   | ${"default options"}
+    ${"2024-03-15T09:00:00"} | ${{ reference: REF }}                           | ${"-3 h"}    | ${"default options"}
+    ${"2024-03-15T15:00:00"} | ${{ reference: REF }}                           | ${"+3 h"}    | ${"default options"}
+    ${"2024-03-12T12:00:00"} | ${{ reference: REF }}                           | ${"-3 d"}    | ${"default options"}
+    ${"2024-03-18T12:00:00"} | ${{ reference: REF }}                           | ${"+3 d"}    | ${"default options"}
+  `(
+    "formats $value for bo-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDateTime(value, MustTestLocales.boIN, options)).toBe(
         expected,
       );
     },

@@ -5,6 +5,7 @@
  * shows come back from `read_maya_correlation_split`, and a refusal reads the way the page reads it.
  */
 import { screen } from "@testing-library/dom";
+import userEvent from "@testing-library/user-event";
 import {
   WIDGET_REGISTRY,
   type AnyWidgetEntry,
@@ -47,6 +48,11 @@ describe("read_maya_correlation_split against the Correlation Split", () => {
       expect(screen.getByText(result.shift.text)).toBeVisible(),
     );
 
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Every call behind the two readings",
+      }),
+    );
     const frame = screen.getByRole("group", { name: "Calls made" });
     expect(result.calls.length).toBeGreaterThan(0);
     for (const { call } of result.calls) expect(frame).toHaveTextContent(call);

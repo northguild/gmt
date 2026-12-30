@@ -17,6 +17,7 @@ function fixedCalendar(
     dayOfYear: 1,
     daysInMonth: 31,
     daysInYear: 365,
+    monthsInYear: 12,
     inLeapYear: false,
   };
 

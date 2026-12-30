@@ -33,10 +33,10 @@ import {
 } from "./lunar-new-year-finder-scan";
 import { NATIVE_REFUSED_TEXT, NO_NATIVE_TEXT } from "./native-temporal";
 import { WIDEST_DATE } from "./widest-date";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 /** The longest weekday words of the two locales, so a plate's line holds its height. */
 const WEEKDAY_SAMPLES = ["星期六", "토요일"];
-export const NO_SIGNAL_SHORT = "⟨ NO SIGNAL ⟩";
 export const VERDICT_WORDS = ["same as GMT", "differs from GMT"] as const;
 
 export function platesOf(model: LunarModel): SignalPlate[] {
@@ -68,9 +68,9 @@ export function platesOf(model: LunarModel): SignalPlate[] {
 function dateOf(value: string | null, off = false): SafeHtml {
   return html`<span class="${verdictStyles.date}"
     >${reservedText({
-      text: value ?? (off ? "" : NO_SIGNAL_SHORT),
+      text: value ?? (off ? "" : SIGNAL_TEXT),
       state: off ? "off" : value === null ? "signal" : "live",
-      samples: [WIDEST_DATE, NO_SIGNAL_SHORT],
+      samples: [WIDEST_DATE, SIGNAL_TEXT],
     })}</span
   >`;
 }
@@ -101,10 +101,10 @@ export function stripOf(months: readonly MonthRow[]): SafeHtml {
             m === undefined
               ? ""
               : m.days === null
-                ? NO_SIGNAL_SHORT
+                ? SIGNAL_TEXT
                 : String(m.days),
           state: m === undefined ? "off" : m.days === null ? "signal" : "live",
-          samples: ["30", NO_SIGNAL_SHORT],
+          samples: ["30", SIGNAL_TEXT],
         })}</span
       >`,
     };

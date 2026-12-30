@@ -5,6 +5,7 @@
  * A day all three resolutions give the name is solid and says so; a day only some give it is half
  * filled and names them. The two counts stay apart and are never added.
  */
+import { JAPANESE_RANGE } from "~/data/calendar-ranges";
 import { formatDate } from "@northguild/gmt/plain/format";
 import type { JapaneseLunisolarResolution } from "@northguild/gmt";
 import { RESOLUTION_LABELS } from "~/data/japanese-lunisolar";
@@ -19,10 +20,7 @@ import {
 } from "~/widgets/builders";
 import { pageTitle } from "~/widgets/builders/pager";
 import type { DayGridRow } from "~/widgets/families/calendrical/day-grid";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   outsideFrame,
   refusedFrame,
@@ -30,7 +28,13 @@ import {
   type ResolutionFrame,
 } from "~/widgets/families/japanese/resolution-plates";
 import styles from "~/widgets/tools/rokuyo-day-finder.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import {
+  NO_CALENDAR_DATE,
+  NO_CALENDAR_DATE_LABEL,
+  SIGNAL_TEXT,
+  refusedSentence,
+} from "./calendrical-text";
 import { RESOLUTIONS } from "./japanese-reader";
 import {
   isOutside,
@@ -47,7 +51,7 @@ export const PAGE_ROWS = 12;
 const CHOOSE_NAME = "Choose a day name";
 const CHOOSE_DAY = "Choose a day from the list.";
 const NO_DAY = "No day in this month.";
-const NO_DATE_MONTH = "No date in this calendar in this month.";
+const NO_DATE_MONTH = `${NO_CALENDAR_DATE_LABEL} in this month.`;
 const NO_COUNT = "—";
 
 /** The written month and weekday names: the library's, for a fixed year that starts on a Monday. */
@@ -129,9 +133,9 @@ export function sentenceOf(
   year: RokuyoYear | null,
   { every, some }: Matches,
 ): string {
-  if (year === null) return "NO SIGNAL, the text is no year.";
+  if (year === null) return refusedSentence("year");
   if (isOutside(year)) {
-    return `${state.year}: ${NO_CALENDAR_DATE}.`;
+    return `${state.year}: ${NO_CALENDAR_DATE}. ${rangeSentence(JAPANESE_RANGE.first, JAPANESE_RANGE.last)}`;
   }
   if (state.rokuyo === null) return `${CHOOSE_NAME}.`;
   const weekday =

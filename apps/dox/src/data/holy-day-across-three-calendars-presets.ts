@@ -9,6 +9,9 @@
  * calendars' names.
  */
 
+import { byLabel } from "~/lib/calendar-systems";
+import { calendricalRow } from "~/lib/calendrical-calendars";
+
 type HolyDayId = "makha" | "visakha" | "asalha";
 /** The choice that names no observance: the reader gives the month code and the day. */
 export const OTHER_DAY = "other";
@@ -51,7 +54,7 @@ interface RuleSource {
 export interface HolyCalendar {
   id: "khmer-lunar" | "lao-lunar" | "thai-lunar";
   /** The calendar's name, which labels its lane. */
-  calendar: string;
+  label: string;
   country: string;
   months: Readonly<Record<HolyDayId, MonthPair>>;
   /** Where the day can be read; `null` when no source was found that opens. */
@@ -63,10 +66,10 @@ const BANK_OF_THAILAND: RuleSource = {
   href: "https://www.bot.or.th/content/bot/th/financial-institutions-holiday/jcr:content/root/container/holidaycalendar_copy.model.2569.json",
 };
 
-export const HOLY_CALENDARS: readonly HolyCalendar[] = [
+export const HOLY_CALENDARS: readonly HolyCalendar[] = byLabel([
   {
     id: "khmer-lunar",
-    calendar: "Khmer",
+    label: calendricalRow("khmer-lunar").label,
     country: "Cambodia",
     months: {
       makha: ["M03", "M03"],
@@ -87,7 +90,7 @@ export const HOLY_CALENDARS: readonly HolyCalendar[] = [
   },
   {
     id: "lao-lunar",
-    calendar: "Lao",
+    label: calendricalRow("lao-lunar").label,
     country: "Laos",
     months: {
       makha: ["M03", "M03"],
@@ -111,7 +114,7 @@ export const HOLY_CALENDARS: readonly HolyCalendar[] = [
   },
   {
     id: "thai-lunar",
-    calendar: "Thai",
+    label: calendricalRow("thai-lunar").label,
     country: "Thailand",
     months: {
       makha: ["M03", "M04"],
@@ -124,7 +127,7 @@ export const HOLY_CALENDARS: readonly HolyCalendar[] = [
       asalha: BANK_OF_THAILAND,
     },
   },
-];
+]);
 
 export interface HolyDayPreset {
   id: string;

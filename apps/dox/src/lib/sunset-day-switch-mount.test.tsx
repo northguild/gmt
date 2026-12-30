@@ -57,17 +57,21 @@ describe("the sunset day switch", () => {
     await vi.waitFor(() =>
       expect(heard("Enter the sunset time.")).toHaveLength(1),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
   it.each(["25:00", "sunset"])(
-    "reads NO SIGNAL for the sunset %s, and recovers",
+    "says it cannot read the sunset %s, and recovers",
     async (text) => {
       const view = await mount({});
       await vi.waitFor(() => expect(summary()).toHaveTextContent("183 M15 9"));
       await view.user.clear(sunsetBox());
       await view.user.type(sunsetBox(), text);
-      await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+      await vi.waitFor(() =>
+        expect(summary()).toHaveTextContent(
+          "The library cannot read that sunset time.",
+        ),
+      );
       expect(summary()).not.toHaveTextContent("183");
       await view.user.clear(sunsetBox());
       await view.user.type(sunsetBox(), "15:53");
@@ -75,19 +79,27 @@ describe("the sunset day switch", () => {
     },
   );
 
-  it("reads NO SIGNAL for a moment with no time zone", async () => {
+  it("says it cannot read a moment with no time zone", async () => {
     const view = await mount({});
     await vi.waitFor(() => expect(summary()).toHaveTextContent("183 M15 9"));
     await view.user.clear(momentBox());
     await view.user.type(momentBox(), "2026-12-20T23:00:00");
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "The library cannot read that moment.",
+      ),
+    );
   });
 });
 
 describe("a moment with no zone", () => {
-  it("reads NO SIGNAL from a permalink as it does from the field", async () => {
+  it("says the same from a permalink as from the field", async () => {
     await mount({ moment: "2026-12-20T23:00:00", sunset: "15:53" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "The library cannot read that moment.",
+      ),
+    );
   });
 });
 

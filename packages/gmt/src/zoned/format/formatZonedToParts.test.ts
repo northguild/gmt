@@ -5,6 +5,8 @@ import {
   localeZonedDateTimeInputByLocale,
   MustTestLocales,
 } from "../../test";
+import { normalizeDateTime } from "../../internal/normalizeDateTime";
+import { formatZonedDateTime } from "./formatZonedDateTime";
 import { formatZonedToParts } from "./formatZonedToParts";
 
 const OPTIONS = { dateStyle: "medium", timeStyle: "short" } as const;
@@ -43,6 +45,7 @@ describe("formatZonedToParts", () => {
       ${MustTestLocales.loLA} | ${[{ type: "day", value: "3" }, { type: "literal", value: " " }, { type: "month", value: "ກ.ພ." }, { type: "literal", value: " " }, { type: "year", value: "2024" }, { type: "literal", value: ", " }, { type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }]}
       ${MustTestLocales.kmKH} | ${[{ type: "day", value: "3" }, { type: "literal", value: " " }, { type: "month", value: "កុម្ភៈ" }, { type: "literal", value: " " }, { type: "year", value: "2024" }, { type: "literal", value: ", " }, { type: "hour", value: "2" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }, { type: "literal", value: " " }, { type: "dayPeriod", value: "PM" }]}
       ${MustTestLocales.boCN} | ${[{ type: "year", value: "2024" }, { type: "literal", value: " ལོའི་" }, { type: "month", value: "ཟླ་༢" }, { type: "literal", value: "ཚེས་" }, { type: "day", value: "3" }, { type: "literal", value: " " }, { type: "hour", value: "14" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }]}
+      ${MustTestLocales.boIN} | ${[{ type: "year", value: "2024" }, { type: "literal", value: " ལོའི་" }, { type: "month", value: "ཟླ་༢" }, { type: "literal", value: "ཚེས་" }, { type: "day", value: "3" }, { type: "literal", value: " " }, { type: "hour", value: "2" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }, { type: "literal", value: " " }, { type: "dayPeriod", value: "ཕྱི་དྲོ་" }]}
       ${MustTestLocales.bnBD} | ${[{ type: "day", value: "৩" }, { type: "literal", value: " " }, { type: "month", value: "ফেব" }, { type: "literal", value: ", " }, { type: "year", value: "২০২৪" }, { type: "literal", value: ", " }, { type: "hour", value: "২" }, { type: "literal", value: ":" }, { type: "minute", value: "৩০" }, { type: "literal", value: " " }, { type: "dayPeriod", value: "PM" }]}
       ${MustTestLocales.msMY} | ${[{ type: "day", value: "3" }, { type: "literal", value: " " }, { type: "month", value: "Feb" }, { type: "literal", value: " " }, { type: "year", value: "2024" }, { type: "literal", value: ", " }, { type: "hour", value: "2" }, { type: "literal", value: ":" }, { type: "minute", value: "30" }, { type: "literal", value: " " }, { type: "dayPeriod", value: "PTG" }]}
       ${MustTestLocales.idID} | ${[{ type: "day", value: "3" }, { type: "literal", value: " " }, { type: "month", value: "Feb" }, { type: "literal", value: " " }, { type: "year", value: "2024" }, { type: "literal", value: ", " }, { type: "hour", value: "14" }, { type: "literal", value: "." }, { type: "minute", value: "30" }]}
@@ -151,19 +154,25 @@ describe("formatZonedToParts", () => {
       ${MustTestLocales.arSA} | ${"ar-SA"}
       ${MustTestLocales.heIL} | ${"he-IL"}
     `(
-      "returns string-valued parts for RTL locale $description",
+      "returns the parts of the text for RTL locale $description",
       ({ locale }) => {
         const parts = formatZonedToParts(
           valueByLocale[locale as keyof typeof valueByLocale],
           locale,
           OPTIONS,
         );
-        expect(parts.length).toBeGreaterThan(0);
+        expect(parts.map((part) => part.type)).toEqual(
+          expect.arrayContaining(["day", "month", "year"]),
+        );
         expect(
-          parts.every(
-            (p) => typeof p.type === "string" && typeof p.value === "string",
+          normalizeDateTime(parts.map((part) => part.value).join("")),
+        ).toBe(
+          formatZonedDateTime(
+            valueByLocale[locale as keyof typeof valueByLocale],
+            locale,
+            OPTIONS,
           ),
-        ).toBe(true);
+        );
       },
     );
   });

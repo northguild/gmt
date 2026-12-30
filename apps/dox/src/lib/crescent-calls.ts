@@ -2,15 +2,13 @@
  * Pure readers and probes every crescent tool shares. Each takes the loaded library, or the part
  * of it that it calls, first and returns the calls it made as printed.
  */
+import { UMALQURA_LAST_YEAR } from "~/data/calendar-ranges";
 import type {
   CrescentCriterion,
   CrescentMonthStart,
   IslamicCrescentCalendarDate,
 } from "@northguild/gmt/types";
-import {
-  CRESCENT_EXAMPLES,
-  UMALQURA_LAST_YEAR,
-} from "~/data/crescent-examples";
+import { CRESCENT_EXAMPLES } from "~/data/crescent-examples";
 import type { CalendricalCall } from "./calendrical-adapter-types";
 import { printedCall } from "./call-probes";
 import {

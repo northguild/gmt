@@ -453,6 +453,30 @@ export interface PatternResult {
   calls: string[];
 }
 
+const parserTags = new Map<string, string>();
+
+/**
+ * The tag the pattern parser is given. It reads nothing for a locale whose own calendar is not the
+ * Gregorian one (`th-TH`, `fa-IR`) unless the tag names a calendar, and an SSIM date is a
+ * Gregorian one. A tag that names a calendar, or that no host reads, is passed as it is.
+ */
+export function parserLocale(locale: string): string {
+  let tag = parserTags.get(locale);
+  if (tag === undefined) {
+    tag = locale;
+    try {
+      const own = new Intl.DateTimeFormat(locale).resolvedOptions().calendar;
+      const named = new Intl.Locale(locale).calendar;
+      if (named === undefined && own !== "gregory" && own !== "iso8601")
+        tag = new Intl.Locale(locale, { calendar: "gregory" }).toString();
+    } catch {
+      // Not a locale tag: the parser judges it.
+    }
+    parserTags.set(locale, tag);
+  }
+  return tag;
+}
+
 export function readPattern(
   lib: AviationLib,
   state: SsimState,
@@ -460,14 +484,10 @@ export function readPattern(
 ): PatternResult {
   if (read.blank) return { date: undefined, differs: false, calls: [] };
   const options = optionsOf(state);
-  const out = lib.parseDateWithPattern(
-    state.value,
-    PATTERN,
-    state.locale,
-    options,
-  );
+  const locale = parserLocale(state.locale);
+  const out = lib.parseDateWithPattern(state.value, PATTERN, locale, options);
   const calls = [
-    `parseDateWithPattern(${literal(state.value)}, ${literal(PATTERN)}, ${literal(state.locale)}, ${literal(options)}); // ${literal(out)}`,
+    `parseDateWithPattern(${literal(state.value)}, ${literal(PATTERN)}, ${literal(locale)}, ${literal(options)}); // ${literal(out)}`,
   ];
   return {
     date: out === "" ? null : out,

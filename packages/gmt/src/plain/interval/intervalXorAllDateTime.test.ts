@@ -110,12 +110,17 @@ describe("intervalXorAllDateTime", () => {
       expect(intervalXorAllDateTime(intervals)).toEqual(expected);
     },
   );
+});
 
-  it("skips a hole in a sparse list instead of rejecting it", () => {
-    const sparse: Array<{ start: string; end: string }> = [];
-    sparse[1] = { start: "2024-01-01T00:00", end: "2024-01-02T00:00" };
-    expect(intervalXorAllDateTime(sparse)).toEqual([
-      { start: "2024-01-01T00:00:00", end: "2024-01-02T00:00:00" },
-    ]);
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("intervalXorAllDateTime with a hole in the list", () => {
+  it.each`
+    list                                                                                                                                                                 | label
+    ${Object.assign(new Array(3), { 0: { start: "2026-01-01T00:00:00", end: "2026-02-01T00:00:00" }, 2: { start: "2026-03-01T00:00:00", end: "2026-04-01T00:00:00" } })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: { start: "2026-01-01T00:00:00", end: "2026-02-01T00:00:00" } })}                                                                  | ${"a hole first"}
+    ${new Array(1)}                                                                                                                                                      | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                                                                                                                            | ${"2**32 - 1 holes, without walking them"}
+  `("returns [] for '$label'", ({ list }) => {
+    expect(intervalXorAllDateTime(list)).toEqual([]);
   });
 });

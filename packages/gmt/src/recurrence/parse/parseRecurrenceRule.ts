@@ -2,7 +2,7 @@ import { readRecurrenceRule } from "../../internal/recurrenceRuleText";
 import type { RecurrenceRule } from "../../types";
 
 /**
- * Parse an RFC 5545 §3.3.10 RECUR value (`FREQ=MONTHLY;BYDAY=-1FR`) into a {@link RecurrenceRule}.
+ * Parse an RFC 5545 §3.3.10 RECUR value (`FREQ=MONTHLY;BYDAY=-1FR`) into a `RecurrenceRule`.
  *
  * - `value` is the RECUR value alone: the text after `RRULE:`. A `RRULE:` prefix returns `null`.
  * - Parts are separated by `;`, list items by `,`, with no whitespace and no empty part or item.

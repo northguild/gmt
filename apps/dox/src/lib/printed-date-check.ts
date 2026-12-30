@@ -6,7 +6,7 @@
  * gives the pair when the ISO date it builds is the same text as the typed one; no variant is
  * preferred, and nothing says a paper is wrong.
  */
-import { printCalls, type Call } from "./calendrical-text";
+import { printCalls, type Call, signalText } from "./calendrical-text";
 import type { DayLib } from "./day-lib";
 import { isoDayWindow, type IsoDayWindow } from "./iso-day-window";
 import { keyedRuns, type KeyedRun } from "./sample-runs";
@@ -190,7 +190,7 @@ function answerOf<V>(
   };
 }
 
-const INVALID_LINE = "⟨ NO SIGNAL — invalid input ⟩";
+const INVALID_LINE = signalText("invalid input");
 
 /**
  * The sentences under a check's plates, from what its calendar says for a missing day, a missing

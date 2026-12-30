@@ -1,5 +1,5 @@
 /** The Twin Birthdays Finder's facts against the real library, one test per kind of reading. */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import { TWIN_AXIS } from "~/data/twin-birthdays-finder-presets";
 import { holidayBuilderLink } from "./holiday-builder-link";
 import { readArgs as readBuilderArgs } from "./holiday-rule-builder";
@@ -101,9 +101,14 @@ describe("readingOf", () => {
     expect(last.lanes.slice(5).every((l) => l.kind === "none")).toBe(true);
   });
 
-  it.each(["171", "362", "abc", ""])("refuses %j as NO SIGNAL", (year) => {
+  it.each([
+    ["171", "outside"],
+    ["362", "outside"],
+    ["abc", "refused"],
+    ["", "refused"],
+  ])("reads the year %j as %s", (year, kind) => {
     const reading = read(year);
-    expect(reading.kind).toBe("refused");
+    expect(reading.kind).toBe(kind);
     expect(callsOf(reading)).toHaveLength(1);
   });
 

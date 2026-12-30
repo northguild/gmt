@@ -2,8 +2,8 @@
  * The permalink that opens rules in the Holiday Rule Builder. The Feast Finder and the Baháʼí
  * day tools both hand their rules over through it, so the Builder's link has one writer.
  */
-import type { HolidayRule } from "@northguild/gmt";
 import { formatRuleLines } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
 import { YEAR_MAX, YEAR_MIN } from "./holiday-rule-builder";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
@@ -13,7 +13,7 @@ import { encodeWidgetPermalink } from "./widget-permalink";
  * Builder writes it, a list of ISO weekday numbers; leave it out to keep the Builder's own.
  */
 export function holidayBuilderLink(
-  rules: readonly HolidayRule[],
+  rules: readonly StoredRule[],
   year: number | null,
   weekend?: readonly number[],
 ): string {

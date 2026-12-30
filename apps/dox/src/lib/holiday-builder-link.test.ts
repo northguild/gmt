@@ -4,7 +4,11 @@ import { parseRuleLines } from "./holiday-codec";
 import { holidayBuilderLink } from "./holiday-builder-link";
 import { decodeWidgetPermalink } from "./widget-permalink";
 
-const fixed = (name: string, month: number, day: number): HolidayRule => ({
+const fixed = (
+  name: string,
+  month: number,
+  day: number,
+): Extract<HolidayRule, { kind: "fixed" }> => ({
   kind: "fixed",
   name,
   month,

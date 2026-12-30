@@ -1,4 +1,10 @@
-import { fallbackTemplate, joinFallback, readTemplate } from "./rangeFallback";
+import { formatDateRange } from "../plain/format/formatDateRange";
+import {
+  fallbackTemplate,
+  joinFallback,
+  rangeFromSingles,
+  readTemplate,
+} from "./rangeFallback";
 
 /*
  * CORE-112, D25 and D29: the text between two dates of a fallback range (UTS #35
@@ -30,6 +36,12 @@ describe("readTemplate", () => {
       joiner: " – ",
       suffix: "",
     });
+  });
+
+  it("reads the joiner of a block written twice in hanidec digits", () => {
+    expect(readTemplate("一五. 六 – 一七. 六", "一五.六.", "一七.六.")).toEqual(
+      { prefix: "", joiner: " – ", suffix: "" },
+    );
   });
 
   it("answers null for a range that holds neither single", () => {
@@ -67,5 +79,28 @@ describe("joinFallback", () => {
         "17/06",
       ),
     ).toBe("du 15/06 au 17/06!");
+  });
+});
+
+describe("a range written in hanidec digits, which are not Unicode decimal digits", () => {
+  it("keeps both ends of a short Buddhist range", () => {
+    expect(
+      formatDateRange("2024-03-01", "2025-11-05", "bs-u-nu-hanidec", {
+        calendar: "buddhist",
+        dateStyle: "short",
+      }),
+    ).toBe("〇一.〇三.二五六七. BE - 〇五.一一.二五六八. BE");
+  });
+});
+
+describe("rangeFromSingles", () => {
+  it("writes one instant once", () => {
+    const formatter = new Intl.DateTimeFormat("en", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    });
+    expect(rangeFromSingles(formatter, 1715731200000, 1715731200000)).toBe(
+      "May 15, 2024",
+    );
   });
 });

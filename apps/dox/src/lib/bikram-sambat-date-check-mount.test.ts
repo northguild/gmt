@@ -106,7 +106,9 @@ describe("the Bikram Sambat Date Check", () => {
     await user.clear(year());
     await user.type(year(), "1999");
     expect(
-      shown("No date in this calendar. It reads 1943-04-14 to 2123-04-15."),
+      shown(
+        "No date in this calendar. This calendar has dates from 1943-04-14 to 2123-04-15.",
+      ),
     ).toBeInTheDocument();
     await user.clear(year());
     await user.type(year(), "20x");

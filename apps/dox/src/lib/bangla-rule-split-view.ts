@@ -16,7 +16,6 @@ import {
   type PageSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
 import { monthLane } from "~/widgets/families/calendrical/month-lane";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
   blankRows,
   heldWord,
@@ -31,6 +30,7 @@ import {
 import type { KeyedRun } from "./sample-runs";
 import { encodeWidgetPermalink } from "./widget-permalink";
 import { WIDEST_DATE } from "./widest-date";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 /** The most stretches one rule stands alone in one ISO year, so a page always has these rows. */
 const STRETCH_ROWS = 3;

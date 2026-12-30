@@ -6,6 +6,7 @@
  * are HeroActions.astro; the landing passes none here and renders them in its
  * own row.
  */
+import Link from '~/components/Link.astro';
 import HeroActions, { type Action } from './HeroActions.astro';
 
 // Mirrors Starlight's internal PAGE_TITLE_ID — not exported publicly.
@@ -18,6 +19,8 @@ interface Props {
 	 * left-aligned type and button recipe. Splash pages that do not pass it render as before.
 	 */
 	eyebrow?: string;
+	/** A small line under the tagline with a link that qualifies it, on the same hero as `eyebrow`. */
+	note?: { text: string; href: string; label: string };
 	data: {
 		title: string;
 		tagline?: string;
@@ -27,6 +30,7 @@ interface Props {
 
 const {
 	eyebrow,
+	note,
 	data: { title, tagline, actions = [] },
 } = Astro.props;
 ---
@@ -36,6 +40,7 @@ const {
 		{eyebrow && <p class="gmt-hero-eyebrow">{eyebrow}</p>}
 		<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
 		{tagline && <div class="tagline gmt-hero-tagline" set:html={tagline} />}
+		{note && <p class="gmt-hero-note">{note.text} <Link href={note.href}>{note.label}</Link></p>}
 	</div>
 	{actions.length > 0 && <HeroActions {actions} />}
 </div>
@@ -98,13 +103,13 @@ const {
 		pointer-events: none;
 	}
 
-	.gmt-hero-lead :is(.gmt-hero-eyebrow, h1[data-page-title], .gmt-hero-tagline) {
+	.gmt-hero-lead :is(.gmt-hero-eyebrow, h1[data-page-title], .gmt-hero-tagline, .gmt-hero-note) {
 		pointer-events: auto;
 	}
 
 	/* The copy has no panel behind it (HeroGlobe.astro), so each letter carries a tight dark
 	   halo: readable over the Earth's day side or the Sun's glare, invisible over open space. */
-	.gmt-hero-lead :is(.gmt-hero-eyebrow, h1[data-page-title], .gmt-hero-tagline) {
+	.gmt-hero-lead :is(.gmt-hero-eyebrow, h1[data-page-title], .gmt-hero-tagline, .gmt-hero-note) {
 		text-shadow: var(--gmt-shadow-halo);
 	}
 
@@ -139,5 +144,17 @@ const {
 		font-weight: 400;
 		line-height: 1.6;
 		color: var(--gmt-ice);
+	}
+
+	.gmt-hero-lead .gmt-hero-note {
+		max-inline-size: 32rem;
+		margin: 0.75rem 0 0;
+		font-size: 0.875rem;
+		line-height: 1.6;
+		color: var(--gmt-ice);
+	}
+
+	.gmt-hero-note a {
+		color: var(--gmt-cyan);
 	}
 </style>

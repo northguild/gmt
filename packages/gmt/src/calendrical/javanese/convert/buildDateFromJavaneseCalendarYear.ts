@@ -16,7 +16,6 @@ import type { JavaneseKurup } from "../../../types/javanese-calendar-date";
  *   - `"asapon"`: the Yogyakarta and Surakarta palaces, `1936-03-24` (1 M01 1867) to `2052-08-25`
  *     (29 M12 1986). The kurup drops 30 M12 1986.
  *   - `"aboge"`: the count some communities keep, one day later, from `1819-10-20` (1 M01 1747).
- *     Its dates before 1936 are not palace dates.
  * - A Javanese day starts at sunset. The ISO date returned is the one whose daylight the Javanese
  *   day holds.
  * - Never throws. Cost: O(1).

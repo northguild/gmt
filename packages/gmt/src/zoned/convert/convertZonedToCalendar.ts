@@ -16,6 +16,8 @@ import { calendarZonedOf } from "../../internal/calendarZonedString";
  *   `isValidCalendarZonedDateTime`), so conversions chain between calendars.
  * - `calendar` is a canonical calendar id; like Temporal's `withCalendar`, an alias or another
  *   letter case is canonicalized.
+ * - The `CalendarSystem` type lists the years `chinese`, `dangi`, `islamic-umalqura` and `persian`
+ *   are defined for, and where they differ from an almanac.
  * - Returns "" on invalid input or an unsupported `calendar`.
  *
  * Compatibility: since 1.16.0 the string is RFC 9557. Earlier releases wrote the calendar's own
@@ -24,9 +26,7 @@ import { calendarZonedOf } from "../../internal/calendarZonedString";
  * `ethiopic-amete-alem`; those strings are not converted.
  *
  * @param value ISO zoned datetime string, optionally calendar-annotated
- * @param calendar target calendar id ("iso8601" | "gregory" | "hebrew" | "islamic-civil" |
- *   "islamic-tbla" | "islamic-umalqura" | "japanese" | "buddhist" | "roc" | "persian" |
- *   "indian" | "ethiopic" | "ethioaa" | "coptic")
+ * @param calendar target calendar id, one of the `CalendarSystem` ids
  * @returns RFC 9557 zoned datetime string, or "" on invalid input
  *
  * @example convertZonedToCalendar("2024-10-03T14:30:45+01:00[Europe/London]", "hebrew") // "2024-10-03T14:30:45+01:00[Europe/London][u-ca=hebrew]"

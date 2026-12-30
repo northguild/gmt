@@ -2,7 +2,7 @@
  * The Twin Birthdays Finder, mountable on its tool page and in the chat rail.
  *
  * The reader picks a Badíʿ year and a weekend. The tool draws that year and the four each side as
- * nine lanes on one axis, writes the Birth of the Báb and the Birth of Baháʼu'lláh as two plates,
+ * nine lanes on one axis, writes the Birth of the Báb and the Birth of Baháʼuʼlláh as two plates,
  * and shows a work calendar closed on both days: the day before, the two days and the day after,
  * each open or closed in words. Every date, weekday, code and answer is a library call; the
  * widget computes none (`twin-birthdays-finder-read.ts` reads them, `-view.ts` writes them).
@@ -12,7 +12,8 @@
  * widget with the mount's `signal`. The years read are kept for the life of the mount, so a step of
  * the year slider reads one new lane.
  */
-import { BAHAI_PUBLISHED, BAHAI_YEAR_BOUNDS } from "~/data/bahai-calendar";
+import { onwardLinks } from "./onward-links";
+import { BAHAI_PUBLISHED, BAHAI_YEAR_BOUNDS } from "~/data/calendar-ranges";
 import {
   field,
   findWidget,
@@ -45,10 +46,8 @@ import {
   presetChoices,
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/twin-birthdays-finder.module.css";
@@ -188,7 +187,12 @@ export function renderTwinBirthdaysFinderTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Twin Birthdays Finder", scope: idPrefix },

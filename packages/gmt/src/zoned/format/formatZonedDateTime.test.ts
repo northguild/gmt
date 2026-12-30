@@ -738,6 +738,29 @@ describe("formatZonedDateTime", () => {
     },
   );
 
+  // bo-IN
+  it.each`
+    value                                  | options                                                                                                                        | expected
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"2024 ཟླ་བ་གཉིས་པའི་ཚེས་3, གཟའ་སྤེན་པ་ 2:30:45 ཕྱི་དྲོ་ GMT+05:30"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ dateStyle: "long", timeStyle: "long" }}                                                                                    | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 2:30:45 ཕྱི་དྲོ་ GMT+5:30"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ dateStyle: "medium", timeStyle: "medium" }}                                                                                | ${"2024 ལོའི་ཟླ་༢ཚེས་3 2:30:45 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ dateStyle: "short", timeStyle: "short" }}                                                                                  | ${"2024-02-03 2:30 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }}                   | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 2:30:45 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "numeric" }}                                     | ${"2024 ལོའི་ཟླ་༢ཚེས་3 2:30 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }}                | ${"2024-02-03 02:30:45 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }}                                   | ${"2024-02-03 02:30 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }}  | ${"2024-02-03 02:30:45 ཕྱི་དྲོ་"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${{ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }} | ${"2024-02-03 14:30:45"}
+    ${valueByLocale[MustTestLocales.boIN]} | ${undefined}                                                                                                                   | ${"2024-02-03 2:30:45 ཕྱི་དྲོ་ GMT+5:30"}
+  `(
+    "formats valid zoned datetime $value for bo-IN with options $options to $expected",
+    ({ value, options, expected }) => {
+      expect(formatZonedDateTime(value, MustTestLocales.boIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   it.each`
     value                                  | options                                                                                                                        | expected
     ${valueByLocale[MustTestLocales.bnBD]} | ${{ dateStyle: "full", timeStyle: "full" }}                                                                                    | ${"শনিবার, ৩ ফেব্রুয়ারি, ২০২৪ এ ২:৩০:৪৫ PM বাংলাদেশ মানক সময়"}

@@ -25,8 +25,7 @@ import {
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
-import { NO_DATE_TEXT } from "./calendar-converter";
-import { lunarRow, type LunarPair } from "./lunar-calendars";
+import { lunarRow, type LunarPair, lunarYearNote } from "./lunar-calendars";
 import {
   type AnniversaryModel,
   type AnniversaryRow,
@@ -34,12 +33,13 @@ import {
 } from "./lunar-anniversary-dates";
 import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
 import { ROW_COUNT } from "./year-rows";
+import { NO_DATE, refusedSentence } from "./calendrical-text";
 
 /** A widest year, as a sample only. */
 const WIDEST_YEAR = "+275760";
 const SERIES: readonly TimelineSeries[] = [1, 2];
 /** The share of the window kept free on the right for a lane's words. */
-const LABEL_ROOM = 0.25;
+const LABEL_ROOM = 0.3;
 /** Spare days either side of the window, so a mark never sits on the panel's edge. */
 const MARGIN = 1;
 
@@ -53,16 +53,18 @@ export const labelOf = (pair: LunarPair, i: number): string =>
 
 /** How far apart two dates are, in words. */
 export function apartText(days: number): string {
-  if (days === 0) return "same day";
-  return days === 1 ? "1 day apart" : `${days} days apart`;
+  return days === 0 ? "same day" : `${daysText(days)} apart`;
 }
+
+const daysText = (days: number): string =>
+  days === 1 ? "1 day" : `${days} days`;
 
 /** The longest an apart text reads, so a cell holds its width. */
 export const APART_SAMPLES: readonly string[] = [
   apartText(0),
   apartText(1),
   apartText(99),
-  NO_DATE_TEXT,
+  NO_DATE,
 ];
 
 interface SentenceParts {
@@ -97,7 +99,7 @@ export function statusOf(
   pair: LunarPair,
 ): string {
   if (model === null) {
-    return "NO SIGNAL, the library read no first year from this text.";
+    return refusedSentence("year");
   }
   const first = model.rows[0]!;
   return sentenceText(pair, {
@@ -173,7 +175,9 @@ export function lineSamples(pair: LunarPair): {
   const next = [none, split, { next: [2000, 2000] }].map((m) =>
     nextText(model(m.next), state, pair),
   );
-  const notes = pair.flatMap((id) => lunarRow(id).since?.text ?? []);
+  const notes = pair.flatMap(
+    (id) => lunarYearNote([id], -Infinity, Infinity) ?? [],
+  );
   return { sentence, next, note: [...notes, notes.join(" ")] };
 }
 
@@ -191,11 +195,11 @@ export function platesOf(
   weekdays: readonly string[],
 ): SafeHtml {
   const first = model?.rows[0] ?? null;
-  const dateSamples = [WIDEST_DATE, NO_DATE_TEXT];
+  const dateSamples = [WIDEST_DATE, NO_DATE];
   const plates: SignalPlate[] = pair.map((_, i) => ({
     caption:
       first === null ? labelOf(pair, i) : `${labelOf(pair, i)}, ${first.year}`,
-    value: first === null ? null : (first.dates[i] ?? NO_DATE_TEXT),
+    value: first === null ? null : (first.dates[i] ?? NO_DATE),
     line: model?.weekdays[i] ?? "",
     lineSamples: weekdays,
     series: (i + 1) as 1 | 2,
@@ -207,13 +211,13 @@ export function platesOf(
       first === null
         ? null
         : first.apart === null
-          ? NO_DATE_TEXT
+          ? NO_DATE
           : String(first.apart),
     line:
       first?.apart == null ? "" : first.apart === 0 ? "same day" : "days apart",
     lineSamples: ["same day", "days apart"],
     series: 3,
-    samples: ["99", NO_DATE_TEXT],
+    samples: ["99", NO_DATE],
   });
   return signalPlates(plates);
 }
@@ -224,7 +228,7 @@ export function platesOf(
 
 /**
  * The window the chart draws: the model's, with a spare day each side and, on the right, room for
- * the words written after the last mark ("same day", "12 days apart"), so none is cut at the edge.
+ * the words written after the last mark ("same day", "29 days"), so none is cut at the edge.
  */
 function frameOf(model: AnniversaryModel | null): {
   from: number;
@@ -259,14 +263,14 @@ function laneOf(
     );
     return lane(
       { label: String(row.year) },
-      html`${parts}${valueLabel({ text: NO_DATE_TEXT, at: 0.02 })}`,
+      html`${parts}${valueLabel({ text: NO_DATE, at: 0, from: true })}`,
     );
   }
   if (a != null && b != null && row.apart === 0) {
     const centre = at(a + 0.5);
     return lane(
       { label: String(row.year) },
-      html`${mark({ label: `${row.year}: both calendars on one day`, at: centre, emphasis: true })}${valueLabel({ text: apartText(0), at: centre + day })}`,
+      html`${mark({ label: `${row.year}: both calendars on one day`, at: centre, emphasis: true })}${valueLabel({ text: apartText(0), at: centre, from: true })}`,
     );
   }
   const lo = Math.min(a ?? Infinity, b ?? Infinity);
@@ -294,13 +298,11 @@ function laneOf(
       }),
     );
   });
-  const text =
-    row.apart === null
-      ? `${name(a === null ? 0 : 1)}: ${NO_DATE_TEXT}`
-      : apartText(row.apart);
+  // Short, so it fits beside a late mark on a phone: the hatch and the key say what is counted.
+  const text = row.apart === null ? NO_DATE : daysText(row.apart);
   return lane(
     { label: String(row.year) },
-    html`${parts}${valueLabel({ text, at: at(hi + 1) })}`,
+    html`${parts}${valueLabel({ text, at: at(hi + 1), from: true })}`,
   );
 }
 

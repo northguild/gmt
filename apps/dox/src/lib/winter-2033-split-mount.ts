@@ -10,6 +10,7 @@
  * `idScope(idPrefix)`, with rows reserved for what the library fills; `mount` finds its parts by
  * those ids and delegates every listener on the widget with the mount's `signal`. Nothing animates.
  */
+import { onwardLinks } from "./onward-links";
 import { WINTER_PRESETS } from "~/data/winter-2033-split-presets";
 import {
   field,
@@ -38,7 +39,7 @@ import {
   paintResolutionPlates,
   resolutionFrame,
 } from "~/widgets/families/japanese/resolution-plates";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   monthCodeOptions,
   presetCell,
@@ -199,7 +200,7 @@ export function renderWinter2033SplitTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Winter 2033 Split", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(id, styles.slot!, MAX_CALL_LINES)}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot!, maxCallLines: MAX_CALL_LINES, links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

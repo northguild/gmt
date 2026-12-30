@@ -13,11 +13,12 @@
  * nothing changes size: the table always has eight rows, and each date and word reserves its
  * widest text.
  */
+import { onwardLinks } from "./onward-links";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import {
   dateInput,
-  disclosure,
   field,
   findWidget,
   hold,
@@ -38,7 +39,6 @@ import {
   yearControl,
 } from "~/widgets/families/yearly/year-control";
 import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
-import { grow } from "~/widgets/primitives/grow/grow";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
   localeChoices,
@@ -72,10 +72,12 @@ import {
   type BirthModel,
 } from "./lunar-birthday-model";
 import { blankModel, platesOf, tableOf } from "./lunar-birthday-tables";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
-import { LUNAR_CALENDARS, sinceNote } from "./lunar-calendars";
+import { NO_CALENDAR_DATE, refusedSentence } from "./calendrical-text";
+import { ORDER_HINT } from "./calendar-systems";
+import { LUNAR_CALENDARS, lunarYearNote } from "./lunar-calendars";
 import { loadLunarLib, type LunarLib } from "./lunar-lib";
 import type { MountFn } from "./widget-mount";
+import { openingNote } from "~/data/lunar-birthday-presets";
 
 export type { LunarBirthdayArgs } from "./lunar-birthday";
 
@@ -94,11 +96,12 @@ function callsOf(text: string): SafeHtml {
   return callsFrame(text, SIZER_LINES);
 }
 
-/** The widest line any calendar can show for a year before its rule starts. */
+/** The widest line the calendars can show for years their rules do not cover. */
 const WIDEST_NOTE =
-  sinceNote(
+  lunarYearNote(
     LUNAR_CALENDARS.map((c) => c.id),
-    Number.NEGATIVE_INFINITY,
+    -Infinity,
+    Infinity,
   ) ?? "";
 
 /** The line under the plates. Its slot is always reserved, so the page never moves. */
@@ -139,6 +142,7 @@ export function renderLunarBirthdayTemplate(
       cellClass: styles.wide,
       value: matchPreset(state),
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}${field({
       id: id("birth"),
       label: "Birth date",
@@ -156,28 +160,26 @@ export function renderLunarBirthdayTemplate(
       legend: "Calendar the birthday is kept in",
       kind: "radio",
       name: id("calendar"),
-      items: LUNAR_CALENDARS.map(({ id: calendar }) => ({
+      items: LUNAR_CALENDARS.map(({ id: calendar, label }) => ({
         value: calendar,
-        label: calendar,
+        label,
         checked: state.calendar === calendar,
       })),
-    })}${quietNote(HOLY_DAY_NOTE)}</div></div>${holidayFrame(
+    })}${quietNote(ORDER_HINT)}${quietNote(HOLY_DAY_NOTE)}</div></div>${holidayFrame(
       html`${platesReadout({ platesId: id("plates"), plates: platesOf(blank, FALLBACK_READS), sentenceId: id("sentence") })}<div id="${id("note")}">${noteOf("")}</div><div class="${styles.rows}" id="${id("rows")}">${tableOf(blank.rows)}</div>`,
       { gate: "frame" },
     )}`,
   );
 
-  const calls = section(
-    { id: id("calls"), heading: "2. The calls", level: 3 },
-    disclosure({
-      id: id("calls-toggle"),
-      label: "Every call behind the plates and the first row",
-      flow: true,
-      children: grow(
-        html`<div class="${styles.slot}" id="${id("calls-slot")}">${callsOf(callsSizerText())}</div>`,
-      ),
-    }),
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: SIZER_LINES,
+    callsLabel: "Every call behind the plates and the first row",
+    callsHeading: "2. The calls",
+    frame: callsOf(callsSizerText()),
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Lunar Birthday", scope: idPrefix },
@@ -192,13 +194,17 @@ export function renderLunarBirthdayTemplate(
 function sentenceOf(model: BirthModel, state: BirthdayState): string {
   if (model.outOfRange) return `${state.birth}: ${NO_CALENDAR_DATE}.`;
   if (model.facts === null) {
-    return `${state.birth === "" ? "No birth date" : state.birth}: NO SIGNAL, the library did not accept this date.`;
+    return `${state.birth === "" ? "No birth date" : state.birth}: ${refusedSentence("date")}`;
   }
   const f = model.facts;
+  // No row has a year when the typed first year is refused.
+  if (model.rows.every((r) => r.year === null)) {
+    return `${state.birth}: ${refusedSentence("year")}`;
+  }
   const rows = model.rows
     .map((r) =>
       r.year === null || r.exact === null
-        ? `${r.year ?? "that year"}: NO SIGNAL, no year`
+        ? `${r.year ?? "that year"}: not read`
         : `${r.year}: ${r.exact}, ${r.verdict}`,
     )
     .join("; ");

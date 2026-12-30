@@ -2,6 +2,7 @@
 // and `getLocaleMeridiems`. Each never throws and returns `[]` for an invalid locale.
 import { cachedFormatter } from "./formatterCache";
 import { getLocaleFirstDayOfWeek } from "./getLocaleFirstDayOfWeek";
+import { normalizeDateTime } from "./normalizeDateTime";
 import { resolveRequiredLocale } from "./resolveLocale";
 import { Temporal } from "./temporal";
 import { zonedDateTimeFrom } from "./zonedWallClock";
@@ -9,7 +10,7 @@ import type { LocaleNameStyle } from "../plain/locale/getLocaleMonthNames";
 
 // Resolve the locale once, run `build` on it, and return `[]` for an invalid locale or any
 // failure (Core Rule 3: a hostile argument is invalid input, not an exception).
-function listFor(
+export function listFor(
   locale: string | string[],
   build: (resolvedLocale: string) => string[],
 ): string[] {
@@ -23,17 +24,20 @@ function listFor(
 
 // The width ECMA-402 GetOption reads: `"long"`, `"short"` or `"narrow"`. Any other value throws
 // RangeError, as `Intl` does, and every caller turns it into `[]`.
-function widthOf(style: LocaleNameStyle): "long" | "short" | "narrow" {
+export function widthOf(style: LocaleNameStyle): "long" | "short" | "narrow" {
   if (style === "long" || style === "short" || style === "narrow") {
     return style;
   }
   throw new RangeError(`Invalid style: ${String(style)}`);
 }
 
-// The names of one locale; see the public function of the same name.
+// The names of one locale; see the public function of the same name. The `iso8601` calendar has the
+// Gregorian months but its own patterns, and some locales write a month name another way in it
+// (`bg` short "март", not "03").
 export function monthNamesFor(
   locale: string | string[],
   style: LocaleNameStyle = "long",
+  calendar: "gregory" | "iso8601" = "gregory",
 ): string[] {
   return listFor(locale, (resolvedLocale) => {
     // One formatter for the twelve dates. A PlainDate formats its own wall-clock fields
@@ -41,7 +45,7 @@ export function monthNamesFor(
     // `timeZone: "UTC"` formatter shows the same fields.
     const formatter = cachedFormatter("DateTimeFormat", resolvedLocale, {
       month: widthOf(style),
-      calendar: "gregory",
+      calendar,
       timeZone: "UTC",
     });
     const names: string[] = [];
@@ -71,24 +75,27 @@ export function eraNamesFor(
 
     // Year 1 BC (proleptic Gregorian) is year 0 in Temporal; year 1 AD is year 1.
     const eraAt = (year: number): string =>
-      formatter
-        .formatToParts(
-          zonedDateTimeFrom({
-            year,
-            month: 1,
-            day: 1,
-            hour: 12,
-            timeZone: "UTC",
-            calendar: "gregory",
-          }).toInstant().epochMilliseconds,
-        )
-        .find((part) => part.type === "era")?.value ?? "";
+      normalizeDateTime(
+        formatter
+          .formatToParts(
+            zonedDateTimeFrom({
+              year,
+              month: 1,
+              day: 1,
+              hour: 12,
+              timeZone: "UTC",
+              calendar: "gregory",
+            }).toInstant().epochMilliseconds,
+          )
+          .find((part) => part.type === "era")?.value ?? "",
+      );
 
     return [eraAt(0), eraAt(1)];
   });
 }
 
-// The names of one locale; see the public function of the same name.
+// The names of one locale; see the public function of the same name. A label is spelled as the
+// formatters print it, so with a plain space where the host writes a narrow one (`es` "a. m.").
 export function meridiemsFor(locale: string | string[]): string[] {
   return listFor(locale, (resolvedLocale) => {
     const formatter = cachedFormatter("DateTimeFormat", resolvedLocale, {
@@ -97,10 +104,46 @@ export function meridiemsFor(locale: string | string[]): string[] {
       hour12: true,
     });
     const dayPeriodAt = (epochMilliseconds: number): string =>
-      formatter
-        .formatToParts(epochMilliseconds)
-        .find((part) => part.type === "dayPeriod")?.value ?? "";
+      normalizeDateTime(
+        formatter
+          .formatToParts(epochMilliseconds)
+          .find((part) => part.type === "dayPeriod")?.value ?? "",
+      );
     return [dayPeriodAt(0), dayPeriodAt(12 * 60 * 60 * 1000)];
+  });
+}
+
+// The seven weekday names as a date writes them, in any order: the format context (UTS #35 Part 4,
+// Date Field Symbol Table, `E`), which some locales spell differently from the stand-alone name
+// `weekdayNamesFor` gives (`c`): `fi` "tiistaina" beside "tiistai".
+export function writtenWeekdayNamesFor(
+  locale: string,
+  style: LocaleNameStyle,
+): string[] {
+  return listFor(locale, (resolvedLocale) => {
+    const formatter = cachedFormatter("DateTimeFormat", resolvedLocale, {
+      weekday: widthOf(style),
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      calendar: "gregory",
+      timeZone: "UTC",
+    });
+    // 15 to 21 January 2024, one of each weekday.
+    return [15, 16, 17, 18, 19, 20, 21].map((day) => {
+      const noon = zonedDateTimeFrom({
+        year: 2024,
+        month: 1,
+        day,
+        hour: 12,
+        timeZone: "UTC",
+      });
+      return (
+        formatter
+          .formatToParts(noon.toInstant().epochMilliseconds)
+          .find((part) => part.type === "weekday")?.value ?? ""
+      );
+    });
   });
 }
 

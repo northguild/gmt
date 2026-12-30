@@ -7,6 +7,7 @@ import {
 } from "../../internal";
 import { calendarZonedIntervalOf } from "../../internal/intervalChecks";
 import { isObject } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the symmetric difference across a list of zoned intervals — the set of instants
@@ -60,32 +61,21 @@ export function intervalXorAllZoned(
       return [];
     }
 
-    const parsed: Array<{
-      start: Temporal.ZonedDateTime;
-      end: Temporal.ZonedDateTime;
-    }> = [];
-    if (
-      !intervals.every((interval, index) => {
-        if (
-          !isObject(interval) ||
-          typeof interval.start !== "string" ||
-          typeof interval.end !== "string"
-        ) {
-          return false;
-        }
-        const pair = calendarZonedIntervalOf(interval.start, interval.end);
-        if (pair === null) {
-          return false;
-        }
-        parsed[index] = { start: pair[0], end: pair[1] };
-        return true;
-      })
-    ) {
+    const parsed = parseEvery(intervals, (interval) => {
+      if (
+        !isObject(interval) ||
+        typeof interval.start !== "string" ||
+        typeof interval.end !== "string"
+      ) {
+        return null;
+      }
+      const pair = calendarZonedIntervalOf(interval.start, interval.end);
+      return pair === null ? null : { start: pair[0], end: pair[1] };
+    });
+    if (parsed === null) {
       return [];
     }
 
-    // D4-zoned reject gate: every endpoint across every interval must agree on a calendar, or there
-    // is no calendar to express the returned boundaries in.
     const calendar = calendarOfAllZonedValues(
       intervals.flatMap((interval) => [interval.start, interval.end]),
     );

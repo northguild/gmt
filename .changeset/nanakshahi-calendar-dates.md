@@ -4,7 +4,7 @@
 
 Add Nanakshahi calendar dates in `@northguild/gmt/calendrical/nanakshahi`: `convertDateToNanakshahiCalendar`, `buildDateFromNanakshahiCalendarYear`, `addDateInNanakshahiCalendar`, `subtractDateInNanakshahiCalendar` and `diffDateAsDurationInNanakshahiCalendar`.
 
-This is the calendar of 2003, also called Mool Nanakshahi, whose months start on fixed Gregorian dates: 1 Chet is always 14 March. For example, `convertDateToNanakshahiCalendar("2024-02-29")` returns 18 Phagun 555. It is not the calendar published under the same name since 2010, whose months start on other days. GMT does not compute that one.
+This is the Nanakshahi calendar of 2003, also called Mool Nanakshahi. Another calendar has been published under the same name since 2010, and Sikh communities keep one or the other. GMT computes the 2003 one. Its months start on fixed Gregorian dates: 1 Chet is always 14 March. For example, `convertDateToNanakshahiCalendar("2024-02-29")` returns 18 Phagun 555.
 
 The results match 45 printed dates. Any date in the supported ISO range works, also before 1999, the first year the calendar was published for. Invalid input returns `null` or `""`.
 

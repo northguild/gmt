@@ -8,6 +8,9 @@
  * proves nothing (see `workaroundState`). The ids are the ones in `ENGINE_IDS`, one per JavaScript
  * engine, so the same group reads the same on Node and on Chromium, which both run V8.
  *
+ * A group with `releases` is a defect only some releases of a runtime show, said in words; its
+ * probes passing proves only that this run is on another release.
+ *
  * Node built-ins only, no command on import, so a test can import it.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -44,7 +47,7 @@ export const WORKAROUNDS = [
     trigger:
       "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
     steps: [
-      "Delete rangeWithRepairedZoneNames, the zoneNames branch of rangeWithRepairedParts and their gate in zoned/format/formatZonedRange.ts, internal/repairRangeText.ts and its test, isRangeZoneNameCompatNeeded in capabilities.ts and its export in index.ts, and the D16 repros.",
+      "Delete rangeWithRepairedZoneNames (internal/rangeZoneStyle.ts), the zoneNames branch of zonedRangeText and of rangeWithRepairedParts, isRangeZoneNameCompatNeeded in capabilities.ts and its export in index.ts, the D16 repros and the test blocks and stubs that name the gate. Only with D17 gone too, delete formatZonedRangeBranches.test.ts, repairRangeText.ts and repairRangeParts.ts with their tests, and all of rangeZoneStyle.ts but requestedZoneStyle, lacksZoneName and what they read and the Fields test blocks that read repairRangeParts; rangeSingles.ts stays.",
       "Keep every formatZonedRange row: their values are the field formats and hold either way.",
       `Full wording: ${COMPAT_README} § Removal steps 16.`,
     ],
@@ -58,8 +61,8 @@ export const WORKAROUNDS = [
     trigger:
       "the weekly run's compat check in Firefox (the temporal-compat-firefox verdict) reports D17 removable: every D17 repro passes in the Firefox the native suite runs, once Bugzilla 2085525 ships. Firefox is the only engine in D17's scope; this check runs on Node, where D17 is out of scope and never removable",
     steps: [
-      "Delete the dayPeriods branch of rangeWithRepairedParts and its gate in zoned/format/formatZonedRange.ts, isRangeDayPeriodCompatNeeded in capabilities.ts and its export in index.ts, and the D17 repros.",
-      "Keep every formatZonedRange row and the D17 rows of internal/repairRangeParts.test.ts: the values are the requested forms and hold either way. Delete repairRangeParts only with the last of D16 and D17.",
+      "Delete the D17 repairs of internal/rangeDayPeriods.ts (keepingDayPeriods stays while D29 is live), the dayPeriods branch of zonedRangeText, isRangeDayPeriodCompatNeeded in capabilities.ts and its export in index.ts, the D17 repros, formatZonedRangeDayPeriod.test.ts, hebrewDatesDayPeriod.test.ts and the test blocks and stubs that name the gate. Only with D16 gone too, delete formatZonedRangeBranches.test.ts, repairRangeText.ts and repairRangeParts.ts with their tests, and all of rangeZoneStyle.ts but requestedZoneStyle, lacksZoneName and what they read and the Fields test blocks that read repairRangeParts; rangeSingles.ts stays.",
+      "Keep every other formatZonedRange row: the values are the requested forms and hold either way.",
       `Full wording: ${COMPAT_README} § Removal steps 17.`,
     ],
   },
@@ -111,7 +114,7 @@ export const WORKAROUNDS = [
     trigger:
       "every engine's compat verdict passes every D24 repro, and the weekly sweep of scripts/canary/weekYear.mjs flags no locale, calendar or option set",
     steps: [
-      "Delete weekYearGuard.ts, weekYearSynth.ts, weekYearText.ts, weekYearRange.ts and its tests, every formatRangeChecked call (in formatRangeRepaired in rangeFields.ts, in formatZonedRange.ts and in yearPrintingRange.ts; each becomes the formatter's own formatRange), and the formatRangeChecked re-export and forgetWeekYearRange hook in rangeRepairs.ts (rangeRepairs.ts and rangeHooks.ts stay while D25, D27 or D29 is live), the construct hook and forgetWeekYearVerdicts call in formatterCache.ts, weekYearSource.test.ts and the D24 repros in repros.ts.",
+      "Delete weekYearGuard.ts, weekYearSynth.ts, weekYearText.ts, weekYearRange.ts and its tests, and the forgetWeekYearRange hook in rangeRepairs.ts (first move digitRuns, digitSetOf, digitsOf and DigitRun to a new module, and keep formatRangeChecked in another new module as a plain formatRange call) (rangeRepairs.ts and rangeHooks.ts stay while D25, D27 or D29 is live), the construct hook and forgetWeekYearVerdicts call in formatterCache.ts, weekYearSource.test.ts and the D24 repros in repros.ts.",
       "Keep every expected-value row (weekYearSingle.test.ts and the abort rows): the values are ECMA-402's and hold either way.",
       `Full wording: ${COMPAT_README} § Removal steps 24.`,
     ],
@@ -123,8 +126,9 @@ export const WORKAROUNDS = [
     trigger:
       "every engine's compat verdict passes both D25 repros: en-u-ca-japanese prints 2 BC for ISO -0001-07-10 and 1872 AD for 1872-12-31 (tc39/proposal-intl-era-monthcode#86, tc39/test262#4877)",
     steps: [
-      "Delete the era branch of repairYearPrinting in yearPrinting.ts (beforeEras, the Gregorian twin, the era flag), the era branches of yearPrintingRange.ts (eraTwinRange, spliceEra, joinedSingles, laterPair; the file itself when D27 is also gone), isJapaneseEraCompatNeeded in capabilities.ts and the D25 repros in repros.ts.",
+      "Delete the era branch of repairYearPrinting in yearPrinting.ts (beforeEras, datedParts, the Gregorian twin, the era flag), eraLayout.ts (first move FIRST_JAPANESE_ERA_YEAR to rangeFields.ts while D29 is live), addedEraName in yearPrinting.ts and rangeHooks.ts, the eras argument of rangeStandText.ts, the era branches of yearPrintingRange.ts (crossingRangeText, beforeErasRange, standLayout, eraStands; the file itself when D27 is also gone), isJapaneseEraCompatNeeded in capabilities.ts and its rows in yearPrintingProbes.test.ts, the crossingRange and addedRange hooks in rangeHooks.ts and rangeRepairs.ts with AddedRangeContext and addedRangeText in rangeAddedText.ts, rangeAddedFields.ts when D29 is also gone, rangeStandText.ts when D37 is also gone, rangeAddedText.ts and rangeZoneName.ts when D37, D38 and D39 are also gone, rangeFallback.ts with its test once nothing imports it, rangeFieldValues.ts when D29 is also gone, and the D25 repros in repros.ts.",
       "Keep every D25 row in yearPrinting.test.ts: the values are the proposal's and hold either way.",
+      "repairedFormatter.ts stays while D29, D37, D38 or D39 is live.",
       `Full wording: ${COMPAT_README} § Removal steps 25.`,
     ],
   },
@@ -169,9 +173,9 @@ export const WORKAROUNDS = [
     title:
       "D29 — a range drops, repeats or garbles a field of one date (internal/rangeFields.ts)",
     trigger:
-      "every engine's compat verdict passes every D29 repro (rangeFieldRepros.ts, one range per upstream defect, so the gate stays on while any one fails), and the weekly sweep of scripts/canary/rangeFields.mjs flags no locale, calendar or option set",
+      "every engine's compat verdict passes every D29 repro (rangeFieldRepros.ts, one range per upstream defect and, in rangeLossCases, one per range wrong for its two dates alone, so the gate stays on while any one fails), and the weekly sweep of scripts/canary/rangeFields.mjs flags no locale, calendar or option set",
     steps: [
-      "Delete rangeFields.ts, rangeFieldValues.ts, rangeDetector.ts and their tests, isRangeFieldCompatNeeded in capabilities.ts, rangeFieldRepros.ts and the D29 repros in repros.ts, and scripts/canary/rangeFields.mjs with its entry in .fallowrc.jsonc. In formatDateRange.ts and formatDateTimeRange.ts replace formatRangeRepaired with ensureRangeHooks() and formatRangeChecked, both from internal/rangeRepairs, and in zonedRangeText (formatZonedRange.ts) delete the rangeFieldsText call and the branch that uses its text (its ensureRangeHooks call stays). When D24, D25 and D27 are also gone, delete rangeRepairs.ts and rangeHooks.ts with those calls. rangeFallback.ts stays while D25 uses it, patternKey.ts while D24 does.",
+      "Delete rangeFields.ts, rangeDetector.ts, rangeLoss.ts and their tests (move the rows of rangeFields.test.ts and rangeLoss.test.ts that hold on every engine to a test of the format functions), isRangeFieldCompatNeeded, isRangeLossCompatNeeded and isBrokenRange in capabilities.ts, rangeFieldRepros.ts and the D29 repros in repros.ts, and scripts/canary/rangeFields.mjs with its entry in .fallowrc.jsonc. In formatDateRange.ts and formatDateTimeRange.ts replace formatRangeRepaired with ensureRangeHooks() and formatRangeChecked, both from internal/rangeRepairs, and in zonedRangeText (formatZonedRange.ts) delete the rangeFieldsText call and the branch that uses its text (its ensureRangeHooks call stays). When D24, D25 and D27 are also gone, delete rangeRepairs.ts, rangeHooks.ts and the module D24 made for formatRangeChecked with those calls. rangeFieldValues.ts stays while D25 is live (yearPrintingRange.ts imports rangeFieldsEqual); rangeFallback.ts stays while D16, D17 or D25 use it, patternKey.ts while D24 does. Remove the D29 rows of yearPrintingDormant.test.ts, the rangeVerdict rows of isoMonthNames.test.ts, the D29 row and the unsupported-locale block of yearPrintingProbes.test.ts, the isRangeFieldCompatNeeded test stubs, and the vi.mock of rangeFields in formatZonedRangeFields.test.ts with the row that forces a text. Drop the D29 half of the keepingDayPeriods gate (rangeDayPeriods.ts), and with D17 gone too delete that file and its calls.",
       "Keep every row of formatZonedRangeFields.test.ts: the ranges are ECMA-402's. A row whose range hit a broken pattern may now print CLDR's rewritten range text instead of the fallback; check it against the fixed engine's own formatRange and update that row.",
       `Full wording: ${COMPAT_README} § Removal steps 29.`,
     ],
@@ -250,6 +254,42 @@ export const WORKAROUNDS = [
       "Delete monthRange.ts, its export in index.ts, its calls (calendarDateAdd in calendarDateArithmetic.ts, addToZoned and subtractFromZoned in zonedWallClockOperations.ts, durationTotal, durationRound and durationCompare in zonedWallClockDifference.ts, and the others in the monthRange.ts header's call-site table), and the D9 repro with millisecondsToThrow in repros.ts.",
       "Keep largeMonthArithmetic.test.ts: its rows are spec values and must still pass, in bounded time, on the fixed polyfill.",
       `Full wording: ${COMPAT_README} § Removal steps 9.`,
+    ],
+  },
+  {
+    defects: ["D37"],
+    title:
+      "D37 — buddhist, roc and japanese dates before 1582-10-15 print with Julian months and days (internal/julianCutover.ts)",
+    trigger:
+      "every engine's compat verdict passes every D37 repro: en-u-ca-buddhist, en-u-ca-roc and en-u-ca-japanese print 12/29 for ISO 1549-12-29",
+    steps: [
+      "Move the rows of julianCutover.test.ts, julianCutoverStandIn.test.ts and julianCutoverCrash.test.ts to a test of the format functions (they are spec values), then delete julianCutover.ts (first move beforeChangeDate to rangeLoss.ts while D29 is live), julianCutoverRange.ts, the repairJulianCutover calls in formatterCache.ts and rangeFieldValues.ts, the cutoverRange hook in rangeHooks.ts and rangeRepairs.ts (CutoverRangeContext stays while D25 is live), isJulianCutoverCompatNeeded in capabilities.ts, the D37 repros in repros.ts and the D37 rows of weekYearSource.test.ts, yearPrintingProbes.test.ts and yearPrintingDormant.test.ts, WHAT_BREAKS.D37 in apps/dox/src/data/temporal-compat.ts and the D37 row in apps/dox/src/data/temporal-compat.json, and this entry.",
+      "rangeStandText.ts stays while D25 is live, rangeAddedText.ts and rangeZoneName.ts while D25, D38 or D39 is, rangeAddedFields.ts while D25 or D29 is; repairedFormatter.ts while D25, D29, D38 or D39 is.",
+      `Full wording: ${COMPAT_README} § Removal steps 37.`,
+    ],
+  },
+  {
+    defects: ["D38"],
+    title:
+      "D38 — Hebrew dates before year 1 and some far future ones print a day or two early (internal/hebrewDates.ts)",
+    trigger:
+      "every engine's compat verdict passes every D38 repro: en-u-ca-hebrew prints day 15 for ISO -005000-06-15, day 1 for ISO +084610-09-25 (both need unicode-org/icu PR 4069: ICU-23007, ICU-23070, ICU-22441, ships in ICU 79.1) and day 25 for ISO 2045-12-04 (ICU-23069, fixed in ICU 78.1)",
+    steps: [
+      "Move the rows of hebrewDates.test.ts and hebrewDatesCrash.test.ts to a test of the format functions (they are spec values), then delete hebrewDates.ts, hebrewDatesRange.ts, hebrewDatesDayPeriod.test.ts, the repairHebrewDates calls in formatterCache.ts and rangeFieldValues.ts, the hebrewRange hooks in rangeHooks.ts and rangeRepairs.ts, the isDateRepaired check and the rangeWithRepairedDayPeriods path of zoned/format/formatZonedRange.ts, isHebrewDateCompatNeeded and isHebrewNearDateCompatNeeded in capabilities.ts, the D38 repros in repros.ts and the D38 rows of weekYearSource.test.ts, yearPrintingProbes.test.ts and yearPrintingDormant.test.ts, WHAT_BREAKS.D38 in apps/dox/src/data/temporal-compat.ts and the D38 row in apps/dox/src/data/temporal-compat.json, and this entry.",
+      "rangeAddedText.ts and rangeZoneName.ts stay while D25, D37 or D39 is live, repairedFormatter.ts while D25, D29, D37 or D39 is.",
+      `Full wording: ${COMPAT_README} § Removal steps 38.`,
+    ],
+  },
+  {
+    defects: ["D39"],
+    title:
+      "D39 — ISO 8601 calendar dates print no month name (internal/isoMonthNames.ts)",
+    releases: "some Node 22 releases",
+    trigger:
+      "the supported Node 22 minimum carries nodejs/node#64678 (or Node 22 is no longer supported), and every engine's compat verdict passes the D39 repro: en-u-ca-iso8601 prints February for 2024-02-24",
+    steps: [
+      "Move the rows of isoMonthNames.test.ts to a test of the format functions, then delete isoMonthNames.ts, isoMonthNamesRange.ts, the repairIsoMonthNames call in formatterCache.ts, both fieldCheckOptions calls in rangeFields.ts (the UTC clone and completesOwnDates), the isoMonthRange hook in rangeHooks.ts and rangeRepairs.ts, isIsoMonthNameCompatNeeded in capabilities.ts, the D39 repro in repros.ts and the D39 rows of weekYearSource.test.ts, yearPrintingProbes.test.ts and yearPrintingDormant.test.ts, WHAT_BREAKS.D39 in apps/dox/src/data/temporal-compat.ts and the D39 row in apps/dox/src/data/temporal-compat.json, and this entry.",
+      `Full wording: ${COMPAT_README} § Removal steps 39.`,
     ],
   },
 ];

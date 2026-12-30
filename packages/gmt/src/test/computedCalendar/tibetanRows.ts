@@ -17,30 +17,21 @@
  * here in the Gregorian one.
  */
 
+// fallow-ignore-file code-duplication -- oracle rows: the same call over each calendar's own published dates
 import type { KalacakraOracleFields } from "./kalacakraCore";
+import {
+  formula,
+  JANSON,
+  published,
+  rowsCheckedAgainst,
+  TABLE_7,
+  TABLE_9,
+} from "./kalacakraRows";
 import type { OracleRow, OracleSource } from "./oracle";
-
-const JANSON =
-  'Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285)';
-
-const published = (cite: string, agrees = true): OracleSource => ({
-  cite,
-  kind: "published",
-  agrees,
-});
-const formula = (cite: string, agrees = true): OracleSource => ({
-  cite,
-  kind: "formula",
-  agrees,
-});
 
 const CHECK = formula(`${JANSON}, formulas of sections 5 to 7`);
 /** New Years 1927 to 2046. */
 const TABLE_1 = formula(`${JANSON}, section 1, Table 1`);
-/** New Years 2000 to 2030. */
-const TABLE_9 = formula(`${JANSON}, section A.13, Table 9`);
-/** The leap months of 2000 to 2020: the month number, not the date of its first day. */
-const TABLE_7 = formula(`${JANSON}, section A.13, Table 7`);
 const ALMANAC_2003 = published(
   "Tibetan almanac for 2003, month 9, as transcribed by Élie Roux in comment 169437 on Unicode issue ICU-22275 (https://unicode-org.atlassian.net/browse/ICU-22275)",
 );
@@ -69,23 +60,7 @@ const moonStep = (prints: string): string =>
 const fpmtDiffers = (prints: number): string =>
   `FPMT prints ${prints}. A lunar day ends within 75 minutes of the start of this civil day, and the cause of the difference has not been found.`;
 
-function row(
-  iso: string,
-  year: number,
-  monthCode: string,
-  day: number,
-  repeatedDay: "first" | "second" | null,
-  sources: OracleSource[],
-  note = "",
-): OracleRow<KalacakraOracleFields> {
-  return {
-    iso,
-    fields: { year, monthCode, day, repeatedDay },
-    sources,
-    checkedAgainst: [CHECK],
-    note,
-  };
-}
+const row = rowsCheckedAgainst(CHECK);
 
 export const TIBETAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
   // Years before the first printed almanac compared.
@@ -95,11 +70,12 @@ export const TIBETAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
   row("1900-03-02", 1900, "M01", 1, null, [henning(1900)]),
   // New Years.
   row("1927-03-04", 1927, "M01", 1, null, [TABLE_1]),
-  row("1954-02-04", 1954, "M01L", 1, null, [TABLE_1]),
+  row("1954-02-04", 1954, "M00L", 1, null, [TABLE_1]),
   row("1977-02-19", 1977, "M01", 2, "first", [henning(1977)]),
   row("1992-03-05", 1992, "M01", 1, null, [TABLE_1]),
-  row("2000-02-06", 2000, "M01L", 1, null, [TABLE_1, TABLE_9, henning(2000)]),
+  row("2000-02-06", 2000, "M00L", 1, null, [TABLE_1, TABLE_9, henning(2000)]),
   row("2000-03-07", 2000, "M01", 1, null, [henning(2000)]),
+  row("2019-02-05", 2019, "M00L", 1, null, [TABLE_1, TABLE_9]),
   row("2024-02-10", 2024, "M01", 1, null, [
     TABLE_1,
     TABLE_9,
@@ -118,15 +94,15 @@ export const TIBETAN_ROWS: readonly OracleRow<KalacakraOracleFields>[] = [
     fpmt(2026, "February"),
   ]),
   row("2046-02-06", 2046, "M01", 1, null, [TABLE_1]),
-  // The first day of a leap month, which comes before the month of the same number.
-  row("2002-11-05", 2002, "M10L", 1, null, [TABLE_7, henning(2002)]),
-  row("2005-07-07", 2005, "M06L", 1, null, [TABLE_7, henning(2005)]),
-  row("2008-04-07", 2008, "M03L", 1, null, [TABLE_7, henning(2008)]),
-  row("2010-12-06", 2010, "M11L", 1, null, [TABLE_7, henning(2010)]),
-  row("2013-09-06", 2013, "M08L", 1, null, [TABLE_7, henning(2013)]),
-  row("2016-05-07", 2016, "M04L", 1, null, [TABLE_7, henning(2016)]),
-  row("2021-10-07", 2021, "M09L", 1, null, [henning(2021)]),
-  row("2024-07-06", 2024, "M06L", 1, null, [henning(2024), fpmt(2024, "July")]),
+  // The first day of a leap month `MnnL`. Almanacs print it under the number of the month after it.
+  row("2002-11-05", 2002, "M09L", 1, null, [TABLE_7, henning(2002)]),
+  row("2005-07-07", 2005, "M05L", 1, null, [TABLE_7, henning(2005)]),
+  row("2008-04-07", 2008, "M02L", 1, null, [TABLE_7, henning(2008)]),
+  row("2010-12-06", 2010, "M10L", 1, null, [TABLE_7, henning(2010)]),
+  row("2013-09-06", 2013, "M07L", 1, null, [TABLE_7, henning(2013)]),
+  row("2016-05-07", 2016, "M03L", 1, null, [TABLE_7, henning(2016)]),
+  row("2021-10-07", 2021, "M08L", 1, null, [henning(2021)]),
+  row("2024-07-06", 2024, "M05L", 1, null, [henning(2024), fpmt(2024, "July")]),
   // Skipped and repeated days.
   row("2003-10-30", 2003, "M09", 6, null, [ALMANAC_2003, henning(2003)]),
   row("2003-11-10", 2003, "M09", 17, "first", [ALMANAC_2003, henning(2003)]),

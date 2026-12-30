@@ -14,6 +14,10 @@ export interface OdometerPreset {
   correlation: string;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example: 13.0.0.0.0 under correlation 584283, one of several in use.";
+
 export const ODOMETER_PRESETS: readonly OdometerPreset[] = [
   {
     id: "thirteen-baktun",

@@ -76,20 +76,27 @@ const pages = dist === null ? null : resolve(dist, "gmt");
 
 /**
  * The built About page in the test's own document, or null without a build. A parsed document has
- * no window, and role queries read computed style through one.
+ * no window, and role queries read computed style through one. The document keeps its own `<body>`:
+ * `screen` is bound to it, and the files that share this worker use the same `screen`.
  */
 function page(): Document | null {
   if (pages === null) return null;
   // Without its style blocks: jsdom cannot parse them and logs an error for each.
-  document.documentElement.innerHTML = readFileSync(
+  const html = readFileSync(
     resolve(pages, "about", "index.html"),
     "utf8",
   ).replace(/<style[\s\S]*?<\/style>/g, "");
+  const built = new DOMParser().parseFromString(html, "text/html");
+  document.head.innerHTML = built.head.innerHTML;
+  document.body.className = built.body.className;
+  document.body.innerHTML = built.body.innerHTML;
   return document;
 }
 
 afterEach(() => {
-  document.documentElement.innerHTML = "";
+  document.head.replaceChildren();
+  document.body.className = "";
+  document.body.replaceChildren();
 });
 
 const mainOf = (doc: Document): HTMLElement =>

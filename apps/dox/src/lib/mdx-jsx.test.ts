@@ -3,6 +3,7 @@ import { alternativesStack } from "../data/date-alternatives";
 import { dateFaults } from "../data/date-faults";
 import { competitorComparisons } from "../data/library-comparison";
 import { comparisonRows, polyfillSets } from "./bundle-size-figures";
+import { evidenceEntries, evidenceIds } from "./evidence-note";
 import { renderMdxComponents } from "./mdx-jsx";
 import { whyGmtFigures } from "./why-gmt-figures";
 
@@ -137,6 +138,27 @@ describe("an aside in the text surfaces", () => {
       "**Never throws**\n\nInvalid input returns a fallback.",
     );
     expect(out).not.toContain("<Aside");
+  });
+});
+
+describe("what a calendar tool was checked against in the text surfaces", () => {
+  it("links the page's sources in its .md twin", () => {
+    const [page] = Object.values(
+      import.meta.glob("../content/docs/tools/calendar-converter.mdx", {
+        eager: true,
+        query: "?raw",
+        import: "default",
+      }),
+    ) as string[];
+    const md = renderMdxComponents(page!);
+    const ids = /<EvidenceNote calendars="([^"]+)"/.exec(page!)![1]!;
+    const sources = evidenceEntries(evidenceIds(ids)).flatMap((e) => e.sources);
+    expect(sources.length).toBeGreaterThan(0);
+    expect(md).toContain("Checked against");
+    for (const source of sources) {
+      expect(md).toContain(source.title);
+      if (source.href) expect(md).toContain(`](${source.href})`);
+    }
   });
 });
 

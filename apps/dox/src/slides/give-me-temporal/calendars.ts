@@ -7,6 +7,7 @@
  * come back as values; formatted text does not count. The verdict is the probe's, never typed here. `assertCalendarRecord` fails the
  * build when the record and the zone probe disagree.
  */
+import { GMT_CALENDARS } from "~/data/calendar-coverage";
 import { zoneProbe, type ProbeRecord } from "~/data/zone-probe";
 import snapshot from "./intl-date-calendars.json";
 
@@ -126,15 +127,18 @@ const count = (n: number): string => n.toLocaleString("en");
 const sentence = (text: string): string =>
   text.replace(/^./, (c) => c.toUpperCase());
 
-/**
- * The calendars GMT adds next, in the order they ship: Temporal has no id for any
- * of them, so no library on the slide can be asked about them. A calendar leaves the list when it
- * ships. The footnote and the speaker note both read this line.
- */
-const NEXT_CALENDARS = ["Hindu", "Thai", "Lao", "Khmer"] as const;
+/** Every calendar GMT computes that Temporal does not cover. */
+export const computedCalendars = GMT_CALENDARS.filter((c) => c.computed);
 
-/** The calendars GMT adds next, said to the audience. */
-export const nextCalendars = `Coming to GMT: calendars Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(NEXT_CALENDARS)}.`;
+/** The ones the line names. */
+const NAMED = ["burmese", "hindu-lunisolar", "khmer-lunar", "tibetan"];
+
+const named = computedCalendars
+  .filter((c) => NAMED.includes(c.id))
+  .map((c) => c.name);
+
+/** The calendars past Temporal, said to the audience. */
+export const moreCalendars = `GMT also computes ${computedCalendars.length} calendars that Temporal does not cover, such as ${new Intl.ListFormat("en-GB", { type: "conjunction" }).format(named)}.`;
 
 /** One table cell, spanning `span` calendars: one mark: a tick for a pass, the count wrong, or a dash for not supported. */
 interface CalendarViewCell {
@@ -148,7 +152,7 @@ interface CalendarViewCell {
  * The experiment, read from the record: the question, the fed line, the columns with each sweep's
  * size, a row per library with a supported calendar and one for GMT (in the zone probe's order), one shared row
  * for the libraries with none, the first wrong cell as the example (row, then column), and the
- * footnote naming the calendars GMT adds next. The build fails if GMT does not support a calendar
+ * footnote naming calendars GMT computes past Temporal. The build fails if GMT does not support a calendar
  * on the slide.
  */
 export function calendarExperiment() {
@@ -231,6 +235,6 @@ export function calendarExperiment() {
     ],
     rows,
     example,
-    footnote: nextCalendars,
+    footnote: moreCalendars,
   };
 }

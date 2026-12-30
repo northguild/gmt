@@ -1,3 +1,4 @@
+import { hostPart } from "../../test/hostIntl";
 import { formatZonedRange } from "./formatZonedRange";
 
 const { broken, dayPeriodGate, zoneNameGate, repairSpy } = vi.hoisted(() => ({
@@ -55,10 +56,16 @@ describe("formatZonedRange — D29 text never reaches the parts repair", () => {
     dayPeriodGate.mockReturnValue(true);
   });
 
+  // The host's own zone names: Safari names London's winter time `GMT+00:00`.
+  const zoneName = (zoned: string): string =>
+    hostPart("en", options, zoned, "timeZoneName");
+
   it("gives the two single texts without calling repairRangeParts when D29 flags the range", () => {
-    broken.mockReturnValue("12:00 noon GMT \u2013 1:00 pm BST");
+    broken.mockReturnValue(
+      `12:00 noon ${zoneName(from)} \u2013 1:00 pm ${zoneName(to)}`,
+    );
     expect(formatZonedRange(from, to, "en", options)).toBe(
-      "12:00 noon GMT - 1:00 pm BST",
+      `12:00 noon ${zoneName(from)} - 1:00 pm ${zoneName(to)}`,
     );
     expect(repairSpy).not.toHaveBeenCalled();
   });

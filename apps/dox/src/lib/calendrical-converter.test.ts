@@ -1,17 +1,21 @@
 /** The Calendrical Converter's facts against the real library, one test per fact kind. */
-import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
 import {
+  BIKRAM_SAMBAT_RANGE,
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-  HOLY_DAY_NOTE,
-} from "~/data/southeast-asian-lunar";
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+  BAHAI_PUBLISHED,
+  BAHAI_RANGE,
+  KALACAKRA_RANGE,
+  BURMESE_RANGE,
+  VIETNAMESE_RANGE,
+} from "~/data/calendar-ranges";
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
+import { loadBahaiLib } from "./bahai-lib";
+import { readingOf, yearReader } from "./nineteen-day-year-read";
 import {
   CALENDRICAL_PRESETS,
   CUSTOM_PRESET_ID,
@@ -78,6 +82,7 @@ const RANGES: Record<string, readonly [string, string]> = {
   "bikram-sambat": [BIKRAM_SAMBAT_RANGE.first, BIKRAM_SAMBAT_RANGE.last],
   // The preset dates are four-digit years, which sort before the last day's extended year as text.
   burmese: [BURMESE_RANGE.first, "9999-12-31"],
+  vietnamese: [VIETNAMESE_RANGE.first, VIETNAMESE_RANGE.last],
   "khmer-lunar": [KHMER_LUNAR_RANGE.first, "9999-12-31"],
   "lao-lunar": [LAO_LUNAR_RANGE.first, "9999-12-31"],
   "thai-lunar": [THAI_LUNAR_RANGE.first, "9999-12-31"],
@@ -348,23 +353,51 @@ describe("a date at the edge of a calendar's range", () => {
     },
   );
 
+  it("codes the extra days M19 and the last month M20, as the year tool does", async () => {
+    const tool = await loadBahaiLib();
+    const year = readingOf(tool, yearReader(tool), {
+      year: "174",
+      day: "347",
+      locale: "en",
+    });
+    if (year.kind !== "ok") throw new Error("year 174 is not read");
+    expect(year.facts.rows.map((row) => row.code)).toEqual(
+      Array.from(
+        { length: 20 },
+        (_, i) => `M${String(i + 1).padStart(2, "0")}`,
+      ),
+    );
+    const at = (date: string) =>
+      fieldOf(
+        converterFacts(lib, { date, locale: "en" }),
+        "bahai",
+        "monthCode",
+      );
+    expect([year.day.iso, year.day.code, at(year.day.iso)]).toEqual([
+      "2018-03-01",
+      "M19",
+      "M19",
+    ]);
+    expect(at("2018-03-02")).toBe("M20");
+  });
+
   it("has no Baháʼí date a day before the range, while the other calendars read", () => {
     const facts = converterFacts(lib, { date: "2015-03-20", locale: "en" });
     if (facts.kind !== "read") throw new Error(facts.kind);
     expect(facts.calendars.map((c) => [c.id, c.kind])).toEqual([
-      ["julian", "read"],
-      ["revised-julian", "read"],
       ["armenian", "read"],
       ["bahai", "refused"],
       ["bikram-sambat", "read"],
-      ["nanakshahi", "read"],
-      ["vietnamese", "read"],
       ["burmese", "read"],
+      ["julian", "read"],
       ["khmer-lunar", "read"],
       ["lao-lunar", "read"],
+      ["mongolian", "read"],
+      ["nanakshahi", "read"],
+      ["revised-julian", "read"],
       ["thai-lunar", "read"],
       ["tibetan", "read"],
-      ["mongolian", "read"],
+      ["vietnamese", "read"],
     ]);
   });
 

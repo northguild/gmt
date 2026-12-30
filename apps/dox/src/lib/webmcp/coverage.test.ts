@@ -61,6 +61,9 @@ function countRefinements(schema: unknown, seen = new Set<unknown>()): number {
   return total;
 }
 
+/** Components a tool page imports beside its widget. */
+const PAGE_FURNITURE = new Set(["ToolLayout", "EvidenceNote"]);
+
 describe("the tool pages", () => {
   it("are found in the folder", () => {
     expect(PAGES.length).toBeGreaterThan(0);
@@ -78,7 +81,7 @@ describe("the tool pages", () => {
       const source = readFileSync(path.join(TOOLS_DIR, `${slug}.mdx`), "utf8");
       const imports = [
         ...source.matchAll(/^import\s+(\w+)\s+from\s+"([^"]+)"/gm),
-      ].filter((match) => match[1] !== "ToolLayout");
+      ].filter((match) => !PAGE_FURNITURE.has(match[1]!));
       expect(imports.map((match) => match[1])).toHaveLength(1);
       const component = readFileSync(
         path.resolve(TOOLS_DIR, imports[0]![2]!),

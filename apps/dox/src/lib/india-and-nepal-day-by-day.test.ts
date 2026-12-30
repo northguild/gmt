@@ -2,7 +2,7 @@
  * India and Nepal, Day by Day's facts, read from the built library: the days the page states, every
  * day of the range on both sides, the rails of every month and the stop of the scan.
  */
-import { NEPAL_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { NEPAL_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import {
   INDIA_NEPAL_PRESETS,
   INDIA_NEPAL_YEARS,
@@ -50,7 +50,7 @@ describe("a day in the two calendars", () => {
     ["2025-12-20", "1947 M09 dark 15 second", "1146 M03 bright 1 first", true],
     ["2025-12-21", "1947 M10 bright 1", "1146 M03 bright 1 second", false],
     ["2026-03-20", "1948 M01 bright 2", "1146 M06 bright 2", false],
-    ["2026-05-17", "1948 M03L bright 1", "1146 M08L bright 1", false],
+    ["2026-05-17", "1948 M02L bright 1", "1146 M07L bright 1", false],
     ["2026-06-16", "1948 M03 bright 2", "1146 M08 bright 1", true],
     ["2026-06-30", "1948 M03 bright 15 second", "1146 M08 dark 1 first", true],
     ["2026-07-01", "1948 M03 dark 1", "1146 M08 dark 1 second", false],
@@ -83,7 +83,7 @@ describe("a day in the two calendars", () => {
 
   it("builds the same days again", () => {
     const build = lib.nepal.buildDateFromNepalSambatCalendarYear;
-    expect(build(1146, "M08L", "thva", 1)).toBe("2026-05-17");
+    expect(build(1146, "M07L", "thva", 1)).toBe("2026-05-17");
     expect(build(1146, "M06", "thva", 1)).toBe("");
     expect(build(1148, "M12", "ga", 15)).toBe("2028-10-18");
   });

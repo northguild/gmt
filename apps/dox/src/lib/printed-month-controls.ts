@@ -3,7 +3,7 @@
  * its slider, the month select and the day slider. The tool passes its presets and draws its own
  * reading. `printed-month-state.ts` holds the same controls as state.
  */
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
+import { KALACAKRA_RANGE } from "~/data/calendar-ranges";
 import {
   field,
   findWidget,
@@ -18,6 +18,7 @@ import {
   monthCodeOptions,
   presetCell,
   presetChoices,
+  calendarField,
 } from "~/widgets/families/yearly/calendar-fields";
 import {
   wireYearControl,
@@ -49,6 +50,8 @@ interface PrintedMonthFields {
   /** The tool's own grid of controls, and the class of a cell that spans it. */
   classes: { controls: string | undefined; wide: string };
   presets: PrintedMonthPresets;
+  /** Why the tool opens on its first preset. */
+  note: string;
   state: PrintedMonthInput;
   /** The day slider: its label and its end. */
   day: { label: string; max: number };
@@ -59,6 +62,7 @@ export function printedMonthFields({
   id,
   classes,
   presets,
+  note,
   state,
   day,
 }: PrintedMonthFields): SafeHtml {
@@ -68,15 +72,11 @@ export function printedMonthFields({
     cellClass: classes.wide,
     value: matchPreset(presets, state),
     options: presetChoices(CUSTOM_PRESET_ID, presets),
-  })}${field({
+    note,
+  })}${calendarField({
     id: id("calendar"),
-    label: "Calendar",
-    control: ({ id: cid }) =>
-      select({
-        id: cid,
-        options: PRINTED_DAY_CHOICES,
-        value: state.calendar,
-      }),
+    options: PRINTED_DAY_CHOICES,
+    value: state.calendar,
   })}${yearControl({
     id,
     label: "Year",

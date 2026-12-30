@@ -134,7 +134,9 @@ async function tabTo(
 
 /**
  * Writes `iso` into a native date field with the keyboard alone. The order of its day, month and
- * year follows the browser's locale, so each part is nudged first to learn which one it is.
+ * year follows the browser's locale, so each part is nudged first to learn which one it is. The
+ * field starts from a day in the middle of a month, not the reader's today: from the 30th, a nudge in
+ * June gives 31 June, which empties the field.
  */
 async function enterDate(
   page: Page,
@@ -144,6 +146,7 @@ async function enterDate(
 ) {
   const parts = iso.split("-");
   const done = new Set<number>();
+  await field.fill("2001-01-15");
   for (let segment = 0; segment < parts.length; segment += 1) {
     await combobox(page, "Preset").focus();
     await tabTo(page, key, field);

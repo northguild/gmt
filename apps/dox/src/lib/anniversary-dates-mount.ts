@@ -33,7 +33,7 @@ import {
 } from "./calendar-tool-mount";
 import { printCalls } from "./calendrical-text";
 import type { DayLib } from "./day-lib";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { yearNumber } from "./year-input";
 
@@ -92,7 +92,7 @@ function setupWidget<L extends DayLib, V extends string, D>(
   const chart = el("chart");
 
   let state: AnniversaryState = tool.readArgs({});
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(true), signal);
 
   wireCalls(widgetEl, signal);
   config.chart.wire?.(chart, signal);
@@ -104,18 +104,7 @@ function setupWidget<L extends DayLib, V extends string, D>(
       state = { ...state, year };
       if (!fromSlider) {
         draw();
-      } else if (!pending) {
-        pending = true;
-        afterFrames(
-          window,
-          1,
-          () => {
-            pending = false;
-            draw(true);
-          },
-          signal,
-        );
-      }
+      } else queueDraw();
     },
     { bounds: config.yearBounds(state.year) },
   );

@@ -1,0 +1,140 @@
+---
+/**
+ * One card of the `/upstream/` tracker: the state badge, the title as the link, who filed it and
+ * when, and what GMT does. The detail is behind a `<details>`.
+ *
+ * Everything that varies per filing is decided in `lib/upstream-badges.ts` and
+ * `lib/upstream-cards.ts` from the filing's own fields, so no status is typed by hand.
+ */
+import Link from "~/components/Link.astro";
+import { filingRef, type UpstreamFiling } from "../data/upstream-filings";
+import { inlineCodeHtml } from "../lib/inline-code-html";
+import {
+  fixNote,
+  gmtBadge,
+  reviewBadge,
+  roleBadge,
+  stateBadge,
+  stateNote,
+  workBadge,
+} from "../lib/upstream-badges";
+import { chip } from "../lib/upstream-chip";
+import {
+  cardFilter,
+  cardKind,
+  cardTitle,
+  filedLine,
+  gmtLine,
+} from "../lib/upstream-cards";
+import { countLabel } from "../lib/upstream-status";
+import { asDate, checkedOn } from "../lib/upstream-summary";
+import UpstreamFilingRefs from "./UpstreamFilingRefs.astro";
+
+interface Props {
+  filing: UpstreamFiling;
+}
+
+// Asserted rather than left to Astro's own `Props` inference: this app's `tsconfig.json` sets
+// `jsx: "react-jsx"` for its React islands, which turns that inference off, so `Astro.props` is
+// `Record<string, any>` in every `.astro` file here.
+const { filing } = Astro.props as Props;
+
+const state = stateBadge(filing);
+const chips = [
+  reviewBadge(filing),
+  workBadge(filing.work),
+  roleBadge(filing),
+  gmtBadge(filing),
+].filter((b) => b !== null);
+const fixed = fixNote(filing);
+const note = stateNote(filing);
+/** Shown only when no workaround covers the defect, so the two never contradict each other. */
+const gmtNote = filing.gmtGuard ? null : filing.gmtNote;
+const ref = filingRef(filing);
+---
+
+<li class="gmt-upstream-card" data-filter={cardFilter(filing)}>
+  <p class="gmt-upstream-card-head">
+    <span set:html={chip(state, { fill: true })} />
+    <span class="gmt-upstream-muted">{cardKind(filing)} {ref}</span>
+  </p>
+  <h3>
+    <Link href={filing.url}><Fragment set:html={inlineCodeHtml(cardTitle(filing))} /></Link>
+  </h3>
+  <p class="gmt-upstream-muted">{filedLine(filing)}</p>
+  <p>{gmtLine(filing)}</p>
+  <details>
+    <summary>Details<span class="gmt-sr-only"> of {ref}</span></summary>
+    {filing.summary && <p set:html={inlineCodeHtml(filing.summary)} />}
+    {fixed && <p class="gmt-upstream-muted" set:html={inlineCodeHtml(fixed)} />}
+    {note && <p class="gmt-upstream-muted" set:html={inlineCodeHtml(note)} />}
+    {filing.outcome && <p class="gmt-upstream-muted" set:html={inlineCodeHtml(filing.outcome)} />}
+    <p class="gmt-upstream-chips">
+      {chips.map((b) => <span set:html={chip(b)} />)}
+    </p>
+    {gmtNote && <p class="gmt-upstream-links" set:html={inlineCodeHtml(gmtNote)} />}
+    <UpstreamFilingRefs filing={filing} />
+    <p class="gmt-upstream-muted">
+      {filing.maintainerComments === null
+        ? "Maintainer replies are not tracked on this site."
+        : `${countLabel(filing.maintainerComments, "maintainer reply", "maintainer replies")}.`}{" "}
+      Last activity <time datetime={filing.updatedAt}>{asDate(filing.updatedAt)}</time>. Last
+      checked {checkedOn} UTC.
+    </p>
+    {filing.role === "contributor" && (
+      <p class="gmt-upstream-muted">
+        <Link href={filing.contributionUrl ?? filing.url}>Our evidence on {ref}</Link>
+      </p>
+    )}
+  </details>
+</li>
+
+<style>
+  .gmt-upstream-card {
+    break-inside: avoid;
+    margin: 0 0 var(--gmt-space-3, 0.75rem);
+    padding: var(--gmt-space-4, 1rem);
+    border: 1px solid var(--gmt-hairline);
+    border-radius: var(--gmt-bevel-md);
+    corner-shape: bevel;
+    background: var(--gmt-fill-subtle);
+    overflow-wrap: anywhere;
+  }
+
+  .gmt-upstream-card[hidden] {
+    display: none;
+  }
+
+  .gmt-upstream-card :is(p, h3) {
+    margin: 0 0 var(--gmt-space-2, 0.5rem);
+  }
+
+  .gmt-upstream-card h3 {
+    font-size: var(--sl-text-base);
+    line-height: 1.35;
+  }
+
+  .gmt-upstream-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+  }
+
+  summary {
+    min-block-size: var(--gmt-target-min);
+    cursor: pointer;
+    color: var(--gmt-cyan-ink);
+  }
+
+  details[open] > summary {
+    margin-block-end: var(--gmt-space-2, 0.5rem);
+  }
+
+  @media (forced-colors: active) {
+    .gmt-upstream-card {
+      border-color: CanvasText;
+    }
+  }
+</style>

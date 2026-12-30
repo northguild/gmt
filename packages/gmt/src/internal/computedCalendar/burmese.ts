@@ -1,5 +1,5 @@
 /*
- * The Burmese (Myanmar) lunisolar calendar. A year has 12 months that alternate 29 and 30 days,
+ * The Burmese lunisolar calendar. A year has 12 months that alternate 29 and 30 days,
  * from Tagu (29) to Tabaung (30), 354 days in all. A watat year adds a 30-day first Waso before
  * Waso (384 days), and a big watat year also gives Nayon 30 days (385). First Waso is `M03L` and
  * Waso is `M04` in every year, so Waso's full moon, the start of Buddhist Lent, is always `M04` 15.
@@ -23,9 +23,9 @@
  * owner-approved exception to the rule that GMT does not compute dates CLDR names). A CLDR id that
  * every engine accepts would retire it; the calendar-id canary watches.
  */
+import { buildComputedDate } from "./buildDate";
 import type { ComputedCalendar } from "./contract";
 import {
-  buildMoonMonthsDate,
   moonDayOf,
   moonMonthsCalendar,
   type MoonPhase,
@@ -62,7 +62,7 @@ export const BURMESE_FIRST_EPOCH_DAY = -41_899;
 /**
  * The years `burmeseYear` reads: the lunar year of the first day, less a margin for the watat walk
  * and the arithmetic that steps a year past either end, to past the lunar year of +275760-09-13
- * (275111).
+ * (275110).
  */
 const FIRST_YEAR = 1205;
 const LAST_YEAR = 275_200;
@@ -267,5 +267,5 @@ export function buildBurmeseDateFromYear(
   monthCode: unknown,
   day: unknown,
 ): string {
-  return buildMoonMonthsDate(BURMESE_CALENDAR, year, monthCode, day);
+  return buildComputedDate(BURMESE_CALENDAR, year, monthCode, day);
 }

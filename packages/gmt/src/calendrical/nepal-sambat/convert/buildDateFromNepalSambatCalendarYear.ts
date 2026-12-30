@@ -10,7 +10,7 @@ import { isoDateString } from "../../../internal/epochDay";
  *
  * - `year` and `day` must be integers and `monthCode` a string; nothing is converted.
  * - `monthCode` is `"M01"` (Kachhala) to `"M12"` (Kaula), or `MnnL` for Anala, the leap month,
- *   which comes before `Mnn`. A month the year does not have returns `""`.
+ *   which comes after `Mnn`. A month the year does not have returns `""`.
  * - `day` is the lunar day of the half, 1 to 15; `ga` 15 is the new-moon day, printed as 30. A
  *   lunar day the month skips returns `""`. Nothing is clamped.
  * - GMT rule: of the two days with one lunar day, the first is built unless `options.repeatedDay`
@@ -28,10 +28,10 @@ import { isoDateString } from "../../../internal/epochDay";
  * @returns ISO 8601 date, or "" on invalid input
  *
  * @example buildDateFromNepalSambatCalendarYear(1146, "M01", "thva", 1) // "2025-10-22"
- * @example buildDateFromNepalSambatCalendarYear(1146, "M08L", "thva", 1) // "2026-05-17"
+ * @example buildDateFromNepalSambatCalendarYear(1146, "M07L", "thva", 1) // "2026-05-17"
  * @example buildDateFromNepalSambatCalendarYear(1146, "M03", "thva", 1, { repeatedDay: "second" }) // "2025-12-21"
  * @example buildDateFromNepalSambatCalendarYear(1146, "M06", "thva", 1) // "" (skipped)
- * @example buildDateFromNepalSambatCalendarYear(1147, "M08L", "thva", 1) // "" (no Anala)
+ * @example buildDateFromNepalSambatCalendarYear(1147, "M07L", "thva", 1) // "" (no Anala)
  * @example buildDateFromNepalSambatCalendarYear(1145, "M06", "ga", 1) // "" (before the range)
  */
 export function buildDateFromNepalSambatCalendarYear(

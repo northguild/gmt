@@ -1,0 +1,142 @@
+---
+/**
+ * A row of headline figures. A list, so screen readers and agents read it as one; static, no
+ * hydration. A figure with an `href` is a link to the section that explains it. `compact` is for a
+ * longer list: two or three columns on a narrow page and six in one row on a wide one.
+ */
+import Link from "~/components/Link.astro";
+import type { Figure } from "../lib/figure-tiles";
+
+interface Props {
+  figures: readonly Figure[];
+  /** What the list is called. */
+  label: string;
+  compact?: boolean;
+}
+
+// Asserted: this app's `jsx: "react-jsx"` turns off Astro's own `Props` inference.
+const { figures, label, compact } = Astro.props as Props;
+---
+
+<div class="gmt-figures" data-compact={compact ? "" : undefined}>
+  <ul class="gmt-figure-tiles" aria-label={label}>
+    {
+      figures.map((f) => {
+        const body = [
+          <span class="gmt-figure-value">{f.value}</span>,
+          <span class="gmt-figure-label">{f.label}</span>,
+        ];
+        return (
+          <li>
+            {f.href ? (
+              <Link class="gmt-figure-tile" href={f.href}>
+                {body}
+              </Link>
+            ) : (
+              <p class="gmt-figure-tile">{body}</p>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .gmt-figures {
+    container-type: inline-size;
+    margin-block: var(--gmt-space-6, 2rem) 0;
+  }
+
+  .gmt-figure-tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: var(--gmt-space-3, 0.75rem);
+  }
+
+  [data-compact] > .gmt-figure-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (width >= 42rem) {
+    [data-compact] > .gmt-figure-tiles {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* Starlight's prose spacing and the glowing list tick (gmt-content.css) are for
+     bullets; these items are tiles. */
+  .gmt-figure-tiles li {
+    container-type: inline-size;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gmt-figure-tiles .gmt-figure-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gmt-space-2, 0.5rem);
+    block-size: 100%;
+    margin: 0;
+    padding: var(--gmt-space-4, 1rem);
+    border: 1px solid var(--gmt-hairline);
+    border-radius: var(--gmt-bevel-md);
+    corner-shape: bevel;
+    background: var(--gmt-fill-subtle);
+    color: var(--gmt-ice-dim);
+    text-decoration: none;
+    transition: border-color var(--gmt-duration-quick) ease;
+  }
+
+  [data-compact] .gmt-figure-tiles .gmt-figure-tile {
+    padding: var(--gmt-space-3, 0.75rem);
+    overflow-wrap: anywhere;
+  }
+
+  .gmt-figure-tiles .gmt-figure-tile[href]:hover {
+    border-color: var(--gmt-cyan-ink);
+  }
+
+  .gmt-figure-tiles .gmt-figure-tile[href]:focus-visible {
+    outline: 2px solid var(--gmt-cyan-ink);
+    outline-offset: 2px;
+  }
+
+  .gmt-figure-value {
+    font-family: var(--gmt-font-display);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--gmt-cyan-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scaled to its tile, so a seven-digit figure stays on one line. */
+  .gmt-figures:not([data-compact]) .gmt-figure-value {
+    font-size: min(1.5rem, 10.5cqi);
+    white-space: nowrap;
+  }
+
+  .gmt-figure-label {
+    font-size: var(--gmt-text-sm);
+    line-height: 1.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gmt-figure-tiles .gmt-figure-tile {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .gmt-figure-tiles .gmt-figure-tile {
+      border-color: CanvasText;
+    }
+
+    .gmt-figure-tiles .gmt-figure-tile[href] {
+      border-color: LinkText;
+    }
+  }
+</style>

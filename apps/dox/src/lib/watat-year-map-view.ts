@@ -7,7 +7,7 @@
  * Every class and count is the library's, read by `watat-year-map.ts`. Text the library refused
  * is NO SIGNAL; a year it does not read is a correct answer in words, never amber.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { html, toolLinks, type SafeHtml } from "~/widgets/builders";
 import { tick } from "~/widgets/builders/timeline";
 import {
@@ -20,13 +20,15 @@ import type {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { monthLane } from "~/widgets/families/calendrical/month-lane";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/watat-year-map.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
-import { sinceNote } from "./lunar-calendars";
+import { rangeSentence } from "./calendar-range";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  refusedSentence,
+} from "./calendrical-text";
+import { lunarYearNote } from "./lunar-calendars";
 import { isLeapCode } from "./lunar-reader";
 import { monthRowsPage } from "./month-rows-page";
 import {
@@ -170,11 +172,12 @@ export function yearGrid(
 /** The line about the rule's start, for a window that starts before it; one slot that keeps its room. */
 export function sinceLine(window: WatatWindow | null): SafeHtml {
   const text =
-    window === null ? null : sinceNote(["burmese"], window.firstYear);
+    window === null ? null : lunarYearNote(["burmese"], window.firstYear);
   return reservedText({
     text: text ?? "",
     state: text === null ? "off" : "live",
-    samples: [sinceNote(["burmese"], -Infinity) ?? ""],
+    samples: [lunarYearNote(["burmese"], -Infinity, Infinity) ?? ""],
+    wrap: true,
   });
 }
 
@@ -213,16 +216,15 @@ export function sentenceOf(
   window: WatatWindow | null,
   year: WatatYearFacts | null,
 ): string {
-  if (window === null)
-    return "NO SIGNAL, the library read no such Burmese year.";
+  if (window === null) return refusedSentence("year");
   const { counts } = window;
   const head = `Years ${window.firstYear} to ${window.rows[ROW_COUNT - 1]![ROW_WIDTH - 1]!.year}: ${counts.common} common, ${counts.watat} watat, ${counts["big watat"]} big watat.`;
   if (year === null) return head;
   if (year.kind === "refused") {
-    return `${head} NO SIGNAL, the library read no such chosen year.`;
+    return `${head} ${refusedSentence("year")}`;
   }
   if (year.kind === "out-of-range") {
-    return `${head} Year ${year.year} has no date in this calendar: the library reads whole years ${BURMESE_RANGE.firstWholeYear} to ${BURMESE_RANGE.lastWholeYear}.`;
+    return `${head} Year ${year.year} has ${NO_CALENDAR_DATE}. ${rangeSentence(BURMESE_RANGE.first, BURMESE_RANGE.last)}`;
   }
   return `${head} Year ${year.year} is ${kindWords(year.cell)}${year.daysInYear === null ? "" : `, ${year.daysInYear} days`}.`;
 }
@@ -304,7 +306,7 @@ export function yearPages(facts: WatatYearFacts | null): PageSpec[] {
     {
       row: YEAR_ROW,
       label: ready === null ? "Year" : `Year ${ready.year}`,
-      body: html`<p class="${styles.line}">${reservedText({ text: daysLine(facts), samples: LINE_SAMPLES })}</p><p class="${styles.line}">${reservedText({ text: nayonLine(facts), samples: LINE_SAMPLES })}</p>${monthRowsPage(
+      body: html`<p class="${styles.line}">${reservedText({ text: daysLine(facts), samples: LINE_SAMPLES, wrap: true })}</p><p class="${styles.line}">${reservedText({ text: nayonLine(facts), samples: LINE_SAMPLES, wrap: true })}</p>${monthRowsPage(
         ready === null ? "Months" : `Months of ${ready.year}`,
         ready?.months ?? [],
       )}`,

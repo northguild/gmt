@@ -60,7 +60,7 @@ import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/observance-comparator.module.css";
-import { formatPolicyText, parsePolicyText } from "./holiday-codec";
+import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
 import { loadHolidayLib, type HolidayLib } from "./holiday-lib";
 import {
   NO_SIGNAL_TEXT,

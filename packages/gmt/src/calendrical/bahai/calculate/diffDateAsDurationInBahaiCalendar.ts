@@ -11,8 +11,8 @@ import type { DateDurationUnit } from "../../../types";
  * - Intl era/monthCode `NonISODateUntil`: whole years, then months, then days, each the largest
  *   count that does not pass `date2`. `unit` is the largest unit used, singular or plural, as in
  *   `diffDateAsDuration`.
- * - Ayyám-i-Há (`M18L`) counts as a month, and a year is always 20 months. The unclamped day is
- *   compared, so day 5 of `M18L` to day 4 a year later is 19 months and 18 days, not one year.
+ * - Ayyám-i-Há (`M19`) counts as a month, and a year is always 20 months. The unclamped day is
+ *   compared, so day 5 of `M19` to day 4 a year later is 19 months and 18 days, not one year.
  * - No rounding: the result is exact in the largest unit asked for. Equal dates give `"PT0S"`; a
  *   `date2` before `date1` gives a leading `-`.
  * - Range: 172 to 361 BE, ISO `2015-03-21` to `2205-03-20`. An invalid date, a date outside the
@@ -25,7 +25,7 @@ import type { DateDurationUnit } from "../../../types";
  * @returns the ISO 8601 duration string, or "" on invalid input
  *
  * @example diffDateAsDurationInBahaiCalendar("2026-03-21", "2026-12-20", "months") // "P14M8D"
- * @example diffDateAsDurationInBahaiCalendar("2016-02-25", "2016-03-01", "months") // "P1M1D" (M18 19 -> M19 1, through Ayyám-i-Há)
+ * @example diffDateAsDurationInBahaiCalendar("2016-02-25", "2016-03-01", "months") // "P1M1D" (M18 19 -> M20 1, through Ayyám-i-Há)
  * @example diffDateAsDurationInBahaiCalendar("2018-03-01", "2019-03-02", "years") // "P1Y1D"
  * @example diffDateAsDurationInBahaiCalendar("2018-03-01", "2019-03-01", "years") // "P19M18D"
  * @example diffDateAsDurationInBahaiCalendar("2018-03-02", "2018-02-25", "months") // "-P1M"

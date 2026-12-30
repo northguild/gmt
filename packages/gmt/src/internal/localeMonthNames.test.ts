@@ -77,6 +77,7 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.loLA} | ${"short"} | ${"ມ.ນ."}        | ${"ມ.ນ."}       | ${""}
     ${MustTestLocales.kmKH} | ${"short"} | ${"មីនា"}         | ${"មីនា"}        | ${""}
     ${MustTestLocales.boCN} | ${"long"}  | ${"ཟླ་བ་གསུམ་པ"}   | ${"ཟླ་བ་གསུམ་པ་"} | ${""}
+    ${MustTestLocales.boIN} | ${"long"}  | ${"ཟླ་བ་གསུམ་པ"}   | ${"ཟླ་བ་གསུམ་པ་"} | ${""}
     ${MustTestLocales.bnBD} | ${"long"}  | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
     ${MustTestLocales.hiIN} | ${"long"}  | ${"मार्च"}        | ${"मार्च"}       | ${""}
     ${MustTestLocales.neNP} | ${"long"}  | ${"मार्च"}        | ${"मार्च"}       | ${""}
@@ -84,6 +85,7 @@ describe("localeMonthNames", () => {
     ${MustTestLocales.paIN} | ${"long"}  | ${"ਮਾਰਚ"}        | ${"ਮਾਰਚ"}       | ${""}
     ${MustTestLocales.jvID} | ${"long"}  | ${"Maret"}       | ${"Maret"}      | ${""}
     ${MustTestLocales.boCN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
+    ${MustTestLocales.boIN} | ${"short"} | ${"ཟླ་༣"}         | ${"ཟླ་༣"}        | ${""}
     ${MustTestLocales.bnBD} | ${"short"} | ${"মার্চ"}         | ${"মার্চ"}        | ${""}
     ${MustTestLocales.msMY} | ${"long"}  | ${"Mac"}         | ${"Mac"}        | ${""}
     ${MustTestLocales.msMY} | ${"short"} | ${"Mac"}         | ${"Mac"}        | ${""}

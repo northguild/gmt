@@ -118,9 +118,11 @@ describe("the Pawukon cycle map", () => {
     expect(next()).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("reads NO SIGNAL for a date the library refuses, and recovers", async () => {
+  it("says a date the library refuses cannot be read, and recovers", async () => {
     const view = await mount({ date: "2026-13-01" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this date."),
+    );
     expect(previous()).toHaveAttribute("aria-disabled", "true");
     expect(next()).toHaveAttribute("aria-disabled", "true");
     expect(

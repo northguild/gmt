@@ -46,6 +46,7 @@ const prefix = idPrefix ?? (renderCount === 1 ? "globe" : `globe-${renderCount}`
 
 <script>
   import { findWidget } from "../widgets/builders";
+  import { onceInView } from "../lib/once-in-view";
   import { showUnavailable } from "../lib/widget-mount";
   import { whenIdle } from "../lib/yield-to-main";
   import { warmGlobe } from "../lib/globe-warmup";
@@ -85,24 +86,17 @@ const prefix = idPrefix ?? (renderCount === 1 ? "globe" : `globe-${renderCount}`
         .catch((error) => showUnavailable(root, error));
     };
 
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            observer.disconnect();
-            /* The landing hero's Earth starts when the page is idle, so the work it brings
-               (the engine, the polyfill, ~400 zones) never competes with the first input
-               (web.dev/articles/inp). */
-            if (root.querySelector("[data-space]")) void whenIdle().then(start);
-            else start();
-          }
-        },
-        { rootMargin: "200px" },
-      );
-      observer.observe(stage);
-    } else {
-      start();
-    }
+    onceInView(
+      stage,
+      () => {
+        /* The landing hero's Earth starts when the page is idle, so the work it brings
+           (the engine, the polyfill, ~400 zones) never competes with the first input
+           (web.dev/articles/inp). */
+        if (root.querySelector("[data-space]")) void whenIdle().then(start);
+        else start();
+      },
+      "200px",
+    );
   }
   void offerPageTool(
     "zoned-earth",

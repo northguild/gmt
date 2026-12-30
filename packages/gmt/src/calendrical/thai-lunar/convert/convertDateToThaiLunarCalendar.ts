@@ -22,6 +22,7 @@ import type { ThaiLunarCalendarDate } from "../../../types/southeast-asian-lunar
  * - Range: from 1991-12-07 (day 1 of month 1 of 2535) to `+275760-09-13`; outside it,
  *   `null`. The range starts with the first lunar year that has a published holiday list to check
  *   against.
+ * - Checked against: the Bank of Thailand's holiday lists for financial institutions, 1992 to 2027.
  * - In 1995, 1996 and 1997 the published Thai calendar starts the lunar year one day before the
  *   general rule, and GMT follows the published calendar.
  * - Each country announces its own holy days. This result is not an official calendar.

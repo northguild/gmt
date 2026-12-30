@@ -1,6 +1,6 @@
 /**
- * Which calendar systems GMT and every other measured library can work in, for the section on
- * /why-gmt and the compare page's covers row.
+ * Which calendar systems GMT and every other measured library can work in, for /why-gmt and the
+ * compare page.
  *
  * GMT's list is derived, never typed: the `CalendarSystem` ids the Temporal-backed functions take
  * (`calendar-systems.ts`) and the calendars GMT computes itself, one subpath of
@@ -11,38 +11,18 @@
  * Gregorian and ISO 8601 are left out of every count: each library has them, so they do not tell
  * the libraries apart.
  */
-import type { CalendarSystem } from "@northguild/gmt";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_OUTSIDE_REGISTRY,
 } from "../lib/calendrical-calendars";
-import { CALENDAR_SYSTEMS } from "../lib/calendar-systems";
+import { byLabel, TEMPORAL_CALENDARS } from "../lib/calendar-systems";
 import { GMT_MODULES } from "../lib/gmt-modules";
+import {
+  CALENDAR_FACTS,
+  type CalendarFact,
+  type CalendarFactId,
+} from "./calendar-facts";
 import { libraryMeasurements } from "./library-comparison";
-
-/** A `CalendarSystem` id that is neither ISO 8601 nor Gregorian. */
-type CountedTemporalId = Exclude<CalendarSystem, "iso8601" | "gregory">;
-
-/**
- * The name a reader knows each Temporal calendar id by. Keyed by the id type, so `astro check`
- * fails when `CalendarSystem` gains an id this map lacks.
- */
-const TEMPORAL_NAMES: Record<CountedTemporalId, string> = {
-  hebrew: "Hebrew",
-  "islamic-civil": "Islamic (civil)",
-  "islamic-tbla": "Islamic (tabular)",
-  "islamic-umalqura": "Islamic (Umm al-Qura)",
-  japanese: "Japanese",
-  buddhist: "Buddhist",
-  roc: "Minguo",
-  persian: "Persian",
-  indian: "Indian national",
-  ethiopic: "Ethiopic",
-  ethioaa: "Ethiopic (Amete Alem)",
-  coptic: "Coptic",
-  chinese: "Chinese",
-  dangi: "Dangi",
-};
 
 /** One calendar GMT works in: its id and the name it goes by. */
 export interface CoverageCalendar {
@@ -70,20 +50,16 @@ function computedName(id: string): string {
   throw new Error(`calendrical/${id} has neither a registry row nor a name`);
 }
 
-const isCounted = (id: string): id is CountedTemporalId => id in TEMPORAL_NAMES;
+const isCounted = (id: string) => id !== "iso8601" && id !== "gregory";
 
-/** Every calendar GMT works in, Temporal's first and then its own, each in declared order. */
+/** Every calendar GMT works in, Temporal's first and then its own, each in the order of its names. */
 export const GMT_CALENDARS: readonly CoverageCalendar[] = [
-  ...CALENDAR_SYSTEMS.filter(isCounted).map((id) => ({
-    id,
-    name: TEMPORAL_NAMES[id],
-    computed: false,
-  })),
-  ...COMPUTED_IDS.map((id) => ({
-    id,
-    name: computedName(id),
-    computed: true,
-  })),
+  ...TEMPORAL_CALENDARS.filter(({ id }) => isCounted(id)).map(
+    ({ id, label }) => ({ id, name: label, computed: false }),
+  ),
+  ...byLabel(COMPUTED_IDS.map((id) => ({ id, label: computedName(id) }))).map(
+    ({ id, label }) => ({ id, name: label, computed: true }),
+  ),
 ];
 
 /** What one other library can do, read from its `calendars` measurement. */
@@ -102,7 +78,7 @@ export const libraryCalendars: readonly LibraryCalendars[] =
   libraryMeasurements.map((m) => ({
     id: m.id,
     name: m.name,
-    version: m.version,
+    version: m.calendars.version ?? m.version,
     convertAndArithmetic: m.calendars.convertAndArithmetic,
     formatOnly: m.calendars.formatOnly,
     measuredOn: m.calendars.measuredOn,
@@ -121,9 +97,67 @@ export function onlyGmtCalendars(
 }
 
 /** Names as one English list: "A, B and C". */
-function nameList(names: readonly string[]): string {
+export function nameList(names: readonly string[]): string {
   if (names.length < 2) return names.join("");
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** A calendar's facts; a calendar with no row yet has nothing to say about itself. */
+const factOf = (id: string): CalendarFact | undefined =>
+  CALENDAR_FACTS[id as CalendarFactId];
+
+const limitedTo = (
+  gmt: readonly CoverageCalendar[],
+  limit: NonNullable<CalendarFact["limit"]>,
+) => gmt.filter((c) => factOf(c.id)?.limit === limit);
+
+const ISO_DATE = /^(\d{4})-(\d{2})-\d{2}$/;
+
+/**
+ * A calendar's first and last ISO date, and the months between them. Only a range of ISO dates that
+ * the calendar does not reach past by approximation has a length to compare.
+ */
+function answeredDates(calendar: CoverageCalendar) {
+  const fact = factOf(calendar.id);
+  if (!fact || fact.range === "all" || fact.outside) return [];
+  const first = ISO_DATE.exec(fact.range.first);
+  const last = ISO_DATE.exec(fact.range.last);
+  if (!first || !last) return [];
+  const months = (m: RegExpExecArray) => Number(m[1]) * 12 + Number(m[2]);
+  return [
+    {
+      name: calendar.name,
+      months: months(last) - months(first),
+      first: fact.range.first,
+      last: fact.range.last,
+    },
+  ];
+}
+
+/**
+ * What the counts do not say, in one paragraph: who converts only, the two calendars with the
+ * shortest ranges, and who needs a rule from the caller.
+ */
+function limitsSentence(gmt: readonly CoverageCalendar[]): string {
+  const convertOnly = limitedTo(gmt, "convert-only").map((c) => c.name);
+  const callerRule = limitedTo(gmt, "caller-rule").map((c) => c.name);
+  const shortest = gmt
+    .flatMap(answeredDates)
+    .sort((a, b) => a.months - b.months || a.name.localeCompare(b.name, "en"))
+    .slice(0, 2)
+    .map(
+      (r, i) =>
+        `${r.name}${i === 0 ? " answers" : ""} from ${r.first} to ${r.last}`,
+    );
+  return [
+    convertOnly.length > 0 &&
+      `${nameList(convertOnly)} ${convertOnly.length === 1 ? "converts" : "convert"} only.`,
+    shortest.length > 0 && `${nameList(shortest)}.`,
+    callerRule.length > 0 &&
+      `${nameList(callerRule)} ${callerRule.length === 1 ? "needs" : "need"} a visibility rule from you.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** The most calendars any one other library converts to or does arithmetic in. */
@@ -133,7 +167,7 @@ function mostElsewhere(others: readonly LibraryCalendars[]): LibraryCalendars {
   );
 }
 
-/** The figures and lists the /why-gmt section prints, as ready-made strings. */
+/** The figures and lists /why-gmt and /compare print, as ready-made strings. */
 export function calendarFigures(
   gmt: readonly CoverageCalendar[] = GMT_CALENDARS,
   others: readonly LibraryCalendars[] = libraryCalendars,
@@ -141,30 +175,24 @@ export function calendarFigures(
   const computed = gmt.filter((c) => c.computed);
   const best = mostElsewhere(others);
   const only = onlyGmtCalendars(gmt, others);
-  const librariesWithNone = others.filter(
-    (l) => l.convertAndArithmetic.length === 0,
-  );
+  const convertOnly = limitedTo(gmt, "convert-only");
   return {
     total: String(gmt.length),
-    temporal: String(gmt.length - computed.length),
+    compared: String(others.length),
+    withArithmetic: String(gmt.length - convertOnly.length),
+    limits: limitsSentence(gmt),
     computed: String(computed.length),
-    computedNames: nameList(computed.map((c) => c.name)),
     bestOther: String(best.convertAndArithmetic.length),
     bestOtherName: best.name,
     onlyCount: String(only.length),
     onlyNames: nameList(only.map((c) => c.name)),
-    noneNames: nameList(librariesWithNone.map((l) => l.name)),
-    formatOnlyNote: others
-      .filter((l) => l.formatOnly.length > 0)
-      .map((l) => `${l.name}: ${l.formatOnly.length}`)
-      .join(", "),
     measuredOn: others.map((l) => l.measuredOn).sort()[0],
   };
 }
 
 /**
- * The covers-row text for the compare page, from the same measurement: who converts and adds in
- * other calendars, and who can only write dates in them.
+ * The covers-row text for the compare page, from the same measurement: how many other calendars
+ * each library that knows any works in, or only writes dates in.
  */
 export function calendarCoversLine(
   others: readonly LibraryCalendars[] = libraryCalendars,
@@ -173,14 +201,10 @@ export function calendarCoversLine(
   const writing = others.filter(
     (l) => l.convertAndArithmetic.length === 0 && l.formatOnly.length > 0,
   );
-  const parts = [
-    ...converting.map(
-      (l) =>
-        `\`${l.name}\` converts and adds in ${l.convertAndArithmetic.length}`,
-    ),
+  return [
+    ...converting.map((l) => `\`${l.name}\` ${l.convertAndArithmetic.length}`),
     ...writing.map(
-      (l) => `${l.name} only writes dates in ${l.formatOnly.length}`,
+      (l) => `${l.name} ${l.formatOnly.length} (writes dates only)`,
     ),
-  ];
-  return parts.join("; ");
+  ].join("; ");
 }

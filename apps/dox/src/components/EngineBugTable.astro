@@ -1,0 +1,39 @@
+---
+/** One table of engine bugs, stacked into one card per row on a narrow page. */
+import Link from "~/components/Link.astro";
+import { inlineCodeHtml } from "../lib/inline-code-html";
+import { ENGINE_COLUMNS, type EngineRow } from "../lib/upstream-engines";
+
+interface Props {
+  rows: readonly EngineRow[];
+  /** What the table is called. */
+  label: string;
+}
+
+// Asserted: this app's `jsx: "react-jsx"` turns off Astro's own `Props` inference.
+const { rows, label } = Astro.props as Props;
+const [bug, engines, state, reporter] = ENGINE_COLUMNS;
+---
+
+<div class="gmt-ref-table" data-kind="content" data-label={label}>
+  <table>
+    <thead>
+      <tr>{ENGINE_COLUMNS.map((column) => <th>{column}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td data-col={bug}>
+              <span set:html={inlineCodeHtml(row.effect)} />{" "}
+              {row.ref && <Link href={row.ref.href}>{row.ref.label}</Link>}
+            </td>
+            <td data-col={engines}>{row.engines}</td>
+            <td data-col={state}>{row.state}</td>
+            <td data-col={reporter}>{row.reporter}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

@@ -48,15 +48,16 @@ overrides:
   # The selector matches only the affected versions, so the override goes dormant on its own once
   # nothing resolves to them. Delete it once `pnpm why vite` shows no version from 8.3.0 to 8.3.6.
   'vite@>=8.3.0 <8.3.7': 8.3.8
-  # Four minimatch advisories, the last fixed in 11.0.10: GHSA-g3hv-75wg-m249 (denial of service
+  # Five minimatch advisories, the last fixed in 11.0.25: GHSA-g3hv-75wg-m249 (denial of service
   # through globparts amplification, fixed in 11.0.1), GHSA-cf2h-pxjq-68xw (quadratic compile time
   # for long wildcard patterns, 11.0.7), GHSA-c859-jr93-m5j4 (`minimatch.escape()` output that does
-  # not match the literal input, 11.0.8) and GHSA-3924-r96c-gp9w (a proto key that bypasses the
-  # shared matcher cache's weighting, 11.0.10). `@typescript-eslint/typescript-estree`,
-  # `@eslint/eslintrc` and others still ask for 3.x or 10.x. The selector matches only versions below the fix, so the override goes dormant
-  # on its own once upstream moves. Delete it once `pnpm why minimatch` shows nothing asking for a
-  # version below 11.0.10.
-  'minimatch@<11.0.10': 11.0.10
+  # not match the literal input, 11.0.8), GHSA-3924-r96c-gp9w (a proto key that bypasses the
+  # shared matcher cache's weighting, 11.0.10) and GHSA-p9q2-3w37-w9wr (compile time that grows
+  # faster than the pattern when its rows are merged, 11.0.25). `@typescript-eslint/typescript-estree`,
+  # `@eslint/eslintrc` and others still ask for 3.x or 10.x. The selector matches only versions below
+  # the fix, so the override goes dormant on its own once upstream moves. Delete it once
+  # `pnpm why minimatch` shows nothing asking for a version below 11.0.25.
+  'minimatch@<11.0.25': 11.0.25
   # GHSA-37g9-w4hg-h9qr (memory exhaustion through unbounded automatic pong responses) is fixed in
   # ws 8.23.0. `miniflare`, through `wrangler`, and `@vitest/browser` resolve an 8.x below it. The
   # selector matches only versions below the fix, so the override goes dormant on its own once

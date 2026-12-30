@@ -212,3 +212,16 @@ describe("diffTime nanosecond precision", () => {
     },
   );
 });
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("diffTime with a hole in the list", () => {
+  it.each`
+    list                                                         | label
+    ${Object.assign(new Array(3), { 0: "hours", 2: "minutes" })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: "hours" })}               | ${"a hole first"}
+    ${new Array(1)}                                              | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                    | ${"2**32 - 1 holes, without walking them"}
+  `("returns null for '$label'", ({ list }) => {
+    expect(diffTime("01:00", "05:00", list)).toBeNull();
+  });
+});

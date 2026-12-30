@@ -4,18 +4,15 @@
  * (`Samples`, measured at mount), so a new date, calendar or locale redraws nothing's size.
  */
 import { html, table, type SafeHtml } from "~/widgets/builders";
+import { nobreak } from "~/widgets/builders/nobreak";
 import { heldText } from "~/widgets/families/holiday/held-text";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/calendar-converter.module.css";
 import verdictStyles from "~/widgets/families/yearly/year-verdict.module.css";
 import {
   ERA_SKIPPED_TEXT,
   NATIVE_FIELD_NAMES,
-  NO_DATE_TEXT,
   NO_ERA_TEXT,
   NO_MONTH_TEXT,
   eraText,
@@ -24,6 +21,7 @@ import {
 } from "./calendar-converter";
 import type { Samples } from "./calendar-converter-samples";
 import { NATIVE_REFUSED_TEXT, NO_NATIVE_TEXT } from "./native-temporal";
+import { SIGNAL_TEXT, NO_DATE } from "./calendrical-text";
 
 export const VERDICT_WORDS = [
   "same as written",
@@ -69,6 +67,14 @@ export function platesOf(
   ];
 }
 
+/** A date and its calendar annotation: one line where it fits, else a line for each. */
+const annotated = (text: string): SafeHtml => {
+  const at = text.indexOf("[");
+  return at < 1
+    ? nobreak(html`${text}`)
+    : html`${nobreak(html`${text.slice(0, at)}`)}<wbr>${nobreak(html`${text.slice(at)}`)}`;
+};
+
 /** A cell of words: `off` keeps its room and shows nothing. */
 function cell(
   text: string,
@@ -76,7 +82,7 @@ function cell(
   state: "live" | "signal" | "off" = "live",
 ): SafeHtml {
   return html`<span class="${styles.word}"
-    >${reservedText({ text, state, samples })}</span
+    >${reservedText({ text, state, samples, format: annotated })}</span
   >`;
 }
 
@@ -124,12 +130,7 @@ export function readsOf(model: ConverterModel, samples: Samples): SafeHtml {
 type BackKey = "from" | "date" | "verdict";
 
 function backCells(row: BackRow, samples: Samples) {
-  const dates = [
-    ...samples.written,
-    NO_DATE_TEXT,
-    ERA_SKIPPED_TEXT,
-    SIGNAL_TEXT,
-  ];
+  const dates = [...samples.written, NO_DATE, ERA_SKIPPED_TEXT, SIGNAL_TEXT];
   switch (row.kind) {
     case "signal":
       return {
@@ -143,7 +144,7 @@ function backCells(row: BackRow, samples: Samples) {
       };
     case "built": {
       // A refused build is `""`: a correct answer, shown as a word.
-      const text = row.date === "" ? NO_DATE_TEXT : row.date;
+      const text = row.date === "" ? NO_DATE : row.date;
       return {
         date: cell(text, dates),
         verdict: verdictCell(
@@ -213,17 +214,19 @@ export function nativeNoteHeld(model: ConverterModel): SafeHtml {
 export function nativeOf(model: ConverterModel, samples: Samples): SafeHtml {
   const read = model.native.kind === "read" ? model.native.fields : null;
   const words = [
-    ...samples.written,
     NO_ERA_TEXT,
     ...samples.year,
     ...samples.monthCode,
+    ...samples.day,
   ];
   const rows = NATIVE_FIELD_NAMES.map((name, i) => {
     const f = read?.[i];
+    // The first row is the date as written, the only one with an annotation.
+    const held = i === 0 ? samples.written : words;
     return {
       field: name,
-      mine: cell(f?.mine ?? "", words, f === undefined ? "off" : "live"),
-      theirs: cell(f?.value ?? "", words, f === undefined ? "off" : "live"),
+      mine: cell(f?.mine ?? "", held, f === undefined ? "off" : "live"),
+      theirs: cell(f?.value ?? "", held, f === undefined ? "off" : "live"),
       verdict: verdictCell(
         f === undefined
           ? ""
@@ -246,6 +249,7 @@ export function nativeOf(model: ConverterModel, samples: Samples): SafeHtml {
     rows,
     rowHeader: "field",
     layout: "fixed",
+    widths: ["17%", "30%", "30%", "23%"],
     gate: "grid",
   });
 }

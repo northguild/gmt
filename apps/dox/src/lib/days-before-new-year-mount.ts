@@ -40,7 +40,7 @@ import {
   projectionSlot,
   summaryOf,
 } from "./days-before-new-year-view";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { loadZoroastrianLib, type ZoroastrianLib } from "./zoroastrian-lib";
 
@@ -59,7 +59,7 @@ function setupWidget(
   const heading = el("reading-heading");
 
   let state = readArgs({});
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(), signal);
 
   wireResults(widgetEl, chart, signal);
   const years = wireYearControl(
@@ -70,18 +70,7 @@ function setupWidget(
       state = { year };
       if (!fromSlider) {
         draw();
-      } else if (!pending) {
-        pending = true;
-        afterFrames(
-          window,
-          1,
-          () => {
-            pending = false;
-            draw();
-          },
-          signal,
-        );
-      }
+      } else queueDraw();
     },
     { bounds: YEAR_BOUNDS },
   );

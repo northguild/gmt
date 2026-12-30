@@ -64,7 +64,7 @@ import Build from "~/components/slides/Build.astro";
 import { fixedBefore } from "~/lib/slides/filing";
 import Deck from "~/components/slides/Deck.astro";
 import CalendarExperiment from "./components/CalendarExperiment.astro";
-import { nextCalendars } from "./calendars";
+import { moreCalendars } from "./calendars";
 import ExperimentSlide from "./components/ExperimentSlide.astro";
 import CodeRun from "~/components/slides/CodeRun.astro";
 import FamiliarPair from "~/components/slides/FamiliarPair.astro";
@@ -406,7 +406,7 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
   <CalendarExperiment place="Europe/Helsinki" minutes={0.5} plainClock>
     <p><strong>On screen:</strong> the fifth question, about calendars: every library builds a date from its calendar fields and reads the fields back, through its own calendar option, against native Temporal. A table, one column per calendar; the five libraries with no calendar support share the last row.</p>
     <p><strong>Say:</strong> "Calendars are a separate question from the zones. Green with a tick passes; red is how many came back wrong. Five libraries have no calendar support at all. GMT gets every date right, Chinese included: it works out the Chinese calendar itself instead of asking the machine. The numbers are what we measured."</p>
-    <p><strong>Say:</strong> "{nextCalendars}"</p>
+    <p><strong>Say:</strong> "{moreCalendars}"</p>
   </CalendarExperiment>
 
   <Slide id="one-clock" title="The Problem is the Clock" minutes={0.25} place="wall" layout="wall" plainClock>

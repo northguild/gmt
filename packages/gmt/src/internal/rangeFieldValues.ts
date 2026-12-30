@@ -8,6 +8,10 @@
 
 import { copticFieldTwin } from "./copticEra";
 import { epochTwin } from "./islamicEpochEra";
+import { repairHebrewDates } from "./hebrewDates";
+import { repairJulianCutover } from "./julianCutover";
+import { partValue } from "./formatterCache";
+import type { DateClass } from "./rangeAddedFields";
 
 /** At most this many cached readers; past it the map clears (a cost of one rebuild each). */
 const MAX_READERS = 256;
@@ -41,7 +45,7 @@ export function localFieldsOf(
   const key = `${resolved.calendar}|${resolved.timeZone}`;
   let reader = calendarFields.get(key);
   if (reader === undefined) {
-    reader = new Intl.DateTimeFormat("en", {
+    const options: Intl.DateTimeFormatOptions = {
       calendar: resolved.calendar,
       timeZone: resolved.timeZone,
       numberingSystem: "latn",
@@ -53,7 +57,14 @@ export function localFieldsOf(
       minute: "numeric",
       second: "numeric",
       hourCycle: "h23",
-    });
+    };
+    // D37 and D38: the same month and day the formatter prints. Only single dates are read.
+    const native = new Intl.DateTimeFormat("en", options);
+    reader = repairHebrewDates(
+      repairJulianCutover(native, options, () => native),
+      options,
+      () => native,
+    );
     if (calendarFields.size >= MAX_READERS) {
       calendarFields.clear();
     }
@@ -77,6 +88,30 @@ export function localFieldsOf(
     fields["year"] = String(coptic === null ? 1 : coptic.year);
   }
   return fields;
+}
+
+/**
+ * The class of the greatest date field that differs between two sets of field values, in the order
+ * of ECMA-402 Table 6: `G` era, `y` year, `M` month, `d` day; `null` on one day.
+ *
+ * @example greatestDateClass({ year: "2024", month: "4", day: "10" }, { year: "2024", month: "5", day: "10" }) // "M"
+ */
+export function greatestDateClass(
+  x: Readonly<Record<string, string>>,
+  y: Readonly<Record<string, string>>,
+): DateClass | null {
+  const differs = (...types: string[]): boolean =>
+    types.some((type) => x[type] !== y[type]);
+  if (differs("era")) {
+    return "G";
+  }
+  if (differs("year", "relatedYear", "yearName")) {
+    return "y";
+  }
+  if (differs("month")) {
+    return "M";
+  }
+  return differs("day") ? "d" : null;
 }
 
 /**
@@ -117,92 +152,66 @@ export function dayPeriodOf(
     }
     periodReaders.set(key, reader);
   }
-  return (
-    reader.formatToParts(ms).find((part) => part.type === "dayPeriod")?.value ??
-    ""
-  );
+  return partValue(reader, ms, "dayPeriod") ?? "";
 }
 
-/** The Table 6 rows, in table order, each with the field its pattern must print to have a range pattern. */
-interface Row {
-  /** The row name. */
-  readonly name: string;
-  /** Whether the formatter's pattern prints this row's field (so a range pattern may exist). */
-  readonly printed: boolean;
-  /** The row's value for an instant. */
-  readonly value: (ms: number) => string;
-}
+/** A Table 6 row: whether the formatter's pattern prints its field, and its value for an instant. */
+type Row = readonly [boolean, (ms: number) => string];
 
-/** The Table 6 rows of a formatter, in table order (ECMA-402 11.5.8). */
+/** The Table 6 rows, in the specification's order, for one formatter. */
 function rowsOf(
   options: Intl.DateTimeFormatOptions,
   resolved: FieldContext,
   era: boolean,
 ): readonly Row[] {
-  const dateStyle = options.dateStyle !== undefined;
-  const timeStyle = options.timeStyle !== undefined;
-  const hour = options.hour !== undefined || timeStyle;
-  const minute =
-    options.minute !== undefined || options.second !== undefined || timeStyle;
-  const second =
-    options.second !== undefined ||
-    options.fractionalSecondDigits !== undefined ||
-    (timeStyle && options.timeStyle !== "short");
-  const fsd = options.fractionalSecondDigits;
+  const has = (...keys: (keyof Intl.DateTimeFormatOptions)[]): boolean =>
+    keys.some((key) => options[key] !== undefined);
   const field =
     (...types: string[]) =>
     (ms: number): string => {
       const fields = localFieldsOf(resolved, ms);
       return types.map((type) => fields[type] ?? "").join("|");
     };
+  const fsd = options.fractionalSecondDigits;
   return [
-    { name: "era", printed: era, value: field("era") },
-    {
-      name: "year",
-      printed: options.year !== undefined || dateStyle,
-      value: field("year", "relatedYear", "yearName"),
-    },
-    {
-      name: "month",
-      printed: options.month !== undefined || dateStyle,
-      value: field("month"),
-    },
-    {
-      name: "day",
-      printed: options.day !== undefined || dateStyle,
-      value: field("day"),
-    },
-    {
-      name: "ampm",
-      printed: hour,
-      value: (ms) => String(Number(localFieldsOf(resolved, ms)["hour"]) < 12),
-    },
-    {
-      name: "dayperiod",
-      printed: hour || options.dayPeriod !== undefined,
-      value: (ms) => dayPeriodOf(options, resolved, ms),
-    },
-    { name: "hour", printed: hour, value: field("hour") },
-    { name: "minute", printed: minute, value: field("minute") },
-    { name: "second", printed: second, value: field("second") },
-    {
-      name: "fractionalsecond",
-      printed: fsd !== undefined,
-      // floor(millisecond × 10^(digits − 3)), the spec's value for the row.
-      value: (ms) =>
+    [era, field("era")],
+    [has("year", "dateStyle"), field("year", "relatedYear", "yearName")],
+    [has("month", "dateStyle"), field("month")],
+    [has("day", "weekday", "dateStyle"), field("day")],
+    // am or pm.
+    [
+      has("hour", "timeStyle"),
+      (ms) => String(Number(localFieldsOf(resolved, ms)["hour"]) < 12),
+    ],
+    [
+      has("hour", "timeStyle", "dayPeriod"),
+      (ms) => dayPeriodOf(options, resolved, ms),
+    ],
+    [has("hour", "timeStyle"), field("hour")],
+    [has("minute", "second", "timeStyle"), field("minute")],
+    [
+      has("second", "fractionalSecondDigits") ||
+        (has("timeStyle") && options.timeStyle !== "short"),
+      field("second"),
+    ],
+    // floor(millisecond × 10^(digits − 3)), the spec's value for the row.
+    [
+      has("fractionalSecondDigits"),
+      (ms) =>
         String(
           Math.floor((((ms % 1000) + 1000) % 1000) * 10 ** ((fsd ?? 3) - 3)),
         ),
-    },
+    ],
   ];
 }
 
 /**
  * Whether two instants hold equal field values in every Table 6 row ECMA-402
- * PartitionDateTimeRangePattern checks, so the range is the start's single format. A row is
- * checked while no range pattern is selected, and from the first row the pattern prints until the
- * first later row it does not print (`checkMoreFields`): a month-only pattern ignores the day, a
- * pattern with minutes ignores the seconds. Printed text is never compared.
+ * PartitionDateTimeRangePattern compares, so the range is the start's single format. The rows are
+ * compared up to the last one the pattern prints: a month-only pattern ignores the day, a pattern
+ * with minutes ignores the seconds. A row before that one counts even when the single format does
+ * not print it, since a range pattern can hold it (a month and an hour over two days prints the
+ * days). With no printed field every row counts. Printed text is never compared.
  *
  * @param options the formatter's options
  * @param resolved its resolved calendar, zone, locale and hour cycle
@@ -220,15 +229,9 @@ export function rangeFieldsEqual(
   endMs: number,
   era: boolean = options.era !== undefined,
 ): boolean {
-  let selected = false;
-  for (const row of rowsOf(options, resolved, era)) {
-    if (selected && !row.printed) {
-      return true;
-    }
-    selected = row.printed;
-    if (row.value(startMs) !== row.value(endMs)) {
-      return false;
-    }
-  }
-  return true;
+  const rows = rowsOf(options, resolved, era);
+  const last = rows.findLastIndex(([printed]) => printed);
+  return rows
+    .slice(0, last < 0 ? rows.length : last + 1)
+    .every(([, value]) => value(startMs) === value(endMs));
 }

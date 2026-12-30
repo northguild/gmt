@@ -1,4 +1,5 @@
-import { buildArmenianDateFromYear } from "../../../internal/computedCalendar/armenian";
+import { ARMENIAN_CALENDAR } from "../../../internal/computedCalendar/armenian";
+import { buildComputedDate } from "../../../internal/computedCalendar/buildDate";
 
 /**
  * Build the ISO 8601 date of an Armenian calendar year, month code and day.
@@ -33,7 +34,7 @@ export function buildDateFromArmenianCalendarYear(
   day: number,
 ): string {
   try {
-    return buildArmenianDateFromYear(year, monthCode, day);
+    return buildComputedDate(ARMENIAN_CALENDAR, year, monthCode, day);
   } catch {
     return "";
   }

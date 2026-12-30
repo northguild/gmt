@@ -3,11 +3,10 @@
  * calendar with its month, and for an ISO date with its weekday.
  */
 import { CALENDAR_NAMES, MONTH_CHOICES } from "~/data/zoroastrian-calendar";
-import { NO_DATE } from "~/lib/calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "~/lib/calendrical-text";
 import { WIDEST_DATE } from "~/lib/widest-date";
 import { lines, VARIANTS, zoroastrianDateText } from "~/lib/zoroastrian-reader";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 
 const labels = VARIANTS.map((variant) => CALENDAR_NAMES[variant]);
 

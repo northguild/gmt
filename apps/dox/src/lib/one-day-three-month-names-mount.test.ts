@@ -88,6 +88,9 @@ describe("One Day, Three Readings", () => {
     await user.click(previous());
     expect(date()).toHaveValue("2026-06-01");
     expect(status()).toHaveTextContent("Adhika Jyaishtha");
+    expect(status()).toHaveTextContent(
+      "The almanac's leap 3rd month; code M02L.",
+    );
     await user.click(next());
     expect(date()).toHaveValue("2026-07-01");
   });
@@ -119,7 +122,7 @@ describe("One Day, Three Readings", () => {
     ).toBeInTheDocument();
     expect(
       within(lane("Shaka year, new moon")).getByRole("img", {
-        name: /^1948 M03L, Adhika Jyaishtha/,
+        name: /^1948 M02L, Adhika Jyaishtha/,
       }),
     ).toBeInTheDocument();
   });
@@ -157,7 +160,7 @@ describe("One Day, Three Readings", () => {
     expect(
       screen.getAllByText("no date in this calendar").length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText(/NO SIGNAL/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/NO SIGNAL|cannot read/)).not.toBeInTheDocument();
   });
 
   it("reads NO SIGNAL for a refused date and marks no day", async () => {

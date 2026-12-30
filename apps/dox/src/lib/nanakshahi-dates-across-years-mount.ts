@@ -11,7 +11,6 @@ import {
   type DayGridRow,
 } from "~/widgets/families/calendrical/day-grid";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
   calendarPlates,
   datePlates,
@@ -24,7 +23,7 @@ import {
   yearBoundsAround,
 } from "./anniversary-dates-template";
 import { anniversaryView } from "./anniversary-dates-view";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import {
   isSeeded,
   laterFacts,

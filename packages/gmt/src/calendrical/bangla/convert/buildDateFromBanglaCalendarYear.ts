@@ -18,8 +18,9 @@ import type { BanglaCalendarRule } from "../../../types/bangla-calendar-date";
  * - A date outside the years a rule dated is computed by the same rule. Rule `"1988"` gives
  *   14 April 1994 as 31 Choitro 1400, a day official papers called 1 Boishakh 1401. Before
  *   14 April 1988 official papers can differ from every rule here.
- * - This is Bangladesh's calendar. The Bengali calendar of West Bengal is astronomical, and its
- *   dates can differ: it is rule `"bengali"` of `calendrical/hindu-solar`.
+ * - This is Bangladesh's calendar. West Bengal's Bengali calendar is astronomical, a different
+ *   calculation, so its dates can differ. GMT computes it in the `hindu-solar` module, with the
+ *   rule `"bengali"`.
  * - The Bangla day changes at midnight here, as printed dates do, so one Bangla day is one ISO day.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`; a date outside it is
  *   `""`.

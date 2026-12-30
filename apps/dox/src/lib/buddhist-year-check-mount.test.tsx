@@ -15,8 +15,9 @@ import {
   setRange,
   widgetFixture,
 } from "~/test/render-widget";
+import { ORDER_HINT } from "./calendar-systems";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
-import { LANE_ORDER_NOTE, PRINTED_NOTE } from "./buddhist-year-check-template";
+import { PRINTED_NOTE } from "./buddhist-year-check-template";
 
 installJsdomShims();
 
@@ -45,7 +46,7 @@ describe("Buddhist Year Check", () => {
     expect(summary()).toHaveTextContent(
       "2026-01-15. Cambodia 2569. Laos 2568. Thailand 2569. Software calendar 2569.",
     );
-    for (const note of [HOLY_DAY_NOTE, LANE_ORDER_NOTE, PRINTED_NOTE]) {
+    for (const note of [HOLY_DAY_NOTE, ORDER_HINT, PRINTED_NOTE]) {
       expect(screen.getByText(note)).toBeVisible();
     }
     await expectNoAxeViolations(view.root);
@@ -73,21 +74,25 @@ describe("Buddhist Year Check", () => {
     setRange(screen.getByRole("slider", { name: "Day slider" }), 121);
     expect(dateField()).toHaveValue("2026-05-01");
     expect(button("Next change")).not.toHaveAttribute("aria-disabled");
-    expect(summary()).toHaveTextContent("Next change: 2026-05-02, Khmer.");
+    expect(summary()).toHaveTextContent(
+      "Next change: 2026-05-02, Khmer lunar.",
+    );
   });
 
   it("names the next change when it falls in the following year", async () => {
     await open("january-2026");
     await userEvent.clear(dateField());
     await userEvent.type(dateField(), "2026-12-23");
-    await shows("Next change: 2027-01-01, Thai and the software calendar.");
+    await shows(
+      "Next change: 2027-01-01, Thai lunar and the software calendar.",
+    );
   });
 
-  it("shows NO SIGNAL for typed text that is no date", async () => {
+  it("says typed text that is no date cannot be read", async () => {
     await open("january-2026");
     await userEvent.clear(dateField());
     await userEvent.type(dateField(), "soon");
-    await shows("NO SIGNAL");
+    await shows("The library cannot read this date.");
   });
 
   it("steps the year, keeping the month and day", async () => {

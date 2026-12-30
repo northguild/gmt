@@ -5,8 +5,9 @@
  * A lunar month has 30 lunar days, each ending when the Moon has gained another 12 degrees on the
  * Sun. A civil day runs from dawn to dawn and is named by the lunar day current at its dawn, so a
  * number is skipped when two lunar days end on one civil day, and printed twice when none ends on
- * the first of two. A leap month takes the number of the month after it and comes first (`M06L`,
- * then `M06`).
+ * the first of two. A leap month comes before the common month whose number almanacs print it
+ * under, and its code is `MnnL`, the leap month after `Mnn` (Intl era/monthCode): `M05`, `M05L`
+ * (the almanac's leap sixth month), `M06`. `M00L` opens a year.
  *
  * Sources: Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285): section 5 for months
  * and leap months, section 6 for days, section 7 for the mean motions, the two correction tables
@@ -19,11 +20,12 @@
  * every engine accepts would retire each (requested in CLDR-11440 and CLDR-19976); the calendar-id
  * canary watches.
  */
+import { mod } from "./mod";
 import type { MongolianCalendarDate } from "../../types/mongolian-calendar-date";
 import { MAX_EPOCH_DAY } from "../epochDay";
 import type { ComputedCalendar } from "./contract";
 import { lunarDayKey } from "./lunarDay";
-import { leapFirstMonthCodeKey, readMonthCode } from "./monthCode";
+import { monthCodeKey, readMonthCode } from "./monthCode";
 
 const floor = Math.floor;
 
@@ -91,11 +93,6 @@ const LUNAR_DAYS = 30;
 const LUNAR_CYCLE = 67;
 const SOLAR_CYCLE = 65;
 
-/** `a` modulo `b`, from 0 up for any sign of `a`. */
-function mod(a: number, b: number): number {
-  return a - b * floor(a / b);
-}
-
 /**
  * A correction table read at `index`, times `step`. The table rises over a quarter turn, mirrors
  * back to 0 at the half turn and repeats with a minus sign; between entries it is a straight line.
@@ -157,6 +154,24 @@ function lunarDayEnd(
     SUN_SCALE * correction(SUN_TABLE, SUN_STEP, sunIndex);
 
   return julianDay + floor(rest / TRUE_DAY) - JDN_OF_EPOCH_DAY_0;
+}
+
+/**
+ * The month a code belongs to, 1 to 12, and whether it is the leap one: `M00L` to `M11L` and `M01`
+ * to `M12`. A leap month precedes the common month it is named for, so `M00L` belongs to month 1.
+ */
+function kalacakraMonthOf(monthCode: string): {
+  number: number;
+  isLeap: boolean;
+} {
+  const parts = readMonthCode(monthCode);
+  if (parts !== null) {
+    const number = parts.number + (parts.isLeap ? 1 : 0);
+    if (number <= 12) {
+      return { number, isLeap: parts.isLeap };
+    }
+  }
+  throw new RangeError("invalid month code");
 }
 
 /** The calendar `constants` describe. Every member is O(1). */
@@ -257,11 +272,12 @@ export function kalacakraCalendar(
     assertReadable(epochDay);
     const n = monthAt(epochDay);
     const { year, number } = yearAndNumber(n);
+    const leap = isLeapMonth(n);
 
     return {
       year,
       month: n - firstMonth(year) + 1,
-      monthCode: `M${String(number).padStart(2, "0")}${isLeapMonth(n) ? "L" : ""}`,
+      monthCode: `M${String(leap ? number - 1 : number).padStart(2, "0")}${leap ? "L" : ""}`,
       day: dayKeyAt(n, epochDay),
     };
   };
@@ -308,20 +324,17 @@ export function kalacakraCalendar(
       monthCode: string,
       overflow: "constrain" | "reject",
     ): number {
-      const parts = readMonthCode(monthCode);
-      if (parts === null || parts.number > 12) {
-        throw new RangeError("invalid month code");
-      }
-      const common = commonMonth(year, parts.number);
-      const hasLeap = isLeapMonth(common - 1);
-      if (parts.isLeap && !hasLeap && overflow === "reject") {
+      const { number, isLeap } = kalacakraMonthOf(monthCode);
+      const common = commonMonth(year, number);
+      const hasLeap = isLeap && isLeapMonth(common - 1);
+      if (isLeap && !hasLeap && overflow === "reject") {
         throw new RangeError("the year has no such leap month");
       }
-      const n = parts.isLeap && hasLeap ? common - 1 : common;
+      const n = hasLeap ? common - 1 : common;
 
       return n - firstMonth(year) + 1;
     },
-    monthCodeKey: leapFirstMonthCodeKey,
+    monthCodeKey,
     daysInMonth,
     regulateDay(
       year: number,

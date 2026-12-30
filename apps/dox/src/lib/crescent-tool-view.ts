@@ -3,7 +3,8 @@
  * date, the room a date needs, the length of their calls and the preset, year and month fields.
  * `crescent-tool-mount.ts` wires those fields.
  */
-import { CRESCENT_RANGE, monthLabel } from "~/data/crescent-examples";
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
+import { monthLabel } from "~/data/crescent-examples";
 import { field, html, select, type SafeHtml } from "~/widgets/builders";
 import { calendarYearCells } from "~/widgets/families/calendrical/year-cells";
 import { MONTH_CODES } from "./crescent-month-starts";
@@ -15,9 +16,6 @@ export const YEAR_BOUNDS = {
 
 /** The most lines the calls of one month and its probes print. */
 export const MAX_CALL_LINES = 19;
-
-/** What a month says when a legal rule gives it no date. */
-export const NO_DATE = "no date";
 
 /** As wide as any ISO date of the calendar's years, to hold its room. */
 export const DATE_SAMPLE = "2200-12-30";

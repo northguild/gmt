@@ -6,6 +6,7 @@ export {
 } from "./calendarDateArithmetic";
 export {
   calendarDateFromMonthCode,
+  daysInCalendarMonth,
   longestDayOfMonthCode,
 } from "./calendarDateFromMonthCode";
 export {

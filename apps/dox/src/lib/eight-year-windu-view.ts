@@ -3,13 +3,9 @@
  * them, the grid of the 35 weton and the status sentence (`eight-year-windu-lengths.ts` draws the
  * months). Kit builders only; no library call of its own.
  */
+import { KURUP_RANGE } from "~/data/calendar-ranges";
 import type { JavaneseKurup, JavaneseWeton } from "@northguild/gmt";
-import {
-  KURUP_NAMES,
-  KURUP_RANGE,
-  PASARAN,
-  WINDU,
-} from "~/data/javanese-names";
+import { KURUP_NAMES, PASARAN, WINDU } from "~/data/javanese-names";
 import { html, type SafeHtml } from "~/widgets/builders";
 import { hold } from "~/widgets/builders/hold";
 import type {
@@ -20,7 +16,7 @@ import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import { countPlate } from "~/widgets/families/javanese/kurup-plates";
 import plateStyles from "~/widgets/families/javanese/kurup-plates.module.css";
 import styles from "~/widgets/tools/eight-year-windu.module.css";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, refusedSentence } from "./calendrical-text";
 import { WINDU_LENGTH, type WinduFacts } from "./eight-year-windu";
 import { weekdayLong } from "./holiday-widgets";
 import { KURUPS, wetonText } from "./javanese-reader";
@@ -168,9 +164,7 @@ export const factsLine = (facts: WinduFacts | null): SafeHtml =>
 /** The status sentence: the year, its place and name, and both first days. */
 export function summaryOf(facts: WinduFacts): string {
   if (facts.year === null) {
-    return facts.text === ""
-      ? "No signal. There is no year to read."
-      : `No signal. ${facts.text} is not a year the tool can read.`;
+    return refusedSentence("year");
   }
   if (facts.place === null) return lineOf(facts);
   const firsts = facts.shown.counts.map(({ kurup, iso }) =>

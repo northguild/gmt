@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-christian
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import CalendarLagRuler from "../../../components/CalendarLagRuler.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -12,7 +13,7 @@ import ToolLayout from "../../../components/ToolLayout.astro";
 
 <Fragment slot="keypoint">
 
-The Julian calendar falls one more day behind ISO in every century year that is not a multiple of 400. The Revised Julian calendar keeps pace with ISO until 2800.
+The Julian calendar falls one more day behind ISO in every century year that is not a multiple of 400. The Revised Julian calendar gives the same dates as ISO from 1 March 1600 to 28 February 2800.
 
 </Fragment>
 
@@ -36,7 +37,7 @@ Pick a year, type one, drag the slider or press a preset. Section 2 shows each c
 
 **Scan.** The page reads every year of the window once when it loads, and the lanes fill as each calendar finishes. A new year only moves the cursor and the readings, so nothing is read again.
 
-See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calendrical Arithmetic Bench](/tools/calendrical-arithmetic-bench/), the [Calendar Converter](/tools/calendar-converter/) and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calendrical Arithmetic Bench](/tools/calendrical-arithmetic-bench/) and the [Calendar Converter](/tools/calendar-converter/).
 
 **Worth trying:**
 
@@ -44,6 +45,8 @@ See also the [Calendrical Converter](/tools/calendrical-converter/), the [Calend
 - [2100](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-2100%22%7D) — ISO has no 29 February 2100, so the Julian lag steps from 13 to 14 days on ISO 1 March.
 - [1582](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-1582%22%7D) — the Julian calendar is 10 days after ISO and the Revised Julian calendar is 1 day after it.
 - [2800](/tools/calendar-lag-ruler/?w=calendar-lag-ruler&wa=%7B%22preset%22%3A%22year-2800%22%7D) — the Revised Julian calendar leaves ISO.
+
+<EvidenceNote calendars="julian revised-julian" />
 
 </Fragment>
 

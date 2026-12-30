@@ -2,11 +2,15 @@
  * The markup of Waxing and Waning Dates: the chrome `renderWaxingAndWaningDatesTemplate` writes
  * from kit builders, and the calendar lookups the markup and the mount share.
  */
+import { onwardLinks } from "./onward-links";
 import {
   FORTNIGHT_CALENDARS,
   type FortnightCalendarId,
 } from "~/data/fortnight-calendars";
-import { FORTNIGHT_PRESETS } from "~/data/waxing-and-waning-dates-presets";
+import {
+  FORTNIGHT_PRESETS,
+  openingNote,
+} from "~/data/waxing-and-waning-dates-presets";
 import {
   dateInput,
   field,
@@ -27,9 +31,10 @@ import {
   presetCalendarCells,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import styles from "~/widgets/tools/waxing-and-waning-dates.module.css";
+import { byLabel } from "./calendar-systems";
 import { calendricalRow } from "./calendrical-calendars";
 import { lunarYearBoundsAround } from "./lunar-year-bounds";
 import { MAX_CALL_LINES } from "./waxing-and-waning-dates";
@@ -58,13 +63,17 @@ const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, FORTNIGHT_PRESETS);
 
 export const calendarOf = (id: FortnightCalendarId) =>
   FORTNIGHT_CALENDARS.find((c) => c.id === id)!;
-const CALENDAR_OPTIONS: readonly SelectOption[] = FORTNIGHT_CALENDARS.map(
-  ({ id }) => ({ value: id, label: calendricalRow(id).label }),
+const CALENDAR_OPTIONS: readonly SelectOption[] = byLabel(
+  FORTNIGHT_CALENDARS.map(({ id }) => ({
+    value: id,
+    label: calendricalRow(id).label,
+  })),
 );
 const openingCells = presetCalendarCells(
   styles.wide,
   PRESET_OPTIONS,
   CALENDAR_OPTIONS,
+  openingNote,
 );
 
 /** The slider's ends for a state: around its year, inside its calendar's whole years. */
@@ -177,7 +186,12 @@ export function renderWaxingAndWaningDatesTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Waxing and Waning Dates", scope: idPrefix },

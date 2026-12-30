@@ -9,8 +9,9 @@ import {
   type MonthStarts,
   type StartsFacts,
 } from "./crescent-month-starts";
-import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
+import { DATE_SAMPLE } from "./crescent-tool-view";
 import { plural } from "./plural";
+import { NO_DATE, refusedSentence, SIGNAL_WORD } from "./calendrical-text";
 
 const RAMADAN = "M09";
 
@@ -132,12 +133,12 @@ export function startPlates(facts: StartsFacts | null): SignalPlate[] {
 
 /** The sentence a screen reader hears. */
 export function sentenceOf(facts: StartsFacts): string {
-  if (facts.year === null) return "NO SIGNAL, the library reads no such year.";
+  if (facts.year === null) return refusedSentence("year");
   const year = `Year ${facts.year}:`;
   if (facts.sources.length === 0) return `${year} ${NONE_SHOWN}.`;
   const [agree, gap, ramadan] = startPlates(facts);
   const also = ramadan!.line?.startsWith("also") ? `, ${ramadan!.line}` : "";
-  const first = `${ramadan!.caption} ${ramadan!.value ?? "NO SIGNAL"}${also}.`;
+  const first = `${ramadan!.caption} ${ramadan!.value ?? SIGNAL_WORD}${also}.`;
   if (facts.sources.length === 1) {
     return `${year} ${ONE_SHOWN}, so nothing is compared. ${first}`;
   }

@@ -362,6 +362,20 @@ describe("rangeVerdict separates the day-period class from the hour class", () =
     },
   );
 
+  it("flags a range that writes the day period in another width than the single", () => {
+    const short = (t: number): string =>
+      `${at(t).hour % 12 || 12}:${String(at(t).minute).padStart(2, "0")} ${periodOf(t).slice(0, 4)}`;
+    const verdict = rangeVerdict(
+      {
+        format: (t) => clock(t),
+        dayPeriod: periodOf,
+        formatRange: (a, b) => `${short(a)} \u2013 ${short(b)}`,
+      },
+      "gregory",
+    );
+    expect(verdict.flagged).toBe(true);
+  });
+
   it("does not flag a source whose ranges are the two singles in every class", () => {
     const verdict = rangeVerdict(
       {

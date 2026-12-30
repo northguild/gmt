@@ -236,7 +236,7 @@ describe("formatRelativeDate", () => {
     ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"för 3 dagar sedan"}   | ${"default options"}
     ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"om 3 dagar"}          | ${"default options"}
     ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"för 3 d sedan"}       | ${"style short"}
-    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"- 3 d"}               | ${"style narrow"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"-3 d"}                | ${"style narrow"}
     ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"+3 d"}                | ${"style narrow"}
     ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"förra veckan"}        | ${"default options"}
     ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"nästa vecka"}         | ${"default options"}
@@ -753,6 +753,30 @@ describe("formatRelativeDate", () => {
     "formats $value for bo-CN with $label as $expected",
     ({ value, options, expected }) => {
       expect(formatRelativeDate(value, MustTestLocales.boCN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // bo-IN
+  it.each`
+    value           | options                                                                         | expected       | label
+    ${"2024-03-12"} | ${{ reference: REF }}                                                           | ${"-3 d"}      | ${"default options"}
+    ${"2024-03-18"} | ${{ reference: REF }}                                                           | ${"+3 d"}      | ${"default options"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "short" as const }}                                  | ${"-3 d"}      | ${"style short"}
+    ${"2024-03-12"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"-3 d"}      | ${"style narrow"}
+    ${"2024-03-18"} | ${{ reference: REF, style: "narrow" as const }}                                 | ${"+3 d"}      | ${"style narrow"}
+    ${"2024-03-08"} | ${{ reference: REF }}                                                           | ${"last week"} | ${"default options"}
+    ${"2024-03-22"} | ${{ reference: REF }}                                                           | ${"next week"} | ${"default options"}
+    ${"2024-01-15"} | ${{ reference: REF }}                                                           | ${"-2 m"}      | ${"default options"}
+    ${"2024-05-15"} | ${{ reference: REF }}                                                           | ${"+2 m"}      | ${"default options"}
+    ${"2023-03-15"} | ${{ reference: REF }}                                                           | ${"last year"} | ${"default options"}
+    ${"2025-03-15"} | ${{ reference: REF }}                                                           | ${"next year"} | ${"default options"}
+    ${"2024-02-23"} | ${{ reference: REF, largestUnit: "week" as const, numeric: "always" as const }} | ${"-3 w"}      | ${"largestUnit week, numeric always"}
+  `(
+    "formats $value for bo-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeDate(value, MustTestLocales.boIN, options)).toBe(
         expected,
       );
     },

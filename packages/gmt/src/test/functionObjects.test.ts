@@ -186,7 +186,7 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"addDateInZoroastrianCalendar units"}                                 | ${(w: Wrap) => addDateInZoroastrianCalendar("2026-12-18", w({ months: 1 }), "shahenshahi")}
     ${"addDateInJavaneseCalendar units"}                                    | ${(w: Wrap) => addDateInJavaneseCalendar("2026-12-18", w({ months: 1 }), "asapon")}
     ${"addDateInNanakshahiCalendar units"}                                  | ${(w: Wrap) => addDateInNanakshahiCalendar("2026-12-18", w({ months: 1 }))}
-    ${"addDateInHinduLunisolarCalendar units"}                              | ${(w: Wrap) => addDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
+    ${"addDateInHinduLunisolarCalendar units"}                              | ${(w: Wrap) => addDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }), "vikram-purnimanta")}
     ${"addDateInHinduSolarCalendar units"}                                  | ${(w: Wrap) => addDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
     ${"addDateInBikramSambatCalendar units"}                                | ${(w: Wrap) => addDateInBikramSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"addDateInNepalSambatCalendar units"}                                 | ${(w: Wrap) => addDateInNepalSambatCalendar("2026-12-18", w({ months: 1 }))}
@@ -194,7 +194,7 @@ describe("an Object argument that is a function is read as the object it is", ()
     ${"subtractDateInZoroastrianCalendar units"}                            | ${(w: Wrap) => subtractDateInZoroastrianCalendar("2026-12-18", w({ months: 1 }), "shahenshahi")}
     ${"subtractDateInJavaneseCalendar units"}                               | ${(w: Wrap) => subtractDateInJavaneseCalendar("2026-12-18", w({ months: 1 }), "asapon")}
     ${"subtractDateInNanakshahiCalendar units"}                             | ${(w: Wrap) => subtractDateInNanakshahiCalendar("2026-12-18", w({ months: 1 }))}
-    ${"subtractDateInHinduLunisolarCalendar units"}                         | ${(w: Wrap) => subtractDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }))}
+    ${"subtractDateInHinduLunisolarCalendar units"}                         | ${(w: Wrap) => subtractDateInHinduLunisolarCalendar("2026-12-18", w({ months: 1 }), "vikram-purnimanta")}
     ${"subtractDateInHinduSolarCalendar units"}                             | ${(w: Wrap) => subtractDateInHinduSolarCalendar("2026-12-18", w({ months: 1 }), "tamil")}
     ${"subtractDateInBikramSambatCalendar units"}                           | ${(w: Wrap) => subtractDateInBikramSambatCalendar("2026-12-18", w({ months: 1 }))}
     ${"subtractDateInNepalSambatCalendar units"}                            | ${(w: Wrap) => subtractDateInNepalSambatCalendar("2026-12-18", w({ months: 1 }))}

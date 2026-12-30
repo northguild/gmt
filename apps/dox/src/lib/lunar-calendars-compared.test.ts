@@ -99,6 +99,17 @@ describe("one year", () => {
     expect(model(since.year).note).toBeNull();
   });
 
+  it("claims no difference in a year the Vietnamese calendar has no date for every day of", () => {
+    for (const year of [1899, 1900, 2103, 2104]) {
+      const read = model(year);
+      expect(read.kinds).toEqual({ newYear: false, leap: false, month: false });
+      expect(read.stretches).toEqual([]);
+      expect(read.note).toContain("Vietnamese: no date in this calendar.");
+    }
+    expect(model(1901).note).toBe(lunarRow("vietnamese").since!.text);
+    expect(model(2102).note).toBeNull();
+  });
+
   it("gives no model for text that is no year", () => {
     expect(comparedYear(lunarLib, COMPARED, Number.NaN)).toBeNull();
     expect(comparedYear(lunarLib, COMPARED, 1.5)).toBeNull();
@@ -230,5 +241,19 @@ describe("the strip and the jump", () => {
     );
     expect(done).toBe(false);
     expect(turns).toBe(3);
+  });
+});
+
+describe("the end of the Vietnamese calendar", () => {
+  it("compares its last lunar year and nothing after it", () => {
+    expect(model(2102).calendars[0]!.newYear).not.toBeNull();
+    expect(model(2102).note).toBeNull();
+    const after = model(2104);
+    expect(after.calendars[0]!.newYear).toBeNull();
+    expect(after.calendars[1]!.newYear).not.toBeNull();
+    expect(after.note).toMatch(/^Vietnamese: no date in this calendar/);
+    expect(strongest(yearKinds(newKnown(), COMPARED, 2104, lunarLib))).toBe(
+      "none",
+    );
   });
 });

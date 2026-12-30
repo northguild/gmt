@@ -46,6 +46,23 @@ describe("resolveLocale", () => {
   });
 });
 
+/* oxlint-disable eslint/no-sparse-arrays -- the holes are the point of these rows */
+describe("resolveLocale with a hole in the list", () => {
+  // ECMA-402 CanonicalizeLocaleList reads an index only where HasProperty is true, so a hole is
+  // skipped. An explicit undefined is a property, and is not a tag.
+  it.each`
+    locales              | expected   | label
+    ${[, "fr-FR"]}       | ${"fr-FR"} | ${"[hole, fr-FR]"}
+    ${["fr-FR", , "de"]} | ${"fr-FR"} | ${"[fr-FR, hole, de]"}
+  `(
+    "returns $expected for $label, as CanonicalizeLocaleList does",
+    ({ locales, expected }) => {
+      expect(resolveLocale(locales)).toBe(expected);
+      expect(Intl.getCanonicalLocales(locales)[0]).toBe(expected);
+    },
+  );
+});
+
 describe("resolveRequiredLocale", () => {
   // A required locale: omitted and an empty list both name no locale (house rule; ECMA-402 would
   // pick the host default for []), anything else resolves as resolveLocale does.

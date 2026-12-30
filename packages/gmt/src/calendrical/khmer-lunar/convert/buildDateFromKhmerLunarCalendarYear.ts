@@ -1,5 +1,5 @@
 import { KHMER_LUNAR_CALENDAR } from "../../../internal/computedCalendar/khmerLunar";
-import { buildMoonMonthsDate } from "../../../internal/computedCalendar/moonMonths";
+import { buildComputedDate } from "../../../internal/computedCalendar/buildDate";
 
 /**
  * Build the ISO 8601 date of a Khmer lunar calendar year, month code and day.
@@ -36,7 +36,7 @@ export function buildDateFromKhmerLunarCalendarYear(
   day: number,
 ): string {
   try {
-    return buildMoonMonthsDate(KHMER_LUNAR_CALENDAR, year, monthCode, day);
+    return buildComputedDate(KHMER_LUNAR_CALENDAR, year, monthCode, day);
   } catch {
     return "";
   }

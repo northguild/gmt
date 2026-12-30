@@ -15,7 +15,7 @@ describe("HINDU_SOLAR_MONTHS", () => {
       true,
     );
     await expect(sha256Start(HINDU_SOLAR_MONTHS)).resolves.toBe(
-      "cbc89c42ce4fbb17",
+      "be5d79d8588981c3",
     );
   });
 });

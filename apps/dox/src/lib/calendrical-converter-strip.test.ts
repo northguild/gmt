@@ -112,7 +112,7 @@ describe("the value labels that stay where labels collide", () => {
   });
 
   it("keeps the extra days of the Baháʼí lane, and no other run", () => {
-    expect(kept("2026-12-20", "bahai")).toEqual(["M18L"]);
+    expect(kept("2026-12-20", "bahai")).toEqual(["M19"]);
   });
 
   it("keeps no month of an ordinary calendar", () => {

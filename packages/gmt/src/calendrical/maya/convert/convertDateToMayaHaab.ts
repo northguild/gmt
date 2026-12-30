@@ -19,6 +19,8 @@ import type { MayaHaabDate } from "../../../types/maya-calendar-date";
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. A date-time, an
  *   annotation, a zone or a value that is not a string is `null`.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
+ * - Checked against: Reingold and Dershowitz, _Calendrical Calculations_, Appendix C, 33 sample
+ *   dates.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2012-12-21"

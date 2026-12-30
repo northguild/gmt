@@ -13,6 +13,10 @@ export interface ThresholdPreset {
   criterion: Readonly<Record<string, string>>;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on example crescent values, not the rule of any authority.";
+
 /** The first is the one the tool opens with. */
 export const THRESHOLD_PRESETS: readonly ThresholdPreset[] = [
   {

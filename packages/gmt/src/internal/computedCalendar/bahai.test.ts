@@ -109,13 +109,14 @@ describe("Baháʼí fields", () => {
     iso             | year   | month | monthCode | day   | dayOfYear | daysInMonth | daysInYear | inLeapYear
     ${"2015-03-21"} | ${172} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${19}       | ${365}     | ${false}
     ${"2016-02-25"} | ${172} | ${18} | ${"M18"}  | ${19} | ${342}    | ${19}       | ${365}     | ${false}
-    ${"2016-02-26"} | ${172} | ${19} | ${"M18L"} | ${1}  | ${343}    | ${4}        | ${365}     | ${false}
-    ${"2016-03-01"} | ${172} | ${20} | ${"M19"}  | ${1}  | ${347}    | ${19}       | ${365}     | ${false}
-    ${"2018-03-01"} | ${174} | ${19} | ${"M18L"} | ${5}  | ${347}    | ${5}        | ${366}     | ${true}
-    ${"2018-03-20"} | ${174} | ${20} | ${"M19"}  | ${19} | ${366}    | ${19}       | ${366}     | ${true}
+    ${"2016-02-26"} | ${172} | ${19} | ${"M19"}  | ${1}  | ${343}    | ${4}        | ${365}     | ${false}
+    ${"2016-03-01"} | ${172} | ${20} | ${"M20"}  | ${1}  | ${347}    | ${19}       | ${365}     | ${false}
+    ${"2018-03-01"} | ${174} | ${19} | ${"M19"}  | ${5}  | ${347}    | ${5}        | ${366}     | ${true}
+    ${"2018-03-20"} | ${174} | ${20} | ${"M20"}  | ${19} | ${366}    | ${19}       | ${366}     | ${true}
     ${"2026-12-20"} | ${183} | ${15} | ${"M15"}  | ${9}  | ${275}    | ${19}       | ${365}     | ${false}
-    ${"2205-03-20"} | ${361} | ${20} | ${"M19"}  | ${19} | ${365}    | ${19}       | ${365}     | ${false}
-  `("reads every field of $iso", ({ iso, ...fields }) => {
+    ${"2205-03-20"} | ${361} | ${20} | ${"M20"}  | ${19} | ${365}    | ${19}       | ${365}     | ${false}
+  `("reads every field of $iso", ({ iso, ...row }) => {
+    const fields = { ...row, monthsInYear: 20 };
     expect(readBahaiDate(iso)).toEqual(fields);
     expect(bahaiFieldsAt(epochDayOfIso(iso))).toEqual(fields);
   });
@@ -123,11 +124,11 @@ describe("Baháʼí fields", () => {
 
 describe("Baháʼí contract members", () => {
   it.each`
-    code      | ordinal
-    ${"M01"}  | ${1}
-    ${"M18"}  | ${18}
-    ${"M18L"} | ${19}
-    ${"M19"}  | ${20}
+    code     | ordinal
+    ${"M01"} | ${1}
+    ${"M18"} | ${18}
+    ${"M19"} | ${19}
+    ${"M20"} | ${20}
   `("$code is ordinal month $ordinal", ({ code, ordinal }) => {
     expect(BAHAI_CALENDAR.ordinalOfMonthCode(183, code, "reject")).toBe(
       ordinal,
@@ -141,8 +142,9 @@ describe("Baháʼí contract members", () => {
     code
     ${"M00"}
     ${"M17L"}
+    ${"M18L"}
     ${"M19L"}
-    ${"M20"}
+    ${"M21"}
     ${"m01"}
     ${""}
   `("the month code '$code' throws under either overflow", ({ code }) => {
@@ -154,8 +156,23 @@ describe("Baháʼí contract members", () => {
     ).toThrow(RangeError);
   });
 
-  it("sorts M18, M18L and M19 in that order", () => {
-    const keys = ["M18", "M18L", "M19"].map(BAHAI_CALENDAR.monthCodeKey);
+  // Ayyám-i-Há occurs every year, so it has a plain month code and no code has a leap marker.
+  it("gives M19 4 or 5 days and M20 19 days in every year", () => {
+    const lengths = new Set<string>();
+    for (let year = 172; year <= 361; year++) {
+      const days = (code: string): number =>
+        BAHAI_CALENDAR.daysInMonth(
+          year,
+          BAHAI_CALENDAR.ordinalOfMonthCode(year, code, "reject"),
+        );
+      lengths.add(`${days("M19")}/${days("M20")}`);
+    }
+
+    expect([...lengths].sort()).toEqual(["4/19", "5/19"]);
+  });
+
+  it("sorts M18, M19 and M20 in that order", () => {
+    const keys = ["M18", "M19", "M20"].map(BAHAI_CALENDAR.monthCodeKey);
 
     expect(keys[0]).toBeLessThan(keys[1]);
     expect(keys[1]).toBeLessThan(keys[2]);
@@ -230,16 +247,17 @@ describe("Baháʼí date helpers", () => {
 
   it.each`
     year     | monthCode | day    | expected
-    ${174}   | ${"M18L"} | ${5}   | ${"2018-03-01"}
+    ${174}   | ${"M19"}  | ${5}   | ${"2018-03-01"}
     ${183}   | ${"M02"}  | ${13}  | ${"2026-04-21"}
-    ${361}   | ${"M19"}  | ${19}  | ${"2205-03-20"}
-    ${172}   | ${"M18L"} | ${5}   | ${""}
-    ${171}   | ${"M19"}  | ${19}  | ${""}
+    ${361}   | ${"M20"}  | ${19}  | ${"2205-03-20"}
+    ${172}   | ${"M19"}  | ${5}   | ${""}
+    ${171}   | ${"M20"}  | ${19}  | ${""}
     ${362}   | ${"M01"}  | ${1}   | ${""}
     ${183.5} | ${"M01"}  | ${1}   | ${""}
     ${"183"} | ${"M01"}  | ${1}   | ${""}
     ${183}   | ${"M19L"} | ${1}   | ${""}
-    ${183}   | ${"M20"}  | ${1}   | ${""}
+    ${183}   | ${"M18L"} | ${1}   | ${""}
+    ${183}   | ${"M21"}  | ${1}   | ${""}
     ${183}   | ${1}      | ${1}   | ${""}
     ${183}   | ${"M01"}  | ${0}   | ${""}
     ${183}   | ${"M01"}  | ${20}  | ${""}

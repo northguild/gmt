@@ -16,8 +16,7 @@ import {
   setRange,
   type RenderedWidget,
 } from "~/test/render-widget";
-import { FEAST_OFFSETS } from "./moving-feasts";
-import { NO_SIGNAL_SHORT } from "./moving-feasts-mount";
+import { FEAST_OFFSETS } from "./moving-feasts-state";
 
 installJsdomShims();
 
@@ -61,14 +60,16 @@ describe("section 1", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
-  it("a year the library cannot place is NO SIGNAL on both plates, with an empty grid", async () => {
+  it("a year past the range has no date and states the range, with an empty grid", async () => {
     const rendered = await mount();
     await setYear(rendered, "-300000");
-    expect(summary()).toHaveTextContent("-300000: no Easter placed.");
-    expect(screen.getAllByText(NO_SIGNAL_SHORT).length).toBeGreaterThanOrEqual(
-      2,
+    expect(summary()).toHaveTextContent(
+      "-300000: That year has no date in this calendar.",
     );
-    expect(yearNote()).toHaveTextContent("NO SIGNAL");
+    expect(yearNote()).toHaveTextContent(
+      "This calendar has dates from -271821 to 275760.",
+    );
+    expect(yearNote()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     expect(picks()).toHaveLength(0);
     await expectNoAxeViolations(rendered.root);
   });
@@ -95,7 +96,9 @@ describe("section 1", () => {
     expect(yearNote()).toHaveTextContent("neighbouring years");
     expect(picks().length).toBeGreaterThan(0);
     await setYear(rendered, "-271822");
-    expect(summary()).toHaveTextContent("no Easter placed");
+    expect(summary()).toHaveTextContent(
+      "That year has no date in this calendar",
+    );
     expect(picks()).toHaveLength(0);
     await expectNoAxeViolations(rendered.root);
   });

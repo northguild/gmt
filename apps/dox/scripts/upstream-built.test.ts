@@ -5,10 +5,9 @@ import { distDirOrSkip } from "./dist-dir";
 /**
  * The built `/upstream/` page. It shows no raw backtick. Filing titles, summaries and notes mark code
  * with backticks, as GitHub titles do; the page renders those spans as `<code>`, and only the
- * text surfaces (`.md`, `llms-full.txt`) keep the backticks as Markdown. And each card names its
- * kind in words: the state icon is hidden from assistive technology, and the state badge says
- * Open or Closed for an issue and a pull request alike. Needs a build; returns early without one
- * and throws under `DOX_DIST_REQUIRED`.
+ * text surfaces (`.md`, `llms-full.txt`) keep the backticks as Markdown. And each card and listing
+ * names its kind in words: the state badge says Open or Closed for an issue and a pull request
+ * alike. Needs a build; returns early without one and throws under `DOX_DIST_REQUIRED`.
  */
 function builtMain(): string | null {
   const dist = distDirOrSkip();
@@ -31,7 +30,7 @@ describe("the built /upstream/ page", () => {
     expect(raw).toEqual([]);
   });
 
-  it("names each card's kind in words, as a pull request or an issue", () => {
+  it("names each listing's kind in words, as a pull request or an issue", () => {
     const main = builtMain();
     if (main === null) return;
     const heads = [
@@ -49,5 +48,17 @@ describe("the built /upstream/ page", () => {
       const isPr = /href="[^"]*\/pull\/\d+"/.test(ref);
       expect(kind).toBe(isPr ? "Pull request" : "Issue");
     }
+  });
+
+  it("names each tracker card's kind beside its reference", () => {
+    const main = builtMain();
+    if (main === null) return;
+    const heads = [
+      ...main.matchAll(
+        /<p class="gmt-upstream-card-head[^"]*"[^>]*>([\s\S]*?)<\/p>/g,
+      ),
+    ].map((m) => m[1]!.replace(/<[^>]*>/g, " "));
+    expect(heads.length).toBeGreaterThan(0);
+    for (const head of heads) expect(head).toMatch(/(Pull request|Issue) \S/);
   });
 });

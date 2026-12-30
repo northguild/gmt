@@ -27,7 +27,7 @@ describe("convertDateToTibetanCalendar", () => {
   it.each`
     iso             | fields                                                                                                     | why
     ${"2024-02-10"} | ${{ year: 2024, month: 1, monthCode: "M01", day: 1, repeatedDay: null, daysInYear: 384, royalYear: 2151 }} | ${"Losar"}
-    ${"2000-02-06"} | ${{ year: 2000, month: 1, monthCode: "M01L", day: 1 }}                                                     | ${"New Year in a leap month"}
+    ${"2000-02-06"} | ${{ year: 2000, month: 1, monthCode: "M00L", day: 1 }}                                                     | ${"New Year in a leap month"}
     ${"2000-03-07"} | ${{ year: 2000, month: 2, monthCode: "M01", day: 1, dayOfYear: 31 }}                                       | ${"the common month after it"}
     ${"2003-10-30"} | ${{ year: 2003, monthCode: "M09", day: 6, repeatedDay: null }}                                             | ${"5 is skipped"}
     ${"2003-11-10"} | ${{ year: 2003, monthCode: "M09", day: 17, repeatedDay: "first" }}                                         | ${"almanac of 2003"}
@@ -35,7 +35,7 @@ describe("convertDateToTibetanCalendar", () => {
     ${"2025-11-19"} | ${{ year: 2025, monthCode: "M09", day: 30, repeatedDay: "first" }}                                         | ${"published calendar"}
     ${"2025-11-20"} | ${{ year: 2025, monthCode: "M09", day: 30, repeatedDay: "second" }}                                        | ${"published calendar"}
     ${"2025-11-10"} | ${{ year: 2025, monthCode: "M09", day: 21, repeatedDay: null }}                                            | ${"20 is skipped"}
-    ${"2000-03-06"} | ${{ year: 2000, month: 1, monthCode: "M01L", day: 30, repeatedDay: "second", dayOfYear: 30 }}              | ${"a leap month ending on a second 30"}
+    ${"2000-03-06"} | ${{ year: 2000, month: 1, monthCode: "M00L", day: 30, repeatedDay: "second", dayOfYear: 30 }}              | ${"a leap month ending on a second 30"}
     ${"2003-10-29"} | ${{ year: 2003, monthCode: "M09", day: 4, repeatedDay: null, dayOfYear: 241 }}                             | ${"the day before the skipped 5"}
     ${"1977-02-20"} | ${{ year: 1977, monthCode: "M01", day: 2, repeatedDay: "second", dayOfYear: 2 }}                           | ${"the second day of the year"}
     ${"2011-03-05"} | ${{ year: 2011, monthCode: "M01", day: 1 }}                                                                | ${"a month after the Mongolian New Year"}

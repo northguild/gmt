@@ -3,9 +3,12 @@
  * calls, from kit builders only, with ids from `idScope(idPrefix)`.
  * `four-moon-days-planner-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   MOON_DAY_CALENDARS,
   MOON_DAY_PRESETS,
+  openingNote,
 } from "~/data/four-moon-days-planner-presets";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import {
@@ -38,7 +41,7 @@ import {
 } from "./four-moon-days-planner-state";
 import {
   NEXT_SAMPLES,
-  WHY_TEXTS,
+  WHY_SAMPLES,
   listText,
   moonGrid,
   moonKey,
@@ -54,9 +57,9 @@ export const WIDGET_NAME = "four-moon-days-planner";
 /** The lines the calls frame holds: a month's build, its four reads and one weekday. */
 export const CALL_LINES = 6;
 
-const CALENDAR_OPTIONS = MOON_DAY_CALENDARS.map((c) => ({
-  value: c.id,
-  label: c.name,
+const CALENDAR_OPTIONS = MOON_DAY_CALENDARS.map(({ id, label }) => ({
+  value: id,
+  label,
 }));
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, MOON_DAY_PRESETS);
@@ -65,6 +68,7 @@ const openingCells = presetCalendarCells(
   styles.wide,
   PRESET_OPTIONS,
   CALENDAR_OPTIONS,
+  openingNote,
 );
 
 /**
@@ -106,7 +110,7 @@ export function renderMoonDaysTemplate(
       })}<p class="${styles.line}" id="${id("why")}">${reservedText({
         text: "",
         state: "off",
-        samples: Object.values(WHY_TEXTS),
+        samples: WHY_SAMPLES,
         wrap: true,
       })}</p><p class="${styles.line}" id="${id("next")}">${reservedText({
         text: "",
@@ -136,10 +140,14 @@ export function renderMoonDaysTemplate(
     ),
   );
 
-  const calls = section(
-    { id: id("calls-section"), heading: "3. The calls", level: 3 },
-    html`<div id="${id("calls-slot")}">${callsFrame("", CALL_LINES, WIDEST_LUNAR_READ)}</div>`,
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: "",
+    maxCallLines: CALL_LINES,
+    callsLabel: "Every call behind the list of days",
+    frame: callsFrame("", CALL_LINES, WIDEST_LUNAR_READ),
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     {

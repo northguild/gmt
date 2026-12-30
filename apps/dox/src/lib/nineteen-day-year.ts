@@ -4,7 +4,7 @@
  *
  * No DOM. The WebMCP tool and the mount call the same functions.
  */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import {
   YEAR_PRESETS,
   type YearPreset,

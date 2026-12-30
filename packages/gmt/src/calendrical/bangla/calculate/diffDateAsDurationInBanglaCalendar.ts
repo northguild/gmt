@@ -13,8 +13,9 @@ import type { BanglaCalendarRule } from "../../../types/bangla-calendar-date";
  *   Both dates are read with the same rule; a span that crosses 14 April 1994 or 14 April 2019
  *   is not re-read by the rule of each date. GMT has no default; a missing or unknown value
  *   returns `""`.
- * - This is Bangladesh's calendar. The Bengali calendar of West Bengal is astronomical, and its
- *   dates can differ: it is rule `"bengali"` of `calendrical/hindu-solar`.
+ * - This is Bangladesh's calendar. West Bengal's Bengali calendar is astronomical, a different
+ *   calculation, so its dates can differ. GMT computes it in the `hindu-solar` module, with the
+ *   rule `"bengali"`.
  * - Intl era/monthCode `NonISODateUntil`: whole years, then months, then days, each the largest
  *   count that does not pass `date2`. `unit` is the largest unit used, singular or plural, as in
  *   `diffDateAsDuration`.

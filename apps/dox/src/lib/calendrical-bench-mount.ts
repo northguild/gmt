@@ -12,6 +12,7 @@
  * widget with the mount's `signal`. Changing a control redraws in place, and every slot reserves
  * the widest answer the library gave, so nothing changes size.
  */
+import { onwardLinks } from "./onward-links";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import {
@@ -45,10 +46,8 @@ import {
   presetChoices,
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/calendrical-bench.module.css";
 import {
@@ -192,15 +191,13 @@ export function renderCalendricalBenchTemplate(
     )}${quietNote(HOLY_DAY_NOTE)}`,
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
-
   return widget(
     {
       name: WIDGET_NAME,
       label: "Calendrical Arithmetic Bench",
       scope: idPrefix,
     },
-    html`${inputs}${reading}${calls}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot, maxCallLines: MAX_CALL_LINES, links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

@@ -9,12 +9,10 @@
 import { table, type SafeHtml } from "~/widgets/builders";
 import { valueText } from "~/widgets/builders/value-text";
 import { dayThreads } from "~/widgets/families/calendrical/day-threads";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import { repeatedDayText } from "./calendrical-field-text";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT } from "./calendrical-text";
+import { almanacLeapLine } from "./lunar-reader";
 import {
   LAST_NUMBER,
   civilDaysOf,
@@ -22,12 +20,16 @@ import {
   type PrintedMonth,
 } from "./printed-days";
 import {
-  OUTSIDE_SENTENCE,
+  OUTSIDE_SAMPLES,
   printedMonthLine,
   type PrintedMonthLine,
 } from "./printed-month-line";
 import type { DayFacts } from "./skipped-and-repeated-days";
-import { WIDEST_DATE, WIDEST_MONTH_CODE } from "./widest-date";
+import {
+  WIDEST_DATE,
+  WIDEST_LEAP_CODE,
+  WIDEST_MONTH_CODE,
+} from "./widest-date";
 
 type Reading = Extract<DayFacts, { kind: "ok" }>;
 
@@ -97,8 +99,8 @@ export function monthSentence(month: PrintedMonth): string {
 
 /** Every length the summary line can take, so it holds its room. */
 export const SENTENCE_SIZERS: readonly string[] = [
-  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped: 30, 30. Printed twice: 30, 30.`,
-  OUTSIDE_SENTENCE,
+  `${substitutedNote(WIDEST_MONTH_CODE, WIDEST_MONTH_CODE)}Skipped: 30, 30. Printed twice: 30, 30.${almanacLeapLine(WIDEST_LEAP_CODE)}`,
+  ...OUTSIDE_SAMPLES,
   SIGNAL_TEXT,
 ];
 
