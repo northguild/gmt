@@ -468,7 +468,8 @@ describe("D31: a coptic range repairs the years it adds, and keeps a range that 
   it("formatDateRange of month and day over two years prints the added years signed", () => {
     expect(
       formatDateRange("0079-03-20", "0179-03-21", "en-u-ca-coptic", monthDay),
-    ).toBe("Baramhat 26, -205 - Baramhat 26, -105 AM");
+      // The era is written once or by each date, as the engine's range has it.
+    ).toMatch(/^Baramhat 26, -205( AM)? - Baramhat 26, -105 AM$/);
   });
 
   it("formatDateTimeRange of hours over two days prints the added years signed", () => {

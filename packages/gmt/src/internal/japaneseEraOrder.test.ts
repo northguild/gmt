@@ -132,3 +132,54 @@ describe("japanese same-day range whose narrow era is also the weekday", () => {
     ).toBe("R, 2.4.1700 pKr 11 AM - 3 PM");
   });
 });
+
+// Some locales print an era in a range of dates whose singles print none (`da` "4/3/6" and
+// "04.03.6-05.03.6 Reiwa"). A date before 1873 has a Gregorian era there, never a later one.
+describe("japanese ranges before 1873 that print an era their two dates do not", () => {
+  const later = /Reiwa|Heisei|Sh[ōo]wa|(?<!\p{L})[RHS](?!\p{L})/u;
+  const monthYear = { year: "numeric", month: "short" } as const;
+
+  it.each`
+    start              | end             | locale     | options                   | eras
+    ${"1872-03-04"}    | ${"1872-03-05"} | ${"es-PA"} | ${{}}                     | ${["d.C."]}
+    ${"1872-03-04"}    | ${"1872-03-05"} | ${"da"}    | ${{}}                     | ${["e.Kr."]}
+    ${"1872-03-04"}    | ${"1872-03-05"} | ${"da"}    | ${{ dateStyle: "short" }} | ${["e.Kr."]}
+    ${"1872-03-04"}    | ${"1872-03-05"} | ${"en-AU"} | ${{}}                     | ${["AD"]}
+    ${"-000100-03-04"} | ${"1700-05-06"} | ${"en-AU"} | ${{}}                     | ${["BC", "AD"]}
+    ${"1700-03-04"}    | ${"1872-05-06"} | ${"fo"}    | ${monthYear}              | ${["e.Kr."]}
+    ${"-000100-03-04"} | ${"1700-05-06"} | ${"so"}    | ${monthYear}              | ${["BC", "AD"]}
+  `(
+    "prints '$start' to '$end' in $locale with $options in the eras $eras",
+    ({ start, end, locale, options, eras }) => {
+      const text = formatDateRange(start, end, locale, {
+        ...japanese,
+        ...options,
+      });
+      expect(text).not.toMatch(later);
+      for (const era of eras) {
+        expect(text).toContain(era);
+      }
+    },
+  );
+
+  it("keeps the engine's layout in en-AU: `04/03/1872 - 05/03/1872 AD`", () => {
+    expect(
+      formatDateRange("1872-03-04", "1872-03-05", "en-AU", japanese).replace(
+        "–",
+        "-",
+      ),
+    ).toBe("04/03/1872 - 05/03/1872 AD");
+  });
+
+  it("names the early era in da when only a time is asked for", () => {
+    const text = formatDateTimeRange(
+      "-000100-03-04T06:00:00",
+      "1700-05-06T06:00:00",
+      "da",
+      { ...japanese, hour: "numeric" },
+    );
+    expect(text).not.toMatch(later);
+    expect(text).toContain("f.Kr.");
+    expect(text).toContain("e.Kr.");
+  });
+});

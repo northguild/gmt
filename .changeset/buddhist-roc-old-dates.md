@@ -9,7 +9,7 @@ Dates before 15 October 1582 now print with the right month, day and weekday in 
 | `buddhist`                                                        | `December 19, 2092 BE`      | `December 29, 2092 BE`      |
 | `roc`                                                             | `December 19, 363 B.R.O.C.` | `December 29, 363 B.R.O.C.` |
 
-A `japanese` range that shows no year or era of its own (a month and a day, a day alone, or a time) now names the Gregorian era when it adds a year before 1873, as a single date already did. From 1872 into 1873, a month-and-day range prints the two dates with no year.
+A `japanese` range that shows no year or era of its own (a month and a day, a day alone, or a time) now names the Gregorian era when it adds a year before 1873, as a single date already did. A range before 1873 no longer names a later Japanese era or leaves the era out: `formatDateRange("1872-03-04", "1872-03-05", "en-AU-u-ca-japanese", {})` was `04/03/1872 - 05/03/1872` and is now `04/03/1872 - 05/03/1872 AD`. From 1872 into 1873, a month-and-day range prints the two dates with no year.
 
 For example, `formatDateRange("1700-12-31", "1701-01-01", "en", { calendar: "japanese", month: "short", day: "numeric" })` printed both years with Japanese era names. It now returns `"Dec 31, 1700 - Jan 1, 1701 AD"`.
 

@@ -60,8 +60,12 @@ const ENGINE_ERA_SWITCH_MS: Readonly<Record<string, number>> = {
     .epochMilliseconds,
 };
 
-/** The cycle counts tried for a range, so a far end cannot print the year a moved end prints. */
-const TRIES = [1, 3, 5] as const;
+/**
+ * The cycle counts tried for a range. A try moves an end from year 1 to two years, 211 and 421 or
+ * 631 and 841, and fails when the far end prints one of them. The two pairs share no year, in full
+ * or in two digits, so a far end that fails the first try passes the second.
+ */
+const TRIES = [1, 3] as const;
 
 /** The local days of `ms` since 1 Muharram of year 1 in a zone, or `null` when there is none. */
 function daysSinceEpoch(

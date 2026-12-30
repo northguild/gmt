@@ -39,6 +39,8 @@ describe("namedCalendarOf", () => {
     ${"th-TH"}                       | ${null}
     ${"en-u-ca"}                     | ${null}
     ${"en-u-ca-true"}                | ${null}
+    ${"en-u-ca-yes"}                 | ${null}
+    ${"en-u-nu-latn-ca"}             | ${null}
     ${"en-u-ca-hebrew"}              | ${"hebrew"}
     ${"en-u-ca-gregory"}             | ${"gregory"}
     ${"en-u-ca-iso8601"}             | ${"iso8601"}

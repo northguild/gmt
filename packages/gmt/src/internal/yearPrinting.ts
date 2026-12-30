@@ -1,4 +1,4 @@
-import { beforeErasParts } from "./eraLayout";
+import { beforeErasParts, FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
 import { Temporal } from "./temporal";
 import {
   isIslamicEraCompatNeeded,
@@ -76,9 +76,6 @@ export { toMilliseconds };
  * and weekday stay.
  */
 export const ISLAMIC_CYCLE_DAYS = 74417;
-
-/** The first date the japanese calendar prints a Japanese era for: ISO 1873 (Meiji 6). */
-const FIRST_JAPANESE_ERA_YEAR = 1873;
 
 /** The year shifts D27 tries to find an endpoint the same day of the year, at the same time. */
 const SHIFTS = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40] as const;
@@ -315,6 +312,17 @@ export function repairYearPrinting(
       parts: (ms: number) => standIn.formatToParts(ms),
       yearText,
       japaneseEraNames,
+      addedEraName: (ms: number) =>
+        beforeEras(ms)
+          ? twinOf({
+              timeZone,
+              calendar: "gregory",
+              era: "short",
+              year: "numeric",
+            })
+              .formatToParts(ms)
+              .find((part) => part.type === "era")?.value
+          : undefined,
       pad,
       single: (ms: number) => standIn.format(ms),
       zero,

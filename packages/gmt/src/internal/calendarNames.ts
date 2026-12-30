@@ -22,6 +22,9 @@ const MAX_ERAS = 12;
 /** A date the month names are read around; any modern date serves. */
 const MODERN_DATE = "2024-07-01";
 
+/** What hosts read from a `ca` key with no value (UTS #35 "true"; WebKit "yes"). */
+const NO_VALUE: ReadonlySet<string> = new Set(["", "true", "yes"]);
+
 /** A date in the newest era of every calendar, where the walk back through the eras starts. */
 const FAR_DATE = "9999-12-31";
 
@@ -53,10 +56,7 @@ export function namedCalendarOf(
   resolvedLocale: string,
 ): CalendarSystem | null | undefined {
   const { calendar } = new Intl.Locale(resolvedLocale);
-  // A `ca` key with no value reads "true" on some hosts and nothing on others.
-  if (calendar === undefined || calendar === "" || calendar === "true") {
-    return null;
-  }
+  if (calendar === undefined || NO_VALUE.has(calendar)) return null;
   const canonical = canonicalCalendarSystem(calendar);
   if (canonical === null) return undefined;
 

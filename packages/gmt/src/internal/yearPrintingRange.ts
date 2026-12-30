@@ -5,6 +5,7 @@ import {
   STAND_YEAR,
   standIns,
 } from "./rangeAddedText";
+import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
 import { localTime } from "./repairedFormatter";
 import type { YearRangeContext } from "./rangeHooks";
 import { rangeFieldsEqual } from "./rangeFieldValues";
@@ -90,9 +91,6 @@ function paddedRange(
   }
   return insertZeros(text, runs, starts, context.zero);
 }
-
-/** The first year the japanese calendar writes in an era of its own. */
-const FIRST_JAPANESE_ERA_YEAR = 1873;
 
 /** A year of an earlier japanese era (Showa), for the end of a range that needs another era. */
 const EARLIER_ERA_YEAR = 1927;
@@ -192,9 +190,10 @@ function standLayout(
     const stands = eraStands(context, locals, before, year);
     const written =
       stands &&
-      writtenRange(context, stands, [a, b], locals, (ms) =>
-        context.japaneseEraNames(ms),
-      );
+      writtenRange(context, stands, [a, b], locals, {
+        names: context.japaneseEraNames,
+        added: context.addedEraName,
+      });
     if (written) {
       return written;
     }

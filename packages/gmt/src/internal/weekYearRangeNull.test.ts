@@ -14,7 +14,7 @@ vi.mock("./temporalCompat", async (importOriginal) => ({
 
 /*
  * A flagged range whose year cannot be repaired is `null` from `formatRangeChecked`, and every call
- * site then writes the two single texts joined: no field is missing and no year is wrong. The
+ * site then writes the two single texts joined, with the date fields the engine's own range adds. The
  * isolated mock makes `formatRangeChecked` answer `null`, so each of the four paths is reached: the
  * two plain functions, and both zoned paths (plain, and zone-name repair).
  */
@@ -38,7 +38,7 @@ describe("a range whose year cannot be repaired", () => {
 
   it.each`
     label                 | options                                      | expected
-    ${"no zone name"}     | ${{ year: "numeric" }}                       | ${"7/10/2024 - 7/12/2024"}
+    ${"no zone name"}     | ${{ year: "numeric", hour: "numeric" }}      | ${"2024 (day: 10), 1 AM - 2024 (day: 12), 1 AM"}
     ${"with a zone name"} | ${{ hour: "numeric", timeZoneName: "long" }} | ${"7/10/2024, 1 AM Coordinated Universal Time - 7/12/2024, 1 AM Coordinated Universal Time"}
   `(
     "writes both singles from formatZonedRange, $label",
@@ -53,4 +53,15 @@ describe("a range whose year cannot be repaired", () => {
       ).toBe(expected);
     },
   );
+
+  it("writes one year once from formatZonedRange over two of its days", () => {
+    expect(
+      formatZonedRange(
+        "2024-07-10T01:00:00+00:00[UTC]",
+        "2024-07-12T01:00:00+00:00[UTC]",
+        "en",
+        { year: "numeric" },
+      ),
+    ).toBe("2024");
+  });
 });

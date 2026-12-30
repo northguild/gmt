@@ -78,39 +78,6 @@ export function beforeChangeDate(
 /** The fields a donor date 400 years or more later prints as the true date does. */
 const DONOR_FIELDS: ReadonlySet<string> = new Set(["month", "day", "weekday"]);
 
-/** A minus sign, with the bidirectional marks a right-to-left locale puts beside it. */
-const SIGN = /^[\p{Pd}\u2212\u200e\u200f\u061c]+$/u;
-
-/**
- * The parts without a minus sign the engine left in the text ahead of the year: some locales put
- * the sign of a negative week-year there and not in the year. The donor's year is positive, so
- * its text is the pattern's own.
- *
- * @param parts the engine's parts for the date
- * @param donor its parts for the donor date
- * @returns the parts, the year's sign left to the year written over it
- *
- * @example withoutYearSign([{ type: "literal", value: " -" }, { type: "year", value: "56" }], [{ type: "literal", value: " " }, { type: "year", value: "3400" }]) // [{ type: "literal", value: " " }, { type: "year", value: "56" }]
- */
-function withoutYearSign(
-  parts: Intl.DateTimeFormatPart[],
-  donor: readonly Intl.DateTimeFormatPart[],
-): Intl.DateTimeFormatPart[] {
-  const at = parts.findIndex((part) => part.type === "year") - 1;
-  const ahead = parts[at];
-  if (ahead?.type !== "literal") {
-    return parts;
-  }
-  const own = donor[donor.findIndex((part) => part.type === "year") - 1];
-  const text = own?.type === "literal" ? own.value : "";
-  return ahead.value.startsWith(text) &&
-    SIGN.test(ahead.value.slice(text.length))
-    ? parts.map((part, index) =>
-        index === at ? { ...part, value: text } : part,
-      )
-    : parts;
-}
-
 /**
  * The formatter itself, or a wrapper that prints a buddhist, roc or japanese date before
  * 1582-10-15 with its ISO month, day and weekday where the engine prints the Julian ones (D37).
@@ -208,8 +175,7 @@ export function repairJulianCutover(
     const donor = new Map(donorParts.map((part) => [part.type, part.value]));
     const ownsYear = calendar !== "japanese";
     const era = ownsYear ? eraNameFor(local.year) : undefined;
-    const printed = ownsYear ? withoutYearSign(parts, donorParts) : parts;
-    return printed.map((part) => {
+    return parts.map((part) => {
       if (DONOR_FIELDS.has(part.type)) {
         return { ...part, value: donor.get(part.type) ?? part.value };
       }

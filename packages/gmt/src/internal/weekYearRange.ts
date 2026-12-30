@@ -3,6 +3,8 @@ import { Temporal } from "./temporal";
 import {
   digitRuns as textDigitRuns,
   digitsOf,
+  minusCount,
+  numberPrefix,
   referenceFor,
   withoutYear,
 } from "./weekYearText";
@@ -88,15 +90,6 @@ function remember<K, V>(map: Map<K, V>, key: K, value: V): void {
   map.set(key, value);
 }
 
-/** The text a negative number carries before its digits, as ECMA-402 FormatNumeric prints it. */
-function negativePrefix(locale: string, numberingSystem: string): string {
-  const text = new Intl.NumberFormat(locale, {
-    numberingSystem,
-    useGrouping: false,
-  }).format(-1);
-  return text.slice(0, text.search(ANY_DIGIT));
-}
-
 /** The first day of the week of a locale (1 = Monday), when the engine says. */
 function firstDayOf(locale: string): number | undefined {
   try {
@@ -152,8 +145,8 @@ function envOf(formatter: Intl.DateTimeFormat): Env {
     monthDay: new Map(),
     eras: new Map(),
     years: new Map(),
-    minusSign: negativePrefix(resolved.locale, numberingSystem),
-    referenceMinus: negativePrefix("und", numberingSystem),
+    minusSign: numberPrefix(resolved.locale, numberingSystem, -1),
+    referenceMinus: numberPrefix("und", numberingSystem, -1),
     firstDay: firstDayOf(resolved.locale),
   };
   if (envs.size >= MAX_ENVS) {
@@ -199,20 +192,6 @@ function runsOf(text: string, env: Env): Run[] {
 
 const isSignish = (character: string): boolean =>
   MINUS.has(character) || BIDI.has(character);
-
-/** How many copies of the minus text `minus` end at position `at`. */
-function zoneCount(text: string, at: number, minus: string): number {
-  let count = 0;
-  while (
-    minus.length > 0 &&
-    at - minus.length * (count + 1) >= 0 &&
-    text.slice(at - minus.length * (count + 1), at - minus.length * count) ===
-      minus
-  ) {
-    count++;
-  }
-  return count;
-}
 
 // ---------- zone names ----------
 
@@ -331,7 +310,7 @@ function refYear(ms: number, env: Env): RefYear {
             digits: run.text,
             count: run.count,
             value: run.value,
-            negative: zoneCount(text, run.start, env.referenceMinus) > 0,
+            negative: minusCount(text, run.start, env.referenceMinus) > 0,
           };
     remember(env.years, ms, year);
   }
@@ -793,7 +772,7 @@ function skeleton(
     }
     let literal = text.slice(previous.end, current.start);
     if (yearIndexes.has(index)) {
-      const copies = zoneCount(text, current.start, env.minusSign);
+      const copies = minusCount(text, current.start, env.minusSign);
       literal = literal.slice(
         0,
         literal.length - copies * env.minusSign.length,
@@ -892,7 +871,7 @@ function literalCount(
     const run = located.runs[other[mine.indexOf(year.index)] ?? -1];
     return run === undefined
       ? null
-      : zoneCount(located.text, run.start, env.minusSign);
+      : minusCount(located.text, run.start, env.minusSign);
   }
   // 2. The same range moved by whole years to where both endpoints are positive, when the pattern
   // is unchanged.
@@ -902,7 +881,7 @@ function literalCount(
   const run = cache.far?.runs[year.index];
   return cache.far === null || run === undefined
     ? null
-    : zoneCount(cache.far.text, run.start, env.minusSign);
+    : minusCount(cache.far.text, run.start, env.minusSign);
 }
 
 function signOf(
@@ -920,7 +899,7 @@ function signOf(
     return null;
   }
   const minus = env.minusSign;
-  const copies = zoneCount(located.text, run.start, minus);
+  const copies = minusCount(located.text, run.start, minus);
   if (copies === 0) {
     return { negative: false, length: 0 };
   }

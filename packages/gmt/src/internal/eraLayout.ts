@@ -9,6 +9,9 @@ import type { Temporal } from "./temporal";
  * it comes from the engine's formatters.
  */
 
+/** The first year the japanese calendar names by a Japanese era (Temporal; D25). */
+export const FIRST_JAPANESE_ERA_YEAR = 1873;
+
 /** A year from which every japanese date is in one era, Reiwa. */
 const LATER_YEAR = 2400;
 

@@ -152,9 +152,9 @@ describe("D32: an islamic range on year 1 whose options name no year", () => {
 
   // 1 and 2 Muharram of year 1 are ISO 0622-07-19 and 20; 1 Muharram of year 2 is 0623-07-08.
   it.each`
-    end                       | expected                        | label
-    ${"0622-07-20T12:00:00Z"} | ${"1/1\u2009–\u20091/2"}        | ${"one year"}
-    ${"0623-07-08T12:00:00Z"} | ${"1/1/1\u2009–\u20091/1/2 AH"} | ${"two years"}
+    end                       | expected              | label
+    ${"0622-07-20T12:00:00Z"} | ${"1/1 – 1/2"}        | ${"one year"}
+    ${"0623-07-08T12:00:00Z"} | ${"1/1/1 – 1/1/2 AH"} | ${"two years"}
   `(
     "is wrapped and writes the years across $label",
     async ({ end, expected }) => {
@@ -164,9 +164,35 @@ describe("D32: an islamic range on year 1 whose options name no year", () => {
       const engine = new Intl.DateTimeFormat("en-u-ca-islamic-civil", monthDay);
       const repaired = repairIslamicEpochEra(engine, monthDay);
       expect(repaired).not.toBe(engine);
-      expect(repaired.formatRange(at("0622-07-19T12:00:00Z"), at(end))).toBe(
-        expected,
-      );
+      // Engines differ in the space around the dash: a thin one or a plain one.
+      expect(
+        repaired
+          .formatRange(at("0622-07-19T12:00:00Z"), at(end))
+          .replaceAll("\u2009", " "),
+      ).toBe(expected);
+    },
+  );
+});
+
+// The first try moves year 1 to 211 and 421, which is no use beside a far end in either year.
+describe("D32: an islamic range from year 1 to a year the first try moves it to", () => {
+  it.each`
+    end             | options                                  | expected
+    ${"0826-05-20"} | ${{ dateStyle: "long" }}                 | ${"Muharram 1, 1 - Safar 4, 211 AH"}
+    ${"1030-02-01"} | ${{ dateStyle: "long" }}                 | ${"Muharram 1, 1 - Muharram 18, 421 AH"}
+    ${"0826-05-20"} | ${{ year: "2-digit", month: "numeric" }} | ${"1/01 - 2/11 AH"}
+    ${"1030-02-01"} | ${{ year: "2-digit", month: "numeric" }} | ${"1/01 - 1/21 AH"}
+    ${"2000-06-01"} | ${{ year: "2-digit", month: "numeric" }} | ${"1/01 - 2/21 AH"}
+  `(
+    "formatDateRange to $end with $options prints '$expected'",
+    async ({ end, options, expected }) => {
+      probes.needed = true;
+      vi.resetModules();
+      const { formatDateRange } =
+        await import("../plain/format/formatDateRange");
+      expect(
+        formatDateRange("0622-07-19", end, "en-u-ca-islamic-civil", options),
+      ).toBe(expected);
     },
   );
 });
