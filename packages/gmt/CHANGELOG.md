@@ -1,5 +1,430 @@
 # @northguild/gmt
 
+## 1.27.0
+
+### Minor Changes
+
+- c92ca19: Add Armenian calendar dates, and the Calendrical Converter and Arithmetic Bench show it. `convertDateToArmenianCalendar`, `buildDateFromArmenianCalendarYear`, `addDateInArmenianCalendar`, `subtractDateInArmenianCalendar` and `diffDateAsDurationInArmenianCalendar` convert, build, add, subtract and diff ISO dates in the Armenian calendar: 12 months of 30 days (`M01` to `M12`) and a thirteenth month of 5 days (`M13`), with no leap year and no era. For example, `convertDateToArmenianCalendar("2026-12-18")` returns year 1476, `M06`, day 1. Year 0 and negative years run back from the epoch, which is 552-07-13 in ISO 8601. All five functions return `null` or `""` for invalid input and never throw. Every operation is a closed formula, so the cost does not depend on the date or the amount.
+
+  GMT computes this calendar itself because Temporal and CLDR have no id for it. There is no format function for the same reason: the host has no Armenian-calendar month names. A weekly canary checks whether a host starts to accept an id for it.
+
+  `hy-AM` is now tested in every locale suite, taking the locale matrix from 22 to 23 locales.
+- a846042: Add Baháʼí (Badíʿ) calendar dates in `@northguild/gmt/calendrical/bahai`. `convertDateToBahaiCalendar`, `buildDateFromBahaiCalendarYear`, `addDateInBahaiCalendar`, `subtractDateInBahaiCalendar` and `diffDateAsDurationInBahaiCalendar` convert, build, add, subtract and diff ISO dates. The calendar has 19 months of 19 days and, before the last one, Ayyám-i-Há with 4 or 5 days, so every year has 20 months, `M01` to `M20`. Ayyám-i-Há occurs every year, so it has a plain code, `M19`. The community counts ʿAláʾ as the 19th month; its code here is `M20`, because Ayyám-i-Há has a code of its own. A Badíʿ day runs from sunset to sunset, so the ISO date is the one on which the day ends. For example, `convertDateToBahaiCalendar("2026-03-21")` returns year 183, `M01`, day 1.
+
+  The years are 172 to 361 BE, which is ISO `2015-03-21` to `2205-03-20`. Outside that range every function returns `null` or `""`, and none throws. Before 172 BE the East and the West kept different dates, so one answer would be wrong for one of them. The Baháʼí World Centre has published the dates for 172 to 221 BE; later years are computed by the same rule.
+
+  GMT computes the year start itself: Naw-Rúz is the day on which the March equinox falls, judged at Tehran, as the Universal House of Justice set in its message of 10 July 2014. It matches the published dates for all 50 years. It uses no stored table of dates and no locale.
+
+  `birthOfTheBab(year)` and `birthOfBahaullah(year)` return the Twin Holy Birthdays for a Badíʿ year as ISO dates, for example `birthOfTheBab(183)` returns `2026-11-10`. The Báb's birthday is the first day after the eighth new moon after Naw-Rúz and Baháʼuʼlláh's is the second, counted at Tehran.
+
+  There is no format function, because the host has no Baháʼí month names and GMT keeps no name tables. Temporal and CLDR have no id for the calendar, and the weekly calendar-id canary now watches for one.
+
+  Importing only `convertDateToBahaiCalendar` adds about 9.7 kB minified over the polyfill alone, mostly the Earth position series. The full `@northguild/gmt` import grows by 11.9 kB minified.
+- 796231e: Add the Balinese Pawukon in `@northguild/gmt/calendrical/balinese-pawukon`: `convertDateToBalinesePawukon`, `buildDateFromBalinesePawukonOnOrBefore` and `buildDateFromBalinesePawukonOnOrAfter`.
+
+  The Pawukon is a 210-day cycle used in Bali to set holy days. It has 30 weeks called wuku, ten week lengths of 1 to 10 days that run together, and no year number. `convertDateToBalinesePawukon("2026-06-17")` returns day 74, wuku 11 and `dayOfWeek` 3, which is Galungan. The two find functions take a wuku and a day of the week and return the nearest ISO date on or before, or on or after, the date you give.
+
+  Results are numbers, not names, because spellings differ between sources. `dayOfWeek` is the ISO number, so 7 (Sunday) is the first day of a wuku. The Balinese day starts at sunrise, so each ISO date means the Balinese day that begins at sunrise on that date.
+
+  Any date in the supported ISO range works. Invalid input returns `null` or `""`. There is no format, add or diff function: count days with `addDate` and `diffDate`. This is not the lunar Balinese Saka calendar, which GMT does not compute.
+
+  The docs site has four new tools: Pawukon Cycle Map, Galungan Across the Years, Ten Weeks Side by Side and Balinese Birthday.
+- 0168776: Add Bangladesh's Bangla calendar dates in `@northguild/gmt/calendrical/bangla`: `convertDateToBanglaCalendar`, `buildDateFromBanglaCalendarYear`, `addDateInBanglaCalendar`, `subtractDateInBanglaCalendar` and `diffDateAsDurationInBanglaCalendar`.
+
+  The calendar has had three rules since 1988, and you name the one you want; there is no default. `"1988"` puts the leap day at the end of Choitro, `"1994"` starts every year on 14 April and puts the leap day in Falgun, and `"2019"` gives the first six months 31 days. For example, `convertDateToBanglaCalendar("2019-10-16", "2019")` returns 31 Ashwin 1426, and the same date with `"1994"` returns 1 Kartik 1426.
+
+  The results match 109 dates printed in official notices and news reports from 1988 to 2024. Any date in the supported ISO range works with any rule, also outside the years in which that rule was used. An unknown rule returns `null` or `""`.
+
+  There is no format function, because CLDR has no id or month names for this calendar. The weekly calendar-id canary now watches for one. Importing only the convert function adds 3.5 kB minified over the polyfill alone.
+
+  The locale tests and the script families on the docs site now include `bn-BD`.
+- 01e6873: Add Burmese calendar dates in `@northguild/gmt/calendrical/burmese`. `convertDateToBurmeseCalendar`, `buildDateFromBurmeseCalendarYear`, `addDateInBurmeseCalendar`, `subtractDateInBurmeseCalendar` and `diffDateAsDurationInBurmeseCalendar` convert, build, add, subtract and diff ISO dates. The calendar has 12 lunar months of 29 or 30 days (`M01`, Tagu, to `M12`, Tabaung). A leap (watat) year adds a second Waso month (`M03L`), and in a big watat year Nayon has 30 days, so a year has 354, 384 or 385 days. For example, `convertDateToBurmeseCalendar("2026-04-17")` returns year 1388, `M02`, day 2, with `moonPhase` `"waxing"` and `fortnightDay` 2, the way Myanmar writes the day.
+
+  The result is a `BurmeseCalendarDate`. Besides the usual year, month, day and year-length fields it has `solarYear`, the year number as printed, which changes on New Year's Day (the day after Atat) and so differs from `year` in the days before it. It also has `moonPhase` and `fortnightDay`.
+
+  The years run from 1217 ME, which is ISO `1855-04-15`, to the end of the supported ISO range. Outside that range every function returns `null` or `""`, and none throws. No published dates were found to check the eras before 1217 ME against, so GMT does not guess.
+
+  GMT computes the calendar itself, with the published rule that reproduces the calendars the Myanmar Calendar Advisory Board prints (Yan Naing Aye, *Algorithm, Program and Calculation of Myanmar Calendar*). It uses no stored table of dates and no locale. Every function runs in constant time, however long the span.
+
+  There is no format function, because CLDR has no id or month names for the Burmese calendar and GMT keeps no name tables of its own. The weekly calendar-id canary now watches for one.
+
+  Importing only `convertDateToBurmeseCalendar` adds about 3.2 kB minified over the polyfill alone.
+- 6c78e0c: `getLocaleMonthNames` and `getLocaleEraNames` now read the calendar the locale tag names with
+  `-u-ca-`. Before, the subtag was ignored and the names were always Gregorian.
+
+  - `getLocaleMonthNames("en-u-ca-hebrew")` returns `Tishri` to `Elul`. `coptic`, `ethiopic` and
+    `ethioaa` have 13 names. A leap month's name is left out; format a date in that month to read it.
+  - `getLocaleEraNames("en-u-ca-japanese")` returns the two eras before Meiji (`Before Christ`,
+    `Anno Domini`), then `Meiji` to `Reiwa`. `chinese`, `dangi`
+    and `iso8601` have no eras and return `[]`.
+  - An Islamic calendar lists the era names `formatDate` prints. Some hosts have no name for the era
+    before the Hijra, and then only `Anno Hegirae` is listed.
+  - A tag that names `islamic`, `islamic-rgsa` or an unknown calendar now returns `[]`.
+  - A tag with no `-u-ca-` subtag returns the Gregorian names, as before.
+  - A tag in a language the runtime has no data for, such as `dz-u-ca-japanese` in Chrome, returns the
+    default locale's Gregorian names, because that is what `formatDate` prints for it.
+
+  ## Breaking changes
+
+  A tag with `-u-ca-` now gives that calendar's names. For the Gregorian names, remove the subtag.
+
+  | Call                                           | Before                           | After                                                                             |
+  | ---------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
+  | `getLocaleMonthNames("en-u-ca-hebrew")`        | `January` to `December`          | `Tishri` to `Elul`                                                                |
+  | `getLocaleMonthNames("hi-IN-u-ca-indian")`     | `जनवरी` to `दिसंबर`                  | `चैत्र` to `फाल्गुन`                                                                 |
+  | `getLocaleMonthNames("en-u-ca-coptic")`        | `January` to `December`, 12      | `Tout` to `Nasie`, 13                                                             |
+  | `getLocaleMonthNames("en-u-ca-islamic")`       | `January` to `December`          | `[]`                                                                              |
+  | `getLocaleEraNames("th-TH-u-ca-buddhist")`     | `["ปีก่อนคริสตกาล", "คริสต์ศักราช"]` | `["พุทธศักราช"]`                                                                    |
+  | `getLocaleEraNames("en-u-ca-japanese")`        | `["Before Christ", "Anno Domini"]` | `["Before Christ", "Anno Domini", "Meiji", "Taishō", "Shōwa", "Heisei", "Reiwa"]` |
+  | `getLocaleEraNames("en-u-ca-islamic-umalqura")` | `["Before Christ", "Anno Domini"]` | `["Anno Hegirae"]`, or two names where the host has one before the Hijra |
+  | `getLocaleEraNames("en-u-ca-chinese")`         | `["Before Christ", "Anno Domini"]` | `[]`                                                                              |
+- 1469fac: Two calendars that Temporal has no id for now work in GMT: the Julian calendar and the Revised Julian calendar. Each has its own subpath, `@northguild/gmt/calendrical/julian` and `@northguild/gmt/calendrical/revised-julian`, and both are also exported from the package root.
+
+  A date in either calendar is carried as its ISO 8601 date, for example `"2024-01-07"`. The calendar fields are read from it. Neither calendar has an RFC 9557 `[u-ca=...]` form, because CLDR names neither.
+
+  Each subpath has the same seven functions. The Julian names are shown here; the Revised Julian ones use `RevisedJulianCalendar` in place of `JulianCalendar`.
+
+  - `convertDateToJulianCalendar(value)` reads the era, era year, year, month, month code, day, day of year, month length, year length, number of months in the year and leap-year flag of an ISO date. It returns `null` for an invalid date.
+  - `buildDateFromJulianCalendarYear(year, monthCode, day)` and `buildDateFromJulianCalendarEra(era, eraYear, monthCode, day)` build the ISO date back from calendar fields. Both return `""` for a day that does not exist. The era form takes `ce` or `bce`, and also `ad` or `bc`.
+  - `addDateInJulianCalendar(value, units, options)` and `subtractDateInJulianCalendar(value, units, options)` add or subtract years, months, weeks and days in that calendar. `overflow` is `"constrain"` (the default) or `"reject"`.
+  - `diffDateAsDurationInJulianCalendar(date1, date2, unit)` gives the largest whole units between two dates as an ISO duration.
+  - `formatDateInJulianCalendar(value, locale, options)` prints the date with the host's Gregorian month and era names.
+
+  Both calendars have years that start on 1 January, and both continue backwards and forwards without end. Year 0 is 1 BCE. The Revised Julian calendar keeps the Julian months and eras, and a year ending in 00 is a leap year only when the year divided by 900 leaves 200 or 600. It agrees with the Gregorian calendar from 1600-03-01 to 2800-02-28.
+
+  The documentation site adds four tools for these calendars: the Calendrical Converter, the Calendrical Arithmetic Bench, the Calendar Lag Ruler and the Fixed Feast Finder. Each also has a chat widget and a starter question.
+- 6c78e0c: Holiday rules can now follow any calendar in GMT, and any date that recurs on its own cycle. You give the rule the functions, so only the calendars you import are bundled.
+
+  - `computedFixed` takes `convertDate`, which reads a date's calendar year, and `buildDate`, which gives the holiday's ISO date in a year, or `""` when that year has none.
+  - `computedCycle` takes `nextDate`, which gives the first date on or after another.
+
+  ```ts
+  holidayDates(
+    {
+      name: "Christmas",
+      kind: "computedFixed",
+      convertDate: convertDateToJulianCalendar,
+      buildDate: (year) => buildDateFromJulianCalendarYear(year, "M12", 25),
+    },
+    2024,
+  ); // ["2024-01-07"]
+
+  holidayDates(
+    {
+      name: "Galungan",
+      kind: "computedCycle",
+      nextDate: (from) =>
+        buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from),
+    },
+    2027,
+  ); // ["2027-01-13", "2027-08-11"]
+  ```
+
+  Write a Julian or Revised Julian holiday as `computedFixed`, as above, with that calendar's functions. `buildDate` must give a date of the calendar year it is asked for. When a holiday could be there unseen, the result is `[]` from `holidayDates` and `null` from `buildBusinessCalendar`. Rules with functions cannot be stored as JSON. To store them, store the dates `holidayDates` returns and use the `dates` kind.
+- 6c78e0c: **Breaking:** name the Easter reckoning. `easterSunday(year, computus)` now takes `"gregory"` or `"julian"` as a required second argument, and an `easterRelative` holiday rule needs `computus`. There is no default, because churches use both. Change `easterSunday(2024)` to `easterSunday(2024, "gregory")`, `easterSunday(2024, { computus: "julian" })` to `easterSunday(2024, "julian")`, and `"gregorian"` to `"gregory"`. A call or rule that names neither returns `""`, `[]`, `null` or `false`.
+
+  The `day` of a `fixed` or `calendarFixed` holiday rule can now count from the end of the month: `-1` is the last day, as in RFC 5545. A `calendarFixed` rule for `chinese` month `M12` day `-1` is the day before Chinese New Year, which is `2025-01-28` in 2025. A year whose month is too short for the number has no date.
+- 97cb926: Add Hindu and Nepali calendar dates in `@northguild/gmt/calendrical/hindu-lunisolar`, `hindu-solar`, `bikram-sambat` and `nepal-sambat`. Each has five functions that convert, build, add, subtract and diff ISO dates, such as `convertDateToBikramSambatCalendar` and `addDateInHinduSolarCalendar`. Every result has `year`, `month`, `monthCode`, `day`, `dayOfYear`, `daysInMonth`, `daysInYear`, `monthsInYear` and `inLeapYear`, the fields a `Temporal.PlainDate` has. Invalid input returns `null` or `""`.
+
+  The Hindu lunisolar calendar needs a reckoning (`"shaka-amanta"`, `"vikram-purnimanta"` or `"vikram-kartikadi"`) and the solar calendars need a rule (`"bengali"`, `"malayalam"`, `"odia"` or `"tamil"`); there is no default. Where Kerala's official dates and the Indian national almanac differ, the `"malayalam"` rule follows Kerala. Adding, subtracting and diffing count the months of the reckoning: new moon to new moon, or full moon to full moon in `"vikram-purnimanta"`, where one year or one month later can be another day. Both cover about 1983 to 2123. In the Hindu lunisolar and Nepal Sambat calendars a month code names a leap month by the month before it: `M02L` follows `M02`, and `M00L` is the leap month before `M01`. Authorities differ on when a year with a leap Chaitra starts; GMT starts it with the leap month. For the lunisolar dates GMT uses one published method: the Indian Calendar Reform Committee's, with sunrise at its Central Station (82°30′ E, 23°11′ N). Regional almanacs use other places and methods, so a printed date can differ by a day or a month.
+
+  Bikram Sambat covers `1943-04-14` to `2123-04-15`, and Nepal Sambat `2025-04-14` to `2028-10-18`. In both, every date after `2027-04-13` is a prediction. Nepal Sambat gives `null` for `daysInYear`, `monthsInYear` and `inLeapYear` from `2027-10-30`, because its range ends inside that year. Older Bikram Sambat months are less certain than recent ones.
+
+  `hi-IN` and `ne-NP` are now tested in every locale suite. A weekly canary checks whether a host starts to accept one of these calendars.
+
+  The docs site adds four tools: [One Day, Three Readings](https://northguild.dev/gmt/tools/one-day-three-month-names/), [Bikram Sambat Date Check](https://northguild.dev/gmt/tools/bikram-sambat-date-check/), [When Each Solar Month Begins](https://northguild.dev/gmt/tools/when-each-solar-month-begins/) and [India and Nepal, Day by Day](https://northguild.dev/gmt/tools/india-and-nepal-day-by-day/). The Calendrical Converter and the Calendrical Arithmetic Bench also take Bikram Sambat, and the Core tools menu is now split into six sections.
+- 197a84e: Add Islamic calendar dates computed from a crescent-visibility criterion, in `@northguild/gmt/calendrical/islamic-crescent`. Five functions convert, build, add, subtract and diff ISO dates: `convertDateToIslamicCrescentCalendar`, `buildDateFromIslamicCrescentCalendarYear`, `addDateInIslamicCrescentCalendar`, `subtractDateInIslamicCrescentCalendar` and `diffDateAsDurationInIslamicCrescentCalendar`. Every result has `year`, `month`, `monthCode`, `day`, `dayOfYear`, `daysInMonth`, `daysInYear`, `monthsInYear` and `inLeapYear`, the fields a `Temporal.PlainDate` has. `inLeapYear` is `true` when the year has more than 354 days.
+
+  You pass the criterion, and there is no default: the lowest altitude and elongation of the Moon at sunset, where each is measured from, and either the places to test or the whole Earth. Two calendars can use the same numbers and still start a month on different days. For a month that was announced for another day than the computed one, pass its first day in `options.monthStarts`.
+
+  Dates run from 1438 to 1631 AH. They are predictions: where a country decides by sighting, the announced date can differ. Invalid input returns `null` or `""`, and no function throws. A valid criterion can also have no answer, for example at a high latitude, and then returns the same. There is no format function, because GMT computes this calendar itself: Temporal has no id for it.
+
+  `ms-MY` and `id-ID` are now tested in every locale suite.
+
+  The docs site adds four tools: [Crescent Month Starts](https://northguild.dev/gmt/tools/crescent-month-starts/), [Announced Month Start](https://northguild.dev/gmt/tools/announced-month-start/), [Ramadan Across Years](https://northguild.dev/gmt/tools/ramadan-across-years/) and [Crescent Threshold Map](https://northguild.dev/gmt/tools/crescent-threshold-map/). The calendar systems guide has a new section, [Islamic dates by crescent visibility](https://northguild.dev/gmt/guides/core-date-operations/calendar-systems/#islamic-dates-by-crescent-visibility).
+- bd79ac8: Add Japanese lunisolar (kyūreki) dates and rokuyō in `@northguild/gmt/calendrical/japanese-lunisolar`. `convertDateToJapaneseLunisolarCalendar`, `buildDateFromJapaneseLunisolarCalendarYear`, `addDateInJapaneseLunisolarCalendar`, `subtractDateInJapaneseLunisolarCalendar` and `diffDateAsDurationInJapaneseLunisolarCalendar` convert, build, add, subtract and diff ISO dates. `convertDateToRokuyo` returns the rokuyō of a date, such as `"taian"` or `"butsumetsu"`. For example, `convertDateToJapaneseLunisolarCalendar("2025-07-25", "leap-month-11")` returns year 2025, `M06L`, day 1: the first day of the leap month after month 6. Invalid input returns `null` or `""`, and no function throws.
+
+  Every function needs a `resolution`: `"leap-month-11"`, `"leap-month-7"` or `"leap-month-1"`. The calendar's rule cannot name the months from 25 August 2033 to 19 March 2034. Three ways to name them are published and no public body chooses one, so you choose. GMT has no default.
+
+  The range is ISO `1888-02-12` to `2103-02-06`, and a date outside it returns `null` or `""`. There is no format function, because the host has no text for this calendar. A weekly canary checks whether a host starts to accept an id for it.
+
+  The docs site gains three tools: Rokuyō Calendar, Winter 2033 Split and Rokuyō Day Finder.
+- 2f59538: Add Javanese calendar dates in `@northguild/gmt/calendrical/javanese`: `convertDateToJavaneseCalendar`, `buildDateFromJavaneseCalendarYear`, `addDateInJavaneseCalendar`, `subtractDateInJavaneseCalendar`, `diffDateAsDurationInJavaneseCalendar`, `convertDateToJavaneseWeton`, `buildDateFromJavaneseWetonOnOrBefore` and `buildDateFromJavaneseWetonOnOrAfter`.
+
+  You name the count you want; there is no default. `"asapon"` is the one the Yogyakarta and Surakarta palaces have used since 24 March 1936, and it ends on 25 August 2052. `"aboge"` is the older count, one day later, which some communities still keep. For example, `convertDateToJavaneseCalendar("2026-06-17", "asapon")` returns 1 Sura 1960, and with `"aboge"` it returns 30 Besar 1959.
+
+  `convertDateToJavaneseWeton` returns a date's weekday and its day in the five-day market week, as numbers from 1 (Legi) to 5 (Kliwon). The two find functions take that pair and a date, and return the nearest matching ISO date on or before, or on or after, the date you give. For example, the first Tuesday Kliwon on or after `"2026-12-27"` is `"2026-12-29"`. All three work over the whole supported ISO range and need no count.
+
+  The dates follow the calendar's fixed rule. A palace can hold a feast on another day. A Javanese day starts at sunset, so for a time after sunset pass the next date. Invalid input, an unknown count or a date outside the count returns `null` or `""`.
+
+  There is no format function, because CLDR has no id or month names for this calendar. The weekly calendar-id canary now watches for one. The locale tests now include `jv-ID`.
+- 2cca202: Add the Maya calendar in `@northguild/gmt/calendrical/maya`: the Long Count, the Tzolkʼin and the Haabʼ, read from and built into ISO dates.
+
+  `convertDateToMayaLongCount` returns the Long Count as a string such as `"13.0.0.0.0"`, and `buildDateFromMayaLongCount` turns one back into an ISO date. `convertDateToMayaTzolkin` returns `{ number, name }` (number 1 to 13, name 1 to 20) and `convertDateToMayaHaab` returns `{ month, day }` (month 1 to 19, day 0 to 19, or 0 to 4 in month 19). The Tzolkʼin and Haabʼ repeat every 260 and 365 days, so `buildDateFromMayaTzolkin`, `buildDateFromMayaHaab` and `buildDateFromMayaCalendarRound` return the latest ISO date on or before a date you give. For example, `convertDateToMayaLongCount("2012-12-21", 584283)` returns `"13.0.0.0.0"`, which is Tzolkʼin `{ number: 4, name: 20 }` (4 Ajaw) and Haabʼ `{ month: 14, day: 3 }`.
+
+  Every function takes a `correlation`, the Julian Day Number of Long Count `0.0.0.0.0`. Scholars disagree on it (584283 and 584285 are the most cited), so you name it, and GMT has no default and exports no constant. The same date gives a Long Count two days apart under the two values.
+
+  Names are numbers: Tzolkʼin name 20 is Ajaw, Haabʼ month 18 is Kumkʼu and month 19 is Wayebʼ. Spellings differ between orthographies and GMT keeps no name tables. There are no add, subtract, diff or format functions. Every place in a Long Count is a fixed number of days, so use `addDate` and `diffDate` with `days`.
+
+  A call with a value that is not an ISO date, a `correlation` that is not an integer, or a Long Count or cycle position that does not exist returns `""` for a string result and `null` for an object result, and none throws. Every function runs in constant time. GMT uses no stored table and no locale.
+
+  The weekly calendar-id canary now watches for a Maya id in CLDR and ICU4X.
+- 36008cf: Add Nanakshahi calendar dates in `@northguild/gmt/calendrical/nanakshahi`: `convertDateToNanakshahiCalendar`, `buildDateFromNanakshahiCalendarYear`, `addDateInNanakshahiCalendar`, `subtractDateInNanakshahiCalendar` and `diffDateAsDurationInNanakshahiCalendar`.
+
+  This is the Nanakshahi calendar of 2003, also called Mool Nanakshahi. Another calendar has been published under the same name since 2010, and Sikh communities keep one or the other. GMT computes the 2003 one. Its months start on fixed Gregorian dates: 1 Chet is always 14 March. For example, `convertDateToNanakshahiCalendar("2024-02-29")` returns 18 Phagun 555.
+
+  The results match 45 printed dates. Any date in the supported ISO range works, also before 1999, the first year the calendar was published for. Invalid input returns `null` or `""`.
+
+  There is no format function, because CLDR has no id or month names for this calendar. The weekly calendar-id canary now watches for one. Importing only the convert function adds 3.1 kB minified over the polyfill alone.
+
+  The locale tests and the script families on the docs site now include `pa-IN`.
+
+  The docs site has three new tools: Printed Nanakshahi Date Check, Nanakshahi Dates Across Years and Where 29 February Goes. The Calendrical Converter and the Calendrical Arithmetic Bench now show the calendar too.
+- 6c78e0c: `parseDateWithPattern`, `parseDateTimeWithPattern`, `parseYearMonthWithPattern` and `parseMonthDayWithPattern` now read a date in the locale's calendar. They used to read every year, month and day as Gregorian, so a Thai date came back 543 years ahead. A `-u-ca-` keyword names the calendar (ECMA-402 ResolveLocale) and the result is still an ISO 8601 string.
+
+  **Breaking changes**
+
+  A locale whose own calendar is not the Gregorian one, such as `th-TH` or `fa-IR`, now returns `""` without a `-u-ca-` keyword, because the text could be in either calendar. Name the one your data is written in: `-u-ca-buddhist` or `-u-ca-persian` for that calendar, `-u-ca-gregory` for Gregorian text. A keyword naming a calendar is no longer overridden to Gregorian, and an unsupported id such as `islamic` returns `""`.
+
+  The engine decides which calendar is a locale's own. `ar-SA` is Islamic in Safari and Gregorian in Node, Chrome and Firefox, so without a keyword `parseDateWithPattern("15/03/2024", "dd/MM/yyyy", "ar-SA")` now returns `""` in Safari and `"2024-03-15"` elsewhere. With `ar-SA-u-ca-gregory` it returns `"2024-03-15"` in every engine.
+
+  A `-u-ca-` keyword in a language the runtime has no data for also returns `""`. The runtime ignores the calendar there and formats in English with Gregorian dates, so `parseDateWithPattern` no longer reads back what `formatDate` prints for such a tag. In Chrome, which has no data for Mongolian, `formatDate` with `mn-u-ca-roc` and `{ year: "numeric", month: "short", day: "numeric", era: "short" }` prints `Jul 10, 2024 AD`, and `parseDateWithPattern("Jul 10, 2024 AD", "MMM d, yyyy GG", "mn-u-ca-roc")` was `"2024-07-10"` and is now `""`. Name the calendar the text is in: `mn-u-ca-gregory` reads it.
+
+  `japanese` needs an era token, `GG` or `GGGG`, because the year its dates print counts from the start of an era. A pattern without one now returns `""`. For Gregorian years with Japanese month names, use `ja-JP` or `-u-ca-gregory`.
+
+  | Call | Before | Now |
+  | --- | --- | --- |
+  | `parseDateWithPattern("20/03/2567", "dd/MM/yyyy", "th-TH")` | `"2567-03-20"` | `""` |
+  | `parseDateWithPattern("20/03/2567", "dd/MM/yyyy", "th-TH-u-ca-buddhist")` | `"2567-03-20"` | `"2024-03-20"` |
+  | `parseDateWithPattern("۱۵ مارس ۲۰۲۴", "d MMMM yyyy", "fa-IR")` | `"2024-03-15"` | `""`; `"2024-03-15"` with `fa-IR-u-ca-gregory` |
+  | `parseDateWithPattern("March 15, 2024", "MMMM d, yyyy", "en-u-ca-hebrew")` | `"2024-03-15"` | `""` |
+  | `parseDateTimeWithPattern("20/03/2567 14:30", "dd/MM/yyyy HH:mm", "th-TH-u-ca-buddhist")` | `"2567-03-20T14:30:00"` | `"2024-03-20T14:30:00"` |
+  | `parseDateTimeWithPattern("20/03/2567 14:30", "dd/MM/yyyy HH:mm", "th-TH")` | `"2567-03-20T14:30:00"` | `""` |
+  | `parseYearMonthWithPattern("มีนาคม 2567", "MMMM yyyy", "th-TH-u-ca-buddhist")` | `"2567-03"` | `"2024-03"` |
+  | `parseYearMonthWithPattern("03/2567", "MM/yyyy", "th-TH")` | `"2567-03"` | `""` |
+  | `parseMonthDayWithPattern("15 มีนาคม", "d MMMM", "th-TH")` | `"--03-15"` | `""`; `"--03-15"` with `th-TH-u-ca-buddhist` |
+  | `parseDateWithPattern("2026-10-05", "yyyy-MM-dd", "en-u-ca-japanese")` | `"2026-10-05"` | `""` |
+  | `parseDateWithPattern("2026年10月5日", "yyyy年M月d日", "ja-JP-u-ca-japanese")` | `"2026-10-05"` | `""`; `"2026-10-05"` with `ja-JP` |
+  | `parseDateTimeWithPattern("2026-10-05 10:00", "yyyy-MM-dd HH:mm", "en-u-ca-japanese")` | `"2026-10-05T10:00:00"` | `""` |
+  | `parseYearMonthWithPattern("2026年10月", "yyyy年M月", "ja-JP-u-ca-japanese")` | `"2026-10"` | `""`; `"2026-10"` with `ja-JP` |
+  | `parseMonthDayWithPattern("September 1", "MMMM d", "en-u-ca-islamic")` | `"--09-01"` | `""` |
+
+  A year-month and a month-day can only be read in a calendar whose months are ISO months (`buddhist`, `roc`, `japanese`), so any other named calendar now returns `""` from those two functions. `formatYearMonth` and `formatMonthDay` write Gregorian months for every locale: read their output with `-u-ca-gregory` for a locale whose own calendar is another.
+
+  With a `G` token, a Gregorian year 0 (`0000 BC`, `0000 AD`) now returns `""`, since neither era has one. `0000 BC` used to read as year `0001`.
+
+  `parseTimeWithPattern` is unchanged, and so is a call with no `locale`, which reads as `"en"`.
+- 7ffab32: Add Thai, Lao and Khmer lunar calendar dates, each in its own subpath: `@northguild/gmt/calendrical/thai-lunar`, `@northguild/gmt/calendrical/lao-lunar` and `@northguild/gmt/calendrical/khmer-lunar`. Each has five functions that convert, build, add, subtract and diff ISO dates. For Thai dates they are `convertDateToThaiLunarCalendar`, `buildDateFromThaiLunarCalendarYear`, `addDateInThaiLunarCalendar`, `subtractDateInThaiLunarCalendar` and `diffDateAsDurationInThaiLunarCalendar`.
+
+  Months have 29 and 30 days in turn. A leap-day year gives month 7 a 30th day, and a leap-month year has two months 8, `M07L` and then `M08`, so a year has 354, 355 or 384 days. For example, `convertDateToThaiLunarCalendar("2026-07-29")` returns year 2569, `M08`, day 15, with `moonPhase` `"full"`.
+
+  `year` is the lunar year, and `buddhistYear` is the year number printed on the day. The printed number changes on 1 January in the Thai calendar, on solar New Year's Day in the Lao calendar, and on the day after the full moon of Pisakh (`M06` day 16) in the Khmer calendar.
+
+  Thai dates run from ISO `1991-12-07`, Lao dates from `1954-11-26` and Khmer dates from `1912-12-10`, all to the end of the supported ISO range. Outside its range a function returns `null` or `""`, and none throws. The Thai range starts there because no official holiday list was found for the years before 1992, and the general rule does not give every date in the older records. In 1995, 1996 and 1997 the published Thai calendar starts the lunar year one day before the general rule, and GMT follows the published calendar.
+
+  Each country announces its own holy days, and these results are not an official calendar. A date announced later that differs from the rule needs a new release.
+
+  There is no format function, because CLDR has no id or month names for these calendars and GMT keeps no name tables of its own. The weekly calendar-id canary now watches for an id. Every function runs in constant time and uses no locale.
+
+  Importing only one of the convert functions adds 3.2 to 3.5 kB minified over the polyfill alone.
+- b75e7bf: Add Tibetan (Phugpa) and Mongolian (New Genden) calendar dates, the calendars behind Losar and Tsagaan Sar, in `@northguild/gmt/calendrical/tibetan` and `@northguild/gmt/calendrical/mongolian`. Each has five functions that convert, build, add, subtract and diff ISO dates, such as `convertDateToTibetanCalendar` and `addDateInMongolianCalendar`. For example, `convertDateToTibetanCalendar("2025-11-20")` returns year 2025, `M09`, day 30, with `repeatedDay: "second"`. Invalid input returns `null` or `""`, and no function throws.
+
+  In these calendars a month can skip a day number or print one twice. `repeatedDay` says which of the two days a date is, and building a day the month skips returns `""`. A leap month comes after the month whose number it takes: `M05`, then `M05L`; `M00L` opens a year. Almanacs print `M05L` as their leap sixth month. When a year lacks the leap month, `constrain` moves to the common month after it.
+
+  The Tibetan range starts at ISO `1447-01-26` and the Mongolian range at `1747-02-10`. Both end at `+275760-09-13`. A published almanac can differ by one day number when a lunar day ends close to dawn. There is no format function, because GMT computes these calendars itself: Temporal has no id for them. A weekly canary checks whether a host starts to accept one.
+
+  `bo-CN` and `bo-IN` are now tested in the locale suites.
+
+  The docs site adds four tools for both calendars: [Skipped and Repeated Days](https://northguild.dev/gmt/tools/skipped-and-repeated-days/) shows which day numbers a month leaves out or prints twice, [Losar and Tsagaan Sar](https://northguild.dev/gmt/tools/losar-and-tsagaan-sar/) compares the two New Years, [Same Lunar Day Every Month](https://northguild.dev/gmt/tools/same-lunar-day/) follows one day number from month to month, and [Almanac Year Grid](https://northguild.dev/gmt/tools/almanac-year-grid/) shows a whole lunar year. The Calendrical Converter, the Calendrical Arithmetic Bench and Lunar Birthday also take both calendars. Lunar Calendars Compared now marks where each calendar's year starts, below its months.
+- 1e93a39: Add Vietnamese lunar calendar dates, the calendar behind Tết. `convertDateToVietnameseCalendar`, `buildDateFromVietnameseCalendarYear`, `addDateInVietnameseCalendar`, `subtractDateInVietnameseCalendar` and `diffDateAsDurationInVietnameseCalendar` convert, build, add, subtract and diff ISO dates. For example, `convertDateToVietnameseCalendar("2026-02-17")` returns year 2026, `M01`, day 1. A leap month repeats the number before it with an `L`, such as `M02L`. Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968 and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese` calendar. The range is ISO `1900-01-31` to `2103-02-06`, lunar 1900 to 2102, and a date or year outside it returns `null` or `""`. Dates from 1900 to 1967 are those of the Chinese calendar. All five functions return `null` or `""` for invalid input and never throw.
+
+  GMT computes this calendar itself because Temporal and CLDR have no id for it, and `chinese` gives another date in some years: Tết 1985 was 21 January, and the Chinese New Year was 20 February. There is no format function, because the host has no text for this calendar. A weekly canary checks whether a host starts to accept an id for it.
+
+  Fix `formatCalendar` and its zoned, UTC and Unix versions dropping the time in languages that write the time before the date: Vietnamese, Odia, Kashmiri and Ewe. With `vi-VN`, tomorrow at 14:30 was `Ngày mai` and is now `lúc 14:30 Ngày mai`.
+
+  `vi-VN` is now tested in every locale suite, taking the locale matrix from 23 to 24 locales.
+- b215cff: Add Zoroastrian calendar dates in `@northguild/gmt/calendrical/zoroastrian`: `convertDateToZoroastrianCalendar`, `buildDateFromZoroastrianCalendarYear`, `addDateInZoroastrianCalendar`, `subtractDateInZoroastrianCalendar` and `diffDateAsDurationInZoroastrianCalendar`.
+
+  Communities use three calendars, and you name the one you want, `"fasli"`, `"kadmi"` or `"shahenshahi"`; there is no default. Many Parsis keep Shahenshahi. Some Parsis have kept Kadmi since the 1740s, and some in Yazd keep it. Fasli was introduced in Bombay in 1906 and spread in Iran after 1930. Each has 12 months of 30 days, then the Gatha days as month `M13`. Fasli keeps its new year on 21 March and adds a sixth Gatha day in a Gregorian leap year. For example, `convertDateToZoroastrianCalendar("2026-08-15", "shahenshahi")` returns 1 Farvardin 1396. An unknown calendar returns `null` or `""`.
+
+  Dates before a calendar came into use are computed by the same rule: Shahenshahi before about 1129 and Fasli before 1906 are projected back. There is no format function, because CLDR has no id or month names for this calendar. The weekly calendar-id canary now watches for one.
+
+  `gu-IN` is now tested in every locale suite. The docs site adds three tools: [One Festival, Three Dates](https://northguild.dev/gmt/tools/one-festival-three-dates/), [The Days Before New Year](https://northguild.dev/gmt/tools/days-before-new-year/) and [Birthday by Sunrise](https://northguild.dev/gmt/tools/birthday-by-sunrise/).
+
+### Patch Changes
+
+- 673add1: A search for a time zone's next or previous clock change now stops at the end of the span you ask about. Before, GMT let Temporal search on, up to three years past today or back to 1843, and then dropped what lay outside the span. In a zone with no change near the start, that took thousands of `Intl.DateTimeFormat` reads. Answers are the same as before.
+
+  The gain is largest the first time a process asks about a zone. Over 418 zones and 263 years, the dearest first call of `getDstTransitions` now takes 195 formatter reads, where it took 4,334. The average first call takes 37, where it took 434.
+
+  - Faster on repeated calls too: `getDstTransitions` in a zone without summer time (`America/Fortaleza`, 0.013 ms to 0.004 ms) and `bucketRange` anchored in 1900 (365-day buckets in `Europe/London`, 10 ms to 3 ms).
+  - Slower on repeated calls in a zone with summer time, by hundredths of a millisecond: `getDstTransitions` for `Europe/London` goes from 0.010 ms to 0.014 ms, and `operatingTimeBetween` over ten years takes 1.2 to 1.3 times as long. `intervalCountZoned` and `intervalOverlappingDaysZoned` over one to ten years take 1.1 to 1.5 times as long.
+  - A search over more than three years still goes to Temporal whole, so its cost does not change.
+
+  The full `@northguild/gmt` import grows by 1.2 kB minified and 0.4 kB gzipped (629.6 kB to 630.8 kB, and 189.2 kB to 189.6 kB). An import that never searches for a clock change does not grow.
+- 6c78e0c: Dates before 15 October 1582 now print with the right month, day and weekday in the `buddhist`, `roc` and `japanese` calendars. These calendars share their months and days with the ISO calendar, but the runtime printed them in the older Julian calendar, ten days apart in the 1500s. The repair covers single dates and ranges, and dates on or after 15 October 1582 print as before.
+
+  | `formatDate("1549-12-29", "en", { calendar, dateStyle: "long" })` | Before                      | After                       |
+  | ----------------------------------------------------------------- | --------------------------- | --------------------------- |
+  | `buddhist`                                                        | `December 19, 2092 BE`      | `December 29, 2092 BE`      |
+  | `roc`                                                             | `December 19, 363 B.R.O.C.` | `December 29, 363 B.R.O.C.` |
+
+  A `japanese` range that shows no year or era of its own (a month and a day, a day alone, or a time) now names the Gregorian era when it adds a year before 1873, as a single date already did. A range before 1873 no longer names a later Japanese era or leaves the era out: `formatDateRange("1872-03-04", "1872-03-05", "en-AU-u-ca-japanese", {})` was `04/03/1872 - 05/03/1872` and is now `04/03/1872 - 05/03/1872 AD`. From 1872 into 1873, a month-and-day range prints the two dates with no year.
+
+  For example, `formatDateRange("1700-12-31", "1701-01-01", "en", { calendar: "japanese", month: "short", day: "numeric" })` printed both years with Japanese era names. It now returns `"Dec 31, 1700 - Jan 1, 1701 AD"`.
+
+  In the `japanese` calendar, a date before 1873 has no Japanese year, so it prints the Gregorian year and era. It now does so in the order the locale uses for Japanese dates, the same order as from 1873 on.
+
+  | `formatDate(date, locale, { calendar: "japanese", ...options })`        | Before                       | After                  |
+  | ----------------------------------------------------------------------- | ---------------------------- | ---------------------- |
+  | `1872-03-04`, `es-PA`, `dateStyle: "medium"`                            | `03/04/1872 d.C.`            | `04/03/1872 d.C.`      |
+  | `1872-03-04`, `en`, `dateStyle: "short"`                                | `3/4/72 AD`                  | `3/4/1872 AD`          |
+  | `1850-03-04`, `fi`, numeric `year`, `month` and `day`                   | `3.4.1850 jKr.`              | `4.3.1850 jKr.`        |
+  | `1850-03-04`, `th`, `dateStyle: "long"`                                 | `4 มีนาคม ค.ศ. ค.ศ. 1850`      | `4 มีนาคม ปีค.ศ. 1850`   |
+  | `1850-03-04`, `yue-Hant`, `era: "short"`, numeric `year`, `month`, `day` | `西元4/3/1850`               | `西元 4/3/1850`        |
+
+  A Finnish range of such dates now ends in `jKr.`, with its full stop.
+- 6c78e0c: Fixes faults in formatted dates and ranges.
+
+  A range over two days with only time options keeps both dates.
+
+  - Before, `formatDateTimeRange`, `bgc`, 10 to 12 July at 06:00 with `{ hour: "numeric", dayPeriod: "long" }`: `६ तडके - ६ तडके`
+  - After: `२०२४-०७-१० ६ तडके - २०२४-०७-१२ ६ तडके`
+
+  A range with an hour or `timeStyle`, or with time fields alone, no longer drops its end when the two dates differ only in a field the options leave out. GMT adds the date fields that tell the two ends apart. This affects `formatDateTimeRange` and `formatZonedRange`.
+
+  With a minute, second or day period but no hour, beside a date field, GMT adds no field. It prints both ends with the fields you asked for, so the two can read the same.
+
+  - Before, `en`, 25 July 06:00 to 09:00 with `{ month: "long", hour: "numeric", dayPeriod: "long" }`: `July at 6 in the morning`
+  - After: `July, 6 - 9 in the morning`
+  - Before, `en`, 27 April 18:59 to 29 April 05:59 with `{ year: "numeric", dayPeriod: "short" }`: `2024, in the evening`
+  - After: `2024, in the evening - 2024, in the morning`
+  - Before, `en`, New York, 10 to 11 April at 06:05 with `{ month: "long", hour: "numeric", dayPeriod: "short", timeZoneName: "shortOffset" }`: `April at 6 in the morning GMT-4`
+  - After: `April 10 at 6 in the morning GMT-4 - April 11 at 6 in the morning GMT-4`
+
+  A range writes the day period in the width you ask for, as a single date does.
+
+  - Before, `ar` with `{ hour: "numeric", dayPeriod: "long" }`, 06:00 to 21:00: `6 ص - 9 مساءً`
+  - After: `6 صباحًا - 9 مساءً`
+
+  A range no longer names one part of the day for both ends when it is true of one end only.
+
+  - Before, `zh-TW`, 13:00 to 19:00 with `timeStyle: "short"`: `下午1:00-7:00`
+  - After: `下午1:00 - 晚上7:00`
+
+  A range adds the year when its dates need one. In the Coptic and Islamic calendars that added year is now right for dates before year 1.
+
+  - Before, `en-u-ca-coptic`, `0079-03-20` to `0179-03-21` with `{ month: "long", day: "numeric" }`: `Baramhat 26, 206 - Baramhat 26, 106`
+  - After: `Baramhat 26, -205 - Baramhat 26, -105 AM`
+  - `en-u-ca-islamic-civil`, `0500-03-20` to `0600-03-21` with the same options returned negative years marked `AH`. It now returns `""`, as a single date before the Hijra does when it shows a year. Safari has a name for that era and prints `Dhuʻl-Hijjah 1, 127 Before Hijra - Dhuʻl-Hijjah 26, 24 Before Hijra`.
+
+  A month and day over two years prints both years in locales that left them out.
+
+  - Before, `as`, `2023-03-05` to `2024-03-05` with `{ weekday: "short", month: "long", day: "numeric" }`: `দেও, ৫ মাৰ্চ - মঙ্গল, ৫ মাৰ্চ`
+  - After: `দেও, ৫ মাৰ্চ, ২০২৩ - মঙ্গল, ৫ মাৰ্চ, ২০২৪`
+  - `fa`, `2018-03-05` to `2020-03-05` with `{ month: "long", day: "numeric" }`, was `۱۴ اسفند تا ۱۵ اسفند` and is now `۱۴ اسفند ۱۳۹۶ تا ۱۵ اسفند ۱۳۹۸`. `formatDateRange`, `formatDateTimeRange` and `formatZonedRange` now give the same text.
+  - Two dates in different eras, such as 2018 and 2020 in the `japanese` calendar, still print the month and day only, as the runtime does. The Coptic calendar prints both years, because it has one era.
+  - Years before 1873 in the `japanese` calendar are counted in AD, and that decides which ranges name a year. With `en-u-ca-japanese` and `{ month: "long", day: "numeric" }`:
+    - From an AD year before 1873 to another year, both years are printed. `1872-03-05` to `1873-03-05` was `March 5, 5 - March 5, 6 Meiji` and is now `March 5, 1872 AD - March 5, 6 Meiji`.
+    - From BC to a later era, the month and day are printed alone, as for any two eras. `-000043-03-15` to `0044-03-15` was `March 17, -687 - March 17, -600 Taika (645-650)` and is now `March 15 - March 15`.
+    - A month and year from BC to a later era names both eras, also in languages that print no era with a month and year. `gd-u-ca-japanese`, `-000043-03-05` to `0044-04-05` with `{ year: "numeric", month: "long" }`, was `Am Màrt 44 - An Giblean 44` and is now `Am Màrt 44 RC - An Giblean 44 AD`.
+    - Inside one year in which the runtime starts an era of its own, such as 1868, the range prints as in any other single year. `1868-03-05` to `1868-12-05` with `{ day: "numeric" }` was `3/5/4 Keiō (1865-1868) - 12/5/1 Meiji` and is now `3/5 - 12/5`.
+
+  In Safari on macOS, three ranges are now right.
+
+  - A month and day over two years in the Buddhist calendar prints both years. `en-u-ca-buddhist`, 20 March 2024 to 21 March 2025, was `March 20 - March 21`.
+  - A range that runs back to a date before 15 October 1582 prints that date as a single date does, in the Gregorian, ISO, Buddhist, Japanese and ROC calendars. `en`, `1997-07-30` to `1581-09-10` with `{ dateStyle: "medium" }`, was `Jul 30, 1997 - Aug 31, 1581` and is now `Jul 30, 1997 - Sep 10, 1581`. Two dates in one month print that month once: `1582-10-20` to `1582-10-01` with `{ year: "numeric", month: "long" }` was `October - September 1582` and is now `October 1582`.
+  - A range before the Hijra names its era. `en-u-ca-islamic-civil`, `0600-03-20` to `0601-03-20` with `{ year: "numeric" }`, was `-23 - -21 AH` and is now `24 Before Hijra - 22 Before Hijra`. A month and day from before the Hijra to after it prints both years: `en-u-ca-islamic-civil`, `0600-07-18` to `0623-07-08` with `{ month: "long", day: "numeric" }`, is `Rabiʻ II 26, 23 Before Hijra - Muharram 1, 2 AH`. Other runtimes have no name for that era, and there the result is `""`.
+
+  In Firefox, a range with a flexible `dayPeriod` no longer prints AM or PM in its place, with or without a zone name.
+
+  `timeStyle: "full"` gives the full zone name in a range.
+
+  - Before, `en`, Tokyo, with `{ dateStyle: "long", timeStyle: "full" }`: `May 16, 2024, 6:05:59 AM GMT+9 - 9:50:59 AM GMT+9`
+  - After: `May 16, 2024, 6:05:59 AM Japan Standard Time - 9:50:59 AM Japan Standard Time`
+
+  Some ranges returned an empty string and now return text.
+
+  - A `ro-u-ca-hebrew` range with a zone name in `Africa/Casablanca`, where the two ends have different offsets.
+  - A Greek same-day range with a long zone name, with a 24-hour clock or a non-Gregorian calendar.
+  - Galician (`gl-u-ca-indian`), Algiers, 25 to 26 April 1971, with `dateStyle: "full"` and `timeStyle: "full"`.
+  - Two identical ends with `calendar: "iso8601"` and `{ hour: "2-digit", second: "2-digit", timeZoneName: "long" }`, which now print once.
+
+  In Galician, a zone name with digits, such as `GMT-04:56:02`, no longer stops the year from being repaired.
+
+  - Before, `formatZonedDateTime`, `gl-u-ca-buddhist`, New York, 30 December 1800, with `dateStyle: "full"` and `timeStyle: "full"`: `martes, 30 de decembro de 1801 BE, 12:00:00 GMT-04:56:02`
+  - After: `martes, 30 de decembro de 2343 BE, 12:00:00 GMT-04:56:02`
+
+  In Firefox, `formatZonedRange` with a flexible `dayPeriod` and a zone name now gets the dates right where GMT repairs them, such as Buddhist and ROC dates before October 1582, Japanese dates before 1873 and far Hebrew dates.
+- 6c78e0c: Print the right day for Hebrew dates where the runtime counts them wrongly.
+
+  Some runtimes count Hebrew dates wrongly before Hebrew year 1 (about 3761 BCE) and in the far future. ISO `-005000-06-15` printed as 14 Tamuz; it is 15 Tamuz. The format functions now print the true day, month and year on those runtimes, for single dates and ranges. Older runtimes (ICU 77, such as Node 22.22.0 and earlier) also miscounted some days in ordinary years: ISO `2045-12-04` printed as 24 Kislev; it is 25 Kislev. Those are fixed too. Runtimes without a fault are unchanged.
+- 6c78e0c: Print month names for the ISO 8601 calendar on Node 22.
+
+  Node 22.22.1 to 22.24.0 leave out every month name when the locale asks for the ISO 8601 calendar. `formatDate("2024-02-24", "en-u-ca-iso8601", { dateStyle: "long" })` printed `2024  24`; it now prints `2024 February 24`. This covers single dates, ranges, parts and parsing by pattern. A month that prints as a number is unchanged, as are other runtimes. On the affected runtimes, some date ranges are longer than on other runtimes: where the shortened form cannot be taken from the runtime, both dates are printed in full and joined, for example `2024 February 3 - 2024 March 4`.
+- 79689a7: Formatted dates in Persian (`fa`), Malayalam, Telugu, Syriac, Meitei, Uzbek in Arabic script and Sinhala now spell weekday and month names the way CLDR writes them. GMT's formatters used to strip the zero-width non-joiner (U+200C) and the zero-width joiner (U+200D) from their output, so `سه‌شنبه` came out without its joiner. They now keep U+200C, U+200D, the Syriac abbreviation mark (U+070F), the soft hyphen (U+00AD) and the word joiner (U+2060), as Unicode 16.0 (section 23.2) requires. They still remove bidi control characters, the zero-width space (U+200B) and the byte order mark (U+FEFF).
+
+  `parseDateWithPattern`, `parseDateTimeWithPattern`, `parseTimeWithPattern`, `parseYearMonthWithPattern` and `parseMonthDayWithPattern` now read digits written in the locale's own numbering system as well as ASCII `0` to `9`, so a Persian date such as `۱۴۰۳/۰۱/۰۱` parses in `fa-IR-u-ca-persian`. The locale's `-u-nu-` extension is honoured. A string uses one system only: a string that mixes ASCII and native digits returns `""` (UTS #39, section 5.3). A system whose digits take two UTF-16 units, such as `adlm`, reads ASCII digits only. The fixed-format parsers (`parseRfc3339`, `parseRfc2822`, `parseHttpDate` and the like) still read ASCII only.
+
+  The locale test matrix grows from 17 to 22 locales: `fa-IR`, `th-TH`, `ar-EG`, `fi-FI` and `pt-BR` join it, so every locale-aware function is now tested in them as well. No function signature changes.
+- bd50b6b: `intervalLengthDate`, `intervalLengthDateTime`, `formatRelativeDate` and `formatRelativeDateTime` now return a value at the first and last date of the range, `-271821-04-19` to `+275760-09-13`. Before, they returned `null` (the length functions) or `""` (the formatters) whenever the interval touched either end. For example, `intervalLengthDate("+275760-09-12", "+275760-09-13", "month")` now returns `0.03333333333333333`, one day of September's 30.
+
+  Day, week and time units work at both ends in every calendar. Month and year units work at both ends in `iso8601`, `gregory`, `buddhist`, `roc` and `japanese`. In any other calendar (`hebrew`, `chinese`, `islamic` and the rest), a month or year length is still `null` when one more whole month or year counted from the start falls after `+275760-09-13` and the interval is not an exact number of those units, because GMT cannot build that boundary.
+
+  `intervalLengthDate` in a non-ISO calendar now divides once instead of rounding twice, so a result can differ from before in its last digit. A few `chinese` and `dangi` year lengths are corrected to what the TC39 Temporal specification gives: from `2427-08-30` to `2428-08-25`, the year length was `1.01977` and is now `1.01972`.
+
+  The zoned, UTC and Unix length functions and `totalDuration` are unchanged. They follow Temporal, which throws at the last valid date, so they keep returning `null` there.
+- 6c78e0c: A list with a hole in it, such as `[6, , 7]`, is now read as the same list with `undefined` in that place, so it is invalid input. Before, the hole was skipped. This affects:
+
+  - the `weekend` of a business calendar: `buildBusinessCalendar` returns `null` and `isValidBusinessCalendar` returns `false`, and so does every function that takes the calendar
+  - the unit list of `diffDate`, `diffDateTime`, `diffTime`, `diffZoned`, `diffUtc`, `diffUnix` and the `getLargest*DurationUnit` functions
+  - the point list of the `intervalSplitAt*` functions and the interval list of the `intervalXorAll*` functions
+
+  A huge sparse `weekend` list, or cron field list, is now refused at once. Before, the first could hang and the second could end the process.
+- 6c78e0c: Formatted text keeps a minus sign on the number it belongs to. A locale that writes negative numbers with U+2212 had the sign turned into a spaced dash, which read as a range.
+
+  | Call                                                                                              | Before                | After              |
+  | ------------------------------------------------------------------------------------------------- | --------------------- | ------------------ |
+  | `formatDate("-271821-04-20", "fi", { calendar: "buddhist", dateStyle: "short" })`                  | `20.4. - 271278 BE`   | `20.4.-271278 BE`  |
+  | `formatRelativeDate("2024-03-12", "sv-SE", { reference: "2024-03-15", style: "narrow" })`          | `- 3 d`               | `-3 d`             |
+
+  Zone offsets are the same: a Swedish long time style now ends `GMT-5`, where it ended `GMT - 5`.
+
+  A year before the first year of an era is counted back within the earlier era, so it has no minus sign. A few locales, such as `gd` and `ksh`, printed one where every other locale did not. In Firefox and Safari, `gl` and `te` did too in the `roc` calendar.
+
+  | Call                                                                          | Before         | After         |
+  | ----------------------------------------------------------------------------- | -------------- | ------------- |
+  | `formatDate("-000600-12-05", "ksh-u-ca-roc", { year: "numeric", month: "numeric" })` | `- 2512-12`    | `2512-12`     |
+  | `formatDate("-000600-12-05", "ksh", { year: "numeric", month: "numeric" })`   | `- 601-12`     | `601-12`      |
+  | `formatDate("-000600-12-05", "gd", { year: "numeric", month: "short" })`      | `Dùbh -601`    | `Dùbh 601`    |
+- 6c78e0c: The locale name lists now match the text the formatters print.
+
+  - `getLocaleMeridiems` and `getLocaleEraNames` return a plain space where the host writes a narrow or no-break one, and leave out the zero-width space in the Khmer era name. `formatTime` and `formatDate` already did. The pattern parsers read both spellings.
+  - `getLocaleMonthNames` uses the ISO 8601 calendar's own names when the tag asks for that calendar. For example, `getLocaleMonthNames("bg-u-ca-iso8601", "short")` returned `01` to `12` and now returns `яну` to `дек`, as a date prints them.
+  - A two-digit year in the `chinese` and `dangi` calendars keeps its two digits in locales that write only the cycle year. For example, 2 February 1984 in `fr-CA` with a two-digit year, month and day printed `01/01/1` and now prints `01/01/01`.
+- 0168776: A date or time range written in non-Latin digits is now joined the same way as one in Latin digits: a dash between two digits has no spaces around it. Before, only the digits 0 to 9 counted, and other digits got a space on each side of the dash.
+
+  For example, `formatDateRange("2024-02-03", "2024-02-05", "ar-EG", { dateStyle: "long" })` returned `"٣ - ٥ فبراير ٢٠٢٤"` and now returns `"٣-٥ فبراير ٢٠٢٤"`.
+
+  Urdu, Pashto and other locales that write `۰` to `۹` keep the spaces, because without them a right-to-left page would show the range backwards.
+
+  Chinese numerals (`一` to `九`) also keep the spaces, because weekday and lunar day names use the same characters.
+
+  Right-to-left locales that write the digits `0` to `9`, such as Hebrew, Yiddish, Pakistani Urdu and Arabic in the UAE and Morocco, now get a space on each side of the dash. Before, a right-to-left page showed the range backwards, with the end first. For example, `formatDateTimeRange("2024-02-03T14:30", "2024-02-03T16:46", "he-IL", { hour: "2-digit", minute: "2-digit" })` returned `"14:30-16:46"` and now returns `"14:30 - 16:46"`. Code that compares or splits this text exactly needs to allow for the spaces.
+- 4aa11bd: `parseDateWithPattern`, `parseDateTimeWithPattern`, `parseTimeWithPattern`, `parseYearMonthWithPattern` and `parseMonthDayWithPattern` now read text whose accents or Korean letters are stored as separate characters. The same text in composed (NFC) and decomposed (NFD) form gives the same result, in `value` and in `pattern`. For example, `parseDateWithPattern("15 août 2024".normalize("NFD"), "d MMMM yyyy", "fr-FR")` returned `""` and now returns `"2024-08-15"`. A value or pattern with more than 30 combining marks in a row returns `""`.
+
+  Month, weekday, AM/PM and era names written in capitals or lower case now parse by the locale's own casing rules, such as Turkish `EKİM`. Names also read as the locale's own capitals write them, which in Greek drop the tonos (`ΜΑΪΟΣ`). Firefox has no Greek capitals of its own, and GMT reads them there too.
+
+  Month names as `Intl` writes them beside a year now parse too. For example, `parseYearMonthWithPattern` reads Greek `"Ιανουάριος 2024"` and Persian `"ژانویهٔ 2024"` (in `fa-IR-u-ca-gregory`) as `"2024-01"`, and `parseDateWithPattern` reads the Persian full date.
+
+  Weekday names as `Intl` writes them beside a date now parse too. For example, `parseDateWithPattern("tiistaina 3.1.1905", "EEEE d.M.yyyy", "fi")` returned `""` and now returns `"1905-01-03"`. Yoruba, Khmer and Malayalam also have such forms.
+- 6c78e0c: `formatRfc2822` returns `""` for a year before 1900. RFC 5322 section 3.3 allows only years from 1900 on, so the text it printed before was not a valid email date. `parseRfc2822` still reads the older four-digit years.
+- 6c78e0c: `formatZonedRange` names both time zones when the clocks change inside a same-day range.
+
+  A range from 1:30 AM summer time to 3:00 AM winter time in London used to print `1:30 - 3:00 AM GMT`, which gives the start a zone name it does not have. It now prints `1:30 AM GMT+1 - 3:00 AM GMT`. The two passes of a repeated hour, which used to print as one time, now print as `1:30 AM GMT+1 - 1:30 AM GMT`.
+
+  Ranges whose two ends have the same zone name, and ranges without a `timeZoneName`, print as before.
+
 ## 1.26.0
 
 ### Minor Changes
