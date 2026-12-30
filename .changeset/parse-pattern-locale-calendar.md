@@ -10,6 +10,8 @@ A locale whose own calendar is not the Gregorian one, such as `th-TH` or `fa-IR`
 
 The engine decides which calendar is a locale's own. `ar-SA` is Islamic in Safari and Gregorian in Node, Chrome and Firefox, so without a keyword `parseDateWithPattern("15/03/2024", "dd/MM/yyyy", "ar-SA")` now returns `""` in Safari and `"2024-03-15"` elsewhere. With `ar-SA-u-ca-gregory` it returns `"2024-03-15"` in every engine.
 
+A `-u-ca-` keyword in a language the runtime has no data for also returns `""`. The runtime ignores the calendar there and formats in English with Gregorian dates, so `parseDateWithPattern` no longer reads back what `formatDate` prints for such a tag. In Chrome, which has no data for Mongolian, `formatDate` with `mn-u-ca-roc` prints `Jul 10, 2024 AD`, and `parseDateWithPattern("Jul 10, 2024 AD", "MMM d, yyyy GG", "mn-u-ca-roc")` was `"2024-07-10"` and is now `""`. Name the calendar the text is in: `mn-u-ca-gregory` reads it.
+
 `japanese` needs an era token, `GG` or `GGGG`, because the year its dates print counts from the start of an era. A pattern without one now returns `""`. For Gregorian years with Japanese month names, use `ja-JP` or `-u-ca-gregory`.
 
 | Call | Before | Now |
