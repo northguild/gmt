@@ -298,20 +298,49 @@ describe("a month and day in two eras names no year", () => {
     },
   );
 
-  // Both dates are in AD, which can print once. Some hosts write the later date of any range of this
-  // calendar as month, year, day, so the order is the one of two years of Reiwa.
-  it("prints the year, month and day of a ko japanese range before 1873 in the order of a later one", () => {
-    const locale = "ko-u-ca-japanese";
-    const options = { dateStyle: "long" } as const;
-    const inReiwa = threeRanges("2020-03-05", "2021-03-05", locale, options);
-    const before = threeRanges("1868-03-05", "1869-03-05", locale, options);
-    const years: Record<string, string> = { "2": "1868", "3": "1869" };
-    for (const [index, text] of before.entries()) {
-      expect(text.match(/\d+년?/g)).toEqual(
-        inReiwa[index]!.match(/\d+년?/g)!.map((run) =>
-          run.endsWith("년") ? `${years[run.slice(0, -1)]!}년` : run,
-        ),
-      );
+  // Both dates are in one era, which can print once. Some hosts write the later date of such a range
+  // as month, year, day.
+  it("prints the year, month and day of a ko range of old dates in order", () => {
+    for (const options of [
+      { dateStyle: "long" },
+      { year: "numeric", month: "short", day: "numeric" },
+    ] as const) {
+      for (const [calendar, start, end, numbers] of [
+        [
+          "japanese",
+          "1868-03-05",
+          "1869-03-05",
+          ["1868", "3", "5", "1869", "3", "5"],
+        ],
+        [
+          "japanese",
+          "1870-03-05",
+          "1871-04-07",
+          ["1870", "3", "5", "1871", "4", "7"],
+        ],
+        [
+          "japanese",
+          "1500-03-05",
+          "1501-04-07",
+          ["1500", "3", "5", "1501", "4", "7"],
+        ],
+        [
+          "buddhist",
+          "1500-03-05",
+          "1501-04-07",
+          ["2043", "3", "5", "2044", "4", "7"],
+        ],
+        ["roc", "1500-03-05", "1501-04-07", ["412", "3", "5", "411", "4", "7"]],
+      ] as const) {
+        for (const text of threeRanges(
+          start,
+          end,
+          `ko-u-ca-${calendar}`,
+          options,
+        )) {
+          expect(text.match(/\d+/g)).toEqual(numbers);
+        }
+      }
     }
   });
 

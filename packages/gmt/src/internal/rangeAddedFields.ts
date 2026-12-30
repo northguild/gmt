@@ -5,16 +5,18 @@
  * formatter was asked for, so some of those ranges are written by a formatter asked for them.
  */
 
-/** The options that ask for a time or a day of the week or month, not for a month alone. */
-const DAY_OR_TIME = [
-  "day",
-  "weekday",
+/** The options that ask for a time of day. */
+const TIME = [
+  "timeStyle",
   "hour",
   "minute",
   "second",
   "dayPeriod",
   "fractionalSecondDigits",
 ] as const;
+
+/** The options that ask for a time or a day of the week or month, not for a month alone. */
+const DAY_OR_TIME = ["day", "weekday", ...TIME] as const;
 
 /**
  * The options of a formatter that prints a date with its year and era: what was asked for, plus
@@ -79,16 +81,6 @@ export function timeFields(
     ...(timeStyle === "full" ? { timeZoneName: "long" } : {}),
   };
 }
-
-/** The options that ask for a time of day. */
-const TIME = [
-  "timeStyle",
-  "hour",
-  "minute",
-  "second",
-  "dayPeriod",
-  "fractionalSecondDigits",
-] as const;
 
 /**
  * The options of the japanese formatter that writes a range with its added year and era, with a

@@ -88,7 +88,8 @@ function yearIn(
 /**
  * The text with each year of the stand-ins written as the true date's year, or `null` when a year
  * cannot be given to a date. A year is a digit run that differs in `other`, the same range of
- * another pair of stand-ins.
+ * another pair of stand-ins. It is `null` too where two dates of as many numbers have their years at
+ * different places: the engine wrote the later one in another order (`ko` `3월 5일 ~ 4월 3년 7일`).
  */
 function writeYears(
   context: CutoverRangeContext,
@@ -117,11 +118,16 @@ function writeYears(
     ]),
   ];
   let out = text;
+  let later = 0;
   for (let index = runs.length - 1; index >= 0; index--) {
     const run = runs[index]!;
     if (run.text === others[index]!.text) {
       continue;
     }
+    if (later && runs.length % 2 === 0 && later - index !== runs.length / 2) {
+      return null;
+    }
+    later = index;
     const found = yearIn(run.text, others[index]!.text, spellings, digits);
     if (found === null) {
       return null;
