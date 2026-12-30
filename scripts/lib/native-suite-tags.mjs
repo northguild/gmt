@@ -955,13 +955,6 @@ export const KNOWN_NATIVE_FAILURES = [
     upstream: ICU_23007,
   },
   {
-    file: "src/internal/rangeZoneName.test.ts",
-    test: "a repaired range with its date and hour across a clock change names both zones in vi-u-ca-hebrew",
-    legs: ["webkit-macos"],
-    defect: D4_ANCHOR,
-    upstream: ICU_23007,
-  },
-  {
     file: "src/internal/weekYearZoneNames.test.ts",
     test: "D24: a zone name with digits writes the gl Hebrew date and zone of +084610-09-26T10:20:30+01:00[Europe/Lon…",
     legs: ["webkit", "webkit-macos"],
@@ -1319,6 +1312,21 @@ export const KNOWN_HOST_FAILURES = [
     reason:
       "The Mac runner's macOS 26 locale data gives other short Portuguese (pt-PT) weekday names than CLDR 48's domingo, segunda, terça.",
     test: /getLocaleWeekdayNames returns 7 weekday names \(long\/short\/narrow\) for pt-PT/,
+  },
+  {
+    // Evidence, Mac WebKit 26.6 on the macOS 26.7.3 runner, both engines, beside Node 26.15.0 (ICU 78.3,
+    // CLDR 48): vi writes the hour `01h` for `01 giờ`, and gd `07u` for `07`. Linux WebKit's ICU 78.2 writes
+    // the same two. Mac WebKit 26.6 on macOS 27.0.1 has CLDR 48's text for both, so this is the older macOS's
+    // locale data.
+    id: "webkit-macos-26-hour-patterns",
+    legs: ["webkit-macos"],
+    reason:
+      "The Mac runner's macOS 26 locale data writes the hour in Vietnamese and Scottish Gaelic in another way than CLDR 48.",
+    file: /\/(?:formatZonedRange|rangeZoneName)\.test\.ts$/,
+    test: exactly(
+      "a repaired range with its date and hour across a clock change names both zones in vi-u-ca-hebrew",
+      "formatZonedRange where a zone name changes its digits across the range writes 2023-05-01T07:30:00+01:00[Africa/Casabl… to 2025-03-12T18:45:00+00:00[Africa/Casabl… in gd with both zone names",
+    ),
   },
   {
     // Evidence, Mac WebKit 26.6 against Node 26.12.1 (CLDR 48.0), 12-hour day periods: zh-CN and zh-TW at
