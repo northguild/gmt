@@ -11,6 +11,7 @@ import { epochTwin } from "./islamicEpochEra";
 import { repairHebrewDates } from "./hebrewDates";
 import { repairJulianCutover } from "./julianCutover";
 import { partValue } from "./formatterCache";
+import type { DateClass } from "./rangeAddedFields";
 
 /** At most this many cached readers; past it the map clears (a cost of one rebuild each). */
 const MAX_READERS = 256;
@@ -87,6 +88,30 @@ export function localFieldsOf(
     fields["year"] = String(coptic === null ? 1 : coptic.year);
   }
   return fields;
+}
+
+/**
+ * The class of the greatest date field that differs between two sets of field values, in the order
+ * of ECMA-402 Table 6: `G` era, `y` year, `M` month, `d` day; `null` on one day.
+ *
+ * @example greatestDateClass({ year: "2024", month: "4", day: "10" }, { year: "2024", month: "5", day: "10" }) // "M"
+ */
+export function greatestDateClass(
+  x: Readonly<Record<string, string>>,
+  y: Readonly<Record<string, string>>,
+): DateClass | null {
+  const differs = (...types: string[]): boolean =>
+    types.some((type) => x[type] !== y[type]);
+  if (differs("era")) {
+    return "G";
+  }
+  if (differs("year", "relatedYear", "yearName")) {
+    return "y";
+  }
+  if (differs("month")) {
+    return "M";
+  }
+  return differs("day") ? "d" : null;
 }
 
 /**

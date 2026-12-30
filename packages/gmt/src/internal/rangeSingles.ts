@@ -1,44 +1,85 @@
 import { cachedFormatter } from "./formatterCache";
-import { rangeFromSingles } from "./rangeFallback";
+import { type DateClass, fieldsAdded, timeFields } from "./rangeAddedFields";
+import { plainSpaces, rangeFromSingles } from "./rangeFallback";
+import { greatestDateClass, localFieldsOf } from "./rangeFieldValues";
 
-/** The options that print a field of the date. */
-export const DATE_SHOWN = [
-  "weekday",
-  "year",
-  "month",
-  "day",
-  "dateStyle",
+/** The class of the greatest date field that differs between two instants, in the formatter's zone. */
+function dateClassBetween(
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): DateClass | null {
+  return greatestDateClass(
+    localFieldsOf(resolved, ms1),
+    localFieldsOf(resolved, ms2),
+  );
+}
+
+/** The date options, each with the class of the date field it prints. */
+const SHOWN = [
+  ["d", "dateStyle"],
+  ["d", "day"],
+  ["d", "weekday"],
+  ["M", "month"],
+  ["y", "year"],
+  ["G", "era"],
 ] as const;
 
-export const NUMERIC_DATE = {
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-} as const;
+/** The options that print a time of the clock, which every range over two days prints twice. */
+const CLOCK = [
+  "timeStyle",
+  "hour",
+  "minute",
+  "second",
+  "fractionalSecondDigits",
+] as const;
 
-/** The options with the date fields they lack, so that two days print apart. */
-function withDate(
+/** Whether two dates that differ in `greatest` differ in no field the options print. */
+function printsOneDate(
   options: Intl.DateTimeFormatOptions,
-): Intl.DateTimeFormatOptions {
-  // `timeStyle` takes no date field beside it (ECMA-402 CreateDateTimeFormat).
-  if (options.timeStyle !== undefined) {
-    return { ...options, dateStyle: "short" };
+  greatest: DateClass | null,
+): boolean {
+  if (greatest === null) {
+    return true;
   }
-  return {
-    ...options,
-    year: options.year ?? "numeric",
-    month: options.month ?? "numeric",
-    day: options.day ?? "numeric",
-  };
+  if (CLOCK.some((key) => options[key] !== undefined)) {
+    return false;
+  }
+  const smallest = SHOWN.find(([, key]) => options[key] !== undefined)?.[0];
+  return (
+    smallest !== undefined &&
+    "GyMd".indexOf(greatest) > "GyMd".indexOf(smallest)
+  );
 }
 
 /**
- * A range that cannot be repaired in place, written from the two single dates.
+ * Whether a range leaves out a date that tells its ends apart: it is the two single texts, joined,
+ * and a range of these options adds a field of the date to each. An engine writes a range that has
+ * both a flexible day period and a zone name so: `April at 6 in the morning UTC – April at 6 in the
+ * morning UTC` for two days in April.
  *
- * - Two ends that print one text are written once on one day (ECMA-402
- *   PartitionDateTimeRangePattern), and with their dates on two.
- * - Times over two days keep their dates, as a range's own pattern does, so a formatter of times
- *   alone is asked for a numeric year, month and day there.
+ * @example lacksDate("6 AM – 6 AM", formatter, { hour: "numeric" }, 0, 86_400_000) // true
+ */
+export function lacksDate(
+  text: string,
+  want: Intl.DateTimeFormat,
+  options: Intl.DateTimeFormatOptions,
+  ms1: number,
+  ms2: number,
+): boolean {
+  const resolved = want.resolvedOptions();
+  const greatest = dateClassBetween(resolved, ms1, ms2);
+  const added = fieldsAdded(options, resolved.calendar, greatest);
+  return (
+    Object.keys(added).length > 0 &&
+    plainSpaces(text) === plainSpaces(rangeFromSingles(want, ms1, ms2))
+  );
+}
+
+/**
+ * A range that cannot be repaired in place, written from the two single dates, with the date fields
+ * a range of these options adds (`fieldsAdded`). Two ends that differ in no field they print are
+ * written once (ECMA-402 PartitionDateTimeRangePattern).
  *
  * @param locale the locale or locale list
  * @param formatOptions the options of the range, zone already set
@@ -54,19 +95,22 @@ export function rangeFromDatedSingles(
   ms1: number,
   ms2: number,
 ): string {
-  const of = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat =>
-    cachedFormatter("DateTimeFormat", locale, options);
-  const want = of(formatOptions);
-  const { calendar, timeZone } = formatOptions;
-  const date = of({ calendar, timeZone, ...NUMERIC_DATE });
-  const sameDay = date.format(ms1) === date.format(ms2);
-  const first = want.format(ms1);
-  if (first === want.format(ms2)) {
-    return sameDay
-      ? first
-      : rangeFromSingles(of(withDate(formatOptions)), ms1, ms2);
+  const want = cachedFormatter("DateTimeFormat", locale, formatOptions);
+  const resolved = want.resolvedOptions();
+  const greatest = dateClassBetween(resolved, ms1, ms2);
+  const added = fieldsAdded(formatOptions, resolved.calendar, greatest);
+  if (Object.keys(added).length > 0) {
+    return rangeFromSingles(
+      cachedFormatter("DateTimeFormat", locale, {
+        ...timeFields(formatOptions),
+        ...added,
+      }),
+      ms1,
+      ms2,
+    );
   }
-  const dated =
-    sameDay || DATE_SHOWN.some((key) => formatOptions[key] !== undefined);
-  return rangeFromSingles(dated ? want : of(withDate(formatOptions)), ms1, ms2);
+  const first = want.format(ms1);
+  return first === want.format(ms2) && printsOneDate(formatOptions, greatest)
+    ? first
+    : rangeFromSingles(want, ms1, ms2);
 }

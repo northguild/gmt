@@ -147,33 +147,51 @@ function replaceEra(text: string, name: string, era: string): string {
     : text.replaceAll(name, () => era);
 }
 
+/** The eras of a range whose stand-ins may be of another era than the true dates (japanese). */
+export interface StandEras {
+  /** The other widths a range may write a stand-in's era in. */
+  readonly names: (standMs: number) => readonly string[];
+  /** The era of a true date whose single text prints none, or `undefined` when it has none. */
+  readonly added: (ms: number) => string | undefined;
+}
+
+const NO_ERAS: StandEras = { names: () => [], added: () => undefined };
+
 /**
  * The text with each stand-in's era name written as the true date's, or `null` when a stand-in
  * cannot take it: its single text has no era where the true date's has one, or the range writes
- * the era in a form that is not known. Only a japanese range can print stand-ins of an era that is
- * not the true one.
+ * the era in a form that is not known. A range can also print an era no single of its options does
+ * (`da` `4/3/6`, `04.03.6-05.03.6 Reiwa`), which is written as the true date's where the text holds
+ * it. Only a japanese range can print stand-ins of an era that is not the true one.
  */
 function writeEras(
   context: CutoverRangeContext,
   text: string,
   stand: Locals,
   trueMs: readonly [number, number],
-  names: (standMs: number) => readonly string[],
+  eras: StandEras,
 ): string | null {
   let out = text;
   const written: string[] = [];
   for (const [end, ms] of trueMs.entries()) {
     const standMs = utcMs(stand[end]!);
     const standing = partOf(context.twin().formatToParts(standMs), "era");
-    const era = partOf(context.parts(ms), "era");
+    const own = partOf(context.parts(ms), "era");
+    const era = own ?? eras.added(ms);
     if (era === undefined || standing === era) {
       continue;
     }
     // Longest first, so that a short name never breaks a long one. A range may write an era
     // the single date does not.
-    const forms = [...new Set([standing, ...names(standMs)])]
+    const forms = [...new Set([standing, ...eras.names(standMs)])]
       .filter((form): form is string => form !== undefined)
       .toSorted((x, y) => y.length - x.length);
+    if (
+      own === undefined &&
+      !forms.some((form) => replaceEra(out, form, "") !== out)
+    ) {
+      continue;
+    }
     // An era name that is also another part of a stand-in (`S`, Showa and September) cannot be
     // told apart from it.
     const damages = (part: Intl.DateTimeFormatPart): boolean =>
@@ -208,7 +226,7 @@ function writeEras(
  * @param stands two pairs of stand-ins that differ only in their years
  * @param trueMs the true start and end in epoch milliseconds
  * @param locals the true wall-clock times
- * @param eraNames the other widths a range may write a stand-in's era in
+ * @param eras the eras of stand-ins of another era than the true dates
  * @returns the text, or `null`
  *
  * @example writtenRange(context, [stand, other], [a, b], locals) // "December 29 – 31, 2092 BE"
@@ -218,7 +236,7 @@ export function writtenRange(
   [stand, other]: readonly [Locals, Locals],
   trueMs: readonly [number, number],
   locals: Locals,
-  eraNames: (standMs: number) => readonly string[] = () => [],
+  eras: StandEras = NO_ERAS,
 ): string | null {
   const text = standRange(context, stand);
   const second = standRange(context, other);
@@ -227,7 +245,7 @@ export function writtenRange(
   }
   const years = writeYears(context, text, second, stand, trueMs, locals);
   const out =
-    years === null ? null : writeEras(context, years, stand, trueMs, eraNames);
+    years === null ? null : writeEras(context, years, stand, trueMs, eras);
   return out === null
     ? null
     : writeZone(

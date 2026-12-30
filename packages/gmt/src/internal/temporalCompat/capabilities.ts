@@ -1,5 +1,10 @@
 import { Temporal } from "../temporal";
-import { rangeFieldCases, rangeFieldProblem } from "./rangeFieldRepros";
+import {
+  type RangeFieldCase,
+  rangeFieldCases,
+  rangeFieldProblem,
+  rangeLossCases,
+} from "./rangeFieldRepros";
 import { type DefectId, type ProbeRepro, probeRepros } from "./probeRepros";
 
 /*
@@ -474,10 +479,17 @@ export function isJapaneseNumberingSystemCompatNeeded(): boolean {
  * stays true while any one is broken, so the gate holds until every known cause is fixed.
  */
 export function isRangeFieldCompatNeeded(): boolean {
-  return engineDefect("D29", () =>
-    rangeFieldCases.some(
-      (c) =>
-        rangeFieldProblem(c.locale, c.options, c.from, c.to) !== "complete",
-    ),
-  );
+  return engineDefect("D29", () => rangeFieldCases.some(isBrokenRange));
+}
+
+/** Whether this runtime prints the range of a D29 case wrong. */
+const isBrokenRange = ({ locale, options, from, to }: RangeFieldCase) =>
+  rangeFieldProblem(locale, options, from, to) !== "complete";
+
+/**
+ * True when this runtime prints a range wrong for its two dates alone, with a pattern that is right
+ * for others (defect D29, `rangeLossCases`), so a range is checked one by one.
+ */
+export function isRangeLossCompatNeeded(): boolean {
+  return engineDefect("D29 loss", () => rangeLossCases.some(isBrokenRange));
 }

@@ -1,5 +1,5 @@
 import { cachedFormatter, partValue } from "./formatterCache";
-import { NUMERIC_DATE, rangeFromDatedSingles } from "./rangeSingles";
+import { lacksDate, rangeFromDatedSingles } from "./rangeSingles";
 import { formatRangeChecked } from "./rangeRepairs";
 import { repairRangeText } from "./repairRangeText";
 
@@ -106,17 +106,11 @@ export function lacksZoneName(
   return names[0] !== names[1] && !holdsNames(text, names, []);
 }
 
-/** Whether a range's two halves, either side of its dash, are one text. */
-function halvesEqual(text: string): boolean {
-  const halves = text.split(/\s[–—-]\s/u);
-  return halves.length === 2 && halves[0] === halves[1];
-}
-
 /**
  * The range in the requested zone name width. In order, the first that holds the requested names:
  * the engine's own range; the same text with its narrower names replaced; a narrower style's range
- * with its names replaced; the two single texts, joined. Two days whose single texts are equal are
- * never left as two equal ends.
+ * with its names replaced; the two single texts, joined. A text that leaves out the date that tells
+ * its ends apart (`lacksDate`) is not one of them.
  *
  * @param locale the locale or locale list
  * @param formatOptions the options of the range, zone already set
@@ -142,15 +136,8 @@ export function rangeWithRepairedZoneNames(
   };
   const want = of(formatOptions);
   const wanted = namesOf(formatOptions);
-  const dates = of({
-    calendar: formatOptions.calendar,
-    timeZone: formatOptions.timeZone,
-    ...NUMERIC_DATE,
-  });
-  const apart =
-    dates.format(ms1) !== dates.format(ms2) &&
-    want.format(ms1) === want.format(ms2);
-  const tellsApart = (text: string): boolean => !(apart && halvesEqual(text));
+  const tellsApart = (text: string): boolean =>
+    !lacksDate(text, want, formatOptions, ms1, ms2);
   const engine = formatRangeChecked(want, formatOptions, ms1, ms2);
   // No single date prints a zone name (the `iso8601` patterns drop it), so none is missing.
   const nameless = wanted[0] === undefined && wanted[1] === undefined;

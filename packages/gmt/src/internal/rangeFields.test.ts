@@ -4,6 +4,7 @@ import { formatZonedRange } from "../zoned/format/formatZonedRange";
 import {
   hostDateText,
   hostPlainRangeText,
+  hostPart,
   hostRangeText,
   hostText,
 } from "../test/hostIntl";
@@ -47,6 +48,26 @@ const joinedTimes = (
   `${hostText(locale, options, utcTime(from))} - ${hostText(locale, options, utcTime(to))}`;
 /** A range with the dash's spacing taken out: whether the dash has spaces is the host's wording. */
 const tight = (text: string): string => text.replace(/\s*-\s*/g, "-");
+
+/**
+ * The range a day period keeps its width in: the host's own, or the two single texts where the
+ * host's range writes the period in another width than a single date does (Safari's `hi` range has
+ * `दोप॰` beside the single's `दोपहर`).
+ */
+const rangeInSingleWidth = (
+  locale: string,
+  options: Intl.DateTimeFormatOptions,
+  from: string,
+  to: string,
+): string => {
+  const range = hostRangeText(locale, options, from, to);
+  const words = [from, to].map((zoned) =>
+    hostPart(locale, options, zoned, "dayPeriod"),
+  );
+  return words.every((word) => range.includes(word))
+    ? range
+    : `${hostText(locale, options, from)} - ${hostText(locale, options, to)}`;
+};
 
 describe("D29: a broken range prints as the two single dates joined by the locale's fallback", () => {
   it.each`
@@ -221,7 +242,7 @@ describe("D29: a flagged pattern keeps the engine's range for a class it prints 
     "formatDateTimeRange of 'hi' $shape ($from to $to) is the host's range",
     ({ from, to }) => {
       expect(tight(formatDateTimeRange(from, to, "hi", hi))).toBe(
-        tight(hostRangeText("hi", hi, utcTime(from), utcTime(to))),
+        tight(rangeInSingleWidth("hi", hi, utcTime(from), utcTime(to))),
       );
     },
   );
@@ -265,7 +286,7 @@ describe("D29: the flexible day period is its own class of range", () => {
     const from = "2024-05-15T13:25:00";
     const to = "2024-05-15T14:40:00";
     expect(tight(formatDateTimeRange(from, to, "hi", long))).toBe(
-      tight(hostRangeText("hi", long, utcTime(from), utcTime(to))),
+      tight(rangeInSingleWidth("hi", long, utcTime(from), utcTime(to))),
     );
   });
 
@@ -595,10 +616,9 @@ describe("a range whose ends differ in a field a single date does not print", ()
   );
 
   it.each`
-    options                                | expected
-    ${{ month: "long" }}                   | ${"July"}
-    ${{ month: "long", year: "numeric" }}  | ${"July 2024"}
-    ${{ weekday: "short", month: "long" }} | ${"July Thu - July Sat"}
+    options                               | expected
+    ${{ month: "long" }}                  | ${"July"}
+    ${{ month: "long", year: "numeric" }} | ${"July 2024"}
   `(
     "formatDateRange of 25 to 27 July with $options",
     ({ options, expected }) => {
@@ -607,6 +627,20 @@ describe("a range whose ends differ in a field a single date does not print", ()
       );
     },
   );
+
+  it("formatDateRange of 25 to 27 July with a weekday and month writes both dates", () => {
+    const text = formatDateRange("2024-07-25", "2024-07-27", "en", {
+      weekday: "short",
+      month: "long",
+    });
+    // The place of the month is the engine's: `July Thu`, `July, Thu` or `Thu (month: July)`.
+    expect(
+      text.split(" - ").map((end) => end.match(/July|Thu|Sat/g)?.sort()),
+    ).toEqual([
+      ["July", "Thu"],
+      ["July", "Sat"],
+    ]);
+  });
 });
 
 /*
@@ -647,4 +681,71 @@ describe("a flexible day period from a style or hour pattern is true of both end
     );
     expect(text.match(/下午/g)).toHaveLength(1);
   });
+});
+
+/*
+ * A range of dates tells its two ends apart: a month and day a year apart print both years, and a
+ * month and hour on two days print both days, as the engine does where its interval data is right.
+ * The text is then the locale's single dates with the added field, joined.
+ */
+describe("a rebuilt range prints the field that tells its two dates apart", () => {
+  it.each`
+    locale              | options                                                | label
+    ${"en"}             | ${{ weekday: "short", month: "long", day: "numeric" }} | ${"weekday, month and day"}
+    ${"as"}             | ${{ weekday: "short", month: "long", day: "numeric" }} | ${"weekday, month and day"}
+    ${"yo"}             | ${{ weekday: "short", month: "long", day: "numeric" }} | ${"weekday, month and day"}
+    ${"mn-u-ca-hebrew"} | ${{ month: "long", day: "numeric" }}                   | ${"month and day"}
+  `(
+    "formatDateRange of '$locale' with $label prints the year of dates a year apart",
+    ({ locale, options }) => {
+      expect(formatDateRange("2023-03-05", "2024-03-05", locale, options)).toBe(
+        joinedDates(
+          locale,
+          { ...options, year: "numeric" },
+          "2023-03-05",
+          "2024-03-05",
+        ),
+      );
+    },
+  );
+
+  // The host orders these ranges in its own way, so only the two years are pinned.
+  it.each`
+    locale                       | from      | to
+    ${"zh-u-ca-iso8601"}         | ${"2023"} | ${"2024"}
+    ${"zh-Hans-SG-u-ca-iso8601"} | ${"2023"} | ${"2024"}
+    ${"lt-u-ca-hebrew"}          | ${"5783"} | ${"5784"}
+  `(
+    "the date, date-time and zoned ranges of '$locale' print $from and $to",
+    ({ locale, from, to }) => {
+      const options = { month: "long", day: "numeric" } as const;
+      const start = "2023-03-05T06:00:00";
+      const end = "2024-03-05T06:00:00";
+      const years = new RegExp(`${from}.* - .*${to}`, "u");
+
+      expect(
+        formatDateRange("2023-03-05", "2024-03-05", locale, options),
+      ).toMatch(years);
+      expect(formatDateTimeRange(start, end, locale, options)).toMatch(years);
+      expect(
+        formatZonedRange(utcTime(start), utcTime(end), locale, options),
+      ).toMatch(years);
+    },
+  );
+
+  it.each`
+    locale               | end
+    ${"ia"}              | ${"2024-04-11T06:00:00"}
+    ${"ps-u-ca-gregory"} | ${"2024-04-11T06:00:00"}
+  `(
+    "formatDateTimeRange of '$locale' with a month and hour prints the day of both ends",
+    ({ locale, end }) => {
+      const options = { month: "narrow", hour: "numeric" } as const;
+      const start = "2024-04-10T06:00:00";
+
+      expect(formatDateTimeRange(start, end, locale, options)).toBe(
+        joinedTimes(locale, { ...options, day: "numeric" }, start, end),
+      );
+    },
+  );
 });

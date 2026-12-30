@@ -93,28 +93,80 @@ describe("formatZonedRange: an engine range that is right in the asked style is 
     "keeps both dates for month $options.month, zone $options.timeZoneName and minute $options.minute",
     ({ options }) => {
       const engine = engineRange("en", options, ...NEW_YORK);
-      expect(engine).toContain("10");
-      expect(formatZonedRange(...NEW_YORK, "en", options)).toBe(engine);
+      const text = formatZonedRange(...NEW_YORK, "en", options);
+      expect(text).toMatch(/10.* - .*11/);
+      // Some engines leave the days out of an offset range: those are repaired.
+      if (/10.* - .*11/.test(engine)) {
+        expect(text).toBe(engine);
+      }
     },
   );
 });
 
-describe("formatZonedRange: two days are never written as two equal ends", () => {
-  it.each`
-    options
-    ${{ month: "long", hour: "numeric", dayPeriod: "short", timeZoneName: "long" }}
-    ${{ month: "long", hour: "numeric", timeZoneName: "long" }}
-    ${{ month: "long", hour: "numeric", timeZoneName: "longGeneric" }}
-  `(
-    "tells the ends apart for zone $options.timeZoneName and dayPeriod $options.dayPeriod",
-    ({ options }) => {
-      const out = formatZonedRange(...NEW_YORK, "en", options);
-      expect(out).toContain("April 10");
-      expect(out).toContain("11");
-      expect(out).toMatch(/Eastern (Daylight )?Time/);
-      expect(out).not.toContain("EDT");
+/*
+ * An engine has no range pattern for a flexible day period beside a zone name, so it joins the two
+ * single dates, and the field that tells the two days apart is lost.
+ */
+describe("formatZonedRange: a range with an hour writes the date that tells its ends apart", () => {
+  const at = (date: string, hour: string): string =>
+    `${date}T${hour}:05:00-04:00[America/New_York]`;
+  const FROM = at("2024-04-10", "06");
+
+  it.each(
+    [
+      ["short", "EDT"],
+      ["long", "Eastern Daylight Time"],
+      ["shortGeneric", "ET"],
+      ["longGeneric", "Eastern Time"],
+      ["shortOffset", "GMT-4"],
+      ["longOffset", "GMT-04:00"],
+    ].flatMap(([timeZoneName, name]) =>
+      ["short", "long", undefined].map((dayPeriod) => ({
+        timeZoneName,
+        name,
+        dayPeriod,
+      })),
+    ),
+  )(
+    "with a $timeZoneName zone name and dayPeriod $dayPeriod",
+    ({ timeZoneName, name, dayPeriod }) => {
+      const of = (date: string, hour: string, options: object): string =>
+        formatZonedRange(FROM, at(date, hour), "en", {
+          ...options,
+          hour: "numeric",
+          dayPeriod,
+          timeZoneName,
+        } as Options).replaceAll(` ${name}`, "");
+      const period = dayPeriod === undefined ? "AM" : "in the morning";
+      const month = { month: "long" };
+      expect([
+        of("2024-04-11", "06", month),
+        of("2024-04-11", "09", month),
+        of("2024-05-22", "06", month),
+        of("2025-04-23", "06", month),
+        of("2024-05-22", "06", { weekday: "short" }),
+        of("2025-04-10", "06", { month: "long", day: "numeric" }),
+      ]).toEqual([
+        `April 10 at 6 ${period} - April 11 at 6 ${period}`,
+        `April 10 at 6 ${period} - April 11 at 9 ${period}`,
+        `April 10 at 6 ${period} - May 22 at 6 ${period}`,
+        `April 10, 2024 at 6 ${period} - April 23, 2025 at 6 ${period}`,
+        `Wed, 4/10, 6 ${period} - Wed, 5/22, 6 ${period}`,
+        `April 10, 2024 at 6 ${period} - April 10, 2025 at 6 ${period}`,
+      ]);
     },
   );
+
+  it("adds nothing to a year that already tells the ends apart", () => {
+    expect(
+      formatZonedRange(FROM, at("2025-04-23", "06"), "en", {
+        year: "numeric",
+        hour: "numeric",
+        dayPeriod: "short",
+        timeZoneName: "short",
+      }),
+    ).toBe("2024, 6 in the morning EDT - 2025, 6 in the morning EDT");
+  });
 });
 
 describe("formatZonedRange: equal ends are written once", () => {

@@ -22,6 +22,8 @@ export interface YearRangeContext extends CutoverRangeContext {
    * range pattern may write an era in another width than the single pattern does.
    */
   readonly japaneseEraNames: (ms: number) => string[];
+  /** The Gregorian era of an instant before 1873, which a range may print unasked. */
+  readonly addedEraName: (ms: number) => string | undefined;
   /** Whether D27 pads the era year of this formatter. */
   readonly pad: boolean;
   /** The formatter's own single text of an instant, repaired. */

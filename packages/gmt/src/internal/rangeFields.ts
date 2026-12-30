@@ -1,18 +1,24 @@
 import { cachedFormatter, partValue } from "./formatterCache";
 import { DATE_KEYS, TIME_KEYS, verdictKey } from "./patternKey";
-import { timeFields } from "./rangeAddedFields";
+import { FIRST_JAPANESE_ERA_YEAR } from "./eraLayout";
+import { fieldsAdded, timeFields } from "./rangeAddedFields";
 import { rangeVerdict, type RangeVerdict } from "./rangeDetector";
 import { fieldCheckOptions } from "./isoMonthNames";
 import {
   dayPeriodOf,
   forgetFieldReaders,
+  greatestDateClass,
   localFieldsOf,
   rangeFieldsEqual,
 } from "./rangeFieldValues";
 import { rangeFromSingles } from "./rangeFallback";
+import { localTime } from "./repairedFormatter";
 import { ensureRangeHooks, formatRangeChecked } from "./rangeRepairs";
-import { DATE_SHOWN, NUMERIC_DATE } from "./rangeSingles";
-import { isRangeFieldCompatNeeded } from "./temporalCompat/capabilities";
+import { losesField } from "./rangeLoss";
+import {
+  isRangeFieldCompatNeeded,
+  isRangeLossCompatNeeded,
+} from "./temporalCompat/capabilities";
 
 /*
  * CORE-112, D29: the range a formatter prints when its engine's range pattern drops,
@@ -25,7 +31,7 @@ import { isRangeFieldCompatNeeded } from "./temporalCompat/capabilities";
  * UTC clone, and is kept per pattern under the D24 verdict key. It is dormant behind
  * `isRangeFieldCompatNeeded`, so a fixed engine runs nothing here.
  *
- * Retiring it deletes this file and `rangeDetector.ts`, and sends `formatDateRange`,
+ * Retiring it deletes this file, `rangeDetector.ts` and `rangeLoss.ts`, and sends `formatDateRange`,
  * `formatDateTimeRange` and `zonedRangeText` back to `formatRangeChecked` (`rangeRepairs.ts`).
  * `rangeFallback.ts` stays while D25 uses it, `patternKey.ts` while D24 does.
  */
@@ -85,17 +91,9 @@ function greatestClass(
   const y = localFieldsOf(resolved, endMs);
   const differs = (...types: string[]): boolean =>
     types.some((type) => x[type] !== y[type]);
-  if (differs("era")) {
-    return "G";
-  }
-  if (differs("year", "relatedYear", "yearName")) {
-    return "y";
-  }
-  if (differs("month")) {
-    return "M";
-  }
-  if (differs("day")) {
-    return "d";
+  const date = greatestDateClass(x, y);
+  if (date !== null) {
+    return date;
   }
   if (
     Math.floor(Number(x["hour"]) / 12) !== Math.floor(Number(y["hour"]) / 12)
@@ -115,34 +113,56 @@ function greatestClass(
 }
 
 /**
- * The formatter whose two singles are a range's parts. A range of times over two dates holds the
- * dates too: ECMA-402 PartitionDateTimeRangePattern takes the range pattern the locale records
- * for the greatest field that differs, and the engine's records for a date field write a numeric
- * date. So a formatter of times alone is asked for a numeric year, month and day.
+ * The class the added fields are read by, where the engine's own eras are not the calendar's: a
+ * japanese date before 1873 is in a Gregorian era (D25), and coptic has one era on both sides of
+ * its year 1.
  */
+function addedClass(
+  { calendar, timeZone }: Intl.ResolvedDateTimeFormatOptions,
+  differs: string,
+  startMs: number,
+  endMs: number,
+): string {
+  if (calendar === "coptic" && differs === "G") {
+    return "y";
+  }
+  const beforeEras = (ms: number): boolean =>
+    localTime(ms, timeZone).year < FIRST_JAPANESE_ERA_YEAR;
+  return calendar === "japanese" && beforeEras(startMs) !== beforeEras(endMs)
+    ? "G"
+    : differs;
+}
+
+/**
+ * Whether the formatter's stand-in (D39) completes a range of dates itself. It has no verdict here:
+ * the check reads a narrow month in place of the lost name, and a locale can print the narrow month
+ * wrong in a range where it prints the name right (zh `2023年35日`, `2023年三月5日`).
+ */
+const completesOwnDates = (
+  options: Intl.DateTimeFormatOptions,
+  { calendar }: Intl.ResolvedDateTimeFormatOptions,
+): boolean =>
+  TIME_KEYS.every((key) => options[key] === undefined) &&
+  options.dateStyle === undefined &&
+  fieldCheckOptions(options, calendar) !== options;
+
+/** The formatter whose two singles are a range's parts: the asked one, with the fields it adds. */
 function singlesOf(
   formatter: Intl.DateTimeFormat,
   options: Intl.DateTimeFormatOptions,
   resolved: Intl.ResolvedDateTimeFormatOptions,
   differs: string,
 ): Intl.DateTimeFormat {
-  if (
-    !["G", "y", "M", "d"].includes(differs) ||
-    DATE_SHOWN.some((key) => options[key] !== undefined) ||
-    // A zone name alone still gets the default date (ECMA-402 CreateDateTimeFormat).
-    !TIME_KEYS.some(
-      (key) => key !== "timeZoneName" && options[key] !== undefined,
-    )
-  ) {
-    return formatter;
-  }
-  return cachedFormatter("DateTimeFormat", resolved.locale, {
-    ...timeFields(options),
-    calendar: resolved.calendar,
-    numberingSystem: resolved.numberingSystem,
-    timeZone: resolved.timeZone,
-    ...NUMERIC_DATE,
-  });
+  const added = fieldsAdded(options, resolved.calendar, differs);
+  return Object.keys(added).length === 0
+    ? formatter
+    : cachedFormatter("DateTimeFormat", resolved.locale, {
+        ...timeFields(options),
+        calendar: resolved.calendar,
+        numberingSystem: resolved.numberingSystem,
+        timeZone: resolved.timeZone,
+        ...added,
+      });
 }
 
 /** The classes of range this formatter's pattern gets wrong, kept per pattern. */
@@ -242,6 +262,75 @@ function splitsDayPeriod(
   return own !== undefined && !range.includes(own);
 }
 
+/** The text of a range whose class of difference this pattern gets wrong, else `null`. */
+function wrongClassText(
+  formatter: Intl.DateTimeFormat,
+  options: Intl.DateTimeFormatOptions,
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+  startMs: number,
+  endMs: number,
+): string | null {
+  const { classes, wrapOnly } = wrongClasses(options, resolved);
+  const split = splitsDayPeriod(formatter, options, resolved, startMs, endMs);
+  if (!split && !classes.length) {
+    return null;
+  }
+  if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
+    return formatter.format(startMs);
+  }
+  const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
+  // A class only the wrap pairs flag leaves the engine's range right at every other hour.
+  const unwrapped =
+    wrapOnly?.includes(differs) === true &&
+    [startMs, endMs].every(
+      (ms) => Number(localFieldsOf(resolved, ms)["hour"]) % 12 !== 0,
+    );
+  return split || (classes.includes(differs) && !unwrapped)
+    ? rangeFromSingles(
+        singlesOf(
+          formatter,
+          options,
+          resolved,
+          addedClass(resolved, differs, startMs, endMs),
+        ),
+        startMs,
+        endMs,
+      )
+    : null;
+}
+
+/** The text of a range the engine prints wrong for these two dates alone, else `null`. */
+function lostFieldText(
+  formatter: Intl.DateTimeFormat,
+  options: Intl.DateTimeFormatOptions,
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+  startMs: number,
+  endMs: number,
+): string | null {
+  if (
+    !isRangeLossCompatNeeded() ||
+    rangeFieldsEqual(options, resolved, startMs, endMs)
+  ) {
+    return null;
+  }
+  const text = formatRangeChecked(formatter, options, startMs, endMs);
+  const differs = addedClass(
+    resolved,
+    greatestClass(options, resolved, startMs, endMs) ?? "",
+    startMs,
+    endMs,
+  );
+  const singles = singlesOf(formatter, options, resolved, differs);
+  return text !== null &&
+    losesField(
+      { text, formatter, options, resolved, differs, singles },
+      startMs,
+      endMs,
+    )
+    ? rangeFromSingles(singles, startMs, endMs)
+    : null;
+}
+
 /**
  * The range text where the engine's range pattern drops, repeats or garbles a field (defect D29)
  * for this pair of instants, or `null` when the engine's own range is right and is to be used.
@@ -250,6 +339,8 @@ function splitsDayPeriod(
  * interval data is per class: a pattern wrong for a day-apart range prints a same-day range right,
  * and that range is not replaced. Two instants whose field values are equal in every row ECMA-402
  * PartitionDateTimeRangePattern checks are the one single text; printed text is never compared.
+ * A range wrong for its two dates alone is read from the text (`rangeLoss.ts`), on the engines that
+ * print one.
  *
  * @param formatter the formatter whose range is asked for
  * @param options the options it was built with
@@ -270,28 +361,10 @@ export function rangeFieldsText(
   }
   try {
     const resolved = formatter.resolvedOptions();
-    const { classes, wrapOnly } = wrongClasses(options, resolved);
-    const split = splitsDayPeriod(formatter, options, resolved, startMs, endMs);
-    if (!split && !classes.length) {
-      return null;
-    }
-    if (rangeFieldsEqual(options, resolved, startMs, endMs)) {
-      return formatter.format(startMs);
-    }
-    const differs = greatestClass(options, resolved, startMs, endMs) ?? "";
-    // A class only the wrap pairs flag leaves the engine's range right at every other hour.
-    const unwrapped =
-      wrapOnly?.includes(differs) === true &&
-      [startMs, endMs].every(
-        (ms) => Number(localFieldsOf(resolved, ms)["hour"]) % 12 !== 0,
-      );
-    return split || (classes.includes(differs) && !unwrapped)
-      ? rangeFromSingles(
-          singlesOf(formatter, options, resolved, differs),
-          startMs,
-          endMs,
-        )
-      : null;
+    return completesOwnDates(options, resolved)
+      ? null
+      : (wrongClassText(formatter, options, resolved, startMs, endMs) ??
+          lostFieldText(formatter, options, resolved, startMs, endMs));
   } catch {
     return null;
   }

@@ -108,3 +108,98 @@ export function japaneseDatedOptions(
     ? { ...dated, era: options.era }
     : dated;
 }
+
+/** A date field whose value can be the greatest one two dates differ in: era, year, month, day. */
+export type DateClass = "G" | "y" | "M" | "d";
+
+/** The date a range of times alone writes over two days. */
+export const NUMERIC_DATE = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+} as const;
+
+/** The date fields, greatest first, each as a range writes it when its options do not name it. */
+const ADDED: readonly (readonly [DateClass, keyof AddedFields])[] = [
+  ["G", "era"],
+  ["y", "year"],
+  ["M", "month"],
+  ["d", "day"],
+];
+
+type AddedFields = Pick<
+  Intl.DateTimeFormatOptions,
+  "era" | "year" | "month" | "day"
+>;
+
+/** The calendars that write their era only when it is asked for; every other writes it by a year. */
+const ERA_ON_REQUEST: ReadonlySet<string> = new Set(["gregory", "iso8601"]);
+
+/**
+ * The date fields a range writes that its options do not name, so that its two ends print apart. An
+ * engine takes the range pattern for the greatest field that differs (ECMA-402
+ * PartitionDateTimeRangePattern), and that pattern holds:
+ *
+ * - beside an hour, the field that differs and every smaller date field: `4/10, 6 AM – 5/22, 6 AM`
+ *   for a day and an hour. A field the options name already tells the ends apart, so nothing is
+ *   added to it, but a month without a year takes its day.
+ * - beside times alone, the whole date; beside a minute, a second or a day period that has no hour
+ *   and has a date field, nothing.
+ * - beside a day, the month and the year where they differ, and beside a year the era.
+ * - beside a month or a weekday alone, nothing: `March – March` is the range of March in two years.
+ *
+ * @param options the options a formatter was built with
+ * @param calendar the calendar it resolved
+ * @param differs the greatest date field that differs; another class or `null` adds nothing
+ * @returns the fields to add
+ *
+ * @example fieldsAdded({ month: "long", hour: "numeric" }, "gregory", "d") // { day: "numeric" }
+ * @example fieldsAdded({ year: "numeric", hour: "numeric" }, "gregory", "y") // {}
+ */
+export function fieldsAdded(
+  options: Intl.DateTimeFormatOptions,
+  calendar: string,
+  differs: string | null,
+): AddedFields {
+  const at = ADDED.findIndex(([name]) => name === differs);
+  if (at < 0 || options.dateStyle !== undefined) {
+    return {};
+  }
+  const ownEra = !ERA_ON_REQUEST.has(calendar);
+  const missing = (from: number): AddedFields =>
+    Object.fromEntries(
+      ADDED.slice(from)
+        .filter(([, field]) => options[field] === undefined)
+        .filter(([, field]) => !(field === "era" && ownEra))
+        .map(([, field]) => [field, field === "era" ? "short" : "numeric"]),
+    );
+  const { era, year, month, day, weekday } = options;
+  const times = TIME.some((key) => options[key] !== undefined);
+  if ([era, year, month, day, weekday].every((field) => field === undefined)) {
+    return times ? missing(Math.min(at, 1)) : {};
+  }
+  if (options.hour !== undefined || options.timeStyle !== undefined) {
+    const shown =
+      options[ADDED[at]![1]] !== undefined ||
+      (differs === "G" && ownEra && year !== undefined);
+    if (!shown) {
+      return missing(at);
+    }
+    return differs === "M" && year === undefined ? missing(3) : {};
+  }
+  if (times || era !== undefined) {
+    return {};
+  }
+  if (year !== undefined) {
+    const dated =
+      day === undefined ? weekday === undefined : month !== undefined;
+    return differs === "G" && dated && !ownEra ? { era: "short" } : {};
+  }
+  if (day === undefined || (weekday !== undefined && month === undefined)) {
+    return {};
+  }
+  if (month === undefined) {
+    return missing(at);
+  }
+  return differs === "y" ? { year: "numeric" } : {};
+}

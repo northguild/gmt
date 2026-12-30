@@ -33,6 +33,11 @@ export interface RangeFieldCase {
     max: number,
     side?: 0 | 1,
   ])[];
+  /**
+   * A text the start's own single must print, or the case says nothing: an engine whose singles
+   * are wrong has another defect.
+   */
+  readonly single?: string;
 }
 
 // UTC epoch milliseconds: 2024-05-15 13:25 and its pairs, 2024-07-10 14:35 and its year-later pair.
@@ -50,6 +55,44 @@ const hmDayPeriod = { hour: n, minute: n, dayPeriod: "long" } as const;
 const eraDate = { era: "short", year: n, month: n, day: n } as const;
 
 /**
+ * The ranges an engine prints wrong for two dates alone, with a pattern that is right for others
+ * (JavaScriptCore on macOS 27): the added year left out, a range back in time to a date before
+ * 1582-10-15 that counts it in the Julian calendar, and negative years AH before the Hijra, which
+ * its singles print as `24 Before Hijra`. A caller checks its own ranges only while one of these is
+ * broken (`isRangeLossCompatNeeded`).
+ */
+export const rangeLossCases: readonly RangeFieldCase[] = [
+  {
+    name: "buddhistDropsAddedYear",
+    locale: "en-u-ca-buddhist",
+    options: { month: "long", day: n },
+    from: Y,
+    to: Y2,
+    fields: [
+      ["2567", 1, 1],
+      ["2568", 1, 1],
+    ],
+  },
+  {
+    name: "backwardsJulianEnd",
+    locale: "en",
+    options: { year: n, month: "short", day: n },
+    from: 870220800000, // 1997-07-30
+    to: -12253852800000, // 1581-09-10
+    fields: [["Sep 10", 1, 1]],
+  },
+  {
+    name: "islamicNegativeYear",
+    locale: "en-u-ca-islamic-civil",
+    options: { year: n },
+    from: -43226265600000, // 0600-03-20
+    to: -43194729600000, // 0601-03-20
+    fields: [["-", 0, 0]],
+    single: "Before Hijra",
+  },
+];
+
+/**
  * One case per cause of the sweep (794,400 formatters, Node 22.22.2, 24.21.0 and 26.12.1), each the
  * shortest range that shows it. The gate (`isRangeFieldCompatNeeded`) stays on while any one of
  * them is broken, as the causes are fixed one at a time upstream.
@@ -64,7 +107,8 @@ const eraDate = { era: "short", year: n, month: n, day: n } as const;
  *   `zh` `iso8601` runs a month and a day together (CLDR-19913);
  * - ICU takes the `y` pattern when only the era differs (ICU-23623): `scn` drops the start's era,
  *   `ko` japanese writes `S` and `R` for the eras;
- * - `ja` writes `0時` for the hour 12 under `hourCycle: "h12"` (ICU-23624).
+ * - `ja` writes `0時` for the hour 12 under `hourCycle: "h12"` (ICU-23624);
+ * - a range is wrong for its two dates alone (`rangeLossCases`).
  */
 export const rangeFieldCases: readonly RangeFieldCase[] = [
   {
@@ -256,6 +300,7 @@ export const rangeFieldCases: readonly RangeFieldCase[] = [
     to: 1715740800000,
     fields: [["12", 1, 1]],
   },
+  ...rangeLossCases,
 ];
 
 /**
@@ -281,10 +326,11 @@ export function rangeFieldProblem(
   if (Intl.DateTimeFormat.supportedLocalesOf([locale]).length === 0) {
     return "complete";
   }
-  const range = new Intl.DateTimeFormat(locale, {
+  const formatter = new Intl.DateTimeFormat(locale, {
     ...options,
     timeZone: "UTC",
-  }).formatRange(from, to);
+  });
+  const range = formatter.formatRange(from, to);
   const own = rangeFieldCases.find(
     (c) =>
       c.locale === locale &&
@@ -292,6 +338,9 @@ export function rangeFieldProblem(
       c.to === to &&
       JSON.stringify(c.options) === JSON.stringify(options),
   );
+  if (own?.single && !formatter.format(from).includes(own.single)) {
+    return "complete";
+  }
   const cut = range.search(/[–—−~～]|\s-\s/u);
   const complete = own?.fields.every(([text, min, max, side]) => {
     const count = range.split(text).length - 1;

@@ -16,7 +16,7 @@ import {
   rangeWithRepairedDayPeriods,
   rangeWithRepairedParts,
 } from "../../internal/rangeDayPeriods";
-import { rangeFromDatedSingles } from "../../internal/rangeSingles";
+import { lacksDate, rangeFromDatedSingles } from "../../internal/rangeSingles";
 import {
   lacksZoneName,
   rangeWithRepairedZoneNames,
@@ -81,9 +81,14 @@ function zonedRangeText(
   if (!out || (style !== undefined && lacksZoneName(out, want, ms1, ms2))) {
     return rangeFromDatedSingles(locale, formatOptions, ms1, ms2);
   }
-  return fields === null
-    ? keepingDayPeriods(out, locale, formatOptions, ms1, ms2)
-    : out;
+  const text =
+    fields === null
+      ? keepingDayPeriods(out, locale, formatOptions, ms1, ms2)
+      : out;
+  // An engine that joins two single texts leaves out the date that tells two days apart.
+  return lacksDate(text, want, formatOptions, ms1, ms2)
+    ? rangeFromDatedSingles(locale, formatOptions, ms1, ms2)
+    : text;
 }
 
 /**

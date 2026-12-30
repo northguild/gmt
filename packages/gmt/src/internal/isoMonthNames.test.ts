@@ -100,6 +100,11 @@ describe("a month name in an ISO 8601 range", () => {
     ${JA}  | ${"2024-02-03"} | ${"2024-02-24"} | ${full}     | ${"full"}      | ${"2024 2月 3, 土曜日 - 2月 24, 土曜日"}
     ${ES}  | ${"2024-02-24"} | ${"2024-03-05"} | ${monthDay} | ${"month day"} | ${"febrero 24 - marzo 5"}
     ${EN}  | ${"2024-02-03"} | ${"2024-03-05"} | ${month}    | ${"month"}     | ${"February - March"}
+    ${EN}  | ${"2024-12-03"} | ${"2025-03-04"} | ${month}    | ${"month"}     | ${"December - March"}
+    ${EN}  | ${"2024-03-03"} | ${"2025-03-04"} | ${month}    | ${"month"}     | ${"March - March"}
+    ${DE}  | ${"2024-03-03"} | ${"2025-03-04"} | ${month}    | ${"month"}     | ${"März - März"}
+    ${JA}  | ${"2024-12-03"} | ${"2025-03-04"} | ${month}    | ${"month"}     | ${"12月 - 3月"}
+    ${EN}  | ${"2024-12-03"} | ${"2025-03-04"} | ${monthDay} | ${"month day"} | ${"2024 December 3 - 2025 March 4"}
   `(
     "formatDateRange prints '$expected' for $label in $locale",
     ({ locale, start, end, options, expected }) => {

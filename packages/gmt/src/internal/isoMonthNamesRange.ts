@@ -436,7 +436,8 @@ function addsMonth(
 
 /**
  * The date fields a range adds to its options: the engine writes the day of a range of times over
- * two dates, and the year where the two dates differ in it or its own range writes one.
+ * two dates, and the year where its own range writes one, or where the two dates differ in it beside
+ * a day or a time. A month alone takes no year: `Dec – Mar`.
  */
 function addedFields(
   context: IsoMonthRangeContext,
@@ -461,7 +462,7 @@ function addedFields(
   }
   if (
     options.year === undefined &&
-    (x.year !== y.year ||
+    ((x.year !== y.year && (options.day !== undefined || showsTime(options))) ||
       writesExtra(context, extra, { year: "numeric" }, "year", a, b))
   ) {
     added.year = "numeric";
@@ -489,9 +490,33 @@ function datedReader(
     : context.readerOf({ ...context.options, ...added });
 }
 
+/** The year of each date in the zone of the formatter. */
+const yearsOf = (
+  { resolved }: IsoMonthRangeContext,
+  a: number,
+  b: number,
+): readonly [number, number] => [
+  localTime(a, resolved.timeZone).year,
+  localTime(b, resolved.timeZone).year,
+];
+
 /**
- * The two complete single texts of a range, joined. They print once when they are one text, and when
- * they differ in the zone name alone and the engine's range is the start by itself.
+ * Whether two dates that print one single text print it once. A month alone writes no year, so the
+ * same month of two years stands twice: `March – March` (ECMA-402 PartitionDateTimeRangePattern
+ * compares the fields down to the last one the pattern has).
+ */
+function printsOnce(
+  context: IsoMonthRangeContext,
+  a: number,
+  b: number,
+): boolean {
+  const [from, to] = yearsOf(context, a, b);
+  return from === to;
+}
+
+/**
+ * The two complete single texts of a range, joined. They print once when they are one text of one
+ * year, and when they differ in the zone name alone and the engine's range is the start by itself.
  */
 function completeRange(
   context: IsoMonthRangeContext,
@@ -504,9 +529,10 @@ function completeRange(
   const first = reader.format(a);
   const last = reader.format(b);
   const one =
-    first === last ||
-    (text === context.reader.broken(a) &&
-      unzoned(reader.parts(a)) === unzoned(reader.parts(b)));
+    printsOnce(context, a, b) &&
+    (first === last ||
+      (text === context.reader.broken(a) &&
+        unzoned(reader.parts(a)) === unzoned(reader.parts(b))));
   if (one) {
     return first;
   }
@@ -515,15 +541,6 @@ function completeRange(
     ? ""
     : joinFallback(template, first, last);
 }
-
-const yearsOf = (
-  { resolved }: IsoMonthRangeContext,
-  a: number,
-  b: number,
-): readonly [number, number] => [
-  localTime(a, resolved.timeZone).year,
-  localTime(b, resolved.timeZone).year,
-];
 
 /**
  * Whether the engine's range writes the month of each date as its single text does, a number or a
@@ -686,7 +703,7 @@ export function isoMonthRangeText(
   const added = addedFields(context, text, startMs, endMs);
   const dated = datedReader(context, added);
   // One single text for both dates, with no date field to add: it prints once.
-  if (same && dated === null) {
+  if (same && dated === null && printsOnce(context, startMs, endMs)) {
     return first;
   }
   const bringsMonth = !context.named && added.month !== undefined;

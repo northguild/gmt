@@ -1,7 +1,8 @@
 import { cachedFormatter, partValue } from "./formatterCache";
-import { holdsWhole } from "./rangeFallback";
+import { holdsWhole, plainSpaces } from "./rangeFallback";
 import { formatRangeChecked } from "./rangeRepairs";
-import { NUMERIC_DATE, rangeFromDatedSingles } from "./rangeSingles";
+import { NUMERIC_DATE } from "./rangeAddedFields";
+import { rangeFromDatedSingles } from "./rangeSingles";
 import { repairRangeParts } from "./repairRangeParts";
 import { repairRangeText } from "./repairRangeText";
 import { isRangeDayPeriodCompatNeeded } from "./temporalCompat";
@@ -223,9 +224,6 @@ export function rangeWithRepairedDayPeriods(
 const UNSPACED =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]/u;
 const LETTER = /[\p{L}\p{M}]/u;
-
-const plainSpaces = (text: string): string =>
-  text.replace(/\p{Zs}/gu, " ").replace(/[\u061c\u200e\u200f]/g, "");
 
 /** Whether `word` stands in `text` as a whole word. A digit beside it is not part of the word. */
 function holdsPeriod(text: string, word: string): boolean {

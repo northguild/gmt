@@ -40,6 +40,16 @@ export function forgetFallbackTemplates(): void {
 }
 
 /**
+ * A text with every space as U+0020 and no bidi mark, to compare a range with its single dates: V8
+ * writes a narrow no-break space of a single date as U+0020 and leaves it in a range.
+ *
+ * @example plainSpaces("6\u202fAM") // "6 AM"
+ */
+export function plainSpaces(text: string): string {
+  return text.replace(/\p{Zs}/gu, " ").replace(/[\u061c\u200e\u200f]/g, "");
+}
+
+/**
  * Whether `text` sits in `range` as whole words, not inside a longer word.
  *
  * @example holdsWhole("10:00 AM UTC", "10:00 AM") // true
