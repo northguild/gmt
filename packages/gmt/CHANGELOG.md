@@ -124,6 +124,15 @@
 - 6c78e0c: **Breaking:** name the Easter reckoning. `easterSunday(year, computus)` now takes `"gregory"` or `"julian"` as a required second argument, and an `easterRelative` holiday rule needs `computus`. There is no default, because churches use both. Change `easterSunday(2024)` to `easterSunday(2024, "gregory")`, `easterSunday(2024, { computus: "julian" })` to `easterSunday(2024, "julian")`, and `"gregorian"` to `"gregory"`. A call or rule that names neither returns `""`, `[]`, `null` or `false`.
 
   The `day` of a `fixed` or `calendarFixed` holiday rule can now count from the end of the month: `-1` is the last day, as in RFC 5545. A `calendarFixed` rule for `chinese` month `M12` day `-1` is the day before Chinese New Year, which is `2025-01-28` in 2025. A year whose month is too short for the number has no date.
+
+  **Breaking changes**
+
+  | Call | Before | Now |
+  | --- | --- | --- |
+  | `easterSunday(2024)` | `"2024-03-31"` | `""` |
+  | `easterSunday(2024, "gregory")` | `""` | `"2024-03-31"` |
+  | `easterSunday(2024, { computus: "julian" })` | `"2024-05-05"` | `""` |
+  | `easterSunday(2024, "julian")` | `""` | `"2024-05-05"` |
 - 97cb926: Add Hindu and Nepali calendar dates in `@northguild/gmt/calendrical/hindu-lunisolar`, `hindu-solar`, `bikram-sambat` and `nepal-sambat`. Each has five functions that convert, build, add, subtract and diff ISO dates, such as `convertDateToBikramSambatCalendar` and `addDateInHinduSolarCalendar`. Every result has `year`, `month`, `monthCode`, `day`, `dayOfYear`, `daysInMonth`, `daysInYear`, `monthsInYear` and `inLeapYear`, the fields a `Temporal.PlainDate` has. Invalid input returns `null` or `""`.
 
   The Hindu lunisolar calendar needs a reckoning (`"shaka-amanta"`, `"vikram-purnimanta"` or `"vikram-kartikadi"`) and the solar calendars need a rule (`"bengali"`, `"malayalam"`, `"odia"` or `"tamil"`); there is no default. Where Kerala's official dates and the Indian national almanac differ, the `"malayalam"` rule follows Kerala. Adding, subtracting and diffing count the months of the reckoning: new moon to new moon, or full moon to full moon in `"vikram-purnimanta"`, where one year or one month later can be another day. Both cover about 1983 to 2123. In the Hindu lunisolar and Nepal Sambat calendars a month code names a leap month by the month before it: `M02L` follows `M02`, and `M00L` is the leap month before `M01`. Authorities differ on when a year with a leap Chaitra starts; GMT starts it with the leap month. For the lunisolar dates GMT uses one published method: the Indian Calendar Reform Committee's, with sunrise at its Central Station (82°30′ E, 23°11′ N). Regional almanacs use other places and methods, so a printed date can differ by a day or a month.
@@ -196,7 +205,7 @@
   | --- | --- | --- |
   | `parseDateWithPattern("20/03/2567", "dd/MM/yyyy", "th-TH")` | `"2567-03-20"` | `""` |
   | `parseDateWithPattern("20/03/2567", "dd/MM/yyyy", "th-TH-u-ca-buddhist")` | `"2567-03-20"` | `"2024-03-20"` |
-  | `parseDateWithPattern("۱۵ مارس ۲۰۲۴", "d MMMM yyyy", "fa-IR")` | `"2024-03-15"` | `""`; `"2024-03-15"` with `fa-IR-u-ca-gregory` |
+  | `parseDateWithPattern("15 مارس 2024", "d MMMM yyyy", "fa-IR")` | `"2024-03-15"` | `""`; `"2024-03-15"` with `fa-IR-u-ca-gregory` |
   | `parseDateWithPattern("March 15, 2024", "MMMM d, yyyy", "en-u-ca-hebrew")` | `"2024-03-15"` | `""` |
   | `parseDateTimeWithPattern("20/03/2567 14:30", "dd/MM/yyyy HH:mm", "th-TH-u-ca-buddhist")` | `"2567-03-20T14:30:00"` | `"2024-03-20T14:30:00"` |
   | `parseDateTimeWithPattern("20/03/2567 14:30", "dd/MM/yyyy HH:mm", "th-TH")` | `"2567-03-20T14:30:00"` | `""` |
@@ -213,7 +222,7 @@
 
   With a `G` token, a Gregorian year 0 (`0000 BC`, `0000 AD`) now returns `""`, since neither era has one. `0000 BC` used to read as year `0001`.
 
-  `parseTimeWithPattern` is unchanged, and so is a call with no `locale`, which reads as `"en"`.
+  `parseTimeWithPattern` has no date to read, so the calendar does not affect it. A call with no `locale` still reads as `"en"`.
 - 7ffab32: Add Thai, Lao and Khmer lunar calendar dates, each in its own subpath: `@northguild/gmt/calendrical/thai-lunar`, `@northguild/gmt/calendrical/lao-lunar` and `@northguild/gmt/calendrical/khmer-lunar`. Each has five functions that convert, build, add, subtract and diff ISO dates. For Thai dates they are `convertDateToThaiLunarCalendar`, `buildDateFromThaiLunarCalendarYear`, `addDateInThaiLunarCalendar`, `subtractDateInThaiLunarCalendar` and `diffDateAsDurationInThaiLunarCalendar`.
 
   Months have 29 and 30 days in turn. A leap-day year gives month 7 a 30th day, and a leap-month year has two months 8, `M07L` and then `M08`, so a year has 354, 355 or 384 days. For example, `convertDateToThaiLunarCalendar("2026-07-29")` returns year 2569, `M08`, day 15, with `moonPhase` `"full"`.
@@ -364,7 +373,7 @@
   Node 22.22.1 to 22.24.0 leave out every month name when the locale asks for the ISO 8601 calendar. `formatDate("2024-02-24", "en-u-ca-iso8601", { dateStyle: "long" })` printed `2024  24`; it now prints `2024 February 24`. This covers single dates, ranges, parts and parsing by pattern. A month that prints as a number is unchanged, as are other runtimes. On the affected runtimes, some date ranges are longer than on other runtimes: where the shortened form cannot be taken from the runtime, both dates are printed in full and joined, for example `2024 February 3 - 2024 March 4`.
 - 79689a7: Formatted dates in Persian (`fa`), Malayalam, Telugu, Syriac, Meitei, Uzbek in Arabic script and Sinhala now spell weekday and month names the way CLDR writes them. GMT's formatters used to strip the zero-width non-joiner (U+200C) and the zero-width joiner (U+200D) from their output, so `سه‌شنبه` came out without its joiner. They now keep U+200C, U+200D, the Syriac abbreviation mark (U+070F), the soft hyphen (U+00AD) and the word joiner (U+2060), as Unicode 16.0 (section 23.2) requires. They still remove bidi control characters, the zero-width space (U+200B) and the byte order mark (U+FEFF).
 
-  `parseDateWithPattern`, `parseDateTimeWithPattern`, `parseTimeWithPattern`, `parseYearMonthWithPattern` and `parseMonthDayWithPattern` now read digits written in the locale's own numbering system as well as ASCII `0` to `9`, so a Persian date such as `۱۴۰۳/۰۱/۰۱` parses in `fa-IR-u-ca-persian`. The locale's `-u-nu-` extension is honoured. A string uses one system only: a string that mixes ASCII and native digits returns `""` (UTS #39, section 5.3). A system whose digits take two UTF-16 units, such as `adlm`, reads ASCII digits only. The fixed-format parsers (`parseRfc3339`, `parseRfc2822`, `parseHttpDate` and the like) still read ASCII only.
+  `parseDateWithPattern`, `parseDateTimeWithPattern`, `parseTimeWithPattern`, `parseYearMonthWithPattern` and `parseMonthDayWithPattern` now read digits written in the locale's own numbering system as well as ASCII `0` to `9`, so a Persian date such as `۱۴۰۳/۰۱/۰۱` parses in `fa-IR-u-ca-persian`. The locale's `-u-nu-` extension is honoured. A string uses one system only: a string that mixes ASCII and native digits returns `""` (`UTS #39`, section 5.3). A system whose digits take two UTF-16 units, such as `adlm`, reads ASCII digits only. The fixed-format parsers (`parseRfc3339`, `parseRfc2822`, `parseHttpDate` and the like) still read ASCII only.
 
   The locale test matrix grows from 17 to 22 locales: `fa-IR`, `th-TH`, `ar-EG`, `fi-FI` and `pt-BR` join it, so every locale-aware function is now tested in them as well. No function signature changes.
 - bd50b6b: `intervalLengthDate`, `intervalLengthDateTime`, `formatRelativeDate` and `formatRelativeDateTime` now return a value at the first and last date of the range, `-271821-04-19` to `+275760-09-13`. Before, they returned `null` (the length functions) or `""` (the formatters) whenever the interval touched either end. For example, `intervalLengthDate("+275760-09-12", "+275760-09-13", "month")` now returns `0.03333333333333333`, one day of September's 30.
@@ -385,7 +394,7 @@
 
   | Call                                                                                              | Before                | After              |
   | ------------------------------------------------------------------------------------------------- | --------------------- | ------------------ |
-  | `formatDate("-271821-04-20", "fi", { calendar: "buddhist", dateStyle: "short" })`                  | `20.4. - 271278 BE`   | `20.4.-271278 BE`  |
+  | `formatDate("-271821-04-20", "fi", { calendar: "buddhist", dateStyle: "short" })`                  | `20.11. - 271273 BE`  | `20.4.-271278 BE`  |
   | `formatRelativeDate("2024-03-12", "sv-SE", { reference: "2024-03-15", style: "narrow" })`          | `- 3 d`               | `-3 d`             |
 
   Zone offsets are the same: a Swedish long time style now ends `GMT-5`, where it ended `GMT - 5`.
