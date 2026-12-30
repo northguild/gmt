@@ -220,7 +220,6 @@ describe("D29: a flagged pattern keeps the engine's range for a class it prints 
 
   it.each`
     from            | to              | shape
-    ${"2024-07-10"} | ${"2024-07-10"} | ${"one date twice prints one single"}
     ${"2024-07-10"} | ${"2025-07-10"} | ${"years apart"}
     ${"2024-07-10"} | ${"2024-08-10"} | ${"months apart"}
   `(
@@ -232,10 +231,24 @@ describe("D29: a flagged pattern keeps the engine's range for a class it prints 
     },
   );
 
+  // ECMA-402 PartitionDateTimeRangePattern: equal dates are one single text. Safari on macOS 26 writes
+  // the `hi` range as `1:25-1:25`, so the expected text is the host's single date, not its range.
+  it("formatDateRange of 'yo' prints one date twice as the host's single date", () => {
+    expect(formatDateRange("2024-07-10", "2024-07-10", "yo", yo)).toBe(
+      hostText("yo", yo, utc("2024-07-10")),
+    );
+  });
+
+  it("formatDateTimeRange of 'hi' prints one time twice as the host's single time", () => {
+    const time = "2024-05-15T13:25:00";
+    expect(formatDateTimeRange(time, time, "hi", hi)).toBe(
+      hostText("hi", hi, utcTime(time)),
+    );
+  });
+
   // Whether the dash of `1:25-1:40` has spaces, and the word for the period, are the host's.
   it.each`
     from                     | to                       | shape
-    ${"2024-05-15T13:25:00"} | ${"2024-05-15T13:25:00"} | ${"one time twice prints one single"}
     ${"2024-05-15T13:25:00"} | ${"2024-05-15T13:40:00"} | ${"minutes apart"}
     ${"2024-05-15T09:25:00"} | ${"2024-05-15T16:40:00"} | ${"day periods apart"}
   `(
