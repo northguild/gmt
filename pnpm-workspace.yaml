@@ -58,11 +58,20 @@ overrides:
   # the fix, so the override goes dormant on its own once upstream moves. Delete it once
   # `pnpm why minimatch` shows nothing asking for a version below 11.0.25.
   'minimatch@<11.0.25': 11.0.25
-  # GHSA-37g9-w4hg-h9qr (memory exhaustion through unbounded automatic pong responses) is fixed in
-  # ws 8.23.0. `miniflare`, through `wrangler`, and `@vitest/browser` resolve an 8.x below it. The
-  # selector matches only versions below the fix, so the override goes dormant on its own once
-  # upstream moves. Delete it once `pnpm why ws` shows nothing resolving an 8.x below 8.23.0.
-  'ws@>=8.0.0 <8.23.0': 8.23.0
+  # Five ws advisories, the last two fixed in 8.23.4: GHSA-37g9-w4hg-h9qr (memory exhaustion through
+  # unbounded automatic pong responses, fixed in 8.23.0), GHSA-rx28-c24h-x234 (memory exhaustion
+  # through retained backing buffers, 8.23.2), GHSA-w7p6-25gg-jppr (an uncaught TypeError when parsing
+  # frames, 8.23.2), GHSA-8862-65x6-997w (decompression that continues past the payload limit, 8.23.4)
+  # and GHSA-25qv-j4h4-x525 (frame parsing that blocks the event loop, 8.23.4). `miniflare`, through
+  # `wrangler`, and `@vitest/browser` resolve an 8.x below it. The selector matches only versions
+  # below the fix, so the override goes dormant on its own once upstream moves. Delete it once
+  # `pnpm why ws` shows nothing resolving an 8.x below 8.23.4.
+  'ws@>=8.0.0 <8.23.4': 8.23.4
+  # GHSA-2xrw-5p2q-h55j (uncontrolled resource consumption) is fixed in js-yaml 4.3.3. Astro's
+  # packages, `@eslint/eslintrc` and `cosmiconfig` (through `stylelint`) resolve 4.3.2. The selector
+  # matches only the affected versions, so the override goes dormant on its own once upstream moves.
+  # Delete it once `pnpm why js-yaml` shows nothing resolving a 4.x below 4.3.3.
+  'js-yaml@>=4.0.0 <4.3.3': 4.3.3
   # GHSA-qm7q-q8h9-jg8q and GHSA-hrxw-jjj6-2g2j (`SAFE_FOR_TEMPLATES` bypasses through nested
   # `<form>` elements) are fixed in dompurify 3.5.0. `mermaid`, through `@streamdown/mermaid`,
   # resolves a 3.4.x below it. The selector matches only versions below the fix, so the override
