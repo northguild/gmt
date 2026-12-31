@@ -27,7 +27,8 @@ import {
  *   difference between two UTC values is not an exact interval (ERFA `dtf2d.c` Notes 4 and 7). On
  *   `"TAI"`, `"TT"` and `"TCG"` it is read from the label `toTAI` / `toTT` / `toTCG` writes. TDB
  *   is not available.
- * - Accepts any offset or bracketed zone, and a listed leap second `…T23:59:60Z`.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns `null`. A listed leap second `…T23:59:60Z` is accepted.
  * - Domain: 1972-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z UTC; `null` outside it. Within
  *   about 20 µs of the end of 9999 (on UTC, TAI and TT) or a fraction of a µs of 1972-01-01 (on
  *   TAI and TT) it also returns `null`, because the nearest double lies outside the domain (the
@@ -43,6 +44,7 @@ import {
  * @example toModifiedJulianDate("2000-01-01T11:58:55.816Z", "TT") // 51544.5
  * @example toModifiedJulianDate("2026-01-01T00:00:00Z", "TAI") // 61041.00042824... (61041 + 37 / 86400)
  * @example toModifiedJulianDate("1971-12-31T23:59:59Z") // null — before 1972
+ * @example toModifiedJulianDate("2024-01-01T02:00:00+02:00[Europe/Athens]") // null — no annotation of any kind
  */
 export function toModifiedJulianDate(
   isoString: string,

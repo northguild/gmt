@@ -22,7 +22,8 @@ import {
  *   from `jd1 + jd2` of the parts `toJulianDateParts` writes, which rounds twice.
  * - On `"UTC"` the count is ERFA's quasi-JD, the same as `toJulianDateParts`: a leap-second day
  *   counts as one day. On `"TAI"`, `"TT"` and `"TCG"` it is a true JD. TDB is not available.
- * - Accepts any offset or bracketed zone, and a listed leap second `…T23:59:60Z`.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns `null`. A listed leap second `…T23:59:60Z` is accepted.
  * - Domain: 1972-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z UTC; `null` outside it. Within
  *   half a double's spacing of 1972-01-01 (on TAI and TT; at most about 20 µs, measured 6.1 µs on
  *   TAI and 19.8 µs on TT) or of the end of 9999 (on UTC, TAI and TT; at most about 40 µs) it also
@@ -38,6 +39,7 @@ import {
  * @example toJulianDate("2000-01-01T11:58:55.816Z", "TT") // 2451545
  * @example toJulianDate("2026-01-01T12:00:00.00002Z") // 2461042 — a double there is 40.2 µs wide, so 20 µs past noon rounds back to noon
  * @example toJulianDate("1971-12-31T23:59:59Z") // null — before 1972
+ * @example toJulianDate("2024-01-01T02:00:00+02:00[Europe/Athens]") // null — no annotation of any kind
  */
 export function toJulianDate(
   isoString: string,

@@ -23,7 +23,8 @@ import {
  *   day is not `.0`, and the difference between two UTC JDs is not an exact interval (ERFA
  *   `dtf2d.c` Notes 4 and 7). On `"TAI"`, `"TT"` and `"TCG"` it is a true JD, read from the label
  *   `toTAI` / `toTT` / `toTCG` writes. TDB is not available.
- * - Accepts any offset or bracketed zone, and a listed leap second `…T23:59:60Z`.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns `null`. A listed leap second `…T23:59:60Z` is accepted.
  * - Domain: 1972-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z UTC; `null` outside it.
  *
  * @param isoString ISO 8601 instant string
@@ -36,6 +37,7 @@ import {
  * @example toJulianDateParts("2016-12-31T23:59:60Z") // { jd1: 2457754, jd2: 0.4999884260598836 } (86399 / 172802)
  * @example toJulianDateParts("2026-01-01T00:00:00Z", "TAI") // { jd1: 2461041, jd2: 0.50042824... }
  * @example toJulianDateParts("1971-12-31T23:59:59Z") // null — before 1972
+ * @example toJulianDateParts("2024-01-01T02:00:00+02:00[Europe/Athens]") // null — no annotation of any kind
  */
 export function toJulianDateParts(
   isoString: string,

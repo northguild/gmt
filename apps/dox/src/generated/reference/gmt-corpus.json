@@ -24487,6 +24487,10 @@
       {
         "call": "toJ2000Seconds(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toJ2000Seconds(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24520,6 +24524,10 @@
       {
         "call": "toJulianDate(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toJulianDate(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24557,6 +24565,10 @@
       {
         "call": "toJulianDateParts(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toJulianDateParts(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24590,6 +24602,10 @@
       {
         "call": "toModifiedJulianDate(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toModifiedJulianDate(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24623,6 +24639,10 @@
       {
         "call": "toTAI(\"1971-12-31T00:00:00Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTAI(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -24660,6 +24680,10 @@
       {
         "call": "toTCG(\"1971-12-31T23:59:59Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTCG(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -24693,6 +24717,10 @@
       {
         "call": "toTT(\"1971-12-31T23:59:59Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTT(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -24730,6 +24758,10 @@
       {
         "call": "toTai64n(\"1971-12-31T00:00:00Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTai64n(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
