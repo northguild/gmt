@@ -690,7 +690,7 @@ function removableFinding(state, check, isForced, runUrl) {
         .join("; ")}.`
     : `Every probe for **${id}** returns the spec value on temporal-polyfill ${polyfill} on every engine in its scope (${scopeLabels}), so the workaround can go.`;
   const scope = w.engines
-    ? `only ${w.engines.join(" and ")}: ${w.engines.length === 1 ? "only that engine's Intl shows" : "only those engines show"} the defect, so the other rows are out of scope and count for nothing`
+    ? `only ${w.engines.join(", ")}: only that engine's Intl shows the defect, so the other rows are out of scope and count for nothing`
     : "every engine";
   const paragraphs = [
     opening,

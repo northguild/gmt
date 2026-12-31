@@ -325,10 +325,6 @@ describe("runBrowserCompat with a fake browser", () => {
       state: "out-of-scope",
       engines: ["firefox"],
     });
-    expect(verdict.workarounds.find((w) => w.id === "D23")).toMatchObject({
-      state: "removable",
-      engines: ["v8", "webkit"],
-    });
     expect(verdict.workarounds.find((w) => w.id === "D19")).toMatchObject({
       state: "removable",
       engines: ["webkit"],

@@ -104,12 +104,12 @@ export const WORKAROUNDS = [
   },
   {
     defects: ["D23"],
-    // Bun's JavaScriptCore fails the D23 repro too, so its verdict counts beside V8's.
-    engines: ["v8", "webkit"],
+    // Judged on every engine. Only V8 aborts, but SpiderMonkey and JavaScriptCore also resolve no
+    // `year` for these patterns, and JavaScriptCore types the part `unknown`.
     title:
       "D23 — formatToParts and formatRangeToParts abort V8 on a week-of-year year field (nodejs/node#67076)",
     trigger:
-      "every V8 this check and the temporal-compat-chromium verdict read passes the D23 repro (a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part), so do the temporal-compat-webkit, -webkit-macos and -bun verdicts (JavaScriptCore), and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
+      "the D23 repro passes on every engine (a gd formatter with year numeric and month short resolves a year): in this check, and in the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts; the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part, and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
     steps: [
       "Delete weekYearSynth.ts and its test, the crash signal and path B in weekYearGuard.ts (a flagged formatter takes native parts with the year patched everywhere), and the D23 repro in repros.ts.",
       "Keep every expected-value row: the values are ECMA-402's and hold either way.",

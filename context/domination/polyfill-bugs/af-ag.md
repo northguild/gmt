@@ -20,7 +20,8 @@ cause, guarded as two groups:
    26.8.2, 26.10.0, 26.12.1, 26.13.0, 26.13.1 (CLDR 48.0). A range pattern with `Y` only on one side triggers it too: kok
    generic `GyMd` (greatest difference `G`) is `d-M-y GGGGG – d-M-Y GGGGG`, so a `kok-u-ca-coptic` range across years 0
    and 1 AM aborts while ranges inside one era do not. No public GMT call reaches it (43 calls tried on 26.13.1). The same V8 drops `year` from `resolvedOptions()` for such a pattern; the fix keeps it, which is the signal
-   GMT reads.
+   GMT reads. Firefox 155, WebKit 26.6 and Bun 1.5.0 (ICU 79.1) drop it too, but none of them stops: Firefox types the part
+   `year`, and JavaScriptCore types it `unknown`.
 
 Not a polyfill defect: the polyfill's `toLocaleString` and GMT both format through the host's `Intl.DateTimeFormat`.
 
@@ -37,8 +38,8 @@ string from `formatRange`; `D17` keeps its parts merge, which only SpiderMonkey 
 sweeps every CLDR locale weekly, so a new `Y` pattern is found before a user meets it.
 
 **Upstream.** [nodejs/node#67076](https://github.com/nodejs/node/issues/67076) asks v22.x, v24.x and v26.x to take
-`0426b0d1045d`; CLDR-19873 above. **Retires** `D23` when every V8 GMT supports has `0426b0d1045d`, and `D24` when CLDR prints
-`y` (which also ends `D23`).
+`0426b0d1045d`; CLDR-19873 above. **Retires** `D23` when every V8 GMT supports has `0426b0d1045d` and
+Firefox, WebKit and Bun also resolve the `year`, and `D24` when CLDR prints `y` (which also ends `D23`, on every engine).
 
 ## AG. Other wrong years in formatted text, ranges that drop a field, and islamic calendar names (engine, ICU and CLDR)
 

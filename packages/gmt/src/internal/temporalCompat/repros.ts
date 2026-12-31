@@ -74,8 +74,9 @@ export interface Repro extends Omit<ProbeRepro, "defect"> {
  * for the first, linear work about ten times as long. The repro runs the first call and fails at
  * once, without the second, when it took longer than `D9_CEILING_MS` (5,000 ms): bounded work is
  * far under that, and the second call would cost ten times as much. Otherwise it passes when
- * `t2 < 3 × t1 + 10` ms (a ratio is independent of engine speed). Any result other than a
- * RangeError from either call fails it. GMT's `assertMonthsInRange` (`monthRange.ts`) throws first.
+ * `t2 < 3 × t1 + 10` ms (a ratio is independent of engine speed), where `t1` is the shortest of
+ * three first calls: a pause of the process can only add time, and one in a single short first call
+ * would make linear work look bounded. Any result other than a RangeError from a call fails it. GMT's `assertMonthsInRange` (`monthRange.ts`) throws first.
  * Cost on 1.0.9, the runtime GMT ships, measured on Node: the first call takes about 15 ms and
  * the second about 100 ms, so both pass the ceiling and the ratio fails the repro (linear work).
  * Polyfill 0.5.1 stops adding at the range limit, and its first call alone takes about 12 s to
@@ -85,6 +86,7 @@ const D9_OUT_OF_RANGE_MONTHS = 40_000_000;
 const D9_CEILING_MS = 5_000;
 const D9_RATIO = 3;
 const D9_SLACK_MS = 10;
+const D9_FIRST_CALLS = 3;
 
 function millisecondsToThrow(months: number): number | string {
   const start = Temporal.PlainDate.from("2024-01-15[u-ca=hebrew]");
@@ -107,12 +109,16 @@ const d9OutOfRangeRepros: readonly Repro[] = [
     name: "outOfRangeMonthsThrowInBoundedTime",
     expected: "bounded",
     run: () => {
-      const t1 = millisecondsToThrow(D9_OUT_OF_RANGE_MONTHS);
-      if (typeof t1 === "string") {
-        return t1;
-      }
-      if (t1 > D9_CEILING_MS) {
-        return `${t1.toFixed(0)} ms for ${D9_OUT_OF_RANGE_MONTHS} months, over ${D9_CEILING_MS} ms`;
+      let t1 = Infinity;
+      for (let call = 0; call < D9_FIRST_CALLS; call++) {
+        const ms = millisecondsToThrow(D9_OUT_OF_RANGE_MONTHS);
+        if (typeof ms === "string") {
+          return ms;
+        }
+        if (ms > D9_CEILING_MS) {
+          return `${ms.toFixed(0)} ms for ${D9_OUT_OF_RANGE_MONTHS} months, over ${D9_CEILING_MS} ms`;
+        }
+        t1 = Math.min(t1, ms);
       }
       const t2 = millisecondsToThrow(D9_OUT_OF_RANGE_MONTHS * 10);
       if (typeof t2 === "string") {
@@ -225,8 +231,9 @@ const d24Repros: readonly Repro[] = weekYearInputs.map((input) => ({
 
 /**
  * D23: a component-option formatter resolves a year field for a pattern that holds the week-year.
- * V8 without commit 0426b0d1045d resolves `undefined` there and aborts in `formatToParts`, and
- * a fixed V8, SpiderMonkey and JavaScriptCore resolve `numeric` (ECMA-402 CreateDateTimeFormat).
+ * V8 without commit 0426b0d1045d resolves `undefined` there and aborts in `formatToParts`, and a
+ * fixed V8 resolves `numeric` (ECMA-402 CreateDateTimeFormat). SpiderMonkey and JavaScriptCore
+ * resolve `undefined` too, without an abort.
  * No parts call is made: the canary script confirms the abort in a child process, on Node only.
  */
 const d23Repros: readonly Repro[] = [

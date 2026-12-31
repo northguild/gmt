@@ -2842,51 +2842,17 @@ describe("workarounds scoped to WebKit, with two WebKit legs", () => {
   });
 });
 
-describe("D23, with its own engines", () => {
-  const engines = WORKAROUNDS.find((w) => w.defects.join("+") === "D23")
-    ?.engines as string[];
-  /** D23's row where every probe passes, on one engine. */
-  const passing = (engine: string) =>
-    workaround(
-      "D23",
-      workaroundState({ probes: 1, failing: 0, engines }, engine).state,
-      { engines },
-    );
-  const green = {
-    "temporal-compat-check": check([passing("v8")]),
-    "temporal-compat-chromium": browserCompat("chromium", [passing("v8")]),
-    "temporal-compat-firefox": browserCompat("firefox", [passing("firefox")]),
-    "temporal-compat-webkit": browserCompat("webkit", [passing("webkit")]),
-    "temporal-compat-webkit-macos": browserCompat("webkit-macos", [
-      passing("webkit"),
-    ]),
-    "temporal-compat-bun": browserCompat("bun", [passing("webkit")]),
-    "temporal-oracle": oracle(),
-  };
-
-  const ids = (verdicts: unknown) =>
-    removableEverywhere(verdicts as never).map((s) => s.id);
-
-  it("is removable when every source in its scope passes, Bun included", () => {
-    expect(ids(green)).toEqual(["D23"]);
-  });
-
-  it("names both engines in the removal issue's scope", () => {
-    const finding = findings(withNative(green), ORACLE_CONTEXT).find(
-      (f) => f.key === "temporal-compat/removable/D23",
-    );
-    expect(finding?.body).toContain(
-      "**Scope:** only v8 and webkit: only those engines show the defect, so the other rows are out of scope and count for nothing.",
-    );
-  });
+describe("D23, judged on every engine", () => {
+  const d23 = WORKAROUNDS.find((w) => w.defects.join("+") === "D23");
 
   it.each`
-    bun                                                    | what
-    ${null}                                                | ${"missing"}
-    ${couldNotRun("temporal-compat-bun", "bun not found")} | ${"could-not-run"}
-  `("is not removable with the Bun verdict $what", ({ bun }) => {
-    const verdicts = { ...green, "temporal-compat-bun": bun };
-    expect(ids(verdicts)).toEqual([]);
+    engine
+    ${"v8"}
+    ${"firefox"}
+    ${"webkit"}
+  `("counts a pass on $engine", ({ engine }) => {
+    const row = { probes: 1, failing: 0, engines: d23?.engines };
+    expect(workaroundState(row, engine).state).toBe("removable");
   });
 });
 
