@@ -19,7 +19,8 @@ import {
  *   the result is the nanosecond at or before the true TCG.
  * - An inserted leap second maps to its own TCG instant: `2016-12-31T23:59:60Z` is
  *   `2017-01-01T00:01:09.063736307 TCG`. A second 60 on any other day returns "".
- * - Accepts any offset or bracketed zone; TCG has no zone. `TCG` is the FITS 4.0 time-scale token.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns "". TCG has no zone. `TCG` is the FITS 4.0 time-scale token.
  * - "" before 1972-01-01, for a result past year 9999, and on invalid input.
  *
  * @param isoString ISO 8601 instant string
@@ -31,6 +32,7 @@ import {
  * @example toTCG("2016-12-31T23:59:60Z") // "2017-01-01T00:01:09.063736307 TCG"
  * @example toTCG("2017-12-31T23:59:60Z") // "" — no leap second that day
  * @example toTCG("1971-12-31T23:59:59Z") // ""
+ * @example toTCG("2024-01-01T02:00:00+02:00[Europe/Athens]") // "" — no annotation of any kind
  */
 export function toTCG(isoString: string): string {
   try {

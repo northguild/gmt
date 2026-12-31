@@ -19,7 +19,8 @@ import {
  * - An inserted second has its own label: `2016-12-31T23:59:60Z` is `@40000000586846a400000000`.
  *   A second 60 on any other day returns "".
  * - Every nanosecond Temporal holds is kept; the label never has attoseconds.
- * - Accepts any offset or bracketed zone `toTAI` accepts.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns "".
  * - daemontools `tai64n` assumes the system clock counts TAI seconds since 1970-01-01 00:00:10 TAI
  *   (https://cr.yp.to/daemontools/tai64n.html): on a POSIX UTC clock its label is
  *   (TAI − UTC) − 10 = 27 s below this one from 2017 on, and `fromTai64n` reads it 27 s early.
@@ -34,6 +35,7 @@ import {
  * @example toTai64n("2016-12-31T23:59:60Z") // "@40000000586846a400000000" — the inserted second
  * @example toTai64n("2017-12-31T23:59:60Z") // "" — no leap second that day
  * @example toTai64n("1971-12-31T00:00:00Z") // ""
+ * @example toTai64n("2024-01-01T02:00:00+02:00[Europe/Athens]") // "" — no annotation of any kind
  */
 export function toTai64n(isoString: string): string {
   try {
