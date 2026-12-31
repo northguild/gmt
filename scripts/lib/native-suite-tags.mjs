@@ -11,7 +11,8 @@
  * - `KNOWN_NATIVE_FAILURES`: a test fails on the native engine and passes on
  *   `temporal-polyfill` in the same runtime. One row per test, one defect per row.
  * - `KNOWN_HOST_FAILURES`: a test fails on both engines in one runtime, so the runtime's data or
- *   setup is the cause, not Temporal. One group per cause, matched by pattern.
+ *   setup is the cause, not Temporal. One group per cause, matched by pattern. A runtime with a
+ *   newer CLDR than Node's is grouped here; the tests keep the text of the CLDR that Node has.
  *
  * `TAGGED_MISMATCHES` in `scripts/temporal-compat.mjs` keys oracle rows and cannot key a test, so
  * these lists are separate. A defect behind both names the same `defect` anchor in both.
@@ -22,7 +23,7 @@
  * fix it in GMT (a temporalCompat workaround for a polyfill defect), never tag it.
  */
 
-/** @typedef {"node" | "chromium" | "firefox" | "webkit" | "webkit-macos"} Leg */
+/** @typedef {"node" | "chromium" | "firefox" | "webkit" | "webkit-macos" | "node-next" | "bun"} Leg */
 
 const M_ANCHOR = "m-u-caislamic-is-accepted-instead-of-refused";
 const P_ANCHOR =
@@ -44,6 +45,8 @@ const AH_ANCHOR =
   "ah-webkit-throws-comparing-durations-when-the-days-go-past-the-date-range-webkit-only-engine";
 const AI_ANCHOR =
   "ai-webkit-throws-rounding-from-a-zoned-origin-behind-utc-near-the-first-instant-webkit-only-engine";
+const AL_ANCHOR =
+  "al-javascriptcore-reads-1-tevet-of-hebrew-year-0-as-30-kislev-bun-engine";
 const AJ_ANCHOR =
   "aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine";
 
@@ -54,8 +57,8 @@ const AJ_ANCHOR =
  * `context/domination/polyfill-bugs/`; `upstream` is the filed report's URL, or
  * `null` until one is filed.
  *
- * The 8 tests that fail on Node 26 and Chromium 153 (V8 on `temporal_rs`) and pass on the
- * polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
+ * The 8 tests that fail on Node 26, Node 27 alpha and Chromium 153 (V8 on `temporal_rs`) and pass
+ * on the polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
  * that fail on Firefox 155 (SpiderMonkey) and pass on the
  * polyfill are P: SpiderMonkey accepts a zoned string whose local date is -271821-04-19, where the
  * spec refuses it (Bugzilla 1998020). 112 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
@@ -72,6 +75,9 @@ const AJ_ANCHOR =
  * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and three
  * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH, AI and AJ are not filed yet.
  * Evidence: the records.
+ * Bun 1.5.0 is JavaScriptCore too and fails 24 of those rows, which also name the `bun` leg: T, AH, AI and AJ.
+ * One row is Bun's alone, AL: it fails the -003761-11-16 round trip that WebKit fails for D4, but its ICU 79.1
+ * counts Hebrew year 0 right and JavaScriptCore's workaround for the older count makes the wrong day. Not filed.
  * Goose Bay day rounding is not here: Node 26.14.0 and later round it as test262 says, and CI's Node leg runs a
  * later 26.x. Node 26.10.0 to 26.13.1 throw; the repo pins `devEngines.runtime` to ^26.14.0.
  *
@@ -81,56 +87,56 @@ export const KNOWN_NATIVE_FAILURES = [
   {
     file: "src/zoned/validate/isValidCalendarZonedDateTime.test.ts",
     test: "isValidCalendarZonedDateTime returns false for the unsupported calendar id islamic in 2024-01-10T12:00:00+00:00[UTC][u-ca=isl… (not in the proposal's calendar table)",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/internal/calendarDateString.test.ts",
     test: "parseCalendarDateValue throws for 2024-10-03[u-ca=islamic] (not in the proposal's calendar table)",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/plain/validate/isValidCalendarDate.test.ts",
     test: "isValidCalendarDate returns false for the unsupported calendar id in 2024-10-03[u-ca=islamic] (not in the proposal's calendar table)",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/plain/parse/parseDayFromCalendarDate.test.ts",
     test: "parseDayFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/plain/parse/parseEraFromCalendarDate.test.ts",
     test: "parseEraFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/plain/parse/parseEraYearFromCalendarDate.test.ts",
     test: "parseEraYearFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/plain/parse/parseMonthCodeFromCalendarDate.test.ts",
     test: "parseMonthCodeFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
   {
     file: "src/plain/parse/parseYearFromCalendarDate.test.ts",
     test: "parseYearFromCalendarDate returns '' for '2024-03-20[u-ca=islamic]'",
-    legs: ["node", "chromium"],
+    legs: ["node", "chromium", "node-next"],
     defect: M_ANCHOR,
     upstream: BOA_529,
   },
@@ -257,7 +263,7 @@ export const KNOWN_NATIVE_FAILURES = [
   {
     file: "src/plain/calculate/diffDateAsDuration.edges.test.ts",
     test: "diffDateAsDuration next to the range limits (CORE-6 §4.4) returns P2Y2M7D in years from -271821-04-20[u-ca=indian] to -271819-06-27[u-ca=indian] (xscan indian min[1], 800 d inside)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: T_ANCHOR,
     upstream: WEBKIT_331726,
   },
@@ -509,161 +515,161 @@ export const KNOWN_NATIVE_FAILURES = [
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P104249991374D with P1Y relative to 2000-01-01 as 1 (the most whole days a duration holds)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P1Y104249991008D with P1D relative to 2000-01-01 as 1 (366 days of P1Y bring the days to the m…)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19 as -1 (the day before the first date is never …)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19[u-ca=gregory] as -1 (a calendar-annotated first date)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19T00:00[u-ca=gregory] as -1 (a calendar-annotated first date-time dr…)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19[u-ca=iso8601] as -1 (an iso8601-annotated first date)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P1M with P400D relative to +275760-08-13 as -1 (P1M ends on the last date)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1W with P1D relative to +275760-09-13 as -1 (the day after the last date is never re…)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/calculate/totalDuration.test.ts",
     test: "totalDuration relative to the first days of the range totals -PT49H as -2.0416666666666665 days relative to -271821-04-22T19:03:58-04:56[America/Ne…",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/duration/calculate/totalDuration.test.ts",
     test: "totalDuration relative to the first days of the range totals -PT49H as -2.0416666666666665 days relative to -271821-04-22T13:28:34-10:31[Pacific/Ho…",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/internal/zonedWallClockDifference.test.ts",
     test: "durationTotal at the range limits totals -PT49H in day relative to -8639999740800000000000n in America/New_York as -2.0416666666666665 (polyfill throws)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/unix/format/formatRelativeUnix.test.ts",
     test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in America/New_York with floor as last month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/unix/format/formatRelativeUnix.test.ts",
     test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in America/New_York with ceil as this month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/unix/format/formatRelativeUnix.test.ts",
     test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in Pacific/Honolulu with floor as last month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/utc/format/formatRelativeUtc.test.ts",
     test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T00:56:02Z against -271821-05-20T00:56:02Z in America/New_York with floor as last month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/utc/format/formatRelativeUtc.test.ts",
     test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T00:56:02Z against -271821-05-20T00:56:02Z in America/New_York with ceil as this month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/utc/format/formatRelativeUtc.test.ts",
     test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T06:31:26Z against -271821-05-20T06:31:26Z in Pacific/Honolulu with floor as last month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/zoned/format/formatRelativeZoned.test.ts",
     test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-04:56[America/Ne… against -271821-05-19T20:00:00-04:56[America/Ne… with floor as last month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/zoned/format/formatRelativeZoned.test.ts",
     test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-04:56[America/Ne… against -271821-05-19T20:00:00-04:56[America/Ne… with ceil as this month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/zoned/format/formatRelativeZoned.test.ts",
     test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-10:31[Pacific/Ho… against -271821-05-19T20:00:00-10:31[Pacific/Ho… with floor as last month",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
     upstream: null,
   },
   {
     file: "src/internal/temporalCompat/largeMonthArithmetic.test.ts",
     test: 'D9 large non-ISO month arithmetic — differences, Duration relativeTo, zoned gmt.diffDate("2024-01-15[u-ca=hebrew]",… → 3_000_000 (hebrew: inverse of the addDate row)',
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AJ_ANCHOR,
     upstream: null,
   },
   {
     file: "src/internal/temporalCompat/monthRange.test.ts",
     test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is fewer months than the bound",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AJ_ANCHOR,
     upstream: null,
   },
   {
     file: "src/internal/temporalCompat/monthRange.test.ts",
     test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is 6,772,637 months (the largest of any calendar)",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     defect: AJ_ANCHOR,
     upstream: null,
   },
@@ -862,6 +868,13 @@ export const KNOWN_NATIVE_FAILURES = [
     legs: ["webkit", "webkit-macos"],
     defect: D4_ANCHOR,
     upstream: ICU_23007,
+  },
+  {
+    file: "src/internal/hebrewDates.test.ts",
+    test: "a repaired Hebrew text reads back parseDateWithPattern round-trips -003761-11-16",
+    legs: ["bun"],
+    defect: AL_ANCHOR,
+    upstream: null,
   },
   {
     file: "src/internal/hebrewDates.test.ts",
@@ -1509,10 +1522,11 @@ export const KNOWN_HOST_FAILURES = [
     // more causes show in the same rows: the zh range joiner is `-` where Node has ` - `, and Mac ja has the
     // space before the weekday of `webkit-macos-zh-ja-full-date-weekday-space`. Mac WebKit 26.6 on
     // macOS 27.0.1 prints the zh numerals as Node does, and still fails the ja rows.
+    // Bun 1.5.0 (ICU 79.1) prints `2017丁酉年二月1星期日` and `丁酉年二月1日 10:30` too.
     id: "webkit-lunisolar-day-numerals",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     reason:
-      "WebKit's locale data prints the day of a Chinese or Japanese chinese-calendar or dangi date in Latin digits where CLDR 48 has the traditional numeral.",
+      "WebKit's and Bun's locale data print the day of a Chinese or Japanese chinese-calendar or dangi date in Latin digits where CLDR 48 has the traditional numeral.",
     file: /\/test\/lunisolarText\.test\.ts$/,
     test: /\b(?:zh-u-ca-(?:chinese|dangi) (?:as|are|join to|falls back to two dates:)|ja-u-ca-(?:chinese|dangi) (?:as|are)) '/,
   },
@@ -1757,10 +1771,11 @@ export const KNOWN_HOST_FAILURES = [
     // engines: for the first day of year 1 of an Islamic calendar in az with `arab` digits, its own text says
     // `Before Hijra` beside the year 1. GMT prints `AH`, which is right: year 1 is in the era AH (Intl era/monthCode,
     // Table 1). The rows compare GMT with the host's text.
+    // Bun 1.5.0 (ICU 79.1) writes `Before Hijra` there too.
     id: "webkit-az-arab-first-year-era",
-    legs: ["webkit", "webkit-macos"],
+    legs: ["webkit", "webkit-macos", "bun"],
     reason:
-      "WebKit names the era of the first Islamic day Before Hijra where the year is 1 AH, so GMT's right text differs from the host's.",
+      "WebKit and Bun name the era of the first Islamic day Before Hijra where the year is 1 AH, so GMT's right text differs from the host's.",
     file: /\/decoratedYears\.test\.ts$/,
     test: exactly(
       "the first day of year 1 of an islamic calendar in az arab digits formatDate writes a 2-digit year as the host does",
@@ -1982,6 +1997,331 @@ export const KNOWN_HOST_FAILURES = [
       "an ISO 8601 range with a day writes the month in the form it takes beside one formatZonedRange prints the Chilean short month without its stop across years in Chinese digits",
       "formatZonedRange where a zone name changes its digits across the range writes 2023-05-01T07:30:00+01:00[Africa/Casabl… to 2025-03-12T18:45:00+00:00[Africa/Casabl… in gd with both zone names",
       "formatZonedRange: a range the year check cannot read is not blank writes both ends of a Hebrew range whose zone names differ in shape",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1), both passes, its own Intl text beside that of Node 26 (ICU 78.3, CLDR 48).
+    // CLDR 49 changes the patterns of hy (`2024 թ. փտվ 3` for `03 փտվ, 2024 թ.`, and spaces in ranges), th (`14:30 น.` for
+    // `14:30`), ko (`2024/2/3` for `2024. 2. 3.`, `14:30:45` for `14시 30분 45초`), id (`3/2/24` for `03/02/24`), hi
+    // (`3 फ़रवरी, 2024` for `3 फ़रवरी 2024`), vi (`3 tháng 2 2024` for `3 tháng 2, 2024`), is (`10.2026` for `10. 2026`),
+    // tr (`3.2.2024` for `03.02.2024`), id and jv (ranges lose their spaces; jv also writes the numeric date `25-12` for
+    // `25/12`), as (`২০২৩ মাৰ্চ ৫, দেও` for `৫ মাৰ্চ, ২০২৩, দেও`) and zu (the weekday first in a buddhist range). Bun's
+    // text also has other patterns for en (`’24` for `24`, `Thu, AD, 6 AM` for `AD Thu, 6 AM`), my, af buddhist, eo,
+    // and ja and tr japanese. The ja D29 row is an hour cycle and no pattern: `resolvedOptions().hourCycle` for ja with
+    // `hour12: true` is `h11` on Bun and `h12` on Node, so a single time at 00:05 is `午前0:05`, the range
+    // `午前0時05分～2時05分` agrees with it and GMT keeps the range.
+    id: "bun-date-and-time-patterns",
+    legs: ["bun"],
+    reason:
+      "Bun's locale data has other date and time patterns than CLDR 48 for these locales.",
+    file: /\/(?:formatCalendar|formatCalendarUnix|formatCalendarUtc|formatCalendarZoned|formatDate|formatDateRange|formatDateTime|formatDateTimeRange|formatMonthDay|formatTime|formatUnix|formatYearMonth|formatZonedDateTime|formatZonedRange|formatZonedToParts|japaneseEraOrder|julianCutover|julianCutoverDigits|rangeFields|rangeLoss|yearPrinting)\.test\.ts$/,
+    test: exactly(
+      "D28: chinese and dangi related year at full width under year 2-digit leaves a gregory year 2-digit and a chinese year numeric untouched",
+      "D29: the engine's range stays when no end is at the hour a 12-hour cycle wraps formatDateTimeRange of 'ja' with era, year, month and time from '1990-04-02T00:05:00' is '西暦1990/4 午前12:05～西暦1990/4 午前2:05' (the start at midnight)",
+      "a month and day in two eras names no year tr prints both dates of a japanese range from before 1873 in full: 1860-03-05 to 2019-05-01",
+      "a month and day in two eras names no year tr prints both dates of a japanese range from before 1873 in full: 1872-12-31 to 1873-01-01",
+      "a range whose ends differ in a field a single date does not print formatDateTimeRange and formatZonedRange keep both hours (era, weekday and hour)",
+      "a rebuilt range prints the field that tells its two dates apart formatDateRange of 'as' with weekday, month and day prints the year of dates a year apart",
+      "formatCalendar locale matrix beyond-threshold absolute fallback for hy-AM as 22 մարտի, 2024 թ., 14:30",
+      "formatCalendar locale matrix beyond-threshold absolute fallback for th-TH as 22 มีนาคม 2567 เวลา 14:30",
+      "formatCalendar locale matrix formats tomorrow for th-TH as พรุ่งนี้ เวลา 14:30",
+      "formatCalendarUnix locale matrix formats tomorrow for th-TH as พรุ่งนี้ เวลา 14:30",
+      "formatCalendarUtc locale matrix formats tomorrow for th-TH as พรุ่งนี้ เวลา 14:30",
+      "formatCalendarZoned locale matrix formats tomorrow for th-TH as พรุ่งนี้ เวลา 14:30",
+      "formatDate before the ICU change date af buddhist prints 1549-12-29 as '12/29/2092 BE'",
+      "formatDate formats valid date 2024-02-03 for hi-IN with options year numeric, month long, day numeric to 3 फ़रवरी 2024",
+      "formatDate formats valid date 2024-02-03 for hy-AM with options dateStyle long to 03 փետրվարի, 2024 թ.",
+      "formatDate formats valid date 2024-02-03 for hy-AM with options dateStyle medium to 03 փտվ, 2024 թ.",
+      "formatDate formats valid date 2024-02-03 for hy-AM with options year numeric, month long, day numeric to 3 փետրվարի, 2024 թ.",
+      "formatDate formats valid date 2024-02-03 for hy-AM with options year numeric, month short, day numeric to 3 փտվ, 2024 թ.",
+      "formatDate formats valid date 2024-02-03 for id-ID with options dateStyle short to 03/02/24",
+      "formatDate formats valid date 2024-02-03 for my-MM with options dateStyle full to ၂၀၂၄ ဖေဖော်ဝါရီ ၃ စနေ",
+      "formatDate formats valid date 2024-02-03 for vi-VN with options year numeric, month long, day numeric to 3 tháng 2, 2024",
+      "formatDateRange formats a valid date range for locale id-ID with options { dateStyle: 'short' } to 3/2/24 - 5/2/24",
+      "formatDateRange formats a valid date range for locale jv-ID with options { dateStyle: 'long' } to 3 - 5 Februari 2024",
+      "formatDateRange formats a valid date range for locale jv-ID with options { dateStyle: 'short' } to 03-02-2024 - 05-02-2024",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for hi-IN with options { year: 'numeric', month: 'long', …(4) } to 3 फ़रवरी 2024 को 2:30:45 pm बजे",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for hy-AM with options { dateStyle: 'long', timeStyle: 'long' } to 03 փետրվարի, 2024 թ., 14:30:45",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for hy-AM with options { dateStyle: 'medium', …(1) } to 03 փտվ, 2024 թ., 14:30:45",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for hy-AM with options { year: 'numeric', month: 'long', …(4) } to 3 փետրվարի, 2024 թ., 14:30:45",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for hy-AM with options { year: 'numeric', …(4) } to 3 փտվ, 2024 թ., 14:30",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for id-ID with options { dateStyle: 'short', …(1) } to 03/02/24, 14.30",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for my-MM with options { dateStyle: 'full', timeStyle: 'full' } to ၂၀၂၄ ဖေဖော်ဝါရီ ၃ စနေ ၁၄:၃၀:၄၅",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for th-TH with options { dateStyle: 'short', …(1) } to 3/2/67 14:30",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for th-TH with options { year: 'numeric', …(4) } to 03/02/2567 14:30",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for vi-VN with options { year: 'numeric', month: 'long', …(4) } to lúc 14:30:45 3 tháng 2, 2024",
+      "formatDateTimeRange formats a valid datetime range for locale hi-IN with options { dateStyle: 'long', timeStyle: 'long' } to 3 फ़रवरी 2024, 2:30:45 pm - 4:46:15 pm",
+      "formatDateTimeRange formats a valid datetime range for locale hy-AM with options { dateStyle: 'long', timeStyle: 'long' } to 3 փետրվարի, 2024 թ., 14:30:45 - 16:46:15",
+      "formatDateTimeRange formats a valid datetime range for locale hy-AM with options { dateStyle: 'short', …(1) } to 03.02.24, 14:30-16:46",
+      "formatDateTimeRange formats a valid datetime range for locale hy-AM with options { hour: 'numeric', minute: 'numeric' } to 14:30-16:46",
+      "formatDateTimeRange formats a valid datetime range for locale id-ID with options { dateStyle: 'long', timeStyle: 'long' } to 3 Februari 2024 14.30.45 - 16.46.15",
+      "formatDateTimeRange formats a valid datetime range for locale id-ID with options { dateStyle: 'short', …(1) } to 03/02/24 14.30-16.46",
+      "formatDateTimeRange formats a valid datetime range for locale jv-ID with options { dateStyle: 'long', timeStyle: 'long' } to 3 Februari 2024, 14:30:45 - 16:46:15",
+      "formatDateTimeRange formats a valid datetime range for locale jv-ID with options { dateStyle: 'short', …(1) } to 03-02-2024, 14:30 - 16:46",
+      "formatDateTimeRange formats a valid datetime range for locale jv-ID with options { hour: 'numeric', minute: 'numeric' } to 14:30 - 16:46",
+      "formatDateTimeRange formats a valid datetime range for locale vi-VN with options { dateStyle: 'long', timeStyle: 'long' } to 14:30:45 - 16:46:15 3 tháng 2, 2024",
+      "formatMonthDay formats --12-25 for jv-ID as 25/12 with no options and short, 25 Des for medium, 25 Desember for full and long and 25 Desember for month long",
+      "formatTime formats valid time 14:30:45 for ko-KR with options { hour: 'numeric', …(3) } to 14시 30분 45초",
+      "formatTime formats valid time 14:30:45 for th-TH with options { hour: '2-digit', minute: '2-digit' } to 14:30",
+      "formatTime formats valid time 14:30:45 for th-TH with options { timeStyle: 'short' } to 14:30",
+      "formatUnix locale coverage — medium/short (UTC) formats for hy-AM as 29 փտվ, 2024 թ., 00:00",
+      "formatUnix locale coverage — medium/short (UTC) formats for th-TH as 29 ก.พ. 2567 00:00",
+      "formatYearMonth formats 2026-10 for is-IS as 10. 2026 with no options, 10. 2026 for short, okt. 2026 for medium, október 2026 for full and long and október 2026 for month long",
+      "formatYearMonth formats 2026-10 for ko-KR as 2026. 10. with no options, Set { '26. 10.', '2026. 10.' } for short, 2026. 10. for medium, 2026년 10월 for full and long and 2026년 10월 for month long",
+      "formatYearMonth formats 2026-10 for my-MM as ၂၀၂၆-၁၀ with no options, ၂၆-၁၀ for short, ၂၀၂၆ အောက် for medium, ၂၀၂၆ အောက်တိုဘာ for full and long and ၂၀၂၆ အောက်တိုဘာ for month long",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+03:00[Europe/Istanb… for tr-TR with options { year: 'numeric', …(6) } to 03.02.2024 14:30:45",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+04:00[Asia/Yerevan] for hy-AM with options { dateStyle: 'long', timeStyle: 'long' } to 03 փետրվարի, 2024 թ., 14:30:45 GMT+4",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+04:00[Asia/Yerevan] for hy-AM with options { dateStyle: 'medium', …(1) } to 03 փտվ, 2024 թ., 14:30:45",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+04:00[Asia/Yerevan] for hy-AM with options { year: 'numeric', month: 'long', …(4) } to 3 փետրվարի, 2024 թ., 14:30:45",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+04:00[Asia/Yerevan] for hy-AM with options { year: 'numeric', …(4) } to 3 փտվ, 2024 թ., 14:30",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+05:30[Asia/Kolkata] for hi-IN with options { year: 'numeric', month: 'long', …(4) } to 3 फ़रवरी 2024 को 2:30:45 pm बजे",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+06:30[Asia/Yangon] for my-MM with options { dateStyle: 'full', timeStyle: 'full' } to ၂၀၂၄ ဖေဖော်ဝါရီ ၃ စနေ မြန်မာ အချိန် ၁၄:…",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+07:00[Asia/Bangkok] for th-TH with options { dateStyle: 'short', …(1) } to 3/2/67 14:30",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+07:00[Asia/Bangkok] for th-TH with options { year: 'numeric', …(4) } to 03/02/2567 14:30",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+07:00[Asia/Ho_Chi_M… for vi-VN with options { year: 'numeric', month: 'long', …(4) } to lúc 14:30:45 3 tháng 2, 2024",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+07:00[Asia/Jakarta] for id-ID with options { dateStyle: 'short', …(1) } to 03/02/24, 14.30",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+09:00[Asia/Seoul] for ko-KR with options { year: 'numeric', …(4) } to 2024. 02. 03. 오후 02:30",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+09:00[Asia/Seoul] for ko-KR with options { year: 'numeric', …(5) } to 2024. 02. 03. 오후 02:30:45",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+09:00[Asia/Seoul] for ko-KR with options { year: 'numeric', …(6) } to 2024. 02. 03. 오후 02:30:45",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+09:00[Asia/Seoul] for ko-KR with options { year: 'numeric', …(6) } to 2024. 2. 3. 14시 30분 45초",
+      "formatZonedRange formats valid zoned datetime range for hi-IN with { dateStyle: 'long', timeStyle: 'long' }",
+      "formatZonedRange formats valid zoned datetime range for hy-AM with { dateStyle: 'long', timeStyle: 'long' }",
+      "formatZonedRange formats valid zoned datetime range for hy-AM with { dateStyle: 'short', …(1) }",
+      "formatZonedRange formats valid zoned datetime range for hy-AM with { hour: 'numeric', …(2) }",
+      "formatZonedRange formats valid zoned datetime range for id-ID with { dateStyle: 'short', …(1) }",
+      "formatZonedRange formats valid zoned datetime range for jv-ID with { dateStyle: 'long', timeStyle: 'long' }",
+      "formatZonedRange formats valid zoned datetime range for jv-ID with { dateStyle: 'short', …(1) }",
+      "formatZonedRange formats valid zoned datetime range for jv-ID with { hour: 'numeric', …(2) }",
+      "formatZonedRange formats valid zoned datetime range for vi-VN with { dateStyle: 'long', timeStyle: 'long' }",
+      "formatZonedToParts locale matrix — dateStyle/timeStyle returns exact parts for hy-AM",
+      "formatZonedToParts locale matrix — dateStyle/timeStyle returns exact parts for th-TH",
+      "japanese same-day time ranges before 1873 prints the day once from '1850-01-09T00:00:00' to '1850-01-09T09:00:00' in eo-001: 'm, 09 Jan 1850 n.e., 00-09'",
+      "ranges that join a year's digits to the month's prints 1549-12-29 to 1550-03-04 in buddhist as '209212 ULwesine - 20933 UMgqibelo'",
+      "ranges that join a year's digits to the month's prints 1549-12-29 to 2024-03-04 in roc as '36312 ULwesine - 1133 UMsombuluko'",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48). CLDR 49 changes the names of my (the era
+    // `အေဒီ` for `အဒေီ`), bn (`খ্রি.` for `খৃষ্টাব্দ`, and month names), fa (`ژانویه` for `ژانویهٔ`), jv (`AM` and `PM` for
+    // `Isuk` and `Wengi`), af (`die middag` for `in die middag`) and the de roc era (`vdR` for `v. VR China`). Bun's text
+    // also has `lauantai` for the fi `lauantaina`, and `فروری` for the Kashmiri `فرؤری`.
+    id: "bun-month-era-and-day-period-names",
+    legs: ["bun"],
+    reason:
+      "Bun's locale data spells these month, weekday, era and day period names in another way than CLDR 48.",
+    file: /\/(?:formatDateTime|formatTime|formatZonedDateTime|getLocaleEraNames|getLocaleMeridiems|getLocaleMonthNames|isoMonthNames|japaneseEraOrder|julianCutoverStandIn|localeMonthNames|parseDateTimeWithPattern|parseDateWithPattern|parseTimeWithPattern|parseWithPatternTextForms|rangeFields|yearPrinting)\.test\.ts$/,
+    test: exactly(
+      "D25: a date before 1873 keeps the japanese order of day and month formats 1850-03-04 in my-u-ca-japanese with {} as အဒေီ ၀၄/၀၃/၁၈၅၀",
+      "D29: a range whose pattern drops the day period both singles print formatDateTimeRange and formatZonedRange of 'af-NA' keep the period of both times",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTime prints the Kashmiri month after a time",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTimeRange prints both Kashmiri months before their days",
+      "formatDateTime formats valid datetime 2024-02-03T14:30:45 for jv-ID with options { year: 'numeric', …(6) } to 03-02-2024, 02:30:45 Wengi",
+      "formatTime formats valid time 14:30:45 for jv-ID with options { hour: '2-digit', …(3) } to 02:30:45 Wengi",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+07:00[Asia/Jakarta] for jv-ID with options { year: 'numeric', …(6) } to 03-02-2024, 02:30:45 Wengi",
+      "getLocaleEraNames returns Gregorian era names (long/short/narrow) for bn-BD",
+      "getLocaleEraNames returns Gregorian era names (long/short/narrow) for my-MM",
+      "getLocaleMeridiems returns [Isuk, Wengi] for jv-ID",
+      "getLocaleMonthNames returns 12 Gregorian month names (long/short/narrow) for bn-BD",
+      "japanese field order before 1873 prints '1500-05-06' in my as 'အဒေီ ၀၆/၀၅/၀၀'",
+      "japanese field order before 1873 prints '1850-05-06' in my as 'အဒေီ ၀၆/၀၅/၅၀'",
+      "japanese field order before 1873 prints '1869-05-06' in my as 'အဒေီ ၀၆/၀၅/၆၉'",
+      "localeMonthNames lists fa-IR month 0 as ژانویهٔ beside a year and ژانویهٔ in a full date",
+      "parseDateTimeWithPattern weekday names in the format context reads fi's format weekday name, as a date writes it",
+      "parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR reads 0044-01-01 খৃষ্টাব্দ against yyyy-MM-dd GG in bn-BD as '0044-01-01'",
+      "parseDateWithPattern in fa-IR, th-TH, ar-EG, fi-FI and pt-BR reads 0044-01-01 အဒေီ against yyyy-MM-dd GG in my-MM as '0044-01-01'",
+      "parseDateWithPattern weekday names in the format context and the stand-alone context reads the format weekday name of fi",
+      "parseTimeWithPattern meridiems and separators of the locales added to the matrix reads 2:30 Isuk against h:mm a in jv-ID as '02:30:00'",
+      "parseTimeWithPattern meridiems and separators of the locales added to the matrix reads 2:30 PM against h:mm a in jv-ID as ''",
+      "parseTimeWithPattern meridiems and separators of the locales added to the matrix reads 2:30 Wengi against h:mm a in jv-ID as '14:30:00'",
+      "pattern parsers read canonically equivalent text alike parseDateWithPattern reads '15 ژانویهٔ 2024' of fa-IR-u-ca-gregory in NFC and NFD as '2024-01-15'",
+      "pattern parsers read canonically equivalent text alike parseYearMonthWithPattern reads 'ژانویهٔ 2024' of fa-IR-u-ca-gregory in NFC and NFD as '2024-01'",
+      "roc ranges before the change date keep the engine's layout prints de '1549-12-29' to '1549-12-31' with { dateStyle: 'short' } as 'v. VR China 63-12-29 - 63-12-31'",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48). CLDR 49 changes the tr and fr zone names:
+    // `TSİ` for `GMT+3`, `TU` for `UTC`. The pt `gmtFormat` goes from `GMT{0}` to `{0} GMT` (`-3 GMT`). zh-Hant, vi and
+    // id drop the short generic name `ET` of America/New_York, so zh-TW, vi-VN and id-ID write `紐約時間`, `Giờ New York`
+    // and `Waktu New York`. my gains names for the Greenland zones, so America/Scoresbysund has a summer name where Node
+    // writes `GMT-၀၁:၀၀`. gl drops London's `hora de verán británica` in year 84610: `GMT+01:00`.
+    id: "bun-zone-names",
+    legs: ["bun"],
+    reason:
+      "Bun's locale data names these time zones in another way than CLDR 48.",
+    file: /\/(?:formatTimeZoneName|formatZonedDateTime|formatZonedRange|formatZonedRangeDayPeriod|weekYearZoneNames)\.test\.ts$/,
+    test: exactly(
+      "D24: a zone name with digits writes the gl Hebrew date and zone of +084610-09-26T10:20:30+01:00[Europe/Lon…",
+      "formatTimeZoneName season-independent styles (shortGeneric/longGeneric) returns the same name in January and July for id-ID",
+      "formatTimeZoneName season-independent styles (shortGeneric/longGeneric) returns the same name in January and July for vi-VN",
+      "formatTimeZoneName season-independent styles (shortGeneric/longGeneric) returns the same name in January and July for zh-TW",
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+03:00[Europe/Istanb… for tr-TR with options { dateStyle: 'long', timeStyle: 'long' } to 3 Şubat 2024 14:30:45 GMT+3",
+      "formatZonedRange formats valid zoned datetime range for pt-BR with { hour: 'numeric', …(2) }",
+      "formatZonedRange formats valid zoned datetime range for pt-PT with { hour: 'numeric', …(2) }",
+      "formatZonedRange formats valid zoned datetime range for tr-TR with { dateStyle: 'long', timeStyle: 'long' }",
+      "formatZonedRange where a range writes the period another way keeps the period and the dates for French, short width",
+      "formatZonedRange where a zone name changes its digits across the range writes 2024-03-01T05:30:00-01:00[America/Score… to 2024-07-12T17:45:00-01:00[America/Score… in my with both zone names",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48). CLDR 49 changes the he relative words
+    // (`בשבוע שעבר` for `השבוע שעבר`). Bun's text also has `আগে` for the bn `পূর্বে`; `minggu kepungkur` for the jv
+    // `pekan wingi`, and `3 dina kepungkur` for `3 dino kepungkur`; `ngày mai` for the vi `Ngày mai` and `2 tiếng` for
+    // `2 giờ`; `घंटे और` for the hi `घंटे, और`; and `၁ ရက်၊ ၂ နာရီ နှင့်` for the my list `၁ ရက် - ၂ နာရီနှင့်`.
+    id: "bun-relative-time-and-unit-words",
+    legs: ["bun"],
+    reason:
+      "Bun's locale data has other relative time, unit and list words than CLDR 48 for these locales.",
+    file: /\/(?:formatCalendar|formatCalendarUnix|formatCalendarUtc|formatCalendarZoned|formatDuration|formatRelativeDate|formatRelativeDateTime|formatRelativeTime)\.test\.ts$/,
+    test: exactly(
+      "formatCalendar locale matrix formats tomorrow for vi-VN as lúc 14:30 Ngày mai",
+      "formatCalendarUnix locale matrix formats tomorrow for vi-VN as lúc 14:30 Ngày mai",
+      "formatCalendarUtc locale matrix formats tomorrow for vi-VN as lúc 14:30 Ngày mai",
+      "formatCalendarZoned locale matrix formats tomorrow for vi-VN as lúc 14:30 Ngày mai",
+      "formatDuration renders P1DT2H30M for locale hi-IN",
+      "formatDuration renders P1DT2H30M for locale my-MM",
+      "formatDuration renders P1DT2H30M for locale vi-VN",
+      "formatRelativeDate formats 2023-03-15 for he-IL with default options as השנה שעברה",
+      "formatRelativeDate formats 2024-02-23 for jv-ID with largestUnit week, numeric always as 3 pekan kepungkur",
+      "formatRelativeDate formats 2024-03-08 for he-IL with default options as השבוע שעבר",
+      "formatRelativeDate formats 2024-03-08 for jv-ID with default options as pekan wingi",
+      "formatRelativeDate formats 2024-03-12 for jv-ID with style narrow as 3 dino kepungkur",
+      "formatRelativeDate formats 2024-03-22 for he-IL with default options as השבוע הבא",
+      "formatRelativeDate formats 2024-03-22 for jv-ID with default options as pekan ngarep",
+      "formatRelativeDate formats 2025-03-15 for he-IL with default options as השנה הבאה",
+      "formatRelativeDateTime formats 2024-03-15T11:59:15 for bn-BD with default options as ৪৫ সেকেন্ড পূর্বে",
+      "formatRelativeTime formats 11:58:30 for bn-BD with largestUnit second, numeric always as ৯০ সেকেন্ড পূর্বে",
+      "formatRelativeTime formats 11:59:15 for bn-BD with default options as ৪৫ সেকেন্ড পূর্বে",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48): with `-u-ca-iso8601` the month and the weekday
+    // change places (`پنجشنبه سپتمبر` for `سپتمبر پنجشنبه` in fa-AF; the same in vi, ks, kde, kk, az-Cyrl, and in ru and ca
+    // ranges of a month and a weekday). bg adds `ч.` to a time, and es-CL has a 24-hour time and `sep` for `sept`.
+    id: "bun-iso8601-month-order",
+    legs: ["bun"],
+    reason:
+      "Bun's ISO 8601 calendar texts order the month and the weekday, and write the time, in another way than CLDR 48.",
+    file: /\/isoMonthNames\.test\.ts$/,
+    test: exactly(
+      "an ISO 8601 month beside a weekday alone formatDateTime prints 'Tháng 2 Thứ Bảy' in vi-u-ca-iso8601",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTime prints the Bulgarian short month of a date and time style",
+      "an ISO 8601 month keeps the place and the form of a healthy release formatDateTime prints the Kashmiri month after the weekday's era gap",
+      "an ISO 8601 month whose empty place shows only its separator formatDateTime prints 'Mwedi wa Nnyano na Nnyano na M Liduva l…' in kde-u-ca-iso8601",
+      "an ISO 8601 month whose empty place shows only its separator formatDateTime prints 'اقپان جۇما, 08' in kk-CN-u-ca-iso8601",
+      "an ISO 8601 month whose empty place shows only its separator formatDateTime prints 'سپتمبر پنجشنبه' in fa-AF-u-ca-iso8601",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'maig dg. - desembre dt.' for a month and weekday in ca-u-ca-iso8601",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'Май Б. - Декабр Ч.А.' for a month and weekday in az-Cyrl-u-ca-iso8601",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'Мамыр жс - Желтоқсан сс' for a month and weekday in kk-u-ca-iso8601",
+      "an ISO 8601 range that writes no day or year takes its month names as the single texts do formatDateRange prints 'май вс - декабрь вт' for a month and weekday in ru-u-ca-iso8601",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatZonedRange prints the Chilean short month without its stop across years in Chinese digits",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '3 PM पेठ अगस्त बटवार' in ks-Deva",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48): a Hebrew day is `15 בתמוז` for `ט״ו בתמוז`,
+    // and az with `arab` digits writes `-١` where Node writes `-standart onluq kəsr١`.
+    id: "bun-hebrew-and-az-digits",
+    legs: ["bun"],
+    reason:
+      "Bun's locale data writes these numbers as plain digits where CLDR 48 has Hebrew numerals or words beside them.",
+    file: /\/(?:hebrewDates|julianCutoverStandIn)\.test\.ts$/,
+    test: exactly(
+      "a Hebrew date the engine miscounts prints the true day prints the true day in he-u-ca-hebrew",
+      "a negative year in a numbering system the engine decorates writes the sign of an az buddhist range before the words",
+      "a negative year in a numbering system the engine decorates writes the sign of an az buddhist single date once, before the words",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1): its own `formatRange` prints `5734 (zi: 4), 3 a.m. WET (Casablanca) – …`, and GMT
+    // prints the same. The test expects the two single texts, `03 a.m.`, which GMT writes where it repairs Hebrew
+    // dates. That repair is idle on Bun: ICU 79.1 reads the far Hebrew days right that ICU 78.3 miscounts
+    // (`isHebrewDateCompatNeeded` is false), so the engine's range stays.
+    id: "bun-ro-hebrew-range-hour",
+    legs: ["bun"],
+    reason:
+      "Bun needs no Hebrew date repair, so its range keeps the engine's one-digit hour where the test expects two single texts.",
+    file: /\/formatZonedRangeZoneStyle\.test\.ts$/,
+    test: exactly(
+      "formatZonedRange: a range the year check cannot read is not blank writes both ends of a Hebrew range whose zone names differ in shape",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48): with `-u-ca-iso8601` Bun's own text has an era
+    // name or a 24-hour time that Node leaves out: `AD 2024 Feb` for `2024 Feb`, `d.Hr. sâm.` for `sâm.`, and
+    // `2024 February 24, 12:00-17:00` for `2024 February 24, 12:00-5:00 PM`. The ks-Arab rows also spell February `فروری`
+    // for `فرؤری`.
+    id: "bun-iso8601-era-and-hour-cycle",
+    legs: ["bun"],
+    reason:
+      "Bun's ISO 8601 calendar texts have an era name or a 24-hour time where CLDR 48 has none.",
+    file: /\/isoMonthNames\.test\.ts$/,
+    test: exactly(
+      "a month name an era adds to an ISO 8601 numeric month formatDateTimeRange adds both names beside a shared year text",
+      "a month name an era adds to an ISO 8601 numeric month formatDateTimeRange adds both names for a 2-digit month in af-u-ca-iso8601",
+      "a month name an era adds to an ISO 8601 numeric month formatDateTimeRange adds both names for a narrow month in af-u-ca-iso8601",
+      "a month name an era adds to an ISO 8601 numeric month is a part of formatDateToParts",
+      "a month name an era adds to an ISO 8601 numeric month is printed by formatDate",
+      "a month name an era adds to an ISO 8601 numeric month is printed by formatDateRange",
+      "a month name in an ISO 8601 range formatDateTimeRange prints '101 July 10 at 2 PM - 2025 July 10 at 2…' for across eras in en-US-u-ca-iso8601",
+      "a month name in an ISO 8601 range formatDateTimeRange prints '2024 February 24, 12:00-5:00 PM'",
+      "a month name in an ISO 8601 range formatDateTimeRange prints 'lúc 14 101 tháng 7 10 - lúc 14 2025 thá…' for across eras in vi-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'Jumamosi' in sw-KE-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'dissabte 08' in oc-ES-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'sáb, 8:05' in es-PY-u-ca-iso8601",
+      "an ISO 8601 layout with no month formatDateTime prints 'sâm.' in ro-u-ca-iso8601",
+      "an ISO 8601 month whose empty place stands before a joining word formatZonedDateTime prints the month before the word",
+      "an ISO 8601 range from before year 1 in Chinese digits is not empty",
+      "an ISO 8601 range keeps a month whose number is also an hour or a time zone formatDateTimeRange prints both month names across the eras",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months of a zoned range",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a narrow era and a year",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era across two years",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era and a year",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era in one year",
+      "an ISO 8601 range of times that adds dates to a weekday with an era writes both months with a short era, a year and a day",
+      "an ISO 8601 range the engine writes without a month name formatDateRange keeps '01 f. 2 - 74 x. 17' in gl-u-ca-iso8601",
+      "an ISO 8601 range the engine writes without a month name formatDateRange keeps '05-05 - 06-06' in tn-BW-u-ca-iso8601",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatDateTimeRange prints the Dzongkha month as the number it takes beside a day",
+      "an ISO 8601 range with a day writes the month in the form it takes beside one formatZonedRange prints the Vietnamese short month across years in Chinese digits",
+      "an ISO 8601 range writes a name where the single date with a day counts the month formatDateTimeRange prints the short month name across a day",
+      "an ISO 8601 range writes a name where the single date with a day counts the month formatZonedRange does not take an added day for the month across the eras",
+      "the month names of an ISO 8601 range of two dates with times are both printed by formatDateTimeRange",
+      "the month names of an ISO 8601 range of two dates with times are both printed by formatZonedRange with a full time",
+      "the order of an ISO 8601 year and month beside a time and an era keeps the month after the year where the calendar writes it there",
+      "the order of an ISO 8601 year and month beside a time and an era keeps the year first",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '9:00 AM पेठ (माह: जून)' in ks-Deva",
+      "the place of an ISO 8601 month beside a time formatDateTime prints '۳:۰۵ PM پٮ۪ٹھؠ (رؠتھ: فرؤری)' in ks-Arab-IN",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1): `Intl.DateTimeFormat.supportedLocalesOf(["bih"])` is empty and `bih` resolves to
+    // `en-US`, so the range is `May 15 at 1:25 PM - June 20 at 4:40 PM`. Node 26 reads `bih` as `bho` and writes
+    // `मई १५ १:२५ PM - जून २० ४:४० PM`.
+    id: "bun-bihari-locale-missing",
+    legs: ["bun"],
+    reason:
+      "Bun has no data for the bih locale tag and writes its dates in English.",
+    file: /\/isoMonthNames\.test\.ts$/,
+    test: exactly(
+      "an ISO 8601 range of times keeps the engine's times and both months formatDateTimeRange prints 'मई १५ १:२५ PM - जून २० ४:४० PM' for 2024-05-15T13:25 to 2024-06-20T16:40 in bih-u-ca-iso8601 with no day",
+    ),
+  },
+  {
+    // Evidence, Bun 1.5.0 (ICU 79.1) beside Node 26 (ICU 78.3, CLDR 48): for Europe/London in winter, en-US writes
+    // `GMT+0` and `GMT+00:00` where Node writes `GMT` and `Greenwich Mean Time`, and en-GB writes `GMT+00:00` for
+    // `Greenwich Mean Time`: CLDR 49 takes Europe/London out of the GMT metazone.
+    id: "bun-london-zone-name-as-offset",
+    legs: ["bun"],
+    reason:
+      "Bun names London's winter time by its offset (GMT+0, GMT+00:00) where CLDR 48 has GMT and Greenwich Mean Time.",
+    file: /\/(?:formatZonedDateTime|formatZonedRangeBranches|formatZonedRangeClockChange)\.test\.ts$/,
+    test: exactly(
+      "formatZonedDateTime formats valid zoned datetime 2024-02-03T14:30:45+00:00[Europe/London] for en-GB with options { dateStyle: 'full', timeStyle: 'full' } to Saturday, 3 February 2024 at 14:30:45 G…",
+      "formatZonedRange — D16 and D17 branch order D16 alone writes each endpoint's long zone name and calls no range parts method",
+      "formatZonedRange: a same-day range across a clock change keeps one name where both ends have the same one",
+      "formatZonedRange: a same-day range across a clock change keeps the engine's text where it names both zones already",
+      "formatZonedRange: a same-day range across a clock change names both zones in en-US with a long name: 1:30 AM British Summer Time - 3:00 AM G…",
+      "formatZonedRange: a same-day range across a clock change names both zones in en-US with a short name: 1:30 AM GMT+1 - 3:00 AM GMT",
+      "formatZonedRange: a same-day range across a clock change tells the two passes of a repeated hour apart",
     ),
   },
 ];

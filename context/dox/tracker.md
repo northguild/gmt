@@ -58,6 +58,7 @@ builds it.
 | 42    | DOX-G24                                     | —          | #664         | Done   |
 | 43    | DOX-G25                                     | —          | #682         | Done   |
 | 44    | DOX-G26                                     | —          | #685         | Done   |
+| 45    | DOX-G22                                     | —          | #627         | Done   |
 
 Owed verification, not work:
 

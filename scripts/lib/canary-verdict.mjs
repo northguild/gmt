@@ -16,6 +16,7 @@ export const VERDICT_FILES = {
   "temporal-compat-firefox": "artifacts/temporal-compat-firefox.json",
   "temporal-compat-webkit": "artifacts/temporal-compat-webkit.json",
   "temporal-compat-webkit-macos": "artifacts/temporal-compat-webkit-macos.json",
+  "temporal-compat-bun": "artifacts/temporal-compat-bun.json",
   "temporal-oracle": "artifacts/temporal-oracle-verdict.json",
   "leap-seconds": "artifacts/leap-seconds.json",
   "us-clock-watch": "artifacts/us-clock-watch.json",
@@ -30,6 +31,8 @@ export const VERDICT_FILES = {
   "native-suite-firefox": "artifacts/native-suite-firefox.json",
   "native-suite-webkit": "artifacts/native-suite-webkit.json",
   "native-suite-webkit-macos": "artifacts/native-suite-webkit-macos.json",
+  "native-suite-node-next": "artifacts/native-suite-node-next.json",
+  "native-suite-bun": "artifacts/native-suite-bun.json",
   "temporal-polyfill-swap-node": "artifacts/temporal-polyfill-swap-node.json",
   "temporal-polyfill-swap-chromium":
     "artifacts/temporal-polyfill-swap-chromium.json",
@@ -114,9 +117,9 @@ export function compatCheckVerdict({ runtime, groups, snapshotCurrent }) {
  * (`scripts/lib/native-suite-compat.mjs`), against the polyfill GMT ships. No snapshot: the
  * committed one is Node's.
  *
- * @param {{ leg: "chromium" | "firefox" | "webkit" | "webkit-macos", engine: string,
+ * @param {{ leg: "chromium" | "firefox" | "webkit" | "webkit-macos" | "bun", engine: string,
  *           engineId: "v8" | "firefox" | "webkit",
- *           runtime: { polyfill: string, node: string, playwright: string },
+ *           runtime: { polyfill: string, node: string, playwright: string | null },
  *           groups: CompatGroup[] }} input
  */
 export function browserCompatVerdict({
@@ -189,7 +192,7 @@ const MESSAGE_CHARS_IN_VERDICT = 300;
  * from `classify`; the verdict keeps the first 50 of each, with each message cut to 300 characters, and
  * says when it cut. The counts stay the full numbers. Raw Vitest reports stay in `artifacts/`.
  *
- * @param {{ leg: "node" | "chromium" | "firefox" | "webkit" | "webkit-macos", engine: string,
+ * @param {{ leg: "node" | "chromium" | "firefox" | "webkit" | "webkit-macos" | "node-next" | "bun", engine: string,
  *           runtime: { node: string, vitest: string, playwright: string | null },
  *           counts: { files: number, tests: number, passed: number, tagged: number,
  *                     untagged: number, hostTagged: number, hostUntagged: number,

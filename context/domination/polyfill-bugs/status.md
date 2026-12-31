@@ -105,6 +105,7 @@ and `D19`.
 | nodejs/node | [#67076](https://github.com/nodejs/node/issues/67076) | AF (D23) | open |
 | nodejs/node | [#67457](https://github.com/nodejs/node/issues/67457) | AD | closed, fixed in Node 26.14.0 |
 | nodejs/node | [#67484](https://github.com/nodejs/node/issues/67484) | X, Z | open |
+| denoland/rusty_v8 | [#2123](https://github.com/denoland/rusty_v8/issues/2123) | AD, N | open |
 | Chromium | [553245554](https://issues.chromium.org/issues/553245554) (comment) | X | open |
 | Chromium | [585635918](https://issues.chromium.org/issues/585635918) | AG (D30) | open |
 | WebKit | [330688](https://bugs.webkit.org/show_bug.cgi?id=330688) | AE (POSIX zone ids) | open |

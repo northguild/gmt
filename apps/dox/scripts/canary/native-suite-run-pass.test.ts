@@ -3,17 +3,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const spawned = vi.hoisted(
-  () => [] as { args: string[]; env: Record<string, string | undefined> }[],
+  () =>
+    [] as {
+      command: string;
+      args: string[];
+      env: Record<string, string | undefined>;
+    }[],
 );
+/** What the next `spawnSync` returns; `null` is a child that ran and exited 0. */
+const outcome = vi.hoisted(() => ({
+  value: null as null | Record<string, unknown>,
+}));
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
   spawnSync: (
-    _command: string,
+    command: string,
     args: string[],
     options: { env: Record<string, string | undefined> },
   ) => {
-    spawned.push({ args, env: options.env });
-    return { status: 0 };
+    spawned.push({ command, args, env: options.env });
+    return outcome.value ?? { status: 0 };
   },
 }));
 
@@ -28,6 +37,7 @@ import { runPass } from "../../../../scripts/native-suite.mjs";
 const roots: string[] = [];
 afterEach(() => {
   spawned.length = 0;
+  outcome.value = null;
   for (const root of roots.splice(0)) {
     rmSync(root, { recursive: true, force: true });
   }
@@ -64,6 +74,7 @@ describe("runPass", () => {
     ${"node"}     | ${"swap"}
     ${"chromium"} | ${"swap"}
     ${"webkit"}   | ${"native"}
+    ${"bun"}      | ${"native"}
   `(
     "starts the $leg $pass pass's Vitest with the module cache off",
     ({ leg, pass }) => {
@@ -84,9 +95,59 @@ describe("runPass", () => {
     expect(args[args.indexOf("--project") + 1]).toBe(project);
   });
 
-  it("starts the node pass without --project", () => {
-    runPass("node", "native", rootDir());
-    expect(spawned[0]?.args).not.toContain("--project");
+  it.each`
+    leg            | pass         | config
+    ${"node"}      | ${"native"}  | ${"packages/gmt/vitest.native.config.ts"}
+    ${"node-next"} | ${"native"}  | ${"packages/gmt/vitest.native.config.ts"}
+    ${"node-next"} | ${"control"} | ${"packages/gmt/vitest.config.ts"}
+    ${"bun"}       | ${"native"}  | ${"packages/gmt/vitest.native.config.ts"}
+    ${"bun"}       | ${"control"} | ${"packages/gmt/vitest.config.ts"}
+  `(
+    "starts the $leg $pass pass with $config and no --project",
+    ({ leg, pass, config }) => {
+      runPass(leg, pass, rootDir());
+      expect(spawned[0]?.args).toContain(config);
+      expect(spawned[0]?.args).not.toContain("--project");
+    },
+  );
+
+  it.each`
+    pass
+    ${"control"}
+    ${"native"}
+  `(
+    "starts the bun $pass pass with bun and tells the workers to expect it",
+    ({ pass }) => {
+      runPass("bun", pass, rootDir());
+      expect(spawned[0]?.command).toBe("bun");
+      expect(spawned[0]?.env.GMT_EXPECT_RUNTIME).toBe("bun");
+    },
+  );
+
+  it.each`
+    leg
+    ${"node"}
+    ${"node-next"}
+    ${"chromium"}
+  `(
+    "starts the $leg pass on this Node, with no expected runtime",
+    ({ leg }) => {
+      vi.stubEnv("GMT_EXPECT_RUNTIME", undefined as never);
+      try {
+        runPass(leg, "native", rootDir());
+        expect(spawned[0]?.command).toBe(process.execPath);
+        expect(spawned[0]?.env.GMT_EXPECT_RUNTIME).toBeUndefined();
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
+  it("says the pass could not start when bun is not installed", () => {
+    outcome.value = { error: new Error("spawnSync bun ENOENT"), status: null };
+    expect(() => runPass("bun", "control", rootDir())).toThrow(
+      "the control pass could not start: spawnSync bun ENOENT",
+    );
   });
 
   it("starts the native browser pass without GMT_TEMPORAL, keeping the parent's other variables", () => {

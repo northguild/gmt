@@ -1,3 +1,4 @@
+import type { SpawnSyncReturns } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -14,6 +15,8 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 
 import {
+  bunPreflight,
+  incompleteRun,
   main,
   mergeReports,
   runPass,
@@ -39,7 +42,14 @@ import {
  * is control-only.
  */
 
-type Leg = "node" | "chromium" | "firefox" | "webkit" | "webkit-macos";
+type Leg =
+  | "node"
+  | "chromium"
+  | "firefox"
+  | "webkit"
+  | "webkit-macos"
+  | "node-next"
+  | "bun";
 type Row = {
   file: string;
   test: string;
@@ -1185,6 +1195,7 @@ const BROWSER_ENGINES: Record<string, string> = {
   firefox: "Firefox 155.0",
   webkit: "WebKit 26.6",
   "webkit-macos": "macOS WebKit 26.6 \u00b7 macOS 15.7.2",
+  bun: "Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1",
 };
 const COMPAT_RUNTIME = {
   polyfill: "1.0.8",
@@ -1194,7 +1205,7 @@ const COMPAT_RUNTIME = {
 /** The stubbed compat check's verdict for a browser leg: one group, still needed. */
 function compatVerdict(leg: string, engine = BROWSER_ENGINES[leg]) {
   return browserCompatVerdict({
-    leg: leg as "chromium" | "firefox" | "webkit" | "webkit-macos",
+    leg: leg as "chromium" | "firefox" | "webkit" | "webkit-macos" | "bun",
     engine,
     engineId: ENGINE_IDS[leg as keyof typeof ENGINE_IDS],
     runtime: COMPAT_RUNTIME,
@@ -2197,10 +2208,10 @@ describe("native-suite command", () => {
         const code = await main(argv, s.io(null));
         expect(code).toBe(2);
         expect(s.err()).toContain(
-          "Usage: node scripts/native-suite.mjs <node|chromium|firefox|webkit|webkit-macos>",
+          "Usage: node scripts/native-suite.mjs <node|chromium|firefox|webkit|webkit-macos|node-next|bun>",
         );
         expect(s.err()).toContain(
-          "node scripts/native-suite.mjs summary <node|chromium|firefox|webkit|webkit-macos>",
+          "node scripts/native-suite.mjs summary <node|chromium|firefox|webkit|webkit-macos|node-next|bun>",
         );
         expect(existsSync(join(s.root, "artifacts"))).toBe(false);
       } finally {
@@ -2208,6 +2219,237 @@ describe("native-suite command", () => {
       }
     },
   );
+});
+
+/** `write` as a `runPass` that also notes how many shards each pass was split into. */
+const countingShards =
+  (
+    write: (leg: string, pass: "control" | "native", r: string) => number,
+    counts: number[],
+  ) =>
+  (
+    leg: string,
+    pass: "control" | "native" | "swap",
+    r: string,
+    shard: { count: number },
+  ) => {
+    counts.push(shard.count);
+    return write(leg, pass as "control" | "native", r);
+  };
+
+describe("native-suite command: the node-next leg", () => {
+  const ok = report(suite(FILE, [["a", "passed"]]));
+  const running = process.versions.node;
+
+  it("runs both passes in one shard, writes no compat verdict and exits 0", async () => {
+    const s = setup();
+    try {
+      const counts: number[] = [];
+      const io = s.io(
+        { native: ok, control: ok },
+        {
+          compatCheck: async () => {
+            throw new Error("a Node leg has no compat check");
+          },
+        },
+      );
+      const { shards: _stubbed, runPass: write, ...deps } = io.deps;
+      const code = await main(["node-next"], {
+        ...io,
+        deps: {
+          ...deps,
+          runPass: countingShards(write, counts),
+        },
+      });
+      expect(code).toBe(0);
+      expect(counts).toEqual([1, 1]);
+      expect(s.verdict("node-next").leg).toBe("node-next");
+      expect(s.hasCompat("node-next")).toBe(false);
+    } finally {
+      s.done();
+    }
+  });
+
+  it("summary prints the suite's line alone", async () => {
+    const s = setup();
+    try {
+      expect(await main(["summary", "node-next"], s.io(null))).toBe(0);
+      expect(s.out()).toBe("native-suite-node-next: no verdict\n");
+    } finally {
+      s.done();
+    }
+  });
+
+  /** Runs `leg` with the real preflight; returns the reason it could not run. */
+  const preflightReason = async (leg: "node" | "node-next") => {
+    const s = setup();
+    try {
+      const io = s.io(null);
+      const { preflight: _stubbed, ...deps } = io.deps;
+      expect(await main([leg], { ...io, deps })).toBe(2);
+      return s.verdict(leg).message as string;
+    } finally {
+      s.done();
+    }
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each`
+    nodeNext    | reason
+    ${""}       | ${'the newest Node version could not be looked up: see the "Node versions" job'}
+    ${"99.0.0"} | ${`this is Node ${running}, not the newest Node 99.0.0`}
+  `(
+    "NODE_NEXT '$nodeNext' cannot run node-next",
+    async ({ nodeNext, reason }) => {
+      vi.stubEnv("NODE_NEXT", nodeNext);
+      expect(await preflightReason("node-next")).toBe(reason);
+    },
+  );
+
+  // Without `Temporal` the preflight stops right after the version check, on any host Node.
+  it.each`
+    leg            | nodeNext     | why
+    ${"node-next"} | ${undefined} | ${"a local run sets no NODE_NEXT"}
+    ${"node-next"} | ${running}   | ${"this is the newest Node"}
+    ${"node"}      | ${""}        | ${"the node leg does not read NODE_NEXT"}
+    ${"node"}      | ${"99.0.0"}  | ${"the node leg does not read NODE_NEXT"}
+  `(
+    "the $leg leg with NODE_NEXT '$nodeNext' passes the version check ($why)",
+    async ({ leg, nodeNext }) => {
+      vi.stubEnv("NODE_NEXT", nodeNext);
+      vi.stubGlobal("Temporal", undefined);
+      expect(await preflightReason(leg)).toBe(
+        `native Temporal is not available on Node ${process.version}; the ${leg} leg needs Node 26 or newer`,
+      );
+    },
+  );
+});
+
+describe("native-suite command: the bun leg", () => {
+  const ok = report(suite(FILE, [["a", "passed"]]));
+  const BUN_LINE = "Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1";
+  const NO_NATIVE = "native Temporal is not available on this runtime";
+  const probe = {
+    bun: "1.5.0",
+    webkit: "98ba51550000000000000000000000000000000f",
+    icu: "79.1",
+    temporal: "object",
+    problems: [] as string[],
+  };
+
+  /**
+   * A stand-in for starting Bun: the first child is the probe, the next two are the shim's own
+   * fixture checks.
+   */
+  const bun = (first: Record<string, unknown>) => {
+    const calls: { runtime: string; env: Record<string, string> }[] = [];
+    const child = (over: Record<string, unknown>) =>
+      ({ status: 0, stderr: "", ...over }) as SpawnSyncReturns<string>;
+    const start = (
+      runtime: string,
+      code: string,
+      env: Record<string, string>,
+    ) => {
+      calls.push({ runtime, env });
+      if (calls.length === 1) return child(first);
+      const stdout = code.includes("delete globalThis.Temporal")
+        ? NO_NATIVE
+        : env.TZ;
+      return child({ stdout: `${stdout}\n` });
+    };
+    return { calls, start };
+  };
+  const printed = (over: Partial<typeof probe> = {}) => ({
+    stdout: `${JSON.stringify({ ...probe, ...over })}\n`,
+  });
+
+  it("names Bun, the first 8 characters of its JavaScriptCore revision and its ICU", async () => {
+    const fake = bun(printed());
+    expect(await bunPreflight(REPO_ROOT, { start: fake.start })).toEqual({
+      engine: BUN_LINE,
+      playwright: null,
+    });
+    expect(fake.calls.map((c) => c.runtime)).toEqual(["bun", "bun", "bun"]);
+  });
+
+  it.each`
+    what                  | first                                                           | reason
+    ${"no Temporal"}      | ${printed({ temporal: "undefined" })}                           | ${"native Temporal is not available on Bun 1.5.0"}
+    ${"a shim problem"}   | ${printed({ problems: ["the shim's Temporal is not frozen"] })} | ${"fixture check failed: the shim's Temporal is not frozen"}
+    ${"output not JSON"}  | ${{ stdout: "oops", stderr: "panic: here" }}                    | ${"the bun preflight printed no JSON: panic: here"}
+    ${"a non-zero exit"}  | ${{ status: 3, stdout: "", stderr: "segfault" }}                | ${"the bun preflight exited with status 3: segfault"}
+    ${"no bun installed"} | ${{ status: null, error: new Error("spawnSync bun ENOENT") }}   | ${"the bun preflight could not start: spawnSync bun ENOENT"}
+  `("throws on $what", async ({ first, reason }) => {
+    await expect(
+      bunPreflight(REPO_ROOT, { start: bun(first).start }),
+    ).rejects.toThrow(reason);
+  });
+
+  it("runs both passes in one shard and writes both verdicts", async () => {
+    const s = setup();
+    try {
+      const counts: number[] = [];
+      const io = s.io({ native: ok, control: ok });
+      const { shards: _stubbed, runPass: write, ...deps } = io.deps;
+      const code = await main(["bun"], {
+        ...io,
+        deps: {
+          ...deps,
+          runPass: countingShards(write, counts),
+        },
+      });
+      expect(code).toBe(0);
+      expect(counts).toEqual([1, 1]);
+      expect(s.verdict("bun").leg).toBe("bun");
+      expect(s.compat("bun")).toEqual(compatVerdict("bun"));
+      expect(s.out().startsWith(compatLine("bun"))).toBe(true);
+    } finally {
+      s.done();
+    }
+  });
+
+  it("a compat check that fails still runs the suite and exits 2", async () => {
+    const s = setup();
+    try {
+      const code = await main(
+        ["bun"],
+        s.io(
+          { native: ok, control: ok },
+          {
+            compatCheck: async () => {
+              throw new Error("boom");
+            },
+          },
+        ),
+      );
+      expect(code).toBe(2);
+      expect(s.compat("bun").status).toBe("could-not-run");
+      expect(s.verdict("bun").status).toBe("ran");
+    } finally {
+      s.done();
+    }
+  });
+});
+
+describe("incompleteRun: a pass with no test says why", () => {
+  const WRONG = "this worker is not on bun: it is Node 26.15.1";
+  const ran = report(suite(FILE, [["a", "passed"]]));
+  const failed = (message: string) => report(loadFailure(FILE, message));
+
+  it.each`
+    what                        | native                              | control          | reason
+    ${"native, with a message"} | ${failed(`${WRONG}\n    at setup`)} | ${ran}           | ${`the native pass ran no tests: ${WRONG}`}
+    ${"control, with one"}      | ${ran}                              | ${failed(WRONG)} | ${`the control pass ran no tests: ${WRONG}`}
+    ${"native, empty message"}  | ${failed("")}                       | ${ran}           | ${"the native pass ran no tests"}
+    ${"native, no file"}        | ${report()}                         | ${ran}           | ${"the native pass ran no tests"}
+    ${"control, no file"}       | ${ran}                              | ${report()}      | ${"the control pass ran no tests"}
+  `("$what: $reason", ({ native, control, reason }) => {
+    expect(incompleteRun(control, native, 1, 0)).toBe(reason);
+  });
 });
 
 describe("native-suite command: the compat check in a browser", () => {
@@ -2353,6 +2595,7 @@ describe("native-suite command: the host check", () => {
     ${"webkit-macos"} | ${"linux"}  | ${"webkit-macos runs on macOS; this host is linux"}
     ${"webkit-macos"} | ${"win32"}  | ${"webkit-macos runs on macOS; this host is win32"}
     ${"webkit"}       | ${"darwin"} | ${"webkit runs on Linux; this host is darwin"}
+    ${"bun"}          | ${"darwin"} | ${"bun runs on Linux; this host is darwin"}
   `(
     "'$leg' on '$platform': exit 2, both could-not-run verdicts, nothing else called",
     async ({ leg, platform, problem }) => {
@@ -2391,6 +2634,7 @@ describe("native-suite command: the host check", () => {
     ${"chromium"}     | ${"darwin"}
     ${"chromium"}     | ${"linux"}
     ${"firefox"}      | ${"darwin"}
+    ${"bun"}          | ${"linux"}
   `("'$leg' on '$platform': runs", async ({ leg, platform }) => {
     const s = setup();
     try {
@@ -2795,6 +3039,13 @@ function tagProblems(
 }
 
 describe("native-suite tag lists", () => {
+  it("tags on node-next exactly what it tags on node: the same V8 defects", () => {
+    const tagged = (leg: Leg) =>
+      KNOWN_NATIVE_FAILURES.filter((r) => r.legs.includes(leg));
+    expect(tagged("node-next")).toEqual(tagged("node"));
+    expect(tagged("node-next")).toHaveLength(8);
+  });
+
   const files = testFiles();
   const bugs = join(REPO, "context/domination/polyfill-bugs");
   const headings = anchors(

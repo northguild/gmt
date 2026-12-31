@@ -477,6 +477,7 @@ describe("VERDICT_FILES", () => {
       "temporal-compat-webkit": "artifacts/temporal-compat-webkit.json",
       "temporal-compat-webkit-macos":
         "artifacts/temporal-compat-webkit-macos.json",
+      "temporal-compat-bun": "artifacts/temporal-compat-bun.json",
       "temporal-oracle": "artifacts/temporal-oracle-verdict.json",
       "leap-seconds": "artifacts/leap-seconds.json",
       "us-clock-watch": "artifacts/us-clock-watch.json",
@@ -491,6 +492,8 @@ describe("VERDICT_FILES", () => {
       "native-suite-firefox": "artifacts/native-suite-firefox.json",
       "native-suite-webkit": "artifacts/native-suite-webkit.json",
       "native-suite-webkit-macos": "artifacts/native-suite-webkit-macos.json",
+      "native-suite-node-next": "artifacts/native-suite-node-next.json",
+      "native-suite-bun": "artifacts/native-suite-bun.json",
       "temporal-polyfill-swap-node":
         "artifacts/temporal-polyfill-swap-node.json",
       "temporal-polyfill-swap-chromium":

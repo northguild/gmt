@@ -15,7 +15,7 @@ decisions.
 
 Phase 2 starts when a change to a US zone's clock rules is law **and** a tz database release models
 it. The weekly US clock-change watch
-([canary/overview.md](../../../canary/overview.md)) files a tz issue when a zone in
+([canary/us-clock-watch.md](../../../canary/us-clock-watch.md)) files a tz issue when a zone in
 `apps/dox/src/lib/us-region-zones.json` changes its rules: that issue is the signal.
 
 ## Scope

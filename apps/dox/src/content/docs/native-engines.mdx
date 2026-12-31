@@ -12,7 +12,7 @@ does not wait for an engine to build Temporal in.
 **If you use GMT, there is nothing on this page for you to do.** The page tracks the engines
 themselves. Every week, GMT's whole test suite runs on each engine's built-in `Temporal` and on its
 time zone and locale data. That shows us where an engine differs from the standard, and the
-[bugs we found](/upstream/#native-engines) go back to the engine's makers.
+[bugs we found](/upstream/#native-engines) go back to the engine's makers. If you show dates on Deno, check that it has [your language](#deno).
 
 ## Why each engine is tested
 
@@ -31,14 +31,12 @@ ICU is the Unicode library that holds locale text and time zone data. Each engin
 | Safari and other browsers on iPhone and iPad | WebKit, except where Apple allows another engine | the operating system | `webkit-macos` (same engine and Apple's ICU; iOS's own data is not tested) |
 | DuckDuckGo | the system engine: WebKit on macOS and iOS, Chromium on Windows, Android System WebView on Android | as that engine | `webkit-macos` or `chromium`; none on Android |
 | WebKit on Linux (WebKitGTK, WPE) | WebKit and JavaScriptCore | the Linux distribution's ICU | `webkit` |
-| Node.js | V8 | bundled with Node (full ICU) | `node` |
-| Deno | V8 | not documented | none |
+| Node.js | V8 | bundled with Node (full ICU) | `node`; `node-next` when a newer Node than that is out |
+| Deno | V8 | bundled with Deno, with [fewer languages](#deno) | none |
 | Cloudflare Workers | V8 | not documented | none |
-| Bun | JavaScriptCore | not documented | none |
+| Bun | JavaScriptCore | bundled with Bun on Linux; the operating system on macOS | `bun` (on Linux) |
 
 Brave, Edge, Opera, Vivaldi and DuckDuckGo are covered on desktop through their engine. No run tests them by name, and no run tests a browser on Android.
-
-Bun runs JavaScriptCore, the engine Safari uses. No weekly run tests Bun, and its time zone and locale data is not documented.
 
 Where each cell comes from:
 
@@ -50,7 +48,51 @@ Where each cell comes from:
 - On iPhone and iPad, browsers must use WebKit unless Apple grants an entitlement: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and [BrowserEngineKit](https://developer.apple.com/documentation/browserenginekit).
 - DuckDuckGo uses the system engine: [WebKit on Mac](https://spreadprivacy.com/introducing-duckduckgo-for-mac/), [WebKit on iPhone and iPad](https://duckduckgo.com/duckduckgo-help-pages/privacy/web-tracking-protections), [WebView2 on Windows](https://spreadprivacy.com/windows-browser-open-beta/), and on Android the [Android WebView](https://chromium.googlesource.com/chromium/src/+/main/android_webview/README.md), which Chromium implements.
 - Node ships full ICU data ([Node Intl](https://nodejs.org/api/intl.html)) and runs on [V8](https://nodejs.org/en/learn/getting-started/the-v8-javascript-engine).
-- Deno is [built on V8](https://github.com/denoland/deno/blob/main/README.md), Cloudflare Workers run [V8](https://developers.cloudflare.com/workers/reference/how-workers-works/), and Bun runs [JavaScriptCore](https://bun.sh/docs/runtime/). None of the three documents where its ICU or time zone data comes from.
+- Deno is [built on V8](https://github.com/denoland/deno/blob/main/README.md) and Bun runs
+  [JavaScriptCore](https://bun.sh/docs/runtime/), the engine Safari uses. Neither documents where its
+  ICU or time zone data comes from, so we [measured it](#bun-and-deno).
+- Cloudflare Workers run [V8](https://developers.cloudflare.com/workers/reference/how-workers-works/).
+  Cloudflare does not document where the ICU or time zone data comes from.
+
+## Bun and Deno
+
+The language text and the time zone data belong to the runtime, so they decide what your program
+prints. These are the differences from Node that we found.
+
+### Deno
+
+Measured on 31 December 2026 with Deno 2.9.10 and Node 26.15.0. macOS and Linux gave the same results.
+
+- **Deno printed dates in fewer languages.** Node had 140 of the languages with a two-letter code and
+  Deno had 58. The 82 missing ones include Albanian, Armenian, Basque, Belarusian, Burmese, Galician,
+  Georgian, Icelandic, Irish, Khmer, Macedonian, Mongolian, Nepali, Scottish Gaelic, Sinhala, Welsh,
+  Yoruba and Zulu.
+- **A missing language gave no error.** Deno used the computer's own language instead. On a computer
+  set to English, a date asked for in Icelandic came out as `March 5, 2026`.
+- **Seven languages had no month names.** Azerbaijani, Bosnian, Kazakh, Konkani, Punjabi, Sindhi and
+  Uzbek printed `2026 M03 5`.
+- **GMT's formatters gave the same text**, because they use the runtime's language data. Its date
+  arithmetic does not use language data.
+- **The data is inside Deno**: ICU 78, with release 2026e of the time zone data. `process.versions.tz`
+  said `2026b`, which is not the release Deno used.
+
+To see whether a language is missing, run `Intl.DateTimeFormat.supportedLocalesOf("is")`: an empty
+list means it is. The seven languages above pass that check, so print a date in those.
+[denoland/deno#13257](https://github.com/denoland/deno/issues/13257) asks Deno for more languages.
+
+### Bun
+
+Measured on 31 December 2026 with Bun 1.5.0 and Node 26.15.0, on macOS 27.0.1 and on Linux.
+
+- **Bun had every two-letter language that Node had**, on both systems.
+- **A Mac and a Linux server did not use the same data.** On Linux, Bun carries its own: ICU 79.1, with
+  release 2026e of the time zone data. On the Mac it used the system's: ICU 78.1 and release 2026f. So
+  the offset in `America/Havana` for 15 January 2027 was −04:00 on the Mac and −05:00 on Linux, and some
+  languages punctuated a date differently.
+- **The list of zone names was longer.** `Intl.supportedValuesOf("timeZone")` gave 445 names, and 418
+  in Node. The 27 extra are `UTC` and fixed offsets such as `Etc/GMT+5`, not places.
+- **Some names were spelled the newer way on Linux.** Bun listed `Asia/Kolkata` and `Europe/Kyiv`, where
+  Node listed `Asia/Calcutta` and `Europe/Kiev`. Each runtime accepted both spellings.
 
 ## No weekly run yet
 
@@ -59,7 +101,8 @@ tests their engine or data yet. If GMT gives a wrong answer on one, we want the 
 
 - Browser versions older than the one each weekly run installs.
 - Other macOS versions, and iOS itself. The `webkit-macos` leg runs the macOS version its runner has.
-- Deno, Bun and Cloudflare Workers, which have their own data.
+- Deno and Cloudflare Workers, which have their own data.
+- Bun on macOS, which uses the Mac's data. The `bun` leg runs on Linux.
 - Chromium on Android: Chrome, Samsung Internet, DuckDuckGo and Android System WebView. They read the smaller Android data file, which the `chromium` leg does not load.
 
 ## Where the results are

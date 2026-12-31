@@ -189,6 +189,7 @@ describe("temporal compat snapshot", () => {
       ${"tc39/ecma402"}                   | ${1116}  | ${"ecma402 #1116"}
       ${"nodejs/node"}                    | ${67076} | ${"node #67076"}
       ${"unicode-org/icu4x"}              | ${9013}  | ${"icu4x #9013"}
+      ${"denoland/rusty_v8"}              | ${2123}  | ${"rusty_v8 #2123"}
       ${"whatwg/html"}                    | ${12}    | ${"whatwg/html #12"}
     `("labels $repo#$number as '$label'", ({ repo, number, label }) => {
       expect(shortRef(repo, number)).toBe(label);

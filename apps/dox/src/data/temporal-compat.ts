@@ -138,6 +138,7 @@ const KNOWN_REPOS: Readonly<Record<string, string>> = {
   "tc39/ecma402": "ecma402",
   "nodejs/node": "node",
   "unicode-org/icu4x": "icu4x",
+  "denoland/rusty_v8": "rusty_v8",
 };
 
 /**

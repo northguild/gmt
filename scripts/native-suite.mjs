@@ -2,10 +2,15 @@
 /**
  * Runs the whole packages/gmt suite on a native Temporal engine and sorts what fails.
  *
- *   node scripts/native-suite.mjs <node|chromium|firefox|webkit|webkit-macos>
- *   node scripts/native-suite.mjs summary <node|chromium|firefox|webkit|webkit-macos>
+ *   node scripts/native-suite.mjs <node|chromium|firefox|webkit|webkit-macos|node-next|bun>
+ *   node scripts/native-suite.mjs summary <node|chromium|firefox|webkit|webkit-macos|node-next|bun>
  *
- * `webkit` runs on Linux and `webkit-macos` on macOS; on another host a leg writes could-not-run
+ * `node-next` is the `node` leg on the newest Node. When `NODE_NEXT` is set and is not the version
+ * running, or is empty because the lookup failed, it writes a could-not-run verdict and exits 2.
+ *
+ * `bun` runs Vitest under the `bun` on `PATH`, on the Node configs; the runner itself stays on Node.
+ *
+ * `webkit` and `bun` run on Linux only and `webkit-macos` on macOS; on another host a leg writes could-not-run
  * verdicts and exits 2, because its verdict names the data of the host it ran on.
  *
  * A leg runs the suite twice on the same host: once on the pinned temporal-polyfill (the control) and
@@ -15,7 +20,7 @@
  * host failures are tagged in scripts/lib/native-suite-tags.mjs; a control-only failure never is. The verdict goes to artifacts/native-suite-<leg>.json for
  * the canary reporter, the raw Vitest reports beside it.
  *
- * A browser leg first runs the compat check in that browser (scripts/lib/native-suite-compat.mjs):
+ * A browser leg and `bun` first run the compat check on that engine (scripts/lib/native-suite-compat.mjs):
  * the probes `temporal-compat.mjs check` runs on Node, on the browser's own engine, against the
  * polyfill GMT ships. Its verdict goes to artifacts/temporal-compat-<leg>.json. A workaround for
  * one engine's defect (D17 on Firefox, say) can only be judged there, so the reporter calls a
@@ -50,13 +55,18 @@ import {
   VERDICT_FILES,
 } from "./lib/canary-verdict.mjs";
 import {
+  bunEngineLine,
   engineLine,
   hostProblem,
   LEG_BROWSER,
   LEG_HOST,
+  moduleJson,
+  moduleOutput,
   runBrowserCompat,
+  runBunCompat,
+  startModule,
 } from "./lib/native-suite-compat.mjs";
-import { ENGINE_IDS } from "./lib/workarounds.mjs";
+import { ENGINE_IDS, NODE_LEGS } from "./lib/workarounds.mjs";
 import {
   classify,
   KNOWN_HOST_FAILURES,
@@ -76,7 +86,7 @@ const SHOWN = 20;
  * passes and the setup).
  */
 const PASS_TIMEOUT_MS = 18 * 60 * 1000;
-/** A fixture check that starts a child process may run this long. */
+/** Reading the macOS version may take this long. */
 const CHILD_TIMEOUT_MS = 60 * 1000;
 /**
  * How many Vitest runs a browser pass is split into, each in a fresh browser. In Vitest's browser
@@ -92,15 +102,23 @@ const BROWSER_SHARDS = 8;
 const NO_NATIVE_MESSAGE = "native Temporal is not available on this runtime";
 const SHIM_PATH = "packages/gmt/src/test/nativeTemporal.ts";
 
+/** The legs whose Vitest runs under something other than the runner's Node, and what. */
+export const LEG_RUNTIME = Object.freeze({ bun: "bun" });
+
+/** @param {string} leg */
+const runtimeOf = (leg) =>
+  /** @type {Record<string, string>} */ (LEG_RUNTIME)[leg] ?? process.execPath;
+
 /**
- * @typedef {"node" | "chromium" | "firefox" | "webkit" | "webkit-macos"} Leg
+ * @typedef {"node" | "chromium" | "firefox" | "webkit" | "webkit-macos" | "node-next" | "bun"} Leg
+ * @typedef {keyof typeof LEG_BROWSER} BrowserLeg
  * @typedef {"control" | "native" | "swap"} Pass
  * @typedef {{ index: number, count: number }} Shard  one of a pass's Vitest runs, 1-based
  * @typedef {{ engine: string, playwright: string | null }} Engine
  * @typedef {ReturnType<typeof import("./lib/canary-verdict.mjs").browserCompatVerdict>} CompatVerdict
  * @typedef {{
  *   preflight: (leg: Leg, root: string, osVersion: string | null) => Promise<Engine>,
- *   compatCheck: (leg: Exclude<Leg, "node">, root: string, osVersion: string | null) => Promise<CompatVerdict>,
+ *   compatCheck: (leg: BrowserLeg | "bun", root: string, osVersion: string | null) => Promise<CompatVerdict>,
  *   platform: () => NodeJS.Platform,
  *   osVersion: () => string | null,
  *   runPass: (leg: Leg, pass: Pass, root: string, shard: Shard, timeoutMs: number) => number | void,
@@ -115,7 +133,7 @@ const SHIM_PATH = "packages/gmt/src/test/nativeTemporal.ts";
 const WHOLE = { index: 1, count: 1 };
 
 /** @param {Leg} leg */
-const shardsFor = (leg) => (leg === "node" ? 1 : BROWSER_SHARDS);
+const shardsFor = (leg) => (leg in LEG_BROWSER ? BROWSER_SHARDS : 1);
 
 /** `.2of8` in a shard's file names; nothing for a pass that is not split. */
 const shardSuffix = (/** @type {Shard} */ shard) =>
@@ -325,20 +343,18 @@ export function shimSource(root) {
 }
 
 /**
- * Fixture checks that need a process of their own, run on the Node leg: the engine's time zone
- * under `TZ`, and the shim refusing to load without native Temporal.
+ * Fixture checks that need a process of their own, run on the Node legs and on Bun: the engine's
+ * time zone under `TZ`, and the shim refusing to load without native Temporal.
  * @param {string} root
+ * @param {string} runtime  the binary the children run on
+ * @param {typeof startModule} start
  * @returns {string[]}
  */
-function childProblems(root) {
+function childProblems(root, runtime, start) {
   const url = pathToFileURL(join(root, SHIM_PATH)).href;
   /** @param {string} code @param {Record<string, string>} env */
   const run = (code, env) => {
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
-      env: { ...process.env, ...env },
-      encoding: "utf8",
-      timeout: CHILD_TIMEOUT_MS,
-    });
+    const r = start(runtime, code, env);
     return r.error ? `error: ${r.error.message}` : r.stdout.trim();
   };
   const problems = [];
@@ -372,22 +388,68 @@ function failChecks(problems) {
 }
 
 /**
+ * Why `node-next` is not on the version it must test, or null. `NODE_NEXT` is unset in a local run.
+ * @returns {string | null}
+ */
+function newestNodeProblem() {
+  const newest = process.env.NODE_NEXT;
+  if (newest === undefined || newest === process.versions.node) return null;
+  return newest === ""
+    ? 'the newest Node version could not be looked up: see the "Node versions" job'
+    : `this is Node ${process.versions.node}, not the newest Node ${newest}`;
+}
+
+/**
+ * @param {Leg} leg  a Node leg
  * @param {string} root
  * @returns {Promise<Engine>}
  */
-async function nodePreflight(root) {
+async function nodePreflight(leg, root) {
+  const problem = leg === "node-next" ? newestNodeProblem() : null;
+  if (problem) throw new Error(problem);
   const major = Number(process.versions.node.split(".")[0]);
   if (typeof globalThis.Temporal !== "object" || major < 26) {
     throw new Error(
-      `native Temporal is not available on Node ${process.version}; the node leg needs Node 26 or newer`,
+      `native Temporal is not available on Node ${process.version}; the ${leg} leg needs Node 26 or newer`,
     );
   }
   const shim = await import(pathToFileURL(join(root, SHIM_PATH)).href);
-  failChecks([...shimProblems(shim), ...childProblems(root)]);
+  failChecks([
+    ...shimProblems(shim),
+    ...childProblems(root, process.execPath, startModule),
+  ]);
   return {
     engine: `Node ${process.version} · V8 ${process.versions.v8} · ICU ${process.versions.icu} · tz ${process.versions.tz}`,
     playwright: null,
   };
+}
+
+/**
+ * `nodePreflight`'s checks, each in a Bun child: the runner itself stays on Node. Throws with the
+ * reason, a Bun that is not installed included.
+ * @param {string} root
+ * @param {{ start?: typeof startModule }} [deps]
+ * @returns {Promise<Engine>}
+ */
+export async function bunPreflight(root, { start = startModule } = {}) {
+  const url = JSON.stringify(pathToFileURL(join(root, SHIM_PATH)).href);
+  // The shim refuses to load without native Temporal, so it is imported only with it.
+  const code = `const temporal = typeof globalThis.Temporal;
+const problems = temporal === "object" ? (${shimProblems})(await import(${url})) : [];
+const { bun, webkit, icu } = process.versions;
+console.log(JSON.stringify({ bun, webkit, icu, temporal, problems }));
+`;
+  const what = "the bun preflight";
+  const child = start(LEG_RUNTIME.bun, code, {});
+  const printed = moduleJson(moduleOutput(child, what), what, child.stderr);
+  if (printed.temporal !== "object") {
+    throw new Error(`native Temporal is not available on Bun ${printed.bun}`);
+  }
+  failChecks([
+    ...printed.problems,
+    ...childProblems(root, LEG_RUNTIME.bun, start),
+  ]);
+  return { engine: bunEngineLine(printed), playwright: null };
 }
 
 /**
@@ -442,7 +504,7 @@ async function bareProblems(context, load) {
 }
 
 /**
- * @param {Exclude<Leg, "node">} leg
+ * @param {BrowserLeg} leg
  * @param {string} root
  * @param {string | null} osVersion
  * @returns {Promise<Engine>}
@@ -496,9 +558,10 @@ async function browserPreflight(leg, root, osVersion) {
  * @returns {Promise<Engine>}
  */
 function preflight(leg, root, osVersion) {
-  return leg === "node"
-    ? nodePreflight(root)
-    : browserPreflight(leg, root, osVersion);
+  if (leg === "bun") return bunPreflight(root);
+  return leg in LEG_BROWSER
+    ? browserPreflight(/** @type {BrowserLeg} */ (leg), root, osVersion)
+    : nodePreflight(leg, root);
 }
 
 /**
@@ -509,7 +572,7 @@ function preflight(leg, root, osVersion) {
  * @returns {{ config: string, env: Record<string, string> }}
  */
 export function passSetup(leg, pass) {
-  if (leg !== "node") {
+  if (leg in LEG_BROWSER) {
     return {
       config: "packages/gmt/vitest.browser.config.ts",
       env:
@@ -554,7 +617,7 @@ export function runPass(
     dirname(pkgPath),
     JSON.parse(readFileSync(pkgPath, "utf8")).bin.vitest,
   );
-  const browser = leg !== "node";
+  const browser = leg in LEG_BROWSER;
   const { config, env } = passSetup(leg, pass);
   const out = reportPath(leg, pass, shard);
   rmSync(join(root, out), { force: true });
@@ -564,14 +627,14 @@ export function runPass(
   const limit = `the ${pass} pass ran past its ${Math.round(PASS_TIMEOUT_MS / 60000)}-minute limit${shardLabel(shard)}`;
   if (timeoutMs <= 0) throw new Error(limit);
   const result = spawnSync(
-    process.execPath,
+    runtimeOf(leg),
     [
       vitestBin,
       "run",
       "--config",
       config,
       ...(browser
-        ? ["--project", LEG_BROWSER[/** @type {Exclude<Leg, "node">} */ (leg)]]
+        ? ["--project", LEG_BROWSER[/** @type {BrowserLeg} */ (leg)]]
         : []),
       ...(shard.count > 1 ? [`--shard=${shard.index}/${shard.count}`] : []),
       // The module cache is keyed by path, so a `temporal-polyfill` upgraded in place would run
@@ -587,6 +650,8 @@ export function runPass(
         ...process.env,
         NATIVE_SUITE_ERRORS: join(root, errorsPath(leg, pass, shard)),
         NATIVE_SUITE_MESSAGES: join(root, messagesPath(leg, pass, shard)),
+        // The workers refuse to run under anything else.
+        ...(leg in LEG_RUNTIME ? { GMT_EXPECT_RUNTIME: runtimeOf(leg) } : {}),
         ...env,
       },
       stdio: ["ignore", "ignore", "inherit"],
@@ -631,11 +696,13 @@ function macOsVersion() {
 /** @type {Deps} */
 const realDeps = {
   preflight,
-  compatCheck: (leg, root, osVersion) =>
-    runBrowserCompat(leg, root, {
-      playwright: () => import("playwright"),
-      osVersion: () => osVersion,
-    }),
+  compatCheck: async (leg, root, osVersion) =>
+    leg === "bun"
+      ? runBunCompat(root)
+      : runBrowserCompat(leg, root, {
+          playwright: () => import("playwright"),
+          osVersion: () => osVersion,
+        }),
   platform: () => process.platform,
   osVersion: macOsVersion,
   runPass,
@@ -748,8 +815,16 @@ export function incompleteRun(
         n + (f.assertionResults?.length ?? 0),
       0,
     );
-  if (tests(native) === 0) return `the ${candidate} pass ran no tests`;
-  if (tests(control) === 0) return "the control pass ran no tests";
+  /** A pass whose files all failed to load says why: the first such file's message. */
+  const ranNone = (/** @type {string} */ name, /** @type {any} */ report) => {
+    const failed = report.testResults.find(
+      (/** @type {any} */ f) => f.status === "failed" && f.message,
+    );
+    const why = failed ? `: ${failed.message.split("\n")[0]}` : "";
+    return `the ${name} pass ran no tests${why}`;
+  };
+  if (tests(native) === 0) return ranNone(candidate, native);
+  if (tests(control) === 0) return ranNone("control", control);
   const nativeFiles = native.testResults.length;
   const controlFiles = control.testResults.length;
   if (nativeFiles < controlFiles) {
@@ -869,7 +944,7 @@ function summary(leg, root, stdout) {
         `${c.controlOnly} control only, ${c.staleTags} stale tags\n`,
     );
   }
-  if (leg === "node") return;
+  if (NODE_LEGS.includes(leg)) return;
   const compatSource = `temporal-compat-${leg}`;
   const compat = readVerdict(root, compatSource);
   if (compat === null) {
@@ -1101,7 +1176,7 @@ export async function main(argv, { root = ROOT, stdout, stderr, deps = {} }) {
   // A verdict names the data of the host it ran on, so a leg refuses another OS's runner.
   const problem = hostProblem(leg, d.platform());
   if (problem) {
-    if (leg !== "node") {
+    if (!NODE_LEGS.includes(leg)) {
       saveVerdict(
         root,
         couldNotRunVerdict(`temporal-compat-${leg}`, problem),
@@ -1116,7 +1191,7 @@ export async function main(argv, { root = ROOT, stdout, stderr, deps = {} }) {
   // The compat check comes first and on its own: it needs the browser and the built dist, not
   // the suite, and a check that cannot run must not stop the suite (nor the other way round).
   let compatFailed = false;
-  if (leg !== "node") {
+  if (!NODE_LEGS.includes(leg)) {
     const compatSource = `temporal-compat-${leg}`;
     try {
       const compat = await d.compatCheck(leg, root, osVersion);

@@ -125,6 +125,8 @@ without the clamp the polyfill measures to the next date's start, so `trunc` and
 TC39 agreed on 2026-05-19 to clamp to `endNs − 1` (tc39/proposal-temporal#3312, ECMA-262 PR tc39/ecma262#3966,
 test262 `same-date-starts-twice.js`). The reference polyfill fix is tc39 `59a51ea9d4`. Chromium 153 and
 Node 26.14.0 have it; Node 26.10.0 to 26.13.1 throw (`ZonedDateTime is outside the expected day bounds`).
+Deno 2.9.10 still throws, and [denoland/rusty_v8#2123](https://github.com/denoland/rusty_v8/issues/2123) asks for
+the fix.
 
 **Workaround.** None. `roundZonedDateTime` (`internal/zonedWallClockOperations.ts`) calls `zoned.round()`
 directly: the polyfill GMT ships (`temporal-polyfill`) and Node 26.14.0 and later give test262's values, which the rows

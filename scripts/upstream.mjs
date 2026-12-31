@@ -10,9 +10,9 @@
  *   node scripts/upstream.mjs check    verify the committed file offline; exit 1 on a problem
  *
  * The tracker also covers `fullcalendar/temporal-polyfill`, where GMT reports defects found by
- * the swap check (CORE-92), `tc39/ecma402`, `nodejs/node` and `unicode-org/icu4x`, and filings on three trackers that
- * are not GitHub: the Unicode Jira (ICU and CLDR), the Chromium issue tracker and two Bugzilla
- * servers (Mozilla, WebKit). Every entry has a `tracker` and that tracker's own identity fields;
+ * the swap check (CORE-92), `tc39/ecma402`, `nodejs/node`, `unicode-org/icu4x` and
+ * `denoland/rusty_v8`, and filings on three trackers that are not GitHub: the Unicode Jira (ICU
+ * and CLDR), the Chromium issue tracker and two Bugzilla servers (Mozilla, WebKit). Every entry has a `tracker` and that tracker's own identity fields;
  * `scripts/lib/upstream-trackers.mjs` says how each one is named, fetched and read.
  *
  * GMT runs on `temporal-polyfill`. It reports the `temporal-polyfill` and `tc39/proposal-temporal`
@@ -134,6 +134,7 @@ const REPOS = [
   "tc39/ecma402",
   "nodejs/node",
   "unicode-org/icu4x",
+  "denoland/rusty_v8",
 ];
 
 /** `refresh`'s total time budget — past this, it gives up rather than run long in a dev loop. */

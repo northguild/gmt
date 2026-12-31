@@ -1,16 +1,18 @@
 /**
- * Runs GMT calls from the TypeScript source in a separate Node process with a small heap and a
- * wall-clock timeout, so a test can assert that a call finishes in bounded time and memory.
+ * Runs GMT calls from the TypeScript source in a separate process of the same runtime with a small
+ * heap and a wall-clock timeout, so a test can assert that a call finishes in bounded time and memory.
  *
  * A V8 heap OOM is a fatal abort that `try/catch` cannot catch, and it would take the Vitest
  * worker down with it. In the child it only ends the child, and the parent test fails with the
  * reason (`crashed` or `timedOut`) instead of the run dying.
  *
  * The browser legs serve `boundedChild.browser.ts` in place of this file: the same call on the
- * browser's own engine in a Worker, bounded by time only.
+ * browser's own engine in a Worker, bounded by time only. Bun ignores `--max-old-space-size`, so on
+ * Bun the child is bounded by time only too.
  *
- * The child uses Node's built-in type stripping. A synchronous resolve hook maps GMT's
- * extensionless relative imports (`./x`, `./dir`) to `./x.ts` / `./dir/index.ts`.
+ * On Node the child uses built-in type stripping, and a synchronous resolve hook maps GMT's
+ * extensionless relative imports (`./x`, `./dir`) to `./x.ts` / `./dir/index.ts`. Bun does both by
+ * itself.
  */
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -59,7 +61,8 @@ function sourceModules(expressions: readonly string[]): Record<string, string> {
  * polyfill's specifier to the native shim, as the native Vitest config does for the parent. On the
  * swap leg (`GMT_SWAP_ENTRY` set, CORE-92) it maps the specifier to that entry, as the swap config
  * does for the parent; the child does not go through Vite, so no alias reaches it. Both at once
- * is a configuration error.
+ * is a configuration error. Bun has no `registerHooks`, so there the hook is a plugin that maps the
+ * polyfill's specifier only.
  *
  * @internal
  */
@@ -76,6 +79,26 @@ export function resolveHook(): string {
     process.env.GMT_NATIVE_TEMPORAL === "1"
       ? pathToFileURL(path.join(SOURCE_ROOT, "test", "nativeTemporal.ts")).href
       : null;
+  if (process.versions.bun !== undefined) {
+    const target = shim ?? swapEntry;
+    if (target !== null && !target.startsWith("file:")) {
+      // The plugin maps to a file path; a bare specifier would leave the pinned polyfill in place.
+      throw new Error(
+        `GMT_SWAP_ENTRY must be a file: URL on Bun, not "${target}"`,
+      );
+    }
+    return `
+import { plugin } from "bun";
+import { fileURLToPath } from "node:url";
+const TARGET = ${JSON.stringify(target)};
+const POLYFILL = ${JSON.stringify(polyfill)};
+if (TARGET !== null) {
+  plugin({ name: "gmt-temporal", setup(build) {
+    build.onResolve({ filter: new RegExp("^" + POLYFILL + "$") }, () => ({ path: fileURLToPath(TARGET) }));
+  } });
+}
+`;
+  }
   return `
 import { registerHooks } from "node:module";
 import { existsSync } from "node:fs";

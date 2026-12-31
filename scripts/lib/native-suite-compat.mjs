@@ -1,9 +1,9 @@
 /**
- * The compat check in a browser: the same probes `scripts/temporal-compat.mjs check` runs on Node,
- * run on each browser engine the native suite covers, against the `temporal-polyfill` GMT
+ * The compat check in a browser, and on Bun: the same probes `scripts/temporal-compat.mjs check` runs on Node,
+ * run on each browser engine the native suite covers and on Bun, against the `temporal-polyfill` GMT
  * ships. A workaround group with `engines` (D17, say) is a defect only that engine's `Intl` shows;
  * only that engine can show whether it is still needed, and Node cannot. The runner writes one
- * `temporal-compat-<leg>` verdict per browser leg; `canary-issues.mjs` reports a group removable
+ * `temporal-compat-<leg>` verdict per browser leg and one for Bun; `canary-issues.mjs` reports a group removable
  * only when every engine in its scope says so.
  *
  * The page is served from a virtual origin through Playwright's request routing: no HTTP server,
@@ -11,12 +11,17 @@
  * imports shared chunks) into one module in memory; an import map points the seam's specifier at
  * it, and the page loads GMT's compiled repros from `packages/gmt/dist` as the Node check does.
  *
+ * Bun needs no page: `runBunCompat` starts it on a module that loads the same compiled repros,
+ * which resolve the polyfill from `packages/gmt` as they do on Node.
+ *
  * Node built-ins, esbuild, `./workarounds.mjs`, `./workaround-state.mjs` and `./canary-verdict.mjs`
  * only; Playwright is passed in, so a test runs the pure parts without a browser.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve, isAbsolute } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   browserCompatVerdict,
   couldNotRunVerdict,
@@ -60,6 +65,7 @@ export const LEG_BROWSER = Object.freeze({
 export const LEG_HOST = Object.freeze({
   webkit: "linux",
   "webkit-macos": "darwin",
+  bun: "linux",
 });
 
 /** How `hostProblem` names a host OS. */
@@ -101,7 +107,7 @@ const POLYFILL_PATH = "/polyfill.js";
 const DIST_PREFIX = "/dist/";
 const REPROS = "internal/temporalCompat/repros.js";
 const CAPABILITIES = "internal/temporalCompat/capabilities.js";
-/** How long the page may take to run every probe (Node takes well under a second). */
+/** How long the page, or a child process, may take (Node takes well under a second). */
 const PAGE_TIMEOUT_MS = 60 * 1000;
 /** The time zone and locale the page runs in: the ones CI's Node has. */
 const PAGE_ZONE = "UTC";
@@ -112,6 +118,21 @@ const PAGE_LOCALE = "en-US";
  * @typedef {{ defect: string, calendar: string, name: string, output: string, passes: boolean }} ProbeResult
  * @typedef {{ dist: string, polyfill: string }} Paths  `polyfill` is the bundled module's source
  */
+
+/**
+ * Every repro's result, as the page and the Bun module both report it: source that reads `repros`,
+ * `runRepro` and `reproPasses` from where it is placed.
+ */
+const PROBE_RESULTS = `repros.map((repro) => {
+      const output = runRepro(repro);
+      return {
+        defect: repro.defect,
+        calendar: repro.calendar,
+        name: repro.name,
+        output: String(output),
+        passes: reproPasses(repro, output),
+      };
+    })`;
 
 /**
  * The page: an import map for the seam's one specifier, then a module that runs every repro
@@ -131,16 +152,7 @@ try {
   const { repros } = await import(${JSON.stringify(DIST_PREFIX + REPROS)});
   const { runRepro, reproPasses } = await import(${JSON.stringify(DIST_PREFIX + CAPABILITIES)});
   window.__compat = {
-    results: repros.map((repro) => {
-      const output = runRepro(repro);
-      return {
-        defect: repro.defect,
-        calendar: repro.calendar,
-        name: repro.name,
-        output: String(output),
-        passes: reproPasses(repro, output),
-      };
-    }),
+    results: ${PROBE_RESULTS},
   };
 } catch (error) {
   window.__compat = { error: String(error && error.stack || error) };
@@ -172,6 +184,18 @@ export function compatFile(pathname, paths) {
 }
 
 /**
+ * `packages/gmt/dist`, which holds the compiled repros. Throws when it has not been built.
+ * @param {string} root
+ */
+function builtDist(root) {
+  const dist = join(root, "packages/gmt/dist");
+  if (!existsSync(join(dist, REPROS))) {
+    throw new Error("packages/gmt/dist is missing: run pnpm build first");
+  }
+  return dist;
+}
+
+/**
  * Where the dist the page serves lives, and the polyfill bundled in memory. The bundle starts from
  * the entry the seam imports, resolved from `packages/gmt` of this repository, so the browser gets the very same
  * install Node's check uses.
@@ -179,10 +203,7 @@ export function compatFile(pathname, paths) {
  * @returns {Paths}
  */
 export function compatPaths(root) {
-  const dist = join(root, "packages/gmt/dist");
-  if (!existsSync(join(dist, REPROS))) {
-    throw new Error("packages/gmt/dist is missing: run pnpm build first");
-  }
+  const dist = builtDist(root);
   const { buildSync } = createRequire(import.meta.url)("esbuild");
   const built = buildSync({
     stdin: {
@@ -341,4 +362,117 @@ export async function runBrowserCompat(
   } finally {
     await browser.close();
   }
+}
+
+/**
+ * Runs a module in a child process of `runtime`, `bun` or a Node binary.
+ * @param {string} runtime
+ * @param {string} code
+ * @param {Record<string, string>} env  added to this process's environment
+ */
+export function startModule(runtime, code, env) {
+  return spawnSync(
+    runtime,
+    [...(runtime === "bun" ? [] : ["--input-type=module"]), "-e", code],
+    {
+      env: { ...process.env, ...env },
+      encoding: "utf8",
+      timeout: PAGE_TIMEOUT_MS,
+    },
+  );
+}
+
+/** The end of a child's output, enough to say what went wrong. @param {unknown} text */
+const tail = (text) =>
+  String(text ?? "")
+    .trim()
+    .slice(-2000);
+
+/**
+ * What a child printed. Throws when it did not start, timed out, was killed or exited non-zero.
+ * @param {{ error?: Error & { code?: string }, status: number | null, signal?: string | null,
+ *   stdout?: string, stderr?: string }} result
+ * @param {string} what
+ * @returns {string}
+ */
+export function moduleOutput(result, what) {
+  if (result.error?.code === "ETIMEDOUT") {
+    throw new Error(`${what} timed out after ${PAGE_TIMEOUT_MS / 1000} s`);
+  }
+  if (result.error) {
+    throw new Error(`${what} could not start: ${result.error.message}`);
+  }
+  if (result.signal) {
+    throw new Error(
+      `${what} was killed by ${result.signal}: ${tail(result.stderr)}`,
+    );
+  }
+  if (result.status !== 0) {
+    throw new Error(
+      `${what} exited with status ${result.status}: ${tail(result.stderr)}`,
+    );
+  }
+  return String(result.stdout);
+}
+
+/**
+ * The JSON a child printed. Throws with `detail` when it printed something else.
+ * @param {string} text
+ * @param {string} what
+ * @param {string} [detail]
+ * @returns {any}
+ */
+export function moduleJson(text, what, detail = text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${what} printed no JSON: ${tail(detail)}`);
+  }
+}
+
+/**
+ * Bun's engine line. `webkit` is the revision of the JavaScriptCore it embeds.
+ * @param {{ bun: string, webkit: string, icu: string }} versions
+ */
+export function bunEngineLine({ bun, webkit, icu }) {
+  return `Bun ${bun} \u00b7 JavaScriptCore ${String(webkit).slice(0, 8)} \u00b7 ICU ${icu}`;
+}
+
+/** @param {string} code */
+const runBunModule = (code) =>
+  moduleOutput(
+    startModule("bun", code, { TZ: PAGE_ZONE }),
+    "the bun compat check",
+  );
+
+/**
+ * Runs the compat check on Bun and returns its verdict. Throws with the reason when it cannot (no
+ * dist, no Bun, the module failed).
+ * @param {string} root
+ * @param {{ run?: (code: string) => string }} [deps]  `run` starts Bun on a module and returns stdout
+ */
+export function runBunCompat(root, { run = runBunModule } = {}) {
+  const dist = builtDist(root);
+  /** @param {string} file */
+  const url = (file) => JSON.stringify(pathToFileURL(join(dist, file)).href);
+  const printed = moduleJson(
+    run(`const { repros } = await import(${url(REPROS)});
+const { runRepro, reproPasses } = await import(${url(CAPABILITIES)});
+const { bun, webkit, icu } = process.versions;
+console.log(JSON.stringify({ bun, webkit, icu, results: ${PROBE_RESULTS} }));
+`),
+    "the bun compat check",
+  );
+  const engineId = ENGINE_IDS.bun;
+  return browserCompatVerdict({
+    leg: "bun",
+    engine: bunEngineLine(printed),
+    engineId,
+    runtime: {
+      polyfill: polyfillVersion(),
+      node: process.versions.node,
+      playwright: null,
+    },
+    groups: groupResults(printed.results, engineId),
+  });
 }

@@ -77,7 +77,7 @@ export const PULSE_CHECKS = Object.freeze([
     source: ".github/workflows/temporal-oracle.yml",
     job: "native-suite",
     watches:
-      "The whole library test suite on built-in Temporal and on the polyfill, in Node, Chromium, Firefox and WebKit. Each browser also runs the workaround probes.",
+      "The whole library test suite on built-in Temporal and on the polyfill, in Node, the newest Node line, Bun, Chromium, Firefox and WebKit. Bun and each browser also run the workaround probes.",
     finds:
       "Lists, in the same issue, a section per engine for a difference no workaround accounts for, one for a host that failed and one for a stale tag.",
     life: {

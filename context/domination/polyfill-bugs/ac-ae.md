@@ -54,7 +54,7 @@ rows, the throws and the repros change together.
 [#3311](https://github.com/tc39/proposal-temporal/issues/3311) and
 [#3310](https://github.com/tc39/proposal-temporal/issues/3310).
 
-## AD. Node 26 adds one `smallestUnit` when it rounds a whole number of years, months or weeks (Node only, engine)
+## AD. Node 26 adds one `smallestUnit` when it rounds a whole number of years, months or weeks (Node 26 and Deno, engine)
 
 **Defect.** `ComputeNudgeWindow` starts the window at the origin's own exact time when the start duration is empty
 (tc39 #3319). Node 26's `temporal_rs` (0.2.3) still tests _r1_ = 0, so for a difference that is a whole number of a
@@ -77,7 +77,8 @@ and pass from 26.14.0, so no row is tagged to this section.
 later, or to take boa-dev/temporal#723 alone. Node 26.14.0 (2026-11-30) moved to `temporal_rs` 0.2.4, and the issue was
 closed as fixed on 2026-12-10.
 
-**Fixed.** Node 26.14.0, released 2026-11-30.
+**Fixed.** Node 26.14.0, released 2026-11-30. Deno 2.9.10 still has the bug, and
+[denoland/rusty_v8#2123](https://github.com/denoland/rusty_v8/issues/2123) asks for the fix.
 
 ## AE. ICU4C 75+ counts every Persian year before year 0 as a leap year (WebKit, engine)
 
