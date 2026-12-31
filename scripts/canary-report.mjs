@@ -9,6 +9,7 @@
  *   node scripts/canary-report.mjs <temporal-oracle|leap-seconds|us-clock-watch|cldr-sweep>
  *        [--force-removable=<id>] [--force-mismatch] [--force-native-failure]
  *        [--force-swap-ready] [--force-leap-difference] [--force-us-clock-difference] [--force-cldr-miss] [--print]
+ *        [--swap-skipped] [--node-next-skipped=<version>]
  *
  * Exit 0 when it reported (or had nothing to report), 1 when a `gh` call failed, 2 on a usage
  * error (nothing is filed), on `--force-removable` naming an id the check did not list (nothing is
@@ -20,6 +21,10 @@
  * Issues are filed only from `main`. A run on another branch (`GITHUB_REF_NAME`) calls no `gh`
  * either: the job summary lists what it would have filed, so a branch or a dry-run dispatch can
  * be checked without touching the issues that the weekly runs comment on.
+ *
+ * `--node-next-skipped` names the Node version the `node` leg runs on, when the newest-Node job was
+ * skipped for being that version. When the `node` leg ran on another version, the claim is wrong and
+ * `node-next` is reported as could not run.
  *
  * Node built-ins only and no `Date`: the workflows run it with no install and no build. `gh`
  * authenticates from `GH_TOKEN`. The job summary goes to `$GITHUB_STEP_SUMMARY`, or to stdout when
@@ -41,6 +46,7 @@ import {
 } from "./lib/canary-issues.mjs";
 import { summaryMarkdown } from "./lib/canary-summary.mjs";
 import { execGh, messageOf } from "./lib/gh.mjs";
+import { isVersion } from "./lib/release-order.mjs";
 
 // fileURLToPath, not `.pathname`: see scripts/test-markers.mjs.
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -48,7 +54,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const USAGE =
   "Usage: node scripts/canary-report.mjs <temporal-oracle|leap-seconds|us-clock-watch|cldr-sweep> " +
   "[--force-removable=<id>] [--force-mismatch] [--force-native-failure] " +
-  "[--force-swap-ready] [--swap-skipped] [--force-leap-difference] [--force-us-clock-difference] [--force-cldr-miss] [--print]";
+  "[--force-swap-ready] [--swap-skipped] [--node-next-skipped=<version>] [--force-leap-difference] [--force-us-clock-difference] [--force-cldr-miss] [--print]";
 
 /** Flags each workflow accepts besides `--print`. */
 const FORCE_FLAGS = {
@@ -58,6 +64,7 @@ const FORCE_FLAGS = {
     "--force-native-failure",
     "--force-swap-ready",
     "--swap-skipped",
+    "--node-next-skipped=",
   ],
   "leap-seconds": ["--force-leap-difference"],
   "us-clock-watch": ["--force-us-clock-difference"],
@@ -91,7 +98,7 @@ const LABEL_SPECS = {
 
 /**
  * @param {string[]} argv  the arguments after `node scripts/canary-report.mjs`
- * @returns {{ ok: true, workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep", force: Force, print: boolean, swapSkipped?: true }
+ * @returns {{ ok: true, workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep", force: Force, print: boolean, swapSkipped?: true, nodeNextSkipped?: string }
  *   | { ok: false, error: string }}
  */
 export function parseArgs(argv) {
@@ -117,6 +124,7 @@ export function parseArgs(argv) {
   const force = {};
   let print = false;
   let swapSkipped = false;
+  let nodeNextSkipped;
   for (const flag of flags) {
     if (flag === "--print") {
       print = true;
@@ -138,6 +146,10 @@ export function parseArgs(argv) {
       force.swapReady = true;
     } else if (flag === "--swap-skipped") {
       swapSkipped = true;
+    } else if (flag.startsWith("--node-next-skipped=")) {
+      // Only a version is a claim to skip: anything else leaves a missing verdict a finding.
+      const version = flag.slice("--node-next-skipped=".length);
+      if (isVersion(version)) nodeNextSkipped = version;
     } else if (flag === "--force-leap-difference") {
       force.leapDifference = true;
     } else if (flag === "--force-cldr-miss") {
@@ -152,6 +164,7 @@ export function parseArgs(argv) {
     force,
     print,
     ...(swapSkipped && { swapSkipped }),
+    ...(nodeNextSkipped !== undefined && { nodeNextSkipped }),
   };
 }
 
@@ -331,11 +344,16 @@ export function realGh(args, input) {
  * @param {string} root
  * @param {"temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep"} workflow
  * @param {boolean} swapSkipped  the swap legs were skipped on purpose: their files are not read
+ * @param {string} [nodeNextSkipped]  likewise for the `node-next` leg: the version it was skipped for
  */
-function readVerdicts(root, workflow, swapSkipped) {
+function readVerdicts(root, workflow, swapSkipped, nodeNextSkipped) {
   /** @type {Record<string, any>} */
   const verdicts = {};
-  for (const source of expectedSources(workflow, swapSkipped)) {
+  for (const source of expectedSources(
+    workflow,
+    swapSkipped,
+    nodeNextSkipped,
+  )) {
     const unreadable = (/** @type {string} */ why) =>
       couldNotRunVerdict(source, `unreadable verdict: ${why}`);
     let text;
@@ -370,6 +388,24 @@ function readVerdicts(root, workflow, swapSkipped) {
 }
 
 /**
+ * The version `node-next` was skipped for, once the `node` leg's own verdict has been read: a leg
+ * that ran on another version disproves the skip, and `node-next` then could not run.
+ * @param {Record<string, any>} verdicts  gains the `node-next` verdict when the skip is dropped
+ * @param {string | undefined} claimed
+ * @returns {string | undefined}
+ */
+function checkNodeNextSkip(verdicts, claimed) {
+  const node = verdicts["native-suite-node"];
+  if (claimed === undefined || node?.status !== "ran") return claimed;
+  if (node.runtime.node === claimed) return claimed;
+  verdicts["native-suite-node-next"] = couldNotRunVerdict(
+    "native-suite-node-next",
+    `node-next was skipped for Node ${claimed}, but node ran ${node.runtime.node}`,
+  );
+  return undefined;
+}
+
+/**
  * Runs the reporter; returns the exit code.
  * @param {string[]} argv
  * @param {{ root: string, env: Record<string, string | undefined>, gh: Gh,
@@ -384,7 +420,13 @@ export function main(argv, { root, env, gh, stdout, stderr }) {
   }
   const { workflow, force, print } = parsed;
   const swapSkipped = parsed.swapSkipped === true;
-  const verdicts = readVerdicts(root, workflow, swapSkipped);
+  const verdicts = readVerdicts(
+    root,
+    workflow,
+    swapSkipped,
+    parsed.nodeNextSkipped,
+  );
+  const nodeNextSkipped = checkNodeNextSkip(verdicts, parsed.nodeNextSkipped);
 
   /** @param {string} text */
   const emitSummary = (text) => {
@@ -412,6 +454,7 @@ export function main(argv, { root, env, gh, stdout, stderr }) {
         messageOf(error),
         [],
         swapSkipped,
+        nodeNextSkipped,
       ),
     );
     return 2;
@@ -428,7 +471,7 @@ export function main(argv, { root, env, gh, stdout, stderr }) {
     GITHUB_SERVER_URL && GITHUB_REPOSITORY && GITHUB_RUN_ID
       ? `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`
       : "(local run)";
-  const context = { workflow, runUrl, swapSkipped };
+  const context = { workflow, runUrl, swapSkipped, nodeNextSkipped };
 
   const branch = env.GITHUB_REF_NAME;
   if (!print && branch !== undefined && branch !== "main") {
@@ -448,6 +491,7 @@ export function main(argv, { root, env, gh, stdout, stderr }) {
         reason,
         skipped,
         swapSkipped,
+        nodeNextSkipped,
       ),
     );
     stdout(`${JSON.stringify(planned, null, 2)}\n`);
@@ -464,6 +508,7 @@ export function main(argv, { root, env, gh, stdout, stderr }) {
         undefined,
         skipped,
         swapSkipped,
+        nodeNextSkipped,
       ),
     );
     stdout(
@@ -508,6 +553,7 @@ export function main(argv, { root, env, gh, stdout, stderr }) {
         notFiledReason,
         skipped,
         swapSkipped,
+        nodeNextSkipped,
       ),
     );
   }

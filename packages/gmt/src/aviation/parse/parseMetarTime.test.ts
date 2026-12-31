@@ -64,7 +64,7 @@ describe("parseMetarTime", () => {
   });
 
   it("gives the same answer under a non-English navigator.language", () => {
-    if (typeof navigator !== "undefined") {
+    if (typeof navigator !== "undefined" && "language" in navigator) {
       vi.spyOn(navigator, "language", "get").mockReturnValue("ar-EG");
     }
     expect(parseMetarTime("251200Z", REF)).toBe("2024-06-25T12:00:00Z");

@@ -3,11 +3,15 @@ import { nativeFailures } from "./native-engine-failures";
 
 describe("nativeFailures", () => {
   it("counts each test once in the total, however many runtimes it fails on", () => {
-    expect(nativeFailures.total).toBe(String(KNOWN_NATIVE_FAILURES.length));
-    expect(
-      new Set(KNOWN_NATIVE_FAILURES.map((row) => `${row.file} ${row.test}`))
-        .size,
-    ).toBe(KNOWN_NATIVE_FAILURES.length);
+    const tests = KNOWN_NATIVE_FAILURES.map((row) => `${row.file} ${row.test}`);
+    expect(nativeFailures.total).toBe(String(new Set(tests).size));
+  });
+
+  it("holds at most one row for a test on one runtime", () => {
+    const onRuntime = KNOWN_NATIVE_FAILURES.flatMap((row) =>
+      row.legs.map((leg) => `${leg} ${row.file} ${row.test}`),
+    );
+    expect(new Set(onRuntime).size).toBe(onRuntime.length);
   });
 
   it("counts a test on every runtime it fails on", () => {

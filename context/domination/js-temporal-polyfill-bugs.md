@@ -15,8 +15,8 @@ one release after the rebase catches up (js #373). `js` is js-temporal/temporal-
 tc39/proposal-temporal, `fc` is fullcalendar/temporal-polyfill.
 
 Native-suite divergence rows (`apps/dox/scripts/canary/native-suite.test.ts`) point at these headings by their
-GitHub slug (the test reads every file under `polyfill-bugs/`), and `scripts/lib/native-suite-tags.mjs` hard-codes the slugs of C, M, P, S, T, AE, AH, AI and AJ. Renaming a
-heading breaks them.
+GitHub slug (the test reads every file under `polyfill-bugs/`), and `scripts/lib/native-suite-tags.mjs` hard-codes the slugs of C,
+M, P, S, T, AE, AH, AI, AJ and AL. Renaming a heading breaks them.
 
 ## Where each section lives
 
@@ -54,7 +54,7 @@ comment that cites `js-temporal-polyfill-bugs.md § C` finds the section here.
 - [AA. `PlainYearMonth#toLocaleString` and `PlainMonthDay#toLocaleString` accept a `timeStyle` (polyfill)](polyfill-bugs/r-ab.md#aa-plainyearmonthtolocalestring-and-plainmonthdaytolocalestring-accept-a-timestyle-polyfill)
 - [AB. `Temporal.Now` reads a millisecond early after a clock reading before 1970 (polyfill and tc39 reference polyfill)](polyfill-bugs/r-ab.md#ab-temporalnow-reads-a-millisecond-early-after-a-clock-reading-before-1970-polyfill-and-tc39-reference-polyfill)
 - [AC. A length in days or larger is measured from the wrong pass of a repeated hour (polyfill)](polyfill-bugs/ac-ae.md#ac-a-length-in-days-or-larger-is-measured-from-the-wrong-pass-of-a-repeated-hour-polyfill)
-- [AD. Node 26 adds one `smallestUnit` when it rounds a whole number of years, months or weeks (Node only, engine)](polyfill-bugs/ac-ae.md#ad-node-26-adds-one-smallestunit-when-it-rounds-a-whole-number-of-years-months-or-weeks-node-only-engine)
+- [AD. Node 26 adds one `smallestUnit` when it rounds a whole number of years, months or weeks (Node 26 and Deno, engine)](polyfill-bugs/ac-ae.md#ad-node-26-adds-one-smallestunit-when-it-rounds-a-whole-number-of-years-months-or-weeks-node-26-and-deno-engine)
 - [AE. ICU4C 75+ counts every Persian year before year 0 as a leap year (WebKit, engine)](polyfill-bugs/ac-ae.md#ae-icu4c-75-counts-every-persian-year-before-year-0-as-a-leap-year-webkit-engine)
 - [AF. Some languages' date patterns print the week-of-year year: the wrong year everywhere, and a V8 crash in `formatToParts` (engine and CLDR)](polyfill-bugs/af-ag.md#af-some-languages-date-patterns-print-the-week-of-year-year-the-wrong-year-everywhere-and-a-v8-crash-in-formattoparts-engine-and-cldr)
 - [AG. Other wrong years in formatted text, ranges that drop a field, and islamic calendar names (engine, ICU and CLDR)](polyfill-bugs/af-ag.md#ag-other-wrong-years-in-formatted-text-ranges-that-drop-a-field-and-islamic-calendar-names-engine-icu-and-cldr)
@@ -62,3 +62,4 @@ comment that cites `js-temporal-polyfill-bugs.md § C` finds the section here.
 - [AI. WebKit throws rounding from a zoned origin behind UTC near the first instant (WebKit only, engine)](polyfill-bugs/ah-aj.md#ai-webkit-throws-rounding-from-a-zoned-origin-behind-utc-near-the-first-instant-webkit-only-engine)
 - [AJ. WebKit counts Hebrew and Islamic months one at a time (WebKit only, engine)](polyfill-bugs/ah-aj.md#aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine)
 - [AK. `PlainDate.from` matches an era after changing its case and stripping it (polyfill)](polyfill-bugs/ak.md#ak-plaindatefrom-matches-an-era-after-changing-its-case-and-stripping-it-polyfill)
+- [AL. JavaScriptCore reads 1 Tevet of Hebrew year 0 as 30 Kislev (WebKit and Bun, engine)](polyfill-bugs/al.md#al-javascriptcore-reads-1-tevet-of-hebrew-year-0-as-30-kislev-webkit-and-bun-engine)

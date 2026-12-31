@@ -154,6 +154,8 @@ Rules and traps for generated content. The hand-written pages: [tier-0-1-pages.m
 - The `/upstream/` figures, cards and engine table each have a Markdown renderer in
   `lib/mdx-jsx-upstream.ts` that reads the same list as the component. Every card is in the HTML;
   `lib/upstream-filter.ts` only hides. Figure tiles are `FigureTiles.astro`, shared with `/why-gmt/`.
+- `pairsWith` means an issue and its fix, never two reports of one bug in two repositories: the
+  page would say "Same fix" and the badge would count a fix as filed.
 - A "Beyond Temporal" listing is a PR or issue GMT opened elsewhere; it lives in the `listings`
   array, is never counted in the tally, and is added by hand (`repo`, `number`, `kind`,
   `summary`). `upstream check` rejects a listing whose repo is in `REPOS`. A summary says what it

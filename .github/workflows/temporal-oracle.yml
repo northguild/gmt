@@ -18,14 +18,16 @@ name: Temporal oracle
 # tally or exit code. Issues are filed only from main: a run on another branch lists what it would
 # have filed in the job summary and files nothing.
 #
-# The native-suite job runs the whole packages/gmt suite on native Temporal in Node 26,
-# Chromium, Firefox, WebKit on Linux and WebKit on macOS (Apple's ICU and time zone data, the data
-# Safari uses), one matrix leg each. A failing leg means an untagged failure of either
+# The native-suite job runs the whole packages/gmt suite on native Temporal in Node 26, the newest
+# Node (an alpha of the next line while one is out), Bun, Chromium, Firefox, WebKit on Linux and
+# WebKit on macOS (Apple's ICU and time zone data, the data Safari uses), one matrix leg each.
+# The node-versions job names both Node versions; when they are the same, the newest-Node leg is
+# skipped. A failing leg means an untagged failure of either
 # kind: a divergence (fails natively, passes on the polyfill in the same runtime) or a host
 # failure (fails on both) that no host group covers. The report job files it as an issue, one per
 # engine for divergences.
-# Each browser leg first runs the workaround probes of temporal-compat.mjs in that browser and
-# writes a temporal-compat-<leg> verdict, so a workaround is called removable only when every
+# Bun and each browser leg first run the workaround probes of temporal-compat.mjs on that runtime
+# and write a temporal-compat-<leg> verdict, so a workaround is called removable only when every
 # engine in its scope agrees.
 #
 # The polyfill-swap job is the upgrade check. It runs the same suite on the newest
@@ -127,29 +129,60 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
 
+  # Finds both Node versions once, so the `node` leg and the choice to skip `node-next` cannot differ.
+  node-versions:
+    name: Node versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    outputs:
+      node: ${{ steps.pick.outputs.node }}
+      next: ${{ steps.pick.outputs.next }}
+      skip: ${{ steps.pick.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          check-latest: true
+
+      - name: Pick versions
+        id: pick
+        run: node scripts/node-next-version.mjs
+
   native-suite:
     name: Native Temporal suite (${{ matrix.leg }})
-    runs-on: ${{ matrix.os }}
+    needs: node-versions
+    # A failed lookup never stops the other legs.
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        leg: [node, chromium, firefox, webkit, webkit-macos, node-next, bun]
+        # A job-level `if` cannot read `matrix`, so a skipped leg is taken out here.
+        exclude:
+          - leg: ${{ needs.node-versions.outputs.skip == 'true' && 'node-next' || 'none' }}
+        # Adds values to a leg above. Never name node-next here: `include` runs after `exclude` and
+        # would bring it back.
         # macos-latest is free because the repository is public. It is a moving label on purpose:
         # the webkit-macos leg tests the data Apple ships now, and its engine line names the macOS.
         include:
-          - { leg: node, os: ubuntu-latest }
-          - { leg: chromium, browser: chromium, os: ubuntu-latest }
-          - { leg: firefox, browser: firefox, os: ubuntu-latest }
-          - { leg: webkit, browser: webkit, os: ubuntu-latest }
+          - { leg: chromium, browser: chromium }
+          - { leg: firefox, browser: firefox }
+          - { leg: webkit, browser: webkit }
           - { leg: webkit-macos, browser: webkit, os: macos-latest }
     steps:
       - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
 
+      # The version the `node-next` skip was decided on, also when a failed leg is rerun later.
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: ${{ needs.node-versions.outputs.node || '26' }}
           check-latest: true
           cache: pnpm
 
@@ -157,7 +190,7 @@ jobs:
         run: pnpm install --frozen-lockfile --no-runtime
 
       - name: Install Playwright ${{ matrix.browser }}
-        if: matrix.leg != 'node'
+        if: matrix.browser
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
@@ -175,15 +208,33 @@ jobs:
           find ~/Library/Caches/ms-playwright -path '*JavaScriptCore.framework/Versions/A/JavaScriptCore' \
             -exec otool -L {} \; | grep -iE 'icu|:$' || echo "JavaScriptCore not found or no ICU linked"
 
+      # The compat check reads the built dist.
       - name: Build
-        if: matrix.leg != 'node'
+        if: matrix.browser || matrix.leg == 'bun'
         run: pnpm --filter @northguild/gmt build
+
+      # `latest` on purpose: the leg tests the Bun people install today, and its engine line names the version.
+      - name: Set up Bun
+        if: matrix.leg == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+
+      # Install and build keep the `node` leg's version, so only the suite meets an alpha.
+      - name: Set up the newest Node
+        if: matrix.leg == 'node-next' && needs.node-versions.outputs.next != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ needs.node-versions.outputs.next }}
+          package-manager-cache: false
 
       # A browser leg logs the runner's free scratch space and memory every 15 s while the passes
       # run. A browser that outgrows the runner leaves no report, so this is the trace it leaves.
       - name: Native suite
         env:
           LEG: ${{ matrix.leg }}
+          BROWSER: ${{ matrix.browser }}
+          NODE_NEXT: ${{ needs.node-versions.outputs.next }}
         run: |
           avail_mib() { df -Pk "${TMPDIR:-/tmp}" | awk 'NR == 2 { print int($4 / 1024) }'; }
           mem_mib() {
@@ -196,7 +247,7 @@ jobs:
                 END { print int(pages * size / 1048576) }'
             fi
           }
-          if [ "$LEG" != node ]; then
+          if [ -n "$BROWSER" ]; then
             (
               while true; do
                 printf 'resources %s: %s MiB free under %s, %s MiB memory available\n' \
@@ -357,7 +408,7 @@ jobs:
   # (GitHub Docs, "Contexts", status check functions).
   report:
     name: Report to issues
-    needs: [oracle, native-suite, swap-version, polyfill-swap]
+    needs: [node-versions, oracle, native-suite, swap-version, polyfill-swap]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -404,9 +455,16 @@ jobs:
           # so no swap verdict is expected. A failed swap-version has no `skip`, so it stays a
           # could-not-run issue.
           SWAP_SKIPPED: ${{ needs.swap-version.outputs.skip }}
+          # True when the newest Node is the version node runs, so the node-next leg was skipped. A
+          # failed node-versions has no `skip`, so a missing verdict stays a could-not-run issue.
+          NODE_NEXT_SKIPPED: ${{ needs.node-versions.outputs.skip }}
+          NODE_VERSION: ${{ needs.node-versions.outputs.node }}
         run: |
           args=(temporal-oracle)
           if [ "$SWAP_SKIPPED" = "true" ]; then args+=(--swap-skipped); fi
+          if [ "$NODE_NEXT_SKIPPED" = "true" ]; then
+            args+=("--node-next-skipped=$NODE_VERSION")
+          fi
           if [ -n "$FORCE_REMOVABLE" ]; then args+=("--force-removable=$FORCE_REMOVABLE"); fi
           if [ "$FORCE_MISMATCH" = "true" ]; then args+=(--force-mismatch); fi
           if [ "$FORCE_NATIVE_FAILURE" = "true" ]; then args+=(--force-native-failure); fi

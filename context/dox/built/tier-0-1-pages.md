@@ -45,5 +45,15 @@ Rules and traps for the guides, About, comparison and migration pages. Index: [i
   pins and its own `pnpm-workspace.yaml`; run it by hand with `TZ=Asia/Kolkata pnpm matrix`. It
   exits 2 when the polyfill and native Temporal disagree or `TZ` is UTC. `date-ban`, oxlint's
   date-library rule, fallow and Renovate skip it.
+- **`/native-engines/` runtime figures are dated.** Table cells are structural facts with no
+  version. A version or figure goes only in a `### Bun` / `### Deno` section that opens "Measured
+  on <date> with <runtime version>", in the past tense, and is not refreshed each release
+  (`native-engines.test.ts`). When re-measuring, move date, versions and figures together. Deno's
+  `process.versions.tz` and `.icu` are fixed strings, so never quote them; count a language only
+  when `Intl.getCanonicalLocales` returns its code unchanged.
+- Each measured figure and the first-day install commands are on one page only (the latter on
+  `/install/`, which types no version). Deno's flag is `--minimum-dependency-age`, not its alias.
+- The engines `/bundle-size/` says the polyfill's retirement (#316) waits for do not include Bun or
+  an unreleased Node line, although the weekly run tests both.
 - `agent-prompt.test.ts` keeps `AGENT_PROMPT` equal to the fenced prompt in `README.md`,
   `packages/gmt/README.md` and `CONTRIBUTING.md`; change all three in one edit.

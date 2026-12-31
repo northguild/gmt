@@ -6,8 +6,9 @@ import { NATIVE_LEGS } from "../../../../scripts/lib/canary-issues.mjs";
 import { MIGRATE, START_HERE } from "./section-order";
 
 /**
- * The engine page names exactly the weekly legs the workflow runs and no version by hand, and
- * Install's host line takes its figures from the generated values.
+ * The engine page names exactly the weekly legs the workflow runs, and Install's host line takes
+ * its figures from the generated values. The engine page types a version by hand only in a section
+ * that opens with a "Measured on" line, which dates it.
  */
 
 const HERE = fileURLToPath(import.meta.url);
@@ -25,19 +26,30 @@ const WORKFLOW =
 /** The page text without its import lines and frontmatter. */
 const text = page.replace(/^---[\s\S]*?---\n/, "").replace(/^import .*$/gm, "");
 
+/** The dated runtime sections: each heading of its own, up to the next heading. */
+const MEASURED = /^### (Bun|Deno)\n[\s\S]*?(?=^#{2,} |(?![\s\S]))/gm;
+const measured = new Map(
+  [...text.matchAll(MEASURED)].map((m) => [m[1] as string, m[0]]),
+);
+const undated = text.replace(MEASURED, "");
+
+/** The cells of the page's first table, header rows left out. */
+const tableRows = text
+  .split("\n")
+  .filter((line) => line.startsWith("|"))
+  .slice(2)
+  .map((row) =>
+    row
+      .split("|")
+      .slice(1, -1)
+      .map((cell) => cell.trim()),
+  );
+
 /** The code spans in the last column of the page's first table. */
 function legColumn(): string[] {
-  const rows = text
-    .split("\n")
-    .filter((line) => line.startsWith("|"))
-    .slice(2);
-  const spans: string[] = [];
-  for (const row of rows) {
-    const cells = row.split("|").slice(1, -1);
-    const last = cells[cells.length - 1] ?? "";
-    for (const m of last.matchAll(/`([^`]+)`/g)) spans.push(m[1] as string);
-  }
-  return spans;
+  return tableRows.flatMap((cells) =>
+    [...(cells.at(-1) ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1] as string),
+  );
 }
 
 describe("Temporal in every engine", () => {
@@ -50,9 +62,34 @@ describe("Temporal in every engine", () => {
     label                   | pattern
     ${"an ECMAScript year"} | ${/ES20\d\d/}
     ${"a node range"}       | ${/>=\s*\d/}
-    ${"a browser version"}  | ${/\b(?:Chrome|Chromium|Firefox|Safari|WebKit|Node)(?:\.js)? \d/}
   `("has no hand-written figure: $label", ({ pattern }) => {
     expect(text).not.toMatch(pattern);
+  });
+
+  it("has no hand-written version outside a measured section", () => {
+    expect(undated).not.toMatch(
+      /\b(?:Chrome|Chromium|Firefox|Safari|WebKit|Node|Bun|Deno)(?:\.js)? \d/,
+    );
+  });
+
+  it.each(["Bun", "Deno"])(
+    "dates the %s section before it gives any figure",
+    (runtime) => {
+      const firstLine = measured.get(runtime)?.split("\n").filter(Boolean)[1];
+      expect(firstLine).toMatch(
+        /^Measured on \d{1,2} [A-Z][a-z]+ 20\d\d with (Bun|Deno) \d+\.\d+\.\d+/,
+      );
+    },
+  );
+
+  it("says no weekly leg runs Deno", () => {
+    expect(tableRows.find((cells) => cells[0] === "Deno")?.at(-1)).toBe("none");
+  });
+
+  it("tells a GMT user there is nothing to do", () => {
+    expect(text).toContain(
+      "**If you use GMT, there is nothing on this page for you to do.**",
+    );
   });
 
   it("links the weekly workflow and no dated run", () => {
@@ -85,6 +122,34 @@ describe("Install's host line", () => {
     ${"a node range"}       | ${/>=\s*\d/}
   `("has no hand-written figure: $label", ({ pattern }) => {
     expect(install).not.toMatch(pattern);
+  });
+});
+
+describe("Install's commands", () => {
+  const tabs = [
+    ...install.matchAll(/<TabItem label="([^"]+)">([\s\S]*?)<\/TabItem>/g),
+  ].map((m) => ({ label: m[1] as string, body: m[2] as string }));
+
+  it("offers one tab per package manager, in order", () => {
+    expect(tabs.map((t) => t.label)).toEqual([
+      "pnpm",
+      "npm",
+      "yarn",
+      "bun",
+      "deno",
+    ]);
+  });
+
+  it("adds the package from npm in the Deno tab", () => {
+    expect(tabs.find((t) => t.label === "deno")?.body).toContain(
+      "deno add npm:@northguild/gmt\n",
+    );
+  });
+
+  it("holds the Deno first-day command in full", () => {
+    expect(install).toContain(
+      "`deno add --minimum-dependency-age=0 npm:@northguild/gmt`",
+    );
   });
 });
 

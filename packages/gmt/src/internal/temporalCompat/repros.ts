@@ -74,8 +74,9 @@ export interface Repro extends Omit<ProbeRepro, "defect"> {
  * for the first, linear work about ten times as long. The repro runs the first call and fails at
  * once, without the second, when it took longer than `D9_CEILING_MS` (5,000 ms): bounded work is
  * far under that, and the second call would cost ten times as much. Otherwise it passes when
- * `t2 < 3 × t1 + 10` ms (a ratio is independent of engine speed). Any result other than a
- * RangeError from either call fails it. GMT's `assertMonthsInRange` (`monthRange.ts`) throws first.
+ * `t2 < 3 × t1 + 10` ms (a ratio is independent of engine speed), where `t1` is the shortest of
+ * three first calls: a pause of the process can only add time, and one in a single short first call
+ * would make linear work look bounded. Any result other than a RangeError from a call fails it. GMT's `assertMonthsInRange` (`monthRange.ts`) throws first.
  * Cost on 1.0.9, the runtime GMT ships, measured on Node: the first call takes about 15 ms and
  * the second about 100 ms, so both pass the ceiling and the ratio fails the repro (linear work).
  * Polyfill 0.5.1 stops adding at the range limit, and its first call alone takes about 12 s to
@@ -85,6 +86,7 @@ const D9_OUT_OF_RANGE_MONTHS = 40_000_000;
 const D9_CEILING_MS = 5_000;
 const D9_RATIO = 3;
 const D9_SLACK_MS = 10;
+const D9_FIRST_CALLS = 3;
 
 function millisecondsToThrow(months: number): number | string {
   const start = Temporal.PlainDate.from("2024-01-15[u-ca=hebrew]");
@@ -107,12 +109,16 @@ const d9OutOfRangeRepros: readonly Repro[] = [
     name: "outOfRangeMonthsThrowInBoundedTime",
     expected: "bounded",
     run: () => {
-      const t1 = millisecondsToThrow(D9_OUT_OF_RANGE_MONTHS);
-      if (typeof t1 === "string") {
-        return t1;
-      }
-      if (t1 > D9_CEILING_MS) {
-        return `${t1.toFixed(0)} ms for ${D9_OUT_OF_RANGE_MONTHS} months, over ${D9_CEILING_MS} ms`;
+      let t1 = Infinity;
+      for (let call = 0; call < D9_FIRST_CALLS; call++) {
+        const ms = millisecondsToThrow(D9_OUT_OF_RANGE_MONTHS);
+        if (typeof ms === "string") {
+          return ms;
+        }
+        if (ms > D9_CEILING_MS) {
+          return `${ms.toFixed(0)} ms for ${D9_OUT_OF_RANGE_MONTHS} months, over ${D9_CEILING_MS} ms`;
+        }
+        t1 = Math.min(t1, ms);
       }
       const t2 = millisecondsToThrow(D9_OUT_OF_RANGE_MONTHS * 10);
       if (typeof t2 === "string") {
@@ -125,9 +131,14 @@ const d9OutOfRangeRepros: readonly Repro[] = [
   },
 ];
 
+/** What a repro reads when the runtime has no data for a locale every engine is known to ship. */
+const NO_LOCALE_DATA = "no locale data";
+
 /**
- * The recorded inputs of D23 and D24, all `timeZone: "UTC"`. Each is a pattern whose CLDR 48 data
+ * The recorded inputs of D24, all `timeZone: "UTC"`. Each is a pattern whose CLDR 48 data
  * uses the week-of-year year (UTS #35 Part 4 §8, `Y`) where the calendar year (`y`) is meant.
+ * `everyEngine` marks a locale that Node, Chromium, Firefox, WebKit and Bun all ship; Chromium has
+ * no data for the others.
  */
 const weekYearInputs: readonly {
   name: string;
@@ -135,6 +146,7 @@ const weekYearInputs: readonly {
   options: Intl.DateTimeFormatOptions;
   date: [number, number, number];
   expected: string;
+  everyEngine?: true;
 }[] = [
   {
     name: "gdMonthShortYearEnd",
@@ -163,6 +175,7 @@ const weekYearInputs: readonly {
     options: { year: "numeric", month: "long" },
     date: [2026, 12, 31],
     expected: "డిసెంబర్ 2569",
+    everyEngine: true,
   },
   {
     name: "myJapaneseMidYear",
@@ -190,6 +203,7 @@ const weekYearInputs: readonly {
     },
     date: [2024, 12, 30],
     expected: "Mo., 12.30.2024 n. Chr.",
+    everyEngine: true,
   },
 ];
 
@@ -202,14 +216,22 @@ const digitRunsOf = (text: string): string =>
  * year, or the era year with an era). The value is the numbers the text holds, not its words, so a
  * wording change in locale data never reads as the defect. Only `format` is called, so no engine
  * can abort on it.
+ *
+ * A runtime without the locale's data formats in its default locale (ECMA-402 ResolveLocale) and
+ * cannot show a defect of data it does not have, so the input passes there, as in
+ * `rangeFieldProblem`. An `everyEngine` input fails instead, so the group never passes on an engine
+ * that tested nothing.
  */
 const d24Repros: readonly Repro[] = weekYearInputs.map((input) => ({
   defect: "D24",
   calendar: "iso8601",
   name: input.name,
   expected: digitRunsOf(input.expected),
-  run: () =>
-    digitRunsOf(
+  run: () => {
+    if (Intl.DateTimeFormat.supportedLocalesOf([input.locale]).length === 0) {
+      return input.everyEngine ? NO_LOCALE_DATA : digitRunsOf(input.expected);
+    }
+    return digitRunsOf(
       new Intl.DateTimeFormat(input.locale, {
         ...input.options,
         timeZone: "UTC",
@@ -220,29 +242,36 @@ const d24Repros: readonly Repro[] = weekYearInputs.map((input) => ({
           day: input.date[2],
         }).toZonedDateTime("UTC").epochMilliseconds,
       ),
-    ),
+    );
+  },
 }));
 
 /**
  * D23: a component-option formatter resolves a year field for a pattern that holds the week-year.
- * V8 without commit 0426b0d1045d resolves `undefined` there and aborts in `formatToParts`, and
- * a fixed V8, SpiderMonkey and JavaScriptCore resolve `numeric` (ECMA-402 CreateDateTimeFormat).
+ * V8 without commit 0426b0d1045d resolves `undefined` there and aborts in `formatToParts`, and a
+ * fixed V8 resolves `numeric` (ECMA-402 CreateDateTimeFormat). SpiderMonkey and JavaScriptCore
+ * resolve `undefined` too, without an abort.
  * No parts call is made: the canary script confirms the abort in a child process, on Node only.
+ *
+ * The locale is one every engine ships, Chromium included, and any other resolved locale fails the
+ * repro: a runtime that falls back resolves the year of its default locale's pattern, which holds
+ * no week-year and says nothing about the defect.
  */
+const D23_LOCALE = "te-u-ca-buddhist";
 const d23Repros: readonly Repro[] = [
   {
     defect: "D23",
     calendar: "iso8601",
     name: "resolvedYearOfWeekYearPattern",
     expected: "numeric",
-    run: () =>
-      String(
-        new Intl.DateTimeFormat("gd", {
-          year: "numeric",
-          month: "short",
-          timeZone: "UTC",
-        }).resolvedOptions().year,
-      ),
+    run: () => {
+      const { locale, year } = new Intl.DateTimeFormat(D23_LOCALE, {
+        year: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      }).resolvedOptions();
+      return locale === D23_LOCALE ? String(year) : NO_LOCALE_DATA;
+    },
   },
 ];
 

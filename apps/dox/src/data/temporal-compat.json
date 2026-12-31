@@ -3,7 +3,7 @@
     {
       "defects": ["D16"],
       "title": "D16 — formatRange drops O and long zone-name widths (ICU-20548)",
-      "trigger": "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
+      "trigger": "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts) reports the rest; D16 is removable only when all of them say so",
       "probes": 6,
       "failing": 4,
       "state": "still-needed"
@@ -20,7 +20,7 @@
     {
       "defects": ["D19"],
       "title": "D19 — ZonedDateTime#equals answers false for two identifiers of one zone where resolvedOptions keeps the identifier (JavaScriptCore)",
-      "trigger": "a temporal-polyfill release whose TimeZoneEquals finds the primary identifier on a host whose Intl.DateTimeFormat#resolvedOptions returns the identifier as written, so the D19 probe (Etc/UTC equals UTC, ECMA-402 §6.5) passes in the WebKit the native suite runs: the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts, Linux and macOS) reports it. WebKit is the only engine in D19's scope; this check runs on Node, where D19 is out of scope and never removable",
+      "trigger": "a temporal-polyfill release whose TimeZoneEquals finds the primary identifier on a host whose Intl.DateTimeFormat#resolvedOptions returns the identifier as written, so the D19 probe (Etc/UTC equals UTC, ECMA-402 §6.5) passes in the WebKit and Bun the native suite runs: the weekly run's compat check in both (the temporal-compat-webkit, temporal-compat-webkit-macos and temporal-compat-bun verdicts) reports it. JavaScriptCore, which WebKit and Bun run, is the only engine in D19's scope; this check runs on Node, where D19 is out of scope and never removable",
       "probes": 1,
       "failing": 0,
       "state": "out-of-scope",
@@ -37,11 +37,10 @@
     {
       "defects": ["D23"],
       "title": "D23 — formatToParts and formatRangeToParts abort V8 on a week-of-year year field (nodejs/node#67076)",
-      "trigger": "every V8 this check and the temporal-compat-chromium verdict read passes the D23 repro (a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part), and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
+      "trigger": "the D23 repro passes on every engine (a te-u-ca-buddhist formatter with year numeric and month long resolves that locale and a year): in this check, and in the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts; the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part, and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
       "probes": 1,
       "failing": 1,
-      "state": "still-needed",
-      "engines": ["v8"]
+      "state": "still-needed"
     },
     {
       "defects": ["D24"],
@@ -110,7 +109,7 @@
     {
       "defects": ["D32"],
       "title": "D32 — the Islamic era changes in the middle of 1 Muharram of year 1 (internal/islamicEpochEra.ts)",
-      "trigger": "the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts) passes the D32 repro: islamic-civil, islamic-tbla and islamic-umalqura print the same era at the first and the last hour of their epoch day in UTC (WebKit 331724)",
+      "trigger": "the weekly run's compat check in WebKit and Bun (the temporal-compat-webkit, temporal-compat-webkit-macos and temporal-compat-bun verdicts) passes the D32 repro: islamic-civil, islamic-tbla and islamic-umalqura print the same era at the first and the last hour of their epoch day in UTC (WebKit 331724)",
       "probes": 1,
       "failing": 0,
       "state": "out-of-scope",
@@ -119,7 +118,7 @@
     {
       "defects": ["D34"],
       "title": "D34 — the Coptic era changes in the middle of 1 Tout AM 1 (internal/copticEra.ts)",
-      "trigger": "the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts) passes the D34 repro: en-u-ca-coptic prints the same era at the first and the last hour of ISO 0284-08-29 in UTC (WebKit/WebKit#81144, bug 331724)",
+      "trigger": "the weekly run's compat check in WebKit and Bun (the temporal-compat-webkit, temporal-compat-webkit-macos and temporal-compat-bun verdicts) passes the D34 repro: en-u-ca-coptic prints the same era at the first and the last hour of ISO 0284-08-29 in UTC (WebKit/WebKit#81144, bug 331724)",
       "probes": 1,
       "failing": 0,
       "state": "out-of-scope",

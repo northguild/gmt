@@ -27,9 +27,11 @@ const COMPAT_README = "packages/gmt/src/internal/temporalCompat/README.md";
  * The JavaScript engine each native-suite leg runs on, as a group's `engines` names it. Node and
  * Chromium are both V8: a defect in V8 or in the ICU it bundles reads the same on both. WebKit
  * runs on two hosts (Playwright's build on Linux, and on macOS the ICU and time zone data Apple
- * ships), so it has two legs of one engine. The keys are the native-suite legs, in leg order: the
- * one list every canary script derives its legs from.
- * @type {Readonly<Record<"node" | "chromium" | "firefox" | "webkit" | "webkit-macos",
+ * ships), so it has two legs of one engine. `node-next` is the newest Node, also V8. Bun
+ * embeds JavaScriptCore, so `bun` is WebKit's engine. The keys are
+ * the native-suite legs, in leg order: the one list every canary script derives its legs from.
+ * @type {Readonly<Record<
+ *   "node" | "chromium" | "firefox" | "webkit" | "webkit-macos" | "node-next" | "bun",
  *   "v8" | "firefox" | "webkit">>}
  */
 export const ENGINE_IDS = Object.freeze({
@@ -38,14 +40,20 @@ export const ENGINE_IDS = Object.freeze({
   firefox: "firefox",
   webkit: "webkit",
   "webkit-macos": "webkit",
+  "node-next": "v8",
+  bun: "webkit",
 });
+
+/** Legs that Node itself runs. They have no `temporal-compat-<leg>` verdict: the Node workaround
+ * check runs the oldest V8 that GMT covers, and that one decides. */
+export const NODE_LEGS = Object.freeze(["node", "node-next"]);
 
 export const WORKAROUNDS = [
   {
     defects: ["D16"],
     title: "D16 — formatRange drops O and long zone-name widths (ICU-20548)",
     trigger:
-      "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit and -webkit-macos verdicts) reports the rest; D16 is removable only when all of them say so",
+      "an ICU release that fixes ICU-20548 is bundled by the floor of every Node line in engines.node and by every browser the native suite runs, so every D16 repro passes on every engine: this check reports the Node it runs on, the gmt-floor CI legs show each floor (every formatZonedRange row passes there with the repair deleted), and the weekly run's compat check in each browser (the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts) reports the rest; D16 is removable only when all of them say so",
     steps: [
       "Delete rangeWithRepairedZoneNames (internal/rangeZoneStyle.ts), the zoneNames branch of zonedRangeText and of rangeWithRepairedParts, isRangeZoneNameCompatNeeded in capabilities.ts and its export in index.ts, the D16 repros and the test blocks and stubs that name the gate. Only with D17 gone too, delete formatZonedRangeBranches.test.ts, repairRangeText.ts and repairRangeParts.ts with their tests, and all of rangeZoneStyle.ts but requestedZoneStyle, lacksZoneName and what they read and the Fields test blocks that read repairRangeParts; rangeSingles.ts stays.",
       "Keep every formatZonedRange row: their values are the field formats and hold either way.",
@@ -75,7 +83,7 @@ export const WORKAROUNDS = [
     title:
       "D19 — ZonedDateTime#equals answers false for two identifiers of one zone where resolvedOptions keeps the identifier (JavaScriptCore)",
     trigger:
-      "a temporal-polyfill release whose TimeZoneEquals finds the primary identifier on a host whose Intl.DateTimeFormat#resolvedOptions returns the identifier as written, so the D19 probe (Etc/UTC equals UTC, ECMA-402 §6.5) passes in the WebKit the native suite runs: the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts, Linux and macOS) reports it. WebKit is the only engine in D19's scope; this check runs on Node, where D19 is out of scope and never removable",
+      "a temporal-polyfill release whose TimeZoneEquals finds the primary identifier on a host whose Intl.DateTimeFormat#resolvedOptions returns the identifier as written, so the D19 probe (Etc/UTC equals UTC, ECMA-402 §6.5) passes in the WebKit and Bun the native suite runs: the weekly run's compat check in both (the temporal-compat-webkit, temporal-compat-webkit-macos and temporal-compat-bun verdicts) reports it. JavaScriptCore, which WebKit and Bun run, is the only engine in D19's scope; this check runs on Node, where D19 is out of scope and never removable",
     steps: [
       "Delete timeZoneEquals.ts, its exports in index.ts, isTimeZoneEqualsCompatNeeded in capabilities.ts and the D19 repros; isCalendarDifferenceAcrossZones (internal/zonedWallClockDifference.ts) compares with new Temporal.ZonedDateTime(0n, id).equals(...) again, and zonedUntil calls one.until(two, options) without reading two in one's identifier first (the end variable).",
       "Keep every diffZoned and intervalLengthZoned row: the values are TimeZoneEquals answers and hold either way.",
@@ -96,11 +104,12 @@ export const WORKAROUNDS = [
   },
   {
     defects: ["D23"],
-    engines: ["v8"],
+    // Judged on every engine. Only V8 aborts, but SpiderMonkey and JavaScriptCore also resolve no
+    // `year` for these patterns, and JavaScriptCore types the part `unknown`.
     title:
       "D23 — formatToParts and formatRangeToParts abort V8 on a week-of-year year field (nodejs/node#67076)",
     trigger:
-      "every V8 this check and the temporal-compat-chromium verdict read passes the D23 repro (a gd formatter with year numeric and month short resolves a year, and the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part), and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
+      "the D23 repro passes on every engine (a te-u-ca-buddhist formatter with year numeric and month long resolves that locale and a year): in this check, and in the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts; the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part, and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
     steps: [
       "Delete weekYearSynth.ts and its test, the crash signal and path B in weekYearGuard.ts (a flagged formatter takes native parts with the year patched everywhere), and the D23 repro in repros.ts.",
       "Keep every expected-value row: the values are ECMA-402's and hold either way.",
@@ -211,7 +220,7 @@ export const WORKAROUNDS = [
     title:
       "D32 — the Islamic era changes in the middle of 1 Muharram of year 1 (internal/islamicEpochEra.ts)",
     trigger:
-      "the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts) passes the D32 repro: islamic-civil, islamic-tbla and islamic-umalqura print the same era at the first and the last hour of their epoch day in UTC (WebKit 331724)",
+      "the weekly run's compat check in WebKit and Bun (the temporal-compat-webkit, temporal-compat-webkit-macos and temporal-compat-bun verdicts) passes the D32 repro: islamic-civil, islamic-tbla and islamic-umalqura print the same era at the first and the last hour of their epoch day in UTC (WebKit 331724)",
     steps: [
       "Delete internal/islamicEpochEra.ts, its call in construct (formatterCache.ts), its call in localFieldsOf (rangeFieldValues.ts), isIslamicEpochEraCompatNeeded in capabilities.ts and the D32 repro in repros.ts.",
       "Keep every row of islamicEpochEra.test.ts: the epoch day and the era are Intl era/monthCode Table 2's and hold either way.",
@@ -225,7 +234,7 @@ export const WORKAROUNDS = [
     title:
       "D34 — the Coptic era changes in the middle of 1 Tout AM 1 (internal/copticEra.ts)",
     trigger:
-      "the weekly run's compat check in WebKit (the temporal-compat-webkit and temporal-compat-webkit-macos verdicts) passes the D34 repro: en-u-ca-coptic prints the same era at the first and the last hour of ISO 0284-08-29 in UTC (WebKit/WebKit#81144, bug 331724)",
+      "the weekly run's compat check in WebKit and Bun (the temporal-compat-webkit, temporal-compat-webkit-macos and temporal-compat-bun verdicts) passes the D34 repro: en-u-ca-coptic prints the same era at the first and the last hour of ISO 0284-08-29 in UTC (WebKit/WebKit#81144, bug 331724)",
     steps: [
       "Delete isCopticEpochEraCompatNeeded in capabilities.ts, its term in repairCopticEra's activation and atRisk (copticEra.ts), copticEpochTwin, copticFieldTwin and its call in localFieldsOf (rangeFieldValues.ts), and the D34 repro in repros.ts.",
       "Keep every D34 row of copticEra.test.ts: the era is Intl era/monthCode Table 2's and holds either way.",

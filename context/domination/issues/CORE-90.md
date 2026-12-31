@@ -39,7 +39,7 @@ Phase 1 needs no law and no tz release. It adds a Dox page, not a library functi
   checkers". The facts behind it, and the only file that cites law:
   [research/us-permanent-daylight-time.md](../research/us-permanent-daylight-time.md).
 - **A weekly freshness canary** watches Congress.gov, Open States and the tz database against a
-  snapshot it carries from run to run: [canary/overview.md](../../canary/overview.md), "US clock-change watch".
+  snapshot it carries from run to run: [canary/us-clock-watch.md](../../canary/us-clock-watch.md).
 
 ## Phase 2 (waiting)
 

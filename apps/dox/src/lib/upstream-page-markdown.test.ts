@@ -44,4 +44,16 @@ describe("/upstream/ as Markdown", () => {
       ).toBe(true);
     }
   });
+
+  it("lists the Deno report as a card and as an engine row", () => {
+    expect(twin("UpstreamTracker")).toContain(
+      "](https://github.com/denoland/rusty_v8/issues/2123)",
+    );
+    const rows = twin("EngineBugs")
+      .split("\n")
+      .map((line) => line.replaceAll("\\", ""))
+      .filter((line) => line.includes("[rusty_v8 #2123]("));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.split(" | ")).toContain("Deno");
+  });
 });

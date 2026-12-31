@@ -11,9 +11,14 @@ type Leg = "node" | "chromium" | "firefox" | "webkit";
 const onLeg = (leg: Leg) =>
   String(KNOWN_NATIVE_FAILURES.filter((row) => row.legs.includes(leg)).length);
 
-/** Counts as strings, ready for the page and its Markdown twin. One row is one test. */
+/** Each test once: a test that fails on two runtimes for two reasons has a row for each. */
+const distinctTests = new Set(
+  KNOWN_NATIVE_FAILURES.map((row) => `${row.file} ${row.test}`),
+);
+
+/** Counts as strings, ready for the page and its Markdown twin. */
 export const nativeFailures = {
-  total: String(KNOWN_NATIVE_FAILURES.length),
+  total: String(distinctTests.size),
   node: onLeg("node"),
   chromium: onLeg("chromium"),
   firefox: onLeg("firefox"),

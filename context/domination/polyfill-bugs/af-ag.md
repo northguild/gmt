@@ -17,10 +17,11 @@ cause, guarded as two groups:
 2. **D23, the crash (V8).** V8 has no case for `UDAT_YEAR_WOY_FIELD`, so `formatToParts` and `formatRangeToParts` reach
    `UNREACHABLE()` and stop the process (SIGTRAP, exit 133, uncatchable). `format` and `formatRange` do not crash. Fixed by V8
    `0426b0d1045d` (Chromium 158). Every installed Node aborts: 20.20.2, 22.22.2, 22.23.5, 24.19.0, 24.21.0, 24.22.3,
-   26.8.2, 26.10.0, 26.12.1, 26.13.0, 26.13.1 (CLDR 48.0). A range pattern with `Y` only on one side triggers it too: kok
+   26.8.2, 26.10.0, 26.12.1, 26.13.0, 26.13.1 (CLDR 48.0). Chromium 153 crashes the page; Chrome 159 does not. A range pattern with `Y` only on one side triggers it too: kok
    generic `GyMd` (greatest difference `G`) is `d-M-y GGGGG – d-M-Y GGGGG`, so a `kok-u-ca-coptic` range across years 0
    and 1 AM aborts while ranges inside one era do not. No public GMT call reaches it (43 calls tried on 26.13.1). The same V8 drops `year` from `resolvedOptions()` for such a pattern; the fix keeps it, which is the signal
-   GMT reads.
+   GMT reads. Firefox 155, WebKit 26.6 and Bun 1.5.0 (ICU 79.1) drop it too, but none of them stops: Firefox types the part
+   `year`, and JavaScriptCore types it `unknown`.
 
 Not a polyfill defect: the polyfill's `toLocaleString` and GMT both format through the host's `Intl.DateTimeFormat`.
 
@@ -37,8 +38,9 @@ string from `formatRange`; `D17` keeps its parts merge, which only SpiderMonkey 
 sweeps every CLDR locale weekly, so a new `Y` pattern is found before a user meets it.
 
 **Upstream.** [nodejs/node#67076](https://github.com/nodejs/node/issues/67076) asks v22.x, v24.x and v26.x to take
-`0426b0d1045d`; CLDR-19873 above. **Retires** `D23` when every V8 GMT supports has `0426b0d1045d`, and `D24` when CLDR prints
-`y` (which also ends `D23`).
+`0426b0d1045d`. The missing `year` is filed as WebKit [338045](https://bugs.webkit.org/show_bug.cgi?id=338045) (with the
+`unknown` part type) and Bugzilla [2112840](https://bugzilla.mozilla.org/show_bug.cgi?id=2112840); CLDR-19873 above. **Retires** `D23` when every V8 GMT supports has `0426b0d1045d` and
+Firefox, WebKit and Bun also resolve the `year`, and `D24` when CLDR prints `y` (which also ends `D23`, on every engine).
 
 ## AG. Other wrong years in formatted text, ranges that drop a field, and islamic calendar names (engine, ICU and CLDR)
 
@@ -113,7 +115,7 @@ replacement text is the engine's own; GMT owns no era, numbering, pattern or cal
 - **D34, Coptic epoch day (WebKit 331724, § AG).** JavaScriptCore changes the Coptic era at the fixed instant
   0284-08-29T07:52:58Z (local midnight in America/Los_Angeles), so the first hours of 1 Tout AM 1 print `Anno Martyrum`
   and the D29 field reader sees a different era for the day. Table 2 gives `coptic` one era and § 4.1.12 reads it from
-  the date. WebKit/WebKit#81144 (bug 331724, open) already fixes the epoch-day case and tests it, so GMT files nothing.
+  the date. WebKit/WebKit#81144 (bug 331724, fixed) fixes the epoch-day case and tests it, so GMT files nothing.
   *Workaround:* `internal/copticEra.ts` moves an epoch-day instant by whole 28-year cycles (10,227 days), lets the
   engine name the era, and writes only the year (1); `localFieldsOf` reads the same twin. Delete it when the WebKit
   probe passes.

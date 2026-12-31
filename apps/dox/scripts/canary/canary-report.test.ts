@@ -423,6 +423,41 @@ describe("parseArgs", () => {
     expect(parseArgs(["leap-seconds", "--swap-skipped"]).ok).toBe(false);
   });
 
+  it.each`
+    value                   | read
+    ${"27.0.0"}             | ${"27.0.0"}
+    ${"27.0.0-alpha.0.6.0"} | ${"27.0.0-alpha.0.6.0"}
+    ${""}                   | ${undefined}
+    ${"true"}               | ${undefined}
+    ${"v27.0.0"}            | ${undefined}
+    ${"26"}                 | ${undefined}
+  `(
+    "--node-next-skipped='$value' is a skip only when it is a SemVer version",
+    ({ value, read }) => {
+      expect(
+        parseArgs(["temporal-oracle", `--node-next-skipped=${value}`]),
+      ).toEqual({
+        ok: true,
+        workflow: "temporal-oracle",
+        force: {},
+        print: false,
+        ...(read !== undefined && { nodeNextSkipped: read }),
+      });
+    },
+  );
+
+  it("rejects --node-next-skipped for the leap-seconds workflow", () => {
+    expect(parseArgs(["leap-seconds", "--node-next-skipped=27.0.0"]).ok).toBe(
+      false,
+    );
+  });
+
+  it("names --node-next-skipped in the usage text", () => {
+    const parsed = parseArgs([]);
+    if (parsed.ok) throw new Error("expected a usage error");
+    expect(parsed.error).toContain("[--node-next-skipped=<version>]");
+  });
+
   it("reads the swap flag for the oracle workflow", () => {
     expect(
       parseArgs(["temporal-oracle", "--force-swap-ready", "--print"]),
@@ -563,6 +598,7 @@ describe("main", () => {
     firefox: "firefox",
     webkit: "webkit",
     "webkit-macos": "webkit",
+    bun: "webkit",
   };
   const browserCompatVerdict = (
     leg: string,
@@ -730,13 +766,21 @@ describe("main", () => {
       "firefox",
       "webkit",
       "webkit-macos",
+      "node-next",
+      "bun",
     ]) {
       write(`native-suite-${leg}.json`, nativeVerdict(leg));
     }
   };
   /** The four browsers' compat verdicts, the same rows as the Node check. */
   const writeCompatFiles = (workarounds?: ReturnType<typeof workaround>[]) => {
-    for (const leg of ["chromium", "firefox", "webkit", "webkit-macos"]) {
+    for (const leg of [
+      "chromium",
+      "firefox",
+      "webkit",
+      "webkit-macos",
+      "bun",
+    ]) {
       write(
         `temporal-compat-${leg}.json`,
         browserCompatVerdict(leg, workarounds),
@@ -848,6 +892,153 @@ describe("main", () => {
     expect(actions.flatMap((a: { findings: string[] }) => a.findings)).toEqual([
       "temporal-polyfill-swap/ready",
     ]);
+  });
+
+  describe("a skipped node-next leg", () => {
+    const FLAG = "--node-next-skipped=27.0.0";
+    const LINE = "`node-next` was skipped: Node 27.0.0 is what `node` runs.";
+    const ROW = "| node-next | skipped: Node 27.0.0 is what node runs |  |";
+    const KEY = "native-suite/untagged-failure/node-next";
+    const TITLE = "Native suite: untagged failures on node-next";
+    const failure = { file: "src/a.test.ts", test: "a", message: "m" };
+    const failing = (leg: string) =>
+      nativeVerdict(leg, {
+        counts: {
+          files: 828,
+          tests: 100,
+          passed: 99,
+          tagged: 0,
+          untagged: 1,
+          hostTagged: 0,
+          hostUntagged: 0,
+          controlOnly: 0,
+          staleTags: 0,
+        },
+        untagged: [failure],
+      });
+    const nodeOn = (version: string) =>
+      nativeVerdict("node", {
+        runtime: { node: version, vitest: "4.1.4", playwright: null },
+      });
+    /** The files of a run whose node leg is on `version` and whose node-next job was skipped. */
+    const writeSkipFiles = (version = "27.0.0") => {
+      writeOracleFiles();
+      rmSync(join(root, "artifacts", "native-suite-node-next.json"));
+      write("native-suite-node.json", nodeOn(version));
+    };
+    const openIssue = () => ({
+      number: 7,
+      url: "https://example.invalid/7",
+      body: `<!-- gmt-canary rolling="temporal-oracle" -->\n<!-- gmt-canary findings=${JSON.stringify([[KEY, TITLE]])} -->\nold`,
+      labels: [{ name: "canary" }],
+    });
+    const ghWithIssue = () =>
+      fakeGh((args) => {
+        if (args[0] === "issue" && args[1] === "list") {
+          return JSON.stringify([openIssue()]);
+        }
+        if (args[0] === "label") return "[]";
+        return "";
+      });
+    const actionsOf = (out: string) =>
+      JSON.parse(
+        out.slice(
+          out.indexOf("[\n") < 0 ? out.indexOf("[]") : out.indexOf("[\n"),
+        ),
+      );
+
+    it("says skipped in the row, files nothing and exits 0 when all else is clean", () => {
+      writeSkipFiles();
+      const { code, out } = run(["temporal-oracle", FLAG, "--print"]);
+      expect(code).toBe(0);
+      expect(out).toContain(ROW);
+      expect(actionsOf(out)).toEqual([]);
+    });
+
+    it("closes an open issue about node-next, and the comment names the skip", () => {
+      writeSkipFiles();
+      const { code, gh } = run(["temporal-oracle", FLAG], ghWithIssue());
+      expect(code).toBe(0);
+      const close = gh.calls.find((c) => c.args[1] === "close");
+      expect(close?.args.slice(0, 5)).toEqual([
+        "issue",
+        "close",
+        "7",
+        "--reason",
+        "completed",
+      ]);
+      expect(close?.args.at(-1)).toContain(LINE);
+    });
+
+    it("keeps that issue open, with nothing gone for node-next, when node could not run", () => {
+      writeSkipFiles();
+      write("native-suite-node.json", {
+        source: "native-suite-node",
+        status: "could-not-run",
+        message: "no runner",
+      });
+      const { code, gh } = run(["temporal-oracle", FLAG], ghWithIssue());
+      expect(code).toBe(0);
+      expect(gh.calls.filter((c) => c.args[1] === "close")).toEqual([]);
+      const comment = gh.calls.find((c) => c.args[1] === "comment");
+      expect(comment?.input).toContain(LINE);
+      expect(comment?.input).not.toContain("gone");
+    });
+
+    it("files only the webkit failure, with the skip line and no node-next entry", () => {
+      writeSkipFiles();
+      write("native-suite-webkit.json", failing("webkit"));
+      const { out } = run(["temporal-oracle", FLAG, "--print"]);
+      const actions = actionsOf(out);
+      expect(actions).toHaveLength(1);
+      expect(actions[0].findings).toEqual([
+        "native-suite/untagged-failure/webkit",
+      ]);
+      expect(actions[0].body).toContain(LINE);
+      expect(actions[0].body).not.toContain("native-suite-node-next");
+    });
+
+    it("reports node-next as any other leg when it was not skipped", () => {
+      writeOracleFiles();
+      write("native-suite-node-next.json", failing("node-next"));
+      const { out } = run(["temporal-oracle", "--print"]);
+      expect(actionsOf(out)[0].findings).toEqual([KEY]);
+      expect(out).not.toContain("skipped: Node");
+    });
+
+    it.each`
+      label                    | verdict
+      ${"no verdict file"}     | ${null}
+      ${"a could-not-run one"} | ${{ source: "native-suite-node-next", status: "could-not-run", message: "lookup failed" }}
+    `(
+      "lists node-next as could not run, never skipped, after a failed lookup with $label",
+      ({ verdict }) => {
+        writeOracleFiles();
+        if (verdict === null) {
+          rmSync(join(root, "artifacts", "native-suite-node-next.json"));
+        } else {
+          write("native-suite-node-next.json", verdict);
+        }
+        const { out } = run(["temporal-oracle", "--print"]);
+        const actions = actionsOf(out);
+        expect(actions[0].findings).toEqual(["temporal-oracle/could-not-run"]);
+        expect(actions[0].body).toContain("- **native-suite-node-next**:");
+        expect(actions[0].body).not.toContain("skipped");
+        expect(out).not.toContain("skipped: Node");
+      },
+    );
+
+    it("reads a skip for a version node did not run as node-next could not run", () => {
+      writeSkipFiles("26.16.0");
+      const { code, out } = run(["temporal-oracle", FLAG, "--print"]);
+      expect(code).toBe(0);
+      const why = "node-next was skipped for Node 27.0.0, but node ran 26.16.0";
+      expect(out).toContain(`| node-next | could not run — ${why} |`);
+      const actions = actionsOf(out);
+      expect(actions[0].findings).toEqual(["temporal-oracle/could-not-run"]);
+      expect(actions[0].body).toContain(`- **native-suite-node-next**: ${why}`);
+      expect(actions[0].body).not.toContain(LINE);
+    });
   });
 
   it("--swap-skipped with no swap files files no could-not-run issue", () => {

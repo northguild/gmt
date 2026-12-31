@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +14,10 @@ import {
   hostProblem,
   LEG_BROWSER,
   LEG_HOST,
+  moduleOutput,
   runBrowserCompat,
+  runBunCompat,
+  startModule,
 } from "../../../../scripts/lib/native-suite-compat.mjs";
 import {
   ENGINE_IDS,
@@ -314,16 +318,12 @@ describe("runBrowserCompat with a fake browser", () => {
     expect(verdict.counts).toEqual({
       workarounds: WORKAROUNDS.length,
       stillNeeded: 0,
-      removable: WORKAROUNDS.length - 3,
-      outOfScope: 3,
+      removable: WORKAROUNDS.length - 2,
+      outOfScope: 2,
     });
     expect(verdict.workarounds.find((w) => w.id === "D17")).toMatchObject({
       state: "out-of-scope",
       engines: ["firefox"],
-    });
-    expect(verdict.workarounds.find((w) => w.id === "D23")).toMatchObject({
-      state: "out-of-scope",
-      engines: ["v8"],
     });
     expect(verdict.workarounds.find((w) => w.id === "D19")).toMatchObject({
       state: "removable",
@@ -452,7 +452,11 @@ describe("LEG_BROWSER and LEG_HOST", () => {
   });
 
   it("pins the two WebKit legs to their host OS and leaves the rest free", () => {
-    expect(LEG_HOST).toEqual({ webkit: "linux", "webkit-macos": "darwin" });
+    expect(LEG_HOST).toEqual({
+      webkit: "linux",
+      "webkit-macos": "darwin",
+      bun: "linux",
+    });
   });
 });
 
@@ -467,6 +471,8 @@ describe("hostProblem", () => {
     ${"chromium"}     | ${"darwin"} | ${null}
     ${"firefox"}      | ${"linux"}  | ${null}
     ${"node"}         | ${"win32"}  | ${null}
+    ${"bun"}          | ${"linux"}  | ${null}
+    ${"bun"}          | ${"darwin"} | ${"bun runs on Linux; this host is darwin"}
   `("'$leg' on '$platform': $problem", ({ leg, platform, problem }) => {
     expect(hostProblem(leg, platform)).toBe(problem);
   });
@@ -482,5 +488,116 @@ describe("engineLine", () => {
     ${"firefox"}      | ${"155.0"}   | ${null}     | ${"Firefox 155.0"}
   `("'$leg' '$version' with OS $os: $line", ({ leg, version, os, line }) => {
     expect(engineLine(leg, version, os)).toBe(line);
+  });
+});
+
+describe("runBunCompat", () => {
+  let root = "";
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "compat-bun-"));
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  /** A dist whose one repro per defect passes unless it is D16. */
+  const writeDist = () => {
+    const folder = join(root, "packages/gmt/dist/internal/temporalCompat");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "package.json"), '{"type":"module"}');
+    const repros = WORKAROUNDS.flatMap((w) => w.defects).map((defect) => ({
+      defect,
+      calendar: "iso8601",
+      name: `${defect} probe`,
+    }));
+    writeFileSync(
+      join(folder, "repros.js"),
+      `export const repros = ${JSON.stringify(repros)};\n`,
+    );
+    writeFileSync(
+      join(folder, "capabilities.js"),
+      'export const runRepro = () => `${process.env.TZ}`;\nexport const reproPasses = (r) => r.defect !== "D16";\n',
+    );
+  };
+
+  /** Runs the module on this Node, which is told it is Bun. */
+  const asBun = (code: string) =>
+    execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `Object.assign(process.versions, { bun: "1.5.0", webkit: "98ba51550000000000000000000000000000000f" });\n${code}`,
+      ],
+      { encoding: "utf8", env: { ...process.env, TZ: "UTC" } },
+    );
+
+  it("returns the bun verdict, grouped on the webkit engine", () => {
+    writeDist();
+    const verdict = runBunCompat(root, { run: asBun });
+    expect(verdict).toMatchObject({
+      source: "temporal-compat-bun",
+      status: "ran",
+      leg: "bun",
+      engine: `Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU ${process.versions.icu}`,
+      engineId: "webkit",
+      runtime: { node: process.versions.node, playwright: null },
+    });
+    const states = Object.fromEntries(
+      verdict.workarounds.map((w) => [w.id, w.state]),
+    );
+    expect(states.D16).toBe("still-needed");
+    expect(states.D9).toBe("removable");
+    expect(states.D17).toBe("out-of-scope");
+  });
+
+  it("throws when dist has no compiled repros, before starting Bun", () => {
+    let started = false;
+    expect(() =>
+      runBunCompat(root, {
+        run: () => {
+          started = true;
+          return "";
+        },
+      }),
+    ).toThrow("packages/gmt/dist is missing: run pnpm build first");
+    expect(started).toBe(false);
+  });
+
+  it("throws on output that is not JSON", () => {
+    writeDist();
+    expect(() => runBunCompat(root, { run: () => "warning: hello" })).toThrow(
+      "the bun compat check printed no JSON: warning: hello",
+    );
+  });
+});
+
+describe("moduleOutput on a child that did not finish", () => {
+  it("says how long a child ran before it timed out", () => {
+    // A real spawnSync result for a child its timeout killed.
+    const child = spawnSync(
+      process.execPath,
+      ["-e", "setTimeout(() => {}, 30_000)"],
+      { encoding: "utf8", timeout: 100 },
+    );
+    expect(() => moduleOutput(child, "the bun compat check")).toThrow(
+      "the bun compat check timed out after 60 s",
+    );
+  });
+
+  it("names the signal that killed a child", () => {
+    const child = startModule(
+      process.execPath,
+      'process.kill(process.pid, "SIGKILL")',
+      {},
+    );
+    expect(() => moduleOutput(child, "the bun compat check")).toThrow(
+      "the bun compat check was killed by SIGKILL",
+    );
+  });
+
+  it("says a child that is not there could not start", () => {
+    const child = startModule("gmt-no-such-runtime", "", {});
+    expect(() => moduleOutput(child, "the bun compat check")).toThrow(
+      "the bun compat check could not start: ",
+    );
   });
 });

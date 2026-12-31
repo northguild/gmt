@@ -196,9 +196,10 @@ function oracleBlocks(oracle) {
  * The native Temporal suite: one table row per leg, then one line per host group that matched, so
  * nothing known is absorbed silently. The engine cell carries each run's engine version.
  * @param {Record<string, Verdict | null | undefined>} verdicts
+ * @param {string} [nodeNextSkipped]  the version `node-next` was skipped for, which its row says
  * @returns {string[]}
  */
-function nativeBlocks(verdicts) {
+function nativeBlocks(verdicts, nodeNextSkipped) {
   const header = [
     "Leg",
     "Engine",
@@ -213,7 +214,16 @@ function nativeBlocks(verdicts) {
   ];
   /** @type {string[]} */
   const lines = [];
+  const skipped = (/** @type {string} */ leg) =>
+    leg === "node-next" && nodeNextSkipped !== undefined;
   const rows = NATIVE_LEGS.map((leg) => {
+    if (skipped(leg)) {
+      return [
+        leg,
+        `skipped: Node ${nodeNextSkipped} is what node runs`,
+        ...header.slice(2).map(() => ""),
+      ];
+    }
     const found = sourceOf(verdicts, `native-suite-${leg}`);
     if (!("ran" in found)) {
       return [
@@ -245,6 +255,7 @@ function nativeBlocks(verdicts) {
     ];
   });
   for (const leg of NATIVE_LEGS) {
+    if (skipped(leg)) continue;
     const found = sourceOf(verdicts, `native-suite-${leg}`);
     if (!("ran" in found)) continue;
     for (const g of found.ran.hostTagged) {
@@ -581,6 +592,7 @@ function cldrSweepBlocks(verdicts) {
  *        reason nothing was filed; omitted means `--print`
  * @param {Skipped[]} [skipped]  the force flags `applyForce` left out, each with its reason
  * @param {boolean} [swapSkipped]  the swap legs were skipped because the pin is the newest release
+ * @param {string} [nodeNextSkipped]  the Node version `node-next` was skipped for
  * @returns {string}
  */
 export function summaryMarkdown(
@@ -591,6 +603,7 @@ export function summaryMarkdown(
   notFiledReason,
   skipped = [],
   swapSkipped = false,
+  nodeNextSkipped,
 ) {
   /** @type {string[]} */
   const blocks = [];
@@ -605,7 +618,7 @@ export function summaryMarkdown(
     );
     blocks.push(
       ...checkNotes(verdicts),
-      ...nativeBlocks(verdicts),
+      ...nativeBlocks(verdicts, nodeNextSkipped),
       ...swapBlocks(verdicts, swapSkipped),
     );
   } else if (workflow === "us-clock-watch") {

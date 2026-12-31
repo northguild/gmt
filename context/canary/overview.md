@@ -12,7 +12,7 @@ in its workflow file; the page `/pulse/` shows it, with the recent runs.
 | --- | --- | --- | --- | --- | --- |
 | Workaround check (Node) | `temporal-oracle.yml` job `oracle` | Each workaround's probes on Node: is the polyfill defect still there? | Lists each workaround that every engine in its scope no longer needs in the workflow's rolling issue. | When the last workaround is gone. | CORE-81 |
 | Native oracle | `temporal-oracle.yml` job `oracle` | GMT's calendar results against Chromium's built-in Temporal, and `chinese` / `dangi` day by day for 1900–2102. The test262 suite decides a disagreement. | Lists the mismatches no workaround accounts for in the same issue. | When every engine ships Temporal and the polyfill is removed from GMT (#316). The `chinese` and `dangi` scan stays while GMT computes those calendars. | CORE-81 |
-| Native suite | `temporal-oracle.yml` job `native-suite` | The whole library test suite on built-in Temporal and on the polyfill, in Node, Chromium, Firefox and WebKit. Each browser also runs the workaround probes. | Lists, in the same issue, a section per engine for a difference no workaround accounts for, one for a host that failed and one for a stale tag. | When every engine ships Temporal and the polyfill is removed from GMT (#316). | CORE-82 |
+| Native suite | `temporal-oracle.yml` job `native-suite` | The whole library test suite on built-in Temporal and on the polyfill, in Node, the newest Node line, Bun, Chromium, Firefox and WebKit. Bun and each browser also run the workaround probes. | Lists, in the same issue, a section per engine for a difference no workaround accounts for, one for a host that failed and one for a stale tag. | When every engine ships Temporal and the polyfill is removed from GMT (#316). | CORE-82 |
 | Polyfill swap | `temporal-oracle.yml` job `polyfill-swap` | The suite on the newest `temporal-polyfill`, beside `@js-temporal/polyfill`. The Node run also sweeps every zone's offsets and every calendar's years against Node. | Adds a section when every run passes: the swap is due. | When the fixes GMT waits on have shipped in `temporal-polyfill` and GMT has moved to it. | CORE-92 |
 | Calendar-id watch | `temporal-oracle.yml` job `oracle` | Whether CLDR, ICU4X or an engine now names a calendar GMT computes without an id, starting with Julian, Revised Julian, Armenian, Baháʼí, Vietnamese, Burmese, Maya, Japanese lunisolar, Thai, Lao, Khmer, Tibetan, Mongolian, Bangla, Islamic by crescent criteria, Hindu lunisolar, Hindu solar, Bikram Sambat, Nepal Sambat, Zoroastrian, Nanakshahi, Balinese Pawukon and Javanese. | Adds a Calendar ids section to the workflow's rolling issue naming the id, the source and the story. | When every calendar GMT computes without an id has a CLDR id that every engine accepts, and GMT uses it. | CORE-118 |
 | CLDR locale sweep | `cldr-sweep-weekly.yml` job `sweep` | Every locale and calendar in `cldr-dates-full`: week-of-year years, V8 aborts, and range text that drops, repeats or garbles a field of one date. | Opens or rewrites the workflow's rolling issue when a leg crashes, cannot run or a detector misses, and closes it after a clean run. The job summary lists the locales that newly break and the ones fixed since the last run. | When workarounds D23, D24, D29 are gone. | CORE-112 |
@@ -26,66 +26,9 @@ in its workflow file; the page `/pulse/` shows it, with the recent runs.
 
 ## US clock-change watch
 
-`scripts/us-clock-watch.mjs` and `.github/workflows/us-clock-watch.yml` (on a schedule, and
-manual) keep the Sunshine Protection Act page's evidence honest. They compare three sources with
-a snapshot, which starts as the committed `scripts/us-clock-watch.snapshot.json`:
+How it reads its sources, carries its snapshot forward and retires: [us-clock-watch.md](us-clock-watch.md).
 
-- **federal:** Congress.gov bills whose title names the subject, found on the Congress.gov list or
-  by a GovInfo title search, and each one's latest action;
-- **state:** Open States bills that match the subject terms, and their latest action;
-- **tz:** the rules of every zone in `apps/dox/src/lib/us-region-zones.json`, read from the IANA
-  `northamerica`, `australasia` and `backward` files.
-
-The script holds subject keywords only. A bill's number and title appear in the snapshot and in
-issue bodies as data the APIs returned, never in the script, the site or its tests.
-
-- **The snapshot is carried forward.** `check --carry=<file>` compares with each federal or state
-  part in `<file>` that is newer than the committed one, then writes the parts it brought up to
-  date back to `<file>`. The workflow downloads that file from the last main run (artifact
-  `us-clock-watch-carry`, kept 90 days) and uploads the new one once the issues are filed. So each
-  change is reported once, no one runs `refresh`, and nothing is committed. A source that could not
-  run, or got no `Date` header, carries its part forward unchanged. The tz part is always the
-  committed one. With no artifact (the first run, or 90 days without a run), `check` starts from
-  the committed snapshot, which stays the seed and the tests' fixture.
-- **Commands.** `check` compares and writes the verdict file; `refresh` rewrites the federal and
-  state parts of the committed snapshot in full, to reset the seed, and keeps the tz part;
-  `snapshot-tz --dir=<folder>` rewrites only the tz part from an unpacked tzdata release, the one
-  `us-region-zones.json` names, and needs no network or key. `check` exits 0 for no difference, 1
-  for a difference and 2 when a source could not run (a network or HTTP error, a 429, a body that
-  does not parse, a spent request budget or a missing secret); the other sources still report.
-- **How `check` finds the federal bills.** A Congress.gov list item carries one title, often a
-  short title with no subject term, so a GovInfo search (collection `BILLS`, the current congress)
-  first finds every bill whose official or short title names the subject. GovInfo stems each word,
-  so `daylight saving` also finds `daylight savings`. Then `check` asks Congress.gov for bills
-  updated since the snapshot's date at 00:00:00Z (`fromDateTime`); a new congress reads its list
-  whole and lists each bill on it as new. It keeps a bill whose list title names the subject, or whose number the snapshot or the
-  search holds, and takes `latestAction` from the list item. Any new action moves a bill's
-  `updateDate`, so a changed bill is always on the list; a snapshot bill missing from it is kept as
-  it was. A search match on neither is new and is read on its own, from
-  `/bill/{congress}/{type}/{number}`.
-- **Secrets**, read from the environment and sent only in a request header: `CONGRESS_GOV_API_KEY`
-  (an api.data.gov key, which Congress.gov and GovInfo both take; GovInfo gets at most 10 requests)
-  and `OPEN_STATES_API_KEY`, both repository secrets. A missing one makes that source could-not-run.
-  Open States allows 10 requests a minute per key, so requests go 7 seconds apart, and 250 a day: at
-  most 60 for a `check` and 190 for a `refresh`, which lists about 100 pages, so both fit in one
-  day. A search can take most of a minute, so each Open States request may run 120 seconds; other
-  hosts get 30. A 502, 503, 504 or timed-out request to any of the three APIs is sent twice more, 10
-  seconds apart, and each try counts against the budget. A 429 is could-not-run, with no retry. A
-  `check` stops itself at 45 minutes, inside the job's 60-minute timeout: whatever has not run by
-  then is could-not-run, and its issue is still filed.
-- **Issues.** One rolling issue holds a section per kind (federal, state, tz) for a difference,
-  and one for a source that could not run, filed by `canary-report.mjs` from `main` only. The federal and state issues ask for a
-  review: edit the Proposals data module by hand if a position changed, then close the issue; the
-  canary edits nothing in the repo. Their bodies say which snapshot date the list runs from, and the
-  issue keeps every change a run listed until you close it, so close it after editing the data. The tz issue asks for `snapshot-tz` once the checker's
-  data is updated. The `force_difference` dispatch input files a `[dry run]` federal issue.
-- **The tz issue is the signal for phase 2.** A change to a US zone's rules means a tz release
-  models the clock change, so the full US clock-change checker
-  ([CORE-90](../domination/issues/CORE-90.md)) can be built.
-- **Retirement.** The tz part retires when that checker ships. The federal and state parts retire
-  when the Proposals view's data is removed or replaced.
-
-## Which browsers the canaries cover
+## Which browsers and runtimes the canaries cover
 
 A browser's date results come from its engine: the `Temporal` and `Intl` code, and the ICU and
 time zone data built with it. Most browsers share one of three engines, so a leg per engine
@@ -98,11 +41,16 @@ covers them.
 | Safari, and every browser on iOS                               | WebKit (JavaScriptCore, Apple's ICU and time zone data)       | `webkit-macos`           |
 | DuckDuckGo                                                     | The system engine: WebKit on macOS and iOS, WebView2 (Chromium) on Windows, Chromium WebView on Android | `webkit-macos`, `chromium` |
 | Node, Deno, Cloudflare Workers                                 | V8                                                            | `node`                   |
+| Node, the newest line (an alpha while one is out)              | V8                                                            | `node-next`              |
+| Bun on Linux                                                   | JavaScriptCore, with the ICU that Bun carries                 | `bun`                    |
 
 The `webkit` leg runs Playwright's WebKit on Ubuntu, which takes its ICU and time zone data from
 the runner's system ICU (`libicu78` on `ubuntu-latest`, Ubuntu 26.04). The `webkit-macos` leg runs the same browser on a macOS runner, which uses
 the ICU and time zone data Safari takes from macOS and iOS. The two differ (the tags in
 `scripts/lib/native-suite-tags.mjs` record where), so each leg tests the data it names.
+
+Bun has its own leg because its ICU is newer than the one Linux WebKit reads. `node-next` is
+skipped, and the report says so, when the newest Node is the version `node` runs.
 
 ## Rules every canary follows
 
@@ -144,6 +92,8 @@ the ICU and time zone data Safari takes from macOS and iOS. The two differ (the 
   verdicts and findings.
 - `scripts/canary-download-verdicts.mjs` — the report jobs' rerun-safe download.
 - `scripts/lib/gh.mjs` — `execGh` and `messageOf`, the one way both scripts run `gh`.
+- `scripts/node-next-version.mjs` — names the two Node versions of the native-suite legs, ordered
+  by `compareVersions` (`scripts/lib/release-order.mjs`).
 - `scripts/lib/child-exit.mjs` — how the week-year sweep reads a child's exit, signal and timeout.
 - `scripts/native-suite.mjs`, `scripts/lib/native-suite-compat.mjs`,
   `scripts/lib/native-suite-tags.mjs` — the native-suite legs, the in-browser workaround check,

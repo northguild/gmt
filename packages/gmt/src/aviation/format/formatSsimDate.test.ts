@@ -176,7 +176,7 @@ describe("formatSsimDate", () => {
       ).mockReturnValue({
         locale,
       } as Intl.ResolvedDateTimeFormatOptions);
-      if (typeof navigator !== "undefined") {
+      if (typeof navigator !== "undefined" && "language" in navigator) {
         vi.spyOn(navigator, "language", "get").mockReturnValue(locale);
       }
     }

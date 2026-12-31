@@ -19,6 +19,8 @@ import {
   rollingMarker,
   swapReady,
 } from "../../../../scripts/lib/canary-issues.mjs";
+import { workaroundState } from "../../../../scripts/lib/workaround-state.mjs";
+import { WORKAROUNDS } from "../../../../scripts/lib/workarounds.mjs";
 import {
   CALENDAR_ID_LEGS,
   cleanCalendarIdsLeg,
@@ -31,6 +33,7 @@ import {
   missStep,
   sweepVerdict,
 } from "./cldr-sweep-fixture";
+import { ENGINES } from "./native-engines-fixture";
 
 /**
  * CORE-81: which issues the canaries open or comment on. The fixtures are hand-written verdicts in
@@ -83,19 +86,27 @@ const check = (workarounds: Workaround[], current = true) => ({
 
 /** The macOS WebKit leg's engine line, as its verdicts print it. */
 const MACOS_ENGINE = "macOS WebKit 26.6 \u00b7 macOS 15.7.2";
-const BROWSER_LEGS = ["chromium", "firefox", "webkit", "webkit-macos"] as const;
+const BROWSER_LEGS = [
+  "chromium",
+  "firefox",
+  "webkit",
+  "webkit-macos",
+  "bun",
+] as const;
 type BrowserLeg = (typeof BROWSER_LEGS)[number];
 const BROWSER_ENGINE_IDS: Record<BrowserLeg, string> = {
   chromium: "v8",
   firefox: "firefox",
   webkit: "webkit",
   "webkit-macos": "webkit",
+  bun: "webkit",
 };
 const BROWSER_ENGINES: Record<BrowserLeg, string> = {
   chromium: "Chromium 153.0.8010.12",
   firefox: "Firefox 155.0",
   webkit: "WebKit 26.6",
   "webkit-macos": "macOS WebKit 26.6 \u00b7 macOS 15.7.2",
+  bun: "Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1",
 };
 
 /** The same probes run in one browser of the native suite: no snapshot, the browser's engine. */
@@ -121,9 +132,9 @@ const everywhere = (workarounds: Workaround[], current = true) => ({
   ),
 });
 
-/** The five engines' names in the order the compat sources run, as the bodies list them. */
+/** The six engines' names in the order the compat sources run, as the bodies list them. */
 const EVERY_ENGINE =
-  "Node v24.11.0, Chromium 153.0.8010.12, Firefox 155.0, WebKit 26.6, macOS WebKit 26.6 \u00b7 macOS 15.7.2";
+  "Node v24.11.0, Chromium 153.0.8010.12, Firefox 155.0, WebKit 26.6, macOS WebKit 26.6 \u00b7 macOS 15.7.2, Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1";
 
 const mismatchRow = (n: number, over: Record<string, unknown> = {}) => ({
   scan: "grid",
@@ -193,15 +204,9 @@ const NATIVE_LEGS = [
   "firefox",
   "webkit",
   "webkit-macos",
+  "node-next",
+  "bun",
 ] as const;
-const ENGINES = {
-  node: "Node v26.10.0 · V8 14.6.202.34-node.34 · ICU 78.3 · tz 2026c",
-  chromium: "Chromium 153.0.8010.12",
-  firefox: "Firefox 155.0",
-  webkit: "WebKit 26.6",
-  "webkit-macos": "macOS WebKit 26.6 \u00b7 macOS 15.7.2",
-};
-
 interface NativeOptions {
   untagged?: number;
   hostUntagged?: number;
@@ -464,23 +469,31 @@ const rowsSection = (body: string) => {
   return rest[1].split("\n");
 };
 
+/** Every source that runs the workaround probes, in the order the workflow reads them. */
+const COMPAT_SOURCES = [
+  "temporal-compat-check",
+  "temporal-compat-chromium",
+  "temporal-compat-firefox",
+  "temporal-compat-webkit",
+  "temporal-compat-webkit-macos",
+  "temporal-compat-bun",
+];
+
 describe("constants and marker", () => {
   it("names the labels and the sources each workflow reads", () => {
     expect(CANARY_LABEL).toBe("canary");
     expect(DRY_RUN_LABEL).toBe("canary-dry-run");
     expect(WORKFLOW_SOURCES).toEqual({
       "temporal-oracle": [
-        "temporal-compat-check",
-        "temporal-compat-chromium",
-        "temporal-compat-firefox",
-        "temporal-compat-webkit",
-        "temporal-compat-webkit-macos",
+        ...COMPAT_SOURCES,
         "temporal-oracle",
         "native-suite-node",
         "native-suite-chromium",
         "native-suite-firefox",
         "native-suite-webkit",
         "native-suite-webkit-macos",
+        "native-suite-node-next",
+        "native-suite-bun",
         "temporal-polyfill-swap-node",
         "temporal-polyfill-swap-chromium",
         "temporal-polyfill-swap-firefox",
@@ -565,7 +578,8 @@ describe("removable body", () => {
         "| temporal-compat-chromium | Chromium 153.0.8010.12 | removable | 2 of 2 pass |\n" +
         "| temporal-compat-firefox | Firefox 155.0 | removable | 2 of 2 pass |\n" +
         "| temporal-compat-webkit | WebKit 26.6 | removable | 2 of 2 pass |\n" +
-        `| temporal-compat-webkit-macos | ${MACOS_ENGINE} | removable | 2 of 2 pass |\n\n` +
+        `| temporal-compat-webkit-macos | ${MACOS_ENGINE} | removable | 2 of 2 pass |\n` +
+        "| temporal-compat-bun | Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1 | removable | 2 of 2 pass |\n\n" +
         "### Removal steps",
     );
   });
@@ -660,6 +674,7 @@ describe("removable on every engine in scope", () => {
       ["temporal-compat-firefox", true, "still-needed"],
       ["temporal-compat-webkit", true, "removable"],
       ["temporal-compat-webkit-macos", true, "removable"],
+      ["temporal-compat-bun", true, "removable"],
     ]);
   });
 
@@ -733,6 +748,7 @@ describe("removable on every engine in scope", () => {
       ["temporal-compat-firefox", true, "removable"],
       ["temporal-compat-webkit", false, "still-needed"],
       ["temporal-compat-webkit-macos", false, "out-of-scope"],
+      ["temporal-compat-bun", false, "out-of-scope"],
     ]);
   });
 
@@ -944,6 +960,7 @@ describe("could not run", () => {
         "- **temporal-compat-firefox**: no verdict file: an earlier step or job failed\n" +
         "- **temporal-compat-webkit**: no verdict file: an earlier step or job failed\n" +
         "- **temporal-compat-webkit-macos**: no verdict file: an earlier step or job failed\n" +
+        "- **temporal-compat-bun**: no verdict file: an earlier step or job failed\n" +
         "- **temporal-oracle**: no Temporal\n",
     );
   });
@@ -1060,7 +1077,7 @@ describe("applyForce and forced findings", () => {
       "**Dry run.** Forced by a manual dispatch (--force-removable=D2); nothing here is a real finding. Close this issue once checked.",
     );
     expect(action.body).toContain(
-      "Forced removable for a dry run. Real state on this run: still needed (2 of 2 probes fail) on Node v24.11.0; still needed (2 of 2 probes fail) on Chromium 153.0.8010.12; still needed (2 of 2 probes fail) on Firefox 155.0; still needed (2 of 2 probes fail) on WebKit 26.6; still needed (2 of 2 probes fail) on macOS WebKit 26.6 \u00b7 macOS 15.7.2.",
+      "Forced removable for a dry run. Real state on this run: still needed (2 of 2 probes fail) on Node v24.11.0; still needed (2 of 2 probes fail) on Chromium 153.0.8010.12; still needed (2 of 2 probes fail) on Firefox 155.0; still needed (2 of 2 probes fail) on WebKit 26.6; still needed (2 of 2 probes fail) on macOS WebKit 26.6 \u00b7 macOS 15.7.2; still needed (2 of 2 probes fail) on Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1.",
     );
     expect(action.body).toContain(
       "| temporal-compat-check | Node v24.11.0 | still needed (2 of 2 probes fail) | 0 of 2 pass |",
@@ -1087,7 +1104,7 @@ describe("applyForce and forced findings", () => {
       "temporal-oracle/could-not-run",
     ]);
     expect(actions[0].body).toContain(
-      "Real state on this run: still needed (2 of 2 probes fail) on Node v24.11.0; removable on Chromium 153.0.8010.12; no verdict (the compat page failed in firefox: boom) on temporal-compat-firefox; removable on WebKit 26.6; removable on macOS WebKit 26.6 \u00b7 macOS 15.7.2.",
+      "Real state on this run: still needed (2 of 2 probes fail) on Node v24.11.0; removable on Chromium 153.0.8010.12; no verdict (the compat page failed in firefox: boom) on temporal-compat-firefox; removable on WebKit 26.6; removable on macOS WebKit 26.6 \u00b7 macOS 15.7.2; removable on Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1.",
     );
     expect(actions[0].body).toContain(
       "| temporal-compat-firefox | — | no verdict (the compat page failed in firefox: boom) | — |",
@@ -1104,7 +1121,7 @@ describe("applyForce and forced findings", () => {
     );
     const [action] = forcedOpen(verdicts);
     expect(action.body).toContain(
-      "Real state on this run: out of scope on Node v24.11.0; out of scope on Chromium 153.0.8010.12; out of scope on Firefox 155.0; out of scope on WebKit 26.6; out of scope on macOS WebKit 26.6 \u00b7 macOS 15.7.2.",
+      "Real state on this run: out of scope on Node v24.11.0; out of scope on Chromium 153.0.8010.12; out of scope on Firefox 155.0; out of scope on WebKit 26.6; out of scope on macOS WebKit 26.6 \u00b7 macOS 15.7.2; out of scope on Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1.",
     );
   });
 
@@ -1826,7 +1843,7 @@ describe("native suite findings", () => {
     ${HOST_KEY}
     ${CONTROL_KEY}
   `(
-    "body size: 5 legs of 50 rows with 300-character messages stay under 65,536 for $key, every leg cut to the same count",
+    "body size: 7 legs of 50 rows with 300-character messages stay under 65,536 for $key, every leg cut to the same count",
     ({ key }) => {
       const message = "m".repeat(300);
       const options = optionsOf(key, message);
@@ -1837,6 +1854,8 @@ describe("native suite findings", () => {
           firefox: native("firefox", options),
           webkit: native("webkit", options),
           "webkit-macos": native("webkit-macos", options),
+          "node-next": native("node-next", options),
+          bun: native("bun", options),
         }),
         key,
       );
@@ -1857,7 +1876,7 @@ describe("native suite findings", () => {
     ${HOST_KEY}
     ${CONTROL_KEY}
   `(
-    "body size: 5 legs of 60 rows with 365-character names and 300-character messages stay under 65,536 for $key",
+    "body size: 7 legs of 60 rows with 365-character names and 300-character messages stay under 65,536 for $key",
     ({ key }) => {
       const longName = (
         leg: (typeof NATIVE_LEGS)[number],
@@ -1885,6 +1904,8 @@ describe("native suite findings", () => {
           firefox: longName("firefox", options),
           webkit: longName("webkit", options),
           "webkit-macos": longName("webkit-macos", options),
+          "node-next": longName("node-next", options),
+          bun: longName("bun", options),
         }),
         key,
       );
@@ -1897,10 +1918,13 @@ describe("native suite findings", () => {
       expect(finding.body).toMatch(
         /### macOS WebKit 26.6 \u00b7 macOS 15.7.2 \(first \d+ of 60\)/,
       );
+      expect(finding.body).toMatch(
+        /### Node v27.0.0-alpha.0.6.0[^\n]* \(first \d+ of 60\)/,
+      );
     },
   );
 
-  it("body size: 5 legs of 60 rows with 365-character names give five untagged findings, each under 65,536 with one section", () => {
+  it("body size: 7 legs of 60 rows with 365-character names give seven untagged findings, each under 65,536 with one section", () => {
     const longName = (leg: (typeof NATIVE_LEGS)[number]) => {
       const v = native(leg, { untagged: 60, message: "m".repeat(300) });
       return {
@@ -1918,6 +1942,8 @@ describe("native suite findings", () => {
       firefox: longName("firefox"),
       webkit: longName("webkit"),
       "webkit-macos": longName("webkit-macos"),
+      "node-next": longName("node-next"),
+      bun: longName("bun"),
     });
     for (const leg of NATIVE_LEGS) {
       const [finding] = only(verdicts, failureKey(leg));
@@ -2057,6 +2083,124 @@ describe("swapReady", () => {
     ${"failures beat the sweep"}                   | ${cleanSwap({ chromium: { failed: 2 }, node: { sweep: swapSweep(5) } })}                                               | ${"temporal-polyfill-swap-chromium: 2 tests fail on the candidate"}
   `("is not ready when $label", ({ verdicts, reason }) => {
     expect(swapReady(verdicts)).toEqual({ ready: false, reason });
+  });
+});
+
+describe("node-next leg skipped on purpose", () => {
+  const SKIPPED = { ...ORACLE_CONTEXT, nodeNextSkipped: "27.0.0" };
+  const LINE = "`node-next` was skipped: Node 27.0.0 is what `node` runs.";
+  const ROLL = rollingMarker("temporal-oracle");
+  const NODE_NEXT: [string, string] = [
+    "native-suite/untagged-failure/node-next",
+    "Native suite: untagged failures on node-next",
+  ];
+  const D2: [string, string] = [D2_KEY, "Remove workaround D2: summary of D2"];
+  const open = (...pairs: [string, string][]) => [
+    issue(
+      7,
+      `${ROLL}\n<!-- gmt-canary findings=${JSON.stringify(pairs)} -->\nold`,
+    ),
+  ];
+  const withoutNodeNext = (verdicts: unknown) => {
+    const all = {
+      ...(withNative(verdicts) as Record<string, unknown>),
+    };
+    delete all["native-suite-node-next"];
+    return all as never;
+  };
+  const clean = () =>
+    withoutNodeNext({
+      "temporal-compat-check": cleanCheck(),
+      "temporal-oracle": oracle(),
+    });
+  const d2 = () =>
+    withoutNodeNext({
+      "temporal-compat-check": check([workaround("D2", "removable")]),
+      "temporal-oracle": oracle(),
+    });
+
+  it("files nothing for the missing node-next verdict", () => {
+    expect(findings(clean(), SKIPPED)).toEqual([]);
+  });
+
+  it("the close comment of a clean run names the skip", () => {
+    const [close, ...rest] = planIssueActions(
+      clean(),
+      open(NODE_NEXT),
+      SKIPPED,
+    );
+    expect(rest).toEqual([]);
+    if (close?.kind !== "close") throw new Error("expected close");
+    expect(close.body).toContain(`\n\n${LINE}\n\nRun: ${RUN}`);
+  });
+
+  it("the rewritten body and its comment name the skip, and node-next is not gone", () => {
+    const [edit, comment] = planIssueActions(
+      d2(),
+      open(NODE_NEXT, D2),
+      SKIPPED,
+    );
+    if (edit?.kind !== "edit") throw new Error("expected edit");
+    expect(edit.body).toContain(`Latest run: ${RUN}\n\n${LINE}\n\n## `);
+    if (comment?.kind !== "comment") throw new Error("expected comment");
+    expect(comment.body).toBe(
+      `Since the last run: 1 still there.\n\n${LINE}\n\nRun: ${RUN}`,
+    );
+  });
+
+  it("another finding that is gone is still listed as gone", () => {
+    const webkit: [string, string] = [
+      "native-suite/untagged-failure/webkit",
+      "Native suite: untagged failures on webkit",
+    ];
+    const [, comment] = planIssueActions(
+      d2(),
+      open(NODE_NEXT, D2, webkit),
+      SKIPPED,
+    );
+    if (comment?.kind !== "comment") throw new Error("expected comment");
+    expect(comment.body).toContain(
+      "Since the last run: 1 still there, 1 gone (Native suite: untagged failures on webkit).",
+    );
+  });
+
+  it.each`
+    key                                     | title
+    ${"native-suite/untagged-host-failure"} | ${"Native suite: tests fail on both engines in Node 27"}
+    ${"native-suite/control-only-failure"}  | ${"Native suite: tests fail only on the polyfill in Node 27"}
+    ${"native-suite/stale-tag"}             | ${"Native suite: known failures no longer fail"}
+  `("a skip does not call $key gone", ({ key, title }) => {
+    const [, comment] = planIssueActions(d2(), open([key, title], D2), SKIPPED);
+    if (comment?.kind !== "comment") throw new Error("expected comment");
+    expect(comment.body).toBe(
+      `Since the last run: 1 still there.\n\n${LINE}\n\nRun: ${RUN}`,
+    );
+  });
+
+  it("without the skip a shared finding that is gone is listed as gone", () => {
+    const shared: [string, string] = [
+      "native-suite/stale-tag",
+      "Native suite: known failures no longer fail",
+    ];
+    const actions = planIssueActions(
+      withNative({
+        "temporal-compat-check": check([workaround("D2", "removable")]),
+        "temporal-oracle": oracle(),
+      }),
+      open(shared, D2),
+      ORACLE_CONTEXT,
+    );
+    const comment = actions.find((a) => a.kind === "comment");
+    if (comment?.kind !== "comment") throw new Error("expected comment");
+    expect(comment.body).toContain(
+      "1 gone (Native suite: known failures no longer fail)",
+    );
+  });
+
+  it("without the skip the missing node-next verdict is a could-not-run finding", () => {
+    expect(findings(clean(), ORACLE_CONTEXT).map((f) => f.key)).toEqual([
+      "temporal-oracle/could-not-run",
+    ]);
   });
 });
 
@@ -2511,6 +2655,8 @@ describe("the macOS WebKit leg", () => {
       "firefox",
       "webkit",
       "webkit-macos",
+      "node-next",
+      "bun",
     ]);
     expect(DERIVED_SWAP_LEGS).toEqual([
       "node",
@@ -2526,6 +2672,8 @@ describe("the macOS WebKit leg", () => {
     ${"Chromium 153.0.8010.12"}                                         | ${"Chromium 153"}
     ${"WebKit 26.6"}                                                    | ${"WebKit 26"}
     ${"macOS WebKit 26.6 \u00b7 macOS 15.7.2"}                          | ${"macOS WebKit 26"}
+    ${"Node v27.0.0-alpha.0.6.0 \u00b7 V8 15.6.75.60 \u00b7 ICU 78.3"}  | ${"Node 27"}
+    ${"Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1"}       | ${"Bun 1"}
   `(
     "the engine line '$engine' titles the issue '$label'",
     ({ engine, label }) => {
@@ -2633,19 +2781,46 @@ describe("workarounds scoped to WebKit, with two WebKit legs", () => {
     expect(states(verdicts)).toEqual([[false]]);
   });
 
-  it("D18 removable on both WebKit legs, out of scope elsewhere: removable everywhere", () => {
+  it("D18 removable on webkit, webkit-macos and bun, out of scope elsewhere: removable everywhere", () => {
     const verdicts = {
       ...everywhere([d18("out-of-scope")]),
       "temporal-compat-webkit": browserCompat("webkit", [d18("removable")]),
       "temporal-compat-webkit-macos": browserCompat("webkit-macos", [
         d18("removable"),
       ]),
+      "temporal-compat-bun": browserCompat("bun", [d18("removable")]),
       "temporal-oracle": oracle(),
     };
     expect(states(verdicts)).toEqual([[true]]);
   });
 
-  it("D16 with no engines needs all five compat sources", () => {
+  it.each`
+    bun                                            | what
+    ${browserCompat("bun", [d18("still-needed")])} | ${"still needed on bun"}
+    ${null}                                        | ${"no bun verdict"}
+  `("D18 removable on both WebKit legs, $what: not removable", ({ bun }) => {
+    const verdicts = {
+      ...everywhere([d18("removable")]),
+      "temporal-compat-bun": bun,
+      "temporal-oracle": oracle(),
+    };
+    expect(states(verdicts)).toEqual([[false]]);
+  });
+
+  it("a missing temporal-compat-bun verdict is a could-not-run line", () => {
+    const verdicts = {
+      ...everywhere([d18("removable")]),
+      "temporal-compat-bun": null,
+      "temporal-oracle": oracle(),
+    };
+    const [action] = plan(verdicts);
+    if (action.kind !== "open") throw new Error("expected open");
+    expect(action.body).toContain(
+      "- **temporal-compat-bun**: no verdict file: an earlier step or job failed\n",
+    );
+  });
+
+  it("D16 with no engines needs all six compat sources", () => {
     const d16 = (state: State) => workaround("D16", state);
     const verdicts = {
       ...everywhere([d16("removable")]),
@@ -2653,16 +2828,31 @@ describe("workarounds scoped to WebKit, with two WebKit legs", () => {
     };
     expect(states(verdicts)).toEqual([[true]]);
     const [row] = compatStates(verdicts as never);
-    expect(row.engines.map((e) => e.source)).toEqual([
-      "temporal-compat-check",
-      "temporal-compat-chromium",
-      "temporal-compat-firefox",
-      "temporal-compat-webkit",
-      "temporal-compat-webkit-macos",
-    ]);
+    expect(row.engines.map((e) => e.source)).toEqual(COMPAT_SOURCES);
     expect(
       states({ ...verdicts, "temporal-compat-webkit-macos": null }),
     ).toEqual([[false]]);
+    expect(states({ ...verdicts, "temporal-compat-bun": null })).toEqual([
+      [false],
+    ]);
+    // A Node leg has no compat source: the Node check covers V8.
+    expect(row.engines.map((e) => e.source)).not.toContain(
+      "temporal-compat-node-next",
+    );
+  });
+});
+
+describe("D23, judged on every engine", () => {
+  const d23 = WORKAROUNDS.find((w) => w.defects.join("+") === "D23");
+
+  it.each`
+    engine
+    ${"v8"}
+    ${"firefox"}
+    ${"webkit"}
+  `("counts a pass on $engine", ({ engine }) => {
+    const row = { probes: 1, failing: 0, engines: d23?.engines };
+    expect(workaroundState(row, engine).state).toBe("removable");
   });
 });
 

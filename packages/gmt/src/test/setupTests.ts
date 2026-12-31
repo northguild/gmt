@@ -1,6 +1,17 @@
 import { Temporal } from "../internal/temporal";
+import { runtimeProblem } from "./runtimeProblem";
 import { captureSharedState, describeLeaks } from "./sharedState";
 import { installTitleGuard } from "./titleGuard";
+
+// The runner names the runtime a leg is for. A worker on another one fails every file, so the leg
+// says it could not run.
+const wrongRuntime =
+  typeof process === "undefined"
+    ? null
+    : runtimeProblem(process.env.GMT_EXPECT_RUNTIME, process.versions);
+if (wrongRuntime !== null) {
+  throw new Error(wrongRuntime);
+}
 
 installTitleGuard();
 

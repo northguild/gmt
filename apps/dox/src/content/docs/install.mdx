@@ -41,7 +41,26 @@ bun add @northguild/gmt
 ```
 
   </TabItem>
+  <TabItem label="deno">
+
+```bash
+deno add npm:@northguild/gmt
+```
+
+  </TabItem>
 </Tabs>
+
+**On the day of a release you may get the version before it.** Deno, pnpm and Yarn wait 24 hours before
+they install a new version, in case it turns out to be harmful, and they do not say that they skipped one.
+To install a release on its first day:
+
+- Deno: `deno add --minimum-dependency-age=0 npm:@northguild/gmt`
+- pnpm: `pnpm add --config.minimumReleaseAge=0 @northguild/gmt@latest`
+- Yarn: `yarn add --no-time-gate @northguild/gmt`
+
+Older versions of these tools do not wait. [Deno](https://docs.deno.com/runtime/packages/supply_chain/),
+[pnpm](https://pnpm.io/settings/dependency-resolution#minimumreleaseage) and
+[Yarn](https://yarnpkg.com/configuration/yarnrc) explain the setting.
 
 GMT runs in any browser or runtime that parses ECMAScript {syntaxFloor.edition} and whose `Intl.DateTimeFormat` accepts IANA time zones. On Node, its `engines` field asks for <code>{gmtNodeEngines}</code>. It ships its own Temporal, so a built-in `Temporal` is not needed. [Temporal in every engine](/native-engines/) shows the weekly test runs on each engine.
 

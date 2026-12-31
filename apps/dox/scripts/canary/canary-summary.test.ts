@@ -6,6 +6,7 @@ import {
   missStep,
   sweepVerdict,
 } from "./cldr-sweep-fixture";
+import { ENGINES } from "./native-engines-fixture";
 
 /**
  * CORE-81 job summary. Every expected string is written out here, never read back from the
@@ -58,6 +59,7 @@ const BROWSER_ENGINE_IDS: Record<string, string> = {
   firefox: "firefox",
   webkit: "webkit",
   "webkit-macos": "webkit",
+  bun: "webkit",
 };
 
 /** The compat check's verdict in one browser: the same probes, no snapshot. */
@@ -69,7 +71,7 @@ const compat = (
   source: `temporal-compat-${leg}`,
   status: "ran",
   leg,
-  engine: ENGINES[leg],
+  engine: ENGINES[leg as keyof typeof ENGINES],
   engineId: BROWSER_ENGINE_IDS[leg],
   runtime: { polyfill: "1.0.8", node: "v26.10.0", playwright: "1.63.0" },
   counts: { workarounds: 16, outOfScope: 0, ...counts },
@@ -78,7 +80,7 @@ const compat = (
 
 const cleanCompat = () =>
   Object.fromEntries(
-    ["chromium", "firefox", "webkit", "webkit-macos"].map((leg) => [
+    ["chromium", "firefox", "webkit", "webkit-macos", "bun"].map((leg) => [
       `temporal-compat-${leg}`,
       compat(leg, [stillNeededWorkaround], {
         stillNeeded: 15,
@@ -94,7 +96,7 @@ const compatEverywhere = (
 ) => ({
   "temporal-compat-check": check(workarounds, counts),
   ...Object.fromEntries(
-    ["chromium", "firefox", "webkit", "webkit-macos"].map((leg) => [
+    ["chromium", "firefox", "webkit", "webkit-macos", "bun"].map((leg) => [
       `temporal-compat-${leg}`,
       compat(leg, workarounds, counts),
     ]),
@@ -131,19 +133,11 @@ const oracleSummary = (
 ) =>
   summaryMarkdown("temporal-oracle", verdicts as never, force, results, reason);
 
-const ENGINES: Record<string, string> = {
-  node: "Node v26.10.0 · V8 14.6.202.34-node.34 · ICU 78.3 · tz 2026c",
-  chromium: "Chromium 153.0.8010.12",
-  firefox: "Firefox 155.0",
-  webkit: "WebKit 26.6",
-  "webkit-macos": "macOS WebKit 26.6 \u00b7 macOS 15.7.2",
-};
-
 const native = (leg: string, over: Record<string, unknown> = {}) => ({
   source: `native-suite-${leg}`,
   status: "ran",
   leg,
-  engine: ENGINES[leg],
+  engine: ENGINES[leg as keyof typeof ENGINES],
   runtime: { node: "26.10.0", vitest: "4.1.4", playwright: null },
   counts: {
     files: 828,
@@ -174,6 +168,8 @@ const cleanNative = () => ({
   "native-suite-firefox": native("firefox"),
   "native-suite-webkit": native("webkit"),
   "native-suite-webkit-macos": native("webkit-macos"),
+  "native-suite-node-next": native("node-next"),
+  "native-suite-bun": native("bun"),
 });
 
 const swapSweep = (differingZones = 0) => ({
@@ -289,6 +285,7 @@ const CLEAN_SUMMARY = [
   "| temporal-compat-firefox | Firefox 155.0 (firefox) | 15 | 0 | 0 |",
   "| temporal-compat-webkit | WebKit 26.6 (webkit) | 15 | 0 | 0 |",
   "| temporal-compat-webkit-macos | macOS WebKit 26.6 \u00b7 macOS 15.7.2 (webkit) | 15 | 0 | 0 |",
+  "| temporal-compat-bun | Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1 (webkit) | 15 | 0 | 0 |",
   "",
   "| Oracle | Count |",
   "| --- | --- |",
@@ -308,6 +305,8 @@ const CLEAN_SUMMARY = [
   "| firefox | Firefox 155.0 | 61613 | 61600 | 3 | 0 | 0 | 0 | 0 | 0 |",
   "| webkit | WebKit 26.6 | 61613 | 61600 | 3 | 0 | 0 | 0 | 0 | 0 |",
   "| webkit-macos | macOS WebKit 26.6 \u00b7 macOS 15.7.2 | 61613 | 61600 | 3 | 0 | 0 | 0 | 0 | 0 |",
+  "| node-next | Node v27.0.0-alpha.0.6.0 · V8 15.6.75.60 · ICU 78.3 · tz 2026e | 61613 | 61600 | 3 | 0 | 0 | 0 | 0 | 0 |",
+  "| bun | Bun 1.5.0 \u00b7 JavaScriptCore 98ba5155 \u00b7 ICU 79.1 | 61613 | 61600 | 3 | 0 | 0 | 0 | 0 | 0 |",
   "",
   ...SWAP_BLOCK,
   "",
@@ -320,19 +319,19 @@ describe("summaryMarkdown: temporal-oracle", () => {
     expect(oracleSummary(clean())).toBe(CLEAN_SUMMARY);
   });
 
-  it("every native and swap source ran: five native rows, five compat rows, four swap rows, no swap row for webkit-macos", () => {
+  it("every native and swap source ran: seven native rows, six compat rows, four swap rows, no swap row for webkit-macos", () => {
     const lines = oracleSummary(clean()).split("\n");
     const rowsOf = (prefix: string) =>
       lines.filter((l) => l.startsWith(prefix));
     expect(
       lines.filter(
         (l) =>
-          /^\| (node|chromium|firefox|webkit|webkit-macos) \| .* \| 61613 \|/.test(
+          /^\| (node|chromium|firefox|webkit|webkit-macos|node-next|bun) \| .* \| 61613 \|/.test(
             l,
           ) && l.includes("| 61600 |"),
       ),
-    ).toHaveLength(5);
-    expect(rowsOf("| temporal-compat-")).toHaveLength(5);
+    ).toHaveLength(7);
+    expect(rowsOf("| temporal-compat-")).toHaveLength(6);
     expect(
       lines
         .filter((l) => /^\| \S+ \| 71337 \|/.test(l))
@@ -470,7 +469,7 @@ describe("summaryMarkdown: temporal-oracle", () => {
     const lines = oracleSummary(verdicts).split("\n");
     expect(lines).not.toContain("Removable on every engine in scope: D2");
     expect(lines).toContain(
-      "Removable on some engines only: D2 (Node v24.11.0: removable; Chromium 153.0.8010.12: still needed, 2 of 2 probes fail; temporal-compat-firefox: no verdict; temporal-compat-webkit: no verdict; temporal-compat-webkit-macos: no verdict)",
+      "Removable on some engines only: D2 (Node v24.11.0: removable; Chromium 153.0.8010.12: still needed, 2 of 2 probes fail; temporal-compat-firefox: no verdict; temporal-compat-webkit: no verdict; temporal-compat-webkit-macos: no verdict; temporal-compat-bun: no verdict)",
     );
     expect(lines).toContain(
       "| temporal-compat-firefox | could not run — the compat page failed in firefox: boom | — | — | — |",
@@ -480,6 +479,9 @@ describe("summaryMarkdown: temporal-oracle", () => {
     );
     expect(lines).toContain(
       "| temporal-compat-webkit-macos | could not run — no verdict file: an earlier step or job failed | — | — | — |",
+    );
+    expect(lines).toContain(
+      "| temporal-compat-bun | could not run — no verdict file: an earlier step or job failed | — | — | — |",
     );
   });
 
@@ -638,6 +640,27 @@ describe("summaryMarkdown: temporal-oracle", () => {
     const text = oracleSummary(clean(), { removable: "D2", mismatch: true });
     expect(text.split("\n")).toContain(
       "**Dry run:** --force-removable=D2, --force-mismatch",
+    );
+  });
+
+  it("a skipped node-next leg keeps its row, with the version and no counts", () => {
+    const verdicts = clean() as Record<string, unknown>;
+    delete verdicts["native-suite-node-next"];
+    const text = summaryMarkdown(
+      "temporal-oracle",
+      verdicts as never,
+      {},
+      [],
+      undefined,
+      [],
+      false,
+      "27.0.0",
+    );
+    expect(text).toBe(
+      CLEAN_SUMMARY.replace(
+        "| node-next | Node v27.0.0-alpha.0.6.0 · V8 15.6.75.60 · ICU 78.3 · tz 2026e | 61613 | 61600 | 3 | 0 | 0 | 0 | 0 | 0 |",
+        "| node-next | skipped: Node 27.0.0 is what node runs |  |  |  |  |  |  |  |  |",
+      ),
     );
   });
 

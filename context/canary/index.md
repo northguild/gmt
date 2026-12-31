@@ -6,6 +6,8 @@ through GitHub issues. Load only what the task needs:
 
 - [overview.md](overview.md) — every canary, what it checks and files, the rules they share, and
   which engine covers which browser. **Start here.**
+- [us-clock-watch.md](us-clock-watch.md) — how the US clock-change watch reads its sources, carries
+  its snapshot forward and retires.
 - [hand-checks.md](hand-checks.md) — Nepal's calendar tables, which a person compares each year.
 - [tracker.md](tracker.md) — the `CNRY-*` stories and the earlier canary stories, with status.
 

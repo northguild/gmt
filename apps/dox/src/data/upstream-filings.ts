@@ -1,8 +1,8 @@
 /**
  * The upstream filings GMT has reported against `@js-temporal/polyfill`,
- * `tc39/proposal-temporal`, `fullcalendar/temporal-polyfill`, `tc39/ecma402`, `nodejs/node` and
- * `unicode-org/icu4x` on GitHub, and on the Unicode Jira, the Chromium issue tracker and two
- * Bugzilla servers. Every entry names its tracker (`tracker`), and each tracker has its own identity fields, so no entry carries a
+ * `tc39/proposal-temporal`, `fullcalendar/temporal-polyfill`, `tc39/ecma402`, `nodejs/node`,
+ * `unicode-org/icu4x` and `denoland/rusty_v8` on GitHub, and on the Unicode Jira, the Chromium
+ * issue tracker and two Bugzilla servers. Every entry names its tracker (`tracker`), and each tracker has its own identity fields, so no entry carries a
  * member that belongs to another tracker. `/upstream/` and its `UpstreamTracker.astro`
  * import every figure from here, the same way `gmt-stats.ts` is the one place
  * a GMT number is typed.
@@ -34,8 +34,14 @@ import committedData from "./upstream-filings.json";
  * publish of commits already on `main`. */
 export type FilingWork = "port" | "fix" | "report" | "release";
 
-/** A built-in Temporal or `Intl` implementation. */
-export type Engine = "node" | "chromium" | "firefox" | "webkit";
+/** A built-in Temporal or `Intl` implementation. A runtime counts when the bug is in the build it ships. */
+export type Engine =
+  | "node"
+  | "chromium"
+  | "firefox"
+  | "webkit"
+  | "deno"
+  | "bun";
 
 /** A bug an engine shows that GMT has no filing for. */
 export interface EngineBug {
@@ -283,6 +289,7 @@ export const TRACKED_REPOS = [
   "tc39/ecma402",
   "nodejs/node",
   "unicode-org/icu4x",
+  "denoland/rusty_v8",
 ] as const;
 
 /** A heading on the page: one GitHub repository, or one other tracker. */

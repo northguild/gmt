@@ -23,7 +23,7 @@
  * `cldr-sweep-report`); nothing that reads or writes.
  */
 import { compareReleases } from "./release-order.mjs";
-import { ENGINE_IDS } from "./workarounds.mjs";
+import { ENGINE_IDS, NODE_LEGS } from "./workarounds.mjs";
 import {
   CALENDAR_ID_SOURCES,
   SOURCES_SOURCE,
@@ -72,12 +72,12 @@ const SWAP = (leg) => `temporal-polyfill-swap-${leg}`;
  */
 export const COMPAT_SOURCES = [
   CHECK,
-  ...NATIVE_LEGS.filter((leg) => leg !== "node").map(COMPAT),
+  ...NATIVE_LEGS.filter((leg) => !NODE_LEGS.includes(leg)).map(COMPAT),
 ];
 /** The engine a compat source runs on, with or without its verdict. */
 const SOURCE_ENGINE = Object.fromEntries([
   [CHECK, ENGINE_IDS.node],
-  ...NATIVE_LEGS.filter((leg) => leg !== "node").map((leg) => [
+  ...NATIVE_LEGS.filter((leg) => !NODE_LEGS.includes(leg)).map((leg) => [
     COMPAT(leg),
     /** @type {Record<string, string>} */ (ENGINE_IDS)[leg],
   ]),
@@ -100,13 +100,21 @@ export const WORKFLOW_SOURCES = {
 /**
  * The sources a run reads. With `swapSkipped` (the pin is the newest release, so the four swap
  * legs were skipped on purpose) the swap sources are left out: no verdict from them is expected.
+ * Likewise the `node-next` leg, with the version it was skipped for.
  * @param {keyof typeof WORKFLOW_SOURCES} workflow
  * @param {boolean} [swapSkipped]
+ * @param {string} [nodeNextSkipped]
  * @returns {string[]}
  */
-export function expectedSources(workflow, swapSkipped = false) {
+export function expectedSources(
+  workflow,
+  swapSkipped = false,
+  nodeNextSkipped,
+) {
   return WORKFLOW_SOURCES[workflow].filter(
-    (source) => !(swapSkipped && SWAP_SOURCES.includes(source)),
+    (source) =>
+      !(swapSkipped && SWAP_SOURCES.includes(source)) &&
+      !(nodeNextSkipped !== undefined && source === "native-suite-node-next"),
   );
 }
 
@@ -189,9 +197,9 @@ const FORCED_ROW = {
  *   workarounds: Workaround[], forced?: { removable: string },
  * }} CompatCheckVerdict
  * @typedef {{
- *   source: string, status: "ran", leg: "chromium" | "firefox" | "webkit" | "webkit-macos", engine: string,
+ *   source: string, status: "ran", leg: "chromium" | "firefox" | "webkit" | "webkit-macos" | "bun", engine: string,
  *   engineId: "v8" | "firefox" | "webkit",
- *   runtime: { polyfill: string, node: string, playwright: string },
+ *   runtime: { polyfill: string, node: string, playwright: string | null },
  *   counts: CompatCounts, workarounds: Workaround[],
  * }} BrowserCompatVerdict
  * @typedef {{
@@ -226,7 +234,7 @@ const FORCED_ROW = {
  *   after they ran
  * @typedef {{ file: string, test: string, message: string }} NativeFailure
  * @typedef {{
- *   source: string, status: "ran", leg: "node" | "chromium" | "firefox" | "webkit" | "webkit-macos", engine: string,
+ *   source: string, status: "ran", leg: "node" | "chromium" | "firefox" | "webkit" | "webkit-macos" | "node-next" | "bun", engine: string,
  *   runtime: { node: string, vitest: string, playwright: string | null },
  *   counts: { files: number, tests: number, passed: number, skipped: number, tagged: number, untagged: number,
  *             hostTagged: number, hostUntagged: number, controlOnly: number, staleTags: number },
@@ -263,7 +271,7 @@ const FORCED_ROW = {
  *   leapDifference?: boolean, usClockDifference?: boolean, swapReady?: boolean,
  *   cldrMiss?: boolean }} Force
  * @typedef {{ workflow: "temporal-oracle" | "leap-seconds" | "us-clock-watch" | "cldr-sweep", runUrl: string,
- *   swapSkipped?: boolean }} Context
+ *   swapSkipped?: boolean, nodeNextSkipped?: string }} Context
  * @typedef {{ lead: string, items: string[], tail: string, dropped: number }} EventList
  *   the parts of an event finding's body: the opening paragraph, the bullet lines, the closing
  *   paragraph, and how many oldest lines were dropped to fit
@@ -1924,7 +1932,11 @@ function calendarIdFindings(verdicts, sources, runUrl) {
  */
 export function findings(verdicts, context) {
   const { workflow, runUrl } = context;
-  const sources = expectedSources(workflow, context.swapSkipped);
+  const sources = expectedSources(
+    workflow,
+    context.swapSkipped,
+    context.nodeNextSkipped,
+  );
   /** @type {[string, (v: Record<string, Verdict | null>, url: string) => Finding[]][]} */
   const perSource = [
     [CHECK, compatFindings],
@@ -2214,24 +2226,54 @@ function titleList(titles) {
 }
 
 /**
+ * The findings a `node-next` leg can be part of. The shared ones keep one key for every leg, so a
+ * skipped run cannot tell that one which is missing is gone.
+ */
+const NODE_NEXT_KEYS = new Set([
+  "native-suite/untagged-failure/node-next",
+  "native-suite/untagged-host-failure",
+  "native-suite/control-only-failure",
+  "native-suite/stale-tag",
+]);
+
+/**
  * The one line a run's comment carries about what changed since the last run.
  * @param {{ key: string, title: string }[]} before
  * @param {Finding[]} now
  * @param {Set<string>} fresh  event findings that gained a line this run, counted as new
+ * @param {string | undefined} nodeNextSkipped  on a skip its failures were not checked, so not gone
  */
-function changeLine(before, now, fresh) {
+function changeLine(before, now, fresh, nodeNextSkipped) {
   const had = new Set(before.map((f) => f.key));
   const has = new Set(now.map((f) => f.key));
   const added = now
     .filter((f) => !had.has(f.key) || fresh.has(f.key))
     .map((f) => f.title);
-  const gone = before.filter((f) => !has.has(f.key)).map((f) => f.title);
+  const gone = before
+    .filter(
+      (f) =>
+        !has.has(f.key) &&
+        !(nodeNextSkipped !== undefined && NODE_NEXT_KEYS.has(f.key)),
+    )
+    .map((f) => f.title);
   const still = now.length - added.length;
   const parts = [];
   if (added.length > 0) parts.push(`${added.length} new (${titleList(added)})`);
   if (still > 0) parts.push(`${still} still there`);
   if (gone.length > 0) parts.push(`${gone.length} gone (${titleList(gone)})`);
   return `Since the last run: ${parts.join(", ")}.`;
+}
+
+/**
+ * The line that says the newest-Node leg was skipped, as a block of its own; none when it was not.
+ * @param {Context} context
+ * @returns {string[]}
+ */
+function skipLines(context) {
+  const version = context.nodeNextSkipped;
+  return version === undefined
+    ? []
+    : [`\`node-next\` was skipped: Node ${version} is what \`node\` runs.`];
 }
 
 /**
@@ -2304,6 +2346,7 @@ function rollingBody(group, list, context) {
     `This issue lists every finding from the latest run of the \`${workflow}\` canary. A failing run rewrites it and adds a comment. A clean run closes it.${hasEvents ? " A change that needs a person to review it stays listed, and keeps the issue open, until you close the issue." : ""}`,
     "",
     `Latest run: ${context.runUrl}`,
+    ...skipLines(context).flatMap((line) => ["", line]),
   ].join("\n");
   const sections = list.map(
     (f) => `## ${f.title}\n\n${f.body.replace(/\n\nRun: [^\n]*$/, "")}`,
@@ -2355,7 +2398,11 @@ function planGroup(found, group, openIssues, context) {
       key: group,
       issue: i.number,
       reason: /** @type {const} */ ("clean"),
-      body: `This run found nothing, so this issue is closed. A later run opens a new one if it finds something.\n\nRun: ${runUrl}`,
+      body: [
+        "This run found nothing, so this issue is closed. A later run opens a new one if it finds something.",
+        ...skipLines(context),
+        `Run: ${runUrl}`,
+      ].join("\n\n"),
     }));
   }
   const labels = [CANARY_LABEL];
@@ -2386,7 +2433,16 @@ function planGroup(found, group, openIssues, context) {
           kind: "comment",
           key: group,
           issue: current.number,
-          body: `${changeLine(previousFindings(current), list, fresh)}\n\nRun: ${runUrl}`,
+          body: [
+            changeLine(
+              previousFindings(current),
+              list,
+              fresh,
+              context.nodeNextSkipped,
+            ),
+            ...skipLines(context),
+            `Run: ${runUrl}`,
+          ].join("\n\n"),
         },
       ]
     : [
