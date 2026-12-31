@@ -39,6 +39,7 @@ const AE_ANCHOR =
 const ICU_23609 = "https://unicode-org.atlassian.net/browse/ICU-23609";
 const WEBKIT_331725 = "https://bugs.webkit.org/show_bug.cgi?id=331725";
 const WEBKIT_331726 = "https://bugs.webkit.org/show_bug.cgi?id=331726";
+const WEBKIT_338044 = "https://bugs.webkit.org/show_bug.cgi?id=338044";
 const D4_ANCHOR = "c-non-iso-calendars-port-and-release-request";
 const ICU_23007 = "https://unicode-org.atlassian.net/browse/ICU-23007";
 const AH_ANCHOR =
@@ -77,7 +78,7 @@ const AJ_ANCHOR =
  * Evidence: the records.
  * Bun 1.5.0 is JavaScriptCore too and fails 24 of those rows, which also name the `bun` leg: T, AH, AI and AJ.
  * One row is Bun's alone, AL: it fails the -003761-11-16 round trip that WebKit fails for D4, but its ICU 79.1
- * counts Hebrew year 0 right and JavaScriptCore's workaround for the older count makes the wrong day. Not filed.
+ * counts Hebrew year 0 right and JavaScriptCore's workaround for the older count makes the wrong day. Filed as WebKit 338044.
  * Goose Bay day rounding is not here: Node 26.14.0 and later round it as test262 says, and CI's Node leg runs a
  * later 26.x. Node 26.10.0 to 26.13.1 throw; the repo pins `devEngines.runtime` to ^26.14.0.
  *
@@ -874,7 +875,7 @@ export const KNOWN_NATIVE_FAILURES = [
     test: "a repaired Hebrew text reads back parseDateWithPattern round-trips -003761-11-16",
     legs: ["bun"],
     defect: AL_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338044,
   },
   {
     file: "src/internal/hebrewDates.test.ts",

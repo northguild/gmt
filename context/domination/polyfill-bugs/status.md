@@ -108,10 +108,11 @@ and `D19`.
 | denoland/rusty_v8 | [#2123](https://github.com/denoland/rusty_v8/issues/2123) | AD, N | open |
 | Chromium | [553245554](https://issues.chromium.org/issues/553245554) (comment) | X | open |
 | Chromium | [585635918](https://issues.chromium.org/issues/585635918) | AG (D30) | open |
-| WebKit | [330688](https://bugs.webkit.org/show_bug.cgi?id=330688) | AE (POSIX zone ids) | open |
-| WebKit | [331724](https://bugs.webkit.org/show_bug.cgi?id=331724) | R | open |
+| WebKit | [330688](https://bugs.webkit.org/show_bug.cgi?id=330688) | AE (POSIX zone ids) | closed, fixed |
+| WebKit | [331724](https://bugs.webkit.org/show_bug.cgi?id=331724) | R | closed, fixed |
 | WebKit | [331725](https://bugs.webkit.org/show_bug.cgi?id=331725) | S | open |
 | WebKit | [331726](https://bugs.webkit.org/show_bug.cgi?id=331726) | T | open |
+| WebKit | [338044](https://bugs.webkit.org/show_bug.cgi?id=338044) | AL | open |
 | Bugzilla | [2085525](https://bugzilla.mozilla.org/show_bug.cgi?id=2085525) | Q | open |
 | ICU | [ICU-23609](https://unicode-org.atlassian.net/browse/ICU-23609) | AE | open |
 | ICU | [ICU-23619](https://unicode-org.atlassian.net/browse/ICU-23619), [23620](https://unicode-org.atlassian.net/browse/ICU-23620), [23621](https://unicode-org.atlassian.net/browse/ICU-23621) | AG (D25, D27, D28) | open |

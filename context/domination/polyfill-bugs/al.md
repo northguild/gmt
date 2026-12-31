@@ -25,4 +25,4 @@ new Intl.DateTimeFormat("en-u-ca-hebrew", { dateStyle: "long", timeZone: "UTC" }
 `parseDateWithPattern` returns `""` for that text. It is the only date affected. The native-suite runner tags one
 `hebrewDates.test.ts` row to this section on the `bun` leg.
 
-**Upstream.** Not filed. No report found on bugs.webkit.org or in oven-sh/bun.
+**Upstream.** Filed as WebKit [338044](https://bugs.webkit.org/show_bug.cgi?id=338044): apply the workaround only when the ICU in use is older than 79.

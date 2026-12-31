@@ -25,6 +25,7 @@ const ENGINE_NAMES: Readonly<Record<Engine, string>> = {
   firefox: "Firefox",
   webkit: "WebKit",
   deno: "Deno",
+  bun: "Bun",
 };
 
 const REPORTERS = {

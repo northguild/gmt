@@ -94,6 +94,28 @@ describe("week-year repros in a locale the runtime has no data for", () => {
     expect(runRepro(repro)).toBe(reads);
     expect(reproPasses(repro, reads)).toBe(reads !== "no locale data");
   });
+
+  it.each`
+    name                     | locale
+    ${"kshNumericYearStart"} | ${"ksh"}
+    ${"teBuddhistYearEnd"}   | ${"te-u-ca-buddhist"}
+  `(
+    "D24 $name reads the formatter's own text when the runtime has the locale",
+    ({ name, locale }) => {
+      vi.spyOn(Intl.DateTimeFormat, "supportedLocalesOf").mockReturnValue([
+        locale,
+      ]);
+      // `format` is a getter that returns the bound function; TypeScript types it as a method.
+      vi.spyOn(
+        Intl.DateTimeFormat.prototype as { readonly format: unknown },
+        "format",
+        "get",
+      ).mockReturnValue(() => "7/8/2031");
+      const repro = findRepro("D24", "iso8601", name)!;
+      expect(runRepro(repro)).toBe("7,8,2031");
+      expect(reproPasses(repro, "7,8,2031")).toBe(false);
+    },
+  );
 });
 
 describe("runRepro", () => {

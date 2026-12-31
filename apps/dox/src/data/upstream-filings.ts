@@ -35,7 +35,13 @@ import committedData from "./upstream-filings.json";
 export type FilingWork = "port" | "fix" | "report" | "release";
 
 /** A built-in Temporal or `Intl` implementation. A runtime counts when the bug is in the build it ships. */
-export type Engine = "node" | "chromium" | "firefox" | "webkit" | "deno";
+export type Engine =
+  | "node"
+  | "chromium"
+  | "firefox"
+  | "webkit"
+  | "deno"
+  | "bun";
 
 /** A bug an engine shows that GMT has no filing for. */
 export interface EngineBug {
