@@ -109,7 +109,7 @@ export const WORKAROUNDS = [
     title:
       "D23 — formatToParts and formatRangeToParts abort V8 on a week-of-year year field (nodejs/node#67076)",
     trigger:
-      "the D23 repro passes on every engine (a gd formatter with year numeric and month short resolves a year): in this check, and in the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts; the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part, and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
+      "the D23 repro passes on every engine (a te-u-ca-buddhist formatter with year numeric and month long resolves that locale and a year): in this check, and in the temporal-compat-chromium, -firefox, -webkit, -webkit-macos and -bun verdicts; the Node child-process confirmation of scripts/canary/weekYear.mjs exits 0 with a year part, and the gmt-floor CI legs pass every week-year row on the floor of every Node line in engines.node with D23 deleted",
     steps: [
       "Delete weekYearSynth.ts and its test, the crash signal and path B in weekYearGuard.ts (a flagged formatter takes native parts with the year patched everywhere), and the D23 repro in repros.ts.",
       "Keep every expected-value row: the values are ECMA-402's and hold either way.",

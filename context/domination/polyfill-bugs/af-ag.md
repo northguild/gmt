@@ -17,7 +17,7 @@ cause, guarded as two groups:
 2. **D23, the crash (V8).** V8 has no case for `UDAT_YEAR_WOY_FIELD`, so `formatToParts` and `formatRangeToParts` reach
    `UNREACHABLE()` and stop the process (SIGTRAP, exit 133, uncatchable). `format` and `formatRange` do not crash. Fixed by V8
    `0426b0d1045d` (Chromium 158). Every installed Node aborts: 20.20.2, 22.22.2, 22.23.5, 24.19.0, 24.21.0, 24.22.3,
-   26.8.2, 26.10.0, 26.12.1, 26.13.0, 26.13.1 (CLDR 48.0). A range pattern with `Y` only on one side triggers it too: kok
+   26.8.2, 26.10.0, 26.12.1, 26.13.0, 26.13.1 (CLDR 48.0). Chromium 153 crashes the page; Chrome 159 does not. A range pattern with `Y` only on one side triggers it too: kok
    generic `GyMd` (greatest difference `G`) is `d-M-y GGGGG – d-M-Y GGGGG`, so a `kok-u-ca-coptic` range across years 0
    and 1 AM aborts while ranges inside one era do not. No public GMT call reaches it (43 calls tried on 26.13.1). The same V8 drops `year` from `resolvedOptions()` for such a pattern; the fix keeps it, which is the signal
    GMT reads. Firefox 155, WebKit 26.6 and Bun 1.5.0 (ICU 79.1) drop it too, but none of them stops: Firefox types the part

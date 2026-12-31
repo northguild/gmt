@@ -131,9 +131,14 @@ const d9OutOfRangeRepros: readonly Repro[] = [
   },
 ];
 
+/** What a repro reads when the runtime has no data for a locale every engine is known to ship. */
+const NO_LOCALE_DATA = "no locale data";
+
 /**
- * The recorded inputs of D23 and D24, all `timeZone: "UTC"`. Each is a pattern whose CLDR 48 data
+ * The recorded inputs of D24, all `timeZone: "UTC"`. Each is a pattern whose CLDR 48 data
  * uses the week-of-year year (UTS #35 Part 4 §8, `Y`) where the calendar year (`y`) is meant.
+ * `everyEngine` marks a locale that Node, Chromium, Firefox, WebKit and Bun all ship; Chromium has
+ * no data for the others.
  */
 const weekYearInputs: readonly {
   name: string;
@@ -141,6 +146,7 @@ const weekYearInputs: readonly {
   options: Intl.DateTimeFormatOptions;
   date: [number, number, number];
   expected: string;
+  everyEngine?: true;
 }[] = [
   {
     name: "gdMonthShortYearEnd",
@@ -169,6 +175,7 @@ const weekYearInputs: readonly {
     options: { year: "numeric", month: "long" },
     date: [2026, 12, 31],
     expected: "డిసెంబర్ 2569",
+    everyEngine: true,
   },
   {
     name: "myJapaneseMidYear",
@@ -196,6 +203,7 @@ const weekYearInputs: readonly {
     },
     date: [2024, 12, 30],
     expected: "Mo., 12.30.2024 n. Chr.",
+    everyEngine: true,
   },
 ];
 
@@ -208,14 +216,22 @@ const digitRunsOf = (text: string): string =>
  * year, or the era year with an era). The value is the numbers the text holds, not its words, so a
  * wording change in locale data never reads as the defect. Only `format` is called, so no engine
  * can abort on it.
+ *
+ * A runtime without the locale's data formats in its default locale (ECMA-402 ResolveLocale) and
+ * cannot show a defect of data it does not have, so the input passes there, as in
+ * `rangeFieldProblem`. An `everyEngine` input fails instead, so the group never passes on an engine
+ * that tested nothing.
  */
 const d24Repros: readonly Repro[] = weekYearInputs.map((input) => ({
   defect: "D24",
   calendar: "iso8601",
   name: input.name,
   expected: digitRunsOf(input.expected),
-  run: () =>
-    digitRunsOf(
+  run: () => {
+    if (Intl.DateTimeFormat.supportedLocalesOf([input.locale]).length === 0) {
+      return input.everyEngine ? NO_LOCALE_DATA : digitRunsOf(input.expected);
+    }
+    return digitRunsOf(
       new Intl.DateTimeFormat(input.locale, {
         ...input.options,
         timeZone: "UTC",
@@ -226,7 +242,8 @@ const d24Repros: readonly Repro[] = weekYearInputs.map((input) => ({
           day: input.date[2],
         }).toZonedDateTime("UTC").epochMilliseconds,
       ),
-    ),
+    );
+  },
 }));
 
 /**
@@ -235,21 +252,26 @@ const d24Repros: readonly Repro[] = weekYearInputs.map((input) => ({
  * fixed V8 resolves `numeric` (ECMA-402 CreateDateTimeFormat). SpiderMonkey and JavaScriptCore
  * resolve `undefined` too, without an abort.
  * No parts call is made: the canary script confirms the abort in a child process, on Node only.
+ *
+ * The locale is one every engine ships, Chromium included, and any other resolved locale fails the
+ * repro: a runtime that falls back resolves the year of its default locale's pattern, which holds
+ * no week-year and says nothing about the defect.
  */
+const D23_LOCALE = "te-u-ca-buddhist";
 const d23Repros: readonly Repro[] = [
   {
     defect: "D23",
     calendar: "iso8601",
     name: "resolvedYearOfWeekYearPattern",
     expected: "numeric",
-    run: () =>
-      String(
-        new Intl.DateTimeFormat("gd", {
-          year: "numeric",
-          month: "short",
-          timeZone: "UTC",
-        }).resolvedOptions().year,
-      ),
+    run: () => {
+      const { locale, year } = new Intl.DateTimeFormat(D23_LOCALE, {
+        year: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      }).resolvedOptions();
+      return locale === D23_LOCALE ? String(year) : NO_LOCALE_DATA;
+    },
   },
 ];
 

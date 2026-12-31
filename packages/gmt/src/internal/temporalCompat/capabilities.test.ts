@@ -44,6 +44,58 @@ describe("reproPasses", () => {
   });
 });
 
+// ECMA-402 ResolveLocale falls back to the default locale when the runtime has no data for the one
+// asked for, and the answer is then the default locale's: it says nothing about a week-year pattern.
+describe("week-year repros in a locale the runtime has no data for", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each`
+    locale                | year         | passes   | why
+    ${"te-u-ca-buddhist"} | ${"numeric"} | ${true}  | ${"the pattern's year is resolved"}
+    ${"te-u-ca-buddhist"} | ${undefined} | ${false} | ${"the pattern's year is dropped"}
+    ${"en-US"}            | ${"numeric"} | ${false} | ${"the year is the default locale's"}
+    ${"te"}               | ${"numeric"} | ${false} | ${"the calendar is another one"}
+  `(
+    "D23 passes is $passes for $locale with year $year",
+    ({ locale, year, passes, why }) => {
+      vi.spyOn(
+        Intl.DateTimeFormat.prototype,
+        "resolvedOptions",
+      ).mockReturnValue({
+        locale,
+        year,
+      } as Intl.ResolvedDateTimeFormatOptions);
+      const repro = findRepro(
+        "D23",
+        "iso8601",
+        "resolvedYearOfWeekYearPattern",
+      )!;
+      expect(reproPasses(repro, runRepro(repro)), why).toBe(passes);
+    },
+  );
+
+  // Chromium ships te and de-CH and none of the other five. Its English answer can never hold the
+  // digits those five expect, so without the rule D24 could never be removed there; te and de-CH
+  // must be read for real, or D24 would pass on an engine that tested nothing.
+  it.each`
+    name                       | reads
+    ${"gdMonthShortYearEnd"}   | ${"2024"}
+    ${"kshNumericYearStart"}   | ${"2027,01"}
+    ${"scNumericYearStart"}    | ${"01,2027"}
+    ${"myJapaneseMidYear"}     | ${"၀၁,၀၇,၈"}
+    ${"glHebrewDateStyleFull"} | ${"1,5787"}
+    ${"teBuddhistYearEnd"}     | ${"no locale data"}
+    ${"deChEraShortYearEnd"}   | ${"no locale data"}
+  `("D24 $name reads $reads without the locale", ({ name, reads }) => {
+    vi.spyOn(Intl.DateTimeFormat, "supportedLocalesOf").mockReturnValue([]);
+    const repro = findRepro("D24", "iso8601", name)!;
+    expect(runRepro(repro)).toBe(reads);
+    expect(reproPasses(repro, reads)).toBe(reads !== "no locale data");
+  });
+});
+
 describe("runRepro", () => {
   it("turns a throwing repro into an ERR line instead of propagating", () => {
     const output = runRepro({
