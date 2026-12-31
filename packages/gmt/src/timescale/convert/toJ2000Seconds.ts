@@ -31,7 +31,8 @@ import {
  *   value is off by at most 0.06 µs (half an ulp), and a spacing of 30.5 µs at year 9999, a
  *   value off by at most 15 µs. Callers
  *   needing nanoseconds should use `toJulianDateParts`.
- * - Accepts any offset or bracketed zone, and a listed leap second `…T23:59:60Z`.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns `null`. A listed leap second `…T23:59:60Z` is accepted.
  * - Domain: 1972-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z UTC; `null` outside it. Within
  *   about 15 µs (half an ulp) of the end of 9999 (on UTC, TAI and TCG) it also returns `null`, because the
  *   nearest double lies past the domain and `fromJ2000Seconds` would reject it;
@@ -46,6 +47,7 @@ import {
  * @example toJ2000Seconds("2000-01-01T12:00:00Z", "UTC") // 0
  * @example toJ2000Seconds("2026-01-01T00:00:00Z", "TAI") // 820497637
  * @example toJ2000Seconds("1971-12-31T23:59:59Z") // null — before 1972
+ * @example toJ2000Seconds("2024-01-01T02:00:00+02:00[Europe/Athens]") // null — no annotation of any kind
  */
 export function toJ2000Seconds(
   isoString: string,

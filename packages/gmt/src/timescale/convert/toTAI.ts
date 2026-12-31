@@ -14,7 +14,8 @@ import {
  *   37 s.
  * - An inserted leap second maps to its own TAI second: `2016-12-31T23:59:60Z` is
  *   `2017-01-01T00:00:36 TAI`. A second 60 on any other day returns "".
- * - Accepts any offset or bracketed zone `toNanoseconds` accepts; TAI has no zone.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns "". TAI has no zone.
  * - `TAI` is the FITS time-scale token. No other GMT function reads the string; `fromTAI` does.
  * - "" before 1972-01-01, for a result past year 9999, and on invalid input.
  *
@@ -26,6 +27,7 @@ import {
  * @example toTAI("2016-12-31T23:59:60.5Z") // "2017-01-01T00:00:36.5 TAI"
  * @example toTAI("2017-12-31T23:59:60Z") // "" — no leap second that day
  * @example toTAI("1971-12-31T00:00:00Z") // ""
+ * @example toTAI("2024-01-01T02:00:00+02:00[Europe/Athens]") // "" — no annotation of any kind
  */
 export function toTAI(isoString: string): string {
   try {

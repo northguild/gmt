@@ -17,7 +17,8 @@ import {
  *   give it.
  * - An inserted leap second maps to its own TT second: `2016-12-31T23:59:60Z` is
  *   `2017-01-01T00:01:08.184 TT`. A second 60 on any other day returns "".
- * - Accepts any offset or bracketed zone; TT has no zone. `TT` is the FITS 4.0 time-scale token.
+ * - Requires an offset, `Z` or `±HH:MM[:SS[.fraction]]`. An annotation of any kind (a time zone or
+ *   `[u-ca=…]`) returns "". TT has no zone. `TT` is the FITS 4.0 time-scale token.
  * - "" before 1972-01-01, for a result past year 9999, and on invalid input.
  *
  * @param isoString ISO 8601 instant string
@@ -28,6 +29,7 @@ import {
  * @example toTT("2016-12-31T23:59:60Z") // "2017-01-01T00:01:08.184 TT"
  * @example toTT("2017-12-31T23:59:60Z") // "" — no leap second that day
  * @example toTT("1971-12-31T23:59:59Z") // ""
+ * @example toTT("2024-01-01T02:00:00+02:00[Europe/Athens]") // "" — no annotation of any kind
  */
 export function toTT(isoString: string): string {
   try {
