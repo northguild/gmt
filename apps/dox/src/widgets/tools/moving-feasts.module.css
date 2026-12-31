@@ -35,32 +35,7 @@
   font-size: var(--gmt-text-sm);
 }
 
-.calls {
-  min-inline-size: 0;
-
-  & > summary {
-    min-block-size: var(--gmt-target-min);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--gmt-cyan-ink);
-
-    &:focus-visible {
-      outline: 2px solid var(--gmt-cyan);
-      outline-offset: 2px;
-    }
-  }
-}
-
 @media (forced-colors: active) {
-  .calls > summary {
-    color: LinkText;
-
-    &:focus-visible {
-      outline-color: Highlight;
-    }
-  }
-
   .hint {
     color: CanvasText;
   }

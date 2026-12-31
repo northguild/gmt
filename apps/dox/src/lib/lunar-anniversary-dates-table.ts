@@ -10,7 +10,6 @@ import {
   heldWord,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import { NO_DATE_TEXT } from "./calendar-converter";
 import {
   type AnniversaryModel,
   type AnniversaryRow,
@@ -23,13 +22,14 @@ import {
 import { WIDEST_DATE } from "./widest-date";
 import { ROW_COUNT } from "./year-rows";
 import type { LunarPair } from "./lunar-calendars";
+import { NO_DATE } from "./calendrical-text";
 
 type ColumnKey = "year" | "first" | "second" | "apart";
 
 const dateCell = (value: string | null | undefined): SafeHtml =>
-  heldDate(value === undefined ? null : (value ?? NO_DATE_TEXT), [
+  heldDate(value === undefined ? null : (value ?? NO_DATE), [
     WIDEST_DATE,
-    NO_DATE_TEXT,
+    NO_DATE,
   ]);
 
 /** The table of eight years: always eight rows, so a redraw never changes its height. */
@@ -58,7 +58,7 @@ export function tableOf(
         row === null
           ? null
           : row.apart === null
-            ? NO_DATE_TEXT
+            ? NO_DATE
             : apartText(row.apart),
         APART_SAMPLES,
       ),

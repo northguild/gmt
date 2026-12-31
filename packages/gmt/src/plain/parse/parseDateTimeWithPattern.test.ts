@@ -149,8 +149,8 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.heIL}
       ${MustTestLocales.ruRU}
       ${MustTestLocales.trTR}
-      ${MustTestLocales.faIR}
-      ${MustTestLocales.thTH}
+      ${"fa-IR-u-ca-gregory"}
+      ${"th-TH-u-ca-gregory"}
       ${MustTestLocales.arEG}
       ${MustTestLocales.fiFI}
       ${MustTestLocales.ptBR}
@@ -160,6 +160,7 @@ describe("parseDateTimeWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -210,29 +211,30 @@ describe("parseDateTimeWithPattern", () => {
 
   describe("date and time text of the locales added to the matrix", () => {
     it.each`
-      locale                  | value                           | pattern                          | expected
-      ${MustTestLocales.faIR} | ${"15 مارس 2024 2:30 ب.ظ."}     | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.thTH} | ${"15 มี.ค. 2024 14:30"}         | ${"d MMM yyyy HH:mm"}            | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.arEG} | ${"15 مارس 2024 2:30 م"}        | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.fiFI} | ${"15. maaliskuuta 2024 14.30"} | ${"d. MMMM yyyy HH.mm"}          | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.ptBR} | ${"15 de março de 2024 14:30"}  | ${"d 'de' MMMM 'de' yyyy HH:mm"} | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.hyAM} | ${"15 մարտի, 2024 թ., 14:30"}   | ${"d MMMM, yyyy 'թ.,' HH:mm"}    | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.viVN} | ${"lúc 14:30 15 tháng 3, 2024"} | ${"'lúc' HH:mm d MMMM, yyyy"}    | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.myMM} | ${"၂၀၂၄ မတ် ၁၅ ၁၄:၃၀"}           | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.loLA} | ${"2024 ມີນາ 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.kmKH} | ${"2024 មីនា 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གསུམ་པ་ 15 14:30"}   | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.bnBD} | ${"2024 মার্চ 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.bnBD} | ${"১৫ মার্চ ২০২৪ ১৪:৩০"}          | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.msMY} | ${"2024 Mac 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.idID} | ${"2024 Maret 15 14:30"}        | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.hiIN} | ${"2024 मार्च 15 14:30"}         | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.neNP} | ${"2024 मार्च 15 14:30"}         | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.neNP} | ${"१५ मार्च २०२४ १४:३०"}         | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.guIN} | ${"2024 માર્ચ 15 14:30"}         | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.guIN} | ${"15 માર્ચ 2024 02:30 PM"}      | ${"d MMMM yyyy hh:mm a"}         | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.paIN} | ${"2024 ਮਾਰਚ 15 14:30"}         | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
-      ${MustTestLocales.jvID} | ${"15 Maret 2024 14:30"}        | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
+      locale                  | value                             | pattern                          | expected
+      ${"fa-IR-u-ca-gregory"} | ${"15 مارس 2024 2:30 ب.ظ."}       | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
+      ${"th-TH-u-ca-gregory"} | ${"15 มี.ค. 2024 14:30"}           | ${"d MMM yyyy HH:mm"}            | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.arEG} | ${"15 مارس 2024 2:30 م"}          | ${"d MMMM yyyy h:mm a"}          | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.fiFI} | ${"15. maaliskuuta 2024 14.30"}   | ${"d. MMMM yyyy HH.mm"}          | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.ptBR} | ${"15 de março de 2024 14:30"}    | ${"d 'de' MMMM 'de' yyyy HH:mm"} | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.hyAM} | ${"15 մարտի, 2024 թ., 14:30"}     | ${"d MMMM, yyyy 'թ.,' HH:mm"}    | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.viVN} | ${"lúc 14:30 15 tháng 3, 2024"}   | ${"'lúc' HH:mm d MMMM, yyyy"}    | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.myMM} | ${"၂၀၂၄ မတ် ၁၅ ၁၄:၃၀"}             | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.loLA} | ${"2024 ມີນາ 15 14:30"}            | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.kmKH} | ${"2024 មីនា 15 14:30"}            | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.boCN} | ${"2024 ཟླ་བ་གསུམ་པ་ 15 14:30"}     | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.boIN} | ${"2024 ཟླ་བ་གསུམ་པ་ 15 2:30 ཕྱི་དྲོ་"} | ${"yyyy MMMM d h:mm a"}          | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.bnBD} | ${"2024 মার্চ 15 14:30"}            | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.bnBD} | ${"১৫ মার্চ ২০২৪ ১৪:৩০"}            | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.msMY} | ${"2024 Mac 15 14:30"}            | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.idID} | ${"2024 Maret 15 14:30"}          | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.hiIN} | ${"2024 मार्च 15 14:30"}           | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.neNP} | ${"2024 मार्च 15 14:30"}           | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.neNP} | ${"१५ मार्च २०२४ १४:३०"}           | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.guIN} | ${"2024 માર્ચ 15 14:30"}           | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.guIN} | ${"15 માર્ચ 2024 02:30 PM"}        | ${"d MMMM yyyy hh:mm a"}         | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.paIN} | ${"2024 ਮਾਰਚ 15 14:30"}           | ${"yyyy MMMM d HH:mm"}           | ${"2024-03-15T14:30:00"}
+      ${MustTestLocales.jvID} | ${"15 Maret 2024 14:30"}          | ${"d MMMM yyyy HH:mm"}           | ${"2024-03-15T14:30:00"}
     `(
       "reads $value against $pattern in $locale as '$expected'",
       ({ locale, value, pattern, expected }) => {
@@ -648,3 +650,29 @@ describe("parseDateTimeWithPattern", () => {
 function throwing(): never {
   throw new Error("hostile getter");
 }
+
+// Neither locale's default calendar is Gregorian, so its text could be in either calendar.
+describe("parseDateTimeWithPattern weekday names in the format context", () => {
+  it("reads fi's format weekday name, as a date writes it", () => {
+    expect(
+      parseDateTimeWithPattern(
+        "tiistaina 3.1.1905 14.30",
+        "EEEE d.M.yyyy HH.mm",
+        "fi",
+      ),
+    ).toBe("1905-01-03T14:30:00");
+  });
+});
+
+describe("parseDateTimeWithPattern with a locale whose own calendar is not Gregorian", () => {
+  it.each`
+    locale                  | value                   | pattern
+    ${MustTestLocales.faIR} | ${"15 مارس 2024 14:30"} | ${"d MMMM yyyy HH:mm"}
+    ${MustTestLocales.thTH} | ${"15 มี.ค. 2024 14:30"} | ${"d MMM yyyy HH:mm"}
+  `(
+    "returns '' for '$value' against '$pattern' in $locale with no -u-ca- keyword",
+    ({ locale, value, pattern }) => {
+      expect(parseDateTimeWithPattern(value, pattern, locale)).toBe("");
+    },
+  );
+});

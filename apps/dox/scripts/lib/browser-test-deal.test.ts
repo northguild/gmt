@@ -8,15 +8,15 @@ const FILES = globSync("{scripts,src}/**/*.browser.test.ts", { cwd: ROOT });
 
 describe("dealFiles", () => {
   it("puts every browser test file in exactly one part", () => {
-    expect(dealFiles(FILES, 7).flat().sort()).toEqual([...FILES].sort());
+    expect(dealFiles(FILES, 8).flat().sort()).toEqual([...FILES].sort());
   });
 
   it("deals the same parts whatever order the files come in", () => {
-    expect(dealFiles([...FILES].reverse(), 7)).toEqual(dealFiles(FILES, 7));
+    expect(dealFiles([...FILES].reverse(), 8)).toEqual(dealFiles(FILES, 8));
   });
 
   it("gives no part much more work than another", () => {
-    const totals = dealFiles(FILES, 7).map((part) =>
+    const totals = dealFiles(FILES, 8).map((part) =>
       part.reduce((sum, file) => sum + secondsFor(file), 0),
     );
     expect(Math.max(...totals) - Math.min(...totals)).toBeLessThan(60);

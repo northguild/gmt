@@ -77,6 +77,13 @@ describe("India and Nepal, Day by Day", () => {
 
   itSetsAndKeepsEachPreset(INDIA_NEPAL_PRESETS, () => mount());
 
+  it("says the almanac's number of India's leap month beside its code", async () => {
+    await mount({ date: "2026-06-01" });
+    expect(sentence()).toHaveTextContent(
+      "The almanac's leap 3rd month; code M02L.",
+    );
+  });
+
   it("moves the day inside the month with the slider", async () => {
     await mount({ date: "2025-12-20" });
     setRange(slider(), 1);
@@ -149,7 +156,7 @@ describe("India and Nepal, Day by Day", () => {
     await user.clear(dateField());
     await user.type(dateField(), "2029-01-01");
     expect(sentence()).toHaveTextContent(
-      "2029-01-01: The tool reads 2025-04-14 to 2028-10-18.",
+      "2029-01-01: no date in this calendar. This calendar has dates from 2025-04-14 to 2028-10-18.",
     );
   });
 

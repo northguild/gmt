@@ -25,6 +25,23 @@ describe("the preset element", () => {
     expect(select).toHaveAccessibleDescription("The first zone");
   });
 
+  it("describes the select with its fixed note too", async () => {
+    renderHtml(
+      preset({
+        id: "zone",
+        label: "Zone",
+        options: [
+          { value: "a", label: "Alpha", description: "The first zone" },
+        ],
+        note: "Opens on the first zone by name.",
+      }),
+    );
+    expect(screen.getByRole("combobox")).toHaveAccessibleDescription(
+      "The first zone Opens on the first zone by name.",
+    );
+    expect(screen.getByText("Opens on the first zone by name.")).toBeVisible();
+  });
+
   it("changes the description with the selection", async () => {
     renderHtml(markup());
     const select = screen.getByRole("combobox", { name: "Zone" });

@@ -9,7 +9,8 @@
  * `renderSkippedAndRepeatedDaysTemplate` writes the markup from kit builders only, with ids from
  * `idScope(idPrefix)`; `mount` finds its parts by those ids.
  */
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
+import { onwardLinks } from "./onward-links";
+import { KALACAKRA_RANGE } from "~/data/calendar-ranges";
 import { paintDayThreads } from "~/widgets/families/calendrical/day-threads";
 import {
   disclosure,
@@ -28,10 +29,8 @@ import {
   paintSignalPlates,
   signalPlates,
 } from "~/widgets/families/holiday/signal-plates";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import styles from "~/widgets/tools/skipped-and-repeated-days.module.css";
 import {
   calendarToolMount,
@@ -65,6 +64,7 @@ import {
 } from "./skipped-and-repeated-days-view";
 import type { MountFn } from "./widget-mount";
 import { yearNumber } from "./year-input";
+import { openingNote } from "~/data/skipped-and-repeated-days-presets";
 
 export type { SkippedAndRepeatedDaysArgs } from "./skipped-and-repeated-days-state";
 
@@ -93,6 +93,7 @@ export function renderSkippedAndRepeatedDaysTemplate(
       id,
       classes: { controls: styles.controls, wide: styles.wide },
       presets: SKIP_PRESETS,
+      note: openingNote,
       state,
       day: {
         label: "Day of the month, by count",
@@ -129,7 +130,7 @@ export function renderSkippedAndRepeatedDaysTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Skipped and Repeated Days", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(id, styles.slot, MAX_CALL_LINES)}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot, maxCallLines: MAX_CALL_LINES, links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

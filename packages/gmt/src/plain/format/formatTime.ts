@@ -18,6 +18,8 @@ import {
  * - Accepts optional BCP 47 locale and Intl.DateTimeFormatOptions.
  * - Returns "" for invalid input, for a `dateStyle` (with or without `timeStyle`) and for only
  *   date fields, where `PlainTime#toLocaleString` throws a TypeError.
+ * - Output is normalized: dash separators become ASCII "-" (unspaced between digits, spaced
+ *   otherwise), no-break, narrow and thin spaces become U+0020, and bidi marks are removed.
  * - **Compatibility:** before 1.16.0 `era` or `timeZoneName` alone returned `""`, `era` beside a
  *   time field added the era name, and a `dateStyle` beside `timeStyle` was ignored. Pass only
  *   `timeStyle` to keep the styled text.

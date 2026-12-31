@@ -3,6 +3,8 @@ import { Temporal } from "./temporal";
 import {
   digitRuns as textDigitRuns,
   digitsOf,
+  minusCount,
+  numberPrefix,
   referenceFor,
   withoutYear,
 } from "./weekYearText";
@@ -88,15 +90,6 @@ function remember<K, V>(map: Map<K, V>, key: K, value: V): void {
   map.set(key, value);
 }
 
-/** The text a negative number carries before its digits, as ECMA-402 FormatNumeric prints it. */
-function negativePrefix(locale: string, numberingSystem: string): string {
-  const text = new Intl.NumberFormat(locale, {
-    numberingSystem,
-    useGrouping: false,
-  }).format(-1);
-  return text.slice(0, text.search(ANY_DIGIT));
-}
-
 /** The first day of the week of a locale (1 = Monday), when the engine says. */
 function firstDayOf(locale: string): number | undefined {
   try {
@@ -152,8 +145,8 @@ function envOf(formatter: Intl.DateTimeFormat): Env {
     monthDay: new Map(),
     eras: new Map(),
     years: new Map(),
-    minusSign: negativePrefix(resolved.locale, numberingSystem),
-    referenceMinus: negativePrefix("und", numberingSystem),
+    minusSign: numberPrefix(resolved.locale, numberingSystem, -1),
+    referenceMinus: numberPrefix("und", numberingSystem, -1),
     firstDay: firstDayOf(resolved.locale),
   };
   if (envs.size >= MAX_ENVS) {
@@ -200,25 +193,83 @@ function runsOf(text: string, env: Env): Run[] {
 const isSignish = (character: string): boolean =>
   MINUS.has(character) || BIDI.has(character);
 
-/** How many copies of the minus text `minus` end at position `at`. */
-function zoneCount(text: string, at: number, minus: string): number {
-  let count = 0;
-  while (
-    minus.length > 0 &&
-    at - minus.length * (count + 1) >= 0 &&
-    text.slice(at - minus.length * (count + 1), at - minus.length * count) ===
-      minus
-  ) {
-    count++;
+// ---------- zone names ----------
+
+/** Reads the zone names that a formatter can write at `ms`. */
+type ZoneNames = (ms: number) => string[];
+
+const zoneReaders = new WeakMap<Intl.DateTimeFormat, ZoneNames | null>();
+
+/** The zone name width a formatter asks for, or `undefined` when it prints no zone name. */
+function zoneStyleOf(
+  resolved: Intl.ResolvedDateTimeFormatOptions,
+): Intl.DateTimeFormatOptions["timeZoneName"] {
+  if (resolved.timeStyle === "full") {
+    return "long";
   }
-  return count;
+  return resolved.timeStyle === "long"
+    ? "short"
+    : (resolved.timeZoneName as Intl.DateTimeFormatOptions["timeZoneName"]);
 }
 
-const range = (
+/**
+ * A reader of the formatter's zone names from formatters of the hour alone, which print no year. A
+ * range can write a narrower name than the one asked for, or the Gregorian calendar's.
+ */
+function zoneReaderOf(formatter: Intl.DateTimeFormat): ZoneNames | null {
+  const resolved = formatter.resolvedOptions();
+  const style = zoneStyleOf(resolved);
+  if (style === undefined) {
+    return null;
+  }
+  const { locale, calendar, numberingSystem, timeZone, hourCycle } = resolved;
+  const twins = [...new Set([calendar, "gregory"])].flatMap((twinCalendar) =>
+    [...new Set([style, "short", "shortOffset"] as const)].map(
+      (timeZoneName) =>
+        new Intl.DateTimeFormat(locale, {
+          calendar: twinCalendar,
+          numberingSystem,
+          timeZone,
+          hourCycle,
+          hour: "numeric",
+          timeZoneName,
+        } as Intl.DateTimeFormatOptions),
+    ),
+  );
+  return (ms) =>
+    twins.flatMap((twin) =>
+      twin
+        .formatToParts(ms)
+        .filter((part) => part.type === "timeZoneName")
+        .map((part) => part.value),
+    );
+}
+
+/**
+ * `formatRange` with each zone name written as one run of letters, the length kept. A name is never
+ * a year, yet it changes with the date: an offset name has digits on some dates and none on others
+ * (`GMT+1` beside `GMT`), and a name in words has another number of words in summer.
+ */
+function range(
   formatter: Intl.DateTimeFormat,
   start: number,
   end: number,
-): string => formatter.formatRange(start, end);
+): string {
+  let reader = zoneReaders.get(formatter);
+  if (reader === undefined) {
+    reader = zoneReaderOf(formatter);
+    zoneReaders.set(formatter, reader);
+  }
+  let text = formatter.formatRange(start, end);
+  if (reader === null) {
+    return text;
+  }
+  const names = [...new Set([...reader(start), ...reader(end)])];
+  for (const name of names.sort((a, b) => b.length - a.length)) {
+    text = text.replaceAll(name, "Z".repeat(name.length));
+  }
+  return text;
+}
 
 function monthDayText(ms: number, env: Env): string {
   let text = env.monthDay.get(ms);
@@ -259,7 +310,7 @@ function refYear(ms: number, env: Env): RefYear {
             digits: run.text,
             count: run.count,
             value: run.value,
-            negative: zoneCount(text, run.start, env.referenceMinus) > 0,
+            negative: minusCount(text, run.start, env.referenceMinus) > 0,
           };
     remember(env.years, ms, year);
   }
@@ -721,7 +772,7 @@ function skeleton(
     }
     let literal = text.slice(previous.end, current.start);
     if (yearIndexes.has(index)) {
-      const copies = zoneCount(text, current.start, env.minusSign);
+      const copies = minusCount(text, current.start, env.minusSign);
       literal = literal.slice(
         0,
         literal.length - copies * env.minusSign.length,
@@ -820,7 +871,7 @@ function literalCount(
     const run = located.runs[other[mine.indexOf(year.index)] ?? -1];
     return run === undefined
       ? null
-      : zoneCount(located.text, run.start, env.minusSign);
+      : minusCount(located.text, run.start, env.minusSign);
   }
   // 2. The same range moved by whole years to where both endpoints are positive, when the pattern
   // is unchanged.
@@ -830,7 +881,7 @@ function literalCount(
   const run = cache.far?.runs[year.index];
   return cache.far === null || run === undefined
     ? null
-    : zoneCount(cache.far.text, run.start, env.minusSign);
+    : minusCount(cache.far.text, run.start, env.minusSign);
 }
 
 function signOf(
@@ -848,7 +899,7 @@ function signOf(
     return null;
   }
   const minus = env.minusSign;
-  const copies = zoneCount(located.text, run.start, minus);
+  const copies = minusCount(located.text, run.start, minus);
   if (copies === 0) {
     return { negative: false, length: 0 };
   }
@@ -1324,7 +1375,8 @@ export function repairRangeYear(
     if (!checked.wrong.every((wrong) => isWholeWeekYear(wrong, env))) {
       return null;
     }
-    let out = checked.located.text;
+    // The located text has its zone names masked; the offsets are the same in the engine's own.
+    let out = formatter.formatRange(startMs, endMs);
     for (const wrong of checked.wrong.toSorted(
       (x, y) => y.run.start - x.run.start,
     )) {

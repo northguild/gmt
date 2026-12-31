@@ -8,7 +8,8 @@
  *   is 1 to 30, and the month has 30 - skipped + repeated civil days.
  * - Months are numbered from `firstMonth`; a new year begins after month 12.
  * - `leapDigits` has 1 base-36 digit a year, from `firstYear`: the number of the year's leap
- *   (adhika) month, or 0. The leap month comes before the month of its number.
+ *   (adhika) month, or 0. The digit is the number of the common month after the leap month, whose
+ *   month code is therefore `M(number - 1)L`.
  */
 
 const DIGITS_PER_MONTH = 4;
@@ -79,7 +80,7 @@ export function decodeTithiMonths(
     years[i] = year;
     monthNumbers[i] = month;
     leapMonths[i] = Number(isLeap);
-    // The common month of the same number follows its leap month.
+    // The common month with the digit's number follows its leap month.
     leapDone = isLeap;
     if (isLeap) continue;
     month = (month % 12) + 1;

@@ -7,7 +7,7 @@
  * The Islamic month beside a Javanese month is the one the library gives a day in the middle of
  * it, so no year offset is held here. No DOM.
  */
-import { CRESCENT_RANGE } from "~/data/crescent-examples";
+import { CRESCENT_RANGE } from "~/data/calendar-ranges";
 import type { Call } from "./calendrical-text";
 import {
   at,

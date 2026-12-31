@@ -10,11 +10,11 @@ import { localeList } from "./curated-timezones";
 import {
   BIRTHDAY_PRESETS,
   type BirthdayPreset,
-} from "./lunar-birthday-presets";
+} from "~/data/lunar-birthday-presets";
 import { LUNAR_CALENDARS, type LunarCalendarId } from "./lunar-calendars";
 import { integerText, readersYear } from "./year-input";
 
-export { BIRTHDAY_PRESETS } from "./lunar-birthday-presets";
+export { BIRTHDAY_PRESETS } from "~/data/lunar-birthday-presets";
 
 export const CUSTOM_PRESET_ID = "custom";
 

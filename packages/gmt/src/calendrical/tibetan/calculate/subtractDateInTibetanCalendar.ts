@@ -14,7 +14,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * - Years and months keep the printed lunar day number, not the count of days into the month.
  *   `7 * weeks + days` are then plain civil days.
  * - Months count real months, the leap month included: a year with one has 13 of them.
- * - A leap month `MnnL` the target year lacks becomes `Mnn` under `constrain`.
+ * - A leap month `MnnL` the target year lacks becomes the common month after it
+ *   under `constrain`.
  * - GMT rule: a number the target month skips becomes the day before it under `constrain`, or the
  *   month's first day when day 1 is skipped.
  * - GMT rule: the two days of a number printed twice are called `"first"` and `"second"`. A number
@@ -22,8 +23,9 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   second whose target month prints the number once becomes that day.
  * - `reject` returns `""` whenever the exact month, number and (for a second) second day does not
  *   exist.
- * - The calendar is the Phugpa form, not Tsurphu, Bhutanese or another Tibetan calendar. The
- *   rule is that of Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285).
+ * - The calendar is the Phugpa form, the most common of the versions in use inside and outside
+ *   Tibet, not Tsurphu, Bhutanese or another Tibetan calendar. The rule is that of Svante Janson,
+ *   "Tibetan calendar mathematics" (arXiv:1401.6285).
  * - Range: from 1447-01-26 (New Year 1447) to TC39 `ISODateWithinLimits`; a start or result
  *   outside it returns `""`.
  * - A published almanac can differ by one day number when a lunar day ends close to dawn.
@@ -47,7 +49,7 @@ export function subtractDateInTibetanCalendar(
     /**
      * What to do when the day number or leap month does not exist in the target. `"constrain"`
      * moves a skipped day number to the day before it, or to the month's first day, and a missing
-     * leap month to the month of the same number; `"reject"` returns `""`.
+     * leap month to the common month after it; `"reject"` returns `""`.
      *
      * @defaultValue `"constrain"`, Temporal's default.
      */

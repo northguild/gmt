@@ -47,10 +47,6 @@
   min-inline-size: 0;
 }
 
-.slot {
-  min-inline-size: 0;
-}
-
 .picture {
   display: grid;
   gap: var(--gmt-space-3);

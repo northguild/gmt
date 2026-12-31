@@ -2,6 +2,7 @@
  * The words, statuses, shift strip, links and column markup of the Correlation Split. Kit builders
  * only; the mount (`maya-correlation-split-mount.ts`) wires them to the facts.
  */
+import { signalText } from "./calendrical-text";
 import {
   gateAttr,
   html,
@@ -35,7 +36,7 @@ import type { WidgetKind } from "./widget-kinds";
 const FIXED_STATUSES = [
   "Name a correlation",
   "Not a number: no call was made",
-  "⟨ NO SIGNAL — correlation refused ⟩",
+  signalText("correlation refused"),
   "Refused input",
   "No date under this correlation for this Long Count",
   "Read",

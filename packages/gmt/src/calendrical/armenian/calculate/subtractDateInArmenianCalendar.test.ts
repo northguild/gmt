@@ -56,7 +56,7 @@ describe("subtractDateInArmenianCalendar", () => {
     const next = (n: number): number => {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
 
-      return state % n;
+      return Math.floor((state / 2 ** 32) * n);
     };
     for (let i = 0; i < 300; i++) {
       const iso = `${String(1000 + next(1500)).padStart(4, "0")}-${String(1 + next(12)).padStart(2, "0")}-${String(1 + next(28)).padStart(2, "0")}`;

@@ -689,7 +689,7 @@ describe("every tool's plates readout", () => {
         "nineteen-day-year": [
           {
             "captions": [
-              "Badíʿ day",
+              "Baháʼí day",
               "ISO date",
               "Extra days",
             ],
@@ -830,7 +830,7 @@ describe("every tool's plates readout", () => {
         "sunset-day-switch": [
           {
             "captions": [
-              "Badíʿ day",
+              "Baháʼí day",
               "Ends at sunset on",
             ],
             "gate": "hold",
@@ -852,7 +852,7 @@ describe("every tool's plates readout", () => {
           {
             "captions": [
               "Birth of the Báb",
-              "Birth of Baháʼu'lláh",
+              "Birth of Baháʼuʼlláh",
             ],
             "gate": "hold",
             "grows": true,

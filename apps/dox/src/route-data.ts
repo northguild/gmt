@@ -23,16 +23,13 @@ import {
   upsertHead,
   webmcpHeadEntries,
 } from "~/lib/head-tags";
+import gmtPackage from "../../../packages/gmt/package.json";
 import { leanSidebar, skipDividers } from "~/lib/lean-sidebar";
 import { docsRelPath, markdownTwinSlugs } from "~/lib/md-twin";
 import { ogCards, ogImageAlt } from "~/lib/og-cards";
 import { pageIndustries, type PageEntry } from "~/lib/page-industries";
 import { SITE_URL } from "~/lib/site";
 import { ORIGIN_TRIAL_TOKENS } from "~/lib/webmcp/origin-trial";
-
-/** The site's description, as `starlight({ description })` in `astro.config.mjs` sets it. */
-const SITE_DESCRIPTION =
-  "Date and time library for JavaScript and TypeScript, built on TC39 Temporal: time zones, DST, business days, ISO 8601 strings in and out. Never throws.";
 
 type DocEntry = {
   id: string;
@@ -114,7 +111,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
       headTitle: (data as { headTitle?: string }).headTitle,
       description: data.description,
     },
-    siteDescription: SITE_DESCRIPTION,
+    siteDescription: gmtPackage.description,
     lastUpdated: route.lastUpdated,
     hasEntry: (ancestor) => {
       const found = docs.get(ancestor);

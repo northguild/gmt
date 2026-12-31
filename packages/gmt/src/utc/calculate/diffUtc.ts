@@ -11,6 +11,7 @@ import { isDateTimeDurationUnitName } from "../../internal/unitNames";
 import type { DateTimeDurationUnit, RoundingOptions } from "../../types";
 import { utcInstantOf } from "../../internal/utcInstant";
 import { isOptionsArgument } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the difference between two UTC datetimes measured in the given date-time unit.
@@ -76,12 +77,15 @@ export function diffUtc(
     }
     // Singular names resolve to their plural (Temporal §13.17); record keys are the plural names.
     const resolved = Array.isArray(units)
-      ? units.map((unit) => resolveDurationUnit(unit))
+      ? parseEvery(units, (unit) => {
+          const plural = resolveDurationUnit(unit);
+          return isDateTimeDurationUnitName(plural) ? plural : null;
+        })
       : resolveDurationUnit(units);
     const isSingleUnit = !Array.isArray(resolved);
     const validUnits = isSingleUnit
       ? isDateTimeDurationUnitName(resolved)
-      : resolved.every(isDateTimeDurationUnitName);
+      : resolved !== null;
 
     if (!validUnits) {
       return null;

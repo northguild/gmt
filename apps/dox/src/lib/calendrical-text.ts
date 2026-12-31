@@ -1,8 +1,9 @@
 /**
  * What the calendrical tools share when they write a date as text: the options every calendar
  * and the ISO reference are written with, the plain `formatDate` call that is the reference, and
- * the texts a slot has to reserve room for. A calendar with no format function has no text to write. The calendars are the registry's, so a calendar added
- * there is written here with no edit.
+ * the texts a slot has to reserve room for. A calendar with no format function has no
+ * text to write. The calendars are the registry's, so a calendar added there is written here with
+ * no edit.
  */
 import {
   CALENDRICAL_CALENDARS,
@@ -11,13 +12,38 @@ import {
 } from "./calendrical-calendars";
 import type { CalendricalKind } from "./calendrical-kinds";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
+import { rangeSentence } from "./calendar-range";
 import { literal } from "./literal";
 
 /** What a date reads in a calendar whose range does not hold it: a correct answer, not an alarm. */
 export const NO_CALENDAR_DATE = "no date in this calendar";
 
+/** The same words where they open a sentence or label a legend. */
+export const NO_CALENDAR_DATE_LABEL = "No date in this calendar";
+
 /** The short form, for a slot too narrow for the sentence; a line beside it says the rest. */
 export const NO_DATE = "no date";
+
+/** The amber mark without its brackets, for a table cell or inside a sentence. */
+export const SIGNAL_WORD = "NO SIGNAL";
+
+/** The amber text of a value the library refused. */
+export const SIGNAL_TEXT = `⟨ ${SIGNAL_WORD} ⟩`;
+
+/** The amber text where one slot has to say what was refused. */
+export const signalText = (reason: string): string =>
+  `⟨ ${SIGNAL_WORD} — ${reason} ⟩`;
+
+/** The sentence a reader hears for text the library refused. */
+export const refusedSentence = (
+  what: "year" | "date" | "month" | "day and year" | "Long Count",
+): string => `The library cannot read this ${what}.`;
+
+/** A year past a calendar's range: an answer with no date in it, and the range beside it. */
+export const outsideSentence = (
+  first: string | number,
+  last: string | number,
+): string => `That year has ${NO_CALENDAR_DATE}. ${rangeSentence(first, last)}`;
 
 /** What a text slot reads for a calendar the library has no format function for. */
 export const NO_LOCALE_TEXT = "no locale text";

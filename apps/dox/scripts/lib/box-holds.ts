@@ -10,6 +10,7 @@ import {
   engineBrowser,
   entered,
   EPSILON,
+  expectPageFits,
   openPage,
   settle,
   wired,
@@ -53,7 +54,8 @@ export async function visitEachPreset(
 /**
  * The shape of every "boxes keep still" test: at 300, 390, 1280 and 1440 px and in both themes,
  * each plate frame, the lanes and the pages keep their width and height to within 0.5 px of what
- * they were at the start, through every visit the file lists. Firefox is left to CI.
+ * they were at the start, through every visit the file lists, and at the end the page does not
+ * scroll sideways and no plate's text runs past its plate. Firefox is left to CI.
  */
 export function describeBoxHolds(spec: BoxHolds): void {
   const dist = distDirOrSkip();
@@ -87,6 +89,7 @@ export function describeBoxHolds(spec: BoxHolds): void {
                 : visit,
             );
             expect(moved).toEqual([]);
+            await expectPageFits(page, expect);
           } finally {
             await page.close();
           }

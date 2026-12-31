@@ -29,6 +29,7 @@ import {
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
 import { yearControl } from "~/widgets/families/yearly/year-control";
+import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import styles from "~/widgets/tools/galungan-across-the-years.module.css";
 import { CUSTOM_PRESET_ID } from "./dated-presets";
 import {
@@ -91,7 +92,7 @@ export function renderGalunganAcrossTheYearsTemplate(
     { id: id("input"), heading: "1. Choose a day of the cycle", level: 3 },
     html`<div class="${styles.controls}">${presetCell({
       id,
-      cellClass: styles.wide!,
+      cellClass: layout.wide!,
       value: matchPreset(state, ""),
       options: presetChoices(CUSTOM_PRESET_ID, HOLY_DAY_PRESETS),
     })}${pick("wuku", "Wuku", WUKU, state.wuku)}${pick(
@@ -146,7 +147,7 @@ export function renderGalunganAcrossTheYearsTemplate(
     },
     html`${inputs}${reading}${toolFooter({
       id,
-      slotClass: styles.slot!,
+      slotClass: layout.slot!,
       maxCallLines: MAX_CALL_LINES,
       callsLabel: "Every call behind the picked date",
       notes: [SPELLING_NOTE, SUNRISE_NOTE],

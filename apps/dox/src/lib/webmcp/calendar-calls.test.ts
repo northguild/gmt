@@ -1,4 +1,5 @@
 import { CALENDRICAL_CALENDARS } from "../calendrical-calendars";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
 import { GMT_MODULES } from "../gmt-modules";
 import { functionCalendar } from "./calendar-calls";
 import { describeTool } from "./page-tool";
@@ -34,7 +35,9 @@ describe.each([converter, bench])("$page names its calendars", (def) => {
   );
 
   it("says which calendars add a status", () => {
-    const published = CALENDRICAL_CALENDARS.filter((r) => r.published !== null);
+    const published = CALENDRICAL_CALENDARS.filter(
+      (r) => CALENDAR_FACTS[r.id].published !== null,
+    );
     for (const row of published) {
       expect(text).toMatch(new RegExp(`${row.label}[^;.]* add status`));
     }

@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-east-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import LunarAnniversaryDates from "../../../components/LunarAnniversaryDates.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -30,6 +31,8 @@ Pick a preset, or choose a month, a day and a first year, or drag the slider. Th
 
 **A month that only some years have.** A month code that ends in `L` is a leap month. Most years have none, and a year with one has it in a different place in each calendar. A year without the month has no date for it, and the page says "no date" and names the next year that has one. That is an answer and not a lost signal.
 
+**Where the Vietnamese calendar starts and ends.** GMT's Vietnamese dates start on 31 January 1900, the first day of lunar year 1900, and end on 6 February 2103, the last day of lunar year 2102. A year outside them reads "no date" in that calendar.
+
 **A day that only some months have.** A lunar month has 29 or 30 days. Day 30 of a month with 29 days does not exist, so a day-30 anniversary has no date in many years.
 
 **The functions.** [`buildCalendarDateFromYear`](/reference/plain/convert/buildCalendarDateFromYear/) takes the year, the month code and the day and returns the date, or an empty string when the year has none. [`diffDate`](/reference/plain/calculate/diffDate/) counts the days between two dates, and [`addDate`](/reference/plain/calculate/addDate/) finds the days of the year that label the chart. [`formatDate`](/reference/plain/format/formatDate/) writes the weekday of each date.
@@ -46,6 +49,8 @@ See also [Lunar Calendars Compared](/tools/lunar-calendars-compared/), the [Luna
 - [New Year, 2030](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22new-year-2030%22%7D) — the two calendars start the year one day apart.
 - [A leap sixth month](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22leap-sixth%22%7D) — most years have no such month.
 - [Day 30 of the twelfth month](/tools/lunar-anniversary-dates/?w=lunar-anniversary-dates&wa=%7B%22preset%22%3A%22day-thirty%22%7D) — a month with 29 days has no thirtieth.
+
+<EvidenceNote calendars="vietnamese chinese" />
 
 </Fragment>
 

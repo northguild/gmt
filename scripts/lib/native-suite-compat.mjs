@@ -235,6 +235,7 @@ export function groupResults(results, engineId) {
           probes: own.length,
           failing: own.length - passing,
           engines: workaround.engines,
+          releases: workaround.releases,
         },
         engineId,
       ),

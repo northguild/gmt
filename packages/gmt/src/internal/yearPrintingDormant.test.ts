@@ -28,10 +28,14 @@ vi.mock("./temporalCompat/capabilities", async (importOriginal) => ({
   isIslamicCalendarResolutionCompatNeeded: () => probes.needed,
   isRelatedYearWidthCompatNeeded: () => probes.needed,
   isRangeFieldCompatNeeded: () => probes.needed,
+  isJulianCutoverCompatNeeded: () => probes.needed,
+  isHebrewDateCompatNeeded: () => probes.needed,
+  isIsoMonthNameCompatNeeded: () => probes.needed,
 }));
 
 const era = { era: "short", year: "numeric", timeZone: "UTC" } as const;
 const twoDigit = { year: "2-digit", timeZone: "UTC" } as const;
+const longDate = { dateStyle: "long", timeZone: "UTC" } as const;
 
 describe("year printing is dormant on a fixed engine", () => {
   it.each`
@@ -43,6 +47,8 @@ describe("year printing is dormant on a fixed engine", () => {
     ${"en-u-ca-coptic"}           | ${era}      | ${"D31 coptic"}
     ${"en-u-ca-islamic-tbla"}     | ${era}      | ${"D32 islamic-tbla"}
     ${"ja-u-ca-japanese-nu-arab"} | ${era}      | ${"D27 ja japanese nu-arab"}
+    ${"en-u-ca-hebrew"}           | ${era}      | ${"D38 hebrew"}
+    ${"en-u-ca-iso8601"}          | ${longDate} | ${"D39 iso8601"}
   `(
     "returns the engine's own formatter for $label when its probe passes",
     async ({ locale, options }) => {
@@ -70,13 +76,23 @@ describe("year printing is dormant on a fixed engine", () => {
   );
 
   it.each`
-    locale                        | options     | label
-    ${"en-u-ca-japanese"}         | ${era}      | ${"D25 japanese"}
-    ${"en-u-ca-islamic-civil"}    | ${era}      | ${"D26 islamic-civil"}
-    ${"ja-u-ca-japanese"}         | ${twoDigit} | ${"D27 ja japanese"}
-    ${"ja-u-ca-japanese-nu-arab"} | ${era}      | ${"D27 ja japanese nu-arab"}
-    ${"en-u-ca-coptic"}           | ${era}      | ${"D31 coptic"}
-    ${"en-u-ca-islamic-tbla"}     | ${era}      | ${"D32 islamic-tbla"}
+    locale                        | options                                    | label
+    ${"en-u-ca-japanese"}         | ${era}                                     | ${"D25 japanese"}
+    ${"en-u-ca-islamic-civil"}    | ${era}                                     | ${"D26 islamic-civil"}
+    ${"ja-u-ca-japanese"}         | ${twoDigit}                                | ${"D27 ja japanese"}
+    ${"ja-u-ca-japanese-nu-arab"} | ${era}                                     | ${"D27 ja japanese nu-arab"}
+    ${"en-u-ca-coptic"}           | ${era}                                     | ${"D31 coptic"}
+    ${"en-u-ca-islamic-tbla"}     | ${era}                                     | ${"D32 islamic-tbla"}
+    ${"en-u-ca-buddhist"}         | ${era}                                     | ${"D37 buddhist"}
+    ${"en-u-ca-roc"}              | ${era}                                     | ${"D37 roc"}
+    ${"en-u-ca-japanese"}         | ${{ month: "long", timeZone: "UTC" }}      | ${"D37 japanese month only"}
+    ${"en-u-ca-japanese"}         | ${{ hour: "numeric", timeZone: "UTC" }}    | ${"D25 and D37 japanese time only"}
+    ${"en-u-ca-buddhist"}         | ${{ timeStyle: "short", timeZone: "UTC" }} | ${"D37 buddhist time only"}
+    ${"en-u-ca-hebrew"}           | ${era}                                     | ${"D38 hebrew"}
+    ${"en-u-ca-hebrew"}           | ${{ timeStyle: "short", timeZone: "UTC" }} | ${"D38 hebrew time only"}
+    ${"en-u-ca-iso8601"}          | ${longDate}                                | ${"D39 iso8601"}
+    ${"en-u-ca-coptic"}           | ${{ month: "long", timeZone: "UTC" }}      | ${"D31 coptic month only, whose range adds the year"}
+    ${"en-u-ca-islamic-tbla"}     | ${{ month: "long", timeZone: "UTC" }}      | ${"D26 and D32 islamic-tbla month only, whose range adds the year"}
   `(
     "wraps the formatter for $label when its probe fails",
     async ({ locale, options }) => {
@@ -88,13 +104,12 @@ describe("year printing is dormant on a fixed engine", () => {
   );
 
   it.each`
-    locale                    | options                               | label
-    ${"en-u-ca-gregory"}      | ${era}                                | ${"gregory with era"}
-    ${"en-u-ca-japanese"}     | ${{ month: "long", timeZone: "UTC" }} | ${"japanese month only"}
-    ${"ja-u-ca-gregory"}      | ${twoDigit}                           | ${"ja gregory 2-digit"}
-    ${"en-u-ca-coptic"}       | ${{ month: "long", timeZone: "UTC" }} | ${"coptic month only"}
-    ${"en-u-ca-islamic-tbla"} | ${{ month: "long", timeZone: "UTC" }} | ${"islamic-tbla month only"}
-    ${"en-u-ca-ethiopic"}     | ${era}                                | ${"ethiopic with era"}
+    locale                | options                                    | label
+    ${"en-u-ca-gregory"}  | ${era}                                     | ${"gregory with era"}
+    ${"en-u-ca-gregory"}  | ${{ timeStyle: "short", timeZone: "UTC" }} | ${"gregory time only"}
+    ${"ja-u-ca-gregory"}  | ${twoDigit}                                | ${"ja gregory 2-digit"}
+    ${"en-u-ca-ethiopic"} | ${era}                                     | ${"ethiopic with era"}
+    ${"en-u-ca-iso8601"}  | ${{ month: "numeric", timeZone: "UTC" }}   | ${"iso8601 numeric month"}
   `(
     "wraps nothing for $label even when every probe fails",
     async ({ locale, options }) => {
@@ -102,6 +117,82 @@ describe("year printing is dormant on a fixed engine", () => {
       const { cachedFormatter } = await freshCache();
       const formatter = cachedFormatter("DateTimeFormat", locale, options);
       expect(formatter).toBeInstanceOf(Intl.DateTimeFormat);
+    },
+  );
+});
+
+describe("D27: a range adds the era year its options do not name", () => {
+  it("writes it in the numbering system where the engine prints Latin digits", async () => {
+    probes.needed = true;
+    vi.resetModules();
+    const { repairEraYearNumerals } = await import("./japaneseNumerals");
+    // A stand-in for a defective engine's formatter: a fixed one prints these digits itself.
+    const defective = {
+      resolvedOptions: () => ({
+        calendar: "japanese",
+        numberingSystem: "arab",
+        locale: "ja-JP",
+      }),
+      formatRange: () => "R6/3/20～R7/3/21",
+    } as unknown as Intl.DateTimeFormat;
+    const repaired = repairEraYearNumerals(defective, { month: "numeric" });
+    expect(repaired.formatRange(0, 1)).toBe("R٦/٣/٢٠～R٧/٣/٢١");
+  });
+});
+
+describe("D32: an islamic range on year 1 whose options name no year", () => {
+  const monthDay = {
+    month: "numeric",
+    day: "numeric",
+    timeZone: "UTC",
+  } as const;
+
+  const at = (text: string): number =>
+    Temporal.Instant.from(text).epochMilliseconds;
+
+  // 1 and 2 Muharram of year 1 are ISO 0622-07-19 and 20; 1 Muharram of year 2 is 0623-07-08.
+  it.each`
+    end                       | expected              | label
+    ${"0622-07-20T12:00:00Z"} | ${"1/1 – 1/2"}        | ${"one year"}
+    ${"0623-07-08T12:00:00Z"} | ${"1/1/1 – 1/1/2 AH"} | ${"two years"}
+  `(
+    "is wrapped and writes the years across $label",
+    async ({ end, expected }) => {
+      probes.needed = true;
+      vi.resetModules();
+      const { repairIslamicEpochEra } = await import("./islamicEpochEra");
+      const engine = new Intl.DateTimeFormat("en-u-ca-islamic-civil", monthDay);
+      const repaired = repairIslamicEpochEra(engine, monthDay);
+      expect(repaired).not.toBe(engine);
+      // Engines differ in the space around the dash: a thin one or a plain one.
+      expect(
+        repaired
+          .formatRange(at("0622-07-19T12:00:00Z"), at(end))
+          .replaceAll("\u2009", " "),
+      ).toBe(expected);
+    },
+  );
+});
+
+// The first try moves year 1 to 211 and 421, which is no use beside a far end in either year.
+describe("D32: an islamic range from year 1 to a year the first try moves it to", () => {
+  it.each`
+    end             | options                                  | expected
+    ${"0826-05-20"} | ${{ dateStyle: "long" }}                 | ${"Muharram 1, 1 - Safar 4, 211 AH"}
+    ${"1030-02-01"} | ${{ dateStyle: "long" }}                 | ${"Muharram 1, 1 - Muharram 18, 421 AH"}
+    ${"0826-05-20"} | ${{ year: "2-digit", month: "numeric" }} | ${"1/01 - 2/11 AH"}
+    ${"1030-02-01"} | ${{ year: "2-digit", month: "numeric" }} | ${"1/01 - 1/21 AH"}
+    ${"2000-06-01"} | ${{ year: "2-digit", month: "numeric" }} | ${"1/01 - 2/21 AH"}
+  `(
+    "formatDateRange to $end with $options prints '$expected'",
+    async ({ end, options, expected }) => {
+      probes.needed = true;
+      vi.resetModules();
+      const { formatDateRange } =
+        await import("../plain/format/formatDateRange");
+      expect(
+        formatDateRange("0622-07-19", end, "en-u-ca-islamic-civil", options),
+      ).toBe(expected);
     },
   );
 });
@@ -121,7 +212,10 @@ describe("every public format function is the engine's own on a fixed engine", (
     ${"ja-u-ca-japanese"}         | ${{ year: "2-digit" }}               | ${"2019-04-30"}    | ${"2020-05-01"}
     ${"en-u-ca-coptic"}           | ${{ era: "short", year: "numeric" }} | ${"-000001-07-10"} | ${"0001-07-10"}
     ${"en-u-ca-coptic"}           | ${{ era: "short", year: "numeric" }} | ${"0284-08-29"}    | ${"0284-09-10"}
+    ${"en-u-ca-hebrew"}           | ${{ era: "short", year: "numeric" }} | ${"-005000-06-15"} | ${"-005000-06-16"}
     ${"en-u-ca-islamic-tbla"}     | ${{ era: "short", year: "numeric" }} | ${"0622-07-18"}    | ${"0622-07-19"}
+    ${"en-u-ca-buddhist"}         | ${{ dateStyle: "long" }}             | ${"1549-12-29"}    | ${"1582-10-20"}
+    ${"en-u-ca-roc"}              | ${{ dateStyle: "long" }}             | ${"1500-03-01"}    | ${"1920-01-02"}
   `(
     "formatDate, its parts and the three ranges equal the engine for '$locale' $options at $start to $end",
     async ({ locale, options, start, end }) => {

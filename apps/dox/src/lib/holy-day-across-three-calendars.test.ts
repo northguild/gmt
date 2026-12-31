@@ -240,10 +240,10 @@ describe("the page's own words", () => {
   });
 
   it("lists the calendars in alphabetical order", () => {
-    expect(HOLY_CALENDARS.map((c) => c.calendar)).toEqual([
-      "Khmer",
-      "Lao",
-      "Thai",
+    expect(HOLY_CALENDARS.map((c) => c.label)).toEqual([
+      "Khmer lunar",
+      "Lao lunar",
+      "Thai lunar",
     ]);
   });
 });

@@ -24,11 +24,11 @@ const paper = published(
 );
 /** Prints a day and month for every year, with no year number; applied here to 535. */
 const starts = published(
-  `Purewal, month starts, fixed and the same every year, applied to 535, the first official year, ${ARCHIVE}20161123090331${PUREWAL}fixed_sangrand_dates.pdf`,
+  `Purewal, month starts, fixed and the same every year, applied to 535 (2003-04), ${ARCHIVE}20161123090331${PUREWAL}fixed_sangrand_dates.pdf`,
 );
 /** Prints a day and month for every year, with no year number; applied here to 535. */
 const fixed = published(
-  `Purewal, fixed dates of the year, applied to 535, the first official year, ${ARCHIVE}20161123082711${PUREWAL}gurpurbs_fixed_dates.pdf`,
+  `Purewal, fixed dates of the year, applied to 535 (2003-04), ${ARCHIVE}20161123082711${PUREWAL}gurpurbs_fixed_dates.pdf`,
 );
 const sgpc535 = published(
   `Shiromani Gurdwara Parbandhak Committee, introduction to its 535 calendar, ${ARCHIVE}20160826234305${PUREWAL}ns535calendar2003-04intropart1.pdf`,

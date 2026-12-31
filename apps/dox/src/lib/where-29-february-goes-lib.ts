@@ -3,6 +3,7 @@
  * solar or of fixed length, in the registry's order, then one per Bangla rule. A calendar added
  * to the registry with one of those kinds is a lane with no edit here.
  */
+import { CALENDAR_FACTS, type CalendarFactId } from "~/data/calendar-facts";
 import { RULE_LABELS } from "~/data/bangla-calendar";
 import { loadBanglaLib, type BanglaLib } from "./bangla-lib";
 import { banglaDateText, RULES, ruleRow } from "./bangla-reader";
@@ -60,19 +61,13 @@ interface RegistryRow {
   label: string;
   kind: CalendricalKind;
   module: string;
-  published: PublishedLimit | null;
 }
 
-const registryLane = ({
+const registryLane = ({ id, label, module }: RegistryRow): LeapLane => ({
   id,
   label,
   module,
-  published,
-}: RegistryRow): LeapLane => ({
-  id,
-  label,
-  module,
-  published,
+  published: CALENDAR_FACTS[id as CalendarFactId]?.published ?? null,
   read(lib, iso) {
     const adapters = lib.calendrical.adapters as unknown as Record<
       string,

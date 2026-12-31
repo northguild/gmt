@@ -1068,12 +1068,16 @@
     "sourcePath": "packages/gmt/src/calendar/rules/buildBusinessCalendar.ts",
     "examples": [
       {
-        "call": "buildBusinessCalendar({ timeZone: \"Europe/Berlin\", weekend: [6, 7], years: { from: 2026, to: 2026 }, rules: [{ name: \"New year\", kind: \"fixed\", month: 1, day: 1 }, { name: \"Two days before Easter\", kind: \"easterRelative\", offsetDays: -2 }, { name: \"Day after Easter\", kind: \"easterRelative\", offsetDays: 1 }, { name: \"Spring day\", kind: \"fixed\", month: 5, day: 1 }, { name: \"Winter day\", kind: \"fixed\", month: 12, day: 25 }, { name: \"Day after winter day\", kind: \"fixed\", month: 12, day: 26 }] })",
+        "call": "buildBusinessCalendar({ timeZone: \"Europe/Berlin\", weekend: [6, 7], years: { from: 2026, to: 2026 }, rules: [{ name: \"New year\", kind: \"fixed\", month: 1, day: 1 }, { name: \"Two days before Easter\", kind: \"easterRelative\", offsetDays: -2, computus: \"gregory\" }, { name: \"Day after Easter\", kind: \"easterRelative\", offsetDays: 1, computus: \"gregory\" }, { name: \"1 May\", kind: \"fixed\", month: 5, day: 1 }, { name: \"25 December\", kind: \"fixed\", month: 12, day: 25 }, { name: \"26 December\", kind: \"fixed\", month: 12, day: 26 }] })",
         "result": "{ weekend: [6, 7], holidays: [\"2026-01-01\", \"2026-04-03\", \"2026-04-06\", \"2026-05-01\", \"2026-12-25\", \"2026-12-26\"], timeZone: \"Europe/Berlin\" } — six fixed and Easter-relative closing days"
       },
       {
         "call": "buildBusinessCalendar({ timeZone: \"UTC\", weekend: [6, 7], years: { from: 2021, to: 2021 }, rules: [{ name: \"a\", kind: \"fixed\", month: 12, day: 25, observed: { 6: \"nextWorkingDay\", 7: \"nextWorkingDay\" } }, { name: \"b\", kind: \"fixed\", month: 12, day: 26, observed: { 6: \"nextWorkingDay\", 7: \"nextWorkingDay\" } }] })?.holidays",
         "result": "[\"2021-12-27\", \"2021-12-28\"] — the second shift passes the first, in either order"
+      },
+      {
+        "call": "buildBusinessCalendar({ timeZone: \"UTC\", weekend: [6, 7], years: { from: 2026, to: 2026 }, rules: [{ name: \"Christmas\", kind: \"computedFixed\", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, \"M12\", 25) }, { name: \"Galungan\", kind: \"computedCycle\", nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) }] })?.holidays",
+        "result": "[\"2026-01-07\", \"2026-06-17\"]"
       },
       {
         "call": "buildBusinessCalendar({ timeZone: \"UTC\", weekend: [6, 7], rules: [], years: { from: 2027, to: 2026 } })",
@@ -1088,28 +1092,28 @@
     "namespace": "calendar",
     "module": "rules",
     "kind": "function",
-    "signature": "easterSunday(year: number, options?: { computus?: EasterComputus; }): string",
-    "description": "Easter Sunday of a year as an ISO date, by the Gregorian computus unless the Julian one is asked for.",
+    "signature": "easterSunday(year: number, computus: EasterComputus): string",
+    "description": "Easter Sunday of a year as an ISO date.",
     "sourcePath": "packages/gmt/src/calendar/rules/easterSunday.ts",
     "examples": [
       {
-        "call": "easterSunday(2024)",
+        "call": "easterSunday(2024, \"gregory\")",
         "result": "\"2024-03-31\""
       },
       {
-        "call": "easterSunday(2024, { computus: \"julian\" })",
+        "call": "easterSunday(2024, \"julian\")",
         "result": "\"2024-05-05\""
       },
       {
-        "call": "easterSunday(2025, { computus: \"julian\" })",
-        "result": "\"2025-04-20\" — the two computus coincide"
+        "call": "easterSunday(2025, \"julian\")",
+        "result": "\"2025-04-20\" — the two reckonings coincide"
       },
       {
-        "call": "easterSunday(2024.5)",
+        "call": "easterSunday(2024.5, \"gregory\")",
         "result": "\"\""
       },
       {
-        "call": "easterSunday(2024, { computus: \"lunar\" })",
+        "call": "easterSunday(2024, \"gregorian\" as never)",
         "result": "\"\""
       }
     ]
@@ -1126,7 +1130,7 @@
     "sourcePath": "packages/gmt/src/calendar/rules/holidayDates.ts",
     "examples": [
       {
-        "call": "holidayDates({ name: \"Closing day\", kind: \"easterRelative\", offsetDays: -2 }, 2024)",
+        "call": "holidayDates({ name: \"Closing day\", kind: \"easterRelative\", offsetDays: -2, computus: \"gregory\" }, 2024)",
         "result": "[\"2024-03-29\"] — Easter − 2"
       },
       {
@@ -1134,12 +1138,20 @@
         "result": "[\"2026-01-19\"]"
       },
       {
-        "call": "holidayDates({ name: \"Christmas\", kind: \"julianFixed\", monthCode: \"M12\", day: 25 }, 2024)",
-        "result": "[\"2024-01-07\"]"
+        "call": "holidayDates({ name: \"Christmas\", kind: \"computedFixed\", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, \"M12\", 25) }, 2024)",
+        "result": "[\"2024-01-07\"] — Julian 25 December 2023"
       },
       {
-        "call": "holidayDates({ name: \"Christmas\", kind: \"julianFixed\", monthCode: \"M12\", day: 25 }, 1100)",
-        "result": "[]"
+        "call": "holidayDates({ name: \"Christmas\", kind: \"computedFixed\", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, \"M12\", 25) }, 1100)",
+        "result": "[] — no Julian 25 December falls in ISO 1100"
+      },
+      {
+        "call": "holidayDates({ name: \"Galungan\", kind: \"computedCycle\", nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) }, 2027)",
+        "result": "[\"2027-01-13\", \"2027-08-11\"] — every 210 days"
+      },
+      {
+        "call": "holidayDates({ name: \"End of February\", kind: \"computedFixed\", convertDate: convertDateToJulianCalendar, buildDate: (year) => subtractDate(buildDateFromJulianCalendarYear(year, \"M03\", 1), { days: 1 }) }, 2024)",
+        "result": "[\"2024-03-13\"] — the last day of Julian February"
       },
       {
         "call": "holidayDates({ name: \"1 Shawwal 1447\", kind: \"calendarFixed\", calendar: \"islamic-umalqura\", monthCode: \"M10\", day: 1 }, 2026)",
@@ -1148,6 +1160,14 @@
       {
         "call": "holidayDates({ name: \"New year\", kind: \"fixed\", month: 1, day: 1, observed: { 6: { previous: 5 } } }, 2028)",
         "result": "[\"2027-12-31\"] — Saturday moves to the Friday before, in the previous year"
+      },
+      {
+        "call": "holidayDates({ name: \"Month end\", kind: \"fixed\", month: 2, day: -1 }, 2025)",
+        "result": "[\"2025-02-28\"]"
+      },
+      {
+        "call": "holidayDates({ name: \"New Year's Eve\", kind: \"calendarFixed\", calendar: \"chinese\", monthCode: \"M12\", day: -1 }, 2025)",
+        "result": "[\"2025-01-28\"] — the day before Chinese New Year"
       },
       {
         "call": "holidayDates({ name: \"Leap day\", kind: \"fixed\", month: 2, day: 29 }, 2026)",
@@ -1418,8 +1438,20 @@
         "result": "true"
       },
       {
-        "call": "isValidHolidayRule({ name: \"Easter − 2\", kind: \"easterRelative\", offsetDays: -2 })",
+        "call": "isValidHolidayRule({ name: \"Easter − 2\", kind: \"easterRelative\", offsetDays: -2, computus: \"gregory\" })",
         "result": "true"
+      },
+      {
+        "call": "isValidHolidayRule({ name: \"Easter − 2\", kind: \"easterRelative\", offsetDays: -2 })",
+        "result": "false — no computus"
+      },
+      {
+        "call": "isValidHolidayRule({ name: \"Month end\", kind: \"fixed\", month: 2, day: -1 })",
+        "result": "true — the last day of February"
+      },
+      {
+        "call": "isValidHolidayRule({ name: \"Bad\", kind: \"fixed\", month: 2, day: 0 })",
+        "result": "false — days count from 1 or from -1"
       },
       {
         "call": "isValidHolidayRule({ name: \"No dates yet\", kind: \"dates\", dates: [] })",
@@ -1434,16 +1466,20 @@
         "result": "false — Tishri has 30 days"
       },
       {
-        "call": "isValidHolidayRule({ name: \"Bad\", kind: \"calendarFixed\", calendar: \"chinese\", monthCode: \"M01\", day: 1 })",
+        "call": "isValidHolidayRule({ name: \"Spring Festival\", kind: \"calendarFixed\", calendar: \"chinese\", monthCode: \"M01\", day: 1 })",
         "result": "true — chinese is computed by GMT"
       },
       {
-        "call": "isValidHolidayRule({ name: \"Christmas\", kind: \"julianFixed\", monthCode: \"M12\", day: 25 })",
+        "call": "isValidHolidayRule({ name: \"Christmas\", kind: \"computedFixed\", convertDate: convertDateToJulianCalendar, buildDate: (year) => buildDateFromJulianCalendarYear(year, \"M12\", 25) })",
         "result": "true"
       },
       {
-        "call": "isValidHolidayRule({ name: \"Bad\", kind: \"revisedJulianFixed\", monthCode: \"M02\", day: 30 })",
-        "result": "false — no year has 30 February"
+        "call": "isValidHolidayRule({ name: \"Galungan\", kind: \"computedCycle\", nextDate: (from) => buildDateFromBalinesePawukonOnOrAfter({ wuku: 11, dayOfWeek: 3 }, from) })",
+        "result": "true"
+      },
+      {
+        "call": "isValidHolidayRule({ name: \"Bad\", kind: \"computedCycle\" })",
+        "result": "false — no nextDate"
       },
       {
         "call": "isValidHolidayRule({ name: \"Bad\", kind: \"calendarFixed\", calendar: \"islamic-rgsa\", monthCode: \"M01\", day: 1 })",
@@ -1747,7 +1783,7 @@
     "examples": [
       {
         "call": "convertDateToArmenianCalendar(\"2026-12-18\")",
-        "result": "{ year: 1476, month: 6, monthCode: \"M06\", day: 1, dayOfYear: 151, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 1476, month: 6, monthCode: \"M06\", day: 1, dayOfYear: 151, daysInMonth: 30, daysInYear: 365, monthsInYear: 13, inLeapYear: false }"
       },
       {
         "call": "convertDateToArmenianCalendar(\"2027-07-20\")?.monthCode",
@@ -1784,11 +1820,11 @@
     "examples": [
       {
         "call": "addDateInBahaiCalendar(\"2016-02-08\", { months: 1 })",
-        "result": "\"2016-02-27\" (172 M18 2 -> M18L 2, Ayyám-i-Há counts as a month)"
+        "result": "\"2016-02-27\" (172 M18 2 -> M19 2, Ayyám-i-Há counts as a month)"
       },
       {
         "call": "addDateInBahaiCalendar(\"2016-02-25\", { months: 1 })",
-        "result": "\"2016-02-29\" (M18 19 -> M18L 4, clamped)"
+        "result": "\"2016-02-29\" (M18 19 -> M19 4, clamped)"
       },
       {
         "call": "addDateInBahaiCalendar(\"2016-02-25\", { months: 1 }, { overflow: \"reject\" })",
@@ -1825,7 +1861,7 @@
       },
       {
         "call": "diffDateAsDurationInBahaiCalendar(\"2016-02-25\", \"2016-03-01\", \"months\")",
-        "result": "\"P1M1D\" (M18 19 -> M19 1, through Ayyám-i-Há)"
+        "result": "\"P1M1D\" (M18 19 -> M20 1, through Ayyám-i-Há)"
       },
       {
         "call": "diffDateAsDurationInBahaiCalendar(\"2018-03-01\", \"2019-03-02\", \"years\")",
@@ -1858,11 +1894,11 @@
     "examples": [
       {
         "call": "subtractDateInBahaiCalendar(\"2016-02-29\", { months: 1 })",
-        "result": "\"2016-02-10\" (172 M18L 4 -> M18 4)"
+        "result": "\"2016-02-10\" (172 M19 4 -> M18 4)"
       },
       {
         "call": "subtractDateInBahaiCalendar(\"2018-03-01\", { years: 1 })",
-        "result": "\"2017-02-28\" (174 M18L 5 -> 173 M18L 4, clamped)"
+        "result": "\"2017-02-28\" (174 M19 5 -> 173 M19 4, clamped)"
       },
       {
         "call": "subtractDateInBahaiCalendar(\"2018-03-01\", { years: 1 }, { overflow: \"reject\" })",
@@ -1898,11 +1934,11 @@
         "result": "\"2026-04-21\" (the first day of Riḍván)"
       },
       {
-        "call": "buildDateFromBahaiCalendarYear(174, \"M18L\", 5)",
+        "call": "buildDateFromBahaiCalendarYear(174, \"M19\", 5)",
         "result": "\"2018-03-01\""
       },
       {
-        "call": "buildDateFromBahaiCalendarYear(172, \"M18L\", 5)",
+        "call": "buildDateFromBahaiCalendarYear(172, \"M19\", 5)",
         "result": "\"\" (Ayyám-i-Há has 4 days in 172 BE)"
       },
       {
@@ -1928,15 +1964,15 @@
     "examples": [
       {
         "call": "convertDateToBahaiCalendar(\"2026-03-21\")",
-        "result": "{ year: 183, month: 1, monthCode: \"M01\", day: 1, dayOfYear: 1, daysInMonth: 19, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 183, month: 1, monthCode: \"M01\", day: 1, dayOfYear: 1, daysInMonth: 19, daysInYear: 365, monthsInYear: 20, inLeapYear: false }"
       },
       {
         "call": "convertDateToBahaiCalendar(\"2016-02-26\")?.monthCode",
-        "result": "\"M18L\" (Ayyám-i-Há)"
+        "result": "\"M19\" (Ayyám-i-Há)"
       },
       {
         "call": "convertDateToBahaiCalendar(\"2016-03-01\")?.month",
-        "result": "20 (ʿAláʾ, code \"M19\")"
+        "result": "20 (ʿAláʾ, code \"M20\")"
       },
       {
         "call": "convertDateToBahaiCalendar(\"2015-03-20\")",
@@ -1960,7 +1996,7 @@
     "module": "bahai",
     "kind": "function",
     "signature": "birthOfBahaullah(year: number): string",
-    "description": "The Birth of Baháʼu'lláh in a Badíʿ year as an ISO date: the second day after the eighth new moon after Naw-Rúz, judged at Tehran (Universal House of Justice, message of 10 July 2014). It is always the day after `birthOfTheBab`.",
+    "description": "The Birth of Baháʼuʼlláh in a Badíʿ year as an ISO date: the second day after the eighth new moon after Naw-Rúz, judged at Tehran (Universal House of Justice, message of 10 July 2014). It is always the day after `birthOfTheBab`.",
     "sourcePath": "packages/gmt/src/calendrical/bahai/rules/birthOfBahaullah.ts",
     "examples": [
       {
@@ -2254,7 +2290,7 @@
     "examples": [
       {
         "call": "convertDateToBanglaCalendar(\"2026-12-23\", \"2019\")",
-        "result": "{ year: 1433, month: 9, monthCode: \"M09\", day: 8, dayOfYear: 254, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 1433, month: 9, monthCode: \"M09\", day: 8, dayOfYear: 254, daysInMonth: 30, daysInYear: 365, monthsInYear: 12, inLeapYear: false }"
       },
       {
         "call": "convertDateToBanglaCalendar(\"2019-10-16\", \"2019\")?.day",
@@ -2394,12 +2430,12 @@
     "module": "bikram-sambat",
     "kind": "function",
     "signature": "convertDateToBikramSambatCalendar(value: string): BikramSambatCalendarDate | null",
-    "description": "Read an ISO 8601 date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.",
+    "description": "Read an ISO 8601 date as a date in the Bikram Sambat (Vikram Samvat) solar calendar of Nepal.",
     "sourcePath": "packages/gmt/src/calendrical/bikram-sambat/convert/convertDateToBikramSambatCalendar.ts",
     "examples": [
       {
         "call": "convertDateToBikramSambatCalendar(\"2026-12-24\")",
-        "result": "{ year: 2083, month: 9, monthCode: \"M09\", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 2083, month: 9, monthCode: \"M09\", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, monthsInYear: 12, inLeapYear: false }"
       },
       {
         "call": "convertDateToBikramSambatCalendar(\"2026-02-30\")",
@@ -2571,7 +2607,7 @@
     "module": "burmese",
     "kind": "function",
     "signature": "convertDateToBurmeseCalendar(value: string): BurmeseCalendarDate | null",
-    "description": "Read an ISO 8601 date as a date in the Burmese (Myanmar) calendar.",
+    "description": "Read an ISO 8601 date as a date in the Burmese calendar.",
     "sourcePath": "packages/gmt/src/calendrical/burmese/convert/convertDateToBurmeseCalendar.ts",
     "examples": [
       {
@@ -2607,40 +2643,52 @@
     "namespace": "calendrical",
     "module": "hindu-lunisolar",
     "kind": "function",
-    "signature": "addDateInHinduLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "signature": "addDateInHinduLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, reckoning: HinduLunisolarReckoning, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
     "description": "Add years, months, weeks and days to an ISO 8601 date, counting them in the Hindu lunisolar calendar.",
     "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/calculate/addDateInHinduLunisolarCalendar.ts",
     "examples": [
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2025-10-22\", { years: 1 })",
+        "call": "addDateInHinduLunisolarCalendar(\"2025-10-22\", { years: 1 }, \"shaka-amanta\")",
         "result": "\"2026-11-10\""
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2025-10-22\", { months: 12 })",
+        "call": "addDateInHinduLunisolarCalendar(\"2025-10-22\", { months: 12 }, \"shaka-amanta\")",
         "result": "\"2026-10-11\" (an adhika month counts)"
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2026-05-02\", { months: 1 })",
+        "call": "addDateInHinduLunisolarCalendar(\"2026-05-02\", { months: 1 }, \"shaka-amanta\")",
         "result": "\"2026-06-01\""
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2026-05-17\", { years: 1 })",
-        "result": "\"2027-06-05\" (2027 has no M03L: M03)"
+        "call": "addDateInHinduLunisolarCalendar(\"2026-05-17\", { years: 1 }, \"shaka-amanta\")",
+        "result": "\"2027-06-05\" (2027 has no M02L: M03)"
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2026-05-17\", { years: 1 }, { overflow: \"reject\" })",
+        "call": "addDateInHinduLunisolarCalendar(\"2026-05-17\", { years: 1 }, \"shaka-amanta\", { overflow: \"reject\" })",
         "result": "\"\""
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2026-04-23\", { months: 1 })",
+        "call": "addDateInHinduLunisolarCalendar(\"2026-04-23\", { months: 1 }, \"shaka-amanta\")",
         "result": "\"2026-05-22\" (the tithi is skipped: the day before)"
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"1983-04-14\", { days: -1 })",
+        "call": "addDateInHinduLunisolarCalendar(\"1985-08-01\", { years: 1 }, \"vikram-purnimanta\")",
+        "result": "\"1986-07-22\" (leap krishna 1 to M05 krishna 1)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"1984-01-19\", { years: 1 }, \"vikram-purnimanta\")",
+        "result": "\"1985-01-08\" (krishna 1 is skipped: krishna 2)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"1984-01-19\", { years: 1 }, \"shaka-amanta\")",
+        "result": "\"1985-01-07\" (the day before, in the bright half)"
+      },
+      {
+        "call": "addDateInHinduLunisolarCalendar(\"1983-04-14\", { days: -1 }, \"shaka-amanta\")",
         "result": "\"\" (before the range)"
       },
       {
-        "call": "addDateInHinduLunisolarCalendar(\"2026-02-30\", { days: 1 })",
+        "call": "addDateInHinduLunisolarCalendar(\"2026-02-30\", { days: 1 }, \"shaka-amanta\")",
         "result": "\"\""
       }
     ]
@@ -2652,32 +2700,44 @@
     "namespace": "calendrical",
     "module": "hindu-lunisolar",
     "kind": "function",
-    "signature": "diffDateAsDurationInHinduLunisolarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit): string",
+    "signature": "diffDateAsDurationInHinduLunisolarCalendar(date1: string, date2: string, unit: \"years\" | \"months\" | \"weeks\" | \"days\" | DateUnit, reckoning: HinduLunisolarReckoning): string",
     "description": "The difference between two ISO 8601 dates as an ISO 8601 duration string, counted in the Hindu lunisolar calendar.",
     "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/calculate/diffDateAsDurationInHinduLunisolarCalendar.ts",
     "examples": [
       {
-        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2025-10-22\", \"2026-11-10\", \"years\")",
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2025-10-22\", \"2026-11-10\", \"years\", \"shaka-amanta\")",
         "result": "\"P1Y\""
       },
       {
-        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2025-10-22\", \"2026-11-10\", \"months\")",
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2025-10-22\", \"2026-11-10\", \"months\", \"shaka-amanta\")",
         "result": "\"P13M\""
       },
       {
-        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-05-02\", \"2026-06-01\", \"years\")",
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-05-02\", \"2026-06-01\", \"years\", \"shaka-amanta\")",
         "result": "\"P1M\""
       },
       {
-        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-03-20\", \"2027-04-07\", \"years\")",
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-03-20\", \"2027-04-07\", \"years\", \"shaka-amanta\")",
         "result": "\"P12M28D\""
       },
       {
-        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-03-28\", \"2026-03-20\", \"days\")",
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"1985-08-01\", \"1986-08-20\", \"years\", \"shaka-amanta\")",
+        "result": "\"P1Y\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"1985-08-01\", \"1986-07-22\", \"years\", \"vikram-purnimanta\")",
+        "result": "\"P12M\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"1985-08-01\", \"1986-08-20\", \"years\", \"vikram-purnimanta\")",
+        "result": "\"P1Y1M\""
+      },
+      {
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"2026-03-28\", \"2026-03-20\", \"days\", \"shaka-amanta\")",
         "result": "\"-P8D\""
       },
       {
-        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"1983-04-13\", \"2026-01-01\", \"days\")",
+        "call": "diffDateAsDurationInHinduLunisolarCalendar(\"1983-04-13\", \"2026-01-01\", \"days\", \"shaka-amanta\")",
         "result": "\"\""
       }
     ]
@@ -2689,24 +2749,32 @@
     "namespace": "calendrical",
     "module": "hindu-lunisolar",
     "kind": "function",
-    "signature": "subtractDateInHinduLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
+    "signature": "subtractDateInHinduLunisolarCalendar(value: string, units: Partial<Record<\"years\" | \"months\" | \"weeks\" | \"days\", number>>, reckoning: HinduLunisolarReckoning, options?: { overflow?: \"reject\" | \"constrain\" | undefined; }): string",
     "description": "Subtract years, months, weeks and days from an ISO 8601 date, counting them in the Hindu lunisolar calendar.",
     "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/calculate/subtractDateInHinduLunisolarCalendar.ts",
     "examples": [
       {
-        "call": "subtractDateInHinduLunisolarCalendar(\"2026-11-10\", { months: 13 })",
+        "call": "subtractDateInHinduLunisolarCalendar(\"2026-11-10\", { months: 13 }, \"shaka-amanta\")",
         "result": "\"2025-10-22\""
       },
       {
-        "call": "subtractDateInHinduLunisolarCalendar(\"2026-05-02\", { years: 1 })",
+        "call": "subtractDateInHinduLunisolarCalendar(\"2026-05-02\", { years: 1 }, \"shaka-amanta\")",
         "result": "\"2025-05-13\""
       },
       {
-        "call": "subtractDateInHinduLunisolarCalendar(\"1983-04-14\", { days: 1 })",
+        "call": "subtractDateInHinduLunisolarCalendar(\"1984-01-19\", { years: -1 }, \"vikram-purnimanta\")",
+        "result": "\"1985-01-08\""
+      },
+      {
+        "call": "subtractDateInHinduLunisolarCalendar(\"1984-01-19\", { years: -1 }, \"shaka-amanta\")",
+        "result": "\"1985-01-07\""
+      },
+      {
+        "call": "subtractDateInHinduLunisolarCalendar(\"1983-04-14\", { days: 1 }, \"shaka-amanta\")",
         "result": "\"\" (before the range)"
       },
       {
-        "call": "subtractDateInHinduLunisolarCalendar(\"2026-02-30\", { days: 1 })",
+        "call": "subtractDateInHinduLunisolarCalendar(\"2026-02-30\", { days: 1 }, \"shaka-amanta\")",
         "result": "\"\""
       }
     ]
@@ -2735,7 +2803,7 @@
         "result": "\"2025-10-22\""
       },
       {
-        "call": "buildDateFromHinduLunisolarCalendarYear(1948, \"M03L\", \"shukla\", 1, \"shaka-amanta\")",
+        "call": "buildDateFromHinduLunisolarCalendarYear(1948, \"M02L\", \"shukla\", 1, \"shaka-amanta\")",
         "result": "\"2026-05-17\""
       },
       {
@@ -2747,7 +2815,7 @@
         "result": "\"\" (skipped)"
       },
       {
-        "call": "buildDateFromHinduLunisolarCalendarYear(1947, \"M03L\", \"shukla\", 1, \"shaka-amanta\")",
+        "call": "buildDateFromHinduLunisolarCalendarYear(1947, \"M02L\", \"shukla\", 1, \"shaka-amanta\")",
         "result": "\"\" (no adhika month)"
       },
       {
@@ -2764,12 +2832,12 @@
     "module": "hindu-lunisolar",
     "kind": "function",
     "signature": "convertDateToHinduLunisolarCalendar(value: string, reckoning: HinduLunisolarReckoning): HinduLunisolarCalendarDate | null",
-    "description": "Read an ISO 8601 date in a Hindu lunisolar calendar: lunar months whose days are tithis.",
+    "description": "Read an ISO 8601 date as a date in a Hindu lunisolar calendar: lunar months whose days are tithis.",
     "sourcePath": "packages/gmt/src/calendrical/hindu-lunisolar/convert/convertDateToHinduLunisolarCalendar.ts",
     "examples": [
       {
         "call": "convertDateToHinduLunisolarCalendar(\"2026-03-20\", \"shaka-amanta\")",
-        "result": "{ year: 1948, monthCode: \"M01\", fortnight: \"shukla\", day: 2, repeatedDay: null, dayOfYear: 1, daysInYear: 383, monthsInYear: 13, inLeapYear: true }"
+        "result": "{ year: 1948, month: 1, monthCode: \"M01\", fortnight: \"shukla\", day: 2, repeatedDay: null, dayOfYear: 1, daysInMonth: 29, daysInYear: 383, monthsInYear: 13, inLeapYear: true }"
       },
       {
         "call": "convertDateToHinduLunisolarCalendar(\"2026-05-02\", \"vikram-purnimanta\")?.monthCode",
@@ -2926,7 +2994,7 @@
     "examples": [
       {
         "call": "convertDateToHinduSolarCalendar(\"2026-12-24\", \"tamil\")",
-        "result": "{ year: 5127, month: 9, monthCode: \"M09\", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 5127, month: 9, monthCode: \"M09\", day: 9, dayOfYear: 255, daysInMonth: 30, daysInYear: 365, monthsInYear: 12, inLeapYear: false }"
       },
       {
         "call": "convertDateToHinduSolarCalendar(\"2026-12-24\", \"malayalam\")?.year",
@@ -3099,7 +3167,7 @@
     "examples": [
       {
         "call": "convertDateToIslamicCrescentCalendar(\"2026-02-19\", { kind: \"place\", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: \"topocentric\", elongationFrame: \"topocentric\", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: \"Asia/Kuala_Lumpur\" })",
-        "result": "{ year: 1447, month: 9, monthCode: \"M09\", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355 }"
+        "result": "{ year: 1447, month: 9, monthCode: \"M09\", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: true }"
       },
       {
         "call": "convertDateToIslamicCrescentCalendar(\"2023-04-21\", { kind: \"global\", minimumAltitude: 5, minimumElongation: 8, altitudeFrame: \"geocentric\", extension: null })?.monthCode",
@@ -3524,11 +3592,11 @@
     "examples": [
       {
         "call": "convertDateToJavaneseCalendar(\"2026-06-17\", \"asapon\")",
-        "result": "{ year: 1960, month: 1, monthCode: \"M01\", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, inLeapYear: false, yearOfWindu: 6 }"
+        "result": "{ year: 1960, month: 1, monthCode: \"M01\", day: 1, dayOfYear: 1, daysInMonth: 30, daysInYear: 354, monthsInYear: 12, inLeapYear: false, yearOfWindu: 6 }"
       },
       {
         "call": "convertDateToJavaneseCalendar(\"2026-06-17\", \"aboge\")",
-        "result": "{ year: 1959, month: 12, monthCode: \"M12\", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, inLeapYear: true, yearOfWindu: 5 }"
+        "result": "{ year: 1959, month: 12, monthCode: \"M12\", day: 30, dayOfYear: 355, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: true, yearOfWindu: 5 }"
       },
       {
         "call": "convertDateToJavaneseCalendar(\"1936-03-23\", \"asapon\")",
@@ -3735,7 +3803,7 @@
     "examples": [
       {
         "call": "convertDateToJulianCalendar(\"2024-01-07\")",
-        "result": "{ year: 2023, month: 12, monthCode: \"M12\", day: 25, dayOfYear: 359, daysInMonth: 31, daysInYear: 365, inLeapYear: false, era: \"ce\", eraYear: 2023 }"
+        "result": "{ year: 2023, month: 12, monthCode: \"M12\", day: 25, dayOfYear: 359, daysInMonth: 31, daysInYear: 365, monthsInYear: 12, inLeapYear: false, era: \"ce\", eraYear: 2023 }"
       },
       {
         "call": "convertDateToJulianCalendar(\"1900-03-13\")?.monthCode",
@@ -4450,7 +4518,7 @@
       },
       {
         "call": "addDateInMongolianCalendar(\"2024-12-31\", { months: 1 })",
-        "result": "\"2025-01-30\" (M12L 1 -> M12 1)"
+        "result": "\"2025-01-30\" (M11L 1 -> M12 1)"
       },
       {
         "call": "addDateInMongolianCalendar(\"2025-02-22\", { years: 1 })",
@@ -4512,7 +4580,7 @@
     "examples": [
       {
         "call": "subtractDateInMongolianCalendar(\"2025-01-30\", { months: 1 })",
-        "result": "\"2024-12-31\" (M12 1 -> M12L 1)"
+        "result": "\"2024-12-31\" (M12 1 -> M11L 1)"
       },
       {
         "call": "subtractDateInMongolianCalendar(\"2026-02-11\", { years: 1 })",
@@ -4548,7 +4616,7 @@
         "result": "\"\" (1 is skipped)"
       },
       {
-        "call": "buildDateFromMongolianCalendarYear(2024, \"M12L\", 24)",
+        "call": "buildDateFromMongolianCalendarYear(2024, \"M11L\", 24)",
         "result": "\"2025-01-23\""
       },
       {
@@ -4560,7 +4628,7 @@
         "result": "\"2025-02-22\""
       },
       {
-        "call": "buildDateFromMongolianCalendarYear(2025, \"M01L\", 1)",
+        "call": "buildDateFromMongolianCalendarYear(2025, \"M00L\", 1)",
         "result": "\"\" (no such leap month)"
       },
       {
@@ -4738,12 +4806,12 @@
     "module": "nanakshahi",
     "kind": "function",
     "signature": "convertDateToNanakshahiCalendar(value: string): NanakshahiCalendarDate | null",
-    "description": "Convert an ISO date to its date in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
+    "description": "Read an ISO 8601 date as a date in the Nanakshahi calendar of 2003, also called Mool Nanakshahi.",
     "sourcePath": "packages/gmt/src/calendrical/nanakshahi/convert/convertDateToNanakshahiCalendar.ts",
     "examples": [
       {
         "call": "convertDateToNanakshahiCalendar(\"2026-12-26\")",
-        "result": "{ year: 558, month: 10, monthCode: \"M10\", day: 13, dayOfYear: 288, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 558, month: 10, monthCode: \"M10\", day: 13, dayOfYear: 288, daysInMonth: 30, daysInYear: 365, monthsInYear: 12, inLeapYear: false }"
       },
       {
         "call": "convertDateToNanakshahiCalendar(\"2024-03-13\")?.day",
@@ -4858,7 +4926,7 @@
         "result": "\"2025-10-22\""
       },
       {
-        "call": "buildDateFromNepalSambatCalendarYear(1146, \"M08L\", \"thva\", 1)",
+        "call": "buildDateFromNepalSambatCalendarYear(1146, \"M07L\", \"thva\", 1)",
         "result": "\"2026-05-17\""
       },
       {
@@ -4870,7 +4938,7 @@
         "result": "\"\" (skipped)"
       },
       {
-        "call": "buildDateFromNepalSambatCalendarYear(1147, \"M08L\", \"thva\", 1)",
+        "call": "buildDateFromNepalSambatCalendarYear(1147, \"M07L\", \"thva\", 1)",
         "result": "\"\" (no Anala)"
       },
       {
@@ -4887,12 +4955,12 @@
     "module": "nepal-sambat",
     "kind": "function",
     "signature": "convertDateToNepalSambatCalendar(value: string): NepalSambatCalendarDate | null",
-    "description": "Read an ISO 8601 date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar people: lunar months whose days are lunar days, in a `thva` half (new moon to full moon) and a `ga` half (full moon to new moon).",
+    "description": "Read an ISO 8601 date as a date in Nepal Sambat (NS), a lunisolar calendar of Nepal kept by the Newar people: lunar months whose days are lunar days, in a `thva` half (new moon to full moon) and a `ga` half (full moon to new moon).",
     "sourcePath": "packages/gmt/src/calendrical/nepal-sambat/convert/convertDateToNepalSambatCalendar.ts",
     "examples": [
       {
         "call": "convertDateToNepalSambatCalendar(\"2025-10-22\")",
-        "result": "{ year: 1146, monthCode: \"M01\", fortnight: \"thva\", day: 1, repeatedDay: null, dayOfYear: 1, daysInYear: 384, monthsInYear: 13, inLeapYear: true }"
+        "result": "{ year: 1146, month: 1, monthCode: \"M01\", fortnight: \"thva\", day: 1, repeatedDay: null, dayOfYear: 1, daysInMonth: 30, daysInYear: 384, monthsInYear: 13, inLeapYear: true }"
       },
       {
         "call": "convertDateToNepalSambatCalendar(\"2025-12-21\")?.repeatedDay",
@@ -5074,7 +5142,7 @@
     "examples": [
       {
         "call": "convertDateToRevisedJulianCalendar(\"2800-02-29\")",
-        "result": "{ year: 2800, month: 3, monthCode: \"M03\", day: 1, dayOfYear: 60, daysInMonth: 31, daysInYear: 365, inLeapYear: false, era: \"ce\", eraYear: 2800 }"
+        "result": "{ year: 2800, month: 3, monthCode: \"M03\", day: 1, dayOfYear: 60, daysInMonth: 31, daysInYear: 365, monthsInYear: 12, inLeapYear: false, era: \"ce\", eraYear: 2800 }"
       },
       {
         "call": "convertDateToRevisedJulianCalendar(\"2900-02-28\")?.day",
@@ -5349,7 +5417,7 @@
       },
       {
         "call": "addDateInTibetanCalendar(\"2024-07-06\", { years: 1 })",
-        "result": "\"2025-07-25\" (2025 has no M06L: M06)"
+        "result": "\"2025-07-25\" (2025 has no M05L: M06)"
       },
       {
         "call": "addDateInTibetanCalendar(\"1447-01-26\", { days: -1 })",
@@ -5382,7 +5450,7 @@
       },
       {
         "call": "diffDateAsDurationInTibetanCalendar(\"2024-07-06\", \"2024-08-05\", \"years\")",
-        "result": "\"P1M\" (M06L -> M06)"
+        "result": "\"P1M\" (M05L -> M06)"
       },
       {
         "call": "diffDateAsDurationInTibetanCalendar(\"2024-02-23\", \"2024-03-24\", \"years\")",
@@ -5459,7 +5527,7 @@
         "result": "\"2025-11-20\""
       },
       {
-        "call": "buildDateFromTibetanCalendarYear(2000, \"M01L\", 1)",
+        "call": "buildDateFromTibetanCalendarYear(2000, \"M00L\", 1)",
         "result": "\"2000-02-06\""
       },
       {
@@ -5471,7 +5539,7 @@
         "result": "\"\" (19 is not repeated)"
       },
       {
-        "call": "buildDateFromTibetanCalendarYear(2025, \"M01L\", 1)",
+        "call": "buildDateFromTibetanCalendarYear(2025, \"M00L\", 1)",
         "result": "\"\" (no such leap month)"
       },
       {
@@ -5501,7 +5569,7 @@
       },
       {
         "call": "convertDateToTibetanCalendar(\"2000-02-06\")?.monthCode",
-        "result": "\"M01L\" (New Year in a leap month)"
+        "result": "\"M00L\" (New Year in a leap month)"
       },
       {
         "call": "convertDateToTibetanCalendar(\"2025-11-10\")?.day",
@@ -5549,6 +5617,10 @@
         "result": "\"2028-03-02\""
       },
       {
+        "call": "addDateInVietnameseCalendar(\"2103-02-06\", { days: 1 })",
+        "result": "\"\" (after the last day)"
+      },
+      {
         "call": "addDateInVietnameseCalendar(\"2024-02-30\", { days: 1 })",
         "result": "\"\""
       }
@@ -5586,6 +5658,10 @@
         "result": "\"-P2M\""
       },
       {
+        "call": "diffDateAsDurationInVietnameseCalendar(\"2103-02-06\", \"2103-02-07\", \"days\")",
+        "result": "\"\""
+      },
+      {
         "call": "diffDateAsDurationInVietnameseCalendar(\"2024-02-30\", \"2026-12-20\", \"days\")",
         "result": "\"\""
       }
@@ -5621,6 +5697,10 @@
       {
         "call": "subtractDateInVietnameseCalendar(\"2026-12-20\", { days: 1 })",
         "result": "\"2026-12-19\""
+      },
+      {
+        "call": "subtractDateInVietnameseCalendar(\"1900-01-31\", { days: 1 })",
+        "result": "\"\" (before the first day)"
       },
       {
         "call": "subtractDateInVietnameseCalendar(\"2024-02-30\", { days: 1 })",
@@ -5662,6 +5742,10 @@
       {
         "call": "buildDateFromVietnameseCalendarYear(2026, \"M06L\", 1)",
         "result": "\"\" (2026 has no leap month)"
+      },
+      {
+        "call": "buildDateFromVietnameseCalendarYear(2103, \"M01\", 1)",
+        "result": "\"\""
       }
     ]
   },
@@ -5691,6 +5775,14 @@
       {
         "call": "convertDateToVietnameseCalendar(\"1985-01-20\")?.year",
         "result": "1984"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"1900-01-30\")",
+        "result": "null (before the first day)"
+      },
+      {
+        "call": "convertDateToVietnameseCalendar(\"2103-02-07\")",
+        "result": "null (after the last day)"
       },
       {
         "call": "convertDateToVietnameseCalendar(\"2024-02-30\")",
@@ -5855,7 +5947,7 @@
     "examples": [
       {
         "call": "convertDateToZoroastrianCalendar(\"2026-12-26\", \"shahenshahi\")",
-        "result": "{ year: 1396, month: 5, monthCode: \"M05\", day: 14, dayOfYear: 134, daysInMonth: 30, daysInYear: 365, inLeapYear: false }"
+        "result": "{ year: 1396, month: 5, monthCode: \"M05\", day: 14, dayOfYear: 134, daysInMonth: 30, daysInYear: 365, monthsInYear: 13, inLeapYear: false }"
       },
       {
         "call": "convertDateToZoroastrianCalendar(\"2026-12-26\", \"kadmi\")?.monthCode",
@@ -14681,8 +14773,12 @@
         "result": "\"\" (a CLDR alias Temporal does not accept; use \"gregory\")"
       },
       {
+        "call": "convertDateToCalendar(\"2024-10-03\", \"islamicc\" as never)",
+        "result": "\"2024-10-03[u-ca=islamic-civil]\""
+      },
+      {
         "call": "convertDateToCalendar(\"2024-10-03\", \"taiwan\" as never)",
-        "result": "\"\" (a CLDR alias Temporal does not accept; use \"roc\")"
+        "result": "\"\" (not a calendar id; use \"roc\")"
       },
       {
         "call": "convertDateToCalendar(\"invalid\", \"hebrew\")",
@@ -14821,6 +14917,14 @@
       {
         "call": "formatDate(\"2024-02-03\", \"en-GB\", { dateStyle: \"short\" })",
         "result": "\"03/02/2024\" — the pre-1.16.0 text"
+      },
+      {
+        "call": "formatDate(\"2024-03-20\", \"en-u-ca-hebrew\", { dateStyle: \"long\" })",
+        "result": "\"10 Adar II 5784\""
+      },
+      {
+        "call": "formatDate(\"2024-03-20[u-ca=hebrew]\", \"en\")",
+        "result": "\"\" (name the calendar in the locale)"
       },
       {
         "call": "formatDate(\"invalid\")",
@@ -15034,6 +15138,14 @@
       {
         "call": "formatZonedToParts(\"2024-02-29T00:00:00+00:00[UTC]\", \"en-US\", { timeStyle: \"long\" })",
         "result": "[{ type: \"hour\", value: \"12\" }, { type: \"literal\", value: \":\" }, { type: \"minute\", value: \"00\" }, { type: \"literal\", value: \":\" }, { type: \"second\", value: \"00\" }, { type: \"literal\", value: \"\\u202f\" }, { type: \"dayPeriod\", value: \"AM\" }, { type: \"literal\", value: \" \" }, { type: \"timeZoneName\", value: \"UTC\" }] — the pre-1.16.0 parts"
+      },
+      {
+        "call": "formatDateToParts(\"2024-03-20\", \"en-u-ca-hebrew\", { dateStyle: \"long\" })",
+        "result": "[{ type: \"day\", value: \"10\" }, { type: \"literal\", value: \" \" }, { type: \"month\", value: \"Adar II\" }, { type: \"literal\", value: \" \" }, { type: \"year\", value: \"5784\" }]"
+      },
+      {
+        "call": "formatDateToParts(\"2024-03-20[u-ca=hebrew]\", \"en\")",
+        "result": "[] (name the calendar in the locale)"
       },
       {
         "call": "formatDateToParts(\"invalid\")",
@@ -17742,7 +17854,7 @@
     "module": "locale",
     "kind": "function",
     "signature": "getLocaleEraNames(locale: string | string[], style?: LocaleNameStyle): string[]",
-    "description": "Return a locale's Gregorian era names as [BCE-label, CE-label].",
+    "description": "Return a locale's era names, oldest first. Gregorian (`[BCE-label, CE-label]`) unless the tag names another calendar with `-u-ca-`.",
     "sourcePath": "packages/gmt/src/plain/locale/getLocaleEraNames.ts",
     "examples": [
       {
@@ -17759,7 +17871,19 @@
       },
       {
         "call": "getLocaleEraNames(\"th-TH-u-ca-buddhist\")",
-        "result": "[\"ปีก่อนคริสตกาล\", \"คริสต์ศักราช\"] (the -u-ca- subtag is overridden)"
+        "result": "[\"พุทธศักราช\"]"
+      },
+      {
+        "call": "getLocaleEraNames(\"en-u-ca-japanese\")",
+        "result": "[\"Before Christ\", \"Anno Domini\", \"Meiji\", \"Taishō\", \"Shōwa\", \"Heisei\", \"Reiwa\"]"
+      },
+      {
+        "call": "getLocaleEraNames(\"en-u-ca-chinese\")",
+        "result": "[]"
+      },
+      {
+        "call": "getLocaleEraNames(\"en-u-ca-iso8601\")",
+        "result": "[]"
       },
       {
         "call": "getLocaleEraNames(\"not-a-locale-!!\")",
@@ -17824,12 +17948,12 @@
     "module": "locale",
     "kind": "function",
     "signature": "getLocaleMonthNames(locale: string | string[], style?: LocaleNameStyle): string[]",
-    "description": "Return the 12 Gregorian calendar-month names for a locale, in calendar order (January first, December last — not alphabetical).",
+    "description": "Return a locale's month names in calendar order. Gregorian unless the tag names another calendar with `-u-ca-`.",
     "sourcePath": "packages/gmt/src/plain/locale/getLocaleMonthNames.ts",
     "examples": [
       {
         "call": "getLocaleMonthNames(\"ja-JP\")",
-        "result": "[\"1月\", \"2月\", ... \"12月\"]"
+        "result": "[\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\", \"10月\", \"11月\", \"12月\"]"
       },
       {
         "call": "getLocaleMonthNames(\"de-DE\", \"short\")",
@@ -17840,8 +17964,16 @@
         "result": "[\"J\", \"F\", \"M\", ... \"D\"]"
       },
       {
+        "call": "getLocaleMonthNames(\"en-u-ca-hebrew\")",
+        "result": "[\"Tishri\", \"Heshvan\", \"Kislev\", ... \"Elul\"]"
+      },
+      {
         "call": "getLocaleMonthNames(\"hi-IN-u-ca-indian\")",
-        "result": "[\"जनवरी\", \"फ़रवरी\", ... \"दिसंबर\"] (the -u-ca- subtag is overridden)"
+        "result": "[\"चैत्र\", \"वैशाख\", ... \"फाल्गुन\"]"
+      },
+      {
+        "call": "getLocaleMonthNames(\"en-u-ca-islamic\")",
+        "result": "[]"
       },
       {
         "call": "getLocaleMonthNames(\"not-a-locale-!!\")",
@@ -18018,6 +18150,14 @@
       {
         "call": "parseDateTimeWithPattern(\"19 mai 2024 10:20\", \"d MMMM yyyy HH:mm\", [\"fr-FR\", \"en-US\"])",
         "result": "\"2024-05-19T10:20:00\""
+      },
+      {
+        "call": "parseDateTimeWithPattern(\"20/03/2567 14:30\", \"dd/MM/yyyy HH:mm\", \"th-TH-u-ca-buddhist\")",
+        "result": "\"2024-03-20T14:30:00\""
+      },
+      {
+        "call": "parseDateTimeWithPattern(\"20/03/2567 14:30\", \"dd/MM/yyyy HH:mm\", \"th-TH\")",
+        "result": "\"\" (name the calendar)"
       }
     ]
   },
@@ -18075,6 +18215,22 @@
       {
         "call": "parseDateWithPattern(\"19 mai 2024\", \"d MMMM yyyy\", [\"fr-FR\", \"en-US\"])",
         "result": "\"2024-05-19\""
+      },
+      {
+        "call": "parseDateWithPattern(\"20/03/2567\", \"dd/MM/yyyy\", \"th-TH-u-ca-buddhist\")",
+        "result": "\"2024-03-20\""
+      },
+      {
+        "call": "parseDateWithPattern(\"20/03/2567\", \"dd/MM/yyyy\", \"th-TH\")",
+        "result": "\"\" (Buddhist by default: name the calendar)"
+      },
+      {
+        "call": "parseDateWithPattern(\"15 Adar II 5784\", \"d MMMM yyyy\", \"en-u-ca-hebrew\")",
+        "result": "\"2024-03-25\""
+      },
+      {
+        "call": "parseDateWithPattern(\"令和6年4月1日\", \"GGGGyyyy年M月d日\", \"ja-JP-u-ca-japanese\")",
+        "result": "\"2024-04-01\""
       }
     ]
   },
@@ -18651,6 +18807,14 @@
       {
         "call": "parseMonthDayWithPattern(\"2/30\", \"M/d\")",
         "result": "\"\""
+      },
+      {
+        "call": "parseMonthDayWithPattern(\"15 มีนาคม\", \"d MMMM\", \"th-TH-u-ca-buddhist\")",
+        "result": "\"--03-15\""
+      },
+      {
+        "call": "parseMonthDayWithPattern(\"September 1\", \"MMMM d\", \"en-u-ca-islamic\")",
+        "result": "\"\" (unsupported calendar id)"
       },
       {
         "call": "parseMonthDayWithPattern(\"25 décembre 2024\", \"d MMMM yyyy\", \"fr-FR\")",
@@ -19319,6 +19483,14 @@
       {
         "call": "parseYearMonthWithPattern(\"13/2026\", \"MM/yyyy\")",
         "result": "\"\""
+      },
+      {
+        "call": "parseYearMonthWithPattern(\"มีนาคม 2567\", \"MMMM yyyy\", \"th-TH-u-ca-buddhist\")",
+        "result": "\"2024-03\""
+      },
+      {
+        "call": "parseYearMonthWithPattern(\"10/1403\", \"MM/yyyy\", \"fa-IR-u-ca-persian\")",
+        "result": "\"\" (a Persian month spans two ISO months)"
       },
       {
         "call": "parseYearMonthWithPattern(\"1 octobre 2026\", \"d MMMM yyyy\", \"fr-FR\")",
@@ -22401,7 +22573,7 @@
     "module": "parse",
     "kind": "function",
     "signature": "parseRecurrenceRule(value: string): RecurrenceRule | null",
-    "description": "Parse an RFC 5545 §3.3.10 RECUR value (`FREQ=MONTHLY;BYDAY=-1FR`) into a {@link RecurrenceRule}.",
+    "description": "Parse an RFC 5545 §3.3.10 RECUR value (`FREQ=MONTHLY;BYDAY=-1FR`) into a `RecurrenceRule`.",
     "sourcePath": "packages/gmt/src/recurrence/parse/parseRecurrenceRule.ts",
     "examples": [
       {
@@ -24315,6 +24487,10 @@
       {
         "call": "toJ2000Seconds(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toJ2000Seconds(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24348,6 +24524,10 @@
       {
         "call": "toJulianDate(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toJulianDate(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24385,6 +24565,10 @@
       {
         "call": "toJulianDateParts(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toJulianDateParts(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24418,6 +24602,10 @@
       {
         "call": "toModifiedJulianDate(\"1971-12-31T23:59:59Z\")",
         "result": "null — before 1972"
+      },
+      {
+        "call": "toModifiedJulianDate(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "null — no annotation of any kind"
       }
     ]
   },
@@ -24451,6 +24639,10 @@
       {
         "call": "toTAI(\"1971-12-31T00:00:00Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTAI(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -24488,6 +24680,10 @@
       {
         "call": "toTCG(\"1971-12-31T23:59:59Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTCG(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -24521,6 +24717,10 @@
       {
         "call": "toTT(\"1971-12-31T23:59:59Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTT(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -24558,6 +24758,10 @@
       {
         "call": "toTai64n(\"1971-12-31T00:00:00Z\")",
         "result": "\"\""
+      },
+      {
+        "call": "toTai64n(\"2024-01-01T02:00:00+02:00[Europe/Athens]\")",
+        "result": "\"\" — no annotation of any kind"
       }
     ]
   },
@@ -25923,6 +26127,10 @@
         "description": "Always 365: the calendar has no leap year."
       },
       {
+        "name": "monthsInYear",
+        "description": "Always 13; the last has 5 days."
+      },
+      {
         "name": "inLeapYear",
         "description": "Always false."
       }
@@ -25947,11 +26155,11 @@
       },
       {
         "name": "month",
-        "description": "Ordinal month, 1 to 20. Ordinal 19 is Ayyám-i-Há and ordinal 20 is ʿAláʾ, the nineteenth named month, so `monthCode` carries the number people use: `\"M19\"` is ordinal 20."
+        "description": "Ordinal month, 1 to 20, the number in `monthCode`. Ordinal 19 is Ayyám-i-Há and ordinal 20 is ʿAláʾ."
       },
       {
         "name": "monthCode",
-        "description": "`\"M01\"` to `\"M18\"`, `\"M18L\"` for Ayyám-i-Há, `\"M19\"` for ʿAláʾ."
+        "description": "`\"M01\"` to `\"M20\"`. Ayyám-i-Há occurs every year, so it has a plain code, `M19`. The community counts ʿAláʾ as the 19th month; its code here is `M20`, because Ayyám-i-Há has a code of its own."
       },
       {
         "name": "day",
@@ -25963,11 +26171,15 @@
       },
       {
         "name": "daysInMonth",
-        "description": "19, except in `\"M18L\"` (Ayyám-i-Há), which has 4 or 5."
+        "description": "19, except in `\"M19\"` (Ayyám-i-Há), which has 4 or 5."
       },
       {
         "name": "daysInYear",
         "description": "365 or 366."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "Always 20, with Ayyám-i-Há."
       },
       {
         "name": "inLeapYear",
@@ -26032,7 +26244,7 @@
       },
       {
         "name": "pancawara",
-        "description": "The 5-day week: 1 Umanis, 2 Paing, 3 Pon, 4 Wage, 5 Kliwon."
+        "description": "The 5-day week: 1 Umanis, 2 Paing, 3 Pon, 4 Wage, 5 Kliwon. It is the same week as Java's `pasaran`, with the same numbers."
       },
       {
         "name": "sadwara",
@@ -26114,6 +26326,10 @@
         "description": "365 or 366."
       },
       {
+        "name": "monthsInYear",
+        "description": "Always 12."
+      },
+      {
         "name": "inLeapYear",
         "description": "Whether the year has 366 days."
       }
@@ -26161,6 +26377,10 @@
         "description": "365 or 366."
       },
       {
+        "name": "monthsInYear",
+        "description": "Always 12."
+      },
+      {
         "name": "inLeapYear",
         "description": "Whether the year has 366 days. Nepal names no leap year."
       }
@@ -26174,7 +26394,7 @@
     "module": "burmese-calendar-date",
     "kind": "type",
     "signature": "",
-    "description": "A date's fields in the Burmese (Myanmar) calendar: lunar months of 29 or 30 days, 12 or 13 a year.",
+    "description": "A date's fields in the Burmese calendar: lunar months of 29 or 30 days, 12 or 13 a year.",
     "sourcePath": "packages/gmt/src/types/burmese-calendar-date.ts",
     "examples": [],
     "inlineOn": "convertDateToBurmeseCalendar",
@@ -28373,8 +28593,12 @@
         "description": "Year of the reckoning's era, as elapsed years: the number almanacs print."
       },
       {
+        "name": "month",
+        "description": "Place of the month in the reckoning's year, from 1. In `\"vikram-purnimanta\"` it is the place of the month code in the year's codes, not date order: Chaitra has one number in both halves, though its dark half ends the year. That number is 1, or 2 in a year that opens with `M00L`."
+      },
+      {
         "name": "monthCode",
-        "description": "`M01` (Chaitra) to `M12` (Phalguna) in every reckoning; `MnnL` is the adhika month. It comes before `Mnn` in the two new-moon reckonings. In `\"vikram-purnimanta\"` it sits inside `Mnn`, between its krishna and shukla fortnights, and `M01` krishna is the last fortnight of the year, so sorting by month code does not give date order there."
+        "description": "`M01` (Chaitra) to `M12` (Phalguna) in every reckoning; `MnnL` is the leap month after `Mnn`; `M00L` opens the year. It is the adhika month, and almanacs print it under the name or number of the month after it, so `M05L` is their leap sixth month. In `\"vikram-kartikadi\"` the year starts at `M08`, and in `\"vikram-purnimanta\"` the leap month sits inside the common month, so sorting by code does not give date order there."
       },
       {
         "name": "fortnight",
@@ -28391,6 +28615,10 @@
       {
         "name": "dayOfYear",
         "description": "Civil days into the reckoning's year, 1 to 385."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "Civil days in the month, 29 or 30. In `\"vikram-purnimanta\"` they are those of the month's two halves, 28 to 31: a leap month can lie between them, and Chaitra's bright half is in the next year."
       },
       {
         "name": "daysInYear",
@@ -28458,6 +28686,10 @@
       {
         "name": "daysInYear",
         "description": "365 or 366."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "Always 12."
       },
       {
         "name": "inLeapYear",
@@ -28554,7 +28786,7 @@
     "module": "holiday-rule",
     "kind": "type",
     "signature": "",
-    "description": "Which Easter computus to apply: \"gregorian\" (the Gregorian method) or \"julian\" (the Julian calendar's method, with its date converted to ISO). Either way the result is an ISO date.",
+    "description": "Which Easter computus to apply: \"gregory\" (the Gregorian method) or \"julian\" (the Julian calendar's method, with its date converted to ISO). Either way the result is an ISO date. Both are in use, so the caller names one; there is no default. `\"gregory\"` is the calendar identifier of UTS #35.",
     "sourcePath": "packages/gmt/src/types/holiday-rule.ts",
     "examples": []
   },
@@ -28576,7 +28808,7 @@
       },
       {
         "name": "kind",
-        "description": "Discriminant: a fixed month and day in the ISO calendar. Discriminant: a month code and day in another calendar. Discriminant: a month and day in the Julian calendar, read on the ISO calendar. Discriminant: a month and day in the Revised Julian calendar, read on the ISO calendar. Discriminant: the n-th weekday of an ISO month. Discriminant: a fixed number of days from Easter Sunday. Discriminant: an explicit list of dates."
+        "description": "Discriminant: a fixed month and day in the ISO calendar. Discriminant: a month code and day in another calendar. Discriminant: a date of a calendar's year, given by two functions. Rules with functions cannot be stored as JSON. To store them, store the dates `holidayDates` returns and use the `\"dates\"` kind. Discriminant: a recurring date, given by one function. Rules with functions cannot be stored as JSON. To store them, store the dates `holidayDates` returns and use the `\"dates\"` kind. Discriminant: the n-th weekday of an ISO month. Discriminant: a fixed number of days from Easter Sunday. Discriminant: an explicit list of dates."
       }
     ]
   },
@@ -28852,6 +29084,14 @@
       {
         "name": "daysInYear",
         "description": "Days in the year: the sum of its twelve months."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "Always 12."
+      },
+      {
+        "name": "inLeapYear",
+        "description": "True when the year has more than 354 days."
       }
     ]
   },
@@ -28972,6 +29212,10 @@
         "description": "354 or 355."
       },
       {
+        "name": "monthsInYear",
+        "description": "Always 12."
+      },
+      {
         "name": "inLeapYear",
         "description": "Whether the year has 355 days."
       },
@@ -28999,7 +29243,7 @@
       },
       {
         "name": "pasaran",
-        "description": "1 Legi, 2 Pahing, 3 Pon, 4 Wage, 5 Kliwon."
+        "description": "1 Legi, 2 Pahing, 3 Pon, 4 Wage, 5 Kliwon. It is the same week as Bali's `pancawara`, with the same numbers."
       }
     ]
   },
@@ -29064,6 +29308,10 @@
       {
         "name": "daysInYear",
         "description": "365 or 366."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "Always 12."
       },
       {
         "name": "inLeapYear",
@@ -29147,11 +29395,11 @@
       },
       {
         "name": "month",
-        "description": "Place of the month in its year, 1 to 13. After the leap month, it is one more than the number in `monthCode`."
+        "description": "Place of the month in its year, 1 to 13. From the leap month on, it is one more than the number in `monthCode`."
       },
       {
         "name": "monthCode",
-        "description": "`M01` to `M12`; `MnnL` is the leap month, which comes before `Mnn`."
+        "description": "`M01` to `M12`; `MnnL` is the leap month after `Mnn`; `M00L` opens the year. Almanacs print it under the name or number of the month after it, so `M05L` is their leap sixth month."
       },
       {
         "name": "day",
@@ -29233,6 +29481,10 @@
         "description": "365 or 366."
       },
       {
+        "name": "monthsInYear",
+        "description": "Always 12."
+      },
+      {
         "name": "inLeapYear",
         "description": "Whether the year has 366 days."
       }
@@ -29256,8 +29508,12 @@
         "description": "NS year, 1145 to 1148."
       },
       {
+        "name": "month",
+        "description": "Place of the month in the year, from 1: a leap month counts as a month of its own."
+      },
+      {
         "name": "monthCode",
-        "description": "`M01` (Kachhala), `M02` (Thinla), `M03` (Pohela), `M04` (Silla), `M05` (Chilla), `M06` (Chaula), `M07` (Vachhala), `M08` (Tachhala), `M09` (Dilla), `M10` (Gunla), `M11` (Nyala) to `M12` (Kaula). `MnnL` is Anala, the leap month, before `Mnn`."
+        "description": "`M01` (Kachhala), `M02` (Thinla), `M03` (Pohela), `M04` (Silla), `M05` (Chilla), `M06` (Chaula), `M07` (Vachhala), `M08` (Tachhala), `M09` (Dilla), `M10` (Gunla), `M11` (Nyala) to `M12` (Kaula). `MnnL` is the leap month after `Mnn`, Anala; `M00L` opens the year. Nepal prints only the name Anala; the code is GMT's."
       },
       {
         "name": "fortnight",
@@ -29274,6 +29530,10 @@
       {
         "name": "dayOfYear",
         "description": "Civil days into the year, 1 to 384."
+      },
+      {
+        "name": "daysInMonth",
+        "description": "Civil days in the month, 29 or 30."
       },
       {
         "name": "daysInYear",
@@ -29809,6 +30069,10 @@
         "description": "365 or 366."
       },
       {
+        "name": "monthsInYear",
+        "description": "Always 12."
+      },
+      {
         "name": "inLeapYear",
         "description": "Whether the year has 366 days."
       }
@@ -30157,11 +30421,11 @@
       },
       {
         "name": "month",
-        "description": "Place of the month in its year, 1 to 13. After the leap month, it is one more than the number in `monthCode`."
+        "description": "Place of the month in its year, 1 to 13. From the leap month on, it is one more than the number in `monthCode`."
       },
       {
         "name": "monthCode",
-        "description": "`M01` to `M12`; `MnnL` is the leap month, which comes before `Mnn`."
+        "description": "`M01` to `M12`; `MnnL` is the leap month after `Mnn`; `M00L` opens the year. Almanacs print it under the name or number of the month after it, so `M05L` is their leap sixth month."
       },
       {
         "name": "day",
@@ -30463,7 +30727,7 @@
     "module": "zoroastrian-calendar-date",
     "kind": "type",
     "signature": "",
-    "description": "One of the three calendars Zoroastrian communities use.",
+    "description": "One of the three calendars Zoroastrian communities use, in alphabetical order. None is the default.",
     "sourcePath": "packages/gmt/src/types/zoroastrian-calendar-date.ts",
     "examples": []
   },
@@ -30507,6 +30771,10 @@
       {
         "name": "daysInYear",
         "description": "365 or 366."
+      },
+      {
+        "name": "monthsInYear",
+        "description": "Always 13, with the Gatha days."
       },
       {
         "name": "inLeapYear",
@@ -37747,7 +38015,7 @@
         "result": "\"\" (offset −00:44:30)"
       },
       {
-        "call": "formatRfc2822(\"-000001-06-15T12:00:00+00:00[UTC]\")",
+        "call": "formatRfc2822(\"1899-12-31T12:00:00+00:00[UTC]\")",
         "result": "\"\""
       },
       {
@@ -37965,6 +38233,10 @@
       {
         "call": "formatZonedRange(\"2024-02-29T10:00:00-05:00[America/New_York]\", \"2024-02-29T12:00:00-05:00[America/New_York]\", \"en-US\", { hour: \"numeric\", minute: \"numeric\", timeZoneName: \"long\" })",
         "result": "\"10:00 AM - 12:00 PM Eastern Standard Time\""
+      },
+      {
+        "call": "formatZonedRange(\"2026-10-25T01:30:00+01:00[Europe/London]\", \"2026-10-25T03:00:00+00:00[Europe/London]\", \"en-US\", { hour: \"numeric\", minute: \"numeric\", timeZoneName: \"short\" })",
+        "result": "\"1:30 AM GMT+1 - 3:00 AM GMT\" (the clocks changed in between)"
       },
       {
         "call": "formatZonedRange(\"invalid\", \"2024-02-29T14:00:00.000+00:00[UTC]\", \"fr-FR\")",

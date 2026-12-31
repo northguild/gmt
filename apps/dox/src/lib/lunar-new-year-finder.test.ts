@@ -124,15 +124,25 @@ describe("buildModel", () => {
 });
 
 describe("presets and args", () => {
-  it("opens on this year's Chinese months", () => {
+  const stateOf = (id: string) =>
+    presetState(
+      LUNAR_PRESETS.find((p) => p.id === id)!,
+      THIS_YEAR,
+    );
+
+  it("opens on a year with a leap month, and reads this year from the clock", () => {
     expect(presetState(LUNAR_PRESETS[0]!, THIS_YEAR)).toEqual({
+      year: "2023",
+      calendar: "chinese",
+    });
+    expect(stateOf("this-year")).toEqual({
       year: "2026",
       calendar: "chinese",
     });
   });
 
   it("matches a preset and carries only its id in a link", () => {
-    const state = presetState(LUNAR_PRESETS[3]!, THIS_YEAR);
+    const state = stateOf("y2017-dangi");
     expect(state).toEqual({ year: "2017", calendar: "dangi" });
     expect(matchPreset(state, THIS_YEAR)).toBe("y2017-dangi");
     expect(permalinkOf(state, THIS_YEAR)).toEqual({ preset: "y2017-dangi" });

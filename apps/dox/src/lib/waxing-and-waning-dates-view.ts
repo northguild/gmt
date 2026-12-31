@@ -20,13 +20,15 @@ import {
   type DayGridRow,
 } from "~/widgets/families/calendrical/day-grid";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import { calendricalRow } from "./calendrical-calendars";
 import type { CalendricalLib } from "./calendrical-lib";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import {
+  NO_CALENDAR_DATE,
+  SIGNAL_TEXT,
+  refusedSentence,
+} from "./calendrical-text";
 import {
   MOON_DAY_PHASES,
   PHASE_WORDS,
@@ -262,9 +264,9 @@ export function sentenceOf(
   const { range } = calendarOf(calendar);
   switch (facts.kind) {
     case "refused":
-      return "NO SIGNAL, the library refused what was typed.";
+      return refusedSentence("date");
     case "out-of-range":
-      return `That year has no date in this calendar: the library reads whole lunar years ${range.firstWholeYear} to ${range.lastWholeYear}.`;
+      return `That year has ${NO_CALENDAR_DATE}. ${rangeSentence(range.first, range.last)}`;
     case "no-date":
       return `${facts.month.monthCode} of year ${facts.month.year} has no such day: ${facts.month.days.length} days read.`;
     case "found":

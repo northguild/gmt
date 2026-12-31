@@ -14,16 +14,16 @@
  * in place and nothing changes size: every table has all its rows and every text reserves the
  * widest answer the library gave for any calendar.
  */
+import { onwardLinks } from "./onward-links";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   card,
   dateInput,
-  disclosure,
   field,
   findWidget,
   html,
   idScope,
   section,
-  select,
   setHtml,
   srOnly,
   widget,
@@ -34,7 +34,6 @@ import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { signalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
-import { grow } from "~/widgets/primitives/grow/grow";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
   localeChoices,
@@ -42,9 +41,14 @@ import {
   presetCell,
   presetChoices,
   syncLocale,
+  calendarField,
 } from "~/widgets/families/yearly/calendar-fields";
 import styles from "~/widgets/tools/calendar-converter.module.css";
-import { CALENDAR_SYSTEMS } from "./calendar-systems";
+import {
+  CALENDAR_SYSTEMS,
+  TEMPORAL_CALENDARS,
+  calendarLabel,
+} from "./calendar-systems";
 import { loadCalendarLib, type CalendarLib } from "./calendar-lib";
 import {
   calendarToolMount,
@@ -79,6 +83,8 @@ import {
 } from "./calendar-converter-tables";
 import { nativeTemporal } from "./native-temporal";
 import type { MountFn } from "./widget-mount";
+import { refusedSentence } from "./calendrical-text";
+import { openingNote } from "~/data/calendar-converter-presets";
 
 export type { CalendarConverterArgs } from "./calendar-converter";
 
@@ -97,7 +103,10 @@ function callsOf(text: string): SafeHtml {
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, CONVERTER_PRESETS);
 
-const CALENDAR_OPTIONS = CALENDAR_SYSTEMS.map((c) => ({ value: c, label: c }));
+const CALENDAR_OPTIONS = TEMPORAL_CALENDARS.map(({ id, label }) => ({
+  value: id,
+  label,
+}));
 
 function localeChoicesOf(locale: string) {
   return localeChoices(localeOptions(locale));
@@ -143,15 +152,15 @@ export function renderCalendarConverterTemplate(
       cellClass: styles.wide,
       value: matchPreset(state),
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}${field({
       id: id("date"),
       label: "Date",
       control: ({ id: cid }) => dateInput({ id: cid, value: state.date }),
-    })}${field({
+    })}${calendarField({
       id: id("calendar"),
-      label: "Calendar",
-      control: ({ id: cid }) =>
-        select({ id: cid, value: state.calendar, options: CALENDAR_OPTIONS }),
+      value: state.calendar,
+      options: CALENDAR_OPTIONS,
     })}${localeField({
       id,
       value: state.locale,
@@ -178,17 +187,16 @@ export function renderCalendarConverterTemplate(
     ),
   );
 
-  const calls = section(
-    { id: id("calls"), heading: "4. The calls", level: 3 },
-    disclosure({
-      id: id("calls-toggle"),
-      label: "Every call behind the plates, the cards and the browser's date",
-      flow: true,
-      children: grow(
-        html`<div class="${styles.slot}" id="${id("calls-slot")}">${callsOf(SIZER_TEXT)}</div>`,
-      ),
-    }),
-  );
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: SIZER_LINES,
+    callsLabel:
+      "Every call behind the plates, the cards and the browser's date",
+    callsHeading: "4. The calls",
+    frame: callsOf(SIZER_TEXT),
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Calendar Converter", scope: idPrefix },
@@ -203,9 +211,9 @@ export function renderCalendarConverterTemplate(
 function sentenceOf(model: ConverterModel, state: ConverterState): string {
   const f = model.fields;
   if (model.written === null || f === null) {
-    return `${state.date === "" ? "No date" : state.date}: NO SIGNAL, the library did not accept this date.`;
+    return `${state.date === "" ? "No date" : state.date}: ${refusedSentence("date")}`;
   }
-  return `${state.date} in ${state.calendar}: ${model.written}. Year ${f.year}, month code ${f.monthCode}, day ${f.day}.`;
+  return `${state.date} in ${calendarLabel(state.calendar)}: ${model.written}. Year ${f.year}, month code ${f.monthCode}, day ${f.day}.`;
 }
 
 function setupWidget(

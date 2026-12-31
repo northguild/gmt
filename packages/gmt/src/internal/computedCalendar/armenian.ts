@@ -14,12 +14,7 @@
  * engine accepts would retire it (requested in CLDR-19966); the calendar-id canary watches for that.
  */
 import type { ComputedCalendar } from "./contract";
-import {
-  epochDayOfDate,
-  isoDateString,
-  MAX_EPOCH_DAY,
-  MIN_EPOCH_DAY,
-} from "../epochDay";
+import { epochDayOfDate, MAX_EPOCH_DAY, MIN_EPOCH_DAY } from "../epochDay";
 import { plainDateOf } from "../inputChecks";
 import { balanceFixedMonth, fixedMonthsBetween } from "./fixedMonths";
 import { clampDay } from "./clampDay";
@@ -46,6 +41,7 @@ export interface ArmenianFields {
   dayOfYear: number;
   daysInMonth: number;
   daysInYear: 365;
+  monthsInYear: 13;
   inLeapYear: false;
 }
 
@@ -90,6 +86,7 @@ export function armenianFieldsAt(epochDay: number): ArmenianFields {
     dayOfYear: r + 1,
     daysInMonth: armenianDaysInMonth(year, month),
     daysInYear: DAYS_IN_YEAR,
+    monthsInYear: MONTHS_IN_YEAR,
     inLeapYear: false,
   };
 }
@@ -140,34 +137,4 @@ export function readArmenianDate(value: unknown): ArmenianFields | null {
   const date = plainDateOf(value);
 
   return date === null ? null : armenianFieldsAt(epochDayOfDate(date));
-}
-
-/**
- * The ISO date of an Armenian date given by year, month code and day, or `""` when the year or day
- * is not an integer, the month code is not `M01` to `M13`, the day does not exist, or the date is
- * outside Temporal's range.
- */
-export function buildArmenianDateFromYear(
-  year: unknown,
-  monthCode: unknown,
-  day: unknown,
-): string {
-  if (!Number.isInteger(year) || !Number.isInteger(day)) {
-    return "";
-  }
-  const parts = readMonthCode(monthCode);
-  if (parts === null || parts.isLeap || parts.number > MONTHS_IN_YEAR) {
-    return "";
-  }
-  const y = year as number;
-  const d = day as number;
-  if (d < 1 || d > armenianDaysInMonth(y, parts.number)) {
-    return "";
-  }
-  const epochDay = armenianEpochDayOf(y, parts.number, d);
-  if (epochDay < MIN_EPOCH_DAY || epochDay > MAX_EPOCH_DAY) {
-    return "";
-  }
-
-  return isoDateString(epochDay);
 }

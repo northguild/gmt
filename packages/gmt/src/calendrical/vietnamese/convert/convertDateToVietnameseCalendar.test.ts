@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  isoDateString,
-  MAX_EPOCH_DAY,
-  MIN_EPOCH_DAY,
-} from "../../../internal/epochDay";
+import { isoDateString } from "../../../internal/epochDay";
 import { lunisolarFieldsOf } from "../../../internal/lunisolar/fields";
 import { isoOfString } from "../../../internal/lunisolar/testHelpers";
+import { epochDayOfIso } from "../../../test/computedCalendar/oracle";
 import { NON_STRINGS } from "../../../test/nonStrings";
 import { buildDateFromVietnameseCalendarYear } from "./buildDateFromVietnameseCalendarYear";
 import { convertDateToVietnameseCalendar } from "./convertDateToVietnameseCalendar";
@@ -144,26 +141,26 @@ const rows = [
     inLeapYear: false,
   },
   {
-    iso: "-271821-04-19",
-    year: -271_821,
-    month: 3,
-    monthCode: "M03",
-    day: 17,
-    dayOfYear: 76,
-    daysInMonth: 30,
-    daysInYear: 354,
-    monthsInYear: 12,
-    inLeapYear: false,
+    iso: "1900-01-31",
+    year: 1900,
+    month: 1,
+    monthCode: "M01",
+    day: 1,
+    dayOfYear: 1,
+    daysInMonth: 29,
+    daysInYear: 384,
+    monthsInYear: 13,
+    inLeapYear: true,
   },
   {
-    iso: "+275760-09-13",
-    year: 275_760,
-    month: 7,
-    monthCode: "M07",
-    day: 30,
-    dayOfYear: 207,
-    daysInMonth: 30,
-    daysInYear: 354,
+    iso: "2103-02-06",
+    year: 2102,
+    month: 12,
+    monthCode: "M12",
+    day: 29,
+    dayOfYear: 355,
+    daysInMonth: 29,
+    daysInYear: 355,
     monthsInYear: 12,
     inLeapYear: false,
   },
@@ -245,11 +242,56 @@ describe("convertDateToVietnameseCalendar", () => {
     ${"2024-02-30"}
     ${"2024-01-07T00:00"}
     ${"2026-12-20[u-ca=chinese]"}
+    ${"2103-02-07"}
+    ${"+275760-09-13"}
     ${"+275760-09-14"}
+    ${"1900-01-30"}
+    ${"-271821-04-19"}
     ${"-271821-04-18"}
     ${""}
   `("returns null for '$value'", ({ value }) => {
     expect(convertDateToVietnameseCalendar(value)).toBeNull();
+  });
+
+  // Southern Vietnam printed its calendars at UTC+8, China's offset, to the end of 1975. Tết 1968 on
+  // both days, and the offsets with their years, are printed in Ho Ngoc Duc, "Âm lịch Việt Nam qua
+  // các thời kỳ lịch sử"
+  // (https://web.archive.org/web/2016/http://www.informatik.uni-leipzig.de/~duc/amlich/histcal.html)
+  // and in Helmer Aslaksen, "The Mathematics of the Chinese Calendar", pp. 28-29
+  // (https://web.archive.org/web/20190828014234/https://www.math.nus.edu.sg/aslaksen/calendar/cal.pdf).
+  it("starts exactly four months from 1968 to 1975 a day before chinese, Tết of 1968 and 1969 among them", () => {
+    const firstDays = (dayOf: (iso: string) => number) => {
+      const found: string[] = [];
+      const last = epochDayOfIso("1975-12-31");
+      for (let day = epochDayOfIso("1968-01-01"); day <= last; day++) {
+        const iso = isoDateString(day);
+        if (dayOf(iso) === 1) found.push(iso);
+      }
+      return found;
+    };
+    const vietnamese = firstDays(
+      (iso) => convertDateToVietnameseCalendar(iso)!.day,
+    );
+    const chinese = firstDays(
+      (iso) => lunisolarFieldsOf(isoOfString(iso), "chinese").day,
+    );
+    expect(vietnamese).toHaveLength(chinese.length);
+    expect(
+      vietnamese
+        .map((iso, i) => `${iso} / ${chinese[i]}`)
+        .filter((_, i) => vietnamese[i] !== chinese[i]),
+    ).toEqual([
+      "1968-01-29 / 1968-01-30",
+      "1969-02-16 / 1969-02-17",
+      "1974-12-13 / 1974-12-14",
+      "1975-04-11 / 1975-04-12",
+    ]);
+    for (const tet of ["1968-01-29", "1969-02-16"]) {
+      expect(convertDateToVietnameseCalendar(tet)).toMatchObject({
+        monthCode: "M01",
+        day: 1,
+      });
+    }
   });
 
   it("returns null for a value that is not a string", () => {
@@ -271,11 +313,12 @@ describe("convertDateToVietnameseCalendar", () => {
 
   it("round-trips 500 seeded days through the build function", () => {
     let state = 119;
-    const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1;
+    const first = epochDayOfIso("1900-01-31");
+    const span = epochDayOfIso("2103-02-06") - first + 1;
     const problems: string[] = [];
     for (let i = 0; i < 500; i++) {
       state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
-      const iso = isoDateString(MIN_EPOCH_DAY + (state % span));
+      const iso = isoDateString(first + (state % span));
       const f = convertDateToVietnameseCalendar(iso);
       if (
         f === null ||
@@ -285,5 +328,24 @@ describe("convertDateToVietnameseCalendar", () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it("round-trips every day of lunar 2102, the last year, and reads none after it", () => {
+    const first = epochDayOfIso("2102-02-17");
+    const last = epochDayOfIso("2103-02-06");
+    const problems: string[] = [];
+    for (let day = first; day <= last; day++) {
+      const iso = isoDateString(day);
+      const fields = convertDateToVietnameseCalendar(iso)!;
+      const back = buildDateFromVietnameseCalendarYear(
+        fields.year,
+        fields.monthCode,
+        fields.day,
+      );
+      if (fields.year !== 2102 || back !== iso) problems.push(iso);
+    }
+    expect(problems).toEqual([]);
+    expect(last - first + 1).toBe(355);
+    expect(convertDateToVietnameseCalendar(isoDateString(last + 1))).toBeNull();
   });
 });

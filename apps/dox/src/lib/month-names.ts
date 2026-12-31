@@ -38,13 +38,16 @@ export function namedCodes<C extends string | number>(
 export const fromOne = (...names: string[]): NamedCodes<number> =>
   namedCodes(names.map((name, i) => ({ code: i + 1, name })));
 
-/** One calendar's month names, `M01` to `M12`, and a leap month `MnnL` where it has one. */
+/**
+ * One calendar's month names, `M01` to `M12`, and a leap month `MnnL` where it has one. `MnnL` is
+ * the leap month after `Mnn`, and `M00L` opens a year.
+ */
 export interface MonthNames {
   readonly months: readonly {
     readonly code: string;
     readonly name: string;
   }[];
-  /** `Poush`; an `MnnL` code is named by the calendar's rule for a leap month. */
+  /** `Poush`; an `MnnL` code is named after the month that follows it, by the calendar's rule. */
   nameOf(code: string): string;
   /** `M09 Poush`. */
   textOf(code: string): string;
@@ -54,7 +57,11 @@ export interface MonthNames {
   readonly samples: readonly string[];
 }
 
-/** `leapName` names a leap month from the month whose number it shares, where there is one. */
+/**
+ * `leapName` names a leap month from the month it is printed under, where the calendar has leap
+ * months. An almanac prints a leap month under the name of the month after it, not of the number
+ * in its code.
+ */
 export function monthNames(
   names: readonly string[],
   leapName?: (name: string) => string,
@@ -65,14 +72,13 @@ export function monthNames(
   }));
   const named = namedCodes(months);
   const nameOf = (code: string): string => {
-    const leap = code.endsWith("L");
-    const month = leap ? code.slice(0, -1) : code;
-    const name = named.nameOf(month);
-    return leap && leapName ? leapName(name) : name;
+    if (!code.endsWith("L")) return named.nameOf(code);
+    const after = months[Number(code.slice(1, -1)) % months.length]!.name;
+    return leapName ? leapName(after) : after;
   };
   const textOf = (code: string): string => `${code} ${nameOf(code)}`;
   const codes = months.map((m) => m.code);
-  if (leapName) codes.push(...months.map((m) => `${m.code}L`));
+  if (leapName) codes.push("M00L", ...months.map((m) => `${m.code}L`));
   return {
     months,
     nameOf,

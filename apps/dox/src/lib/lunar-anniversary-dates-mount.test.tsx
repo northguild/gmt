@@ -38,7 +38,7 @@ describe("lunar anniversary dates", () => {
     await ready();
     expect(summary()).toHaveTextContent("2030-02-02");
     expect(summary()).toHaveTextContent("2030-02-03");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(view.root);
   });
 
@@ -60,14 +60,16 @@ describe("lunar anniversary dates", () => {
     await mount({ preset: "leap-sixth" });
     await ready();
     expect(screen.getAllByText(/no date/i).length).toBeGreaterThan(0);
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for a first year that is no number", async () => {
+  it("says a first year that is no number cannot be read", async () => {
     const view = await mount({ preset: "new-year-2030" });
     await ready();
     await view.user.clear(screen.getByRole("textbox", { name: "First year" }));
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     expect(preset()).toHaveValue("custom");
   });
 

@@ -2,23 +2,22 @@
  * What India and Nepal, Day by Day shows, from its facts: the two plates, the year line, the
  * status sentence and the drawing of the month. Kit builders only; no library call.
  */
+import { NEPAL_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import { HINDU_LUNAR_MONTHS } from "~/data/hindu-calendars";
-import {
-  NEPAL_SAMBAT_MONTHS,
-  NEPAL_SAMBAT_RANGE,
-} from "~/data/nepal-calendars";
+import { NEPAL_SAMBAT_MONTHS } from "~/data/nepal-calendars";
 import type { SafeHtml } from "~/widgets/builders";
 import { dayThreads } from "~/widgets/families/calendrical/day-threads";
 import { moonMark } from "~/widgets/families/calendrical/moon-marks";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import {
   NO_YEAR_LENGTH,
   type DayFacts,
   type MonthFacts,
   type Overview,
 } from "./india-and-nepal-day-by-day";
+import { almanacLeapLine } from "./lunar-reader";
 import type { LunarDay, RailNode } from "./lunar-day-rail";
 
 const BLANK = "–";
@@ -26,7 +25,10 @@ const BLANK = "–";
 /** The word said of a predicted day. */
 export const PREDICTION = "prediction";
 
-export const OUTSIDE_LINE = `The tool reads ${NEPAL_SAMBAT_RANGE.first} to ${NEPAL_SAMBAT_RANGE.last}.`;
+export const OUTSIDE_LINE = rangeSentence(
+  NEPAL_SAMBAT_RANGE.first,
+  NEPAL_SAMBAT_RANGE.last,
+);
 
 const indiaMonth = (day: LunarDay): string =>
   `${day.year} ${HINDU_LUNAR_MONTHS.textOf(day.monthCode)}`;
@@ -38,6 +40,12 @@ const halfAndDay = (day: LunarDay, prediction: boolean): string =>
 
 const verdict = (differs: boolean): string =>
   differs ? "Different lunar days" : "Same lunar day";
+
+/** The verdict, with the almanac's number where India's month is a leap month. */
+const dayLine = (differs: boolean, indiaCode: string): string => {
+  const leap = almanacLeapLine(indiaCode);
+  return leap === "" ? verdict(differs) : `${verdict(differs)}.${leap}`;
+};
 
 export const indiaNepalPlates = variantPlates({
   labels: ["India", "Nepal"],
@@ -52,7 +60,7 @@ export const indiaNepalPlates = variantPlates({
     NO_CALENDAR_DATE,
     SIGNAL_TEXT,
   ],
-  lineSamples: [verdict(true), OUTSIDE_LINE],
+  lineSamples: [dayLine(true, "M11L"), OUTSIDE_LINE],
 });
 
 const emptyPlate = {
@@ -95,7 +103,7 @@ export function platesOf(
     ],
     // The months are counted from two new years; only the half and the day are compared.
     ...(facts.differs ? { differs: "bottom" as const } : {}),
-    line: verdict(facts.differs),
+    line: dayLine(facts.differs, facts.india.monthCode),
   };
 }
 
@@ -123,9 +131,10 @@ export const YEAR_SAMPLES = [
 /** The one sentence a screen reader hears after a redraw. */
 export function summaryOf(facts: DayFacts): string {
   if (facts.kind === "refused") return "The text is not a date.";
-  if (facts.kind === "outside") return `${facts.iso}: ${OUTSIDE_LINE}`;
+  if (facts.kind === "outside")
+    return `${facts.iso}: ${NO_CALENDAR_DATE}. ${OUTSIDE_LINE}`;
   const { iso, india, nepal, prediction, differs } = facts;
-  return `${iso}. India: ${indiaMonth(india)}, ${halfAndDay(india, false)}. Nepal: ${nepalMonth(nepal)}, ${halfAndDay(nepal, prediction)}. ${verdict(differs)}. ${yearLine(facts)}`;
+  return `${iso}. India: ${indiaMonth(india)}, ${halfAndDay(india, false)}. Nepal: ${nepalMonth(nepal)}, ${halfAndDay(nepal, prediction)}. ${dayLine(differs, india.monthCode).replace(/\.$/, "")}. ${yearLine(facts)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -154,7 +163,8 @@ function railWords(side: string, rail: readonly RailNode[]): string {
   return `${side} skips ${skipped.length === 0 ? "no number" : named(skipped)} and repeats ${repeated.length === 0 ? "no number" : named(repeated)}.`;
 }
 
-const RAIL_NAMES = "India's lunar days, civil days, Nepal's lunar days";
+const RAIL_NAMES =
+  "Hindu lunisolar lunar days, civil days, Nepal Sambat lunar days";
 const NAMES = {
   across: `Top to bottom: ${RAIL_NAMES}`,
   down: `Left to right: ${RAIL_NAMES}`,

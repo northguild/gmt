@@ -1,5 +1,5 @@
 import { THAI_LUNAR_CALENDAR } from "../../../internal/computedCalendar/thaiLunar";
-import { buildMoonMonthsDate } from "../../../internal/computedCalendar/moonMonths";
+import { buildComputedDate } from "../../../internal/computedCalendar/buildDate";
 
 /**
  * Build the ISO 8601 date of a Thai lunar calendar year, month code and day.
@@ -37,7 +37,7 @@ export function buildDateFromThaiLunarCalendarYear(
   day: number,
 ): string {
   try {
-    return buildMoonMonthsDate(THAI_LUNAR_CALENDAR, year, monthCode, day);
+    return buildComputedDate(THAI_LUNAR_CALENDAR, year, monthCode, day);
   } catch {
     return "";
   }

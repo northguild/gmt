@@ -1,6 +1,7 @@
 import { Temporal } from "../../internal/temporal";
 import { utcIntervalOf } from "../../internal/intervalChecks";
 import { utcInstantOf } from "../../internal/utcInstant";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Split a UTC interval at arbitrary `points`, producing consecutive sub-intervals.
@@ -56,15 +57,8 @@ export function intervalSplitAtUtc(
       return [];
     }
 
-    const parsedPoints: Temporal.Instant[] = [];
-    if (
-      !points.every((point) => {
-        const parsed = utcInstantOf(point);
-        if (parsed === null) return false;
-        parsedPoints.push(parsed);
-        return true;
-      })
-    ) {
+    const parsedPoints = parseEvery(points, utcInstantOf);
+    if (parsedPoints === null) {
       return [];
     }
 

@@ -16,6 +16,7 @@ function printing(text: string): Reference {
   return {
     format: { format: () => text } as unknown as Intl.DateTimeFormat,
     digits: digitSetOf("latn"),
+    minus: "-",
   };
 }
 

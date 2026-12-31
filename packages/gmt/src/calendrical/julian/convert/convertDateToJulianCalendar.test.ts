@@ -15,6 +15,7 @@ describe("convertDateToJulianCalendar", () => {
       dayOfYear: 359,
       daysInMonth: 31,
       daysInYear: 365,
+      monthsInYear: 12,
       inLeapYear: false,
     });
   });
@@ -30,6 +31,7 @@ describe("convertDateToJulianCalendar", () => {
       dayOfYear: 60,
       daysInMonth: 29,
       daysInYear: 366,
+      monthsInYear: 12,
       inLeapYear: true,
     });
   });
@@ -45,6 +47,7 @@ describe("convertDateToJulianCalendar", () => {
       dayOfYear: 366,
       daysInMonth: 31,
       daysInYear: 366,
+      monthsInYear: 12,
       inLeapYear: true,
     });
   });

@@ -1,0 +1,53 @@
+---
+/**
+ * What a calendar tool's dates were compared with, and the days each calendar has. The words are
+ * `lib/evidence-note.ts`; the `.md` twin prints the same (`renderMdxComponents`).
+ */
+import {
+  EVIDENCE_TITLE,
+  evidenceEntries,
+  evidenceIds,
+} from "../lib/evidence-note";
+import Link from "./Link.astro";
+
+interface Props {
+  /** Calendar ids of `data/calendar-facts.ts`, with spaces between them. */
+  calendars: string;
+}
+
+const entries = evidenceEntries(evidenceIds(Astro.props.calendars));
+---
+
+<div class="gmt-evidence">
+  <p><strong>{EVIDENCE_TITLE}</strong></p>
+  <ul>
+    {
+      entries.map((entry) => (
+        <li>
+          {`${entry.name}: `}
+          {entry.sources.map((source, index) => (
+            <>
+              {index > 0 && "; "}
+              {source.href ? (
+                <Link href={source.href}>{source.title}</Link>
+              ) : (
+                source.title
+              )}
+              {`, ${source.checked}`}
+            </>
+          ))}
+          {[entry.sources.length > 0 ? "." : "", entry.computed, entry.range]
+            .filter((said, index) => index === 0 || said)
+            .join(" ")}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .gmt-evidence {
+    border-block-end: 1px solid var(--sl-color-hairline);
+    padding-block-end: 0.5rem;
+  }
+</style>

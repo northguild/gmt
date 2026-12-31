@@ -95,7 +95,7 @@ describe("read_bahai_day_at_sunset against the Sunset Day Switch", () => {
     try {
       await flushWidget();
       expect(screen.getByRole("status", { name: "Summary" })).toHaveTextContent(
-        "NO SIGNAL",
+        "The library cannot read that moment.",
       );
       const out = await callTool({ moment, sunset: "15:53" });
       expect(out.result.phase).toBe("refused");

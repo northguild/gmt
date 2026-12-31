@@ -17,13 +17,15 @@ import {
   type ComparedPreset,
 } from "~/data/lunar-calendars-compared-presets";
 import { isoJan1 } from "./calendar-lag-ruler";
+import { calendarRangeLineOfYear } from "./calendar-range";
 import { calendricalRow } from "./calendrical-calendars";
 import { literal } from "./literal";
 import {
   type LunarCalendarId,
+  lunarDaysNote,
   type LunarPair,
   lunarRow,
-  sinceNote,
+  lunarYearNote,
 } from "./lunar-calendars";
 import type { LunarLib } from "./lunar-lib";
 import { printedDayAt } from "./lunar-printed-steps";
@@ -275,7 +277,7 @@ function dayAtOf(
 
 /** Every line the registry holds for the calendars of a pair, as the note joins them: its widest. */
 export const allNotes = (pair: LunarPair): string | null =>
-  sinceNote(pair, Number.NEGATIVE_INFINITY);
+  lunarYearNote(pair, -Infinity, Infinity);
 
 /**
  * The model of one ISO year, or `null` where the library gives no whole year. `known` shares the
@@ -318,11 +320,14 @@ function readYear(
     days,
     calendars,
     stretches,
-    kinds,
+    // In a year a calendar has no date for every day of, there is nothing to set the other against.
+    kinds: pair.some((id) => calendarRangeLineOfYear(id, year) !== "")
+      ? NO_KINDS
+      : kinds,
     daysApart:
       from1 === undefined || from2 === undefined ? null : from2 - from1,
     isoMonths: isoMonths(lib, from),
-    note: sinceNote(pair, year),
+    note: lunarDaysNote(pair, year, from, `${from.slice(0, -5)}12-31`),
     calls: printed ?? [],
   };
 }

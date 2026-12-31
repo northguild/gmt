@@ -77,17 +77,20 @@ export function readYearWindowOption(
  * null for anything but an integer from 0 to 9900 or `"rolling"`.
  *
  * @param yearWindow the raw `yearWindow` value
+ * @param yearNow today's year as the text writes it, for `"rolling"`; the current UTC ISO year
+ *   when omitted
  * @returns the window's first year, or null
  *
  * @example resolveYearWindow(1950) // 1950
  * @example resolveYearWindow(9901) // null
  */
-export function resolveYearWindow(yearWindow: unknown): number | null {
+export function resolveYearWindow(
+  yearWindow: unknown,
+  yearNow: () => number = () =>
+    Temporal.Now.instant().toZonedDateTimeISO("UTC").year,
+): number | null {
   if (yearWindow === "rolling") {
-    return (
-      Temporal.Now.instant().toZonedDateTimeISO("UTC").year -
-      ROLLING_YEARS_BEFORE_NOW
-    );
+    return yearNow() - ROLLING_YEARS_BEFORE_NOW;
   }
   if (
     typeof yearWindow === "number" &&

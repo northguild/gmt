@@ -2,7 +2,16 @@
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { repeatedDayText } from "./calendrical-field-text";
-import { isoText, printCalls, sampleTexts } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import {
+  isoText,
+  outsideSentence,
+  printCalls,
+  refusedSentence,
+  sampleTexts,
+  SIGNAL_TEXT,
+  signalText,
+} from "./calendrical-text";
 
 let lib: CalendricalLib;
 beforeAll(async () => {
@@ -49,5 +58,28 @@ describe("repeatedDayText", () => {
     ["", ""],
   ])("writes the library's %j as %j", (value, text) => {
     expect(repeatedDayText(value)).toBe(text);
+  });
+});
+
+describe("the shared answer texts", () => {
+  it("writes the signal text with and without a reason", () => {
+    expect(SIGNAL_TEXT).toBe("⟨ NO SIGNAL ⟩");
+    expect(signalText("no reading")).toBe("⟨ NO SIGNAL — no reading ⟩");
+  });
+
+  it("says what the library refused", () => {
+    expect(refusedSentence("year")).toBe("The library cannot read this year.");
+    expect(refusedSentence("Long Count")).toBe(
+      "The library cannot read this Long Count.",
+    );
+  });
+
+  it("states a calendar's range, alone and beside a year past it", () => {
+    expect(rangeSentence(172, 361)).toBe(
+      "This calendar has dates from 172 to 361.",
+    );
+    expect(outsideSentence("2015-03-21", "2205-03-20")).toBe(
+      "That year has no date in this calendar. This calendar has dates from 2015-03-21 to 2205-03-20.",
+    );
   });
 });

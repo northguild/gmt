@@ -2,6 +2,7 @@
  * The chrome of Losar and Tsagaan Sar and the blocks a redraw writes again, drawn without the
  * library. `losar-and-tsagaan-sar-mount.ts` wires them; the pieces are the kit's.
  */
+import { onwardLinks } from "./onward-links";
 import {
   button,
   html,
@@ -24,7 +25,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { LOSAR_PRESETS, PAIR } from "~/data/losar-and-tsagaan-sar-presets";
 import styles from "~/widgets/tools/losar-and-tsagaan-sar.module.css";
@@ -45,7 +46,7 @@ import {
   yearsAxis,
   type LosarView,
 } from "./losar-and-tsagaan-sar-view";
-import { sinceNote } from "./lunar-calendars";
+import { lunarYearNote } from "./lunar-calendars";
 import { readersYear, slidingBounds, yearNumber } from "./year-input";
 
 export const WIDGET_NAME = "losar-and-tsagaan-sar";
@@ -62,7 +63,7 @@ export const JUMPS = [
 ] as const;
 
 /** Every note the years before a calendar came into force can show. */
-const NOTES = sinceNote(PAIR, Number.NEGATIVE_INFINITY) ?? "";
+const NOTES = lunarYearNote(PAIR, -Infinity, Infinity) ?? "";
 
 /** The first years the slider offers, round the reader's year. */
 export const sliderBounds = () =>
@@ -151,7 +152,12 @@ export function renderLosarAndTsagaanSarTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Losar and Tsagaan Sar", scope: idPrefix },

@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-southeast-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import TenWeeksSideBySide from "../../../components/TenWeeksSideBySide.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -18,7 +19,7 @@ The ten weeks run side by side, and some hold one number for several days.
 
 <Fragment slot="intro">
 
-The Balinese Pawukon has ten weeks, of one to ten days, and every date has a place in each of them. [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads all ten from an ISO date. A wuku, the 7-day week that names the others, runs from Redite to Saniscara.
+The Balinese Pawukon has ten weeks, of one to ten days, and every date has a place in each of them. [`convertDateToBalinesePawukon`](/reference/calendrical/balinese-pawukon/convertDateToBalinesePawukon/) reads all ten from an ISO date. A wuku, the 7-day week that names the others, runs from Redite to Saniscara. Bali's five-day week, `pancawara`, is the same week Java calls `pasaran`.
 
 In section 1 choose a date. Section 2 draws the wuku before it and its own: a row for each week, a column for each day, and one cell across the days that share a number. Pick a day in the grid or on the slider to read its ten values in full. Section 3 prints the calls made.
 
@@ -32,7 +33,7 @@ In section 1 choose a date. Section 2 draws the wuku before it and its own: a ro
 
 **The 1-day week.** It has one name, Luang, which falls on 102 of the 210 days in every cycle. An empty cell is a day with no day in this week.
 
-**What the dates are checked against.** The preset dates match published Balinese calendars: the 2026 holy days listed by detikBali, and February 2000 at [kalenderbali.com](https://kalenderbali.com/?bl=2&th=2000).
+**What the dates are checked against.** The preset dates match published Balinese calendars: the 2026 holy days listed by [detikBali](https://www.detik.com/bali/berita/d-8293016/jadwal-lengkap-hari-raya-hindu-sepanjang-tahun-2026-menurut-kalender-bali), and February 2000 at [kalenderbali.com](https://kalenderbali.com/?bl=2&th=2000).
 
 **The names.** The library returns numbers. The names on this page follow the Balinese handbook [Wariga Siddhi](https://purikauhanubud.org/wp-content/uploads/2023/11/Wariga-Siddhi-1.pdf); other sources spell some of them differently.
 
@@ -43,6 +44,8 @@ To see the whole cycle that holds a date, open [Pawukon Cycle Map](/tools/pawuko
 - [Three days held](/tools/ten-weeks-side-by-side/?w=ten-weeks-side-by-side&wa=%7B%22preset%22%3A%22three-days-held%22%7D) — 3 Jaya and 7 Kala from 14 to 16 June 2026.
 - [A cycle begins](/tools/ten-weeks-side-by-side/?w=ten-weeks-side-by-side&wa=%7B%22preset%22%3A%22cycle-begins%22%7D) — 1 Dangu for four days, from 5 April 2026.
 - [All ten names on one day](/tools/ten-weeks-side-by-side/?w=ten-weeks-side-by-side&wa=%7B%22preset%22%3A%22all-ten-names%22%7D) — 29 February 2000.
+
+<EvidenceNote calendars="balinese-pawukon" />
 
 </Fragment>
 

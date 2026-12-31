@@ -62,9 +62,9 @@ describe("read_bahai_year against the Nineteen-Day Year", () => {
         `This day starts at sunset on ${chosen?.sunsetStartsOn}.`,
       ),
     ).toBeVisible();
-    const extra = result.rows?.find((row) => row.code === "M18L");
+    const extra = result.rows?.find((row) => row.code === "M19");
     expect(summary()).toHaveTextContent(
-      `Extra days: ${extra?.days} days in M18L.`,
+      `Extra days: ${extra?.days} days in M19.`,
     );
     expect(result.rows?.map((row) => row.code)).toHaveLength(20);
     for (const holy of result.holyDays ?? []) {

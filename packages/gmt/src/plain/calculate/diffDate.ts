@@ -13,6 +13,7 @@ import {
 } from "../../internal/resolveDurationUnit";
 import type { DateDurationUnit, RoundingOptions } from "../../types";
 import { isOptionsArgument } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the difference between two PlainDate values using the provided `unit`.
@@ -78,12 +79,15 @@ export function diffDate(
       calendarDateOf(date1) !== null && calendarDateOf(date2) !== null;
     // Singular names resolve to their plural (Temporal §13.17); record keys are the plural names.
     const resolved = Array.isArray(unitArg)
-      ? unitArg.map((unit) => resolveDurationUnit(unit))
+      ? parseEvery(unitArg, (unit) => {
+          const plural = resolveDurationUnit(unit);
+          return isDateDurationUnitName(plural) ? plural : null;
+        })
       : resolveDurationUnit(unitArg);
     const isSingleUnit = !Array.isArray(resolved);
     const validUnits = isSingleUnit
       ? isDateDurationUnitName(resolved)
-      : resolved.every(isDateDurationUnitName);
+      : resolved !== null;
 
     if (!validDates || !validUnits) {
       return null;

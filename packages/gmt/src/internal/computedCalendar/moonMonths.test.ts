@@ -1,8 +1,8 @@
+import { buildComputedDate } from "./buildDate";
 import { describe, expect, it } from "vitest";
 import { epochDayOf } from "../epochDay";
 import type { LunisolarYear } from "../lunisolar/yearData";
 import {
-  buildMoonMonthsDate,
   moonDayOf,
   moonMonthsCalendar,
   readMoonMonthsDate,
@@ -139,7 +139,7 @@ describe("readMoonMonthsDate", () => {
   });
 });
 
-describe("buildMoonMonthsDate", () => {
+describe("buildComputedDate", () => {
   // Year 0 starts on 1970-01-01, epoch day 0; the calendar reads from epoch day 10.
   it.each`
     year   | monthCode | day    | expected
@@ -152,11 +152,9 @@ describe("buildMoonMonthsDate", () => {
     ${0}   | ${"M02"}  | ${1.5} | ${""}
     ${0}   | ${2}      | ${1}   | ${""}
   `(
-    "buildMoonMonthsDate($year, $monthCode, $day) is '$expected'",
+    "buildComputedDate($year, $monthCode, $day) is '$expected'",
     ({ year, monthCode, day, expected }) => {
-      expect(buildMoonMonthsDate(CALENDAR, year, monthCode, day)).toBe(
-        expected,
-      );
+      expect(buildComputedDate(CALENDAR, year, monthCode, day)).toBe(expected);
     },
   );
 
@@ -166,9 +164,9 @@ describe("buildMoonMonthsDate", () => {
     ${0}   | ${"M13"}
     ${101} | ${"M01"}
   `(
-    "buildMoonMonthsDate($year, '$monthCode', 1) throws RangeError",
+    "buildComputedDate($year, '$monthCode', 1) throws RangeError",
     ({ year, monthCode }) => {
-      expect(() => buildMoonMonthsDate(CALENDAR, year, monthCode, 1)).toThrow(
+      expect(() => buildComputedDate(CALENDAR, year, monthCode, 1)).toThrow(
         RangeError,
       );
     },

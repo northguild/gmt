@@ -1,0 +1,12 @@
+---
+/**
+ * The dated survey of calendar packages /compare does not compare. The `.md` twin prints the same
+ * (`renderMdxComponents`).
+ */
+import { calendarSurveyParagraphs } from "../lib/calendar-compare";
+import { inlineCodeHtml } from "../lib/inline-code-html";
+
+const paragraphs = calendarSurveyParagraphs();
+---
+
+{paragraphs.map((paragraph) => <p set:html={inlineCodeHtml(paragraph)} />)}

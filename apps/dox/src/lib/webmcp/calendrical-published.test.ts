@@ -2,7 +2,7 @@
  * The two calendrical WebMCP tools say whether a Baháʼí year is published or computed, in the
  * same words and for the same years as the page's note.
  */
-import { BAHAI_PUBLISHED } from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "~/data/calendar-ranges";
 import { def as bench } from "./tools/calendrical-arithmetic-bench";
 import { def as converter } from "./tools/calendrical-converter";
 

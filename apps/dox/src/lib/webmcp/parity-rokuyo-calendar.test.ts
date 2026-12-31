@@ -55,7 +55,9 @@ describe.each(["2017-02-27", "2033-09-23", "2103-02-07"])(
         expect(result.readings).toEqual([]);
         expect(result.sameRokuyo).toBeNull();
         expect(
-          screen.getAllByText("No date in this calendar.")[0],
+          screen.getAllByText(
+            "No date in this calendar. This calendar has dates from 1888-02-12 to 2103-02-06.",
+          )[0],
         ).toBeVisible();
       } else {
         expect(result.readings).toHaveLength(3);

@@ -18,6 +18,10 @@ export interface FinderPreset {
   today?: true;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example pair under correlation 584283, one of several in use.";
+
 export const FINDER_PRESETS: readonly FinderPreset[] = [
   {
     id: "long-count-zero-pair",

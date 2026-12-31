@@ -2,6 +2,11 @@
  * What When Each Solar Month Begins shows, from its facts: the five plates, the status sentence and
  * a page per calendar beside the chosen month's lanes. Kit builders only; no library call.
  */
+import {
+  BIKRAM_SAMBAT_RANGE,
+  HINDU_SOLAR_RANGES,
+} from "~/data/calendar-ranges";
+import { outsideRangeLine, rangeSentence } from "./calendar-range";
 import { html, type SafeHtml } from "~/widgets/builders";
 import {
   type LanesPagerContent,
@@ -9,13 +14,12 @@ import {
 } from "~/widgets/families/calendrical/lanes-pager";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
   blankRows,
   heldWord,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { NO_CALENDAR_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import {
   SOLAR_CALENDARS,
   type MonthStart,
@@ -65,6 +69,15 @@ const predictedLine = (line: string, lanes: readonly SolarLane[]): string => {
     : `${line} ${predicted.calendar.label}: ${NO_OFFICIAL}`;
 };
 
+const rangeOf = (calendar: SolarCalendar) =>
+  calendar.rule === null
+    ? BIKRAM_SAMBAT_RANGE
+    : HINDU_SOLAR_RANGES[calendar.rule];
+
+/** Which days the calendar of a lane has, when `iso` is not one of them. */
+const rangeLineOf = (calendar: SolarCalendar, iso: string): string =>
+  outsideRangeLine(rangeOf(calendar), iso);
+
 export const solarPlates = variantPlates({
   labels: SOLAR_CALENDARS.map((calendar) => calendar.label),
   topGhosts: [
@@ -74,7 +87,14 @@ export const solarPlates = variantPlates({
     NO_CALENDAR_DATE,
     SIGNAL_TEXT,
   ],
-  bottomGhosts: [`day 32, ${PREDICTION}`, NO_CALENDAR_DATE, SIGNAL_TEXT],
+  bottomGhosts: [
+    `day 32, ${PREDICTION}`,
+    NO_CALENDAR_DATE,
+    SIGNAL_TEXT,
+    ...SOLAR_CALENDARS.map((c) =>
+      rangeSentence(rangeOf(c).first, rangeOf(c).last),
+    ),
+  ],
   lineSamples: [
     `Three different day numbers across the four calendars that have a date. Bikram Sambat (Nepal): ${NO_OFFICIAL}`,
   ],
@@ -94,7 +114,7 @@ export function platesOf(
       reading === null
         ? {
             top: NO_CALENDAR_DATE,
-            bottom: NO_CALENDAR_DATE,
+            bottom: rangeLineOf(calendar, facts.date) || NO_CALENDAR_DATE,
             state: "muted" as const,
           }
         : {

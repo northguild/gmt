@@ -8,11 +8,15 @@ import {
   type AnnouncedFacts,
   type DayChoice,
 } from "./announced-month-start";
-import { DATE_SAMPLE, NO_DATE } from "./crescent-tool-view";
+import { DATE_SAMPLE } from "./crescent-tool-view";
 import { plural } from "./plural";
+import { NO_DATE } from "./calendrical-text";
 
 const NOT_ACCEPTED = "not accepted";
 const NOT_ENTERED = "no date entered";
+
+/** The longest words the announced side can hold in place of a date. */
+export const LONGEST_WORDS = [NOT_ENTERED, NOT_ACCEPTED];
 
 /** Whether nothing could be asked: the year or a value of the criterion is not read. */
 const lost = (facts: AnnouncedFacts): boolean =>
@@ -44,7 +48,7 @@ const plate = (
   value,
   line,
   lineSamples: [beforeLine(30)],
-  samples: [DATE_SAMPLE, NOT_ENTERED, NOT_ACCEPTED],
+  samples: [DATE_SAMPLE, ...LONGEST_WORDS],
 });
 
 /** The two plates; blank before the first reading (`null`). */

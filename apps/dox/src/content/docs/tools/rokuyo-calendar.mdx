@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-east-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import RokuyoCalendar from "../../../components/RokuyoCalendar.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -32,13 +33,15 @@ The three ways of numbering the winter of 2033-34 give a type called [`JapaneseL
 
 **What the page asks the library.** [`getDaysInMonth`](/reference/plain/calculate/getDaysInMonth/) gives the length of the month, [`addDate`](/reference/plain/calculate/addDate/) steps to each day, and [`parseDayOfWeekFromDate`](/reference/plain/parse/parseDayOfWeekFromDate/) says which weekday it starts on. For each day, [`convertDateToJapaneseLunisolarCalendar`](/reference/calendrical/japanese-lunisolar/convertDateToJapaneseLunisolarCalendar/) and [`convertDateToRokuyo`](/reference/calendrical/japanese-lunisolar/convertDateToRokuyo/) are called once for each resolution. The page holds no month length, no lunar table and no rule for the names.
 
-**The range.** The library reads 12 February 1888 to 6 February 2103. A day outside it has no date in this calendar, and typed text that is no date reads NO SIGNAL.
+**The range.** The days the library reads are listed under **Checked against**. A day outside them has no date in this calendar, and typed text that is no date reads NO SIGNAL.
 
 **Worth trying:**
 
 - [February 2017](/tools/rokuyo-calendar/?w=rokuyo-calendar&wa=%7B%22preset%22%3A%22cycle-break-2017%22%7D) — a lunar month starts on 26 February.
 - [September 2033](/tools/rokuyo-calendar/?w=rokuyo-calendar&wa=%7B%22preset%22%3A%22split-2033%22%7D) — every day of the month has two names.
 - [February 2034](/tools/rokuyo-calendar/?w=rokuyo-calendar&wa=%7B%22preset%22%3A%22codes-only-2034%22%7D) — from the 19th the names agree while the month codes still differ.
+
+<EvidenceNote calendars="japanese-lunisolar" />
 
 </Fragment>
 

@@ -4,8 +4,8 @@ import { convertDateToBalinesePawukon } from "@northguild/gmt/calendrical/baline
 import { plateTexts } from "~/test/plate-texts";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";
-import { SIGNAL_TEXT } from "../holiday/signal-plates";
 import { dayPlates, paintDayPlates } from "./day-plates";
+import { SIGNAL_TEXT } from "~/lib/calendrical-text";
 
 const GALUNGAN = convertDateToBalinesePawukon("2026-06-17");
 

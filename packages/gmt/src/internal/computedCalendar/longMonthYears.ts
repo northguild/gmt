@@ -100,6 +100,7 @@ export function longMonthCalendar(rule: LongMonthRule): SolarMonthsCalendar {
       dayOfYear: r + 1,
       daysInMonth: daysInMonth(year, month),
       daysInYear: inLeapYear ? 366 : 365,
+      monthsInYear: MONTHS_IN_YEAR,
       inLeapYear,
     };
   };

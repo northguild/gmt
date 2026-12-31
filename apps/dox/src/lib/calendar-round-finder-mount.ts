@@ -11,6 +11,7 @@
  * `signal`. A change redraws in place: the fields keep their elements, so focus survives typing,
  * and every readout reserves the widest answer.
  */
+import { onwardLinks } from "./onward-links";
 import {
   button,
   buttonRow,
@@ -42,10 +43,8 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/calendar-round-finder.module.css";
 import {
@@ -88,6 +87,7 @@ import {
 import { printCalls } from "./calendrical-text";
 import { loadMayaLib, type MayaLib } from "./maya-lib";
 import type { MountFn } from "./widget-mount";
+import { openingNote } from "~/data/calendar-round-finder-presets";
 
 export type { CalendarRoundFinderArgs } from "./calendar-round-finder";
 
@@ -153,6 +153,7 @@ export function renderCalendarRoundFinderTemplate(
       cellClass: styles.wide,
       value: state.preset,
       options: PRESET_OPTIONS,
+      note: openingNote,
     })}<div class="${styles.group}" role="group" aria-label="Tzolkʼin">${textField(id, "tzNumber", "Tzolkʼin number", state.tzNumber)}${textField(id, "tzName", "Tzolkʼin name number", state.tzName)}</div><div class="${styles.group}" role="group" aria-label="Haabʼ">${textField(id, "haabMonth", "Haabʼ month number", state.haabMonth)}${textField(id, "haabDay", "Haabʼ day", state.haabDay)}</div>${textField(id, "onOrBefore", "On or before", state.onOrBefore)}${correlationField(
       {
         id: id("correlation"),
@@ -181,7 +182,7 @@ export function renderCalendarRoundFinderTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Calendar Round Finder", scope: idPrefix },
-    html`${inputs}${reading}${callsSection(id, styles.slot, MAX_CALL_LINES)}`,
+    html`${inputs}${reading}${toolFooter({ id, slotClass: styles.slot, maxCallLines: MAX_CALL_LINES, links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 

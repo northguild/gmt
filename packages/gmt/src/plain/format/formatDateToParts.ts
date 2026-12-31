@@ -25,7 +25,7 @@ import {
  *   runtime's own words: each date part's text is the runtime's name for that field. The weekday
  *   and the time of day come from the real date.
  *   It returns `[]` when the host cannot write any date of that year (far from today, the
- *   host's ICU4C throws for most dates of a year from about +070784).
+ *   host's ICU4C throws for some dates from about +069272 and for most from about +070784).
  * - The caller should iterate the array as returned; reassembling in a fixed
  *   order reintroduces exactly the bug `formatToParts` exists to avoid.
  * - A PlainDate has no time or zone, so no `hour`/`minute`/`second`/`dayPeriod`/`timeZoneName`
@@ -37,7 +37,13 @@ import {
  * - The `formatZonedToParts` example below writes the literal before the day period as
  *   `"\u202f"`, U+202F NARROW NO-BREAK SPACE, which Node 22 and 24 return; Node 26 returns an
  *   ordinary space there (see `formatZonedToParts`).
+ * - Takes a bare ISO date. To write it in another calendar, name the calendar in the locale; a
+ *   `[u-ca=…]` annotation on the value gives `[]`. To drop an annotation first, call
+ *   `convertDateToCalendar(value, "iso8601")`.
  * - Returns `[]` for invalid input.
+ * - In an Islamic calendar, some hosts write a date before the Hijra as a negative year in the
+ *   one era AH (ICU-23327). There a text that would show the year or the era is refused: the
+ *   result is `[]`.
  * - **Compatibility:** before 1.16.0 time options leaked a UTC midnight and a `"UTC"` zone name
  *   into the parts. `formatZonedToParts` on the date at midnight UTC returns those parts.
  * - `options` null returns `[]`, as ECMA-402's CoerceOptionsToObject rejects it. Any
@@ -55,6 +61,8 @@ import {
  * @example formatDateToParts("2024-02-29", "hi-IN", { dateStyle: "full", timeStyle: "full" }) // [{ type: "weekday", value: "गुरुवार" }, { type: "literal", value: ", " }, { type: "day", value: "29" }, { type: "literal", value: " " }, { type: "month", value: "फ़रवरी" }, { type: "literal", value: " " }, { type: "year", value: "2024" }]
  * @example formatDateToParts("2024-02-29", "en-US", { timeStyle: "long" }) // [] — a PlainDate has no time
  * @example formatZonedToParts("2024-02-29T00:00:00+00:00[UTC]", "en-US", { timeStyle: "long" }) // [{ type: "hour", value: "12" }, { type: "literal", value: ":" }, { type: "minute", value: "00" }, { type: "literal", value: ":" }, { type: "second", value: "00" }, { type: "literal", value: "\u202f" }, { type: "dayPeriod", value: "AM" }, { type: "literal", value: " " }, { type: "timeZoneName", value: "UTC" }] — the pre-1.16.0 parts
+ * @example formatDateToParts("2024-03-20", "en-u-ca-hebrew", { dateStyle: "long" }) // [{ type: "day", value: "10" }, { type: "literal", value: " " }, { type: "month", value: "Adar II" }, { type: "literal", value: " " }, { type: "year", value: "5784" }]
+ * @example formatDateToParts("2024-03-20[u-ca=hebrew]", "en") // [] (name the calendar in the locale)
  * @example formatDateToParts("invalid") // []
  * @example formatDateToParts("2024-02-03", ["fr-FR", "en-US"]) // [{ type: "day", value: "03" }, { type: "literal", value: "/" }, …]
  */

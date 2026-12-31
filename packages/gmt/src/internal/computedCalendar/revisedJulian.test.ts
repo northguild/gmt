@@ -59,6 +59,7 @@ describe("Revised Julian leap years", () => {
       revisedJulianFieldsAt(revisedJulianEpochDayOf(year, 12, 31)),
     ).toMatchObject({
       daysInYear: leap ? 366 : 365,
+      monthsInYear: 12,
       inLeapYear: leap,
     });
   });

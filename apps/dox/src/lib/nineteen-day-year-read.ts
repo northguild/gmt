@@ -4,13 +4,14 @@
  * The tool asks the library for the year's first day, then walks the year one month code at a
  * time: each row starts the day after the last one ends (`addDate` by the length the library
  * read). Every row's code and length, the year's length and the two holy days come from the
- * library; the module holds no month code, no month length and no leap rule. A year the library
- * refuses (`""` from the build) is the signal state, and the printed call says so.
+ * library; the module holds no month code, no month length and no leap rule. The build answers `""`
+ * for text that is no whole year (the signal state) and for a whole year past the range ("no date in
+ * this calendar"), and the printed call says so.
  *
  * No DOM. The mount keeps one `yearReader` for its life, so a day that moves inside a year reads
  * no row again, and the WebMCP tool calls the same functions.
  */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import { addDays, fieldOf, readCall, todaysFields } from "./calendrical-calls";
 import type { BahaiLib } from "./bahai-lib";
 import type { CalendricalCall } from "./calendrical-lib";
@@ -66,14 +67,21 @@ export interface Refused {
   call: CalendricalCall;
 }
 
-export type YearReading = YearFacts | Refused;
+/** A whole year the library reads nothing in: it lies past the calendar's range. */
+export interface Outside {
+  kind: "outside";
+  /** The call the library answered `""` to. */
+  call: CalendricalCall;
+}
+
+export type YearReading = YearFacts | Refused | Outside;
 
 /** The month code the year's first day is built from. */
 const FIRST_MONTH_CODE = "M01";
 
 const HOLY_DAYS = [
   ["bab", "Birth of the Báb", "birthOfTheBab"],
-  ["bahaullah", "Birth of Baháʼu'lláh", "birthOfBahaullah"],
+  ["bahaullah", "Birth of Baháʼuʼlláh", "birthOfBahaullah"],
 ] as const;
 
 /** The most calls the widest reading prints: the year's first build, a read and an `addDate` for each row but the last, the two holy days' call and read, and the chosen day's four. */
@@ -88,16 +96,18 @@ export const MAX_CALL_LINES =
 function readYear(lib: BahaiLib, year: number): YearReading {
   const adapter = lib.adapters.bahai;
   const firstCall = adapter.buildFromYear(year, FIRST_MONTH_CODE, 1);
-  if (firstCall.result === "")
-    return { kind: "refused", of: "year", call: firstCall };
+  // Text that is no integer is refused; a whole year with no answer lies outside the range.
+  const unread: Refused | Outside = Number.isNaN(year)
+    ? { kind: "refused", of: "year", call: firstCall }
+    : { kind: "outside", call: firstCall };
+  if (firstCall.result === "") return unread;
   const rows: YearRow[] = [];
   const calls: CalendricalCall[] = [firstCall];
   let start = firstCall.result;
   let days = 0;
   for (let i = 0; i < BAHAI_RANGE.rows; i += 1) {
     const read = adapter.read(start);
-    if (read.kind === "refused")
-      return { kind: "refused", of: "year", call: firstCall };
+    if (read.kind === "refused") return unread;
     calls.push(readCall(read));
     const length = Number(fieldOf(read.fields, "daysInMonth"));
     rows.push({
@@ -110,7 +120,7 @@ function readYear(lib: BahaiLib, year: number): YearReading {
     const next = addDays(lib, start, length);
     calls.push(next);
     start = next.result;
-    if (start === "") return { kind: "refused", of: "year", call: firstCall };
+    if (start === "") return unread;
   }
   const holy: HolyDay[] = [];
   for (const [key, word, name] of HOLY_DAYS) {
@@ -223,10 +233,14 @@ function dayFacts(
 }
 
 /** What one reading of the controls gives the page. */
-export type Reading = { kind: "ok"; facts: YearFacts; day: DayFacts } | Refused;
+export type Reading =
+  | { kind: "ok"; facts: YearFacts; day: DayFacts }
+  | Refused
+  | Outside;
 
 /**
- * The reading of `state`: the year's rows and the chosen day. A year the library refuses, and a
+ * The reading of `state`: the year's rows and the chosen day. A year that is no integer or past
+ * the range, and a
  * day that is no whole number inside the year it read, are `Refused`; the printed call is the
  * build the library answered `""` to, or the read that gave the year's length.
  */
@@ -236,7 +250,7 @@ export function readingOf(
   state: YearState,
 ): Reading {
   const year = readYearOf(yearNumber(state.year));
-  if (year.kind === "refused") return year;
+  if (year.kind !== "year") return year;
   const dayOfYear = yearNumber(state.day);
   if (!Number.isInteger(dayOfYear) || dayOfYear < 1 || dayOfYear > year.days) {
     return {

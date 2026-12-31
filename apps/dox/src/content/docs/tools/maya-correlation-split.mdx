@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-maya
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import MayaCorrelationSplit from "../../../components/MayaCorrelationSplit.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -20,7 +21,7 @@ A Maya date without its correlation names two days.
 
 A Maya Long Count counts days from a fixed zero, and a correlation is the number that says which ISO date that zero falls on. Scholars use more than one, so the same Long Count reads as two different ISO dates, and the same ISO date reads as two different Long Counts. [`convertDateToMayaLongCount`](/reference/calendrical/maya/convertDateToMayaLongCount/) reads an ISO date as a Long Count under a correlation you name, and [`buildDateFromMayaLongCount`](/reference/calendrical/maya/buildDateFromMayaLongCount/) builds the ISO date back. The library has no default correlation, so every call names one.
 
-Pick a preset, or choose whether to start from an ISO date or a Long Count, type it, and type two correlations. Section 2 reads the day under each and says how many days apart the two readings fall. Section 3 prints the calls made. Every date and count on the page is a library result. The other Maya tools are the [Calendar Round Finder](/tools/calendar-round-finder/), the [Long Count Odometer](/tools/long-count-odometer/) and [Maya Twin Wheels](/tools/maya-twin-wheels/), and the [Maya dates](/guides/core-date-operations/calendar-systems/#maya-dates) guide says what the library reads.
+Pick a preset, or choose whether to start from an ISO date or a Long Count, type it, and type two correlations. Section 2 reads the day under each and says how many days apart the two readings fall. Section 3 prints the calls made. Every date and count on the page is a library result. The other Maya tools are the [Calendar Round Finder](/tools/calendar-round-finder/), the [Long Count Odometer](/tools/long-count-odometer/) and [Maya Twin Wheels](/tools/maya-twin-wheels/).
 
 </Fragment>
 
@@ -40,6 +41,8 @@ Pick a preset, or choose whether to start from an ISO date or a Long Count, type
 - [Long Count 9.12.11.5.18](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22classic-period%22%7D) — the same two correlations on a Long Count from the Classic period.
 - [Long Count 0.0.0.0.0](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22zero-day%22%7D) — the day each correlation names for the zero of the count.
 - [Today](/tools/maya-correlation-split/?w=maya-correlation-split&wa=%7B%22preset%22%3A%22today%22%7D) — the date on your clock, read as a Long Count under both.
+
+<EvidenceNote calendars="maya" />
 
 </Fragment>
 

@@ -4,10 +4,6 @@
  * list of ten values.
  */
 
-.slot {
-  min-inline-size: 0;
-}
-
 .grid {
   min-inline-size: 0;
 }

@@ -18,6 +18,7 @@ import type { JavaneseWeton } from "../../../types/javanese-calendar-date";
  * - To find a date with a given weton, use `buildDateFromJavaneseWetonOnOrBefore` or
  *   `buildDateFromJavaneseWetonOnOrAfter`.
  * - Range: TC39 `ISODateWithinLimits`, `-271821-04-19` to `+275760-09-13`.
+ * - Computed by rule; no published table was compared.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "1945-08-17"

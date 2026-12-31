@@ -5,6 +5,7 @@
  * country or feast, and uses month codes, not names.
  */
 import type { FortnightCalendarId } from "./fortnight-calendars";
+import { NO_CALENDAR_DATE } from "~/lib/calendrical-text";
 
 type FortnightPresetInput =
   | {
@@ -23,6 +24,9 @@ export interface FortnightPreset {
   calendar: FortnightCalendarId;
   input: FortnightPresetInput;
 }
+
+/** Why the tool opens on its first preset. */
+export const openingNote = "Opens on the first calendar by name.";
 
 export const FORTNIGHT_PRESETS: readonly FortnightPreset[] = [
   {
@@ -56,8 +60,7 @@ export const FORTNIGHT_PRESETS: readonly FortnightPreset[] = [
   {
     id: "m01-waning-15",
     label: "M01 waning 15, year 1386",
-    description:
-      "A 29-day month has no waning 15, so the library places no day: no date in this calendar.",
+    description: `A 29-day month has no waning 15, so the library places no day: ${NO_CALENDAR_DATE}.`,
     calendar: "burmese",
     input: {
       from: "fortnight",

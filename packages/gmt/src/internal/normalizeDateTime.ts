@@ -6,6 +6,14 @@ const COMPACT_DASH =
   /(?<=(?![\u06F0-\u06F9])\p{Nd})[\u2010-\u2015\u2212](?=(?![\u06F0-\u06F9])\p{Nd})/gu;
 
 /**
+ * A minus sign (U+2212) directly before a number and not directly after one: the sign of a year
+ * before zero or of a zone offset (`fi` "20.4.−271278", `sv` "GMT−5", "M11 −543"), not a range
+ * dash, which is spaced on both sides or on neither.
+ */
+const MINUS_SIGN =
+  /(?<!\p{Nd})\u2212(?=[\p{Nd}\u3007\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D])/gu;
+
+/**
  * Normalize formatted date/time strings for stable comparisons.
  *
  * - Removes bidi control characters (the Unicode `Bidi_Control` property, UAX #9:
@@ -15,7 +23,8 @@ const COMPACT_DASH =
  * - Removes zero-width space and BOM
  * - Normalizes various non-breaking and narrow spaces to plain space
  * - Collapses repeated whitespace to a single space and trims
- * - Normalizes common dash/minus characters to ASCII hyphen-minus
+ * - Normalizes common dash/minus characters to ASCII hyphen-minus; a minus sign stays
+ *   attached to the number it signs
  * - Optionally lowercases the result (disabled by default), in
  *   `opts.locale` (default `"en"`: a language, not one country)
  */
@@ -46,7 +55,7 @@ export function normalizeDateTime(
   //   "۳-۵" as one left-to-right number, which shows a right-to-left range backwards.
   // - Otherwise convert dash-like characters to a spaced " - " so ranges like
   //   "AM- 12:00" become "AM - 12:00".
-  s = s.replace(COMPACT_DASH, "-");
+  s = s.replace(MINUS_SIGN, "-").replace(COMPACT_DASH, "-");
   s = s.replace(/[\u2010-\u2015\u2212]/g, " - ");
 
   // Collapse whitespace and trim

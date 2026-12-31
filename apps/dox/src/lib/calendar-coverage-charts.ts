@@ -1,7 +1,7 @@
 /**
  * The calendar chart on /why-gmt: one horizontal bar per library, the calendars it converts to
- * and does date arithmetic in drawn solid and the ones it can only write dates in drawn hatched
- * above them. GMT is green and every other library slate grey, as on /bundle-size. The rows come
+ * and does date arithmetic in drawn solid, and the ones it only converts to (GMT) or can only
+ * write dates in (another library) drawn hatched above them. GMT is green and every other library slate grey, as on /bundle-size. The rows come
  * from `calendar-coverage.ts` and nothing else. Same render path as the other charts: the
  * build-time SVG (`scripts/render-charts.ts`) and the live mount in `ChartContainer.astro`.
  */
@@ -23,6 +23,7 @@ import {
 } from "./bar-chart-kit";
 import {
   GMT_CALENDARS,
+  calendarFigures,
   libraryCalendars,
   type CoverageCalendar,
   type LibraryCalendars,
@@ -31,7 +32,7 @@ import {
 /** One segment of one library's bar. */
 interface CoverageSegment {
   library: string;
-  series: "works" | "writes";
+  series: "works" | "converts" | "writes";
   count: number;
   hue: BarHue;
 }
@@ -48,12 +49,20 @@ export function coverageSegments(
   const ranked = [...others].sort(
     (a, b) => b.convertAndArithmetic.length - a.convertAndArithmetic.length,
   );
+  const converts = Number(calendarFigures(gmt, others).withArithmetic);
   const rows = [
-    { name: GMT_NAME, hue: GMT_HUE, works: gmt.length, writes: 0 },
+    {
+      name: GMT_NAME,
+      hue: GMT_HUE,
+      works: converts,
+      converts: gmt.length - converts,
+      writes: 0,
+    },
     ...ranked.map((l) => ({
       name: l.name,
       hue: OTHER_HUE,
       works: l.convertAndArithmetic.length,
+      converts: 0,
       writes: l.formatOnly.length,
     })),
   ];
@@ -62,6 +71,12 @@ export function coverageSegments(
       library: row.name,
       series: "works" as const,
       count: row.works,
+      hue: row.hue,
+    },
+    {
+      library: row.name,
+      series: "converts" as const,
+      count: row.converts,
       hue: row.hue,
     },
     {
@@ -87,6 +102,7 @@ export function coverageTooltip(
     color: `var(--gmt-${datum.hue})`,
     rows: [
       { label: "Converts and adds in", value: String(count("works")) },
+      { label: "Only converts to", value: String(count("converts")) },
       { label: "Only writes dates in", value: String(count("writes")) },
     ],
   };
@@ -103,10 +119,10 @@ function coverageDefinition(tooltip?: ChartTooltipExtension) {
         z: "series",
         xScale: "x",
         yScale: "y",
-        layout: stack({ order: ["works", "writes"] }),
+        layout: stack({ order: ["works", "converts", "writes"] }),
         fill: (d) => {
           const s = d as CoverageSegment;
-          return `url(#${s.series === "writes" ? barHatchId(s.hue) : barGradientId(s.hue)})`;
+          return `url(#${s.series === "works" ? barGradientId(s.hue) : barHatchId(s.hue)})`;
         },
         stroke: "var(--gmt-border-strong)",
         strokeWidth: 1,
@@ -131,6 +147,7 @@ export function calendarCoverageLegend(): string {
       hue: "polyfill-previous",
       words: "Another library converts and adds",
     },
+    { kind: "shared", hue: "polyfill-shipped", words: "GMT only converts" },
     {
       kind: "shared",
       hue: "polyfill-previous",
@@ -150,8 +167,9 @@ export function calendarCoverageSummary(
         segments.find((s) => s.library === library),
         segments,
       );
-      const [works, writes] = tooltip.rows.map((r) => r.value);
-      return `${library}: converts and adds in ${works} calendars, only writes dates in ${writes}.`;
+      const [works, converts, writes] = tooltip.rows.map((r) => r.value);
+      const only = converts === "0" ? "" : ` converts only in ${converts},`;
+      return `${library}: converts and adds in ${works} calendars,${only} only writes dates in ${writes}.`;
     }),
   ).toString();
 }
@@ -165,7 +183,7 @@ export const CALENDAR_CHARTS: Record<CalendarChartId, BarChart> = {
     width: 1200,
     height: 420,
     gradients: [barGradient(GMT_HUE), barGradient(OTHER_HUE)],
-    patterns: [barHatch(OTHER_HUE)],
+    patterns: [barHatch(GMT_HUE), barHatch(OTHER_HUE)],
     definition: coverageDefinition as unknown as BarChart["definition"],
   },
 };

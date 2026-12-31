@@ -9,6 +9,7 @@
  * A list button or a press on a day of the grid shows that day. The pager and its buttons are the
  * keyboard path to every match; the grid is a picture.
  */
+import { onwardLinks } from "./onward-links";
 import { CUSTOM_PRESET_ID } from "~/data/rokuyo-day-finder-presets";
 import {
   field,
@@ -44,10 +45,8 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   wireYearControl,
   yearControl,
@@ -92,7 +91,7 @@ import {
   monthPager,
   sentenceOf,
 } from "./rokuyo-day-finder-view";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { readersYear } from "./year-input";
 
@@ -180,7 +179,7 @@ export function renderRokuyoDayFinderTemplate(
 
   return widget(
     { name: WIDGET_NAME, label: "Rokuyō Day Finder", scope: idPrefix },
-    html`${inputs}${days}${callsSection(id, styles.slot, CALL_LINES, "Every call behind the shown day")}`,
+    html`${inputs}${days}${toolFooter({ id, slotClass: styles.slot, maxCallLines: CALL_LINES, callsLabel: "Every call behind the shown day", links: onwardLinks(WIDGET_NAME) })}`,
   );
 }
 
@@ -199,7 +198,7 @@ function setupWidget(
   let state = readArgs({}, thisYear);
   let year: RokuyoYear | null = null;
   let matches: Matches = NO_MATCHES;
-  let waiting = false;
+  const queueDraw = oncePerFrame(window, () => draw(), signal);
 
   /** The counts, the grid's marks and the month lists: what a name, year or weekday changes. */
   function draw(): void {
@@ -270,18 +269,7 @@ function setupWidget(
     signal,
     (next) => {
       setYear(next);
-      if (waiting) return;
-      waiting = true;
-      // A drag sends many years a frame; the last is the one read.
-      afterFrames(
-        window,
-        1,
-        () => {
-          waiting = false;
-          draw();
-        },
-        signal,
-      );
+      queueDraw();
     },
     { bounds: YEAR_BOUNDS },
   );

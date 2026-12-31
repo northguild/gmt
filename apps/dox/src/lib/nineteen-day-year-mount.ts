@@ -11,11 +11,12 @@
  * widget with the mount's `signal`. The year's rows are read once per year for the life of the
  * mount, so a day that moves inside a year reads no row again.
  */
+import { onwardLinks } from "./onward-links";
 import {
   BAHAI_PUBLISHED,
   BAHAI_RANGE,
   BAHAI_YEAR_BOUNDS,
-} from "~/data/bahai-calendar";
+} from "~/data/calendar-ranges";
 import {
   field,
   findWidget,
@@ -51,10 +52,8 @@ import {
   presetChoices,
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/nineteen-day-year.module.css";
@@ -190,7 +189,12 @@ export function renderNineteenDayYearTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Nineteen-Day Year", scope: idPrefix },

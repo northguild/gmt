@@ -51,7 +51,7 @@ describe("same lunar day every month", () => {
     expectRow(1, "M02", "2012-04-15", "moved from day 25");
     expectRow(6, "M07", "2012-09-10", "first of two");
     expect(summary()).toHaveTextContent("Day 25 from 2012-03-17");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(view.root);
   });
 
@@ -59,16 +59,18 @@ describe("same lunar day every month", () => {
     const view = await mount({ preset: "tibetan-25-2012" });
     await view.user.click(reject());
     await vi.waitFor(() => expectRow(1, "M02", "no date"));
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await view.user.click(reject());
     await vi.waitFor(() => expectRow(1, "2012-04-15"));
   });
 
-  it("reads NO SIGNAL for text the library refuses", async () => {
+  it("says text the library refuses cannot be read", async () => {
     const view = await mount({ preset: "tibetan-25-2012" });
     await view.user.clear(start());
     await view.user.type(start(), "2012-13-40");
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this date."),
+    );
     expectRow(0, "⟨ NO SIGNAL ⟩");
     expect(view.permalink()).toContain("2012-13-40");
   });

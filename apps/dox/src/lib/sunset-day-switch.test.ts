@@ -1,5 +1,5 @@
 /** The Sunset Day Switch's facts against the real library, one test per state. */
-import { BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_RANGE } from "~/data/calendar-ranges";
 import {
   CUSTOM_PRESET_ID,
   SUNSET_PRESETS,

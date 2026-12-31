@@ -30,29 +30,6 @@ describe("intervalXorAllZoned", () => {
     ]);
   });
 
-  it("skips a hole in a sparse list of intervals", () => {
-    const sparse = [
-      {
-        start: "2024-01-01T00:00:00+00:00[UTC]",
-        end: "2024-01-02T00:00:00+00:00[UTC]",
-      },
-    ];
-    sparse[2] = {
-      start: "2024-01-03T00:00:00+00:00[UTC]",
-      end: "2024-01-04T00:00:00+00:00[UTC]",
-    };
-    expect(intervalXorAllZoned(sparse)).toEqual([
-      {
-        start: "2024-01-01T00:00:00+00:00[UTC]",
-        end: "2024-01-02T00:00:00+00:00[UTC]",
-      },
-      {
-        start: "2024-01-03T00:00:00+00:00[UTC]",
-        end: "2024-01-04T00:00:00+00:00[UTC]",
-      },
-    ]);
-  });
-
   it("returns both intervals unchanged for two disjoint intervals", () => {
     expect(
       intervalXorAllZoned([
@@ -460,5 +437,18 @@ describe("intervalXorAllZoned in the chinese and dangi calendars", () => {
         end: "2017-09-01T00:00:00+09:00[Asia/Seoul][u-ca=dangi]",
       },
     ]);
+  });
+});
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("intervalXorAllZoned with a hole in the list", () => {
+  it.each`
+    list                                                                                                                                                                                                             | label
+    ${Object.assign(new Array(3), { 0: { start: "2026-01-01T00:00:00+00:00[UTC]", end: "2026-02-01T00:00:00+00:00[UTC]" }, 2: { start: "2026-03-01T00:00:00+00:00[UTC]", end: "2026-04-01T00:00:00+00:00[UTC]" } })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: { start: "2026-01-01T00:00:00+00:00[UTC]", end: "2026-02-01T00:00:00+00:00[UTC]" } })}                                                                                        | ${"a hole first"}
+    ${new Array(1)}                                                                                                                                                                                                  | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                                                                                                                                                                        | ${"2**32 - 1 holes, without walking them"}
+  `("returns [] for '$label'", ({ list }) => {
+    expect(intervalXorAllZoned(list)).toEqual([]);
   });
 });

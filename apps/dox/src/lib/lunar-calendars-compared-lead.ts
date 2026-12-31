@@ -10,6 +10,7 @@
 import { SCANNING_TEXT } from "~/widgets/families/calendrical/scan-lanes";
 import type { ComparedYear, StripKind } from "./lunar-calendars-compared";
 import type { NearYear } from "./lunar-calendars-compared-scan";
+import { refusedSentence } from "./calendrical-text";
 
 /** The nearest differing year each way; `null` while the scan has not read them. */
 export interface Near {
@@ -31,7 +32,7 @@ export const KIND_WORDS: Record<Exclude<StripKind, "none">, string> = {
 };
 
 const NO_NEAR = "None in the strip";
-const NO_SIGNAL = "NO SIGNAL, the library read no such year.";
+const NO_SIGNAL = refusedSentence("year");
 /** The longest year text a typed year can be, as the library prints it. */
 const WIDEST_YEAR = "-275760";
 

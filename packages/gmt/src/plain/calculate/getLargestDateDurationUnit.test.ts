@@ -36,3 +36,16 @@ describe("getLargestDateDurationUnit", () => {
     expect(getLargestDateDurationUnit(units)).toBe("");
   });
 });
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("getLargestDateDurationUnit with a hole in the list", () => {
+  it.each`
+    list                                                       | label
+    ${Object.assign(new Array(3), { 0: "months", 2: "days" })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: "months" })}            | ${"a hole first"}
+    ${new Array(1)}                                            | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                  | ${"2**32 - 1 holes, without walking them"}
+  `("returns '' for '$label'", ({ list }) => {
+    expect(getLargestDateDurationUnit(list)).toBe("");
+  });
+});

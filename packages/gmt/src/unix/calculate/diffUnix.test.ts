@@ -362,3 +362,16 @@ describe("diffUnix nanosecond precision past Number.MAX_SAFE_INTEGER", () => {
     ).toBe(true);
   });
 });
+
+/* oxlint-disable unicorn/no-new-array -- the holes are the point of these rows */
+describe("diffUnix with a hole in the list", () => {
+  it.each`
+    list                                                      | label
+    ${Object.assign(new Array(3), { 0: "days", 2: "hours" })} | ${"a hole in the middle"}
+    ${Object.assign(new Array(2), { 1: "days" })}             | ${"a hole first"}
+    ${new Array(1)}                                           | ${"nothing but a hole"}
+    ${new Array(2 ** 32 - 1)}                                 | ${"2**32 - 1 holes, without walking them"}
+  `("returns null for '$label'", ({ list }) => {
+    expect(diffUnix(0, 86400000, list)).toBeNull();
+  });
+});

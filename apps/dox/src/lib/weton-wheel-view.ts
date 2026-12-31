@@ -11,12 +11,9 @@ import { html, type SafeHtml } from "~/widgets/builders";
 import { cycleRing, type RingHub } from "~/widgets/builders/cycle-ring";
 import { swatch } from "~/widgets/builders/swatch";
 import { blankMonthPage, pickMonthPage } from "~/widgets/builders/month-page";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/weton-wheel.module.css";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import { WEEKDAY_LONG } from "./holiday-widgets";
 import { dayOfMonth, type IsoMonth } from "./iso-month";
 import type { JavaneseLib } from "./javanese-lib";
@@ -269,9 +266,9 @@ export function pageOf(
 /** The sentence a screen reader hears after a control changes what is read. */
 export function sentenceOf(facts: WetonFacts, state: WetonWheelState): string {
   if (facts.status === "refused") {
-    const what =
-      state.start.kind === "birth" ? "birth date" : "weekday and pasaran";
-    return `NO SIGNAL, the library did not accept the ${what}.`;
+    return state.start.kind === "birth"
+      ? refusedSentence("date")
+      : "The library cannot read the weekday and pasaran.";
   }
   if (facts.status === "blank") return `${ASK_BIRTH}.`;
   if (facts.weton === null) {
@@ -280,7 +277,7 @@ export function sentenceOf(facts: WetonFacts, state: WetonWheelState): string {
   const weton = wetonText(facts.weton);
   if (facts.fromStatus === "blank") return `${weton}. ${ASK_FROM}.`;
   if (facts.fromStatus === "refused") {
-    return `${weton}. NO SIGNAL, the library did not accept the date to search from.`;
+    return `${weton}. ${refusedSentence("date")}`;
   }
   const side = (found: Side): string =>
     found.kind === "date" ? found.date : NO_DATE;

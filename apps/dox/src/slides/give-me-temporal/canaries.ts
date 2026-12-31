@@ -15,6 +15,8 @@ export interface CanaryInput {
   readonly failing: number;
   /** The engines that show the bug, when only some do. */
   readonly engines?: readonly string[];
+  /** The releases that show the bug, when only some do. */
+  readonly releases?: string;
 }
 
 interface CanaryGroup {
@@ -51,6 +53,9 @@ const CANARY_TOPICS: Readonly<Record<string, string>> = {
   D32: "Islamic era change",
   D34: "Coptic era change",
   D36: "Era name matching",
+  D37: "Dates before 1582",
+  D38: "Far Hebrew dates",
+  D39: "ISO month names",
 };
 
 /** A title's description: the part after the `—`, without its trailing `(source)`. */
@@ -77,6 +82,6 @@ export const canaryGroups = (groups: readonly CanaryInput[]): CanaryGroup[] =>
       quiet: g.probes - g.failing,
       scope: g.engines?.length
         ? `${g.engines.map(engineLabel).join(" and ")} only`
-        : undefined,
+        : g.releases && `${g.releases} only`,
     };
   });

@@ -86,9 +86,9 @@ const listFormat = new Intl.ListFormat("en-US", {
   type: "conjunction",
 });
 
-/** Namespaces as prose: "`plain`, `zoned`, and `utc`". */
+/** Namespaces as prose: "plain, zoned, and utc". */
 export function formatNamespaceList(rows: readonly NamespaceCount[]): string {
-  return listFormat.format(rows.map((row) => `\`${row.namespace}\``));
+  return listFormat.format(rows.map((row) => row.namespace));
 }
 
 const countFormat = new Intl.NumberFormat(undefined);

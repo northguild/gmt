@@ -5,9 +5,7 @@
 import { table, type SafeHtml } from "~/widgets/builders";
 import { stepsPage } from "~/widgets/families/calendrical/lanes-pager";
 import type { MonthRow } from "./lunar-reader";
-
-/** What a month reads when the library gave no length. */
-const NO_LENGTH = "no date";
+import { NO_DATE } from "./calendrical-text";
 
 const MONTH_COLUMNS = [
   { key: "code", header: "Month", align: "start", numeric: false },
@@ -27,7 +25,7 @@ export const monthRowsPage = (
       rows: rows.map((row) => ({
         code: row.code,
         first: row.first,
-        length: row.days === null ? NO_LENGTH : String(row.days),
+        length: row.days === null ? NO_DATE : String(row.days),
       })),
       rowHeader: "code",
       layout: "fixed",

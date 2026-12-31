@@ -20,12 +20,12 @@ import type { HinduLunisolarReckoning } from "../../../types/hindu-lunisolar-cal
  *   Chaitradi Vikram year is the Shaka year plus 135. `year` and `day` must be integers and
  *   `monthCode` a string; nothing is converted.
  * - `monthCode` `M01` (Chaitra) to `M12`, in every reckoning, or `MnnL` for the adhika month. A
- *   month the year does not have returns `""`. In the two new-moon reckonings `MnnL` comes before
+ *   month the year does not have returns `""`. In the two new-moon reckonings `MnnL` comes after
  *   `Mnn`.
- * - In `"vikram-purnimanta"` the adhika month sits inside `Mnn`, between its krishna and shukla
- *   fortnights, and `M01` krishna is the last fortnight of the year (2083 M01 krishna 1 is
- *   2027-03-23, after M12 shukla; 2084 M01 shukla 1 is 2027-04-07). So there, sorting by month code
- *   does not give date order.
+ * - In `"vikram-purnimanta"` the adhika month `MnnL` sits inside the common month after it,
+ *   between that month's krishna and shukla fortnights, and `M01` krishna is the last fortnight of
+ *   the year (2083 M01 krishna 1 is 2027-03-23, after M12 shukla; 2084 M01 shukla 1 is 2027-04-07).
+ *   So there, sorting by month code does not give date order.
  * - A year with adhika Chaitra begins with the adhika month; authorities differ on this.
  * - `day` is the tithi of the fortnight, 1 to 15; krishna 15 is the new-moon day, printed as 30.
  *   A tithi the month skips returns `""`. Nothing is clamped and no other day is used.
@@ -34,14 +34,14 @@ import type { HinduLunisolarReckoning } from "../../../types/hindu-lunisolar-cal
  * - `"second"` for a tithi on one day returns `""`, as does any value other than `"first"`,
  *   `"second"`, `null` or `undefined`. `null` is accepted so that a converted date's
  *   `repeatedDay` can be passed straight back.
- * - The rule is that of the Report of the Calendar Reform Committee (1955), for its Central Station,
- *   82°30′ E 23°11′ N, with the sunrise of the Rashtriya Panchang (the Sun's centre 47′ below the
- *   horizon). The dates were computed from the JPL DE440 ephemeris. A civil day takes the tithi
- *   current at its sunrise.
- * - A festival can fall on another day than the one found from these dates, and a regional almanac
- *   with its own sunrise can differ by one tithi. New Year of Shaka 1948 was kept on 2026-03-19,
- *   when shukla 1 began and ended between two sunrises: that civil date is krishna 15, and shukla 1
- *   has no date.
+ * - GMT uses one published method: the Indian Calendar Reform Committee's, with sunrise at its
+ *   Central Station (82°30′ E, 23°11′ N). Regional almanacs use other places and methods, so a
+ *   printed date can differ by a day or a month. The rule is that of its Report (1955), and sunrise
+ *   is the Rashtriya Panchang's (the Sun's centre 47′ below the horizon). The dates were computed
+ *   from the JPL DE440 ephemeris. A civil day takes the tithi current at its sunrise.
+ * - A festival can fall on another day than the one found from these dates. New Year of Shaka 1948
+ *   was kept on 2026-03-19, when shukla 1 began and ended between two sunrises: that civil date is
+ *   krishna 15, and shukla 1 has no date.
  * - Dates from 2026 on rest on a predicted Earth rotation. An error of 10 seconds in it can change at
  *   most one date before 2050 and five after.
  * - Evidence: every day of 1984-03-22 to 1985-03-21, 1992-03-21 to 1993-03-21 and 2017-03-22 to
@@ -66,10 +66,10 @@ import type { HinduLunisolarReckoning } from "../../../types/hindu-lunisolar-cal
  * @example buildDateFromHinduLunisolarCalendarYear(1948, "M01", "shukla", 2, "shaka-amanta") // "2026-03-20"
  * @example buildDateFromHinduLunisolarCalendarYear(2083, "M03", "krishna", 1, "vikram-purnimanta") // "2026-05-02"
  * @example buildDateFromHinduLunisolarCalendarYear(2082, "M08", "shukla", 1, "vikram-kartikadi") // "2025-10-22"
- * @example buildDateFromHinduLunisolarCalendarYear(1948, "M03L", "shukla", 1, "shaka-amanta") // "2026-05-17"
+ * @example buildDateFromHinduLunisolarCalendarYear(1948, "M02L", "shukla", 1, "shaka-amanta") // "2026-05-17"
  * @example buildDateFromHinduLunisolarCalendarYear(1947, "M09", "krishna", 15, "shaka-amanta", { repeatedDay: "second" }) // "2025-12-20"
  * @example buildDateFromHinduLunisolarCalendarYear(1948, "M01", "shukla", 1, "shaka-amanta") // "" (skipped)
- * @example buildDateFromHinduLunisolarCalendarYear(1947, "M03L", "shukla", 1, "shaka-amanta") // "" (no adhika month)
+ * @example buildDateFromHinduLunisolarCalendarYear(1947, "M02L", "shukla", 1, "shaka-amanta") // "" (no adhika month)
  * @example buildDateFromHinduLunisolarCalendarYear(1904, "M01", "shukla", 1, "shaka-amanta") // "" (before the range)
  */
 export function buildDateFromHinduLunisolarCalendarYear(

@@ -84,7 +84,9 @@ describe("diffDateAsDurationInArmenianCalendar", () => {
       const next = (): string => {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
 
-        return isoDateString(MIN_EPOCH_DAY + 1 + (state % span));
+        return isoDateString(
+          MIN_EPOCH_DAY + 1 + Math.floor((state / 2 ** 32) * span),
+        );
       };
       for (let i = 0; i < 300; i++) {
         const a = next();

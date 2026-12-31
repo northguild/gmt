@@ -8,9 +8,8 @@ import {
 } from "~/data/zoroastrian-calendar";
 import { type SafeHtml } from "~/widgets/builders";
 import { hold } from "~/widgets/builders/hold";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { isoPlates } from "~/widgets/families/zoroastrian/variant-plates";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import {
   ALL_LINE,
   EMPTY_YEAR_LINE,
@@ -74,7 +73,7 @@ export const projectionSlot = (text: string): SafeHtml =>
 export function summaryOf(facts: DaysFacts): string {
   if (facts.kind === "empty") return facts.line;
   if (facts.kind === "refused") {
-    return "No signal. The library cannot read this year.";
+    return `No signal. ${refusedSentence("year")}`;
   }
   const answers = facts.rows.map((row) => {
     const name = CALENDAR_NAMES[row.variant];

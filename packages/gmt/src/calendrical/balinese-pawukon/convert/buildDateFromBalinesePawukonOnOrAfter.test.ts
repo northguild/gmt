@@ -86,12 +86,12 @@ describe("buildDateFromBalinesePawukonOnOrAfter", () => {
     let state = 134;
     const next = (bound: number) => {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-      return state % bound;
+      return Math.floor((state / 2 ** 32) * bound);
     };
     const span = MAX_EPOCH_DAY - MIN_EPOCH_DAY + 1 - 420;
     const problems: string[] = [];
     for (let i = 0; i < 1000; i++) {
-      const day = MIN_EPOCH_DAY + 210 + (next(2 ** 30) % span);
+      const day = MIN_EPOCH_DAY + 210 + next(span);
       const iso = isoDateString(day);
       const own = convertDateToBalinesePawukon(iso)!;
       if (find(own, iso) !== iso) problems.push(`own ${iso}`);

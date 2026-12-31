@@ -3,10 +3,10 @@
  * calendar, the day built back from each one's fields, and the window of days round it. The mount
  * and the page's WebMCP tool both read these. No DOM; every date is a library call.
  */
+import { HINDU_LUNISOLAR_RANGE } from "~/data/calendar-ranges";
 import type { HinduLunisolarReckoning } from "@northguild/gmt";
 import {
   HINDU_LUNAR_MONTHS,
-  HINDU_LUNISOLAR_RANGE,
   HINDU_RECKONING_LABELS,
 } from "~/data/hindu-calendars";
 import { MONTH_NAMES_PRESETS } from "~/data/one-day-three-month-names-presets";

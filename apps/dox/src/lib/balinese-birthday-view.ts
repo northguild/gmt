@@ -10,7 +10,6 @@
 import { html, type SafeHtml } from "~/widgets/builders";
 import { unbrokenDates } from "~/widgets/builders/nobreak";
 import { swatch, type SwatchOptions } from "~/widgets/builders/swatch";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/balinese-birthday.module.css";
 import {
   BIRTHDAY_ROWS,
@@ -18,7 +17,7 @@ import {
   type BirthdayFacts,
   type BirthdayState,
 } from "./balinese-birthday";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import { dayText } from "./pawukon-reader";
 
 const RETURNS_HEADING = "Your Pawukon day";
@@ -143,14 +142,14 @@ export const readLineHtml = (
 /** The sentence a screen reader hears for the day and the two kinds of birthday. */
 export function sentenceOf(facts: BirthdayFacts, state: BirthdayState): string {
   if (facts.status === "refused") {
-    return "NO SIGNAL, the library did not accept the birth date.";
+    return refusedSentence("date");
   }
   if (facts.status === "outside" || facts.day === null) {
     return `${readLine(facts, state)}.`;
   }
   const returns =
     facts.returns === null
-      ? "NO SIGNAL, the library did not accept the date to show returns from"
+      ? "not read"
       : facts.returns.map((r) => r.date || NO_DATE).join(", ");
   const birthdays = facts.birthdays.map((b) => b.date).join(", ");
   return `${readLine(facts, state)}. ${dayText(facts.day)}. Next returns: ${returns}.${birthdays === "" ? "" : ` Calendar birthdays: ${birthdays}.`}`;

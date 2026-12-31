@@ -24,9 +24,9 @@ describe("formatZonedRange", () => {
     ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "longGeneric" }}  | ${"10:00 AM – 12:00 PM Eastern Time"}                     | ${"timeZoneName longGeneric"}
     ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }}  | ${"10:00 AM – 12:00 PM GMT-5"}                            | ${"timeZoneName shortOffset"}
     ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "longOffset" }}   | ${"10:00 AM – 12:00 PM GMT-05:00"}                        | ${"timeZoneName longOffset"}
-    ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ dayPeriod: "narrow" }}                                              | ${"in the morning"}                                       | ${"dayPeriod narrow"}
-    ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ dayPeriod: "short" }}                                               | ${"in the morning"}                                       | ${"dayPeriod short"}
-    ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ dayPeriod: "long" }}                                                | ${"in the morning"}                                       | ${"dayPeriod long"}
+    ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ dayPeriod: "narrow" }}                                              | ${"in the morning - n"}                                   | ${"dayPeriod narrow"}
+    ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ dayPeriod: "short" }}                                               | ${"in the morning - noon"}                                | ${"dayPeriod short"}
+    ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ dayPeriod: "long" }}                                                | ${"in the morning - noon"}                                | ${"dayPeriod long"}
     ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ formatMatcher: "basic" }}                                           | ${"2/29/2024, 10:00:00 AM – 12:00:00 PM"}                 | ${"formatMatcher basic"}
     ${"2024-02-29T10:00:00-05:00[America/New_York]"} | ${"2024-02-29T12:00:00-05:00[America/New_York]"} | ${"en-US"} | ${{ formatMatcher: "best fit" }}                                        | ${"2/29/2024, 10:00:00 AM – 12:00:00 PM"}                 | ${"formatMatcher best fit"}
   `(
@@ -504,6 +504,21 @@ describe("formatZonedRange", () => {
     },
   );
 
+  // bo-IN
+  it.each`
+    from                                         | to                                         | options                                                                | expected
+    ${rangeByLocale[MustTestLocales.boIN].start} | ${rangeByLocale[MustTestLocales.boIN].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"སྤྱི་ལོ་2024 ཟླ་བ་གཉིས་པའི་ཚེས་3 2:30:45 ཕྱི་དྲོ་ GMT+5:30 - 4:46:15 ཕྱི་དྲོ་ GMT+5:30"}
+    ${rangeByLocale[MustTestLocales.boIN].start} | ${rangeByLocale[MustTestLocales.boIN].end} | ${{ dateStyle: "short", timeStyle: "short" }}                          | ${"2024-02-03 2:30-4:46 ཕྱི་དྲོ་"}
+    ${rangeByLocale[MustTestLocales.boIN].start} | ${rangeByLocale[MustTestLocales.boIN].end} | ${{ hour: "numeric", minute: "numeric", timeZoneName: "shortOffset" }} | ${"2:30-4:46 ཕྱི་དྲོ་ GMT+5:30"}
+  `(
+    "formats valid zoned datetime range for bo-IN with $options",
+    ({ from, to, options, expected }) => {
+      expect(formatZonedRange(from, to, MustTestLocales.boIN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
   it.each`
     from                                         | to                                         | options                                                                | expected
     ${rangeByLocale[MustTestLocales.bnBD].start} | ${rangeByLocale[MustTestLocales.bnBD].end} | ${{ dateStyle: "long", timeStyle: "long" }}                            | ${"৩ ফেব্রুয়ারি, ২০২৪ ২:৩০:৪৫ PM GMT +৬ - ৪:৪৬:১৫ PM GMT +৬"}
@@ -759,11 +774,11 @@ describe("formatZonedRange keeps the requested timeZoneName style", () => {
 
   it.each`
     from                                                | to                                                  | locale     | extra                                         | expected
-    ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "long" }}                   | ${"1:00 – 3:30 AM Eastern Daylight Time"}
+    ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "long" }}                   | ${"1:00 AM Eastern Standard Time - 3:30 AM Eastern Daylight Time"}
     ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "longGeneric" }}            | ${"1:00 – 3:30 AM Eastern Time"}
-    ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "shortOffset" }}            | ${"1:00 – 3:30 AM GMT-4"}
-    ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "longOffset" }}             | ${"1:00 – 3:30 AM GMT-04:00"}
-    ${"2024-04-07T01:00:00+11:00[Australia/Lord_Howe]"} | ${"2024-04-07T02:30:00+10:30[Australia/Lord_Howe]"} | ${"en-AU"} | ${{ timeZoneName: "long" }}                   | ${"1:00 – 2:30 am Lord Howe Standard Time"}
+    ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "shortOffset" }}            | ${"1:00 AM GMT-5 - 3:30 AM GMT-4"}
+    ${"2024-03-10T01:00:00-05:00[America/New_York]"}    | ${"2024-03-10T03:30:00-04:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "longOffset" }}             | ${"1:00 AM GMT-05:00 - 3:30 AM GMT-04:00"}
+    ${"2024-04-07T01:00:00+11:00[Australia/Lord_Howe]"} | ${"2024-04-07T02:30:00+10:30[Australia/Lord_Howe]"} | ${"en-AU"} | ${{ timeZoneName: "long" }}                   | ${"1:00 am Lord Howe Daylight Time - 2:30 am Lord Howe Standard Time"}
     ${"2024-02-29T10:00:00-05:00[America/New_York]"}    | ${"2024-02-29T14:00:00-05:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "shortOffset" }}            | ${"10:00 AM – 2:00 PM GMT-5"}
     ${"2024-02-29T10:00:00-05:00[America/New_York]"}    | ${"2024-02-29T12:00:00-05:00[America/New_York]"}    | ${"en-US"} | ${{ timeZoneName: "long", hourCycle: "h23" }} | ${"10:00 – 12:00 Eastern Standard Time"}
     ${"2024-02-29T10:00:00+00:00[UTC]"}                 | ${"2024-02-29T12:00:00+00:00[UTC]"}                 | ${"en-US"} | ${{ timeZoneName: "long" }}                   | ${"10:00 AM – 12:00 PM Coordinated Universal Time"}
@@ -788,13 +803,13 @@ describe("formatZonedRange keeps the requested timeZoneName style", () => {
 
   it.each`
     from                                          | to                                            | locale     | extra
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "long" }}
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "longGeneric" }}
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "shortOffset" }}
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "longOffset" }}
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"zh-CN"} | ${{ timeZoneName: "long" }}
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"zh-CN"} | ${{ timeZoneName: "longGeneric" }}
-    ${"2024-03-31T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-31T03:30:00+02:00[Europe/Berlin]"} | ${"zh-CN"} | ${{ timeZoneName: "shortOffset" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "long" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "longGeneric" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "shortOffset" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"de"}    | ${{ timeZoneName: "longOffset" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"zh-CN"} | ${{ timeZoneName: "long" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"zh-CN"} | ${{ timeZoneName: "longGeneric" }}
+    ${"2024-03-29T01:30:00+01:00[Europe/Berlin]"} | ${"2024-03-29T03:30:00+01:00[Europe/Berlin]"} | ${"zh-CN"} | ${{ timeZoneName: "shortOffset" }}
     ${"2024-02-29T10:30:00+05:30[Asia/Kolkata]"}  | ${"2024-02-29T12:30:00+05:30[Asia/Kolkata]"}  | ${"en-IN"} | ${{ timeZoneName: "long" }}
     ${"2024-02-29T10:30:00+05:30[Asia/Kolkata]"}  | ${"2024-02-29T12:30:00+05:30[Asia/Kolkata]"}  | ${"en-IN"} | ${{ timeZoneName: "shortOffset" }}
   `(
@@ -925,6 +940,119 @@ describe("formatZonedRange in a right-to-left locale", () => {
           },
         ),
       ).toBe(expected);
+    },
+  );
+});
+
+// Greek writes a long zone name for an hour alone with a 24-hour clock or outside the Gregorian
+// calendar, and a short one in a range. A range takes the name a single date writes (`el` buddhist writes -04:00 for
+// `shortOffset` too). Temporal: 10:00 and 12:00 on 2021-06-15 in New York are at -04:00.
+describe("formatZonedRange where a single date and a range name the zone differently", () => {
+  it.each`
+    locale                   | timeZoneName     | zone
+    ${"el-u-ca-buddhist"}    | ${"long"}        | ${"Ανατολική θερινή ώρα Βόρειας Αμερικής"}
+    ${"el-u-ca-buddhist"}    | ${"longGeneric"} | ${"Ανατολική ώρα Βόρειας Αμερικής"}
+    ${"el-u-ca-buddhist"}    | ${"shortOffset"} | ${"GMT-04:00"}
+    ${"el-u-ca-buddhist"}    | ${"longOffset"}  | ${"GMT-04:00"}
+    ${"el-polyton-u-ca-roc"} | ${"long"}        | ${"Ανατολική θερινή ώρα Βόρειας Αμερικής"}
+    ${"el-u-ca-hebrew"}      | ${"long"}        | ${"Ανατολική θερινή ώρα Βόρειας Αμερικής"}
+    ${"el-u-ca-japanese"}    | ${"longOffset"}  | ${"GMT-04:00"}
+  `(
+    "names the zone for $locale with $timeZoneName",
+    ({ locale, timeZoneName, zone }) => {
+      expect(
+        formatZonedRange(
+          "2021-06-15T10:00:00-04:00[America/New_York]",
+          "2021-06-15T12:00:00-04:00[America/New_York]",
+          locale,
+          { hour: "numeric", timeZoneName },
+        ),
+      ).toBe(`10 π.μ. - 12 μ.μ. ${zone}`);
+    },
+  );
+});
+
+// With a 24-hour clock Greek writes a long zone name for one time and `GMT-4` in a range, in the
+// Gregorian calendar too. Temporal: 06:30 and 09:30 on 2024-07-10 in New York are at -04:00, and
+// on 2024-11-03 00:30 is at -04:00 and 09:30 at -05:00.
+describe("formatZonedRange where Greek names the zone", () => {
+  it.each`
+    locale          | extra                                                            | zone
+    ${"el"}         | ${{ hour12: false, timeZoneName: "long" }}                       | ${"Ανατολική θερινή ώρα Βόρειας Αμερικής"}
+    ${"el-polyton"} | ${{ hourCycle: "h23", timeZoneName: "long" }}                    | ${"Ανατολική θερινή ώρα Βόρειας Αμερικής"}
+    ${"el"}         | ${{ hour12: false, timeZoneName: "longGeneric" }}                | ${"Ανατολική ώρα Βόρειας Αμερικής"}
+    ${"el"}         | ${{ hour12: false, timeZoneName: "shortOffset" }}                | ${"GMT-04:00"}
+    ${"el"}         | ${{ hour12: false, timeZoneName: "longOffset" }}                 | ${"GMT-04:00"}
+    ${"el"}         | ${{ hour12: false, calendar: "buddhist", timeZoneName: "long" }} | ${"Ανατολική θερινή ώρα Βόρειας Αμερικής"}
+  `(
+    "writes the 24-hour range for $locale with timeZoneName $extra.timeZoneName and calendar $extra.calendar",
+    ({ locale, extra, zone }) => {
+      expect(
+        formatZonedRange(
+          "2024-07-10T06:30:00-04:00[America/New_York]",
+          "2024-07-10T09:30:00-04:00[America/New_York]",
+          locale,
+          { hour: "numeric", ...extra },
+        ),
+      ).toBe(`06-09 ${zone}`);
+    },
+  );
+
+  it.each`
+    calendar      | expected
+    ${"buddhist"} | ${"12 π.μ. (Ανατολική θερινή ώρα Βόρειας Αμερικής) - 9 π.μ. (Ανατολική χειμερινή ώρα Βόρειας Αμερικής)"}
+    ${"japanese"} | ${"12 π.μ. (Ανατολική θερινή ώρα Βόρειας Αμερικής) - 9 π.μ. (Ανατολική χειμερινή ώρα Βόρειας Αμερικής)"}
+  `(
+    "names both zones across a clock change in the $calendar calendar",
+    ({ calendar, expected }) => {
+      expect(
+        formatZonedRange(
+          "2024-11-03T00:30:00-04:00[America/New_York]",
+          "2024-11-03T09:30:00-05:00[America/New_York]",
+          "el",
+          { hour: "numeric", timeZoneName: "long", calendar },
+        ),
+      ).toBe(expected);
+    },
+  );
+});
+
+/*
+ * Morocco is at +01:00 and at +00:00 during Ramadan, so a zone name there has digits on some dates
+ * and none on others. The dates are read off the calendar: 1 March 2024 is 11 Esfand 1402 and
+ * 21 Adar I 5784, and 2024 is Reiwa 6 and 2567 BE.
+ */
+describe("formatZonedRange where a zone name has digits on some dates only", () => {
+  it.each`
+    timeZone               | locale  | calendar      | options                                                                       | expected
+    ${"Africa/Casablanca"} | ${"en"} | ${"persian"}  | ${{ hour: "numeric", timeZoneName: "long" }}                                  | ${"12/11/1402 AP, 7 AM GMT+01:00 - 4/22/1403 AP, 7 PM GMT+01:00"}
+    ${"Africa/El_Aaiun"}   | ${"en"} | ${"persian"}  | ${{ hour: "numeric", timeZoneName: "short" }}                                 | ${"12/11/1402 AP, 7 AM GMT+1 - 4/22/1403 AP, 7 PM GMT+1"}
+    ${"Africa/Casablanca"} | ${"en"} | ${"japanese"} | ${{ year: "numeric", month: "long", hour: "numeric", timeZoneName: "short" }} | ${"March 6 Reiwa at 7 AM GMT+1 - July 6 Reiwa at 7 PM GMT+1"}
+    ${"Africa/El_Aaiun"}   | ${"en"} | ${"japanese"} | ${{ year: "numeric", month: "long", hour: "numeric", timeZoneName: "long" }}  | ${"March 6 Reiwa at 7 AM GMT+01:00 - July 6 Reiwa at 7 PM GMT+01:00"}
+  `(
+    "keeps the range of the $calendar calendar in $timeZone as $expected",
+    ({ timeZone, locale, calendar, options, expected }) => {
+      expect(
+        formatZonedRange(
+          `2024-03-01T07:30:00+01:00[${timeZone}]`,
+          `2024-07-12T19:45:00+01:00[${timeZone}]`,
+          locale,
+          { ...options, calendar },
+        ),
+      ).toBe(expected);
+    },
+  );
+});
+
+describe("formatZonedRange where a zone name changes its digits across the range", () => {
+  it.each`
+    from                                                 | to                                                   | locale  | options                                                            | expected
+    ${"2023-05-01T07:30:00+01:00[Africa/Casablanca]"}    | ${"2025-03-12T18:45:00+00:00[Africa/Casablanca]"}    | ${"gd"} | ${{ hour: "numeric", timeZoneName: "longOffset" }}                 | ${"1/5/2023, 07 GMT+01:00 - 12/3/2025, 18 GMT+00:00"}
+    ${"2024-03-01T05:30:00-01:00[America/Scoresbysund]"} | ${"2024-07-12T17:45:00-01:00[America/Scoresbysund]"} | ${"my"} | ${{ hour: "numeric", timeZoneName: "long", calendar: "buddhist" }} | ${"BE ၀၁/၀၃/၂၅၆၇ အရှေ့ဂရင်းလန်း စံတော်ချိန် ၀၅h - BE ၁၂/၀၇/၂၅၆၇ GMT-၀၁:၀၀ ၁၇h"}
+  `(
+    "writes $from to $to in $locale with both zone names",
+    ({ from, to, locale, options, expected }) => {
+      expect(formatZonedRange(from, to, locale, options)).toBe(expected);
     },
   );
 });

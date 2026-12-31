@@ -450,3 +450,36 @@ describe("D34: a range across 1 Tout AM 1 prints the era once", () => {
     },
   );
 });
+
+// A range adds fields the options do not name: the era's text holds no year, and a range over two
+// years or days adds one.
+describe("D31: a coptic range repairs the years it adds, and keeps a range that prints none", () => {
+  const monthDay = { month: "long", day: "numeric" } as const;
+
+  it("formatDateRange with an era and no year prints the era on both dates", () => {
+    expect(
+      formatDateRange("0079-03-20", "0079-03-21", "en-u-ca-coptic", {
+        era: "short",
+        ...monthDay,
+      }),
+    ).toBe("Baramhat 26 AM - Baramhat 27 AM");
+  });
+
+  it("formatDateRange of month and day over two years prints the added years signed", () => {
+    expect(
+      formatDateRange("0079-03-20", "0179-03-21", "en-u-ca-coptic", monthDay),
+      // The era is written once or by each date, as the engine's range has it.
+    ).toMatch(/^Baramhat 26, -205( AM)? - Baramhat 26, -105 AM$/);
+  });
+
+  it("formatDateTimeRange of hours over two days prints the added years signed", () => {
+    expect(
+      formatDateTimeRange(
+        "0079-03-20T10:00:00",
+        "0079-03-21T11:00:00",
+        "en-u-ca-coptic",
+        { hour: "numeric" },
+      ),
+    ).toBe("7/26/-205 AM, 10 AM - 7/27/-205 AM, 11 AM");
+  });
+});

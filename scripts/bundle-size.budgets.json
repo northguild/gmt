@@ -1,13 +1,13 @@
 {
   "entries": {
     "root": {
-      "minified": 634000
+      "minified": 684200
     },
     "isValidDate": {
       "minified": 67000
     },
     "formatDate": {
-      "minified": 107100
+      "minified": 122700
     },
     "businessDaysBetween": {
       "minified": 69600
@@ -82,7 +82,7 @@
       "minified": 88300
     },
     "convertDateToHinduLunisolarCalendar": {
-      "minified": 79100
+      "minified": 79200
     },
     "convertDateToHinduSolarCalendar": {
       "minified": 71300
@@ -94,19 +94,35 @@
       "minified": 71500
     },
     "convertDateToNanakshahiCalendar": {
-      "minified": 68500
+      "minified": 68600
     }
   },
   "absent": {
     "addBusinessDays": [
       "src/internal/temporalCompat/repros.ts",
       "src/internal/zonedWallClock.ts",
-      "src/internal/temporalCompat/probeRepros.ts"
+      "src/internal/temporalCompat/probeRepros.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "businessDaysBetween": [
       "src/internal/temporalCompat/repros.ts",
       "src/internal/zonedWallClock.ts",
-      "src/internal/temporalCompat/probeRepros.ts"
+      "src/internal/temporalCompat/probeRepros.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToJulianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -117,7 +133,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToRevisedJulianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -128,7 +152,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToArmenianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -139,14 +171,30 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToBahaiCalendar": [
       "src/internal/lunisolar/yearTables.ts",
       "src/internal/formatterCache.ts",
       "src/internal/lunisolarText.ts",
       "src/internal/astronomy/newMoon.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToVietnameseCalendar": [
       "src/internal/formatterCache.ts",
@@ -156,7 +204,14 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToBurmeseCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -167,7 +222,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToTibetanCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -178,7 +241,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToMongolianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -189,7 +260,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToBalinesePawukon": [
       "src/internal/lunisolar/yearTables.ts",
@@ -200,7 +279,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToMayaLongCount": [
       "src/internal/lunisolar/yearTables.ts",
@@ -211,7 +298,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToJapaneseLunisolarCalendar": [
       "src/internal/formatterCache.ts",
@@ -221,7 +316,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/yearTables.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToJavaneseCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -232,7 +335,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToJavaneseWeton": [
       "src/internal/lunisolar/yearTables.ts",
@@ -245,7 +356,14 @@
       "src/internal/astronomy/sunset.ts",
       "src/internal/astronomy/moonPosition.ts",
       "src/internal/computedCalendar/javanese.ts",
-      "src/internal/computedCalendar/pawukon.ts"
+      "src/internal/computedCalendar/pawukon.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts"
     ],
     "convertDateToThaiLunarCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -256,7 +374,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToLaoLunarCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -267,7 +393,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToKhmerLunarCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -278,7 +412,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToBanglaCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -289,7 +431,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToZoroastrianCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -300,7 +450,15 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToIslamicCrescentCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -326,7 +484,15 @@
       "src/internal/computedCalendar/suriyayatra.ts",
       "src/internal/computedCalendar/thaiLunar.ts",
       "src/internal/computedCalendar/tibetan.ts",
-      "src/internal/computedCalendar/vietnamese.ts"
+      "src/internal/computedCalendar/vietnamese.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToHinduLunisolarCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -344,7 +510,14 @@
       "src/internal/computedCalendar/islamicCrescent/visibility.ts",
       "src/internal/lunisolar/hinduSolarMonths.ts",
       "src/internal/lunisolar/bikramSambatMonths.ts",
-      "src/internal/lunisolar/nepalSambatMonths.ts"
+      "src/internal/lunisolar/nepalSambatMonths.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToHinduSolarCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -362,7 +535,14 @@
       "src/internal/computedCalendar/islamicCrescent/visibility.ts",
       "src/internal/lunisolar/hinduLunisolarMonths.ts",
       "src/internal/lunisolar/bikramSambatMonths.ts",
-      "src/internal/lunisolar/nepalSambatMonths.ts"
+      "src/internal/lunisolar/nepalSambatMonths.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToBikramSambatCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -380,7 +560,14 @@
       "src/internal/computedCalendar/islamicCrescent/visibility.ts",
       "src/internal/lunisolar/hinduLunisolarMonths.ts",
       "src/internal/lunisolar/hinduSolarMonths.ts",
-      "src/internal/lunisolar/nepalSambatMonths.ts"
+      "src/internal/lunisolar/nepalSambatMonths.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToNepalSambatCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -398,7 +585,14 @@
       "src/internal/computedCalendar/islamicCrescent/visibility.ts",
       "src/internal/lunisolar/hinduLunisolarMonths.ts",
       "src/internal/lunisolar/hinduSolarMonths.ts",
-      "src/internal/lunisolar/bikramSambatMonths.ts"
+      "src/internal/lunisolar/bikramSambatMonths.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/nanakshahi.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ],
     "convertDateToNanakshahiCalendar": [
       "src/internal/lunisolar/yearTables.ts",
@@ -409,7 +603,14 @@
       "src/internal/astronomy/deltaT.ts",
       "src/internal/astronomy/sunLongitude.ts",
       "src/internal/astronomy/sunset.ts",
-      "src/internal/astronomy/moonPosition.ts"
+      "src/internal/astronomy/moonPosition.ts",
+      "src/internal/lunisolar/japanYears.ts",
+      "src/internal/lunisolar/vietnamYears.ts",
+      "src/internal/computedCalendar/hinduLunisolar.ts",
+      "src/internal/computedCalendar/hinduSolar.ts",
+      "src/internal/computedCalendar/bikramSambat.ts",
+      "src/internal/computedCalendar/nepalSambat.ts",
+      "src/internal/computedCalendar/javaneseWeton.ts"
     ]
   }
 }

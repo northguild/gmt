@@ -17,6 +17,8 @@ export interface BikramSambatCalendarDate {
   daysInMonth: number;
   /** 365 or 366. */
   daysInYear: number;
+  /** Always 12. */
+  monthsInYear: number;
   /** Whether the year has 366 days. Nepal names no leap year. */
   inLeapYear: boolean;
 }

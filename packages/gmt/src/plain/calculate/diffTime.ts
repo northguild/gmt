@@ -11,6 +11,7 @@ import {
 } from "../../internal/resolveDurationUnit";
 import type { RoundingOptions, TimeDurationUnit } from "../../types";
 import { isOptionsArgument } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the difference between two PlainTime values in the requested unit.
@@ -65,12 +66,15 @@ export function diffTime(
     const t2 = plainTimeOf(time2);
     // Singular names resolve to their plural (Temporal §13.17); record keys are the plural names.
     const resolved = Array.isArray(units)
-      ? units.map((unit) => resolveDurationUnit(unit))
+      ? parseEvery(units, (unit) => {
+          const plural = resolveDurationUnit(unit);
+          return isTimeDurationUnitName(plural) ? plural : null;
+        })
       : resolveDurationUnit(units);
     const isSingleUnit = !Array.isArray(resolved);
     const validUnits = isSingleUnit
       ? isTimeDurationUnitName(resolved)
-      : resolved.every(isTimeDurationUnitName);
+      : resolved !== null;
 
     if (t1 === null || t2 === null || !validUnits) {
       return null;

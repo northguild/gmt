@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-southeast-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 import HolyDayAcrossThreeCalendars from "../../../components/HolyDayAcrossThreeCalendars.astro";
 
@@ -18,7 +19,7 @@ One holy day can fall on a different date in each country. Ask each country's ca
 
 <Fragment slot="intro">
 
-Pick a holy day and an ISO year. The page shows its date and weekday in Cambodia, Laos and Thailand, how many days apart the dates are, and each calendar's months on one axis of ISO dates. The lanes are in alphabetical order: Khmer, Lao, Thai. Each country's page under the lanes prints the calls made and says where the month it uses can be read. [`buildDateFromThaiLunarCalendarYear`](/reference/calendrical/thai-lunar/buildDateFromThaiLunarCalendarYear/) and its Khmer and Lao forms build each date.
+Pick a holy day and an ISO year. The page shows its date and weekday in Cambodia, Laos and Thailand, how many days apart the dates are, and each calendar's months on one axis of ISO dates. The lanes are in alphabetical order: Khmer lunar, Lao lunar, Thai lunar. Each country's page under the lanes prints the calls made and says where the month it uses can be read. [`buildDateFromThaiLunarCalendarYear`](/reference/calendrical/thai-lunar/buildDateFromThaiLunarCalendarYear/) and its Khmer and Lao forms build each date.
 
 </Fragment>
 
@@ -30,7 +31,16 @@ Pick a holy day and an ISO year. The page shows its date and weekday in Cambodia
 
 **Each country's spelling.** In Cambodia: Meak Bochea and Visak Bochea. In Laos: Makha Bouxa and Visakha Bouxa. In Thailand: Makha Bucha, Visakha Bucha and Asalha Bucha.
 
-The [month codes](/tools/waxing-and-waning-dates/#month-codes) are explained on the Waxing and Waning Dates page, and the [Four Moon Days Planner](/tools/four-moon-days-planner/) lists the moon days of a year.
+The [month codes](/tools/waxing-and-waning-dates/) are explained on the Waxing and Waning Dates page, and the [Four Moon Days Planner](/tools/four-moon-days-planner/) lists the moon days of a year.
+
+**Worth trying:**
+
+- [Visakha, 2026](/tools/holy-day-across-three-calendars/?w=holy-day-across-three-calendars&wa=%7B%22preset%22%3A%22visakha-2026%22%7D) — 30 days between Thailand and the other two.
+- [Asalha, 2026](/tools/holy-day-across-three-calendars/?w=holy-day-across-three-calendars&wa=%7B%22preset%22%3A%22asalha-2026%22%7D) — the same day in all three, in a year with an extra month.
+- [Visakha, 2025](/tools/holy-day-across-three-calendars/?w=holy-day-across-three-calendars&wa=%7B%22preset%22%3A%22visakha-2025%22%7D) — the same day in all three.
+- [Makha, 1990](/tools/holy-day-across-three-calendars/?w=holy-day-across-three-calendars&wa=%7B%22preset%22%3A%22makha-1990%22%7D) — Cambodia and Laos have a date; the Thai calendar's dates start later.
+
+<EvidenceNote calendars="khmer-lunar lao-lunar thai-lunar" />
 
 </Fragment>
 

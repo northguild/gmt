@@ -13,7 +13,7 @@
  * of the limit moves the text and the switch together.
  */
 import { html, type SafeHtml } from "../../builders/html";
-import { link } from "../../builders/link";
+import { sourceLink } from "../../builders/source-link";
 import { reservedText } from "../holiday/reserved-text";
 import { isComputed, type PublishedLimit } from "~/lib/published-limit";
 import styles from "./published-note.module.css";
@@ -25,13 +25,10 @@ const sentence = (limit: PublishedLimit): string =>
     ? `Computed by the library. Month lengths are checked against official calendars for ${limit.firstYear} to ${limit.yearLabel}.`
     : `Computed by the library. ${capital(limit.publisher)} has published dates up to ${limit.yearLabel}.`;
 
-const sourceLink = (href: string, body: string): SafeHtml =>
-  link({ href, body, class: styles.source });
-
 const sourceLinks = (limit: PublishedLimit): SafeHtml =>
   limit.publisher === undefined
-    ? html`${sourceLink(limit.rule.href, limit.rule.title)} · ${sourceLink(limit.table.href, limit.table.title)}`
-    : sourceLink(limit.rule.href, SOURCE_LABEL);
+    ? html`${sourceLink({ href: limit.rule.href, body: limit.rule.title })} · ${sourceLink({ href: limit.table.href, body: limit.table.title })}`
+    : sourceLink({ href: limit.rule.href, body: SOURCE_LABEL });
 
 const capital = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);

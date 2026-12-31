@@ -87,6 +87,36 @@ function lunisolarDateFromMonthCode(
 }
 
 /**
+ * The days `monthCode` has in calendar year `year`, or 0 when that year has no such month. The
+ * year must hold a date of Temporal's range. The month that contains the first representable date
+ * has no readable day 1, so its length is read from that date.
+ */
+export function daysInCalendarMonth(
+  calendarId: string,
+  year: number,
+  monthCode: string,
+): number {
+  if (isLunisolar(calendarId)) {
+    const data = lunisolarYear(calendarId, year);
+    for (let month = 1; month <= monthsInYearOf(data); month++) {
+      if (monthCodeOfOrdinal(month, data.leapMonth) === monthCode) {
+        return computeDaysInMonth(data.monthLengths, month);
+      }
+    }
+    return 0;
+  }
+  const days = daysInMonthCode(calendarId, year, monthCode);
+  if (days > 0) {
+    return days;
+  }
+  const first = Temporal.PlainDate.from(LIMITS[0]).withCalendar(calendarId);
+
+  return first.year === year && first.monthCode === monthCode
+    ? first.daysInMonth
+    : 0;
+}
+
+/**
  * The years read for a month code's longest length. Thirty-three years hold a leap year of every
  * calendar GMT accepts (the Persian cycle, the longest, is 33 years) and a complete Hebrew year,
  * whose Heshvan and Kislev have 30 days.

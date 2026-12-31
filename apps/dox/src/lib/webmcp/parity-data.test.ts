@@ -54,13 +54,9 @@ import {
   type RowResult,
 } from "../id-timestamp-decoder";
 import { buildModel } from "../leap-day-birthday";
-import {
-  easterPlates,
-  feastMarks,
-  nthModel,
-  nthSentence,
-  readArgs as feastsReadArgs,
-} from "../moving-feasts";
+import { easterPlates, feastMarks, nthModel } from "../moving-feasts-read";
+import { readArgs as feastsReadArgs } from "../moving-feasts-state";
+import { nthSentence } from "../moving-feasts-words";
 import {
   COMPARATOR_PRESETS,
   compare as observanceCompare,
@@ -129,8 +125,8 @@ vi.mock("../leap-day-birthday", async (importOriginal) => {
   const real = await importOriginal<typeof import("../leap-day-birthday")>();
   return { ...real, buildModel: vi.fn(real.buildModel) };
 });
-vi.mock("../moving-feasts", async (importOriginal) => {
-  const real = await importOriginal<typeof import("../moving-feasts")>();
+vi.mock("../moving-feasts-read", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../moving-feasts-read")>();
   return {
     ...real,
     easterPlates: vi.fn(real.easterPlates),

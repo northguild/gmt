@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-south-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import BanglaRuleSplit from "../../../components/BanglaRuleSplit.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -32,13 +33,15 @@ Pick a preset, choose a date, or move the day and year sliders. The plates give 
 
 **What moves between the rules.** Which months have 31 days, and whether the leap day falls in Choitro or in Falgun. The page holds no month length and no leap rule: every date is a call to [`convertDateToBanglaCalendar`](/reference/calendrical/bangla/convertDateToBanglaCalendar/).
 
-**West Bengal.** The Bengali calendar of West Bengal is astronomical, a different calculation, and its dates can differ from all three of these.
+**West Bengal.** The Bengali calendar of West Bengal is astronomical, a different calculation, and its dates can differ from all three of these. [When Each Solar Month Begins](/tools/when-each-solar-month-begins/) shows its month starts.
 
 **Worth trying:**
 
 - [16 October 2019](/tools/bangla-rule-split/?w=bangla-rule-split&wa=%7B%22date%22%3A%222019-10-16%22%7D) — each rule gives a different date.
 - [14 April 2026](/tools/bangla-rule-split/?w=bangla-rule-split&wa=%7B%22date%22%3A%222026-04-14%22%7D) — the rules differ on whether the new year has begun.
 - [14 April 1990](/tools/bangla-rule-split/?w=bangla-rule-split&wa=%7B%22date%22%3A%221990-04-14%22%7D) — 31 Choitro under the 1988 rule.
+
+<EvidenceNote calendars="bangla" />
 
 </Fragment>
 

@@ -146,6 +146,14 @@ Rules and traps for generated content. The hand-written pages: [tier-0-1-pages.m
   `chromium`, `bugzilla`); pages name a filing only through `filingKey`, `filingRef`,
   `filingGroup` and `UpstreamFilingRefs.astro`. A reader that does not recognise a response
   throws; the caller keeps the last state and warns. `pnpm upstream:sync` fills fields from `gh`.
+- A filing about a built-in engine carries `engines` and a one-sentence `effect`; a calendar
+  proposal carries `calendar`. All three are hand-written, so they sit in both field lists (TS and
+  `scripts/upstream.mjs`) and in the check's `OPTIONAL_FIELDS`, or `upstream check` rejects them on
+  a non-GitHub filing. An engine bug with no filing of ours is a row of the file's `engineBugs`
+  array, with a `url` exactly when `reported` is `by-others`.
+- The `/upstream/` figures, cards and engine table each have a Markdown renderer in
+  `lib/mdx-jsx-upstream.ts` that reads the same list as the component. Every card is in the HTML;
+  `lib/upstream-filter.ts` only hides. Figure tiles are `FigureTiles.astro`, shared with `/why-gmt/`.
 - A "Beyond Temporal" listing is a PR or issue GMT opened elsewhere; it lives in the `listings`
   array, is never counted in the tally, and is added by hand (`repo`, `number`, `kind`,
   `summary`). `upstream check` rejects a listing whose repo is in `REPOS`. A summary says what it
@@ -154,8 +162,10 @@ Rules and traps for generated content. The hand-written pages: [tier-0-1-pages.m
 - The defect table reads each group's `state` from `temporal-compat.json` (the canary owns state;
   the page never reads `failing`, `through` or a version to pick a badge). A reason never says
   "probe". The label is "Kept on purpose" ("Guarded" means the `gmtGuard` join).
-- Filing badges are derived from the filing's own fields (`src/lib/upstream-badges.ts`), never
-  hand-kept. Icons are inline Octicons (`src/lib/octicons.ts`), no icon font or CDN.
+- What a badge says is worked out from the filing's own fields, never hand-kept
+  (`src/lib/upstream-badges.ts`, which build scripts also read, so it takes no widget kit);
+  `lib/upstream-chip.ts` draws it with the kit `badge`. Icons are inline Octicons
+  (`src/lib/octicons.ts`), no icon font or CDN.
   An icon sits on the title's first line, within 2 px.
 - `/pulse/` lists every scheduled check from `scripts/lib/pulse.mjs`. `pnpm pulse:check` (CI Story
   consistency) fails on a scheduled workflow with no entry, a missing `Pulse check:` line, an

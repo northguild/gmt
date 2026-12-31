@@ -109,7 +109,7 @@ describe.each(testEngines())("Converter lane labels in %s", (_name, type) => {
             expect(label.left).toBeGreaterThanOrEqual(labels[i]!.right);
           }
         }
-        expect(lanes.at(laneOf("bahai"))?.map((l) => l.text)).toContain("M18L");
+        expect(lanes.at(laneOf("bahai"))?.map((l) => l.text)).toContain("M19");
         expect(await cutChoices(page, SLUG)).toEqual([]);
       } finally {
         await page.close();

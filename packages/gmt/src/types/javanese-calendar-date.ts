@@ -3,7 +3,7 @@ import type { IsoWeekday } from "./operating-schedule";
 /**
  * The count of the Javanese calendar a call is made in.
  *
- * - `"asapon"`: the count of the Yogyakarta and Surakarta palaces since 24 March 1936.
+ * - `"asapon"`: the count of the Yogyakarta and Surakarta palaces, read from 24 March 1936.
  * - `"aboge"`: the older count, one day later, which some communities keep.
  */
 export type JavaneseKurup = "asapon" | "aboge";
@@ -30,6 +30,8 @@ export interface JavaneseCalendarDate {
   daysInMonth: number;
   /** 354 or 355. */
   daysInYear: number;
+  /** Always 12. */
+  monthsInYear: number;
   /** Whether the year has 355 days. */
   inLeapYear: boolean;
   /** The year's place in its windu, 1 (Alip) to 8 (Jimakir). */
@@ -39,10 +41,15 @@ export interface JavaneseCalendarDate {
 /**
  * A date's weekday and its day in the five-day market week (pasaran). The pair comes back every 35
  * days.
+ *
+ * This cycle repeats and has no year number, so there are no year fields.
  */
 export interface JavaneseWeton {
   /** ISO weekday, 1 (Monday) to 7 (Sunday). */
   dayOfWeek: IsoWeekday;
-  /** 1 Legi, 2 Pahing, 3 Pon, 4 Wage, 5 Kliwon. */
+  /**
+   * 1 Legi, 2 Pahing, 3 Pon, 4 Wage, 5 Kliwon. It is the same week as Bali's `pancawara`, with the
+   * same numbers.
+   */
   pasaran: 1 | 2 | 3 | 4 | 5;
 }

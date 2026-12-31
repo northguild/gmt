@@ -4,7 +4,7 @@ export interface BahaiWorldCentreRow {
   year: number;
   /** ISO date of Naw-Rúz, 1 Bahá. */
   nawRuz: string;
-  /** ISO date of the Birth of the Báb; the Birth of Baháʼu'lláh is the next day. */
+  /** ISO date of the Birth of the Báb; the Birth of Baháʼuʼlláh is the next day. */
   birthOfTheBab: string;
   /** Days in Ayyám-i-Há. */
   intercalaryDays: number;

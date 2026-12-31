@@ -36,7 +36,7 @@ describe("the nineteen-day year", () => {
     const view = await mount({ preset: "year-183" });
     await vi.waitFor(() =>
       expect(summary()).toHaveTextContent(
-        "Baháʼí year 183, day 275 of 365: M15 9, ISO 2026-12-20. Extra days: 4 days in M18L.",
+        "Baháʼí year 183, day 275 of 365: M15 9, ISO 2026-12-20. Extra days: 4 days in M19.",
       ),
     );
     expect(
@@ -58,14 +58,25 @@ describe("the nineteen-day year", () => {
   it("names the extra days and never reads NO SIGNAL for a year the library read", async () => {
     await mount({ preset: "extra-days-5" });
     await vi.waitFor(() =>
-      expect(summary()).toHaveTextContent("Extra days: 5 days in M18L."),
+      expect(summary()).toHaveTextContent("Extra days: 5 days in M19."),
     );
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for a year the library refuses, and recovers", async () => {
+  it("says a year past the range has no date, with the range beside it", async () => {
+    await mount({ year: "362" });
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "That year has no date in this calendar. This calendar has dates from 2015-03-21 to 2205-03-20.",
+      ),
+    );
+  });
+
+  it("refuses a year that is no number, and recovers", async () => {
     const view = await mount({ year: "abc" });
-    await vi.waitFor(() => expect(summary()).toHaveTextContent("NO SIGNAL"));
+    await vi.waitFor(() =>
+      expect(summary()).toHaveTextContent("The library cannot read this year."),
+    );
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "183");
     await vi.waitFor(() =>
@@ -96,7 +107,7 @@ describe("the nineteen-day year", () => {
     await view.user.clear(dayBox());
     await view.user.type(dayBox(), "343");
     await vi.waitFor(() =>
-      expect(summary()).toHaveTextContent("day 343 of 365: M18L 1"),
+      expect(summary()).toHaveTextContent("day 343 of 365: M19 1"),
     );
     expect(daySlider()).toHaveValue("343");
     expect(
@@ -116,16 +127,14 @@ describe("the nineteen-day year", () => {
   });
 
   it.each(["0", "366", "999"])(
-    "reads NO SIGNAL for the day %s of a year with 365 days, and recovers",
+    "refuses the day %s of a year with 365 days, and recovers",
     async (day) => {
       const view = await mount({ preset: "year-183" });
       await vi.waitFor(() => expect(summary()).toHaveTextContent("day 275"));
       await view.user.clear(dayBox());
       await view.user.type(dayBox(), day);
       await vi.waitFor(() =>
-        expect(summary()).toHaveTextContent(
-          "NO SIGNAL, the year has no such day.",
-        ),
+        expect(summary()).toHaveTextContent("The year has no such day."),
       );
       await view.user.clear(dayBox());
       await view.user.type(dayBox(), "365");

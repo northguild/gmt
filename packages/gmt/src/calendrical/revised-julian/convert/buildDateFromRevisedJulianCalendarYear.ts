@@ -1,5 +1,5 @@
 import { REVISED_JULIAN_CALENDAR } from "../../../internal/computedCalendar/revisedJulian";
-import { buildJulianFamilyDateFromYear } from "../../../internal/computedCalendar/julianFamily";
+import { buildComputedDate } from "../../../internal/computedCalendar/buildDate";
 
 /**
  * Build the ISO 8601 date of a Revised Julian calendar year, month code and day.
@@ -33,12 +33,7 @@ export function buildDateFromRevisedJulianCalendarYear(
   day: number,
 ): string {
   try {
-    return buildJulianFamilyDateFromYear(
-      REVISED_JULIAN_CALENDAR,
-      year,
-      monthCode,
-      day,
-    );
+    return buildComputedDate(REVISED_JULIAN_CALENDAR, year, monthCode, day);
   } catch {
     return "";
   }

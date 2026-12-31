@@ -43,6 +43,8 @@ export function callsSection(
   label = "Every call behind the lanes and the pages",
   /** The section's number follows the tool's sections. */
   heading = "3. The calls",
+  /** For a tool whose frame starts with a sizer of its own. */
+  frame = callsFrame("", minLines),
 ): SafeHtml {
   return section(
     { id: id("calls"), heading, level: 3 },
@@ -51,7 +53,7 @@ export function callsSection(
       label,
       flow: true,
       children: grow(
-        html`<div class="${slotClass}" id="${id("calls-slot")}">${callsFrame("", minLines)}</div>`,
+        html`<div class="${slotClass}" id="${id("calls-slot")}">${frame}</div>`,
       ),
     }),
   );

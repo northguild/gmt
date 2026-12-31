@@ -1,5 +1,4 @@
 import { isJapaneseNumberingSystemCompatNeeded } from "./temporalCompat/capabilities";
-import { showsEraOrYear } from "./yearPrinting";
 import { digitRuns, digitSetOf } from "./weekYearText";
 
 /*
@@ -15,7 +14,8 @@ import { digitRuns, digitSetOf } from "./weekYearText";
  *
  * `jpanyear` prints the era year in Latin digits while every other number honours `nu`, so each run
  * of Latin digits in the text is the era year: no parts are read from the text, and the week-year
- * guard above this wrapper sees the same digits in every field. `year: "2-digit"` becomes
+ * guard above this wrapper sees the same digits in every field. It wraps whatever the options name,
+ * as a range can add the era year. `year: "2-digit"` becomes
  * `minimumIntegerDigits: 2`. 元 is a name, not a number, and stays.
  *
  * @param formatter the formatter to wrap (the engine's, before the week-year guard)
@@ -39,7 +39,6 @@ export function repairEraYearNumerals(
   if (
     calendar !== "japanese" ||
     numberingSystem === "latn" ||
-    !showsEraOrYear(callerOptions) ||
     new Intl.Locale(resolved.locale).language !== "ja" ||
     !isJapaneseNumberingSystemCompatNeeded()
   ) {

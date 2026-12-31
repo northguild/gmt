@@ -10,7 +10,7 @@ describe("buildDateFromNepalSambatCalendarYear", () => {
     ${1146} | ${"M01"}  | ${"thva"} | ${1}  | ${undefined}                 | ${"2025-10-22"}
     ${1146} | ${"M03"}  | ${"thva"} | ${1}  | ${{ repeatedDay: "second" }} | ${"2025-12-21"}
     ${1146} | ${"M03"}  | ${"thva"} | ${1}  | ${{ repeatedDay: "first" }}  | ${"2025-12-20"}
-    ${1146} | ${"M08L"} | ${"thva"} | ${1}  | ${{ repeatedDay: null }}     | ${"2026-05-17"}
+    ${1146} | ${"M07L"} | ${"thva"} | ${1}  | ${{ repeatedDay: null }}     | ${"2026-05-17"}
     ${1145} | ${"M06"}  | ${"ga"}   | ${1}  | ${{ repeatedDay: "second" }} | ${"2025-04-14"}
     ${1148} | ${"M12"}  | ${"ga"}   | ${15} | ${undefined}                 | ${"2028-10-18"}
   `(
@@ -31,7 +31,7 @@ describe("buildDateFromNepalSambatCalendarYear", () => {
   it.each`
     year      | monthCode | fortnight   | day    | options                      | label
     ${1146}   | ${"M06"}  | ${"thva"}   | ${1}   | ${undefined}                 | ${"a skipped day"}
-    ${1147}   | ${"M08L"} | ${"thva"}   | ${1}   | ${undefined}                 | ${"a year without Anala"}
+    ${1147}   | ${"M07L"} | ${"thva"}   | ${1}   | ${undefined}                 | ${"a year without Anala"}
     ${1145}   | ${"M06"}  | ${"ga"}     | ${1}   | ${undefined}                 | ${"a day before the range"}
     ${1145}   | ${"M01"}  | ${"thva"}   | ${1}   | ${undefined}                 | ${"a month before the table"}
     ${1149}   | ${"M01"}  | ${"thva"}   | ${1}   | ${undefined}                 | ${"a year after the range"}
@@ -43,6 +43,12 @@ describe("buildDateFromNepalSambatCalendarYear", () => {
     ${1146}   | ${"M01"}  | ${"shukla"} | ${1}   | ${undefined}                 | ${"fortnight shukla"}
     ${1146}   | ${"M01"}  | ${"Thva"}   | ${1}   | ${undefined}                 | ${"fortnight Thva"}
     ${1146}   | ${"M13"}  | ${"thva"}   | ${1}   | ${undefined}                 | ${"month M13"}
+    ${1146}   | ${"M00"}  | ${"thva"}   | ${1}   | ${undefined}                 | ${"month M00"}
+    ${1146}   | ${"M11L"} | ${"thva"}   | ${1}   | ${undefined}                 | ${"a leap month 1146 lacks"}
+    ${1146}   | ${"M12L"} | ${"thva"}   | ${1}   | ${undefined}                 | ${"M12L"}
+    ${1146}   | ${"M13L"} | ${"thva"}   | ${1}   | ${undefined}                 | ${"M13L"}
+    ${1146}   | ${"m02L"} | ${"thva"}   | ${1}   | ${undefined}                 | ${"a lower-case leap code"}
+    ${1146}   | ${"M2L"}  | ${"thva"}   | ${1}   | ${undefined}                 | ${"a one-digit leap code"}
     ${1146}   | ${"M01"}  | ${"thva"}   | ${1}   | ${"second"}                  | ${"options that are a string"}
     ${1146}   | ${"M01"}  | ${"thva"}   | ${1}   | ${{ repeatedDay: "third" }}  | ${"an unknown repeatedDay"}
     ${1146}   | ${"M01"}  | ${"thva"}   | ${1}   | ${{ repeatedDay: "second" }} | ${"a second of a single day"}

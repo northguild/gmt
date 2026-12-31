@@ -50,7 +50,7 @@ function julianOracle(year: number): {
 }
 
 const gregorian = (year: number): string | null => {
-  const epoch = easterEpochDay(year, "gregorian");
+  const epoch = easterEpochDay(year, "gregory");
   return epoch === null ? null : isoDateString(epoch);
 };
 const julian = (year: number): string | null => {
@@ -141,7 +141,7 @@ describe("easterEpochDay oracles and properties", () => {
 
   it("gregorian is a Sunday between 22 March and 25 April for years 1583..4099", () => {
     for (let year = 1583; year <= 4099; year++) {
-      const epoch = easterEpochDay(year, "gregorian") as number;
+      const epoch = easterEpochDay(year, "gregory") as number;
       expect(isoWeekdayOf(epoch), `year ${year}`).toBe(7);
       expect(epoch).toBeGreaterThanOrEqual(epochDayOf(year, 3, 22));
       expect(epoch).toBeLessThanOrEqual(epochDayOf(year, 4, 25));

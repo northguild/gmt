@@ -235,19 +235,43 @@ describe("widget permalinks", () => {
     }
   });
 
+  it("hands a number on as text, whatever its size, so no tool opens on a default", () => {
+    for (const [kind, args] of [
+      ["announced-month-start", { year: 1448, month: 9 }],
+      ["crescent-month-starts", { year: 2569, month: 9 }],
+      ["crescent-threshold-map", { month: 9 }],
+      ["javanese-month-starts", { announced: 18 }],
+      ["sunset-day-switch", { sunset: 1800 }],
+      ["twin-birthdays-finder", { year: 2569, weekend: 7, locale: 1 }],
+    ] as const) {
+      const url = encodeWidgetPermalink(kind, args);
+      expect(seedFromLocation(kind, url.slice(url.indexOf("?")))).toEqual(
+        Object.fromEntries(
+          Object.entries(args).map(([key, value]) => [key, String(value)]),
+        ),
+      );
+    }
+  });
+
+  it("keeps the numbers and switches a page reads as such", () => {
+    for (const [kind, args] of [
+      ["weton-wheel", { weekday: 1, pasaran: 5, afterSunset: true }],
+      ["galungan-across-the-years", { wuku: 11, dayOfWeek: 3 }],
+      ["maya-twin-wheels", { day: 0 }],
+    ] as const) {
+      const url = encodeWidgetPermalink(kind, args);
+      expect(seedFromLocation(kind, url.slice(url.indexOf("?")))).toEqual(args);
+    }
+  });
+
   it("rejects an unknown widget kind", () => {
     expect(decodeWidgetPermalink('?w=evil&wa={"a":1}')).toBeNull();
   });
 
   it("keeps every key of every permalink written into a guide, scenario, mistake or tool page", () => {
-    /* R1: `seedFromLocation` drops numbers outside 1900-2100 and empty
-       strings, so a widget arg sent as a number in a hand-written link is
-       silently lost. Every `?w=<kind>&wa=<...>` link under content/docs
-       (outside the generated reference pages) is checked here, so a link
-       written with the wrong type — a number where the widget wants a
-       string, as `freeDays` on `scenarios/demurrage-across-a-weekend.mdx`
-       and `scenarios/free-time-start-day.mdx` used to be — fails the suite
-       instead of silently falling back to a preset. */
+    /* `seedFromLocation` drops empty strings and any value that is not text, a number or a
+       known switch, so every `?w=<kind>&wa=<...>` link under content/docs (outside the
+       generated reference pages) is checked here. */
     const files = import.meta.glob("../content/docs/**/*.mdx", {
       eager: true,
       query: "?raw",
@@ -606,5 +630,41 @@ describe("widget permalinks", () => {
     expect(seedFromLocation("freetime", url.slice(url.indexOf("?")))).toEqual(
       {},
     );
+  });
+});
+
+describe("a link that names a leap month", () => {
+  const kinds = ["almanac-year-grid", "skipped-and-repeated-days"] as const;
+  const query = (kind: string, month: string): string =>
+    `?${new URLSearchParams({ w: kind, wa: JSON.stringify({ month }) }).toString()}`;
+
+  it.each(kinds)(
+    "reads an unmarked %s link by the codes it was made with",
+    (kind) => {
+      expect(seedFromLocation(kind, query(kind, "M06L"))).toEqual({
+        month: "M05L",
+      });
+      expect(seedFromLocation(kind, query(kind, "M01L"))).toEqual({
+        month: "M00L",
+      });
+      expect(seedFromLocation(kind, query(kind, "M06"))).toEqual({
+        month: "M06",
+      });
+    },
+  );
+
+  it.each(kinds)("reads a %s link made now as it stands", (kind) => {
+    for (const month of ["M00L", "M05L", "M06"]) {
+      const url = encodeWidgetPermalink(kind, { month });
+      expect(seedFromLocation(kind, url.slice(url.indexOf("?")))).toEqual({
+        month,
+      });
+    }
+  });
+
+  it("leaves the month codes of another tool alone", () => {
+    expect(
+      seedFromLocation("lent-window", query("lent-window", "M03L")),
+    ).toEqual({ month: "M03L" });
   });
 });

@@ -1,11 +1,17 @@
 /* mayaPlates: values keep tabular figures and never wrap mid-reading, so a paired row can space
-   two of these to opposite edges and neither moves while a reader drags. */
+   two of these to opposite edges and neither moves while a reader drags. The columns and the
+   value's size hold the longest Long Count the library can print, so none runs past its plate. */
 
 .root {
   min-inline-size: 0;
   font-variant-numeric: tabular-nums;
 
+  & dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
   & dd {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.375rem);
     white-space: nowrap;
   }
 }

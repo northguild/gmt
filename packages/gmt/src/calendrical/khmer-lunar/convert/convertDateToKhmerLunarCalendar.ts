@@ -23,6 +23,7 @@ import type { KhmerLunarCalendarDate } from "../../../types/southeast-asian-luna
  *   before it.
  * - Range: from 1912-12-10 (day 1 of month 1 of 2457) to `+275760-09-13`; outside it,
  *   `null`. The range starts with the lunar year that holds the first published date checked.
+ * - Checked against: Tum, _Khmer Chhankitek Calendar_, the Data Verification table, 1913 to 2005.
  * - Some printed calendars start lunar years 2540 and 2541 one day before the rule. No official
  *   Cambodian date for those years was found, and this function follows the rule.
  * - Each country announces its own holy days. This result is not an official calendar.

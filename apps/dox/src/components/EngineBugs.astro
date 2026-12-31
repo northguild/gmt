@@ -1,0 +1,19 @@
+---
+/**
+ * The bugs in the built-in engines. One fixed in every engine it names moves behind "Fixed in
+ * current versions".
+ */
+import { currentEngineRows, fixedEngineRows } from "../lib/upstream-engines";
+import EngineBugTable from "./EngineBugTable.astro";
+---
+
+<EngineBugTable rows={currentEngineRows} label="Bugs in the built-in engines" />
+
+{
+  fixedEngineRows.length > 0 && (
+    <details>
+      <summary>Fixed in current versions</summary>
+      <EngineBugTable rows={fixedEngineRows} label="Fixed in current versions" />
+    </details>
+  )
+}

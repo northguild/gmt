@@ -1140,7 +1140,7 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "printed-1385" },
   },
   {
-    text: "Which Myanmar years since 1300 ME have the extra month, and which also get an extra day?",
+    text: "Which Burmese years since 1300 ME have the extra month, and which also get an extra day?",
     widget: "showWatatYearMap",
     area: "core",
     args: { preset: "since-1312" },
@@ -1248,7 +1248,7 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "three-answers" },
   },
   {
-    text: "1 July 2026 has two month names in India's lunar calendar. Which two?",
+    text: "1 July 2026 has two month names in the Hindu lunisolar calendar. Which two?",
     widget: "showOneDayThreeMonthNames",
     area: "core",
     args: { preset: "dark-half-2026" },
@@ -1296,13 +1296,13 @@ export const CHAT_STARTERS: readonly {
     args: { preset: "two-rules" },
   },
   {
-    text: "Which ISO date is 31 Phagun 555?",
+    text: "Which ISO date is 31 Phagun 555 in the Nanakshahi calendar of 2003?",
     widget: "showPrintedNanakshahiDateCheck",
     area: "core",
     args: { preset: "leap-day-pair" },
   },
   {
-    text: "Which weekday is 1 Chet over the next eight years?",
+    text: "Which weekday is 1 Chet in the Nanakshahi calendar of 2003 over the next eight years?",
     widget: "showNanakshahiDatesAcrossYears",
     area: "core",
     args: { preset: "new-year-day" },

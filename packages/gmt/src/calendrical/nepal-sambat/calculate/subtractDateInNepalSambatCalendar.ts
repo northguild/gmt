@@ -10,7 +10,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   day is regulated once. `7 * weeks + days` are then plain civil days.
  * - Years and months keep the lunar day, not the count of days into the month.
  * - Months count real months, Anala included: a year with it has 13 of them.
- * - A leap month `MnnL` the target year lacks becomes `Mnn` under `constrain`.
+ * - A leap month `MnnL` the target year lacks becomes the common month after it
+ *   under `constrain`.
  * - GMT rule: a lunar day the target month skips becomes the day before it under `constrain`, or
  *   the month's first day when there is none before it.
  * - GMT rule: of the two days with one lunar day, the target gives the first, or the second when
@@ -38,7 +39,7 @@ export function subtractDateInNepalSambatCalendar(
     /**
      * What to do when the lunar day or leap month does not exist in the target. `"constrain"`
      * moves a skipped lunar day to the day before it, or to the month's first day, and a missing
-     * leap month to the common month of the same number; `"reject"` returns `""`.
+     * leap month to the common month after it; `"reject"` returns `""`.
      *
      * @defaultValue `"constrain"`, Temporal's default.
      */

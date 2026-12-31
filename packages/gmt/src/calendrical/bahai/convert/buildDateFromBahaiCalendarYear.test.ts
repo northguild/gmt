@@ -8,10 +8,10 @@ describe("buildDateFromBahaiCalendarYear", () => {
     year   | monthCode | day   | expected
     ${183} | ${"M01"}  | ${1}  | ${"2026-03-21"}
     ${183} | ${"M15"}  | ${9}  | ${"2026-12-20"}
-    ${172} | ${"M18L"} | ${4}  | ${"2016-02-29"}
-    ${174} | ${"M18L"} | ${5}  | ${"2018-03-01"}
-    ${172} | ${"M19"}  | ${19} | ${"2016-03-19"}
-    ${361} | ${"M19"}  | ${19} | ${"2205-03-20"}
+    ${172} | ${"M19"}  | ${4}  | ${"2016-02-29"}
+    ${174} | ${"M19"}  | ${5}  | ${"2018-03-01"}
+    ${172} | ${"M20"}  | ${19} | ${"2016-03-19"}
+    ${361} | ${"M20"}  | ${19} | ${"2205-03-20"}
   `(
     "builds $year $monthCode $day as $expected",
     ({ year, monthCode, day, expected }) => {
@@ -46,19 +46,20 @@ describe("buildDateFromBahaiCalendarYear", () => {
     ${183.5} | ${"M01"}  | ${1}   | ${"a fractional year"}
     ${"183"} | ${"M01"}  | ${1}   | ${"a string year"}
     ${183}   | ${"M00"}  | ${1}   | ${"month 0"}
-    ${183}   | ${"M17L"} | ${1}   | ${"only M18 has a leap form"}
+    ${183}   | ${"M17L"} | ${1}   | ${"no month has a leap form"}
+    ${183}   | ${"M18L"} | ${1}   | ${"Ayyám-i-Há is M19, not a leap month"}
     ${183}   | ${"M19L"} | ${1}   | ${"M19L"}
-    ${183}   | ${"M20"}  | ${1}   | ${"no month code 20"}
+    ${183}   | ${"M21"}  | ${1}   | ${"no month code 21"}
     ${183}   | ${""}     | ${1}   | ${"an empty month code"}
     ${183}   | ${"m01"}  | ${1}   | ${"lowercase"}
     ${183}   | ${"M1"}   | ${1}   | ${"one digit"}
     ${183}   | ${1}      | ${1}   | ${"a month code that is not a string"}
     ${183}   | ${"M01"}  | ${0}   | ${"day 0"}
     ${183}   | ${"M01"}  | ${20}  | ${"a month has 19 days"}
-    ${183}   | ${"M19"}  | ${20}  | ${"M19 has 19 days"}
+    ${183}   | ${"M20"}  | ${20}  | ${"M20 has 19 days"}
     ${183}   | ${"M01"}  | ${1.5} | ${"a fractional day"}
-    ${172}   | ${"M18L"} | ${5}   | ${"4-day Ayyám-i-Há"}
-    ${183}   | ${"M18L"} | ${6}   | ${"Ayyám-i-Há has at most 5 days"}
+    ${172}   | ${"M19"}  | ${5}   | ${"4-day Ayyám-i-Há"}
+    ${183}   | ${"M19"}  | ${6}   | ${"Ayyám-i-Há has at most 5 days"}
   `("returns '' for $why", ({ year, monthCode, day }) => {
     expect(
       buildDateFromBahaiCalendarYear(

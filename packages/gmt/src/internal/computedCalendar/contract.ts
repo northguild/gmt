@@ -31,8 +31,8 @@ export interface ComputedCalendar {
     overflow: "constrain" | "reject",
   ): number;
   /**
-   * Sort key of a month code, in the order the months fall. The calendar decides whether a leap
-   * month sorts after or before the common month of its number.
+   * Sort key of a month code, in the order the months fall. A calendar whose leap month
+   * sits inside a common month brings its own key.
    */
   monthCodeKey(monthCode: string): number;
   daysInMonth(year: number, month: number): number;

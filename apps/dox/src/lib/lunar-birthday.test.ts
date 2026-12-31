@@ -2,8 +2,8 @@ import {
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-  HOLY_DAY_NOTE,
-} from "~/data/southeast-asian-lunar";
+} from "~/data/calendar-ranges";
+import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import { lunarLib as lib } from "~/test/lunar-lib";
 import {
   BIRTHDAY_PRESETS,

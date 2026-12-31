@@ -1,5 +1,5 @@
 /** Waxing and Waning Dates' facts against the real library, one test per kind of reading. */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import {
   MAX_CALL_LINES,

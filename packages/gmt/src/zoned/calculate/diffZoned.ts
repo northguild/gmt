@@ -16,6 +16,7 @@ import { isDateTimeDurationUnitName } from "../../internal/unitNames";
 import type { DateTimeDurationUnit, RoundingOptions } from "../../types";
 import { calendarZonedOf } from "../../internal/calendarZonedString";
 import { isOptionsArgument } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the difference between two zoned datetimes measured in the given date-time unit.
@@ -93,12 +94,15 @@ export function diffZoned(
       calendarZonedOf(value1) !== null && calendarZonedOf(value2) !== null;
     // Singular names resolve to their plural (Temporal §13.17); record keys are the plural names.
     const resolved = Array.isArray(units)
-      ? units.map((unit) => resolveDurationUnit(unit))
+      ? parseEvery(units, (unit) => {
+          const plural = resolveDurationUnit(unit);
+          return isDateTimeDurationUnitName(plural) ? plural : null;
+        })
       : resolveDurationUnit(units);
     const isSingleUnit = !Array.isArray(resolved);
     const validUnits = isSingleUnit
       ? isDateTimeDurationUnitName(resolved)
-      : resolved.every(isDateTimeDurationUnitName);
+      : resolved !== null;
 
     if (!validZonedDateTimes || !validUnits) {
       return null;

@@ -48,20 +48,30 @@ overrides:
   # The selector matches only the affected versions, so the override goes dormant on its own once
   # nothing resolves to them. Delete it once `pnpm why vite` shows no version from 8.3.0 to 8.3.6.
   'vite@>=8.3.0 <8.3.7': 8.3.8
-  # Four minimatch advisories, the last fixed in 11.0.10: GHSA-g3hv-75wg-m249 (denial of service
+  # Five minimatch advisories, the last fixed in 11.0.25: GHSA-g3hv-75wg-m249 (denial of service
   # through globparts amplification, fixed in 11.0.1), GHSA-cf2h-pxjq-68xw (quadratic compile time
   # for long wildcard patterns, 11.0.7), GHSA-c859-jr93-m5j4 (`minimatch.escape()` output that does
-  # not match the literal input, 11.0.8) and GHSA-3924-r96c-gp9w (a proto key that bypasses the
-  # shared matcher cache's weighting, 11.0.10). `@typescript-eslint/typescript-estree`,
-  # `@eslint/eslintrc` and others still ask for 3.x or 10.x. The selector matches only versions below the fix, so the override goes dormant
-  # on its own once upstream moves. Delete it once `pnpm why minimatch` shows nothing asking for a
-  # version below 11.0.10.
-  'minimatch@<11.0.10': 11.0.10
-  # GHSA-37g9-w4hg-h9qr (memory exhaustion through unbounded automatic pong responses) is fixed in
-  # ws 8.23.0. `miniflare`, through `wrangler`, and `@vitest/browser` resolve an 8.x below it. The
-  # selector matches only versions below the fix, so the override goes dormant on its own once
-  # upstream moves. Delete it once `pnpm why ws` shows nothing resolving an 8.x below 8.23.0.
-  'ws@>=8.0.0 <8.23.0': 8.23.0
+  # not match the literal input, 11.0.8), GHSA-3924-r96c-gp9w (a proto key that bypasses the
+  # shared matcher cache's weighting, 11.0.10) and GHSA-p9q2-3w37-w9wr (compile time that grows
+  # faster than the pattern when its rows are merged, 11.0.25). `@typescript-eslint/typescript-estree`,
+  # `@eslint/eslintrc` and others still ask for 3.x or 10.x. The selector matches only versions below
+  # the fix, so the override goes dormant on its own once upstream moves. Delete it once
+  # `pnpm why minimatch` shows nothing asking for a version below 11.0.25.
+  'minimatch@<11.0.25': 11.0.25
+  # Five ws advisories, the last fixed in 8.23.4: GHSA-37g9-w4hg-h9qr (memory exhaustion through
+  # unbounded automatic pong responses, fixed in 8.23.0), GHSA-rx28-c24h-x234 (memory exhaustion
+  # through retained backing buffers, 8.23.2), GHSA-w7p6-25gg-jppr (uncaught TypeError when parsing
+  # frames, 8.23.2), GHSA-8862-65x6-997w (decompression that continues past the payload limit, 8.23.4)
+  # and GHSA-25qv-j4h4-x525 (event loop blocking when parsing frames, 8.23.4). `miniflare`, through
+  # `wrangler`, and `@vitest/browser` resolve an 8.x below it. The selector matches only versions
+  # below the fix, so the override goes dormant on its own once upstream moves. Delete it once
+  # `pnpm why ws` shows nothing resolving an 8.x below 8.23.4.
+  'ws@>=8.0.0 <8.23.4': 8.23.4
+  # GHSA-2xrw-5p2q-h55j (uncontrolled resource consumption) is fixed in js-yaml 4.3.3.
+  # `@astrojs/starlight`, `@eslint/eslintrc` and `cosmiconfig` (through `stylelint`) resolve 4.3.2.
+  # The selector matches only the affected 4.x versions, so the override goes dormant on its own once
+  # nothing resolves to them. Delete it once `pnpm why js-yaml` shows no 4.x below 4.3.3.
+  'js-yaml@>=4.0.0 <4.3.3': 4.3.3
   # GHSA-qm7q-q8h9-jg8q and GHSA-hrxw-jjj6-2g2j (`SAFE_FOR_TEMPLATES` bypasses through nested
   # `<form>` elements) are fixed in dompurify 3.5.0. `mermaid`, through `@streamdown/mermaid`,
   # resolves a 3.4.x below it. The selector matches only versions below the fix, so the override

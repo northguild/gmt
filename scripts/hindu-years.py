@@ -42,18 +42,19 @@ Solar rules. A month starts by the moment the Sun's sidereal longitude reaches a
 degrees (the sankranti). The day of a sankranti runs from sunrise to the next sunrise at the place:
 - odia, Bhubaneswar 20.2961 N 85.8245 E: the sankranti's day;
 - tamil, Chennai 13.0827 N 80.2707 E: that day if before sunset, else the next;
-- malayalam, Thiruvananthapuram 8.5241 N 76.9366 E: that day if less than 18 ghatikas (7 h 12 min)
-  after sunrise, else the next;
+- malayalam, Thiruvananthapuram 8.5241 N 76.9366 E: that day if before three fifths of the daylight
+  (sunrise to sunset) have passed, else the next;
 - bengali, Kolkata 22.5726 N 88.3639 E: the next day if before midnight (halfway from sunset to the
   next sunrise), else the day after that. Within 24 minutes of midnight, Karkata (90 degrees) takes
   the next day, Makara (270) the day after that, and any other the next day when the tithi at that
   day's sunrise is still current at the sankranti, else the day after that.
 
 Two readings of the Calendar Reform Committee's report. It gives the malayalam limit as 18 ghatikas
-or, "more correctly", 3/5 of the day: GMT takes 18 ghatikas, which the start Rashtriya Panchang
-prints on 2023-08-18 fits and 3/5 of the day does not. It does not define midnight for bengali: GMT
-takes the middle of the night, which the Panchang's starts on 2021-05-16 and 2025-05-16 fit, while
-clock midnight gives 15 May for both.
+or, "more correctly", 3/5 of the day: GMT takes 3/5 of the daylight, which fits Kerala's own dates
+for 1 Makaram 1193 (2018-01-15) and 1 Chingam 1199 (2023-08-17); Rashtriya Panchang prints
+2018-01-14 and 2023-08-18. It does not define midnight for bengali: GMT takes the middle of the
+night, which the Panchang's starts on 2021-05-16 and 2025-05-16 fit, while clock midnight gives
+15 May for both.
 """
 
 import sys
@@ -91,7 +92,7 @@ AYANAMSA = (
     -0.0000000383,
 )
 TIE_MONTH, TIE_DAY, TIE_TITHI, TIE_LIMIT_SECONDS = (2018, 2, 16), (2018, 3, 2), 15, 5.0
-MALAYALAM_LIMIT = (7 * 3600 + 12 * 60) / DAY_SECONDS
+MALAYALAM_LIMIT = 3 / 5  # of the daylight, from sunrise
 BENGALI_WINDOW = 24 * 60 / DAY_SECONDS
 KARKATA, MAKARA = 3, 9  # sign indexes, Mesha 0
 # (tamil, malayalam, bengali) minus the Odia start, in days: the index is the digit's low part.
@@ -246,7 +247,7 @@ def solar(sky):
         elif rule == "tamil":
             start, margin = day + (times >= set_), np.abs(times - set_)
         elif rule == "malayalam":
-            limit = rise + MALAYALAM_LIMIT
+            limit = rise + MALAYALAM_LIMIT * (set_ - rise)
             start, margin = day + (times >= limit), np.abs(times - limit)
         else:
             midnight = (set_ + next_rise) / 2

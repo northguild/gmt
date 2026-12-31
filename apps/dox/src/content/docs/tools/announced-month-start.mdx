@@ -1,10 +1,11 @@
 ---
 title: Announced Month Start
-description: Type the day a Hijri month was announced for, see whether it can be taken in place of the computed day, and which later months then start on another day or run another length.
+description: Type the day an Islamic month was announced for, see whether it can be taken in place of the computed day, and which later months then start on another day or run another length.
 industries: [core]
 topic: calendars-islamic
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import AnnouncedMonthStart from "../../../components/AnnouncedMonthStart.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -36,7 +37,7 @@ Pick a month and type the announced day, or press a day in the strip. Section 2 
 
 **The opening date.** [Malaysia's published calendar for 1443](https://www.e-solat.gov.my/) starts the month M10 on 2 May 2022, and the example rule used here computes 3 May.
 
-See also [Crescent Month Starts](/tools/crescent-month-starts/), which compares the computed months of several rules, [Ramadan Across Years](/tools/ramadan-across-years/), which follows M09 over eight years, [Crescent Threshold Map](/tools/crescent-threshold-map/), which shows how two values move one start, and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+See also [Crescent Month Starts](/tools/crescent-month-starts/), which compares the computed months of several rules, [Ramadan Across Years](/tools/ramadan-across-years/), which follows M09 over eight years, and [Crescent Threshold Map](/tools/crescent-threshold-map/), which shows how two values move one start.
 
 **Worth trying:**
 
@@ -44,6 +45,8 @@ See also [Crescent Month Starts](/tools/crescent-month-starts/), which compares 
 - [Announced as computed](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22as-computed%22%7D) — nothing moves.
 - [Two days early, on its own](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22refused-two-days%22%7D) — not accepted, with the reason.
 - [Two months in a row](/tools/announced-month-start/?w=announced-month-start&wa=%7B%22preset%22%3A%22two-months%22%7D) — M11 is taken together with M10.
+
+<EvidenceNote calendars="islamic-crescent islamic-umalqura" />
 
 </Fragment>
 

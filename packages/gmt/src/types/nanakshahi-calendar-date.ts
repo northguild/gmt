@@ -14,6 +14,8 @@ export interface NanakshahiCalendarDate {
   daysInMonth: number;
   /** 365 or 366. */
   daysInYear: number;
+  /** Always 12. */
+  monthsInYear: number;
   /** Whether the year has 366 days. */
   inLeapYear: boolean;
 }

@@ -16,17 +16,18 @@ const WITH_SHAWWAL = { monthStarts: [ANNOUNCED_SHAWWAL] };
 describe("convertDateToIslamicCrescentCalendar", () => {
   // Malaysia's published month starts, read as its criterion gives them.
   it.each`
-    iso             | year    | month | monthCode | day   | dayOfYear | daysInMonth | daysInYear
-    ${"2016-10-03"} | ${1438} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${354}
-    ${"2026-02-18"} | ${1447} | ${8}  | ${"M08"}  | ${30} | ${237}    | ${30}       | ${355}
-    ${"2026-02-19"} | ${1447} | ${9}  | ${"M09"}  | ${1}  | ${238}    | ${30}       | ${355}
-    ${"2026-06-17"} | ${1448} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${354}
+    iso             | year    | month | monthCode | day   | dayOfYear | daysInMonth | daysInYear | inLeapYear
+    ${"2016-10-03"} | ${1438} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${354}     | ${false}
+    ${"2026-02-18"} | ${1447} | ${8}  | ${"M08"}  | ${30} | ${237}    | ${30}       | ${355}     | ${true}
+    ${"2026-02-19"} | ${1447} | ${9}  | ${"M09"}  | ${1}  | ${238}    | ${30}       | ${355}     | ${true}
+    ${"2026-06-17"} | ${1448} | ${1}  | ${"M01"}  | ${1}  | ${1}      | ${29}       | ${354}     | ${false}
   `(
     "reads $iso at Kuala Lumpur as $year $monthCode $day",
     ({ iso, ...fields }) => {
-      expect(convertDateToIslamicCrescentCalendar(iso, KUALA_LUMPUR)).toEqual(
-        fields,
-      );
+      expect(convertDateToIslamicCrescentCalendar(iso, KUALA_LUMPUR)).toEqual({
+        ...fields,
+        monthsInYear: 12,
+      });
     },
   );
 
@@ -95,6 +96,8 @@ describe("convertDateToIslamicCrescentCalendar", () => {
       dayOfYear: 266,
       daysInMonth: 30,
       daysInYear: 354,
+      monthsInYear: 12,
+      inLeapYear: false,
     });
     expect(
       convertDateToIslamicCrescentCalendar("2022-05-02", KUALA_LUMPUR),

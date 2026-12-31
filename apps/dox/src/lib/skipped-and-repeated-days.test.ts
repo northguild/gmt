@@ -23,8 +23,11 @@ import {
 
 const lib = lunarLib.calendrical;
 
+const stateOf = (id: string) =>
+  presetState(SKIP_PRESETS.find((p) => p.id === id)!);
+
 const factsAt = (input: Partial<DayInput>) =>
-  dayFacts(lib, { ...presetState(SKIP_PRESETS[0]!), ...input });
+  dayFacts(lib, { ...stateOf("tibetan-2025-m09"), ...input });
 
 const ok = (input: Partial<DayInput>) => {
   const facts = factsAt(input);
@@ -102,7 +105,7 @@ it("prints the read, the build back and the build of a skipped number", () => {
   expect(calls[1]!.result).toBe("2025-11-09");
   expect(calls[2]!.call).toContain("20");
   expect(calls[2]!.result).toBe("");
-  expect(ok(presetState(SKIP_PRESETS[4]!)).calls).toHaveLength(2);
+  expect(ok(stateOf("tibetan-2012-m10")).calls).toHaveLength(2);
 });
 
 it("takes a day past either end of the month as that end", () => {
@@ -111,20 +114,20 @@ it("takes a day past either end of the month as that end", () => {
   expect(civilDaysOf(ok({}).month)).toHaveLength(ok({}).month.days);
 });
 
-it("shows the common month when the year lacks the chosen leap month", () => {
+it("shows the month after when the year lacks the chosen leap month", () => {
   const facts = ok({ year: "2025", month: "M09L" });
-  expect(facts.month.code).toBe("M09");
+  expect(facts.month.code).toBe("M10");
   expect(summaryOf(facts, "M09L").text).toBe(
-    `This year has no M09L, so M09 is shown. ${monthSentence(facts.month)}`,
+    `This year has no M09L, so M10 is shown. ${monthSentence(facts.month)}`,
   );
 });
 
 it("says which numbers are left out and doubled", () => {
   expect(monthSentence(ok({}).month)).toBe("Skipped: 20. Printed twice: 30.");
-  expect(monthSentence(ok(presetState(SKIP_PRESETS[4]!)).month)).toBe(
+  expect(monthSentence(ok(stateOf("tibetan-2012-m10")).month)).toBe(
     "Every number is printed once.",
   );
-  expect(monthSentence(ok(presetState(SKIP_PRESETS[1]!)).month)).toBe(
+  expect(monthSentence(ok(stateOf("mongolian-2025-m01")).month)).toBe(
     "Skipped: 1. No number is printed twice.",
   );
 });

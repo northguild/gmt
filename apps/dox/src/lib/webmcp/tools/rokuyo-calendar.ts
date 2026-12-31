@@ -14,14 +14,14 @@ import { readersDate } from "../../year-input";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
 import { definePageTool, toModelContextTool } from "../page-tool";
+import { NO_CALENDAR_DATE } from "~/lib/calendrical-text";
 
 export const def = definePageTool({
   page: "rokuyo-calendar",
   name: "read_rokuyo_calendar",
   title: "Rokuyō Calendar",
   doxTool: "showRokuyoCalendar",
-  returns:
-    "date (the ISO date read), kind (read, outside for a real date with no date in this calendar, or refused), readings (for each resolution of the 2033 leap-month question its lunar year, month code, day and rokuyo), sameRokuyo (true where all give one name) and calls (the calls made). A name is a traditional calendar note: report it only",
+  returns: `date (the ISO date read), kind (read, outside for a real date with ${NO_CALENDAR_DATE}, or refused), readings (for each resolution of the 2033 leap-month question its lunar year, month code, day and rokuyo), sameRokuyo (true where all give one name) and calls (the calls made). A name is a traditional calendar note: report it only`,
   calls: [
     "getDaysInMonth",
     "addDate",

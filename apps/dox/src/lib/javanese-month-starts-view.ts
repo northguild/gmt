@@ -13,10 +13,7 @@ import {
   signalCell,
   startTable,
 } from "~/widgets/families/crescent/start-table";
-import {
-  SIGNAL_TEXT,
-  type SignalPlate,
-} from "~/widgets/families/holiday/signal-plates";
+import { type SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import {
   COUNT_IDENTITY,
   countSwatch,
@@ -24,7 +21,7 @@ import {
 } from "~/widgets/families/javanese/count-identity";
 import { countPlate } from "~/widgets/families/javanese/kurup-plates";
 import styles from "~/widgets/tools/javanese-month-starts.module.css";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT, refusedSentence } from "./calendrical-text";
 import { dateError, DATE_ERRORS } from "./crescent-announced-start";
 import type { CrescentState } from "./crescent-fields";
 import {
@@ -115,7 +112,7 @@ function firstCell(start: StartReading): SafeHtml | string {
   if (start.status === "refused") return signalCell(SIGNAL_TEXT);
   if (start.status === "pending") return mutedCell("reading");
   if (start.status === "no-date") {
-    return mutedCell(start.reason ? `no date: ${start.reason}` : "no date");
+    return mutedCell(start.reason ? `${NO_DATE}: ${start.reason}` : NO_DATE);
   }
   return html`${start.start}<span class="${styles.weton}">${start.weton === null ? "" : wetonText(start.weton)}</span>`;
 }
@@ -266,7 +263,7 @@ export const FIELD_MONTH_SIZERS = [
 
 const startText = (start: StartReading): string => {
   if (start.status === "date") return start.start;
-  return start.status === "refused" ? "no signal" : "no date";
+  return start.status === "refused" ? "no signal" : NO_DATE;
 };
 
 /** The chart and the field in words: the month shown, its three starts and the answer. */
@@ -275,9 +272,7 @@ export function sentenceOf(
   facts: JavaneseStartsFacts,
 ): string {
   if (facts.year === null) {
-    return state.year === ""
-      ? "No signal. There is no year to read."
-      : `No signal. ${state.year} is not a year the tool can read.`;
+    return refusedSentence("year");
   }
   const month = facts.months.find((m) => m.code === state.month)!;
   const names = [...sourceNames(state.criterion)];

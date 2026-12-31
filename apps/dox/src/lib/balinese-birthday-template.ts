@@ -23,6 +23,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
+import layout from "~/widgets/families/calendrical/tool-controls.module.css";
 import styles from "~/widgets/tools/balinese-birthday.module.css";
 import {
   MAX_CALL_LINES,
@@ -68,14 +69,14 @@ export function renderBalineseBirthdayTemplate(
     { id: id("input"), heading: "1. When were you born?", level: 3 },
     html`<div class="${styles.controls}">${presetCell({
       id,
-      cellClass: styles.wide!,
+      cellClass: layout.wide!,
       value: matchPreset(state, ""),
       options: presetChoices(CUSTOM_PRESET_ID, BALINESE_BIRTHDAY_PRESETS),
     })}${dateField("birth", "Date of birth", state.birth)}${dateField(
       "from",
       "Show returns from",
       state.from ?? "",
-    )}<div class="${styles.wide}">${switchField({
+    )}<div class="${layout.wide}">${switchField({
       id: id("sunrise"),
       label: "Born before sunrise",
       checked: state.beforeSunrise,
@@ -108,7 +109,7 @@ export function renderBalineseBirthdayTemplate(
     { name: WIDGET_NAME, label: "Balinese Birthday", scope: idPrefix },
     html`${inputs}${day}${returns}${toolFooter({
       id,
-      slotClass: styles.slot!,
+      slotClass: layout.slot!,
       maxCallLines: MAX_CALL_LINES,
       callsLabel: "Every call behind these birthdays",
       callsHeading: "4. The calls",

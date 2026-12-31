@@ -6,7 +6,7 @@
  * month, or whose first month skips its day 1, is read as the library walks it. The pair comes in
  * as an argument. No DOM: the chart, the plates and the page tool read the same facts.
  */
-import { KALACAKRA_RANGE } from "~/data/kalacakra-calendars";
+import { KALACAKRA_RANGE } from "~/data/calendar-ranges";
 import type { CalendarRange } from "./lunar-year-bounds";
 import { isoJan1 } from "./calendar-lag-ruler";
 import type { CalendricalLib } from "./calendrical-lib";

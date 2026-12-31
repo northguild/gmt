@@ -23,15 +23,14 @@
  * date of its own, so a date before the calendar was first published, for 1999, is the same rule run
  * backwards and not a date a document of that time carries.
  *
- * This is the calendar the Shiromani Gurdwara Parbandhak Committee (SGPC) adopted in 2003. It is
- * not the one the SGPC has published under the same name since 2010, whose months start on Bikrami
- * solar dates.
+ * Another calendar has been published under the same name since 2010, and Sikh communities keep one
+ * or the other. Its months start on Bikrami solar dates, and GMT does not compute it.
  *
  * Sources: Pal Singh Purewal, the calendar's designer, "Gurbani and Nanakshahi Calendar"
  * (https://web.archive.org/web/20161123081826/http://www.purewal.biz/Gurbani_and_Nanakshahi_Calendar.pdf)
  * for the rule; the almanacs listed in the oracle rows for printed dates; and The Tribune
  * (https://www.tribuneindia.com/news/archive/community/nanakshahi-calendar-released-374766) for the
- * adoption in 2003 and the change in 2010. Numbers compared, no code copied.
+ * calendar of 2003 and its amendment in 2010. Numbers compared, no code copied.
  *
  * GMT computes this calendar itself because no CLDR id exists for it (an owner-approved exception
  * to the rule that GMT does not compute dates CLDR names). A CLDR type that every engine accepts

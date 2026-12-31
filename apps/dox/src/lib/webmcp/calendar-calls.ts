@@ -4,6 +4,7 @@
  * here. A description holds at most 1,000 characters, too few for every name, so each function is
  * named once with `X` for the calendar.
  */
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
 import { CALENDRICAL_CALENDARS } from "../calendrical-calendars";
 import { LUNAR_CALENDARS } from "../lunar-calendars";
 
@@ -49,9 +50,9 @@ export function calendarCalls(
 
 /** What a result row says beyond its own fields, for the calendars with a published limit. */
 export const PUBLISHED_STATUS = `${list(
-  CALENDRICAL_CALENDARS.filter((row) => row.published !== null).map(
-    (row) => row.label,
-  ),
+  CALENDRICAL_CALENDARS.filter(
+    (row) => CALENDAR_FACTS[row.id].published !== null,
+  ).map((row) => row.label),
   "and",
 )} add status, and source when computed`;
 

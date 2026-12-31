@@ -42,7 +42,7 @@ import {
   wireResults,
   type CalendarToolController,
 } from "./calendar-tool-mount";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import {
   isoDateOfYear,
@@ -72,7 +72,7 @@ function setupWidget(
   let anchor = today;
   /** The last ISO year read. */
   let standing: YearStanding | null = null;
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(true), signal);
 
   const yearOf = (date: string): number =>
     yearNumber(lib.calendar.parseYearFromCalendarDate(date));
@@ -143,18 +143,7 @@ function setupWidget(
     };
     if (!fromSlider) {
       draw();
-    } else if (!pending) {
-      pending = true;
-      afterFrames(
-        window,
-        1,
-        () => {
-          pending = false;
-          draw(true);
-        },
-        signal,
-      );
-    }
+    } else queueDraw();
   }
 
   widgetEl.addEventListener(

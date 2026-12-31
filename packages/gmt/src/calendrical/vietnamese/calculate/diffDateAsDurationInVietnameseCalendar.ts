@@ -16,10 +16,15 @@ import type { DateDurationUnit } from "../../../types";
  * - No rounding: the result is exact in the largest unit asked for. Equal dates give `"PT0S"`; a
  *   `date2` before `date1` gives a leading `-`.
  * - An invalid date, or a `unit` that is not a date unit, returns `""`.
- * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
- *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - Cost: years, weeks and days O(1); months O(years between the dates), about 560 ms across the
- *   whole range. Never throws.
+ * - Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam
+ *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
+ *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
+ *   calendar.
+ * - From 1900 to 1967 the year, month and day are those of the Chinese calendar; calendars printed at
+ *   the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
+ * - Range: `1900-01-31` to `2103-02-06`, lunar 1900 to lunar 2102; a date outside it
+ *   returns `""`.
+ * - Cost: years, weeks and days O(1); months O(years between the dates). Never throws.
  *
  * @param date1 ISO 8601 start date
  * @param date2 ISO 8601 end date
@@ -31,6 +36,7 @@ import type { DateDurationUnit } from "../../../types";
  * @example diffDateAsDurationInVietnameseCalendar("2025-07-25", "2026-07-14", "years") // "P12M" (2025 M06L 1 -> 2026 M06 1)
  * @example diffDateAsDurationInVietnameseCalendar("1985-01-21", "1985-04-20", "weeks") // "P12W5D"
  * @example diffDateAsDurationInVietnameseCalendar("1985-03-21", "1985-01-21", "months") // "-P2M"
+ * @example diffDateAsDurationInVietnameseCalendar("2103-02-06", "2103-02-07", "days") // ""
  * @example diffDateAsDurationInVietnameseCalendar("2024-02-30", "2026-12-20", "days") // ""
  */
 export function diffDateAsDurationInVietnameseCalendar(

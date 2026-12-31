@@ -1,4 +1,5 @@
 import { isValidHolidayRule } from "./isValidHolidayRule";
+import type { HolidayRule } from "../../types";
 
 // oxlint-disable-next-line @northguild/gmt-oxlint/no-new-date -- unsupported-type fixture
 const makeDate = () => new Date(0); // date-ban: a Date as a non-rule input
@@ -37,7 +38,7 @@ describe("isValidHolidayRule", () => {
     ${{ name: "x", kind: "calendarFixed", calendar: "hebrew", monthCode: "M05L", day: 1 }}  | ${true}  | ${"hebrew leap month"}
     ${{ name: "x", kind: "calendarFixed", calendar: "coptic", monthCode: "M13", day: 1 }}   | ${true}  | ${"coptic month 13"}
     ${{ name: "x", kind: "nthWeekday", month: 11, weekday: 4, n: "last" }}                  | ${true}  | ${"last Thursday"}
-    ${{ name: "x", kind: "easterRelative", offsetDays: -2 }}                                | ${true}  | ${"Easter minus 2"}
+    ${{ name: "x", kind: "easterRelative", offsetDays: -2, computus: "gregory" }}           | ${true}  | ${"Easter minus 2"}
     ${{ name: "x", kind: "easterRelative", offsetDays: 0, computus: "julian" }}             | ${true}  | ${"julian"}
     ${{ name: "x", kind: "dates", dates: [] }}                                              | ${true}  | ${"empty dates list"}
     ${{ name: "x", kind: "dates", dates: ["2026-03-20"] }}                                  | ${true}  | ${"dates"}
@@ -76,41 +77,43 @@ describe("isValidHolidayRule", () => {
 
   const fixed = { name: "x", kind: "fixed", month: 1, day: 1 };
 
-  describe.each(["julianFixed", "revisedJulianFixed"])("%s", (kind) => {
-    const base = { name: "x", kind, monthCode: "M12", day: 25 };
+  it.each`
+    members                                                                                            | expected | label
+    ${{ kind: "computedFixed", convertDate: String, buildDate: String }}                               | ${true}  | ${"computedFixed with both functions"}
+    ${{ kind: "computedFixed", convertDate: String, buildDate: String, observed: { 6: { next: 1 } } }} | ${true}  | ${"computedFixed with a policy"}
+    ${{ kind: "computedFixed", buildDate: String }}                                                    | ${false} | ${"computedFixed, no convertDate"}
+    ${{ kind: "computedFixed", convertDate: "julian", buildDate: String }}                             | ${false} | ${"computedFixed, convertDate 'julian'"}
+    ${{ kind: "computedFixed", convertDate: String }}                                                  | ${false} | ${"computedFixed, no buildDate"}
+    ${{ kind: "computedFixed", convertDate: String, buildDate: "2026-01-01" }}                         | ${false} | ${"computedFixed, buildDate '2026-01-01'"}
+    ${{ kind: "computedFixed", monthCode: "M01", day: 1 }}                                             | ${false} | ${"computedFixed, monthCode and day instead"}
+    ${{ kind: "computedFixed", convertDate: String, buildDate: String, observed: { 6: "none" } }}      | ${false} | ${"computedFixed, observed 6 none"}
+    ${{ kind: "computedCycle", nextDate: String }}                                                     | ${true}  | ${"computedCycle with nextDate"}
+    ${{ kind: "computedCycle" }}                                                                       | ${false} | ${"computedCycle, no nextDate"}
+    ${{ kind: "computedCycle", nextDate: "2026-01-01" }}                                               | ${false} | ${"computedCycle, nextDate '2026-01-01'"}
+    ${{ kind: "computedCycle", nextDate: String, observed: { 8: { next: 1 } } }}                       | ${false} | ${"computedCycle, observed weekday 8"}
+    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                              | ${false} | ${"julianFixed, not a kind"}
+    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 25 }}                                       | ${false} | ${"revisedJulianFixed, not a kind"}
+  `("$label: $expected", ({ members, expected }) => {
+    expect(isValidHolidayRule({ name: "x", ...members })).toBe(expected);
+  });
 
-    it.each`
-      monthCode    | day          | observed              | expected
-      ${"M12"}     | ${25}        | ${undefined}          | ${true}
-      ${"M02"}     | ${29}        | ${undefined}          | ${true}
-      ${"M04"}     | ${30}        | ${undefined}          | ${true}
-      ${"M01"}     | ${31}        | ${{ 6: { next: 1 } }} | ${true}
-      ${"M02"}     | ${30}        | ${undefined}          | ${false}
-      ${"M04"}     | ${31}        | ${undefined}          | ${false}
-      ${"M13"}     | ${1}         | ${undefined}          | ${false}
-      ${"M02L"}    | ${1}         | ${undefined}          | ${false}
-      ${"M00"}     | ${1}         | ${undefined}          | ${false}
-      ${"m12"}     | ${1}         | ${undefined}          | ${false}
-      ${12}        | ${1}         | ${undefined}          | ${false}
-      ${undefined} | ${1}         | ${undefined}          | ${false}
-      ${"M12"}     | ${0}         | ${undefined}          | ${false}
-      ${"M12"}     | ${32}        | ${undefined}          | ${false}
-      ${"M12"}     | ${1.5}       | ${undefined}          | ${false}
-      ${"M12"}     | ${"25"}      | ${undefined}          | ${false}
-      ${"M12"}     | ${undefined} | ${undefined}          | ${false}
-      ${"M12"}     | ${25}        | ${{ 8: { next: 1 } }} | ${false}
-    `(
-      "monthCode $monthCode day $day observed $observed: $expected",
-      ({ monthCode, day, observed, expected }) => {
-        expect(isValidHolidayRule({ ...base, monthCode, day, observed })).toBe(
-          expected,
-        );
-      },
-    );
-
-    it("ignores a calendar member", () => {
-      expect(isValidHolidayRule({ ...base, calendar: "gregory" })).toBe(true);
+  it("does not call the functions of a computed rule", () => {
+    const fail = vi.fn(() => {
+      throw new Error("boom");
     });
+
+    expect(
+      isValidHolidayRule({
+        name: "x",
+        kind: "computedFixed",
+        convertDate: fail,
+        buildDate: fail,
+      }),
+    ).toBe(true);
+    expect(
+      isValidHolidayRule({ name: "x", kind: "computedCycle", nextDate: fail }),
+    ).toBe(true);
+    expect(fail).not.toHaveBeenCalled();
   });
 
   it.each`
@@ -129,7 +132,7 @@ describe("isValidHolidayRule", () => {
     ${13}        | ${1}         | ${false}
     ${-1}        | ${1}         | ${false}
     ${1}         | ${0}         | ${false}
-    ${1}         | ${-1}        | ${false}
+    ${1}         | ${-1}        | ${true}
     ${1.5}       | ${1}         | ${false}
     ${1}         | ${1.5}       | ${false}
     ${NaN}       | ${1}         | ${false}
@@ -331,7 +334,7 @@ describe("isValidHolidayRule", () => {
     ${"hebrew"}   | ${0}         | ${false} | ${"'hebrew'"}
     ${"hebrew"}   | ${31}        | ${false} | ${"'hebrew'"}
     ${"hebrew"}   | ${32}        | ${false} | ${"'hebrew'"}
-    ${"hebrew"}   | ${-1}        | ${false} | ${"'hebrew'"}
+    ${"hebrew"}   | ${-1}        | ${true}  | ${"'hebrew'"}
     ${"hebrew"}   | ${1.5}       | ${false} | ${"'hebrew'"}
     ${"hebrew"}   | ${"1"}       | ${false} | ${"'hebrew'"}
     ${"hebrew"}   | ${NaN}       | ${false} | ${"'hebrew'"}
@@ -422,26 +425,41 @@ describe("isValidHolidayRule", () => {
     },
   );
 
+  it("rejects a rule without a computus, which does not compile", () => {
+    // @ts-expect-error computus is required
+    const rule: HolidayRule = {
+      name: "x",
+      kind: "easterRelative",
+      offsetDays: -2,
+    };
+
+    expect(isValidHolidayRule(rule)).toBe(false);
+  });
+
   it.each`
     offsetDays                     | computus       | expected | label
-    ${0}                           | ${undefined}   | ${true}  | ${"undefined"}
-    ${-0}                          | ${"gregorian"} | ${true}  | ${"'gregorian'"}
+    ${0}                           | ${"gregory"}   | ${true}  | ${"'gregory'"}
+    ${-0}                          | ${"gregory"}   | ${true}  | ${"'gregory'"}
     ${Number.MAX_SAFE_INTEGER}     | ${"julian"}    | ${true}  | ${"'julian'"}
     ${-Number.MAX_SAFE_INTEGER}    | ${"julian"}    | ${true}  | ${"'julian'"}
-    ${Number.MAX_SAFE_INTEGER + 1} | ${undefined}   | ${false} | ${"undefined"}
-    ${-(2 ** 53)}                  | ${undefined}   | ${false} | ${"undefined"}
-    ${1.5}                         | ${undefined}   | ${false} | ${"undefined"}
-    ${NaN}                         | ${undefined}   | ${false} | ${"undefined"}
-    ${Infinity}                    | ${undefined}   | ${false} | ${"undefined"}
-    ${-Infinity}                   | ${undefined}   | ${false} | ${"undefined"}
-    ${"1"}                         | ${undefined}   | ${false} | ${"undefined"}
-    ${null}                        | ${undefined}   | ${false} | ${"undefined"}
-    ${undefined}                   | ${undefined}   | ${false} | ${"undefined"}
+    ${Number.MAX_SAFE_INTEGER + 1} | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${-(2 ** 53)}                  | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${1.5}                         | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${NaN}                         | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${Infinity}                    | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${-Infinity}                   | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${"1"}                         | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${null}                        | ${"gregory"}   | ${false} | ${"'gregory'"}
+    ${undefined}                   | ${"gregory"}   | ${false} | ${"'gregory'"}
     ${1}                           | ${"orthodox"}  | ${false} | ${"'orthodox'"}
     ${1}                           | ${"Julian"}    | ${false} | ${"'Julian'"}
     ${1}                           | ${""}          | ${false} | ${"''"}
     ${1}                           | ${null}        | ${false} | ${"null"}
     ${1}                           | ${1}           | ${false} | ${"1"}
+    ${1}                           | ${undefined}   | ${false} | ${"undefined"}
+    ${1}                           | ${"gregorian"} | ${false} | ${"'gregorian'"}
+    ${1}                           | ${"GREGORY"}   | ${false} | ${"'GREGORY'"}
+    ${1}                           | ${{}}          | ${false} | ${"{}"}
   `(
     "easterRelative offsetDays $offsetDays computus $label: $expected",
     ({ offsetDays, computus, expected }) => {
@@ -564,6 +582,7 @@ describe("isValidHolidayRule", () => {
         name: "x",
         kind: "easterRelative",
         offsetDays: 1,
+        computus: "gregory",
         month: 99,
         observed: { 6: "none" },
       }),
@@ -655,4 +674,54 @@ describe("isValidHolidayRule", () => {
   `("returns false for the non-rule $rule", ({ rule }) => {
     expect(isValidHolidayRule(rule)).toBe(false);
   });
+});
+
+// A day counts from the month's end when negative (RFC 5545 §3.3.10, monthdaynum starts at 1), up
+// to the longest length the month has in any year.
+describe("isValidHolidayRule days counted from the month's end", () => {
+  it.each`
+    month | day     | expected
+    ${1}  | ${-31}  | ${true}
+    ${2}  | ${-29}  | ${true}
+    ${2}  | ${-30}  | ${false}
+    ${4}  | ${-30}  | ${true}
+    ${4}  | ${-31}  | ${false}
+    ${1}  | ${-32}  | ${false}
+    ${1}  | ${0}    | ${false}
+    ${1}  | ${-0}   | ${false}
+    ${1}  | ${-1.5} | ${false}
+    ${1}  | ${1.5}  | ${false}
+    ${1}  | ${NaN}  | ${false}
+  `("fixed month $month day $day is $expected", ({ month, day, expected }) => {
+    expect(isValidHolidayRule({ name: "x", kind: "fixed", month, day })).toBe(
+      expected,
+    );
+  });
+
+  it.each`
+    calendar           | monthCode | day    | expected
+    ${"hebrew"}        | ${"M01"}  | ${-30} | ${true}
+    ${"hebrew"}        | ${"M01"}  | ${-31} | ${false}
+    ${"islamic-civil"} | ${"M02"}  | ${-29} | ${true}
+    ${"islamic-civil"} | ${"M02"}  | ${-30} | ${false}
+    ${"coptic"}        | ${"M13"}  | ${-6}  | ${true}
+    ${"coptic"}        | ${"M13"}  | ${-7}  | ${false}
+    ${"chinese"}       | ${"M12"}  | ${-30} | ${true}
+    ${"chinese"}       | ${"M12"}  | ${-31} | ${false}
+    ${"persian"}       | ${"M05L"} | ${-1}  | ${false}
+    ${"persian"}       | ${"M01"}  | ${0}   | ${false}
+  `(
+    "calendarFixed $calendar $monthCode day $day is $expected",
+    ({ calendar, monthCode, day, expected }) => {
+      expect(
+        isValidHolidayRule({
+          name: "x",
+          kind: "calendarFixed",
+          calendar,
+          monthCode,
+          day,
+        }),
+      ).toBe(expected);
+    },
+  );
 });

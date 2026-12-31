@@ -13,7 +13,10 @@
  * place: the lanes and the pages keep their elements, and every text reserves the widest answer
  * the library gave, so nothing changes size.
  */
+import { link } from "../widgets/builders/link";
+import { onwardLinks } from "./onward-links";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
+import { printedLeap } from "./lunar-reader";
 import { quietNote } from "~/widgets/families/calendrical/quiet-note";
 import { fieldText } from "./calendrical-field-text";
 import {
@@ -42,13 +45,17 @@ import {
   presetChoices,
   syncLocale,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/calendrical-converter.module.css";
-import { CALENDRICAL_CALENDARS, unhandledKind } from "./calendrical-calendars";
+import {
+  CALENDRICAL_CALENDARS,
+  CALENDRICAL_OUTSIDE_REGISTRY,
+  CALENDRICAL_OUTSIDE_TOOLS,
+  unhandledKind,
+} from "./calendrical-calendars";
+import { pageHref } from "./site";
 import {
   CALENDRICAL_PRESETS,
   CUSTOM_PRESET_ID,
@@ -74,7 +81,11 @@ import {
   type PageSamples,
 } from "./calendrical-converter-pages";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
-import { NO_CALENDAR_DATE, printCalls } from "./calendrical-text";
+import {
+  NO_CALENDAR_DATE,
+  printCalls,
+  refusedSentence,
+} from "./calendrical-text";
 import {
   calendarToolMount,
   type CalendarToolController,
@@ -98,6 +109,21 @@ const callsOf = (text: string): SafeHtml => callsFrame(text, MAX_CALL_LINES);
  * the first preset. The lanes and pages are drawn with no result here, without the library;
  * `mount` draws every result.
  */
+/** The calendars the picker leaves out, each linked to the tool that reads it. */
+function outsideLine(): SafeHtml {
+  const ids = Object.keys(
+    CALENDRICAL_OUTSIDE_REGISTRY,
+  ) as (keyof typeof CALENDRICAL_OUTSIDE_REGISTRY)[];
+  const links = ids.map(
+    (id, i) =>
+      html`${i === 0 ? "" : ", "}${link({
+        href: pageHref(`/tools/${CALENDRICAL_OUTSIDE_TOOLS[id]}/`),
+        body: CALENDRICAL_OUTSIDE_REGISTRY[id],
+      })}`,
+  );
+  return html`<p>Not here, because they need more than a date: ${links}.</p>`;
+}
+
 export function renderCalendricalConverterTemplate(
   idPrefix: string,
   args: CalendricalConverterArgs = {},
@@ -122,7 +148,7 @@ export function renderCalendricalConverterTemplate(
       id,
       value: state.locale,
       options: localeChoices(localeOptions(state.locale)),
-    })}</div>`,
+    })}</div>${outsideLine()}`,
   );
 
   const strip = stripContent(null, emptyStrip());
@@ -140,7 +166,12 @@ export function renderCalendricalConverterTemplate(
     )}${quietNote(HOLY_DAY_NOTE)}`,
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     {
@@ -159,7 +190,7 @@ export function renderCalendricalConverterTemplate(
 /** The sentence a screen reader hears: the date in each calendar, or why there is none. */
 function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
   if (facts.kind === "refused") {
-    return `${state.date === "" ? "No date" : state.date}: NO SIGNAL, the library did not accept this date.`;
+    return `${state.date === "" ? "No date" : state.date}: ${refusedSentence("date")}`;
   }
   const each = facts.calendars.map((c) => {
     const label = CALENDRICAL_CALENDARS.find((r) => r.id === c.id)!.label;
@@ -180,6 +211,9 @@ function sentenceOf(facts: ConverterFacts, state: ConverterState): string {
         const which = c.fields.find((f) => f.key === "repeatedDay");
         if (which !== undefined && which.value !== "null")
           parts.push(fieldText(which));
+        const month = c.fields.find((f) => f.key === "monthCode");
+        const almanac = printedLeap(c.id, String(month?.value)).leapName;
+        if (almanac !== undefined) parts.push(almanac);
         return `${label}: ${parts.join(", ")}.`;
       }
       default:

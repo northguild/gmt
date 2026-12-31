@@ -142,11 +142,11 @@ export const OFFICIAL_SOURCES = {
   almanacs: [
     {
       title: "Almanac of 2082 BS",
-      href: "https://npns.gov.np/pages/the-year-of-2082-bs-3/",
+      href: "https://web.archive.org/web/20261019192106/https://npns.gov.np/pages/the-year-of-2082-bs-3/",
     },
     {
       title: "Almanac of 2083 BS",
-      href: "https://npns.gov.np/pages/panchanga-of-the-year-2083-5",
+      href: "https://web.archive.org/web/20261019130315/https://npns.gov.np/pages/panchanga-of-the-year-2083-5/",
     },
   ],
 } as const;

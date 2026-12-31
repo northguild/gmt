@@ -257,7 +257,9 @@ function rulerOf(
     day,
     shortNames,
   )}${laneOf(read?.lanes[1] ?? null, 2, day, shortNames)}${axis(
-    AXIS_DAYS.map((d) => tick({ at: dayAt(d), label: String(d) })),
+    AXIS_DAYS.map((d) =>
+      tick({ at: dayAt(d), label: String(d), end: dayAt(d) === 1 }),
+    ),
   )}</div>`;
 }
 

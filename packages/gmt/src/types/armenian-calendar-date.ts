@@ -14,6 +14,8 @@ export interface ArmenianCalendarDate {
   daysInMonth: number;
   /** Always 365: the calendar has no leap year. */
   daysInYear: number;
+  /** Always 13; the last has 5 days. */
+  monthsInYear: number;
   /** Always false. */
   inLeapYear: boolean;
 }

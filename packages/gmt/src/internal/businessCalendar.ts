@@ -13,6 +13,7 @@ import {
   MIN_EPOCH_DAY,
   sortedUnique,
 } from "./epochDay";
+import { parseEvery } from "./parseEvery";
 
 /**
  * The weekend GMT assumed before calendars existed: Saturday and Sunday, no holidays. It is
@@ -48,17 +49,15 @@ export function parseWeekend(weekend: unknown): Set<number> | null {
     return null;
   }
 
-  const everyDayInRange = weekend.every(
-    (day) => Number.isInteger(day) && day >= 1 && day <= ISO_WEEKDAYS,
+  const read = parseEvery(weekend, (day) =>
+    Number.isInteger(day) &&
+    (day as number) >= 1 &&
+    (day as number) <= ISO_WEEKDAYS
+      ? (day as number)
+      : null,
   );
-
-  if (!everyDayInRange) {
-    return null;
-  }
-
-  const days = new Set<number>(weekend as number[]);
-
-  // All seven weekdays closed leaves no business day, so every walk would run to its cap.
+  if (read === null) return null;
+  const days = new Set(read);
   return days.size < ISO_WEEKDAYS ? days : null;
 }
 

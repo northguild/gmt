@@ -5,6 +5,7 @@ industries: [core]
 topic: calendars-southeast-asia
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import EightYearWindu from "../../../components/EightYearWindu.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -36,13 +37,14 @@ Choose a year, or step a windu at a time. The plates give the year's new year in
 
 **In code.** [`buildDateFromJavaneseCalendarYear`](/reference/calendrical/javanese/buildDateFromJavaneseCalendarYear/) gives the ISO date of 1 Sura in the count you name, and [`convertDateToJavaneseWeton`](/reference/calendrical/javanese/convertDateToJavaneseWeton/) reads its weton. The count has no default.
 
-See also the [Javanese dates](/guides/core-date-operations/calendar-systems/#javanese-dates) in the guide.
 
 **Worth trying:**
 
-- [The first windu of Asapon](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22first-asapon-windu%22%7D): the count begins on 24 March 1936.
+- [The first windu of Asapon](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22first-asapon-windu%22%7D): the count is read from 24 March 1936.
 - [The windu with a day dropped](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22last-asapon-windu%22%7D): the last Asapon year is one day short.
 - [Aboge after 1986](/tools/eight-year-windu/?w=eight-year-windu&wa=%7B%22preset%22%3A%22aboge-goes-on%22%7D): only Aboge has a date.
+
+<EvidenceNote calendars="javanese" />
 
 </Fragment>
 

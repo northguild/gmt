@@ -49,13 +49,13 @@ describe("the lag ruler", () => {
     await ready();
     expect(summary()).toHaveTextContent("changes on 2800-02-29 and 2800-03-01");
     expect(screen.getAllByText("no date").length).toBeGreaterThan(0);
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
   });
 
-  it("reads NO SIGNAL for a year the library refuses", async () => {
+  it("says a year the library refuses cannot be read", async () => {
     await mount({ year: "abc" });
     await ready();
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this year.");
   });
 
   it("follows the slider and keeps the preset menu in step", async () => {

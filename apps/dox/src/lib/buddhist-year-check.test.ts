@@ -1,4 +1,5 @@
 // The library reads behind Buddhist Year Check.
+import { ORDER_HINT } from "./calendar-systems";
 import { BUDDHIST_YEAR_PRESETS } from "~/data/buddhist-year-check-presets";
 import { HOLY_DAY_NOTE } from "~/data/southeast-asian-lunar";
 import {
@@ -17,7 +18,7 @@ import {
   permalinkOf,
   readArgs,
 } from "./buddhist-year-check-state";
-import { LANE_ORDER_NOTE, PRINTED_NOTE } from "./buddhist-year-check-template";
+import { PRINTED_NOTE } from "./buddhist-year-check-template";
 
 let lib: BuddhistLib;
 beforeAll(async () => {
@@ -115,36 +116,38 @@ describe("the four year numbers", () => {
       return facts.kind === "ready" ? sentenceOf(facts) : "";
     };
     expect(say("2026-06-15")).toBe(
-      "Khmer is one more than the software calendar on this day; Lao and Thai are the same.",
+      "Khmer lunar is one more than the software calendar on this day; Lao lunar and Thai lunar are the same.",
     );
     expect(say("2026-01-15")).toBe(
-      "Lao is one less than the software calendar on this day; Khmer and Thai are the same.",
+      "Lao lunar is one less than the software calendar on this day; Khmer lunar and Thai lunar are the same.",
     );
     expect(say("2026-04-27")).toBe(
-      "Khmer, Lao and Thai are the same as the software calendar on this day.",
+      "Khmer lunar, Lao lunar and Thai lunar are the same as the software calendar on this day.",
     );
-    expect(say("1990-06-15")).toContain("Thai: no date in this calendar.");
+    expect(say("1990-06-15")).toContain(
+      "Thai lunar: no date in this calendar.",
+    );
   });
 
   it("finds the change days by reading, forward and back", async () => {
     const read = await runsOf(2026);
     const lao = changeFrom(read, "2026-01-15", 1)!;
-    expect(lao.names).toEqual(["Lao"]);
+    expect(lao.names).toEqual(["Lao lunar"]);
     expect(lao.iso.startsWith("2026-04-")).toBe(true);
     const khmer = changeFrom(read, lao.iso, 1)!;
-    expect(khmer).toEqual({ iso: "2026-05-02", names: ["Khmer"] });
+    expect(khmer).toEqual({ iso: "2026-05-02", names: ["Khmer lunar"] });
     expect(changeFrom(read, khmer.iso, 1)).toBeUndefined();
     expect((await runsOf(2027)).changes[0]).toEqual({
       iso: "2027-01-01",
-      names: ["Thai", "the software calendar"],
+      names: ["Thai lunar", "the software calendar"],
     });
     expect(changeFrom(read, khmer.iso, -1)).toEqual(lao);
   });
 
   it.each([
-    [1912, "Khmer", "1912-12-10", 1913],
-    [1954, "Lao", "1954-11-26", 1955],
-    [1991, "Thai", "1991-12-07", 1992],
+    [1912, "Khmer lunar", "1912-12-10", 1913],
+    [1954, "Lao lunar", "1954-11-26", 1955],
+    [1991, "Thai lunar", "1991-12-07", 1992],
   ])(
     "does not count the first day of a range as a change: %i, %s",
     async (year, name, start, next) => {
@@ -163,7 +166,7 @@ describe("the four year numbers", () => {
     const read = await runsOf(2026);
     expect(nextChange(lib, read, "2026-12-23")).toEqual({
       iso: "2027-01-01",
-      names: ["Thai", "the software calendar"],
+      names: ["Thai lunar", "the software calendar"],
     });
     expect(nextChange(lib, read, "2026-01-15")).toEqual(
       changeFrom(read, "2026-01-15", 1),
@@ -205,7 +208,7 @@ describe("controls and links", () => {
   it("uses no judging or ceremonial word in what the page says", () => {
     const said = [
       ...BUDDHIST_YEAR_PRESETS.flatMap((p) => [p.label, p.description]),
-      LANE_ORDER_NOTE,
+      ORDER_HINT,
       PRINTED_NOTE,
       HOLY_DAY_NOTE,
     ].join(" ");

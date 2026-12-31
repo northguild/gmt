@@ -306,6 +306,58 @@
   }
 }
 
+/* The calendar table: eight columns of one word or two, so it is set small. A mark stands beside
+   the word, filled where the library works in the calendar and hollow where it only writes dates:
+   green in GMT's column, slate in the others. */
+.gmt-ref-table > .gmt-compare--calendars {
+  --gmt-card-label: 11rem;
+
+  font-size: var(--sl-text-xs);
+}
+
+.gmt-compare--calendars [data-mark] {
+  --gmt-mark-color: var(--gmt-polyfill-previous);
+}
+
+.gmt-compare--calendars [data-col="GMT"] [data-mark] {
+  --gmt-mark-color: var(--gmt-polyfill-shipped);
+}
+
+.gmt-compare--calendars [data-mark]:not([data-mark="none"])::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  margin-inline-end: 0.4em;
+  border: 2px solid var(--gmt-mark-color);
+  forced-color-adjust: none;
+}
+
+.gmt-compare--calendars [data-mark="works"]::before {
+  background: var(--gmt-mark-color);
+}
+
+/* In the table form an empty cell says "No" to a screen reader only; a card prints it. */
+@container gmt-ref (width > 34rem) {
+  .gmt-compare--calendars [data-mark="none"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sl-markdown-content
+    .gmt-ref-table
+    > .gmt-compare--calendars
+    > :is(thead, tbody)
+    > tr
+    > :is(th, td) {
+    padding-inline: var(--gmt-space-2);
+  }
+}
+
 /* A date in a compare table never breaks after its hyphen, not even to fit a narrow column. */
 .gmt-compare .gmt-nobreak {
   white-space: nowrap;
@@ -827,7 +879,7 @@
   }
 }
 
-/* ---- /upstream/: a filing is a card laid out like a row on GitHub ---- */
+/* ---- /upstream/: a submission is a card laid out like a row on GitHub ---- */
 
 /* The state icon takes the badge's hue as text ink, never as the only signal: the badge beside
    it spells the state. It sits in a line of its own text, so it takes the title's baseline and
@@ -913,12 +965,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.5rem;
-}
-
-.gmt-upstream-ingmt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
 }
 
 .gmt-upstream-links,

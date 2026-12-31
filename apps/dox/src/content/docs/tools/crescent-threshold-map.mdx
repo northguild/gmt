@@ -1,10 +1,11 @@
 ---
 title: Crescent Threshold Map
-description: See how the start of one Hijri month at one place depends on the least altitude and elongation a rule asks for.
+description: See how the start of one Islamic month at one place depends on the least altitude and elongation a rule asks for.
 industries: [core]
 topic: calendars-islamic
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import CrescentThresholdMap from "../../../components/CrescentThresholdMap.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
 
@@ -34,13 +35,15 @@ Pick a month and a place. Drag the point on the map, move a slider or type a val
 
 **No date** is an answer: with those values and that place, the month cannot be given a start.
 
-See also [Crescent Month Starts](/tools/crescent-month-starts/), which lists a year of month starts under several rules, [Announced Month Start](/tools/announced-month-start/), which counts from an announced day, [Ramadan Across Years](/tools/ramadan-across-years/), which follows M09 over eight years, and the [calendar systems guide](/guides/core-date-operations/calendar-systems/).
+See also [Crescent Month Starts](/tools/crescent-month-starts/), which lists a year of month starts under several rules, [Announced Month Start](/tools/announced-month-start/), which counts from an announced day, and [Ramadan Across Years](/tools/ramadan-across-years/), which follows M09 over eight years.
 
 **Worth trying:**
 
 - [Kuala Lumpur, 1443 M10](/tools/crescent-threshold-map/?w=crescent-threshold-map&wa=%7B%22preset%22%3A%22kuala-lumpur-1443-m10%22%7D) — 3° and 6.4° lie close to an edge.
 - [South of the equator](/tools/crescent-threshold-map/?w=crescent-threshold-map&wa=%7B%22preset%22%3A%22southern-place%22%7D) — Cape Town with 5° and 8°.
 - [60° north](/tools/crescent-threshold-map/?w=crescent-threshold-map&wa=%7B%22preset%22%3A%22northern-place%22%7D) — some pairs give no date.
+
+<EvidenceNote calendars="islamic-crescent" />
 
 </Fragment>
 

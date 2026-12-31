@@ -16,6 +16,7 @@ import {
 import { along, monthLane } from "~/widgets/families/calendrical/month-lane";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import { yearTable } from "~/widgets/families/yearly/year-rows";
+import { NO_CALENDAR_DATE_LABEL } from "./calendrical-text";
 import type { LunarDay } from "./lunar-day-rail";
 import type { Overview, OverviewYear } from "./india-and-nepal-day-by-day";
 import { PREDICTION } from "./india-and-nepal-day-by-day-view";
@@ -30,7 +31,7 @@ const PREDICTED = {
 const NO_DATE = {
   series: 2,
   pattern: "dotted",
-  words: "No date in this calendar",
+  words: NO_CALENDAR_DATE_LABEL,
 } as const;
 
 /** The band over a year's predicted days, drawn behind the marks. */

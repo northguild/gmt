@@ -4,6 +4,7 @@
  *
  * Every date is a library call.
  */
+import { WEST_BENGAL_POINTER } from "./calendar-introductions";
 import type { BanglaCalendarDate, BanglaCalendarRule } from "@northguild/gmt";
 import { RULE_LABELS } from "~/data/bangla-calendar";
 import {
@@ -48,8 +49,7 @@ export const {
   monthCodeOf: (date: BanglaCalendarDate | null) => date?.monthCode ?? "",
 });
 
-const NO_RULE_GIVES =
-  "No rule gives this pair. The paper may follow another calendar, such as West Bengal's.";
+const NO_RULE_GIVES = `No rule gives this pair. The paper may follow another calendar, such as West Bengal's. ${WEST_BENGAL_POINTER}`;
 const COUNT_WORDS = ["one ISO date", "two ISO dates", "three ISO dates"];
 
 const allLine = "All three rules give this pair.";

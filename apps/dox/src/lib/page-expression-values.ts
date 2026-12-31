@@ -11,7 +11,23 @@
  * resolve, so the two cannot drift apart silently.
  */
 import { calendarFigures } from "../data/calendar-coverage";
-import { BAHAI_PUBLISHED } from "../data/bahai-calendar";
+import { CALENDAR_FACTS } from "../data/calendar-facts";
+import {
+  BAHAI_PUBLISHED,
+  BAHAI_RANGE,
+  BIKRAM_SAMBAT_RANGE,
+  BURMESE_RANGE,
+  CRESCENT_RANGE,
+  HINDU_LUNISOLAR_RANGE,
+  JAPANESE_RANGE,
+  KHMER_LUNAR_RANGE,
+  KURUP_RANGE,
+  LAO_LUNAR_RANGE,
+  NEPAL_SAMBAT_RANGE,
+  THAI_LUNAR_RANGE,
+  UMALQURA_PRINTED,
+  VIETNAMESE_RANGE,
+} from "../data/calendar-ranges";
 import { LIBRARY_IDS, checkedLine, matrix } from "../data/behaviour-matrix";
 import {
   zoneMatrixLine,
@@ -43,9 +59,22 @@ import { nativeFailures } from "../data/native-engine-failures";
 import { polyfillFigures } from "./bundle-size-figures";
 import { syntaxFloor } from "../generated/syntax-floor";
 import { gmtNodeEngines } from "../generated/versions";
+import { probedReleases } from "./calendar-compare";
 import { measurementDateRange } from "./library-compare-tables";
 import { familyCounts, formatFamilyCounts } from "./locale-families";
 import { formatOffset, zoneOffsetRange } from "./timezone-offset-range";
+
+/** `{NAME.key}` for every key of each object, as the pages write it. */
+function entries(objects: Record<string, object>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(objects).flatMap(([name, object]) =>
+      Object.entries(object).map(([key, value]) => [
+        `${name}.${key}`,
+        String(value),
+      ]),
+    ),
+  );
+}
 
 /** The expressions' text exactly as the pages write it, mapped to its rendered value. */
 export function pageExpressionValues(): Record<string, string> {
@@ -81,7 +110,7 @@ export function pageExpressionValues(): Record<string, string> {
 
   return {
     ...checkedLines,
-    // The /why-gmt calendar section: one entry per key, so a new key cannot be forgotten.
+    // The calendar figures of /why-gmt and /compare: one entry per key, so a new key cannot be forgotten.
     ...Object.fromEntries(
       Object.entries(calendarFigures()).map(([key, value]) => [
         `calendars.${key}`,
@@ -102,6 +131,29 @@ export function pageExpressionValues(): Record<string, string> {
       ]),
     ),
     ...zoneMatrixLines,
+    // The calendar guide's ranges.
+    ...entries({
+      BAHAI_RANGE,
+      BIKRAM_SAMBAT_RANGE,
+      BURMESE_RANGE,
+      CRESCENT_RANGE,
+      HINDU_LUNISOLAR_RANGE,
+      JAPANESE_RANGE,
+      KHMER_LUNAR_RANGE,
+      LAO_LUNAR_RANGE,
+      NEPAL_SAMBAT_RANGE,
+      THAI_LUNAR_RANGE,
+      UMALQURA_PRINTED,
+      VIETNAMESE_RANGE,
+      "KURUP_RANGE.asapon": KURUP_RANGE.asapon,
+      "KURUP_RANGE.aboge": KURUP_RANGE.aboge,
+      'CALENDAR_FACTS["islamic-umalqura"].range': CALENDAR_FACTS[
+        "islamic-umalqura"
+      ].range as object,
+      "CALENDAR_FACTS.persian.range": CALENDAR_FACTS.persian.range as object,
+      "CALENDAR_FACTS.chinese.range": CALENDAR_FACTS.chinese.range as object,
+      "CALENDAR_FACTS.dangi.range": CALENDAR_FACTS.dangi.range as object,
+    }),
     "zoneMatrix.zones.length": String(zoneMatrixSummary.zones.length),
     'zoneMatrix.nodes.join(", ")': zoneMatrixSummary.nodes.join(", "),
     zoneMatrixRange,
@@ -114,6 +166,7 @@ export function pageExpressionValues(): Record<string, string> {
     "competitorComparisons.length": String(competitorComparisons.length),
     "formatCount(gmtStats.files)": formatCount(gmtStats.files),
     'gmtStats.localeList.join(", ")': gmtStats.localeList.join(", "),
+    releases: probedReleases(),
     "measurementDates.oldest": measuredOn.oldest,
     "measurementDates.newest": measuredOn.newest,
     "gmtStats.tests": String(gmtStats.tests),

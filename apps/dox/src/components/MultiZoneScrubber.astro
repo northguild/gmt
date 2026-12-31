@@ -29,6 +29,7 @@ const markup = renderScrubberTemplate("zone-planner").value;
 </div>
 
 <script>
+  import { onceInView } from "../lib/once-in-view";
   import { showUnavailable } from "../lib/widget-mount";
   import { seedFromLocation } from "../lib/widget-permalink";
   import { seededZones, type ZonePlannerArgs } from "../lib/zone-planner";
@@ -61,19 +62,6 @@ const markup = renderScrubberTemplate("zone-planner").value;
       "zone-planner",
       () => import("../lib/webmcp/tools/zone-planner"),
     );
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            observer.disconnect();
-            void start();
-          }
-        },
-        { rootMargin: "200px" },
-      );
-      observer.observe(host);
-    } else {
-      void start();
-    }
+    onceInView(host, () => void start(), "200px");
   }
 </script>

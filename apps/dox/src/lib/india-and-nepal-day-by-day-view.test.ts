@@ -59,7 +59,9 @@ describe("the two plates", () => {
     plates("2029-01-01");
     expect(plateTexts()[1]).toMatch(/no date in this calendar/i);
     expect(
-      screen.getByText("The tool reads 2025-04-14 to 2028-10-18."),
+      screen.getByText(
+        "This calendar has dates from 2025-04-14 to 2028-10-18.",
+      ),
     ).toBeVisible();
   });
 });

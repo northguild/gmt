@@ -11,3 +11,6 @@ export const WIDEST_MONTH_CODE = "M12L";
 export function widestWritten(calendar: string): string {
   return `${WIDEST_DATE}[u-ca=${calendar}]`;
 }
+
+/** The leap month with the longest line: the almanac's leap 12th. */
+export const WIDEST_LEAP_CODE = "M11L";

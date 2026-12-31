@@ -108,7 +108,7 @@ export const CALENDRICAL_PRESETS: readonly CalendricalPreset[] = [
     id: "bahai-extra-days",
     label: "1 March 2018",
     description:
-      "Day 5 of month code M18L, the extra days before M19, in a year of 366 days.",
+      "Day 5 of month code M19, the extra days before M20, in a year of 366 days.",
     date: "2018-03-01",
     locale: "en",
   },

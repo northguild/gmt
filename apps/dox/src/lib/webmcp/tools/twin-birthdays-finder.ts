@@ -1,6 +1,6 @@
 /**
  * WebMCP tool for `/tools/twin-birthdays-finder/`: the Birth of the Báb and the Birth of
- * Baháʼu'lláh for one Badíʿ year, and a work calendar checked on the day before, both days and the
+ * Baháʼuʼlláh for one Badíʿ year, and a work calendar checked on the day before, both days and the
  * day after, read the way the page reads them, from the same `readingOf` the page's redraw calls.
  * Its `calls` are the lines the page's calls frame prints.
  */
@@ -17,6 +17,8 @@ import {
   loadTwinLib,
   readingOf,
 } from "../../twin-birthdays-finder-read";
+import { BAHAI_RANGE } from "../../../data/calendar-ranges";
+import { outsideSentence, refusedSentence } from "../../calendrical-text";
 import { encodeWidgetPermalink } from "../../widget-permalink";
 import { jsonSafe } from "../json-safe";
 import { loadLibFor } from "../load-lib";
@@ -57,7 +59,7 @@ export const def = definePageTool({
     const reading = readingOf(lib, new Map(), state);
     const calls = [...(iso === null ? [] : [iso.call]), ...callsOf(reading)];
     const result =
-      reading.kind === "refused"
+      reading.kind !== "ok"
         ? { year: null, calls }
         : {
             year: reading.lane.year,
@@ -82,11 +84,11 @@ export const def = definePageTool({
       input: { ...args, ...state },
       result: jsonSafe(result),
       notes:
-        reading.kind === "refused"
-          ? [
-              "The year is outside the years the library reads, or no whole number.",
-            ]
-          : [],
+        reading.kind === "outside"
+          ? [outsideSentence(BAHAI_RANGE.first, BAHAI_RANGE.last)]
+          : reading.kind === "refused"
+            ? [refusedSentence("year")]
+            : [],
       link: encodeWidgetPermalink("twin-birthdays-finder", permalinkOf(state)),
     };
   },

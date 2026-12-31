@@ -1,4 +1,4 @@
-/** A date's fields in the Burmese (Myanmar) calendar: lunar months of 29 or 30 days, 12 or 13 a year. */
+/** A date's fields in the Burmese calendar: lunar months of 29 or 30 days, 12 or 13 a year. */
 export interface BurmeseCalendarDate {
   /** Lunar year, from 1 Tagu to the end of Tabaung, numbered as the Myanmar Era (ME) year that begins in it. */
   year: number;

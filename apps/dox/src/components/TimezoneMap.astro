@@ -26,7 +26,7 @@ const markup = zoneMapShell({
 
 <script>
   import { watchDataCredits } from "../lib/data-credits";
-  import { mountTimezoneMap } from "../lib/timezone-map";
+  import { onceInView } from "../lib/once-in-view";
   import { showUnavailable } from "../lib/widget-mount";
 
   watchDataCredits();
@@ -34,8 +34,17 @@ const markup = zoneMapShell({
   document
     .querySelectorAll<HTMLElement>('[data-widget="timezone-map"]')
     .forEach((el) => {
-      mountTimezoneMap(el, new AbortController().signal).catch((error) =>
-        showUnavailable(el, error),
+      // The map's module holds the date library and the projection: none of it is first load.
+      const start = async () => {
+        const { mountTimezoneMap } = await import("../lib/timezone-map");
+        await mountTimezoneMap(el, new AbortController().signal);
+      };
+      onceInView(
+        el,
+        () => {
+          start().catch((error) => showUnavailable(el, error));
+        },
+        "200px",
       );
     });
 </script>

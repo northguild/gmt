@@ -107,6 +107,15 @@ describe("temporal compat snapshot", () => {
       expect(toCompatGroup(scoped)).toEqual(scoped);
     });
 
+    it("keeps an out-of-scope row with its releases", () => {
+      const scoped = {
+        ...row,
+        state: "out-of-scope",
+        releases: "some Node 22 releases",
+      };
+      expect(toCompatGroup(scoped)).toEqual(scoped);
+    });
+
     it("throws on an out-of-scope row with no engines", () => {
       expect(() => toCompatGroup({ ...row, state: "out-of-scope" })).toThrow(
         /group X1 has state "out-of-scope" but no engines/,
@@ -148,6 +157,19 @@ describe("temporal compat snapshot", () => {
       expect(
         stateLine({ ...group("out-of-scope"), engines: ["chromium"] }).badge,
       ).toBe("✓ Yes, on Chromium");
+    });
+
+    it("says which releases a row scoped to releases is about", () => {
+      expect(
+        stateLine({
+          ...group("removable"),
+          state: "out-of-scope",
+          releases: "some Node 22 releases",
+        }),
+      ).toEqual({
+        badge: "✓ Yes, on some Node 22 releases",
+        count: "4 checks, which fail only on those releases",
+      });
     });
 
     it("chooses by state alone, not by the probe counts", () => {

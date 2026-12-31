@@ -14,7 +14,12 @@ import {
   MOON_DAY_PRESETS,
   type MoonDayCalendar,
 } from "~/data/four-moon-days-planner-presets";
-import { findWidget, setHtml, srOnly } from "~/widgets/builders";
+import {
+  findWidget,
+  setHtml,
+  srOnly,
+  wireDisclosure,
+} from "~/widgets/builders";
 import { unbrokenDates } from "~/widgets/builders/nobreak";
 import { wirePagers } from "~/widgets/builders/pager";
 import {
@@ -48,7 +53,7 @@ import { CALL_LINES, WIDGET_NAME } from "./four-moon-days-planner-template";
 import {
   GRID_UNIT,
   NEXT_SAMPLES,
-  WHY_TEXTS,
+  WHY_SAMPLES,
   gridLabel,
   gridRows,
   listText,
@@ -74,6 +79,9 @@ function setupWidget(
   signal: AbortSignal,
 ): CalendarToolController<MoonDayInput> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
+  wireDisclosure(widgetEl.querySelector<HTMLElement>("[data-disclosure]")!, {
+    signal,
+  });
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
   const calendarEl = el<HTMLSelectElement>("calendar");
   const gridEl = el("grid");
@@ -125,7 +133,7 @@ function setupWidget(
       reservedText({
         text: why,
         state: why === "" ? "off" : "live",
-        samples: Object.values(WHY_TEXTS),
+        samples: WHY_SAMPLES,
         wrap: true,
       }),
     );

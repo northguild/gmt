@@ -1,10 +1,10 @@
 ---
 title: "GMT: date and time library for JavaScript, built on Temporal"
-description: "Date and time library for JavaScript and TypeScript, built on TC39 Temporal: time zones, DST, business days, ISO 8601 strings in and out. Never throws."
+description: "Date and time library for JavaScript and TypeScript, built on TC39 Temporal: time zones, DST, calendars, business days, ISO 8601 strings in and out. Never throws."
 template: splash
 hero:
   title: Give Me Temporal
-  tagline: The most tested and most precise date and time library for JavaScript. Typed functions from time zones to transport.
+  tagline: The most tested date and time library for JavaScript. Time zones, transport and the world's calendars.
   actions:
     - text: Start
       link: /install/
@@ -34,12 +34,15 @@ import HeroGlobe from "../../components/HeroGlobe.astro";
 import ScrollReveal from "../../components/ScrollReveal.astro";
 import WhyDateAlternatives from "../../components/WhyDateAlternatives.astro";
 import WhyDateBug from "../../components/WhyDateBug.astro";
+import { calendarFigures } from "../../data/calendar-coverage";
 import { formatCount, gmtStats } from "../../data/gmt-stats";
 import {
   combinedCompetitorExecutions,
   competitorComparisons,
   executionRatio,
 } from "../../data/library-comparison";
+
+export const calendars = calendarFigures();
 
 <ScrollReveal />
 
@@ -65,7 +68,7 @@ the globe is computed live in your browser and recomputed every second.
 
 <SectionHeading id="built-on-the-standards">Built on the standards</SectionHeading>
 
-Published standards decide every answer, not a library's own idea.
+Published standards decide every answer, and each calendar names its published reference, not a library's own idea.
 
 <HomeCards>
 <HomeCard title="TC39 Temporal" icon="star" tone="orange">
@@ -81,7 +84,7 @@ Published standards decide every answer, not a library's own idea.
   Gaps and overlaps resolve the way you choose.
 </HomeCard>
 <HomeCard title="World calendars" icon="seti:clock" tone="blue">
-  Hebrew, Islamic, Japanese, Persian and more.
+  [{calendars.total} calendar systems besides the Gregorian, {calendars.withArithmetic} with date arithmetic](/compare/#calendars)
 </HomeCard>
 <HomeCard title="Freight formats" icon="random" tone="ice">
   EDIFACT, X12 and EPCIS. Never an invented offset.

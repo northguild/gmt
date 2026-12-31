@@ -17,6 +17,10 @@ import type {
  *   annotation, a zone or a value that is not a string is `null`.
  * - Range: 1438 to 1631 AH, about October 2016 to December 2204. The exact first and last ISO date
  *   depend on the criterion. Any other date is `null`.
+ * - Checked against: published month starts. Malaysia, 1443 to 1449 AH: 78 of 80 agree. Türkiye,
+ *   1443 to 1457: 173 of 174. Muhammadiyah, 1447 to 1466: 218 of 240. Indonesia, 1448: 12 of 12.
+ *   Singapore, 1447: 2 of 2. The altitude is geocentric for Muhammadiyah and topocentric for the
+ *   others.
  * - Returns a fresh object each call and never throws. An invalid `criterion` or `options` is
  *   `null`. Cost: the first call for a criterion computes the new moon and the crescent for a few
  *   dozen months at each place, and for up to 300 near 65 degrees of latitude. A `minimumAltitude`
@@ -45,7 +49,7 @@ import type {
  * @param options month starts that an authority announced
  * @returns the date's Islamic calendar fields, or null on invalid input or a date outside the range
  *
- * @example convertDateToIslamicCrescentCalendar("2026-02-19", { kind: "place", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: "topocentric", elongationFrame: "topocentric", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: "Asia/Kuala_Lumpur" }) // { year: 1447, month: 9, monthCode: "M09", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355 }
+ * @example convertDateToIslamicCrescentCalendar("2026-02-19", { kind: "place", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: "topocentric", elongationFrame: "topocentric", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: "Asia/Kuala_Lumpur" }) // { year: 1447, month: 9, monthCode: "M09", day: 1, dayOfYear: 238, daysInMonth: 30, daysInYear: 355, monthsInYear: 12, inLeapYear: true }
  * @example convertDateToIslamicCrescentCalendar("2023-04-21", { kind: "global", minimumAltitude: 5, minimumElongation: 8, altitudeFrame: "geocentric", extension: null })?.monthCode // "M10" (by this global rule Shawwal 1444 starts a day before it does at Kuala Lumpur)
  * @example convertDateToIslamicCrescentCalendar("2022-05-02", { kind: "place", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: "topocentric", elongationFrame: "topocentric", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: "Asia/Kuala_Lumpur" }, { monthStarts: [{ year: 1443, monthCode: "M10", start: "2022-05-02" }] })?.monthCode // "M10" (Shawwal 1443 was sighted a day before the computed date)
  * @example convertDateToIslamicCrescentCalendar("2016-10-02", { kind: "place", minimumAltitude: 3, minimumElongation: 6.4, altitudeFrame: "topocentric", elongationFrame: "topocentric", places: [{ latitude: 3.14, longitude: 101.69 }], timeZone: "Asia/Kuala_Lumpur" }) // null (before 1438 AH)

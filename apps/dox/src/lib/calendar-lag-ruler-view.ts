@@ -36,6 +36,7 @@ import {
 } from "./calendar-lag-ruler";
 import type { LagScan, ScanStep } from "./calendar-lag-scan";
 import { WIDEST_DATE } from "./widest-date";
+import { refusedSentence, NO_DATE } from "./calendrical-text";
 
 /** Years between two ticks on the axis. */
 const TICK_EVERY = 500;
@@ -113,7 +114,7 @@ export function lagPlates(
       line: days,
       lineSamples: [WIDEST_LINE],
       series: SERIES[id],
-      samples: [...ghosts[id], "same day as ISO", "no date"],
+      samples: [...ghosts[id], "same day as ISO", NO_DATE],
     };
   });
 }
@@ -139,7 +140,7 @@ function laneOf(view: LagView, id: GregoryMonthId): LaneSpec {
   const values: LaneSpec["values"][number][] = [];
   runs.forEach((run, i) => {
     const end = runs[i + 1]?.from ?? Math.max(last, run.to);
-    const noDate = run.key === "no date";
+    const noDate = run.key === NO_DATE;
     marks.push({
       label: `${label}, ${run.text}, from ${run.from} to ${end}`,
       at: at(w, run.from),
@@ -220,7 +221,7 @@ export function lagPages(view: LagView): PageSpec[] {
 /** The sentence a screen reader hears for the chosen year. */
 export function sentenceOf(view: LagView): string {
   const { facts } = view;
-  if (facts === null) return "NO SIGNAL, the library read no such year.";
+  if (facts === null) return refusedSentence("year");
   const parts = facts.rows.map((r) => {
     const steps =
       r.stepsInYear.length === 0

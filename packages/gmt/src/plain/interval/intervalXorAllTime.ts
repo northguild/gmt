@@ -2,6 +2,7 @@ import { timeIntervalOf } from "../../internal/intervalChecks";
 import { Temporal } from "../../internal/temporal";
 import { halfOpenXor } from "../../internal";
 import { isObject } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the symmetric difference across a list of time intervals — the set of clock times
@@ -48,22 +49,14 @@ export function intervalXorAllTime(
       return [];
     }
 
-    const parsed: Array<{
-      start: Temporal.PlainTime;
-      end: Temporal.PlainTime;
-    }> = [];
-    for (let index = 0; index < intervals.length; index++) {
-      if (!(index in intervals)) {
-        continue;
-      }
-      const interval = intervals[index];
+    const parsed = parseEvery(intervals, (interval) => {
       const bounds = isObject(interval)
-        ? timeIntervalOf(interval.start, interval.end)
+        ? timeIntervalOf(interval.start as string, interval.end as string)
         : null;
-      if (bounds === null) {
-        return [];
-      }
-      parsed[index] = { start: bounds[0], end: bounds[1] };
+      return bounds === null ? null : { start: bounds[0], end: bounds[1] };
+    });
+    if (parsed === null) {
+      return [];
     }
 
     try {

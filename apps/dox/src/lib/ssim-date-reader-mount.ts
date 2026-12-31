@@ -41,7 +41,6 @@ import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
 import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
@@ -52,6 +51,7 @@ import styles from "~/widgets/tools/ssim-date-reader.module.css";
 import { loadAviationLib, type AviationLib } from "./aviation-lib";
 import { localeList } from "./curated-timezones";
 import {
+  parserLocale,
   CUSTOM_PRESET_ID,
   ISO_SAMPLE,
   NOTHING_TYPED,
@@ -84,6 +84,7 @@ import {
   type WriteResult,
 } from "./ssim-date-reader";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 export type { SsimArgs as SsimDateReaderArgs } from "./ssim-date-reader";
 
@@ -207,7 +208,7 @@ function writePlates(w: WriteResult): SafeHtml {
 
 /** Every locale the caption can name, so the pattern plate holds the widest caption. */
 function captionOf(locale: string): string {
-  return `Pattern reads (${PATTERN}, ${locale})`;
+  return `Pattern reads (${PATTERN}, ${parserLocale(locale)})`;
 }
 
 function patternPlate(p: PatternResult, locale: string): SafeHtml {

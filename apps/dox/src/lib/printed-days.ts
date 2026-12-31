@@ -30,11 +30,12 @@ export const PRINTED_DAY_CHOICES = PRINTED_DAY_IDS.map((id) => ({
   label: calendricalRow(id).label,
 }));
 
-/** The code a year's `codes` have for `code`: a leap month it lacks reads as the common one of that
- *  number, and a code it has in neither form is `null`. */
+/** The code a year's `codes` have for `code`: a leap month it lacks reads as the common month after
+ *  it, as the library constrains it, and a code it has in neither form is `null`. */
 export function codeIn(codes: readonly string[], code: string): string | null {
   if (codes.includes(code)) return code;
-  const common = code.slice(0, -1);
+  const after = (Number(code.slice(1, 3)) % 12) + 1;
+  const common = `M${String(after).padStart(2, "0")}`;
   return isLeapCode(code) && codes.includes(common) ? common : null;
 }
 

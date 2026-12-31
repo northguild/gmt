@@ -312,10 +312,10 @@ describe("the Kalacakra successor", () => {
     ${"past a second day"}                | ${at(2003, "M09", 17, "second")} | ${at(2003, "M09", 18)}
     ${"day 30 to the next month"}         | ${at(2003, "M09", 30)}           | ${at(2003, "M10", 1)}
     ${"day 29 to a month starting at 2"}  | ${at(2003, "M09", 29)}           | ${at(2003, "M10", 2)}
-    ${"into a leap month"}                | ${at(2002, "M09", 30)}           | ${at(2002, "M10L", 1)}
-    ${"a leap month to its namesake"}     | ${at(2002, "M10L", 30)}          | ${at(2002, "M10", 1)}
+    ${"into a leap month"}                | ${at(2002, "M09", 30)}           | ${at(2002, "M09L", 1)}
+    ${"a leap month to the next month"}   | ${at(2002, "M09L", 30)}          | ${at(2002, "M10", 1)}
     ${"a new year"}                       | ${at(2003, "M12", 30)}           | ${at(2004, "M01", 1)}
-    ${"a new year in a leap month"}       | ${at(1999, "M12", 30)}           | ${at(2000, "M01L", 1)}
+    ${"a new year in a leap month"}       | ${at(1999, "M12", 30)}           | ${at(2000, "M00L", 1)}
   `("accepts $label", ({ previous, next }) => {
     expect(isKalacakraSuccessor(previous, next)).toBe(true);
   });
@@ -331,8 +331,8 @@ describe("the Kalacakra successor", () => {
     ${"a month ending on a first day"}    | ${at(2025, "M09", 30, "first")} | ${at(2025, "M10", 1)}
     ${"a month starting at 3"}            | ${at(2003, "M09", 30)}          | ${at(2003, "M10", 3)}
     ${"a skipped month"}                  | ${at(2003, "M09", 30)}          | ${at(2003, "M11", 1)}
-    ${"a leap month after its namesake"}  | ${at(2002, "M10", 30)}          | ${at(2002, "M10L", 1)}
-    ${"a leap month to the next number"}  | ${at(2002, "M10L", 30)}         | ${at(2002, "M11", 1)}
+    ${"a leap month one month late"}      | ${at(2002, "M10", 30)}          | ${at(2002, "M09L", 1)}
+    ${"a leap month past the next month"} | ${at(2002, "M09L", 30)}         | ${at(2002, "M11", 1)}
     ${"a new year before month 12"}       | ${at(2003, "M11", 30)}          | ${at(2004, "M01", 1)}
     ${"a new year two years on"}          | ${at(2003, "M12", 30)}          | ${at(2005, "M01", 1)}
   `("rejects $label", ({ previous, next }) => {

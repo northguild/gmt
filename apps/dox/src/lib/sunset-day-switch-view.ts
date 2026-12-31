@@ -8,7 +8,7 @@
  * or sunset is NO SIGNAL; a sunset not typed yet is a plain "enter the sunset time"; a date the
  * library has no Baháʼí date for is a correct answer in words, never NO SIGNAL.
  */
-import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED, BAHAI_RANGE } from "~/data/calendar-ranges";
 import { isComputed } from "./published-limit";
 import {
   axis,
@@ -23,7 +23,8 @@ import { valueLabel } from "~/widgets/builders/timeline";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import type { SignalPlate } from "~/widgets/families/holiday/signal-plates";
 import styles from "~/widgets/tools/sunset-day-switch.module.css";
-import { NO_CALENDAR_DATE } from "./calendrical-text";
+import { rangeSentence } from "./calendar-range";
+import { NO_CALENDAR_DATE, signalText } from "./calendrical-text";
 import type {
   BadiDay,
   Phase,
@@ -36,8 +37,8 @@ import { encodeWidgetPermalink } from "./widget-permalink";
 const ENTER_SUNSET = "enter sunset";
 const NO_DATE_YET = "no date yet";
 const ENTER_TEXT = "Enter the sunset time.";
-const SIGNAL_MOMENT = "⟨ NO SIGNAL — invalid moment ⟩";
-const SIGNAL_SUNSET = "⟨ NO SIGNAL — invalid sunset time ⟩";
+const SIGNAL_MOMENT = signalText("invalid moment");
+const SIGNAL_SUNSET = signalText("invalid sunset time");
 
 const PHASE_WORDS: Record<Phase, string> = {
   before: "before sunset",
@@ -49,10 +50,12 @@ const PHASE_WORDS: Record<Phase, string> = {
 // Ghosts: what the plates and the verdict can say, asked of the library
 // ---------------------------------------------------------------------------
 
-/** The widest Baháʼí code the library writes, such as `361 M19 19`, so a slot reserves its room. */
+/** The widest Baháʼí code the library writes, such as `361 M20 19`, so a slot reserves its room. */
 export interface Ghosts {
   code: string;
 }
+
+const DAY_RANGE = rangeSentence(BAHAI_RANGE.first, BAHAI_RANGE.last);
 
 export const BLANK_GHOSTS: Ghosts = { code: String(BAHAI_RANGE.lastYear) };
 
@@ -88,7 +91,7 @@ export function sunsetPlates(
     live === null ? null : read === null ? NO_DATE_YET : read.endsOn;
   return [
     {
-      caption: "Badíʿ day",
+      caption: "Baháʼí day",
       value: first,
       line: read === null ? "" : PHASE_WORDS[read.phase],
       lineSamples: PHASES,
@@ -127,13 +130,16 @@ function verdictText(facts: SunsetFacts | null): {
   if (facts.kind === "awaiting") return { text: ENTER_TEXT, state: "live" };
   const { local, shown } = facts;
   if (local === null) {
-    return { text: comparison(NO_CALENDAR_DATE, "."), state: "live" };
+    return {
+      text: comparison(NO_CALENDAR_DATE, `. ${DAY_RANGE}`),
+      state: "live",
+    };
   }
   if (shown === null) {
     return {
       text: comparison(
         local.code,
-        `, but the day it is has ${NO_CALENDAR_DATE}.`,
+        `, but the day it is has ${NO_CALENDAR_DATE}. ${DAY_RANGE}`,
       ),
       state: "live",
     };
@@ -161,8 +167,11 @@ export function verdictLine(
       SIGNAL_MOMENT,
       SIGNAL_SUNSET,
       ENTER_TEXT,
-      comparison(NO_CALENDAR_DATE, "."),
-      comparison(ghosts.code, `, but the day it is has ${NO_CALENDAR_DATE}.`),
+      comparison(NO_CALENDAR_DATE, `. ${DAY_RANGE}`),
+      comparison(
+        ghosts.code,
+        `, but the day it is has ${NO_CALENDAR_DATE}. ${DAY_RANGE}`,
+      ),
       comparison(ghosts.code, ", one day behind."),
     ],
   });
@@ -194,7 +203,7 @@ function dayMark(
   series: 1 | 2,
 ): SafeHtml {
   return html`${mark({
-    label: `Badíʿ day ${label}`,
+    label: `Baháʼí day ${label}`,
     at: from / SPAN,
     span: (to - from) / SPAN,
     series,
@@ -285,11 +294,11 @@ export function linksOf(facts: SunsetFacts | null): SafeHtml {
 export function sentenceOf(facts: SunsetFacts): string {
   if (facts.kind === "refused") {
     return facts.of === "moment"
-      ? "NO SIGNAL, the library cannot read that moment. It needs a date, a time and a time zone."
-      : "NO SIGNAL, the library cannot read that sunset time. It needs a time such as 17:30.";
+      ? "The library cannot read that moment. It needs a date, a time and a time zone."
+      : "The library cannot read that sunset time. It needs a time such as 17:30.";
   }
   if (facts.kind === "awaiting") {
-    return "Enter the sunset time to see which Badíʿ day the moment is in.";
+    return "Enter the sunset time to see which Baháʼí day the moment is in.";
   }
   const { shown, phase } = facts;
   const computed =
@@ -299,5 +308,5 @@ export function sentenceOf(facts: SunsetFacts): string {
   const verdict = verdictText(facts).text;
   return shown === null
     ? `The moment is ${PHASE_WORDS[phase]}. The day it is in has ${NO_CALENDAR_DATE}. ${verdict}`
-    : `The moment is ${PHASE_WORDS[phase]}, in Badíʿ day ${shown.code}, which ends at sunset on ${facts.endsOn}.${computed} ${verdict}`;
+    : `The moment is ${PHASE_WORDS[phase]}, in Baháʼí day ${shown.code}, which ends at sunset on ${facts.endsOn}.${computed} ${verdict}`;
 }

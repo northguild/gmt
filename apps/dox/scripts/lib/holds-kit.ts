@@ -230,8 +230,8 @@ export const boxVisitor =
   };
 
 /**
- * Nothing is out of sight sideways: the page does not scroll, and from 390 px no table of the
- * widget is wider than its box. Under 390 px a table may scroll inside its own box.
+ * Nothing is out of sight sideways: `expectPageFits`, and from 390 px no table of the widget is
+ * wider than its box. Under 390 px a table may scroll inside its own box.
  */
 export async function expectNothingCut(
   page: Page,
@@ -242,12 +242,42 @@ export async function expectNothingCut(
       [],
     );
   }
+  await expectPageFits(page, expect);
+}
+
+/**
+ * The page does not scroll sideways, and no text of a plate runs past the plate. The hidden
+ * samples count too, so the longest text a plate can show fits before a reader ever sees it.
+ */
+export async function expectPageFits(
+  page: Page,
+  expect: ExpectStatic,
+): Promise<void> {
+  expect(await longPlates(page), "text past the edge of its plate").toEqual([]);
   const sideways = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
       document.documentElement.clientWidth,
   );
   expect(sideways, "the page scrolls sideways").toBe(0);
+}
+
+/** Every text of the widget's plates that runs past its plate's right edge. */
+function longPlates(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("[data-widget] dl > div")].flatMap(
+      (plate) => {
+        const edge = plate.getBoundingClientRect().right;
+        const range = document.createRange();
+        return [...plate.querySelectorAll("span")]
+          .filter((text) => {
+            range.selectNodeContents(text);
+            return range.getBoundingClientRect().right > edge;
+          })
+          .map((text) => text.textContent);
+      },
+    ),
+  );
 }
 
 /**

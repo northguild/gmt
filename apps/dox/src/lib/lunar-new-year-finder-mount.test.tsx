@@ -134,11 +134,11 @@ describe("the plates and the strip", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
-  it("reads NO SIGNAL, not a blank, for a year that is not a whole number", async () => {
+  it("says, not a blank, that a year that is not a whole number cannot be read", async () => {
     const rendered = await mount({ year: 2030 });
     await rendered.user.clear(screen.getByRole("textbox", { name: "Year" }));
     await rendered.user.paste("x");
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this year.");
     expect(stripRows()).toHaveLength(SLOT_COUNT);
     await expectNoAxeViolations(rendered.root);
   });

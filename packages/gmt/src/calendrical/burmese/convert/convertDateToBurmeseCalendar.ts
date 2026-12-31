@@ -2,13 +2,14 @@ import { readBurmeseDate } from "../../../internal/computedCalendar/burmese";
 import type { BurmeseCalendarDate } from "../../../types/burmese-calendar-date";
 
 /**
- * Read an ISO 8601 date as a date in the Burmese (Myanmar) calendar.
+ * Read an ISO 8601 date as a date in the Burmese calendar.
  *
  * Temporal has no calendar id for the Burmese calendar, so the fields come from an ISO date and
  * the result is a plain object.
  *
  * - `value` is what `isValidDate` accepts: a strict ISO 8601 calendar date. A date-time, an
  *   annotation, a zone or a value that is not a string is `null`.
+ * - The calendar is also called the Myanmar calendar.
  * - A month runs from new moon to new moon: waxing days 1–14, full moon on 15, waning after.
  * - A watat year adds the intercalary month `M03L` (1st Waso) before Waso, and a big watat year
  *   also gives Nayon 30 days.
@@ -20,6 +21,9 @@ import type { BurmeseCalendarDate } from "../../../types/burmese-calendar-date";
  * - Future years follow the 1312 ME rule; the Board can still announce an exception.
  * - Range: ME 1217 New Year's Day, `1855-04-15`, to `+275760-09-13`; outside it, `null`. No
  *   published dates were found for the eras before 1100 ME, so the range starts at 1217 ME.
+ * - Checked against: Irwin, _The Burmese & Arakanese Calendars_ (1909), 1855 to 1909; the tables of
+ *   Yan Naing Aye's program mmcal, for later years; and the mastheads of _The Global New Light of
+ *   Myanmar_, to 2026.
  * - Returns a fresh object each call and never throws. Cost: O(1).
  *
  * @param value ISO 8601 calendar date, such as "2026-12-21"

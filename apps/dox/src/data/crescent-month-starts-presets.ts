@@ -18,6 +18,10 @@ const EXAMPLE_THREE = [
   "anywhere-from-centre",
 ] as const;
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on example crescent values, not the rule of any authority.";
+
 /** The first is the one the tool opens with. */
 export const STARTS_PRESETS: readonly StartsPreset[] = [
   {

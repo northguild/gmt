@@ -1,0 +1,70 @@
+---
+/**
+ * The calendars Temporal does not define, as one list per region in staggered columns. The `.md`
+ * twin prints the same (`renderMdxComponents`).
+ */
+import Link from "~/components/Link.astro";
+import {
+  computedCalendarRegions,
+  computedCalendarsIntro,
+} from "../lib/calendar-compare";
+import { withBase } from "../lib/site";
+
+const intro = computedCalendarsIntro();
+const regions = computedCalendarRegions();
+---
+
+<p>{intro}</p>
+<div class="gmt-calendar-regions">
+  {regions.map((region) => (
+    <div class="gmt-calendar-region">
+      <h4>{region.name}</h4>
+      <ul>
+        {region.calendars.map((calendar) => (
+          <li>
+            <Link href={withBase(calendar.href)}>{calendar.name}</Link>
+            <span>
+              {[calendar.range, calendar.limit].filter(Boolean).join("; ")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .gmt-calendar-regions {
+    columns: 15rem;
+    column-gap: 1.5rem;
+  }
+
+  .gmt-calendar-region {
+    break-inside: avoid;
+    margin: 0 0 1.5rem;
+  }
+
+  .gmt-calendar-region h4 {
+    margin: 0;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--gmt-border-strong);
+    font-size: var(--sl-text-base);
+  }
+
+  .gmt-calendar-region ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gmt-calendar-region li {
+    margin: 0.5rem 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .gmt-calendar-region span {
+    display: block;
+    font-size: var(--gmt-text-xs);
+    color: var(--gmt-ice-dim);
+  }
+</style>

@@ -4,6 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import gmtPackage from "../../packages/gmt/package.json" with { type: "json" };
 import { readdirSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -174,8 +175,8 @@ export default defineConfig({
     react(),
     starlight({
       title: "@northguild/gmt",
-      description:
-        "Date and time library for JavaScript and TypeScript, built on TC39 Temporal: time zones, DST, business days, ISO 8601 strings in and out. Never throws.",
+      // The package's npm description, so the site and the package say one thing.
+      description: gmtPackage.description,
       // Adds the share, breadcrumb and Markdown-twin tags to each page's head (src/route-data.ts).
       routeMiddleware: "./src/route-data.ts",
       // Each page shows the date of its last commit (CI checks out the full history). No page

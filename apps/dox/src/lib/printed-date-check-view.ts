@@ -17,13 +17,12 @@ import {
 import styles from "~/widgets/families/calendrical/printed-date-check.module.css";
 import type { variantPlates } from "~/widgets/families/calendrical/variant-plates";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import {
   heldDate,
   heldWord,
   yearTable,
 } from "~/widgets/families/yearly/year-rows";
-import { NO_DATE } from "./calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "./calendrical-text";
 import type { PrintedFacts } from "./printed-date-check";
 import type { KeyedRun } from "./sample-runs";
 

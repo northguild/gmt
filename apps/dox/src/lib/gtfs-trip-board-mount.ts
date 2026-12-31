@@ -38,7 +38,6 @@ import {
 } from "~/widgets/builders";
 import { identifier } from "~/widgets/builders/identifier";
 import { textArea } from "~/widgets/builders/text-area";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/gtfs-trip-board.module.css";
@@ -84,6 +83,7 @@ import {
 import { loadTripBoardLib, type TripBoardLib } from "./rail-lib";
 import { encodeWidgetPermalink } from "./widget-permalink";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 export type { GtfsTripBoardArgs } from "./gtfs-trip-board";
 

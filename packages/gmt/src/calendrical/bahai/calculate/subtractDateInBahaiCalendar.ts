@@ -13,8 +13,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   day is regulated once (`constrain` clamps to the month's last day: 4 or 5 in Ayyám-i-Há;
  *   `reject` returns `""`), then `7 * weeks + days`. A month of 19 days never clamps.
  * - Days and weeks are civil days: 7 days a week, straight through Ayyám-i-Há.
- * - A month is one of the 20 ordinal months, so Ayyám-i-Há (`M18L`) counts as a month: `M18` plus 1
- *   month is `M18L` and plus 2 is `M19`. A year is always 20 months. To reach the next 19-day
+ * - A month is one of the 20 ordinal months, so Ayyám-i-Há (`M19`) counts as a month: `M18` plus 1
+ *   month is `M19` and plus 2 is `M20`. A year is always 20 months. To reach the next 19-day
  *   month from `M18`, add 2 months there, or build the date from its code with
  *   `buildDateFromBahaiCalendarYear`. Temporal treats every intercalary month this way; the
  *   Kitáb-i-Aqdas says only that these days are not bounded by the limits of the year and its months.
@@ -30,8 +30,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * @param options how a day past the end of the month is handled
  * @returns the ISO 8601 date after the subtraction, or "" on invalid input
  *
- * @example subtractDateInBahaiCalendar("2016-02-29", { months: 1 }) // "2016-02-10" (172 M18L 4 -> M18 4)
- * @example subtractDateInBahaiCalendar("2018-03-01", { years: 1 }) // "2017-02-28" (174 M18L 5 -> 173 M18L 4, clamped)
+ * @example subtractDateInBahaiCalendar("2016-02-29", { months: 1 }) // "2016-02-10" (172 M19 4 -> M18 4)
+ * @example subtractDateInBahaiCalendar("2018-03-01", { years: 1 }) // "2017-02-28" (174 M19 5 -> 173 M19 4, clamped)
  * @example subtractDateInBahaiCalendar("2018-03-01", { years: 1 }, { overflow: "reject" }) // ""
  * @example subtractDateInBahaiCalendar("2015-03-21", { days: 1 }) // "" (before 172 BE)
  * @example subtractDateInBahaiCalendar("2024-02-30", { days: 1 }) // ""

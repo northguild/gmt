@@ -163,6 +163,8 @@ export function stripMdx(
       // The span the generator puts round a quoted, hyphenated literal in prose (`"4-5-4"`) so
       // it never wraps after the hyphen; the text stays.
       .replace(/<span class="gmt-nobreak">([^<]*)<\/span>/g, "$1")
+      // An old anchor kept for a renamed heading.
+      .replace(/<span id="[^"]*"><\/span>\n\n/g, "")
       // Remove Starlight + playground component tags (keep inner text)
       .replace(
         /<\/?(Card|HomeCard|CardGrid|Tabs|TabItem|Aside|Steps|Playground|Icon)\b[^>]*>/g,
@@ -275,12 +277,16 @@ export function pageToMarkdown({
   title,
   body,
   industries,
+  guide,
 }: {
   title: string;
   body: string;
   industries?: string;
+  /** The guide link the page prints after its own text, on a calendar tool page. */
+  guide?: string | null;
 }): string {
   const labels = industryLabels(industries);
   const tags = labels.length > 0 ? `Industry: ${labels.join(", ")}\n\n` : "";
-  return `# ${title}\n\n${tags}${body.trim()}\n`;
+  const after = guide ? `\n\n[How these calendars work](${guide})` : "";
+  return `# ${title}\n\n${tags}${body.trim()}${after}\n`;
 }

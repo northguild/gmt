@@ -51,8 +51,7 @@ function row(
 /**
  * The Vietnamese rows. `published` only where a source prints the date pair; the rest are computed
  * from DE440 new moons and solar terms at UTC+7 (UTC+8 before 1968-01-01). The book's 3rd-edition
- * code, run at UTC+7, agrees with every row except 2103-02-07, which is after the last month it
- * was run for.
+ * code, run at UTC+7, agrees with every row.
  *
  * Leap month `M07L` of 1987: the algorithm of Calendrical Calculations and Hồ Ngọc Đức's table
  * both give it, and no official published source was found. The row stays a computed one.
@@ -122,7 +121,6 @@ export const vietnameseRows: readonly OracleRow<VietnameseOracleFields>[] = [
   row("1967-12-30", 1967, "M11", 29, [COMPUTED], [CHECK]),
   row("1967-12-31", 1967, "M12", 1, [COMPUTED], [CHECK]),
   row("1968-01-28", 1967, "M12", 29, [COMPUTED], [CHECK]),
-  // The last table day and the first mean-motion day.
+  // The last table day.
   row("2103-02-06", 2102, "M12", 29, [COMPUTED], [CHECK]),
-  row("2103-02-07", 2103, "M01", 1, [COMPUTED]),
 ];

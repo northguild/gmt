@@ -34,6 +34,21 @@ import committedData from "./upstream-filings.json";
  * publish of commits already on `main`. */
 export type FilingWork = "port" | "fix" | "report" | "release";
 
+/** A built-in Temporal or `Intl` implementation. */
+export type Engine = "node" | "chromium" | "firefox" | "webkit";
+
+/** A bug an engine shows that GMT has no filing for. */
+export interface EngineBug {
+  /** One sentence on what the engine does wrong. */
+  effect: string;
+  engines: readonly Engine[];
+  /** Someone else's report; absent when the bug is not reported by us or linked anywhere. */
+  url?: string;
+  reported: "by-others" | "no";
+  /** The release that fixed it, when one has. */
+  fixedIn?: Pick<FixRelease, "package" | "version">;
+}
+
 /** What every tracker's filing carries: our judgement, then what the tracker reports. */
 interface FilingBase {
   /** `null` only for a filing `sync` just discovered and nobody has classified yet. */
@@ -84,6 +99,13 @@ interface FilingBase {
    * names none: the filing still counts, it just has no pin on the deck's map.
    */
   zone?: string;
+  /** The built-in engines that show this bug; `[]` for a bug in the standard itself. Absent for a
+   * filing that no engine shows. */
+  engines?: readonly Engine[];
+  /** One sentence on what an engine does wrong. Every filing with `engines` has one. */
+  effect?: string;
+  /** The calendars a proposal asks for; one filing can cover several. */
+  calendar?: readonly string[];
   /**
    * The published release that first shipped the fix, or `null` until one has.
    *
@@ -224,6 +246,9 @@ export const HAND_WRITTEN_FIELDS = [
   "outcome",
   "zone",
   "fixedIn",
+  "engines",
+  "effect",
+  "calendar",
 ] as const;
 
 /** The fields a person writes on a listing; the same list as `LISTING_HAND_WRITTEN_FIELDS` in
@@ -457,6 +482,8 @@ const upstreamFilings: UpstreamFilings =
     : committedFilings;
 export const filings: readonly UpstreamFiling[] = upstreamFilings.filings;
 export const checked: string = upstreamFilings.checked;
+/** Hand-written, so it comes from the committed file whatever the live one holds. */
+export const engineBugs = committedData.engineBugs as readonly EngineBug[];
 /** Pull requests GMT opened outside Temporal. Not filings: no tally below counts them. */
 export const listings: readonly UpstreamListing[] =
   upstreamFilings.listings ?? [];

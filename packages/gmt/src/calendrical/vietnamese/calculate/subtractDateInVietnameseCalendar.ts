@@ -17,9 +17,14 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * - `units` takes the plural keys `years`, `months`, `weeks` and `days`, as `addDate` does.
  *   Whole numbers of one sign only; an unknown or time key returns `""`.
  * - `overflow` must be `"constrain"` or `"reject"`; any other value returns `""`.
- * - Before 1968 the year, month and day are those of the Chinese calendar; calendars printed at the
- *   time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
- * - Range: TC39 `ISODateWithinLimits`; a result outside it returns `""`.
+ * - Months start at UTC+7. Northern Vietnam has counted this way since 1968 and all of Vietnam
+ *   since 1976. Until then Southern Vietnam counted at UTC+8, so four of its months between 1968
+ *   and 1975 start a day later, Tết of 1968 and 1969 among them. For those dates use the `chinese`
+ *   calendar.
+ * - From 1900 to 1967 the year, month and day are those of the Chinese calendar; calendars printed at
+ *   the time can differ. Lunar 1967 ends with a 29-day month, so it has 354 days against China's 355.
+ * - Range: `1900-01-31` to `2103-02-06`, lunar 1900 to lunar 2102; a start or result
+ *   outside it returns `""`.
  * - Cost: years, weeks and days O(1); months O(|months| / 12). Never throws.
  *
  * @param value ISO 8601 calendar date, such as "2026-12-20"
@@ -32,6 +37,7 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * @example subtractDateInVietnameseCalendar("2025-07-25", { years: 2 }, { overflow: "reject" }) // ""
  * @example subtractDateInVietnameseCalendar("1968-01-29", { months: 1 }) // "1967-12-31"
  * @example subtractDateInVietnameseCalendar("2026-12-20", { days: 1 }) // "2026-12-19"
+ * @example subtractDateInVietnameseCalendar("1900-01-31", { days: 1 }) // "" (before the first day)
  * @example subtractDateInVietnameseCalendar("2024-02-30", { days: 1 }) // ""
  */
 export function subtractDateInVietnameseCalendar(

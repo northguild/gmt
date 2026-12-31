@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { gmtVersion } from "~/generated/versions";
+import { calendarGuideHref } from "~/lib/core-topics";
 import {
   HOME_HEADING,
   pageToMarkdown,
@@ -36,6 +37,7 @@ const pages = Object.entries(RAW).flatMap(([path, raw]) => {
         title: rel === "index" ? HOME_HEADING : (data.title ?? slug),
         body: md,
         industries: tags.get(rel),
+        guide: calendarGuideHref(data.topic),
       }),
     },
   ];

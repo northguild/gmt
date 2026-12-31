@@ -31,11 +31,11 @@ import {
   LOCALE_OF,
   LUNAR_PRESETS,
   type LunarPreset,
-} from "./lunar-new-year-finder-presets";
+} from "~/data/lunar-new-year-finder-presets";
 import { WIDEST_DATE } from "./widest-date";
 import { integerText, readersYear, yearNumber } from "./year-input";
 
-export { LUNAR_PRESETS } from "./lunar-new-year-finder-presets";
+export { LUNAR_PRESETS } from "~/data/lunar-new-year-finder-presets";
 
 export const NO_YEAR_TEXT = "Type a whole year";
 

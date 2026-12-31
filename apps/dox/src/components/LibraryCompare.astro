@@ -56,7 +56,7 @@ const prose = table !== "notes" && PROSE_TABLES.includes(table);
 {
   data && !entries && (
     <div class="gmt-ref-table" data-kind="notes">
-      <table class:list={["gmt-compare", prose && "gmt-compare--prose", prose && `gmt-compare--${table}`]}>
+      <table class:list={["gmt-compare", `gmt-compare--${table}`, prose && "gmt-compare--prose"]}>
         <thead>
           <tr>
             {data.head.map((label) => (

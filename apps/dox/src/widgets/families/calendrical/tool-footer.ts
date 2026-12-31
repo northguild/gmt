@@ -14,21 +14,24 @@ export function toolFooter(o: {
   id: (name: string) => string;
   slotClass: string;
   maxCallLines: number;
-  callsLabel: string;
+  /** What the closed calls say they hold; a tool with lanes and pages leaves it out. */
+  callsLabel?: string;
   /** The calls' numbered heading, for a tool with more than two sections before them. */
   callsHeading?: string;
-  notes: readonly string[];
-  links: Parameters<typeof toolLinks>[0]["links"];
+  /** The frame as first drawn, for a tool that sizes it with calls of its own. */
+  frame?: SafeHtml;
+  notes?: readonly string[];
+  links?: Parameters<typeof toolLinks>[0]["links"];
 }): SafeHtml {
+  const { notes = [], links = [] } = o;
   return html`${callsSection(
     o.id,
     o.slotClass,
     o.maxCallLines,
     o.callsLabel,
     o.callsHeading,
-  )}${o.notes.map((note) => quietNote(note))}${
-    o.links.length === 0
-      ? ""
-      : toolLinks({ label: TOOL_LINKS_LABEL, links: o.links })
+    o.frame,
+  )}${notes.map((note) => quietNote(note))}${
+    links.length === 0 ? "" : toolLinks({ label: TOOL_LINKS_LABEL, links })
   }`;
 }

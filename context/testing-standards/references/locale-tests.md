@@ -4,9 +4,9 @@
 
 Any function that accepts a `locale` argument must test every locale in `MustTestLocales` using named constants from `MustTestLocales`:
 
-`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bn-BD`, `ms-MY`, `id-ID`, `hi-IN`, `ne-NP`, `gu-IN`, `pa-IN`, `jv-ID`
+`en-US`, `en-GB`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `sv-SE`, `is-IS`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `ar-SA`, `he-IL`, `ru-RU`, `tr-TR`, `fa-IR`, `th-TH`, `ar-EG`, `fi-FI`, `pt-BR`, `hy-AM`, `vi-VN`, `my-MM`, `lo-LA`, `km-KH`, `bo-CN`, `bo-IN`, `bn-BD`, `ms-MY`, `id-ID`, `hi-IN`, `ne-NP`, `gu-IN`, `pa-IN`, `jv-ID`
 
-Each of these nineteen covers a case the rest of the matrix misses:
+Each of these twenty covers a case the rest of the matrix misses:
 
 - `fa-IR`: Persian calendar and `arabext` digits (۰–۹).
 - `th-TH`: Buddhist calendar.
@@ -19,6 +19,7 @@ Each of these nineteen covers a case the rest of the matrix misses:
 - `lo-LA`: Lao script.
 - `km-KH`: Khmer script, with day periods in Latin letters.
 - `bo-CN`: Tibetan script, a genitive particle after the month name inside a date, and in V8 (Node, Chromium) no `Intl.ListFormat` data, so a list is joined in the host's default locale; WebKit's JavaScriptCore has the data and joins it as "1, 2, 3".
+- `bo-IN`: the text of `bo-CN` with India's week (Sunday start, Sunday-only weekend) and a 12-hour clock.
 - `bn-BD`: Bengali script and digits (০–৯), with AM and PM in Latin letters.
 - `ms-MY`: a 12-hour clock with the day periods `PG` and `PTG`.
 - `id-ID`: `.` between hours, minutes and seconds as `fi-FI` does, with a comma before `dan`, and a Sunday week start.
@@ -30,6 +31,8 @@ Each of these nineteen covers a case the rest of the matrix misses:
   Node 26, Chromium 153 and WebKit 26.6 its dates and digits are there, but `tomorrow`, duration
   units and narrow weekdays come out in English. The three also differ: Node writes a list as
   `a, b, c` and Chromium as `a, b, and c`, and Chromium has no name for the region `PK`.
+  A few tests name it beside `pa-IN` for what the engines do have: week data, month, weekday and era
+  names, day periods and `dateStyle` dates.
 - `jv-ID`: day periods that are words (Isuk, Wengi), a word (ing) between a long date and the time, and no Chromium locale data.
 
 Reference constants by name (e.g. `MustTestLocales.enUS`) — do not iterate a generic array that hides locale names. Explicit rows make coverage visible and auditable.

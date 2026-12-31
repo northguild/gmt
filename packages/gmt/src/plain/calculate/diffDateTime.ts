@@ -10,6 +10,7 @@ import {
 } from "../../internal/resolveDurationUnit";
 import type { DateTimeDurationUnit, RoundingOptions } from "../../types";
 import { isOptionsArgument } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the difference between two PlainDateTime values in the requested unit.
@@ -63,12 +64,15 @@ export function diffDateTime(
     const dt2 = plainDateTimeOf(dateTime2);
     // Singular names resolve to their plural (Temporal §13.17); record keys are the plural names.
     const resolved = Array.isArray(units)
-      ? units.map((unit) => resolveDurationUnit(unit))
+      ? parseEvery(units, (unit) => {
+          const plural = resolveDurationUnit(unit);
+          return isDateTimeDurationUnitName(plural) ? plural : null;
+        })
       : resolveDurationUnit(units);
     const isSingleUnit = !Array.isArray(resolved);
     const validUnits = isSingleUnit
       ? isDateTimeDurationUnitName(resolved)
-      : resolved.every(isDateTimeDurationUnitName);
+      : resolved !== null;
     //
 
     if (dt1 === null || dt2 === null || !validUnits) {

@@ -7,38 +7,38 @@ import { parseYearMonthWithPattern } from "./parseYearMonthWithPattern";
 describe("parseYearMonthWithPattern", () => {
   describe("numeric tokens and rules", () => {
     it.each`
-      label                              | value                       | pattern              | locale                   | expected
-      ${"no locale"}                     | ${"10/2026"}                | ${"MM/yyyy"}         | ${undefined}             | ${"2026-10"}
-      ${"no locale"}                     | ${"2026-10"}                | ${"yyyy-MM"}         | ${undefined}             | ${"2026-10"}
-      ${"no locale"}                     | ${"10.2026"}                | ${"MM.yyyy"}         | ${undefined}             | ${"2026-10"}
-      ${"no locale"}                     | ${"1/2026"}                 | ${"M/yyyy"}          | ${undefined}             | ${"2026-01"}
-      ${"no locale"}                     | ${"13/2026"}                | ${"MM/yyyy"}         | ${undefined}             | ${""}
-      ${"no locale"}                     | ${"00/2026"}                | ${"MM/yyyy"}         | ${undefined}             | ${""}
-      ${"no locale"}                     | ${"10/2026"}                | ${"LL/yyyy"}         | ${undefined}             | ${"2026-10"}
-      ${"no locale"}                     | ${"10/0000"}                | ${"MM/yyyy"}         | ${undefined}             | ${"0000-10"}
-      ${"no locale"}                     | ${"October 2026"}           | ${"MMMM yyyy"}       | ${undefined}             | ${"2026-10"}
-      ${"locale fr"}                     | ${"octobre 2026"}           | ${"MMMM yyyy"}       | ${"fr"}                  | ${"2026-10"}
-      ${"a preference list"}             | ${"octobre 2026"}           | ${"MMMM yyyy"}       | ${["fr-FR", "en-US"]}    | ${"2026-10"}
-      ${"locale ru-RU"}                  | ${"октябрь 2026"}           | ${"LLLL yyyy"}       | ${"ru-RU"}               | ${"2026-10"}
-      ${"locale ru-RU"}                  | ${"октября 2026"}           | ${"MMMM yyyy"}       | ${"ru-RU"}               | ${"2026-10"}
-      ${"locale ru-RU"}                  | ${"октябрь 2026"}           | ${"MMMM yyyy"}       | ${"ru-RU"}               | ${"2026-10"}
-      ${"locale en-US, BC"}              | ${"October 0001 BC"}        | ${"MMMM yyyy GG"}    | ${"en-US"}               | ${"0000-10"}
-      ${"locale en-US, BC"}              | ${"October 0002 BC"}        | ${"MMMM yyyy GG"}    | ${"en-US"}               | ${"-000001-10"}
-      ${"locale en-US, y alone"}         | ${"October 2026"}           | ${"MMMM y"}          | ${"en-US"}               | ${""}
-      ${"locale fr-FR, day"}             | ${"1 octobre 2026"}         | ${"d MMMM yyyy"}     | ${"fr-FR"}               | ${""}
-      ${"locale en-US, weekday"}         | ${"Thursday, October 2026"} | ${"EEEE, MMMM yyyy"} | ${"en-US"}               | ${""}
-      ${"no locale, time"}               | ${"10:30 10/2026"}          | ${"HH:mm MM/yyyy"}   | ${undefined}             | ${""}
-      ${"no locale, no year"}            | ${"10"}                     | ${"MM"}              | ${undefined}             | ${""}
-      ${"no locale, no month"}           | ${"2026"}                   | ${"yyyy"}            | ${undefined}             | ${""}
-      ${"locale en-US"}                  | ${"octobre 2026"}           | ${"MMMM yyyy"}       | ${"en-US"}               | ${""}
-      ${"locale not-a-locale-!!"}        | ${"Oct 2026"}               | ${"MMM yyyy"}        | ${"not-a-locale-!!"}     | ${""}
-      ${"locale es-ES, open quote"}      | ${"octubre de 2026"}        | ${"MMMM 'de yyyy"}   | ${"es-ES"}               | ${""}
-      ${"no locale, empty value"}        | ${""}                       | ${"MM/yyyy"}         | ${undefined}             | ${""}
-      ${"no locale, empty pattern"}      | ${"10/2026"}                | ${""}                | ${undefined}             | ${""}
-      ${"islamic extension overridden"}  | ${"October 2026"}           | ${"MMMM yyyy"}       | ${"en-u-ca-islamic"}     | ${"2026-10"}
-      ${"islamic month name"}            | ${"Ramadan 2026"}           | ${"MMMM yyyy"}       | ${"en-u-ca-islamic"}     | ${""}
-      ${"japanese extension overridden"} | ${"2026年10月"}             | ${"yyyy年M月"}       | ${"ja-JP-u-ca-japanese"} | ${"2026-10"}
-      ${"mixed-case name"}               | ${"OCTOBER 2026"}           | ${"MMMM yyyy"}       | ${undefined}             | ${"2026-10"}
+      label                             | value                       | pattern              | locale                   | expected
+      ${"no locale"}                    | ${"10/2026"}                | ${"MM/yyyy"}         | ${undefined}             | ${"2026-10"}
+      ${"no locale"}                    | ${"2026-10"}                | ${"yyyy-MM"}         | ${undefined}             | ${"2026-10"}
+      ${"no locale"}                    | ${"10.2026"}                | ${"MM.yyyy"}         | ${undefined}             | ${"2026-10"}
+      ${"no locale"}                    | ${"1/2026"}                 | ${"M/yyyy"}          | ${undefined}             | ${"2026-01"}
+      ${"no locale"}                    | ${"13/2026"}                | ${"MM/yyyy"}         | ${undefined}             | ${""}
+      ${"no locale"}                    | ${"00/2026"}                | ${"MM/yyyy"}         | ${undefined}             | ${""}
+      ${"no locale"}                    | ${"10/2026"}                | ${"LL/yyyy"}         | ${undefined}             | ${"2026-10"}
+      ${"no locale"}                    | ${"10/0000"}                | ${"MM/yyyy"}         | ${undefined}             | ${"0000-10"}
+      ${"no locale"}                    | ${"October 2026"}           | ${"MMMM yyyy"}       | ${undefined}             | ${"2026-10"}
+      ${"locale fr"}                    | ${"octobre 2026"}           | ${"MMMM yyyy"}       | ${"fr"}                  | ${"2026-10"}
+      ${"a preference list"}            | ${"octobre 2026"}           | ${"MMMM yyyy"}       | ${["fr-FR", "en-US"]}    | ${"2026-10"}
+      ${"locale ru-RU"}                 | ${"октябрь 2026"}           | ${"LLLL yyyy"}       | ${"ru-RU"}               | ${"2026-10"}
+      ${"locale ru-RU"}                 | ${"октября 2026"}           | ${"MMMM yyyy"}       | ${"ru-RU"}               | ${"2026-10"}
+      ${"locale ru-RU"}                 | ${"октябрь 2026"}           | ${"MMMM yyyy"}       | ${"ru-RU"}               | ${"2026-10"}
+      ${"locale en-US, BC"}             | ${"October 0001 BC"}        | ${"MMMM yyyy GG"}    | ${"en-US"}               | ${"0000-10"}
+      ${"locale en-US, BC"}             | ${"October 0002 BC"}        | ${"MMMM yyyy GG"}    | ${"en-US"}               | ${"-000001-10"}
+      ${"locale en-US, y alone"}        | ${"October 2026"}           | ${"MMMM y"}          | ${"en-US"}               | ${""}
+      ${"locale fr-FR, day"}            | ${"1 octobre 2026"}         | ${"d MMMM yyyy"}     | ${"fr-FR"}               | ${""}
+      ${"locale en-US, weekday"}        | ${"Thursday, October 2026"} | ${"EEEE, MMMM yyyy"} | ${"en-US"}               | ${""}
+      ${"no locale, time"}              | ${"10:30 10/2026"}          | ${"HH:mm MM/yyyy"}   | ${undefined}             | ${""}
+      ${"no locale, no year"}           | ${"10"}                     | ${"MM"}              | ${undefined}             | ${""}
+      ${"no locale, no month"}          | ${"2026"}                   | ${"yyyy"}            | ${undefined}             | ${""}
+      ${"locale en-US"}                 | ${"octobre 2026"}           | ${"MMMM yyyy"}       | ${"en-US"}               | ${""}
+      ${"locale not-a-locale-!!"}       | ${"Oct 2026"}               | ${"MMM yyyy"}        | ${"not-a-locale-!!"}     | ${""}
+      ${"locale es-ES, open quote"}     | ${"octubre de 2026"}        | ${"MMMM 'de yyyy"}   | ${"es-ES"}               | ${""}
+      ${"no locale, empty value"}       | ${""}                       | ${"MM/yyyy"}         | ${undefined}             | ${""}
+      ${"no locale, empty pattern"}     | ${"10/2026"}                | ${""}                | ${undefined}             | ${""}
+      ${"unsupported calendar id"}      | ${"October 2026"}           | ${"MMMM yyyy"}       | ${"en-u-ca-islamic"}     | ${""}
+      ${"islamic month name"}           | ${"Ramadan 2026"}           | ${"MMMM yyyy"}       | ${"en-u-ca-islamic"}     | ${""}
+      ${"japanese year without an era"} | ${"2026年10月"}             | ${"yyyy年M月"}       | ${"ja-JP-u-ca-japanese"} | ${""}
+      ${"mixed-case name"}              | ${"OCTOBER 2026"}           | ${"MMMM yyyy"}       | ${undefined}             | ${"2026-10"}
     `(
       "parses '$value' against '$pattern' ($label) to '$expected'",
       ({ value, pattern, locale, expected }) => {
@@ -160,8 +160,8 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.heIL} | ${"אוקטובר 2026"}      | ${"MMMM yyyy"}
       ${MustTestLocales.ruRU} | ${"октябрь 2026 г."}   | ${"MMMM yyyy 'г.'"}
       ${MustTestLocales.trTR} | ${"Ekim 2026"}         | ${"MMMM yyyy"}
-      ${MustTestLocales.faIR} | ${"اکتبر 2026"}        | ${"MMMM yyyy"}
-      ${MustTestLocales.thTH} | ${"ตุลาคม 2026"}        | ${"MMMM yyyy"}
+      ${"fa-IR-u-ca-gregory"} | ${"اکتبر 2026"}        | ${"MMMM yyyy"}
+      ${"th-TH-u-ca-gregory"} | ${"ตุลาคม 2026"}        | ${"MMMM yyyy"}
       ${MustTestLocales.arEG} | ${"أكتوبر 2026"}       | ${"MMMM yyyy"}
       ${MustTestLocales.fiFI} | ${"lokakuu 2026"}      | ${"MMMM yyyy"}
       ${MustTestLocales.ptBR} | ${"outubro de 2026"}   | ${"MMMM 'de' yyyy"}
@@ -171,6 +171,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.loLA} | ${"ຕຸລາ 2026"}          | ${"MMMM yyyy"}
       ${MustTestLocales.kmKH} | ${"តុលា 2026"}          | ${"MMMM yyyy"}
       ${MustTestLocales.boCN} | ${"ཟླ་བ་བཅུ་པ་ 2026"}    | ${"MMMM yyyy"}
+      ${MustTestLocales.boIN} | ${"ཟླ་བ་བཅུ་པ་ 2026"}    | ${"MMMM yyyy"}
       ${MustTestLocales.bnBD} | ${"অক্টোবর 2026"}       | ${"MMMM yyyy"}
       ${MustTestLocales.msMY} | ${"Oktober 2026"}      | ${"MMMM yyyy"}
       ${MustTestLocales.idID} | ${"Oktober 2026"}      | ${"MMMM yyyy"}
@@ -210,8 +211,8 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.heIL} | ${"אוק׳ 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.ruRU} | ${"окт. 2026 г."} | ${"MMM yyyy 'г.'"}
       ${MustTestLocales.trTR} | ${"Eki 2026"}     | ${"MMM yyyy"}
-      ${MustTestLocales.faIR} | ${"اکتبر 2026"}   | ${"MMM yyyy"}
-      ${MustTestLocales.thTH} | ${"ต.ค. 2026"}    | ${"MMM yyyy"}
+      ${"fa-IR-u-ca-gregory"} | ${"اکتبر 2026"}   | ${"MMM yyyy"}
+      ${"th-TH-u-ca-gregory"} | ${"ต.ค. 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.arEG} | ${"أكتوبر 2026"}  | ${"MMM yyyy"}
       ${MustTestLocales.fiFI} | ${"loka 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.ptBR} | ${"out. de 2026"} | ${"MMM 'de' yyyy"}
@@ -221,6 +222,7 @@ describe("parseYearMonthWithPattern", () => {
       ${MustTestLocales.loLA} | ${"ຕ.ລ. 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.kmKH} | ${"តុលា 2026"}     | ${"MMM yyyy"}
       ${MustTestLocales.boCN} | ${"ཟླ་༡༠ 2026"}    | ${"MMM yyyy"}
+      ${MustTestLocales.boIN} | ${"ཟླ་༡༠ 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.bnBD} | ${"অক্টো 2026"}    | ${"MMM yyyy"}
       ${MustTestLocales.msMY} | ${"Okt 2026"}     | ${"MMM yyyy"}
       ${MustTestLocales.idID} | ${"Okt 2026"}     | ${"MMM yyyy"}
@@ -287,4 +289,18 @@ describe("parseYearMonthWithPattern", () => {
       },
     );
   });
+});
+
+// Neither locale's default calendar is Gregorian, so its text could be in either calendar.
+describe("parseYearMonthWithPattern with a locale whose own calendar is not Gregorian", () => {
+  it.each`
+    locale                  | value           | pattern
+    ${MustTestLocales.faIR} | ${"اکتبر 2026"} | ${"MMMM yyyy"}
+    ${MustTestLocales.thTH} | ${"ตุลาคม 2026"} | ${"MMMM yyyy"}
+  `(
+    "returns '' for '$value' against '$pattern' in $locale with no -u-ca- keyword",
+    ({ locale, value, pattern }) => {
+      expect(parseYearMonthWithPattern(value, pattern, locale)).toBe("");
+    },
+  );
 });

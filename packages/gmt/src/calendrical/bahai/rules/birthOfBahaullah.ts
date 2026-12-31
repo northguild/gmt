@@ -2,7 +2,7 @@ import { birthOfTheBabEpochDay } from "../../../internal/bahaiHolyDays";
 import { isoDateString } from "../../../internal/epochDay";
 
 /**
- * The Birth of Baháʼu'lláh in a Badíʿ year as an ISO date: the second day after the eighth new moon
+ * The Birth of Baháʼuʼlláh in a Badíʿ year as an ISO date: the second day after the eighth new moon
  * after Naw-Rúz, judged at Tehran (Universal House of Justice, message of 10 July 2014). It is
  * always the day after `birthOfTheBab`.
  *

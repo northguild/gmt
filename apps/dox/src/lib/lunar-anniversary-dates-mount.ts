@@ -14,6 +14,7 @@
  * `idScope(idPrefix)`; `mount` finds its parts by those ids and delegates every listener on the
  * widget with the mount's `signal`, which also stops the scan.
  */
+import { onwardLinks } from "./onward-links";
 import {
   field,
   findWidget,
@@ -39,10 +40,8 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import {
-  callsFrame,
-  callsSection,
-} from "~/widgets/families/yearly/calls-frame";
+import { callsFrame } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import {
   wireYearControl,
   yearControl,
@@ -170,7 +169,12 @@ export function renderLunarAnniversaryDatesTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Lunar Anniversary Dates", scope: idPrefix },

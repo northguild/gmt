@@ -58,7 +58,7 @@ describe("hinduLunisolarMonths", () => {
     ${"2026-02-18"} | ${1947} | ${"M12"}  | ${30} | ${[8]}      | ${[24]}
     ${"2026-03-20"} | ${1948} | ${"M01"}  | ${29} | ${[1]}      | ${[]}
     ${"2026-04-18"} | ${1948} | ${"M02"}  | ${29} | ${[4, 29]}  | ${[18]}
-    ${"2026-05-17"} | ${1948} | ${"M03L"} | ${30} | ${[7]}      | ${[11]}
+    ${"2026-05-17"} | ${1948} | ${"M02L"} | ${30} | ${[7]}      | ${[11]}
     ${"2026-06-16"} | ${1948} | ${"M03"}  | ${29} | ${[1, 27]}  | ${[15]}
     ${"2026-07-15"} | ${1948} | ${"M04"}  | ${29} | ${[4, 28]}  | ${[9]}
     ${"2026-12-09"} | ${1948} | ${"M09"}  | ${30} | ${[16]}     | ${[1]}
@@ -129,7 +129,7 @@ describe("hinduLunisolarMonths", () => {
     expect(misplaced).toEqual([]);
   });
 
-  it("numbers Shaka years 1905 to 2045 from the first month M01 or M01L", () => {
+  it("numbers Shaka years 1905 to 2045 from the first month M01 or M00L", () => {
     const { yearStarts, years, monthNumbers, monthStarts } =
       hinduLunisolarMonths();
     expect(yearStarts).toHaveLength(2045 - 1905 + 2);

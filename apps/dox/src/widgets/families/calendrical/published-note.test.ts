@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen, within } from "@testing-library/dom";
-import { BAHAI_PUBLISHED } from "~/data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "~/data/calendar-ranges";
 import { isComputed, type PublishedLimit } from "~/lib/published-limit";
 import { expectNoAxeViolations } from "~/test/render-widget";
 import { renderHtml } from "../../test-fixture";

@@ -12,9 +12,9 @@ describe("diffDateAsDurationInMongolianCalendar", () => {
     ${"2025-03-01"}    | ${"2026-02-18"}    | ${"year"}   | ${"P11M29D"}       | ${"2 to 1 is short of a year"}
     ${"2025-03-01"}    | ${"2024-02-10"}    | ${"months"} | ${"-P13M1D"}       | ${"backwards, past day 1"}
     ${"1747-02-10"}    | ${"1747-02-10"}    | ${"days"}   | ${"PT0S"}          | ${"equal, on the first date"}
-    ${"2006-01-30"}    | ${"2007-02-18"}    | ${"year"}   | ${"P1Y"}           | ${"M01L to M01 of a year without M01L"}
-    ${"2007-02-18"}    | ${"2006-01-30"}    | ${"year"}   | ${"-P1Y1M"}        | ${"back past M01 to M01L"}
-    ${"2005-02-09"}    | ${"2006-01-30"}    | ${"year"}   | ${"P12M"}          | ${"M01 to the M01L that opens 2006"}
+    ${"2006-01-30"}    | ${"2007-02-18"}    | ${"year"}   | ${"P1Y"}           | ${"M00L to M01 of a year without M00L"}
+    ${"2007-02-18"}    | ${"2006-01-30"}    | ${"year"}   | ${"-P1Y1M"}        | ${"back past M01 to M00L"}
+    ${"2005-02-09"}    | ${"2006-01-30"}    | ${"year"}   | ${"P12M"}          | ${"M01 to the M00L that opens 2006"}
     ${"2025-03-01"}    | ${"2024-02-10"}    | ${"year"}   | ${"-P1Y1D"}        | ${"backwards from day 2 to day 1"}
     ${"2026-02-18"}    | ${"2025-03-01"}    | ${"year"}   | ${"-P11M29D"}      | ${"1 back to 2 is short of a year"}
     ${"2025-01-30"}    | ${"2024-12-31"}    | ${"month"}  | ${"-P1M"}          | ${"backwards to the leap month"}

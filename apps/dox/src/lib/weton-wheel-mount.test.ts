@@ -147,7 +147,7 @@ describe("Weton Wheel", () => {
   });
 
   it("shows no signal for a birth date the library does not accept", async () => {
-    await mount({ birth: "2026-02-30" }, "NO SIGNAL");
+    await mount({ birth: "2026-02-30" }, "The library cannot read this date.");
     expect(returns()).toHaveLength(8);
     expect(returns()[0]).toHaveTextContent("NO SIGNAL");
     expect(slider()).toBeDisabled();

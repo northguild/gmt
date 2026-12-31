@@ -3,6 +3,7 @@
  * lanes and pages and the calls, from kit builders only, with ids from `idScope(idPrefix)`.
  * `birthday-by-sunrise-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   BIRTHDAY_PRESETS,
   CUSTOM_PRESET_ID,
@@ -29,7 +30,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { zoroastrianPlates } from "~/widgets/families/zoroastrian/variant-plates";
 import styles from "~/widgets/tools/birthday-by-sunrise.module.css";
@@ -132,13 +133,14 @@ export function renderBirthdayBySunriseTemplate(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    dayControls.slot,
-    CALL_LINES,
-    "The calls behind the birth date and the birthdays",
-    "4. The calls",
-  );
+    slotClass: dayControls.slot,
+    maxCallLines: CALL_LINES,
+    callsLabel: "The calls behind the birth date and the birthdays",
+    callsHeading: "4. The calls",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Birthday by Sunrise", scope: idPrefix },

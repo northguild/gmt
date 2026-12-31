@@ -268,6 +268,10 @@ function checkField(value: unknown, name: FieldName): CronField | null {
   if (typeof value !== "object" || value === null) return null;
   const { values, star } = value as { values: unknown; star: unknown };
   if (typeof star !== "boolean" || !Array.isArray(values)) return null;
+  // A strictly ascending list cannot outgrow its range. Refusing a longer one first also keeps a
+  // huge sparse array from being copied, which ends the process.
+  const { min, max } = SPECS[name];
+  if (values.length > max - min + 1) return null;
   // Copy once, then check and freeze that copy: a hostile iterable or getter cannot change a
   // value between the check and the use.
   const copy: unknown[] = [...(values as unknown[])];

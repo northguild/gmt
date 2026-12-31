@@ -13,11 +13,11 @@ import type {
   LaneMark,
   LaneSpec,
 } from "~/widgets/families/calendrical/lanes-pager";
-import { NO_DATE_TEXT } from "./calendar-converter";
 import { CALENDRICAL_CALENDARS } from "./calendrical-calendars";
 import { unitsText, type BenchInput, type BenchRow } from "./calendrical-bench";
 import { ISO_LANE_LABEL, ISO_ROW } from "./calendrical-converter-strip";
 import type { CalendricalLib } from "./calendrical-lib";
+import { NO_DATE } from "./calendrical-text";
 
 /** The rows the lanes name, in order: ISO, then the registry's. */
 export const BENCH_ROWS: readonly { row: string; label: string }[] = [
@@ -77,10 +77,8 @@ export function benchLanes(
       return {
         row: r.row,
         label,
-        marks: [
-          { ...start, label: `${NO_DATE_TEXT} for this sum`, empty: true },
-        ],
-        values: [{ text: NO_DATE_TEXT, at: at(0), from: true }],
+        marks: [{ ...start, label: `${NO_DATE} for this sum`, empty: true }],
+        values: [{ text: NO_DATE, at: at(0), from: true }],
       };
     }
     const text = `${unitsText(input)} → ${r.result.result}`;

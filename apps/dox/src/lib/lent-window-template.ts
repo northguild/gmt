@@ -2,7 +2,8 @@
  * Lent Window Across Years' markup: the controls, the reading section and the calls frame, from
  * kit builders only, with ids from `idScope(idPrefix)`. `lent-window-mount.ts` wires it.
  */
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
+import { onwardLinks } from "./onward-links";
+import { BURMESE_RANGE } from "~/data/calendar-ranges";
 import {
   field,
   html,
@@ -23,7 +24,7 @@ import {
   monthCodeOptions,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/lent-window.module.css";
 import { lunarYearBoundsAround } from "./lunar-year-bounds";
@@ -166,7 +167,12 @@ export function renderLentWindowTemplate(
     ),
   );
 
-  const calls = callsSection(id, styles.slot, MAX_CALL_LINES);
+  const calls = toolFooter({
+    id,
+    slotClass: styles.slot,
+    maxCallLines: MAX_CALL_LINES,
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Lent Window Across Years", scope: idPrefix },

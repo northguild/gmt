@@ -2,7 +2,8 @@
  * Pure facts for the Fixed Feast Finder.
  *
  * One month code and day, kept as typed, become one holiday rule per calendar: the Gregorian
- * `calendarFixed` rule and one rule for each registry row's `fixedKind`. The library judges each
+ * `calendarFixed` rule and one `computedFixed` rule for each registry row with a feast lane. The
+ * library judges each
  * rule (`isValidHolidayRule`) and places it in a year (`holidayDates`), so a date is 0, 1 or 2 ISO
  * dates. The tool holds no month length, no leap rule and no day range: a lane the library
  * refuses says so in words, and every date is the library's answer.
@@ -11,20 +12,25 @@
  * `feastFacts`, which the mount and the WebMCP tool both call. The years around the chosen one
  * are read by `fixed-feast-scan.ts`, the only other module that calls `holidayDates`.
  */
-import type { HolidayRule } from "@northguild/gmt";
 import {
   FEAST_PRESETS,
   type FeastPreset,
 } from "~/data/fixed-feast-finder-presets";
 import {
-  FIXED_KIND_CALENDARS,
-  type FixedKindId,
+  FEAST_LANE_CALENDARS,
+  type FeastLaneId,
 } from "./calendrical-calendars";
 import { loadCalendricalLib, type CalendricalLib } from "./calendrical-lib";
 import { holidayBuilderLink } from "./holiday-builder-link";
+import type { StoredRule } from "./holiday-stored-rule";
+import {
+  libraryRule,
+  loadComputedModules,
+  ruleSource,
+  type ComputedModules,
+} from "./holiday-computed";
 import { loadHolidayLib, type HolidayLib } from "./holiday-lib";
 import { datesIn } from "./fixed-feast-scan";
-import { literal } from "./literal";
 import { typedText, yearNumber } from "./year-input";
 
 export { FEAST_PRESETS } from "~/data/fixed-feast-finder-presets";
@@ -41,14 +47,17 @@ const RULE_NAME = "Feast";
 export interface FeastLib {
   holiday: Pick<HolidayLib, "holidayDates" | "isValidHolidayRule">;
   plain: Pick<CalendricalLib["plain"], "formatDate">;
+  /** The calendar modules the computed lanes' rules are built from. */
+  computed: ComputedModules;
 }
 
 export async function loadFeastLib(): Promise<FeastLib> {
-  const [holiday, calendrical] = await Promise.all([
+  const [holiday, calendrical, computed] = await Promise.all([
     loadHolidayLib(),
     loadCalendricalLib(),
+    loadComputedModules(feastRules("M01", 1).map((lane) => lane.rule)),
   ]);
-  return { holiday, plain: calendrical.plain };
+  return { holiday, plain: calendrical.plain, computed };
 }
 
 // ---------------------------------------------------------------------------
@@ -142,17 +151,17 @@ export function chosenYear(year: string): number | null {
 // Lanes
 // ---------------------------------------------------------------------------
 
-export type FeastRow = "gregory" | FixedKindId;
+export type FeastRow = "gregory" | FeastLaneId;
 
 export interface FeastRule {
   row: FeastRow;
   label: string;
-  rule: HolidayRule;
+  rule: StoredRule;
 }
 
 /**
- * One rule per lane: the Gregorian `calendarFixed` rule, then one for each registry row with a
- * `fixedKind`, built from it. A new calendar with a holiday kind is a new lane here.
+ * One rule per lane: the Gregorian `calendarFixed` rule, then a `computedFixed` rule for each
+ * registry row with a feast lane, as plain data. `libraryRule` gives it the calendar's functions.
  */
 export function feastRules(monthCode: string, day: number): FeastRule[] {
   return [
@@ -167,10 +176,16 @@ export function feastRules(monthCode: string, day: number): FeastRule[] {
         name: RULE_NAME,
       },
     },
-    ...FIXED_KIND_CALENDARS.map(({ id, label, fixedKind }): FeastRule => ({
+    ...FEAST_LANE_CALENDARS.map(({ id, label }): FeastRule => ({
       row: id,
       label,
-      rule: { kind: fixedKind, monthCode, day, name: RULE_NAME },
+      rule: {
+        kind: "computedFixed",
+        calendar: id,
+        monthCode,
+        day,
+        name: RULE_NAME,
+      },
     })),
   ];
 }
@@ -213,15 +228,17 @@ export function feastFacts(
   const year = chosenYear(state.year);
   const calls: FeastCall[] = [];
   const lanes = rulesOf(state).map((lane): FeastLane => {
-    const valid = lib.holiday.isValidHolidayRule(lane.rule);
+    const valid = lib.holiday.isValidHolidayRule(
+      libraryRule(lane.rule, lib.computed),
+    );
     calls.push({
-      call: `isValidHolidayRule(${literal(lane.rule)})`,
+      call: `isValidHolidayRule(${ruleSource(lane.rule)})`,
       result: valid,
     });
     if (!valid || year === null) return { ...lane, valid, inYear: [] };
     const inYear = datesIn(lib, lane.rule, year);
     calls.push({
-      call: `holidayDates(${literal(lane.rule)}, ${year})`,
+      call: `holidayDates(${ruleSource(lane.rule)}, ${year})`,
       result: inYear,
     });
     return { ...lane, valid, inYear };
@@ -231,7 +248,10 @@ export function feastFacts(
 }
 
 /** The most call lines a year prints: a validity check and a placing for each lane. */
-export const MAX_CALL_LINES = (FIXED_KIND_CALENDARS.length + 1) * 2;
+export const MAX_CALL_LINES = feastRules("M01", 1).reduce(
+  (lines, { rule }) => lines + ruleSource(rule).split("\n").length * 2,
+  0,
+);
 
 // ---------------------------------------------------------------------------
 // Words

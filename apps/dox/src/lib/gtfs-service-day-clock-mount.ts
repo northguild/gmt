@@ -39,7 +39,6 @@ import {
   type SafeHtml,
 } from "~/widgets/builders";
 import { heldText, type HeldState } from "~/widgets/families/holiday/held-text";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/gtfs-service-day-clock.module.css";
@@ -80,6 +79,7 @@ import {
 import { loadServiceDayLib, type ServiceDayLib } from "./rail-lib";
 import { encodeWidgetPermalink } from "./widget-permalink";
 import { onceDestroy, WidgetLoadError, type MountFn } from "./widget-mount";
+import { SIGNAL_TEXT } from "./calendrical-text";
 
 export type { GtfsServiceDayClockArgs } from "./gtfs-service-day-clock";
 

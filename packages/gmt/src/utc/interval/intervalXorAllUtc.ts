@@ -2,6 +2,7 @@ import { Temporal } from "../../internal/temporal";
 import { halfOpenXor } from "../../internal";
 import { utcIntervalOf } from "../../internal/intervalChecks";
 import { isObject } from "../../internal/isObject";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Return the symmetric difference across a list of UTC intervals — the set of instants covered
@@ -44,16 +45,17 @@ export function intervalXorAllUtc(
       return [];
     }
 
-    const pairs = intervals.map((interval) =>
-      isObject(interval) ? utcIntervalOf(interval.start, interval.end) : null,
-    );
-    if (!pairs.every((pair) => pair !== null)) {
+    const parsed = parseEvery(intervals, (interval) => {
+      const pair = isObject(interval)
+        ? utcIntervalOf(interval.start as string, interval.end as string)
+        : null;
+      return pair === null ? null : { start: pair[0], end: pair[1] };
+    });
+    if (parsed === null) {
       return [];
     }
 
     try {
-      const parsed = pairs.map((pair) => ({ start: pair[0], end: pair[1] }));
-
       return halfOpenXor(parsed, Temporal.Instant.compare).map(
         ({ start, end }) => ({
           start: start.toString(),

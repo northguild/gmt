@@ -7,6 +7,7 @@
  */
 
 import { CORE_TOPICS } from "../data/core-topics";
+import { pageHref } from "./site";
 import { STROKE } from "./industry-tags";
 
 /** The ids a page's `topic` may name: a section without subheadings, or a subheading. */
@@ -16,6 +17,16 @@ export const CORE_TOPIC_PAGE_IDS: readonly string[] = CORE_TOPICS.flatMap(
 
 export function isCoreTopicPageId(id: string): boolean {
   return CORE_TOPIC_PAGE_IDS.includes(id);
+}
+
+/** The calendar systems guide, at the heading for a page's topic, or `null` for any other page. */
+export function calendarGuideHref(topic: unknown): string | null {
+  const anchor = CORE_TOPICS.flatMap((t) => t.subtopics ?? []).find(
+    (t) => t.id === topic,
+  )?.guide;
+  return anchor === undefined
+    ? null
+    : pageHref(`/guides/core-date-operations/calendar-systems/#${anchor}`);
 }
 
 /** Icon inner-markup, keyed by the `icon` names in `data/core-topics.ts`, in the format of

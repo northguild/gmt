@@ -2,6 +2,7 @@
  * Where 29 February Goes' markup: the controls, the lanes and pages, and the calls, from kit
  * builders only, with ids from `idScope(idPrefix)`. `where-29-february-goes-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   CUSTOM_PRESET_ID,
   LEAP_PRESETS,
@@ -21,7 +22,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import styles from "~/widgets/tools/where-29-february-goes.module.css";
 import {
@@ -93,12 +94,13 @@ export function renderWhere29FebruaryGoesTemplate(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    dayControls.slot,
-    3,
-    "Every call behind the open page",
-  );
+    slotClass: dayControls.slot,
+    maxCallLines: 3,
+    callsLabel: "Every call behind the open page",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Where 29 February Goes", scope: idPrefix },

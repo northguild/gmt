@@ -2,12 +2,12 @@
  * The calendars whose months split into a waxing and a waning fortnight: the range the library
  * reads in each, and what its year is called. The fortnight tools' selects read this list.
  */
-import { BURMESE_RANGE } from "./burmese-calendar";
 import {
+  BURMESE_RANGE,
   KHMER_LUNAR_RANGE,
   LAO_LUNAR_RANGE,
   THAI_LUNAR_RANGE,
-} from "./southeast-asian-lunar";
+} from "./calendar-ranges";
 
 export const FORTNIGHT_CALENDARS = [
   { id: "burmese", range: BURMESE_RANGE, yearLabel: "Lunar year (ME)" },

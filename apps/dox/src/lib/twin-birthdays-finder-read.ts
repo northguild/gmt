@@ -60,7 +60,7 @@ export async function loadTwinLib(): Promise<TwinLib> {
 
 const HOLY_DAYS = [
   { key: "bab", name: "Birth of the Báb", fn: "birthOfTheBab" },
-  { key: "bahaullah", name: "Birth of Baháʼu'lláh", fn: "birthOfBahaullah" },
+  { key: "bahaullah", name: "Birth of Baháʼuʼlláh", fn: "birthOfBahaullah" },
 ] as const;
 
 /** One of the two days, placed on the axis. */
@@ -180,8 +180,10 @@ export interface Placed {
   eve: string;
 }
 
+type DatesRule = Extract<HolidayRule, { kind: "dates" }>;
+
 interface Closure {
-  rules: HolidayRule[];
+  rules: DatesRule[];
   /** Day before, the two days, day after; `null` when the library built no calendar. */
   days: readonly CalendarDay[] | null;
 }
@@ -201,7 +203,13 @@ export interface Refused {
   call: CalendricalCall;
 }
 
-export type Reading = Chosen | Refused;
+/** A whole year past the calendar's range: the library has no days for it. */
+export interface Outside {
+  kind: "outside";
+  call: CalendricalCall;
+}
+
+export type Reading = Chosen | Refused | Outside;
 
 const FULL_OPTIONS = { dateStyle: "full" } as const;
 
@@ -245,7 +253,7 @@ function closureFacts(
   eves: readonly [string, string],
   weekend: string,
 ): { closure: Closure; calls: CalendricalCall[] } {
-  const rules: HolidayRule[] = lane.days.map((d) => ({
+  const rules: DatesRule[] = lane.days.map((d) => ({
     name: d.name,
     kind: "dates",
     dates: [d.iso],
@@ -314,8 +322,8 @@ function closureFacts(
 
 /**
  * The reading of `state`: nine lanes around the chosen year, its codes and texts, and the work
- * calendar. A year the library has no days for (outside its range, or no whole number) is
- * `Refused`, and the lanes are drawn empty.
+ * calendar. For a year the library has no days for, the lanes are drawn empty: `Outside`
+ * for a whole year past its range, `Refused` for text that is no whole number.
  */
 export function readingOf(
   lib: TwinLib,
@@ -324,7 +332,13 @@ export function readingOf(
 ): Reading {
   const year = yearNumber(state.year);
   const chosen = twinFacts(lib, memo, year);
-  if (chosen.kind === "none") return { kind: "refused", call: chosen.call };
+  if (chosen.kind === "none") {
+    // Text that is no integer is refused; a whole year with no days lies outside the range.
+    return {
+      kind: Number.isNaN(year) ? "refused" : "outside",
+      call: chosen.call,
+    };
+  }
   const lanes: TwinFacts[] = [];
   for (
     let y = year - TWIN_LANES_EACH_SIDE;

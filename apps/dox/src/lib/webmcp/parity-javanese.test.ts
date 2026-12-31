@@ -182,7 +182,7 @@ describe("read_javanese_windu against The Eight-Year Windu", () => {
   });
 
   it("resolves invalid-input for arguments the schema refuses", async () => {
-    const result = await (await load()).execute({ kurup: "other" }, {});
+    const result = await (await load()).execute({ year: "123456789" }, {});
     expect(result.ok).toBe(false);
   });
 });

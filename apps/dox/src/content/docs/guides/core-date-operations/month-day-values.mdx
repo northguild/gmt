@@ -69,7 +69,9 @@ parseMonthDayWithPattern("25 décembre 2024", "d MMMM yyyy", "fr-FR"); // "" —
 
 Some languages inflect a month name when a day comes with it (`25 декабря`) and write the bare
 name another way (`декабрь`). The `MMMM` token reads either form, and so does its stand-alone
-twin `LLLL`. A pattern with a year token is refused: use `parseDateWithPattern` for those.
+twin `LLLL`. A pattern with a year token is refused: use `parseDateWithPattern` for those. A locale whose own
+calendar is not the Gregorian one, such as `fa-IR`, reads nothing until its tag names a calendar:
+see [Parsing](/guides/core-date-operations/parsing/).
 
 ## Format
 

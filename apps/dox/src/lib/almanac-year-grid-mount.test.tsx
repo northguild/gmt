@@ -38,8 +38,8 @@ const link = () =>
   });
 
 describe("almanac year grid", () => {
-  it("draws the year of the first preset with its totals", async () => {
-    const view = await mount();
+  it("draws a preset's year with its totals", async () => {
+    const view = await mount({ preset: "tibetan-2012" });
     await vi.waitFor(() => expect(totals()).toHaveTextContent("355 days."));
     expect(grid()).toHaveAccessibleName(/Tibetan.*2012: 12 months/);
     expect(place()).toHaveTextContent(
@@ -53,7 +53,12 @@ describe("almanac year grid", () => {
   });
 
   it("gives both dates of a number printed twice", async () => {
-    await mount({ year: "2025", month: "M09", day: "30" });
+    await mount({
+      calendar: "tibetan",
+      year: "2025",
+      month: "M09",
+      day: "30",
+    });
     await vi.waitFor(() =>
       expect(numberSlider()).toHaveAttribute(
         "aria-valuetext",
@@ -69,14 +74,17 @@ describe("almanac year grid", () => {
     );
   });
 
-  it("moves the chosen leap month to its common month in a year without one", async () => {
+  it("moves the chosen leap month to the month after it in a year without one", async () => {
     const view = await mount({ preset: "tibetan-2024" });
-    await vi.waitFor(() => expect(month()).toHaveValue("M06L"));
+    await vi.waitFor(() => expect(month()).toHaveValue("M05L"));
+    expect(totals()).toHaveTextContent(
+      "The almanac's leap 6th month; code M05L.",
+    );
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "2025");
     await vi.waitFor(() =>
       expect(totals()).toHaveTextContent(
-        "This year has no M06L, so M06 is shown.",
+        "This year has no M05L, so M06 is shown.",
       ),
     );
     expect(month()).toHaveValue("M06");
@@ -139,7 +147,7 @@ describe("almanac year grid", () => {
   });
 
   it("reads NO SIGNAL for text the library refuses, and recovers", async () => {
-    const view = await mount({ year: "abc" });
+    const view = await mount({ preset: "tibetan-2012", year: "abc" });
     await vi.waitFor(() => expect(totals()).toHaveTextContent("NO SIGNAL"));
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "2025");

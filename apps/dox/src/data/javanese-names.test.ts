@@ -1,16 +1,11 @@
+import { KURUP_RANGE } from "./calendar-ranges";
 import {
   buildDateFromJavaneseCalendarYear,
   convertDateToJavaneseCalendar,
   convertDateToJavaneseWeton,
 } from "@northguild/gmt/calendrical/javanese";
 import { addDate } from "@northguild/gmt/plain/calculate";
-import {
-  KURUP_NAMES,
-  KURUP_RANGE,
-  MONTHS,
-  PASARAN,
-  WINDU,
-} from "./javanese-names";
+import { KURUP_NAMES, MONTHS, PASARAN, WINDU } from "./javanese-names";
 
 const { asapon, aboge } = KURUP_RANGE;
 

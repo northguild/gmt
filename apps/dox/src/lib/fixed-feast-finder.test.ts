@@ -1,5 +1,5 @@
 /** The Fixed Feast Finder's facts against the real library, one test per kind of reading. */
-import { FIXED_KIND_CALENDARS } from "./calendrical-calendars";
+import { FEAST_LANE_CALENDARS } from "./calendrical-calendars";
 import {
   CUSTOM_PRESET_ID,
   FEAST_PRESETS,
@@ -85,9 +85,9 @@ describe("feastFacts", () => {
     }
   });
 
-  it("builds one lane per row with a holiday kind after the Gregorian one, and none for the rest", () => {
+  it("builds one lane per row with a feast lane after the Gregorian one, and none for the rest", () => {
     const rows = feastRules("M01", 1).map((r) => r.row);
-    expect(rows).toEqual(["gregory", ...FIXED_KIND_CALENDARS.map((c) => c.id)]);
+    expect(rows).toEqual(["gregory", ...FEAST_LANE_CALENDARS.map((c) => c.id)]);
     expect(rows).not.toContain("armenian");
     expect(rows).not.toContain("bahai");
     expect(rows).not.toContain("vietnamese");
@@ -97,6 +97,22 @@ describe("feastFacts", () => {
     const facts = feastFacts(lib, {
       monthCode: "M02",
       day: "30",
+      year: "2024",
+    });
+    // The Gregorian rule is judged by its month lengths. A computed rule is judged by its shape
+    // alone, so it is a rule with no date.
+    expect(facts.lanes.map((l) => [l.row, l.valid, l.inYear])).toEqual([
+      ["gregory", false, []],
+      ["julian", true, []],
+      ["revised-julian", true, []],
+    ]);
+    expect(facts.kind).toBe("found");
+  });
+
+  it("refuses a day past every month's length in every lane", () => {
+    const facts = feastFacts(lib, {
+      monthCode: "M01",
+      day: "32",
       year: "2024",
     });
     expect(facts.lanes.every((l) => !l.valid && l.inYear.length === 0)).toBe(
@@ -188,7 +204,8 @@ describe("builderLink", () => {
     const args = payload?.args as { rules: string; year: number };
     expect(args.year).toBe(2024);
     expect(parseRuleLines(args.rules)[0]).toMatchObject({
-      kind: "julianFixed",
+      kind: "computedFixed",
+      calendar: "julian",
       monthCode: "M12",
       day: 25,
     });
@@ -209,8 +226,8 @@ describe("builderLink", () => {
 
   it("offers nothing for a refused lane", () => {
     const lane = laneOf("julian", {
-      monthCode: "M02",
-      day: "30",
+      monthCode: "M01",
+      day: "32",
       year: "2024",
     });
     expect(builderLink(lane, 2024)).toBeNull();

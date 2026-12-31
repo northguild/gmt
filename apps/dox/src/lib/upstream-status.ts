@@ -1,13 +1,9 @@
 /**
- * The /upstream/ tables' column headers and a listing's status sentence. The tracker's badges are
- * in `upstream-badges.ts`. Kept out of the components so every branch is covered by
+ * The /upstream/ listings table's column headers, a listing's status sentence and count words. The
+ * badges are in `upstream-badges.ts`. Kept out of the components so every branch is covered by
  * `upstream-status.test.ts`.
  */
 import type { UpstreamListing } from "~/data/upstream-filings";
-
-/** The tracker's column headers. A card is a header, the details and the activity line; each
- * cell names its own on `data-col` for the entries layout. */
-export const UPSTREAM_COLUMNS = ["Filing", "Details", "Activity"] as const;
 
 /** The listings table's column headers in its Markdown twin. */
 export const LISTING_COLUMNS = [

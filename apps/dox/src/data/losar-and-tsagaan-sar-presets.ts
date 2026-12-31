@@ -37,6 +37,6 @@ export const LOSAR_PRESETS: readonly [LosarPreset, ...LosarPreset[]] = [
     label: "2006, a leap month first",
     year: 2006,
     description:
-      "Tsagaan Sar opens M01L on 30 January 2006; Losar is about a month later.",
+      "Tsagaan Sar opens the almanac's leap 1st month, code M00L, on 30 January 2006; Losar is about a month later.",
   },
 ];

@@ -140,7 +140,7 @@ export function nutationAt(t: number): {
 /**
  * Where the Sun appears from the Earth's centre at a Julian Day in TT: the VSOP87D longitude of the
  * Earth turned round, then the FK5 rotation, nutation, aberration and the precession correction.
- * Within 5 seconds of time of JPL DE440 at every March equinox from 2015 to 2205.
+ * Within 6 seconds of time of JPL DE440 at every March equinox from 2015 to 2205.
  *
  * Cost: fixed, 134 series terms and 13 nutation terms.
  *

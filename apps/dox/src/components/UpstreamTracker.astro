@@ -1,41 +1,82 @@
 ---
 /**
- * The /upstream/ tracker: one table per repository or tracker, built from `upstream-filings.ts` — the live
- * refresh when GitHub is reachable, the committed snapshot otherwise. Nothing is fetched in the
- * browser. Sentences come from `lib/upstream-summary.ts`, styles in `gmt-content-tables.css`.
+ * The /upstream/ tracker: one card per filing, built from `upstream-filings.ts` — the live refresh
+ * when GitHub is reachable, the committed snapshot otherwise. Nothing is fetched in the browser.
+ * The script filters and shortens the list (`lib/upstream-filter.ts`).
  */
-import Link from "~/components/Link.astro";
-import { filingGroups, filingsForGroup } from "../data/upstream-filings";
-import { UPSTREAM_COLUMNS as COLUMNS } from "../lib/upstream-status";
-import { asDate } from "../lib/upstream-summary";
-import UpstreamFilingRow from "./UpstreamFilingRow.astro";
+import { filings } from "../data/upstream-filings";
+import { button } from "../widgets/builders/button";
+import { CARD_FILTERS } from "../lib/upstream-cards";
+import { FIRST_CARDS } from "../lib/upstream-filter";
+import UpstreamCard from "./UpstreamCard.astro";
 import UpstreamTrackerLegend from "./UpstreamTrackerLegend.astro";
 import UpstreamTrackerSummary from "./UpstreamTrackerSummary.astro";
-
 ---
 
 <UpstreamTrackerSummary />
 
-{
-  filingGroups.map((group) => (
-    <section class="gmt-upstream-repo">
-      <h3>
-        <Link href={group.href}>{group.name}</Link>
-      </h3>
-      <div class="gmt-ref-table" data-kind="content" data-layout="entries" data-label={`Filings: ${group.name}`}>
-      <table class="gmt-upstream-table">
-        <thead>
-          <tr>{COLUMNS.map((column) => <th>{column}</th>)}</tr>
-        </thead>
-        <tbody>
-          {filingsForGroup(group.id).map((f) => (
-            <UpstreamFilingRow filing={f} formatDate={asDate} />
-          ))}
-        </tbody>
-      </table>
-      </div>
-    </section>
-  ))
-}
+<div class="gmt-upstream-cards not-content" data-upstream-cards>
+  <div data-controls hidden>
+    <div class="gmt-upstream-filters" data-filters role="group" aria-label="Show reports about">
+      {
+        CARD_FILTERS.map((f) => (
+          <Fragment
+            set:html={button({ id: `upstream-filter-${f.id}`, label: f.label, pressed: false }).value}
+          />
+        ))
+      }
+    </div>
+    <p class="gmt-upstream-muted" data-count role="status"></p>
+  </div>
+  <ul aria-label="Reports">
+    {filings.map((f) => <UpstreamCard filing={f} />)}
+  </ul>
+  <div data-show-all>
+    <Fragment
+      set:html={button({ id: "upstream-show-all", label: `Show all ${filings.length}` }).value}
+    />
+  </div>
+</div>
 
 <UpstreamTrackerLegend />
+
+<script>
+  import { mountUpstreamFilter } from "../lib/upstream-filter";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-upstream-cards]")) {
+    mountUpstreamFilter(root, { signal: new AbortController().signal });
+  }
+</script>
+
+<style>
+  .gmt-upstream-cards {
+    container-type: inline-size;
+    margin-block: var(--gmt-space-4, 1rem);
+  }
+
+  .gmt-upstream-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gmt-space-2, 0.5rem);
+    margin-block-end: var(--gmt-space-2, 0.5rem);
+  }
+
+  ul {
+    list-style: none;
+    margin: var(--gmt-space-3, 0.75rem) 0;
+    padding: 0;
+  }
+
+  /* Two columns staggered by each card's own height. */
+  @container (width >= 40rem) {
+    ul {
+      columns: 2;
+      column-gap: var(--gmt-space-3, 0.75rem);
+    }
+  }
+
+  /* A button that does nothing without the script stays out until it runs. */
+  .gmt-upstream-cards:has([data-controls][hidden]) [data-show-all] {
+    display: none;
+  }
+</style>

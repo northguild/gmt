@@ -13,19 +13,21 @@
  */
 import type {
   CalendarSystem,
-  HolidayRule,
+  EasterComputus,
   IsoWeekday,
   ObservancePolicy,
   WeekdayOrdinal,
 } from "@northguild/gmt";
 import { Temporal } from "@northguild/gmt";
+import { MAX_RULES, formatRuleLines, parseRuleLines } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
+import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
+import { computedCalendar, type CycleId } from "~/data/computed-rule-calendars";
 import {
-  MAX_RULES,
-  formatPolicyText,
-  formatRuleLines,
-  parsePolicyText,
-  parseRuleLines,
-} from "./holiday-codec";
+  libraryRule,
+  ruleSource,
+  type ComputedModules,
+} from "./holiday-computed";
 import type { HolidayLib } from "./holiday-lib";
 import {
   attributeRules,
@@ -38,29 +40,23 @@ import {
 import { literal } from "./literal";
 import { encodeWidgetPermalink } from "./widget-permalink";
 
-export type RuleKind = HolidayRule["kind"];
+export type RuleKind = StoredRule["kind"];
 
 export const RULE_KINDS: readonly RuleKind[] = [
   "fixed",
   "calendarFixed",
-  "julianFixed",
-  "revisedJulianFixed",
+  "computedFixed",
+  "computedCycle",
   "nthWeekday",
   "easterRelative",
   "dates",
 ];
 
-/** The month codes a Julian-family fixed day can name: `M01` to `M12`, one list for every editor. */
-export const JULIAN_MONTH_CODES: readonly string[] = Array.from(
-  { length: 12 },
-  (_, i) => `M${String(i + 1).padStart(2, "0")}`,
-);
-
 export const KIND_LABELS: Record<RuleKind, string> = {
   fixed: "Fixed day",
   calendarFixed: "Fixed day in another calendar",
-  julianFixed: "Julian calendar date",
-  revisedJulianFixed: "Revised Julian calendar date",
+  computedFixed: "Fixed day in a computed calendar",
+  computedCycle: "Day of a repeating cycle",
   nthWeekday: "Nth weekday of a month",
   easterRelative: "Days from Easter",
   dates: "Listed dates",
@@ -71,17 +67,13 @@ export function hasPolicy(kind: RuleKind): boolean {
   return (
     kind === "fixed" ||
     kind === "calendarFixed" ||
-    kind === "julianFixed" ||
-    kind === "revisedJulianFixed"
+    kind === "computedFixed" ||
+    kind === "computedCycle"
   );
 }
 
-/** The two kinds that name a month code and day in a computed calendar. */
-function isJulianFamily(
-  kind: RuleKind,
-): kind is "julianFixed" | "revisedJulianFixed" {
-  return kind === "julianFixed" || kind === "revisedJulianFixed";
-}
+/** The day a rule names for the last day of its month. */
+export const LAST_DAY = "-1";
 
 export const CUSTOM_PRESET_ID = "custom";
 const DEFAULT_WEEKEND: readonly number[] = [6, 7];
@@ -99,18 +91,25 @@ export interface RowState {
   kind: RuleKind;
   /** `fixed` and `nthWeekday`. */
   month: string;
-  /** `fixed`, `calendarFixed` and the two Julian-family kinds. */
+  /** `fixed`, `calendarFixed` and `computedFixed`; `LAST_DAY` is the month's last. */
   day: string;
+  /** `calendarFixed` and `computedFixed`. */
   calendar: string;
-  /** `calendarFixed` and the two Julian-family kinds. */
   monthCode: string;
-  /** `nthWeekday`: ISO weekday `1`..`7`. */
+  /** `computedFixed`: the version of a calendar that has one, and the half of a month. */
+  version: string;
+  fortnight: string;
+  /** `computedCycle`: the cycle and, with `weekday`, the position in it. */
+  cycle: CycleId;
+  wuku: string;
+  pasaran: string;
+  /** `nthWeekday` and `computedCycle`: ISO weekday `1`..`7`. */
   weekday: string;
   /** `nthWeekday`: `1`..`5`, `-1`..`-5` or `last`. */
   ordinal: string;
-  /** `easterRelative`. */
+  /** `easterRelative`; `computus` is `""` until the reader chooses one. */
   offset: string;
-  julian: boolean;
+  computus: EasterComputus | "";
   /** `dates`: ISO dates separated by commas. */
   dates: string;
   /** Policy text (`6<5 7>1`); `""` is no policy. */
@@ -132,13 +131,22 @@ export function blankRow(kind: RuleKind = "fixed"): RowState {
     kind,
     month: "",
     day: "",
-    calendar: "",
-    // The month list has no blank entry, so a new Julian-family row starts on its first month.
-    monthCode: isJulianFamily(kind) ? JULIAN_MONTH_CODES[0]! : "",
+    calendar:
+      kind === "calendarFixed"
+        ? "islamic-umalqura"
+        : kind === "computedFixed"
+          ? "julian"
+          : "",
+    monthCode: kind === "computedFixed" ? "M01" : "",
+    version: "",
+    fortnight: "",
+    cycle: "balinese-pawukon",
+    wuku: "1",
+    pasaran: "1",
     weekday: "1",
     ordinal: "1",
     offset: "",
-    julian: false,
+    computus: "",
     dates: "",
     policy: "",
   };
@@ -148,73 +156,116 @@ function numberOf(text: string): number {
   return text.trim() === "" ? Number.NaN : Number(text);
 }
 
+type WithPolicy = { observed?: ObservancePolicy };
+
+/** The row's observance policy, left out when it is blank or the kind takes none. */
+function policyOfRow(row: RowState): WithPolicy {
+  const observed = hasPolicy(row.kind) ? parsePolicyText(row.policy) : null;
+  return observed !== null && Object.keys(observed).length > 0
+    ? { observed }
+    : {};
+}
+
+function computedFixedOfRow(row: RowState): StoredRule {
+  const calendar = computedCalendar(row.calendar);
+  return {
+    name: row.name,
+    kind: "computedFixed",
+    calendar: row.calendar,
+    ...(calendar?.version !== undefined && row.version !== ""
+      ? { version: row.version }
+      : {}),
+    ...(calendar?.fortnights !== undefined && row.fortnight !== ""
+      ? { fortnight: row.fortnight }
+      : {}),
+    monthCode: row.monthCode,
+    day: numberOf(row.day),
+    ...policyOfRow(row),
+  };
+}
+
+function computedCycleOfRow(row: RowState): StoredRule {
+  const rule = { name: row.name, kind: "computedCycle" as const };
+  const dayOfWeek = numberOf(row.weekday);
+  return row.cycle === "balinese-pawukon"
+    ? {
+        ...rule,
+        cycle: row.cycle,
+        wuku: numberOf(row.wuku),
+        dayOfWeek,
+        ...policyOfRow(row),
+      }
+    : {
+        ...rule,
+        cycle: row.cycle,
+        dayOfWeek,
+        pasaran: numberOf(row.pasaran),
+        ...policyOfRow(row),
+      };
+}
+
+/** How a row of each kind becomes its rule. */
+const RULE_OF_KIND: Record<RuleKind, (row: RowState) => StoredRule> = {
+  fixed: (row) => ({
+    name: row.name,
+    kind: "fixed",
+    month: numberOf(row.month),
+    day: numberOf(row.day),
+    ...policyOfRow(row),
+  }),
+  calendarFixed: (row) => ({
+    name: row.name,
+    kind: "calendarFixed",
+    calendar: row.calendar as CalendarSystem,
+    monthCode: row.monthCode,
+    day: numberOf(row.day),
+    ...policyOfRow(row),
+  }),
+  computedFixed: computedFixedOfRow,
+  computedCycle: computedCycleOfRow,
+  nthWeekday: (row) => ({
+    name: row.name,
+    kind: "nthWeekday",
+    month: numberOf(row.month),
+    weekday: numberOf(row.weekday) as IsoWeekday,
+    n: (row.ordinal === "last"
+      ? "last"
+      : numberOf(row.ordinal)) as WeekdayOrdinal,
+  }),
+  easterRelative: (row) => ({
+    name: row.name,
+    kind: "easterRelative",
+    offsetDays: numberOf(row.offset),
+    ...(row.computus === "" ? {} : { computus: row.computus }),
+  }),
+  dates: (row) => ({
+    name: row.name,
+    kind: "dates",
+    dates: row.dates
+      .split(/[\s,]+/)
+      .map((date) => date.trim())
+      .filter((date) => date !== ""),
+  }),
+};
+
 /**
  * The rule a row asks for. A blank policy is left out of the rule, never
  * filled in. Text that is not a number gives `NaN`, which the library judges
  * (`isValidHolidayRule` is `false`).
  */
-export function ruleOfRow(row: RowState): HolidayRule {
-  const observed = hasPolicy(row.kind) ? parsePolicyText(row.policy) : null;
-  const withPolicy: { observed?: ObservancePolicy } =
-    observed !== null && Object.keys(observed).length > 0 ? { observed } : {};
-  switch (row.kind) {
-    case "fixed":
-      return {
-        name: row.name,
-        kind: "fixed",
-        month: numberOf(row.month),
-        day: numberOf(row.day),
-        ...withPolicy,
-      };
-    case "calendarFixed":
-      return {
-        name: row.name,
-        kind: "calendarFixed",
-        calendar: row.calendar as CalendarSystem,
-        monthCode: row.monthCode,
-        day: numberOf(row.day),
-        ...withPolicy,
-      };
-    case "julianFixed":
-    case "revisedJulianFixed":
-      return {
-        name: row.name,
-        kind: row.kind,
-        monthCode: row.monthCode,
-        day: numberOf(row.day),
-        ...withPolicy,
-      };
-    case "nthWeekday":
-      return {
-        name: row.name,
-        kind: "nthWeekday",
-        month: numberOf(row.month),
-        weekday: numberOf(row.weekday) as IsoWeekday,
-        n: (row.ordinal === "last"
-          ? "last"
-          : numberOf(row.ordinal)) as WeekdayOrdinal,
-      };
-    case "easterRelative":
-      return {
-        name: row.name,
-        kind: "easterRelative",
-        offsetDays: numberOf(row.offset),
-        ...(row.julian ? { computus: "julian" as const } : {}),
-      };
-    case "dates":
-      return {
-        name: row.name,
-        kind: "dates",
-        dates: row.dates
-          .split(/[\s,]+/)
-          .map((date) => date.trim())
-          .filter((date) => date !== ""),
-      };
-  }
+export function ruleOfRow(row: RowState): StoredRule {
+  return RULE_OF_KIND[row.kind](row);
 }
 
-/** The row for a rule; `null` for a value that is not one of the five kinds. */
-export function rowOfRule(rule: HolidayRule): RowState | null {
+/** The computus a rule names, in the library's spelling; `""` when it names none it takes. */
+function computusOf(value: unknown): EasterComputus | "" {
+  // Seeds written before the library's `EasterComputus` spelled it `gregorian`.
+  if (value === "gregory" || value === "gregorian") return "gregory";
+  return value === "julian" ? "julian" : "";
+}
+
+/** The row for a rule; `null` for a value that is not one of these kinds. */
+export function rowOfRule(rule: StoredRule): RowState | null {
   if (typeof rule !== "object" || rule === null) return null;
   const base = blankRow();
   const name = typeof rule.name === "string" ? rule.name : "";
@@ -243,16 +294,33 @@ export function rowOfRule(rule: HolidayRule): RowState | null {
         day: text(rule.day),
         policy: policy(rule.observed),
       };
-    case "julianFixed":
-    case "revisedJulianFixed":
+    case "computedFixed":
       return {
         ...base,
         name,
-        kind: rule.kind,
+        kind: "computedFixed",
+        calendar: text(rule.calendar),
+        version: text(rule.version),
+        fortnight: text(rule.fortnight),
         monthCode: text(rule.monthCode),
         day: text(rule.day),
         policy: policy(rule.observed),
       };
+    case "computedCycle": {
+      const at = {
+        ...base,
+        name,
+        kind: "computedCycle" as const,
+        weekday: text(rule.dayOfWeek),
+        policy: policy(rule.observed),
+      };
+      if (rule.cycle === "balinese-pawukon") {
+        return { ...at, cycle: rule.cycle, wuku: text(rule.wuku) };
+      }
+      return rule.cycle === "javanese-weton"
+        ? { ...at, cycle: rule.cycle, pasaran: text(rule.pasaran) }
+        : null;
+    }
     case "nthWeekday":
       return {
         ...base,
@@ -268,7 +336,7 @@ export function rowOfRule(rule: HolidayRule): RowState | null {
         name,
         kind: "easterRelative",
         offset: text(rule.offsetDays),
-        julian: rule.computus === "julian",
+        computus: computusOf(rule.computus),
       };
     case "dates":
       return {
@@ -284,7 +352,7 @@ export function rowOfRule(rule: HolidayRule): RowState | null {
   }
 }
 
-export const rulesOf = (state: BuilderState): HolidayRule[] =>
+export const rulesOf = (state: BuilderState): StoredRule[] =>
   state.rows.map(ruleOfRow);
 
 // ---------------------------------------------------------------------------
@@ -298,7 +366,7 @@ interface BuilderPreset {
   year: number;
   weekend: readonly number[];
   zone: string;
-  rules: readonly HolidayRule[];
+  rules: readonly StoredRule[];
 }
 
 const NEXT_WORKING: ObservancePolicy = {
@@ -339,9 +407,9 @@ export const BUILDER_PRESETS: readonly BuilderPreset[] = [
   },
   {
     id: "closing",
-    label: "Six fixed and Easter-relative closing days",
+    label: "Fixed days and Gregorian Easter closing days",
     description:
-      "Two fixed days at the year's ends, one in May, and two days around Easter, with no observance shift. The Easter days come from the Easter rule, not from a date.",
+      "Two fixed days at the year's ends, one in May, and two days around Easter, with no observance shift. The Easter days come from the Gregorian Easter rule, not from a date.",
     year: 2026,
     weekend: [6, 7],
     zone: "Europe/Berlin",
@@ -351,11 +419,13 @@ export const BUILDER_PRESETS: readonly BuilderPreset[] = [
         name: "Easter −2 (Good Friday)",
         kind: "easterRelative",
         offsetDays: -2,
+        computus: "gregory",
       },
       {
         name: "Easter +1 (Easter Monday)",
         kind: "easterRelative",
         offsetDays: 1,
+        computus: "gregory",
       },
       { name: "1 May", kind: "fixed", month: 5, day: 1 },
       { name: "25 Dec", kind: "fixed", month: 12, day: 25 },
@@ -461,7 +531,8 @@ export const BUILDER_PRESETS: readonly BuilderPreset[] = [
     rules: [
       {
         name: "Christmas",
-        kind: "julianFixed",
+        kind: "computedFixed",
+        calendar: "julian",
         monthCode: "M12",
         day: 25,
         observed: { 6: "nextWorkingDay" },
@@ -549,7 +620,7 @@ function rowsOfArg(rules: unknown): RowState[] | null {
   if (Array.isArray(rules)) {
     return rules
       .slice(0, MAX_RULES)
-      .map((rule) => rowOfRule(rule as HolidayRule))
+      .map((rule) => rowOfRule(rule as StoredRule))
       .filter((row): row is RowState => row !== null);
   }
   return null;
@@ -636,25 +707,30 @@ export type HolidayFacts =
   | {
       ok: true;
       year: number;
-      rules: HolidayRule[];
+      rules: StoredRule[];
       attribution: Attribution;
     };
 
 /**
  * The facts the page draws for one state: the year, the rules the rows ask for and the
  * library's attribution of every date to its rule. A year outside the range is the one
- * refusal, and it makes no library call.
+ * refusal, and it makes no library call. `computed` holds the calendar modules the rules need.
  */
 export function holidayFacts(
   state: BuilderState,
   lib: HolidayLib,
+  computed: ComputedModules,
 ): HolidayFacts {
   const year = yearOf(state);
   if (year === null) return { ok: false };
   const rules = rulesOf(state);
   const attribution = attributeRules(
     lib,
-    { timeZone: state.zone, weekend: state.weekend, rules },
+    {
+      timeZone: state.zone,
+      weekend: state.weekend,
+      rules: rules.map((rule) => libraryRule(rule, computed)),
+    },
     year,
   );
   return { ok: true, year, rules, attribution };
@@ -680,7 +756,7 @@ export function callArgsText(state: BuilderState, year: number): string {
   const rules =
     spec.rules.length === 0
       ? "[]"
-      : `[\n${spec.rules.map((r) => `    ${literal(r)},`).join("\n")}\n  ]`;
+      : `[\n${spec.rules.map((r) => `    ${ruleSource(r)},`).join("\n")}\n  ]`;
   return (
     `{\n  timeZone: ${literal(spec.timeZone)},\n` +
     `  weekend: ${literal(spec.weekend)},\n` +
@@ -702,6 +778,9 @@ export const NO_SIGNAL_TEXT = "⟨ NO SIGNAL — invalid input ⟩";
 
 /** The year note when a rule is invalid, so no calendar was built. */
 export const YEAR_NOTE_NULL = `${NO_SIGNAL_TEXT}: the calendar cannot be built until every rule is valid.`;
+/** The year note when the library cannot tell where a rule falls, so no calendar was built. */
+export const YEAR_NOTE_UNANSWERED =
+  "No calendar: the library cannot tell every rule's date in this year.";
 export const YEAR_RANGE = `the year is not a whole number from ${YEAR_MIN} to ${YEAR_MAX}`;
 export const YEAR_NOTE_INVALID = `${NO_SIGNAL_TEXT}: ${YEAR_RANGE}.`;
 /** A row's line when there is no year to place it in. */
@@ -713,12 +792,12 @@ export const INVALID_REASON: Record<RuleKind, string> = {
   fixed: "needs a month 1 to 12 and a day that exists in it",
   calendarFixed:
     "needs a calendar id, a month code such as M01 and a day that exists",
-  julianFixed:
-    "needs a month code M01 to M12 and a day that exists in that Julian month",
-  revisedJulianFixed:
-    "needs a month code M01 to M12 and a day that exists in that Revised Julian month",
+  computedFixed:
+    "needs a calendar, its version where it has one, a month code such as M01 and a day it can have",
+  computedCycle: "needs a position the cycle has",
   nthWeekday: "needs a month 1 to 12, a weekday and an ordinal",
-  easterRelative: "needs a whole number of days from Easter",
+  easterRelative:
+    "needs a computus chosen and a whole number of days from Easter",
   dates: "needs ISO dates, such as 2026-01-01",
 };
 
@@ -746,15 +825,22 @@ export type RowResult =
  * not a sentinel; a date the library could not shift is NO SIGNAL.
  */
 export function rowResult(
-  rule: HolidayRule,
+  rule: StoredRule,
   valid: boolean,
   pairs: readonly RulePair[],
   year: number,
+  unanswered = false,
 ): RowResult {
   if (!valid) {
     return {
       state: "sentinel",
       text: `${NO_SIGNAL_TEXT}: ${INVALID_REASON[rule.kind]}.`,
+    };
+  }
+  if (unanswered) {
+    return {
+      state: "empty",
+      text: `The library cannot tell where this falls in ${year}.`,
     };
   }
   if (pairs.length === 0) {
@@ -794,7 +880,7 @@ export function easterLabel(offset: string): string {
 
 /** The folded per-rule calls: `holidayDates` and each `observedDate`. */
 export function ruleCallLines(
-  rules: readonly HolidayRule[],
+  rules: readonly StoredRule[],
   pairsByRule: readonly (readonly RulePair[])[],
   year: number,
 ): string[] {
@@ -802,15 +888,15 @@ export function ruleCallLines(
     const pairs = pairsByRule[i] ?? [];
     const plain =
       "observed" in rule
-        ? (({ observed: _o, ...rest }) => rest)(
-            rule as HolidayRule & { observed?: unknown },
-          )
+        ? ((({ observed: _o, ...rest }) => rest)(
+            rule as StoredRule & { observed?: unknown },
+          ) as StoredRule)
         : rule;
     const dates = pairs
       .map((p) => p.unshifted)
       .filter((d) => Number.parseInt(d, 10) === year);
     const lines = [
-      `${i + 1}. holidayDates(${literal(plain)}, ${year}) // ${literal(dates)}`,
+      `${i + 1}. holidayDates(${ruleSource(plain)}, ${year}) // ${literal(dates)}`,
     ];
     if ("observed" in rule && rule.observed !== undefined) {
       // A shift that walks reads a calendar; every other shift reads none.

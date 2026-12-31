@@ -1,10 +1,11 @@
 /**
- * The Eight-Year Windu's month lengths: the key, the sentence that reads the picture, the eight
- * years by twelve months with each month's length written in its cell, and the shown year's months
- * with their first days. A length is told by its number and its fill, never by colour alone.
+ * The Eight-Year Windu's month lengths, once for each count: the key, the sentence that reads the
+ * picture, the eight years by twelve months with each month's length written in its cell, and the
+ * shown year's months with their first days. A length is told by its number and its fill, never by colour alone.
  */
+import { KURUP_RANGE } from "~/data/calendar-ranges";
 import type { JavaneseKurup } from "@northguild/gmt";
-import { KURUP_NAMES, KURUP_RANGE, MONTHS, WINDU } from "~/data/javanese-names";
+import { KURUP_NAMES, MONTHS, WINDU } from "~/data/javanese-names";
 import { button, html, srOnly, type SafeHtml } from "~/widgets/builders";
 import { chartKey } from "~/widgets/builders/chart-key";
 import { hold } from "~/widgets/builders/hold";
@@ -12,12 +13,14 @@ import { table, type Column } from "~/widgets/builders/table";
 import { COUNT_IDENTITY } from "~/widgets/families/javanese/count-identity";
 import styles from "~/widgets/tools/eight-year-windu.module.css";
 import { NO_DATE } from "./calendrical-text";
+import { KURUPS } from "./javanese-reader";
 import type { WinduFacts } from "./eight-year-windu";
 
 const NONE = "–";
 
 /** The id, within the widget, of the button that shows the year at a place. */
-export const yearButtonId = (place: number): string => `year-${place}`;
+export const yearButtonId = (kurup: JavaneseKurup, place: number): string =>
+  `${kurup}-year-${place}`;
 
 const RULE =
   "Months take turns at 30 and 29 days. A long year gives its last month, Besar, a 30th day.";
@@ -102,7 +105,7 @@ function lengthsTable(
               ><span>${NONE}</span> <span>${name}</span></span
             >`
           : button({
-              id: id(yearButtonId(place)),
+              id: id(yearButtonId(kurup, place)),
               label: `${reading.year} ${name}`,
               pressed: shown,
             }),
@@ -124,22 +127,25 @@ function lengthsTable(
   });
 }
 
-/** The picture for a reading, in one count; before the library answers, dashes. */
+/** The picture for a reading, one count after the other; before the library answers, dashes. */
 export function lengthsOf(
   facts: WinduFacts | null,
-  kurup: JavaneseKurup,
   id: (name: string) => string,
 ): SafeHtml {
-  return html`<div class="${styles.lengths}" data-series="${COUNT_IDENTITY[kurup].series}"
-    >${keyOf()}${hold(captionOf(facts, kurup), [`${RULE} ${DROPPED}`, `${RULE} ${MISSING}`])}${lengthsTable(facts, kurup, id)}</div
-  >`;
+  return html`${KURUPS.map(
+    (kurup) =>
+      html`<div class="${styles.lengths}" data-series="${COUNT_IDENTITY[kurup].series}"
+        >${keyOf()}${hold(captionOf(facts, kurup), [`${RULE} ${DROPPED}`, `${RULE} ${MISSING}`])}${lengthsTable(facts, kurup, id)}</div
+      >`,
+  )}`;
 }
 
-/** The shown year's twelve months, each with its first day and length. */
-export function monthsOf(
-  facts: WinduFacts | null,
-  kurup: JavaneseKurup,
-): SafeHtml {
+/** The shown year's twelve months in each count, each with its first day and length. */
+export function monthsOf(facts: WinduFacts | null): SafeHtml {
+  return html`${KURUPS.map((kurup) => countMonths(facts, kurup))}`;
+}
+
+function countMonths(facts: WinduFacts | null, kurup: JavaneseKurup): SafeHtml {
   const count = facts?.shown.counts.find((c) => c.kurup === kurup);
   const place = facts?.place ?? null;
   const of = place === null ? "" : ` of ${facts!.year} ${WINDU.nameOf(place)}`;

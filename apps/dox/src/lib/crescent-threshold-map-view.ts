@@ -11,7 +11,10 @@ import {
   monthLabel,
   PREDICTION_NOTE,
 } from "~/data/crescent-examples";
-import { THRESHOLD_PRESETS } from "~/data/crescent-threshold-map-presets";
+import {
+  THRESHOLD_PRESETS,
+  openingNote,
+} from "~/data/crescent-threshold-map-presets";
 import {
   html,
   idScope,
@@ -32,14 +35,13 @@ import { holidayFrame } from "~/widgets/families/holiday/holiday-frame";
 import { platesReadout } from "~/widgets/families/holiday/plates-readout";
 import { reservedText } from "~/widgets/families/holiday/reserved-text";
 import {
-  SIGNAL_TEXT,
   signalPlates,
   type SignalPlate,
 } from "~/widgets/families/holiday/signal-plates";
 import { presetChoices } from "~/widgets/families/yearly/calendar-fields";
 import { range } from "~/widgets/primitives/range/range";
 import styles from "~/widgets/tools/crescent-threshold-map.module.css";
-import { MAX_CALL_LINES, monthFields, NO_DATE } from "./crescent-tool-view";
+import { MAX_CALL_LINES, monthFields } from "./crescent-tool-view";
 import { plural } from "./plural";
 import {
   AXES,
@@ -63,6 +65,7 @@ import {
   type CrescentState,
 } from "./crescent-fields";
 import { encodeWidgetPermalink } from "./widget-permalink";
+import { SIGNAL_TEXT, NO_DATE, signalText } from "./calendrical-text";
 
 export const WIDGET_NAME = "crescent-threshold-map";
 
@@ -118,7 +121,7 @@ function lostText(map: MapFacts): string | null {
   if (map.lost === null) return null;
   const { problem } = map.lost;
   const words = problem === null ? "year" : FAULT_WORDS[problem.field];
-  return `⟨ NO SIGNAL — check the ${words} ⟩`;
+  return signalText(`check the ${words}`);
 }
 
 /** The plane for a map, or for none while the first is drawn. */
@@ -269,6 +272,7 @@ export function renderCrescentThresholdMapTemplate(
       cellClass: styles.wide!,
       preset: matchPreset(state),
       options: presetChoices(CUSTOM_PRESET_ID, THRESHOLD_PRESETS),
+      note: openingNote,
       year: state.year,
       month: state.month,
     })}<div class="${styles.wide}" id="${id("criterion")}">${criterionFields({

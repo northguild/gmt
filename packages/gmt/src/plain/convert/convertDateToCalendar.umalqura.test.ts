@@ -1,565 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { Temporal } from "../../internal/temporal";
+import { parseDayFromCalendarDate } from "../parse/parseDayFromCalendarDate";
+import { parseMonthCodeFromCalendarDate } from "../parse/parseMonthCodeFromCalendarDate";
+import { parseYearFromCalendarDate } from "../parse/parseYearFromCalendarDate";
 import { convertDateToCalendar } from "./convertDateToCalendar";
 
-// islamic-umalqura dates inside and at the bounds of the Umm al-Qura table (AH 1300-1600). Expected
-// values: native Temporal (Chromium 153.0.8010.12), `Temporal.PlainDate.from(iso)
-// .withCalendar("islamic-umalqura").toString()`, the ISO date plus `[u-ca=islamic-umalqura]`
-// (RFC 9557). The source column names the Umm al-Qura date each ISO date is.
+/*
+ * The years 1420 to 1450 AH of the printed Umm al-Qura calendar, one per line: the ISO date of
+ * 1 Muharram and a digit for each month (1 for 30 days, 0 for 29). Source: R.H. van Gent,
+ * https://webspace.science.uu.nl/~gent0113/islam/ummalqura.htm
+ */
+const PRINTED_FIRST_YEAR = 1420;
+const PRINTED = `
+1999-04-17 010010111101
+2000-04-06 001000111101
+2001-03-26 100100011101
+2002-03-15 101010010101
+2003-03-04 101101001010
+2004-02-21 101101011010
+2005-02-10 010101101101
+2006-01-31 001010110110
+2007-01-20 100100111011
+2008-01-10 010010011011
+2008-12-29 011001010101
+2009-12-18 011010101001
+2010-12-07 011101010100
+2011-11-26 101101101010
+2012-11-15 010101101100
+2013-11-04 101010101101
+2014-10-25 010101010101
+2015-10-14 101100101001
+2016-10-02 101110010010
+2017-09-21 101110101001
+2018-09-11 010111010100
+2019-08-31 101011011010
+2020-08-20 010101011010
+2021-08-09 101010101011
+2022-07-30 010110010101
+2023-07-19 011101001001
+2024-07-07 011101100100
+2025-06-26 101110101010
+2026-06-16 010110110101
+2027-06-06 001010110110
+2028-05-25 101001010110
+`;
 
-// Every month start and month end of AH 1440-1450. Month lengths come from
-// the Umm al-Qura table, so these are the month boundaries of the table.
-describe("convertDateToCalendar inside the Umm al-Qura table (every month boundary)", () => {
-  it.each`
-    value           | expected                               | source
-    ${"2018-09-11"} | ${"2018-09-11[u-ca=islamic-umalqura]"} | ${"AH 1440 month 1 start"}
-    ${"2018-10-09"} | ${"2018-10-09[u-ca=islamic-umalqura]"} | ${"AH 1440 month 1 end, 29 days"}
-    ${"2018-10-10"} | ${"2018-10-10[u-ca=islamic-umalqura]"} | ${"AH 1440 month 2 start"}
-    ${"2018-11-08"} | ${"2018-11-08[u-ca=islamic-umalqura]"} | ${"AH 1440 month 2 end, 30 days"}
-    ${"2018-11-09"} | ${"2018-11-09[u-ca=islamic-umalqura]"} | ${"AH 1440 month 3 start"}
-    ${"2018-12-07"} | ${"2018-12-07[u-ca=islamic-umalqura]"} | ${"AH 1440 month 3 end, 29 days"}
-    ${"2018-12-08"} | ${"2018-12-08[u-ca=islamic-umalqura]"} | ${"AH 1440 month 4 start"}
-    ${"2019-01-06"} | ${"2019-01-06[u-ca=islamic-umalqura]"} | ${"AH 1440 month 4 end, 30 days"}
-    ${"2019-01-07"} | ${"2019-01-07[u-ca=islamic-umalqura]"} | ${"AH 1440 month 5 start"}
-    ${"2019-02-05"} | ${"2019-02-05[u-ca=islamic-umalqura]"} | ${"AH 1440 month 5 end, 30 days"}
-    ${"2019-02-06"} | ${"2019-02-06[u-ca=islamic-umalqura]"} | ${"AH 1440 month 6 start"}
-    ${"2019-03-07"} | ${"2019-03-07[u-ca=islamic-umalqura]"} | ${"AH 1440 month 6 end, 30 days"}
-    ${"2019-03-08"} | ${"2019-03-08[u-ca=islamic-umalqura]"} | ${"AH 1440 month 7 start"}
-    ${"2019-04-05"} | ${"2019-04-05[u-ca=islamic-umalqura]"} | ${"AH 1440 month 7 end, 29 days"}
-    ${"2019-04-06"} | ${"2019-04-06[u-ca=islamic-umalqura]"} | ${"AH 1440 month 8 start"}
-    ${"2019-05-05"} | ${"2019-05-05[u-ca=islamic-umalqura]"} | ${"AH 1440 month 8 end, 30 days"}
-    ${"2019-05-06"} | ${"2019-05-06[u-ca=islamic-umalqura]"} | ${"AH 1440 month 9 start"}
-    ${"2019-06-03"} | ${"2019-06-03[u-ca=islamic-umalqura]"} | ${"AH 1440 month 9 end, 29 days"}
-    ${"2019-06-04"} | ${"2019-06-04[u-ca=islamic-umalqura]"} | ${"AH 1440 month 10 start"}
-    ${"2019-07-03"} | ${"2019-07-03[u-ca=islamic-umalqura]"} | ${"AH 1440 month 10 end, 30 days"}
-    ${"2019-07-04"} | ${"2019-07-04[u-ca=islamic-umalqura]"} | ${"AH 1440 month 11 start"}
-    ${"2019-08-01"} | ${"2019-08-01[u-ca=islamic-umalqura]"} | ${"AH 1440 month 11 end, 29 days"}
-    ${"2019-08-02"} | ${"2019-08-02[u-ca=islamic-umalqura]"} | ${"AH 1440 month 12 start"}
-    ${"2019-08-30"} | ${"2019-08-30[u-ca=islamic-umalqura]"} | ${"AH 1440 month 12 end, 29 days"}
-    ${"2019-08-31"} | ${"2019-08-31[u-ca=islamic-umalqura]"} | ${"AH 1441 month 1 start"}
-    ${"2019-09-29"} | ${"2019-09-29[u-ca=islamic-umalqura]"} | ${"AH 1441 month 1 end, 30 days"}
-    ${"2019-09-30"} | ${"2019-09-30[u-ca=islamic-umalqura]"} | ${"AH 1441 month 2 start"}
-    ${"2019-10-28"} | ${"2019-10-28[u-ca=islamic-umalqura]"} | ${"AH 1441 month 2 end, 29 days"}
-    ${"2019-10-29"} | ${"2019-10-29[u-ca=islamic-umalqura]"} | ${"AH 1441 month 3 start"}
-    ${"2019-11-27"} | ${"2019-11-27[u-ca=islamic-umalqura]"} | ${"AH 1441 month 3 end, 30 days"}
-    ${"2019-11-28"} | ${"2019-11-28[u-ca=islamic-umalqura]"} | ${"AH 1441 month 4 start"}
-    ${"2019-12-26"} | ${"2019-12-26[u-ca=islamic-umalqura]"} | ${"AH 1441 month 4 end, 29 days"}
-    ${"2019-12-27"} | ${"2019-12-27[u-ca=islamic-umalqura]"} | ${"AH 1441 month 5 start"}
-    ${"2020-01-25"} | ${"2020-01-25[u-ca=islamic-umalqura]"} | ${"AH 1441 month 5 end, 30 days"}
-    ${"2020-01-26"} | ${"2020-01-26[u-ca=islamic-umalqura]"} | ${"AH 1441 month 6 start"}
-    ${"2020-02-24"} | ${"2020-02-24[u-ca=islamic-umalqura]"} | ${"AH 1441 month 6 end, 30 days"}
-    ${"2020-02-25"} | ${"2020-02-25[u-ca=islamic-umalqura]"} | ${"AH 1441 month 7 start"}
-    ${"2020-03-24"} | ${"2020-03-24[u-ca=islamic-umalqura]"} | ${"AH 1441 month 7 end, 29 days"}
-    ${"2020-03-25"} | ${"2020-03-25[u-ca=islamic-umalqura]"} | ${"AH 1441 month 8 start"}
-    ${"2020-04-23"} | ${"2020-04-23[u-ca=islamic-umalqura]"} | ${"AH 1441 month 8 end, 30 days"}
-    ${"2020-04-24"} | ${"2020-04-24[u-ca=islamic-umalqura]"} | ${"AH 1441 month 9 start"}
-    ${"2020-05-23"} | ${"2020-05-23[u-ca=islamic-umalqura]"} | ${"AH 1441 month 9 end, 30 days"}
-    ${"2020-05-24"} | ${"2020-05-24[u-ca=islamic-umalqura]"} | ${"AH 1441 month 10 start"}
-    ${"2020-06-21"} | ${"2020-06-21[u-ca=islamic-umalqura]"} | ${"AH 1441 month 10 end, 29 days"}
-    ${"2020-06-22"} | ${"2020-06-22[u-ca=islamic-umalqura]"} | ${"AH 1441 month 11 start"}
-    ${"2020-07-21"} | ${"2020-07-21[u-ca=islamic-umalqura]"} | ${"AH 1441 month 11 end, 30 days"}
-    ${"2020-07-22"} | ${"2020-07-22[u-ca=islamic-umalqura]"} | ${"AH 1441 month 12 start"}
-    ${"2020-08-19"} | ${"2020-08-19[u-ca=islamic-umalqura]"} | ${"AH 1441 month 12 end, 29 days"}
-    ${"2020-08-20"} | ${"2020-08-20[u-ca=islamic-umalqura]"} | ${"AH 1442 month 1 start"}
-    ${"2020-09-17"} | ${"2020-09-17[u-ca=islamic-umalqura]"} | ${"AH 1442 month 1 end, 29 days"}
-    ${"2020-09-18"} | ${"2020-09-18[u-ca=islamic-umalqura]"} | ${"AH 1442 month 2 start"}
-    ${"2020-10-17"} | ${"2020-10-17[u-ca=islamic-umalqura]"} | ${"AH 1442 month 2 end, 30 days"}
-    ${"2020-10-18"} | ${"2020-10-18[u-ca=islamic-umalqura]"} | ${"AH 1442 month 3 start"}
-    ${"2020-11-15"} | ${"2020-11-15[u-ca=islamic-umalqura]"} | ${"AH 1442 month 3 end, 29 days"}
-    ${"2020-11-16"} | ${"2020-11-16[u-ca=islamic-umalqura]"} | ${"AH 1442 month 4 start"}
-    ${"2020-12-15"} | ${"2020-12-15[u-ca=islamic-umalqura]"} | ${"AH 1442 month 4 end, 30 days"}
-    ${"2020-12-16"} | ${"2020-12-16[u-ca=islamic-umalqura]"} | ${"AH 1442 month 5 start"}
-    ${"2021-01-13"} | ${"2021-01-13[u-ca=islamic-umalqura]"} | ${"AH 1442 month 5 end, 29 days"}
-    ${"2021-01-14"} | ${"2021-01-14[u-ca=islamic-umalqura]"} | ${"AH 1442 month 6 start"}
-    ${"2021-02-12"} | ${"2021-02-12[u-ca=islamic-umalqura]"} | ${"AH 1442 month 6 end, 30 days"}
-    ${"2021-02-13"} | ${"2021-02-13[u-ca=islamic-umalqura]"} | ${"AH 1442 month 7 start"}
-    ${"2021-03-13"} | ${"2021-03-13[u-ca=islamic-umalqura]"} | ${"AH 1442 month 7 end, 29 days"}
-    ${"2021-03-14"} | ${"2021-03-14[u-ca=islamic-umalqura]"} | ${"AH 1442 month 8 start"}
-    ${"2021-04-12"} | ${"2021-04-12[u-ca=islamic-umalqura]"} | ${"AH 1442 month 8 end, 30 days"}
-    ${"2021-04-13"} | ${"2021-04-13[u-ca=islamic-umalqura]"} | ${"AH 1442 month 9 start"}
-    ${"2021-05-12"} | ${"2021-05-12[u-ca=islamic-umalqura]"} | ${"AH 1442 month 9 end, 30 days"}
-    ${"2021-05-13"} | ${"2021-05-13[u-ca=islamic-umalqura]"} | ${"AH 1442 month 10 start"}
-    ${"2021-06-10"} | ${"2021-06-10[u-ca=islamic-umalqura]"} | ${"AH 1442 month 10 end, 29 days"}
-    ${"2021-06-11"} | ${"2021-06-11[u-ca=islamic-umalqura]"} | ${"AH 1442 month 11 start"}
-    ${"2021-07-10"} | ${"2021-07-10[u-ca=islamic-umalqura]"} | ${"AH 1442 month 11 end, 30 days"}
-    ${"2021-07-11"} | ${"2021-07-11[u-ca=islamic-umalqura]"} | ${"AH 1442 month 12 start"}
-    ${"2021-08-08"} | ${"2021-08-08[u-ca=islamic-umalqura]"} | ${"AH 1442 month 12 end, 29 days"}
-    ${"2021-08-09"} | ${"2021-08-09[u-ca=islamic-umalqura]"} | ${"AH 1443 month 1 start"}
-    ${"2021-09-07"} | ${"2021-09-07[u-ca=islamic-umalqura]"} | ${"AH 1443 month 1 end, 30 days"}
-    ${"2021-09-08"} | ${"2021-09-08[u-ca=islamic-umalqura]"} | ${"AH 1443 month 2 start"}
-    ${"2021-10-06"} | ${"2021-10-06[u-ca=islamic-umalqura]"} | ${"AH 1443 month 2 end, 29 days"}
-    ${"2021-10-07"} | ${"2021-10-07[u-ca=islamic-umalqura]"} | ${"AH 1443 month 3 start"}
-    ${"2021-11-05"} | ${"2021-11-05[u-ca=islamic-umalqura]"} | ${"AH 1443 month 3 end, 30 days"}
-    ${"2021-11-06"} | ${"2021-11-06[u-ca=islamic-umalqura]"} | ${"AH 1443 month 4 start"}
-    ${"2021-12-04"} | ${"2021-12-04[u-ca=islamic-umalqura]"} | ${"AH 1443 month 4 end, 29 days"}
-    ${"2021-12-05"} | ${"2021-12-05[u-ca=islamic-umalqura]"} | ${"AH 1443 month 5 start"}
-    ${"2022-01-03"} | ${"2022-01-03[u-ca=islamic-umalqura]"} | ${"AH 1443 month 5 end, 30 days"}
-    ${"2022-01-04"} | ${"2022-01-04[u-ca=islamic-umalqura]"} | ${"AH 1443 month 6 start"}
-    ${"2022-02-01"} | ${"2022-02-01[u-ca=islamic-umalqura]"} | ${"AH 1443 month 6 end, 29 days"}
-    ${"2022-02-02"} | ${"2022-02-02[u-ca=islamic-umalqura]"} | ${"AH 1443 month 7 start"}
-    ${"2022-03-03"} | ${"2022-03-03[u-ca=islamic-umalqura]"} | ${"AH 1443 month 7 end, 30 days"}
-    ${"2022-03-04"} | ${"2022-03-04[u-ca=islamic-umalqura]"} | ${"AH 1443 month 8 start"}
-    ${"2022-04-01"} | ${"2022-04-01[u-ca=islamic-umalqura]"} | ${"AH 1443 month 8 end, 29 days"}
-    ${"2022-04-02"} | ${"2022-04-02[u-ca=islamic-umalqura]"} | ${"AH 1443 month 9 start"}
-    ${"2022-05-01"} | ${"2022-05-01[u-ca=islamic-umalqura]"} | ${"AH 1443 month 9 end, 30 days"}
-    ${"2022-05-02"} | ${"2022-05-02[u-ca=islamic-umalqura]"} | ${"AH 1443 month 10 start"}
-    ${"2022-05-30"} | ${"2022-05-30[u-ca=islamic-umalqura]"} | ${"AH 1443 month 10 end, 29 days"}
-    ${"2022-05-31"} | ${"2022-05-31[u-ca=islamic-umalqura]"} | ${"AH 1443 month 11 start"}
-    ${"2022-06-29"} | ${"2022-06-29[u-ca=islamic-umalqura]"} | ${"AH 1443 month 11 end, 30 days"}
-    ${"2022-06-30"} | ${"2022-06-30[u-ca=islamic-umalqura]"} | ${"AH 1443 month 12 start"}
-    ${"2022-07-29"} | ${"2022-07-29[u-ca=islamic-umalqura]"} | ${"AH 1443 month 12 end, 30 days"}
-    ${"2022-07-30"} | ${"2022-07-30[u-ca=islamic-umalqura]"} | ${"AH 1444 month 1 start"}
-    ${"2022-08-27"} | ${"2022-08-27[u-ca=islamic-umalqura]"} | ${"AH 1444 month 1 end, 29 days"}
-    ${"2022-08-28"} | ${"2022-08-28[u-ca=islamic-umalqura]"} | ${"AH 1444 month 2 start"}
-    ${"2022-09-26"} | ${"2022-09-26[u-ca=islamic-umalqura]"} | ${"AH 1444 month 2 end, 30 days"}
-    ${"2022-09-27"} | ${"2022-09-27[u-ca=islamic-umalqura]"} | ${"AH 1444 month 3 start"}
-    ${"2022-10-25"} | ${"2022-10-25[u-ca=islamic-umalqura]"} | ${"AH 1444 month 3 end, 29 days"}
-    ${"2022-10-26"} | ${"2022-10-26[u-ca=islamic-umalqura]"} | ${"AH 1444 month 4 start"}
-    ${"2022-11-24"} | ${"2022-11-24[u-ca=islamic-umalqura]"} | ${"AH 1444 month 4 end, 30 days"}
-    ${"2022-11-25"} | ${"2022-11-25[u-ca=islamic-umalqura]"} | ${"AH 1444 month 5 start"}
-    ${"2022-12-24"} | ${"2022-12-24[u-ca=islamic-umalqura]"} | ${"AH 1444 month 5 end, 30 days"}
-    ${"2022-12-25"} | ${"2022-12-25[u-ca=islamic-umalqura]"} | ${"AH 1444 month 6 start"}
-    ${"2023-01-22"} | ${"2023-01-22[u-ca=islamic-umalqura]"} | ${"AH 1444 month 6 end, 29 days"}
-    ${"2023-01-23"} | ${"2023-01-23[u-ca=islamic-umalqura]"} | ${"AH 1444 month 7 start"}
-    ${"2023-02-20"} | ${"2023-02-20[u-ca=islamic-umalqura]"} | ${"AH 1444 month 7 end, 29 days"}
-    ${"2023-02-21"} | ${"2023-02-21[u-ca=islamic-umalqura]"} | ${"AH 1444 month 8 start"}
-    ${"2023-03-22"} | ${"2023-03-22[u-ca=islamic-umalqura]"} | ${"AH 1444 month 8 end, 30 days"}
-    ${"2023-03-23"} | ${"2023-03-23[u-ca=islamic-umalqura]"} | ${"AH 1444 month 9 start"}
-    ${"2023-04-20"} | ${"2023-04-20[u-ca=islamic-umalqura]"} | ${"AH 1444 month 9 end, 29 days"}
-    ${"2023-04-21"} | ${"2023-04-21[u-ca=islamic-umalqura]"} | ${"AH 1444 month 10 start"}
-    ${"2023-05-20"} | ${"2023-05-20[u-ca=islamic-umalqura]"} | ${"AH 1444 month 10 end, 30 days"}
-    ${"2023-05-21"} | ${"2023-05-21[u-ca=islamic-umalqura]"} | ${"AH 1444 month 11 start"}
-    ${"2023-06-18"} | ${"2023-06-18[u-ca=islamic-umalqura]"} | ${"AH 1444 month 11 end, 29 days"}
-    ${"2023-06-19"} | ${"2023-06-19[u-ca=islamic-umalqura]"} | ${"AH 1444 month 12 start"}
-    ${"2023-07-18"} | ${"2023-07-18[u-ca=islamic-umalqura]"} | ${"AH 1444 month 12 end, 30 days"}
-    ${"2023-07-19"} | ${"2023-07-19[u-ca=islamic-umalqura]"} | ${"AH 1445 month 1 start"}
-    ${"2023-08-16"} | ${"2023-08-16[u-ca=islamic-umalqura]"} | ${"AH 1445 month 1 end, 29 days"}
-    ${"2023-08-17"} | ${"2023-08-17[u-ca=islamic-umalqura]"} | ${"AH 1445 month 2 start"}
-    ${"2023-09-15"} | ${"2023-09-15[u-ca=islamic-umalqura]"} | ${"AH 1445 month 2 end, 30 days"}
-    ${"2023-09-16"} | ${"2023-09-16[u-ca=islamic-umalqura]"} | ${"AH 1445 month 3 start"}
-    ${"2023-10-15"} | ${"2023-10-15[u-ca=islamic-umalqura]"} | ${"AH 1445 month 3 end, 30 days"}
-    ${"2023-10-16"} | ${"2023-10-16[u-ca=islamic-umalqura]"} | ${"AH 1445 month 4 start"}
-    ${"2023-11-14"} | ${"2023-11-14[u-ca=islamic-umalqura]"} | ${"AH 1445 month 4 end, 30 days"}
-    ${"2023-11-15"} | ${"2023-11-15[u-ca=islamic-umalqura]"} | ${"AH 1445 month 5 start"}
-    ${"2023-12-13"} | ${"2023-12-13[u-ca=islamic-umalqura]"} | ${"AH 1445 month 5 end, 29 days"}
-    ${"2023-12-14"} | ${"2023-12-14[u-ca=islamic-umalqura]"} | ${"AH 1445 month 6 start"}
-    ${"2024-01-12"} | ${"2024-01-12[u-ca=islamic-umalqura]"} | ${"AH 1445 month 6 end, 30 days"}
-    ${"2024-01-13"} | ${"2024-01-13[u-ca=islamic-umalqura]"} | ${"AH 1445 month 7 start"}
-    ${"2024-02-10"} | ${"2024-02-10[u-ca=islamic-umalqura]"} | ${"AH 1445 month 7 end, 29 days"}
-    ${"2024-02-11"} | ${"2024-02-11[u-ca=islamic-umalqura]"} | ${"AH 1445 month 8 start"}
-    ${"2024-03-10"} | ${"2024-03-10[u-ca=islamic-umalqura]"} | ${"AH 1445 month 8 end, 29 days"}
-    ${"2024-03-11"} | ${"2024-03-11[u-ca=islamic-umalqura]"} | ${"AH 1445 month 9 start"}
-    ${"2024-04-09"} | ${"2024-04-09[u-ca=islamic-umalqura]"} | ${"AH 1445 month 9 end, 30 days"}
-    ${"2024-04-10"} | ${"2024-04-10[u-ca=islamic-umalqura]"} | ${"AH 1445 month 10 start"}
-    ${"2024-05-08"} | ${"2024-05-08[u-ca=islamic-umalqura]"} | ${"AH 1445 month 10 end, 29 days"}
-    ${"2024-05-09"} | ${"2024-05-09[u-ca=islamic-umalqura]"} | ${"AH 1445 month 11 start"}
-    ${"2024-06-06"} | ${"2024-06-06[u-ca=islamic-umalqura]"} | ${"AH 1445 month 11 end, 29 days"}
-    ${"2024-06-07"} | ${"2024-06-07[u-ca=islamic-umalqura]"} | ${"AH 1445 month 12 start"}
-    ${"2024-07-06"} | ${"2024-07-06[u-ca=islamic-umalqura]"} | ${"AH 1445 month 12 end, 30 days"}
-    ${"2024-07-07"} | ${"2024-07-07[u-ca=islamic-umalqura]"} | ${"AH 1446 month 1 start"}
-    ${"2024-08-04"} | ${"2024-08-04[u-ca=islamic-umalqura]"} | ${"AH 1446 month 1 end, 29 days"}
-    ${"2024-08-05"} | ${"2024-08-05[u-ca=islamic-umalqura]"} | ${"AH 1446 month 2 start"}
-    ${"2024-09-03"} | ${"2024-09-03[u-ca=islamic-umalqura]"} | ${"AH 1446 month 2 end, 30 days"}
-    ${"2024-09-04"} | ${"2024-09-04[u-ca=islamic-umalqura]"} | ${"AH 1446 month 3 start"}
-    ${"2024-10-04"} | ${"2024-10-04[u-ca=islamic-umalqura]"} | ${"AH 1446 month 4 start"}
-    ${"2024-11-02"} | ${"2024-11-02[u-ca=islamic-umalqura]"} | ${"AH 1446 month 4 end, 30 days"}
-    ${"2024-11-03"} | ${"2024-11-03[u-ca=islamic-umalqura]"} | ${"AH 1446 month 5 start"}
-    ${"2024-12-01"} | ${"2024-12-01[u-ca=islamic-umalqura]"} | ${"AH 1446 month 5 end, 29 days"}
-    ${"2024-12-02"} | ${"2024-12-02[u-ca=islamic-umalqura]"} | ${"AH 1446 month 6 start"}
-    ${"2024-12-31"} | ${"2024-12-31[u-ca=islamic-umalqura]"} | ${"AH 1446 month 6 end, 30 days"}
-    ${"2025-01-01"} | ${"2025-01-01[u-ca=islamic-umalqura]"} | ${"AH 1446 month 7 start"}
-    ${"2025-01-30"} | ${"2025-01-30[u-ca=islamic-umalqura]"} | ${"AH 1446 month 7 end, 30 days"}
-    ${"2025-01-31"} | ${"2025-01-31[u-ca=islamic-umalqura]"} | ${"AH 1446 month 8 start"}
-    ${"2025-02-28"} | ${"2025-02-28[u-ca=islamic-umalqura]"} | ${"AH 1446 month 8 end, 29 days"}
-    ${"2025-03-01"} | ${"2025-03-01[u-ca=islamic-umalqura]"} | ${"AH 1446 month 9 start"}
-    ${"2025-03-29"} | ${"2025-03-29[u-ca=islamic-umalqura]"} | ${"AH 1446 month 9 end, 29 days"}
-    ${"2025-03-30"} | ${"2025-03-30[u-ca=islamic-umalqura]"} | ${"AH 1446 month 10 start"}
-    ${"2025-04-28"} | ${"2025-04-28[u-ca=islamic-umalqura]"} | ${"AH 1446 month 10 end, 30 days"}
-    ${"2025-04-29"} | ${"2025-04-29[u-ca=islamic-umalqura]"} | ${"AH 1446 month 11 start"}
-    ${"2025-05-27"} | ${"2025-05-27[u-ca=islamic-umalqura]"} | ${"AH 1446 month 11 end, 29 days"}
-    ${"2025-05-28"} | ${"2025-05-28[u-ca=islamic-umalqura]"} | ${"AH 1446 month 12 start"}
-    ${"2025-06-25"} | ${"2025-06-25[u-ca=islamic-umalqura]"} | ${"AH 1446 month 12 end, 29 days"}
-    ${"2025-06-26"} | ${"2025-06-26[u-ca=islamic-umalqura]"} | ${"AH 1447 month 1 start"}
-    ${"2025-07-25"} | ${"2025-07-25[u-ca=islamic-umalqura]"} | ${"AH 1447 month 1 end, 30 days"}
-    ${"2025-07-26"} | ${"2025-07-26[u-ca=islamic-umalqura]"} | ${"AH 1447 month 2 start"}
-    ${"2025-08-23"} | ${"2025-08-23[u-ca=islamic-umalqura]"} | ${"AH 1447 month 2 end, 29 days"}
-    ${"2025-08-24"} | ${"2025-08-24[u-ca=islamic-umalqura]"} | ${"AH 1447 month 3 start"}
-    ${"2025-09-22"} | ${"2025-09-22[u-ca=islamic-umalqura]"} | ${"AH 1447 month 3 end, 30 days"}
-    ${"2025-09-23"} | ${"2025-09-23[u-ca=islamic-umalqura]"} | ${"AH 1447 month 4 start"}
-    ${"2025-10-22"} | ${"2025-10-22[u-ca=islamic-umalqura]"} | ${"AH 1447 month 4 end, 30 days"}
-    ${"2025-10-23"} | ${"2025-10-23[u-ca=islamic-umalqura]"} | ${"AH 1447 month 5 start"}
-    ${"2025-11-21"} | ${"2025-11-21[u-ca=islamic-umalqura]"} | ${"AH 1447 month 5 end, 30 days"}
-    ${"2025-11-22"} | ${"2025-11-22[u-ca=islamic-umalqura]"} | ${"AH 1447 month 6 start"}
-    ${"2025-12-20"} | ${"2025-12-20[u-ca=islamic-umalqura]"} | ${"AH 1447 month 6 end, 29 days"}
-    ${"2025-12-21"} | ${"2025-12-21[u-ca=islamic-umalqura]"} | ${"AH 1447 month 7 start"}
-    ${"2026-01-19"} | ${"2026-01-19[u-ca=islamic-umalqura]"} | ${"AH 1447 month 7 end, 30 days"}
-    ${"2026-01-20"} | ${"2026-01-20[u-ca=islamic-umalqura]"} | ${"AH 1447 month 8 start"}
-    ${"2026-02-17"} | ${"2026-02-17[u-ca=islamic-umalqura]"} | ${"AH 1447 month 8 end, 29 days"}
-    ${"2026-02-18"} | ${"2026-02-18[u-ca=islamic-umalqura]"} | ${"AH 1447 month 9 start"}
-    ${"2026-03-19"} | ${"2026-03-19[u-ca=islamic-umalqura]"} | ${"AH 1447 month 9 end, 30 days"}
-    ${"2026-03-20"} | ${"2026-03-20[u-ca=islamic-umalqura]"} | ${"AH 1447 month 10 start"}
-    ${"2026-04-17"} | ${"2026-04-17[u-ca=islamic-umalqura]"} | ${"AH 1447 month 10 end, 29 days"}
-    ${"2026-04-18"} | ${"2026-04-18[u-ca=islamic-umalqura]"} | ${"AH 1447 month 11 start"}
-    ${"2026-05-17"} | ${"2026-05-17[u-ca=islamic-umalqura]"} | ${"AH 1447 month 11 end, 30 days"}
-    ${"2026-05-18"} | ${"2026-05-18[u-ca=islamic-umalqura]"} | ${"AH 1447 month 12 start"}
-    ${"2026-06-15"} | ${"2026-06-15[u-ca=islamic-umalqura]"} | ${"AH 1447 month 12 end, 29 days"}
-    ${"2026-06-16"} | ${"2026-06-16[u-ca=islamic-umalqura]"} | ${"AH 1448 month 1 start"}
-    ${"2026-07-14"} | ${"2026-07-14[u-ca=islamic-umalqura]"} | ${"AH 1448 month 1 end, 29 days"}
-    ${"2026-07-15"} | ${"2026-07-15[u-ca=islamic-umalqura]"} | ${"AH 1448 month 2 start"}
-    ${"2026-08-13"} | ${"2026-08-13[u-ca=islamic-umalqura]"} | ${"AH 1448 month 2 end, 30 days"}
-    ${"2026-08-14"} | ${"2026-08-14[u-ca=islamic-umalqura]"} | ${"AH 1448 month 3 start"}
-    ${"2026-09-11"} | ${"2026-09-11[u-ca=islamic-umalqura]"} | ${"AH 1448 month 3 end, 29 days"}
-    ${"2026-09-12"} | ${"2026-09-12[u-ca=islamic-umalqura]"} | ${"AH 1448 month 4 start"}
-    ${"2026-10-11"} | ${"2026-10-11[u-ca=islamic-umalqura]"} | ${"AH 1448 month 4 end, 30 days"}
-    ${"2026-10-12"} | ${"2026-10-12[u-ca=islamic-umalqura]"} | ${"AH 1448 month 5 start"}
-    ${"2026-11-10"} | ${"2026-11-10[u-ca=islamic-umalqura]"} | ${"AH 1448 month 5 end, 30 days"}
-    ${"2026-11-11"} | ${"2026-11-11[u-ca=islamic-umalqura]"} | ${"AH 1448 month 6 start"}
-    ${"2026-12-09"} | ${"2026-12-09[u-ca=islamic-umalqura]"} | ${"AH 1448 month 6 end, 29 days"}
-    ${"2026-12-10"} | ${"2026-12-10[u-ca=islamic-umalqura]"} | ${"AH 1448 month 7 start"}
-    ${"2027-01-08"} | ${"2027-01-08[u-ca=islamic-umalqura]"} | ${"AH 1448 month 7 end, 30 days"}
-    ${"2027-01-09"} | ${"2027-01-09[u-ca=islamic-umalqura]"} | ${"AH 1448 month 8 start"}
-    ${"2027-02-07"} | ${"2027-02-07[u-ca=islamic-umalqura]"} | ${"AH 1448 month 8 end, 30 days"}
-    ${"2027-02-08"} | ${"2027-02-08[u-ca=islamic-umalqura]"} | ${"AH 1448 month 9 start"}
-    ${"2027-03-08"} | ${"2027-03-08[u-ca=islamic-umalqura]"} | ${"AH 1448 month 9 end, 29 days"}
-    ${"2027-03-09"} | ${"2027-03-09[u-ca=islamic-umalqura]"} | ${"AH 1448 month 10 start"}
-    ${"2027-04-07"} | ${"2027-04-07[u-ca=islamic-umalqura]"} | ${"AH 1448 month 10 end, 30 days"}
-    ${"2027-04-08"} | ${"2027-04-08[u-ca=islamic-umalqura]"} | ${"AH 1448 month 11 start"}
-    ${"2027-05-06"} | ${"2027-05-06[u-ca=islamic-umalqura]"} | ${"AH 1448 month 11 end, 29 days"}
-    ${"2027-05-07"} | ${"2027-05-07[u-ca=islamic-umalqura]"} | ${"AH 1448 month 12 start"}
-    ${"2027-06-05"} | ${"2027-06-05[u-ca=islamic-umalqura]"} | ${"AH 1448 month 12 end, 30 days"}
-    ${"2027-06-06"} | ${"2027-06-06[u-ca=islamic-umalqura]"} | ${"AH 1449 month 1 start"}
-    ${"2027-07-04"} | ${"2027-07-04[u-ca=islamic-umalqura]"} | ${"AH 1449 month 1 end, 29 days"}
-    ${"2027-07-05"} | ${"2027-07-05[u-ca=islamic-umalqura]"} | ${"AH 1449 month 2 start"}
-    ${"2027-08-02"} | ${"2027-08-02[u-ca=islamic-umalqura]"} | ${"AH 1449 month 2 end, 29 days"}
-    ${"2027-08-03"} | ${"2027-08-03[u-ca=islamic-umalqura]"} | ${"AH 1449 month 3 start"}
-    ${"2027-09-01"} | ${"2027-09-01[u-ca=islamic-umalqura]"} | ${"AH 1449 month 3 end, 30 days"}
-    ${"2027-09-02"} | ${"2027-09-02[u-ca=islamic-umalqura]"} | ${"AH 1449 month 4 start"}
-    ${"2027-09-30"} | ${"2027-09-30[u-ca=islamic-umalqura]"} | ${"AH 1449 month 4 end, 29 days"}
-    ${"2027-10-01"} | ${"2027-10-01[u-ca=islamic-umalqura]"} | ${"AH 1449 month 5 start"}
-    ${"2027-10-30"} | ${"2027-10-30[u-ca=islamic-umalqura]"} | ${"AH 1449 month 5 end, 30 days"}
-    ${"2027-10-31"} | ${"2027-10-31[u-ca=islamic-umalqura]"} | ${"AH 1449 month 6 start"}
-    ${"2027-11-28"} | ${"2027-11-28[u-ca=islamic-umalqura]"} | ${"AH 1449 month 6 end, 29 days"}
-    ${"2027-11-29"} | ${"2027-11-29[u-ca=islamic-umalqura]"} | ${"AH 1449 month 7 start"}
-    ${"2027-12-28"} | ${"2027-12-28[u-ca=islamic-umalqura]"} | ${"AH 1449 month 7 end, 30 days"}
-    ${"2027-12-29"} | ${"2027-12-29[u-ca=islamic-umalqura]"} | ${"AH 1449 month 8 start"}
-    ${"2028-01-27"} | ${"2028-01-27[u-ca=islamic-umalqura]"} | ${"AH 1449 month 8 end, 30 days"}
-    ${"2028-01-28"} | ${"2028-01-28[u-ca=islamic-umalqura]"} | ${"AH 1449 month 9 start"}
-    ${"2028-02-25"} | ${"2028-02-25[u-ca=islamic-umalqura]"} | ${"AH 1449 month 9 end, 29 days"}
-    ${"2028-02-26"} | ${"2028-02-26[u-ca=islamic-umalqura]"} | ${"AH 1449 month 10 start"}
-    ${"2028-03-26"} | ${"2028-03-26[u-ca=islamic-umalqura]"} | ${"AH 1449 month 10 end, 30 days"}
-    ${"2028-03-27"} | ${"2028-03-27[u-ca=islamic-umalqura]"} | ${"AH 1449 month 11 start"}
-    ${"2028-04-25"} | ${"2028-04-25[u-ca=islamic-umalqura]"} | ${"AH 1449 month 11 end, 30 days"}
-    ${"2028-04-26"} | ${"2028-04-26[u-ca=islamic-umalqura]"} | ${"AH 1449 month 12 start"}
-    ${"2028-05-24"} | ${"2028-05-24[u-ca=islamic-umalqura]"} | ${"AH 1449 month 12 end, 29 days"}
-    ${"2028-05-25"} | ${"2028-05-25[u-ca=islamic-umalqura]"} | ${"AH 1450 month 1 start"}
-    ${"2028-06-23"} | ${"2028-06-23[u-ca=islamic-umalqura]"} | ${"AH 1450 month 1 end, 30 days"}
-    ${"2028-06-24"} | ${"2028-06-24[u-ca=islamic-umalqura]"} | ${"AH 1450 month 2 start"}
-    ${"2028-07-22"} | ${"2028-07-22[u-ca=islamic-umalqura]"} | ${"AH 1450 month 2 end, 29 days"}
-    ${"2028-07-23"} | ${"2028-07-23[u-ca=islamic-umalqura]"} | ${"AH 1450 month 3 start"}
-    ${"2028-08-21"} | ${"2028-08-21[u-ca=islamic-umalqura]"} | ${"AH 1450 month 3 end, 30 days"}
-    ${"2028-08-22"} | ${"2028-08-22[u-ca=islamic-umalqura]"} | ${"AH 1450 month 4 start"}
-    ${"2028-09-19"} | ${"2028-09-19[u-ca=islamic-umalqura]"} | ${"AH 1450 month 4 end, 29 days"}
-    ${"2028-09-20"} | ${"2028-09-20[u-ca=islamic-umalqura]"} | ${"AH 1450 month 5 start"}
-    ${"2028-10-18"} | ${"2028-10-18[u-ca=islamic-umalqura]"} | ${"AH 1450 month 5 end, 29 days"}
-    ${"2028-10-19"} | ${"2028-10-19[u-ca=islamic-umalqura]"} | ${"AH 1450 month 6 start"}
-    ${"2028-11-17"} | ${"2028-11-17[u-ca=islamic-umalqura]"} | ${"AH 1450 month 6 end, 30 days"}
-    ${"2028-11-18"} | ${"2028-11-18[u-ca=islamic-umalqura]"} | ${"AH 1450 month 7 start"}
-    ${"2028-12-16"} | ${"2028-12-16[u-ca=islamic-umalqura]"} | ${"AH 1450 month 7 end, 29 days"}
-    ${"2028-12-17"} | ${"2028-12-17[u-ca=islamic-umalqura]"} | ${"AH 1450 month 8 start"}
-    ${"2029-01-15"} | ${"2029-01-15[u-ca=islamic-umalqura]"} | ${"AH 1450 month 8 end, 30 days"}
-    ${"2029-01-16"} | ${"2029-01-16[u-ca=islamic-umalqura]"} | ${"AH 1450 month 9 start"}
-    ${"2029-02-13"} | ${"2029-02-13[u-ca=islamic-umalqura]"} | ${"AH 1450 month 9 end, 29 days"}
-    ${"2029-02-14"} | ${"2029-02-14[u-ca=islamic-umalqura]"} | ${"AH 1450 month 10 start"}
-    ${"2029-03-15"} | ${"2029-03-15[u-ca=islamic-umalqura]"} | ${"AH 1450 month 10 end, 30 days"}
-    ${"2029-03-16"} | ${"2029-03-16[u-ca=islamic-umalqura]"} | ${"AH 1450 month 11 start"}
-    ${"2029-04-14"} | ${"2029-04-14[u-ca=islamic-umalqura]"} | ${"AH 1450 month 11 end, 30 days"}
-    ${"2029-04-15"} | ${"2029-04-15[u-ca=islamic-umalqura]"} | ${"AH 1450 month 12 start"}
-    ${"2029-05-13"} | ${"2029-05-13[u-ca=islamic-umalqura]"} | ${"AH 1450 month 12 end, 29 days"}
-  `(
-    "converts $value to islamic-umalqura as $expected ($source)",
-    ({ value, expected }) => {
-      expect(convertDateToCalendar(value, "islamic-umalqura")).toBe(expected);
-    },
-  );
+/** Every month of the printed calendar: its year, month code, first day, last day and length. */
+const MONTHS = PRINTED.trim()
+  .split("\n")
+  .flatMap((line, index) => {
+    const [newYear = "", lengths = ""] = line.split(" ");
+    let start = Temporal.PlainDate.from(newYear);
+    return [...lengths].map((long, month) => {
+      const days = 29 + Number(long);
+      const first = start;
+      start = start.add({ days });
+      return {
+        year: String(PRINTED_FIRST_YEAR + index),
+        monthCode: `M${String(month + 1).padStart(2, "0")}`,
+        first: first.toString(),
+        last: start.subtract({ days: 1 }).toString(),
+        days: String(days),
+      };
+    });
+  });
 
-  it.each`
-    value                                  | expected        | source
-    ${"2018-09-11[u-ca=islamic-umalqura]"} | ${"2018-09-11"} | ${"AH 1440 month 1 start"}
-    ${"2018-10-09[u-ca=islamic-umalqura]"} | ${"2018-10-09"} | ${"AH 1440 month 1 end, 29 days"}
-    ${"2018-10-10[u-ca=islamic-umalqura]"} | ${"2018-10-10"} | ${"AH 1440 month 2 start"}
-    ${"2018-11-08[u-ca=islamic-umalqura]"} | ${"2018-11-08"} | ${"AH 1440 month 2 end, 30 days"}
-    ${"2018-11-09[u-ca=islamic-umalqura]"} | ${"2018-11-09"} | ${"AH 1440 month 3 start"}
-    ${"2018-12-07[u-ca=islamic-umalqura]"} | ${"2018-12-07"} | ${"AH 1440 month 3 end, 29 days"}
-    ${"2018-12-08[u-ca=islamic-umalqura]"} | ${"2018-12-08"} | ${"AH 1440 month 4 start"}
-    ${"2019-01-06[u-ca=islamic-umalqura]"} | ${"2019-01-06"} | ${"AH 1440 month 4 end, 30 days"}
-    ${"2019-01-07[u-ca=islamic-umalqura]"} | ${"2019-01-07"} | ${"AH 1440 month 5 start"}
-    ${"2019-02-05[u-ca=islamic-umalqura]"} | ${"2019-02-05"} | ${"AH 1440 month 5 end, 30 days"}
-    ${"2019-02-06[u-ca=islamic-umalqura]"} | ${"2019-02-06"} | ${"AH 1440 month 6 start"}
-    ${"2019-03-07[u-ca=islamic-umalqura]"} | ${"2019-03-07"} | ${"AH 1440 month 6 end, 30 days"}
-    ${"2019-03-08[u-ca=islamic-umalqura]"} | ${"2019-03-08"} | ${"AH 1440 month 7 start"}
-    ${"2019-04-05[u-ca=islamic-umalqura]"} | ${"2019-04-05"} | ${"AH 1440 month 7 end, 29 days"}
-    ${"2019-04-06[u-ca=islamic-umalqura]"} | ${"2019-04-06"} | ${"AH 1440 month 8 start"}
-    ${"2019-05-05[u-ca=islamic-umalqura]"} | ${"2019-05-05"} | ${"AH 1440 month 8 end, 30 days"}
-    ${"2019-05-06[u-ca=islamic-umalqura]"} | ${"2019-05-06"} | ${"AH 1440 month 9 start"}
-    ${"2019-06-03[u-ca=islamic-umalqura]"} | ${"2019-06-03"} | ${"AH 1440 month 9 end, 29 days"}
-    ${"2019-06-04[u-ca=islamic-umalqura]"} | ${"2019-06-04"} | ${"AH 1440 month 10 start"}
-    ${"2019-07-03[u-ca=islamic-umalqura]"} | ${"2019-07-03"} | ${"AH 1440 month 10 end, 30 days"}
-    ${"2019-07-04[u-ca=islamic-umalqura]"} | ${"2019-07-04"} | ${"AH 1440 month 11 start"}
-    ${"2019-08-01[u-ca=islamic-umalqura]"} | ${"2019-08-01"} | ${"AH 1440 month 11 end, 29 days"}
-    ${"2019-08-02[u-ca=islamic-umalqura]"} | ${"2019-08-02"} | ${"AH 1440 month 12 start"}
-    ${"2019-08-30[u-ca=islamic-umalqura]"} | ${"2019-08-30"} | ${"AH 1440 month 12 end, 29 days"}
-    ${"2019-08-31[u-ca=islamic-umalqura]"} | ${"2019-08-31"} | ${"AH 1441 month 1 start"}
-    ${"2019-09-29[u-ca=islamic-umalqura]"} | ${"2019-09-29"} | ${"AH 1441 month 1 end, 30 days"}
-    ${"2019-09-30[u-ca=islamic-umalqura]"} | ${"2019-09-30"} | ${"AH 1441 month 2 start"}
-    ${"2019-10-28[u-ca=islamic-umalqura]"} | ${"2019-10-28"} | ${"AH 1441 month 2 end, 29 days"}
-    ${"2019-10-29[u-ca=islamic-umalqura]"} | ${"2019-10-29"} | ${"AH 1441 month 3 start"}
-    ${"2019-11-27[u-ca=islamic-umalqura]"} | ${"2019-11-27"} | ${"AH 1441 month 3 end, 30 days"}
-    ${"2019-11-28[u-ca=islamic-umalqura]"} | ${"2019-11-28"} | ${"AH 1441 month 4 start"}
-    ${"2019-12-26[u-ca=islamic-umalqura]"} | ${"2019-12-26"} | ${"AH 1441 month 4 end, 29 days"}
-    ${"2019-12-27[u-ca=islamic-umalqura]"} | ${"2019-12-27"} | ${"AH 1441 month 5 start"}
-    ${"2020-01-25[u-ca=islamic-umalqura]"} | ${"2020-01-25"} | ${"AH 1441 month 5 end, 30 days"}
-    ${"2020-01-26[u-ca=islamic-umalqura]"} | ${"2020-01-26"} | ${"AH 1441 month 6 start"}
-    ${"2020-02-24[u-ca=islamic-umalqura]"} | ${"2020-02-24"} | ${"AH 1441 month 6 end, 30 days"}
-    ${"2020-02-25[u-ca=islamic-umalqura]"} | ${"2020-02-25"} | ${"AH 1441 month 7 start"}
-    ${"2020-03-24[u-ca=islamic-umalqura]"} | ${"2020-03-24"} | ${"AH 1441 month 7 end, 29 days"}
-    ${"2020-03-25[u-ca=islamic-umalqura]"} | ${"2020-03-25"} | ${"AH 1441 month 8 start"}
-    ${"2020-04-23[u-ca=islamic-umalqura]"} | ${"2020-04-23"} | ${"AH 1441 month 8 end, 30 days"}
-    ${"2020-04-24[u-ca=islamic-umalqura]"} | ${"2020-04-24"} | ${"AH 1441 month 9 start"}
-    ${"2020-05-23[u-ca=islamic-umalqura]"} | ${"2020-05-23"} | ${"AH 1441 month 9 end, 30 days"}
-    ${"2020-05-24[u-ca=islamic-umalqura]"} | ${"2020-05-24"} | ${"AH 1441 month 10 start"}
-    ${"2020-06-21[u-ca=islamic-umalqura]"} | ${"2020-06-21"} | ${"AH 1441 month 10 end, 29 days"}
-    ${"2020-06-22[u-ca=islamic-umalqura]"} | ${"2020-06-22"} | ${"AH 1441 month 11 start"}
-    ${"2020-07-21[u-ca=islamic-umalqura]"} | ${"2020-07-21"} | ${"AH 1441 month 11 end, 30 days"}
-    ${"2020-07-22[u-ca=islamic-umalqura]"} | ${"2020-07-22"} | ${"AH 1441 month 12 start"}
-    ${"2020-08-19[u-ca=islamic-umalqura]"} | ${"2020-08-19"} | ${"AH 1441 month 12 end, 29 days"}
-    ${"2020-08-20[u-ca=islamic-umalqura]"} | ${"2020-08-20"} | ${"AH 1442 month 1 start"}
-    ${"2020-09-17[u-ca=islamic-umalqura]"} | ${"2020-09-17"} | ${"AH 1442 month 1 end, 29 days"}
-    ${"2020-09-18[u-ca=islamic-umalqura]"} | ${"2020-09-18"} | ${"AH 1442 month 2 start"}
-    ${"2020-10-17[u-ca=islamic-umalqura]"} | ${"2020-10-17"} | ${"AH 1442 month 2 end, 30 days"}
-    ${"2020-10-18[u-ca=islamic-umalqura]"} | ${"2020-10-18"} | ${"AH 1442 month 3 start"}
-    ${"2020-11-15[u-ca=islamic-umalqura]"} | ${"2020-11-15"} | ${"AH 1442 month 3 end, 29 days"}
-    ${"2020-11-16[u-ca=islamic-umalqura]"} | ${"2020-11-16"} | ${"AH 1442 month 4 start"}
-    ${"2020-12-15[u-ca=islamic-umalqura]"} | ${"2020-12-15"} | ${"AH 1442 month 4 end, 30 days"}
-    ${"2020-12-16[u-ca=islamic-umalqura]"} | ${"2020-12-16"} | ${"AH 1442 month 5 start"}
-    ${"2021-01-13[u-ca=islamic-umalqura]"} | ${"2021-01-13"} | ${"AH 1442 month 5 end, 29 days"}
-    ${"2021-01-14[u-ca=islamic-umalqura]"} | ${"2021-01-14"} | ${"AH 1442 month 6 start"}
-    ${"2021-02-12[u-ca=islamic-umalqura]"} | ${"2021-02-12"} | ${"AH 1442 month 6 end, 30 days"}
-    ${"2021-02-13[u-ca=islamic-umalqura]"} | ${"2021-02-13"} | ${"AH 1442 month 7 start"}
-    ${"2021-03-13[u-ca=islamic-umalqura]"} | ${"2021-03-13"} | ${"AH 1442 month 7 end, 29 days"}
-    ${"2021-03-14[u-ca=islamic-umalqura]"} | ${"2021-03-14"} | ${"AH 1442 month 8 start"}
-    ${"2021-04-12[u-ca=islamic-umalqura]"} | ${"2021-04-12"} | ${"AH 1442 month 8 end, 30 days"}
-    ${"2021-04-13[u-ca=islamic-umalqura]"} | ${"2021-04-13"} | ${"AH 1442 month 9 start"}
-    ${"2021-05-12[u-ca=islamic-umalqura]"} | ${"2021-05-12"} | ${"AH 1442 month 9 end, 30 days"}
-    ${"2021-05-13[u-ca=islamic-umalqura]"} | ${"2021-05-13"} | ${"AH 1442 month 10 start"}
-    ${"2021-06-10[u-ca=islamic-umalqura]"} | ${"2021-06-10"} | ${"AH 1442 month 10 end, 29 days"}
-    ${"2021-06-11[u-ca=islamic-umalqura]"} | ${"2021-06-11"} | ${"AH 1442 month 11 start"}
-    ${"2021-07-10[u-ca=islamic-umalqura]"} | ${"2021-07-10"} | ${"AH 1442 month 11 end, 30 days"}
-    ${"2021-07-11[u-ca=islamic-umalqura]"} | ${"2021-07-11"} | ${"AH 1442 month 12 start"}
-    ${"2021-08-08[u-ca=islamic-umalqura]"} | ${"2021-08-08"} | ${"AH 1442 month 12 end, 29 days"}
-    ${"2021-08-09[u-ca=islamic-umalqura]"} | ${"2021-08-09"} | ${"AH 1443 month 1 start"}
-    ${"2021-09-07[u-ca=islamic-umalqura]"} | ${"2021-09-07"} | ${"AH 1443 month 1 end, 30 days"}
-    ${"2021-09-08[u-ca=islamic-umalqura]"} | ${"2021-09-08"} | ${"AH 1443 month 2 start"}
-    ${"2021-10-06[u-ca=islamic-umalqura]"} | ${"2021-10-06"} | ${"AH 1443 month 2 end, 29 days"}
-    ${"2021-10-07[u-ca=islamic-umalqura]"} | ${"2021-10-07"} | ${"AH 1443 month 3 start"}
-    ${"2021-11-05[u-ca=islamic-umalqura]"} | ${"2021-11-05"} | ${"AH 1443 month 3 end, 30 days"}
-    ${"2021-11-06[u-ca=islamic-umalqura]"} | ${"2021-11-06"} | ${"AH 1443 month 4 start"}
-    ${"2021-12-04[u-ca=islamic-umalqura]"} | ${"2021-12-04"} | ${"AH 1443 month 4 end, 29 days"}
-    ${"2021-12-05[u-ca=islamic-umalqura]"} | ${"2021-12-05"} | ${"AH 1443 month 5 start"}
-    ${"2022-01-03[u-ca=islamic-umalqura]"} | ${"2022-01-03"} | ${"AH 1443 month 5 end, 30 days"}
-    ${"2022-01-04[u-ca=islamic-umalqura]"} | ${"2022-01-04"} | ${"AH 1443 month 6 start"}
-    ${"2022-02-01[u-ca=islamic-umalqura]"} | ${"2022-02-01"} | ${"AH 1443 month 6 end, 29 days"}
-    ${"2022-02-02[u-ca=islamic-umalqura]"} | ${"2022-02-02"} | ${"AH 1443 month 7 start"}
-    ${"2022-03-03[u-ca=islamic-umalqura]"} | ${"2022-03-03"} | ${"AH 1443 month 7 end, 30 days"}
-    ${"2022-03-04[u-ca=islamic-umalqura]"} | ${"2022-03-04"} | ${"AH 1443 month 8 start"}
-    ${"2022-04-01[u-ca=islamic-umalqura]"} | ${"2022-04-01"} | ${"AH 1443 month 8 end, 29 days"}
-    ${"2022-04-02[u-ca=islamic-umalqura]"} | ${"2022-04-02"} | ${"AH 1443 month 9 start"}
-    ${"2022-05-01[u-ca=islamic-umalqura]"} | ${"2022-05-01"} | ${"AH 1443 month 9 end, 30 days"}
-    ${"2022-05-02[u-ca=islamic-umalqura]"} | ${"2022-05-02"} | ${"AH 1443 month 10 start"}
-    ${"2022-05-30[u-ca=islamic-umalqura]"} | ${"2022-05-30"} | ${"AH 1443 month 10 end, 29 days"}
-    ${"2022-05-31[u-ca=islamic-umalqura]"} | ${"2022-05-31"} | ${"AH 1443 month 11 start"}
-    ${"2022-06-29[u-ca=islamic-umalqura]"} | ${"2022-06-29"} | ${"AH 1443 month 11 end, 30 days"}
-    ${"2022-06-30[u-ca=islamic-umalqura]"} | ${"2022-06-30"} | ${"AH 1443 month 12 start"}
-    ${"2022-07-29[u-ca=islamic-umalqura]"} | ${"2022-07-29"} | ${"AH 1443 month 12 end, 30 days"}
-    ${"2022-07-30[u-ca=islamic-umalqura]"} | ${"2022-07-30"} | ${"AH 1444 month 1 start"}
-    ${"2022-08-27[u-ca=islamic-umalqura]"} | ${"2022-08-27"} | ${"AH 1444 month 1 end, 29 days"}
-    ${"2022-08-28[u-ca=islamic-umalqura]"} | ${"2022-08-28"} | ${"AH 1444 month 2 start"}
-    ${"2022-09-26[u-ca=islamic-umalqura]"} | ${"2022-09-26"} | ${"AH 1444 month 2 end, 30 days"}
-    ${"2022-09-27[u-ca=islamic-umalqura]"} | ${"2022-09-27"} | ${"AH 1444 month 3 start"}
-    ${"2022-10-25[u-ca=islamic-umalqura]"} | ${"2022-10-25"} | ${"AH 1444 month 3 end, 29 days"}
-    ${"2022-10-26[u-ca=islamic-umalqura]"} | ${"2022-10-26"} | ${"AH 1444 month 4 start"}
-    ${"2022-11-24[u-ca=islamic-umalqura]"} | ${"2022-11-24"} | ${"AH 1444 month 4 end, 30 days"}
-    ${"2022-11-25[u-ca=islamic-umalqura]"} | ${"2022-11-25"} | ${"AH 1444 month 5 start"}
-    ${"2022-12-24[u-ca=islamic-umalqura]"} | ${"2022-12-24"} | ${"AH 1444 month 5 end, 30 days"}
-    ${"2022-12-25[u-ca=islamic-umalqura]"} | ${"2022-12-25"} | ${"AH 1444 month 6 start"}
-    ${"2023-01-22[u-ca=islamic-umalqura]"} | ${"2023-01-22"} | ${"AH 1444 month 6 end, 29 days"}
-    ${"2023-01-23[u-ca=islamic-umalqura]"} | ${"2023-01-23"} | ${"AH 1444 month 7 start"}
-    ${"2023-02-20[u-ca=islamic-umalqura]"} | ${"2023-02-20"} | ${"AH 1444 month 7 end, 29 days"}
-    ${"2023-02-21[u-ca=islamic-umalqura]"} | ${"2023-02-21"} | ${"AH 1444 month 8 start"}
-    ${"2023-03-22[u-ca=islamic-umalqura]"} | ${"2023-03-22"} | ${"AH 1444 month 8 end, 30 days"}
-    ${"2023-03-23[u-ca=islamic-umalqura]"} | ${"2023-03-23"} | ${"AH 1444 month 9 start"}
-    ${"2023-04-20[u-ca=islamic-umalqura]"} | ${"2023-04-20"} | ${"AH 1444 month 9 end, 29 days"}
-    ${"2023-04-21[u-ca=islamic-umalqura]"} | ${"2023-04-21"} | ${"AH 1444 month 10 start"}
-    ${"2023-05-20[u-ca=islamic-umalqura]"} | ${"2023-05-20"} | ${"AH 1444 month 10 end, 30 days"}
-    ${"2023-05-21[u-ca=islamic-umalqura]"} | ${"2023-05-21"} | ${"AH 1444 month 11 start"}
-    ${"2023-06-18[u-ca=islamic-umalqura]"} | ${"2023-06-18"} | ${"AH 1444 month 11 end, 29 days"}
-    ${"2023-06-19[u-ca=islamic-umalqura]"} | ${"2023-06-19"} | ${"AH 1444 month 12 start"}
-    ${"2023-07-18[u-ca=islamic-umalqura]"} | ${"2023-07-18"} | ${"AH 1444 month 12 end, 30 days"}
-    ${"2023-07-19[u-ca=islamic-umalqura]"} | ${"2023-07-19"} | ${"AH 1445 month 1 start"}
-    ${"2023-08-16[u-ca=islamic-umalqura]"} | ${"2023-08-16"} | ${"AH 1445 month 1 end, 29 days"}
-    ${"2023-08-17[u-ca=islamic-umalqura]"} | ${"2023-08-17"} | ${"AH 1445 month 2 start"}
-    ${"2023-09-15[u-ca=islamic-umalqura]"} | ${"2023-09-15"} | ${"AH 1445 month 2 end, 30 days"}
-    ${"2023-09-16[u-ca=islamic-umalqura]"} | ${"2023-09-16"} | ${"AH 1445 month 3 start"}
-    ${"2023-10-15[u-ca=islamic-umalqura]"} | ${"2023-10-15"} | ${"AH 1445 month 3 end, 30 days"}
-    ${"2023-10-16[u-ca=islamic-umalqura]"} | ${"2023-10-16"} | ${"AH 1445 month 4 start"}
-    ${"2023-11-14[u-ca=islamic-umalqura]"} | ${"2023-11-14"} | ${"AH 1445 month 4 end, 30 days"}
-    ${"2023-11-15[u-ca=islamic-umalqura]"} | ${"2023-11-15"} | ${"AH 1445 month 5 start"}
-    ${"2023-12-13[u-ca=islamic-umalqura]"} | ${"2023-12-13"} | ${"AH 1445 month 5 end, 29 days"}
-    ${"2023-12-14[u-ca=islamic-umalqura]"} | ${"2023-12-14"} | ${"AH 1445 month 6 start"}
-    ${"2024-01-12[u-ca=islamic-umalqura]"} | ${"2024-01-12"} | ${"AH 1445 month 6 end, 30 days"}
-    ${"2024-01-13[u-ca=islamic-umalqura]"} | ${"2024-01-13"} | ${"AH 1445 month 7 start"}
-    ${"2024-02-10[u-ca=islamic-umalqura]"} | ${"2024-02-10"} | ${"AH 1445 month 7 end, 29 days"}
-    ${"2024-02-11[u-ca=islamic-umalqura]"} | ${"2024-02-11"} | ${"AH 1445 month 8 start"}
-    ${"2024-03-10[u-ca=islamic-umalqura]"} | ${"2024-03-10"} | ${"AH 1445 month 8 end, 29 days"}
-    ${"2024-03-11[u-ca=islamic-umalqura]"} | ${"2024-03-11"} | ${"AH 1445 month 9 start"}
-    ${"2024-04-09[u-ca=islamic-umalqura]"} | ${"2024-04-09"} | ${"AH 1445 month 9 end, 30 days"}
-    ${"2024-04-10[u-ca=islamic-umalqura]"} | ${"2024-04-10"} | ${"AH 1445 month 10 start"}
-    ${"2024-05-08[u-ca=islamic-umalqura]"} | ${"2024-05-08"} | ${"AH 1445 month 10 end, 29 days"}
-    ${"2024-05-09[u-ca=islamic-umalqura]"} | ${"2024-05-09"} | ${"AH 1445 month 11 start"}
-    ${"2024-06-06[u-ca=islamic-umalqura]"} | ${"2024-06-06"} | ${"AH 1445 month 11 end, 29 days"}
-    ${"2024-06-07[u-ca=islamic-umalqura]"} | ${"2024-06-07"} | ${"AH 1445 month 12 start"}
-    ${"2024-07-06[u-ca=islamic-umalqura]"} | ${"2024-07-06"} | ${"AH 1445 month 12 end, 30 days"}
-    ${"2024-07-07[u-ca=islamic-umalqura]"} | ${"2024-07-07"} | ${"AH 1446 month 1 start"}
-    ${"2024-08-04[u-ca=islamic-umalqura]"} | ${"2024-08-04"} | ${"AH 1446 month 1 end, 29 days"}
-    ${"2024-08-05[u-ca=islamic-umalqura]"} | ${"2024-08-05"} | ${"AH 1446 month 2 start"}
-    ${"2024-09-03[u-ca=islamic-umalqura]"} | ${"2024-09-03"} | ${"AH 1446 month 2 end, 30 days"}
-    ${"2024-09-04[u-ca=islamic-umalqura]"} | ${"2024-09-04"} | ${"AH 1446 month 3 start"}
-    ${"2024-10-04[u-ca=islamic-umalqura]"} | ${"2024-10-04"} | ${"AH 1446 month 4 start"}
-    ${"2024-11-02[u-ca=islamic-umalqura]"} | ${"2024-11-02"} | ${"AH 1446 month 4 end, 30 days"}
-    ${"2024-11-03[u-ca=islamic-umalqura]"} | ${"2024-11-03"} | ${"AH 1446 month 5 start"}
-    ${"2024-12-01[u-ca=islamic-umalqura]"} | ${"2024-12-01"} | ${"AH 1446 month 5 end, 29 days"}
-    ${"2024-12-02[u-ca=islamic-umalqura]"} | ${"2024-12-02"} | ${"AH 1446 month 6 start"}
-    ${"2024-12-31[u-ca=islamic-umalqura]"} | ${"2024-12-31"} | ${"AH 1446 month 6 end, 30 days"}
-    ${"2025-01-01[u-ca=islamic-umalqura]"} | ${"2025-01-01"} | ${"AH 1446 month 7 start"}
-    ${"2025-01-30[u-ca=islamic-umalqura]"} | ${"2025-01-30"} | ${"AH 1446 month 7 end, 30 days"}
-    ${"2025-01-31[u-ca=islamic-umalqura]"} | ${"2025-01-31"} | ${"AH 1446 month 8 start"}
-    ${"2025-02-28[u-ca=islamic-umalqura]"} | ${"2025-02-28"} | ${"AH 1446 month 8 end, 29 days"}
-    ${"2025-03-01[u-ca=islamic-umalqura]"} | ${"2025-03-01"} | ${"AH 1446 month 9 start"}
-    ${"2025-03-29[u-ca=islamic-umalqura]"} | ${"2025-03-29"} | ${"AH 1446 month 9 end, 29 days"}
-    ${"2025-03-30[u-ca=islamic-umalqura]"} | ${"2025-03-30"} | ${"AH 1446 month 10 start"}
-    ${"2025-04-28[u-ca=islamic-umalqura]"} | ${"2025-04-28"} | ${"AH 1446 month 10 end, 30 days"}
-    ${"2025-04-29[u-ca=islamic-umalqura]"} | ${"2025-04-29"} | ${"AH 1446 month 11 start"}
-    ${"2025-05-27[u-ca=islamic-umalqura]"} | ${"2025-05-27"} | ${"AH 1446 month 11 end, 29 days"}
-    ${"2025-05-28[u-ca=islamic-umalqura]"} | ${"2025-05-28"} | ${"AH 1446 month 12 start"}
-    ${"2025-06-25[u-ca=islamic-umalqura]"} | ${"2025-06-25"} | ${"AH 1446 month 12 end, 29 days"}
-    ${"2025-06-26[u-ca=islamic-umalqura]"} | ${"2025-06-26"} | ${"AH 1447 month 1 start"}
-    ${"2025-07-25[u-ca=islamic-umalqura]"} | ${"2025-07-25"} | ${"AH 1447 month 1 end, 30 days"}
-    ${"2025-07-26[u-ca=islamic-umalqura]"} | ${"2025-07-26"} | ${"AH 1447 month 2 start"}
-    ${"2025-08-23[u-ca=islamic-umalqura]"} | ${"2025-08-23"} | ${"AH 1447 month 2 end, 29 days"}
-    ${"2025-08-24[u-ca=islamic-umalqura]"} | ${"2025-08-24"} | ${"AH 1447 month 3 start"}
-    ${"2025-09-22[u-ca=islamic-umalqura]"} | ${"2025-09-22"} | ${"AH 1447 month 3 end, 30 days"}
-    ${"2025-09-23[u-ca=islamic-umalqura]"} | ${"2025-09-23"} | ${"AH 1447 month 4 start"}
-    ${"2025-10-22[u-ca=islamic-umalqura]"} | ${"2025-10-22"} | ${"AH 1447 month 4 end, 30 days"}
-    ${"2025-10-23[u-ca=islamic-umalqura]"} | ${"2025-10-23"} | ${"AH 1447 month 5 start"}
-    ${"2025-11-21[u-ca=islamic-umalqura]"} | ${"2025-11-21"} | ${"AH 1447 month 5 end, 30 days"}
-    ${"2025-11-22[u-ca=islamic-umalqura]"} | ${"2025-11-22"} | ${"AH 1447 month 6 start"}
-    ${"2025-12-20[u-ca=islamic-umalqura]"} | ${"2025-12-20"} | ${"AH 1447 month 6 end, 29 days"}
-    ${"2025-12-21[u-ca=islamic-umalqura]"} | ${"2025-12-21"} | ${"AH 1447 month 7 start"}
-    ${"2026-01-19[u-ca=islamic-umalqura]"} | ${"2026-01-19"} | ${"AH 1447 month 7 end, 30 days"}
-    ${"2026-01-20[u-ca=islamic-umalqura]"} | ${"2026-01-20"} | ${"AH 1447 month 8 start"}
-    ${"2026-02-17[u-ca=islamic-umalqura]"} | ${"2026-02-17"} | ${"AH 1447 month 8 end, 29 days"}
-    ${"2026-02-18[u-ca=islamic-umalqura]"} | ${"2026-02-18"} | ${"AH 1447 month 9 start"}
-    ${"2026-03-19[u-ca=islamic-umalqura]"} | ${"2026-03-19"} | ${"AH 1447 month 9 end, 30 days"}
-    ${"2026-03-20[u-ca=islamic-umalqura]"} | ${"2026-03-20"} | ${"AH 1447 month 10 start"}
-    ${"2026-04-17[u-ca=islamic-umalqura]"} | ${"2026-04-17"} | ${"AH 1447 month 10 end, 29 days"}
-    ${"2026-04-18[u-ca=islamic-umalqura]"} | ${"2026-04-18"} | ${"AH 1447 month 11 start"}
-    ${"2026-05-17[u-ca=islamic-umalqura]"} | ${"2026-05-17"} | ${"AH 1447 month 11 end, 30 days"}
-    ${"2026-05-18[u-ca=islamic-umalqura]"} | ${"2026-05-18"} | ${"AH 1447 month 12 start"}
-    ${"2026-06-15[u-ca=islamic-umalqura]"} | ${"2026-06-15"} | ${"AH 1447 month 12 end, 29 days"}
-    ${"2026-06-16[u-ca=islamic-umalqura]"} | ${"2026-06-16"} | ${"AH 1448 month 1 start"}
-    ${"2026-07-14[u-ca=islamic-umalqura]"} | ${"2026-07-14"} | ${"AH 1448 month 1 end, 29 days"}
-    ${"2026-07-15[u-ca=islamic-umalqura]"} | ${"2026-07-15"} | ${"AH 1448 month 2 start"}
-    ${"2026-08-13[u-ca=islamic-umalqura]"} | ${"2026-08-13"} | ${"AH 1448 month 2 end, 30 days"}
-    ${"2026-08-14[u-ca=islamic-umalqura]"} | ${"2026-08-14"} | ${"AH 1448 month 3 start"}
-    ${"2026-09-11[u-ca=islamic-umalqura]"} | ${"2026-09-11"} | ${"AH 1448 month 3 end, 29 days"}
-    ${"2026-09-12[u-ca=islamic-umalqura]"} | ${"2026-09-12"} | ${"AH 1448 month 4 start"}
-    ${"2026-10-11[u-ca=islamic-umalqura]"} | ${"2026-10-11"} | ${"AH 1448 month 4 end, 30 days"}
-    ${"2026-10-12[u-ca=islamic-umalqura]"} | ${"2026-10-12"} | ${"AH 1448 month 5 start"}
-    ${"2026-11-10[u-ca=islamic-umalqura]"} | ${"2026-11-10"} | ${"AH 1448 month 5 end, 30 days"}
-    ${"2026-11-11[u-ca=islamic-umalqura]"} | ${"2026-11-11"} | ${"AH 1448 month 6 start"}
-    ${"2026-12-09[u-ca=islamic-umalqura]"} | ${"2026-12-09"} | ${"AH 1448 month 6 end, 29 days"}
-    ${"2026-12-10[u-ca=islamic-umalqura]"} | ${"2026-12-10"} | ${"AH 1448 month 7 start"}
-    ${"2027-01-08[u-ca=islamic-umalqura]"} | ${"2027-01-08"} | ${"AH 1448 month 7 end, 30 days"}
-    ${"2027-01-09[u-ca=islamic-umalqura]"} | ${"2027-01-09"} | ${"AH 1448 month 8 start"}
-    ${"2027-02-07[u-ca=islamic-umalqura]"} | ${"2027-02-07"} | ${"AH 1448 month 8 end, 30 days"}
-    ${"2027-02-08[u-ca=islamic-umalqura]"} | ${"2027-02-08"} | ${"AH 1448 month 9 start"}
-    ${"2027-03-08[u-ca=islamic-umalqura]"} | ${"2027-03-08"} | ${"AH 1448 month 9 end, 29 days"}
-    ${"2027-03-09[u-ca=islamic-umalqura]"} | ${"2027-03-09"} | ${"AH 1448 month 10 start"}
-    ${"2027-04-07[u-ca=islamic-umalqura]"} | ${"2027-04-07"} | ${"AH 1448 month 10 end, 30 days"}
-    ${"2027-04-08[u-ca=islamic-umalqura]"} | ${"2027-04-08"} | ${"AH 1448 month 11 start"}
-    ${"2027-05-06[u-ca=islamic-umalqura]"} | ${"2027-05-06"} | ${"AH 1448 month 11 end, 29 days"}
-    ${"2027-05-07[u-ca=islamic-umalqura]"} | ${"2027-05-07"} | ${"AH 1448 month 12 start"}
-    ${"2027-06-05[u-ca=islamic-umalqura]"} | ${"2027-06-05"} | ${"AH 1448 month 12 end, 30 days"}
-    ${"2027-06-06[u-ca=islamic-umalqura]"} | ${"2027-06-06"} | ${"AH 1449 month 1 start"}
-    ${"2027-07-04[u-ca=islamic-umalqura]"} | ${"2027-07-04"} | ${"AH 1449 month 1 end, 29 days"}
-    ${"2027-07-05[u-ca=islamic-umalqura]"} | ${"2027-07-05"} | ${"AH 1449 month 2 start"}
-    ${"2027-08-02[u-ca=islamic-umalqura]"} | ${"2027-08-02"} | ${"AH 1449 month 2 end, 29 days"}
-    ${"2027-08-03[u-ca=islamic-umalqura]"} | ${"2027-08-03"} | ${"AH 1449 month 3 start"}
-    ${"2027-09-01[u-ca=islamic-umalqura]"} | ${"2027-09-01"} | ${"AH 1449 month 3 end, 30 days"}
-    ${"2027-09-02[u-ca=islamic-umalqura]"} | ${"2027-09-02"} | ${"AH 1449 month 4 start"}
-    ${"2027-09-30[u-ca=islamic-umalqura]"} | ${"2027-09-30"} | ${"AH 1449 month 4 end, 29 days"}
-    ${"2027-10-01[u-ca=islamic-umalqura]"} | ${"2027-10-01"} | ${"AH 1449 month 5 start"}
-    ${"2027-10-30[u-ca=islamic-umalqura]"} | ${"2027-10-30"} | ${"AH 1449 month 5 end, 30 days"}
-    ${"2027-10-31[u-ca=islamic-umalqura]"} | ${"2027-10-31"} | ${"AH 1449 month 6 start"}
-    ${"2027-11-28[u-ca=islamic-umalqura]"} | ${"2027-11-28"} | ${"AH 1449 month 6 end, 29 days"}
-    ${"2027-11-29[u-ca=islamic-umalqura]"} | ${"2027-11-29"} | ${"AH 1449 month 7 start"}
-    ${"2027-12-28[u-ca=islamic-umalqura]"} | ${"2027-12-28"} | ${"AH 1449 month 7 end, 30 days"}
-    ${"2027-12-29[u-ca=islamic-umalqura]"} | ${"2027-12-29"} | ${"AH 1449 month 8 start"}
-    ${"2028-01-27[u-ca=islamic-umalqura]"} | ${"2028-01-27"} | ${"AH 1449 month 8 end, 30 days"}
-    ${"2028-01-28[u-ca=islamic-umalqura]"} | ${"2028-01-28"} | ${"AH 1449 month 9 start"}
-    ${"2028-02-25[u-ca=islamic-umalqura]"} | ${"2028-02-25"} | ${"AH 1449 month 9 end, 29 days"}
-    ${"2028-02-26[u-ca=islamic-umalqura]"} | ${"2028-02-26"} | ${"AH 1449 month 10 start"}
-    ${"2028-03-26[u-ca=islamic-umalqura]"} | ${"2028-03-26"} | ${"AH 1449 month 10 end, 30 days"}
-    ${"2028-03-27[u-ca=islamic-umalqura]"} | ${"2028-03-27"} | ${"AH 1449 month 11 start"}
-    ${"2028-04-25[u-ca=islamic-umalqura]"} | ${"2028-04-25"} | ${"AH 1449 month 11 end, 30 days"}
-    ${"2028-04-26[u-ca=islamic-umalqura]"} | ${"2028-04-26"} | ${"AH 1449 month 12 start"}
-    ${"2028-05-24[u-ca=islamic-umalqura]"} | ${"2028-05-24"} | ${"AH 1449 month 12 end, 29 days"}
-    ${"2028-05-25[u-ca=islamic-umalqura]"} | ${"2028-05-25"} | ${"AH 1450 month 1 start"}
-    ${"2028-06-23[u-ca=islamic-umalqura]"} | ${"2028-06-23"} | ${"AH 1450 month 1 end, 30 days"}
-    ${"2028-06-24[u-ca=islamic-umalqura]"} | ${"2028-06-24"} | ${"AH 1450 month 2 start"}
-    ${"2028-07-22[u-ca=islamic-umalqura]"} | ${"2028-07-22"} | ${"AH 1450 month 2 end, 29 days"}
-    ${"2028-07-23[u-ca=islamic-umalqura]"} | ${"2028-07-23"} | ${"AH 1450 month 3 start"}
-    ${"2028-08-21[u-ca=islamic-umalqura]"} | ${"2028-08-21"} | ${"AH 1450 month 3 end, 30 days"}
-    ${"2028-08-22[u-ca=islamic-umalqura]"} | ${"2028-08-22"} | ${"AH 1450 month 4 start"}
-    ${"2028-09-19[u-ca=islamic-umalqura]"} | ${"2028-09-19"} | ${"AH 1450 month 4 end, 29 days"}
-    ${"2028-09-20[u-ca=islamic-umalqura]"} | ${"2028-09-20"} | ${"AH 1450 month 5 start"}
-    ${"2028-10-18[u-ca=islamic-umalqura]"} | ${"2028-10-18"} | ${"AH 1450 month 5 end, 29 days"}
-    ${"2028-10-19[u-ca=islamic-umalqura]"} | ${"2028-10-19"} | ${"AH 1450 month 6 start"}
-    ${"2028-11-17[u-ca=islamic-umalqura]"} | ${"2028-11-17"} | ${"AH 1450 month 6 end, 30 days"}
-    ${"2028-11-18[u-ca=islamic-umalqura]"} | ${"2028-11-18"} | ${"AH 1450 month 7 start"}
-    ${"2028-12-16[u-ca=islamic-umalqura]"} | ${"2028-12-16"} | ${"AH 1450 month 7 end, 29 days"}
-    ${"2028-12-17[u-ca=islamic-umalqura]"} | ${"2028-12-17"} | ${"AH 1450 month 8 start"}
-    ${"2029-01-15[u-ca=islamic-umalqura]"} | ${"2029-01-15"} | ${"AH 1450 month 8 end, 30 days"}
-    ${"2029-01-16[u-ca=islamic-umalqura]"} | ${"2029-01-16"} | ${"AH 1450 month 9 start"}
-    ${"2029-02-13[u-ca=islamic-umalqura]"} | ${"2029-02-13"} | ${"AH 1450 month 9 end, 29 days"}
-    ${"2029-02-14[u-ca=islamic-umalqura]"} | ${"2029-02-14"} | ${"AH 1450 month 10 start"}
-    ${"2029-03-15[u-ca=islamic-umalqura]"} | ${"2029-03-15"} | ${"AH 1450 month 10 end, 30 days"}
-    ${"2029-03-16[u-ca=islamic-umalqura]"} | ${"2029-03-16"} | ${"AH 1450 month 11 start"}
-    ${"2029-04-14[u-ca=islamic-umalqura]"} | ${"2029-04-14"} | ${"AH 1450 month 11 end, 30 days"}
-    ${"2029-04-15[u-ca=islamic-umalqura]"} | ${"2029-04-15"} | ${"AH 1450 month 12 start"}
-    ${"2029-05-13[u-ca=islamic-umalqura]"} | ${"2029-05-13"} | ${"AH 1450 month 12 end, 29 days"}
-  `(
-    "converts $value back to iso8601 as $expected ($source)",
-    ({ value, expected }) => {
-      expect(convertDateToCalendar(value, "iso8601")).toBe(expected);
-    },
-  );
+/** The year, month code and day a date reads as in the Umm al-Qura calendar. */
+function fieldsOf(isoDate: string): string[] {
+  const value = convertDateToCalendar(isoDate, "islamic-umalqura");
+  return [
+    parseYearFromCalendarDate(value),
+    parseMonthCodeFromCalendarDate(value),
+    parseDayFromCalendarDate(value),
+  ];
+}
+
+describe("convertDateToCalendar reads the printed Umm al-Qura months of 1420 to 1450 AH", () => {
+  it("holds 372 months, the last one ending on 2029-05-13", () => {
+    expect(MONTHS).toHaveLength(372);
+    expect(MONTHS.at(-1)?.last).toBe("2029-05-13");
+  });
+
+  it("the first day of each month is day 1", () => {
+    expect(MONTHS.map(({ first }) => fieldsOf(first))).toEqual(
+      MONTHS.map(({ year, monthCode }) => [year, monthCode, "1"]),
+    );
+  });
+
+  it("the last day of each month is its length", () => {
+    expect(MONTHS.map(({ last }) => fieldsOf(last))).toEqual(
+      MONTHS.map(({ year, monthCode, days }) => [year, monthCode, days]),
+    );
+  });
 });
 
-// test262 intl402/Temporal/PlainDate/from/extreme-dates.js names these two table bounds; the ISO
-// dates are Chromium 153.0.8010.12's.
-describe("convertDateToCalendar at the Umm al-Qura table bounds (test262)", () => {
+// The Intl era and monthCode proposal gives this calendar its own months from 1300 to 1600 AH.
+// test262 intl402/Temporal/PlainDate/from/extreme-dates.js checks these two dates inside them; the
+// ISO dates are Chromium 153.0.8010.12's.
+describe("convertDateToCalendar at the first and last date test262 checks", () => {
   it.each`
     iso             | value                                  | source
-    ${"1882-11-12"} | ${"1882-11-12[u-ca=islamic-umalqura]"} | ${"test262 minimum non-approximated date, AH 1300-M01-01"}
-    ${"2077-11-16"} | ${"2077-11-16[u-ca=islamic-umalqura]"} | ${"test262 maximum non-approximated date, AH 1500-M12-30"}
+    ${"1882-11-12"} | ${"1882-11-12[u-ca=islamic-umalqura]"} | ${"AH 1300-M01-01"}
+    ${"2077-11-16"} | ${"2077-11-16[u-ca=islamic-umalqura]"} | ${"AH 1500-M12-30"}
   `("converts $iso to $value and back ($source)", ({ iso, value }) => {
     expect(convertDateToCalendar(iso, "islamic-umalqura")).toBe(value);
     expect(convertDateToCalendar(value, "iso8601")).toBe(iso);

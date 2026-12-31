@@ -101,7 +101,7 @@ A Core tool or checker page also states its `topic` in frontmatter ([Industry ta
 
 ## Calendar tools (Lunar New Year Finder, Calendar Converter, Lunar Birthday)
 
-The lunar tools' shared files and split: [tier-2-lunar.md](tier-2-lunar.md).
+The lunar tools' shared files and split: [tier-2-lunar.md](tier-2-lunar.md). Every calendar tool's names, ranges, evidence and closing block: [tier-2-calendrical.md](tier-2-calendrical.md#one-source-for-calendar-facts).
 
 - The three tools load gmt through `lib/calendar-lib.ts` (`loadCalendarLib`), dynamically from the mounts only, and take every list of calendars from `lib/calendar-systems.ts`, which a type-level check ties to the library's `CalendarSystem`. A new calendar id fails `astro check`; no tool types a count of calendars.
 - The library computes every date. A month's length is `diffDate` in days between the first days of two months, never `getDaysInMonth` (it reads ISO dates only). A year's months come from `addDate({ months: 1 })` steps that stop when `parseYearFromCalendarDate` changes. The site holds no month-code grammar, no leap rule, no year table and no list of calendars with eras; a function takes an era only when `parseEraFromCalendarDate` returned one. The month strip always has 13 slot rows, so a 12-month year does not change the height.

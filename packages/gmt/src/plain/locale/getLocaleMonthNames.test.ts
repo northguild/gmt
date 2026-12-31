@@ -1,4 +1,7 @@
 import { MustTestLocales } from "../../test";
+import { MustTestCalendars } from "../../test/calendarMatrix";
+import { Temporal } from "../../internal/temporal";
+import { formatDate } from "../format/formatDate";
 import { getLocaleMonthNames } from "./getLocaleMonthNames";
 
 describe("getLocaleMonthNames", () => {
@@ -32,6 +35,7 @@ describe("getLocaleMonthNames", () => {
     ${MustTestLocales.loLA} | ${["ມັງກອນ", "ກຸມພາ", "ມີນາ", "ເມສາ", "ພຶດສະພາ", "ມິຖຸນາ", "ກໍລະກົດ", "ສິງຫາ", "ກັນຍາ", "ຕຸລາ", "ພະຈິກ", "ທັນວາ"]}                                                                      | ${["ມ.ກ.", "ກ.ພ.", "ມ.ນ.", "ມ.ສ.", "ພ.ພ.", "ມິ.ຖ.", "ກ.ລ.", "ສ.ຫ.", "ກ.ຍ.", "ຕ.ລ.", "ພ.ຈ.", "ທ.ວ."]}                                        | ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]}
     ${MustTestLocales.kmKH} | ${["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"]}                                                                                | ${["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"]}                                                | ${["ម", "ក", "ម", "ម", "ឧ", "ម", "ក", "ស", "ក", "ត", "វ", "ធ"]}
     ${MustTestLocales.boCN} | ${["ཟླ་བ་དང་པོ་", "ཟླ་བ་གཉིས་པ་", "ཟླ་བ་གསུམ་པ་", "ཟླ་བ་བཞི་པ་", "ཟླ་བ་ལྔ་པ་", "ཟླ་བ་དྲུག་པ་", "ཟླ་བ་བདུན་པ་", "ཟླ་བ་བརྒྱད་པ་", "ཟླ་བ་དགུ་པ་", "ཟླ་བ་བཅུ་པ་", "ཟླ་བ་བཅུ་གཅིག་པ་", "ཟླ་བ་བཅུ་གཉིས་པ་"]} | ${["ཟླ་༡", "ཟླ་༢", "ཟླ་༣", "ཟླ་༤", "ཟླ་༥", "ཟླ་༦", "ཟླ་༧", "ཟླ་༨", "ཟླ་༩", "ཟླ་༡༠", "ཟླ་༡༡", "ཟླ་༡༢"]}                                                 | ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]}
+    ${MustTestLocales.boIN} | ${["ཟླ་བ་དང་པོ་", "ཟླ་བ་གཉིས་པ་", "ཟླ་བ་གསུམ་པ་", "ཟླ་བ་བཞི་པ་", "ཟླ་བ་ལྔ་པ་", "ཟླ་བ་དྲུག་པ་", "ཟླ་བ་བདུན་པ་", "ཟླ་བ་བརྒྱད་པ་", "ཟླ་བ་དགུ་པ་", "ཟླ་བ་བཅུ་པ་", "ཟླ་བ་བཅུ་གཅིག་པ་", "ཟླ་བ་བཅུ་གཉིས་པ་"]} | ${["ཟླ་༡", "ཟླ་༢", "ཟླ་༣", "ཟླ་༤", "ཟླ་༥", "ཟླ་༦", "ཟླ་༧", "ཟླ་༨", "ཟླ་༩", "ཟླ་༡༠", "ཟླ་༡༡", "ཟླ་༡༢"]}                                                 | ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]}
     ${MustTestLocales.bnBD} | ${["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]}                                                              | ${["জানু", "ফেব", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্ট", "অক্টো", "নভেম্বর", "ডিসে"]}                                              | ${["জা", "ফে", "মা", "এ", "মে", "জুন", "জু", "আ", "সে", "অ", "ন", "ডি"]}
     ${MustTestLocales.msMY} | ${["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]}                                                  | ${["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"]}                                                    | ${["J", "F", "M", "A", "M", "J", "J", "O", "S", "O", "N", "D"]}
     ${MustTestLocales.idID} | ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]}                                             | ${["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]}                                                    | ${["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]}
@@ -155,6 +159,40 @@ describe("getLocaleMonthNames", () => {
     ]);
   });
 
+  // CLDR 48 pa-Arab: the long and short names are the same words, and the narrow names are numbers.
+  it("returns 12 Gregorian month names (long/short/narrow) for pa-Arab-PK", () => {
+    const names = [
+      "جنوری",
+      "فروری",
+      "مارچ",
+      "اپریل",
+      "مئ",
+      "جون",
+      "جولائی",
+      "اگست",
+      "ستمبر",
+      "اکتوبر",
+      "نومبر",
+      "دسمبر",
+    ];
+    expect(getLocaleMonthNames("pa-Arab-PK", "long")).toEqual(names);
+    expect(getLocaleMonthNames("pa-Arab-PK", "short")).toEqual(names);
+    expect(getLocaleMonthNames("pa-Arab-PK", "narrow")).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+    ]);
+  });
+
   it("returns 12 Gregorian month names (long/short/narrow) for jv-ID", () => {
     expect(getLocaleMonthNames(MustTestLocales.jvID, "long")).toEqual([
       "Januari",
@@ -237,6 +275,22 @@ describe("getLocaleMonthNames", () => {
     expect(getLocaleMonthNames("not-a-locale")).toHaveLength(12);
   });
 
+  // `tlh` (Klingon) has no locale data in any engine. ECMA-402 `ResolveLocale` drops the keywords of
+  // such a tag with its language, so `formatDate` prints the default locale's Gregorian text.
+  it.each`
+    tag
+    ${"tlh-u-ca-japanese"}
+    ${"tlh-u-ca-hebrew"}
+    ${"tlh-u-ca-iso8601"}
+  `("lists the names $tag falls back to", ({ tag }) => {
+    expect(getLocaleMonthNames(tag)).toHaveLength(12);
+    expect(getLocaleMonthNames(tag)).toEqual(getLocaleMonthNames("tlh"));
+  });
+
+  it("returns [] for a calendar outside CalendarSystem in a tag with no locale data", () => {
+    expect(getLocaleMonthNames("tlh-u-ca-islamic")).toEqual([]);
+  });
+
   // ECMA-402 CanonicalizeLocaleList: `locale` may be a preference list; the first tag with locale
   // data is read (en-US weeks start on Sunday, fr-FR on Monday, ar-EG weekends are Friday and
   // Saturday: Intl.Locale#getWeekInfo), and a malformed tag anywhere in the list is invalid input.
@@ -247,5 +301,172 @@ describe("getLocaleMonthNames", () => {
     ${[42]}                                         | ${[]}
   `("returns $expected for locale list $locale", ({ locale, expected }) => {
     expect(getLocaleMonthNames(locale)).toEqual(expected);
+  });
+});
+
+// The month names the host prints beside no other field, walking ISO dates from a calendar's new
+// year in steps shorter than a month.
+function hostMonthNames(locale: string, from: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    timeZone: "UTC",
+  });
+  const start = Temporal.Instant.from(`${from}T12:00:00Z`).epochMilliseconds;
+  const names = Array.from({ length: 36 }, (_, step) =>
+    formatter.format(start + step * 10 * 86_400_000),
+  );
+  return [...new Set(names)];
+}
+
+const HEBREW =
+  "Tishri Heshvan Kislev Tevet Shevat Adar Nisan Iyar Sivan Tamuz Av Elul".split(
+    " ",
+  );
+const COPTIC =
+  "Tout Baba Hator Kiahk Toba Amshir Baramhat Baramouda Bashans Paona Epep Mesra Nasie".split(
+    " ",
+  );
+const CHINESE = [
+  "First",
+  "Second",
+  "Third",
+  "Fourth",
+  "Fifth",
+  "Sixth",
+  "Seventh",
+  "Eighth",
+  "Ninth",
+  "Tenth",
+  "Eleventh",
+  "Twelfth",
+].map((ordinal) => `${ordinal} Month`);
+const ENGLISH =
+  "January February March April May June July August September October November December".split(
+    " ",
+  );
+
+describe("getLocaleMonthNames with a -u-ca- calendar", () => {
+  it.each`
+    locale                      | expected
+    ${"en-u-ca-hebrew"}         | ${HEBREW}
+    ${"en-u-ca-coptic"}         | ${COPTIC}
+    ${"en-u-ca-chinese"}        | ${CHINESE}
+    ${"en-u-ca-dangi"}          | ${CHINESE}
+    ${"en-u-ca-gregory"}        | ${ENGLISH}
+    ${"en-u-ca-iso8601"}        | ${ENGLISH}
+    ${"en-u-ca"}                | ${ENGLISH}
+    ${["en-u-ca-hebrew", "en"]} | ${HEBREW}
+    ${["zz", "en-u-ca-coptic"]} | ${COPTIC}
+    ${"en-u-ca-foo"}            | ${[]}
+    ${"en-u-ca-islamic"}        | ${[]}
+    ${"en-u-ca-islamic-rgsa"}   | ${[]}
+    ${"en-u-ca-gregorian"}      | ${[]}
+  `("reads the calendar of $locale", ({ locale, expected }) => {
+    expect(getLocaleMonthNames(locale)).toEqual(expected);
+  });
+
+  // These locales write a month name another way in the ISO calendar's patterns than in the
+  // Gregorian ones: `bg` short "03" and "март".
+  it.each`
+    locale               | style
+    ${"bg-u-ca-iso8601"} | ${"short"}
+    ${"lt-u-ca-iso8601"} | ${"short"}
+    ${"lt-u-ca-iso8601"} | ${"narrow"}
+    ${"ja-u-ca-iso8601"} | ${"narrow"}
+    ${"el-u-ca-iso8601"} | ${"long"}
+    ${"dz-u-ca-iso8601"} | ${"long"}
+    ${"bg-u-ca-gregory"} | ${"short"}
+  `(
+    "lists the $style names of $locale as formatDate prints them",
+    ({ locale, style }) => {
+      expect(getLocaleMonthNames(locale, style)).toEqual(
+        Array.from({ length: 12 }, (_, month) =>
+          formatDate(`2024-${String(month + 1).padStart(2, "0")}-15`, locale, {
+            month: style,
+          }),
+        ),
+      );
+    },
+  );
+
+  it("writes bg short ISO months as names", () => {
+    expect(getLocaleMonthNames("bg-u-ca-iso8601", "short")[2]).toBe("март");
+  });
+
+  it("keeps the month suffix of ja-JP-u-ca-japanese", () => {
+    expect(getLocaleMonthNames("ja-JP-u-ca-japanese")).toEqual(
+      Array.from({ length: 12 }, (_, month) => `${month + 1}月`),
+    );
+  });
+
+  // `dz` writes a prefix outside the `month` part; Japanese months are the Gregorian months.
+  it("writes dz-u-ca-japanese months as the dz Gregorian list does", () => {
+    expect(getLocaleMonthNames("dz-u-ca-japanese")).toEqual(
+      getLocaleMonthNames("dz"),
+    );
+  });
+
+  // `first` and `last` pin the calendar; the rest is the host's own text.
+  it.each`
+    locale                  | newYear         | first        | last
+    ${"fa-IR-u-ca-persian"} | ${"2024-03-21"} | ${"فروردین"} | ${"اسفند"}
+    ${"hi-IN-u-ca-indian"}  | ${"2024-03-22"} | ${"चैत्र"}     | ${"फाल्गुन"}
+  `(
+    "returns the host's names of $locale from $first to $last",
+    ({ locale, newYear, first, last }) => {
+      const names = getLocaleMonthNames(locale);
+      expect(names).toEqual(hostMonthNames(locale, newYear));
+      expect(names[0]).toBe(first);
+      expect(names[11]).toBe(last);
+    },
+  );
+
+  it.each`
+    locale                  | first       | last
+    ${MustTestLocales.faIR} | ${"ژانویه"} | ${"دسامبر"}
+    ${MustTestLocales.hiIN} | ${"जनवरी"}  | ${"दिसंबर"}
+  `(
+    "stays Gregorian for $locale, which names no calendar",
+    ({ locale, first, last }) => {
+      const names = getLocaleMonthNames(locale);
+      expect(names).toHaveLength(12);
+      expect(names[0]).toBe(first);
+      expect(names[11]).toBe(last);
+    },
+  );
+
+  it.each`
+    calendar                                 | length
+    ${MustTestCalendars.iso8601}             | ${12}
+    ${MustTestCalendars.gregory}             | ${12}
+    ${MustTestCalendars.hebrew}              | ${12}
+    ${MustTestCalendars["islamic-civil"]}    | ${12}
+    ${MustTestCalendars["islamic-tbla"]}     | ${12}
+    ${MustTestCalendars["islamic-umalqura"]} | ${12}
+    ${MustTestCalendars.japanese}            | ${12}
+    ${MustTestCalendars.buddhist}            | ${12}
+    ${MustTestCalendars.roc}                 | ${12}
+    ${MustTestCalendars.persian}             | ${12}
+    ${MustTestCalendars.indian}              | ${12}
+    ${MustTestCalendars.ethiopic}            | ${13}
+    ${MustTestCalendars.ethioaa}             | ${13}
+    ${MustTestCalendars.coptic}              | ${13}
+    ${MustTestCalendars.chinese}             | ${12}
+    ${MustTestCalendars.dangi}               | ${12}
+  `(
+    "returns $length non-empty month names for $calendar",
+    ({ calendar, length }) => {
+      const locale = `en-u-ca-${calendar}`;
+      for (const style of ["long", "short", "narrow"] as const) {
+        const names = getLocaleMonthNames(locale, style);
+        expect(names).toHaveLength(length);
+        expect(names).not.toContain("");
+      }
+      expect(new Set(getLocaleMonthNames(locale, "long")).size).toBe(length);
+    },
+  );
+
+  it("returns an empty array for an unknown style with a named calendar", () => {
+    expect(getLocaleMonthNames("en-u-ca-hebrew", "wide" as never)).toEqual([]);
   });
 });

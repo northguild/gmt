@@ -8,25 +8,26 @@
  * Government of India, 1955, name no place). Civil days are at UTC+5:30.
  * - odia, Bhubaneswar 20.2961°N 85.8245°E: the month starts on the sankranti's day.
  * - tamil, Chennai 13.0827°N 80.2707°E: that day if the sankranti is before sunset, else the next.
- * - malayalam, Thiruvananthapuram 8.5241°N 76.9366°E: that day if the sankranti is less than 18
- *   ghatikas (7 h 12 min) after sunrise, else the next.
+ * - malayalam, Thiruvananthapuram 8.5241°N 76.9366°E: that day if the sankranti comes before three
+ *   fifths of the daylight (sunrise to sunset) have passed, else the next.
  * - bengali, Kolkata 22.5726°N 88.3639°E: the next day if the sankranti is before midnight (halfway
  *   from sunset to the next sunrise), else the day after that. Within 24 minutes of midnight,
  *   Karkata (90°) takes the next day, Makara (270°) the day after that, and any other sankranti the
  *   next day when the tithi at that day's sunrise is still current at it, else the day after that.
  *
  * Two readings of the Committee's report. It gives the malayalam limit as 18 ghatikas or, "more
- * correctly", 3/5 of the day: GMT takes 18 ghatikas, which the start _Rashtriya Panchang_ prints on
- * 2023-08-18 fits and 3/5 of the day does not. It does not define midnight for bengali: GMT takes
- * the middle of the night, which the Panchang's starts on 2021-05-16 and 2025-05-16 fit, while
- * clock midnight gives 15 May for both.
+ * correctly", 3/5 of the day: GMT takes 3/5 of the daylight, which fits Kerala's own dates for
+ * 1 Makaram 1193 (2018-01-15) and 1 Chingam 1199 (2023-08-17); _Rashtriya Panchang_ prints
+ * 2018-01-14 and 2023-08-18. It does not define midnight for bengali: GMT takes the middle of the
+ * night, which the Panchang's starts on 2021-05-16 and 2025-05-16 fit, while clock midnight gives
+ * 15 May for both.
  *
  * Sunrise and sunset are the Sun's centre 47′ below the horizon, from the Sun's geocentric position.
  * Sidereal longitude = apparent longitude - nutation in longitude - mean ayanamsa, the ayanamsa of
  * The Indian Astronomical Ephemeris. Positions are from the JPL DE440 ephemeris with Skyfield 1.55.
  * ΔT (TT - UT) is measured to 2025, from the IERS file `finals2000A.all` bundled in Skyfield 1.55,
  * and from 1 January 2026 is the model of `internal/astronomy/deltaT.ts`. Over the table the
- * closest month start is 14.7 seconds from falling on the other day.
+ * closest month start is 10.8 seconds from falling on the other day.
  *
  * Range, by rule, the years that begin in 1983 to 2122: odia and tamil 1983-04-14 to 2123-04-15,
  * bengali 1983-04-15 to 2123-04-16, malayalam 1983-08-17 to 2123-08-18.
@@ -43,27 +44,27 @@ import { epochDayOf } from "../epochDay";
 /** 1 hexadecimal digit a month. */
 export const HINDU_SOLAR_MONTHS =
   "888e8466064498d895771754a9f8aa406066bf89bb51717b888e8466064498e895771754" +
-  "aaf8aa406066bf89bb51717b889f8466064498e895771755aaf8aa407066bf8abb51717b" +
+  "aaf8aa406066bf89bb51717b888f8466064498e895771755aaf8aa407066bf8abb51717b" +
   "889f8466064499e895772755aaf8aa407076bf8abb51717b889f8466064499e895772765" +
   "aaf9aa40707a4f8abb55050b889f8466074499e895772765baf9aa40707a4f8abb55060b" +
-  "889f84660744a9e895776065baf9bb40707a4f8e4b55060b889f84771754a9e899076065" +
-  "baf9bb40707a4f8e8466060b989f84771754a9f8aa406065be89bb40707b4f8e8466060b" +
-  "989f84771754a9e8aa406065bf89bb40717b888e84660644989f95771754a9f8aa406066" +
-  "bf89bb51717b888e8466064498e895771754aaf8aa406066bf89bb51717b889f84660644" +
-  "98e895771754aaf8aa406066bf8abb51717b889f8466064499e895772755aaf8aa407066" +
+  "889f84661744a9e895776065baf9bb40707a4f8e4b55060b889f84771754a9e899076065" +
+  "baf9bb40707a4f8e8466060b989f84771754a9f8aa406065be89bb40717b4f8e8466060b" +
+  "989f84771754a9e8aa406065bf89bb40717b888e84660644989f85771754a9f8aa406066" +
+  "bf89bb51717b888e8466064498e895771754aaf8aa406066bf89bb51717b888f84660644" +
+  "98e895771754aaf8aa406066bf8abb51717b889f8466064498e895772755aaf8aa407066" +
   "bf8abb51717b889f8466064499e895772755baf9aa40707a4f8abb55050b889f84660744" +
-  "99e895772765baf9aa40707a4f8abb55060b889f84760744a9e895776065baf9bb40707a" +
-  "4f8e4b55060b889f84671754a9e899076065baf9bb40707a4f8e8466060b989f84771754" +
-  "a9e89a406065be89bb40707a4f8e84660644989f84771754a9f8aa406065bf89bb40717b" +
+  "99e895772765baf9aa40707a4f8abb55060b889f84761744a9e895776065baf9bb40707a" +
+  "4f8e4b55060b889f84671754a9e899076065baf9bb40707a4f8e8466060b889f84771754" +
+  "a9e89a406065be89bb40717a4f8e84660644989f84771754a9f8aa406065bf89bb40717b" +
   "888e84660644989f84771754a9f8aa406066bf89bb51717b888e8466064498e895771754" +
-  "a9f8aa406066bf89bb51717b889f8466064498e895771755aaf8aa407066bf89bb51717b" +
+  "a9f8aa406066bf89bb51717b888f8466064498e895771755aaf8aa407066bf89bb51717b" +
   "889f8466064499e895772755aaf8aa407076bf8abb51717b889f8466064499e895772755" +
-  "baf9aa40707a4f8abb55050b889f8466074499e895772765baf9aa40707a4f8abb55060b" +
-  "889f84660744a9e895776065baf9ab40707a4f8abb55060b889f84771754a9e899076065" +
+  "baf8aa40707a4f8abb55050b889f8466074499e895772765baf9aa40707a4f8abb55060b" +
+  "889f84661744a9e895776065baf9ab40707a4f8abb55060b889f84771754a9e899076065" +
   "baf9bb40707a4f8e8466060b989f84771754a9e89a406065be89bb40717b4f8e84660644" +
   "989f84771754a9e8aa406065be89bb40717b888e84660644989f84771754a9f8aa406066" +
   "be89bb51717b888e8466064498d895771754a9f8aa406066bf89bb51717b888e84660644" +
-  "98e895771755aaf8aa406066bf89bb51717b889f8466064499e895772755aaf8aa407066" +
+  "98e895771755aaf8aa406066bf89bb51717b889f8466064498e895772755aaf8aa407066" +
   "bf8abb55017b889f8466064499e895772765baf8aa40707a4f8abb55050b889f84660744" +
   "99e895772765baf9aa40707a4f8ab";
 

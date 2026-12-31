@@ -220,7 +220,7 @@ describe("the /upstream page's reasons for the polyfill", () => {
   const text = stripMdx(source, { values: pageExpressionValues() });
   const section = text.slice(
     text.indexOf("## Why this polyfill"),
-    text.indexOf("## What we sent"),
+    text.indexOf("## Beyond Temporal"),
   );
 
   it("states the three reasons, with the size figures from the data", () => {
@@ -235,7 +235,7 @@ describe("the /upstream page's reasons for the polyfill", () => {
     const { shipped, previous } = polyfillSets();
     const own = source.slice(
       source.indexOf("## Why this polyfill"),
-      source.indexOf("## What we sent"),
+      source.indexOf("## Beyond Temporal"),
     );
     expect(own).not.toContain(shipped.version);
     expect(own).not.toContain(previous.version);

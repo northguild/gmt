@@ -93,9 +93,9 @@ describe("the Rokuyō Day Finder", () => {
     for (const value of Object.values(args)) expect(link).toContain(value);
   });
 
-  it("reads NO SIGNAL for text that is no year, and no date outside the range", async () => {
+  it("says text that is no year cannot be read, and no date outside the range", async () => {
     const view = await opened({ rokuyo: "taian", year: "next" });
-    await says("NO SIGNAL");
+    await says("The library cannot read this year.");
     await view.user.clear(yearBox());
     await view.user.type(yearBox(), "1500");
     await says("1500: no date in this calendar.");

@@ -16,6 +16,7 @@
  * the field being typed in. A row's controls have ids `${scope}-r${row}-${part}`, and the
  * delegated listeners read the row and the part back from the id.
  */
+import { calendarField } from "~/widgets/families/yearly/calendar-fields";
 import { defineElements } from "~/widgets/define";
 import {
   button,
@@ -56,8 +57,25 @@ import { chips, type GmtChips } from "~/widgets/primitives/chips/chips";
 import { grow } from "~/widgets/primitives/grow/grow";
 import { preset, type GmtPreset } from "~/widgets/primitives/preset/preset";
 import styles from "~/widgets/tools/holiday-rule-builder.module.css";
-import { CALENDAR_SYSTEMS } from "./calendar-systems";
-import { MAX_RULES, formatPolicyText, parsePolicyText } from "./holiday-codec";
+import { CALENDAR_SYSTEMS, TEMPORAL_CALENDARS } from "./calendar-systems";
+import { MAX_RULES } from "./holiday-codec";
+import { formatPolicyText, parsePolicyText } from "./holiday-codec-text";
+import {
+  computedCycleFields,
+  computedFixedFields,
+  dayFields,
+  monthCodeField,
+  numberField,
+  optionsOf,
+  weekdayChoices,
+} from "./holiday-computed-fields";
+import {
+  isComputed,
+  libraryRule,
+  loadComputedModules,
+  missingModules,
+  type ComputedModules,
+} from "./holiday-computed";
 import { loadHolidayLib, type HolidayLib } from "./holiday-lib";
 import {
   BUILDER_LINKS,
@@ -79,7 +97,8 @@ import {
   blankRow,
   callArgsText,
   easterLabel,
-  JULIAN_MONTH_CODES,
+  LAST_DAY,
+  YEAR_NOTE_UNANSWERED,
   hasPolicy,
   holidayFacts,
   isSeeded,
@@ -106,6 +125,7 @@ import {
 import { literal } from "./literal";
 import {
   attributeRows,
+  cannotTell,
   marksFromAttribution,
   monthName,
   policySummary,
@@ -135,12 +155,18 @@ const HINT_ORDER =
 const RESULT_SIZERS = [
   ...RULE_KINDS.map((k) => `${NO_SIGNAL_TEXT}: ${INVALID_REASON[k]}.`),
   ROW_NO_YEAR,
+  `The library cannot tell where this falls in ${YEAR_MAX}.`,
   "Closes Mon 27 Dec, moved from Sat 25 Dec",
 ];
-const YEAR_NOTE_SIZERS = [YEAR_NOTE_NULL, YEAR_NOTE_INVALID];
+const YEAR_NOTE_SIZERS = [
+  YEAR_NOTE_NULL,
+  YEAR_NOTE_INVALID,
+  YEAR_NOTE_UNANSWERED,
+];
+const LOADING = "Loading the calendar.";
+const LOAD_FAILED = "The calendar could not be loaded.";
 const HINT_SIZERS = [HANDOFF_NO_CALENDAR, HANDOFF_TOO_LONG, HANDOFF_NO_YEAR];
 
-const WEEKDAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
 const ORDINALS = ["1", "2", "3", "4", "5", "last"] as const;
 const WEEKEND_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 const NAME_MAX = 40;
@@ -151,16 +177,6 @@ const ordinalLabel = (value: string): string =>
     : Number(value) < 0
       ? `${-Number(value)} from the end`
       : `${value}`;
-
-/** A list of values as select options, with the selected one added when it is not listed. */
-function optionsOf(
-  values: readonly string[],
-  label: (v: string) => string,
-  selected: string,
-): { value: string; label: string }[] {
-  const list = values.includes(selected) ? values : [...values, selected];
-  return list.map((value) => ({ value, label: label(value) }));
-}
 
 // ---------------------------------------------------------------------------
 // Markup
@@ -198,63 +214,26 @@ const resultNote = (index: number, result: RowResult | null): SafeHtml =>
     sizers: RESULT_SIZERS,
   });
 
-function numberField(id: string, label: string, value: string): SafeHtml {
-  return field({
-    id,
-    label,
-    control: ({ id: cid }) =>
-      textInput({
-        id: cid,
-        value,
-        inputMode: "numeric",
-        autocomplete: "off",
-        spellcheck: false,
-      }),
-  });
-}
-
 function kindFields(row: RowState, rowId: string): SafeHtml {
   switch (row.kind) {
     case "fixed":
-      return html`${numberField(`${rowId}-month`, "Month", row.month)}${numberField(`${rowId}-day`, "Day", row.day)}`;
-    case "calendarFixed":
-      return html`${field({
+      return html`${numberField(`${rowId}-month`, "Month", row.month)}${dayFields(row, rowId)}`;
+    case "calendarFixed": {
+      const calendar = row.calendar === "" ? "islamic-umalqura" : row.calendar;
+      return html`${calendarField({
         id: `${rowId}-calendar`,
-        label: "Calendar",
-        control: ({ id }) =>
-          select({
-            id,
-            value: row.calendar === "" ? "islamic-umalqura" : row.calendar,
-            options: optionsOf(
-              CALENDAR_SYSTEMS,
-              (v) => v,
-              row.calendar === "" ? "islamic-umalqura" : row.calendar,
-            ),
-          }),
-      })}${field({
-        id: `${rowId}-monthCode`,
-        label: "Month code",
-        control: ({ id }) =>
-          textInput({
-            id,
-            value: row.monthCode,
-            autocomplete: "off",
-            spellcheck: false,
-            placeholder: "M01",
-          }),
-      })}${numberField(`${rowId}-day`, "Day", row.day)}`;
-    case "julianFixed":
-    case "revisedJulianFixed":
-      return html`${field({
-        id: `${rowId}-monthCode`,
-        label: "Month",
-        control: ({ id }) =>
-          select({
-            id,
-            value: row.monthCode,
-            options: optionsOf(JULIAN_MONTH_CODES, (v) => v, row.monthCode),
-          }),
-      })}${numberField(`${rowId}-day`, "Day", row.day)}`;
+        value: calendar,
+        options: optionsOf(
+          CALENDAR_SYSTEMS,
+          (v) => TEMPORAL_CALENDARS.find((c) => c.id === v)?.label ?? v,
+          calendar,
+        ),
+      })}${monthCodeField(row, rowId)}${dayFields(row, rowId)}`;
+    }
+    case "computedFixed":
+      return computedFixedFields(row, rowId);
+    case "computedCycle":
+      return computedCycleFields(row, rowId);
     case "nthWeekday":
       return html`${numberField(`${rowId}-month`, "Month", row.month)}${field({
         id: `${rowId}-weekday`,
@@ -263,10 +242,7 @@ function kindFields(row: RowState, rowId: string): SafeHtml {
           select({
             id,
             value: row.weekday,
-            options: WEEKDAYS.map((d) => ({
-              value: d,
-              label: weekdayShort(Number(d)),
-            })),
+            options: weekdayChoices(),
           }),
       })}${field({
         id: `${rowId}-ordinal`,
@@ -292,13 +268,20 @@ function kindFields(row: RowState, rowId: string): SafeHtml {
             spellcheck: false,
             describedBy,
           }),
-      })}<span id="${`${rowId}-julian`}">${chips({
+      })}<span id="${`${rowId}-computus`}">${chips({
         legend: "Computus",
-        kind: "checkbox",
-        name: `${rowId}-julian-chip`,
-        items: [
-          { value: "julian", label: "Julian computus", checked: row.julian },
-        ],
+        kind: "radio",
+        name: `${rowId}-computus-chip`,
+        items: (
+          [
+            ["gregory", "Gregorian"],
+            ["julian", "Julian"],
+          ] as const
+        ).map(([value, label]) => ({
+          value,
+          label,
+          checked: row.computus === value,
+        })),
       })}</span>`;
     case "dates":
       return html`<div class="${styles.wide}">${field({
@@ -555,6 +538,11 @@ const FIELD_KEYS = [
   "day",
   "calendar",
   "monthCode",
+  "version",
+  "fortnight",
+  "cycle",
+  "wuku",
+  "pasaran",
   "weekday",
   "ordinal",
   "offset",
@@ -610,6 +598,7 @@ function setupWidget(
   root: HTMLElement,
   lib: HolidayLib,
   signal: AbortSignal,
+  preloaded: ComputedModules,
 ): Controller {
   const { el: widgetEl, id, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
@@ -626,6 +615,8 @@ function setupWidget(
 
   let state: BuilderState = presetState(BUILDER_PRESETS[0]!);
   let folded = false;
+  /** The calendar modules loaded so far, for the rules that run on one. */
+  let computed = preloaded;
   let lastYear = yearOf(state) ?? BUILDER_PRESETS[0]!.year;
   /** The lines the rule-call frame holds, kept for the draws that have no year. */
   let ruleCallReserve: ReturnType<typeof ruleCallExtent> = {
@@ -688,8 +679,35 @@ function setupWidget(
     recompute();
   }
 
+  /** Loads the calendars the rows need, then draws; the rows that wait say so meanwhile. */
+  function loadCalendars(): void {
+    const noteRows = (text: string): void => {
+      rulesOf(state).forEach((rule, i) => {
+        if (isComputed(rule)) drawResult(i, { state: "empty", text });
+      });
+    };
+    noteRows(LOADING);
+    loadComputedModules(rulesOf(state), computed).then(
+      (loaded) => {
+        if (signal.aborted) return;
+        computed = new Map([...computed, ...loaded]);
+        recompute();
+      },
+      () => {
+        if (!signal.aborted) noteRows(LOAD_FAILED);
+      },
+    );
+  }
+
   function recompute(): void {
-    const facts = holidayFacts(state, lib);
+    if (
+      yearOf(state) !== null &&
+      missingModules(rulesOf(state), computed).length > 0
+    ) {
+      loadCalendars();
+      return;
+    }
+    const facts = holidayFacts(state, lib, computed);
     if (!facts.ok) {
       yearEl.setAttribute("aria-invalid", "true");
       drawNoYear();
@@ -777,7 +795,10 @@ function setupWidget(
       const rule = rules[i];
       const row = attribution.rows[i];
       if (!rule || !row) return;
-      drawResult(i, rowResult(rule, row.valid, row.pairs, year));
+      drawResult(
+        i,
+        rowResult(rule, row.valid, row.pairs, year, row.unanswered),
+      );
       drawCompare(i, year);
     });
   }
@@ -801,13 +822,14 @@ function setupWidget(
       el("grid"),
       gridOf(year, state.weekend, marksFromAttribution(lib, attribution, year)),
     );
+    const unanswered = cannotTell(attribution);
     setHtml(
       el("year-note"),
       noteOf(
         id("year-note-text"),
         "Year note",
-        full === null ? YEAR_NOTE_NULL : "",
-        full === null ? "sentinel" : "ok",
+        full !== null ? "" : unanswered ? YEAR_NOTE_UNANSWERED : YEAR_NOTE_NULL,
+        full !== null ? "ok" : unanswered ? "note" : "sentinel",
         YEAR_NOTE_SIZERS,
         "hold",
       ),
@@ -816,7 +838,9 @@ function setupWidget(
       el("year-sentence"),
       srOnly(
         full === null
-          ? `${year}: no calendar, a rule is not valid.`
+          ? unanswered
+            ? `${year}: no calendar, the library cannot tell every rule's date.`
+            : `${year}: no calendar, a rule is not valid.`
           : `${year}: ${full.holidays.length} closed ${full.holidays.length === 1 ? "day" : "days"}, ${moved} moved. Weekend: ${weekendNames(state.weekend)}.`,
       ),
     );
@@ -830,13 +854,33 @@ function setupWidget(
   function reserveRuleCalls(
     rules: ReturnType<typeof rulesOf>,
     year: number,
+    text: string,
   ): void {
+    // A computed calendar is too slow to scan every year, so its frame only ever grows.
+    if (rules.some(isComputed)) {
+      clearTimeout(ruleCallJob);
+      ruleCallReserveKey = "";
+      ruleCallPending = null;
+      const lines = text.split("\n");
+      ruleCallReserve = {
+        lines: Math.max(lines.length, ruleCallReserve.lines),
+        widest: lines.reduce(
+          (widest, line) => (line.length > widest.length ? line : widest),
+          ruleCallReserve.widest,
+        ),
+      };
+      return;
+    }
     const key = JSON.stringify([rules, state.zone, state.weekend]);
     if (key === ruleCallReserveKey) return;
     ruleCallReserveKey = key;
     ruleCallPending = null;
     clearTimeout(ruleCallJob);
-    const spec = { timeZone: state.zone, weekend: state.weekend, rules };
+    const spec = {
+      timeZone: state.zone,
+      weekend: state.weekend,
+      rules: rules.map((rule) => libraryRule(rule, computed)),
+    };
     const job = ruleCallExtentJob(
       (y) =>
         ruleCallLines(
@@ -944,7 +988,12 @@ function setupWidget(
       }),
     );
     if (full === null) {
-      setHtml(el("output"), outputOf("sentinel", `null\n${NO_SIGNAL_TEXT}`));
+      setHtml(
+        el("output"),
+        cannotTell(attribution)
+          ? outputOf("empty", "null")
+          : outputOf("sentinel", `null\n${NO_SIGNAL_TEXT}`),
+      );
     } else {
       const text =
         `{ weekend: ${literal(full.weekend)},\n` +
@@ -960,7 +1009,7 @@ function setupWidget(
       attribution.rows.map((r) => r.pairs),
       year,
     ).join("\n");
-    reserveRuleCalls(rules, year);
+    reserveRuleCalls(rules, year, lines);
     ruleCallText = lines;
     drawRuleCalls(lines);
     const handoff = ledgerHandoff(full, state.zone, state.weekend);
@@ -995,18 +1044,54 @@ function setupWidget(
     return null;
   }
 
+  function setComputus(node: HTMLElement, row: RowState): void {
+    const chosen = node.querySelector<HTMLInputElement>("input:checked");
+    row.computus = (chosen?.value ?? "") as RowState["computus"];
+  }
+
+  /** The "last day of the month" tick, which takes the typed day's place. */
+  function setLastDay(node: HTMLElement, row: RowState, i: number): void {
+    const last = node.querySelector<HTMLInputElement>("input")?.checked;
+    const typed = rowPart<HTMLInputElement>(i, "day");
+    row.day = last === true ? LAST_DAY : (typed?.value ?? "");
+    if (last === true && typed) typed.value = "";
+  }
+
+  /** These change which fields the row has, so the row is drawn again. */
+  const reshapes = (row: RowState, key: string): boolean =>
+    key === "cycle" || (key === "calendar" && row.kind === "computedFixed");
+
+  /** What else on the row follows a typed field. */
+  function followField(row: RowState, i: number, key: string): void {
+    if (key === "day") {
+      const tick = rowPart(i, "last")?.querySelector("input");
+      if (tick) tick.checked = false;
+    }
+    if (key === "offset") {
+      const note = rowPart(i, "offset-hint");
+      if (note) note.textContent = easterLabel(row.offset);
+    }
+  }
+
   function setField(node: HTMLElement, i: number, key: string): void {
     const row = state.rows[i];
     if (!row) return;
-    if (key === "julian") {
-      row.julian =
-        node.querySelector<HTMLInputElement>("input")?.checked === true;
+    if (key === "computus") {
+      setComputus(node, row);
+    } else if (key === "last") {
+      setLastDay(node, row, i);
     } else if (isFieldKey(key)) {
-      row[key] = (node as HTMLInputElement).value;
-      if (key === "offset") {
-        const note = rowPart(i, "offset-hint");
-        if (note) note.textContent = easterLabel(row.offset);
+      const value = (node as HTMLInputElement).value;
+      if (reshapes(row, key)) {
+        if (value === row[key]) return;
+        row[key] = value as never;
+        row.version = "";
+        row.fortnight = "";
+        renderRows({ row: i, parts: [key] });
+        return;
       }
+      row[key] = value as never;
+      followField(row, i, key);
     }
     recompute();
   }
@@ -1080,7 +1165,7 @@ function setupWidget(
         if (!row || !RULE_KINDS.includes(kind) || kind === row.kind) return;
         state.rows[i] = { ...blankRow(kind), name: row.name };
         renderRows({ row: i, parts: ["kind"] });
-      } else if (key === "julian" || isFieldKey(key)) {
+      } else if (key === "computus" || key === "last" || isFieldKey(key)) {
         setField(node, i, key);
       }
     }
@@ -1161,8 +1246,13 @@ export const mountHolidayRuleBuilder: MountFn<HolidayRuleBuilderArgs> = async (
   }
   if (signal.aborted) return onceDestroy(() => {});
 
-  const widget = setupWidget(root, lib, signal);
-  if (isSeeded(args)) widget.apply(readArgs(args));
+  // A seed that names a computed calendar draws its answer at once.
+  const seed = isSeeded(args) ? readArgs(args) : null;
+  const computed = await loadComputedModules(seed ? rulesOf(seed) : []);
+  if (signal.aborted) return onceDestroy(() => {});
+
+  const widget = setupWidget(root, lib, signal, computed);
+  if (seed) widget.apply(seed);
 
   return onceDestroy(
     () => widget.release(),

@@ -228,7 +228,7 @@ describe("formatRelativeTime", () => {
     ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"för 30 minuter sedan"}  | ${"default options"}
     ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"om 30 minuter"}         | ${"default options"}
     ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"för 30 min sen"}        | ${"style short"}
-    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"- 30 min"}              | ${"style narrow"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"-30 min"}               | ${"style narrow"}
     ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"+30 min"}               | ${"style narrow"}
     ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"för 45 sekunder sedan"} | ${"default options"}
     ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"om 45 sekunder"}        | ${"default options"}
@@ -714,6 +714,29 @@ describe("formatRelativeTime", () => {
     "formats $value for bo-CN with $label as $expected",
     ({ value, options, expected }) => {
       expect(formatRelativeTime(value, MustTestLocales.boCN, options)).toBe(
+        expected,
+      );
+    },
+  );
+
+  // bo-IN
+  it.each`
+    value         | options                                                                           | expected      | label
+    ${"11:30:00"} | ${{ reference: REF }}                                                             | ${"-30 min"}  | ${"default options"}
+    ${"12:30:00"} | ${{ reference: REF }}                                                             | ${"+30 min"}  | ${"default options"}
+    ${"11:30:00"} | ${{ reference: REF, style: "short" as const }}                                    | ${"-30 min"}  | ${"style short"}
+    ${"11:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"-30 min"}  | ${"style narrow"}
+    ${"12:30:00"} | ${{ reference: REF, style: "narrow" as const }}                                   | ${"+30 min"}  | ${"style narrow"}
+    ${"11:59:15"} | ${{ reference: REF }}                                                             | ${"-45 s"}    | ${"default options"}
+    ${"12:00:45"} | ${{ reference: REF }}                                                             | ${"+45 s"}    | ${"default options"}
+    ${"10:00:00"} | ${{ reference: REF }}                                                             | ${"-2 h"}     | ${"default options"}
+    ${"14:00:00"} | ${{ reference: REF }}                                                             | ${"+2 h"}     | ${"default options"}
+    ${"11:58:30"} | ${{ reference: REF, largestUnit: "second" as const, numeric: "always" as const }} | ${"-90 s"}    | ${"largestUnit second, numeric always"}
+    ${"10:00:00"} | ${{ reference: REF, largestUnit: "minute" as const, numeric: "always" as const }} | ${"-120 min"} | ${"largestUnit minute, numeric always"}
+  `(
+    "formats $value for bo-IN with $label as $expected",
+    ({ value, options, expected }) => {
+      expect(formatRelativeTime(value, MustTestLocales.boIN, options)).toBe(
         expected,
       );
     },

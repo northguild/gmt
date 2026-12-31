@@ -167,6 +167,11 @@ const HAND_WRITTEN_FIELDS = [
   "zone",
   // The published release that first shipped the fix, or null until one has.
   "fixedIn",
+  // The built-in engines that show the bug, its effect in one sentence, and the calendars a
+  // proposal asks for.
+  "engines",
+  "effect",
+  "calendar",
 ];
 /** Fields the owner sets by hand on a listing. */
 const LISTING_HAND_WRITTEN_FIELDS = ["summary"];
@@ -180,6 +185,9 @@ const FILING_ONLY_FIELDS = [
   "role",
   "zone",
   "fixedIn",
+  "engines",
+  "effect",
+  "calendar",
 ];
 const EMPTY_HAND_WRITTEN = {
   summary: "",
@@ -195,6 +203,9 @@ const EMPTY_HAND_WRITTEN = {
   outcome: null,
   zone: null,
   fixedIn: null,
+  engines: null,
+  effect: null,
+  calendar: null,
 };
 
 // ---------------------------------------------------------------- gh arguments and parsing
@@ -317,6 +328,9 @@ function buildFiling(ref, hw, synced) {
     ...(hw.gmtUnguarded ? { gmtUnguarded: true } : {}),
     ...(hw.outcome ? { outcome: hw.outcome } : {}),
     ...(hw.zone ? { zone: hw.zone } : {}),
+    ...(hw.engines ? { engines: hw.engines } : {}),
+    ...(hw.effect ? { effect: hw.effect } : {}),
+    ...(hw.calendar ? { calendar: hw.calendar } : {}),
     fixedIn: hw.fixedIn ?? null,
     state: synced.state,
     ...Object.fromEntries(
@@ -590,7 +604,14 @@ async function sync() {
     )
   ).sort(byPageOrder);
 
-  const output = { checked: gmt.getUtcNow(), filings, listings };
+  // `engineBugs` is hand-written and nothing discovers it, so it is carried over as it is.
+  const { engineBugs } = existing;
+  const output = {
+    checked: gmt.getUtcNow(),
+    filings,
+    listings,
+    ...(engineBugs ? { engineBugs } : {}),
+  };
   writeFileSync(resolve(ROOT, FILE), formatJson(output));
 
   console.log(
@@ -786,6 +807,9 @@ const OPTIONAL_FIELDS = [
   "contributionUrl",
   "outcome",
   "zone",
+  "engines",
+  "effect",
+  "calendar",
 ];
 
 /** What a filing of `tracker` must have, and everything it may have. */

@@ -129,9 +129,9 @@ describe("the plates", () => {
     await expectNoAxeViolations(rendered.root);
   });
 
-  it("reads NO SIGNAL, not a blank, for a cleared date", async () => {
+  it("says, not a blank, that a cleared date cannot be read", async () => {
     const rendered = await mount({ date: "" });
-    expect(summary()).toHaveTextContent("NO SIGNAL");
+    expect(summary()).toHaveTextContent("The library cannot read this date.");
     expect(within(back()).getAllByText("⟨ NO SIGNAL ⟩").length).toBeGreaterThan(
       0,
     );

@@ -3,7 +3,7 @@
  *
  * The reader picks a Javanese year (typed, a preset, the slider, a windu step or a row of the
  * month lengths) and sees the eight years of its windu. Both counts are always on the plates and
- * the grid; the count chips choose only which one the months are read in.
+ * the grid; the months are drawn in both counts.
  *
  * Every date is a library call (`eight-year-windu.ts` reads them, `-view.ts` writes them), and a
  * year is read once and kept. A drag of the slider draws once a frame, the newest year only, and
@@ -14,7 +14,6 @@ import { paintDayGrid } from "~/widgets/families/calendrical/day-grid";
 import { paintSignalPlates } from "~/widgets/families/holiday/signal-plates";
 import { callsFrame } from "~/widgets/families/yearly/calls-frame";
 import { wireYearControl } from "~/widgets/families/yearly/year-control";
-import type { GmtChips } from "~/widgets/primitives/chips/chips";
 import type { GmtPreset } from "~/widgets/primitives/preset/preset";
 import {
   callsOf,
@@ -49,7 +48,7 @@ import {
 import type { JavaneseLib } from "./javanese-lib";
 import { KURUPS, readersJavaneseYear } from "./javanese-reader";
 import { javaneseToolMount } from "./javanese-tool-mount";
-import { afterFrames } from "./slides/frames";
+import { oncePerFrame } from "./slides/frames";
 import type { MountFn } from "./widget-mount";
 import { readersDate } from "./year-input";
 
@@ -64,7 +63,6 @@ function setupWidget(
 ): CalendarToolController<WinduState> {
   const { el: widgetEl, part: el } = findWidget(root, WIDGET_NAME);
   const presetEl = el("preset").closest<GmtPreset>("gmt-preset")!;
-  const kurupEl = el("kurup").querySelector<GmtChips>("gmt-chips")!;
   const previous = el<HTMLButtonElement>("previous");
   const next = el<HTMLButtonElement>("next");
   const lengths = el("lengths");
@@ -83,9 +81,9 @@ function setupWidget(
     return reading;
   };
 
-  let state: WinduState = { year: ownYear, kurup: "asapon" };
+  let state: WinduState = { year: ownYear };
   let facts: WinduFacts = winduFacts(ownYear, read);
-  let pending = false;
+  const queueDraw = oncePerFrame(window, () => draw(false), signal);
 
   wireCalls(widgetEl, signal);
   const years = wireYearControl(
@@ -96,18 +94,7 @@ function setupWidget(
       state = { ...state, year: text };
       if (!fromSlider) {
         draw(true);
-      } else if (!pending) {
-        pending = true;
-        afterFrames(
-          window,
-          1,
-          () => {
-            pending = false;
-            draw(false);
-          },
-          signal,
-        );
-      }
+      } else queueDraw();
     },
     { bounds: YEAR_BOUNDS },
   );
@@ -117,7 +104,6 @@ function setupWidget(
     const text = state.year ?? ownYear;
     facts = winduFacts(text, read);
     presetEl.value = matchPreset({ ...state, year: text }, own);
-    kurupEl.value = state.kurup;
     if (el<HTMLInputElement>("year").value !== text) years.set(text);
     paintDayGrid(widgetEl, gridOptions(facts));
     paintSignalPlates(el("plates"), platesOf(facts));
@@ -126,15 +112,15 @@ function setupWidget(
     const focused = lengths.contains(document.activeElement)
       ? document.activeElement!.id
       : "";
-    setHtml(lengths, lengthsOf(facts, state.kurup, id));
+    setHtml(lengths, lengthsOf(facts, id));
     if (focused !== "") document.getElementById(focused)?.focus();
-    setHtml(el("table"), monthsOf(facts, state.kurup));
+    setHtml(el("table"), monthsOf(facts));
     const names = stepNames(facts);
     previous.setAttribute("aria-label", names.previous);
     next.setAttribute("aria-label", names.next);
     previous.disabled = next.disabled = facts.year === null;
     if (announce) setHtml(el("sentence"), srOnly(summaryOf(facts)));
-    setHtml(el("calls-slot"), callsFrame(callsOf(facts, state.kurup), 3));
+    setHtml(el("calls-slot"), callsFrame(callsOf(facts), 3));
   }
 
   function apply(nextState: WinduState): void {
@@ -149,8 +135,8 @@ function setupWidget(
     "click",
     (e) => {
       const pressed = (e.target as Element).closest("button")?.id;
-      const reading = facts.years.find(
-        (_, i) => id(yearButtonId(i + 1)) === pressed,
+      const reading = facts.years.find((_, i) =>
+        KURUPS.some((kurup) => id(yearButtonId(kurup, i + 1)) === pressed),
       );
       if (reading !== undefined && reading.year !== facts.year) {
         goTo(reading.year);
@@ -171,10 +157,7 @@ function setupWidget(
   widgetEl.addEventListener(
     "change",
     (e) => {
-      if (e.target === kurupEl) {
-        const kurup = KURUPS.find((k) => k === kurupEl.value);
-        if (kurup !== undefined) apply({ ...state, kurup });
-      } else if (e.target === el("year-slider").closest("gmt-range")) {
+      if (e.target === el("year-slider").closest("gmt-range")) {
         draw(true);
       }
     },

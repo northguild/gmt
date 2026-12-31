@@ -3,17 +3,16 @@
  * Counts are derived from the package's exports map, never typed.
  */
 
-import { BURMESE_RANGE } from "~/data/burmese-calendar";
-import { BIKRAM_SAMBAT_RANGE } from "~/data/nepal-calendars";
+import { CALENDAR_FACTS } from "~/data/calendar-facts";
+import { BURMESE_RANGE, BIKRAM_SAMBAT_RANGE } from "~/data/calendar-ranges";
 import { gmtSubpaths as subpaths } from "~/test/gmt-package-exports";
 import {
   CALENDRICAL_CALENDARS,
   CALENDRICAL_IDS,
   CALENDRICAL_OUTSIDE_REGISTRY,
-  FIXED_KIND_CALENDARS,
+  FEAST_LANE_CALENDARS,
   GREGORY_MONTH_CALENDARS,
   calendarNames,
-  fixedKindsAreComplete,
 } from "./calendrical-calendars";
 import { CALENDRICAL_KINDS } from "./calendrical-kinds";
 
@@ -50,7 +49,7 @@ describe("CALENDRICAL_CALENDARS", () => {
       expect.arrayContaining([BURMESE_RANGE.first, BURMESE_RANGE.last]),
     );
     expect(calendarNames()).toMatch(
-      /Vietnamese, Burmese, Khmer lunar, Lao lunar, Thai lunar, Tibetan and Mongolian$/,
+      /^Armenian, Baháʼí, Bikram Sambat, Burmese, Julian, Khmer lunar, Lao lunar, Mongolian, Nanakshahi, Revised Julian, Thai lunar, Tibetan and Vietnamese$/,
     );
   });
 
@@ -62,22 +61,18 @@ describe("CALENDRICAL_CALENDARS", () => {
     );
   });
 
-  it("lists exactly the rows with a holiday kind, each kind once", () => {
-    expect(FIXED_KIND_CALENDARS.map((r) => r.id)).toEqual(
-      CALENDRICAL_CALENDARS.filter((r) => r.fixedKind !== null).map(
-        (r) => r.id,
-      ),
-    );
-    const kinds = FIXED_KIND_CALENDARS.map((r) => r.fixedKind);
-    expect(new Set(kinds).size).toBe(kinds.length);
-    expect(fixedKindsAreComplete).toBe(true);
+  it("gives the Feast Finder a lane for the two calendars with a fixed Christmas", () => {
+    expect(FEAST_LANE_CALENDARS.map((r) => r.id)).toEqual([
+      "julian",
+      "revised-julian",
+    ]);
   });
 
   it("gives a published limit to the Baháʼí and Bikram Sambat rows", () => {
     expect(
-      CALENDRICAL_CALENDARS.filter((r) => r.published !== null).map(
-        (r) => r.id,
-      ),
+      CALENDRICAL_CALENDARS.filter(
+        (r) => CALENDAR_FACTS[r.id].published !== null,
+      ).map((r) => r.id),
     ).toEqual(["bahai", "bikram-sambat"]);
   });
 

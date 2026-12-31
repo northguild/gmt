@@ -115,8 +115,11 @@ describe("Ten Weeks Side by Side", () => {
     expect(day("2026-06-16")).toHaveFocus();
   });
 
-  it("reads NO SIGNAL for refused text and keeps the two weeks", async () => {
-    const { root } = await mount({ date: "2026-02-30" }, "NO SIGNAL");
+  it("says refused text cannot be read and keeps the two weeks", async () => {
+    const { root } = await mount(
+      { date: "2026-02-30" },
+      "The library cannot read this date.",
+    );
     expect(
       screen.queryByRole("link", { name: /Pawukon Cycle Map/ }),
     ).not.toBeInTheDocument();

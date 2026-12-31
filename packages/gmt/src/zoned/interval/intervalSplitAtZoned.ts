@@ -4,7 +4,7 @@ import {
 } from "../../internal";
 import { calendarZonedOf } from "../../internal/calendarZonedString";
 import { calendarZonedIntervalOf } from "../../internal/intervalChecks";
-import type { Temporal } from "../../internal/temporal";
+import { parseEvery } from "../../internal/parseEvery";
 
 /**
  * Split a zoned interval at arbitrary `points`, producing consecutive sub-intervals.
@@ -70,22 +70,11 @@ export function intervalSplitAtZoned(
       return [];
     }
 
-    const pointValues: Temporal.ZonedDateTime[] = [];
-    if (
-      !points.every((point, index) => {
-        const value = calendarZonedOf(point);
-        if (value === null) {
-          return false;
-        }
-        pointValues[index] = value;
-        return true;
-      })
-    ) {
+    const pointValues = parseEvery(points, calendarZonedOf);
+    if (pointValues === null) {
       return [];
     }
 
-    // D4-zoned reject gate: the interval's endpoints AND every split point must agree on a
-    // calendar, or there is no calendar to express the returned sub-intervals in.
     const calendar = calendarOfAllZonedValues([start, end, ...points]);
     if (!calendar) {
       return [];

@@ -5,7 +5,7 @@
  * No DOM. The site types no string width; every sample comes from `buildModel` over the library.
  */
 import type { CalendarLib } from "./calendar-lib";
-import { CONVERTER_PRESETS } from "./calendar-converter-presets";
+import { CONVERTER_PRESETS } from "~/data/calendar-converter-presets";
 import { buildModel, eraText } from "./calendar-converter";
 import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import type { NativeTemporal } from "./native-temporal";

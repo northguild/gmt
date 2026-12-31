@@ -49,7 +49,7 @@ describe("the converter", () => {
     await settled();
     expect(summary()).toHaveTextContent("December 25, 2023");
     expect(summary()).toHaveTextContent("January 7, 2024");
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await expectNoAxeViolations(rendered.root);
   });
 
@@ -63,17 +63,27 @@ describe("the converter", () => {
       await rendered.user.selectOptions(preset(), id);
       expect(preset()).toHaveValue(id);
       await vi.waitFor(() =>
-        expect(summary()).not.toHaveTextContent("NO SIGNAL"),
+        expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/),
       );
     },
   );
 
-  it("reads NO SIGNAL for a date the library refuses", async () => {
+  it("says a date the library refuses cannot be read", async () => {
     const rendered = await mount({ date: "2024-02-30" });
     await vi.waitFor(() =>
-      expect(summary()).toHaveTextContent("2024-02-30: NO SIGNAL"),
+      expect(summary()).toHaveTextContent(
+        "2024-02-30: The library cannot read this date.",
+      ),
     );
     await expectNoAxeViolations(rendered.root);
+  });
+
+  it("says the almanac's number of a leap month beside its code", async () => {
+    await mount({ date: "2024-07-06" });
+    expect(summary()).toHaveTextContent("the almanac's leap 6th month");
+    expect(
+      screen.getByText("The almanac's leap 6th month; code M05L."),
+    ).toBeInTheDocument();
   });
 
   it("follows a typed date", async () => {
@@ -135,7 +145,7 @@ describe("the converter", () => {
     await settled();
     const none = "Bikram Sambat: no date in this calendar.";
     await vi.waitFor(() => expect(summary()).toHaveTextContent(none));
-    expect(summary()).not.toHaveTextContent("NO SIGNAL");
+    expect(summary()).not.toHaveTextContent(/NO SIGNAL|cannot read/);
     await rendered.user.clear(date());
     await rendered.user.type(date(), "1943-04-14");
     await vi.waitFor(() => expect(summary()).not.toHaveTextContent(none));

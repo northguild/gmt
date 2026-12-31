@@ -110,6 +110,7 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.loLA}
       ${MustTestLocales.kmKH}
       ${MustTestLocales.boCN}
+      ${MustTestLocales.boIN}
       ${MustTestLocales.bnBD}
       ${MustTestLocales.msMY}
       ${MustTestLocales.idID}
@@ -157,6 +158,8 @@ describe("parseTimeWithPattern", () => {
       ${MustTestLocales.kmKH} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.boCN} | ${"02:30 ཕྱི་དྲོ་"}   | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.boCN} | ${"02:30 སྔ་དྲོ་"}   | ${"hh:mm a"}  | ${"02:30:00"}
+      ${MustTestLocales.boIN} | ${"2:30 ཕྱི་དྲོ་"}    | ${"h:mm a"}   | ${"14:30:00"}
+      ${MustTestLocales.boIN} | ${"2:30 སྔ་དྲོ་"}    | ${"h:mm a"}   | ${"02:30:00"}
       ${MustTestLocales.bnBD} | ${"02:30 AM"}     | ${"hh:mm a"}  | ${"02:30:00"}
       ${MustTestLocales.msMY} | ${"02:30 PTG"}    | ${"hh:mm a"}  | ${"14:30:00"}
       ${MustTestLocales.msMY} | ${"02:30 PG"}     | ${"hh:mm a"}  | ${"02:30:00"}

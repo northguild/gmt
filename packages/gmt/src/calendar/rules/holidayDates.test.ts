@@ -1,4 +1,5 @@
 import { Temporal } from "../../internal/temporal";
+import { julian, revisedJulian } from "../../test/computedHolidayRules";
 import { holidayDates } from "./holidayDates";
 
 const UTC = { weekend: [6, 7], holidays: [], timeZone: "UTC" };
@@ -14,84 +15,84 @@ HOLEY[1] = "2026-03-20";
 // 2026-06-17 Wednesday, 2026-12-25 Friday, 2026-01-19 Monday.
 describe("holidayDates", () => {
   it.each`
-    rule                                                                                                | year       | expected                        | why
-    ${{ kind: "calendarFixed", calendar: "islamic-umalqura", monthCode: "M10", day: 1 }}                | ${2026}    | ${["2026-03-20"]}               | ${"1 Shawwal 1447"}
-    ${{ kind: "calendarFixed", calendar: "islamic-civil", monthCode: "M10", day: 1 }}                   | ${2026}    | ${["2026-03-20"]}               | ${"1 Shawwal 1447, civil"}
-    ${{ kind: "calendarFixed", calendar: "islamic-civil", monthCode: "M10", day: 1 }}                   | ${2000}    | ${["2000-01-08", "2000-12-28"]} | ${"two Islamic years start Shawwal in one ISO year"}
-    ${{ kind: "calendarFixed", calendar: "islamicc", monthCode: "M10", day: 1 }}                        | ${2026}    | ${["2026-03-20"]}               | ${"alias islamicc"}
-    ${{ kind: "calendarFixed", calendar: "islamic-umalqura", monthCode: "M12", day: 30 }}               | ${2026}    | ${[]}                           | ${"month 12 of 1447 has 29 days"}
-    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M07", day: 15 }}                         | ${2026}    | ${["2026-04-02"]}               | ${"15 Nisan 5786"}
-    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M07", day: 15, observed: MON_FRI }}      | ${2026}    | ${["2026-04-06"]}               | ${"Thursday moves to Monday, original not returned"}
-    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M05L", day: 1 }}                         | ${2024}    | ${["2024-02-10"]}               | ${"1 Adar I 5784"}
-    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M05L", day: 1 }}                         | ${2025}    | ${[]}                           | ${"5785 and 5786 have no leap month"}
-    ${{ kind: "calendarFixed", calendar: "persian", monthCode: "M01", day: 1 }}                         | ${2026}    | ${["2026-03-21"]}               | ${"1 Farvardin 1405"}
-    ${{ kind: "calendarFixed", calendar: "ethioaa", monthCode: "M13", day: 6 }}                         | ${2026}    | ${[]}                           | ${"Pagume has 5 days in 2018 EC"}
-    ${{ kind: "calendarFixed", calendar: "ethioaa", monthCode: "M13", day: 6 }}                         | ${2027}    | ${["2027-09-11"]}               | ${"Pagume 6 of 2019 EC"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2026}    | ${["2026-02-17"]}               | ${"Chinese New Year 2026"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2025}    | ${["2025-01-29"]}               | ${"Chinese New Year 2025"}
-    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                           | ${2025}    | ${["2025-01-29"]}               | ${"Seollal 2025"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2027}    | ${["2027-02-06"]}               | ${"Chinese New Year 2027"}
-    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                           | ${2027}    | ${["2027-02-07"]}               | ${"Seollal 2027"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2028}    | ${["2028-01-26"]}               | ${"Chinese New Year 2028"}
-    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                           | ${2028}    | ${["2028-01-27"]}               | ${"Seollal 2028"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2029}    | ${["2029-02-13"]}               | ${"Chinese New Year 2029"}
-    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                           | ${2029}    | ${["2029-02-13"]}               | ${"Seollal 2029"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2030}    | ${["2030-02-03"]}               | ${"Chinese New Year 2030"}
-    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                           | ${2030}    | ${["2030-02-03"]}               | ${"Seollal 2030"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                         | ${2031}    | ${["2031-01-23"]}               | ${"Chinese New Year 2031"}
-    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                           | ${2031}    | ${["2031-01-23"]}               | ${"Seollal 2031"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }}                        | ${1917}    | ${["1917-03-23"]}               | ${"1 leap second month 1917"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }}                        | ${2024}    | ${[]}                           | ${"2024 has no leap month"}
-    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M06", day: 30 }}                        | ${2024}    | ${[]}                           | ${"month 6 of 2024 has 29 days"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${2023}    | ${["2023-01-07"]}               | ${"Julian Christmas 2022 is 7 January 2023"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${2024}    | ${["2024-01-07"]}               | ${"Julian 25 December 2023"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${2100}    | ${["2100-01-07"]}               | ${"Julian 2099 Christmas, last 7 January"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${2101}    | ${["2101-01-08"]}               | ${"Julian 2100 is leap, ISO 2100 is not"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${1099}    | ${["1099-12-31"]}               | ${"Julian 25 December 1099 is ISO 31 December"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${1100}    | ${[]}                           | ${"Julian lag passes 6 days: 1100 holds no Julian Christmas"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25 }}                                               | ${1101}    | ${["1101-01-01"]}               | ${"Julian 25 December 1100 is ISO 1 January 1101"}
-    ${{ kind: "julianFixed", monthCode: "M02", day: 29 }}                                               | ${2024}    | ${["2024-03-13"]}               | ${"Julian 29 February 2024"}
-    ${{ kind: "julianFixed", monthCode: "M02", day: 29 }}                                               | ${2023}    | ${[]}                           | ${"Julian 2023 is common"}
-    ${{ kind: "julianFixed", monthCode: "M02", day: 29 }}                                               | ${2100}    | ${["2100-03-14"]}               | ${"Julian 2100 is leap"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 25, observed: { 6: { next: 1 }, 7: { next: 1 } } }} | ${2023}    | ${["2023-01-09"]}               | ${"7 January 2023 is a Saturday, moves to Monday"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 25 }}                                        | ${2024}    | ${["2024-12-25"]}               | ${"Revised Julian matches ISO in 2024"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 25 }}                                        | ${2799}    | ${["2799-12-25"]}               | ${"Revised Julian matches ISO in 2799"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 25 }}                                        | ${2800}    | ${["2800-12-24"]}               | ${"ISO 2800 is leap, Revised Julian 2800 is not"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 25 }}                                        | ${2900}    | ${["2900-12-25"]}               | ${"back in step in 2900"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 25 }}                                        | ${3600}    | ${["3600-12-24"]}               | ${"3600 mod 900 = 0, Revised Julian common"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M02", day: 29 }}                                        | ${2024}    | ${["2024-02-29"]}               | ${"Revised Julian leap 2024"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M02", day: 29 }}                                        | ${1600}    | ${[]}                           | ${"1600 mod 900 = 700, Revised Julian common"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M02", day: 29 }}                                        | ${2800}    | ${[]}                           | ${"2800 revised-julian common"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M02", day: 29 }}                                        | ${2900}    | ${["2900-02-28"]}               | ${"Revised Julian 2900 is leap, ISO 2900 is not"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M01", day: 1 }}                                         | ${2800}    | ${["2800-01-01", "2800-12-31"]} | ${"Revised Julian 2800 starts twice: 1 January and 31 December"}
-    ${{ kind: "revisedJulianFixed", monthCode: "M12", day: 31 }}                                        | ${1600}    | ${["1600-01-01", "1600-12-31"]} | ${"Revised Julian 1599 ends on ISO 1 January 1600 and 1600 on 31 December"}
-    ${{ kind: "julianFixed", monthCode: "M01", day: 1 }}                                                | ${-271821} | ${["-271821-06-01"]}            | ${"window starts at -271821-04-19"}
-    ${{ kind: "julianFixed", monthCode: "M11", day: 1 }}                                                | ${-271821} | ${[]}                           | ${"Julian 1 November falls before the range"}
-    ${{ kind: "julianFixed", monthCode: "M12", day: 31 }}                                               | ${275760}  | ${["+275760-08-27"]}            | ${"Julian 275754 31 December"}
-    ${{ kind: "julianFixed", monthCode: "M01", day: 20 }}                                               | ${275760}  | ${[]}                           | ${"Julian 275755 20 January is after the range"}
-    ${{ kind: "fixed", month: 2, day: 29 }}                                                             | ${2026}    | ${[]}                           | ${"common year skips 29 February"}
-    ${{ kind: "fixed", month: 2, day: 29 }}                                                             | ${2024}    | ${["2024-02-29"]}               | ${"leap year"}
-    ${{ kind: "fixed", month: 2, day: 29, observed: MON_FRI }}                                          | ${2024}    | ${["2024-03-04"]}               | ${"Thursday 29 February moves to Monday 4 March"}
-    ${{ kind: "fixed", month: 1, day: 1, observed: { 6: { previous: 5 } } }}                            | ${2028}    | ${["2027-12-31"]}               | ${"observed date crosses into the previous year"}
-    ${{ kind: "fixed", month: 1, day: 1, observed: { 6: { previous: 5 } } }}                            | ${2027}    | ${["2027-01-01"]}               | ${"Friday is not moved"}
-    ${{ kind: "fixed", month: 6, day: 17, observed: { 2: { previous: 1 }, 3: { previous: 1 } } }}       | ${2026}    | ${["2026-06-15"]}               | ${"Wednesday moves to Monday; Wednesday not returned"}
-    ${{ kind: "fixed", month: 12, day: 25, observed: { 6: "nextWorkingDay" } }}                         | ${2026}    | ${[]}                           | ${"policy needs a calendar, none given"}
-    ${{ kind: "fixed", month: 12, day: 25 }}                                                            | ${2026}    | ${["2026-12-25"]}               | ${"no observed: not shifted"}
-    ${{ kind: "nthWeekday", month: 1, weekday: 1, n: 3 }}                                               | ${2026}    | ${["2026-01-19"]}               | ${"third Monday of January"}
-    ${{ kind: "nthWeekday", month: 2, weekday: 5, n: 5 }}                                               | ${2026}    | ${[]}                           | ${"no fifth Friday in February 2026"}
-    ${{ kind: "easterRelative", offsetDays: -2 }}                                                       | ${2024}    | ${["2024-03-29"]}               | ${"Easter minus 2"}
-    ${{ kind: "easterRelative", offsetDays: 1 }}                                                        | ${2024}    | ${["2024-04-01"]}               | ${"Easter plus 1"}
-    ${{ kind: "easterRelative", offsetDays: 49 }}                                                       | ${2026}    | ${["2026-05-24"]}               | ${"Easter plus 49"}
-    ${{ kind: "easterRelative", offsetDays: -48 }}                                                      | ${2026}    | ${["2026-02-16"]}               | ${"Easter minus 48"}
-    ${{ kind: "easterRelative", offsetDays: -100 }}                                                     | ${2026}    | ${["2026-12-18"]}               | ${"Easter 2027 minus 100"}
-    ${{ kind: "easterRelative", offsetDays: 280 }}                                                      | ${2026}    | ${["2026-01-25"]}               | ${"Easter 2025 plus 280"}
-    ${{ kind: "easterRelative", offsetDays: 260 }}                                                      | ${2026}    | ${["2026-01-05", "2026-12-21"]} | ${"Easters 2025 and 2026 plus 260"}
-    ${{ kind: "easterRelative", offsetDays: 0, computus: "julian" }}                                    | ${2024}    | ${["2024-05-05"]}               | ${"Julian Easter 2024"}
-    ${{ kind: "easterRelative", offsetDays: Number.MAX_SAFE_INTEGER }}                                  | ${2026}    | ${[]}                           | ${"offset beyond Temporal's range"}
-    ${{ kind: "easterRelative", offsetDays: -Number.MAX_SAFE_INTEGER, computus: "julian" }}             | ${2026}    | ${[]}                           | ${"negative offset beyond Temporal's range"}
-    ${{ kind: "dates", dates: ["2026-03-20", "2027-03-09"] }}                                           | ${2026}    | ${["2026-03-20"]}               | ${"only dates inside the year"}
-    ${{ kind: "dates", dates: ["2026-12-31", "2026-01-01", "2026-12-31"] }}                             | ${2026}    | ${["2026-01-01", "2026-12-31"]} | ${"sorted, no repeats"}
-    ${{ kind: "dates", dates: [] }}                                                                     | ${2026}    | ${[]}                           | ${"empty list"}
+    rule                                                                                           | year       | expected                        | why
+    ${{ kind: "calendarFixed", calendar: "islamic-umalqura", monthCode: "M10", day: 1 }}           | ${2026}    | ${["2026-03-20"]}               | ${"1 Shawwal 1447"}
+    ${{ kind: "calendarFixed", calendar: "islamic-civil", monthCode: "M10", day: 1 }}              | ${2026}    | ${["2026-03-20"]}               | ${"1 Shawwal 1447, civil"}
+    ${{ kind: "calendarFixed", calendar: "islamic-civil", monthCode: "M10", day: 1 }}              | ${2000}    | ${["2000-01-08", "2000-12-28"]} | ${"two Islamic years start Shawwal in one ISO year"}
+    ${{ kind: "calendarFixed", calendar: "islamicc", monthCode: "M10", day: 1 }}                   | ${2026}    | ${["2026-03-20"]}               | ${"alias islamicc"}
+    ${{ kind: "calendarFixed", calendar: "islamic-umalqura", monthCode: "M12", day: 30 }}          | ${2026}    | ${[]}                           | ${"month 12 of 1447 has 29 days"}
+    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M07", day: 15 }}                    | ${2026}    | ${["2026-04-02"]}               | ${"15 Nisan 5786"}
+    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M07", day: 15, observed: MON_FRI }} | ${2026}    | ${["2026-04-06"]}               | ${"Thursday moves to Monday, original not returned"}
+    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M05L", day: 1 }}                    | ${2024}    | ${["2024-02-10"]}               | ${"1 Adar I 5784"}
+    ${{ kind: "calendarFixed", calendar: "hebrew", monthCode: "M05L", day: 1 }}                    | ${2025}    | ${[]}                           | ${"5785 and 5786 have no leap month"}
+    ${{ kind: "calendarFixed", calendar: "persian", monthCode: "M01", day: 1 }}                    | ${2026}    | ${["2026-03-21"]}               | ${"1 Farvardin 1405"}
+    ${{ kind: "calendarFixed", calendar: "ethioaa", monthCode: "M13", day: 6 }}                    | ${2026}    | ${[]}                           | ${"Pagume has 5 days in 2018 EC"}
+    ${{ kind: "calendarFixed", calendar: "ethioaa", monthCode: "M13", day: 6 }}                    | ${2027}    | ${["2027-09-11"]}               | ${"Pagume 6 of 2019 EC"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2026}    | ${["2026-02-17"]}               | ${"Chinese New Year 2026"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2025}    | ${["2025-01-29"]}               | ${"Chinese New Year 2025"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2025}    | ${["2025-01-29"]}               | ${"Seollal 2025"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2027}    | ${["2027-02-06"]}               | ${"Chinese New Year 2027"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2027}    | ${["2027-02-07"]}               | ${"Seollal 2027"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2028}    | ${["2028-01-26"]}               | ${"Chinese New Year 2028"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2028}    | ${["2028-01-27"]}               | ${"Seollal 2028"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2029}    | ${["2029-02-13"]}               | ${"Chinese New Year 2029"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2029}    | ${["2029-02-13"]}               | ${"Seollal 2029"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2030}    | ${["2030-02-03"]}               | ${"Chinese New Year 2030"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2030}    | ${["2030-02-03"]}               | ${"Seollal 2030"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M01", day: 1 }}                    | ${2031}    | ${["2031-01-23"]}               | ${"Chinese New Year 2031"}
+    ${{ kind: "calendarFixed", calendar: "dangi", monthCode: "M01", day: 1 }}                      | ${2031}    | ${["2031-01-23"]}               | ${"Seollal 2031"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }}                   | ${1917}    | ${["1917-03-23"]}               | ${"1 leap second month 1917"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M02L", day: 1 }}                   | ${2024}    | ${[]}                           | ${"2024 has no leap month"}
+    ${{ kind: "calendarFixed", calendar: "chinese", monthCode: "M06", day: 30 }}                   | ${2024}    | ${[]}                           | ${"month 6 of 2024 has 29 days"}
+    ${julian("M12", 25)}                                                                           | ${2023}    | ${["2023-01-07"]}               | ${"Julian Christmas 2022 is 7 January 2023"}
+    ${julian("M12", 25)}                                                                           | ${2024}    | ${["2024-01-07"]}               | ${"Julian 25 December 2023"}
+    ${julian("M12", 25)}                                                                           | ${2100}    | ${["2100-01-07"]}               | ${"Julian 2099 Christmas, last 7 January"}
+    ${julian("M12", 25)}                                                                           | ${2101}    | ${["2101-01-08"]}               | ${"Julian 2100 is leap, ISO 2100 is not"}
+    ${julian("M12", 25)}                                                                           | ${1099}    | ${["1099-12-31"]}               | ${"Julian 25 December 1099 is ISO 31 December"}
+    ${julian("M12", 25)}                                                                           | ${1100}    | ${[]}                           | ${"Julian lag passes 6 days: 1100 holds no Julian Christmas"}
+    ${julian("M12", 25)}                                                                           | ${1101}    | ${["1101-01-01"]}               | ${"Julian 25 December 1100 is ISO 1 January 1101"}
+    ${julian("M02", 29)}                                                                           | ${2024}    | ${["2024-03-13"]}               | ${"Julian 29 February 2024"}
+    ${julian("M02", 29)}                                                                           | ${2023}    | ${[]}                           | ${"Julian 2023 is common"}
+    ${julian("M02", 29)}                                                                           | ${2100}    | ${["2100-03-14"]}               | ${"Julian 2100 is leap"}
+    ${{ ...julian("M12", 25), observed: { 6: { next: 1 }, 7: { next: 1 } } }}                      | ${2023}    | ${["2023-01-09"]}               | ${"7 January 2023 is a Saturday, moves to Monday"}
+    ${revisedJulian("M12", 25)}                                                                    | ${2024}    | ${["2024-12-25"]}               | ${"Revised Julian matches ISO in 2024"}
+    ${revisedJulian("M12", 25)}                                                                    | ${2799}    | ${["2799-12-25"]}               | ${"Revised Julian matches ISO in 2799"}
+    ${revisedJulian("M12", 25)}                                                                    | ${2800}    | ${["2800-12-24"]}               | ${"ISO 2800 is leap, Revised Julian 2800 is not"}
+    ${revisedJulian("M12", 25)}                                                                    | ${2900}    | ${["2900-12-25"]}               | ${"back in step in 2900"}
+    ${revisedJulian("M12", 25)}                                                                    | ${3600}    | ${["3600-12-24"]}               | ${"3600 mod 900 = 0, Revised Julian common"}
+    ${revisedJulian("M02", 29)}                                                                    | ${2024}    | ${["2024-02-29"]}               | ${"Revised Julian leap 2024"}
+    ${revisedJulian("M02", 29)}                                                                    | ${1600}    | ${[]}                           | ${"1600 mod 900 = 700, Revised Julian common"}
+    ${revisedJulian("M02", 29)}                                                                    | ${2800}    | ${[]}                           | ${"2800 revised-julian common"}
+    ${revisedJulian("M02", 29)}                                                                    | ${2900}    | ${["2900-02-28"]}               | ${"Revised Julian 2900 is leap, ISO 2900 is not"}
+    ${revisedJulian("M01", 1)}                                                                     | ${2800}    | ${["2800-01-01", "2800-12-31"]} | ${"Revised Julian 2800 starts twice: 1 January and 31 December"}
+    ${revisedJulian("M12", 31)}                                                                    | ${1600}    | ${["1600-01-01", "1600-12-31"]} | ${"Revised Julian 1599 ends on ISO 1 January 1600 and 1600 on 31 December"}
+    ${julian("M01", 1)}                                                                            | ${-271821} | ${["-271821-06-01"]}            | ${"window starts at -271821-04-19"}
+    ${julian("M11", 1)}                                                                            | ${-271821} | ${[]}                           | ${"Julian 1 November falls before the range"}
+    ${julian("M12", 31)}                                                                           | ${275760}  | ${["+275760-08-27"]}            | ${"Julian 275754 31 December"}
+    ${julian("M01", 20)}                                                                           | ${275760}  | ${[]}                           | ${"Julian 275755 20 January is after the range"}
+    ${{ kind: "fixed", month: 2, day: 29 }}                                                        | ${2026}    | ${[]}                           | ${"common year skips 29 February"}
+    ${{ kind: "fixed", month: 2, day: 29 }}                                                        | ${2024}    | ${["2024-02-29"]}               | ${"leap year"}
+    ${{ kind: "fixed", month: 2, day: 29, observed: MON_FRI }}                                     | ${2024}    | ${["2024-03-04"]}               | ${"Thursday 29 February moves to Monday 4 March"}
+    ${{ kind: "fixed", month: 1, day: 1, observed: { 6: { previous: 5 } } }}                       | ${2028}    | ${["2027-12-31"]}               | ${"observed date crosses into the previous year"}
+    ${{ kind: "fixed", month: 1, day: 1, observed: { 6: { previous: 5 } } }}                       | ${2027}    | ${["2027-01-01"]}               | ${"Friday is not moved"}
+    ${{ kind: "fixed", month: 6, day: 17, observed: { 2: { previous: 1 }, 3: { previous: 1 } } }}  | ${2026}    | ${["2026-06-15"]}               | ${"Wednesday moves to Monday; Wednesday not returned"}
+    ${{ kind: "fixed", month: 12, day: 25, observed: { 6: "nextWorkingDay" } }}                    | ${2026}    | ${[]}                           | ${"policy needs a calendar, none given"}
+    ${{ kind: "fixed", month: 12, day: 25 }}                                                       | ${2026}    | ${["2026-12-25"]}               | ${"no observed: not shifted"}
+    ${{ kind: "nthWeekday", month: 1, weekday: 1, n: 3 }}                                          | ${2026}    | ${["2026-01-19"]}               | ${"third Monday of January"}
+    ${{ kind: "nthWeekday", month: 2, weekday: 5, n: 5 }}                                          | ${2026}    | ${[]}                           | ${"no fifth Friday in February 2026"}
+    ${{ kind: "easterRelative", offsetDays: -2, computus: "gregory" }}                             | ${2024}    | ${["2024-03-29"]}               | ${"Easter minus 2"}
+    ${{ kind: "easterRelative", offsetDays: 1, computus: "gregory" }}                              | ${2024}    | ${["2024-04-01"]}               | ${"Easter plus 1"}
+    ${{ kind: "easterRelative", offsetDays: 49, computus: "gregory" }}                             | ${2026}    | ${["2026-05-24"]}               | ${"Easter plus 49"}
+    ${{ kind: "easterRelative", offsetDays: -48, computus: "gregory" }}                            | ${2026}    | ${["2026-02-16"]}               | ${"Easter minus 48"}
+    ${{ kind: "easterRelative", offsetDays: -100, computus: "gregory" }}                           | ${2026}    | ${["2026-12-18"]}               | ${"Easter 2027 minus 100"}
+    ${{ kind: "easterRelative", offsetDays: 280, computus: "gregory" }}                            | ${2026}    | ${["2026-01-25"]}               | ${"Easter 2025 plus 280"}
+    ${{ kind: "easterRelative", offsetDays: 260, computus: "gregory" }}                            | ${2026}    | ${["2026-01-05", "2026-12-21"]} | ${"Easters 2025 and 2026 plus 260"}
+    ${{ kind: "easterRelative", offsetDays: 0, computus: "julian" }}                               | ${2024}    | ${["2024-05-05"]}               | ${"Julian Easter 2024"}
+    ${{ kind: "easterRelative", offsetDays: Number.MAX_SAFE_INTEGER, computus: "gregory" }}        | ${2026}    | ${[]}                           | ${"offset beyond Temporal's range"}
+    ${{ kind: "easterRelative", offsetDays: -Number.MAX_SAFE_INTEGER, computus: "julian" }}        | ${2026}    | ${[]}                           | ${"negative offset beyond Temporal's range"}
+    ${{ kind: "dates", dates: ["2026-03-20", "2027-03-09"] }}                                      | ${2026}    | ${["2026-03-20"]}               | ${"only dates inside the year"}
+    ${{ kind: "dates", dates: ["2026-12-31", "2026-01-01", "2026-12-31"] }}                        | ${2026}    | ${["2026-01-01", "2026-12-31"]} | ${"sorted, no repeats"}
+    ${{ kind: "dates", dates: [] }}                                                                | ${2026}    | ${[]}                           | ${"empty list"}
   `("$why: year $year gives $expected", ({ rule, year, expected }) => {
     expect(holidayDates({ name: "x", ...rule }, year)).toEqual(expected);
   });
@@ -357,8 +358,10 @@ describe("holidayDates", () => {
     ${{ name: "x", kind: "nthWeekday", month: 1, weekday: 1, n: 0 }}                             | ${"nthWeekday m1 wd1 n 0"}
     ${{ name: "x", kind: "nthWeekday", month: 1, weekday: 1, n: "first" }}                       | ${"nthWeekday m1 wd1 n first"}
     ${{ name: "x", kind: "nthWeekday", month: 1, weekday: 8, n: 1 }}                             | ${"nthWeekday m1 wd8 n 1"}
-    ${{ name: "x", kind: "easterRelative", offsetDays: 1.5 }}                                    | ${"easter offset 1.5"}
-    ${{ name: "x", kind: "easterRelative", offsetDays: 2 ** 53 }}                                | ${"easter offset 2**53"}
+    ${{ name: "x", kind: "easterRelative", offsetDays: 1.5, computus: "gregory" }}               | ${"easter offset 1.5"}
+    ${{ name: "x", kind: "easterRelative", offsetDays: 2 ** 53, computus: "gregory" }}           | ${"easter offset 2**53"}
+    ${{ name: "x", kind: "easterRelative", offsetDays: 0 }}                                      | ${"easter offset 0, no computus"}
+    ${{ name: "x", kind: "easterRelative", offsetDays: 0, computus: "gregory " }}                | ${"easter offset 0 'gregory '"}
     ${{ name: "x", kind: "easterRelative", offsetDays: 0, computus: "orthodox" }}                | ${"easter offset 0 orthodox"}
     ${{ name: "x", kind: "dates", dates: ["2026-02-30"] }}                                       | ${"dates ['2026-02-30']"}
     ${{ name: "x", kind: "dates", dates: "2026-01-01" }}                                         | ${"dates '2026-01-01'"}
@@ -575,7 +578,7 @@ describe("holidayDates", () => {
     ${{ kind: "calendarFixed", calendar: "iso8601", monthCode: "M09", day: 14 }} | ${275760}  | ${[]}                | ${"calendarFixed iso8601 M09 day 14"}
     ${{ kind: "calendarFixed", calendar: "gregory", monthCode: "M01", day: 1 }}  | ${275760}  | ${["+275760-01-01"]} | ${"calendarFixed gregory M01 day 1"}
     ${{ kind: "calendarFixed", calendar: "gregory", monthCode: "M01", day: 1 }}  | ${-271821} | ${[]}                | ${"calendarFixed gregory M01 day 1"}
-    ${{ kind: "easterRelative", offsetDays: 0 }}                                 | ${275760}  | ${["+275760-03-30"]} | ${"easter offset 0"}
+    ${{ kind: "easterRelative", offsetDays: 0, computus: "gregory" }}            | ${275760}  | ${["+275760-03-30"]} | ${"easter offset 0"}
     ${{ kind: "nthWeekday", month: 9, weekday: 6, n: 2 }}                        | ${275760}  | ${["+275760-09-13"]} | ${"nthWeekday m9 wd6 n 2"}
     ${{ kind: "nthWeekday", month: 9, weekday: 6, n: "last" }}                   | ${275760}  | ${[]}                | ${"nthWeekday m9 wd6 n last"}
     ${{ kind: "nthWeekday", month: 4, weekday: 1, n: 3 }}                        | ${-271821} | ${["-271821-04-19"]} | ${"nthWeekday m4 wd1 n 3"}
@@ -589,39 +592,36 @@ describe("holidayDates", () => {
     },
   );
 
-  // A calendar read at a Temporal range limit may be unreliable (polyfill Hebrew years before 1);
-  // what must hold is that the call never throws and returns at most the year's own dates.
+  // The expected dates come from the arithmetic calendar rules (Reingold and Dershowitz, Calendrical
+  // Calculations), computed apart from the library. An empty list means day 1 of that month falls
+  // outside Temporal's date range in that year. Umm al-Qura past its tables is the civil calendar.
   it.each`
-    calendar              | monthCode | year
-    ${"hebrew"}           | ${"M07"}  | ${-271821}
-    ${"hebrew"}           | ${"M07"}  | ${275760}
-    ${"hebrew"}           | ${"M07"}  | ${270000}
-    ${"islamic-civil"}    | ${"M10"}  | ${-271821}
-    ${"islamic-civil"}    | ${"M10"}  | ${275760}
-    ${"islamic-umalqura"} | ${"M10"}  | ${-271821}
-    ${"islamic-umalqura"} | ${"M10"}  | ${275760}
-    ${"persian"}          | ${"M01"}  | ${-271821}
-    ${"persian"}          | ${"M01"}  | ${275760}
-    ${"indian"}           | ${"M01"}  | ${-271821}
-    ${"indian"}           | ${"M01"}  | ${275760}
-    ${"ethioaa"}          | ${"M13"}  | ${-271821}
-    ${"ethioaa"}          | ${"M13"}  | ${275760}
-    ${"coptic"}           | ${"M13"}  | ${-271821}
-    ${"roc"}              | ${"M12"}  | ${-271821}
-    ${"japanese"}         | ${"M12"}  | ${275760}
+    calendar              | monthCode | year       | expected
+    ${"hebrew"}           | ${"M07"}  | ${-271821} | ${[]}
+    ${"hebrew"}           | ${"M07"}  | ${275760}  | ${["+275760-07-06"]}
+    ${"hebrew"}           | ${"M07"}  | ${270000}  | ${["+270000-05-16"]}
+    ${"islamic-civil"}    | ${"M10"}  | ${-271821} | ${["-271821-10-23"]}
+    ${"islamic-civil"}    | ${"M10"}  | ${275760}  | ${["+275760-01-29"]}
+    ${"islamic-umalqura"} | ${"M10"}  | ${-271821} | ${["-271821-10-23"]}
+    ${"islamic-umalqura"} | ${"M10"}  | ${275760}  | ${["+275760-01-29"]}
+    ${"persian"}          | ${"M01"}  | ${-271821} | ${[]}
+    ${"persian"}          | ${"M01"}  | ${275760}  | ${["+275760-02-29"]}
+    ${"indian"}           | ${"M01"}  | ${-271821} | ${[]}
+    ${"indian"}           | ${"M01"}  | ${275760}  | ${["+275760-03-21"]}
+    ${"ethioaa"}          | ${"M13"}  | ${-271821} | ${[]}
+    ${"ethioaa"}          | ${"M13"}  | ${275760}  | ${["+275760-04-20"]}
+    ${"coptic"}           | ${"M13"}  | ${-271821} | ${[]}
+    ${"roc"}              | ${"M12"}  | ${-271821} | ${["-271821-12-01"]}
+    ${"japanese"}         | ${"M12"}  | ${275760}  | ${[]}
   `(
-    "calendarFixed $calendar $monthCode at year $year stays inside that ISO year",
-    ({ calendar, monthCode, year }) => {
-      const dates = holidayDates(
-        { name: "x", kind: "calendarFixed", calendar, monthCode, day: 1 },
-        year,
-      );
-      const sign = year < 0 ? "-" : "+";
-      const prefix = `${sign}${String(Math.abs(year)).padStart(6, "0")}-`;
-
-      expect(dates.length).toBeLessThanOrEqual(2);
-      expect(dates.every((date) => date.startsWith(prefix))).toBe(true);
-      expect([...dates].sort()).toEqual(dates);
+    "calendarFixed $calendar $monthCode at year $year gives $expected",
+    ({ calendar, monthCode, year, expected }) => {
+      expect(
+        holidayDates(
+          { name: "x", kind: "calendarFixed", calendar, monthCode, day: 1 },
+          year,
+        ),
+      ).toEqual(expected);
     },
   );
 
@@ -730,6 +730,7 @@ describe("holidayDates", () => {
           name: "x",
           kind: "easterRelative",
           offsetDays: -2,
+          computus: "gregory",
           ...extras,
         } as never,
         2024,
@@ -770,6 +771,7 @@ describe("holidayDates", () => {
           name: "x",
           kind: "easterRelative",
           offsetDays: 0.5,
+          computus: "gregory",
           month: 1,
         } as never,
         2026,
@@ -848,4 +850,201 @@ describe("holidayDates", () => {
       holidayDates(rule as never, 2026, { calendar: calendar as never }),
     ).toEqual(["2026-06-01", "2026-06-02"]);
   });
+});
+
+// RFC 5545 §3.3.10: a negative BYMONTHDAY counts from the month's end, -1 being the last day, and a
+// date the month does not have is ignored (RFC 7529 §4.1, SKIP=OMIT), never moved.
+describe("holidayDates days counted from the month's end", () => {
+  // Gregorian month lengths; 2024 is a leap year and 2025 is not.
+  it.each`
+    month | day    | year    | expected
+    ${2}  | ${-1}  | ${2024} | ${["2024-02-29"]}
+    ${2}  | ${-1}  | ${2025} | ${["2025-02-28"]}
+    ${2}  | ${-29} | ${2024} | ${["2024-02-01"]}
+    ${2}  | ${-29} | ${2025} | ${[]}
+    ${2}  | ${-28} | ${2025} | ${["2025-02-01"]}
+    ${1}  | ${-31} | ${2026} | ${["2026-01-01"]}
+    ${4}  | ${-2}  | ${2026} | ${["2026-04-29"]}
+    ${12} | ${-1}  | ${2026} | ${["2026-12-31"]}
+  `(
+    "fixed month $month day $day in $year gives $expected",
+    ({ month, day, year, expected }) => {
+      expect(
+        holidayDates({ name: "x", kind: "fixed", month, day }, year),
+      ).toEqual(expected);
+    },
+  );
+
+  // Chinese: the days before the New Years 2024-02-10, 2025-01-29 and 2026-02-17 (Hong Kong
+  // Observatory conversion tables). Persian 1403 is a leap year, so Esfand ends on the 30th, the
+  // day before Nowruz 2025-03-21. Heshvan has 30 days in the complete year 5785 and 29 in 5786.
+  it.each`
+    calendar     | monthCode | day    | year    | expected
+    ${"chinese"} | ${"M12"}  | ${-1}  | ${2024} | ${["2024-02-09"]}
+    ${"chinese"} | ${"M12"}  | ${-1}  | ${2025} | ${["2025-01-28"]}
+    ${"chinese"} | ${"M12"}  | ${-1}  | ${2026} | ${["2026-02-16"]}
+    ${"chinese"} | ${"M12"}  | ${30}  | ${2025} | ${[]}
+    ${"chinese"} | ${"M12"}  | ${-30} | ${2024} | ${["2024-01-11"]}
+    ${"chinese"} | ${"M12"}  | ${-30} | ${2025} | ${[]}
+    ${"chinese"} | ${"M06L"} | ${-1}  | ${2025} | ${["2025-08-22"]}
+    ${"chinese"} | ${"M06L"} | ${-1}  | ${2024} | ${[]}
+    ${"persian"} | ${"M12"}  | ${-1}  | ${2025} | ${["2025-03-20"]}
+    ${"persian"} | ${"M12"}  | ${-30} | ${2026} | ${[]}
+    ${"hebrew"}  | ${"M02"}  | ${-30} | ${2024} | ${["2024-11-02"]}
+    ${"hebrew"}  | ${"M02"}  | ${-30} | ${2025} | ${[]}
+    ${"hebrew"}  | ${"M05L"} | ${-1}  | ${2026} | ${[]}
+    ${"hebrew"}  | ${"M05L"} | ${-1}  | ${2027} | ${["2027-03-09"]}
+  `(
+    "calendarFixed $calendar $monthCode day $day in $year gives $expected",
+    ({ calendar, monthCode, day, year, expected }) => {
+      expect(
+        holidayDates(
+          { name: "x", kind: "calendarFixed", calendar, monthCode, day },
+          year,
+        ),
+      ).toEqual(expected);
+    },
+  );
+
+  // The oracle is the polyfill's own arithmetic: the day before the first of Kislev.
+  it("gives Hebrew M02 day -1 as the day before M03 day 1 over 20 years", () => {
+    const got: string[] = [];
+    const want: string[] = [];
+    const lengths = new Set<number>();
+
+    for (let year = 2015; year < 2035; year++) {
+      // Kislev of the Hebrew year that began in ISO `year` starts in the same ISO year.
+      const last = Temporal.PlainDate.from(
+        { calendar: "hebrew", year: year + 3761, monthCode: "M03", day: 1 },
+        { overflow: "reject" },
+      ).subtract({ days: 1 });
+
+      lengths.add(last.day);
+      want.push(last.withCalendar("iso8601").toString());
+      got.push(
+        ...holidayDates(
+          {
+            name: "x",
+            kind: "calendarFixed",
+            calendar: "hebrew",
+            monthCode: "M02",
+            day: -1,
+          },
+          year,
+        ),
+      );
+    }
+
+    expect(got).toEqual(want);
+    expect([...lengths].sort()).toEqual([29, 30]);
+  });
+
+  // Month lengths differ from the Gregorian ones in these calendars; the oracle is the polyfill's
+  // date one day before the first of the next month.
+  it.each`
+    calendar              | year
+    ${"iso8601"}          | ${2025}
+    ${"buddhist"}         | ${2568}
+    ${"roc"}              | ${114}
+    ${"japanese"}         | ${2025}
+    ${"coptic"}           | ${1741}
+    ${"ethiopic"}         | ${2017}
+    ${"ethioaa"}          | ${7517}
+    ${"indian"}           | ${1947}
+    ${"persian"}          | ${1404}
+    ${"islamic-civil"}    | ${1446}
+    ${"islamic-tbla"}     | ${1446}
+    ${"islamic-umalqura"} | ${1446}
+  `(
+    "$calendar day -1 of each month of year $year is the day before the next month",
+    ({ calendar, year }) => {
+      const firstOfMonth = (month: number) =>
+        Temporal.PlainDate.from(
+          { calendar, year, month, day: 1 },
+          { overflow: "reject" },
+        );
+      const got: string[] = [];
+      const want: string[] = [];
+
+      for (let month = 1; month < firstOfMonth(1).monthsInYear; month++) {
+        const last = firstOfMonth(month + 1)
+          .subtract({ days: 1 })
+          .withCalendar("iso8601");
+
+        want.push(last.toString());
+        got.push(
+          ...holidayDates(
+            {
+              name: "x",
+              kind: "calendarFixed",
+              calendar,
+              monthCode: firstOfMonth(month).monthCode,
+              day: -1,
+            },
+            last.year,
+          ).filter((date) => date === last.toString()),
+        );
+      }
+
+      expect(got).toEqual(want);
+    },
+  );
+
+  // -271821-04-19 is inside a month whose first day is not representable; its last day is. Each
+  // value is the polyfill's `limit.add({ days: daysInMonth - day })` in that calendar. At the upper
+  // limit +275760-09-13 is Hebrew M09 11, Islamic civil M05 23 and Persian M07 12, of 30 days each.
+  it.each`
+    calendar           | monthCode | day    | year       | expected
+    ${"iso8601"}       | ${"M04"}  | ${-1}  | ${-271821} | ${["-271821-04-30"]}
+    ${"gregory"}       | ${"M04"}  | ${-12} | ${-271821} | ${["-271821-04-19"]}
+    ${"gregory"}       | ${"M04"}  | ${-13} | ${-271821} | ${[]}
+    ${"gregory"}       | ${"M03"}  | ${-1}  | ${-271821} | ${[]}
+    ${"hebrew"}        | ${"M11"}  | ${-1}  | ${-271821} | ${["-271821-05-15"]}
+    ${"islamic-civil"} | ${"M03"}  | ${-1}  | ${-271821} | ${["-271821-04-28"]}
+    ${"persian"}       | ${"M01"}  | ${-1}  | ${-271821} | ${["-271821-05-11"]}
+    ${"indian"}        | ${"M01"}  | ${-1}  | ${-271821} | ${["-271821-04-20"]}
+    ${"coptic"}        | ${"M03"}  | ${-1}  | ${-271821} | ${["-271821-04-26"]}
+    ${"hebrew"}        | ${"M09"}  | ${-20} | ${275760}  | ${["+275760-09-13"]}
+    ${"hebrew"}        | ${"M09"}  | ${-19} | ${275760}  | ${[]}
+    ${"islamic-civil"} | ${"M05"}  | ${-8}  | ${275760}  | ${["+275760-09-13"]}
+    ${"persian"}       | ${"M07"}  | ${-19} | ${275760}  | ${["+275760-09-13"]}
+    ${"persian"}       | ${"M07"}  | ${-1}  | ${275760}  | ${[]}
+  `(
+    "at the range limit $calendar $monthCode day $day in $year gives $expected",
+    ({ calendar, monthCode, day, year, expected }) => {
+      expect(
+        holidayDates(
+          { name: "x", kind: "calendarFixed", calendar, monthCode, day },
+          year,
+        ),
+      ).toEqual(expected);
+    },
+  );
+
+  it.each`
+    month | day    | year       | expected
+    ${4}  | ${-1}  | ${-271821} | ${["-271821-04-30"]}
+    ${4}  | ${-30} | ${-271821} | ${[]}
+    ${9}  | ${-18} | ${275760}  | ${["+275760-09-13"]}
+    ${9}  | ${-17} | ${275760}  | ${[]}
+  `(
+    "at the range limit fixed month $month day $day in $year gives $expected",
+    ({ month, day, year, expected }) => {
+      expect(
+        holidayDates({ name: "x", kind: "fixed", month, day }, year),
+      ).toEqual(expected);
+    },
+  );
+
+  // 31 May 2026 is a Sunday and 20 March 2025 a Thursday.
+  it.each`
+    rule                                                                                                                  | year    | expected
+    ${{ name: "x", kind: "fixed", month: 5, day: -1, observed: { 7: { next: 1 } } }}                                      | ${2026} | ${["2026-06-01"]}
+    ${{ name: "x", kind: "calendarFixed", calendar: "persian", monthCode: "M12", day: -1, observed: { 4: { next: 5 } } }} | ${2025} | ${["2025-03-21"]}
+  `(
+    "observes the resolved last day of $rule.kind in $year as $expected",
+    ({ rule, year, expected }) => {
+      expect(holidayDates(rule, year)).toEqual(expected);
+    },
+  );
 });

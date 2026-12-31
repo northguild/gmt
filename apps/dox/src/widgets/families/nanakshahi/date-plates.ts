@@ -2,7 +2,7 @@
  * The Nanakshahi tools' plates: `variantPlates` bound once to the calendar of 2003, for an ISO
  * date with its weekday, and for a Nanakshahi date with a duration.
  */
-import { NO_DATE } from "~/lib/calendrical-text";
+import { NO_DATE, SIGNAL_TEXT } from "~/lib/calendrical-text";
 import {
   nanakshahiDateText,
   VARIANT_LABELS,
@@ -10,7 +10,6 @@ import {
 } from "~/lib/nanakshahi-reader";
 import { WIDEST_DATE } from "~/lib/widest-date";
 import { variantPlates } from "~/widgets/families/calendrical/variant-plates";
-import { SIGNAL_TEXT } from "~/widgets/families/holiday/signal-plates";
 
 /** The longest Nanakshahi date text: the first year the library reads, with a two-digit day. */
 export const WIDEST_NANAKSHAHI_DATE = nanakshahiDateText({

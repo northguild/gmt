@@ -20,12 +20,12 @@ import { CALENDAR_SYSTEMS } from "./calendar-systems";
 import {
   CONVERTER_PRESETS,
   type ConverterPreset,
-} from "./calendar-converter-presets";
+} from "~/data/calendar-converter-presets";
 import { localeList } from "./curated-timezones";
 import { literal } from "./literal";
 import { NATIVE_REFUSED_TEXT, type NativeTemporal } from "./native-temporal";
 
-export { CONVERTER_PRESETS } from "./calendar-converter-presets";
+export { CONVERTER_PRESETS } from "~/data/calendar-converter-presets";
 
 type Calendar = (typeof CALENDAR_SYSTEMS)[number];
 
@@ -33,8 +33,6 @@ export const CUSTOM_PRESET_ID = "custom";
 
 /** What the era plate reads for a date the library accepted and gave no era. */
 export const NO_ERA_TEXT = "no era";
-/** What a result cell reads when the library refused to build a date. */
-export const NO_DATE_TEXT = "no date";
 /** What the month part reads when the formatter gave none. */
 export const NO_MONTH_TEXT = "no month part";
 /** What the era row of "Back from fields" reads for a calendar with no era. */

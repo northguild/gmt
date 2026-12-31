@@ -5,7 +5,7 @@ import { subtractDateInMongolianCalendar } from "./subtractDateInMongolianCalend
 describe("subtractDateInMongolianCalendar", () => {
   it.each`
     iso                | units            | expected           | rejected           | why
-    ${"2025-01-30"}    | ${{ months: 1 }} | ${"2024-12-31"}    | ${"2024-12-31"}    | ${"M12 1 back to M12L 1"}
+    ${"2025-01-30"}    | ${{ months: 1 }} | ${"2024-12-31"}    | ${"2024-12-31"}    | ${"M12 1 back to M11L 1"}
     ${"2026-02-11"}    | ${{ years: 1 }}  | ${"2025-02-22"}    | ${"2025-02-22"}    | ${"a second 24 stays second"}
     ${"2025-03-01"}    | ${{ months: 1 }} | ${"2025-01-31"}    | ${"2025-01-31"}    | ${"M01 2 to M12 2, a month back"}
     ${"2007-02-18"}    | ${{ years: 1 }}  | ${"2006-03-01"}    | ${""}              | ${"M01 of 2006 skips 1"}

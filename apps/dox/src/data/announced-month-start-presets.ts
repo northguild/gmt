@@ -14,6 +14,10 @@ export interface AnnouncedPreset {
   before: string | null;
 }
 
+/** Why the tool opens on its first preset. */
+export const openingNote =
+  "Opens on an example: a month announced one day before the computed date.";
+
 /** The first is the one the tool opens with. */
 export const ANNOUNCED_PRESETS: readonly AnnouncedPreset[] = [
   {

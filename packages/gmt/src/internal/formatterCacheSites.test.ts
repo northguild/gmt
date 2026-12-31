@@ -48,6 +48,8 @@ describe("every format site reuses its formatter", () => {
     ${"getLocaleWeekdayNames"} | ${() => getLocaleWeekdayNames("en-GB")}
     ${"getLocaleEraNames"}     | ${() => getLocaleEraNames("en-GB")}
     ${"getLocaleMeridiems"}    | ${() => getLocaleMeridiems("en-GB")}
+    ${"japanese era names"}    | ${() => getLocaleEraNames("en-u-ca-japanese")}
+    ${"hebrew month names"}    | ${() => getLocaleMonthNames("en-u-ca-hebrew")}
   `("$site builds no formatter on the second call", ({ call }) => {
     let first: unknown;
     let second: unknown;

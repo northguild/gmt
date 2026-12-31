@@ -19,16 +19,18 @@ import { MONGOLIAN_CALENDAR } from "../../../internal/computedCalendar/mongolian
  *   `"second"`, `null` or `undefined`. `null` is accepted so that a converted date's
  *   `repeatedDay` can be passed straight back.
  * - New Year's Day is the first day of the year, whatever its number. When the year starts with a
- *   leap month, that day is in `M01L`; otherwise it is in `M01`. Ask for `M01L` day 1, then
- *   `M01L` day 2, then `M01` day 1, then `M01` day 2, and take the first that is not `""`: day 1
+ *   leap month, that day is in `M00L`; otherwise it is in `M01`. Ask for `M00L` day 1, then
+ *   `M00L` day 2, then `M01` day 1, then `M01` day 2, and take the first that is not `""`: day 1
  *   can be skipped, and no month skips both.
- * - The calendar is New Genden (Tögsbuyant), the one used in Mongolia. It is not the Chinese-style
- *   calendar of Inner Mongolia.
+ * - The calendar is New Genden (Tögsbuyant), the one used in Mongolia. Inner Mongolia reportedly
+ *   uses another, the "yellow system", which seems to be a version of the Chinese calendar (Janson,
+ *   section A.11).
  * - The rule is that of Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285).
  * - A day runs from dawn to dawn and takes the number of the lunar day current at its dawn, so a
  *   number can be missing or printed on two days. The result is for the civil date whose dawn it
  *   is. A published almanac can differ by one day number when a lunar day ends close to dawn.
- * - A leap month takes the number of the month after it and comes first: `M06L`, then `M06`.
+ * - A leap month takes the number of the month before it and comes after it: `M05`, then
+ *   `M05L`. Almanacs print `M05L` as their leap sixth month.
  * - Evidence: New Years 1989-2026, a few dated days and Janson's calculated tables. No printed
  *   day-by-day almanac was found, so single day numbers are less well tested than New Years.
  * - `year` is the Gregorian year in which the calendar year starts, in all present use. The mean
@@ -45,10 +47,10 @@ import { MONGOLIAN_CALENDAR } from "../../../internal/computedCalendar/mongolian
  *
  * @example buildDateFromMongolianCalendarYear(2025, "M01", 2) // "2025-03-01" (New Year 2025)
  * @example buildDateFromMongolianCalendarYear(2025, "M01", 1) // "" (1 is skipped)
- * @example buildDateFromMongolianCalendarYear(2024, "M12L", 24) // "2025-01-23"
+ * @example buildDateFromMongolianCalendarYear(2024, "M11L", 24) // "2025-01-23"
  * @example buildDateFromMongolianCalendarYear(2024, "M12", 24) // "2025-02-21"
  * @example buildDateFromMongolianCalendarYear(2024, "M12", 24, { repeatedDay: "second" }) // "2025-02-22"
- * @example buildDateFromMongolianCalendarYear(2025, "M01L", 1) // "" (no such leap month)
+ * @example buildDateFromMongolianCalendarYear(2025, "M00L", 1) // "" (no such leap month)
  * @example buildDateFromMongolianCalendarYear(1746, "M12", 1) // "" (before the range)
  */
 export function buildDateFromMongolianCalendarYear(

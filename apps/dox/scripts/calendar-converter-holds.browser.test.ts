@@ -8,6 +8,7 @@ import {
   combobox,
   engineBrowser,
   entered,
+  expectPageFits,
   optionsOf,
   openPage,
   settle,
@@ -88,6 +89,7 @@ describe.each(testEngines())(
               page.getByRole("textbox", { name: "Date", exact: true }).fill(""),
             );
             expect(moved).toEqual([]);
+            await expectPageFits(page, expect);
             // A plate value wraps, so no value scrolls and none is a tab stop.
             const stops = await page.evaluate(
               () =>

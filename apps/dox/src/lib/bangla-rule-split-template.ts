@@ -2,6 +2,7 @@
  * The Bangla Rule Split's markup: the controls, the reading section and the calls, from kit
  * builders only, with ids from `idScope(idPrefix)`. `bangla-rule-split-mount.ts` wires it.
  */
+import { onwardLinks } from "./onward-links";
 import {
   SPLIT_PRESETS,
   CUSTOM_PRESET_ID,
@@ -23,7 +24,7 @@ import {
   presetCell,
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
-import { callsSection } from "~/widgets/families/yearly/calls-frame";
+import { toolFooter } from "~/widgets/families/calendrical/tool-footer";
 import { yearControl } from "~/widgets/families/yearly/year-control";
 import { range } from "~/widgets/primitives/range/range";
 import dayControls from "~/widgets/families/calendrical/day-controls.module.css";
@@ -103,12 +104,13 @@ export function renderBanglaRuleSplitTemplate(
     ),
   );
 
-  const calls = callsSection(
+  const calls = toolFooter({
     id,
-    dayControls.slot,
-    3,
-    "Every call behind the shown day",
-  );
+    slotClass: dayControls.slot,
+    maxCallLines: 3,
+    callsLabel: "Every call behind the shown day",
+    links: onwardLinks(WIDGET_NAME),
+  });
 
   return widget(
     { name: WIDGET_NAME, label: "Bangla Rule Split", scope: idPrefix },

@@ -18,7 +18,7 @@ import {
   type GregoryMonthId,
 } from "./calendrical-calendars";
 import type { CalendricalCall, CalendricalLib } from "./calendrical-lib";
-import { LONG_OPTIONS } from "./calendrical-text";
+import { LONG_OPTIONS, NO_DATE } from "./calendrical-text";
 import { literal } from "./literal";
 import { integerText, readersYear, isoDateOfYear } from "./year-input";
 
@@ -134,7 +134,7 @@ export interface LagYearFacts {
 
 /** What a reading is compared by: two readings with one key are the same lag. */
 export const readingKey = (r: LagReading): string =>
-  r.kind === "lag" ? String(r.days) : "no date";
+  r.kind === "lag" ? String(r.days) : NO_DATE;
 
 export const labelOf = (id: GregoryMonthId): string =>
   CALENDRICAL_CALENDARS.find((row) => row.id === id)!.label;
@@ -268,14 +268,14 @@ const days = (n: number): string => `${n} ${n === 1 ? "day" : "days"}`;
 
 /** A reading as a phrase: `13 days after ISO`, `same day as ISO`, `no date`. */
 export function readingText(r: LagReading): string {
-  if (r.kind === "no-date") return "no date";
+  if (r.kind === "no-date") return NO_DATE;
   if (r.days === 0) return "same day as ISO";
   return `${days(Math.abs(r.days))} ${r.days > 0 ? "after" : "before"} ISO`;
 }
 
 /** A reading as the short text a lane's run carries: `13 d`, `no date`. */
 export const runText = (r: LagReading): string =>
-  r.kind === "lag" ? `${r.days} d` : "no date";
+  r.kind === "lag" ? `${r.days} d` : NO_DATE;
 
 /** The ISO day of a step as the library writes it in `TEXT_LOCALE`. */
 export function stepDayText(lib: CalendricalLib, iso: string): string {

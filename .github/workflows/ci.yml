@@ -382,20 +382,20 @@ jobs:
 
   # The checks that open the built site in a browser, on the artifact `dox-site` uploaded. A failed
   # `dox-site` skips this job, so its failure shows once, on `dox-site`.
-  # Seven shards: `vitest.browser.config.ts` caps the pages in flight at the cores, so a 4-vCPU
-  # runner runs one browser file at a time, and the files take about 65 minutes in all.
+  # Eight shards: `vitest.browser.config.ts` caps the pages in flight at the cores, so a 4-vCPU
+  # runner runs one browser file at a time, and the files take 70 to 100 minutes in all.
   # `apps/dox/scripts/lib/browser-test-deal.ts` deals them out so that no two of the slowest share a
   # shard.
   dox-browser:
-    name: Dox browser tests (Chromium, ${{ matrix.shard }}/7)
+    name: Dox browser tests (Chromium, ${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
     needs: [determine-affected, dox-site]
     if: contains(fromJSON(needs.determine-affected.outputs.checks), 'dox-dist') || contains(fromJSON(needs.determine-affected.outputs.checks), 'dox-tables')
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       CHECKS: ${{ needs.determine-affected.outputs.checks }}
     steps:
@@ -470,7 +470,7 @@ jobs:
         if: contains(fromJSON(env.CHECKS), 'dox-tables')
         env:
           DOX_DIST_REQUIRED: "1"
-        run: pnpm --filter dox exec vitest run --config vitest.browser.config.ts --shard ${{ matrix.shard }}/7
+        run: pnpm --filter dox exec vitest run --config vitest.browser.config.ts --shard ${{ matrix.shard }}/8
 
   # Packs the tarballs a release PR will publish, the way the `publish` job in release.yml packs
   # them, so a package that cannot be packed fails here and not after the merge (#453). 1.21.0

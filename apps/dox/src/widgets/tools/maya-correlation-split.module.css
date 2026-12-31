@@ -59,7 +59,6 @@
 .strip {
   min-inline-size: 0;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .valueError {

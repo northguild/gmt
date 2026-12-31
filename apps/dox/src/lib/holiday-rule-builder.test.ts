@@ -2,13 +2,15 @@
  * The Holiday Rule Builder's pure module against the real library. Expected
  * dates are the library spec's; counts are derived, never literal.
  */
-import type { HolidayRule } from "@northguild/gmt";
 import { MAX_RULES, parseRuleLine } from "./holiday-codec";
+import type { StoredRule } from "./holiday-stored-rule";
+import { libraryRule, loadComputedModules } from "./holiday-computed";
 import {
   BUILDER_PRESETS,
   YEAR_MAX,
   YEAR_MIN,
   CUSTOM_PRESET_ID,
+  INVALID_REASON,
   HANDOFF_NO_CALENDAR,
   HANDOFF_TOO_LONG,
   HOLIDAYS_LINK_CAP,
@@ -17,6 +19,7 @@ import {
   blankRow,
   callSource,
   easterLabel,
+  holidayFacts,
   isSeeded,
   ledgerHandoff,
   matchPreset,
@@ -41,11 +44,22 @@ import { encodeWidgetPermalink, seedFromLocation } from "./widget-permalink";
 import { lib } from "~/test/holiday-lib";
 
 const preset = (id: string) => BUILDER_PRESETS.find((p) => p.id === id)!;
+/** The calendar modules every computed rule in this file needs. */
+const computed = await loadComputedModules(
+  [
+    "A;x;julian;;;M12;25",
+    "B;y;balinese-pawukon;11;3",
+    "C;x;bikram-sambat;;;M01;1",
+    ...BUILDER_PRESETS.flatMap((p) => p.rules),
+  ].map((r) => (typeof r === "string" ? parseRuleLine(r)! : r)),
+);
+const asLibrary = (rules: readonly StoredRule[]) =>
+  rules.map((rule) => libraryRule(rule, computed));
 const fullOf = (id: string) => {
   const p = preset(id);
   return attributeRules(
     lib,
-    { timeZone: p.zone, weekend: [...p.weekend], rules: [...p.rules] },
+    { timeZone: p.zone, weekend: [...p.weekend], rules: asLibrary(p.rules) },
     p.year,
   );
 };
@@ -122,7 +136,7 @@ describe("rows and rules", () => {
       expect(typeof ruleOfRow(blankRow(kind)).kind).toBe("string");
     }
     expect(kinds.size).toBeGreaterThan(1);
-    expect(kinds.has("julianFixed")).toBe(true);
+    expect(kinds.has("computedFixed")).toBe(true);
   });
 
   it("turns a blank number into NaN, which the library calls invalid", () => {
@@ -277,7 +291,7 @@ describe("row results", () => {
     });
     const att = attributeRules(
       lib,
-      { timeZone: "UTC", weekend: [6, 7], rules: [rule] },
+      { timeZone: "UTC", weekend: [6, 7], rules: asLibrary([rule]) },
       2026,
     );
     const result = rowResult(
@@ -361,7 +375,7 @@ describe("the folded calls", () => {
     const rules = lines.map((line) => parseRuleLine(line)!);
     const att = attributeRules(
       lib,
-      { timeZone: "UTC", weekend: [6, 7], rules },
+      { timeZone: "UTC", weekend: [6, 7], rules: asLibrary(rules) },
       year,
     );
     return ruleCallLines(
@@ -416,20 +430,20 @@ describe("the folded calls", () => {
       case "n":
         return `${name};n;${int(1, 12)};${int(1, 7)};${pick(["1", "2", "3", "4", "5", "-1", "-2", "last"])}`;
       case "e":
-        return `${name};e;${int(-60, 60)}${random() < 0.3 ? ";j" : ""}`;
+        return `${name};e;${int(-60, 60)}${random() < 0.3 ? ";j" : ";g"}`;
       default:
         return `${name};d;${Array.from({ length: int(1, 4) }, () => `${int(1990, 2030)}-${month}-${day}`).join(",")}`;
     }
   };
 
   const printedIn =
-    (rules: readonly HolidayRule[], zone: string, weekend: number[]) =>
+    (rules: readonly StoredRule[], zone: string, weekend: number[]) =>
     (year: number): string[] =>
       ruleCallLines(
         rules,
         attributeRows(
           lib,
-          { timeZone: zone, weekend, rules: [...rules] },
+          { timeZone: zone, weekend, rules: asLibrary(rules) },
           year,
         ).map((r) => r.pairs),
         year,
@@ -439,7 +453,7 @@ describe("the folded calls", () => {
 
   it("reserves at least what the calls print in any year the field accepts", () => {
     const random = seeded(20261031);
-    const sets: { rules: HolidayRule[]; zone: string; weekend: number[] }[] =
+    const sets: { rules: StoredRule[]; zone: string; weekend: number[] }[] =
       BUILDER_PRESETS.map((p) => ({
         weekend: [...p.weekend],
         zone: p.zone,
@@ -483,5 +497,62 @@ describe("the folded calls", () => {
     ruleCallExtentJob((year) => (seen.push(year), ["x"]), 2026).step(1e9);
     expect(seen[0]).toBe(2026);
     expect(new Set(seen).size).toBe(YEAR_MAX - YEAR_MIN + 1);
+  });
+});
+
+describe("rules on a computed calendar, and Easter", () => {
+  const factsOf = (lines: string[], year: number) => {
+    const state = readArgs({ rules: lines.join("\n"), year });
+    const facts = holidayFacts(state, lib, computed);
+    if (!facts.ok) throw new Error("the year is out of range");
+    return facts.attribution;
+  };
+  const datesOf = (line: string, year: number) =>
+    factsOf([line], year).rows[0]!.pairs.map((p) => p.unshifted);
+
+  it("returns the library's dates", () => {
+    expect(datesOf("Christmas;x;julian;;;M12;25", 2024)).toEqual([
+      "2024-01-07",
+    ]);
+    expect(datesOf("Christmas;x;julian;;;M12;25", 1900)).toEqual([
+      "1900-01-06",
+    ]);
+    expect(datesOf("Galungan;y;balinese-pawukon;11;3", 2027)).toEqual([
+      "2027-01-13",
+      "2027-08-11",
+    ]);
+    // The Julian end of February 2024 is 29 February, which is 13 March.
+    expect(datesOf("End;x;julian;;;M02;-1", 2024)).toEqual(["2024-03-13"]);
+  });
+
+  it("refuses an Easter rule until a computus is chosen, and says so", () => {
+    const row = { ...blankRow("easterRelative"), offset: "1" };
+    expect(row.computus).toBe("");
+    const rule = ruleOfRow(row);
+    expect(lib.isValidHolidayRule(rule)).toBe(false);
+    const att = factsOf(["A;e;1;"], 2026);
+    expect(att.full).toBeNull();
+    expect(rowResult(rule, false, [], 2026).text).toBe(
+      `${NO_SIGNAL_TEXT}: ${INVALID_REASON.easterRelative}.`,
+    );
+  });
+
+  it("says the library cannot tell, never that there is no holiday", () => {
+    // The library's Bikram Sambat years do not reach 1900.
+    const att = factsOf(["New year;x;bikram-sambat;;;M01;1"], 1900);
+    const row = att.rows[0]!;
+    expect(att.full).toBeNull();
+    expect(row.valid).toBe(true);
+    expect(row.unanswered).toBe(true);
+    const result = rowResult(
+      ruleOfRow(blankRow("computedFixed")),
+      row.valid,
+      row.pairs,
+      1900,
+      row.unanswered,
+    );
+    expect(result.text).toBe(
+      "The library cannot tell where this falls in 1900.",
+    );
   });
 });

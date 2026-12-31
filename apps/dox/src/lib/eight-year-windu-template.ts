@@ -6,12 +6,7 @@ import {
   CUSTOM_PRESET_ID,
   WINDU_PRESETS,
 } from "~/data/eight-year-windu-presets";
-import {
-  KURUP_NAMES,
-  RULE_NOTE,
-  SPELLING_NOTE,
-  SUNSET_NOTE,
-} from "~/data/javanese-names";
+import { RULE_NOTE, SPELLING_NOTE, SUNSET_NOTE } from "~/data/javanese-names";
 import {
   button,
   chevron,
@@ -32,7 +27,6 @@ import {
   presetChoices,
 } from "~/widgets/families/yearly/calendar-fields";
 import { yearControl } from "~/widgets/families/yearly/year-control";
-import { chips } from "~/widgets/primitives/chips/chips";
 import plateStyles from "~/widgets/families/javanese/kurup-plates.module.css";
 import styles from "~/widgets/tools/eight-year-windu.module.css";
 import {
@@ -43,12 +37,11 @@ import {
 } from "./eight-year-windu";
 import { lengthsOf, monthsOf } from "./eight-year-windu-lengths";
 import { factsLine, gridOptions, platesOf } from "./eight-year-windu-view";
-import { KURUPS } from "./javanese-reader";
 
 export const WIDGET_NAME = "eight-year-windu";
 
-/** The most lines the calls print: the first day in both counts, then twelve months. */
-const CALL_LINES = 28;
+/** The most lines the calls print: the first day and twelve months, in both counts. */
+const CALL_LINES = 56;
 
 const PRESET_OPTIONS = presetChoices(CUSTOM_PRESET_ID, WINDU_PRESETS);
 
@@ -106,18 +99,8 @@ export function renderEightYearWinduTemplate(
   const months = section(
     { id: id("months"), heading: "3. How long each month is", level: 3 },
     holidayFrame(
-      html`<div id="${id("kurup")}">${chips({
-        kind: "radio",
-        legend: "Month lengths in",
-        name: id("kurup-choice"),
-        items: KURUPS.map((kurup) => ({
-          value: kurup,
-          label: KURUP_NAMES[kurup],
-          checked: kurup === state.kurup,
-        })),
-      })}</div
-      ><div id="${id("lengths")}">${lengthsOf(null, state.kurup, id)}</div
-      ><div id="${id("table")}">${monthsOf(null, state.kurup)}</div>`,
+      html`<div id="${id("lengths")}">${lengthsOf(null, id)}</div
+      ><div id="${id("table")}">${monthsOf(null)}</div>`,
     ),
   );
 

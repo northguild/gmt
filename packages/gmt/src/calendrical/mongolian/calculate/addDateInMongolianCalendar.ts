@@ -13,7 +13,8 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  * - Years and months keep the printed lunar day number, not the count of days into the month.
  *   `7 * weeks + days` are then plain civil days.
  * - Months count real months, the leap month included: a year with one has 13 of them.
- * - A leap month `MnnL` the target year lacks becomes `Mnn` under `constrain`.
+ * - A leap month `MnnL` the target year lacks becomes the common month after it
+ *   under `constrain`.
  * - GMT rule: a number the target month skips becomes the day before it under `constrain`, or the
  *   month's first day when day 1 is skipped.
  * - GMT rule: the two days of a number printed twice are called `"first"` and `"second"`. A number
@@ -21,8 +22,9 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *   second whose target month prints the number once becomes that day.
  * - `reject` returns `""` whenever the exact month, number and (for a second) second day does not
  *   exist.
- * - The calendar is New Genden, the one used in Mongolia, not the Chinese-style calendar of Inner Mongolia. The
- *   rule is that of Svante Janson, "Tibetan calendar mathematics" (arXiv:1401.6285).
+ * - The calendar is New Genden, the one used in Mongolia. Inner Mongolia reportedly uses another,
+ *   which seems to be a version of the Chinese calendar. The rule is that of Svante Janson,
+ *   "Tibetan calendar mathematics" (arXiv:1401.6285).
  * - Range: from 1747-02-10 (New Year 1747) to TC39 `ISODateWithinLimits`; a start or result
  *   outside it returns `""`.
  * - A published almanac can differ by one day number when a lunar day ends close to dawn.
@@ -35,7 +37,7 @@ import type { DateDurationUnit, Overflow } from "../../../types";
  *
  * @example addDateInMongolianCalendar("2024-02-10", { years: 1 }) // "2025-03-01" (2025 M01 skips 1: day 2)
  * @example addDateInMongolianCalendar("2024-02-10", { years: 1 }, { overflow: "reject" }) // ""
- * @example addDateInMongolianCalendar("2024-12-31", { months: 1 }) // "2025-01-30" (M12L 1 -> M12 1)
+ * @example addDateInMongolianCalendar("2024-12-31", { months: 1 }) // "2025-01-30" (M11L 1 -> M12 1)
  * @example addDateInMongolianCalendar("2025-02-22", { years: 1 }) // "2026-02-11" (a second 24 stays second)
  * @example addDateInMongolianCalendar("1747-02-10", { days: -1 }) // "" (before the first day)
  * @example addDateInMongolianCalendar("2024-02-30", { days: 1 }) // ""
@@ -47,7 +49,7 @@ export function addDateInMongolianCalendar(
     /**
      * What to do when the day number or leap month does not exist in the target. `"constrain"`
      * moves a skipped day number to the day before it, or to the month's first day, and a missing
-     * leap month to the month of the same number; `"reject"` returns `""`.
+     * leap month to the common month after it; `"reject"` returns `""`.
      *
      * @defaultValue `"constrain"`, Temporal's default.
      */

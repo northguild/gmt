@@ -4,6 +4,7 @@
  * value in it would read as a default. Its error slot is laid out while empty, so the field keeps
  * one height.
  */
+import { signalText } from "~/lib/calendrical-text";
 import type { SafeHtml } from "../../builders";
 import {
   checkedField,
@@ -17,7 +18,7 @@ const CORRELATION_ERRORS = {
   "not-a-number": { code: "not-a-number", text: "Not a number" },
   refused: {
     code: "refused",
-    text: "⟨ NO SIGNAL — correlation refused ⟩",
+    text: signalText("correlation refused"),
   },
 } as const satisfies Record<Exclude<CorrelationError, "none">, CheckedError>;
 

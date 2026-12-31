@@ -16,6 +16,7 @@ describe("convertDateToRevisedJulianCalendar", () => {
       dayOfYear: 360,
       daysInMonth: 31,
       daysInYear: 366,
+      monthsInYear: 12,
       inLeapYear: true,
     });
   });

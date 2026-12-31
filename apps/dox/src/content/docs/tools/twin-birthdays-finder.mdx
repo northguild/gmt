@@ -1,13 +1,14 @@
 ---
 title: Twin Birthdays Finder
-description: Find the Birth of the Báb and the Birth of Baháʼu'lláh in any year, see how they move across nine years, and check a work calendar closed on both days.
+description: Find the Birth of the Báb and the Birth of Baháʼuʼlláh in any year, see how they move across nine years, and check a work calendar closed on both days.
 industries: [core]
 topic: calendars-bahai
 ---
 
+import EvidenceNote from "../../../components/EvidenceNote.astro";
 import TwinBirthdaysFinder from "../../../components/TwinBirthdaysFinder.astro";
 import ToolLayout from "../../../components/ToolLayout.astro";
-import { BAHAI_PUBLISHED } from "../../../data/bahai-calendar";
+import { BAHAI_PUBLISHED } from "../../../data/calendar-ranges";
 
 <ToolLayout useCase="Closing a school, an office or a rota on the two Twin Holy Birthdays, which fall on two days in a row and move every year">
 
@@ -19,7 +20,7 @@ The two days follow the Baháʼí year, not the ISO year, so a fixed date in a h
 
 <Fragment slot="intro">
 
-The Birth of the Báb and the Birth of Baháʼu'lláh are the Twin Holy Birthdays. They fall on two days in a row in the autumn, and the pair moves from year to year across about a month. [`birthOfTheBab`](/reference/calendrical/bahai/birthOfTheBab/) and [`birthOfBahaullah`](/reference/calendrical/bahai/birthOfBahaullah/) give each day as an ISO date for a Baháʼí year. This tool draws nine years at once, one lane for each, on one axis, so you can see the pair wander.
+The Birth of the Báb and the Birth of Baháʼuʼlláh are the Twin Holy Birthdays. They fall on two days in a row in October or November, and the pair moves from year to year across about a month. [`birthOfTheBab`](/reference/calendrical/bahai/birthOfTheBab/) and [`birthOfBahaullah`](/reference/calendrical/bahai/birthOfBahaullah/) give each day as an ISO date for a Baháʼí year. This tool draws nine years at once, one lane for each, on one axis, so you can see the pair wander.
 
 Pick a preset, or type a Baháʼí year, or drag the slider. Section 2 shows the chosen year in the middle lane with four years each side, then the two days as plates, then a work calendar: the day before, the two days and the day after, each open or closed in words. Section 3 prints the calls made. Every date on the page is a library result.
 
@@ -29,7 +30,7 @@ Pick a preset, or type a Baháʼí year, or drag the slider. Section 2 shows the
 
 <Fragment slot="after">
 
-**Why the days move.** The Baháʼí year starts at the spring equinox, and each of its dates is a fixed day of a Baháʼí month. The two birthdays are set by the lunar months of the year, so against the ISO calendar they come about 11 days earlier each year, and about 19 days later in a year that adds a lunar month. For a school or a rota this means a list of dates cannot be copied forward a year. It has to be asked of the calendar each year.
+**Why the days move.** The Baháʼí year starts at the March equinox, and each of its dates is a fixed day of a Baháʼí month. The two birthdays are set by the lunar months of the year, so against the ISO calendar they come about 11 days earlier each year, and about 19 days later in a year that adds a lunar month. For a school or a rota this means a list of dates cannot be copied forward a year. It has to be asked of the calendar each year.
 
 **When the observance starts.** A Baháʼí day runs from sunset to sunset, so each of the two days starts at sunset on the evening before its ISO date. The page shows the evening each one starts on. A calendar that closes on the ISO date alone closes a night too late.
 
@@ -38,7 +39,7 @@ Pick a preset, or type a Baháʼí year, or drag the slider. Section 2 shows the
 ```ts
 const rules = [
   { name: "Birth of the Báb", kind: "dates", dates: [birthOfTheBab(183)] },
-  { name: "Birth of Baháʼu'lláh", kind: "dates", dates: [birthOfBahaullah(183)] },
+  { name: "Birth of Baháʼuʼlláh", kind: "dates", dates: [birthOfBahaullah(183)] },
 ];
 const calendar = buildBusinessCalendar({
   timeZone: "UTC",
@@ -55,7 +56,7 @@ isBusinessDay("2026-11-09", calendar);
 
 **Which years are published.** The Baháʼí World Centre publishes the dates up to {BAHAI_PUBLISHED.yearLabel}. After that the library computes them, and the page says so. The library reads years 172 to 361. For 333 BE, which is 2176 in ISO years, the computed date depends on the Earth's future rotation, so it can change when the astronomical data for that year changes.
 
-**Not a valid year.** Text that is not a whole year, and a year outside 172 to 361, read as NO SIGNAL: the library answers an empty string, the plates say so and the lanes are empty. Two days that are closed on a weekend are a correct answer and are never drawn as NO SIGNAL.
+**Years with no answer.** Text that is not a whole year reads as NO SIGNAL. A whole year outside 172 to 361 reads "no date in this calendar". The library answers an empty string to both, the plates say which it is and the lanes are empty. Two days that are closed on a weekend are a correct answer and are never drawn as NO SIGNAL.
 
 See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Calendrical Converter](/tools/calendrical-converter/) and the [Sunset Day Switch](/tools/sunset-day-switch/) for which day a moment after sunset is in.
 
@@ -66,6 +67,8 @@ See also the [Nineteen-Day Year](/tools/nineteen-day-year/), the [Calendrical Co
 - [Friday and Saturday weekend](/tools/twin-birthdays-finder/?w=twin-birthdays-finder&wa=%7B%22preset%22%3A%22friday-weekend%22%7D) — year 184, where the first day is already on the weekend.
 - [Year {BAHAI_PUBLISHED.lastYear}](/tools/twin-birthdays-finder/?w=twin-birthdays-finder&wa=%7B%22preset%22%3A%22last-published%22%7D) — the last published year.
 - [Year 222](/tools/twin-birthdays-finder/?w=twin-birthdays-finder&wa=%7B%22preset%22%3A%22first-computed%22%7D) — the first computed year.
+
+<EvidenceNote calendars="bahai" />
 
 </Fragment>
 
