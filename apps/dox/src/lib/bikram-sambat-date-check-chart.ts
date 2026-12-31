@@ -10,7 +10,7 @@ import {
   PUBLISHED_STARTS,
 } from "~/data/nepal-evidence";
 import { BIKRAM_SAMBAT_MONTHS } from "~/data/nepal-calendars";
-import { html, link, type SafeHtml } from "~/widgets/builders";
+import { html, sourceLink, type SafeHtml } from "~/widgets/builders";
 import { disclosure } from "~/widgets/builders/disclosure";
 import {
   laneChart,
@@ -123,7 +123,7 @@ const DECADE_AXIS = tickedAxis(
 
 /** A court's decision by its number, which is all a link says of it. */
 const decisionOf = (href: string): SafeHtml =>
-  link({
+  sourceLink({
     href,
     body: html`Decision ${href.slice(href.lastIndexOf("/") + 1)}`,
   });
@@ -174,7 +174,7 @@ function partlyPage(id: string): SafeHtml {
 function officialPage(): SafeHtml {
   const sources = [...OFFICIAL_SOURCES.notices, ...OFFICIAL_SOURCES.almanacs];
   return html`<div class="${styles.page}"><p>The months of these years match official notices and almanacs.</p>
-    <ul>${sources.map((s) => html`<li>${link({ href: s.href, body: html`${s.title}` })}</li>`)}</ul></div>`;
+    <ul>${sources.map((s) => html`<li>${sourceLink({ href: s.href, body: s.title })}</li>`)}</ul></div>`;
 }
 
 const PREDICTION_PAGE = paragraphs(

@@ -9,7 +9,8 @@ import { COURT_DATED_MONTHS } from "../src/data/nepal-evidence";
  * stepped across every band (2081 has 366 days), an ISO date the calendar does not hold, a day no
  * month has, a year that is no number and a second date. The plates, the lines, the year grid, the
  * lanes with their pages and the calls keep their width and height to within 0.5 px. Every bar of
- * the partly confirmed page shows its count.
+ * the partly confirmed page shows its count. Every link to a source in the tool is 24 px tall, the ones in the
+ * closed list of published starts too, which the axe gate never opens (WCAG 2.2 SC 2.5.8).
  */
 describeBoxHolds({
   title: "Bikram Sambat Date Check holds",
@@ -80,5 +81,20 @@ describeBoxHolds({
         expect(cut, `${count} is on show`).toBe(false);
       }
     }
+    await year.fill("2081");
+    const widget = page.locator('[data-widget="bikram-sambat-date-check"]');
+    const starts = page.getByRole("button", {
+      name: "Months that start a day from the rule",
+    });
+    await starts.click();
+    for (const name of [/^(Public holidays|Almanac)/, /^Decision \d+$/]) {
+      const links = widget.getByRole("link", { name });
+      expect(await links.count(), String(name)).toBeGreaterThan(0);
+      for (const link of await links.all()) {
+        const box = await link.boundingBox();
+        expect(box?.height, await link.innerText()).toBeGreaterThanOrEqual(24);
+      }
+    }
+    await starts.click();
   },
 });

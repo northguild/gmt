@@ -13,8 +13,8 @@ import { TWO_KURUP_PRESETS } from "~/data/one-day-two-kurup-presets";
 import {
   html,
   idScope,
-  link,
   section,
+  sourceLink,
   widget,
   type SafeHtml,
 } from "~/widgets/builders";
@@ -69,7 +69,7 @@ const uses = (id: (name: string) => string): SafeHtml =>
         ><p class="${styles.name}">${countSwatch(kurup)}${COUNT_IDENTITY[kurup].name}</p
         ><p>${text}</p
         ><p>${links.map(
-          ({ href, text: body }) => html`${link({ href, body })} `,
+          ({ href, text: body }) => html`${sourceLink({ href, body })} `,
         )}</p></div
       >`;
     })}</div>`,

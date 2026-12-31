@@ -18,6 +18,7 @@ Part of [built/index.md](index.md). Tool rules: [tier-2-tools.md](tier-2-tools.m
 - `lib/call-probes.ts` holds what a probing tool shares (`numberOf`, `printedCall`, `edge`, `edgeSteps`), and `fitWindows` (`lib/iso-window-fit.ts`) puts windows of several years on one axis of ISO months.
 - A builder takes its accessible name as a required argument. Optional fields end in "(optional)". `textInput` is always `type="text"`.
 - `hold(live, ghosts)` keeps a cell's box stable. `.field` has a `minmax(0,1fr)` track.
+- A link to a source on a line of its own, or in a row of links, is `sourceLink` (`builders/source-link.ts`), as tall as a target. A link inside a sentence is a plain `link`.
 - `toolLinks` start `aria-disabled` with no href until `setToolLink`. `copy()` with `reveal: true` shows the text on failure.
 - `combobox()` takes `placement`. Trap: a caller's popup class must compose `listboxRootClass`.
 - `drawer` and `edgeControl` follow APG Disclosure; Escape is a layer (see Escape below).
