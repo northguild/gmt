@@ -101,6 +101,7 @@ story to build. What the `Blocked by` and `Release` columns mean, and who edits 
 | 83  | CORE-134 | Core       | Balinese Pawukon cycle dates                                             | —          | #672  | —       | Done        |
 | 84  | CORE-135 | Core       | Javanese calendar dates                                                  | —          | #673  | —       | Done        |
 | 85  | CORE-136 | Core       | Calendar audit before 1.27.0: accuracy,<br>consistency and neutrality    | —          | #674  | Cut     | Done        |
+| 86  | IOT-137  | IoT        | MISP time: `mispTimeToUtc`,<br>`utcToMispTime`                           | —          | #688  | —       | Not started |
 
 ---
 
