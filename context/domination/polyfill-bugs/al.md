@@ -20,9 +20,9 @@ workaround makes -003761-11-17 wrong on every ICU and corrects no day. Compared 
 | WebKit 26.6, Linux (Ubuntu 24.04) | not read | the 89 days to 11-16 | the same 89 and 11-17 |
 
 A check of the ICU version cannot replace it: another Mac whose ICU also reports 78.1 counts these days right. The 89 days
-are ICU's own (D4, § C). Node 26.15.1 and the polyfill read all of them right. On Bun for Linux, a scan of the first two
-and last two days of every Hebrew month from year -268000 to 272000, and of every day of years -600 to 60 and 5700 to 5800,
-finds no other wrong day.
+are ICU's own (D4, § C). Node 26.15.1's `Temporal` and the polyfill read all of them right; its `Intl` (ICU 78.3) has the 89
+days wrong. On Bun for Linux, a scan of the first two and last two days of every Hebrew month from year -268000 to 272000,
+and of every day of years -600 to 60 and 5700 to 5800, finds no other wrong day.
 
 ```js
 const day = Temporal.PlainDate.from("-003761-11-17").withCalendar("hebrew");
@@ -36,4 +36,7 @@ new Intl.DateTimeFormat("en-u-ca-hebrew", { dateStyle: "long", timeZone: "UTC" }
 and `parseDateWithPattern` returns `""` for that text. The native-suite runner tags three `hebrewDates.test.ts` rows to this
 section: that one on the `bun` leg, and two for the -003761-11-17 text on `webkit` and `webkit-macos`.
 
-**Upstream.** Filed as WebKit [338044](https://bugs.webkit.org/show_bug.cgi?id=338044). The fix is to remove the workaround.
+**Upstream.** Filed as WebKit [338044](https://bugs.webkit.org/show_bug.cgi?id=338044). The fix is to remove the
+relabelling only. The same workaround also sets Kislev of year 0 to 30 days (`isHebrewYear0Kislev`) and the year to 384. Both
+are right, and all four builds above report them, but an ICU without the fix counts 29 and 383. That part can go once every
+ICU in use has the fix.

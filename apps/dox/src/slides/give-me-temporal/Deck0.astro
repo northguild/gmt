@@ -95,7 +95,7 @@ import { resolveLocal } from "@northguild/gmt/instant/convert";
 import { formatDate } from "@northguild/gmt/plain/format";
 import { addUtc } from "@northguild/gmt/utc/calculate";
 import { compatGroups, groupsStillNeeded, probeTotals } from "~/data/temporal-compat";
-import { filings } from "~/data/upstream-filings";
+import { contributions, filedByUs } from "~/data/upstream-filings";
 import { zoneProbe } from "~/data/zone-probe";
 import { findFiling } from "~/lib/slides/filing";
 import { zoneJump } from "~/lib/slides/zone-jump";
@@ -597,10 +597,10 @@ const measuredOn = bundleReport.measuredAt.slice(0, 10);
 
   <Slide id="scoreboard" title="Every filing" minutes={0.25} place="overview" pins="filings">
     <FilingLegend />
-    <p class="gmt-lead">{filings.length} reports and fixes filed upstream; every one is on our Upstream page.</p>
+    <p class="gmt-lead">We filed {filedByUs} reports and fixes, and added evidence to {contributions} more. Every one is on our Upstream page.</p>
     <Notes>
-      <p><strong>On screen:</strong> every report and fix we filed upstream, as pins on the map. They light up in the order we filed them, at the time zone each one is about.</p>
-      <p><strong>Say:</strong> "{filings.length} reports and fixes filed upstream so far. Every one is on our Upstream page."</p>
+      <p><strong>On screen:</strong> every report and fix we filed or added evidence to, as pins on the map. They light up in the order they were filed, at the time zone each one is about.</p>
+      <p><strong>Say:</strong> "So far we have filed {filedByUs} reports and fixes, and added evidence to {contributions} that other people filed. Every one is on our Upstream page."</p>
     </Notes>
   </Slide>
 
