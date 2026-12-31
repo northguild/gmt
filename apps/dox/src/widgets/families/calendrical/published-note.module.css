@@ -10,25 +10,9 @@
   line-height: 1.4;
 }
 
-.source {
-  display: inline-block;
-  min-block-size: var(--gmt-target-min);
-  color: var(--gmt-cyan-ink);
-  text-underline-offset: 0.2em;
-
-  &:focus-visible {
-    outline: 2px solid var(--gmt-cyan);
-    outline-offset: 2px;
-  }
-}
-
 @media (forced-colors: active) {
   .note {
     border-block-end-color: CanvasText;
-  }
-
-  .source {
-    color: LinkText;
   }
 }
 

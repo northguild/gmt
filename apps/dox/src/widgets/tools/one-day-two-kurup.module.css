@@ -95,8 +95,6 @@
   }
 
   & a {
-    display: inline-block;
-    min-block-size: 1.5rem;
     margin-inline-end: var(--gmt-space-2);
   }
 }

@@ -200,7 +200,7 @@
 
 /* The row a driving pager shows: its name in the accent, underlined, so it is never colour alone. */
 .row[data-row-active] .name {
-  color: var(--gmt-cyan);
+  color: var(--gmt-cyan-ink);
   text-decoration: underline;
 }
 

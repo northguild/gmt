@@ -99,6 +99,7 @@ export {
 export { plates, paintPlates, NO_RESULT, type Plate } from "./plates";
 export { select, type SelectOption, type SelectOptions } from "./select";
 export { selectOptions } from "./select";
+export { sourceLink } from "./source-link";
 export { srOnly } from "./sr-only";
 export {
   setSwitchDetail,
