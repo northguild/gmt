@@ -47,7 +47,7 @@ const AH_ANCHOR =
 const AI_ANCHOR =
   "ai-webkit-throws-rounding-from-a-zoned-origin-behind-utc-near-the-first-instant-webkit-only-engine";
 const AL_ANCHOR =
-  "al-javascriptcore-reads-1-tevet-of-hebrew-year-0-as-30-kislev-bun-engine";
+  "al-javascriptcore-reads-1-tevet-of-hebrew-year-0-as-30-kislev-webkit-and-bun-engine";
 const AJ_ANCHOR =
   "aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine";
 
@@ -62,7 +62,7 @@ const AJ_ANCHOR =
  * on the polyfill are M (`temporal_rs` reads `islamic` as a calendar, boa-dev/temporal#529). The 14 tests
  * that fail on Firefox 155 (SpiderMonkey) and pass on the
  * polyfill are P: SpiderMonkey accepts a zoned string whose local date is -271821-04-19, where the
- * spec refuses it (Bugzilla 1998020). 112 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
+ * spec refuses it (Bugzilla 1998020). 111 tests fail on WebKit 26.6 (JavaScriptCore) and pass on
  * the polyfill, on both WebKit legs. They are S (six: JavaScriptCore adds a year to Dhu al-Hijjah 30 of a year before the Hijra as
  * 13 months) and T (one: it throws adding a year to the last day of Chaitra in a far-past Indian year);
  * both fail on Playwright's Linux build and on the Mac build, so the rows name both WebKit legs. S is filed
@@ -70,15 +70,15 @@ const AJ_ANCHOR =
  * Two are AE, on both WebKit legs: ICU4C 75 or later (Apple's libicucore, and Ubuntu 26.04's ICU 78.2
  * under the Linux build) counts every Persian year before year 0 as a leap year, so adding a month to day 30
  * of Bahman, or subtracting one from day 30 of Farvardin, in a year before year 0 throws. Both are filed as
- * ICU-23609. Eighty are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
- * the Hebrew calendar from ICU4C (ICU-23007). One of the eighty is tagged on the Mac leg only: on Linux its test
- * fails on the polyfill too, for its locale data (`webkit-locale-pattern-data`). Eight are AH (`Duration.compare` throws when the days go past the
+ * ICU-23609. Seventy-seven are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
+ * the Hebrew calendar from ICU4C (ICU-23007). Eight are AH (`Duration.compare` throws when the days go past the
  * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and three
  * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH, AI and AJ are not filed yet.
  * Evidence: the records.
  * Bun 1.5.0 is JavaScriptCore too and fails 24 of those rows, which also name the `bun` leg: T, AH, AI and AJ.
- * One row is Bun's alone, AL: it fails the -003761-11-16 round trip that WebKit fails for D4, but its ICU 79.1
- * counts Hebrew year 0 right and JavaScriptCore's workaround for the older count makes the wrong day. Filed as WebKit 338044.
+ * AL is JavaScriptCore's workaround for ICU's Hebrew year 0, which makes -003761-11-17 wrong on every ICU. It has
+ * two rows on both WebKit legs, that day's text, and one on `bun`: the -003761-11-16 round trip that WebKit fails for
+ * D4, and that Bun's ICU 79.1 would pass without the workaround. Filed as WebKit 338044.
  * Goose Bay day rounding is not here: Node 26.14.0 and later round it as test262 says, and CI's Node leg runs a
  * later 26.x. Node 26.10.0 to 26.13.1 throw; the repo pins `devEngines.runtime` to ^26.14.0.
  *
@@ -692,8 +692,8 @@ export const KNOWN_NATIVE_FAILURES = [
     file: "src/internal/hebrewDates.test.ts",
     test: "a Hebrew date the engine miscounts prints the true day formatDate(-003761-11-17) is 1 Tevet 0",
     legs: ["webkit", "webkit-macos"],
-    defect: D4_ANCHOR,
-    upstream: ICU_23007,
+    defect: AL_ANCHOR,
+    upstream: WEBKIT_338044,
   },
   {
     file: "src/internal/hebrewDates.test.ts",
@@ -888,8 +888,8 @@ export const KNOWN_NATIVE_FAILURES = [
     file: "src/internal/hebrewDates.test.ts",
     test: "a date the engine reads right keeps the engine's own text formatDate(-003761-11-17) is the engine's text",
     legs: ["webkit", "webkit-macos"],
-    defect: D4_ANCHOR,
-    upstream: ICU_23007,
+    defect: AL_ANCHOR,
+    upstream: WEBKIT_338044,
   },
   {
     file: "src/internal/hebrewDates.test.ts",

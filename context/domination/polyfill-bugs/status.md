@@ -31,7 +31,7 @@ nothing below is released. "Nothing" in the last column means only a release is 
 | `D20`: upper-case `iso8601` annotation (§ V) | tc39 `385b479bf8` | Nothing: GMT no longer needs the workaround, the probe is removed |
 | `D21`: `Temporal.Now` a millisecond early after a pre-1970 reading (§ AB) | None. tc39 #3335 | A fix, the catch-up and a release |
 | `D22`: a length in days or larger measured from the wrong pass of a repeated hour (§ AC) | js `3c403686d39` | tc39 #3319 in the same release, or `P7D` with `largestUnit: "week"` regresses to `P1W1D`. A release that still strips the Asserts of tc39 #3336, #3311 and #3310 keeps GMT's gate |
-| `D23`: V8 aborts in `formatToParts` on a `Y` pattern (§ AF) | V8 `0426b0d1045d` (Chromium 158). nodejs/node#67076 | A Node release on every supported line with that commit, as that line's floor in `engines.node`, a Chromium with it in the weekly run (153 has not), and a Firefox, a WebKit and a Bun that resolve the `year` of such a pattern. CLDR data without `Y` (`D24`) also ends it |
+| `D23`: V8 aborts in `formatToParts` on a `Y` pattern (§ AF) | V8 `0426b0d1045d` (Chromium 158). nodejs/node#67076, WebKit 338045 and Bugzilla 2112840 | A Node release on every supported line with that commit, as that line's floor in `engines.node`, a Chromium with it in the weekly run (153 has not), and a Firefox, a WebKit and a Bun that resolve the `year` of such a pattern. CLDR data without `Y` (`D24`) also ends it |
 | `D24`: some languages print the week-year (§ AF) | CLDR-19873, in CLDR 49.1 | An ICU release with that data, and engines that ship it |
 | `D25`: japanese eras before 1873-01-01 (§ AG) | ICU-23341, for ICU 79.1 | An ICU release with it and with the Gregorian era for Meiji 1 to 5 (ICU-23619) |
 | `D26`: islamic year before the Hijra (§ AG) | None. ICU-23327 | An ICU release that names the `bh` era |
@@ -113,7 +113,9 @@ and `D19`.
 | WebKit | [331725](https://bugs.webkit.org/show_bug.cgi?id=331725) | S | open |
 | WebKit | [331726](https://bugs.webkit.org/show_bug.cgi?id=331726) | T | open |
 | WebKit | [338044](https://bugs.webkit.org/show_bug.cgi?id=338044) | AL | open |
+| WebKit | [338045](https://bugs.webkit.org/show_bug.cgi?id=338045) | AF (D23) | open |
 | Bugzilla | [2085525](https://bugzilla.mozilla.org/show_bug.cgi?id=2085525) | Q | open |
+| Bugzilla | [2112840](https://bugzilla.mozilla.org/show_bug.cgi?id=2112840) | AF (D23) | open |
 | ICU | [ICU-23609](https://unicode-org.atlassian.net/browse/ICU-23609) | AE | open |
 | ICU | [ICU-23619](https://unicode-org.atlassian.net/browse/ICU-23619), [23620](https://unicode-org.atlassian.net/browse/ICU-23620), [23621](https://unicode-org.atlassian.net/browse/ICU-23621) | AG (D25, D27, D28) | open |
 | ICU | [ICU-23622](https://unicode-org.atlassian.net/browse/ICU-23622), [23623](https://unicode-org.atlassian.net/browse/ICU-23623), [23624](https://unicode-org.atlassian.net/browse/ICU-23624), [23625](https://unicode-org.atlassian.net/browse/ICU-23625) | AG (D29) | open |

@@ -3,26 +3,37 @@
 Part of [js-temporal-polyfill-bugs.md](../js-temporal-polyfill-bugs.md), which explains the
 format and indexes every section.
 
-## AL. JavaScriptCore reads 1 Tevet of Hebrew year 0 as 30 Kislev (Bun, engine)
+## AL. JavaScriptCore reads 1 Tevet of Hebrew year 0 as 30 Kislev (WebKit and Bun, engine)
 
-**Defect.** ICU4C before 79.1 gets the length of the months around Hebrew year 0 wrong (ICU-23007), and JavaScriptCore
-works round it: `isHebrewYear0ExtraKislevDay` in `Source/JavaScriptCore/runtime/temporal/core/CalendarICUBridge.cpp`
-(WebKit `main` 304ea53a3397) relabels 1 Tevet of year 0 as 30 Kislev. It does not check the ICU version. Bun 1.5.0 ships
-ICU 79.1, which counts these months right, so there the workaround makes the wrong day: -003761-11-16 and
--003761-11-17 both read as 30 Kislev. The same Bun's `Intl` prints 17 November as 1 Tevet, and Node 26.15.1 and the
-polyfill read it right. A scan of the first two and last two days of every Hebrew month from year -268000 to 272000, and
-of every day of years -600 to 60 and 5700 to 5800, finds no other wrong day.
+**Defect.** ICU4C before 79.1 starts Hebrew year 0 a day late (ICU-23007): it is a day behind from 1 Tishri
+(-003761-08-20) to 30 Kislev (-003761-11-16) and right again from 1 Tevet (-003761-11-17). JavaScriptCore works round it:
+`isHebrewYear0ExtraKislevDay` in `Source/JavaScriptCore/runtime/temporal/core/CalendarICUBridge.cpp` (WebKit `main`
+304ea53a3397) relabels ICU's 1 Tevet of year 0 as 30 Kislev. ICU has that day right with and without its mistake, so the
+workaround makes -003761-11-17 wrong on every ICU and corrects no day. Compared with the arithmetic Hebrew calendar, for the
+118 days from 1 Tishri to 29 Tevet of year 0:
+
+| Engine | ICU | Days `Intl` has wrong | Days `Temporal` has wrong |
+| --- | --- | --- | --- |
+| Bun 1.5.0, Linux | 79.1 | none | -003761-11-17 |
+| Bun 1.5.0, macOS 27.0.1 | 78.1 | the 89 days to 11-16 | the same 89 and 11-17 |
+| WebKit 26.6, macOS 27.0.1 | the system's | the 89 days to 11-16 | the same 89 and 11-17 |
+| WebKit 26.6, Linux (Ubuntu 24.04) | not read | the 89 days to 11-16 | the same 89 and 11-17 |
+
+A check of the ICU version cannot replace it: another Mac whose ICU also reports 78.1 counts these days right. The 89 days
+are ICU's own (D4, § C). Node 26.15.1 and the polyfill read all of them right. On Bun for Linux, a scan of the first two
+and last two days of every Hebrew month from year -268000 to 272000, and of every day of years -600 to 60 and 5700 to 5800,
+finds no other wrong day.
 
 ```js
 const day = Temporal.PlainDate.from("-003761-11-17").withCalendar("hebrew");
-[day.year, day.monthCode, day.day]; // Bun 1.5.0: [0, "M03", 30]; expected: [0, "M04", 1]
+[day.year, day.monthCode, day.day]; // WebKit 26.6 and Bun 1.5.0: [0, "M03", 30]; expected: [0, "M04", 1]
 new Intl.DateTimeFormat("en-u-ca-hebrew", { dateStyle: "long", timeZone: "UTC" }).format(
   Date.parse("-003761-11-17T12:00:00Z"),
 ); // "1 Tevet 0"
 ```
 
-**GMT.** No effect on the polyfill. On Bun's own `Temporal`, `formatDate` writes -003761-11-16 as "30 Kislev 0", and
-`parseDateWithPattern` returns `""` for that text. It is the only date affected. The native-suite runner tags one
-`hebrewDates.test.ts` row to this section on the `bun` leg.
+**GMT.** No effect on the polyfill. On Bun's own `Temporal` on Linux, `formatDate` writes -003761-11-16 as "30 Kislev 0",
+and `parseDateWithPattern` returns `""` for that text. The native-suite runner tags three `hebrewDates.test.ts` rows to this
+section: that one on the `bun` leg, and two for the -003761-11-17 text on `webkit` and `webkit-macos`.
 
-**Upstream.** Filed as WebKit [338044](https://bugs.webkit.org/show_bug.cgi?id=338044): apply the workaround only when the ICU in use is older than 79.
+**Upstream.** Filed as WebKit [338044](https://bugs.webkit.org/show_bug.cgi?id=338044). The fix is to remove the workaround.

@@ -38,7 +38,8 @@ string from `formatRange`; `D17` keeps its parts merge, which only SpiderMonkey 
 sweeps every CLDR locale weekly, so a new `Y` pattern is found before a user meets it.
 
 **Upstream.** [nodejs/node#67076](https://github.com/nodejs/node/issues/67076) asks v22.x, v24.x and v26.x to take
-`0426b0d1045d`; CLDR-19873 above. **Retires** `D23` when every V8 GMT supports has `0426b0d1045d` and
+`0426b0d1045d`. The missing `year` is filed as WebKit [338045](https://bugs.webkit.org/show_bug.cgi?id=338045) (with the
+`unknown` part type) and Bugzilla [2112840](https://bugzilla.mozilla.org/show_bug.cgi?id=2112840); CLDR-19873 above. **Retires** `D23` when every V8 GMT supports has `0426b0d1045d` and
 Firefox, WebKit and Bun also resolve the `year`, and `D24` when CLDR prints `y` (which also ends `D23`, on every engine).
 
 ## AG. Other wrong years in formatted text, ranges that drop a field, and islamic calendar names (engine, ICU and CLDR)
@@ -114,7 +115,7 @@ replacement text is the engine's own; GMT owns no era, numbering, pattern or cal
 - **D34, Coptic epoch day (WebKit 331724, § AG).** JavaScriptCore changes the Coptic era at the fixed instant
   0284-08-29T07:52:58Z (local midnight in America/Los_Angeles), so the first hours of 1 Tout AM 1 print `Anno Martyrum`
   and the D29 field reader sees a different era for the day. Table 2 gives `coptic` one era and § 4.1.12 reads it from
-  the date. WebKit/WebKit#81144 (bug 331724, open) already fixes the epoch-day case and tests it, so GMT files nothing.
+  the date. WebKit/WebKit#81144 (bug 331724, fixed) fixes the epoch-day case and tests it, so GMT files nothing.
   *Workaround:* `internal/copticEra.ts` moves an epoch-day instant by whole 28-year cycles (10,227 days), lets the
   engine name the era, and writes only the year (1); `localFieldsOf` reads the same twin. Delete it when the WebKit
   probe passes.
