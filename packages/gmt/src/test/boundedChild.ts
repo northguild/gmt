@@ -25,6 +25,9 @@ const SOURCE_ROOT = path.resolve(import.meta.dirname, "..");
 /** The child's wall-clock bound when the caller sets none. */
 const DEFAULT_CHILD_MS = 20_000;
 
+/** Long enough to reach past an uncaught error's stack frames to its message. */
+const STDERR_TAIL = 4_000;
+
 /** Time on top of the child's bound for spawning it and reading its output on a loaded machine. */
 const START_MARGIN_MS = 10_000;
 
@@ -196,6 +199,6 @@ for (const run of [${expressions.map((expression) => `() => (${expression})`).jo
       .map((line) => JSON.parse(line) as BoundedCall),
     timedOut,
     crashed: !timedOut && result.status !== 0,
-    stderr: result.stderr.slice(-400),
+    stderr: result.stderr.slice(-STDERR_TAIL),
   };
 }

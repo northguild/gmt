@@ -1,29 +1,33 @@
 /**
  * The browser twin of `boundedChild.ts`: runs the same expressions on the browser's own engine, in
- * a module Worker that is terminated when `timeoutMs` passes, so a call that never returns fails
- * the test by `timedOut` instead of hanging the page. The clock starts once the worker has loaded
- * GMT: the first worker in a run waits for the dev server to transform the whole module graph,
- * and that wait is not the call under test.
+ * a module Worker, so a call that never returns fails the test by `timedOut` instead of hanging.
  *
- * It bounds time only. A browser worker has no heap limit to set, so `heapMb` is accepted and
- * ignored, and a fatal out-of-memory still ends the whole tab rather than one child.
+ * The worker runs on a page of its own, which `boundedPage.ts` opens and closes. `terminate()` does
+ * not stop a WebKit worker inside a native loop, and that worker holds a lock that the next test's
+ * calls need. Closing its page stops it (context/domination/polyfill-bugs/am.md, § AM).
+ *
+ * The clock starts once the worker has loaded GMT: the first worker in a run waits for the dev
+ * server to transform the whole module graph, and that wait is not the call under test.
+ *
+ * It bounds time only, not memory. A browser worker has no heap limit to set, so `heapMb` is
+ * accepted and ignored.
  */
-import type { BoundedCall, BoundedRun } from "./boundedChild";
+import { commands } from "vitest/browser";
+import type { BoundedRun } from "./boundedChild";
+import workerUrl from "./boundedWorker.ts?worker&url";
 
-interface BrowserWorker {
-  postMessage(message: unknown): void;
-  terminate(): void;
-  onmessage: ((event: { data: string }) => void) | null;
-  onerror:
-    | ((event: { message?: string; preventDefault(): void }) => void)
-    | null;
+// The tsconfig has no DOM lib.
+declare const location: { origin: string };
+
+declare module "vitest/browser" {
+  interface BrowserCommands {
+    runBoundedPage(
+      workerUrl: string,
+      expressions: readonly string[],
+      timeoutMs: number,
+    ): Promise<BoundedRun>;
+  }
 }
-
-// The tsconfig has no DOM lib; Vite needs the literal `new Worker(new URL(...), { type })` form.
-declare const Worker: new (
-  url: URL,
-  options: { type: "module" },
-) => BrowserWorker;
 
 /**
  * See `boundedChild.ts`. The browser legs already give every test this timeout (`testTimeout` in
@@ -40,30 +44,9 @@ export function runInBoundedChild(
   expressions: readonly string[],
   { timeoutMs = 10_000 }: { timeoutMs?: number; heapMb?: number } = {},
 ): Promise<BoundedRun> {
-  return new Promise((resolve) => {
-    const worker: BrowserWorker = new Worker(
-      new URL("./boundedWorker.ts", import.meta.url),
-      { type: "module" },
-    );
-    const calls: BoundedCall[] = [];
-    let stderr = "";
-    const finish = (timedOut: boolean, crashed: boolean): void => {
-      clearTimeout(timer);
-      worker.terminate();
-      resolve({ calls, timedOut, crashed, stderr: stderr.slice(-400) });
-    };
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    worker.onmessage = (event) => {
-      if (event.data === "ready") {
-        timer = setTimeout(() => finish(true, false), timeoutMs);
-        worker.postMessage({ expressions });
-      } else if (event.data === "done") finish(false, false);
-      else calls.push(JSON.parse(event.data) as BoundedCall);
-    };
-    worker.onerror = (event) => {
-      event.preventDefault();
-      stderr = event.message ?? "worker error";
-      finish(false, true);
-    };
-  });
+  return commands.runBoundedPage(
+    new URL(workerUrl, location.origin).href,
+    expressions,
+    timeoutMs,
+  );
 }

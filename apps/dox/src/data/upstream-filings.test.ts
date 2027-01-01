@@ -272,6 +272,10 @@ describe("upstream filings", () => {
       "ICU-23627",
       "bugs.webkit.org#331725",
       "bugs.webkit.org#331726",
+      "bugs.webkit.org#338090",
+      "bugs.webkit.org#338091",
+      "bugs.webkit.org#338092",
+      "bugs.webkit.org#338095",
     ]) {
       const f = byKey.get(key);
       expect(f?.gmtUnguarded, key).toBeUndefined();

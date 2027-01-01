@@ -63,3 +63,4 @@ comment that cites `js-temporal-polyfill-bugs.md § C` finds the section here.
 - [AJ. WebKit counts Hebrew and Islamic months one at a time (WebKit only, engine)](polyfill-bugs/ah-aj.md#aj-webkit-counts-hebrew-and-islamic-months-one-at-a-time-webkit-only-engine)
 - [AK. `PlainDate.from` matches an era after changing its case and stripping it (polyfill)](polyfill-bugs/ak.md#ak-plaindatefrom-matches-an-era-after-changing-its-case-and-stripping-it-polyfill)
 - [AL. JavaScriptCore reads 1 Tevet of Hebrew year 0 as 30 Kislev (WebKit and Bun, engine)](polyfill-bugs/al.md#al-javascriptcore-reads-1-tevet-of-hebrew-year-0-as-30-kislev-webkit-and-bun-engine)
+- [AM. JavaScriptCore holds a calendar's lock for a whole month count (WebKit and Bun, engine)](polyfill-bugs/am.md#am-javascriptcore-holds-a-calendars-lock-for-a-whole-month-count-webkit-and-bun-engine)

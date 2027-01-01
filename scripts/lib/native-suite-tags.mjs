@@ -40,6 +40,9 @@ const ICU_23609 = "https://unicode-org.atlassian.net/browse/ICU-23609";
 const WEBKIT_331725 = "https://bugs.webkit.org/show_bug.cgi?id=331725";
 const WEBKIT_331726 = "https://bugs.webkit.org/show_bug.cgi?id=331726";
 const WEBKIT_338044 = "https://bugs.webkit.org/show_bug.cgi?id=338044";
+const WEBKIT_338090 = "https://bugs.webkit.org/show_bug.cgi?id=338090";
+const WEBKIT_338092 = "https://bugs.webkit.org/show_bug.cgi?id=338092";
+const WEBKIT_338095 = "https://bugs.webkit.org/show_bug.cgi?id=338095";
 const D4_ANCHOR = "c-non-iso-calendars-port-and-release-request";
 const ICU_23007 = "https://unicode-org.atlassian.net/browse/ICU-23007";
 const AH_ANCHOR =
@@ -73,7 +76,8 @@ const AJ_ANCHOR =
  * ICU-23609. Seventy-seven are D4 (§ C): ICU4C puts Hebrew years 0 and earlier a day off, and JavaScriptCore reads
  * the Hebrew calendar from ICU4C (ICU-23007). Eight are AH (`Duration.compare` throws when the days go past the
  * date range), twelve are AI (it throws rounding from a zoned origin behind UTC near the first instant) and three
- * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH, AI and AJ are not filed yet.
+ * are AJ (it counts Hebrew months one at a time, so a difference over the whole range is too slow). AH is filed as
+ * WebKit 338092, AI as WebKit 338095 and AJ as WebKit 338090.
  * Evidence: the records.
  * Bun 1.5.0 is JavaScriptCore too and fails 24 of those rows, which also name the `bun` leg: T, AH, AI and AJ.
  * AL is JavaScriptCore's workaround for ICU's Hebrew year 0, which makes -003761-11-17 wrong on every ICU. It has
@@ -518,161 +522,161 @@ export const KNOWN_NATIVE_FAILURES = [
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P104249991374D with P1Y relative to 2000-01-01 as 1 (the most whole days a duration holds)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P1Y104249991008D with P1D relative to 2000-01-01 as 1 (366 days of P1Y bring the days to the m…)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19 as -1 (the day before the first date is never …)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19[u-ca=gregory] as -1 (a calendar-annotated first date)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19T00:00[u-ca=gregory] as -1 (a calendar-annotated first date-time dr…)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1D with P1W relative to -271821-04-19[u-ca=iso8601] as -1 (an iso8601-annotated first date)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares P1M with P400D relative to +275760-08-13 as -1 (P1M ends on the last date)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/compare/compareDurations.test.ts",
     test: "compareDurations with a plain relativeTo and a day or time amount past the range compares -P1W with P1D relative to +275760-09-13 as -1 (the day after the last date is never re…)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AH_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338092,
   },
   {
     file: "src/duration/calculate/totalDuration.test.ts",
     test: "totalDuration relative to the first days of the range totals -PT49H as -2.0416666666666665 days relative to -271821-04-22T19:03:58-04:56[America/Ne…",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/duration/calculate/totalDuration.test.ts",
     test: "totalDuration relative to the first days of the range totals -PT49H as -2.0416666666666665 days relative to -271821-04-22T13:28:34-10:31[Pacific/Ho…",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/internal/zonedWallClockDifference.test.ts",
     test: "durationTotal at the range limits totals -PT49H in day relative to -8639999740800000000000n in America/New_York as -2.0416666666666665 (polyfill throws)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/unix/format/formatRelativeUnix.test.ts",
     test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in America/New_York with floor as last month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/unix/format/formatRelativeUnix.test.ts",
     test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in America/New_York with ceil as this month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/unix/format/formatRelativeUnix.test.ts",
     test: "formatRelativeUnix months in the first month of the range formats min + 5d against min + 30d at local 20:00 in Pacific/Honolulu with floor as last month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/utc/format/formatRelativeUtc.test.ts",
     test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T00:56:02Z against -271821-05-20T00:56:02Z in America/New_York with floor as last month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/utc/format/formatRelativeUtc.test.ts",
     test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T00:56:02Z against -271821-05-20T00:56:02Z in America/New_York with ceil as this month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/utc/format/formatRelativeUtc.test.ts",
     test: "formatRelativeUtc months in the first month of the range formats -271821-04-25T06:31:26Z against -271821-05-20T06:31:26Z in Pacific/Honolulu with floor as last month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/zoned/format/formatRelativeZoned.test.ts",
     test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-04:56[America/Ne… against -271821-05-19T20:00:00-04:56[America/Ne… with floor as last month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/zoned/format/formatRelativeZoned.test.ts",
     test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-04:56[America/Ne… against -271821-05-19T20:00:00-04:56[America/Ne… with ceil as this month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/zoned/format/formatRelativeZoned.test.ts",
     test: "formatRelativeZoned months in the first month of the range formats -271821-04-24T20:00:00-10:31[Pacific/Ho… against -271821-05-19T20:00:00-10:31[Pacific/Ho… with floor as last month",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AI_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338095,
   },
   {
     file: "src/internal/temporalCompat/largeMonthArithmetic.test.ts",
     test: 'D9 large non-ISO month arithmetic — differences, Duration relativeTo, zoned gmt.diffDate("2024-01-15[u-ca=hebrew]",… → 3_000_000 (hebrew: inverse of the addDate row)',
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AJ_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338090,
   },
   {
     file: "src/internal/temporalCompat/monthRange.test.ts",
     test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is fewer months than the bound",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AJ_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338090,
   },
   {
     file: "src/internal/temporalCompat/monthRange.test.ts",
     test: "MAX_MONTHS_IN_RANGE covers every calendar hebrew: the whole date range is 6,772,637 months (the largest of any calendar)",
     legs: ["webkit", "webkit-macos", "bun"],
     defect: AJ_ANCHOR,
-    upstream: null,
+    upstream: WEBKIT_338090,
   },
   {
     file: "src/internal/hebrewDates.test.ts",
