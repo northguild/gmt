@@ -1,8 +1,8 @@
 {
   "suite": "packages/gmt",
-  "tests": 96562,
-  "files": 1272,
-  "executions": 2896860,
+  "tests": 96564,
+  "files": 1273,
+  "executions": 2896920,
   "nodes": ["22", "24", "26"],
   "timezones": 10,
   "timezoneList": [

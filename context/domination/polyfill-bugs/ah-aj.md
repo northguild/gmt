@@ -19,7 +19,7 @@ Temporal.Duration.compare("P300000000D", "P1Y", { relativeTo: "2000-01-01" });
 
 **GMT.** No effect on the polyfill. GMT on WebKit's own `Temporal` returns the sentinel `null` from `compareDurations`
 where the engine throws. The native-suite runner tags eight `compareDurations.test.ts` rows to this section on both WebKit
-legs.
+legs and on Bun.
 
 **Upstream.** Not filed.
 
@@ -27,19 +27,22 @@ legs.
 
 **Defect.** `ComputeNudgeWindow` turns each end of its window into an exact time, and only that exact time has to be
 valid. JavaScriptCore's `computeNudgeWindow` first refuses a window end whose local date is more than 1e8 days from
-1970-01-01. Local date -271821-04-19 is 1e8 + 1 days before it, and in a zone behind UTC that date holds valid
-instants, so `total`, and `until` and `since` with a rounding unit of a day or larger, throw when the window ends on it.
-Node 26, Chromium 153 and the polyfill are right, and so is WebKit in UTC.
+1970-01-01. Local date -271821-04-19 is 1e8 + 1 days before it, but it is a valid `PlainDate`, and in a zone behind UTC it
+holds valid instants. So `total`, `round`, and `until` and `since` with a rounding unit of a day or larger throw when the
+window ends on it. With a plain `relativeTo` or a `PlainDate`, this happens for weeks and larger units.
+Node 26, Chromium 153 and the polyfill are right, and so is WebKit for a zoned origin in UTC.
 
 ```js
 const relativeTo = new Temporal.ZonedDateTime(-8639999740800000000000n, "America/New_York"); // local -271821-04-22
 Temporal.Duration.from("-PT49H").total({ unit: "days", relativeTo });
 // WebKit 26.6: RangeError: date is outside the representable range; expected: -2.0416666666666665
+Temporal.Duration.from("-P1D").total({ unit: "weeks", relativeTo: "-271821-04-26" });
+// WebKit 26.6: the same RangeError; expected: -0.14285714285714285
 ```
 
 **GMT.** No effect on the polyfill. GMT on WebKit's own `Temporal` returns the sentinel (`null` from `totalDuration`, `""`
 from `formatRelativeUtc`, `formatRelativeUnix` and `formatRelativeZoned`) where the engine throws. The native-suite runner
-tags twelve rows to this section on both WebKit legs.
+tags twelve rows to this section on both WebKit legs and on Bun.
 
 **Upstream.** Not filed.
 
@@ -57,9 +60,9 @@ const start = Temporal.PlainDate.from("2024-01-15[u-ca=hebrew]");
 start.until(start.add({ months: 50_000 }), { largestUnit: "months" }); // right, P50000M, after about 350 ms
 ```
 
-**GMT.** No effect on the polyfill. The native-suite runner tags three rows to this section, all on both WebKit legs: the two
-Hebrew rows of `monthRange.test.ts` and one `largeMonthArithmetic.test.ts` row. The Islamic whole-range rows take about 10 s
-on the CI runners, so they run with a 40 s limit and pass; the Hebrew rows, about twelve times slower, fail at any limit a
-test can afford.
+**GMT.** No effect on the polyfill. The native-suite runner tags three rows to this section, all on both WebKit legs and on
+Bun: the two Hebrew rows of `monthRange.test.ts` and one `largeMonthArithmetic.test.ts` row. The Islamic whole-range rows
+take about 10 s on the CI runners, so they run with a 40 s limit and pass; the Hebrew rows, about twelve times slower, fail
+at any limit a test can afford. A worker stopped while it counts goes on counting; § AM is what that does to other threads.
 
 **Upstream.** Not filed.

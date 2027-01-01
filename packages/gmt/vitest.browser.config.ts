@@ -6,6 +6,7 @@ import {
   mergeConfig,
   type Plugin,
 } from "vitest/config";
+import { runBoundedPage } from "./src/test/boundedPage.ts";
 import {
   listTestFiles,
   type ModuleFactsMemo,
@@ -143,6 +144,7 @@ export default mergeConfig(
         enabled: true,
         headless: true,
         provider: playwright(),
+        commands: { runBoundedPage },
         screenshotFailures: false,
         instances: [
           { browser: "chromium" },

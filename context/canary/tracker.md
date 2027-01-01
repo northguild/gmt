@@ -20,6 +20,7 @@ also changes the package.
 | 6     | CNRY-2   | Timed native-suite rows stop flapping, and each filing records the release that fixed it | —          | #604         | Done |
 | 7     | CNRY-4   | A failed CLDR sweep leg opens the rolling canary issue                          | —          | #634         | Done   |
 | 8     | CNRY-3   | Weekly native-suite legs for the next Node release and for Bun                  | —          | #626         | Done   |
+| 9     | CNRY-5   | A stopped test child no longer stalls the next test in WebKit                   | —          | #696         | Open   |
 
 Canary issues fixed with no story of their own:
 
