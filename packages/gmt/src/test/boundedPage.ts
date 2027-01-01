@@ -29,7 +29,8 @@ interface Job {
 /**
  * Runs in the page: Playwright serialises it, so it uses nothing from this module's scope. It never
  * calls `terminate()`, which does not stop a WebKit worker inside a native loop; closing the page is
- * what stops the worker (context/domination/polyfill-bugs/am.md, § AM).
+ * what stops the worker (context/domination/polyfill-bugs/am.md, § AM). Keep the expressions in a
+ * worker: on the page's main thread, a count outlives `page.close()` and runs until the browser quits.
  */
 function runWorker({
   workerUrl,

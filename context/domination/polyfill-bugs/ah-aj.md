@@ -21,7 +21,7 @@ Temporal.Duration.compare("P300000000D", "P1Y", { relativeTo: "2000-01-01" });
 where the engine throws. The native-suite runner tags eight `compareDurations.test.ts` rows to this section on both WebKit
 legs and on Bun.
 
-**Upstream.** Not filed.
+**Upstream.** Filed as WebKit [338092](https://bugs.webkit.org/show_bug.cgi?id=338092).
 
 ## AI. WebKit throws rounding from a zoned origin behind UTC near the first instant (WebKit only, engine)
 
@@ -44,7 +44,7 @@ Temporal.Duration.from("-P1D").total({ unit: "weeks", relativeTo: "-271821-04-26
 from `formatRelativeUtc`, `formatRelativeUnix` and `formatRelativeZoned`) where the engine throws. The native-suite runner
 tags twelve rows to this section on both WebKit legs and on Bun.
 
-**Upstream.** Not filed.
+**Upstream.** Filed as WebKit [338095](https://bugs.webkit.org/show_bug.cgi?id=338095).
 
 ## AJ. WebKit counts Hebrew and Islamic months one at a time (WebKit only, engine)
 
@@ -65,4 +65,4 @@ Bun: the two Hebrew rows of `monthRange.test.ts` and one `largeMonthArithmetic.t
 take about 10 s on the CI runners, so they run with a 40 s limit and pass; the Hebrew rows, about twelve times slower, fail
 at any limit a test can afford. A worker stopped while it counts goes on counting; § AM is what that does to other threads.
 
-**Upstream.** Not filed.
+**Upstream.** Filed as WebKit [338090](https://bugs.webkit.org/show_bug.cgi?id=338090).

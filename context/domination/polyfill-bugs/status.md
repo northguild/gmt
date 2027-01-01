@@ -114,6 +114,10 @@ and `D19`.
 | WebKit | [331726](https://bugs.webkit.org/show_bug.cgi?id=331726) | T | open |
 | WebKit | [338044](https://bugs.webkit.org/show_bug.cgi?id=338044) | AL | open |
 | WebKit | [338045](https://bugs.webkit.org/show_bug.cgi?id=338045) | AF (D23) | open |
+| WebKit | [338090](https://bugs.webkit.org/show_bug.cgi?id=338090) | AJ | open |
+| WebKit | [338091](https://bugs.webkit.org/show_bug.cgi?id=338091) | AM | open |
+| WebKit | [338092](https://bugs.webkit.org/show_bug.cgi?id=338092) | AH | open |
+| WebKit | [338095](https://bugs.webkit.org/show_bug.cgi?id=338095) | AI | open |
 | Bugzilla | [2085525](https://bugzilla.mozilla.org/show_bug.cgi?id=2085525) | Q | open |
 | Bugzilla | [2112840](https://bugzilla.mozilla.org/show_bug.cgi?id=2112840) | AF (D23) | open |
 | ICU | [ICU-23609](https://unicode-org.atlassian.net/browse/ICU-23609) | AE | open |

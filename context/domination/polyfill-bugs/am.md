@@ -35,4 +35,4 @@ Bun 1.5.0 has the same code (oven-sh/WebKit 98ba51559772) and the same wait: 48 
 a page of its own (`packages/gmt/src/test/boundedPage.ts`), so a count that cannot be stopped ends with that page's process.
 In Node and Bun the child is a process that is killed. `boundedChildIsolation.test.ts` covers it.
 
-**Upstream.** Not filed.
+**Upstream.** Filed as WebKit [338091](https://bugs.webkit.org/show_bug.cgi?id=338091).
