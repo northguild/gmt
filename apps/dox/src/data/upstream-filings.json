@@ -1,5 +1,5 @@
 {
-  "checked": "2027-01-02T07:26:03.189Z",
+  "checked": "2027-01-02T10:40:16.372Z",
   "filings": [
     {
       "tracker": "github",
@@ -26,6 +26,7 @@
       "createdAt": "2026-04-22",
       "updatedAt": "2026-11-13",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": "2026-09-21"
     },
     {
@@ -52,6 +53,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-09-21",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -78,6 +80,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-09-21",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -104,6 +107,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-09-21",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -130,6 +134,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-09-21",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -156,6 +161,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-09-21",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -183,6 +189,7 @@
       "createdAt": "2026-09-19",
       "updatedAt": "2026-09-21",
       "closedAt": "2026-09-21",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -211,6 +218,7 @@
       "createdAt": "2026-09-19",
       "updatedAt": "2026-12-09",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -238,6 +246,7 @@
       "createdAt": "2026-04-04",
       "updatedAt": "2026-11-15",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -263,6 +272,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-11-13",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -288,6 +298,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-11-13",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -313,6 +324,7 @@
       "createdAt": "2026-09-18",
       "updatedAt": "2026-11-13",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -339,6 +351,7 @@
       "createdAt": "2026-09-19",
       "updatedAt": "2026-09-19",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -365,6 +378,7 @@
       "createdAt": "2026-10-21",
       "updatedAt": "2026-11-13",
       "closedAt": "2026-10-24",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -391,6 +405,7 @@
       "createdAt": "2026-10-21",
       "updatedAt": "2026-10-21",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -416,6 +431,7 @@
       "createdAt": "2026-10-31",
       "updatedAt": "2026-11-13",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -441,6 +457,7 @@
       "createdAt": "2026-11-01",
       "updatedAt": "2026-12-28",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -466,6 +483,7 @@
       "createdAt": "2026-11-15",
       "updatedAt": "2026-11-15",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -491,6 +509,7 @@
       "createdAt": "2026-11-15",
       "updatedAt": "2026-11-15",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -516,6 +535,7 @@
       "createdAt": "2026-11-15",
       "updatedAt": "2026-11-15",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -541,6 +561,7 @@
       "createdAt": "2026-11-19",
       "updatedAt": "2026-11-20",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -566,6 +587,7 @@
       "createdAt": "2026-11-21",
       "updatedAt": "2026-11-21",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -596,6 +618,7 @@
       "createdAt": "2026-10-25",
       "updatedAt": "2026-11-04",
       "closedAt": "2026-11-04",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -627,6 +650,7 @@
       "createdAt": "2026-10-25",
       "updatedAt": "2026-11-04",
       "closedAt": "2026-11-04",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -658,6 +682,7 @@
       "createdAt": "2026-10-25",
       "updatedAt": "2026-11-05",
       "closedAt": "2026-11-04",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -688,6 +713,7 @@
       "createdAt": "2026-11-04",
       "updatedAt": "2026-11-04",
       "closedAt": "2026-11-04",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -719,6 +745,7 @@
       "createdAt": "2026-11-04",
       "updatedAt": "2026-11-04",
       "closedAt": "2026-11-04",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -749,6 +776,7 @@
       "createdAt": "2026-11-06",
       "updatedAt": "2026-11-29",
       "closedAt": "2026-11-26",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -775,6 +803,7 @@
       "createdAt": "2026-11-06",
       "updatedAt": "2026-11-29",
       "closedAt": "2026-11-29",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -806,6 +835,7 @@
       "createdAt": "2026-11-07",
       "updatedAt": "2026-11-29",
       "closedAt": "2026-11-28",
+      "closeReason": null,
       "mergedAt": "2026-11-28"
     },
     {
@@ -837,6 +867,7 @@
       "createdAt": "2026-11-07",
       "updatedAt": "2026-11-29",
       "closedAt": "2026-11-28",
+      "closeReason": null,
       "mergedAt": "2026-11-28"
     },
     {
@@ -866,6 +897,7 @@
       "createdAt": "2026-11-13",
       "updatedAt": "2026-11-26",
       "closedAt": "2026-11-26",
+      "closeReason": null,
       "mergedAt": "2026-11-26"
     },
     {
@@ -896,6 +928,7 @@
       "createdAt": "2026-11-13",
       "updatedAt": "2026-11-28",
       "closedAt": "2026-11-28",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -928,6 +961,7 @@
       "createdAt": "2026-11-16",
       "updatedAt": "2026-11-29",
       "closedAt": "2026-11-29",
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -953,6 +987,7 @@
       "createdAt": "2026-12-10",
       "updatedAt": "2026-12-10",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -980,6 +1015,7 @@
       "createdAt": "2026-11-14",
       "updatedAt": "2026-11-14",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -996,18 +1032,19 @@
       "dependsOn": [],
       "gmtGuard": "D23",
       "gmtNote": null,
-      "outcome": "Still happens in every Node release: Node 26.15.0 still stops the process. Closed because the fix is on Node `main`, not because it was rejected. It is not yet on v22.x, v24.x or v26.x, and we have asked for it to be reopened.",
-      "engines": ["node", "chromium"],
+      "outcome": "Still happens in every Node 22, 24 and 26 release: Node 26.15.0 still stops the process. Closed because the fix is on Node `main` and in the Node 27 alphas, not because it was rejected. We have asked for it to be reopened and opened the backports: #68825 for v22.x, #68826 for v24.x and #68828 for v26.x.",
+      "engines": ["node"],
       "effect": "Splitting a date into parts crashes the process in a few languages, such as Galician with the Hebrew calendar and a full date.",
       "fixedIn": null,
       "state": "closed",
       "draft": false,
       "reviewDecision": null,
-      "comments": 1,
+      "comments": 2,
       "maintainerComments": 1,
       "createdAt": "2026-10-28",
       "updatedAt": "2027-01-02",
       "closedAt": "2027-01-02",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -1040,6 +1077,7 @@
       "createdAt": "2026-11-13",
       "updatedAt": "2026-12-10",
       "closedAt": "2026-12-10",
+      "closeReason": "completed",
       "mergedAt": null
     },
     {
@@ -1056,18 +1094,97 @@
       "dependsOn": [],
       "gmtGuard": null,
       "gmtNote": "GMT is not affected: it never calls `toLocaleString`, and its formatters pass the caller's own options to `Intl.DateTimeFormat`.",
-      "outcome": "Still happens in every Node release: Node 26.15.0 still prints the wrong text. Closed because both fixes are on Node `main`, not because it was rejected. They are not yet on v26.x, which this issue asks for, and we have asked for it to be reopened.",
-      "engines": ["node", "chromium"],
+      "outcome": "Still happens in every Node 26 release: Node 26.15.0 still prints the wrong text. Closed because both fixes are on Node `main`, not because it was rejected. The Node 27 alpha has the long month fix (`93603e3f07a9`) but not the `era` fix (`d785c2ad7a2c`). We have asked for it to be reopened and opened the backport for v26.x, #68828.",
+      "engines": ["node"],
       "effect": "An `era` option on its own drops the year and month, and a Chinese full date loses the long month name.",
       "fixedIn": null,
       "state": "closed",
       "draft": false,
       "reviewDecision": null,
-      "comments": 2,
+      "comments": 3,
       "maintainerComments": 2,
       "createdAt": "2026-11-15",
       "updatedAt": "2027-01-02",
       "closedAt": "2027-01-02",
+      "closeReason": "completed",
+      "mergedAt": null
+    },
+    {
+      "tracker": "github",
+      "repo": "nodejs/node",
+      "number": 68825,
+      "kind": "pr",
+      "work": "port",
+      "title": "deps: V8: cherry-pick 0426b0d1045d",
+      "url": "https://github.com/nodejs/node/pull/68825",
+      "summary": "Takes V8 `0426b0d1045d` into Node 22, so `formatToParts` no longer stops the process when a language's date pattern holds the week-of-year year.",
+      "pairsWith": [],
+      "closes": ["nodejs/node#67076"],
+      "dependsOn": [],
+      "gmtGuard": "D23",
+      "gmtNote": null,
+      "fixedIn": null,
+      "state": "open",
+      "draft": false,
+      "reviewDecision": null,
+      "comments": 2,
+      "maintainerComments": 2,
+      "createdAt": "2027-01-02",
+      "updatedAt": "2027-01-02",
+      "closedAt": null,
+      "closeReason": null,
+      "mergedAt": null
+    },
+    {
+      "tracker": "github",
+      "repo": "nodejs/node",
+      "number": 68826,
+      "kind": "pr",
+      "work": "port",
+      "title": "deps: V8: cherry-pick 0426b0d1045d",
+      "url": "https://github.com/nodejs/node/pull/68826",
+      "summary": "Takes V8 `0426b0d1045d` into Node 24, so `formatToParts` no longer stops the process when a language's date pattern holds the week-of-year year.",
+      "pairsWith": [],
+      "closes": ["nodejs/node#67076"],
+      "dependsOn": [],
+      "gmtGuard": "D23",
+      "gmtNote": null,
+      "fixedIn": null,
+      "state": "open",
+      "draft": false,
+      "reviewDecision": null,
+      "comments": 2,
+      "maintainerComments": 2,
+      "createdAt": "2027-01-02",
+      "updatedAt": "2027-01-02",
+      "closedAt": null,
+      "closeReason": null,
+      "mergedAt": null
+    },
+    {
+      "tracker": "github",
+      "repo": "nodejs/node",
+      "number": 68828,
+      "kind": "pr",
+      "work": "port",
+      "title": "deps: V8: cherry-pick 0426b0d1045d, 93603e3f07a9, d785c2ad7a2c",
+      "url": "https://github.com/nodejs/node/pull/68828",
+      "summary": "Takes three V8 fixes into Node 26: `formatToParts` no longer stops the process on a week-of-year pattern, a Chinese or Japanese full date keeps its long month name, and an `era` option on its own no longer drops the year and month.",
+      "pairsWith": [],
+      "closes": ["nodejs/node#67076", "nodejs/node#67484"],
+      "dependsOn": [],
+      "gmtGuard": "D23",
+      "gmtNote": null,
+      "fixedIn": null,
+      "state": "open",
+      "draft": false,
+      "reviewDecision": null,
+      "comments": 2,
+      "maintainerComments": 2,
+      "createdAt": "2027-01-02",
+      "updatedAt": "2027-01-02",
+      "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1094,6 +1211,7 @@
       "createdAt": "2026-12-20",
       "updatedAt": "2026-12-20",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1120,6 +1238,7 @@
       "createdAt": "2026-12-22",
       "updatedAt": "2026-12-22",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1146,6 +1265,7 @@
       "createdAt": "2026-12-22",
       "updatedAt": "2026-12-22",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1172,6 +1292,7 @@
       "createdAt": "2026-12-23",
       "updatedAt": "2026-12-23",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1198,6 +1319,7 @@
       "createdAt": "2026-12-23",
       "updatedAt": "2026-12-23",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1224,6 +1346,7 @@
       "createdAt": "2026-12-24",
       "updatedAt": "2026-12-24",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1250,6 +1373,7 @@
       "createdAt": "2026-12-26",
       "updatedAt": "2026-12-26",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1276,6 +1400,7 @@
       "createdAt": "2026-12-26",
       "updatedAt": "2026-12-26",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1302,6 +1427,7 @@
       "createdAt": "2026-12-27",
       "updatedAt": "2026-12-28",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {
@@ -1329,6 +1455,7 @@
       "createdAt": "2026-12-11",
       "updatedAt": "2026-12-15",
       "closedAt": null,
+      "closeReason": null,
       "mergedAt": null
     },
     {

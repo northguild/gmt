@@ -93,6 +93,13 @@ describe("tracker identities", () => {
     }
     expect(SYNCED_FIELDS.github).toContain("mergedAt");
   });
+
+  it("records GitHub's close reason, which no other tracker has", () => {
+    expect(SYNCED_FIELDS.github).toContain("closeReason");
+    for (const tracker of ["jira", "chromium", "bugzilla"] as const) {
+      expect(SYNCED_FIELDS[tracker]).not.toContain("closeReason");
+    }
+  });
 });
 
 const jiraIssue = (over: Record<string, unknown> = {}) =>

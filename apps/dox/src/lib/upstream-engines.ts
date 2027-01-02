@@ -59,13 +59,28 @@ const engineList = (engines: readonly Engine[]): string =>
     ? "The standard itself"
     : engines.map((e) => ENGINE_NAMES[e]).join(", ");
 
+/**
+ * Whether the tracker itself says a closed report was fixed: a merged PR, an issue GitHub closed
+ * as completed, or a Jira or Bugzilla resolution of fixed. The Chromium endpoint we read gives no
+ * reason, so a closed Chromium report counts as fixed, as it did before GitHub's reason was read.
+ */
+function closedAsFixed(f: UpstreamFiling): boolean {
+  switch (f.tracker) {
+    case "github":
+      return f.mergedAt !== null || f.closeReason === "completed";
+    case "jira":
+    case "bugzilla":
+      return f.resolution?.toLowerCase() === "fixed";
+    case "chromium":
+      return true;
+  }
+}
+
 /** A closed report is not a shipped fix: until a release has it, the bug still happens. */
-function filingState(
-  f: Pick<UpstreamFiling, "state" | "fixedIn"> & { resolution?: string | null },
-): string {
+export function filingState(f: UpstreamFiling): string {
   if (f.fixedIn) return `Fixed in ${releaseName(f.fixedIn)}`;
   if (f.state === "open") return "Open";
-  return f.resolution?.toLowerCase() === "fixed" || !f.resolution
+  return closedAsFixed(f)
     ? "Still happens: fixed upstream, not yet in a release"
     : "Closed without a fix";
 }

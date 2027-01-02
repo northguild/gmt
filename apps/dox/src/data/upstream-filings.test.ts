@@ -160,6 +160,19 @@ describe("upstream filings", () => {
     for (const l of listings) expect(l, l.url).not.toHaveProperty("fixedIn");
   });
 
+  it("gives a closeReason to every closed GitHub issue and to nothing else", () => {
+    for (const f of filings) {
+      if (f.tracker !== "github") continue;
+      if (f.kind === "issue" && f.state === "closed") {
+        expect(["completed", "not_planned", "duplicate"], f.url).toContain(
+          f.closeReason,
+        );
+      } else {
+        expect(f.closeReason, f.url).toBeNull();
+      }
+    }
+  });
+
   it("names a known tracker on every filing", () => {
     for (const f of filings)
       expect(TRACKERS, filingKey(f)).toContain(f.tracker);
@@ -410,6 +423,7 @@ describe("overlayLive", () => {
     createdAt: "2026-11-01",
     updatedAt: "2026-11-01",
     closedAt: null,
+    closeReason: null,
     mergedAt: null,
     ...fields,
   });
@@ -569,6 +583,7 @@ describe("overlayLive", () => {
       createdAt: "2026-11-01",
       updatedAt: "2026-11-01",
       closedAt: null,
+      closeReason: null,
       mergedAt: null,
     });
     const result = overlayLive(
@@ -665,6 +680,7 @@ describe("overlayLive", () => {
       createdAt: "2026-10-28",
       updatedAt: "2026-10-28",
       closedAt: null,
+      closeReason: null,
       mergedAt: null,
     };
     const result = overlayLive(

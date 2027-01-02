@@ -102,9 +102,9 @@ and `D19`.
 | fc | [#127](https://github.com/fullcalendar/temporal-polyfill/issues/127), PR [#131](https://github.com/fullcalendar/temporal-polyfill/pull/131) | swap check (Persian) | closed, fixed in 1.0.9 |
 | fc | [#128](https://github.com/fullcalendar/temporal-polyfill/issues/128), PR [#132](https://github.com/fullcalendar/temporal-polyfill/pull/132) | swap check (Chinese, Dangi) | closed as working as intended; #132's `until` and `since` fix released in 1.0.9 |
 | fc | [#139](https://github.com/fullcalendar/temporal-polyfill/issues/139) | AK (D36) | open |
-| nodejs/node | [#67076](https://github.com/nodejs/node/issues/67076) | AF (D23) | closed; fixed on `main` only, not on v22.x, v24.x or v26.x |
+| nodejs/node | [#67076](https://github.com/nodejs/node/issues/67076) | AF (D23) | closed; fixed on `main` and in the Node 27 alphas, not on v22.x, v24.x or v26.x; reopening asked; backports #68825, #68826, #68828 |
 | nodejs/node | [#67457](https://github.com/nodejs/node/issues/67457) | AD | closed, fixed in Node 26.14.0 |
-| nodejs/node | [#67484](https://github.com/nodejs/node/issues/67484) | X, Z | closed; fixed on `main` only, not on v26.x; reopening asked |
+| nodejs/node | [#67484](https://github.com/nodejs/node/issues/67484) | X, Z | closed; fixed on `main`, not on v26.x; the Node 27 alpha lacks the `era` fix; reopening asked; backport #68828 |
 | denoland/rusty_v8 | [#2123](https://github.com/denoland/rusty_v8/issues/2123) | AD, N | open |
 | Chromium | [553245554](https://issues.chromium.org/issues/553245554) (comment) | X | open |
 | Chromium | [585635918](https://issues.chromium.org/issues/585635918) | AG (D30) | open |

@@ -151,6 +151,9 @@ export interface GitHubFiling extends FilingBase {
   /** Comments by anyone outside GMT (`AUTHORS` in `scripts/upstream.mjs`), so a
    * cross-link one of us posts never counts as a maintainer response. */
   maintainerComments: number;
+  /** Why GitHub closed an issue; `null` while it is open and for every PR, whose `mergedAt` says
+   * whether it landed. Only `completed` means the project says the bug is fixed. */
+  closeReason: "completed" | "not_planned" | "duplicate" | null;
   mergedAt: string | null;
 }
 
