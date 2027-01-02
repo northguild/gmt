@@ -66,6 +66,7 @@ export const SYNCED_FIELDS = {
     "createdAt",
     "updatedAt",
     "closedAt",
+    "closeReason",
     "mergedAt",
   ],
   jira: [

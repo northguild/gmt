@@ -30,7 +30,8 @@
  *                 committed file; a filing that file doesn't have yet gets them empty, for a
  *                 human to fill in with `pnpm upstream:sync`.
  *   synced        `title`, `state`, the comment counts, the dates, and the fields only that
- *                 tracker has (a GitHub PR's `draft`, `reviewDecision` and `mergedAt`; a Jira or
+ *                 tracker has (a GitHub PR's `draft`, `reviewDecision` and `mergedAt`; a closed
+ *                 GitHub issue's `closeReason`; a Jira or
  *                 Bugzilla `status` and `resolution`) — read fresh from the tracker, for every
  *                 filing whether or not this run's search re-discovers it.
  *
@@ -214,7 +215,7 @@ const EMPTY_HAND_WRITTEN = {
 const PR_VIEW_FIELDS =
   "number,title,state,isDraft,reviewDecision,createdAt,updatedAt,closedAt,mergedAt,comments";
 const ISSUE_VIEW_FIELDS =
-  "number,title,state,createdAt,updatedAt,closedAt,comments";
+  "number,title,state,stateReason,createdAt,updatedAt,closedAt,comments";
 
 const isPr = (kind) => kind === "pr";
 
@@ -276,6 +277,15 @@ function prOnlyFields(data, kind) {
 
 const isMaintainerComment = (c) => !AUTHORS.includes(c.author?.login);
 
+/**
+ * Why GitHub closed an issue, in lower case: `completed`, `not_planned` or `duplicate`. `null` for
+ * an open issue and for every PR, whose `mergedAt` says whether it landed.
+ */
+function closeReasonOf(data, kind) {
+  if (isPr(kind) || data.state.toLowerCase() !== "closed") return null;
+  return data.stateReason ? data.stateReason.toLowerCase() : null;
+}
+
 /** The full synced-field set for one GitHub filing, from `gh … view`'s raw JSON output. */
 function parseSynced(raw, repo, number, kind) {
   const data = JSON.parse(raw);
@@ -298,6 +308,7 @@ function parseSynced(raw, repo, number, kind) {
     createdAt: dateOnly(data.createdAt),
     updatedAt: dateOnly(data.updatedAt),
     closedAt: dateOnly(data.closedAt),
+    closeReason: closeReasonOf(data, kind),
     mergedAt: pr.mergedAt,
   };
 }
@@ -961,6 +972,25 @@ function checkCounts(f, label, report) {
   }
 }
 
+const CLOSE_REASONS = ["completed", "not_planned", "duplicate"];
+
+/** GitHub's close reason: only a closed issue has one, and then it must have one. */
+function checkCloseReason(f, label, report) {
+  if (f.tracker !== "github") return;
+  const closedIssue = f.kind === "issue" && f.state === "closed";
+  if (
+    closedIssue
+      ? !CLOSE_REASONS.includes(f.closeReason)
+      : f.closeReason !== null
+  ) {
+    report.problems.push(
+      closedIssue
+        ? `${label} — a closed issue needs closeReason ${CLOSE_REASONS.join(", ")}`
+        : `${label} — closeReason is null on an open issue and on a PR`,
+    );
+  }
+}
+
 /** Jira's and Bugzilla's own words for where a filing stands. */
 function checkStatus(f, label, report) {
   if (f.tracker !== "jira" && f.tracker !== "bugzilla") return;
@@ -1180,6 +1210,7 @@ function checkFiling(f, { guards, seen, report, gmt }) {
   checkRole(f, label, report);
   checkUnguarded(f, label, report);
   checkOutcome(f, label, report);
+  checkCloseReason(f, label, report);
   checkFixedIn(f, label, report, gmt);
   checkDates(f, label, report, gmt);
   if (f.summary === "") report.warnings.push(`${label} — empty summary`);
