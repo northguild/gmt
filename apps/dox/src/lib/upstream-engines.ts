@@ -59,14 +59,14 @@ const engineList = (engines: readonly Engine[]): string =>
     ? "The standard itself"
     : engines.map((e) => ENGINE_NAMES[e]).join(", ");
 
-/** A closed report is not a shipped fix: without a release it is only "waiting". */
+/** A closed report is not a shipped fix: until a release has it, the bug still happens. */
 function filingState(
   f: Pick<UpstreamFiling, "state" | "fixedIn"> & { resolution?: string | null },
 ): string {
   if (f.fixedIn) return `Fixed in ${releaseName(f.fixedIn)}`;
   if (f.state === "open") return "Open";
   return f.resolution?.toLowerCase() === "fixed" || !f.resolution
-    ? "Fixed, waiting for a release"
+    ? "Still happens: fixed upstream, not yet in a release"
     : "Closed without a fix";
 }
 
